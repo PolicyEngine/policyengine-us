@@ -1,6 +1,6 @@
 # Source-supported Pennsylvania income and eligibility components only; no final award is asserted.
 
-# FY2026 final plan page 10 prints the limits for sizes 1-10; size 11 = 97,725 + 8,250. Annual opening-season snapshot, not application-month precision.
+# FY2026 final plan page 10 prints the limits for sizes 1-10; size 11 = 97,725 + 8,250. January 1 snapshot before the midseason update.
 - name: Case 1, all ten FY2026 opening season limits and the next person match the published table.
   period: 2026
   absolute_error_margin: 0.01
@@ -52,3 +52,46 @@
     pa_liheap_household_size: [0]
   output:
     pa_liheap_income_limit: [0]
+
+# DHS's November 2024 opening announcement lists $22,590 for one and
+# $46,800 for four (2024 guidelines, even in late calendar 2024).
+- name: Case 5, the FY2025 season opens with current calendar year guidelines.
+  period: year:2024-12
+  absolute_error_margin: 0.01
+  input:
+    state_code: [PA, PA]
+    pa_liheap_household_size: [1, 4]
+  output:
+    pa_liheap_income_limit: [22_590, 46_800]
+
+# DHS's extension announcement in spring 2025 still lists $22,590 and $46,800.
+- name: Case 6, FY2025 retains its opening income limits through spring.
+  period: year:2025-03
+  absolute_error_margin: 0.01
+  input:
+    state_code: [PA, PA]
+    pa_liheap_household_size: [1, 4]
+  output:
+    pa_liheap_income_limit: [22_590, 46_800]
+
+# DHS's LIHEAP income requirements specify the new table effective February 1,
+# 2026; size 11 = 100,620 + 8,520.
+- name: Case 7, the February 2026 midseason update uses 2026 guidelines.
+  period: year:2026-02
+  absolute_error_margin: 0.01
+  input:
+    state_code: [PA, PA, PA, PA]
+    pa_liheap_household_size: [1, 2, 10, 11]
+  output:
+    pa_liheap_income_limit: [23_940, 32_460, 100_620, 109_140]
+
+# FY2027 plan page 9 and DHS's 2026-27 opening announcement use the 2026
+# guideline, not the 2025 guideline, for the new season in late 2026.
+- name: Case 8, FY2027 opens with the same 2026 guidelines after the midseason update.
+  period: year:2026-12
+  absolute_error_margin: 0.01
+  input:
+    state_code: [PA, PA, PA]
+    pa_liheap_household_size: [1, 4, 11]
+  output:
+    pa_liheap_income_limit: [23_940, 49_500, 109_140]

@@ -36,6 +36,13 @@ from policyengine_us.variables.gov.contrib.congress.s770.s770_active_business_in
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.above_the_line_deductions.self_employed_health_insurance_earned_income_limit import (
     self_employed_health_insurance_earned_income_limit,
 )
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.qualified_business_income_deduction.qualified_business_income import (
+    passive_qualified_business_income,
+    qualified_business_income,
+)
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.qualified_business_income_deduction.sstb_qualified_business_income import (
+    sstb_qualified_business_income,
+)
 from policyengine_us.variables.household.expense.health.self_employed_health_insurance_plan_business import (
     SelfEmployedHealthInsurancePlanBusiness,
 )
@@ -77,8 +84,19 @@ BASELINE_VARIABLES = {
         self_employment_tax_ald_person,
         self_employed_health_insurance_earned_income_limit,
         self_employed_pension_earned_income,
+        qualified_business_income,
+        sstb_qualified_business_income,
+        passive_qualified_business_income,
     )
 }
+QBI_SOURCES = [
+    "self_employment_income",
+    "partnership_s_corp_income",
+    "farm_rent_income",
+    "farm_operations_income",
+    "rental_income",
+    "estate_income",
+]
 PERIOD = period("2027")
 CAP = 200_000
 
@@ -101,6 +119,7 @@ def _parameters(
     employer_share=0.5,
     cap=CAP,
     deductible_share=0.5,
+    deductions=("self_employment_tax_ald",),
     **overrides,
 ):
     draw = SimpleNamespace(
@@ -133,10 +152,21 @@ def _parameters(
                     net_earnings_exemption=400,
                 ),
                 ald=SimpleNamespace(
+                    deductions=deductions,
                     misc=SimpleNamespace(employer_share=employer_share),
                     self_employment_tax=SimpleNamespace(
                         percent_deductible=deductible_share
                     ),
+                ),
+                deductions=SimpleNamespace(
+                    qbi=SimpleNamespace(
+                        income_definition=QBI_SOURCES,
+                        deduction_definition=[
+                            "self_employment_tax_ald_person",
+                            "self_employed_health_insurance_ald_person",
+                            "self_employed_pension_contribution_ald_person",
+                        ],
+                    )
                 ),
             ),
         )
@@ -158,6 +188,18 @@ def _calculate(variables, parameters, inputs, outputs=None):
         "payroll_tax_gross_wages": 0,
         "self_employed_pension_contribution_ald_person": 0,
         "s_corp_shareholder_medicare_wages": 0,
+        # Only the QBI formulas read the rest.
+        "self_employed_health_insurance_ald_person": 0,
+        "eitc_passive_income_also_in_earned_income": 0,
+        "farm_rent_income": 0,
+        "rental_income": 0,
+        "rental_income_without_material_participation": 0,
+        "estate_income": 0,
+        "passive_estate_income": 0,
+        **{
+            f"{source}_would_be_qualified": True
+            for source in [*QBI_SOURCES, "sstb_self_employment_income"]
+        },
         **inputs,
     }
 
@@ -173,6 +215,10 @@ def _calculate(variables, parameters, inputs, outputs=None):
     values.setdefault(
         "total_self_employment_income",
         values["self_employment_income"] + values["sstb_self_employment_income"],
+    )
+    values.setdefault(
+        "partnership_s_corp_income",
+        values["partnership_income"] + values["s_corp_income"],
     )
     # The oracles below take the Schedule C business as the plan business.
     values.setdefault(
@@ -219,6 +265,9 @@ VECTOR_INPUTS = {
     ),
     "partnership_self_employment_net_earnings": np.array(
         [0, 30_000, 0, 0, 0, 20_000, 0, 0], dtype=float
+    ),
+    "self_employed_health_insurance_ald_person": np.array(
+        [0, 6_000, 0, 6_000, 6_000, 6_000, 500, 0], dtype=float
     ),
 }
 
@@ -724,6 +773,13 @@ def test_generated_deduction_tracks_existing_deductible_share(
         disabled["self_employment_tax_ald_person"],
         baseline["self_employment_tax_ald_person"],
     )
+
+
+def test_repealed_deduction_stays_repealed(reform_variables):
+    parameters = _parameters(deductions=())
+    result = _calculate(reform_variables, parameters, VECTOR_INPUTS)
+    assert result["self_employment_tax"].any()
+    assert not np.any(result["self_employment_tax_ald_person"])
 
 
 _SEHI_ROWS = st.lists(
