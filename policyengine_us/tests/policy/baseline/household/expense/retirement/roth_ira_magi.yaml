@@ -108,3 +108,127 @@
     roth_ira_magi: [248931.85, 248931.85]
     roth_ira_contributions: [2300, 0]
     traditional_ira_deduction: [0, 5200]
+
+- name: Reported dependent-care benefits enter dependent Roth MAGI once
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 100000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        employment_income: 162000
+        taxable_dependent_care_benefits: 3000
+        roth_ira_contributions_desired: 7500
+    tax_units:
+      parent_return:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+  # Form 1040 line 1e: 162000 + 3000 = 165000, once.
+  # Pub. 590-A W2-2: 7500 x 3000 / 15000 = 1500.
+  output:
+    roth_ira_magi: [100000, 165000]
+    roth_ira_contributions: [0, 1500]
+
+- name: Separate filer boundaries and the minimum respect available compensation
+  period: 2026
+  input:
+    age: [40, 40, 40, 40, 40]
+    filing_status: [SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE]
+    cohabitating_spouses: [true, true, true, true, true]
+    employment_income: [0, 101, 101, 101, 101]
+    self_employment_income: [0, -201, -101, 0, 0]
+    taxable_interest_income: [0, 0, 0, 9000, 9899]
+    roth_ira_contributions_desired: [7500, 7500, 7500, 7500, 7500]
+  # Pub. 590-A W2-2: zero compensation allows zero. The 200 minimum
+  # cannot exceed 101 of wages, and at 10000 the cap is zero.
+  output:
+    roth_ira_magi: [0, -100, 0, 9101, 10000]
+    roth_ira_contributions: [0, 101, 101, 101, 0]
+
+- name: The model does not apply the 2026 phaseout in 2025
+  period: 2025
+  input:
+    age: 40
+    employment_income: 170000
+    roth_ira_contributions_desired: 7500
+  output:
+    # Before the model start, min(7500 requested, 7000 annual limit).
+    roth_ira_contributions: 7000
+
+- name: SINGLE Roth phaseout at both endpoints and one cent either side
+  period: 2026
+  input:
+    age: [40, 40, 40, 40, 40, 40]
+    employment_income: [7500, 7500, 7500, 7500, 7500, 7500]
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE]
+    cohabitating_spouses: [false, false, false, false, false, false]
+    roth_ira_magi: [152999.99, 153000, 153000.01, 167999.99, 168000, 168000.01]
+    roth_ira_contributions_desired: [7500, 7500, 7500, 7500, 7500, 7500]
+  output:
+    # Notice 2025-67 pp. 4-5, Pub. 590-A W2-2. At 153000 + .01,
+    # 7500 - 7500 x .01 / 15000 rounds up to 7500. At 168000 - .01,
+    # 7500 x .01 / 15000 rounds to 10 then rises to 200. At 168000: 0.
+    roth_ira_contributions: [7500, 7500, 7500, 200, 0, 0]
+
+- name: HEAD_OF_HOUSEHOLD Roth phaseout at both endpoints and one cent either side
+  period: 2026
+  input:
+    age: [40, 40, 40, 40, 40, 40]
+    employment_income: [7500, 7500, 7500, 7500, 7500, 7500]
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    cohabitating_spouses: [false, false, false, false, false, false]
+    roth_ira_magi: [152999.99, 153000, 153000.01, 167999.99, 168000, 168000.01]
+    roth_ira_contributions_desired: [7500, 7500, 7500, 7500, 7500, 7500]
+  output:
+    # Notice 2025-67 pp. 4-5, Pub. 590-A W2-2. At 153000 + .01,
+    # 7500 - 7500 x .01 / 15000 rounds up to 7500. At 168000 - .01,
+    # 7500 x .01 / 15000 rounds to 10 then rises to 200. At 168000: 0.
+    roth_ira_contributions: [7500, 7500, 7500, 200, 0, 0]
+
+- name: JOINT Roth phaseout at both endpoints and one cent either side
+  period: 2026
+  input:
+    age: [40, 40, 40, 40, 40, 40]
+    employment_income: [7500, 7500, 7500, 7500, 7500, 7500]
+    filing_status: [JOINT, JOINT, JOINT, JOINT, JOINT, JOINT]
+    cohabitating_spouses: [false, false, false, false, false, false]
+    roth_ira_magi: [241999.99, 242000, 242000.01, 251999.99, 252000, 252000.01]
+    roth_ira_contributions_desired: [7500, 7500, 7500, 7500, 7500, 7500]
+  output:
+    # Notice 2025-67 pp. 4-5, Pub. 590-A W2-2. At 242000 + .01,
+    # 7500 - 7500 x .01 / 10000 rounds up to 7500. At 252000 - .01,
+    # 7500 x .01 / 10000 rounds to 10 then rises to 200. At 252000: 0.
+    roth_ira_contributions: [7500, 7500, 7500, 200, 0, 0]
+
+- name: SURVIVING_SPOUSE Roth phaseout at both endpoints and one cent either side
+  period: 2026
+  input:
+    age: [40, 40, 40, 40, 40, 40]
+    employment_income: [7500, 7500, 7500, 7500, 7500, 7500]
+    filing_status: [SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE]
+    cohabitating_spouses: [false, false, false, false, false, false]
+    roth_ira_magi: [241999.99, 242000, 242000.01, 251999.99, 252000, 252000.01]
+    roth_ira_contributions_desired: [7500, 7500, 7500, 7500, 7500, 7500]
+  output:
+    # Notice 2025-67 pp. 4-5, Pub. 590-A W2-2. At 242000 + .01,
+    # 7500 - 7500 x .01 / 10000 rounds up to 7500. At 252000 - .01,
+    # 7500 x .01 / 10000 rounds to 10 then rises to 200. At 252000: 0.
+    roth_ira_contributions: [7500, 7500, 7500, 200, 0, 0]
+
+- name: SEPARATE Roth phaseout at both endpoints and one cent either side
+  period: 2026
+  input:
+    age: [40, 40, 40, 40, 40, 40]
+    employment_income: [7500, 7500, 7500, 7500, 7500, 7500]
+    filing_status: [SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE]
+    cohabitating_spouses: [true, true, true, true, true, true]
+    roth_ira_magi: [-0.01, 0, 0.01, 9999.99, 10000, 10000.01]
+    roth_ira_contributions_desired: [7500, 7500, 7500, 7500, 7500, 7500]
+  output:
+    # Notice 2025-67 pp. 4-5, Pub. 590-A W2-2. At 0 + .01,
+    # 7500 - 7500 x .01 / 10000 rounds up to 7500. At 10000 - .01,
+    # 7500 x .01 / 10000 rounds to 10 then rises to 200. At 10000: 0.
+    roth_ira_contributions: [7500, 7500, 7500, 200, 0, 0]
