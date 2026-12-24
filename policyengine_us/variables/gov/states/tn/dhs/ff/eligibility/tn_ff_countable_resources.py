@@ -14,7 +14,7 @@ class tn_ff_countable_resources(Variable):
     )
     defined_for = StateCode.TN
 
-    def formula(spm_unit, period, parameters):
+    def formula_2008_11_01(spm_unit, period, parameters):
         year = period.this_year
         cash_assets = spm_unit("spm_unit_cash_assets", year)
         vehicle_equity = spm_unit.household("household_vehicles_equity", year)
