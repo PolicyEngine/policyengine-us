@@ -25,12 +25,16 @@ class hi_oss_eligible(Variable):
         "https://secure.ssa.gov/POMS.NSF/lnx/0501415057",
         "https://secure.ssa.gov/apps10/poms.nsf/lnx/0502005001",
         "https://secure.ssa.gov/apps10/poms.nsf/lnx/0501320430",
+        "https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415058#e",
     )
 
     def formula(person, period, parameters):
         is_eligible = person("is_ssi_eligible", period)
         arrangement = person("hi_oss_living_arrangement", period)
         in_qualifying_facility = arrangement != HIOSSLivingArrangement.NONE
+        # Hawaii code Z excludes federal living arrangement B.
+        federal_la = person("ssi_federal_living_arrangement", period)
+        excluded = federal_la == federal_la.possible_values.ANOTHER_PERSONS_HOUSEHOLD
         in_medicaid_facility = (
             arrangement == HIOSSLivingArrangement.MEDICAID_INSTITUTION
         )
@@ -62,6 +66,7 @@ class hi_oss_eligible(Variable):
         return (
             is_eligible
             & in_qualifying_facility
+            & ~excluded
             & below_ceiling
             & (~deeming | below_own_ceiling)
         )

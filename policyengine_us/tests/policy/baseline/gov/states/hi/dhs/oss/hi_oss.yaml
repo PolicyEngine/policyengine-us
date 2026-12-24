@@ -373,3 +373,29 @@
     # $994 + $829 = $1,823. Only the $0.01 remainder gets the minimum.
     hi_oss_eligible: [true, false, false]
     hi_oss: [1, 0, 0]
+
+- name: Federal arrangement B excludes only the affected Hawaii household
+  period: 2026-01
+  input:
+    people:
+      excluded:
+        age: 70
+        hi_oss_care_facility_type: COMMUNITY_CARE
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+      resident:
+        age: 70
+        hi_oss_care_facility_type: COMMUNITY_CARE
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+    tax_units:
+      first: {members: [excluded]}
+      second: {members: [resident]}
+    marital_units:
+      first: {members: [excluded]}
+      second: {members: [resident]}
+    households:
+      first: {members: [excluded], state_code: HI}
+      second: {members: [resident], state_code: HI}
+  output:
+    # SI 01415.058 E: code Z pays $0. Otherwise $829 - $0 excess = $829.
+    hi_oss_eligible: [false, true]
+    hi_oss: [0, 829]
