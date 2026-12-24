@@ -188,7 +188,9 @@ def infer_missing_marital_units(situation, default_period=None, system=None):
     Only married people file separately (26 USC 1(d)), so two people who
     each file the only separate returns in their household (``filing_status``
     input SEPARATE) are then paired, unless either is separated, a family
-    says they aren't married, or either is already in a couple. The filer is
+    says they aren't married, one is the other's parent by ``parent_1_id`` or
+    ``parent_2_id``, either return has a false ``cohabitating_spouses`` input,
+    or either is already in a couple. The filer is
     the return's head by step 2's inputs, or without entered roles its one
     true ``is_tax_unit_head`` input or only adult who isn't input as a
     dependent. If its entered roles are incomplete, only that head input names
@@ -496,7 +498,8 @@ def _separate_filer_pairs(
 
     _separate_filer finds each filer. A unit with no clear filer still counts
     toward its household's separate returns, so it blocks a pairing there
-    instead of letting two other filers pair.
+    instead of letting two other filers pair. Two filers stay apart when an
+    input says they aren't a couple who live together.
     """
     filers = {}
     for tax_unit in {value for value in tax_units.values() if value is not None}:
@@ -514,11 +517,65 @@ def _separate_filer_pairs(
         pair = tuple(sorted(names, key=list(people).index))
         if any(
             _true_input_periods(people[name], "is_separated", default_period)
+            or _has_false_input(
+                situation["tax_units"][tax_units[name][1]], "cohabitating_spouses"
+            )
             for name in pair
-        ) or _explicitly_unmarried(pair, situation, families):
+        ):
+            continue
+        if _explicitly_unmarried(pair, situation, families) or _is_parent_and_child(
+            pair, people
+        ):
             continue
         pairs.append(pair)
     return pairs
+
+
+def _input_values(entity, variable):
+    """The values supplied for a variable in any period, without blanks."""
+    values = entity.get(variable)
+    if not isinstance(values, dict):
+        values = {None: values}
+    return [value for value in values.values() if value is not None]
+
+
+def _has_false_input(entity, variable):
+    """Whether a variable is entered as false in any period.
+
+    A blank is not a false, though Core fills in false for it once anyone
+    else in the simulation supplies the variable.
+    """
+    return any(
+        isinstance(value, (bool, np.bool_, numbers.Number)) and not value
+        for value in _input_values(entity, variable)
+    )
+
+
+def _is_parent_and_child(pair, people):
+    """Whether either person's parent_1_id or parent_2_id names the other.
+
+    Reads inputs the way the parent-link formulas read arrays: 0 is an unknown
+    parent, and a person_id that no one supplies is the person's position.
+    """
+
+    def ids(name, *variables):
+        supplied = {
+            _to_age_number(value)
+            for variable in variables
+            for value in _input_values(people[name], variable)
+        }
+        return supplied - {None, 0}
+
+    if any(_input_values(person, "person_id") for person in people.values()):
+        person_ids = {name: ids(name, "person_id") for name in pair}
+    else:
+        positions = list(people)
+        person_ids = {name: {positions.index(name)} - {0} for name in pair}
+    first, second = pair
+    return any(
+        ids(child, "parent_1_id", "parent_2_id") & person_ids[parent]
+        for child, parent in ((first, second), (second, first))
+    )
 
 
 def _separate_filer(members, people, default_period):

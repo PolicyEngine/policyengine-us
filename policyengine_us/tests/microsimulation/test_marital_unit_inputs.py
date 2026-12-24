@@ -753,6 +753,73 @@ def test_the_separate_filer_rules(tax_units, people, groups, pairs):
 
 
 @pytest.mark.parametrize(
+    "first, second, paired",
+    [
+        # Either slot, in either direction, dated or not.
+        ({"person_id": 1}, {"person_id": 2, "parent_1_id": 1}, False),
+        ({"person_id": 1}, {"person_id": 2, "parent_2_id": 1}, False),
+        ({"person_id": 1, "parent_1_id": 2}, {"person_id": 2}, False),
+        (
+            {"person_id": {"2024": 1}},
+            {"person_id": {"2024": 2}, "parent_1_id": {"2024": 1}},
+            False,
+        ),
+        # Without person ids, Core numbers people from 0 in order.
+        ({"parent_1_id": 2}, {}, False),
+        # Two people who name the same parent, an id of 0 or blank, or the id
+        # of someone else.
+        (
+            {"person_id": 1, "parent_1_id": 9},
+            {"person_id": 2, "parent_1_id": 9},
+            True,
+        ),
+        ({"person_id": 1, "parent_1_id": 0}, {"parent_1_id": 0}, True),
+        ({"person_id": 1}, {"person_id": 2, "parent_1_id": None}, True),
+        ({"person_id": 1}, {"person_id": 2, "parent_1_id": 3}, True),
+    ],
+)
+def test_a_parent_and_child_who_file_separately_do_not_pair(first, second, paired):
+    people = {
+        "first": {"age": 88, "tax_unit_role_input": "HEAD", **first},
+        "dependent": {"age": 22, "tax_unit_role_input": "DEPENDENT"},
+        "second": {"age": 65, "tax_unit_role_input": "HEAD", **second},
+    }
+    tax_units = {"one": ["first", "dependent"], "two": ["second"]}
+    expected = [["first", "second"]] if paired else []
+    assert _separate_return_pairs(tax_units, people) == expected
+
+
+@pytest.mark.parametrize(
+    "one, two, paired",
+    [
+        (False, False, False),
+        # A false on one return is enough, and the other's blank isn't one.
+        (False, None, False),
+        (None, {"2024": False}, False),
+        ({"2024": True, "2025": False}, True, False),
+        (0, 1, False),
+        (True, None, True),
+        ({"2024": None}, None, True),
+    ],
+)
+def test_a_false_cohabitating_input_keeps_separate_filers_apart(one, two, paired):
+    situation = {
+        "people": {"first": {"age": 65}, "second": {"age": 65}},
+        "tax_units": {
+            name: {
+                "members": [member],
+                "filing_status": "SEPARATE",
+                "cohabitating_spouses": value,
+            }
+            for name, member, value in (("a", "first", one), ("b", "second", two))
+        },
+        "households": {"home": {"members": ["first", "second"]}},
+    }
+    units = infer_missing_marital_units(situation, "2024", system)["marital_units"]
+    assert len(units) == (1 if paired else 2)
+
+
+@pytest.mark.parametrize(
     "roles",
     [
         # Only some members have a role,

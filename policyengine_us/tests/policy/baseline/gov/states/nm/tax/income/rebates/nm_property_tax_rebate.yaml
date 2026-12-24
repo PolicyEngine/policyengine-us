@@ -448,3 +448,73 @@
   output:
     # NMSA 7-2-18(E): at $16,000, ($6,000 * 0.06 - $180) / 2 = $90 each.
     nm_property_tax_rebate: [90, 90]
+
+- name: A parent and adult child who file separately do not share a rebate when the parent ID is entered
+  period: 2025
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 88
+        tax_unit_role_input: HEAD
+        rent: 6_000
+      dependent:
+        person_id: 3
+        age: 22
+        tax_unit_role_input: DEPENDENT
+      adult_child:
+        person_id: 2
+        parent_1_id: 1
+        age: 65
+        tax_unit_role_input: HEAD
+    tax_units:
+      tax_unit1:
+        members: [parent, dependent]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+      tax_unit2:
+        members: [adult_child]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+    households:
+      household:
+        members: [parent, dependent, adult_child]
+        state_code: NM
+  output:
+    # Each has a spouse elsewhere, so each return stands alone. At $8,000 the
+    # maximum liability is $55: ($6,000 * 0.06 - $55) / 2 = $152.50, up to $125.
+    nm_property_tax_rebate: [125, 0]
+
+- name: Two separate filers entered as not cohabitating do not share a rebate
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 88
+        tax_unit_role_input: HEAD
+        rent: 6_000
+      dependent:
+        age: 22
+        tax_unit_role_input: DEPENDENT
+      adult_child:
+        age: 65
+        tax_unit_role_input: HEAD
+    tax_units:
+      tax_unit1:
+        members: [parent, dependent]
+        filing_status: SEPARATE
+        cohabitating_spouses: false
+        nm_modified_gross_income: 8_000
+      tax_unit2:
+        members: [adult_child]
+        filing_status: SEPARATE
+        cohabitating_spouses: false
+        nm_modified_gross_income: 8_000
+    households:
+      household:
+        members: [parent, dependent, adult_child]
+        state_code: NM
+  output:
+    # Each has a spouse elsewhere, so each return stands alone. At $8,000 the
+    # maximum liability is $55: ($6,000 * 0.06 - $55) / 2 = $152.50, up to $125.
+    nm_property_tax_rebate: [125, 0]
