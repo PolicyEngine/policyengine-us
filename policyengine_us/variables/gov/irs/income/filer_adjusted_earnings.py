@@ -8,8 +8,8 @@ class filer_adjusted_earnings(Variable):
     label = "Filer earned income adjusted for self-employment tax"
     unit = USD
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/32#c_2",
-        "https://www.law.cornell.edu/uscode/text/26/402#e_3",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-2",
+        "https://uscode.house.gov/us/usc/t26/s402/#e-3",
         "https://www.irs.gov/publications/p596",
         "https://www.irs.gov/instructions/i1040gi",
     )

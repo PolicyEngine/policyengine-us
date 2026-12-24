@@ -7,9 +7,10 @@
 
 - name: Integration 1, 2026, 190% FPL, the state tops the federal credit up to the enhanced credit.
   # Income 1.9 x 15,650 = 29,735.
-  # aca_ptc = 11,186.34 - 6.118% x 29,735 = 11,186.34 - 1,819.19 = 9,367.15.
+  # aca_ptc = 11,186.34 - 6.12% x 29,735 = 11,186.34 - 1,819.78 = 9,366.56
+  # (6.118% rounded to 6.12%, 26 CFR 1.36B-3(g)(1)).
   # E = 11,186.34 - 1.6% x 29,735 = 11,186.34 - 475.76 = 10,710.58.
-  # TPA = 10,710.58 - 9,367.15 = 1,343.43 (= 4.518% x 29,735).
+  # TPA = 10,710.58 - 9,366.56 = 1,344.02 (= 4.52% x 29,735).
   # healthcare_benefit_value = assigned_aca_ptc + TPA = 10,710.58, the
   # enhanced credit.
   period: 2026
@@ -30,11 +31,11 @@
     aca_magi: 29_735
     aca_fpg: 15_650
     ct_temporary_premium_assistance_fpl_ratio: 1.9
-    aca_ptc: 9_367.15
+    aca_ptc: 9_366.56
     ct_covered_connecticut: 0
     ct_temporary_premium_assistance_enhanced_ptc: 10_710.58
-    ct_temporary_premium_assistance: 1_343.43
-    assigned_ct_temporary_premium_assistance: 1_343.43
+    ct_temporary_premium_assistance: 1_344.02
+    assigned_ct_temporary_premium_assistance: 1_344.02
     healthcare_benefit_value: 10_710.58
 
 - name: Integration 2, 2026, 450% FPL, half of the enhanced credit above the federal cap.
@@ -86,8 +87,9 @@
 
 - name: Integration 4, 2027, 190% FPL.
   # Income 1.9 x 15,960 = 30,324. Both credits are the same benchmark less a
-  # share of income, so TPA = (6.284% - 1.6%) x 30,324 = 1,420.38 whatever the
-  # 2027 benchmark, as long as it exceeds 6.284% x 30,324 = 1,905.56.
+  # share of income, so TPA = (6.28% - 1.6%) x 30,324 = 1,419.16 whatever the
+  # 2027 benchmark, as long as it exceeds 6.28% x 30,324 = 1,904.35 (the federal
+  # 6.284% rounded to 6.28%, 26 CFR 1.36B-3(g)(1)).
   period: 2027
   absolute_error_margin: 0.05
   input:
@@ -105,12 +107,12 @@
   output:
     aca_fpg: 15_960
     ct_covered_connecticut: 0
-    ct_temporary_premium_assistance: 1_420.38
-    assigned_ct_temporary_premium_assistance: 1_420.38
+    ct_temporary_premium_assistance: 1_419.16
+    assigned_ct_temporary_premium_assistance: 1_419.16
 
 - name: Integration 5, 2027, 190% FPL without Marketplace take-up.
   # The tax unit still files (its income requires a return), so the amount is
-  # 1,420.38, but with no take-up neither the federal credit nor TPA is
+  # 1,419.16, but with no take-up neither the federal credit nor TPA is
   # received, and healthcare_benefit_value is 0.
   period: 2027
   absolute_error_margin: 0.05
@@ -128,6 +130,6 @@
         members: [person1]
         state_code: CT
   output:
-    ct_temporary_premium_assistance: 1_420.38
+    ct_temporary_premium_assistance: 1_419.16
     assigned_ct_temporary_premium_assistance: 0
     healthcare_benefit_value: 0

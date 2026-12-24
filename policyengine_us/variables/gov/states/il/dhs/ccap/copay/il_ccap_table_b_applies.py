@@ -29,7 +29,7 @@ class il_ccap_table_b_applies(Variable):
         # A school age child is age 5 to 13 and enrolled in school; the policy
         # anchors the age at September of the school year, which the model
         # approximates with the annual age.
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         enrolled_in_school = person("is_in_k12_school", period.this_year)
         school_age = (
             (age >= p.school_age.minimum)
