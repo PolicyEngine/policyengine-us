@@ -54,20 +54,23 @@ runs:
       run: |
         echo "📊 Coverage Report"
         echo "=================="
-        # Show files below 100% coverage (won't fail CI)
-        uv run --no-sync coverage report --fail-under=0 --skip-covered --skip-empty || echo "No coverage data available."
-
-        # Count files below 100%. An action's bash steps set pipefail, so a
-        # report without such files fails the pipeline after wc prints 0.
-        TOTAL_FILES=$(uv run --no-sync coverage report --skip-covered --skip-empty 2>/dev/null | grep -E "^[a-zA-Z].*\.py " | wc -l || true)
-
-        if [ "$TOTAL_FILES" -gt "0" ]; then
+        # Show files below 100% coverage (won't fail CI). Without any data, as
+        # when no test ran, the report itself fails and says nothing about
+        # coverage.
+        if REPORT=$(uv run --no-sync coverage report --fail-under=0 --skip-covered --skip-empty); then
+          echo "$REPORT"
           echo ""
-          echo "⚠️  $TOTAL_FILES file(s) have less than 100% coverage"
-          echo "Consider adding tests to improve coverage."
+          # grep fails when it counts none.
+          TOTAL_FILES=$(grep -cE "^[a-zA-Z].*\.py " <<< "$REPORT" || true)
+          if [ "$TOTAL_FILES" -gt "0" ]; then
+            echo "⚠️  $TOTAL_FILES file(s) have less than 100% coverage"
+            echo "Consider adding tests to improve coverage."
+          else
+            echo "✅ All files have 100% coverage!"
+          fi
         else
-          echo ""
-          echo "✅ All files have 100% coverage!"
+          echo "$REPORT"
+          echo "No coverage to report. That is expected when no test ran."
         fi
 
         # Generate XML for Codecov

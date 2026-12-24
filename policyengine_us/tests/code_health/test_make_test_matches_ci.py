@@ -21,7 +21,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 # The full set. A draft runs draft-checks.yaml, which has none of the suites.
 WORKFLOW = REPO_ROOT / ".github" / "workflows" / "pr.yaml"
 DRAFT_WORKFLOW = WORKFLOW.with_name("draft-checks.yaml")
-SHARD = re.compile(r"\s+--shard\s+\d+/\d+")
+SHARD = re.compile(r"\s+--shard\s+(\d+)/(\d+)")
 MAKE_TARGET = re.compile(r"\bmake\s+([\w-]+)")
 # CI's planned Rest Python shards run this target's groups; the planner reads
 # them from its dry run (code_health/test_rest_python_groups.py).
@@ -125,6 +125,25 @@ def test_ci_runs_every_suite_of_make_test():
     ):
         (job,) = workflow_jobs(WORKFLOW.with_name(file))
         assert command in [step.get("run") for step in job["steps"]], file
+
+
+@pytest.mark.parametrize("name", ("pr.yaml", "push.yaml"))
+def test_ci_runs_every_shard_of_a_suite_once(name):
+    # The two tests above drop the shard numbers, so they can't see a shard
+    # that runs twice in place of another.
+    shards = {}
+    for job in workflow_jobs(WORKFLOW.with_name(name)):
+        matrix = (job.get("strategy") or {}).get("matrix") or {}
+        entries = [] if isinstance(matrix, str) else matrix.get("include") or []
+        for command in (entry.get("cmd", "") for entry in entries):
+            for shard, count in SHARD.findall(command):
+                shards.setdefault(SHARD.sub("", command), []).append(
+                    (int(shard), int(count))
+                )
+    assert shards, "found no sharded suite"
+    for command, found in shards.items():
+        count = found[0][1]
+        assert sorted(found) == [(n, count) for n in range(1, count + 1)], command
 
 
 def test_a_draft_runs_none_of_the_suites():

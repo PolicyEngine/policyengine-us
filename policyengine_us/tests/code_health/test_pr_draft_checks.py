@@ -6,7 +6,9 @@ run on a draft must end "skipped". Drafts ran nothing from #9993 and everything
 from #11160. "Draft checks" gives their authors early feedback on two runners.
 """
 
+import os
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -214,7 +216,7 @@ STEP_CONDITIONS = {
     ),
 }
 # The usual ways to ignore a command's failure. Of the commands these match, only
-# the coverage report's may. The timings download falls back in its own way.
+# the coverage report's two may. The timings download falls back in its own way.
 IGNORED_FAILURE = re.compile(r"\|\|\s*(true|:|exit 0|echo)|;\s*(true|:)\s*$|\bset \+")
 
 
@@ -244,8 +246,52 @@ def test_steps_keep_their_conditions_and_fail_their_job():
         for line in command.splitlines()
         if IGNORED_FAILURE.search(line)
     ]
-    assert len(ignored) == 3, ignored
-    assert all("--no-sync coverage " in line for line in ignored), ignored
+    assert len(ignored) == 2, ignored
+    assert any("TOTAL_FILES=$(grep -c" in line for line in ignored), ignored
+    assert any("--no-sync coverage xml" in line for line in ignored), ignored
+    # MAKEFLAGS=-n would make every suite print its commands and run none.
+    files = [*WORKFLOWS.glob("*.y*ml"), *actions]
+    assert not [path for path in files if "MAKEFLAGS" in path.read_text()]
+
+
+@pytest.mark.parametrize(
+    "report, status, message",
+    [
+        ("No data to report.", 1, "No coverage to report."),
+        ("TOTAL 90 0 100%", 0, "All files have 100% coverage!"),
+        ("policyengine_us/a.py 9 1 89%\nTOTAL 9 1 89%", 0, "1 file(s) have less"),
+    ],
+    ids=("no-test-ran", "all-covered", "one-file-short"),
+)
+def test_the_coverage_step_reports_what_it_found(tmp_path, report, status, message):
+    # "All files have 100% coverage!" also used to follow a report that failed.
+    (step,) = [
+        step for step in action_steps("selective-tests") if step.get("id") == "coverage"
+    ]
+    uv = tmp_path / "uv"
+    uv.write_text(f"#!/bin/bash\ncat <<'END'\n{report}\nEND\nexit {status}\n")
+    uv.chmod(0o755)
+    result = subprocess.run(
+        ["bash", "-eo", "pipefail", "-c", step["run"]],
+        cwd=tmp_path,
+        env={
+            "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}",
+            "GITHUB_OUTPUT": str(tmp_path / "output"),
+        },
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    said = [
+        phrase
+        for phrase in (
+            "No coverage to report.",
+            "All files have 100% coverage!",
+            "file(s) have less",
+        )
+        if phrase in result.stdout
+    ]
+    assert len(said) == 1 and message in result.stdout, result.stdout
 
 
 def test_step_conditions_name_a_step_and_a_group_that_exist():

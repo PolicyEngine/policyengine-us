@@ -12,9 +12,10 @@ on:
     # next push, or until it is marked ready again. That is how to run the full
     # set on a draft.
     # Leave `labeled` out: adding any label to a ready pull request would
-    # cancel its full run, or put a skipped run on top of a green one. Marking
-    # a draft ready seconds after a push can do the same, because GitHub may
-    # start the push's run last (CONTRIBUTING.md says how to avoid it).
+    # cancel its full run, or put a skipped run on top of a green one. A push
+    # and marking a draft ready, seconds apart, can do the same, because GitHub
+    # may start them in either order (CONTRIBUTING.md says how to avoid it and
+    # how to get the full run back).
     types: [opened, synchronize, reopened, ready_for_review]
 # Concurrency: auto-cancels previous runs when new commits are pushed
 concurrency:

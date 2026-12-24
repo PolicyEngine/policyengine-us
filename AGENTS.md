@@ -6,7 +6,7 @@ Follow the repository guidance in `CLAUDE.md` for commands, style, changelog ent
 
 Follow [Test design and CI cost](CLAUDE.md#test-design-and-ci-cost) before adding or expanding tests. Use variable-named YAML tests for policy calculations; reserve Python tests for behavior YAML cannot exercise. Preserve Core/data compatibility and isolation coverage, avoid repeated full-model construction, and do not add CI runners or parallel heavy processes without explicit authorization. Document the purpose and measured cost of new simulation-heavy Python tests in the PR.
 
-A draft pull request runs only the short `Draft checks`. Mark it ready to get the full tests, but not within seconds of a push: wait until GitHub lists the push's checks. Merge only when the latest `Pull request` run at the head commit succeeded. See [Drafts and the full tests](CONTRIBUTING.md#drafts-and-the-full-tests).
+The only tests on a draft pull request are the short `Draft checks`. Mark it ready to get the full tests. Don't push and mark it ready within seconds of each other, in either order: wait until GitHub lists the first one's checks. Merge only when the latest `Pull request` run at the head commit succeeded. See [Drafts and the full tests](CONTRIBUTING.md#drafts-and-the-full-tests).
 
 ## Statutes against forms, instructions and agency practice
 
