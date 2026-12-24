@@ -9,8 +9,8 @@ class is_deemed_newborn_for_medicaid(Variable):
         "A child born to a woman who had Medicaid at the birth stays eligible "
         "for Medicaid until age one. Household income, household composition "
         "and other health coverage do not matter. The model tests Medicaid by "
-        "the year, so the group ends with the year in which age is entered as "
-        "one. is_medicaid_eligible still applies the immigration status test, "
+        "the year, so the group does not cover the year in which age is entered "
+        "as one. is_medicaid_eligible still applies the immigration status test, "
         "which a child born in the United States meets as a citizen."
     )
     definition_period = YEAR
