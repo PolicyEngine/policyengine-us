@@ -18,10 +18,12 @@ class dependent_adjusted_gross_income(Variable):
     Business losses count within the IRC 461(l) limit, as for the filers.
     It starts from dependent_taxable_ss_magi's income measure and takes out
     the unemployment compensation the dependent excludes under IRC 85(c),
-    which applied only in 2020. As in that measure, taxable dependent care
-    benefits stay out, and the model attributes no above-the-line deduction
-    it records only for the tax unit (health savings account contributions,
-    which IRC 223(b)(6) denies to dependents anyway).
+    which applied only in 2020. It adds the dependent's own taxable dependent
+    care benefits (Form 1040 line 1e), which that measure leaves out, so the
+    taxable Social Security here is figured without them. As in that measure,
+    the model attributes no above-the-line deduction it records only for the
+    tax unit (health savings account contributions, which IRC 223(b)(6)
+    denies to dependents anyway).
     """
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
@@ -30,9 +32,11 @@ class dependent_adjusted_gross_income(Variable):
         "https://www.law.cornell.edu/uscode/text/26/1211#b",
         "https://www.law.cornell.edu/uscode/text/26/86#a",
         "https://www.law.cornell.edu/uscode/text/26/85#c",
+        "https://www.law.cornell.edu/uscode/text/26/129#a_2_B",
     )
 
     def formula(person, period, parameters):
+        sources = parameters(period).gov.irs.gross_income.sources
         income, _ = dependent_income_and_deductions(person, period, parameters)
         deductions = [
             PERSON_ABOVE_THE_LINE_DEDUCTIONS[deduction]
@@ -53,4 +57,9 @@ class dependent_adjusted_gross_income(Variable):
             - add(person, period, deductions)
             + taxable_social_security
         )
+        # The income measure leaves out line 1e because filing status depends
+        # on it through the qualifying relative test. Nothing here feeds
+        # filing status.
+        if "taxable_dependent_care_benefits" in sources:
+            agi = agi + person("taxable_dependent_care_benefits", period)
         return agi
