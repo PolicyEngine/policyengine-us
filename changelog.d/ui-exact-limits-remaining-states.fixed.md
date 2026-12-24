@@ -1,0 +1,1 @@
+Compare, divide and round unemployment insurance wages, earnings and rates from whole cents in double precision in Alaska, Arizona, California, Georgia, Idaho, Louisiana, New York, Pennsylvania, South Carolina, Utah and Wyoming, so that a claimant exactly at a limit lands on the right side of it, and round Wyoming's maximum benefit up from the exact 30% of wages.
