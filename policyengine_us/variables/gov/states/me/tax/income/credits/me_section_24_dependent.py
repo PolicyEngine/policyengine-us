@@ -10,8 +10,9 @@ class me_section_24_dependent(Variable):
         "2018, the credit for other dependents for this dependent. This tests "
         "who qualifies, not the federal dollar amounts, so a reform that sets "
         "those amounts to zero does not remove the dependent from Maine's "
-        "credits. A reform of the federal child identification rule still "
-        "applies."
+        "credits. From 2018 every dependent with a TIN can count, so a reform "
+        "of which Social Security cards a child needs for the Child Tax "
+        "Credit does not change who counts here."
     )
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
