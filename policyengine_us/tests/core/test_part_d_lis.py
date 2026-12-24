@@ -958,13 +958,18 @@ def _carryover_eligibility_and_payment(simulation):
     )
 
 
+# Core reads the first day of a month as the whole month in a monthly input.
+JULY_ENTRIES = ("2025-07", "2025-07-01")
+
+
+@pytest.mark.parametrize("july", JULY_ENTRIES)
 def test_dated_child_msp_survives_later_annual_write_to_named_ancestor(
-    msp_carryover_simulation,
+    msp_carryover_simulation, july
 ):
     original = msp_carryover_simulation
     middle = original.get_branch("middle")
     dated = middle.get_branch("dated")
-    dated.set_input("msp", "2025-07", [185])
+    dated.set_input("msp", july, [185])
     dated.get_holder("msp").set_input("2025", [185], branch_name=middle.branch_name)
 
     # The annual write contributes $185 / 12 to August. July is the child's
@@ -978,8 +983,9 @@ def test_dated_child_msp_survives_later_annual_write_to_named_ancestor(
     assert _carryover_eligibility_and_payment(original) == (False, False, 0)
 
 
+@pytest.mark.parametrize("july", JULY_ENTRIES)
 def test_dated_msp_replaces_cached_annual_allocation_of_same_amount(
-    msp_carryover_simulation,
+    msp_carryover_simulation, july
 ):
     original = msp_carryover_simulation
     original.set_input("msp", "2025", [2_220])
@@ -989,7 +995,7 @@ def test_dated_msp_replaces_cached_annual_allocation_of_same_amount(
     # carryover and payment caches before supplying the same amount for July.
     assert dated.calculate("msp", "2025-07").item() == 185
     assert _carryover_eligibility_and_payment(dated) == (False, False, 0)
-    dated.set_input("msp", "2025-07", [185])
+    dated.set_input("msp", july, [185])
 
     # The amount stays $185, but the dated payment establishes 12 months of
     # carryover at the 2026 average, $1,254 × 12 / 12 = $1,254.

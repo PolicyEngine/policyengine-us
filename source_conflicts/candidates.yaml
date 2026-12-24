@@ -26642,6 +26642,48 @@ candidates:
     ($7,280, $10,930 and $12,140), so the $24,250 is the one cell the stated method doesn't produce. The model applies the formula as the
     statute and 423.773(d)(2)(ii) state it, from the statute's 2006 amount of $20,000. The difference reaches only
     couples whose countable resources fall within $10 to $20 of the limit.
+- id: us:part-d-lis-deemed-period-over-one-year
+  program: medicare-part-d-low-income-subsidy
+  years:
+    from: 2006
+    type: calendar
+  question: Can deemed eligibility for the Part D low-income subsidy that starts in July through December last through
+    the end of the next calendar year, up to 18 months, when the statute limits determinations to one year?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1395w-114(a)(3)(B)(ii) and (v)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap7-subchapXVIII-partD-subpart2-sec1395w-114.pdf#page=3
+  - kind: regulation
+    citation: 42 CFR 423.773(c)(2), as amended at 75 FR 19825, effective June 7, 2010
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol3/pdf/CFR-2025-title42-vol3-part423-subpartP.pdf#page=3
+  - kind: regulation
+    citation: 42 CFR 423.773(c)(2) before that amendment (October 1, 2009 edition)
+    url: https://www.govinfo.gov/content/pkg/CFR-2009-title42-vol3/pdf/CFR-2009-title42-vol3-sec423-773.pdf#page=2
+  - kind: manual
+    citation: Medicare Prescription Drug Benefit Manual, chapter 13, sections 40.2.2 and 40.2.5, PDF pp. 16-17
+    url: https://www.cms.gov/medicare/prescription-drug-coverage/prescriptiondrugcovcontra/downloads/chapter-13-premium-and-cost-sharing-subsidies-for-low-income-individuals-v09-14-2018.pdf#page=16
+  readings:
+    statute: Clause (ii) says determinations take effect in "the month in which the individual applies" and last "for
+      a period specified by the Secretary, but not to exceed 1 year." If that covers people treated as eligible under
+      clause (v), who don't apply, a July 2025 deeming ends by June 2026.
+    other: The regulation deems a person found eligible between July 1 and December 31 "eligible for the remainder
+      of the calendar year and the following calendar year." The version before June 7, 2010 said "for a period up to
+      one year", while CMS's manual already used the July rule.
+  example: A Texan in a Medicare Savings Program in July 2025 has 2026 income over the subsidy's limit. The regulation
+    pays the subsidy through December 2026, $1,254 at the 2026 average. A one-year limit from July 2025 would end it
+    after June 2026, $627.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/hhs/medicare/part_d/low_income_subsidy/part_d_lis_deemed_in_second_half.py
+    - policyengine_us/variables/gov/hhs/medicare/part_d/low_income_subsidy/part_d_lis_deemed_eligible.py
+    prs: []
+  state: unreviewed
+  note: The two texts can be read together. Clause (ii) times a determination from an application, and clause (v) lets
+    CMS treat Medicaid beneficiaries as eligible with no application. The 2010 preamble (75 FR 19716-19717) also describes
+    a second deeming for the next calendar year, which would last 12 months. Under "Regulations are law" in CONTRIBUTING.md
+    the regulation binds unless it flatly contradicts the statute. The model applies the July rule from 2006, so for
+    deemings before June 7, 2010 it follows the manual over the regulation then in force.
 - id: us:recovery-rebate-joint-claimable-spouse
   program: recovery-rebate-credit
   years:
