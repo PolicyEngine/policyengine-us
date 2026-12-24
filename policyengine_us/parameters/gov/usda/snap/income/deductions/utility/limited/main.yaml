@@ -476,7 +476,7 @@ NY_NAS:
   2019-10-01: 292
   2020-10-01: 292
   2021-10-01: 311
-  2022-10-01: 336
+  2022-10-01: 366
   2023-10-01: 363
   2024-10-01: 378
   # OTDA GIS 25DC059: the FFY 2026 Level II (limited) allowance for
@@ -819,6 +819,8 @@ metadata:
     href: https://bfa.wv.gov/media/40020/download?inline#page=403
   - title: Wyoming DFS SNAP and POWER Policy Manual, Table I (October 1, 2026 to September 30, 2027)
     href: https://dfs.wyo.gov/about/policy-manuals/snap-and-power-policy-manual/table-i-snap-income-limits
+  - title: New York State Register, December 7, 2022, 18 NYCRR 387.12(f)(3)(v)(b) ($366 for Nassau and Suffolk Counties)
+    href: https://dos.ny.gov/system/files/documents/2022/12/120722.pdf#page=47
   breakdown:
   - snap_utility_region
   uprating: gov.usda.snap.uprating
