@@ -17,14 +17,18 @@ class tax_unit_itemizes(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.irs
-        if set(p.deductions.deductions_if_itemizing) <= set(
-            p.deductions.deductions_if_not_itemizing
-        ):
-            # A reform has removed itemized deductions, so an itemizer would
-            # take nothing that other filers don't also take. There is nothing
-            # to elect, and 26 U.S.C. 63(b) gives everyone the standard
-            # deduction. A reform that keeps one itemized deduction, such as
-            # charitable_deduction, still leaves a choice.
+        itemized = {
+            "itemized_taxable_income_deductions",
+            "total_itemized_taxable_income_deductions",
+            *p.deductions.itemized_deductions,
+        }
+        if itemized.isdisjoint(p.deductions.deductions_if_itemizing):
+            # A reform has removed itemized deductions, so there is nothing to
+            # elect, and 26 U.S.C. 63(b) gives everyone the standard deduction.
+            # A reform that keeps one itemized deduction, such as
+            # charitable_deduction, still leaves a choice. The senior and car
+            # loan interest deductions are not itemized, so a list that keeps
+            # them after they expire leaves none.
             return np.zeros(tax_unit.count, dtype=bool)
         limitation = p.deductions.itemized.limitation
         if "charitable_contributions_ald" in p.ald.deductions:

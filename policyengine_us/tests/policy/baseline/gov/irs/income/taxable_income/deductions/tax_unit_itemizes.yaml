@@ -617,3 +617,17 @@
     # 192_979.25 on the first 640_600 of 707_000, 37% of the other 66_400,
     # 20% of 500_000 of gains, and net investment income tax of 19_000
     income_tax: 336_547.25
+
+- name: A repeal that still lists the expired senior and car loan deductions in 2029 leaves nothing to itemize
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    <<: *itemized_deductions_repealed
+    long_term_capital_gains: 45_000
+    deductible_mortgage_interest: 20_000
+    state_code: IA
+  output:
+    # The federal taxes tie at zero, as in the 2026 case. From 2029 the list for
+    # filers who do not itemize no longer has those two deductions.
+    tax_unit_itemizes: false
+    income_tax: 0
