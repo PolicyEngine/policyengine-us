@@ -31,9 +31,9 @@ class is_head_start_categorically_eligible(Variable):
         family_eligible = (
             add(person.spm_unit, period, list(HEAD_START_ASSISTANCE_AMOUNTS)) > 0
         ) | (add(person.spm_unit, period, list(HEAD_START_REPORTED_ASSISTANCE)) > 0)
-
-        in_kansas = person.household("state_code", period) == StateCode.KS
-        authorized_for_ks_tanf = in_kansas & (
-            person.spm_unit("is_tanf_enrolled", period, options=[ADD]) > 0
+        # A Kansas family stays on TANF when its payment is withheld.
+        family_eligible = family_eligible | any_month(
+            person.spm_unit, period, ["ks_tanf_payment_withheld"]
         )
-        return family_eligible | person_eligible | authorized_for_ks_tanf
+
+        return family_eligible | person_eligible

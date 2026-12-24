@@ -399,3 +399,45 @@
     # $2,000 is above $1,696, so each unit depends on categorical eligibility.
     meets_snap_gross_income_test: [false, false]
     is_snap_eligible: [false, true]
+
+- name: A Kansas TANF family whose $9 payment is withheld stays categorically eligible
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}, pension_income: {2026: 3_600}}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    # KEESM 2510(1): TANF withheld "because the benefit is less than $10" counts.
+    # 309 - 3,600 / 12 = 9.
+    ks_tanf: 0
+    tanf: {2026: 0}
+    is_tanf_non_cash_eligible: false
+    meets_snap_categorical_eligibility: true
+
+- name: A Kansas family that does not take up TANF is not categorically eligible
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}, pension_income: {2026: 3_600}}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        takes_up_tanf_if_eligible: {2026: false}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    meets_snap_categorical_eligibility: false

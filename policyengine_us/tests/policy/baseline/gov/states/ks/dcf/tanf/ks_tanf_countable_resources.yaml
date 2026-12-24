@@ -3,7 +3,8 @@
 # Every family lives in Allen County and has no countable income.
 
 # The SSI parent's $2,900 is excluded, so $0 <= $2,750. The assistance unit is
-# the other parent and the child: the Group I two-person grant is $309.
+# the other parent and the child. The SSI parent lives with them, so the
+# shared-living (Table II) Group I two-person grant is $263.
 - name: SSI parent's own savings are left out
   period: 2024
   input:
@@ -31,7 +32,7 @@
     ks_tanf_countable_resources: {2024-09: 0}
     ks_tanf_resources_eligible: {2024-09: true}
     ks_tanf_eligible: {2024-09: true}
-    ks_tanf: {2024-09: 309}
+    ks_tanf: {2024-09: 263}
 
 # $2,900 > $2,750, so the family gets $0.
 - name: The same savings held by the other parent count
@@ -64,7 +65,7 @@
     ks_tanf: {2024-09: 0}
 
 # The SSI child's $1,000 + $1,000 + $900 = $2,900 is excluded. The parent's
-# $2,750 is at the limit. The parent and the other child get $309.
+# $2,750 is at the limit. The parent and the other child get $263 (Table II).
 - name: SSI child with savings, stocks and bonds is left out
   period: 2024
   input:
@@ -96,7 +97,7 @@
     ks_tanf_countable_resources: {2024-09: 2_750}
     ks_tanf_resources_eligible: {2024-09: true}
     ks_tanf_eligible: {2024-09: true}
-    ks_tanf: {2024-09: 309}
+    ks_tanf: {2024-09: 263}
 
 # $5,650.01 - the SSI parent's $2,900 = $2,750.01 > $2,750, so the family gets $0.
 - name: The other parent's savings a cent over the cap still count
@@ -158,3 +159,24 @@
     ks_tanf_resources_eligible: {2024-09: false}
     ks_tanf_eligible: {2024-09: false}
     ks_tanf: {2024-09: 0}
+
+# In January the child isn't on SSI yet, so their savings count. In December
+# they are left out.
+- name: Savings are left out only from the month SSI starts
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}, bank_account_assets: {2026: 3_100}, ssi: {2026-01: 0, 2026-12: 100}}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_countable_resources: {2026-01: 3_100, 2026-12: 0}
+    ks_tanf_resources_eligible: {2026-01: false, 2026-12: true}

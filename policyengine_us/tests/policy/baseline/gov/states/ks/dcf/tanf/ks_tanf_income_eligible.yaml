@@ -57,3 +57,55 @@
     ks_tanf_maximum_benefit: 454
   output:
     ks_tanf_income_eligible: true
+
+- name: Eight people in shared living pass at $713 and fail at $714
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      c1: {age: {2026: 4}}
+      c2: {age: {2026: 5}}
+      c3: {age: {2026: 6}}
+      c4: {age: {2026: 7}}
+      c5: {age: {2026: 8}}
+      c6: {age: {2026: 9}}
+      c7: {age: {2026: 10}}
+    spm_units:
+      unit:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7]
+    households:
+      home:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7]
+        state_code: {2026: KS}
+        county: {2026: JOHNSON_COUNTY_KS}
+        is_shared_living: {2026: true}
+    axes:
+      - - name: pension_income
+          period: 2026
+          min: 8556
+          max: 8568
+          count: 2
+  output:
+    # 8,556 / 12 = 713 < 714. 8,568 / 12 = 714 is not below 714.
+    ks_tanf_income_eligible: [true, false]
+
+- name: Wages and a pension equal to the standard fail
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}, pension_income: {2026: 3_656.4}, employment_income_before_lsr: {2026: 1_209}}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    # 304.70 + (100.75 - 90) * 0.4 = 309, not below 309. Single precision
+    # stores 308.99997.
+    ks_tanf_income_eligible: false

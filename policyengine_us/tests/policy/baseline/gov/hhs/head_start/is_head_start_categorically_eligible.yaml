@@ -240,23 +240,28 @@
     # confers categorical eligibility
     is_head_start_categorically_eligible: [true, true]
 
-- name: An authorized Kansas TANF family keeps Head Start categorical eligibility
+- name: A Kansas TANF family whose $9 payment is withheld in one month qualifies
   period: 2026
+  absolute_error_margin: 0.001
   input:
     people:
-      adult: {age: {2026: 30}, pension_income: {2026: 3600}}
+      parent: {age: {2026: 30}}
       child: {age: {2026: 4}}
     spm_units:
-      family:
-        members: [adult, child]
-        takes_up_tanf_if_eligible: {2026: true}
-        is_tanf_enrolled: {2026-02: true}
+      unit:
+        members: [parent, child]
+        takes_up_snap_if_eligible: {2026: false}
         snap: {2026: 0}
+        # Eligible only in February: 309 - 300 = 9.
+        ks_tanf_eligible: {2026-01: false, 2026-02: true, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+        ks_tanf_countable_income: {2026-02: 300}
     households:
       home:
-        members: [adult, child]
+        members: [parent, child]
         state_code: {2026: KS}
-        county_str: {2026: ALLEN_COUNTY_KS}
+        county: {2026: ALLEN_COUNTY_KS}
   output:
-    # $309 - ($3,600 / 12) = $9. Authorization continues with $0 paid.
+    # 42 U.S.C. 9840(a)(1)(B)(i): eligible for public assistance.
+    tanf: 0
     is_head_start_categorically_eligible: [true, true]
+    head_start_qualifying_months: [12, 12]

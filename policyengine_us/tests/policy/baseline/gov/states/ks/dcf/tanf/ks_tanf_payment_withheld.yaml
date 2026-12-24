@@ -1,0 +1,80 @@
+# K.A.R. 30-4-140(a)(2): "recipient status shall continue" when a payment is
+# below $10. Allen County parent and child: 309 - 3,600 / 12 = 9.
+
+- name: A $9 grant is withheld
+  period: 2026-02
+  input:
+    people:
+      parent: {age: {2026: 30}, pension_income: {2026: 3_600}}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf: 0
+    ks_tanf_payment_withheld: true
+
+- name: A $10 grant is paid, and income at the standard is ineligible
+  period: 2026-02
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+    axes:
+      - - name: pension_income
+          period: 2026
+          min: 3588
+          max: 3708
+          count: 2
+  output:
+    # 309 - 299 = 10 is paid. 3,708 / 12 = 309 is not below 309.
+    ks_tanf_payment_withheld: [false, false]
+
+- name: A family that does not take up TANF has no payment withheld
+  period: 2026-02
+  input:
+    people:
+      parent: {age: {2026: 30}, pension_income: {2026: 3_600}}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        takes_up_tanf_if_eligible: {2026: false}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_payment_withheld: false
+
+- name: No payment is withheld when TANF is abolished
+  period: 2026-02
+  input:
+    gov.hhs.tanf.abolish_tanf: true
+    people:
+      parent: {age: {2026: 30}, pension_income: {2026: 3_600}}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_payment_withheld: false

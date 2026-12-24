@@ -8,8 +8,10 @@ class ks_tanf(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
+        # PDF pages 29 and 40. K.A.R. 30-4-100 and 30-4-140(a)
         "https://www.sos.ks.gov/publications/KAR/2022/2022_KAR_Volumes_Book_3.pdf#page=29",
-        "https://www.sos.ks.gov/publications/KAR/2022/2022_KAR_Volumes_Book_3.pdf#page=40",
+        "https://content.dcf.ks.gov/ees/keesm/current/keesm7400.htm#7402",
+        "https://content.dcf.ks.gov/ees/keesm/current/keesm1512.htm#1512.5",
         "https://content.dcf.ks.gov/ees/keesm/current/keesm6220.htm",
     )
     defined_for = "ks_tanf_eligible"
@@ -29,26 +31,19 @@ class ks_tanf(Variable):
         # Subtract only assistance-unit members' child support, matching the
         # SSI exclusion applied to countable income (KEESM 4113).
         person = spm_unit.members
-        is_member = person("ks_tanf_is_assistance_unit_member", period.this_year)
+        is_member = person("ks_tanf_is_monthly_assistance_unit_member", period)
         assigned_child_support = spm_unit.sum(
             person("child_support_received", period) * is_member
         )
         benefit_countable_income = countable_income - assigned_child_support
         benefit = max_(maximum_benefit - benefit_countable_income, 0)
-        application_date = spm_unit("ks_tanf_application_date", period)
-        first_day = np.datetime64(period.start.date)
-        last_day = np.datetime64(period.stop.date)
-        is_application_month = (first_day <= application_date) & (
-            application_date <= last_day
-        )
-        days_remaining = (last_day - application_date).astype(int) + 1
-        days_in_month = period.size_in_days
-        days_payable = where(is_application_month, days_remaining, days_in_month)
-        payment = np.floor(benefit * days_payable / days_in_month)
-
-        # Revision 84 extended the ongoing minimum to initial payments.
-        minimum_applies = ~is_application_month | (
-            application_date >= np.datetime64("2017-08-18")
-        )
+        # KEESM 7402 and K.A.R. 30-4-140(a): "All money payments shall be
+        # rounded down to the next lowest dollar." Amounts are single
+        # precision, so first round off the error, which is far below a tenth
+        # of a cent. Rounding to cents would raise a $9.996 deficit to $10.
+        payment = np.floor(np.round(benefit.astype(np.float64), 3))
+        # K.A.R. 30-4-140(a) and KEESM 1512.5: no payment is issued below the
+        # minimum, and the unit stays a recipient (ks_tanf_payment_withheld).
+        # We don't prorate the application month at the moment (KEESM 7401).
         minimum_payment = parameters(period).gov.states.ks.dcf.tanf.minimum_payment
-        return where(minimum_applies & (payment < minimum_payment), 0, payment)
+        return where(payment >= minimum_payment, payment, 0)

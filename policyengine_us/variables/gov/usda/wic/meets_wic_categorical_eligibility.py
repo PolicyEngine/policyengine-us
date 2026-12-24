@@ -16,6 +16,8 @@ class meets_wic_categorical_eligibility(Variable):
             (add(spm_unit, period, ["snap", "tanf"]) > 0)
             | spm_unit("receives_snap", period)
             | spm_unit("receives_tanf", period)
+            # 7 CFR 246.7(d)(2)(vi)(A): certified for TANF, though no cash is paid.
+            | spm_unit("ks_tanf_payment_withheld", period)
         )
         # https://www.law.cornell.edu/uscode/text/42/1786#d_2_A_iii
         receives_medicaid = person("medicaid_enrolled", period)

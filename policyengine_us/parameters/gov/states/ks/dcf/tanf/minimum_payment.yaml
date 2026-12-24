@@ -1,19 +1,21 @@
-description: Kansas issues a Temporary Assistance for Needy Families payment only when the net monthly benefit reaches this amount.
+description: Kansas issues a Temporary Assistance for Needy Families payment only when the monthly grant reaches this amount.
 
 values:
+  # Unverified: no source has been found for the minimum before April 2000, so
+  # none applies.
   0000-01-01: 0
-  # The April 21, 2000 letter describes an existing cash minimum.
-  # May is the first full month after that documented clarification.
-  2000-05-01: 10
+  # Commissioner's Letter 1027 of April 21, 2000 describes a minimum already in
+  # force. When it began isn't confirmed.
+  2000-04-01: 10
 
 metadata:
   unit: currency-USD
   period: month
   label: Kansas TANF minimum monthly payment
   reference:
-    - title: Kansas Economic and Employment Services Manual, Section 1512.5(1)
-      href: https://content.dcf.ks.gov/EES/KEESM/Robo10-26/keesm1512.htm#1512.5
-    - title: Kansas State Commissioner’s Letter 1027, KEESM Section 1512.5
+    - title: K.A.R. 30-4-140(a) - Payment amounts
+      href: https://www.sos.ks.gov/publications/KAR/2022/2022_KAR_Volumes_Book_3.pdf#page=40
+    - title: KEESM 1512.5 - Prohibition of Less Than $10 Payments
+      href: https://content.dcf.ks.gov/ees/keesm/current/keesm1512.htm#1512.5
+    - title: Kansas Commissioner's Letter 1027, KEESM 1512.5
       href: https://content.dcf.ks.gov/ees/keesm/scl_10_500.htm
-    - title: Kansas Economic and Employment Services Manual, Revision 84 Summary of Changes
-      href: https://content.dcf.ks.gov/ees/keesm/soc_rev_84_08-17.html

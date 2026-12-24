@@ -17,4 +17,6 @@ class ks_tanf_income_eligible(Variable):
         # Countable income must be less than the payment standard
         countable_income = spm_unit("ks_tanf_countable_income", period)
         payment_standard = spm_unit("ks_tanf_maximum_benefit", period)
-        return countable_income < payment_standard
+        # Round off single-precision error, which is far below a tenth of a
+        # cent, so income equal to the standard fails.
+        return np.round(countable_income.astype(np.float64), 3) < payment_standard

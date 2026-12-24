@@ -137,3 +137,17 @@
     # All other conditions pass, but the assistance unit is empty (size 0 < 1)
     # because the only member receives SSI, so the unit is ineligible.
     ks_tanf_eligible: false
+
+- name: A unit of one stays eligible until their SSI starts
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2026: KS}
+    is_person_demographic_tanf_eligible: {2026-01: true, 2026-12: true}
+    ssi: {2026-01: 0, 2026-12: 100}
+    ks_tanf_gross_income_eligible: {2026-01: true, 2026-12: true}
+    ks_tanf_income_eligible: {2026-01: true, 2026-12: true}
+    ks_tanf_resources_eligible: {2026-01: true, 2026-12: true}
+  output:
+    # In December nobody is left in the assistance unit.
+    ks_tanf_eligible: {2026-01: true, 2026-12: false}
