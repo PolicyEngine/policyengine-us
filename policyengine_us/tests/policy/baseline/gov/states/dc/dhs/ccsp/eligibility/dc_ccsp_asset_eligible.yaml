@@ -21,3 +21,17 @@
     state_code: DC
   output:
     dc_ccsp_asset_eligible: true
+
+- name: Bank assets and assessed real estate together reach the asset limit.
+  period: 2026-02
+  input:
+    state_code:
+      2026: DC
+    bank_account_assets:
+      2026: 400_000
+    assessed_property_value:
+      2026: 600_000
+  output:
+    # Policy Manual § 2.5: $400,000 + $600,000 = $1,000,000, the inclusive limit.
+    dc_ccsp_assets: 1_000_000
+    dc_ccsp_asset_eligible: true

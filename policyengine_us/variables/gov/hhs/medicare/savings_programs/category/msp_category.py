@@ -17,7 +17,7 @@ class msp_category(Variable):
     definition_period = MONTH
     reference = (
         "https://www.medicare.gov/basics/costs/help/medicare-savings-programs",
-        "https://www.law.cornell.edu/uscode/text/42/1396d#p",
+        "https://uscode.house.gov/us/usc/t42/s1396d/#p",
     )
 
     def formula(person, period, parameters):
