@@ -44,7 +44,7 @@ class mn_k12_education_subtraction(Variable):
         # credit under section 290.0674". The credit takes expenses first. It
         # uses the smaller of the expenses and its phased-out cap divided by
         # its rate, which is the credit itself divided by its rate.
-        credit = tax_unit("mn_k12_education_credit", period)
+        credit = max_(tax_unit("mn_k12_education_credit", period), 0)
         credit_rate = parameters(
             period
         ).gov.states.mn.tax.income.credits.k12_education.expense_rate

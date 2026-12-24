@@ -782,3 +782,52 @@
     # Family 1: 3,000 - 1,500 / 75% = 1,000. Family 2: no credit, so 2,000.
     mn_k12_education_credit: [1_500, 0, 0]
     mn_k12_education_subtraction: [1_000, 2_000, 0]
+
+- name: A negative tax-unit total gives no subtraction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 8
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 60_000
+        k12_tuition_and_fees: -500
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # max(-500, 0) = 0 of expenses, and the credit uses nothing.
+    mn_k12_education_subtraction: 0
+
+- name: A separate filer gets no credit and keeps the whole subtraction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 8
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 60_000
+        filing_status: SEPARATE
+        k12_tuition_and_fees: 1_500
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # The credit is closed to separate filers, so it uses nothing.
+    # min(1,500, 1,625) = 1,500.
+    mn_k12_education_credit: 0
+    mn_k12_education_subtraction: 1_500
