@@ -6,7 +6,7 @@ class is_citizen_or_legal_immigrant(Variable):
     entity = Person
     label = "Is citizen or qualified noncitizen under federal law"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/8/1641"
+    reference = "https://uscode.house.gov/us/usc/t8/s1641/"
 
     def formula(person, period, parameters):
         p = parameters(period).gov.dhs.immigration
