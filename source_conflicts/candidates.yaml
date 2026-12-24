@@ -11167,6 +11167,50 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12129
   state: ruled
   note: The readings give the same amount for a totally unemployed claimant, whose full payments reach the cap within 26 weeks. They differ only when partial earnings reduce the weekly payment below the weekly benefit. MDOL's 2018 guide says "You may be eligible for up to 26 full benefit payments during your Benefit Year", which counts full payments as the statute's dollar cap does, and DOL's Significant Provisions, July 2026, lists 15 to 26 benefit weeks payable for Maine. Under the statute reading the dependents' allowance also continues past 26 paid weeks, since § 1191(6) pays it "for each week of that unemployment".
+- id: us-mi:cdc-2026-income-scale-effective-date
+  program: child-care-assistance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: When did Michigan begin applying the 2026 Child Development and Care income scale to eligibility and family contributions?
+  sources:
+  - kind: manual
+    citation: MDHHS RFT 270, CDC Income Eligibility Scale and Provider Rates, p. 3
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFT/270.pdf#page=3
+  - kind: instructions
+    citation: MDHHS RFB 2026-009, CDC Income Eligibility Scale Update, p. 1
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFB/2026-009.pdf#page=1
+  - kind: instructions
+    citation: MDHHS RFB 2026-005, CDC Income Eligibility Scale and Provider Rates, p. 1
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFB/2026-005.pdf#page=1
+  - kind: instructions
+    citation: MiLEAP CDC Income Eligibility Scale and Family Contribution chart, August 2026, p. 1
+    url: https://www.michigan.gov/mileap/-/media/Project/Websites/mileap/Documents/Early-Childhood-Education/Child-Development-and-Care/2024-docs/parent-files/CDC-Income-Eligibility-Scale-and-Family-Contribution-FCADA.pdf?hash=219BCCED3F0B90BF9722BCE4C72382D0&rev=1b4f6408d63b4272872f054c653cd711#page=1
+  readings:
+    bulletin: Apply the new scale on October 1, 2026, the effective date of the bulletin announcing the update.
+    table: Apply the new scale from January 13, 2026, the date printed above the table.
+    bridges: Apply the new scale when Bridges adopted the amounts in August 2026. The bulletin supplies no day and the August parent chart already lists the new amounts.
+  example: A size-two September applicant with $3,606 in monthly countable income is over the model's $3,526 entry limit. Under the earlier scale transition, $3,606 is the entry limit and the same household qualifies at that limit.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/entry_limit.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/exit_limit.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_1.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_2.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_3.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_4.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_5.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_6.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_7.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_8.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_9.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_10.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11465
+  state: open
+  note: The model follows the bulletin's effective date, October 1, 2026. The bulletin also says "Bridges was updated in August 2026 with the new amounts" and gives no day. The date the new limits governed eligibility determinations is unresolved. An earlier bulletin, RFB 2026-005, issued March 31, 2026, reads "Effective eligibility date updated to 10/21/2025 for current income levels."
 - id: us-mi:claim-of-right-credit-amount-and-threshold
   program: income-tax
   years:
@@ -12917,6 +12961,72 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12109
   state: ruled
+- id: us-mo:ui-later-benefit-year-wage-test
+  program: unemployment-insurance
+  years:
+    from: 2023
+    type: calendar
+  question: For a later Missouri unemployment benefit year, does pay from work that no unemployment insurance law covers count toward the ten times multiple, and is insured pay of exactly five times the weekly benefit amount enough?
+  sources:
+  - kind: statute
+    citation: RSMo § 288.060.4 (2011 text)
+    url: https://revisor.mo.gov/main/OneSection.aspx?bid=33834&section=288.060
+  - kind: statute
+    citation: RSMo § 288.034.9(1)
+    url: https://revisor.mo.gov/main/OneSection.aspx?section=288.034
+  - kind: guidance
+    citation: Missouri Division of Employment Security FAQ, "How is eligibility determined?" (undated, read December 23, 2026)
+    url: https://labor.mo.gov/faqs/knowledge-base/how-eligibility-determined-0
+  readings:
+    statute: Yes to both. The claimant must have "subsequently earned either wages for insured work in an amount equal to at least five times his or her current weekly benefit amount or wages in an amount equal to at least ten times his or her current weekly benefit amount." The second amount is of "wages", without "for insured work".
+    other: No to both. The FAQ says "you cannot requalify to be paid on the new claim unless you have worked and earned wages in insured work", and that the wages must be "More than 5 times your current weekly benefit amount for wages earned in Missouri or 10 times your current weekly benefit amount for wages earned out of the State of Missouri." So work that only another state's law covers can count toward the ten times under the FAQ too.
+  example: 'A worker files a claim that sets up a benefit year on Monday, March 24, 2025 and files again on Monday, March 30, 2026. The base period of the new claim is October 2024 to September 2025. In it the worker was paid $3,000 in October to December 2024 and $1,500 in January 2025, all for insured Missouri work done in those months. The new weekly benefit amount is 4% × $2,250 = $90. The worker''s only pay after March 24, 2025 is $900, earned and paid in November 2025 for work in Missouri for a church. RSMo § 288.034.9(1) leaves that job out of covered employment, the church did not elect coverage, and no other state''s unemployment insurance law covers the job. The worker is then out of work for 10 weeks with no earnings. Under the statute $900 is 10 × $90, so the claim pays 9 × $90 = $810 after the unpaid waiting week. Under the FAQ the worker has earned nothing in insured work since the earlier claim and gets $0. If the $900 were instead $450 of insured Missouri pay, the statute''s "at least" would pay $810 and the FAQ''s "More than" $0.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mo/dolir/unemployment_insurance/mo_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/mo/dolir/unemployment_insurance/mo_ui.py
+    - policyengine_us/parameters/gov/states/mo/dolir/unemployment_insurance/eligibility/requalifying_insured_wba_multiple.yaml
+    - policyengine_us/parameters/gov/states/mo/dolir/unemployment_insurance/eligibility/requalifying_any_work_wba_multiple.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12915
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. Table 3-4 of the U.S. Department of Labor's 2021 comparison of state laws (https://oui.doleta.gov/unemploy/pdf/uilawcompar/2021/monetary.pdf#page=8) agrees with it, listing "5 x WBA; 10 x WBA in non-covered work". Cases 2 and 8 of mo_ui_meets_requalifying_test.yaml pin the statute reading.
+- id: us-mo:ui-insured-work-other-states
+  program: unemployment-insurance
+  years:
+    from: 2023
+    type: calendar
+  question: Is work that only another state's unemployment insurance law covers "insured work" in Missouri's wage test for a later benefit year, so that five times the weekly benefit amount is enough instead of ten?
+  sources:
+  - kind: statute
+    citation: RSMo § 288.060.4 (2011 text)
+    url: https://revisor.mo.gov/main/OneSection.aspx?bid=33834&section=288.060
+  - kind: statute
+    citation: RSMo § 288.030.1(21)
+    url: https://revisor.mo.gov/main/OneSection.aspx?section=288.030
+  - kind: statute
+    citation: RSMo § 288.034.2
+    url: https://revisor.mo.gov/main/OneSection.aspx?section=288.034
+  - kind: statute
+    citation: RSMo § 288.050.1 and .2
+    url: https://revisor.mo.gov/main/OneSection.aspx?section=288.050
+  - kind: guidance
+    citation: Missouri Division of Employment Security, Unemployment Terminology, Insured Work (undated, read December 23, 2026)
+    url: https://labor.mo.gov/des/unemployed-workers/terminology
+  readings:
+    statute: No. Five times is for "wages for insured work", which § 288.030.1(21) defines as "employment in the service of an employer". Section 288.034.2 says which work done partly or wholly outside Missouri is employment. The rules on quitting and misconduct (§ 288.050.1 and .2) say "work insured pursuant to the unemployment compensation laws of any state" when they mean other states' work, and § 288.060.4 does not. The pay still counts as "wages" toward ten times.
+    other: Yes. The glossary defines insured work as "Services performed in the employ of an employer liable under any state unemployment compensation law."
+  example: 'A worker files a claim that sets up a benefit year on Monday, March 24, 2025 and files again on Monday, March 30, 2026. The new claim is based on Missouri wages alone. Its base period is October 2024 to September 2025, in which the worker was paid $3,000 in October to December 2024 and $1,500 in January 2025, all for insured Missouri work done in those months. The new weekly benefit amount is 4% × $2,250 = $90. The worker''s only pay after March 24, 2025 is $450, earned and paid in November 2025 for work done wholly in Kansas for a Kansas employer and covered only by Kansas''s unemployment insurance law. The worker is then out of work for 10 weeks with no earnings. Under the statute the worker needs 10 × $90 = $900 and gets $0. Under the glossary $450 is 5 × $90 of insured pay, and the claim pays 9 × $90 = $810 after the unpaid waiting week.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mo/dolir/unemployment_insurance/mo_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/mo/dolir/unemployment_insurance/mo_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12915
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The Division's own FAQ (https://labor.mo.gov/faqs/knowledge-base/how-eligibility-determined-0) also asks for ten times for "wages earned out of the State of Missouri". The model tests the pay entered, and mo_ui tells users to put this pay in the any-work input. On a combined-wage claim, mo_ui tells users to count the other states' wages as insured, which is the model's reading of 20 C.F.R. § 616.8(a). RSMo § 288.340.6(1)(a) lets the Division agree with another state's agency to treat its wages as insured work; no agreement that covers this test was found. Case 11 of mo_ui_meets_requalifying_test.yaml pins the statute reading.
 - id: us-ms:salt-cap-state-income-tax
   program: income-tax
   years:
@@ -28228,6 +28338,76 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11740
   state: ruled
   note: Statute-first rule applies. The screen consumes the caller-supplied first-period snapshot under 42 U.S.C. section 1396r-5(c)(1)(A) without reconstructing daily intra-month balance changes.
+- id: us-oh:ui-requalifying-pay-without-work
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Do weeks and pay for which a claimant did no work, such as separation pay, pay in lieu of notice, vacation or holiday pay, or back pay after a dismissal, count toward the six weeks of employment and the three times the earlier average weekly wage that Ohio requires before a later benefit year can start?
+  sources:
+  - kind: statute
+    citation: Ohio Revised Code 4141.01(R)(1), last sentence
+    url: https://codes.ohio.gov/ohio-revised-code/section-4141.01
+  - kind: statute
+    citation: Ohio Revised Code 4141.31(A), last sentence
+    url: https://codes.ohio.gov/ohio-revised-code/section-4141.31
+  - kind: policy
+    citation: ODJFS, Valid Applications, effective June 16, 2026, PDF page 2
+    url: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/OUIO/Valid_Applications.pdf#page=2
+  - kind: guidance
+    citation: Ohio Unemployment Compensation Review Commission, abstract of the law, updated December 19, 2025, PDF pages 12 and 14
+    url: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/ouio/pdf/Abstract-Updated-12-19-25.pdf#page=12
+  - kind: statute
+    citation: Ohio Revised Code 4141.01(R)(1) and 4141.46, as the Ohio Court of Appeals, Seventh District, read them in 2007-Ohio-4986, paragraphs 32, 35 and 41
+    url: https://www.supremecourt.ohio.gov/rod/docs/pdf/7/2007/2007-Ohio-4986.pdf#page=1
+  readings:
+    statute: 'No. "For purposes of determining whether an individual has had sufficient employment since the beginning of the individual''s previous benefit year to file a valid application, ''employment'' means the performance of services for which remuneration is payable" (4141.01(R)(1)). ODJFS agrees: "Only wages from actual work performed may be used to meet this requirement". The abstract says that severance, vacation and back pay may not be used.'
+    other: 'Yes. 4141.31(A) says that pay in lieu of notice, separation pay, and vacation and holiday pay, when allocated to weeks, "shall be deemed to be remuneration for the purposes of establishing a qualifying week and a benefit year under divisions (O)(1) and (R) of section 4141.01". In 2007-Ohio-4986 a dismissed worker had won reinstatement but had not gone back to work or been paid. The court knew of the sentence in (R)(1) and still found him employed, because he should never have been dismissed, employer contributions would be due on the back pay and 4141.46 asks for a liberal reading.'
+  example: 'A claimant works for one employer covered by Ohio''s law at $800 a week for the 24 weeks from Sunday, October 6, 2024 to Saturday, March 22, 2025, is paid each week, and is then laid off. An Ohio benefit year begins Sunday, March 23, 2025, with an average weekly wage of $800. At the layoff the employer pays $6,400 in separation pay and allocates $800 of it to each of the 8 weeks from March 23 to May 17, 2025. After the layoff the claimant does no work and gets no other pay, and files again on Sunday, March 22, 2026. The base period, October 2024 to September 2025, holds 24 + 8 = 32 qualifying weeks and $25,600, an average of $800, on either reading. The test asks for 6 weeks and 3 × $800 = $2,400 since March 23, 2025. The claimant is then out of work for ten weeks with no earnings. If only work counts, there are 0 weeks and $0, the application is not valid and the claimant gets nothing. If the separation pay counts, there are 8 weeks and $6,400, and after the waiting week the claimant gets 9 × $400 = $3,600.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/oh/odjfs/unemployment_insurance/oh_ui.py
+    - policyengine_us/variables/gov/states/oh/odjfs/unemployment_insurance/oh_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12910
+  state: unreviewed
+  note: 'Two sentences of the statute and an appeals court pull apart, so this needs a review. The model follows the definition in (R)(1), which was written for this test. The two sentences can be read together: 4141.31(A) makes the money remuneration, and does not say that a week without services is employment. That is PolicyEngine''s reading, and 4141.31(A) does name division (R). The reasoning in 2007-Ohio-4986 is about base-period weeks, though its result also let the worker past the later-year test. In No. 79424 (2001) the Eighth District read the statute to require both service and remuneration, for a worker who had been kept on the payroll after his dismissal and then given severance pay. The abstract itself says, on PDF page 14, that notice, separation and vacation pay are remuneration for establishing a benefit year. If the text is a true tie, the agency''s reading gives the same answer as the model. The model takes the weeks and pay as inputs, so oh_ui applies this reading by telling users what to enter. Case 20 of oh_ui_meets_requalifying_test.yaml is this example.'
+- id: us-oh:ui-requalifying-work-window
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does work done during the earlier benefit year count toward the six weeks and the three times the earlier average weekly wage that Ohio requires before a later benefit year can start, or only work done after the earlier year ended?
+  sources:
+  - kind: statute
+    citation: Ohio Revised Code 4141.01(R)(1)
+    url: https://codes.ohio.gov/ohio-revised-code/section-4141.01
+  - kind: guidance
+    citation: ODJFS, Worker's Guide to Unemployment Insurance, JFS 55213 (Rev. 12/2019), PDF page 19, copy on Delaware County's site
+    url: https://economicdevelopment.co.delaware.oh.us/wp-content/uploads/sites/28/2020/03/JFS-55213-Workers-guide-to-unemployment-insurance.pdf#page=19
+  - kind: policy
+    citation: ODJFS, Valid Applications, effective June 16, 2026, PDF page 2
+    url: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/OUIO/Valid_Applications.pdf#page=2
+  - kind: guidance
+    citation: Ohio Unemployment Compensation Review Commission, abstract of the law, updated December 19, 2025, PDF page 12
+    url: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/ouio/pdf/Abstract-Updated-12-19-25.pdf#page=12
+  - kind: guidance
+    citation: US DOL, Comparison of State Unemployment Insurance Laws 2021, Table 3-4, Ohio, PDF page 70
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2021/complete.pdf#page=70
+  readings:
+    statute: 'It counts. The work and pay are measured "since the beginning of the individual''s previous benefit year". The abstract uses the same words, and the federal table lists Ohio under "Subsequent to Beginning of Preceding Benefit Year".'
+    other: 'It does not count, as the words of the worker''s guide read: "you must have worked and earned wages since the last claim expired. You are required to have worked at least six weeks in covered employment between the two claims." ODJFS''s 2026 policy describes "Other employment required between successive benefit years", which can be read either way.'
+  example: 'All work is for employers covered by Ohio''s law, and is paid in the week it is done. A claimant works 24 weeks at $800 from Sunday, October 6, 2024 to Saturday, March 22, 2025. An Ohio benefit year runs from Sunday, March 23, 2025 to Saturday, March 21, 2026, with an average weekly wage of $800. After March 22, 2025, the claimant works only 10 more weeks, at $800, from July 6 to September 13, 2025. A new application is filed on Sunday, March 22, 2026. The base period, October 2024 to September 2025, holds 34 qualifying weeks and $27,200, an average of $800. The test asks for 6 weeks and 3 × $800 = $2,400. The claimant is then out of work for ten weeks with no earnings. Under the statute there are 10 weeks and $8,000 since March 23, 2025, and after the waiting week the claimant gets 9 × $400 = $3,600. Under the guide''s words there is no work since the earlier claim expired, and the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/oh/odjfs/unemployment_insurance/oh_ui.py
+    - policyengine_us/variables/gov/states/oh/odjfs/unemployment_insurance/oh_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12910
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The guide is a December 2019 edition; no newer print was found. The model takes the weeks and pay as inputs, so oh_ui applies this reading by telling users to count from the Sunday that began the earlier year. Case 19 of oh_ui_meets_requalifying_test.yaml is this example.
 - id: us-ga:medicaid-ltss-interest-dividend-above-federal-cap
   program: medicaid-ltss
   years:
@@ -29272,6 +29452,32 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11754
   state: ruled
   note: Federal statutory NESE factor (0.9235 under 42 U.S.C. sections 1382a(a)(1)(B) and 411(a)(11)) governs unconditionally over TennCare ABD Earned Income Manual (p. 6) line-3 fallback and SSA POMS SI 00820.210(A)(3)'s tax-payment condition.
+- id: us-tn:ui-requalifying-base-period-condition
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Must a Tennessee claimant with an earlier benefit year have been paid five times that year's weekly benefit amount since it began when none of the new claim's base-period wages were paid before it began?
+  sources:
+  - kind: statute
+    citation: Tenn. Code Ann. § 50-7-302(b)(1) (2026 code bill, volume 2, page 36)
+    url: https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume2_2026.pdf#page=36
+  - kind: guidance
+    citation: Tennessee Department of Labor and Workforce Development, Guide for Receiving Unemployment Insurance Benefits, "RE-EARNINGS REQUIREMENT", PDF page 6 (older copy on another site; its poster page is marked REV. 3/17)
+    url: https://assets-global.website-files.com/5e397b924bc97216345bb768/6373ef42294b99c72aeb3b30_Tennessee%20State%20Unemployment%20Notices.pdf#page=6
+  readings:
+    statute: No. The rule starts with a condition, "If the qualifying base period wages of the claimant's current benefit year include wages paid prior to the establishment of a previous benefit year". Only then is the claimant ineligible "unless the claimant has been paid wages for insured work performed after the establishment of the previous benefit year equal to at least five (5) times the claimant's weekly benefit amount in the claimant's preceding benefit year".
+    other: 'Yes. The guide applies the test whenever an earlier benefit year has ended or its benefits ran out, and leaves the condition out: "This means you must have worked and earned five times your weekly benefit amount in covered employment since you filed your last initial claim to be monetarily eligible for a new claim."'
+  example: 'An earlier benefit year began Sunday, January 5, 2025, at the $325 maximum weekly benefit, on $30,000 of wages paid in October 2023 to September 2024. All work named here is covered Tennessee work, and there is no other pay after December 31, 2024. On January 10, 2025 an employer pays the claimant $1,200 for work done in December 2024. The claimant is then paid $400 for work done in each of April to June, July to September and October to December 2025, in the quarter it is done. A new benefit year begins Sunday, April 5, 2026. Its base period, January to December 2025, holds $2,400, all paid after January 5. The two highest quarters average ($1,200 + $400) / 2 = $800, for a $55 weekly benefit; $2,400 is at least 40 × $55 = $2,200, and $1,200 outside the high quarter is at least 6 × $55 = $330. The claimant is out of work for 10 weeks with no earnings. Pay for work since January 5, 2025 is $1,200, below 5 × $325 = $1,625. The statute sets no test, so the claimant gets 10 × $55 = $550, below the $660 maximum. On the guide''s wording the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/tn/dlwd/unemployment_insurance/tn_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/tn/dlwd/unemployment_insurance/tn_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12914
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model has no input for wages paid before the earlier year began. It follows the statute when users leave both prior-year inputs false in this case, as tn_ui tells them to; a claimant marked with the earlier year anyway is tested. The two readings differ only if at least $575.01 of the base-period wages were paid after the earlier year began for work that does not count toward the test, such as work done before it; base-period wages must reach at least $2,200, and the test never asks for more than $1,625. The agency's current pages could not be opened. Cases 8 and 9 of tn_ui_meets_requalifying_test.yaml are this example, entered as tn_ui says and marked by mistake.
 - id: us:medicaid-ltss-historical-csra-cpi-u-vs-cms-cib
   program: medicaid-ltss
   years:
@@ -30574,6 +30780,130 @@ candidates:
       - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
   note: Federal statute-first rule applies. PolicyEngine US sets South Carolina's state minimum CSRA standard to $66,480 under 42 U.S.C. section 1396r-5(f)(2)(A)(i) while preserving the statutory 50%-of-snapshot share up to the $162,660 federal maximum under section 1396r-5(f)(2)(A)(ii) and (g).
+- id: us-sc:ui-requalifying-single-employer
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Must one employer have paid the whole eight times the earlier weekly benefit amount that South Carolina requires before it pays benefits in a later benefit year, or can pay from several employers be added up?
+  sources:
+  - kind: statute
+    citation: S.C. Code § 41-35-50
+    url: https://www.scstatehouse.gov/code/t41c035.php
+  - kind: regulation
+    citation: S.C. Code Regs. 47-35(B), PDF page 20
+    url: https://www.scstatehouse.gov/coderegs/Chapter%2047.pdf#page=20
+  - kind: guidance
+    citation: South Carolina DEW Claimant Handbook (as of September 3, 2025), page 7
+    url: https://dew.sc.gov/sites/dew/files/Documents/ClaimantHandbook_Asof9.3.2025.pdf#page=7
+  - kind: guidance
+    citation: South Carolina DEW Claimant Handbook (as of September 3, 2025), "Double Dipping" entry, page 25
+    url: https://dew.sc.gov/sites/dew/files/Documents/ClaimantHandbook_Asof9.3.2025.pdf#page=25
+  readings:
+    statute: 'One employer. The claimant must have "earned wages in the employ of a single employer in an amount equal to not less than eight times the weekly benefit amount established for the individual in the preceding benefit year". The regulation speaks of eight times the amount "from a state covered employer", and page 25 of the handbook repeats the statute''s rule.'
+    other: 'Several employers, if page 7 of the handbook is read as the whole rule: "in order to qualify for a second benefit year, you must earn at least eight (8) times your weekly benefit amount after the effective date of the first claim." It gives no employer condition.'
+  example: 'All work is covered South Carolina work, paid in the month it is done. A claimant was paid South Carolina benefits of $350 a week in a benefit year that began Sunday, June 1, 2025, and files again effective Sunday, June 7, 2026. The claimant was paid $6,500 in January to March 2025 and $4,500 in April and May 2025. In September to November 2025, three employers paid $2,000, $2,000 and $1,500. The claimant did no other work from January 2025 on. The new base period, January to December 2025, holds $16,500 with a $6,500 high quarter, for a $250 weekly amount and a $5,000 maximum. The test asks for 8 × $350 = $2,800. The claimant is then out of work for 11 weeks with no earnings. Under the statute the largest single total is $2,000, and the claimant gets nothing. On the words of page 7 all $5,500 counts, and the claimant gets 10 × $250 = $2,500.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/sc/dew/unemployment_insurance/sc_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/sc/dew/unemployment_insurance/sc_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12918
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The U.S. Department of Labor's 2023 comparison of state laws (Table 3-4) agrees, "must be with a single employer". The model takes one dollar figure, so sc_ui and sc_ui_meets_requalifying_test apply this reading by telling users to enter only the largest single employer's pay. Case 4 of sc_ui_meets_requalifying_test.yaml tests this example (person1).
+- id: us-sc:ui-requalifying-new-employer
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Must the employer that paid eight times the earlier weekly benefit amount, which South Carolina requires before it pays benefits in a later benefit year, be a new one?
+  sources:
+  - kind: statute
+    citation: S.C. Code § 41-35-50
+    url: https://www.scstatehouse.gov/code/t41c035.php
+  - kind: regulation
+    citation: S.C. Code Regs. 47-35(B), PDF page 20
+    url: https://www.scstatehouse.gov/coderegs/Chapter%2047.pdf#page=20
+  - kind: guidance
+    citation: South Carolina DEW, Applying for Benefits (web page, undated, read December 23, 2026)
+    url: https://dew.sc.gov/node/183
+  - kind: guidance
+    citation: South Carolina DEW, Glossary, "Benefit year ending date" and "Double Dipping" entries (web page, undated, read December 23, 2026)
+    url: https://dew.sc.gov/about-us/glossary
+  readings:
+    statute: 'No. The pay must come from "a single employer", and the section does not ask for a new one. The regulation says "a state covered employer", and the glossary''s "Double Dipping" entry repeats the statute''s rule.'
+    other: 'Yes. The web page and the glossary''s entry on the benefit year ending date say: "You must earn at least eight (8) times your weekly benefit amount, from a new employer who pays into the UI Trust Fund."'
+  example: 'All work is covered South Carolina work, paid in the month it is done. One employer paid a claimant $6,500 in January to March 2025 and $4,500 in April and May 2025, then laid the claimant off. A benefit year that paid South Carolina benefits of $350 a week began Sunday, June 1, 2025. The same employer took the claimant back and paid $5,500 in September to November 2025. The claimant did no other work from January 2025 on and files again effective Sunday, June 7, 2026. The new base period, January to December 2025, holds $16,500 with a $6,500 high quarter, for a $250 weekly amount and a $5,000 maximum. The test asks for 8 × $350 = $2,800. The claimant is then out of work for 11 weeks with no earnings. Under the statute $5,500 counts, and the claimant gets 10 × $250 = $2,500. On the web page''s words no new employer paid anything, and the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/sc/dew/unemployment_insurance/sc_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/sc/dew/unemployment_insurance/sc_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12918
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model has no input for who the employer was; sc_ui tells users that the employer from before the earlier year counts. Case 4 of sc_ui_meets_requalifying_test.yaml tests this example (person2).
+- id: us-sc:ui-requalifying-paid-year
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does South Carolina's test of eight times the earlier weekly benefit amount apply to a claimant whose only earlier benefit year paid nothing?
+  sources:
+  - kind: statute
+    citation: S.C. Code § 41-35-50
+    url: https://www.scstatehouse.gov/code/t41c035.php
+  - kind: guidance
+    citation: South Carolina DEW Claimant Handbook (as of September 3, 2025), page 7
+    url: https://dew.sc.gov/sites/dew/files/Documents/ClaimantHandbook_Asof9.3.2025.pdf#page=7
+  - kind: guidance
+    citation: South Carolina DEW Claimant Handbook (as of September 3, 2025), "Double Dipping" entry, page 25
+    url: https://dew.sc.gov/sites/dew/files/Documents/ClaimantHandbook_Asof9.3.2025.pdf#page=25
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-4 (PDF pages 70-71), South Carolina row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/complete.pdf#page=71
+  readings:
+    statute: 'No. The pay must follow the start of "the next preceding benefit year during which he received benefits". Page 25 of the handbook has the same condition: "If a claimant receives UI benefits in a benefit year".'
+    other: 'Yes, if page 7 of the handbook is read as the whole rule: "in order to qualify for a second benefit year, you must earn at least eight (8) times your weekly benefit amount after the effective date of the first claim." It does not say that the first claim must have paid. The federal table doesn''t show that condition either.'
+  example: 'All work is covered South Carolina work, paid in the month it is done. A claimant set up a first South Carolina benefit year on Sunday, June 1, 2025, with a $350 weekly amount, and was paid no benefits in it. The claimant files again effective Sunday, June 7, 2026. The claimant was paid $5,200 in January to March 2025 and $3,600 in April and May 2025, then $2,400 by one employer in September to November 2025, and did no other work from January 2025 on. The new base period, January to December 2025, holds $11,200 with a $5,200 high quarter, for a $200 weekly amount and a $3,733 maximum. The claimant is then out of work for 11 weeks with no earnings. Under the statute there is no test, and the claimant gets 10 × $200 = $2,000. On the words of page 7 the claimant needs 8 × $350 = $2,800, has $2,400, and gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/sc/dew/unemployment_insurance/sc_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12918
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The regulation on this section (S.C. Code Regs. 47-35(B)) and the agency's web pages speak of a claimant who has exhausted benefits; the statute asks only whether benefits were received, so the model tests a claimant paid for even one week. The model reads unemployment_insurance_received_in_prior_benefit_year and not unemployment_insurance_has_prior_benefit_year. Case 7 of sc_ui_meets_requalifying_test.yaml tests this example.
+- id: us-sc:ui-requalifying-work-after-filing
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: If a claimant files for a later South Carolina benefit year before earning eight times the earlier weekly benefit amount from one employer, does work done after filing make that claim payable?
+  sources:
+  - kind: statute
+    citation: S.C. Code §§ 41-35-50 and 41-35-390(3)
+    url: https://www.scstatehouse.gov/code/t41c035.php
+  - kind: regulation
+    citation: S.C. Code Regs. 47-35(B), PDF page 20
+    url: https://www.scstatehouse.gov/coderegs/Chapter%2047.pdf#page=20
+  - kind: guidance
+    citation: South Carolina DEW, Applying for Benefits (web page, undated, read December 23, 2026)
+    url: https://dew.sc.gov/node/183
+  readings:
+    statute: The section bars benefits "in a benefit year unless" the wages have been earned, and gives a first day but no last one. Section 41-35-390(3) speaks of a person who, "having established a new benefit year", is kept from benefits by § 41-35-50, so a claim can already be running while the bar applies.
+    regulation: 'Yes. The regulation covers a claimant who "is ineligible for benefits under Section 41–35–50 and subsequently earns wages in employment". Once that claimant "earns as much as eight times his weekly benefit amount from a state covered employer, his claim will be paid".'
+    other: 'No, if the web page is read as the rule: "you must re-apply for benefits, but only after you meet the above requirements and after your benefit year has ended." The eight times the weekly amount is one of those requirements. The page may only be advice on when to file.'
+  example: 'All work is covered South Carolina work, paid in the week it is done. A claimant was paid South Carolina benefits of $200 a week in a benefit year that began Sunday, June 1, 2025, and files again effective Sunday, June 7, 2026. The claimant was paid $5,200 in January to March 2025 and $3,600 in April and May 2025, then $1,500 by one employer in October to December 2025. The new base period, January to December 2025, holds $10,300 with a $5,200 high quarter, for a $200 weekly amount and a $3,433 maximum. The test asks for 8 × $200 = $1,600. The same employer pays the claimant $100 more in the week of June 14, 2026. The claimant did no other work from January 2025 on, is out of work with no earnings for the 6 weeks from June 21, 2026, and does not file again. Under the regulation the claim becomes payable, and the claimant gets 5 × $200 = $1,000 after the waiting week. On the web page''s words the claim was filed too early, and the claimant gets nothing without applying again.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/sc/dew/unemployment_insurance/sc_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12918
+  state: unreviewed
+  note: The regulation fills in the end date that the statute leaves out, and the model follows it. sc_ui tells users to include pay earned after filing and to count in weeks_unemployed only the weeks after the test is met. That second step is the model's choice, because the regulation does not say which weeks are paid. Case 13 of sc_ui_meets_requalifying_test.yaml tests this example.
 - id: us-nv:medicaid-ltss-preapplication-csra-timing
   program: medicaid-ltss
   years:
@@ -34176,6 +34506,34 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. PolicyEngine applies no net test while Mississippi had BBCE."
+- id: us-ms:alimony-post-2018-divorces
+  program: income-tax
+  years:
+    from: 2019
+    type: tax
+  question: Does Mississippi tax and deduct alimony paid under a divorce or separation agreement made after December 31, 2018?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. section 27-7-15(2)(e), as reprinted in 2026 House Bill 489 (PDF page 4)
+    url: https://billstatus.ls.state.ms.us/documents/2026/pdf/HB/0400-0499/HB0489PS.pdf#page=4
+  - kind: statute
+    citation: Miss. Code Ann. section 27-7-18(1), as reprinted in 2024 Senate Bill 2324 (PDF page 3)
+    url: https://billstatus.ls.state.ms.us/documents/2024/pdf/SB/2300-2399/SB2324IN.pdf#page=3
+  - kind: instructions
+    citation: 2025 Form 80-100 instructions, lines 45 and 53 (PDF pages 11 and 12)
+    url: https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf#page=11
+  readings:
+    statute: Section 27-7-15(2)(e) says "The federal rules, regulations and revenue procedures in determining the deductibility and taxability of alimony payments shall be followed in this state." Section 27-7-18(1) lets the payer deduct what is includible in the recipient's income. Read with current federal law, both leave out agreements made after 2018. Neither gives a date for the federal rules, so a reader could argue that they mean the rules in force when Mississippi enacted them, which taxed the recipient and let the payer deduct.
+    other: Line 45 says alimony is "no longer included in taxable income for any divorce or separation agreements executed or modified after December 31, 2018", and line 53 says it is "no longer deductible" for the same agreements.
+  example: A 2025 single filer with $50,000 of wages who receives $12,000 of alimony under a 2020 divorce has $50,000 of Mississippi adjusted gross income under current federal rules, or $62,000 under the rules before 2019.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ms/tax/income/income_sources.yaml
+    - policyengine_us/parameters/gov/states/ms/tax/income/adjustments/adjustments.yaml
+    prs: []
+  state: unreviewed
+  note: PE-US reads the statute with current federal law, as the instructions do. It uses the year of the divorce, so it does not model an older agreement that was changed after 2018.
 - id: us-nd:snap-bbce-net-income-test
   program: snap
   years:
@@ -34237,6 +34595,35 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12662
   state: open
   note: The model keeps the $20,000 cap for people under 55, as on main, pending the Department's current instructions and the year the amended age range applies.
+- id: us-co:ui-requalifying-covered-work
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Must the $2,000 that Colorado requires before it pays benefits in a later benefit year be earned in covered work, or does any job for a covered employer count?
+  sources:
+  - kind: statute
+    citation: C.R.S. § 8-73-107(2), Colorado Revised Statutes 2026, title 8, PDF page 1334
+    url: https://olls.info/crs/crs2026-title-08.pdf#page=1334
+  - kind: statute
+    citation: C.R.S. §§ 8-70-103(11) and (16), 8-70-131 and 8-73-107(1)(e), Colorado Revised Statutes 2026, title 8
+    url: https://olls.info/crs/crs2026-title-08.htm
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2021, Table 3-4 (printed page 3-8), Colorado row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2021/monetary.pdf
+  readings:
+    statute: 'Covered work. Section 8-73-107(2) asks a claimant to have "worked for an employer as defined in section 8-70-113" and to have earned $2,000 "as remuneration for such employment". Section 8-70-103(11) defines employment "exclusive of the exceptions set forth in sections 8-70-126 to 8-70-140.7", and § 8-70-103(16) says that "''Insured work'' means employment for employers". The definitions apply "unless the context otherwise requires".'
+    other: 'Any job for a covered employer. Section 8-73-107(2) says neither "insured work" nor "wages", while § 8-73-107(1)(e) says both. The federal table lists $2,000 for Colorado and leaves its "Wages Must Be in Insured Work" column blank. Read literally, a blank column drops the covered employer too, which the statute does require.'
+  example: 'A claimant paid in a benefit year that began on February 9, 2025 files again in February 2026. Base-period wages are $13,000 in the last quarter of 2024 and $5,000 in January and early February 2025, all from covered work done and paid before that year began. The new weekly benefit amount is 60% × $18,000 / 26 = $415, and $18,000 meets both $2,500 and 40 × $415 = $16,600. Since that year began the claimant has earned $2,000, all in July to September 2025 and paid in those months, from a job at the college the claimant attends, which § 8-70-131 leaves out of employment. The college is a covered employer. The claimant has done no other work since. The claimant is then out of work for 10 weeks in 2026, with no earnings. Under the first reading the claimant has $0 toward the $2,000 and gets nothing. Under the second, the 10 weeks pay 10 × $415 = $4,150, below the $18,000 / 3 = $6,000 maximum.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/co/cdle/unemployment_insurance/co_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/co/cdle/unemployment_insurance/co_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12917
+  state: unreviewed
+  note: Subsection (2) does not settle the question in express words. The model tests the insured-wages input, and co_ui tells users to leave out pay for work that the statute excludes from employment and calls that the model's choice. The federal table is from 2021; the 2026 edition was not read. No Colorado agency text on this point was read.
 - id: us-ny:tanf-need-rounding-current-cases
   program: tanf
   years:
@@ -34531,6 +34918,67 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10943
   state: ruled
   note: "PolicyEngine follows the enacted statute under CONTRIBUTING.md. This candidate records the 2021-2022 Worksheet J overlap (resolved in 2023 Worksheet J, p. 45). The 2018-2020 Worksheet J tables agree with P.L.2018 c.45 at exactly $60,000; their final row applies only over $60,000."
+- id: us-nj:ui-requalifying-covered-pay
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Must the pay that New Jersey requires for a later benefit year, six times the earlier weekly benefit rate, come from covered work, or does pay from any work count?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 43:21-4(e)(6)
+    url: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=18
+  - kind: statute
+    citation: N.J.S.A. 43:21-5(a)
+    url: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=25
+  - kind: guidance
+    citation: NJDOL Division of Unemployment Insurance, Benefit Calculator, How we calculate benefits
+    url: https://www.nj.gov/labor/myunemployment/before/about/calculator/
+  - kind: guidance
+    citation: NJDOL Division of Unemployment Insurance, booklet PR-94 (July 2026), PDF page 29
+    url: https://nj.gov/labor/myunemployment/assets/pdfs/PR-94.pdf#page=29
+  readings:
+    statute: 'The text does not settle it. The claimant must have "earned at least six times his previous weekly benefit amount" and "had four weeks of employment since the beginning of the immediately preceding benefit year". Only the weeks are tied to "employment". Section 43:21-5(a), on quitting, says "earned in employment", which suggests that pay from any work counts here.'
+    other: 'Covered work only. The calculator page says "You need to have worked at least four weeks and earned six times your last claim''s weekly benefit rate in covered employment." The booklet asks for covered employment only when it lists the four weeks.'
+  example: 'A claimant''s earlier New Jersey benefit year began on Sunday, March 30, 2025 at a $400 weekly benefit rate, on wages from October 2023 to September 2024. The claimant files again on Sunday, March 29, 2026. The base year, October 2024 to September 2025, holds 20 weeks of covered work at $500, all done from October 2024 to March 28, 2025 and paid as earned, or $10,000. That passes the base-year test and gives a new rate of 60% × $500 = $300. In November 2025 the claimant earned $300 a week for four weeks in a covered shop job, $1,200. In December 2025 the claimant earned $500 a week for three weeks from a church, $1,500, which § 43:21-19(i)(1)(D)(i) leaves out of employment. All of it was paid by the end of 2025, and there was no other work since March 30, 2025. The test asks for four weeks of employment, which the shop job gives, and 6 × $400 = $2,400. The claimant is then out of work for 10 weeks with no earnings or dependents. If pay from any work counts, $2,700 passes and the claimant gets 10 × $300 = $3,000, below the $6,000 maximum. If only covered pay counts, $1,200 fails and the claimant gets nothing.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12904
+  state: unreviewed
+  note: The model counts covered pay only, as the calculator page says. CONTRIBUTING.md follows the agency where the text and the canons do not settle a reading. N.J.A.C. 12:17-10.1(b), on gross misconduct, also asks for "four weeks in employment" and pay of at least six times the weekly benefit rate without tying the pay to employment, so the missing words may mean nothing. The U.S. Department of Labor's 2016 comparison of state laws lists New Jersey's test and does not mark it as needing insured work; no later edition was read. No court decision on the point was found. The years start with the pages checked in December 2026. Case 21 of nj_ui_meets_requalifying_test.yaml tests this example.
+- id: us-nj:ui-requalifying-unpaid-prior-year
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does New Jersey's test for a later benefit year, six times the earlier weekly benefit rate and four weeks of employment, apply to a claimant whose earlier benefit year paid nothing?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 43:21-4(e)(6)
+    url: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=18
+  - kind: statute
+    citation: N.J.S.A. 43:21-19(d)
+    url: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=125
+  - kind: guidance
+    citation: NJDOL Division of Unemployment Insurance, booklet PR-94 (July 2026), PDF page 29
+    url: https://nj.gov/labor/myunemployment/assets/pdfs/PR-94.pdf#page=29
+  readings:
+    statute: 'Yes. The test applies to "The individual applying for benefits in any successive benefit year". A benefit year begins when a claimant "first files a valid claim for benefits", whether or not it pays anything.'
+    other: 'No, if the booklet''s words are read as a limit: "So if you received benefits on one claim, you must have worked since the start date of that claim."'
+  example: 'A claimant filed a valid New Jersey claim on Sunday, March 30, 2025, on wages from October 2023 to September 2024, with a $400 weekly benefit rate. The claimant was paid no benefits that year and has done no work since. The claimant files again on Sunday, March 29, 2026. The base year, October 2024 to September 2025, holds 20 weeks of covered work at $500, all done from October 2024 to March 28, 2025 and paid as earned, or $10,000. That passes the base-year test and gives a new rate of 60% × $500 = $300. The claimant is then out of work for 10 weeks with no earnings or dependents. Under the statute the claimant needs 6 × $400 = $2,400 and four weeks of work, has none, and gets nothing. If the test reaches only claimants who received benefits, the claimant gets 10 × $300 = $3,000, below the $6,000 maximum.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12904
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The booklet may only be summarizing the rule, and the numbered list after that sentence has no such limit. Two appellate decisions describe the test as one for claimants who received benefits (No. A-1154-17T3, unpublished, and 273 N.J. Super. 536), but payment was not at issue in either. The years start with the booklet checked in December 2026. Case 5 of nj_ui_meets_requalifying_test.yaml tests this example.
 - id: us-nc:work-first-workers-compensation-classification
   program: tanf
   years:
@@ -34644,6 +35092,108 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12783
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The two readings differ only at exactly the level.
+- id: us-md:ui-requalifying-dependents-allowance
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does the weekly benefit amount that Maryland multiplies by 10 in its requalifying wage test for a later benefit year include the dependents' allowance?
+  sources:
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-910
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-910.pdf#page=1
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-804(a)(1)
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-804.pdf#page=1
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-803(a)
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-803.pdf#page=1
+  - kind: regulation
+    citation: COMAR 09.32.02.17A
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.17
+  - kind: regulation
+    citation: COMAR 09.32.02.02B(2) and (18)
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.02
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-803(d)(1)
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-803.pdf#page=19
+  - kind: regulation
+    citation: COMAR 09.32.02.09A(2)
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.09
+  - kind: regulation
+    citation: COMAR 09.32.02.10B(2)
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.10
+  - kind: statute
+    citation: 1991 Laws of Maryland Ch. 8, Revisor's Note to § 8-910, printed page 724
+    url: https://msa.maryland.gov/megafile/msa/speccol/sc2900/sc2908/000001/000806/pdf/am806--724.pdf#page=1
+  readings:
+    statute: No. Section 8-910 asks for wages "that equal at least 10 times the weekly benefit amount for the subsequent benefit year". Section 8-803(a) assigns a claimant "the weekly benefit amount in column (B) of the schedule", and § 8-804(a)(1) pays the allowance "in addition to the weekly benefit amount in the schedule of benefits". But § 8-910 does not mention the allowance, and § 8-803(d)(1) also uses "weekly benefit amount" for the payment after the allowance is added.
+    regulation: Yes, read literally. Rule .17A asks for wages "equal to not less than 10 times the claimant's weekly benefit amount", and rule .02B(18) defines that term for the chapter as "the weekly benefit amount for a week of total unemployment including any dependents' allowance". Rule .02B(2) has a separate term, "Basic weekly benefit amount", for the amount "excluding any allowance for dependents".
+  example: A claimant paid in an earlier Maryland benefit year supports two children, aged 9 and 7, and claims again in 2026 with covered Maryland wages of $3,600 in the high quarter and $5,400 across two base-period quarters. The weekly benefit amount is $150 and the allowance is 2 × $8 = $16. For covered Maryland work done after the earlier year began and before the new claim, the claimant earned $1,600 in regular wages, all paid while the job went on. The claimant then has no work or pay for 10 weeks. The statute needs 10 × $150 = $1,500, and 10 weeks pay 10 × $166 = $1,660. The rule's definition needs 10 × $166 = $1,660, and the claimant gets nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/md/labor/unemployment_insurance/md_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12916
+  state: unreviewed
+  note: The two thresholds differ by at most 10 × 5 children × $8 = $400, and not at all at the $430 maximum, where no allowance can be added. The rule's chapter does not hold to its definition. Rule .09A(2) says "weekly benefit amount plus any allowance for a dependent", and rule .10B(2) says "weekly benefit amount without the allowance". The Revisor's Note to § 8-910 in chapter 8 of the 1991 Laws of Maryland (printed page 724) points to § 8-803(b) for the schedule of benefits. No decision found applies the test to a claimant with dependents. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead.
+- id: us-md:ui-requalifying-bonus-at-separation
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a bonus paid when a job ends count toward the wages Maryland requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-910
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-910.pdf#page=1
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-101(aa)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gle&section=8-101&enactments=false
+  - kind: regulation
+    citation: COMAR 09.32.02.17B
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.17
+  - kind: regulation
+    citation: COMAR 09.32.02.14A
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.14
+  readings:
+    statute: Yes, if it is for covered work done since the earlier year began. Section 8-910 asks that the individual "earns wages for covered employment", and § 8-101(aa)(2) says that wages include "a bonus". Its list of exceptions does not name bonuses, and neither section turns on when the bonus is paid.
+    regulation: No. Rule .17B says "Special pay, severance pay, vacation pay, holiday pay, or prior earnings paid to a claimant at or after separation from employment do not constitute wages as a result of performing services in insured work", and rule .14A defines special pay as "the gross amount of any bonus or other special payment" that is not holiday, vacation, severance or pension pay.
+  example: A claimant without children, paid in an earlier Maryland benefit year, claims again in 2026 with covered Maryland wages of $3,600 in the high quarter and $5,400 across two base-period quarters, so the weekly benefit amount is $150 and the test asks for $1,500. For covered Maryland work done after the earlier year began and before the new claim, the claimant earned $1,300 in regular wages, all paid while the job went on, and a $300 bonus, paid when the job ended. The claimant then has no work or pay for 10 weeks. The statute counts $1,600, and 10 weeks pay $1,500. The rule counts $1,300, and the claimant gets nothing.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/md/labor/unemployment_insurance/md_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12916
+  state: unreviewed
+  note: The model tests the amount entered, and md_ui tells users to follow the rule because it is written for this test. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead. The rule can also be read with the statute, as saying which payments are not earned by performing services. Whether its words "at or after separation" limit every kind of pay it lists is not settled.
+- id: us-md:ui-requalifying-other-state-work
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Do wages from work insured only by another state count toward the wages Maryland requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-910
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-910.pdf#page=1
+  - kind: regulation
+    citation: COMAR 09.32.02.17C
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.17
+  readings:
+    statute: No, read literally. The individual must earn "wages for covered employment under this title", which is Maryland's unemployment insurance law.
+    regulation: Yes. Rule .17C says that pay "earned by a claimant for performing services in another state in insured work as defined by that state's unemployment insurance law shall be treated the same as remuneration earned for services performed in Maryland in covered employment."
+  example: A claimant without children, paid in an earlier Maryland benefit year, claims again in 2026 with $3,600 in the high quarter and $5,400 across two base-period quarters, all from covered Maryland work done before that year began. The weekly benefit amount is $150 and the test asks for $1,500. After that year began and before the new claim, the claimant earned $1,600 in regular wages in a Pennsylvania job that only Pennsylvania's law insures, all paid while the job went on. The claimant then has no work or pay for 10 weeks. The rule counts it, and 10 weeks pay $1,500. The statute's words leave it out, and the claimant gets nothing.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/md/labor/unemployment_insurance/md_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12916
+  state: unreviewed
+  note: The model tests the amount entered, and md_ui tells users to include these wages because the rule speaks to this exact test. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead.
 - id: us-ne:federal-tax-limit-ptc-repayment
   program: income-tax
   years:
