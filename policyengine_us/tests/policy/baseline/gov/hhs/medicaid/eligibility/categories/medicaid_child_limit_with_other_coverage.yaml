@@ -700,3 +700,21 @@
   output:
     medicaid_household_size: [2, 2]
     is_medicaid_eligible: [false, true]
+
+# A fraction of a cent still rounds up to the next dollar. Projected guidelines
+# aren't whole dollars, so this fixes the guideline for one person at $16,080.50:
+# 156% / 12 = $2,090.465, or $2,091, and 5% / 12 = $67.0020833, or $68. The limit is
+# $2,159 a month. Rounding the disregard to $67.00 first would give $2,158.
+- name: Ohio rounds a fraction of a cent up to the next dollar
+  period: 2026
+  input:
+    gov.hhs.fpg.first_person.CONTIGUOUS_US: 16_080.5
+    people:
+      at_limit: {age: 10, medicaid_household_size: 1, medicaid_household_income: 25_908, has_esi: true}
+      above_limit: {age: 10, medicaid_household_size: 1, medicaid_household_income: 25_920, has_esi: true}
+    households:
+      household:
+        members: [at_limit, above_limit]
+        state_code: OH
+  output:
+    is_older_child_for_medicaid: [true, false]

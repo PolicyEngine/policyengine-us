@@ -133,10 +133,18 @@ def medicaid_income_eligible(
         annual_fpg * p.eligibility.categories.parent.fpl_disregard / MONTHS_IN_YEAR,
         0,
     )
-    # Stabilize each calculated amount at cent precision before ceiling it, so
+    # Two amounts rounded up separately must keep any fraction of a cent, which
+    # still rounds up to the next dollar. Rounding to a millionth of a dollar
+    # only removes floating-point noise around an exact whole dollar.
+    separately_rounded_limit = np.ceil(
+        np.round(monthly_limit - separate_disregard, 6)
+    ) + np.ceil(np.round(separate_disregard, 6))
+    # Stabilize the single amount at cent precision before ceiling it, so
     # floating-point noise cannot turn an exact whole dollar into an extra dollar.
-    monthly_limit = np.ceil(np.round(monthly_limit - separate_disregard, 2)) + np.ceil(
-        np.round(separate_disregard, 2)
+    monthly_limit = where(
+        rounds_separately,
+        separately_rounded_limit,
+        np.ceil(np.round(monthly_limit, 2)),
     )
     effective_limit = monthly_limit * MONTHS_IN_YEAR / annual_fpg
     # Use the same inclusive comparison for every state. Matching the stored
