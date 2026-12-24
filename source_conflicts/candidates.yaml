@@ -36303,3 +36303,30 @@ candidates:
     prs: []
   state: unreviewed
   note: The code follows Montana's list, because the statute doesn't say which federal taxes count. The 2018 and 2019 lists start from Form 1040 lines 11 and 12b, which already take in Schedule 2, but they also list the alternative minimum tax from Schedule 2, so the code reads those lines as the tax before Schedule 2 is added; otherwise that tax would count twice. The 2017 instructions have no list. The code treats 2017 the same way because the statute's words are the same.
+- id: us-vt:renter-credit-2025-proration-and-cap
+  program: renter-credit
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: Does the $2,500 maximum limit the renter credit after the rental months and the income phase-out, or the annual fair market rent amount before them?
+  sources:
+  - kind: statute
+    citation: 2020 Vt. Act 160 § 3, 32 V.S.A. § 6066(b)(1) and (b)(1)(E)
+    url: https://legislature.vermont.gov/Documents/2020/Docs/ACTS/ACT160/ACT160%20As%20Enacted.pdf#page=7
+  - kind: calculator
+    citation: 2025 Vermont Renter Credit Website Calculator, Calculator sheet G13 and G17 and Base Credit Amounts table
+    url: https://tax.vermont.gov/sites/tax/files/documents/2025%20Renter%20Credit%20Website%20Calculator.xlsx
+  readings:
+    statute: The maximum limits the credit, so apply the rental-month fraction and the income phase-out to the fair market rent amount first.
+    other: The Department's workbook starts from its table of annual amounts, already capped at $2,500, and applies the phase-out and the rental-month fraction to that.
+  example: An otherwise eligible unsubsidized Chittenden household with four exemptions and six rental months has a $1,540 prorated amount. Prorating the capped annual $2,500 amount instead gives $1,250. With twelve months, eight people, four exemptions and $82,780 of income, midway through the phase-out, the amounts are $1,540 and $1,250.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/vt/tax/income/credits/renter/vt_renter_credit.py
+    - policyengine_us/parameters/gov/states/vt/tax/income/credits/renter/reported_rental_period/chittenden_fair_market_rent.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11095
+  state: unreviewed
+  note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
