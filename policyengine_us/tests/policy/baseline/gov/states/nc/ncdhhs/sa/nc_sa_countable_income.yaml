@@ -316,25 +316,17 @@
   period: 2026-10
   absolute_error_margin: 0.001
   input:
-    people:
-      reimbursed:
-        <<: &payer
-          age: 55
-          meets_ssi_disability_criteria: true
-          employment_income: 7200
-          social_security_disability: 11040
-          nc_sa_care_setting: ADULT_CARE_HOME
-          medicaid_ltss_irwe_working_when_paid: true
-          medicaid_ltss_irwe_monthly_payments: 50
-          nc_sa_irwe_monthly_basic_cost: 50
-        nc_sa_irwe_verified_net_cost: 0
-      other: *payer
-    marital_units:
-      first: {members: [reimbursed]}
-      second: {members: [other]}
-    households:
-      one: {members: [reimbursed], state_code: NC}
-      two: {members: [other], state_code: NC}
+    age: {2026: [55, 55]}
+    state_code: {2026: [NC, NC]}
+    meets_ssi_disability_criteria: {2026: [true, true]}
+    employment_income: {2026: [7200, 7200]}
+    social_security_disability: {2026: [11040, 11040]}
+    nc_sa_care_setting: [ADULT_CARE_HOME, ADULT_CARE_HOME]
+    medicaid_ltss_irwe_working_when_paid: [true, true]
+    medicaid_ltss_irwe_monthly_payments: [50, 50]
+    nc_sa_irwe_monthly_basic_cost: [50, 50]
+    # Zero is verified for the first household. -1 requests calculation for the second.
+    nc_sa_irwe_verified_net_cost: [0, -1]
   output:
     # 900 + (535 - 0 or 50) / 2. Round 1467 less each result half up.
     nc_sa_countable_income: [1167.50, 1142.50]
@@ -343,8 +335,7 @@
 - name: Payments a cent below, at and above the verified basic cost.
   period: 2026-10
   absolute_error_margin: 0.001
-  input:
-    <<: *high_charge
+  input: &capped_payments
     medicaid_ltss_irwe_monthly_payments: [49.99, 50, 50.01]
     age: {2026: [55, 55, 55]}
     state_code: {2026: [NC, NC, NC]}
@@ -388,3 +379,27 @@
     # 900 + (600 - 65 - 50) / 2 = 1142.50. Round 324.50 up.
     nc_sa_countable_income: 1142.50
     nc_sa: 325
+
+- name: Reimbursements a cent below, at and above the capped cost.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *capped_payments
+    medicaid_ltss_irwe_monthly_payments: [250, 250, 250]
+    medicaid_ltss_irwe_monthly_reimbursements: [49.99, 50, 50.01]
+  output:
+    # 900 + (535 - max(50 - reimbursement, 0)) / 2.
+    nc_sa_countable_income: [1167.495, 1167.50, 1167.50]
+
+- name: The verified net total starts in June and applies only in the supplied month.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *raw_charge
+    medicaid_ltss_irwe_monthly_payments: 0
+    nc_sa_care_setting: {"2026-05": ADULT_CARE_HOME, "2026-06": ADULT_CARE_HOME, "2026-07": ADULT_CARE_HOME}
+    medicaid_ltss_irwe_working_when_paid: {"2026-05": true, "2026-06": true, "2026-07": true}
+    nc_sa_irwe_verified_net_cost: {"2026-05": 50, "2026-06": 50}
+  output:
+    # 900 + 535 / 2 = 1167.50, reduced by 50 / 2 only in June.
+    nc_sa_countable_income: {"2026-05": 1167.50, "2026-06": 1142.50, "2026-07": 1167.50}
