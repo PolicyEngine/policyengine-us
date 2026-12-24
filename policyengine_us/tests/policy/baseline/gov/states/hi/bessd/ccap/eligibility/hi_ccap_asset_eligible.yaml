@@ -121,10 +121,12 @@
       covered:
         members: [covered]
         spm_unit_assets: &balances {2021: 1000000, 2022: 1000000, 2023: 1000000}
+        is_ccdf_asset_eligible: &federal {2021: true, 2022: true, 2023: true}
         hi_ccap_asset_test_waived: &waivers {2021-09: true, 2022-05: true, 2023-10: true}
       ordinary:
         members: [ordinary]
         spm_unit_assets: *balances
+        is_ccdf_asset_eligible: *federal
       denied:
         members: [denied]
         spm_unit_assets: *balances
