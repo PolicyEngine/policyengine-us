@@ -280,13 +280,13 @@
       head:
         is_tax_unit_head: true
         age: 50
-        employment_income: 14_000
+        employment_income: 10_000
         retired_on_total_disability: true
         total_disability_payments: 6_000
       spouse:
         is_tax_unit_spouse: true
         age: 50
-        employment_income: 10_000
+        employment_income: 14_000
         retired_on_total_disability: true
         total_disability_payments: 6_000
     tax_units:
@@ -301,9 +301,40 @@
     dc_disability_exclusion: [700, 700]
     # Joint: 24,000 - 1,400 - 4,000 = 18,600. 400 + 6% of 8,600 = 916.
     dc_income_tax_before_credits_joint: 916
-    # Separately, without the exclusion: the head takes the whole 4,000
-    # deduction, so each spouse has 10,000 taxed at 4% = 400.
+    # Separately, without the exclusion: the spouse takes the whole
+    # 4,000 deduction, so each has 10,000 taxed at 4% = 400.
     dc_taxable_income_indiv: [10_000, 10_000]
     dc_income_tax_before_credits_indiv: 800
     dc_files_separately: true
     dc_income_tax_before_credits: 800
+
+- name: The separate deduction split uses each spouse's income before the exclusion
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 6_000
+        retired_on_total_disability: true
+        total_disability_payments: 5_200
+      spouse:
+        is_tax_unit_spouse: true
+        age: 50
+        employment_income: 2_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        dc_deduction_joint: 8_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: DC
+  output:
+    # Line 9 is zero, as 8,000 is under 15,000.
+    dc_disability_exclusion: [5_200, 0]
+    # Filing separately, incomes of 6,000 and 2,000 use up the whole 8,000.
+    dc_deduction_indiv: [6_000, 2_000]
+    dc_taxable_income_indiv: [0, 0]
+    dc_income_tax_before_credits_indiv: 0
