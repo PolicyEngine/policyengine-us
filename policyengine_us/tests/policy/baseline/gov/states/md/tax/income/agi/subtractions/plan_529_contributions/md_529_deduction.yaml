@@ -433,3 +433,87 @@
     # $5,699.05 + $83,383.80 + $38,723.24 = $127,806.09, so the total holds
     # every entry. Section 10-208(o)(3): $2,500 + $2,500 = $5,000.
     md_529_deduction: 5_000
+
+- name: Case 22, a child's cent does not disturb a $41,000 total that matches the spouses' entries.
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 40_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 1_000
+        count_529_contribution_beneficiaries: 1
+      child:
+        age: 12
+        investment_in_529_plan_indv: 0.01
+    tax_units:
+      unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        investment_in_529_plan: 41_000
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MD
+  output:
+    # The total equals the spouses' own $40,000 + $1,000.
+    # Section 10-208(o)(3): $2,500 + $1,000 = $3,500.
+    md_529_deduction: 3_500
+
+- name: Case 23, a child's cent does not disturb a $5,000.22 total that matches the spouses' entries.
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 4_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 1_000.22
+        count_529_contribution_beneficiaries: 1
+      child:
+        age: 12
+        investment_in_529_plan_indv: 0.01
+    tax_units:
+      unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        investment_in_529_plan: 5_000.22
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MD
+  output:
+    # The total equals the spouses' own $4,000 + $1,000.22.
+    # Section 10-208(o)(3): $2,500 + $1,000.22 = $3,500.22.
+    md_529_deduction: 3_500.22
+
+- name: Case 24, a parent keeps the last cent beside a child's large contribution.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 1_000.01
+        count_529_contribution_beneficiaries: 1
+      child:
+        age: 12
+        investment_in_529_plan_indv: 200_000.01
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        investment_in_529_plan: 201_000.02
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+  output:
+    # $1,000.01 + $200,000.01 = $201,000.02, so the total holds every entry.
+    # Section 10-208(o)(3)(i): min($1,000.01, $2,500) = $1,000.01.
+    md_529_deduction: 1_000.01

@@ -30,23 +30,17 @@ class md_529_deduction(Variable):
         # within $0.0049 or 1.5 steps at the return's total, whichever is larger.
         tolerance = max_(0.0049, 1.5 * np.spacing(contributions))
         filer_contributions = tax_unit.sum(where(is_filer, member_contributions, 0))
-        dependent_contributions = tax_unit.sum(where(is_filer, 0, member_contributions))
+        all_contributions = tax_unit.sum(member_contributions)
 
         # Section 10-208(o)(2)(i): the subtraction includes the amount contributed
         # by an account holder or a contributor, so a dependent's own contribution
-        # belongs on the dependent's return. Leave it out of this return's total,
-        # unless the total is too small to contain every member's entry. Such a
-        # total is treated as entered without the dependents' contributions. The
-        # doubled tolerance leaves room for rounding in this sum.
-        includes_dependents = (
-            filer_contributions + dependent_contributions - contributions
-            <= 2 * tolerance
+        # belongs on the dependent's return. When the total matches the filers'
+        # entries or every member's entries, the filers' own entries are used.
+        # A total that matches neither is used as entered.
+        has_breakdown = (np.abs(filer_contributions - contributions) <= tolerance) | (
+            np.abs(all_contributions - contributions) <= tolerance
         )
-        own_contributions = where(
-            includes_dependents,
-            max_(contributions - dependent_contributions, 0),
-            contributions,
-        )
+        own_contributions = where(has_breakdown, filer_contributions, contributions)
         # Beneficiaries are counted per contributor, so only the filers' count.
         beneficiaries = tax_unit.sum(where(is_filer, member_beneficiaries, 0))
         cap = p.cap[filing_status] * max_(beneficiaries, 1)
@@ -58,10 +52,6 @@ class md_529_deduction(Variable):
             where(is_filer, min_(member_contributions, member_cap), 0)
         )
 
-        # The filers' entries are a complete breakdown when they sum to their total.
-        has_breakdown = np.isclose(
-            filer_contributions, own_contributions, rtol=0, atol=tolerance
-        )
         is_joint = filing_status == filing_status.possible_values.JOINT
         return where(
             is_joint & has_breakdown,
