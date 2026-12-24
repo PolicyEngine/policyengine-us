@@ -1,7 +1,7 @@
 description: Washington applies the State Median Income limit for the homeless grace period under the Working Connections Child Care program when this is in effect.
 values:
   2018-07-01: false
-  2023-07-01 true
+  2023-07-01: true
 
 metadata:
   unit: bool

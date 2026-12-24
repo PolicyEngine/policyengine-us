@@ -161,24 +161,38 @@
   output:
     wa_wccc_smi_rate: 0.6
 
-- name: Before the initial SMI rule, retain the previous modeled applicant rate
+- name: September before Fair Start, legacy applicant comparison
   period: 2021-09
   input: &historical
-    state_code: WA
-    spm_unit_size: 4
-    is_homeless: true
-    wa_wccc_countable_income: 7000
+    people:
+      parent: &worker {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_student: true}
+      spouse: *worker
+      child1: &child {age: 2, is_tax_unit_dependent: true}
+      child2: *child
+    spm_units:
+      family: &family
+        members: &four [parent, spouse, child1, child2]
+        wa_wccc_countable_income: 7000
+    tax_units:
+      tax: {members: *four}
+    households:
+      home: {members: *four, state_code: WA, is_homeless: true}
   output:
-    # Legacy model uses the applicant rate before the October transition.
+    # Under the legacy model $7,000 exceeds $101,769 × 60% / 12.
     wa_wccc_income_eligible: false
 
 - name: October emergency rule includes reapplication equality
   period: 2021-10
   input:
-    state_code: WA
-    spm_unit_size: 2
-    employment_income: 47331.57
-    is_wccc_enrolled: true
+    people:
+      parent: {<<: *worker, employment_income: 47331.57, is_wccc_enrolled: true}
+      child: *child
+    spm_units:
+      family: {members: &two [parent, child]}
+    tax_units:
+      tax: {members: *two}
+    households:
+      home: {members: *two, state_code: WA}
   output:
     # $107,085 × 0.68 × 65% = $47,331.57.
     wa_wccc_income_eligible: true
@@ -200,10 +214,14 @@
 - name: July emergency rule excludes equality
   period: 2023-07
   input:
-    state_code: WA
-    spm_unit_size: 4
-    is_homeless: true
-    employment_income: 95454.15
+    <<: *historical
+    people:
+      parent: {<<: *worker, employment_income: 95454.15}
+      spouse: *worker
+      child1: *child
+      child2: *child
+    spm_units:
+      family: {members: *four}
   output:
     # $112,299 × 85% = $95,454.15 exactly.
     wa_wccc_income_eligible: false
@@ -219,7 +237,8 @@
   period: 2021-10
   input:
     <<: *historical
-    wa_wccc_countable_income: 5354.25
+    spm_units:
+      family: {<<: *family, wa_wccc_countable_income: 5354.25}
   output:
     # $107,085 × 60% / 12 = $5,354.25.
     wa_wccc_income_eligible: true
@@ -234,10 +253,10 @@
 - name: High school equivalency training qualifies through age 21
   period: 2026-01
   input:
-    state_code: WA
-    own_children_in_household: 1
-    is_in_secondary_school: true
-    is_in_k12_school: false
+    people:
+      parent: {own_children_in_household: 1, is_in_secondary_school: true, is_in_k12_school: false}
+    households:
+      home: {members: [parent], state_code: WA}
     axes:
       - - {name: age, period: "2026", index: 0, count: 2, min: 21, max: 22}
   output:
