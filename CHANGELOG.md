@@ -1,3 +1,10 @@
+## [2.265.2] - 2026-12-24
+
+### Fixed
+
+- Date the Kansas TANF resource limit: $2,000 from July 2001, $2,250 from October 2014, $2,500 from October 2021, $2,750 from October 2022 and $3,000 from October 2024. Leave an SSI recipient's own assets out of the family's countable resources. Round summed resources to cents before comparing them with the monthly limit.
+
+
 ## [2.265.1] - 2026-12-24
 
 ### Fixed
