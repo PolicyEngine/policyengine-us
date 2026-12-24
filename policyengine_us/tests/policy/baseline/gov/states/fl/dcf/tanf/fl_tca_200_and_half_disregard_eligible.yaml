@@ -228,3 +228,91 @@
   output:
     # ($2,048.90 + $927.22) / 12 - $90 = $158.01.
     fl_tca_200_and_half_disregard_eligible: false
+
+- name: A monthly average that rounds up to the payment standard fails the applicant test
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        self_employment_income_before_lsr: {2026: 3_971.99}
+        pre_subsidy_rent: {2026: 12_000}
+      child: {age: {2026: 10}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: FL}}
+  output:
+    fl_tca_payment_standard: 241
+    # The monthly average, $330.99917, rounds to $331.00 (DCF 2420.0600).
+    # $331 - $90 = $241, which is not below the $241 payment standard, so only
+    # the $90 is disregarded. $241 - $241 = $0.
+    fl_tca_200_and_half_disregard_eligible: false
+    fl_tca_countable_income: 241
+    fl_tca: 0
+
+- name: Monthly averages that round down keep an applicant below the payment standard
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 3_600.05}
+        self_employment_income_before_lsr: {2026: 371.93}
+        pre_subsidy_rent: {2026: 12_000}
+      child: {age: {2026: 10}}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: {2026: FL}}
+  output:
+    people:
+      parent:
+        # Monthly averages (DCF 2420.0600): $300.00417 rounds to $300.00 and
+        # $30.99417 rounds to $30.99, for $330.99 in earnings.
+        fl_tca_monthly_earned_income: 330.99
+    spm_units:
+      family:
+        fl_tca_payment_standard: 241
+        # $330.99 - $90 = $240.99, which is below $241, so the $200 and
+        # one-half disregard applies. The unrounded $330.99833 would leave
+        # $240.99833, which is $241.00 to the cent and fails the test.
+        fl_tca_200_and_half_disregard_eligible: true
+        # ($330.99 - $200) / 2 = $65.495.
+        fl_tca_countable_earned_income: 65.495
+        # Drop the cents from $241 - $65.495 = $175.505 to issue $175.
+        fl_tca: 175
+
+- name: Unearned averages that round down keep an applicant below the payment standard
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 3_600}
+        dividend_income: {2026: 360.05}
+        child_support_received: {2026: 11.93}
+        pre_subsidy_rent: {2026: 12_000}
+      child: {age: {2026: 10}}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: {2026: FL}}
+  output:
+    people:
+      parent:
+        # Monthly averages (DCF 2420.0600): $30.00417 rounds to $30.00 and
+        # $0.99417 rounds to $0.99, for $30.99 in unearned income.
+        fl_tca_monthly_unearned_income: 30.99
+    spm_units:
+      family:
+        fl_tca_payment_standard: 241
+        # $300 - $90 + $30.99 = $240.99, which is below $241, so the $200 and
+        # one-half disregard applies. The unrounded $30.99833 would leave
+        # $240.99833, which is $241.00 to the cent and fails the test.
+        fl_tca_200_and_half_disregard_eligible: true
+        # ($300 - $200) / 2 + $30.99 = $80.99.
+        fl_tca_countable_income: 80.99
+        # Drop the cents from $241 - $80.99 = $160.01 to issue $160. With only
+        # the $90 disregard, the deficit would be $0.01 and the grant $0.
+        fl_tca: 160
