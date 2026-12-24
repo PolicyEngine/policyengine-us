@@ -169,14 +169,17 @@
 # 42 U.S.C. § 1396a(m)(1)(B) covers income that "does not exceed" the
 # state's standard. (Oregon, which sets its standard at the SSI rate,
 # requires income below it; see the Oregon cases below.) Florida's limit
-# is 88% FPL: 0.88 x 15,650 = 13,772 for one person and 0.88 x 21,150 =
-# 18,612 for a couple in 2025.
+# is 88% of the monthly guideline, with the guideline and then the limit
+# rounded up to the whole dollar (Appendix A-9, April 2025). One person:
+# 15,650 / 12 = 1,304.17 -> 1,305; 0.88 x 1,305 = 1,148.40 -> 1,149 a month,
+# 13,788 a year. A couple: 21,150 / 12 = 1,762.50 -> 1,763; 0.88 x 1,763 =
+# 1,551.44 -> 1,552 a month, 18,624 a year (9,312 each).
 - name: Income exactly at Florida's limit is eligible
   period: 2025
   input:
     people:
       person1:
-        medicaid_optional_senior_or_disabled_countable_income: 13_772
+        medicaid_optional_senior_or_disabled_countable_income: 13_788
     tax_units:
       tax_unit:
         members: [person1]
@@ -192,7 +195,7 @@
   input:
     people:
       person1:
-        medicaid_optional_senior_or_disabled_countable_income: 13_773
+        medicaid_optional_senior_or_disabled_countable_income: 13_789
     tax_units:
       tax_unit:
         members: [person1]
@@ -208,9 +211,9 @@
   input:
     people:
       person1:
-        medicaid_optional_senior_or_disabled_countable_income: 9_306
+        medicaid_optional_senior_or_disabled_countable_income: 9_312
       person2:
-        medicaid_optional_senior_or_disabled_countable_income: 9_306
+        medicaid_optional_senior_or_disabled_countable_income: 9_312
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -230,9 +233,9 @@
   input:
     people:
       person1:
-        medicaid_optional_senior_or_disabled_countable_income: 9_307
+        medicaid_optional_senior_or_disabled_countable_income: 9_313
       person2:
-        medicaid_optional_senior_or_disabled_countable_income: 9_307
+        medicaid_optional_senior_or_disabled_countable_income: 9_313
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -756,7 +759,8 @@
         members: [person1]
         state_code: CA
   output:
-    # 2,100 - 20 - 405.80 = 1,674.20 a month, under 138% FPL (1,835.40).
+    # 2,100 - 20 - 405.80 = 1,674.20 a month, under the 1,836 limit (138% of
+    # the 1,330 monthly guideline, 1,835.40, rounded up).
     # With only the 202.90 base premium, 1,877.10 is over the limit.
     is_optional_senior_or_disabled_income_eligible: true
 
@@ -851,4 +855,65 @@
   output:
     # 10,818 + 10,819 = 21,637, over the 21,636 limit though under the
     # unrounded 21,640.
+    is_optional_senior_or_disabled_income_eligible: [false, false]
+
+# Oklahoma's Appendix C-1, Schedule VI (edition 7/1/2026) covers countable
+# income "equal to or less than" the standard, as OAC 317:35-7-40(1) does, so
+# income equal to the limit qualifies. The limit is 1/12 of the 21,640
+# guideline to the cent, 1,803.33 a month, and the $20 disregard comes off
+# income. Each spouse's 10,820 makes 21,640 for the couple, equal to the limit.
+- name: Threshold case, Oklahoma couple with countable income exactly at the 2026 couple limit is eligible.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 67
+        medicaid_optional_senior_or_disabled_countable_income: 10_820
+      person2:
+        age: 67
+        medicaid_optional_senior_or_disabled_countable_income: 10_820
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: OK
+  output:
+    medicaid_optional_senior_or_disabled_income_limit: [21_640, 21_640]
+    is_optional_senior_or_disabled_income_eligible: [true, true]
+
+# Schedule VI prints 1,824 a month for a couple: 1/12 of the guideline rounded
+# up to 1,804, plus the $20 disregard. A rounded-up standard at a 100% share is
+# above the 100 percent of the poverty line that 42 U.S.C. 1396a(m)(2)(A)
+# allows, so the limit keeps the cents. A couple with Social Security of 1,824
+# a month, 21,888 a year, is over it: 21,888 - 240 = 21,648, above 21,640.
+- name: Threshold case, Oklahoma couple at the 1,824 a month that Schedule VI prints is over the 2026 couple limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 67
+        social_security_retirement: 21_888
+      person2:
+        age: 67
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: OK
+  output:
+    medicaid_optional_senior_or_disabled_income_limit: [21_640, 21_640]
+    # (21,888 - 240) / 2 for each spouse.
+    medicaid_optional_senior_or_disabled_countable_income: [10_824, 10_824]
     is_optional_senior_or_disabled_income_eligible: [false, false]
