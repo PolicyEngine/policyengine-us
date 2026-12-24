@@ -32,6 +32,9 @@ class co_oap(Variable):
         # the payment floor standard is raised to it by a state
         # supplementary payment, month by month.
         payment = where(grant > PRECISION, max_(grant, p.payment_floor), 0)
+        # 3.532(B)(2), 3.581(D): prorate the monthly award before rounding.
+        fraction = person("co_oap_first_month_fraction", period)
+        payment = payment * np.clip(fraction, 0, 1)
         # 3.581(E): drop cents unless SSI reduces the grant.
         payment = where(ssi > 0, cents(payment), np.floor(payment + PRECISION))
         # 3.553(C)(2), 3.554(B)(1): advance notice delays a reduction.

@@ -738,3 +738,29 @@
   output:
     co_oap: [700.25, 532, 532]
     snap_unearned_income_person: [700.25, 532, 532]
+
+- name: Colorado prorates the first OAP payment for 15 eligible days
+  period: 2026-01
+  # 3.532(B)(2), 3.581(D)-(E). Drop cents from $1,032 x 0.49315 = $508.9308.
+  input:
+    age: 62
+    state_code: CO
+    co_oap_eligible: true
+    co_oap_first_month_fraction: 0.49315
+    ssi: 0
+  output:
+    co_oap: 508
+    snap_unearned_income_person: 508
+
+- name: Colorado prorates the OAP payment floor before dropping cents
+  period: 2026
+  # 3.581(D)(4). One eligible day gives $189 x 0.03288 = $6.21432.
+  # February is a full month at the $189 floor ($1,032 - $1,010 = $22).
+  input:
+    age: 62
+    state_code: CO
+    ssi: 0
+    co_oap_countable_income: {2026-01: 1_010, 2026-02: 1_010}
+    co_oap_first_month_fraction: {2026-01: 0.03288, 2026-02: 1}
+  output:
+    co_oap: {2026-01: 6, 2026-02: 189}
