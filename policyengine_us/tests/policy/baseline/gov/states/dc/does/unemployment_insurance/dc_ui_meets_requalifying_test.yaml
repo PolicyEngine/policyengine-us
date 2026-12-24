@@ -7513,3 +7513,60 @@
       false, false, false, false, false, false, false, false, false
     ]
     dc_ui_monetarily_eligible: [true, true, true, true, true, true, true, true, true]
+
+- name: Case 51, first claims at the same limits.
+  period: 2026
+  input:
+    people:
+      person1:
+        dc_ui_high_quarter_wages: 6_000
+        dc_ui_base_period_wages: 9_000
+        dc_ui_quarters_with_wages: 3
+        weeks_unemployed: 0
+      person2:
+        dc_ui_high_quarter_wages: 6_000
+        dc_ui_base_period_wages: 9_000
+        dc_ui_quarters_with_wages: 3
+        weeks_unemployed: 2
+      person3:
+        dc_ui_high_quarter_wages: 6_000
+        dc_ui_base_period_wages: 9_000
+        dc_ui_quarters_with_wages: 3
+        dc_ui_gross_weekly_earnings: 244
+        weeks_unemployed: 51
+      person4:
+        dc_ui_high_quarter_wages: 2_000.03
+        dc_ui_base_period_wages: 2_930.04
+        dc_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+      person5:
+        dc_ui_high_quarter_wages: 2_000.03
+        dc_ui_base_period_wages: 2_965.04
+        dc_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+      person6:
+        dc_ui_high_quarter_wages: 2_000.03
+        dc_ui_base_period_wages: 3_000.04
+        dc_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+      person7:
+        dc_ui_high_quarter_wages: 6_000
+        dc_ui_base_period_wages: 9_000
+        dc_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        unemployment_insurance_prior_weekly_benefit_amount: 150
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7]
+        state_code: DC
+  output:
+    # No earlier year. The main claimant's wages with no weeks, two weeks, and 51 partly
+    # paid weeks from January 4, 2026 as in Case 48: 50 x 118 = 5,900. Then the wages of
+    # Case 47, half a cent short of each limit. The last claimant has an earlier amount
+    # of 150 entered by mistake, which the model ignores.
+    dc_ui_meets_requalifying_test: [true, true, true, true, true, true, true]
+    dc_ui_monetarily_eligible: [true, true, true, false, true, true, true]
+    dc_ui_weekly_benefit_amount: [230, 230, 230, 0, 74, 75, 230]
+    dc_ui_weekly_payable: [230, 230, 118, 0, 74, 75, 230]
+    dc_ui_maximum_benefit_amount: [5_980, 5_980, 5_980, 0, 1_924, 1_950, 5_980]
+    dc_ui: [0, 230, 5_900, 0, 666, 675, 2_070]
