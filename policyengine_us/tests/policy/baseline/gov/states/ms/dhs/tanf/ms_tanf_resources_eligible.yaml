@@ -82,8 +82,10 @@
     spm_units:
       over_limit:
         members: [parent_over_limit, child_over_limit]
+        ms_tanf_reported_real_estate_equity: 3_000
       combined_at_limit:
         members: [parent_combined_at_limit, child_combined_at_limit]
+        ms_tanf_reported_real_estate_equity: 500
       cash_at_limit:
         members: [parent_cash_at_limit, child_cash_at_limit]
     tax_units:
@@ -97,13 +99,9 @@
       over_limit:
         members: [parent_over_limit, child_over_limit]
         state_code: MS
-        household_other_real_estate_equity:
-          2026: 3_000
       combined_at_limit:
         members: [parent_combined_at_limit, child_combined_at_limit]
         state_code: MS
-        household_other_real_estate_equity:
-          2026: 500
       cash_at_limit:
         members: [parent_cash_at_limit, child_cash_at_limit]
         state_code: MS
@@ -124,14 +122,14 @@
       cent_over_parent: {age: 30, bank_account_assets: 1_157.81}
       cent_over_child: {age: 5, is_tax_unit_dependent: true}
     spm_units:
-      at_limit: {members: [at_limit_parent, at_limit_child]}
-      cent_over: {members: [cent_over_parent, cent_over_child]}
+      at_limit: {members: [at_limit_parent, at_limit_child], ms_tanf_reported_real_estate_equity: 842.19}
+      cent_over: {members: [cent_over_parent, cent_over_child], ms_tanf_reported_real_estate_equity: 842.20}
     tax_units:
       at_limit: {members: [at_limit_parent, at_limit_child]}
       cent_over: {members: [cent_over_parent, cent_over_child]}
     households:
-      at_limit: {members: [at_limit_parent, at_limit_child], state_code: MS, household_other_real_estate_equity: 842.19}
-      cent_over: {members: [cent_over_parent, cent_over_child], state_code: MS, household_other_real_estate_equity: 842.20}
+      at_limit: {members: [at_limit_parent, at_limit_child], state_code: MS}
+      cent_over: {members: [cent_over_parent, cent_over_child], state_code: MS}
   output:
     # $1,157.81 + $842.19 = $2,000.00, which passes.
     # $1,157.81 + $842.20 = $2,000.01, which fails.
@@ -156,14 +154,14 @@
       overdrawn_parent: {age: 30, bank_account_assets: -100}
       overdrawn_child: {age: 5, is_tax_unit_dependent: true}
     spm_units:
-      under_water: {members: [under_water_parent, under_water_child]}
-      overdrawn: {members: [overdrawn_parent, overdrawn_child]}
+      under_water: {members: [under_water_parent, under_water_child], ms_tanf_reported_real_estate_equity: -100}
+      overdrawn: {members: [overdrawn_parent, overdrawn_child], ms_tanf_reported_real_estate_equity: 2_100}
     tax_units:
       under_water: {members: [under_water_parent, under_water_child]}
       overdrawn: {members: [overdrawn_parent, overdrawn_child]}
     households:
-      under_water: {members: [under_water_parent, under_water_child], state_code: MS, household_other_real_estate_equity: -100}
-      overdrawn: {members: [overdrawn_parent, overdrawn_child], state_code: MS, household_other_real_estate_equity: 2_100}
+      under_water: {members: [under_water_parent, under_water_child], state_code: MS}
+      overdrawn: {members: [overdrawn_parent, overdrawn_child], state_code: MS}
   output:
     # Flooring each negative total at zero leaves $2,001 and $2,100, both over
     # $2,000. Netting would leave $1,901 and $2,000, and both would pass.
@@ -253,26 +251,6 @@
     # $500 + $0 = $500. $1,500 + $500 in available rental equity = $2,000.
     ms_tanf_resources_eligible: [true, true]
 
-- name: A report of zero replaces the household total.
-  period: 2026-01
-  input:
-    people:
-      parent: {age: 30, bank_account_assets: 500}
-      child: {age: 5, is_tax_unit_dependent: true}
-    spm_units:
-      # None of the property counts, as when it is in probate (PDF p. 428).
-      # Without this report, $500 + $3,000 = $3,500 would fail.
-      family:
-        members: [parent, child]
-        ms_tanf_reported_real_estate_equity: 0
-    tax_units:
-      family: {members: [parent, child]}
-    households:
-      home: {members: [parent, child], state_code: MS, household_other_real_estate_equity: 3_000}
-  output:
-    # $500 + $0 = $500.
-    ms_tanf_resources_eligible: true
-
 - name: A report keeps its amount in the next calendar year.
   period: 2027-01
   input:
@@ -295,96 +273,64 @@
     ms_tanf_resources_eligible: true
     ms_tanf: 236
 
-- name: Household property counts when the household is clearly one case.
+- name: Household property doesn't count without a report.
   period: 2026-01
   input:
     people:
-      # single: one parent
-      single_parent: {age: 30}
-      single_child: {age: 5, is_tax_unit_dependent: true}
-      # mother_of_58: one own child of 5
-      mother_of_58_parent: {age: 58, own_children_in_household: 1}
-      mother_of_58_child: {age: 5, is_tax_unit_dependent: true}
-      # separate_returns: the child names both
-      separate_returns_parent: {age: 30, person_id: 1}
-      separate_returns_other_parent: {age: 32, person_id: 2}
-      separate_returns_child: {age: 5, is_tax_unit_dependent: true, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      # a: a grandmother who owns the property, her daughter and a grandchild
+      a_grandmother: {age: 62, own_children_in_household: 1}
+      a_daughter: {age: 30, own_children_in_household: 1}
+      a_child: {age: 5, is_tax_unit_dependent: true}
+      # b: a parent and child whose property is in probate
+      b_parent: {age: 30, bank_account_assets: 500}
+      b_child: {age: 5, is_tax_unit_dependent: true}
+      # c: a grandmother who owns the property, and a grandchild
+      c_grandmother: {age: 48}
+      c_child: {age: 5, is_tax_unit_dependent: true}
+      # d: a parent who owns countable property but doesn't report it
+      d_parent: {age: 30}
+      d_child: {age: 5, is_tax_unit_dependent: true}
     spm_units:
-      single: {members: [single_parent, single_child]}
-      mother_of_58: {members: [mother_of_58_parent, mother_of_58_child]}
-      separate_returns: {members: [separate_returns_parent, separate_returns_other_parent, separate_returns_child]}
+      a: {members: [a_grandmother, a_daughter, a_child]}
+      b: {members: [b_parent, b_child]}
+      c: {members: [c_grandmother, c_child]}
+      d: {members: [d_parent, d_child]}
     tax_units:
-      single: {members: [single_parent, single_child]}
-      mother_of_58: {members: [mother_of_58_parent, mother_of_58_child]}
-      separate_returns_1: {members: [separate_returns_parent, separate_returns_child]}
-      separate_returns_2: {members: [separate_returns_other_parent]}
+      a: {members: [a_grandmother, a_daughter, a_child]}
+      b: {members: [b_parent, b_child]}
+      c: {members: [c_grandmother, c_child]}
+      d: {members: [d_parent, d_child]}
     households:
-      single: {members: [single_parent, single_child], state_code: MS, household_other_real_estate_equity: 3_000}
-      mother_of_58: {members: [mother_of_58_parent, mother_of_58_child], state_code: MS, household_other_real_estate_equity: 3_000}
-      separate_returns: {members: [separate_returns_parent, separate_returns_other_parent, separate_returns_child], state_code: MS, household_other_real_estate_equity: 3_000}
+      a: {members: [a_grandmother, a_daughter, a_child], state_code: MS, household_other_real_estate_equity: 3_000}
+      b: {members: [b_parent, b_child], state_code: MS, household_other_real_estate_equity: 3_000}
+      c: {members: [c_grandmother, c_child], state_code: MS, household_other_real_estate_equity: 3_000}
+      d: {members: [d_parent, d_child], state_code: MS, household_other_real_estate_equity: 3_000}
   output:
-    # $3,000 is over the $2,000 limit (PDF p. 420).
+    # The model pays for the whole SPM unit: $200 + $36 = $236 for two people
+    # and $260 for three.
     ms_tanf:
-      - 0 # single
-      - 0 # mother_of_58
-      - 0 # separate_returns
+      - 260 # a: a caretaker's property doesn't bar the child (PDF p. 421)
+      - 236 # b: property in probate is inaccessible (PDF p. 428)
+      - 236 # c: as a (PDF p. 421)
+      - 236 # d: known limit. The right grant is $0, which needs a report
 
-- name: Household property doesn't count by default when somebody else may own it.
+- name: Reported countable property over the limit ends the grant.
   period: 2026-01
   input:
     people:
-      # away: a grandmother of 62, with a child on her return in another household
-      away_grandmother: {age: 62}
-      away_grandchild: {age: 5, is_tax_unit_dependent: true}
-      away_other: {age: 14, is_tax_unit_dependent: true}
-      away_host: {age: 35}
-      # aunt: an aunt, because the child's id names an absent parent
-      aunt_aunt: {age: 45, person_id: 1}
-      aunt_nephew: {age: 5, is_tax_unit_dependent: true, person_id: 2, parent_1_id: 99}
-      # stepparent: a stepparent counts none
-      stepparent_parent: {age: 30, own_children_in_household: 1}
-      stepparent_stepparent: {age: 32}
-      stepparent_child: {age: 5, is_tax_unit_dependent: true}
-      # ssi_child: an SSI child who owns the property
-      ssi_child_parent: {age: 30}
-      ssi_child_child: {age: 5, is_tax_unit_dependent: true}
-      ssi_child_ssi_child: {age: 8, is_tax_unit_dependent: true, receives_ssi: true}
-      # student: an 18-year-old student on a separate return
-      student_parent: {age: 35}
-      student_child: {age: 5, is_tax_unit_dependent: true}
-      student_student: {age: 18, is_in_secondary_school: true}
+      parent: {age: 30}
+      child: {age: 5, is_tax_unit_dependent: true}
     spm_units:
-      away_1: {members: [away_grandmother, away_grandchild]}
-      away_2: {members: [away_other, away_host]}
-      aunt: {members: [aunt_aunt, aunt_nephew]}
-      stepparent: {members: [stepparent_parent, stepparent_stepparent, stepparent_child]}
-      ssi_child: {members: [ssi_child_parent, ssi_child_child, ssi_child_ssi_child]}
-      student: {members: [student_parent, student_child, student_student]}
+      family:
+        members: [parent, child]
+        ms_tanf_reported_real_estate_equity: 3_000
     tax_units:
-      away_1: {members: [away_grandmother, away_grandchild, away_other]}
-      away_2: {members: [away_host]}
-      aunt: {members: [aunt_aunt, aunt_nephew]}
-      stepparent: {members: [stepparent_parent, stepparent_stepparent, stepparent_child]}
-      ssi_child: {members: [ssi_child_parent, ssi_child_child, ssi_child_ssi_child]}
-      student_1: {members: [student_parent, student_child]}
-      student_2: {members: [student_student]}
+      family: {members: [parent, child]}
     households:
-      away_1: {members: [away_grandmother, away_grandchild], state_code: MS, household_other_real_estate_equity: 3_000}
-      away_2: {members: [away_other, away_host], state_code: MS}
-      aunt: {members: [aunt_aunt, aunt_nephew], state_code: MS, household_other_real_estate_equity: 3_000}
-      stepparent: {members: [stepparent_parent, stepparent_stepparent, stepparent_child], state_code: MS, household_other_real_estate_equity: 3_000}
-      ssi_child: {members: [ssi_child_parent, ssi_child_child, ssi_child_ssi_child], state_code: MS, household_other_real_estate_equity: 3_000}
-      student: {members: [student_parent, student_child, student_student], state_code: MS, household_other_real_estate_equity: 3_000}
+      home: {members: [parent, child], state_code: MS, household_other_real_estate_equity: 3_000}
   output:
-    # Nothing counts, so each family passes. The model pays for the whole SPM
-    # unit: $200 + $36 = $236 for two people and $260 for three.
-    ms_tanf:
-      - 236 # away
-      - 236 # away
-      - 236 # aunt
-      - 260 # stepparent
-      - 260 # ssi_child
-      - 260 # student
+    # $0 + $3,000 = $3,000 > $2,000 (PDF p. 420).
+    ms_tanf: 0
 
 - name: Property counts from July 2019, when every family's resources are evaluated.
   period: 2019-06
@@ -393,14 +339,15 @@
       parent: {age: {2019: 30}}
       child: {age: {2019: 5}, is_tax_unit_dependent: {2019: true}}
     spm_units:
-      family: {members: [parent, child]}
+      family:
+        members: [parent, child]
+        ms_tanf_reported_real_estate_equity: {"2019-06": 3_000, "2019-07": 3_000}
     tax_units:
       family: {members: [parent, child]}
     households:
       home:
         members: [parent, child]
         state_code: {2019: MS}
-        household_other_real_estate_equity: {2019: 3_000}
   output:
     # TANF State Plan, PDF p. 4. The June grant is $110 + $36 = $146.
     ms_tanf_resources_eligible: {"2019-06": true, "2019-07": false}
@@ -424,36 +371,21 @@
       parent: {age: 30, bank_account_assets: 700, home_equity: 100_000}
       child: {age: 5, bank_account_assets: 800, is_tax_unit_dependent: true}
     spm_units:
-      family: {members: [parent, child]}
+      family:
+        members: [parent, child]
+        ms_tanf_reported_real_estate_equity: 500
     tax_units:
       family: {members: [parent, child]}
     households:
       home:
         members: [parent, child]
         state_code: MS
-        household_other_real_estate_equity: {2026: 500}
   output:
     # $700 + $800 + $500 = $2,000. The occupied home contributes $0.
     # At zero net income, min(60% of $460, $200 + $36) = $236.
     ms_tanf_resources_eligible: true
     ms_tanf_eligible: true
     ms_tanf: 236
-
-- name: Use the calendar year's household stock when equity is unallocated.
-  period: 2026-01
-  input:
-    people:
-      family_parent: {age: {2025: 30, 2026: 30}, bank_account_assets: {2025: 1_500, 2026: 1_500}}
-      family_child: {age: {2025: 5, 2026: 5}, is_tax_unit_dependent: {2025: true, 2026: true}}
-    spm_units:
-      family: {members: [family_parent, family_child]}
-    tax_units:
-      family: {members: [family_parent, family_child]}
-    households:
-      family: {members: [family_parent, family_child], state_code: {2025: MS, 2026: MS}, household_other_real_estate_equity: {2025: 501, 2026: 500}}
-  output:
-    # $1,500 + $501 = $2,001 in December. $1,500 + $500 = $2,000 in January.
-    ms_tanf_resources_eligible: {"2025-12": false, "2026-01": true}
 
 - name: The resource limit is the same across federal filing statuses.
   period: 2026-01

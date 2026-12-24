@@ -1,1 +1,1 @@
-Count non-home real estate equity toward Mississippi TANF's resource limit from July 2019, and compare the total in whole cents. Each unit can report its own countable amount. Without a report, the household's other real estate equity counts only when the entered facts show parents living with just their own minor children. Rental equity counts only when reported.
+Count the non-home real estate equity that a unit reports toward Mississippi TANF's $2,000 resource limit from July 2019, and compare the total in whole cents.

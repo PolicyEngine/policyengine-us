@@ -35181,8 +35181,8 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11543
   state: open
   note: The limit starts in January 2017 (limit.yaml), so PE-US applies the test to cash in these months, as the flyer
-    does. PR 11543 adds real estate other than the home only from July 1, 2019, when both sources agree, and leaves
-    the earlier cash test unchanged. The State Plan doesn't list the exceptions.
+    does. PR 11543 adds reported real estate other than the home only from July 1, 2019, when both sources agree, and
+    leaves the earlier cash test unchanged. The State Plan doesn't list the exceptions.
 - id: us-ms:ui-requalifying-other-state-work
   program: unemployment-insurance
   years:
