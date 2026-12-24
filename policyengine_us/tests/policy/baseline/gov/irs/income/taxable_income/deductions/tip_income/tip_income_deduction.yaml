@@ -1342,6 +1342,43 @@
     tip_income_after_sstb_net_income_limit: 5_000
     tip_income_deduction: 5_000
 
+- name: Transition keeps tips when taxable self-employment income exceeds the SSTB result
+  period: 2025
+  input:
+    <<: *break_even_sstb
+    self_employment_income: -1_000
+    taxable_self_employment_income: 40_000
+  output:
+    # A business that lost $1,000 cannot explain $40,000 of earnings.
+    tip_income_after_sstb_net_income_limit: 5_000
+    tip_income_deduction: 5_000
+
+- name: Transition keeps the limit when entered earned income is below the profit
+  period: 2025
+  input:
+    <<: *break_even_sstb
+    total_self_employment_income: 3_000
+    earned_income: 2_788.06
+  output:
+    # Earned income after half of self-employment tax shows no wages. The model
+    # computes no self-employment tax from an entered total, so $3,000 remains.
+    tip_income_after_sstb_net_income_limit: 3_000
+    tip_income_deduction: 3_000
+
+- name: Transition keeps the two-SSTB limit when entered earned income is after self-employment tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *break_even_sstb
+    self_employment_income: 3_000
+    sstb_self_employment_income: -1_000
+    earned_income: 1_858.70
+  output:
+    # $2,000 - $141.30 = $1,858.70 of earned income shows no wages. The limit
+    # is $3,000 - $141.30 = $2,858.70.
+    tip_income_after_sstb_net_income_limit: 2_858.70
+    tip_income_deduction: 2_858.70
+
 - name: Transition limits each person by their own entries in a mixed simulation
   period: 2025
   absolute_error_margin: 0.01

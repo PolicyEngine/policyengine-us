@@ -32,8 +32,17 @@ class tip_income_after_sstb_net_income_limit(Variable):
         "total_self_employment_income is entered, it fills in whichever of "
         "its two parts is missing. The model computes self-employment tax "
         "from the parts only, so enter the parts to have the limit reflect "
-        "that tax. Other totals that show earnings without their source, "
-        "such as earned_income, count as other earnings. "
+        "that tax. irs_employment_income and payroll_tax_gross_wages count "
+        "as wages. Any excess of earned_income or "
+        "taxable_self_employment_income over the self-employment income "
+        "counts as other earnings. "
+        "When this variable or a total is entered for one person, everyone "
+        "else in the simulation without an entry gets $0 for it. So if you "
+        "supply this variable for one person, supply it for everyone with "
+        "tips. The deductions subtracted here also read "
+        "total_self_employment_income and taxable_self_employment_income, "
+        "so if you enter one of those for one person, enter it for everyone "
+        "with self-employment income. "
         "For tips from mixed jobs or businesses, supply employee and "
         "non-SSTB tips plus the separately limited tips from each SSTB. "
         "Tips from a non-SSTB business are not limited."
@@ -83,24 +92,21 @@ class tip_income_after_sstb_net_income_limit(Variable):
             "partnership_s_corp_income",
         ]:
             has_other_earnings = has_other_earnings | (person(source, period) != 0)
-        # These totals include self-employment income, so they show other
-        # earnings only when that income does not explain them. A computed
-        # earned_income holds the entered parts alone. The $1 margin allows
-        # for rounding.
-        all_parts = self_employment_income + sstb_income
+        # These totals include self-employment income, so only an excess over
+        # it shows other earnings. A shortfall does not: callers may enter
+        # earned income after self-employment tax. Computed totals hold the
+        # entered parts alone. The $1 margin allows for rounding.
+        self_employment_total = max_(
+            entered_parts, self_employment_income + sstb_income
+        )
         earned_income = person("earned_income", period)
+        taxable_self_employment_income = person(
+            "taxable_self_employment_income", period
+        )
         has_other_earnings = (
             has_other_earnings
-            | (
-                (earned_income != 0)
-                & (np.abs(earned_income - entered_parts) >= 1)
-                & (np.abs(earned_income - all_parts) >= 1)
-            )
-            | (
-                (person("taxable_self_employment_income", period) != 0)
-                & (self_employment_income == 0)
-                & (sstb_income == 0)
-            )
+            | ((earned_income != 0) & (earned_income - self_employment_total >= 1))
+            | (taxable_self_employment_income - max_(self_employment_total, 0) >= 1)
         )
         deductions = add(
             person,
