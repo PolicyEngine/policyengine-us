@@ -21,11 +21,12 @@
 # January 2026 and in the weeks claimed. id_ui asks for pay from any work, so the
 # insured-wages input is filled in only where a case is about it.
 #
-# Cases 20-22, 25-27 and 31-36 have claimants marked in both history inputs and the same
+# Cases 20-22, 25-27 and 31-37 have claimants marked in both history inputs and the same
 # ones marked only as paid. Case 29 repeats earlier claimants marked in both. Cases
-# 31-36 check a returning claimant's whole payment: the two § 72-1367(1) wage tests and
+# 31-37 check a returning claimant's whole payment: the two § 72-1367(1) wage tests and
 # the WBA (31), partial benefits (32), every row and rate column of the § 72-1367(3)
-# weeks table (33, 34), and the maximum WBA and the test in 2027 (35) and 2025 (36).
+# weeks table (33, 34), the maximum WBA and the test in 2027 (35) and 2025 (36), and
+# cents in the wages, blank entries and a claim for one week (37).
 
 - name: Case 1, pay exactly 6 x the prior weekly benefit amount.
   period: 2026
@@ -2907,3 +2908,335 @@
     id_ui_monetarily_eligible: [true, false, true, false]
     id_ui_weekly_benefit_amount: [590, 590, 590, 590]
     id_ui: [2_950, 0, 2_950, 0]
+
+- name: Case 37, cents in the wages, blank entries and a claim for one week.
+  period: 2026
+  input:
+    people:
+      person1:
+        id_ui_high_quarter_wages: 5_200
+        id_ui_base_period_wages: 7_800
+        weeks_unemployed: 6
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800.01
+      person2:
+        id_ui_high_quarter_wages: 5_200
+        id_ui_base_period_wages: 7_800
+        weeks_unemployed: 6
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+      person3:
+        id_ui_high_quarter_wages: 1_872.01
+        id_ui_base_period_wages: 2_340.01
+        weeks_unemployed: 6
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 72
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+      person4:
+        id_ui_high_quarter_wages: 5_200
+        id_ui_base_period_wages: 7_800
+        weeks_unemployed: 1
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_wages_since_prior_benefit_year: 1_800
+      person5:
+        id_ui_high_quarter_wages: 5_225.99
+        id_ui_base_period_wages: 6_532.49
+        weeks_unemployed: 6
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+        unemployment_insurance_wages_since_prior_benefit_year: 1_800
+      person6:
+        id_ui_high_quarter_wages: 20_000
+        id_ui_base_period_wages: 30_000
+        id_ui_gross_weekly_earnings: 600
+        weeks_unemployed: 1
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
+        unemployment_insurance_wages_since_prior_benefit_year: 2_400
+      person7:
+        id_ui_high_quarter_wages: 5_200
+        id_ui_base_period_wages: 7_800
+        weeks_unemployed: 6
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+      person8:
+        id_ui_high_quarter_wages: 5_200
+        id_ui_base_period_wages: 7_800
+        weeks_unemployed: 6
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_799.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_799.99
+      person9:
+        id_ui_high_quarter_wages: 5_200
+        weeks_unemployed: 6
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+      person10:
+        id_ui_base_period_wages: 7_800
+        weeks_unemployed: 6
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+      person11:
+        id_ui_high_quarter_wages: 5_200
+        id_ui_base_period_wages: 7_800
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800.01
+      person12:
+        id_ui_high_quarter_wages: 5_200
+        id_ui_base_period_wages: 7_800
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+      person13:
+        id_ui_high_quarter_wages: 1_872.01
+        id_ui_base_period_wages: 2_340.01
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 72
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+      person14:
+        id_ui_high_quarter_wages: 5_200
+        id_ui_base_period_wages: 7_800
+        weeks_unemployed: 1
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_wages_since_prior_benefit_year: 1_800
+      person15:
+        id_ui_high_quarter_wages: 5_225.99
+        id_ui_base_period_wages: 6_532.49
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+        unemployment_insurance_wages_since_prior_benefit_year: 1_800
+      person16:
+        id_ui_high_quarter_wages: 20_000
+        id_ui_base_period_wages: 30_000
+        id_ui_gross_weekly_earnings: 600
+        weeks_unemployed: 1
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
+        unemployment_insurance_wages_since_prior_benefit_year: 2_400
+      person17:
+        id_ui_high_quarter_wages: 5_200
+        id_ui_base_period_wages: 7_800
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+      person18:
+        id_ui_high_quarter_wages: 5_200
+        id_ui_base_period_wages: 7_800
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_799.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_799.99
+      person19:
+        id_ui_high_quarter_wages: 5_200
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+      person20:
+        id_ui_base_period_wages: 7_800
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+          - person17
+          - person18
+          - person19
+          - person20
+        state_code: ID
+  output:
+    # Ten claimants marked both ways, then the same ten marked only as paid. Base-period
+    # wages are those of the header unless noted.
+    # The first entered pay only as insured wages, a cent above the test: 1,800.01 > 6 x
+    # 300 = 1,800. (6 - 1) x 200 = 1,000.
+    # The second left out the prior amount and the pay, an incomplete entry. No pay is
+    # not enough for a missing amount: 0 = 6 x 0 must not pass.
+    # The third has quarters of $1,872.01 (October-December 2024) and $468 (January
+    # 2025). 1,872.01 >= 1,872, but 1.25 x 1,872.01 = 2,340.0125, and 2,340.01 is below
+    # it. Neither the high quarter (1.25 x 1,872 = 2,340) nor the 2,340.0125 is rounded.
+    # The ratio is below 1.25, so there are no weeks either. This claimant earned 5,000
+    # in covered work since the prior year began, entered only as insured wages, far
+    # above 6 x 72 = 432. WBA floor(72.0004) = 72.
+    # The fourth claims one week, the unpaid waiting week: 200 a week is payable, and (1
+    # - 1) x 200 = 0.
+    # The fifth has quarters of $5,225.99 and $1,306.50. 1.25 x 5,225.99 = 6,532.4875 <=
+    # 6,532.49, a ratio just over 1.25, which gives 10 weeks. WBA floor(5,225.99 / 26) =
+    # floor(200.9996) = 200, where 5,226 would give 201. All the pay since, 1,800, was
+    # in covered work, so both pay inputs have it, and it counts once. 5 x 200 = 1,000.
+    # The sixth has quarters of $20,000 and $10,000, so WBA 624, and claims one week,
+    # earning 600 in it: 624 - (600 - 312) = 336 is payable, and (1 - 1) x 336 = 0.
+    # Covered pay of 1,800 before it and the 600 make 2,400.
+    # The seventh entered 1,800 of insured wages but no prior amount, an incomplete
+    # entry. The eighth earned 1,799.99 < 1,800, all in covered work.
+    # The last two are incomplete entries too. The ninth left out the base-period wages:
+    # 0 < 1.25 x 5,200. The tenth left out the high quarter: 0 < 1,872, and the WBA is
+    # the minimum. Neither has a wage ratio, so there are no weeks. Both earned 10,000
+    # >= 1,800, which is not read in place of the missing wages.
+    id_ui_meets_requalifying_test:
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - false
+      - false
+      - true
+      - true
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - false
+      - false
+      - true
+      - true
+    id_ui_monetarily_eligible:
+      - true
+      - false
+      - false
+      - true
+      - true
+      - true
+      - false
+      - false
+      - false
+      - false
+      - true
+      - false
+      - false
+      - true
+      - true
+      - true
+      - false
+      - false
+      - false
+      - false
+    id_ui_weekly_benefit_amount:
+      - 200
+      - 200
+      - 72
+      - 200
+      - 200
+      - 624
+      - 200
+      - 200
+      - 200
+      - 72
+      - 200
+      - 200
+      - 72
+      - 200
+      - 200
+      - 624
+      - 200
+      - 200
+      - 200
+      - 72
+    id_ui_weekly_payable:
+      - 200
+      - 0
+      - 0
+      - 200
+      - 200
+      - 336
+      - 0
+      - 0
+      - 0
+      - 0
+      - 200
+      - 0
+      - 0
+      - 200
+      - 200
+      - 336
+      - 0
+      - 0
+      - 0
+      - 0
+    id_ui_max_weeks:
+      - 10
+      - 10
+      - 0
+      - 10
+      - 10
+      - 10
+      - 10
+      - 10
+      - 0
+      - 0
+      - 10
+      - 10
+      - 0
+      - 10
+      - 10
+      - 10
+      - 10
+      - 10
+      - 0
+      - 0
+    id_ui_maximum_benefit_amount:
+      - 2_000
+      - 2_000
+      - 0
+      - 2_000
+      - 2_000
+      - 6_240
+      - 2_000
+      - 2_000
+      - 0
+      - 0
+      - 2_000
+      - 2_000
+      - 0
+      - 2_000
+      - 2_000
+      - 6_240
+      - 2_000
+      - 2_000
+      - 0
+      - 0
+    id_ui: [1_000, 0, 0, 0, 1_000, 0, 0, 0, 0, 0, 1_000, 0, 0, 0, 1_000, 0, 0, 0, 0, 0]
