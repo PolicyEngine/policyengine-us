@@ -4330,7 +4330,16 @@
     # Persons 1 to 3 have an earlier year that paid nothing. Persons 4 to 6 repeat them
     # with both history inputs true, and persons 7 to 9 with the earlier year marked
     # only as paid.
-    hi_ui_meets_requalifying_test: [true, true, true, true, true, true, true, true, true]
+    hi_ui_meets_requalifying_test:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
     hi_ui_monetarily_eligible: [true, true, true, true, true, true, true, true, true]
     hi_ui_weekly_benefit_amount: [500, 763, 500, 500, 763, 500, 500, 763, 500]
     hi_ui_weekly_payable: [250, 313, 500, 250, 313, 500, 250, 313, 500]
