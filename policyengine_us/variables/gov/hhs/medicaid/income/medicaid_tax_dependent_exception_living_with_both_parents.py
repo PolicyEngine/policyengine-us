@@ -13,7 +13,9 @@ class medicaid_tax_dependent_exception_living_with_both_parents(Variable):
     entity = Person
     label = "Medicaid MAGI tax-dependent exception for a child living with both parents"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/42/435.603#f_2_ii"
+    reference = (
+        "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(f)(2)(ii)"
+    )
 
     def formula(person, period, parameters):
         claimed_child = (

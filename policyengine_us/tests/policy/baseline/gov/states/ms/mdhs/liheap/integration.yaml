@@ -170,3 +170,69 @@
     # Propane: min(600, 1,000) = 600. Electric: min(500, 1,300) = 500.
     # Rule 7.8 D: 600 + 500 = 1,100.
     ms_liheap: 1_100
+- name: Case 7, FY2027 retiree living alone with electric heat is paid from the seventh income band.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 72
+        # 2,050 a month in Social Security retirement benefits.
+        social_security_retirement: 24_600
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: ELECTRICITY
+        pre_subsidy_electricity_expense: 1_680
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    ms_liheap_household_size: 1
+    ms_liheap_income: 24_600
+    # floor(0.6 * 90,025) = 54,015; one-person share 0.52;
+    # floor(0.52 * 54,015) = floor(28,087.8) = 28,087. The FY2027 matrix prints
+    # 28,088 as the top of the last size-1 band.
+    ms_liheap_income_limit: 28_087
+    ms_liheap_eligible: true
+    # Electricity bill: 140 a month * 12 = 1,680.
+    heating_expense: 1_680
+    # FY2027 size-1 band 7 is 23,941-28,088.
+    # Total-electric cap: 1,500 - 100 * (7 - 1) = 900. Payment: min(900, 1,680) = 900.
+    ms_liheap: 900
+- name: Case 8, FY2027 part-time worker with natural gas heat in the rent and an own electric bill.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 45
+        # 10 an hour * 500 hours = 5,000.
+        employment_income: 5_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        heat_expense_included_in_rent: true
+        # The Landlord Verification Form itemizes 1,000 of energy in the rent.
+        ms_liheap_rent_energy_charge: 1_000
+        # Electricity bill: 50 a month * 12 = 600.
+        pre_subsidy_electricity_expense: 600
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    ms_liheap_household_size: 1
+    ms_liheap_income: 5_000
+    ms_liheap_income_limit: 28_087
+    # Rule 6.1 A (manual PDF page 22): energy in the rent and an electric bill
+    # both establish a bill obligation.
+    ms_liheap_eligible: true
+    # FY2027 size-1 band 2 is 3,991-7,980: Natural Gas 700 - 50 = 650,
+    # Electric 700 - 50 = 650.
+    # Electric: min(650, 600) = 600.
+    # Rule 6.4 A (page 24) pays the itemized 1,000; Rule 7.8 C (page 39) caps
+    # it at the Natural Gas column: min(1,000, 650) = 650.
+    # 600 + 650 = 1,250.
+    ms_liheap: 1_250

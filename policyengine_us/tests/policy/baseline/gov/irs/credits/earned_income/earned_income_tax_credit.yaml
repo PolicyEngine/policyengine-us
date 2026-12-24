@@ -115,7 +115,82 @@
         members: [person1, person2, person3]
         state_code: TX  # no state income tax
   output:
-    # expected output from IRS publication cited in PEUS EITC parameter files,
-    # which is at this URL:
-    # https://www.irs.gov/pub/irs-drop/rp-17-58.pdf#page=10
-    eitc_phase_out_start: 24_400 
+    # Rev. Proc. 2018-18, section 3.05(1).
+    # https://www.irs.gov/irb/2018-10_IRB#RP-2018-18
+    eitc_phase_out_start: 24_350
+
+- name: Case 4, 2018 single filer without children in the phase-out range.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    filing_status: SINGLE
+    employment_income: 10_000
+    takes_up_eitc: true
+    would_file_taxes_voluntarily: true
+  output:
+    # 519 - 0.0765 * (10,000 - 8,490) = 403.485
+    eitc: 403.49
+
+- name: Case 5, 2016 single filer without children in the phase-out range.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    filing_status: SINGLE
+    employment_income: 10_000
+    takes_up_eitc: true
+    would_file_taxes_voluntarily: true
+  output:
+    # 506 - 0.0765 * (10,000 - 8,270) = 373.655
+    eitc: 373.66
+
+- name: Case 6, 2016 parent with one child receives the maximum credit.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 10_000
+      person2:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # min(0.34 * 10,000, 3,373) = 3,373. Phase-out starts at 18,190.
+    eitc: 3_373
+
+- name: Case 7, 2016 parent with two children receives the maximum credit.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 15_000
+      person2:
+        age: 8
+      person3:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: HEAD_OF_HOUSEHOLD
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # min(0.40 * 15,000, 5,572) = 5,572. Phase-out starts at 18,190.
+    eitc: 5_572

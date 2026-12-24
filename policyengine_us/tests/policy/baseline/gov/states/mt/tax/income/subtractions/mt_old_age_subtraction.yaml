@@ -66,6 +66,23 @@
   output:
     mt_old_age_subtraction: 0
 
+- name: 2027 amount at age 65 is $6,020
+  period: 2027
+  input:
+    age: 65
+    state_code: MT
+  output:
+    # 5,500 x 333.952 / 305.109 = 6,019.93 -> 6,020
+    mt_old_age_subtraction: 6_020
+
+- name: 2027 filer aged 64 gets no subtraction
+  period: 2027
+  input:
+    age: 64
+    state_code: MT
+  output:
+    mt_old_age_subtraction: 0
+
 - name: 2026 married couple aged 67 and 65 with no Montana earnings
   period: 2026
   absolute_error_margin: 0.01

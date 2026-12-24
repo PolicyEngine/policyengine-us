@@ -1,0 +1,31 @@
+- name: Case 1, the gross amount keeps the interest and dividends that SSI excludes.
+  period: 2026
+  input:
+    social_security: 1_000
+    interest_income: 200
+    dividend_income: 300
+  output:
+    # 20 CFR 416.1124(c)(22) takes the 200 and the 300 out of SSI's amount.
+    ssi_unearned_income: 1_000
+    ssi_gross_unearned_income: 1_500
+
+- name: Case 2, interest is added to a directly supplied SSI unearned income.
+  period: 2026
+  input:
+    ssi_unearned_income: 1_000
+    interest_income: 200
+  output:
+    ssi_gross_unearned_income: 1_200
+
+- name: Case 3, a source that a reform returns to SSI's list is counted once.
+  period: 2026
+  input:
+    gov.ssa.ssi.income.sources.unearned: [social_security, interest_income]
+    social_security: 1_000
+    interest_income: 200
+    dividend_income: 300
+  output:
+    # SSI's amount holds the 200 of interest again, so only the 300 of
+    # dividends is added back.
+    ssi_unearned_income: 1_200
+    ssi_gross_unearned_income: 1_500
