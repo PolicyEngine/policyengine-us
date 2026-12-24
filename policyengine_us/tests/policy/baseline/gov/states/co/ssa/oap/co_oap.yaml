@@ -729,12 +729,12 @@
   # higher $532 award, and count each person's payment once for SNAP.
   input:
     people:
-      protected: {age: 62, ssi: 0, co_oap_countable_income: 500, co_oap_grant_under_notice: 700.25}
-      increase: {age: 62, ssi: 0, co_oap_countable_income: 500, co_oap_grant_under_notice: 400}
-      immediate: {age: 62, ssi: 0, co_oap_countable_income: 500}
+      protected: {age: {2026: 62}, ssi: {2026: 0}, co_oap_countable_income: 500, co_oap_grant_under_notice: 700.25}
+      increase: {age: {2026: 62}, ssi: {2026: 0}, co_oap_countable_income: 500, co_oap_grant_under_notice: 400}
+      immediate: {age: {2026: 62}, ssi: {2026: 0}, co_oap_countable_income: 500}
     households:
-      first: {members: [protected], state_code: CO}
-      second: {members: [increase, immediate], state_code: CO}
+      first: {members: [protected], state_code: {2026: CO}}
+      second: {members: [increase, immediate], state_code: {2026: CO}}
   output:
     co_oap: [700.25, 532, 532]
     snap_unearned_income_person: [700.25, 532, 532]
