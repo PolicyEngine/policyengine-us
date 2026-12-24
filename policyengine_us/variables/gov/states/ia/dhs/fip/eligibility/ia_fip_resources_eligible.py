@@ -10,16 +10,16 @@ class ia_fip_resources_eligible(Variable):
     reference = (
         "https://www.legis.iowa.gov/docs/iac/rule/441.41.26.pdf",
         "https://www.legis.iowa.gov/docs/iac/chapter/01-14-1998.441.41.pdf#page=20",
-        # Iowa Code 239B.2(2) and 239B.7(7)
+        # Iowa Code 239B.2(2) and 239B.7(7), PDF pages 2, 7
         "https://www.legis.iowa.gov/docs/ico/chapter/239B.pdf#page=2",
-        "https://www.legis.iowa.gov/docs/ico/chapter/239B.pdf#page=7",
         "https://hhs.iowa.gov/sites/default/files/4-D.pdf#page=4",
     )
 
     # The edition of December 31, 1997 already prints the real estate and
     # returning-applicant provisions. Its filing history includes amendments that
     # took effect in 1998, so it does not show when they took effect. This formula
-    # keeps January 1998 as its start.
+    # starts in January 1998, the first month after that edition, because no source
+    # dates the provisions earlier.
     def formula_1998_01_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.ia.dhs.fip.resources
         current_recipient = spm_unit("is_tanf_enrolled", period) | spm_unit.any(

@@ -521,6 +521,8 @@
       home: {members: [parent, child], state_code: {2025: IA, 2026: IA}}
   output:
     # 441-41.26(2)"b" counts the parent's resources: $3,000 > $2,000.
+    # The model adds up every member's equity. It does not take the parent's needs
+    # out of the payment standard.
     ia_fip_resources_eligible: false
     ia_fip: 0
 
