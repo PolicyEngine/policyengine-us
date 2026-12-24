@@ -33149,7 +33149,7 @@ candidates:
     - policyengine_us/variables/gov/states/ut/dws/unemployment_insurance/ut_ui_meets_requalifying_test.py
     - policyengine_us/variables/gov/states/ut/dws/unemployment_insurance/ut_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12961
   state: unreviewed
   note: The model follows the rule, which is in force and fits the federal act. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead, so this needs a ruling. Paragraph (3) of the rule comes from an amendment proposed in August 2012 (DAR File No. 36619). The Department of Workforce Services' claimant guide (form 04-02-0926) and FAQ do not mention the test. Three web searches found no court or appeals-board decision on it. The rule's use of the lower of the two weekly benefit amounts is not part of this conflict, because the statute does not say which claim's amount to use.
 - id: us-ok:ui-2026-handbook-example-maximum
