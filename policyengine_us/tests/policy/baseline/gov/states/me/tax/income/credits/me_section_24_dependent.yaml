@@ -1,0 +1,80 @@
+# The dependents a Maine filer qualifies to claim under section 24 of the Code (36 MRSA
+# 111(1-A), 5213-A, 5219-KK, 5219-SS): Child Tax Credit children and, from 2018, any
+# other dependent with a TIN (IRC 24(e), (h)(4)).
+- name: 2017 counts only the Child Tax Credit child
+  period: 2017
+  input:
+    people:
+      head:
+        age: 45
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+      teen:
+        age: 17
+        is_tax_unit_dependent: true
+      no_tin:
+        age: 8
+        is_tax_unit_dependent: true
+        ssn_card_type: NONE
+        has_tin: false
+    tax_units:
+      tax_unit:
+        members: [head, child, teen, no_tin]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child, teen, no_tin]
+        state_code: ME
+  output:
+    me_section_24_dependent: [false, true, false, false]
+
+- name: 2018 adds the 17-year-old through the credit for other dependents
+  period: 2018
+  input:
+    people:
+      head:
+        age: 45
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+      teen:
+        age: 17
+        is_tax_unit_dependent: true
+      no_tin:
+        age: 8
+        is_tax_unit_dependent: true
+        ssn_card_type: NONE
+        has_tin: false
+    tax_units:
+      tax_unit:
+        members: [head, child, teen, no_tin]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child, teen, no_tin]
+        state_code: ME
+  output:
+    me_section_24_dependent: [false, true, true, false]
+
+- name: 2025 filer who can be claimed as a dependent has no section 24 dependents
+  # IRC 152(b)(1).
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 20
+        claimed_as_dependent_on_another_return: true
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: ME
+  output:
+    me_section_24_dependent: [false, false]
