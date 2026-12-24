@@ -89,9 +89,9 @@
         hi_ccap_eligibility_determination_date: "2021-08-07"
         spm_unit_assets: {2021: 1000000}
     households:
-      before: {members: [before], state_code: HI}
-      effective: {members: [effective], state_code: HI}
-      after: {members: [after], state_code: HI}
+      before: {members: [before], state_code: {2021: HI}}
+      effective: {members: [effective], state_code: {2021: HI}}
+      after: {members: [after], state_code: {2021: HI}}
   output:
     # $1 million <= the federal ceiling on Aug 5. Equality fails
     # HAR 17-798.3-9(b)(2) from Aug 6 onward.

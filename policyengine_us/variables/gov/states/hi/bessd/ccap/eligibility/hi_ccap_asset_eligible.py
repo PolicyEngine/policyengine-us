@@ -33,10 +33,10 @@ class hi_ccap_asset_eligible(Variable):
             year = period.this_year.offset(day.item().year - period.start.year)
             federal = spm_unit("is_ccdf_asset_eligible", year)
             # Before HAR 17-798.3 took effect only the federal ceiling applied.
-            p = parameters(str(day)).gov.states.hi.bessd.ccap
-            limit = getattr(p, "asset_limit", None)
             result = federal
-            if limit is not None:
+            # Core backfills the first parameter value into earlier months.
+            if day >= np.datetime64("2021-08-06"):
+                limit = parameters(str(day)).gov.states.hi.bessd.ccap.asset_limit
                 assets = spm_unit.household("hi_ccap_countable_assets", year)
                 result = federal & (waived | (assets < limit))
             eligible = where(dates == day, result, eligible)
