@@ -39,11 +39,11 @@ class oh_ccap_countable_income(Variable):
             add(person, period, ordinary_earnings) * exclude_earnings
         )
         # (D)(4)(a) disallows losses separately for each person and source.
-        losses = sum(
+        losses = [
             min_(person(source, period), 0)
             for source in p.countable_income.net_loss_sources
             if source not in businesses
-        )
-        monthly = np.trunc(ordinary - excluded - spm_unit.sum(losses))
-        business_income = sum(max_(person(source, period), 0) for source in businesses)
-        return monthly + spm_unit.sum(where(exclude_earnings, 0, business_income))
+        ]
+        monthly = np.trunc(ordinary - excluded - spm_unit.sum(sum(losses)))
+        profits = [max_(person(source, period), 0) for source in businesses]
+        return monthly + spm_unit.sum(where(exclude_earnings, 0, sum(profits)))
