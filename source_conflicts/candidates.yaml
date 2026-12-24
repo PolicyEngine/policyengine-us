@@ -36453,7 +36453,8 @@ candidates:
     code:
     - policyengine_us/parameters/gov/states/ky/dcbs/medicaid/parent/income_limit.yaml
     - policyengine_us/variables/gov/states/ky/dcbs/medicaid/parent/ky_medicaid_parent_income_limit.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13046
   state: unreviewed
   note: Coverage is the same under both tables for a parent who can be in the adult group. The plan lists no size above seven, so larger families keep the national entry.
 - id: us-wv:medicaid-parent-income-limit-one-dollar
@@ -36481,7 +36482,8 @@ candidates:
     code:
     - policyengine_us/parameters/gov/states/wv/dhhr/medicaid/parent/income_limit.yaml
     - policyengine_us/variables/gov/states/wv/dhhr/medicaid/parent/wv_medicaid_parent_income_limit.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13046
   state: unreviewed
   note: The plan marks no additional amount. The code keeps the size-eight amount for larger families, as the manual does.
 - id: us-nj:medicaid-parent-income-limit-size-one
@@ -36509,7 +36511,8 @@ candidates:
     code:
     - policyengine_us/parameters/gov/states/nj/njdhs/medicaid/parent/income_limit.yaml
     - policyengine_us/variables/gov/states/nj/njdhs/medicaid/parent/nj_medicaid_parent_income_limit.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13046
   state: unreviewed
   note: A parent who lives with the child normally counts as a household of two or more, where the sources agree.
 - id: us-ar:medicaid-parent-five-point-disregard
@@ -36540,7 +36543,8 @@ candidates:
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/parent/_dollar_income_limit.py
     - policyengine_us/variables/gov/states/ar/dhs/medicaid/parent/ar_medicaid_parent_income_limit.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13046
   state: unreviewed
   note: Nothing changes for a parent who can be in the adult group, because both sources leave the disregard out of that parent's limit.
 - id: us-or:medicaid-parent-five-point-disregard
@@ -36571,7 +36575,8 @@ candidates:
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/parent/_dollar_income_limit.py
     - policyengine_us/variables/gov/states/or/oha/medicaid/parent/or_medicaid_parent_income_limit.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13046
   state: unreviewed
   note: Coverage is the same under both readings for a parent who can be in the adult group. The State plan's page for this group was not found.
 - id: us-nd:medicaid-parent-five-point-disregard
@@ -36599,7 +36604,8 @@ candidates:
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/parent/_dollar_income_limit.py
     - policyengine_us/variables/gov/states/nd/dhs/medicaid/parent/nd_medicaid_parent_income_limit.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13046
   state: unreviewed
   note: The manual and the federal rule agree that most parents don't get the disregard at this limit.
 - id: us-nm:medicaid-parent-income-at-the-limit
@@ -36623,6 +36629,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_income_level.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13046
   state: unreviewed
   note: The sources differ only for income exactly equal to the limit.
