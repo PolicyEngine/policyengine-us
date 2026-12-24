@@ -120,3 +120,24 @@
     spm_unit_cash_assets: 10_000
   output:
     wv_works_resources_eligible: false
+
+# WV Income Maintenance Manual Ch. 11.1. A loss cannot reduce cash.
+- name: Underwater land leaves cash above the resource limit
+  period: 2026-01
+  input:
+    state_code: WV
+    spm_unit_cash_assets: 2_500
+    household_other_real_estate_equity: -500
+  output:
+    # 2,500 + max(0, -500) = 2,500 > 2,000.
+    wv_works_resources_eligible: false
+
+- name: Negative cash cannot reduce available equity
+  period: 2026-01
+  input:
+    state_code: WV
+    spm_unit_cash_assets: -500
+    household_other_real_estate_equity: 2_500
+  output:
+    # max(0, -500) + 2,500 = 2,500 > 2,000.
+    wv_works_resources_eligible: false
