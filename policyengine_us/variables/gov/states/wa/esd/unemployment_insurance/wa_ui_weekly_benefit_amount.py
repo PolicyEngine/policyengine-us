@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states._ui_cents import whole_cents
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 class wa_ui_weekly_benefit_amount(Variable):

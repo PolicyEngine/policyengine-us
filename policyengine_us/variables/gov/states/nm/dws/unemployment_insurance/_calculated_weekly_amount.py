@@ -1,6 +1,6 @@
 import numpy as np
 
-from policyengine_us.variables.gov.states._ui_cents import whole_cents
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 def nm_ui_calculated_weekly_amount(high_quarter_wages, wba_parameters):

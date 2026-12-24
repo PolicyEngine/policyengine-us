@@ -1,6 +1,6 @@
 import numpy as np
 
-from policyengine_us.variables.gov.states._ui_cents import whole_cents
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 def nd_ui_unbounded_weekly_amount(person, period, divisor):
