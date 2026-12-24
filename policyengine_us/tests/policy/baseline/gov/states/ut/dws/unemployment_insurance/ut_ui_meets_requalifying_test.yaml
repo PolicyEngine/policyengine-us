@@ -31,9 +31,9 @@
 # test.
 #
 # Cases 1 to 30 check the test and what it bars. Cases 31 to 34 check the rest of the
-# payment for claimants marked as paid, once in both inputs and once only as paid.
-# Case 35 does so for an earlier year that paid nothing. Cases 36 and 37 check wages and
-# weekly earnings at a line or a cent from one, under all three markings.
+# payment for claimants marked as paid, once in both inputs and once only as paid. Case
+# 35 does so for an earlier year that paid nothing. Cases 36 and 37 check wages and
+# weekly earnings at or near a line, under all three markings.
 
 - name: Case 1, the new amount is lower, earnings exactly six times it.
   period: 2026
