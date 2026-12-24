@@ -4168,6 +4168,52 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows the state rule; verify report periods from 2022-10-01 through 2024-09-30.
+- id: us-de:tanf-ten-person-payment-standard
+  program: tanf
+  years:
+    from: 2027
+    to: 2027
+    type: federal-fiscal
+  question: Is Delaware's monthly TANF payment standard for ten people $983, as the State Plan's rule gives, or $982,
+    as the DHSS web table lists, from October 2026 through September 2027?
+  sources:
+  - kind: statute
+    citation: 31 Del. C. § 503(d)
+    url: https://delcode.delaware.gov/title31/c005/index.html#503
+  - kind: regulation
+    citation: 16 Del. Admin. Code 4000, sections 4007.2 and 4008, PDF pages 10-11
+    url: https://regulations.delaware.gov/api/AdminCode/title16/4000/e3ad16a9-edc5-4935-a97b-fb9e2ca33b12#page=10
+  - kind: plan
+    citation: Delaware TANF State Plan effective October 1, 2026 through September 30, 2029, payment standard table,
+      PDF page 12 (printed page 10)
+    url: https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/10/TANF-State-Plan-2026-2029.pdf#page=12
+  - kind: guidance
+    citation: DHSS TANF web page, Income Limits and Payment Amounts, effective October 1, 2026 through September 30, 2027
+    url: https://dhss.delaware.gov/dss/division-of-social-services/temporary-assistance-for-needy-families-tanf/
+  readings:
+    statute: Section 503(d) leaves TANF amounts to the Department's rules and regulations and states no dollar amount.
+      Section 4007.2 prints only the 2002 table, for one to eight people, and says "Add $69 per person above eight in
+      the family." Section 4008 refers readers to the most recent COLA administrative notice for the
+      current income standards.
+    other: The State Plan gives $817 for eight people and adds $83 "For each additional person", which is $983 for ten.
+      The web table lists $982 for ten people, as the payment amount and as the applicant net income limit. The two
+      agree for one to nine people, and the web table stops at ten.
+  example: Ten people with no income receive $983 a month under the State Plan and $982 under the web table.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/de/dhss/tanf/payment_standard/additional_person.yaml
+    - policyengine_us/variables/gov/states/de/dhss/tanf/de_tanf_payment_standard.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12839
+  state: open
+  note: The documents do not settle which amount controls. The Division of Social Services issued both, they cover the
+    same months, and neither refers to the other's figures. The model keeps the State Plan's rule because it covers every size
+    above eight and has the same form as section 4007.2. The October 2026 COLA administrative notice was not found and
+    may settle the question. The October 2022 notice (A-07-2022, PDF page 7) lists every size to 18, and each amount
+    equals the per-person rule. The $1 may be a rounding effect, since each web amount is the earlier standard times
+    1.2, rounded down, and $69 times 1.2 is $82.80. https://github.com/PolicyEngine/policyengine-us/pull/11425 proposes
+    the web table's amount. Excerpts of both documents are in source_conflicts/sources/us-de/.
 - id: us-fl:liheap-energy-in-unsubsidized-rent
   program: liheap
   years:
@@ -7633,6 +7679,55 @@ candidates:
   note: 'PE-US follows the manual: Kansas''s age limit is 19 from 2014 and its student option is off, and the age-limit
     comment records the S25 student-option election (age_limit.yaml, student_option.yaml). Verify applicable versions
     of the state-plan/manual conflict, for which no statute is supplied.'
+- id: us-ks:tanf-resource-limit-equality
+  program: tanf
+  years:
+    from: 2024
+    to: 2026
+    type: federal-fiscal
+  question: Does a Kansas TANF family whose nonexempt resources equal the resource limit ($2,750 through September 2024,
+    $3,000 from October 2024) pass the resource test?
+  sources:
+  - kind: regulation
+    citation: K.A.R. 30-4-107, as amended May 3, 2019
+    url: https://www.sos.ks.gov/publications/KAR/2022/2022_KAR_Volumes_Book_3.pdf#page=32
+  - kind: manual
+    citation: KEESM 5110, July 2024 edition ($2,750)
+    url: https://content.dcf.ks.gov/ees/KEESM/Robo07-24/Robo_07_01_24/keesm5000.htm#5110
+  - kind: manual
+    citation: KEESM 5110, October 2025 edition ($3,000)
+    url: https://content.dcf.ks.gov/ees/KEESM/Robo10-25/Robo_10_01_25/keesm5000.htm#5110
+  - kind: plan
+    citation: Kansas TANF State Plan FFY 2024-2026, page 28
+    url: https://www.dcf.ks.gov/services/ees/Documents/Reports/TANF%20State%20Plan%20FFY%202024%20-%202026.pdf#page=28
+  readings:
+    statute: K.S.A. 39-709 gives no dollar limit or comparison for TANF. K.A.R. 30-4-107 lets a family own nonexempt
+      property whose value "shall not exceed" the limit and makes the family ineligible for a value "in excess of this
+      amount", so resources equal to the limit pass. KEESM 5110 also says resources "shall not exceed" the limit.
+    other: The state plan lists "Household assets of less than $2,750" among the resources it exempts. Read as the
+      resource test, that wording fails resources equal to the limit.
+  example: In September 2024 an Allen County parent and child with no income and exactly $2,750 of resources receive $309
+    under the regulation and nothing if the state plan's wording is the test.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ks/dcf/tanf/eligibility/ks_tanf_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11469
+  state: ruled
+  note: 'Follows the regulation under "Regulations are law" in CONTRIBUTING.md. This entry is about the comparison:
+    may resources equal the limit, or must they be below it? With the same dollar amount, the two comparisons differ
+    only when resources equal the limit to the cent. Two cases in ks_tanf_resources_eligible.yaml pin that point:
+    "September 2024 resources at the limit" and "Case 2, resources at limit." The plan''s printed amount is a separate
+    question. The plan DCF posts still says $2,750, but the limit rose to $3,000 in October 2024, so that amount has been
+    out of date since then. Read literally from that month, the plan''s wording fails resources from $2,750 up to and
+    including $3,000, which the regulation and KEESM pass. PE-US uses the KEESM amount for each month. DCF''s policies page lists no other TANF plan, so other years are unchecked. A third
+    question, about where the dollar amounts come from, is not settled here. K.A.R. 30-4-107 points to amounts "prescribed by the secretary
+    of the United States department of health and human services pursuant to 7 U.S.C. 2014(c)", but section 2014(c) sets
+    SNAP income standards and section 2014(g) sets SNAP resource limits. PE-US takes its amounts from KEESM 5110, which
+    equal the SNAP limit in KEESM 5120 for a household with no elderly or disabled member. The four texts are captured
+    in source_conflicts/sources/us-ks/ (kar-30-4-107.txt, keesm-5110-2024-07.txt, keesm-5110-2025-10.txt and
+    tanf-state-plan-2024-2026-p28.txt).'
 - id: us-ks:ui-waiting-week-payment
   program: unemployment-insurance
   years:
@@ -8400,6 +8495,41 @@ candidates:
   note: 'Ruled 2026-12-09: no deprivation. The DSS coverage groups guide (June 2021) lists ''No deprivation requirement''
     for the spend-down group. PE-US does not require deprivation. The procedure page predates the policy page and was not
     reissued.'
+- id: us-ct:ui-requalifying-other-state-wages
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Do wages from a job covered only by another state's unemployment insurance law count toward the wages that Connecticut requires for a later benefit year?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 31-236(a)(8)
+    url: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-236
+  - kind: regulation
+    citation: Regs., Conn. State Agencies § 31-236-55, Second benefit year (effective June 24, 1986)
+    url: https://eregulations.ct.gov/eRegsPortal/Browse/RCSA/Title_31Subtitle_31-236Section_31-236-55
+  - kind: guidance
+    citation: CT DOL, Employer's Guide to Unemployment Compensation (April 2026), Requalification Requirement for a Subsequent Benefit Year, PDF page 29
+    url: https://portal.ct.gov/dol/-/media/dol/2022-new-design-system/about/divisions/unemployment-insurance-tax/updated-employer-guide-april-23-2026.pdf#page=29
+  - kind: guidance
+    citation: CT DOL knowledge base page on qualifying for a second benefit year (November 23, 2021)
+    url: https://portal.ct.gov/dol/knowledge-base/articles/ui-claims-and-eligibility/do-i-qualify-for-a-second-benefit-year
+  - kind: guidance
+    citation: CT DOL, A Guide to Collecting Benefits in Connecticut, Qualifying for a Second Benefit Year (undated, read December 23, 2026)
+    url: https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut
+  readings:
+    statute: 'Yes. The wages may be paid "by an employer subject to the provisions of this chapter or by an employer subject to the provisions of any other state or federal unemployment compensation law". The regulation and the April 2026 employer guide say the same.'
+    other: 'No, as the words of the claimant guide and the 2021 web page read: "You earned those wages from an employer covered by federal or Connecticut Unemployment Insurance law". Neither mentions other states.'
+  example: 'A single claimant with no dependents was paid Connecticut benefits in a benefit year that began on Sunday, March 23, 2025. The claimant files again, effective Sunday, March 22, 2026, and is then out of work for 20 weeks with no earnings. Covered Connecticut jobs paid $9,000 in October to December 2024 and $8,160 from January 1 to March 22, 2025, for work done in those months, and then ended. Two new jobs followed, each worked and paid in the same months: a covered Connecticut job paid $1,000 in July to September 2025, and a job covered only by Massachusetts law paid $1,000 in October to December 2025. The new base period is October 2024 to September 2025. It holds $18,160, which gives a weekly rate of ($9,000 + $8,160) / 2 / 26 = $330 and meets 40 x $330 = $13,200. The test for a later benefit year is 5 x $330 = $1,650. Under the statute $2,000 counts, and the claimant gets 20 x $330 = $6,600. Under the guide''s words only $1,000 counts, and the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ct/dol/unemployment_insurance/ct_ui.py
+    - policyengine_us/variables/gov/states/ct/dol/unemployment_insurance/ct_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12957
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The claimant guide and the web page may only be summarizing the rule. The model takes the wages as an input, so ct_ui applies this reading by telling users what to enter. The years start with the guidance checked in December 2026.
 - id: us-ga:medicaid-medically-needy-child-age
   program: medicaid
   years:
@@ -10867,6 +10997,39 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11910
   state: ruled
   note: The September 2026 manual conflicts with the $50 minimum that took effect October 1, 2024. Maryland DHS Information Memo 25-02 confirms the statutory date and amount.
+- id: us-md:snap-telephone-allowance-2026
+  program: snap
+  years:
+    from: 2026
+    to: 2026
+    type: federal-fiscal
+    note: January to September 2026
+  question: Is Maryland's SNAP telephone allowance $40 or $41 from January to September 2026?
+  sources:
+  - kind: guidance
+    citation: "Maryland DHS Action Transmittal 26-05, SNAP Mass Changes for October 2025 #page 4"
+    url: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2026/26-05%20AT%20SNAP%20Mass%20Changes%20for%20October%202025.pdf#page=4
+  - kind: guidance
+    citation: USDA standard utility allowance table, fiscal year 2026 (revised May 2026), Maryland row and footnote
+    url: https://www.fna.usda.gov/sites/default/files/resource-files/2026-05-21-SUA-Table-FY26.xlsx
+  - kind: guidance
+    citation: "Maryland DHS Action Transmittal 27-06, SNAP Mass Changes for October 2026 #page 5"
+    url: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2027/27-%2006%20AT%20SNAP%20Mass%20Changes%20for%20October%202026.pdf#page=5
+  - kind: manual
+    citation: "Maryland SNAP Manual, section 600, Standards for Income and Deductions (September 2026) #page 1"
+    url: https://dhs.maryland.gov/documents/FIA/Manuals/Supplemental%20Nutrition%20Assistance%20Program%20%28SNAP%29/600%20Standards/600%20Standards%20for%20Income%20and%20Deductions%20SEPT%202026.pdf#page=1
+  readings:
+    state-notice: AT 26-05 lists a telephone allowance of $40, "Effective October 1, 2025".
+    usda-table: The table lists $41 for Maryland, and its footnote says "Maryland's SUA is effective January 1".
+  example: In March 2026 a Maryland household whose only utility cost is a telephone has a $40 allowance under the state's notice and $41 under USDA's table.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/deductions/utility/single/phone.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12905
+  state: open
+  note: PolicyEngine keeps the $41 it already had, from January 1, 2026. The arithmetic favors it. A 3.5% rise takes Maryland's fiscal 2026 standard allowance from $572 to $592 and its limited allowance from $350 to $362, the amounts in AT 27-06. The same rise takes $41 to $42, the telephone amount in AT 27-06 and the manual, but takes $40 to $41. So AT 26-05 may have repeated the earlier $40. That is an inference; no source found says so. October to December 2025 is $40 in both readings.
 - id: us-md:unmarried-childless-eitc-filing-status
   program: income-tax
   question: Does the statutory term individual permit married separate filers, or may instructions limit this Maryland
@@ -11167,6 +11330,50 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12129
   state: ruled
   note: The readings give the same amount for a totally unemployed claimant, whose full payments reach the cap within 26 weeks. They differ only when partial earnings reduce the weekly payment below the weekly benefit. MDOL's 2018 guide says "You may be eligible for up to 26 full benefit payments during your Benefit Year", which counts full payments as the statute's dollar cap does, and DOL's Significant Provisions, July 2026, lists 15 to 26 benefit weeks payable for Maine. Under the statute reading the dependents' allowance also continues past 26 paid weeks, since § 1191(6) pays it "for each week of that unemployment".
+- id: us-mi:cdc-2026-income-scale-effective-date
+  program: child-care-assistance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: When did Michigan begin applying the 2026 Child Development and Care income scale to eligibility and family contributions?
+  sources:
+  - kind: manual
+    citation: MDHHS RFT 270, CDC Income Eligibility Scale and Provider Rates, p. 3
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFT/270.pdf#page=3
+  - kind: instructions
+    citation: MDHHS RFB 2026-009, CDC Income Eligibility Scale Update, p. 1
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFB/2026-009.pdf#page=1
+  - kind: instructions
+    citation: MDHHS RFB 2026-005, CDC Income Eligibility Scale and Provider Rates, p. 1
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFB/2026-005.pdf#page=1
+  - kind: instructions
+    citation: MiLEAP CDC Income Eligibility Scale and Family Contribution chart, August 2026, p. 1
+    url: https://www.michigan.gov/mileap/-/media/Project/Websites/mileap/Documents/Early-Childhood-Education/Child-Development-and-Care/2024-docs/parent-files/CDC-Income-Eligibility-Scale-and-Family-Contribution-FCADA.pdf?hash=219BCCED3F0B90BF9722BCE4C72382D0&rev=1b4f6408d63b4272872f054c653cd711#page=1
+  readings:
+    bulletin: Apply the new scale on October 1, 2026, the effective date of the bulletin announcing the update.
+    table: Apply the new scale from January 13, 2026, the date printed above the table.
+    bridges: Apply the new scale when Bridges adopted the amounts in August 2026. The bulletin supplies no day and the August parent chart already lists the new amounts.
+  example: A size-two September applicant with $3,606 in monthly countable income is over the model's $3,526 entry limit. Under the earlier scale transition, $3,606 is the entry limit and the same household qualifies at that limit.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/entry_limit.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/exit_limit.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_1.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_2.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_3.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_4.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_5.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_6.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_7.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_8.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_9.yaml
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ccap/income/scale/band_thresholds/size_10.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11465
+  state: open
+  note: The model follows the bulletin's effective date, October 1, 2026. The bulletin also says "Bridges was updated in August 2026 with the new amounts" and gives no day. The date the new limits governed eligibility determinations is unresolved. An earlier bulletin, RFB 2026-005, issued March 31, 2026, reads "Effective eligibility date updated to 10/21/2025 for current income levels."
 - id: us-mi:claim-of-right-credit-amount-and-threshold
   program: income-tax
   years:
@@ -16064,6 +16271,68 @@ candidates:
     immigration test. The question affects model year 2023 only: Maine''s separate band in gov.hhs.chip.child.income_limit
     ends on 2023-03-28. chip_federal_share.yaml Case 10 and is_chip_immigration_status_eligible.yaml Cases 26 to 28 hold this
     reading. A 2022 edition of the manual was not found.'
+- id: us-me:ui-requalifying-reimbursing-employers
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Does pay from an employer that reimburses Maine's unemployment fund, instead of paying unemployment taxes, count toward the eight times the weekly benefit amount that a claimant paid in an earlier benefit year needs before being paid in a later one?
+  sources:
+  - kind: statute
+    citation: 26 MRSA § 1192-A(2)(F), PDF page 3 (§ 1192(5) before September 24, 2025)
+    url: https://www.mainelegislature.org/legis/Statutes/26/title26sec1192-A.pdf#page=3
+  - kind: statute
+    citation: 26 MRSA § 1043(9), PDF pages 4-5
+    url: https://www.mainelegislature.org/legis/Statutes/26/title26sec1043.pdf#page=4
+  - kind: statute
+    citation: 26 MRSA § 1221(10), PDF page 13
+    url: https://www.mainelegislature.org/legis/Statutes/26/title26sec1221.pdf#page=13
+  - kind: manual
+    citation: Maine unemployment insurance booklet (2010), Establishing a Second Benefit Year, PDF page 12, copy on the Legislature's law library site
+    url: https://lldc.mainelegislature.org/Open/Rpts/hd7096_u6w52_2010.pdf#page=12
+  - kind: manual
+    citation: Maine unemployment insurance guide (2015), Establishing a Second Benefit Year, PDF page 10, copy on the Legislature's law library site
+    url: https://lldc.mainelegislature.org/Open/Rpts/kf3615_z99m264_2015.pdf#page=10
+  readings:
+    statute: Yes. Section 1192-A(2)(F) asks for pay "in employment by an employer". Section 1043(9) makes governments and nonprofits employers, and § 1221(10) lets them pay the fund "in lieu of contributions".
+    other: No, read literally. The 2010 booklet asks for work "for an employer that pays unemployment taxes" and calls that "subject" employment. It defines a subject employer as "one that pays unemployment insurance taxes on your wages". The 2015 guide repeats the first phrase, but its definition adds an employer "who may have liability for your unemployment insurance benefits", which agrees with the statute.
+  example: A claimant paid in an earlier benefit year that began March 9, 2025 files again the week of March 15, 2026. Base-period wages are $8,800 in the fourth quarter of 2024, $8,800 in January and February 2025, and $2,400 in the third quarter of 2025, $20,000 in all, which gives a $400 weekly benefit amount and a test of 8 × $400 = $3,200. The $2,400 came from a nonprofit that reimburses the fund, and the claimant earned $800 more in the fourth quarter of 2025 at a store that pays contributions. All the work was covered by Maine's law, and all the pay was for work done in the quarter in which it was paid. The statute counts $3,200, and 10 weeks out of work pay 9 × $400 = $3,600. The 2010 booklet counts $800, and the claimant gets nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/me/dol/unemployment_insurance/me_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12951
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the amount entered, and me_ui tells users to include pay from employers that reimburse the fund.
+- id: us-me:ui-requalifying-start-year
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: For a claimant paid in two or more earlier Maine benefit years, from the start of which year does pay count toward the eight times the weekly benefit amount needed in a later one?
+  sources:
+  - kind: statute
+    citation: 26 MRSA § 1192-A(2)(F), PDF page 3 (§ 1192(5) before September 24, 2025)
+    url: https://www.mainelegislature.org/legis/Statutes/26/title26sec1192-A.pdf#page=3
+  - kind: manual
+    citation: Maine unemployment insurance guide (2015), Establishing a Second Benefit Year, PDF page 10, copy on the Legislature's law library site
+    url: https://lldc.mainelegislature.org/Open/Rpts/kf3615_z99m264_2015.pdf#page=10
+  - kind: manual
+    citation: Maine unemployment insurance booklet (2010), Establishing a Second Benefit Year, PDF page 12, copy on the Legislature's law library site
+    url: https://lldc.mainelegislature.org/Open/Rpts/hd7096_u6w52_2010.pdf#page=12
+  readings:
+    statute: The most recent year that paid benefits. Section 1192-A(2)(F) counts work done "subsequent to the beginning of the next preceding benefit year during which that individual received benefits".
+    other: The first year, read literally. The 2015 guide says "This requires that you have worked since the beginning of the first benefit year and earned eight times the weekly benefit amount of your new benefit year", and the 2010 booklet says nearly the same. Both describe a claimant setting up a second benefit year, so they seem to have only one earlier year in mind.
+  example: A claimant was paid in benefit years that began March 10, 2024 and March 16, 2025, and files again the week of March 22, 2026. Base-period wages are $8,800 in the fourth quarter of 2024, $8,800 in January and February 2025, and $2,400 in the third quarter of 2025, $20,000 in all, and the claimant earned nothing else after March 10, 2024. All the work was covered by Maine's law, and all the pay was for work done in the quarter in which it was paid. The weekly benefit amount is $400, so the test is 8 × $400 = $3,200. The statute counts the $2,400 earned since March 16, 2025, and the claimant gets nothing. The guides, read literally, count $20,000, and 10 weeks out of work pay 9 × $400 = $3,600.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/me/dol/unemployment_insurance/me_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12951
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the amount entered, and me_ui tells users to count pay from the start of the last year that paid benefits.
 - id: us-nj:school-meals-income-limit-carryforward
   program: school-meals
   years:
@@ -16776,6 +17045,31 @@ candidates:
   state: unreviewed
   note: 'PE-US pays the $360 minimum in SFY2026, matching Section 803 V, both plans and the SFY2027 manual. Code not
     yet on main: gov.states.nv.dwss.liheap.payment.minimum, nv_liheap.'
+- id: us-ny:child-care-credit-self-employment-earned-income
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Does New York's expense-based child and dependent care credit count a self-employed parent's gross receipts, net profit, or net earnings from self-employment as earned income?
+  sources:
+  - kind: statute
+    citation: N.Y. Tax Law 606(c-2)(2)(C)
+    url: https://www.nysenate.gov/legislation/laws/TAX/606
+  - kind: statute
+    citation: 26 USC 32(c)(2)(A)(ii)
+    url: https://www.law.cornell.edu/uscode/text/26/32#c_2_A
+  readings:
+    statute: New York counts "those items of gross income which are includible in the computation of net earnings from self-employment" and, unlike the federal definition, names no deduction under IRC 164(f). Read as a net amount, this is business profit after expenses and before that deduction.
+    other: Read literally, "items of gross income" could be receipts before business expenses. Read as net earnings under IRC 1402(a), the amount would be 92.35% of profit.
+  example: A parent of one child with $4,000 of care, $10,000 of receipts and $8,000 of expenses has $2,000 of qualifying expenses on net profit, $3,000 (the cap) on gross receipts and $1,847 on net earnings. At 55% the credits are $1,100, $1,650 and $1,015.85.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/ny/tax/income/credits/cdcc/ny_cdcc_qualifying_expenses.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12908
+  state: unreviewed
+  note: PolicyEngine uses net profit, so a business loss also offsets wages. No New York guidance on this definition has been checked.
 - id: us-ny:college-tuition-credit-claimed-spouse
   program: income-tax
   years:
@@ -31185,6 +31479,31 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11767
   state: ruled
   note: Federal statute-first rule applies. PolicyEngine US applies 42 U.S.C. section 1396a(r)(1)(B)(i)-(ii) once State-plan Medicaid eligibility is established (~is_initial or medicaid_ltss_has_prior_state_plan_medicaid_eligibility) for unmarried, childless residents and excludes only the VA pension excess above $90/month (net of overlapping VA A&A/UME), counting the first $90/month against the 300% cap under 42 U.S.C. section 1396b(f)(4)(C) over NV MAM E-300's unqualified full exclusion.
+- id: us-nv:ui-requalifying-new-employment
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does pay from a part-time job that a claimant has held without a break since before the earlier benefit year began count toward the pay that Nevada requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: NRS 612.375(1)
+    url: https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec375
+  - kind: agency-practice
+    citation: State of Nevada unemployment notice, March 25, 2021, PDF pages 1 and 2
+    url: https://gov.nv.gov/uploadedFiles/gov2022nvgov/content/Constituents/Unemployment/YearEnd32021PR.pdf#page=1
+  readings:
+    statute: Yes. The claimant qualifies if, "after the beginning of the next preceding benefit year during which the person received benefits, he or she performed service, whether or not in 'employment' as defined in this chapter" and earned enough for it. Nothing asks for a new job.
+    other: No, if its words are read strictly. The notice says "Claimants who returned to work and earned at least three times their weekly benefit amount have met the double dip requirement", and speaks of claimants who "have not earned 3x their weekly benefit amount with new employment".
+  example: A claimant was paid partial benefits at a $480 weekly benefit amount in a benefit year that began February 2, 2025, and claims again effective February 8, 2026. From before that year began until February 7, 2026, the claimant kept one covered part-time job in Nevada, paid $100 at the end of each week, and it is the only work since the year began. The base period is October 2024 to September 2025, with covered wages of $12,000 paid in October-December, $5,200 in January-March (all but $800 of it for work before February 2), $1,300 in April-June and $1,300 in July-September, $19,800 in all. That gives a new weekly benefit amount of $12,000 / 25 = $480 and a maximum of $19,800 / 3 = $6,600. Pay for the 53 weeks since February 2, 2025 is 53 × $100 = $5,300, above 3 × $480 = $1,440. The claimant is then out of work for 10 weeks with no earnings. Under the statute those weeks pay 10 × $480 = $4,800. Read strictly, the notice counts nothing, so the claimant gets nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nv/detr/unemployment_insurance/nv_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12926
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The notice explained a pandemic program that has ended and does not claim to define this test. The agency's own benefits page and its August 2026 claimant handbook were not read, because its site refuses automated requests.
 - id: us-wy:medicaid-ltss-short-stay-death-deemed-30-days
   program: medicaid-ltss
   years:
@@ -32454,6 +32773,76 @@ candidates:
     applies to benefits payable for months from July 2004 (P.L. 108-203, section 430(c), enacted March 2, 2004, covers
     months in calendar quarters that begin more than 90 days after enactment). Virginia's approved state plan was not
     read for this entry.
+- id: us-va:ui-requalifying-one-employer
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Must the 30 days or 240 hours of work that Virginia asks of a claimant paid in an earlier unemployment benefit year all be for one employer, or can work for several employers be added up?
+  sources:
+  - kind: statute
+    citation: Va. Code § 60.2-614
+    url: https://law.lis.virginia.gov/vacode/title60.2/chapter6/section60.2-614/
+  - kind: statute
+    citation: Va. Code § 1-227
+    url: https://law.lis.virginia.gov/vacode/title1/chapter2.1/section1-227/
+  - kind: manual
+    citation: Virginia Employment Commission, Guide for Effective Unemployment Insurance Adjudication, 5th edition, PDF page 51 (§ 60.2-614)
+    url: https://vec.virginia.gov/sites/default/files/documents/effectiveUiAdjudication.pdf#page=51
+  - kind: manual
+    citation: Virginia Employment Commission, Guide for Effective Unemployment Insurance Adjudication, 5th edition, PDF page 84 (§ 60.2-618)
+    url: https://vec.virginia.gov/sites/default/files/documents/effectiveUiAdjudication.pdf#page=84
+  - kind: guidance
+    citation: Virginia Employment Commission, Your Unemployment Benefit Rights and Responsibilities, "Double Dip Claim"
+    url: https://vec.virginia.gov/your-unemployment-benefit-rights-and-responsibilities
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-4, note 2, PDF page 9
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=9
+  readings:
+    statute: 'The words allow both. Section 60.2-614 asks that the claimant "performed service for an employer as defined in § 60.2-210 for remuneration (i) during thirty days, whether or not such days were consecutive, or (ii) for 240 hours, and subsequently became totally or partially separated from such employment". It does not say one or a single employer, and § 1-227 says that "A word used in the singular includes the plural". Read that way, several jobs add up.'
+    other: 'One employer. The guide says that the 30 days "must be for a single employer". On the same words in § 60.2-618 it says that "The services must be performed for a single employer ("an employer"); so a combination of jobs totaling 30 days does not meet the requirement." The U.S. Department of Labor''s 2023 comparison lists Virginia''s test as "30 days or 240 hours of work" and notes "Must be with one employer."'
+  example: 'A claimant''s earlier Virginia benefit year began on Sunday, February 9, 2025 and paid benefits. A new claim takes effect on Sunday, February 8, 2026. Its base period is October 2024 to September 2025, and it holds $12,000 paid in October to December 2024 and $6,000 paid from January 1 to February 7, 2025, all for covered Virginia work done in those months. In October 2025 the claimant works 20 days, 140 hours in all, for one covered Virginia employer and is laid off. In November and December 2025 the claimant works 20 days, 140 hours in all, for another covered Virginia employer and is laid off. Each job pays $15 an hour, $2,100 in all, paid by December 31, 2025, after the base period. The claimant does no other work after the earlier year began, and is then out of work for 10 weeks with no earnings. The weekly benefit amount is $411. If one employer must give all of the work, 20 days and 140 hours fall short, and the claimant gets nothing. If the jobs add up, 40 days and 280 hours meet the test, and 10 weeks less the waiting week pay 9 × $411 = $3,699, below the $4,932 maximum.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/va/vec/unemployment_insurance/va_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/va/vec/unemployment_insurance/va_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12911
+  state: unreviewed
+  note: The model follows the guide, because the statute's words leave the point open. The guide was made in 2010 and its page on § 60.2-614 quotes the section without the 240 hours that a 1997 act added, so its reading of the hours rests on the page about § 60.2-618. That page says that the Circuit Court of Fairfax County adopted the reading for § 60.2-618; the decision itself was not read. The Commission's web page asks for work "for at least one covered employer" and then for "30 additional days or 240 hours of covered employment", which does not settle it. The model asks users for one employer's days and hours, so to follow the other reading they would enter the sums. Case 15 of va_ui_meets_requalifying_test.yaml tests this example.
+- id: us-va:ui-requalifying-exempt-work
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does work that Virginia's unemployment insurance law exempts, done for an employer that the law covers, count toward the 30 days or 240 hours that Virginia asks of a claimant paid in an earlier benefit year?
+  sources:
+  - kind: statute
+    citation: Va. Code § 60.2-614
+    url: https://law.lis.virginia.gov/vacode/title60.2/chapter6/section60.2-614/
+  - kind: statute
+    citation: Va. Code § 60.2-219
+    url: https://law.lis.virginia.gov/vacode/title60.2/chapter2/section60.2-219/
+  - kind: guidance
+    citation: Virginia Employment Commission, Your Unemployment Benefit Rights and Responsibilities, "Double Dip Claim"
+    url: https://vec.virginia.gov/your-unemployment-benefit-rights-and-responsibilities
+  - kind: manual
+    citation: Virginia Employment Commission, Guide for Effective Unemployment Insurance Adjudication, 5th edition, PDF page 85 (§ 60.2-618)
+    url: https://vec.virginia.gov/sites/default/files/documents/effectiveUiAdjudication.pdf#page=85
+  readings:
+    statute: 'The words allow both. Section 60.2-614 asks for "service for an employer as defined in § 60.2-210", which puts the condition on the employer, not on the work. It then asks for a separation "from such employment", and § 60.2-219 takes exempt work out of "employment". On the first words alone, exempt work counts.'
+    other: 'Exempt work does not count. The Commission''s page says "You must have 30 additional days or 240 hours of covered employment". For the matching words in § 60.2-618, the guide says that work within an exception in § 60.2-219 "would not act to purge" a disqualification.'
+  example: 'A claimant''s earlier Virginia benefit year began on Sunday, February 9, 2025 and paid benefits. A new claim takes effect on Sunday, February 8, 2026. Its base period is October 2024 to September 2025, and it holds $12,000 paid in October to December 2024 and $6,000 paid from January 1 to February 7, 2025, all for covered Virginia work done in those months. From October 1 to December 31, 2025 the claimant sells insurance for a Virginia agency that is a covered employer, on 45 days and for 300 hours, paid only by commission by December 31, 2025. Section 60.2-219(12) exempts that work. The agency then ends the job. The claimant does no other work after the earlier year began, and is then out of work for 10 weeks with no earnings. The weekly benefit amount is $411. If exempt work does not count, the claimant has no days or hours and gets nothing. If it counts, 45 days meet the test, and 10 weeks less the waiting week pay 9 × $411 = $3,699, below the $4,932 maximum.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/va/vec/unemployment_insurance/va_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/va/vec/unemployment_insurance/va_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12911
+  state: unreviewed
+  note: The model follows the Commission's page, because the statute's words leave the point open. The guide does not repeat its statement about exempt work in its pages on § 60.2-614. The formula uses the days and hours entered; va_ui tells users to leave exempt work out, and says that this is the model's choice.
 - id: us-nc:special-assistance-interest-and-dividends
   program: ssi-state-supplement
   years:
@@ -32839,6 +33228,38 @@ candidates:
   state: ruled
   note: 'Ruled by the project lead, 2026-12-09: https://github.com/PolicyEngine/policyengine-us/pull/11891. PE-US sets Alaska at 21, the age its approved S32 page selects.
     The manual''s narrower definition is recorded here and not modeled.'
+- id: us-ak:ui-requalifying-self-employment-pay
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Does pay from self-employment count toward the eight times the prior weekly benefit amount that a claimant paid in one Alaska benefit year needs before being paid in the next?
+  sources:
+  - kind: statute
+    citation: AS 23.20.381(g) (FindLaw copy, current as of January 1, 2025)
+    url: https://codes.findlaw.com/ak/title-23-labor-and-workers-compensation/ak-st-sect-23-20-381/
+  - kind: statute
+    citation: AS 23.20.530(a) (FindLaw copy, current as of January 1, 2025)
+    url: https://codes.findlaw.com/ak/title-23-labor-and-workers-compensation/ak-st-sect-23-20-530/
+  - kind: regulation
+    citation: 8 AAC 85.255(b)(1) and (c)(2)
+    url: https://www.law.cornell.edu/regulations/alaska/8-AAC-85.255
+  - kind: manual
+    citation: Alaska DOLWD, Benefit Policy Manual, Miscellaneous 60.05 C (page dated December 3, 2026)
+    url: https://labor.alaska.gov/unemployment/policy/Misc.html
+  readings:
+    statute: 'Yes. Section 23.20.381(g) asks that the claimant "has performed services, whether or not in "employment" as defined in AS 23.20.525, after the beginning of the first benefit year" and "has earned wages for those services". Section 23.20.530(a) says "In this chapter, "wages" means all remuneration for service from whatever source, including insured work, noninsured work, or self-employment".'
+    other: 'No. The regulation says that "the following kinds of service may not be used to requalify", and lists "self employment". The manual says "earnings from self-employment do not serve to meet the requalification amount".'
+  example: A claimant's first claim took effect on Sunday, March 16, 2025 and was paid, with a weekly benefit amount of $248. A new claim takes effect on Sunday, March 15, 2026. Its base period, October 2024 to September 2025, holds $10,000 of covered Alaska wages, $6,000 in October to December 2024 and $4,000 in January to March 2025, all for work done and paid before March 16, 2025. There are no dependents. From October 2025 to February 2026 the claimant did $2,000 of work in the claimant's own business, and was paid for it by the end of February. There was no other work after March 16, 2025. The claimant needs 8 × $248 = $1,984, and claims 10 weeks without earnings. Under the statute the $2,000 counts, and the claim pays (10 - 1) × $116 = $1,044. Under the regulation and the manual nothing counts, and the claim pays nothing.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ak/dol/unemployment_insurance/ak_ui.py
+    - policyengine_us/variables/gov/states/ak/dol/unemployment_insurance/ak_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12947
+  state: unreviewed
+  note: 'Awaits a ruling from the project lead, because CONTRIBUTING.md sends a regulation that contradicts its statute there. Until then the model follows the regulation, which is what the department applies. No formula depends on the ruling. The model tests the pay entered, and ak_ui tells users to leave self-employment out. The same question covers bonuses and back pay, which section 23.20.530(a) says "shall be treated as wages" and 8 AAC 85.255(b)(1) leaves out. It may also cover dismissal pay that the employer legally owes, since section 23.20.530(b)(8) takes only "dismissal payments that the employing unit is not legally required to make" out of wages. AS 44.62.030 says that a regulation "is not valid or effective unless consistent with the statute". The manual digests a Tribunal decision, 98 1519 (July 30, 1998), that applied the regulation to concrete labor for a private person. The decision itself was not read, and no court decision was found.'
 - id: us:medicaid-adult-group-child-coverage-dependent-child
   program: medicaid
   years:
@@ -33051,6 +33472,35 @@ candidates:
     retroactive quarter, so the flag describes the group as covered in every month. The flag
     names a group only; final medically needy eligibility in the model still requires an aged, blind or disabled
     person. Case 27 of is_in_medicaid_medically_needy_category.yaml pins this reading.
+- id: us-ky:ui-requalifying-covered-work
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Must the wages that Kentucky requires before it pays benefits in a later benefit year, five times the earlier weekly benefit rate, come from covered work, or does pay from any work count?
+  sources:
+  - kind: statute
+    citation: KRS 341.355
+    url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=39674#page=1
+  - kind: statute
+    citation: KRS 341.055(10)
+    url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=51337
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2021, Table 3-4 (PDF page 8), Kentucky row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2021/monetary.pdf#page=8
+  readings:
+    statute: Covered work only. KRS 341.355 bars benefits unless the worker "returned to work and earned wages in covered employment equal to at least five (5) times his or her weekly benefit rate established for the previous benefit year". KRS 341.055 lists the work that is not covered employment.
+    other: Any work. The federal table lists 5 for Kentucky and leaves its "Wages Must Be in Insured Work" column blank. The blank is the only sign of this reading; the table does not say that uncovered work counts.
+  example: 'A claimant had a $500 weekly benefit rate in a Kentucky benefit year that began on February 16, 2025 and files again in the week of February 15, 2026. Base-period wages, all from covered Kentucky work and paid as earned, are $7,000 in October to December 2024, $3,500 from January 1 to February 15, 2025, $1,000 in April to June 2025 and $500 in July to September 2025. The new weekly benefit rate is 1.1923% × $12,000 = $143.08, rounded to $143, and every base-period test is met: $7,000 is at least $1,500, $12,000 is at least 1.5 × $7,000 = $10,500, $5,000 outside the high quarter is at least $1,500, and $1,500 in the last two quarters is at least 8 × $143 = $1,144. In October to December 2025 the claimant also earned and was paid $1,000 as an insurance agent paid only by commission, which KRS 341.055(10) leaves out of covered employment; the insurer did not elect coverage. The claimant has done no other work since February 16, 2025. The test asks for 5 × $500 = $2,500. The claimant is out of work for 10 weeks in 2026, the unpaid waiting week included, with no earnings. Under the first reading $1,500 counts and the claimant gets nothing. Under the second, $2,500 counts and the claimant gets 9 × $143 = $1,287, below the $2,288 maximum.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ky/elc/unemployment_insurance/ky_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/ky/elc/unemployment_insurance/ky_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12956
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The model tests the insured-wages input, and ky_ui tells users to leave out work that KRS 341.055 excludes. Work covered only by another state's law is a separate question that the statute does not settle; ky_ui says so. The federal table is from 2021; the 2025 edition could not be opened. The state's claimant and employer guides do not mention the test.
 - id: us-ma:medicaid-medically-needy-family-groups
   program: medicaid
   years:
@@ -34413,6 +34863,43 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. PolicyEngine applies no net test until BBCE ends on July 1, 2026. Households with an elderly or disabled member take the 130% BBCE gross limit; above it they are not BBCE and face the regular net test (IDAPA 16.03.04.532 and .549)."
+- id: us-id:ui-benefit-year-start
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Does an Idaho benefit year begin on the Sunday of the week a claim is filed or on the Sunday after it, and so from which day does pay count toward the six times the prior weekly benefit amount that a claimant paid in one benefit year needs before being paid in the next?
+  sources:
+  - kind: statute
+    citation: Idaho Code § 72-1366(16)
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title72/T72CH13/SECT72-1366/
+  - kind: statute
+    citation: Idaho Code § 72-1308
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title72/T72CH13/SECT72-1308/
+  - kind: statute
+    citation: Idaho Code § 72-1330
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title72/T72CH13/SECT72-1330/
+  - kind: regulation
+    citation: IDAPA 09.01.30.425.03, PDF page 5
+    url: https://files.dfm.idaho.gov/dfm-admin-website/rules/current/09/090130.pdf#page=5
+  - kind: guidance
+    citation: Idaho Department of Labor, Monetary eligibility page (undated, read December 23, 2026)
+    url: https://www.labor.idaho.gov/unemployment-benefits/monetary-eligibility/
+  - kind: guidance
+    citation: Idaho Department of Labor, Glossary (undated, read December 23, 2026)
+    url: https://www.labor.idaho.gov/unemployment-benefits/glossary/
+  readings:
+    statute: The Sunday of the filing week. Section 72-1366(16) counts service performed "after the beginning of the first benefit year during which he received benefits". Under § 72-1308 a benefit year begins "with the first day of the week in which an individual files a new valid claim for benefits", and under § 72-1330 a week ends "at midnight on Saturday". The rule makes a claim "effective as of the Sunday of the week of the date shown on the date/time stamp".
+    other: The Sunday after the claim. The department's page and glossary say "A benefit year starts the Sunday following a valid claim application and ends 52 weeks later."
+  example: A claimant is laid off on Tuesday, January 7, 2025 and files on Wednesday, January 8. The weekly benefit amount is $200, and benefits are paid that winter. All of the claimant's work is in covered Idaho jobs and is paid when done, with $5,200 in October-December 2024, $200 on January 2 and 3, 2025, $200 on January 6 and 7, and $1,000 in June 2025. The claimant files again on Wednesday, January 14, 2026, after the first year has ended on either reading, and claims six weeks without earnings. The new base period, October 2024 to September 2025, holds $6,600, with $5,200 in the high quarter, which gives a $200 weekly benefit amount. The claimant needs 6 × $200 = $1,200 of pay since the first year began. Under the statute that year began on Sunday, January 5, so $200 + $1,000 = $1,200 counts, and (6 - 1) × $200 = $1,000 is paid. Under the page it began on Sunday, January 12, so only $1,000 counts and the claimant gets nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/id/dol/unemployment_insurance/id_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12935
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The rule agrees with it. The model tests the amount entered, and id_ui tells users to count from the Sunday of the filing week. In 112 Idaho 104 (1986) the claim was filed on Tuesday, June 19, 1984 and the court took the benefit year to have begun on June 17, a Sunday. The test itself was then 5 1/2 times.
 - id: us-in:snap-bbce-net-income-test
   program: snap
   years:
@@ -34472,6 +34959,34 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. PolicyEngine applies no net test while Mississippi had BBCE."
+- id: us-ms:alimony-post-2018-divorces
+  program: income-tax
+  years:
+    from: 2019
+    type: tax
+  question: Does Mississippi tax and deduct alimony paid under a divorce or separation agreement made after December 31, 2018?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. section 27-7-15(2)(e), as reprinted in 2026 House Bill 489 (PDF page 4)
+    url: https://billstatus.ls.state.ms.us/documents/2026/pdf/HB/0400-0499/HB0489PS.pdf#page=4
+  - kind: statute
+    citation: Miss. Code Ann. section 27-7-18(1), as reprinted in 2024 Senate Bill 2324 (PDF page 3)
+    url: https://billstatus.ls.state.ms.us/documents/2024/pdf/SB/2300-2399/SB2324IN.pdf#page=3
+  - kind: instructions
+    citation: 2025 Form 80-100 instructions, lines 45 and 53 (PDF pages 11 and 12)
+    url: https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf#page=11
+  readings:
+    statute: Section 27-7-15(2)(e) says "The federal rules, regulations and revenue procedures in determining the deductibility and taxability of alimony payments shall be followed in this state." Section 27-7-18(1) lets the payer deduct what is includible in the recipient's income. Read with current federal law, both leave out agreements made after 2018. Neither gives a date for the federal rules, so a reader could argue that they mean the rules in force when Mississippi enacted them, which taxed the recipient and let the payer deduct.
+    other: Line 45 says alimony is "no longer included in taxable income for any divorce or separation agreements executed or modified after December 31, 2018", and line 53 says it is "no longer deductible" for the same agreements.
+  example: A 2025 single filer with $50,000 of wages who receives $12,000 of alimony under a 2020 divorce has $50,000 of Mississippi adjusted gross income under current federal rules, or $62,000 under the rules before 2019.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ms/tax/income/income_sources.yaml
+    - policyengine_us/parameters/gov/states/ms/tax/income/adjustments/adjustments.yaml
+    prs: []
+  state: unreviewed
+  note: PE-US reads the statute with current federal law, as the instructions do. It uses the year of the divorce, so it does not model an older agreement that was changed after 2018.
 - id: us-nd:snap-bbce-net-income-test
   program: snap
   years:
@@ -34856,6 +35371,67 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10943
   state: ruled
   note: "PolicyEngine follows the enacted statute under CONTRIBUTING.md. This candidate records the 2021-2022 Worksheet J overlap (resolved in 2023 Worksheet J, p. 45). The 2018-2020 Worksheet J tables agree with P.L.2018 c.45 at exactly $60,000; their final row applies only over $60,000."
+- id: us-nj:ui-requalifying-covered-pay
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Must the pay that New Jersey requires for a later benefit year, six times the earlier weekly benefit rate, come from covered work, or does pay from any work count?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 43:21-4(e)(6)
+    url: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=18
+  - kind: statute
+    citation: N.J.S.A. 43:21-5(a)
+    url: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=25
+  - kind: guidance
+    citation: NJDOL Division of Unemployment Insurance, Benefit Calculator, How we calculate benefits
+    url: https://www.nj.gov/labor/myunemployment/before/about/calculator/
+  - kind: guidance
+    citation: NJDOL Division of Unemployment Insurance, booklet PR-94 (July 2026), PDF page 29
+    url: https://nj.gov/labor/myunemployment/assets/pdfs/PR-94.pdf#page=29
+  readings:
+    statute: 'The text does not settle it. The claimant must have "earned at least six times his previous weekly benefit amount" and "had four weeks of employment since the beginning of the immediately preceding benefit year". Only the weeks are tied to "employment". Section 43:21-5(a), on quitting, says "earned in employment", which suggests that pay from any work counts here.'
+    other: 'Covered work only. The calculator page says "You need to have worked at least four weeks and earned six times your last claim''s weekly benefit rate in covered employment." The booklet asks for covered employment only when it lists the four weeks.'
+  example: 'A claimant''s earlier New Jersey benefit year began on Sunday, March 30, 2025 at a $400 weekly benefit rate, on wages from October 2023 to September 2024. The claimant files again on Sunday, March 29, 2026. The base year, October 2024 to September 2025, holds 20 weeks of covered work at $500, all done from October 2024 to March 28, 2025 and paid as earned, or $10,000. That passes the base-year test and gives a new rate of 60% × $500 = $300. In November 2025 the claimant earned $300 a week for four weeks in a covered shop job, $1,200. In December 2025 the claimant earned $500 a week for three weeks from a church, $1,500, which § 43:21-19(i)(1)(D)(i) leaves out of employment. All of it was paid by the end of 2025, and there was no other work since March 30, 2025. The test asks for four weeks of employment, which the shop job gives, and 6 × $400 = $2,400. The claimant is then out of work for 10 weeks with no earnings or dependents. If pay from any work counts, $2,700 passes and the claimant gets 10 × $300 = $3,000, below the $6,000 maximum. If only covered pay counts, $1,200 fails and the claimant gets nothing.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12904
+  state: unreviewed
+  note: The model counts covered pay only, as the calculator page says. CONTRIBUTING.md follows the agency where the text and the canons do not settle a reading. N.J.A.C. 12:17-10.1(b), on gross misconduct, also asks for "four weeks in employment" and pay of at least six times the weekly benefit rate without tying the pay to employment, so the missing words may mean nothing. The U.S. Department of Labor's 2016 comparison of state laws lists New Jersey's test and does not mark it as needing insured work; no later edition was read. No court decision on the point was found. The years start with the pages checked in December 2026. Case 21 of nj_ui_meets_requalifying_test.yaml tests this example.
+- id: us-nj:ui-requalifying-unpaid-prior-year
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does New Jersey's test for a later benefit year, six times the earlier weekly benefit rate and four weeks of employment, apply to a claimant whose earlier benefit year paid nothing?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 43:21-4(e)(6)
+    url: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=18
+  - kind: statute
+    citation: N.J.S.A. 43:21-19(d)
+    url: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=125
+  - kind: guidance
+    citation: NJDOL Division of Unemployment Insurance, booklet PR-94 (July 2026), PDF page 29
+    url: https://nj.gov/labor/myunemployment/assets/pdfs/PR-94.pdf#page=29
+  readings:
+    statute: 'Yes. The test applies to "The individual applying for benefits in any successive benefit year". A benefit year begins when a claimant "first files a valid claim for benefits", whether or not it pays anything.'
+    other: 'No, if the booklet''s words are read as a limit: "So if you received benefits on one claim, you must have worked since the start date of that claim."'
+  example: 'A claimant filed a valid New Jersey claim on Sunday, March 30, 2025, on wages from October 2023 to September 2024, with a $400 weekly benefit rate. The claimant was paid no benefits that year and has done no work since. The claimant files again on Sunday, March 29, 2026. The base year, October 2024 to September 2025, holds 20 weeks of covered work at $500, all done from October 2024 to March 28, 2025 and paid as earned, or $10,000. That passes the base-year test and gives a new rate of 60% × $500 = $300. The claimant is then out of work for 10 weeks with no earnings or dependents. Under the statute the claimant needs 6 × $400 = $2,400 and four weeks of work, has none, and gets nothing. If the test reaches only claimants who received benefits, the claimant gets 10 × $300 = $3,000, below the $6,000 maximum.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12904
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The booklet may only be summarizing the rule, and the numbered list after that sentence has no such limit. Two appellate decisions describe the test as one for claimants who received benefits (No. A-1154-17T3, unpublished, and 273 N.J. Super. 536), but payment was not at issue in either. The years start with the booklet checked in December 2026. Case 5 of nj_ui_meets_requalifying_test.yaml tests this example.
 - id: us-nc:work-first-workers-compensation-classification
   program: tanf
   years:
@@ -34969,6 +35545,108 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12783
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The two readings differ only at exactly the level.
+- id: us-md:ui-requalifying-dependents-allowance
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does the weekly benefit amount that Maryland multiplies by 10 in its requalifying wage test for a later benefit year include the dependents' allowance?
+  sources:
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-910
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-910.pdf#page=1
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-804(a)(1)
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-804.pdf#page=1
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-803(a)
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-803.pdf#page=1
+  - kind: regulation
+    citation: COMAR 09.32.02.17A
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.17
+  - kind: regulation
+    citation: COMAR 09.32.02.02B(2) and (18)
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.02
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-803(d)(1)
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-803.pdf#page=19
+  - kind: regulation
+    citation: COMAR 09.32.02.09A(2)
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.09
+  - kind: regulation
+    citation: COMAR 09.32.02.10B(2)
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.10
+  - kind: statute
+    citation: 1991 Laws of Maryland Ch. 8, Revisor's Note to § 8-910, printed page 724
+    url: https://msa.maryland.gov/megafile/msa/speccol/sc2900/sc2908/000001/000806/pdf/am806--724.pdf#page=1
+  readings:
+    statute: No. Section 8-910 asks for wages "that equal at least 10 times the weekly benefit amount for the subsequent benefit year". Section 8-803(a) assigns a claimant "the weekly benefit amount in column (B) of the schedule", and § 8-804(a)(1) pays the allowance "in addition to the weekly benefit amount in the schedule of benefits". But § 8-910 does not mention the allowance, and § 8-803(d)(1) also uses "weekly benefit amount" for the payment after the allowance is added.
+    regulation: Yes, read literally. Rule .17A asks for wages "equal to not less than 10 times the claimant's weekly benefit amount", and rule .02B(18) defines that term for the chapter as "the weekly benefit amount for a week of total unemployment including any dependents' allowance". Rule .02B(2) has a separate term, "Basic weekly benefit amount", for the amount "excluding any allowance for dependents".
+  example: A claimant paid in an earlier Maryland benefit year supports two children, aged 9 and 7, and claims again in 2026 with covered Maryland wages of $3,600 in the high quarter and $5,400 across two base-period quarters. The weekly benefit amount is $150 and the allowance is 2 × $8 = $16. For covered Maryland work done after the earlier year began and before the new claim, the claimant earned $1,600 in regular wages, all paid while the job went on. The claimant then has no work or pay for 10 weeks. The statute needs 10 × $150 = $1,500, and 10 weeks pay 10 × $166 = $1,660. The rule's definition needs 10 × $166 = $1,660, and the claimant gets nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/md/labor/unemployment_insurance/md_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12916
+  state: unreviewed
+  note: The two thresholds differ by at most 10 × 5 children × $8 = $400, and not at all at the $430 maximum, where no allowance can be added. The rule's chapter does not hold to its definition. Rule .09A(2) says "weekly benefit amount plus any allowance for a dependent", and rule .10B(2) says "weekly benefit amount without the allowance". The Revisor's Note to § 8-910 in chapter 8 of the 1991 Laws of Maryland (printed page 724) points to § 8-803(b) for the schedule of benefits. No decision found applies the test to a claimant with dependents. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead.
+- id: us-md:ui-requalifying-bonus-at-separation
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a bonus paid when a job ends count toward the wages Maryland requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-910
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-910.pdf#page=1
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-101(aa)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gle&section=8-101&enactments=false
+  - kind: regulation
+    citation: COMAR 09.32.02.17B
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.17
+  - kind: regulation
+    citation: COMAR 09.32.02.14A
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.14
+  readings:
+    statute: Yes, if it is for covered work done since the earlier year began. Section 8-910 asks that the individual "earns wages for covered employment", and § 8-101(aa)(2) says that wages include "a bonus". Its list of exceptions does not name bonuses, and neither section turns on when the bonus is paid.
+    regulation: No. Rule .17B says "Special pay, severance pay, vacation pay, holiday pay, or prior earnings paid to a claimant at or after separation from employment do not constitute wages as a result of performing services in insured work", and rule .14A defines special pay as "the gross amount of any bonus or other special payment" that is not holiday, vacation, severance or pension pay.
+  example: A claimant without children, paid in an earlier Maryland benefit year, claims again in 2026 with covered Maryland wages of $3,600 in the high quarter and $5,400 across two base-period quarters, so the weekly benefit amount is $150 and the test asks for $1,500. For covered Maryland work done after the earlier year began and before the new claim, the claimant earned $1,300 in regular wages, all paid while the job went on, and a $300 bonus, paid when the job ended. The claimant then has no work or pay for 10 weeks. The statute counts $1,600, and 10 weeks pay $1,500. The rule counts $1,300, and the claimant gets nothing.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/md/labor/unemployment_insurance/md_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12916
+  state: unreviewed
+  note: The model tests the amount entered, and md_ui tells users to follow the rule because it is written for this test. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead. The rule can also be read with the statute, as saying which payments are not earned by performing services. Whether its words "at or after separation" limit every kind of pay it lists is not settled.
+- id: us-md:ui-requalifying-other-state-work
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Do wages from work insured only by another state count toward the wages Maryland requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: Md. Code, Lab. & Empl. § 8-910
+    url: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-910.pdf#page=1
+  - kind: regulation
+    citation: COMAR 09.32.02.17C
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.02.17
+  readings:
+    statute: No, read literally. The individual must earn "wages for covered employment under this title", which is Maryland's unemployment insurance law.
+    regulation: Yes. Rule .17C says that pay "earned by a claimant for performing services in another state in insured work as defined by that state's unemployment insurance law shall be treated the same as remuneration earned for services performed in Maryland in covered employment."
+  example: A claimant without children, paid in an earlier Maryland benefit year, claims again in 2026 with $3,600 in the high quarter and $5,400 across two base-period quarters, all from covered Maryland work done before that year began. The weekly benefit amount is $150 and the test asks for $1,500. After that year began and before the new claim, the claimant earned $1,600 in regular wages in a Pennsylvania job that only Pennsylvania's law insures, all paid while the job went on. The claimant then has no work or pay for 10 weeks. The rule counts it, and 10 weeks pay $1,500. The statute's words leave it out, and the claimant gets nothing.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/md/labor/unemployment_insurance/md_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12916
+  state: unreviewed
+  note: The model tests the amount entered, and md_ui tells users to include these wages because the rule speaks to this exact test. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead.
 - id: us-ne:federal-tax-limit-ptc-repayment
   program: income-tax
   years:
