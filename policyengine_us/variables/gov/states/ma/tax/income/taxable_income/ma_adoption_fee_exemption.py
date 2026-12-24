@@ -13,7 +13,10 @@ class ma_adoption_fee_exemption(Variable):
         "place children for adoption, for the adoption process of a minor "
         "child (Form 1, line 2f). The adoption need not be completed that "
         "year. Do not include fees paid or reimbursed by an employer and "
-        "excluded from gross income under IRC section 137."
+        "excluded from gross income under IRC section 137. This covers "
+        "licensed agency fees only, in the year paid; it is separate from "
+        "unreimbursed_adoption_expenses, which holds all unreimbursed adoption "
+        "costs in the year the adoption becomes final."
     )
     reference = (
         # M.G.L. c. 62, section 3(B)(b)(5).
