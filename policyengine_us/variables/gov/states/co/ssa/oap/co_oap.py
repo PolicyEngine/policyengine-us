@@ -33,4 +33,7 @@ class co_oap(Variable):
         # supplementary payment, month by month.
         payment = where(grant > PRECISION, max_(grant, p.payment_floor), 0)
         # 3.581(E): drop cents unless SSI reduces the grant.
-        return where(ssi > 0, cents(payment), np.floor(payment + PRECISION))
+        payment = where(ssi > 0, cents(payment), np.floor(payment + PRECISION))
+        # 3.553(C)(2), 3.554(B)(1): advance notice delays a reduction.
+        # Preserve the prior award to the cent without delaying increases.
+        return max_(payment, person("co_oap_grant_under_notice", period))

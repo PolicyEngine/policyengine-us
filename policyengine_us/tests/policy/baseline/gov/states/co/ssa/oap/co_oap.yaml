@@ -700,3 +700,41 @@
         co_oap_countable_income:
           2026-01: 1_032
         co_oap: 0
+
+- name: Colorado continues the existing OAP award until a reduction takes effect
+  period: 2026
+  # 3.553(C)(2), 3.554(B)(1). The ongoing award is $1,032. July 10
+  # notice of a July 1 pension leaves the reduction effective August 1.
+  # $2,020 - $20 > $1,032. Seven payments of $1,032 total $7,224.
+  # Enter the pension only for OAP to isolate its contribution to SNAP.
+  input:
+    age: 62
+    state_code: CO
+    ssi: 0
+    co_oap_grant_under_notice: {2026-07: 1_032, 2026-08: 0}
+    co_oap_unearned_income:
+      2026-07: 2_020
+      2026-08: 2_020
+      2026-09: 2_020
+      2026-10: 2_020
+      2026-11: 2_020
+      2026-12: 2_020
+  output:
+    co_oap: {2026-06: 1_032, 2026-07: 1_032, 2026-08: 0, 2026: 7_224}
+    snap_unearned_income_person: {2026-07: 1_032, 2026-08: 0}
+
+- name: A pending Colorado OAP reduction protects only the affected award
+  period: 2026-07
+  # $1,032 - $500 = $532. Keep a protected $700.25, allow a
+  # higher $532 award, and count each person's payment once for SNAP.
+  input:
+    people:
+      protected: {age: 62, ssi: 0, co_oap_countable_income: 500, co_oap_grant_under_notice: 700.25}
+      increase: {age: 62, ssi: 0, co_oap_countable_income: 500, co_oap_grant_under_notice: 400}
+      immediate: {age: 62, ssi: 0, co_oap_countable_income: 500}
+    households:
+      first: {members: [protected], state_code: CO}
+      second: {members: [increase, immediate], state_code: CO}
+  output:
+    co_oap: [700.25, 532, 532]
+    snap_unearned_income_person: [700.25, 532, 532]
