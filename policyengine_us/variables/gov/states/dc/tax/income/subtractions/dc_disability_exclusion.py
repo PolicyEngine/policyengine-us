@@ -9,8 +9,8 @@ class dc_disability_exclusion(Variable):
     documentation = (
         "Form D-2440, for filers under 65 who retired on permanent and total "
         "disability. Married filers must file a joint return, so "
-        "dc_taxable_income_indiv adds the exclusion back when spouses file "
-        "separately on the same D.C. return. No input marks a filer who had "
+        "dc_separate_disability_exclusion_adjustment adds the exclusion back "
+        "when spouses file separately on the same D.C. return. No input marks a filer who had "
         "reached their employer's retirement age by January 1, or who chose "
         "to treat the disability income as a pension."
     )

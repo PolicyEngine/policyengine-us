@@ -14,9 +14,8 @@ class dc_deduction_indiv(Variable):
     defined_for = StateCode.DC
 
     def formula(person, period, parameters):
-        tax_unit_deduction = person.tax_unit("dc_deduction_joint", period)
-        # Each spouse's DC AGI when filing separately. The parts add up to the
-        # joint deduction, so the joint computation is unaffected.
+        tax_unit_deduction = person.tax_unit("dc_deduction_separate", period)
+        # Each spouse's DC AGI when filing separately.
         # dc_taxable_income_indiv makes the same two adjustments.
         person_agi = add(
             person,
@@ -24,7 +23,7 @@ class dc_deduction_indiv(Variable):
             [
                 "dc_agi",
                 "dc_separate_capital_loss_adjustment",
-                "dc_disability_exclusion",
+                "dc_separate_disability_exclusion_adjustment",
             ],
         )
         head = person("is_tax_unit_head", period)
