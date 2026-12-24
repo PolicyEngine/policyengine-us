@@ -230,7 +230,7 @@
     # min(3,600 / 12, 600) + min(6,000 / 12, 600) - 0 = 800.
     id_iccp: 800
 
-- name: ICCP caps each bill in July 2021 and in March and April 2022.
+- name: ICCP switches from the unit cap in June 2021 to separate caps in July.
   period: 2022
   input:
     people:
@@ -255,8 +255,10 @@
         id_iccp_eligible: {2021: true, 2022: true}
         id_iccp_copay: {2021: 0, 2022: 0}
   output:
+    # June control: min(12,000 / 12, 500 + 500) - 0 = 1,000.
+    # From July, IDAPA 16.06.12.502.01 caps each child separately.
     # min(1,200 / 12, 500) + min(10,800 / 12, 500) - 0 = 600 in each month.
-    id_iccp: {2022-04: 600, 2022-03: 600, 2021-07: 600}
+    id_iccp: {2021-06: 1_000, 2021-07: 600, 2022-03: 600, 2022-04: 600}
 
 - name: An independent provider credit leaves the sibling's payable bill intact.
   period: 2026-10
