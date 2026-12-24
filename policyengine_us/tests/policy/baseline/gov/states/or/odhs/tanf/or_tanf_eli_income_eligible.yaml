@@ -132,3 +132,18 @@
   period: 2024-01
   input: {state_code: OR, spm_unit_size: -1, or_tanf_countable_income: 0}
   output: {or_tanf_eli_income_eligible: false}
+
+- name: The adult need group fails ELI at exactly 864
+  # The 2-person need group has an adult: $432 x 2 = $864. $864 < $864 is false.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: UNDOCUMENTED}
+      child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      family: {members: [parent, child], or_tanf_countable_income: 864}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output:
+    or_tanf_payment_standard: 228
+    or_tanf_eli_income_eligible: false

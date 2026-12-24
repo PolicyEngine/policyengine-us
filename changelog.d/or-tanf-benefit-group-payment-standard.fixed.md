@@ -1,1 +1,1 @@
-Corrected Oregon TANF payment standards, Exit Limit Increase income thresholds, and grant calculations for households with members excluded from benefits.
+Corrected Oregon TANF for families with SSI recipients or ineligible noncitizens, whole-dollar rounding and the $10 eligibility minimum, and pregnancy-only eligibility.

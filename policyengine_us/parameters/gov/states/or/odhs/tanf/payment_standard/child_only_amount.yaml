@@ -1,92 +1,93 @@
 description: Oregon sets this Temporary Assistance for Needy Families payment standard by benefit group and household size when the benefit group contains no adult.
 
+# The rule takes effect on July 6, 2020. The model is monthly, so July uses it.
 # Zero marks a combination with no amount in the chart.
 1:
   2:
-    2020-07-06: 228
+    2020-07-01: 228
   3:
-    2020-07-06: 180
+    2020-07-01: 180
   4:
-    2020-07-06: 167
+    2020-07-01: 167
   5:
-    2020-07-06: 156
+    2020-07-01: 156
   6:
-    2020-07-06: 150
+    2020-07-01: 150
   7:
-    2020-07-06: 143
+    2020-07-01: 143
   8:
-    2020-07-06: 140
+    2020-07-01: 140
   9:
-    2020-07-06: 133
+    2020-07-01: 133
   10:
-    2020-07-06: 132
+    2020-07-01: 132
 2:
   2: &no_amount
-    2020-07-06: 0
+    2020-07-01: 0
   3:
-    2020-07-06: 348
+    2020-07-01: 348
   4:
-    2020-07-06: 322
+    2020-07-01: 322
   5:
-    2020-07-06: 300
+    2020-07-01: 300
   6:
-    2020-07-06: 288
+    2020-07-01: 288
   7:
-    2020-07-06: 274
+    2020-07-01: 274
   8:
-    2020-07-06: 268
+    2020-07-01: 268
   9:
-    2020-07-06: 254
+    2020-07-01: 254
   10:
-    2020-07-06: 252
+    2020-07-01: 252
 3:
   2: *no_amount
   3: *no_amount
   4:
-    2020-07-06: 477
+    2020-07-01: 477
   5:
-    2020-07-06: 444
+    2020-07-01: 444
   6:
-    2020-07-06: 426
+    2020-07-01: 426
   7:
-    2020-07-06: 405
+    2020-07-01: 405
   8:
-    2020-07-06: 396
+    2020-07-01: 396
   9:
-    2020-07-06: 375
+    2020-07-01: 375
   10:
-    2020-07-06: 372
+    2020-07-01: 372
 4:
   2: *no_amount
   3: *no_amount
   4: *no_amount
   5:
-    2020-07-06: 588
+    2020-07-01: 588
   6:
-    2020-07-06: 564
+    2020-07-01: 564
   7:
-    2020-07-06: 536
+    2020-07-01: 536
   8:
-    2020-07-06: 524
+    2020-07-01: 524
   9:
-    2020-07-06: 496
+    2020-07-01: 496
   10:
-    2020-07-06: 492
+    2020-07-01: 492
 5:
   2: *no_amount
   3: *no_amount
   4: *no_amount
   5: *no_amount
   6:
-    2020-07-06: 702
+    2020-07-01: 702
   7:
-    2020-07-06: 667
+    2020-07-01: 667
   8:
-    2020-07-06: 652
+    2020-07-01: 652
   9:
-    2020-07-06: 617
+    2020-07-01: 617
   10:
-    2020-07-06: 612
+    2020-07-01: 612
 6:
   2: *no_amount
   3: *no_amount
@@ -94,13 +95,13 @@ description: Oregon sets this Temporary Assistance for Needy Families payment st
   5: *no_amount
   6: *no_amount
   7:
-    2020-07-06: 798
+    2020-07-01: 798
   8:
-    2020-07-06: 780
+    2020-07-01: 780
   9:
-    2020-07-06: 738
+    2020-07-01: 738
   10:
-    2020-07-06: 732
+    2020-07-01: 732
 7:
   2: *no_amount
   3: *no_amount
@@ -109,11 +110,11 @@ description: Oregon sets this Temporary Assistance for Needy Families payment st
   6: *no_amount
   7: *no_amount
   8:
-    2020-07-06: 908
+    2020-07-01: 908
   9:
-    2020-07-06: 859
+    2020-07-01: 859
   10:
-    2020-07-06: 852
+    2020-07-01: 852
 8:
   2: *no_amount
   3: *no_amount
@@ -123,9 +124,9 @@ description: Oregon sets this Temporary Assistance for Needy Families payment st
   7: *no_amount
   8: *no_amount
   9:
-    2020-07-06: 980
+    2020-07-01: 980
   10:
-    2020-07-06: 972
+    2020-07-01: 972
 9:
   2: *no_amount
   3: *no_amount
@@ -136,7 +137,7 @@ description: Oregon sets this Temporary Assistance for Needy Families payment st
   8: *no_amount
   9: *no_amount
   10:
-    2020-07-06: 1_092
+    2020-07-01: 1_092
 
 metadata:
   propagate_metadata_to_children: true

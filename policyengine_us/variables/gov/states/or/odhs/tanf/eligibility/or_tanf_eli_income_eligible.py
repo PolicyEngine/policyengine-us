@@ -1,12 +1,7 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.or_tanf_groups import (
-    adult_payment_standard,
-    benefit_group_size,
-    child_only_payment_standard,
-    meets_citizenship,
-    need_group_members,
-    need_group_size,
-    standards_parameters,
+from policyengine_us.tools.or_tanf_standards import (
+    or_tanf_standard,
+    round_or_tanf_amount,
 )
 
 
@@ -26,27 +21,25 @@ class or_tanf_eli_income_eligible(Variable):
         countable_income = spm_unit("or_tanf_countable_income", period)
         payment_standard = spm_unit("or_tanf_payment_standard", period)
         eli_limit = payment_standard * p.income.eli_multiplier
-        return countable_income < eli_limit
+        return round_or_tanf_amount(countable_income) < eli_limit
 
     def formula_2020_07_01(spm_unit, period, parameters):
-        p = standards_parameters(period, parameters)
+        p = parameters(period).gov.states["or"].odhs.tanf
         person = spm_unit.members
-        year = period.this_year
-        in_need_group = need_group_members(person, period)
-        need_size = need_group_size(spm_unit, period, in_need_group)
-        has_adult = spm_unit.any(in_need_group & person("is_adult", year))
-        eligible_citizenship = meets_citizenship(person, year, parameters)
-        benefit_size = benefit_group_size(
-            spm_unit, need_size, in_need_group & ~eligible_citizenship
+        has_adult = spm_unit.any(
+            person("or_tanf_need_group_member", period)
+            & person("is_adult", period.this_year)
         )
-        household_size = spm_unit.household("household_size", year)
-        # Both ELI tables list twice the corresponding payment amounts.
-        # The adult table uses need size, and the child-only table uses benefit size.
-        amount = where(
+        # Each amount in the two ELI charts is twice the payment standard. The
+        # adult chart goes by need group size, the child-only chart by benefit
+        # group size and household size.
+        size = where(
             has_adult,
-            adult_payment_standard(need_size, p),
-            child_only_payment_standard(benefit_size, household_size, p),
+            spm_unit("or_tanf_need_group_size", period),
+            spm_unit("or_tanf_benefit_group_size", period),
         )
-        eli_limit = amount * p.income.eli_multiplier
+        household_size = spm_unit.household("household_size", period.this_year)
+        standard = or_tanf_standard(size, household_size, has_adult, p)
+        eli_limit = standard * p.income.eli_multiplier
         countable_income = spm_unit("or_tanf_countable_income", period)
-        return (need_size > 0) & (eli_limit > 0) & (countable_income < eli_limit)
+        return round_or_tanf_amount(countable_income) < eli_limit

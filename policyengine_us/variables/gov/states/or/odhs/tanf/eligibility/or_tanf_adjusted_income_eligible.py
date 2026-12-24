@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.or_tanf_standards import round_or_tanf_amount
 
 
 class or_tanf_adjusted_income_eligible(Variable):
@@ -14,7 +15,18 @@ class or_tanf_adjusted_income_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states["or"].odhs.tanf
-        size = spm_unit("spm_unit_size", period.this_year)
+        person = spm_unit.members
+        has_adult = spm_unit.any(
+            person("or_tanf_need_group_member", period)
+            & person("is_adult", period.this_year)
+        )
+        # Need groups without an adult have their own charts, which are not
+        # modeled here, so they keep the limit for the whole unit.
+        size = where(
+            has_adult,
+            spm_unit("or_tanf_need_group_size", period),
+            spm_unit("spm_unit_size", period.this_year),
+        )
         max_size = p.maximum_need_group_size
         size_capped = min_(size, max_size)
         additional_people = max_(size - max_size, 0)
@@ -24,4 +36,4 @@ class or_tanf_adjusted_income_eligible(Variable):
             p.income.adjusted_income_limit.amount[size_capped]
             + additional_people * p.income.adjusted_income_limit.additional_person
         )
-        return adjusted_income < adjusted_limit
+        return round_or_tanf_amount(adjusted_income) < adjusted_limit

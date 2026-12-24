@@ -156,13 +156,14 @@
       home: {members: [parent, child], state_code: OR}
   output: {or_tanf_payment_standard: 228}
 
-- name: Parent-only citizenship override preserves the citizen child's inclusion
-  # Both members qualify. The 2-person adult chart amount is $432.
+- name: Citizenship override entered for both members includes both
+  # Once one person's override is entered, the others read as false, so enter
+  # it for everyone. Both members qualify. The 2-person adult chart amount is $432.
   period: 2024-01
   input:
     people:
       parent: {age: 30, is_citizen_or_legal_immigrant: true}
-      child: {age: 5, immigration_status: CITIZEN}
+      child: {age: 5, is_citizen_or_legal_immigrant: true}
     spm_units:
       family: {members: [parent, child]}
     households:
@@ -200,9 +201,55 @@
   input:
     people:
       parent: {age: 30, immigration_status: CITIZEN, is_citizen_or_legal_immigrant: false}
-      child: {age: 5, immigration_status: CITIZEN}
+      child: {age: 5, is_citizen_or_legal_immigrant: true}
     spm_units:
       family: {members: [parent, child]}
     households:
       home: {members: [parent, child], state_code: OR}
   output: {or_tanf_payment_standard: 228}
+
+- name: Reported SSI receipt excludes the parent even when modeled SSI is zero
+  # One child in a 2-person household gives $228.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, receives_ssi: true, ssi: 0}
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output:
+    or_tanf_need_group_size: 1
+    or_tanf_payment_standard: 228
+
+- name: Oregon's citizenship exception keeps the parent in the benefit group
+  # Both members are in the benefit group. The 2-person adult amount is $432.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: UNDOCUMENTED
+        or_tanf_citizenship_exception: true
+      child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      family: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output:
+    or_tanf_payment_standard: 432
+    or_tanf: 432
+
+- name: A child-only group without a chart amount keeps the adult amount
+  # The chart has no amount for 2 benefit group members in a 2-person household.
+  period: 2026-01
+  input:
+    people:
+      teen_parent: {age: 17}
+      child: {age: 1}
+    spm_units:
+      family: {members: [teen_parent, child]}
+    households:
+      home: {members: [teen_parent, child], state_code: OR}
+  output: {or_tanf_payment_standard: 432}
