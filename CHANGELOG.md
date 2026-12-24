@@ -1,3 +1,10 @@
+## [2.275.2] - 2026-12-24
+
+### Fixed
+
+- Use Delaware's published TANF need standards and gross income limits for October 2026 through September 2027.
+
+
 ## [2.275.1] - 2026-12-24
 
 ### Fixed
