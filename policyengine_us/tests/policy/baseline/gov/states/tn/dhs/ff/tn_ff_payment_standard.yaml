@@ -121,8 +121,8 @@
         members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
         state_code: TN
   output:
-    # SPA size 10 = $2,373 * 25% = $593
-    tn_ff_payment_standard: 593
+    # DHS allotments p. 1: size 10 receives $704.
+    tn_ff_payment_standard: 704
 
 - name: Case 6, size 11 capped at size 10.
   period: 2024-01
@@ -159,8 +159,8 @@
         state_code: TN
   output:
     # Size 11 capped at max_family_size = 10
-    # SPA size 10 = $593
-    tn_ff_payment_standard: 593
+    # DHS allotments p. 1: size 10 receives $704.
+    tn_ff_payment_standard: 704
 
 - name: Case 7, size 12 capped at size 10.
   period: 2024-01
@@ -199,8 +199,8 @@
         state_code: TN
   output:
     # Size 12 capped at max_family_size = 10
-    # SPA size 10 = $593
-    tn_ff_payment_standard: 593
+    # DHS allotments p. 1: size 10 receives $704.
+    tn_ff_payment_standard: 704
 
 - name: The differential grant begins at caretaker age 65
   period: 2026-01
@@ -356,3 +356,36 @@
     tn_ff_payment_standard:
       2018-11: 305  # $305 + $0
       2018-12: 461  # $461 + $0
+
+- name: Size 8 keeps the published standard in July 2021
+  period: 2021-07
+  input:
+    age: {2021: 35}
+    state_code: {2021: TN}
+    spm_unit_size: {2021: 8}
+    tn_ff_eligible: {2021-06: true, 2021-07: true}
+  output:
+    # June: $1617 x 36% rounded. July: DHS allotments p. 1, no supplement.
+    tn_ff: {2021-06: 582, 2021-07: 582}
+
+- name: Size 9 keeps the published standard in July 2021
+  period: 2021-07
+  input:
+    age: {2021: 35}
+    state_code: {2021: TN}
+    spm_unit_size: {2021: 9}
+    tn_ff_eligible: {2021-06: true, 2021-07: true}
+  output:
+    # June: $1691 x 38% rounded. July: DHS allotments p. 1, no supplement.
+    tn_ff: {2021-06: 643, 2021-07: 643}
+
+- name: Size 10 keeps the published standard in July 2021
+  period: 2021-07
+  input:
+    age: {2021: 35}
+    state_code: {2021: TN}
+    spm_unit_size: {2021: 10}
+    tn_ff_eligible: {2021-06: true, 2021-07: true}
+  output:
+    # June: $1760 x 40% rounded. July: DHS allotments p. 1, no supplement.
+    tn_ff: {2021-06: 704, 2021-07: 704}
