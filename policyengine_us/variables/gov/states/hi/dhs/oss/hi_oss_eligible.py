@@ -89,7 +89,7 @@ class hi_oss_eligible(Variable):
         )
         if np.any(temporary):
             combined = _temporary_couple_income(person, period, parameters)
-            below_ceiling = below_ceiling | (temporary & (combined < federal.couple))
+            below_ceiling = below_ceiling | (temporary & (combined <= federal.couple))
 
         # SI 01320.150 B.1 and SI 01320.430 D require an independent
         # shelter valuation and exclusions for the individual comparison.
