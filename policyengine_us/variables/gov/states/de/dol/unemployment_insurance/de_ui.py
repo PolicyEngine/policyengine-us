@@ -90,6 +90,16 @@ class de_ui(Variable):
       earlier year began February 2, 2025. Its regular base period was October
       2023 to September 2024, so pay from October 1, 2024 to February 4, 2025
       is lost.
+    - The model compares the wages left with all the wages, to catch typing
+      errors. A pair that passes can still be wrong for your dates.
+      de_ui_monetarily_eligible lists the checks.
+    - An amount above $131,072 is not stored to the cent. It can be a cent off
+      just above that and about 6 cents off at $2 million. No benefit turns on
+      it, because so much pay is far past every limit in the law: at most
+      $4,500 for the 10-times test, $20,700 in two quarters for the highest
+      weekly benefit amount and $23,400 in all for the highest maximum benefit.
+      Only the check for typing errors compares such amounts to the cent, and
+      it allows for the difference.
     - If the regular base period held too few wages, the earlier claim rested
       on the four latest completed quarters instead (§ 3302(3)). That base
       period ended with the last quarter completed before its year began, so
@@ -108,8 +118,9 @@ class de_ui(Variable):
       claim, a combined-wage claim that Delaware paid included (20 C.F.R.
       § 616.8(a)). Count it even if it paid nothing, because the law asks about
       a valid claim, not about payment.
-    - A claim is valid if its wages meet § 3315(6)a. (§ 3302(5), which still
-      cites the paragraph's old number). So a claim sets up a benefit year if
+    - A claim is valid if it was made as § 3317 requires and its wages meet
+      § 3315(6)a. (§ 3302(5), which still cites the paragraph's old number). So
+      a properly filed claim sets up a benefit year if
       de_ui_monetarily_eligible is true, on the wages left or on all of them,
       even if de_ui is zero. Do not mark an application refused for too few
       wages.

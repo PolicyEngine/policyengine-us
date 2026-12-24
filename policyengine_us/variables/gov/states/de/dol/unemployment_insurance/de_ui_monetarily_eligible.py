@@ -43,13 +43,17 @@ class de_ui_monetarily_eligible(Variable):
     each meet those conditions, and the two are compared to catch typing
     errors. The highest quarter, the second-highest and the total left can't be
     larger than the full record's. Neither can what is left in the other two
-    quarters, but there a dollar is allowed, because amounts that carry over
-    into a later year, or are above $131,072, are not exact to the cent. The
-    formula can't tell those from other amounts, so the dollar applies to every
-    claim.
+    quarters, except by rounding:
+    - A dollar is allowed for amounts that grew when they carried over into a
+      later year. The formula can't tell those from other amounts, so the
+      dollar applies to every claim.
+    - An amount above $131,072 is not stored to the cent. The most that this
+      can put each amount off is allowed too, once for when it was entered and
+      once for when it carried over.
 
-    These are input-consistency checks, not statutory tests, and they do not
-    catch every record that could not happen.
+    These are input-consistency checks, not statutory tests. They do not catch
+    every record that could not happen, and they know no dates. Two records can
+    pass although the dates of the claims would not let those wages be lost.
     """
 
     value_type = bool
