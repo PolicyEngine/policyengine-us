@@ -96,3 +96,14 @@
   output:
     ca_ui_monetarily_eligible: [true, false]
     ca_ui_weekly_benefit_amount: [40, 0]
+
+# $1,299.996 counts as $1,300.00, which meets the first test alone, and $1,299.994 as
+# $1,299.99, which does not. One quarter's wages cannot meet the alternative test.
+- name: High-quarter wages with a fraction of a cent at the $1,300 minimum
+  period: 2026
+  input:
+    state_code: [CA, CA]
+    ca_ui_high_quarter_wages: [1_299.996, 1_299.994]
+    ca_ui_base_period_wages: [1_299.996, 1_299.994]
+  output:
+    ca_ui_monetarily_eligible: [true, false]

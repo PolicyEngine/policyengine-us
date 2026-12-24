@@ -587,3 +587,22 @@
     pa_ui_credit_weeks: [26, 26]
   output:
     pa_ui_weekly_benefit_amount: [605, 0]
+
+# Wages carried to a later year can hold a fraction of a cent. They count as their
+# nearest cent before they are taken to the nearest dollar. $6,437.496 reads as
+# $6,437.50 and so $6,438, on the line "$6,438—$6,462 | $254"; $6,437.494 reads as
+# $6,437.49 and so $6,437, one line lower at $253. $12,000 exceeds both lines' qualifying
+# wages: ($6,438 + $24) x 100 / 63 = $10,257.14. A full-time wage of $199.496 reads as
+# $199.50 and so $200, half of which is $100; $199.494 reads as $199.49 and so $199,
+# which gives $99. Both exceed the $68 table rate of a $1,688 high quarter, and $6,750
+# exceeds the qualifying wages of the $99 and $100 lines, about $4,000.
+- name: Wages with a fraction of a cent at a half dollar
+  period: 2026
+  input:
+    state_code: [PA, PA, PA, PA]
+    pa_ui_high_quarter_wages: [6_437.496, 6_437.494, 1_688, 1_688]
+    pa_ui_base_period_wages: [12_000, 12_000, 6_750, 6_750]
+    pa_ui_full_time_weekly_wage: [0, 0, 199.496, 199.494]
+    pa_ui_credit_weeks: [26, 26, 26, 26]
+  output:
+    pa_ui_weekly_benefit_amount: [254, 253, 100, 99]

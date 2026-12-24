@@ -102,3 +102,16 @@
     ga_ui_quarters_with_wages: 4
   output:
     ga_ui_weekly_benefit_amount: 163
+
+# The alternate amount is capped at $365 and needs 40 × $365 = $14,600 of wages, which is
+# below 1.5 × $10,000. $14,599.996 counts as $14,600.00 and $14,599.994 as $14,599.99.
+- name: Base-period wages with a fraction of a cent at 40 times the weekly benefit
+  period: 2026
+  input:
+    state_code: [GA, GA]
+    ga_ui_high_quarter_wages: [10_000, 10_000]
+    ga_ui_second_high_quarter_wages: [4_500, 4_500]
+    ga_ui_base_period_wages: [14_599.996, 14_599.994]
+    ga_ui_quarters_with_wages: [3, 3]
+  output:
+    ga_ui_weekly_benefit_amount: [365, 0]
