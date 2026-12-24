@@ -205,3 +205,29 @@
   output:
     # $620 - $611 = $9. Bulletin 19-04 withholds it from June onward.
     vt_reach_up: {2019-05: 9, 2019-06: 0, 2020-01: 0}
+
+- name: Only a family receiving a parent share can receive the nine-dollar grant
+  period: 2026-01
+  input:
+    people:
+      first: {age: 30}
+      second: {age: 30}
+    spm_units:
+      ordinary:
+        members: [first]
+        vt_reach_up_eligible: true
+        vt_reach_up_payment_standard: 620
+        vt_reach_up_countable_income: 611
+        vt_reach_up_receives_parent_share: false
+      exception:
+        members: [second]
+        vt_reach_up_eligible: true
+        vt_reach_up_payment_standard: 620
+        vt_reach_up_countable_income: 611
+        vt_reach_up_receives_parent_share: true
+    households:
+      first_home: {members: [first], state_code: VT}
+      second_home: {members: [second], state_code: VT}
+  output:
+    # Rule 2242(b) withholds $620 - $611 = $9 only for the first family.
+    vt_reach_up: [0, 9]
