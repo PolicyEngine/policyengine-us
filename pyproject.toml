@@ -1,6 +1,6 @@
 [project]
 name = "policyengine-us"
-version = "2.239.27"
+version = "2.274.2"
 description = "US federal and state tax-benefit microsimulation model."
 readme = "README.md"
 authors = [

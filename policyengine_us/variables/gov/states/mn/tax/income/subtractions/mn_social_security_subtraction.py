@@ -49,7 +49,7 @@ class mn_social_security_subtraction(Variable):
         tax_exempt_int = add(tax_unit, period, ["tax_exempt_interest_income"])
         sum_income = adj_income + oasdi_amount + tax_exempt_int
         us_ald = tax_unit("above_the_line_deductions", period)
-        student_loan_int = add(tax_unit, period, ["student_loan_interest"])
+        student_loan_int = add(tax_unit, period, ["student_loan_interest_ald"])
         # Step 8 counts the Schedule 1 adjustments, so not the 2020
         # charitable deduction for non-itemizers (Form 1040 line 10b).
         charitable_ald = tax_unit("charitable_contributions_ald", period)

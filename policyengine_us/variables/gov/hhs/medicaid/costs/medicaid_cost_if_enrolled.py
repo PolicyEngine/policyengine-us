@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.costs.per_capita_cost_helpers import (
+    MedicaidPerEnrolleeCosts,
+)
 
 
 class medicaid_cost_if_enrolled(Variable):
@@ -9,8 +12,9 @@ class medicaid_cost_if_enrolled(Variable):
     definition_period = YEAR
     documentation = (
         "Annual full-benefit Medicaid cost if enrolled, anchored to state-by-"
-        "cost-group MACPAC FY 2023 full-year equivalent (FYE) per-enrollee "
-        "spending (Exhibit 22), MACStats Exhibit 20 institutional and HCBS "
+        "cost-group MACPAC FY 2023 and FY 2024 full-year equivalent (FYE) "
+        "per-enrollee spending (Exhibit 22), MACStats Exhibit 20 "
+        "institutional and HCBS "
         "LTSS benchmarks, MedPAC-MACPAC non-institutional and non-LTSS "
         "Medicare dual wraparound benchmarks (Exhibits 16, 17, 18, and 29; "
         "MACStats Exhibit 19), and unwinding-bridged CMS NHE medical-cost "
@@ -39,7 +43,8 @@ class medicaid_cost_if_enrolled(Variable):
         "multiplier scales the full mixed community anchor for those "
         "unflagged enrollees while identified HCBS_LTSS/LTSS recipients stay "
         "at 1.0x. Multiplies by "
-        "medicaid_slcsp_relative_cost_index (1.0 in household mode for "
+        "medicaid_slcsp_relative_cost_index (1.0 for the DISABLED cell, "
+        "whatever the index holds; 1.0 in household mode for "
         "trait-fixed household isolation #10835; within-cell normalized and "
         "baseline-frozen in dataset mode for #8669 weight-linearity, with "
         "has_esi applied outside the cell partition so stored-input linearity "
@@ -49,8 +54,10 @@ class medicaid_cost_if_enrolled(Variable):
         "https://uscode.house.gov/us/usc/t42/s1396a/#a-25",
         "https://www.ecfr.gov/current/title-42/section-433.139#p-433.139(b)(1)",
         "https://uscode.house.gov/us/usc/t42/s1396e/",
-        # PDF pages 64-65, 69-71
+        # FY 2023, PDF pages 64-65, 69-71
         "https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=64",
+        # FY 2024, PDF pages 64-65, 69-71
+        "https://www.macpac.gov/wp-content/uploads/2026/12/MACSTATS_Dec2026_WEB-508.pdf#page=64",
         # PDF pages 38-39, 43, 64
         "https://www.macpac.gov/wp-content/uploads/2026/10/Dec25_MedPAC_MACPAC_DualsDataBook-WEB508-FINAL.pdf#page=38",
     )
@@ -61,32 +68,8 @@ class medicaid_cost_if_enrolled(Variable):
         groups = cost_group.possible_values
         p = parameters(period).calibration.gov.hhs.medicaid.per_enrollee
 
-        state_total = p.total[state_code]
-        national_total = p.national.total
-        state_ratio = np.divide(
-            state_total,
-            national_total,
-            out=np.ones_like(state_total, dtype=float),
-            where=national_total > 0,
-        )
-
-        def state_or_scaled_national(state_param, national_value):
-            state_val = state_param[state_code]
-            return where(state_val > 0, state_val, national_value * state_ratio)
-
-        child_cost = state_or_scaled_national(p.child, p.national.child)
-        parent_or_pregnant_cost = state_or_scaled_national(
-            p.other_adult, p.national.other_adult
-        )
-        other_adult_cost = state_or_scaled_national(p.new_adult, p.national.new_adult)
-        disabled_cost = (
-            state_or_scaled_national(p.disabled, p.national.disabled)
-            * p.disabled_non_institutional_factor
-        )
-        aged_non_medicare_cost = (
-            state_or_scaled_national(p.aged, p.national.aged)
-            * p.aged_non_institutional_factor
-        )
+        costs = MedicaidPerEnrolleeCosts(p, state_code)
+        state_ratio = costs.state_ratio
         medicare_dual_cost = (
             p.medicare_dual_non_ltss.medicare_premiums
             + p.medicare_dual_non_ltss.acute_wraparound * state_ratio
@@ -107,13 +90,13 @@ class medicaid_cost_if_enrolled(Variable):
             [
                 ltss_cost,
                 hcbs_ltss_cost,
-                aged_non_medicare_cost,
-                disabled_cost,
-                child_cost,
-                parent_or_pregnant_cost,
-                other_adult_cost,
+                costs.aged,
+                costs.disabled,
+                costs.child,
+                costs.other_adult,
+                costs.new_adult,
             ],
-            default=other_adult_cost,
+            default=costs.new_adult,
         )
 
         medicare_enrolled = person("medicare_enrolled", period)
@@ -141,5 +124,13 @@ class medicaid_cost_if_enrolled(Variable):
         ).calibration.gov.hhs.medicaid.secondary_payer.esi_cost_multiplier
         payer_multiplier = where(esi_secondary_applies, esi_cost_multiplier, 1.0)
 
-        relative_index = person("medicaid_slcsp_relative_cost_index", period)
+        # Price the DISABLED cell at its anchor whatever the index holds: a
+        # stored or supplied index can predate the flat cell, and a reform that
+        # moves someone in from the Medicare dual cell keeps their baseline index.
+        in_disabled_cell = (cost_group == groups.DISABLED) & ~medicare_enrolled
+        relative_index = where(
+            in_disabled_cell,
+            1.0,
+            person("medicaid_slcsp_relative_cost_index", period),
+        )
         return base_per_enrollee * relative_index * payer_multiplier

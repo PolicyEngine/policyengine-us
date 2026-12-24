@@ -17,12 +17,12 @@
       head: 
         is_tax_unit_head: true
         is_surviving_spouse: true
-      child: {}
+      child:
+        age: 10
+        is_tax_unit_dependent: true
     tax_units:
       tax_unit:
         members: [head, child]
-        tax_unit_child_dependents: 1
-        tax_unit_married: false
   output:
     surviving_spouse_eligible: true
 
@@ -78,3 +78,438 @@
     # IRC 2(a)(1)(B) requires a son or daughter, including stepchildren.
     surviving_spouse_eligible: false
     filing_status: HEAD_OF_HOUSEHOLD
+
+# IRC 2(a)(1)(B) sets aside IRC 152(b)(1), (b)(2) and (d)(1)(B), so a joint
+# return or the child's income doesn't matter. The support test still applies.
+- name: A widow whose supported son at home files jointly with his wife is a surviving spouse.
+  period: 2024
+  input:
+    people:
+      # Her husband died in 2023.
+      widow: {person_id: 1, age: 53, is_tax_unit_head: true, is_surviving_spouse: true, employment_income: 50_000}
+      son: {person_id: 2, parent_1_id: 1, age: 30, is_tax_unit_head: true, employment_income: 2_000, parent_provides_over_half_of_support: true}
+      wife: {person_id: 3, age: 30, is_tax_unit_spouse: true, employment_income: 50_000}
+    marital_units:
+      alone: {members: [widow]}
+      couple: {members: [son, wife]}
+    tax_units:
+      hers: {members: [widow]}
+      theirs: {members: [son, wife]}
+    spm_units:
+      spm_unit: {members: [widow, son, wife]}
+    households:
+      home: {members: [widow, son, wife], state_code: NY}
+  output:
+    surviving_spouse_eligible: [true, false]
+    filing_status: [SURVIVING_SPOUSE, JOINT]
+    # Rev. Proc. 2023-34, section 3.15: 29,200 for both statuses in 2024.
+    standard_deduction: [29_200, 29_200]
+    # 50,000 - 29,200 = 20,800, and 2,000 + 50,000 - 29,200 = 22,800.
+    taxable_income: [20_800, 22_800]
+    # Both are under 23,200, the top of the 10% bracket.
+    income_tax_before_credits: [2_080, 2_280]
+
+- name: A widow who doesn't support the son who files jointly from her home is single.
+  period: 2024
+  input:
+    people:
+      widow: {person_id: 1, age: 53, is_tax_unit_head: true, is_surviving_spouse: true, employment_income: 50_000}
+      son: {person_id: 2, parent_1_id: 1, age: 30, is_tax_unit_head: true, employment_income: 2_000}
+      wife: {person_id: 3, age: 30, is_tax_unit_spouse: true, employment_income: 50_000}
+    marital_units:
+      alone: {members: [widow]}
+      couple: {members: [son, wife]}
+    tax_units:
+      hers: {members: [widow]}
+      theirs: {members: [son, wife]}
+    spm_units:
+      spm_unit: {members: [widow, son, wife]}
+    households:
+      home: {members: [widow, son, wife], state_code: NY}
+  output:
+    surviving_spouse_eligible: [false, false]
+    filing_status: [SINGLE, JOINT]
+    standard_deduction: [14_600, 29_200]
+    # 50,000 - 14,600 = 35,400.
+    taxable_income: [35_400, 22_800]
+    # 10% x 11,600 + 12% x (35,400 - 11,600) = 1,160 + 2,856.
+    income_tax_before_credits: [4_016, 2_280]
+
+- name: A widow whose supported son lives in another home is single.
+  period: 2026
+  input:
+    people:
+      widow: {person_id: 1, age: 53, is_tax_unit_head: true, is_surviving_spouse: true}
+      son: {person_id: 2, parent_1_id: 1, age: 30, is_tax_unit_head: true, parent_provides_over_half_of_support: true}
+      wife: {person_id: 3, age: 30, is_tax_unit_spouse: true}
+    marital_units:
+      alone: {members: [widow]}
+      couple: {members: [son, wife]}
+    tax_units:
+      hers: {members: [widow]}
+      theirs: {members: [son, wife]}
+    spm_units:
+      her_spm_unit: {members: [widow]}
+      their_spm_unit: {members: [son, wife]}
+    households:
+      her_home: {members: [widow]}
+      their_home: {members: [son, wife]}
+  output:
+    # Her home must be the son's principal place of abode.
+    surviving_spouse_eligible: [false, false]
+    filing_status: [SINGLE, JOINT]
+
+- name: A supported daughter with too much income to be a dependent qualifies her widowed father from her own tax unit.
+  period: 2026
+  input:
+    people:
+      father: {person_id: 1, age: 58, is_tax_unit_head: true, is_surviving_spouse: true}
+      # Over the 5,300 limit for 2026 (Rev. Proc. 2025-32, section 4.23).
+      daughter: {person_id: 2, parent_2_id: 1, age: 27, is_tax_unit_head: true, employment_income: 12_000, parent_provides_over_half_of_support: true}
+    marital_units:
+      his: {members: [father]}
+      hers: {members: [daughter]}
+    tax_units:
+      his: {members: [father]}
+      hers: {members: [daughter]}
+    spm_units:
+      spm_unit: {members: [father, daughter]}
+    households:
+      home: {members: [father, daughter]}
+  output:
+    filing_status: [SURVIVING_SPOUSE, SINGLE]
+    # Rev. Proc. 2025-32, section 4.14.
+    standard_deduction: [32_200, 16_100]
+
+- name: A supported son counts for the mother his ID names, not for a widow who shares the home.
+  period: 2026
+  input:
+    people:
+      widow: {person_id: 1, age: 53, is_tax_unit_head: true, is_surviving_spouse: true}
+      mother: {person_id: 2, age: 55, is_tax_unit_head: true}
+      son: {person_id: 3, parent_1_id: 2, age: 30, is_tax_unit_head: true, parent_provides_over_half_of_support: true}
+    marital_units:
+      widow_unit: {members: [widow]}
+      mother_unit: {members: [mother]}
+      son_unit: {members: [son]}
+    tax_units:
+      widow_unit: {members: [widow]}
+      mother_unit: {members: [mother]}
+      son_unit: {members: [son]}
+    households:
+      home: {members: [widow, mother, son]}
+  output:
+    # The mother isn't widowed, so the son gives neither of them the status.
+    surviving_spouse_eligible: [false, false, false]
+    filing_status: [SINGLE, SINGLE, SINGLE]
+
+- name: A widow who remarried files jointly, even with a supported son at home.
+  period: 2026
+  input:
+    people:
+      wife: {person_id: 1, age: 53, is_tax_unit_head: true, is_surviving_spouse: true}
+      husband: {person_id: 2, age: 55, is_tax_unit_spouse: true}
+      son: {person_id: 3, parent_1_id: 1, age: 30, is_tax_unit_head: true, parent_provides_over_half_of_support: true}
+    marital_units:
+      couple: {members: [wife, husband]}
+      alone: {members: [son]}
+    tax_units:
+      theirs: {members: [wife, husband]}
+      his: {members: [son]}
+    households:
+      home: {members: [wife, husband, son]}
+  output:
+    # IRC 2(a)(2)(A).
+    surviving_spouse_eligible: [false, false]
+    filing_status: [JOINT, SINGLE]
+
+- name: A grown dependent son at or over the income limit needs a recorded parent and support.
+  period: 2025
+  input:
+    people:
+      # Under the limit, so he is her dependent under the ordinary rules.
+      below_widow: {person_id: 1, age: 60, is_tax_unit_head: true, is_surviving_spouse: true}
+      below_son: {person_id: 2, age: 29, is_tax_unit_dependent: true, employment_income: 5_199}
+      at_widow: {person_id: 3, age: 60, is_tax_unit_head: true, is_surviving_spouse: true}
+      at_son: {person_id: 4, parent_1_id: 3, age: 29, is_tax_unit_dependent: true, employment_income: 5_200, parent_provides_over_half_of_support: true}
+      above_widow: {person_id: 5, age: 60, is_tax_unit_head: true, is_surviving_spouse: true}
+      above_son: {person_id: 6, parent_2_id: 5, age: 29, is_tax_unit_dependent: true, employment_income: 6_238, parent_provides_over_half_of_support: true}
+      # Nothing records whose son he is or who supports him.
+      unrecorded_widow: {person_id: 7, age: 60, is_tax_unit_head: true, is_surviving_spouse: true}
+      unrecorded_son: {person_id: 8, age: 29, is_tax_unit_dependent: true, employment_income: 6_238}
+      # He supports himself, so he fails IRC 152(d)(1)(C).
+      unsupported_widow: {person_id: 9, age: 60, is_tax_unit_head: true, is_surviving_spouse: true}
+      unsupported_son: {person_id: 10, parent_1_id: 9, age: 29, is_tax_unit_dependent: true, employment_income: 60_000}
+    tax_units:
+      below: {members: [below_widow, below_son]}
+      at: {members: [at_widow, at_son]}
+      above: {members: [above_widow, above_son]}
+      unrecorded: {members: [unrecorded_widow, unrecorded_son]}
+      unsupported: {members: [unsupported_widow, unsupported_son]}
+    households:
+      below_home: {members: [below_widow, below_son]}
+      at_home: {members: [at_widow, at_son]}
+      above_home: {members: [above_widow, above_son]}
+      unrecorded_home: {members: [unrecorded_widow, unrecorded_son]}
+      unsupported_home: {members: [unsupported_widow, unsupported_son]}
+  output:
+    # The 2025 limit is 5,200 (Rev. Proc. 2024-40, section 2.24). A son at or
+    # over it isn't a dependent for other rules.
+    is_qualifying_relative_dependent: [false, true, false, false, false, false, false, false, false, false]
+    filing_status: [SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SINGLE, SINGLE]
+    standard_deduction: [31_500, 31_500, 31_500, 15_750, 15_750]
+
+- name: A widow whose brother earns too much to be her dependent is single, with or without parent IDs.
+  period: 2026
+  input:
+    people:
+      a_widow: {person_id: 1, age: 45, is_tax_unit_head: true, is_surviving_spouse: true, employment_income: 50_000}
+      a_brother: {person_id: 2, age: 40, is_tax_unit_dependent: true, employment_income: 12_000}
+      # Both name the same absent mother, person 90.
+      b_widow: {person_id: 3, parent_1_id: 90, age: 45, is_tax_unit_head: true, is_surviving_spouse: true, employment_income: 50_000}
+      b_brother: {person_id: 4, parent_1_id: 90, age: 40, is_tax_unit_dependent: true, employment_income: 12_000}
+    tax_units:
+      a: {members: [a_widow, a_brother]}
+      b: {members: [b_widow, b_brother]}
+    households:
+      a_home: {members: [a_widow, a_brother]}
+      b_home: {members: [b_widow, b_brother]}
+  output:
+    # IRC 2(a)(1)(B) sets the income test aside only for a son or daughter.
+    # 12,000 is over the 5,300 limit for 2026 (Rev. Proc. 2025-32, section 4.23).
+    tax_unit_child_dependents: [0, 0]
+    surviving_spouse_eligible: [false, false]
+    filing_status: [SINGLE, SINGLE]
+    standard_deduction: [16_100, 16_100]
+    # 50,000 - 16,100 = 33,900.
+    taxable_income: [33_900, 33_900]
+    # 10% x 12,400 + 12% x (33,900 - 12,400) = 1,240 + 2,580.
+    income_tax_before_credits: [3_820, 3_820]
+
+- name: A son whom his father claims doesn't make his widowed mother a surviving spouse.
+  period: 2026
+  input:
+    people:
+      # She was widowed in a later marriage. She supports her son, who lives
+      # with her, and released the claim to his father under IRC 152(e).
+      widow: {person_id: 1, age: 40, is_tax_unit_head: true, is_surviving_spouse: true, employment_income: 50_000}
+      son: {person_id: 2, parent_1_id: 1, parent_2_id: 3, age: 10, is_tax_unit_dependent: true, parent_provides_over_half_of_support: true}
+      father: {person_id: 3, age: 42, is_tax_unit_head: true, employment_income: 50_000}
+    marital_units:
+      widow_unit: {members: [widow]}
+      son_unit: {members: [son]}
+      father_unit: {members: [father]}
+    tax_units:
+      hers: {members: [widow]}
+      his: {members: [father, son]}
+    spm_units:
+      her_spm_unit: {members: [widow, son]}
+      his_spm_unit: {members: [father]}
+    households:
+      her_home: {members: [widow, son]}
+      his_home: {members: [father]}
+  output:
+    # The father has the section 151 deduction, so she doesn't.
+    surviving_spouse_eligible: [false, false]
+
+- name: A dependent daughter who lives elsewhere doesn't make her widowed father a surviving spouse.
+  period: 2026
+  input:
+    people:
+      father: {person_id: 1, age: 45, is_tax_unit_head: true, is_surviving_spouse: true}
+      daughter: {person_id: 2, parent_1_id: 1, age: 10, is_tax_unit_dependent: true, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+    tax_units:
+      his: {members: [father, daughter]}
+  output:
+    # His home must be her principal place of abode.
+    surviving_spouse_eligible: false
+
+- name: A widow who remarried and files separately isn't a surviving spouse.
+  period: 2026
+  input:
+    people:
+      wife: {person_id: 1, age: 45, is_tax_unit_head: true, is_surviving_spouse: true, is_separated: true}
+      child: {person_id: 2, parent_1_id: 1, age: 10, is_tax_unit_dependent: true}
+      husband: {person_id: 3, age: 47, is_tax_unit_head: true, is_separated: true}
+    marital_units:
+      couple: {members: [wife, husband]}
+      child_unit: {members: [child]}
+    tax_units:
+      # They lived together, so IRC 7703(b) doesn't treat her as unmarried.
+      hers: {members: [wife, child], eitc_spouses_lived_apart_last_six_months: false}
+      his: {members: [husband], eitc_spouses_lived_apart_last_six_months: false}
+    households:
+      home: {members: [wife, child, husband]}
+  output:
+    # IRC 2(a)(2)(A).
+    surviving_spouse_eligible: [false, false]
+    filing_status: [SEPARATE, SEPARATE]
+
+# A caller who leaves marital units out puts everyone in one.
+- name: A widow and her only child in one marital unit aren't a married couple.
+  period: 2026
+  input:
+    people:
+      widow: {age: 45, is_tax_unit_head: true, is_surviving_spouse: true, employment_income: 50_000}
+      daughter: {age: 10, is_tax_unit_dependent: true}
+    marital_units:
+      everyone: {members: [widow, daughter]}
+    tax_units:
+      unit: {members: [widow, daughter]}
+    households:
+      home: {members: [widow, daughter]}
+  output:
+    filing_status: SURVIVING_SPOUSE
+    # Rev. Proc. 2025-32, section 4.14.
+    standard_deduction: 32_200
+    # 10% x (50,000 - 32,200).
+    income_tax_before_credits: 1_780
+
+- name: Two widowed parents, one with a child in the same marital unit and one remarried, keep their own results.
+  period: 2026
+  input:
+    people:
+      father: {person_id: 1, age: 58, is_tax_unit_head: true, is_surviving_spouse: true}
+      # She has her own tax unit, and her ID names him.
+      daughter: {person_id: 2, parent_2_id: 1, age: 27, is_tax_unit_head: true, employment_income: 12_000, parent_provides_over_half_of_support: true}
+      wife: {person_id: 3, age: 45, is_tax_unit_head: true, is_surviving_spouse: true, is_separated: true}
+      child: {person_id: 4, parent_1_id: 3, age: 10, is_tax_unit_dependent: true}
+      husband: {person_id: 5, age: 47, is_tax_unit_head: true, is_separated: true}
+    marital_units:
+      father_and_daughter: {members: [father, daughter]}
+      couple: {members: [wife, husband]}
+      child_unit: {members: [child]}
+    tax_units:
+      his: {members: [father]}
+      hers: {members: [daughter]}
+      wifes: {members: [wife, child]}
+      husbands: {members: [husband]}
+    households:
+      first: {members: [father, daughter]}
+      second: {members: [wife, child, husband]}
+  output:
+    surviving_spouse_eligible: [true, false, false, false]
+
+# IRC 2(a)(1)(B)(i) requires a son, stepson, daughter or stepdaughter.
+- name: A widow supporting her 17-year-old brother is a head of household.
+  period: 2024
+  input:
+    people:
+      # Both name the same absent mother, person 90.
+      widow: {person_id: 1, parent_1_id: 90, age: 30, is_tax_unit_head: true, is_surviving_spouse: true, employment_income: 50_000}
+      brother: {person_id: 2, parent_1_id: 90, age: 17, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [widow, brother]}
+    households:
+      home: {members: [widow, brother]}
+  output:
+    # He is still her dependent, and her qualifying child under 152(c)(2)(B).
+    tax_unit_child_dependents: 1
+    surviving_spouse_eligible: false
+    filing_status: HEAD_OF_HOUSEHOLD
+    standard_deduction: 21_900
+    # 50,000 - 21,900 = 28,100.
+    taxable_income: 28_100
+    # 10% x 16,550 + 12% x (28,100 - 16,550) = 1,655 + 1,386.
+    income_tax_before_credits: 3_041
+
+- name: A widow raising a grandson whose mother lives with them is a head of household.
+  period: 2026
+  input:
+    people:
+      # Her AGI is higher than the mother's, as IRC 152(c)(4)(C) requires.
+      widow: {person_id: 1, age: 60, is_tax_unit_head: true, is_surviving_spouse: true, employment_income: 50_000}
+      mother: {person_id: 2, parent_1_id: 1, age: 35, is_tax_unit_head: true}
+      grandson: {person_id: 3, parent_1_id: 2, age: 8, is_tax_unit_dependent: true}
+    marital_units:
+      widow_unit: {members: [widow]}
+      mother_unit: {members: [mother]}
+      grandson_unit: {members: [grandson]}
+    tax_units:
+      hers: {members: [widow, grandson]}
+      mothers: {members: [mother]}
+    households:
+      home: {members: [widow, mother, grandson]}
+  output:
+    surviving_spouse_eligible: [false, false]
+    filing_status: [HEAD_OF_HOUSEHOLD, SINGLE]
+    # Rev. Proc. 2025-32, section 4.14.
+    standard_deduction: [24_150, 16_100]
+    # 50,000 - 24,150 = 25,850.
+    taxable_income: [25_850, 0]
+    # 10% x 17,700 + 12% x (25,850 - 17,700) = 1,770 + 978.
+    income_tax_before_credits: [2_748, 0]
+
+- name: A widow supporting a daughter and the daughter's son is a surviving spouse through the daughter.
+  period: 2026
+  input:
+    people:
+      widow: {person_id: 1, age: 60, is_tax_unit_head: true, is_surviving_spouse: true}
+      daughter: {person_id: 2, parent_1_id: 1, age: 25, is_tax_unit_dependent: true}
+      grandson: {person_id: 3, parent_1_id: 2, age: 3, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [widow, daughter, grandson]}
+    households:
+      home: {members: [widow, daughter, grandson]}
+  output:
+    filing_status: SURVIVING_SPOUSE
+    standard_deduction: 32_200
+
+- name: A widow supporting a nephew whose mother is her sister is a head of household.
+  period: 2026
+  input:
+    people:
+      # The widow and her sister name the same absent father, person 90.
+      # Her AGI is higher than her sister's, as IRC 152(c)(4)(C) requires.
+      widow: {person_id: 1, parent_1_id: 90, age: 40, is_tax_unit_head: true, is_surviving_spouse: true, employment_income: 50_000}
+      sister: {person_id: 2, parent_2_id: 90, age: 38, is_tax_unit_head: true}
+      nephew: {person_id: 3, parent_1_id: 2, age: 12, is_tax_unit_dependent: true}
+    marital_units:
+      widow_unit: {members: [widow]}
+      sister_unit: {members: [sister]}
+      nephew_unit: {members: [nephew]}
+    tax_units:
+      hers: {members: [widow, nephew]}
+      sisters: {members: [sister]}
+    households:
+      home: {members: [widow, sister, nephew]}
+  output:
+    surviving_spouse_eligible: [false, false]
+    filing_status: [HEAD_OF_HOUSEHOLD, SINGLE]
+
+- name: Families side by side keep their own results, and naming other parents doesn't rule out a child.
+  period: 2026
+  input:
+    people:
+      # Her own daughter, whose ID names her, and her sister.
+      a_widow: {person_id: 1, parent_1_id: 90, age: 35, is_tax_unit_head: true, is_surviving_spouse: true}
+      a_daughter: {person_id: 2, parent_1_id: 1, age: 9, is_tax_unit_dependent: true}
+      a_sister: {person_id: 3, parent_1_id: 90, age: 17, is_tax_unit_dependent: true}
+      # A stepson, whose two IDs name his late father and absent mother.
+      b_widow: {person_id: 4, age: 45, is_tax_unit_head: true, is_surviving_spouse: true}
+      b_stepson: {person_id: 5, parent_1_id: 91, parent_2_id: 92, age: 15, is_tax_unit_dependent: true}
+      # A son whose IDs name only his late father. The other parent is unknown.
+      c_widow: {person_id: 6, parent_1_id: 93, age: 45, is_tax_unit_head: true, is_surviving_spouse: true}
+      c_son: {person_id: 7, parent_1_id: 94, age: 15, is_tax_unit_dependent: true}
+      # A brother, recorded through the second ID.
+      d_widow: {person_id: 8, parent_2_id: 95, age: 35, is_tax_unit_head: true, is_surviving_spouse: true}
+      d_brother: {person_id: 9, parent_1_id: 95, age: 16, is_tax_unit_dependent: true}
+      # A divorced mother with her own son.
+      e_mother: {person_id: 10, age: 40, is_tax_unit_head: true}
+      e_son: {person_id: 11, parent_1_id: 10, age: 9, is_tax_unit_dependent: true}
+    tax_units:
+      a: {members: [a_widow, a_daughter, a_sister]}
+      b: {members: [b_widow, b_stepson]}
+      c: {members: [c_widow, c_son]}
+      d: {members: [d_widow, d_brother]}
+      e: {members: [e_mother, e_son]}
+    households:
+      a_home: {members: [a_widow, a_daughter, a_sister]}
+      b_home: {members: [b_widow, b_stepson]}
+      c_home: {members: [c_widow, c_son]}
+      d_home: {members: [d_widow, d_brother]}
+      e_home: {members: [e_mother, e_son]}
+  output:
+    surviving_spouse_eligible: [true, true, true, false, false]
+    filing_status: [SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    standard_deduction: [32_200, 32_200, 32_200, 24_150, 24_150]
