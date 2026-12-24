@@ -10,7 +10,8 @@ class or_metro_shs_tax(Variable):
     defined_for = "in_metro_district_or"
     reference = (
         "https://www.portland.gov/revenue/personal-tax",
-        "https://www.oregonmetro.gov/sites/default/files/2026-12/metro-administrative-rules-complete-20261209.pdf",
+        # Metro Rule 7.06-1095, Taxable Income of a Resident. PDF page 342
+        "https://www.oregonmetro.gov/sites/default/files/2026-12/metro-administrative-rules-complete-20261209.pdf#page=342",
     )
 
     def formula_2021(tax_unit, period, parameters):

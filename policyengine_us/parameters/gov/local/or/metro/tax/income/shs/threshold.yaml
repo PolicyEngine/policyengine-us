@@ -1,6 +1,6 @@
 description: Metro taxes Oregon taxable income above this amount for Supportive Housing Services.
 # Metro adjusts thresholds annually for inflation from 2026. Holding the
-# 2027 amounts fixed may overstate tax in later years.
+# 2027 amounts fixed may overstate tax from 2028 to 2030, the last tax year.
 metadata:
   label: Metro Supportive Housing Services income tax threshold
   unit: currency-USD

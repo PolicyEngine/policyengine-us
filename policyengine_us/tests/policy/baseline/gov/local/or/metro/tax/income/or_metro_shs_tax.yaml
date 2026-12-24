@@ -161,3 +161,24 @@
     # Oregon taxable income is zero, so max(0 - 128,000, 0) × 1% = 0.
     or_taxable_income: 0
     or_metro_shs_tax: 0
+
+- name: Metro SHS still applies in 2030, its last year
+  period: 2030
+  input:
+    state_code: OR
+    in_metro_district_or: true
+    filing_status: SINGLE
+    or_taxable_income: 200_000
+  output:
+    # (200,000 - 132,000) × 1% = 680, at the 2027 threshold.
+    or_metro_shs_tax: 680
+
+- name: Metro SHS ends after 2030 unless voters extend it
+  period: 2031
+  input:
+    state_code: OR
+    in_metro_district_or: true
+    filing_status: SINGLE
+    or_taxable_income: 200_000
+  output:
+    or_metro_shs_tax: 0
