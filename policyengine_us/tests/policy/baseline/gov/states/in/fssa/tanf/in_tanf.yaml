@@ -461,3 +461,50 @@
     # $1,000 x 25% = $250, above the $229 grant. $1,000 is below
     # $14,710 / 12, rounded up to $1,226.
     in_tanf: {2011-09: 0, 2011-10: 10}
+
+- name: The five-year bar covers other qualified noncitizens but not refugees
+  period: 2026-11
+  input:
+    people:
+      battered:
+        age: {2026: 30}
+        immigration_status: {2026: QUALIFIED_BATTERED_NONCITIZEN}
+        years_since_us_entry: {2026: 1}
+        tanf_gross_earned_income: 1_700
+      child_1: {age: {2026: 5}}
+      refugee:
+        age: {2026: 30}
+        immigration_status: {2026: REFUGEE}
+        years_since_us_entry: {2026: 1}
+        tanf_gross_earned_income: 1_700
+      child_2: {age: {2026: 5}}
+    tax_units:
+      t1: {members: [battered, child_1]}
+      t2: {members: [refugee, child_2]}
+    spm_units:
+      one: {members: [battered, child_1], is_tanf_enrolled: true}
+      two: {members: [refugee, child_2], is_tanf_enrolled: true}
+    households:
+      home_1: {members: [battered, child_1], state_code: {2026: IN}}
+      home_2: {members: [refugee, child_2], state_code: {2026: IN}}
+  output:
+    # 8 U.S.C. 1613(a) bars the first parent, and (b)(1) exempts the refugee.
+    in_tanf: [0, 10]
+
+- name: A grown child's wages do not bring the minimum grant
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 45}}
+      older: {age: {2026: 18}, tanf_gross_earned_income: 2_100}
+      child: {age: {2026: 5}}
+    tax_units:
+      t: {members: [parent, older, child]}
+    spm_units:
+      family: {members: [parent, older, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, older, child], state_code: {2026: IN}}
+  output:
+    # $2,100 x 25% = $525 > $513, and the caretaker has no earnings.
+    in_tanf_eligible: true
+    in_tanf: 0

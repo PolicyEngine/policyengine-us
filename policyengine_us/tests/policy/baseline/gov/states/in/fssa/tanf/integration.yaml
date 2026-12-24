@@ -98,14 +98,14 @@
     spm_unit_size: 2
     in_tanf_countable_earned_income_for_eligibility: 120
     # $300 - $90 = $210 -> $210 - $30 = $180 -> $180 * 2/3 = $120
-    in_tanf_countable_income_for_eligibility: 220.01
+    in_tanf_countable_income_for_eligibility: 220
     # $120 (earned) + $100 (unearned) = $220
     in_tanf_countable_earned_income: 75
     # $300 * 0.25 = $75
     in_tanf_countable_income_for_payment: 175
     # $75 (earned) + $100 (unearned) = $175
     in_tanf_countable_income_eligible: true
-    # Enrolled: countable for elig ($220.01) < 100% FPL for 2 -> eligible
+    # Enrolled: countable for elig ($220) < 100% FPL for 2 -> eligible
     in_tanf_payment_eligible: true
     # Countable for benefit ($175) < standard of need ($255) -> eligible
     in_tanf_payment_standard: 255

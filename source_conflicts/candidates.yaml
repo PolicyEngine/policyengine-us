@@ -7593,7 +7593,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11350
   state: ruled
-  note: The reproduced statute doesn't say which income it compares with recognized need. In the example gross wages of $1,636 and countable income of $1,516 both exceed $409, and only payment income equals it. The text leaves the case open, so the model follows DFR's manual, "equals or exceeds". Confirm the current text of IC 12-14-2-5 and 12-14-2-5.1.
+  note: The reproduced statute doesn't say which income it compares with recognized need. In the example gross wages of $1,636 and countable income of $1,516 both exceed $409, and only payment income equals it. The text leaves the case open, so the model follows DFR's manual, "equals or exceeds", which is the instruction that caseworkers apply; the plans summarize the program for the federal agency. Confirm the current text of IC 12-14-2-5 and 12-14-2-5.1.
 - id: us-in:rcap-unlicensed-facility-per-diem
   program: ssi-state-supplement
   years:
