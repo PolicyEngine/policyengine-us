@@ -9,16 +9,21 @@ class dependent_kiddie_tax_applies(Variable):
         "Whether IRC 1(g) (Form 8615, Tax for Certain Children Who Have "
         "Unearned Income) applies to a tax unit dependent: the child is under "
         "18 at year end, or is age 18 (or 19-23 and a full-time student) with "
-        "earned income not exceeding half of their support (treated as met "
-        "when care_and_support_costs is not reported), and has unearned "
-        "income exceeding twice the IRC 63(c)(5)(A) dependent standard "
-        "deduction floor."
+        "earned income not exceeding half of their support "
+        "(care_and_support_costs, or estimated_care_and_support_costs when "
+        "nobody reports support), and has unearned income exceeding twice "
+        "the IRC 63(c)(5)(A) dependent standard deduction floor. The model "
+        "doesn't know whether capital helps produce a business's income. IRC "
+        "911(d)(2)(B) counts at most 30% of such a business's net profits as "
+        "earned income; the model counts all of them, as for a business built "
+        "on services alone."
     )
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
     reference = (
         "https://uscode.house.gov/us/usc/t26/s1/#g-2",
         "https://uscode.house.gov/us/usc/t26/s1/#g-4",
+        "https://uscode.house.gov/us/usc/t26/s911/#d-2",
         "https://www.irs.gov/pub/irs-prior/i8615--2025.pdf#page=1",
     )
 
@@ -36,15 +41,18 @@ class dependent_kiddie_tax_applies(Variable):
             is_student, age_limit.student, age_limit.non_student
         )
         # IRC 1(g)(2)(A)(ii)(II): earned income (IRC 911(d)(2)) does not
-        # exceed one-half of the child's support. When care_and_support_costs
-        # is not reported (0), treat the support test as met.
+        # exceed one-half of the child's support. Every living person has
+        # some support, so zero means nobody reported it, and the model
+        # estimates it, as amt_kiddie_tax_applies does for filers.
         earned = max_(
             person("adjusted_earnings", period)
             - person("taxable_strike_benefits", period),
             0,
         )
-        support = person("care_and_support_costs", period)
-        meets_support_test = (support <= 0) | (earned <= support_test.rate * support)
+        reported_support = person("care_and_support_costs", period)
+        estimated_support = person("estimated_care_and_support_costs", period)
+        support = where(reported_support > 0, reported_support, estimated_support)
+        meets_support_test = earned <= support_test.rate * support
         meets_age_and_support = under_18 | (meets_older_child_age & meets_support_test)
 
         # IRC 1(g)(4)(A): net unearned income is positive only when unearned

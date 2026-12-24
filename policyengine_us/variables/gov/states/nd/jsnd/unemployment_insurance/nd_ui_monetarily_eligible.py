@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple,
+    whole_cents,
+)
 
 
 class nd_ui_monetarily_eligible(Variable):
@@ -26,9 +30,14 @@ class nd_ui_monetarily_eligible(Variable):
             )
             / p.wba.divisor
         )
+        meets_multiplier = reaches_multiple(
+            whole_cents(base_wages),
+            p.eligibility.high_quarter_multiplier,
+            whole_cents(high_quarter),
+        )
         return (
             (quarters >= p.eligibility.quarters)
-            & (base_wages >= p.eligibility.high_quarter_multiplier * high_quarter)
+            & meets_multiplier
             & (raw_wba >= p.wba.min_amount)
             & (wba > 0)
         )

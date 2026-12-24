@@ -13,8 +13,8 @@ class pa_tax_forgiveness_eligible_share(Variable):
         "returns and each spouse's Tax Forgiveness is determined separately, "
         "so it applies only to the tax on the eligible spouse's own income. "
         "Each spouse's tax is approximated by that spouse's share of the "
-        "spouses' Pennsylvania taxable income, leaving out amounts recorded "
-        "only for the tax unit."
+        "spouses' Pennsylvania taxable income after identifiable deductions, "
+        "leaving out amounts recorded only for the tax unit."
     )
     unit = "/1"
     definition_period = YEAR
@@ -34,25 +34,38 @@ class pa_tax_forgiveness_eligible_share(Variable):
         person = tax_unit.members
         filer = person("is_tax_unit_head_or_spouse", period)
         eligible = person("pa_tax_forgiveness_eligible", period)
-        # Each filer's own Pennsylvania taxable income: federal gross income
-        # plus the elective deferrals and the excluded Medicaid waiver pay
-        # Pennsylvania taxes, less the person-level amounts Pennsylvania does
-        # not tax.
+        own = person("pa_income_from_person_sources", period)
+        # Condition on unattributed Treasury interest excluded on line 9 so
+        # each spouse's weight removes any extra Treasury interest that must be
+        # theirs within the filers' remaining room.
         sources = parameters(period).gov.states.pa.tax.income.nontaxable_income_sources
-        person_sources = [
-            source
-            for source in sources
-            if tax_unit.entity.get_variable(
-                source, check_existence=True
-            ).entity.is_person
-        ]
-        nontaxable = add(person, period, person_sources)
-        gross_income = person("irs_gross_income", period)
-        taxable_deferrals = person("pa_taxable_elective_deferrals", period)
-        waiver_pay = person("excluded_medicaid_waiver_payments", period)
-        own = (
-            max_(0, gross_income + taxable_deferrals + waiver_pay - nontaxable) * filer
-        )
+        if "pa_unattributed_us_govt_interest" in sources:
+            unattributed = tax_unit("pa_unattributed_us_govt_interest", period)
+            reported = person("us_govt_interest_person", period)
+            room = max_(0, person("taxable_interest_income", period) - reported)
+            non_dependent = ~person("is_tax_unit_dependent", period)
+            filer_room = tax_unit.sum(room * non_dependent)
+            filer_non_treasury = max_(0, filer_room - unattributed)
+            inferred = max_(
+                0, room * non_dependent - tax_unit.project(filer_non_treasury)
+            )
+            own = max_(0, own - inferred.astype(own.dtype))
+        own = own * filer
+        # Attribute the remaining tax only when the individual deductions
+        # explain all of line 10. Keep the existing share for pooled amounts.
+        if not has_input_for_period(tax_unit.simulation, "pa_tax_deductions", period):
+            income = person("pa_separate_taxable_income", period)
+            payments = person("pa_529_plan_deduction_person", period)
+            allowed = min_(income, payments) * filer
+            attributed = tax_unit.sum(allowed)
+            separate = tax_unit("pa_separate_incomes_available", period)
+            deductions = tax_unit("pa_tax_deductions", period)
+            known = (
+                separate
+                & (deductions > 0)
+                & np.isclose(attributed, deductions, rtol=1e-6, atol=0.005)
+            )
+            own = where(tax_unit.project(known), income * filer - allowed, own)
         total = tax_unit.sum(own)
         eligible_income = tax_unit.sum(own * eligible)
         # With no taxable income there is no tax; split evenly.

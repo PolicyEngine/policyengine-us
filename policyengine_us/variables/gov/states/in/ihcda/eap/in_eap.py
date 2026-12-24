@@ -8,10 +8,10 @@ class in_eap(Variable):
     unit = USD
     label = "Indiana EAP regular heating assistance"
     documentation = (
-        "Verified for FY2026. FY2025 uses the PY2024-25 benefit matrix for the "
-        "income points, electric payments and fuel points that differ from "
-        "FY2026. Its other values, and all earlier years, use model parameter "
-        "backfilling and are unverified historical estimates."
+        "Verified for FY2026 and FY2027. FY2025 uses the PY2024-25 benefit "
+        "matrix for the income points, electric payments and fuel points that "
+        "differ from FY2026. Its other values, and all earlier years, use model "
+        "parameter backfilling and are unverified historical estimates."
     )
     defined_for = "in_eap_eligible"
     reference = (
@@ -20,6 +20,10 @@ class in_eap(Variable):
         # 77-78), Section 1.1 (page 10), Section 3.4 (pages 26-27), Section 4.7 (pages
         # 32-33) and Section 6 (page 47).
         "https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2026.pdf#page=77",
+        # Section 8.11 (page 71), Sections 8.3-8.7 (pages 64-68), Section 8.8 (pages
+        # 68-70), Sections 8.12-8.13 (pages 72-73), Section 1.1 (page 10), Section 3.4
+        # (pages 23-25), Section 4.7 (pages 30-32) and Section 6 (page 43).
+        "https://www.in.gov/ihcda/files/Indiana%20LIHEAP%20Intake%20and%20Operations%20Program%20Manual%20PY2027%20Final2.pdf#page=71",
     )
 
     def formula(spm_unit, period, parameters):
@@ -74,9 +78,10 @@ class in_eap(Variable):
         # Reuse available benefit-receipt evidence. Doctor certification with a pending
         # SSA claim, vocational rehabilitation and black-lung receipt lack exact inputs.
         # Disability with Medicaid receipt approximates the specified Medicaid pathways.
+        # Section 3.4 asks which benefits the member receives. The application month is
+        # not an input, so SSI in any month counts.
         disability = (
-            (person("ssi", period) > 0)
-            | (add(person, period, ["receives_ssi"]) > 0)
+            any_month(person, period, ["ssi", "receives_ssi"])
             | (person("social_security_disability", period) > 0)
             | (person("is_disabled", period) & person("receives_medicaid", period))
         )
@@ -86,7 +91,10 @@ class in_eap(Variable):
             | disability
             | person("is_veteran", period)
             | person("is_military", period)
-            | (person("current_pregnancies", period) > 0)
+            | (
+                (person("current_pregnancies", period) > 0)
+                & p.eligibility.unborn_child_counted
+            )
         )
         points = (
             income_points

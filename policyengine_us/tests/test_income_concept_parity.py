@@ -189,6 +189,8 @@ CENSUS_EXCLUDED = {
     "cbo_excise_tax": FEDERAL_TAX,
     "dependent_income_tax": FEDERAL_TAX,
     "used_aca_ptc": "a tax credit paid to the insurer",
+    "repaid_advance_ptc_in_force": "advance payments of a tax credit, paid "
+    "to the insurer",
     "assigned_ca_premium_subsidy": HEALTH,
     "assigned_co_premium_assistance": HEALTH,
     "assigned_ct_temporary_premium_assistance": HEALTH,
@@ -197,13 +199,13 @@ CENSUS_EXCLUDED = {
     "assigned_ri_rimap": HEALTH,
     "basic_health_program": HEALTH,
     "co_omnisalud": HEALTH,
-    "ct_covered_connecticut": HEALTH,
-    "ma_connector_care": HEALTH,
-    "md_premium_assistance": HEALTH,
-    "nj_njhps": HEALTH,
+    "assigned_ct_covered_connecticut": HEALTH,
+    "assigned_ma_connector_care": HEALTH,
+    "assigned_md_premium_assistance": HEALTH,
+    "assigned_nj_njhps": HEALTH,
     "or_healthier_oregon_cost": HEALTH,
-    "vt_premium_assistance": HEALTH,
-    "wa_cascade_care_savings": HEALTH,
+    "assigned_vt_premium_assistance": HEALTH,
+    "assigned_wa_cascade_care_savings": HEALTH,
     # Food, housing, energy, child care and early education.
     "snap": NONCASH,
     "wic": NONCASH,
@@ -293,13 +295,13 @@ CBO_EXCLUDED = {
     "assigned_ri_rimap": OUTSIDE_CBO,
     "basic_health_program": OUTSIDE_CBO,
     "co_omnisalud": OUTSIDE_CBO,
-    "ct_covered_connecticut": OUTSIDE_CBO,
-    "ma_connector_care": OUTSIDE_CBO,
-    "md_premium_assistance": OUTSIDE_CBO,
-    "nj_njhps": OUTSIDE_CBO,
+    "assigned_ct_covered_connecticut": OUTSIDE_CBO,
+    "assigned_ma_connector_care": OUTSIDE_CBO,
+    "assigned_md_premium_assistance": OUTSIDE_CBO,
+    "assigned_nj_njhps": OUTSIDE_CBO,
     "or_healthier_oregon_cost": OUTSIDE_CBO,
-    "vt_premium_assistance": OUTSIDE_CBO,
-    "wa_cascade_care_savings": OUTSIDE_CBO,
+    "assigned_vt_premium_assistance": OUTSIDE_CBO,
+    "assigned_wa_cascade_care_savings": OUTSIDE_CBO,
 }
 
 # CBO's income totals, before and after transfers.
@@ -376,8 +378,8 @@ REMAINDER = (
 )
 SHARE = "takes the labor supply response in proportion to employment income"
 TOP_UP = (
-    "pays the maximum allotment minus the normal allotment, or a minimum where "
-    "that is more"
+    "pays the maximum allotment minus the federal part of the normal allotment, "
+    "or a minimum where that is more"
 )
 CAPITAL_GAINS = (
     "scales capital gains before the response by the change in their tax rate, "
@@ -519,7 +521,12 @@ RULED_READS = {
     "sc_ssi_state_supplement": {"ssi"},
     "sd_ssp_care": {"ssi"},
     "sd_ssp_independent": {"ssi"},
-    "snap_emergency_allotment": {"snap_normal_allotment"},
+    # The allotment before eligibility, less its federal part, is the state
+    # supplement, which the formula takes out of the normal allotment.
+    "snap_emergency_allotment": {
+        "snap_allotment_before_eligibility",
+        "snap_normal_allotment",
+    },
     "self_employment_income_behavioral_response": {
         "employment_income_behavioral_response",
         "self_employment_income_before_lsr",
