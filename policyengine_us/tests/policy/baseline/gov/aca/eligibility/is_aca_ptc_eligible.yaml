@@ -1094,3 +1094,63 @@
   output:
     aca_ptc_income_eligible: false
     is_aca_ptc_eligible: [false]
+
+- name: In 2026, a permanent resident and a spouse with T status are both eligible
+  # Income is 250% of the two-person poverty line (2025 guideline, $21,150).
+  # The status test is per person (26 U.S.C. 36B(e)(1)).
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person2:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        aca_magi: 52_875
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    is_aca_ptc_eligible: [true, true]
+
+- name: In 2027, a permanent resident is eligible and a spouse with T status is not
+  # Income is 250% of the two-person poverty line (2026 guideline, $21,640).
+  # The status test is per person (26 U.S.C. 36B(e)(1)).
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person2:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        aca_magi: 54_100
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    is_aca_ptc_eligible: [true, false]

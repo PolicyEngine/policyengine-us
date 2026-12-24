@@ -1954,3 +1954,270 @@
         state_code: TX
   output:
     aca_ptc: 0
+
+- name: In 2026, a conditional entrant, a T status holder and a battered noncitizen get a permanent resident's credit
+  # 250% of the 2025 guideline: 2.5 x $15,650 = $39,125. The 2026 percentage
+  # there is 8.44%, so $8,000 - 0.0844 x $39,125 = $8,000 - $3,302.15.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person2:
+        age: 40
+        immigration_status: CONDITIONAL_ENTRANT
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person3:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person4:
+        age: 40
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        aca_magi: 39_125
+        slcsp: 8_000
+        tax_unit_is_filer: true
+        filing_status: SINGLE
+      tax_unit2:
+        members: [person2]
+        aca_magi: 39_125
+        slcsp: 8_000
+        tax_unit_is_filer: true
+        filing_status: SINGLE
+      tax_unit3:
+        members: [person3]
+        aca_magi: 39_125
+        slcsp: 8_000
+        tax_unit_is_filer: true
+        filing_status: SINGLE
+      tax_unit4:
+        members: [person4]
+        aca_magi: 39_125
+        slcsp: 8_000
+        tax_unit_is_filer: true
+        filing_status: SINGLE
+    spm_units:
+      spm_unit1:
+        members: [person1]
+      spm_unit2:
+        members: [person2]
+      spm_unit3:
+        members: [person3]
+      spm_unit4:
+        members: [person4]
+    families:
+      family1:
+        members: [person1]
+      family2:
+        members: [person2]
+      family3:
+        members: [person3]
+      family4:
+        members: [person4]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+      marital_unit4:
+        members: [person4]
+    households:
+      household1:
+        members: [person1]
+        state_code: TX
+      household2:
+        members: [person2]
+        state_code: TX
+      household3:
+        members: [person3]
+        state_code: TX
+      household4:
+        members: [person4]
+        state_code: TX
+  output:
+    aca_ptc: [4_697.85, 4_697.85, 4_697.85, 4_697.85]
+
+- name: In 2027, a permanent resident keeps the credit and the three barred statuses lose it
+  # 250% of the 2026 guideline: 2.5 x $15,960 = $39,900. The 2027 percentage
+  # there is 8.66%, so $8,000 - 0.0866 x $39,900 = $8,000 - $3,455.34. The
+  # others are not eligible aliens under 26 U.S.C. 36B(e)(2)(B).
+  absolute_error_margin: 0.01
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person2:
+        age: 40
+        immigration_status: CONDITIONAL_ENTRANT
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person3:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person4:
+        age: 40
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        aca_magi: 39_900
+        slcsp: 8_000
+        tax_unit_is_filer: true
+        filing_status: SINGLE
+      tax_unit2:
+        members: [person2]
+        aca_magi: 39_900
+        slcsp: 8_000
+        tax_unit_is_filer: true
+        filing_status: SINGLE
+      tax_unit3:
+        members: [person3]
+        aca_magi: 39_900
+        slcsp: 8_000
+        tax_unit_is_filer: true
+        filing_status: SINGLE
+      tax_unit4:
+        members: [person4]
+        aca_magi: 39_900
+        slcsp: 8_000
+        tax_unit_is_filer: true
+        filing_status: SINGLE
+    spm_units:
+      spm_unit1:
+        members: [person1]
+      spm_unit2:
+        members: [person2]
+      spm_unit3:
+        members: [person3]
+      spm_unit4:
+        members: [person4]
+    families:
+      family1:
+        members: [person1]
+      family2:
+        members: [person2]
+      family3:
+        members: [person3]
+      family4:
+        members: [person4]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+      marital_unit4:
+        members: [person4]
+    households:
+      household1:
+        members: [person1]
+        state_code: TX
+      household2:
+        members: [person2]
+        state_code: TX
+      household3:
+        members: [person3]
+        state_code: TX
+      household4:
+        members: [person4]
+        state_code: TX
+  output:
+    aca_ptc: [4_544.66, 0, 0, 0]
+
+- name: In 2026, a spouse with T status counts in the couple's benchmark premium
+  # Premium at age 40: 12 x $400 x 1.6706 = $8,018.88 a year each.
+  # 2.5 x $21,150 = $52,875; 8.44% of it is $4,462.65. Both premiums count:
+  # 2 x $8,018.88 - $4,462.65.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person2:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        aca_magi: 52_875
+        tax_unit_is_filer: true
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+        slcsp_age_0: 4_800
+  output:
+    aca_ptc: 11_575.11
+
+- name: In 2027, a spouse with T status drops out of the couple's benchmark premium
+  # Premium at age 40: 12 x $400 x 1.6706 = $8,018.88 a year each.
+  # 2.5 x $21,640 = $54,100; 8.66% of it is $4,685.06. Only the permanent
+  # resident's premium counts (26 U.S.C. 36B(e)(1)(A)): $8,018.88 - $4,685.06.
+  absolute_error_margin: 0.01
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person2:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        aca_magi: 54_100
+        tax_unit_is_filer: true
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+        slcsp_age_0: 4_800
+  output:
+    aca_ptc: 3_333.82
