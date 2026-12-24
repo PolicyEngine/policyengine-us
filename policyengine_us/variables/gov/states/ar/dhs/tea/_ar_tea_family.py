@@ -1,8 +1,9 @@
 """Who belongs to an Arkansas TEA family, from the relationships a run gives.
 
-A parent id decides who a child's parent is. Without ids, the head and spouse of
-the child's tax unit are taken to be the parents. When both ids name people who
-live elsewhere, the head and spouse are caretaker relatives, not parents.
+A parent id decides who a child's parent is. Without ids, the parents are the
+head and spouse of the child's tax unit, and anyone in the SPM unit who has more
+own children than their ids and their own return show. When both ids name people
+who live elsewhere, the head and spouse are caretaker relatives, not parents.
 """
 
 import numpy as np
@@ -49,15 +50,45 @@ def parents_live_elsewhere(person, period):
     return both_named & ~lives_with_linked_parent(person, period)
 
 
-def lives_with_parent_or_relative(person, period, age_limit):
+def parent_of_child_on_another_return(person, period):
+    """Whether someone has own children that no id and not their return shows."""
     year = period.this_year
     filer = person("is_tax_unit_head_or_spouse", year)
-    unlinked = unlinked_parent(person, year) & ~has_parent_ids(person, year)
-    caretaker = adult_filer(person, period, age_limit) | unlinked
-    # A person is never their own caretaker.
-    others = count_in_shared_units(person, caretaker) - caretaker
-    with_relative = ~filer & person("is_related_to_head_or_spouse", year) & (others > 0)
-    return lives_with_linked_parent(person, period) | with_relative
+    dependent = ~filer & ~has_parent_ids(person, year)
+    others = count_in_shared_units(person, dependent) - dependent
+    return unlinked_parent(person, year) & (
+        person("own_children_in_household", year) > others
+    )
+
+
+def lives_with_parent_or_relative(person, period, age_limit):
+    year = period.this_year
+    without_ids = ~has_parent_ids(person, year)
+    # A person is never their own caretaker, so each count leaves them out.
+    on_return = adult_filer(person, period, age_limit) | (
+        unlinked_parent(person, year) & without_ids
+    )
+    with_filer = ~person("is_tax_unit_head_or_spouse", year) & (
+        count_in_shared_units(person, on_return) > on_return
+    )
+    elsewhere = parent_of_child_on_another_return(person, period)
+    with_other_parent = without_ids & (person.spm_unit.sum(elsewhere) > elsewhere)
+    return lives_with_linked_parent(person, period) | (
+        person("is_related_to_head_or_spouse", year) & (with_filer | with_other_parent)
+    )
+
+
+def linked_to_filer(person, period, filer):
+    """Whether ids make a person the parent or child of a filer on their return."""
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    linked = np.zeros(person.count, dtype=bool)
+    for parent in co_resident_parent_indices(person, period):
+        same_return = (
+            (parent >= 0) & (tax_unit[parent] == tax_unit) & filer & filer[parent]
+        )
+        linked |= same_return
+        linked[parent[same_return]] = True
+    return linked
 
 
 def parent_or_stepparent(person, period, age_limit):
@@ -65,19 +96,29 @@ def parent_or_stepparent(person, period, age_limit):
     year = period.this_year
     child = person("ar_tea_qualifying_child", period)
     filer = person("is_tax_unit_head_or_spouse", year)
-    known = is_parent_of_any(person, year, child)
-    stepparent = person.marital_unit.any(known) | (
-        filer & person.tax_unit.any(known & filer)
-    )
+    without_ids = child & ~has_parent_ids(person, year)
     presumed_children = (
         child
         & ~lives_with_linked_parent(person, period)
         & ~parents_live_elsewhere(person, period)
     )
-    presumed = adult_filer(person, period, age_limit) & (
-        count_in_shared_units(person, presumed_children) > 0
+    parent = (
+        is_parent_of_any(person, year, child)
+        | (
+            parent_of_child_on_another_return(person, period)
+            & (person.spm_unit.sum(without_ids) > without_ids)
+        )
+        | (
+            adult_filer(person, period, age_limit)
+            & (count_in_shared_units(person, presumed_children) > 0)
+        )
     )
-    return known | stepparent | presumed
+    # The model can pair a parent with their own parent or grown child on a
+    # return. Ids that link the two show they are not a couple.
+    spouse = (
+        person.marital_unit.any(parent) | (filer & person.tax_unit.any(parent & filer))
+    ) & ~linked_to_filer(person, period, filer)
+    return parent | spouse
 
 
 def caretaker_relative(person, period, age_limit, can_join):

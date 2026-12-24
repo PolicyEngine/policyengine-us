@@ -1,6 +1,7 @@
 description: Arkansas excludes these income sources from gross income when comparing it with the payment trigger under the Transitional Employment Assistance program.
 
 values:
+  # The text in force before 2023 is not checked. An empty list keeps the older result.
   1999-09-01: []
   2023-01-01:
     - child_support_received

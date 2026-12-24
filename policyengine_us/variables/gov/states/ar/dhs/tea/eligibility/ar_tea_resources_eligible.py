@@ -27,6 +27,6 @@ class ar_tea_resources_eligible(Variable):
         outside_assets = spm_unit.sum(
             where(outside, np.round(own_assets.astype(float), 2), 0)
         )
-        vehicles = spm_unit("ar_tea_countable_vehicle_value", period)
+        vehicles = max_(spm_unit("ar_tea_countable_vehicle_value", period), 0)
         resources = cash - outside_assets + np.round(vehicles.astype(float), 2)
         return np.round(resources, 2) <= p.limit

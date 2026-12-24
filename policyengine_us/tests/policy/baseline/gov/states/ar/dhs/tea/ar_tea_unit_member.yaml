@@ -1,0 +1,180 @@
+# Both spouses are in the unit, however they file. Three members get $204.
+- name: A married parent on a separate return earns 0 dollars
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 30}
+      spouse: {age: 31, tanf_gross_earned_income: 0}
+      child: {age: 6}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [spouse]}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      alone: {members: [child]}
+    spm_units:
+      unit: {members: [parent, spouse, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, spouse, child], state_code: AR}
+  output:
+    ar_tea_maximum_benefit: 204
+    ar_tea: 204
+
+# $5,000 x 80% = $4,000, above $513.
+- name: A married parent on a separate return earns 5000 dollars
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 30}
+      spouse: {age: 31, tanf_gross_earned_income: 5000}
+      child: {age: 6}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [spouse]}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      alone: {members: [child]}
+    spm_units:
+      unit: {members: [parent, spouse, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, spouse, child], state_code: AR}
+  output:
+    ar_tea_countable_income: 4_000
+    ar_tea: 0
+
+# Both parents report an own child in the home. Three members get $204.
+- name: An unmarried parent whose partner claims the child earns 0 dollars
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 30, own_children_in_household: 1, tanf_gross_earned_income: 0}
+      father: {age: 31, own_children_in_household: 1}
+      child: {age: 5}
+    tax_units:
+      first: {members: [father, child]}
+      second: {members: [mother]}
+    spm_units:
+      unit: {members: [mother, father, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [mother, father, child], state_code: AR}
+  output:
+    ar_tea_maximum_benefit: 204
+    ar_tea: 204
+
+# $1,500 x 80% = $1,200, above $513.
+- name: An unmarried parent whose partner claims the child earns 1500 dollars
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 30, own_children_in_household: 1, tanf_gross_earned_income: 1500}
+      father: {age: 31, own_children_in_household: 1}
+      child: {age: 5}
+    tax_units:
+      first: {members: [father, child]}
+      second: {members: [mother]}
+    spm_units:
+      unit: {members: [mother, father, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [mother, father, child], state_code: AR}
+  output:
+    ar_tea_countable_income: 1_200
+    ar_tea: 0
+
+# The parent reports an own child whom no return shows. Two members get $162.
+- name: A 16-year-old files a separate return
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 40, own_children_in_household: 1}
+      child: {age: 16}
+    tax_units:
+      first: {members: [parent]}
+      second: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea_eligible: true
+    ar_tea: 162
+
+# Two spouses and a baby get $204.
+- name: A 17-year-old mother is married to the 18-year-old head
+  period: 2024-01
+  input:
+    people:
+      father: {age: 18}
+      mother: {age: 17, is_tax_unit_spouse: true}
+      baby: {age: 1}
+    marital_units:
+      couple: {members: [father, mother]}
+      alone: {members: [baby]}
+    spm_units:
+      unit: {members: [father, mother, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [father, mother, baby], state_code: AR}
+  output:
+    ar_tea_maximum_benefit: 204
+    ar_tea: 204
+
+# Ids show the 21-year-old is the parent's child. Two members get $162.
+- name: A grown sibling on the same return is not a stepparent
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 45, person_id: 101}
+      child: {age: 15, person_id: 102, parent_1_id: 101}
+      sibling: {age: 21, person_id: 103, parent_1_id: 101, tanf_gross_earned_income: 1_200}
+    spm_units:
+      unit: {members: [parent, child, sibling], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, false]
+    ar_tea: 162
+
+# The mother and baby get $162. The grandmother is outside the unit.
+- name: A grandmother on the same return is not a stepparent
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 60, person_id: 101, tanf_gross_earned_income: 3_000}
+      mother: {age: 30, person_id: 102, parent_1_id: 101}
+      baby: {age: 3, person_id: 103, parent_1_id: 102}
+    spm_units:
+      unit: {members: [grandmother, mother, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [grandmother, mother, baby], state_code: AR}
+  output:
+    ar_tea_unit_member: [false, true, true]
+    ar_tea: 162
+
+# The relative may choose to stay out, which leaves the child's $81.
+- name: A caretaker relative stays out of the unit
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 60, person_id: 101, tanf_gross_earned_income: 3_000}
+      child: {age: 8, person_id: 102, parent_1_id: 901, parent_2_id: 902}
+    spm_units:
+      unit: {members: [grandmother, child], spm_unit_cash_assets: 0, ar_tea_caretaker_relative_joins: false}
+    households:
+      home: {members: [grandmother, child], state_code: AR}
+  output:
+    ar_tea_unit_member: [false, true]
+    ar_tea: 81
+
+# $3,000 x 80% = $2,400, above $513.
+- name: A caretaker relative joins with too much income
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 60, person_id: 101, tanf_gross_earned_income: 3_000}
+      child: {age: 8, person_id: 102, parent_1_id: 901, parent_2_id: 902}
+    spm_units:
+      unit: {members: [grandmother, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [grandmother, child], state_code: AR}
+  output:
+    ar_tea_countable_income: 2_400
+    ar_tea: 0

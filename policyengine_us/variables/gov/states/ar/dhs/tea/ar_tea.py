@@ -31,9 +31,8 @@ class ar_tea(Variable):
         excluded = add(
             person, period, p.payment_standard.trigger.excluded_income_sources
         )
-        # Where the income is already disregarded, there is no support to exclude.
-        is_counted = unearned == person("tanf_gross_unearned_income", period)
-        counted_unearned = unearned - where(is_counted, excluded, 0)
+        # Support can only be taken out of unearned income that was counted.
+        counted_unearned = unearned - min_(excluded, max_(unearned, 0))
         gross_income = np.round(
             add(spm_unit, period, ["ar_tea_gross_earned_income"]).astype(float)
             + spm_unit.sum(counted_unearned),

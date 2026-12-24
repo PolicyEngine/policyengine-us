@@ -13,7 +13,7 @@ class ar_tea_unit_member(Variable):
     documentation = (
         "Qualifying children, their parents and stepparents, and one caretaker "
         "relative of children whose parents live elsewhere. The caretaker is "
-        "assumed to choose to join. SSI recipients and people without a "
+        "taken to join unless ar_tea_caretaker_relative_joins is false. SSI recipients and people without a "
         "qualifying immigration status stay out."
     )
     definition_period = MONTH
@@ -33,7 +33,10 @@ class ar_tea_unit_member(Variable):
         child = person("ar_tea_qualifying_child", period)
         adult_member = can_join & (
             parent_or_stepparent(person, period, age_limit)
-            | caretaker_relative(person, period, age_limit, can_join)
+            | (
+                person.spm_unit("ar_tea_caretaker_relative_joins", period)
+                & caretaker_relative(person, period, age_limit, can_join)
+            )
         )
         # Without a qualifying child nobody is eligible, so this only sets the
         # amounts shown for a household that fails.

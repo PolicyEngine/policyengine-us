@@ -204,3 +204,13 @@
     household_vehicles_value: 10_000
   output:
     ar_tea_countable_vehicle_value: 5_000
+
+# $3,100 of cash exceeds $3,000. A negative entry counts as $0.
+- name: A negative reported vehicle value cannot offset cash
+  period: 2026-01
+  input:
+    state_code: AR
+    spm_unit_cash_assets: 3_100
+    ar_tea_countable_vehicle_value: -400
+  output:
+    ar_tea_resources_eligible: false
