@@ -101,11 +101,8 @@ class ira_contribution_limit(Variable):
             fraction = roth_ira_phaseout_fraction(
                 person("roth_ira_magi", period), end, width
             )
-            roth_cap = min_(
-                roth_ira_phased_limit(
-                    allocation.own_limit, fraction, allocation.phase_out
-                ),
-                person("roth_ira_joint_earner_cap", period),
+            roth_cap = roth_ira_phased_limit(
+                allocation.own_limit, fraction, allocation.phase_out
             )
         return min_(
             allocation.dollar_limit, allocation.shared_compensation_limit(roth_cap)

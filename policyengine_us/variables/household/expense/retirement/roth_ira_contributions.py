@@ -20,11 +20,15 @@ class roth_ira_contributions(Variable):
     )
     definition_period = YEAR
     reference = (
+        "https://www.law.cornell.edu/uscode/text/26/219#b",
+        "https://www.law.cornell.edu/uscode/text/26/408A#c_2",
+        "https://www.law.cornell.edu/uscode/text/26/408A#c_3",
         "https://www.ecfr.gov/current/title-26/chapter-I/subchapter-A/part-1/section-1.408A-3",
         # PDF pages 4-5.
         "https://www.irs.gov/pub/irs-drop/n-25-67.pdf#page=4",
-        # PDF pages 40-43.
-        "https://www.irs.gov/pub/irs-pdf/p590a.pdf#page=40",
+        "https://www.irs.gov/pub/irs-drop/n-26-66.pdf#page=4",
+        # Worksheet 2-2.
+        "https://www.irs.gov/pub/irs-pdf/p590a.pdf#page=43",
     )
 
     def formula(person, period, parameters):
@@ -45,6 +49,4 @@ class roth_ira_contributions(Variable):
         )
         limit = person("ira_contribution_limit", period)
         cap = roth_ira_phased_limit(limit, fraction, phase_out)
-        return min_(
-            contribution, min_(cap, person("roth_ira_joint_earner_cap", period))
-        )
+        return min_(contribution, cap)

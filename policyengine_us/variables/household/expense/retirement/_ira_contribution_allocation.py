@@ -11,9 +11,6 @@ class IRAContributionAllocation:
         self.tax_unit = person.tax_unit
         self.filer = person("is_tax_unit_head_or_spouse", period)
         self.joint = self.tax_unit("tax_unit_is_joint", period)
-        self.claimant = person("is_tax_unit_head", period) | (
-            person("is_tax_unit_spouse", period) & self.joint
-        )
         self.compensation = person("ira_compensation", period)
         self.spouse_compensation = self.other_spouse_amount(self.compensation)
         self.shares_compensation = (
@@ -82,11 +79,3 @@ class IRAContributionAllocation:
         return self.compensation + self.shares_compensation * max_(
             0, self.spouse_compensation - spouse_contributions
         )
-
-    def traditional_deduction(self, roth_cap, deductible_limit):
-        compensation = self.shared_compensation_limit(roth_cap)
-        contributions = self.traditional_amount(
-            self.generated_scale(min_(compensation, self.dollar_limit))
-        )
-        deduction = max_(0, min_(contributions, min_(compensation, deductible_limit)))
-        return self.tax_unit.sum(deduction * self.claimant * self.age_eligible)

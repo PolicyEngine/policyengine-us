@@ -17,5 +17,7 @@ metadata:
   breakdown:
     - filing_status
   reference:
-    - title: IRS Publication 590-A (2025), Worksheet 2-2
+    - title: 26 U.S. Code § 408A(c)(3) - Limits based on modified adjusted gross income
+      href: https://www.law.cornell.edu/uscode/text/26/408A#c_3
+    - title: IRS Publication 590-A (2025), Worksheet 2-2 (2026)
       href: https://www.irs.gov/pub/irs-pdf/p590a.pdf#page=43

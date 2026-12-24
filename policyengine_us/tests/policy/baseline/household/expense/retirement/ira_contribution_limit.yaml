@@ -434,7 +434,7 @@
     traditional_ira_deduction: [0, 7500]
     savers_credit_qualified_contributions: [0, 7500]
 
-- name: The Roth worksheet uses taxable Social Security from AGI before the IRA add-back
+- name: Roth MAGI figures taxable Social Security before the IRA deduction
   period: 2026
   input:
     age: 40
@@ -445,12 +445,14 @@
     traditional_ira_contributions: 3000
     roth_ira_contributions_desired: 1000
   output:
-    # Taxable benefits are 85% x ($4,000 - $3,000 + $8,000 / 2) = $4,250.
-    # AGI is $5,250. Add back $3,000 to get $8,250 MAGI.
-    # $4,000 x ($10,000 - $8,250) / $10,000 = $700.
+    # On the return, benefits are 85% x ($4,000 - $3,000 + $8,000 / 2) = $4,250
+    # and AGI is $5,250. For the Roth limit (408A(c)(3)(B)(i)) they are the
+    # lesser of 85% x ($4,000 + $4,000) and 85% x $8,000, or $6,800. MAGI is
+    # $4,000 + $6,800 = $10,800, above the $10,000 cutoff.
     traditional_ira_deduction: 3000
     adjusted_gross_income: 5250
-    roth_ira_contributions: 700
+    roth_ira_magi: 10800
+    roth_ira_contributions: 0
 
 - name: A dependent includes taxable employer dependent-care benefits in their own MAGI
   period: 2026
@@ -475,7 +477,7 @@
     # the single-filer cutoff. The parent has no requested contribution.
     roth_ira_contributions: [0, 0]
 
-- name: Married separate filers in a cohabiting marital unit use the $10000 cutoff
+- name: Married separate filers who lived together use the $10000 cutoff
   period: 2026
   input:
     people:
@@ -491,9 +493,11 @@
       first_return:
         members: [first]
         filing_status: SEPARATE
+        cohabitating_spouses: true
       second_return:
         members: [second]
         filing_status: SEPARATE
+        cohabitating_spouses: true
     marital_units:
       couple:
         members: [first, second]
@@ -527,7 +531,7 @@
     traditional_ira_contributions: [3750, 1870]
     traditional_ira_deduction: [3750, 1870]
 
-- name: Joint Roth MAGI reflects the Social Security tax effect of a spousal IRA deduction
+- name: A spousal IRA deduction does not lower Social Security in joint Roth MAGI
   period: 2026
   input:
     people:
@@ -545,9 +549,8 @@
         members: [earner, spouse]
         filing_status: JOINT
   output:
-    # $7,500 - $2,300 Roth leaves $5,200 deductible for the spouse.
-    # Taxable benefits are 85% x ($85,002 + $150,000 - $5,200 - $44,000)
-    # + $6,000 = $163,931.70. Roth MAGI is $85,002 + $163,931.70.
-    # $7,500 x ($252,000 - $248,933.70) / $10,000 rounds up to $2,300.
-    roth_ira_contributions: [2300, 0]
-    traditional_ira_deduction: [0, 5200]
+    # Taxable benefits before the deduction are 85% x ($85,002 + $150,000 -
+    # $44,000) + $6,000 = $168,351.70. MAGI is $85,002 + $168,351.70 =
+    # $253,353.70, above $252,000. The spouse keeps all $7,500 of compensation.
+    roth_ira_contributions: [0, 0]
+    traditional_ira_deduction: [0, 7500]

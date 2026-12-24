@@ -37,7 +37,7 @@
   output:
     roth_ira_contributions: [7500, 0]
 
-- name: Inferred cohabitation applies to both Roth and Social Security
+- name: Separate filers who lived together use the $10,000 cutoff
   period: 2026
   input:
     people:
@@ -52,9 +52,11 @@
       first_return:
         members: [first]
         filing_status: SEPARATE
+        cohabitating_spouses: true
       second_return:
         members: [second]
         filing_status: SEPARATE
+        cohabitating_spouses: true
     marital_units:
       couple:
         members: [first, second]
@@ -65,7 +67,7 @@
     roth_ira_magi: [11800, 0]
     roth_ira_contributions: [0, 0]
 
-- name: Roth MAGI uses taxable benefits from the modeled return with supplied SS MAGI
+- name: Supplied Social Security MAGI does not change Roth MAGI
   period: 2026
   input:
     age: 40
@@ -75,14 +77,15 @@
     social_security: 8000
     taxable_ss_magi: 0
     roth_ira_contributions_desired: 7500
-  # Pub. 915 W1: .85 x (0 + 8000 / 2) = 3400. MAGI = 5000 + 3400.
-  # Pub. 590-A W2-2: 5000 x (10000 - 8400) / 10000 = 800.
+  # The return uses the supplied amount: .85 x (0 + 8000 / 2) = 3400, AGI 8400.
+  # 408A(c)(3)(B)(i): .85 x min(8000, 5000 + 4000) = 6800. MAGI = 5000 + 6800,
+  # above 10000.
   output:
     adjusted_gross_income: 8400
-    roth_ira_magi: 8400
-    roth_ira_contributions: 800
+    roth_ira_magi: 11800
+    roth_ira_contributions: 0
 
-- name: Joint Roth contributions and the spousal deduction agree at a rounding boundary
+- name: The spouse keeps the compensation that a disallowed joint Roth contribution leaves
   period: 2026
   absolute_error_margin: 0.03
   input:
@@ -100,14 +103,12 @@
       joint:
         members: [earner, spouse]
         filing_status: JOINT
-  # Pub. 590-A W2-1/2-2: 7500 - 2300 = 5200 deductible.
-  # 85001 + .85 x (85001 + 150000 - 5200 - 44000) + 6000 = 248931.85.
-  # At 2310, MAGI rises by 8.50; .75 x (252000 - 248940.35) rounds
-  # up to 2300, so 2310 is infeasible even though 2300 permits 2310.
+  # 26 CFR 1.408A-3, A-5: .85 x (85001 + 150000 - 44000) + 6000 = 168350.85.
+  # MAGI = 85001 + 168350.85 = 253351.85, above 252000.
   output:
-    roth_ira_magi: [248931.85, 248931.85]
-    roth_ira_contributions: [2300, 0]
-    traditional_ira_deduction: [0, 5200]
+    roth_ira_magi: [253351.85, 253351.85]
+    roth_ira_contributions: [0, 0]
+    traditional_ira_deduction: [0, 7500]
 
 - name: Reported dependent-care benefits enter dependent Roth MAGI once
   period: 2026
@@ -232,3 +233,113 @@
     # 7500 - 7500 x .01 / 10000 rounds up to 7500. At 10000 - .01,
     # 7500 x .01 / 10000 rounds to 10 then rises to 200. At 10000: 0.
     roth_ira_contributions: [7500, 7500, 7500, 200, 0, 0]
+
+- name: Single filers use the 2027 Roth IRA range
+  period: 2027
+  input:
+    age: [40, 40]
+    filing_status: [SINGLE, SINGLE]
+    employment_income: [155000, 165000]
+    roth_ira_contributions_desired: [7500, 7500]
+  output:
+    # Notice 2026-66 p. 4: 158000 to 173000. The first is below the range.
+    # 7500 x (173000 - 165000) / 15000 = 4000.
+    roth_ira_contributions: [7500, 4000]
+
+- name: Joint filers use the 2027 Roth IRA range
+  period: 2027
+  input:
+    people:
+      earner:
+        age: 40
+        employment_income: 250000
+        roth_ira_contributions_desired: 7500
+      spouse:
+        age: 40
+    tax_units:
+      joint:
+        members: [earner, spouse]
+        filing_status: JOINT
+  output:
+    # Notice 2026-66 p. 4: 250000 to 260000. MAGI is at the start.
+    roth_ira_contributions: [7500, 0]
+
+- name: Separate filers who share a marital unit but lived apart
+  period: 2026
+  input:
+    people:
+      first:
+        age: 66
+        social_security: 20000
+        taxable_interest_income: 30000
+      second:
+        age: 66
+    tax_units:
+      first_return:
+        members: [first]
+        filing_status: SEPARATE
+        cohabitating_spouses: false
+      second_return:
+        members: [second]
+        filing_status: SEPARATE
+        cohabitating_spouses: false
+    marital_units:
+      couple:
+        members: [first, second]
+  output:
+    # IRC 86(c)(1): .85 x (30000 + 10000 - 34000) + 4500 = 9600. Living together
+    # would give .85 x 20000 = 17000.
+    taxable_social_security: [9600, 0]
+
+- name: Separate filers who lived apart keep the single Roth range in a shared marital unit
+  period: 2026
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 120000
+        roth_ira_contributions_desired: 7500
+      second:
+        age: 40
+    tax_units:
+      first_return:
+        members: [first]
+        filing_status: SEPARATE
+        cohabitating_spouses: false
+      second_return:
+        members: [second]
+        filing_status: SEPARATE
+        cohabitating_spouses: false
+    marital_units:
+      couple:
+        members: [first, second]
+  output:
+    # 26 CFR 1.408A-3: apart all year, so 120000 is below 153000.
+    roth_ira_contributions: [7500, 0]
+
+- name: Trust fund revenue does not depend on Roth contributions
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    people:
+      earner:
+        age: 62
+        employment_income: 8000
+        taxable_interest_income: 205000
+        social_security: 40000
+        roth_ira_contributions_desired: 8000
+      spouse:
+        age: 62
+        traditional_ira_contributions_desired: 8000
+    tax_units:
+      joint:
+        members: [earner, spouse]
+        filing_status: JOINT
+  output:
+    # MAGI = 8000 + 205000 + .85 x 40000 = 247000, so Roth is 8000 x .5 = 4000
+    # and the spouse deducts the other 4000. All of the benefits fall in the 22%
+    # bracket: OASDI .22 x 20000 = 4400, HI .22 x (34000 - 20000) = 3080.
+    roth_ira_contributions: [4000, 0]
+    traditional_ira_deduction: [0, 4000]
+    tob_revenue_oasdi: 4400
+    tob_revenue_medicare_hi: 3080
