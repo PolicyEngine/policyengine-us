@@ -59,6 +59,14 @@ HOUSEHOLDS = {
         },
     },
     "CA": {"employment_income": 60_000, "health_savings_account_ald": 2_000},
+    # Interest keeps AGI above the WATCA exemption ($64,400) without raising
+    # the earned income limit. Both credits fit within the resulting tax.
+    "CA care": {
+        "self_employment_income": 2_000,
+        "taxable_interest_income": 70_000,
+        "child": {"age": 8},
+        "tax_unit_childcare_expenses": 3_000,
+    },
     "HI": {"employment_income": 40_000, "student_loan_interest": 2_000},
     "IL": {
         "age": 70,
@@ -292,13 +300,21 @@ def test_alabama_ends_only_the_deductions_its_law_ties_to_the_federal_ones(chang
     assert after == pytest.approx(60_000 - 2_000 - 100, abs=0.01)
 
 
+def test_mississippi_ends_only_the_alimony_deduction(change):
+    """Miss. Code Ann. 27-7-15(2)(e) follows the federal rules on whether alimony
+    is deductible. The other deductions have rules of their own."""
+    before, after = change("ms_agi_adjustments", "MS")
+    # Health savings account, penalty and half of the tax on 92.35% of 30,000
+    # at 15.3%.
+    others = 2_000 + 100 + 2_119.43
+    assert before == pytest.approx(others + 3_600, abs=0.01)
+    assert after == pytest.approx(others, abs=0.01)
+
+
 @pytest.mark.parametrize(
     "place, deduction, amount",
     [
         ("AZ", "az_adoption_expense_subtraction", 2_500),
-        # Health savings account, alimony, penalty and half of the tax on 92.35%
-        # of 30,000 at 15.3%.
-        ("MS", "ms_agi_adjustments", 2_000 + 3_600 + 100 + 2_119.43),
         ("NJ", "nj_early_withdrawal_penalty_offset", 100),
         ("NJ", "nj_alimony_deduction", 3_600),
     ],
@@ -360,3 +376,13 @@ def test_oklahoma_keeps_the_2020_measure_of_earned_income(change):
         before, after = change(name, "OK")
         assert before > 0
         assert after == pytest.approx(before, abs=0.01)
+
+
+def test_child_care_earnings_follow_the_allowed_deduction(change):
+    # 2,000 - 2,000 * 0.9235 * 0.153 / 2 = 1,858.70 before repeal.
+    # filer_adjusted_earnings adds up adjusted_earnings over the filers.
+    names = ("adjusted_earnings", "filer_adjusted_earnings", "ca_adjusted_earnings")
+    for name in names:
+        assert change(name, "CA care") == pytest.approx((1_858.70, 2_000), abs=0.01)
+    # Earnings bind below the $3,000 expense cap. Both AGIs give a 35% rate.
+    assert change("cdcc", "CA care") == pytest.approx((650.55, 700), abs=0.01)
