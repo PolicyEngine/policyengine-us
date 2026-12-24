@@ -6,6 +6,8 @@ metadata:
   period: year
   label: Vermont RC minimum months rented
   reference:
+    - title: 32 V.S.A. § 6066(c)(3)
+      href: https://legislature.vermont.gov/statutes/section/32/154/06066
     - title: 32 V.S.A. § 6062(a)
       href: https://legislature.vermont.gov/statutes/section/32/154/06062
     - title: 2020 Vermont Act 160, sections 2 and 8

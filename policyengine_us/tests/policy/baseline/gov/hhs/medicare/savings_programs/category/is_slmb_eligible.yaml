@@ -1,0 +1,62 @@
+# 42 CFR 435.124(b) applies the Part A test of 42 CFR 435.123(b)(1): an SLMB must be
+# entitled to Medicare Part A. SLMB pays the Part B premium only, so a person who
+# needs premium Part A (42 CFR 406.20(b)) qualifies only once enrolled.
+#
+# Every case uses the household of msp_category Case 11. 2026 individual FPL:
+# $15,960 / 12 = $1,330 a month. SLMB band: above $1,330 and below 120% = $1,596.
+# $18,240 pension: $18,240 / 12 - $20 = $1,500 countable, inside the band.
+
+- name: Case 1, person with premium-free Part A is SLMB eligible.
+  period: 2026
+  input:
+    age: 70
+    medicare_quarters_of_coverage: 40
+    pension_income: 18_240
+    state_code: TX
+  output:
+    is_premium_free_part_a: true
+    is_slmb_eligible:
+      2026-01: true
+
+# 39 quarters is one short of premium-free Part A. The enrollee holds premium Part A.
+- name: Case 2, Medicare enrollee without premium-free Part A is SLMB eligible.
+  period: 2026
+  input:
+    age: 70
+    medicare_quarters_of_coverage: 39
+    medicare_enrolled: true
+    pension_income: 18_240
+    state_code: TX
+  output:
+    is_premium_free_part_a: false
+    is_slmb_eligible:
+      2026-01: true
+
+# Eligible for Medicare at 70 as a citizen, but not enrolled and without premium-free
+# Part A, so not entitled to Part A.
+- name: Case 3, person without premium-free Part A who is not enrolled is not SLMB eligible.
+  period: 2026
+  input:
+    age: 70
+    medicare_quarters_of_coverage: 39
+    medicare_enrolled: false
+    pension_income: 18_240
+    state_code: TX
+  output:
+    is_medicare_eligible: true
+    is_premium_free_part_a: false
+    is_slmb_eligible:
+      2026-01: false
+
+# Premium-free Part A costs nothing to hold, so the tier does not turn on enrollment.
+- name: Case 4, person with premium-free Part A who is not enrolled is SLMB eligible.
+  period: 2026
+  input:
+    age: 70
+    medicare_quarters_of_coverage: 40
+    medicare_enrolled: false
+    pension_income: 18_240
+    state_code: TX
+  output:
+    is_slmb_eligible:
+      2026-01: true

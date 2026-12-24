@@ -7,7 +7,7 @@ class ak_atap_eligible(Variable):
     label = "Alaska ATAP eligible"
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/regulations/alaska/7-AAC-45.470",
+        "https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.45.470&secEnd=7.45.470",
         "https://health.alaska.gov/en/services/alaska-temporary-assistance/",
     )
     defined_for = StateCode.AK

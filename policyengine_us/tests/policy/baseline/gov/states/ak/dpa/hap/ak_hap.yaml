@@ -140,11 +140,11 @@
       person1:
         age: 40
         immigration_status: CITIZEN
-        pre_subsidy_rent: 6_000
+        rent: 6_000
       person2:
         age: 40
         immigration_status: CITIZEN
-        pre_subsidy_rent: 6_000
+        rent: 6_000
       person3:
         age: 40
         immigration_status: CITIZEN
@@ -152,7 +152,7 @@
         age: 40
         immigration_status: CITIZEN
         employment_income: 24_000
-        pre_subsidy_rent: 6_000
+        rent: 6_000
     spm_units:
       spm_unit1:
         members: [person1]
@@ -199,41 +199,41 @@
       person1:
         age: 40
         immigration_status: CITIZEN
-        pre_subsidy_rent: 6_000
+        rent: 6_000
       person2:
         age: 40
         immigration_status: CITIZEN
         employment_income: 36_000
-        pre_subsidy_rent: 6_000
+        rent: 6_000
       person3:
         age: 40
         immigration_status: CITIZEN
         employment_income: 36_000
-        pre_subsidy_rent: 6_000
+        rent: 6_000
       person4:
         age: 40
         immigration_status: CITIZEN
-        pre_subsidy_rent: 6_000
+        rent: 6_000
       person5:
         age: 40
         immigration_status: CITIZEN
         employment_income: 24_000
-        pre_subsidy_rent: 6_000
+        rent: 6_000
       person6:
         age: 40
         immigration_status: CITIZEN
         employment_income: 36_000
-        pre_subsidy_rent: 6_000
+        rent: 6_000
       person7:
         age: 40
         immigration_status: CITIZEN
         employment_income: 36_000
-        pre_subsidy_rent: 6_000
+        rent: 6_000
       person8:
         age: 40
         immigration_status: CITIZEN
         employment_income: 36_000
-        pre_subsidy_rent: 6_000
+        rent: 6_000
     spm_units:
       spm_unit1:
         members: [person1]
@@ -379,28 +379,28 @@
         ssi: 0
         ak_ssp: 0
         ak_permanent_fund_dividend: 0
-        pre_subsidy_rent: 12_000
+        rent: 12_000
       person2:
         age: 40
         immigration_status: CITIZEN
         ssi: 0
         ak_ssp: 0
         ak_permanent_fund_dividend: 0
-        pre_subsidy_rent: 12_000
+        rent: 12_000
       person3:
         age: 40
         immigration_status: CITIZEN
         ssi: 0
         ak_ssp: 0
         ak_permanent_fund_dividend: 0
-        pre_subsidy_rent: 12_000
+        rent: 12_000
       person4:
         age: 40
         immigration_status: CITIZEN
         ssi: 0
         ak_ssp: 0
         ak_permanent_fund_dividend: 0
-        pre_subsidy_rent: 12_000
+        rent: 12_000
     spm_units:
       spm_unit1:
         members: [person1]
@@ -789,19 +789,19 @@
       person1:
         age: 40
         immigration_status: CITIZEN
-        pre_subsidy_rent: 12_000
+        rent: 12_000
       person2:
         age: 40
         immigration_status: CITIZEN
-        pre_subsidy_rent: 12_000
+        rent: 12_000
       person3:
         age: 40
         immigration_status: CITIZEN
-        pre_subsidy_rent: 12_000
+        rent: 12_000
       person4:
         age: 40
         immigration_status: CITIZEN
-        pre_subsidy_rent: 12_000
+        rent: 12_000
     tax_units:
       tax_unit1:
         members: [person1]
@@ -1000,7 +1000,7 @@
       person2:
         age: 65
         immigration_status: CITIZEN
-        pre_subsidy_rent: 6_000
+        rent: 6_000
         ssi: 0
         ak_ssp: 0
         ak_permanent_fund_dividend: 0
@@ -1050,7 +1050,7 @@
       person1:
         age: 40
         immigration_status: CITIZEN
-        pre_subsidy_rent: 6_000
+        rent: 6_000
         ssi: 0
         ak_ssp: 0
         ak_permanent_fund_dividend: 0
@@ -1088,3 +1088,53 @@
     heating_expense: [600, 1_200]
     ak_hap_base_benefit: [1_750, 1_750]
     ak_hap: [525, 1_225]
+
+# Two SPM units share a Fairbanks house heated with self-harvested wood. Each
+# reports its harvest costs in wood_expense, and the shares follow those costs:
+# 600 / 1,800 and 1,200 / 1,800. Self-harvest points are oil 10 * .5 = 5
+# (7 AAC 44.080(c)). Unit 1: 5 * 1/3 = 1.67 points, below the 2.0 minimum
+# (44.080(m)), so 0. Unit 2: 5 * 2/3 = 3.33 -> 3 points * 175 = 525. Each
+# base award as the sole household is 5 * 175 = 875.
+- name: Case 19, shared self-harvested wood heat applies the minimum after the share.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: 0
+        ak_ssp: 0
+        ak_permanent_fund_dividend: 0
+      person2:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: 0
+        ak_ssp: 0
+        ak_permanent_fund_dividend: 0
+    spm_units:
+      spm_unit1:
+        members: [person1]
+        heating_type: WOOD
+        ak_hap_wood_coal_source: SELF_HARVESTED
+        ak_hap_dwelling_type: TWO_BEDROOM_HOUSE
+        wood_expense: 600
+        ak_atap: 0
+        receives_housing_assistance: false
+      spm_unit2:
+        members: [person2]
+        heating_type: WOOD
+        ak_hap_wood_coal_source: SELF_HARVESTED
+        ak_hap_dwelling_type: TWO_BEDROOM_HOUSE
+        wood_expense: 1_200
+        ak_atap: 0
+        receives_housing_assistance: false
+    households:
+      household1:
+        members: [person1, person2]
+        state_code: AK
+        place_fips: '24230'
+  output:
+    heating_expense: [600, 1_200]
+    ak_hap_base_benefit: [875, 875]
+    ak_hap: [0, 525]

@@ -13,6 +13,11 @@ class vt_renter_credit_domicile_status(Variable):
     default_value = VTRenterCreditDomicileStatus.UNREPORTED
     entity = TaxUnit
     label = "Reported Vermont domicile for the renter credit"
+    documentation = (
+        "Whether the claimant was domiciled in Vermont for the whole year "
+        "(Form RCC-146, line 2). UNREPORTED, the default, counts as a full "
+        "year. Only tax year 2025 uses this."
+    )
     definition_period = YEAR
     defined_for = StateCode.VT
     reference = (

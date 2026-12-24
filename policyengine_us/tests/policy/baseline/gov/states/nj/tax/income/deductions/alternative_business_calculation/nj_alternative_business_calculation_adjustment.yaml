@@ -1,0 +1,478 @@
+- name: Case 1, worked example with a business loss and rental income, 2026.
+  # Schedule NJ-BUS-2: column A is line 18 ($0, the loss reported as zero)
+  # plus line 23 ($30,000) = $30,000; column B nets -$10,000 + $30,000 =
+  # $20,000; the increment is $10,000. Gross income (line 29) is $130,000,
+  # so the 2026 percentage is 50%: a $5,000 adjustment on line 35. Taxable
+  # income falls from $129,000 to $124,000 and tax by 6.37% x $5,000 =
+  # $318.50, from $6,091.05 to $5,772.55.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 45
+        employment_income: 100_000
+        self_employment_income: -10_000
+        rental_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_regular_business_income: 30_000
+    nj_alternative_business_income: 20_000
+    nj_business_increment: 10_000
+    nj_alternative_business_calculation_adjustment: 5_000
+    nj_total_deductions: 5_000
+    nj_taxable_income: 124_000
+    nj_main_income_tax: 5_772.55
+
+- name: Case 2, gross income of exactly $500,000 gets 50%, 2026.
+  # Gross income $500,000 (wages plus $30,000 of rent); increment $10,000.
+  # P.L.2026, c.22: "no more than $500,000" 50%, "more than $500,000,
+  # but no more than $1,000,000" 25%, "more than $1,000,000" none.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 45
+        employment_income: 470_000
+        self_employment_income: -10_000
+        rental_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_agi: 500_000
+    nj_business_increment: 10_000
+    nj_alternative_business_calculation_adjustment: 5_000
+
+- name: Case 3, gross income just over $500,000 gets 25%, 2026.
+  # Gross income $500,000.50 (wages plus $30,000 of rent); increment $10,000.
+  # P.L.2026, c.22: "no more than $500,000" 50%, "more than $500,000,
+  # but no more than $1,000,000" 25%, "more than $1,000,000" none.
+  # 50 cents over, as float32 cannot hold one cent at this size.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 45
+        employment_income: 470_000.5
+        self_employment_income: -10_000
+        rental_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_agi: 500_000.5
+    nj_business_increment: 10_000
+    nj_alternative_business_calculation_adjustment: 2_500
+
+- name: Case 4, gross income of exactly $1,000,000 gets 25%, 2026.
+  # Gross income $1,000,000 (wages plus $30,000 of rent); increment $10,000.
+  # P.L.2026, c.22: "no more than $500,000" 50%, "more than $500,000,
+  # but no more than $1,000,000" 25%, "more than $1,000,000" none.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 45
+        employment_income: 970_000
+        self_employment_income: -10_000
+        rental_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_agi: 1_000_000
+    nj_business_increment: 10_000
+    nj_alternative_business_calculation_adjustment: 2_500
+
+- name: Case 5, gross income just over $1,000,000 gets nothing, 2026.
+  # Gross income $1,000,000.50 (wages plus $30,000 of rent); increment $10,000.
+  # P.L.2026, c.22: "no more than $500,000" 50%, "more than $500,000,
+  # but no more than $1,000,000" 25%, "more than $1,000,000" none.
+  # 50 cents over, as float32 cannot hold one cent at this size.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 45
+        employment_income: 970_000.5
+        self_employment_income: -10_000
+        rental_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_agi: 1_000_000.5
+    nj_business_increment: 10_000
+    nj_alternative_business_calculation_adjustment: 0
+
+- name: Case 6, a $1.2 million filer gets 50% in 2025.
+  # Before 2026 every taxpayer subtracts 50% of the increment.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 45
+        employment_income: 1_170_000
+        self_employment_income: -10_000
+        rental_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_agi: 1_200_000
+    nj_alternative_business_calculation_adjustment: 5_000
+
+- name: Case 7, the same $1.2 million filer gets nothing in 2026.
+  # Gross income over $1,000,000 (P.L.2026, c.22).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 45
+        employment_income: 1_170_000
+        self_employment_income: -10_000
+        rental_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_agi: 1_200_000
+    nj_business_increment: 10_000
+    nj_alternative_business_calculation_adjustment: 0
+
+- name: Case 8, 50% in 2021.
+  # N.J.S.A. 54A:3-9(c)(3)(e): 50% for taxable years 2016 through 2025.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 45
+        employment_income: 100_000
+        self_employment_income: -10_000
+        rental_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_alternative_business_calculation_adjustment: 5_000
+
+- name: Case 9, a net alternative business loss counts as zero on line 8, 2026.
+  # Column A is $30,000 of rent (line 18 is zero). Column B nets -$40,000 +
+  # $30,000 = -$10,000, a loss carried forward, so line 8 is zero and the
+  # increment is $30,000. Gross income is $130,000: 50%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 45
+        employment_income: 100_000
+        self_employment_income: -40_000
+        rental_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_regular_business_income: 30_000
+    nj_alternative_business_income: -10_000
+    nj_business_increment: 30_000
+    nj_alternative_business_calculation_adjustment: 15_000
+
+- name: Case 10, a loss carryforward reduces column B, 2026.
+  # Line 5b: a $15,000 carryforward. Column B is $20,000 - $15,000 =
+  # $5,000, the increment $30,000 - $5,000 = $25,000, the adjustment 50%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 45
+        employment_income: 100_000
+        self_employment_income: -10_000
+        rental_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        nj_alternative_business_loss_carryforward: 15_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_alternative_business_income: 5_000
+    nj_business_increment: 25_000
+    nj_alternative_business_calculation_adjustment: 12_500
+
+- name: Case 11, a carryforward larger than the netted income makes line 8 zero, 2026.
+  # Column B is $20,000 - $25,000 = -$5,000, a loss carried forward;
+  # line 8 is zero, so the increment is all of column A, $30,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 45
+        employment_income: 100_000
+        self_employment_income: -10_000
+        rental_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        nj_alternative_business_loss_carryforward: 25_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_alternative_business_income: -5_000
+    nj_business_increment: 30_000
+    nj_alternative_business_calculation_adjustment: 15_000
+
+- name: Case 12, no losses means no increment, 2026.
+  # Columns A and B are both $50,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 45
+        employment_income: 100_000
+        self_employment_income: 20_000
+        rental_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_regular_business_income: 50_000
+    nj_alternative_business_income: 50_000
+    nj_business_increment: 0
+    nj_alternative_business_calculation_adjustment: 0
+
+- name: Case 13, a partnership loss nets against S corporation income, 2026.
+  # Column A: line 21 is $0 and line 22 is $20,000. Column B nets
+  # -$8,000 + $20,000 = $12,000. Increment $8,000, adjustment 50%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 45
+        employment_income: 100_000
+        partnership_income: -8_000
+        s_corp_income: 20_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_regular_business_income: 20_000
+    nj_alternative_business_income: 12_000
+    nj_business_increment: 8_000
+    nj_alternative_business_calculation_adjustment: 4_000
+
+- name: Case 14, a combined partnership and S corporation loss entered directly, 2026.
+  # partnership_s_corp_income of -$5,000 with no parts: column A counts it as
+  # zero and column B nets it against $30,000 of rent. Increment $5,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 45
+        employment_income: 100_000
+        partnership_s_corp_income: -5_000
+        rental_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_regular_business_income: 30_000
+    nj_alternative_business_income: 25_000
+    nj_business_increment: 5_000
+    nj_alternative_business_calculation_adjustment: 2_500
+
+- name: Case 15, joint filers net one spouse's loss against the other's rent; a dependent's loss is left out, 2026.
+  # Column A $30,000, column B $20,000: the dependent's $6,000 loss
+  # belongs on the dependent's own return.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 45
+        employment_income: 100_000
+        self_employment_income: -10_000
+      person2:
+        is_tax_unit_spouse: true
+        age: 44
+        rental_income: 30_000
+      person3:
+        is_tax_unit_dependent: true
+        age: 19
+        self_employment_income: -6_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: NJ
+  output:
+    nj_regular_business_income: 30_000
+    nj_alternative_business_income: 20_000
+    nj_business_increment: 10_000
+    nj_alternative_business_calculation_adjustment: 5_000
+
+- name: Case 16, joint filers' business profit and loss net on line 18 before the floor, so column A equals column B, 2026.
+  # Schedule NJ-BUS-1 Part I, line 4, nets both spouses' businesses:
+  # 80,000 - 30,000 = 50,000 on line 18, which is column A. Column B nets
+  # the same 50,000, so there is no increment and no adjustment. Taxable
+  # income is 50,000 less two 1,000 exemptions = 48,000; tax is
+  # 0.014 x 20,000 + 0.0175 x 28,000 = 770.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 45
+        self_employment_income: 80_000
+      person2:
+        is_tax_unit_spouse: true
+        age: 44
+        self_employment_income: -30_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_gross_income: [50_000, 0]
+    nj_regular_business_income: 50_000
+    nj_alternative_business_income: 50_000
+    nj_business_increment: 0
+    nj_alternative_business_calculation_adjustment: 0
+    nj_taxable_income: 48_000
+    nj_main_income_tax: 770

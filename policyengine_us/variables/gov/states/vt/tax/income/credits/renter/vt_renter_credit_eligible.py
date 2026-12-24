@@ -13,10 +13,16 @@ class vt_renter_credit_eligible(Variable):
     defined_for = StateCode.VT
 
     def formula(tax_unit, period, parameters):
+        # 32 V.S.A. 6066(b)(1) gives the credit to a claimant "who rented the
+        # homestead". A tenant whose subsidy covers all the rent also gets
+        # nothing under (b)(1)(D), which pays a share of the gross rent the
+        # tenant paid.
         pays_rent = add(tax_unit, period, ["rent"]) > 0
         p = parameters(period).gov.states.vt.tax.income.credits.renter
         reported_period = p.reported_rental_period
         if reported_period.in_effect:
+            # (c)(3) requires at least six calendar months of renting. If the
+            # months (-1) or the domicile aren't reported, rent paid stands in.
             months_rented = tax_unit("vt_renter_credit_months_rented", period)
             meets_duration = (months_rented == -1) | (
                 (months_rented >= reported_period.minimum_months_rented)

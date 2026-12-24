@@ -43,6 +43,7 @@ from policyengine_us.variables.gov.simulation.labor_supply_response.substitution
 
 class FakePopulation:
     def __init__(self, net_income, mtr, capital_gains_mtr):
+        self._holders = {}
         self.net_income = net_income
         self.mtr = mtr
         self.capital_gains_mtr = capital_gains_mtr
@@ -70,6 +71,9 @@ class FakeTaxBenefitSystem:
 
 
 class FakeBranch:
+    # Read when the branch is emptied.
+    _open_frames = None
+
     def __init__(self, population=None, child_branches=None):
         self.tax_benefit_system = FakeTaxBenefitSystem()
         self.populations = {"person": population} if population is not None else {}
@@ -179,6 +183,9 @@ def test_behavioral_response_measurements_use_one_neutralized_pass(monkeypatch):
             capital_gains_mtr=np.array([0.15, 0.2]),
         )
     )
+    # Emptying the branches drops their references to these.
+    reform_system = reform_measurement.tax_benefit_system
+    baseline_system = baseline_measurement.tax_benefit_system
     simulation = FakeSimulation(reform_measurement, baseline_measurement)
     person = FakePerson(simulation)
     # The baseline branch's construction needs a real simulation; it is
@@ -207,17 +214,17 @@ def test_behavioral_response_measurements_use_one_neutralized_pass(monkeypatch):
         (BASELINE_BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH, False),
     ]
     assert built_from == [simulation]
-    for branch in (reform_measurement, baseline_measurement):
-        assert branch.tax_benefit_system.neutralized_variables == list(
+    for branch, system in (
+        (reform_measurement, reform_system),
+        (baseline_measurement, baseline_system),
+    ):
+        assert system.neutralized_variables == list(
             NEUTRALIZED_BEHAVIORAL_RESPONSE_VARIABLES
         )
         assert [call[0] for call in branch.input_calls] == list(
             BEHAVIORAL_RESPONSE_INPUT_VARIABLES
         )
-    assert (
-        baseline_measurement.tax_benefit_system.parameters.simulation
-        is reform_measurement.tax_benefit_system.parameters.simulation
-    )
+    assert baseline_system.parameters.simulation is reform_system.parameters.simulation
 
     assert simulation.macro_cache_read is False
     assert simulation.macro_cache_write is False
@@ -436,10 +443,10 @@ def test_labor_supply_behavioral_response_formula_covers_guards_and_success(
     monkeypatch,
 ):
     parameters = make_parameters()
-    person = FakePerson(simulation=SimpleNamespace(baseline=None))
+    person = FakePerson(simulation=SimpleNamespace(compares_with_current_law=False))
     assert labor_supply_behavioral_response.formula(person, 2026, parameters) == 0
 
-    person.simulation.baseline = object()
+    person.simulation.compares_with_current_law = True
     zero_parameters = make_parameters(
         lsr_income_elasticity=0.0,
         lsr_substitution_elasticity=0.0,
@@ -474,11 +481,11 @@ def test_labor_supply_behavioral_response_formula_covers_guards_and_success(
 
 
 def test_capital_gains_response_returns_zero_without_baseline_or_elasticity():
-    person = FakePerson(simulation=SimpleNamespace(baseline=None))
+    person = FakePerson(simulation=SimpleNamespace(compares_with_current_law=False))
     parameters = make_parameters(capital_gains_elasticity=-0.62)
     assert capital_gains_behavioral_response.formula(person, 2026, parameters) == 0
 
-    person.simulation.baseline = object()
+    person.simulation.compares_with_current_law = True
     zero_elasticity_parameters = make_parameters(capital_gains_elasticity=0.0)
     assert (
         capital_gains_behavioral_response.formula(
@@ -511,7 +518,7 @@ def test_capital_gains_response_and_relative_mtr_change_use_shared_measurements(
         "baseline_capital_gains_mtr": np.array([0.2, 0.4]),
         "reform_capital_gains_mtr": np.array([0.4, 0.2]),
     }
-    person = FakePerson(simulation=SimpleNamespace(baseline=object()))
+    person = FakePerson(simulation=SimpleNamespace(compares_with_current_law=True))
     person.values.update(
         {
             "long_term_capital_gains_before_response": np.array([100.0, 200.0]),
