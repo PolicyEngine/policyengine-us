@@ -103,3 +103,21 @@
   output:
     # 5,200 / 10,000. The second person has nothing for 2025 or before.
     effective_share_of_care_and_support_costs_paid_by_tax_filer: [0.52, 0]
+
+- name: An entry for one year leaves another person's entry for two years in effect
+  period: 2025
+  input:
+    people:
+      two_years:
+        care_and_support_payments_from_tax_filer: {"year:2024:2": 6_000}
+        care_and_support_costs: {"year:2024:2": 10_000}
+      one_year:
+        care_and_support_payments_from_tax_filer: {2024: 3_000}
+        care_and_support_costs: {2024: 10_000}
+      both:
+        care_and_support_payments_from_tax_filer: {"year:2024:2": 6_000, 2024: 2_000}
+        care_and_support_costs: {"year:2024:2": 10_000, 2024: 10_000}
+  output:
+    # 6,000 / 10,000 and 3,000 / 10,000. The entries start on the same day, and
+    # the shorter one wins for the person with both: 2,000 / 10,000.
+    effective_share_of_care_and_support_costs_paid_by_tax_filer: [0.6, 0.3, 0.2]

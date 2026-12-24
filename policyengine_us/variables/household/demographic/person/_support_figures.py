@@ -31,10 +31,20 @@ def _entered_by_year(person, period, name):
         for entry in holder.get_input_periods(branch_name=branch_name)
         if entry.unit == YEAR and entry.start <= period.start
     ]
-    # If two entries start on the same day, the one-year entry comes last and
-    # is kept.
-    entered.sort(key=lambda entry: -entry.size)
-    return {entry.start: holder.get_array(entry, branch_name) for entry in entered}
+    # An entry for several years can start on the same day as one for a single
+    # year. Each person then keeps the shortest entry that has an amount for
+    # them, so one person's entry doesn't erase another's.
+    entered.sort(key=lambda entry: entry.size)
+    amounts = {}
+    for entry in entered:
+        entry_amounts = holder.get_array(entry, branch_name)
+        shorter = amounts.get(entry.start)
+        amounts[entry.start] = (
+            entry_amounts
+            if shorter is None
+            else where(shorter > 0, shorter, entry_amounts)
+        )
+    return amounts
 
 
 def support_figures(person, period):

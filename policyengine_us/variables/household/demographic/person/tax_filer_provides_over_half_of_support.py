@@ -23,8 +23,8 @@ class tax_filer_provides_over_half_of_support(Variable):
     on it, but not the scholarships of a filer's child who is a student (IRC
     152(f)(5)). If only the filer's payments are entered, the model compares
     them with estimated_care_and_support_costs for the year they were entered
-    for. If a person has both a share and dollar amounts, a share above zero
-    wins.
+    for, so enter the state and any tuition for that year too. If a person has
+    both a share and dollar amounts, a share above zero wins.
 
     The dollar amounts are those of the latest year, up to this one, in which
     the person has a payment or a cost above zero. Both come from that year,
