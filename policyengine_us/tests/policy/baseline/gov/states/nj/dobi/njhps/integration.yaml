@@ -368,7 +368,7 @@
     nj_njhps_member_eligible: true
     nj_njhps_eligible: true
     slcsp: 6_535.388  # derived: annual sum of the MONTH SLCSP for a NJ single adult
-    aca_ptc: 2_592.4602  # derived: federal PTC at 274% FPL
-    # residual = 6_535.388 - 2_592.4602 = 3_942.93 > base 1_200, so the cap does
-    # NOT bind and the base path is asserted: nj_njhps = min(1_200, 3_942.93) = 1_200.
+    aca_ptc: 2_592.29  # derived: federal PTC at 274% FPL
+    # residual = 6_535.388 - 2_592.29 = 3_943.10 > base 1_200, so the cap does
+    # NOT bind and the base path is asserted: nj_njhps = min(1_200, 3_943.10) = 1_200.
     nj_njhps: 1_200
