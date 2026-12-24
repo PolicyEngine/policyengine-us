@@ -1,1 +1,1 @@
-Count a household's real estate equity other than its home and rental property toward North Dakota's TANF asset limit when one unit makes up the household, and let each unit report its own monthly amount.
+Count a household's real estate equity other than its home toward North Dakota's TANF asset limit when one unit makes up the household, and let each unit report its own yearly amount. Leave rental property out of `household_other_real_estate_equity`, because it has its own input, `household_rental_property_equity`.

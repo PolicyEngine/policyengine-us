@@ -12,7 +12,12 @@ class nd_tanf_countable_real_estate_equity(Variable):
         "reports its own amount in nd_tanf_reported_real_estate_equity. The household "
         "total does not say who owns the property, so a unit that shares its home "
         "with another unit counts $0 until it reports its share. Rental property "
-        "equity is not included."
+        "equity is not included. Enter it in household_rental_property_equity and "
+        "leave it out of household_other_real_estate_equity, because the model cannot "
+        "tell the two apart there. When equity changes within a year, enter this "
+        "variable for the months concerned. An entered amount replaces the formula for "
+        "that month. If one unit in a run enters it for a month, units that do not "
+        "enter it read $0 for that month, so enter it for every unit."
     )
     definition_period = MONTH
     unit = USD
@@ -27,7 +32,9 @@ class nd_tanf_countable_real_estate_equity(Variable):
     defined_for = StateCode.ND
 
     def formula(spm_unit, period, parameters):
-        reported_equity = spm_unit("nd_tanf_reported_real_estate_equity", period)
+        reported_equity = spm_unit(
+            "nd_tanf_reported_real_estate_equity", period.this_year
+        )
         household_equity = max_(
             spm_unit.household("household_other_real_estate_equity", period.this_year),
             0,
