@@ -35,3 +35,37 @@
     # max($119.99 - $120, 0) = $0 to spread. July retains $120.
     wy_ssp_countable_gambling_winnings: {2026-06: 0, 2026-07: 120, 2026-08: 0}
     wy_ssp: {2026-06: 20, 2026-07: 0, 2026-08: 20}
+
+- name: A negative entry cannot cancel another month's gross receipt.
+  period: 2026-07
+  input:
+    state_code: WY
+    age: 65
+    gambling_winnings: {2026: 120}
+    wy_ssp_monthly_gambling_winnings: {2026-06: -120, 2026-07: 120}
+  output:
+    # M200 counts money received. $120 - ($0 + $120) leaves $0 to spread.
+    wy_ssp_countable_gambling_winnings: {2026-06: 0, 2026-07: 120, 2026-08: 0}
+    wy_ssp: {2026-06: 20, 2026-07: 0, 2026-08: 20}
+
+- name: The zero income test applies separately across households.
+  period: 2026-07
+  input:
+    people:
+      a:
+        age: 65
+        wy_ssp_monthly_gambling_winnings: {2026-07: -0.01}
+      b:
+        age: 65
+        wy_ssp_monthly_gambling_winnings: {2026-07: 0.01}
+    households:
+      first:
+        members: [a]
+        state_code: WY
+      second:
+        members: [b]
+        state_code: WY
+  output:
+    # max(-1, 0) = 0 cents for a. One cent for b exceeds zero.
+    wy_ssp_eligible: [true, false]
+    wy_ssp: [20, 0]

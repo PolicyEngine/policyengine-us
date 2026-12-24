@@ -18,13 +18,13 @@ class wy_ssp_countable_gambling_winnings(Variable):
         year = period.this_year
         annual = cents(person("gambling_winnings", year))
         receipts = [
-            cents(person("wy_ssp_monthly_gambling_winnings", month))
+            max_(cents(person("wy_ssp_monthly_gambling_winnings", month)), 0)
             for month in year.get_subperiods(MONTH)
         ]
-        dated = max_(receipts[period.start.month - 1], 0)
+        dated = receipts[period.start.month - 1]
         # Spread only the unallocated balance, retaining fractions of a
         # cent when a positive annual remainder is divided across months.
-        recurring = max_(annual - max_(sum(receipts), 0), 0) / 12
+        recurring = max_(annual - sum(receipts), 0) / 12
         deductions = max_(
             cents(person("wy_ssp_gambling_winnings_deductions", period)), 0
         )
