@@ -31,16 +31,12 @@ class ms_tanf_resources_eligible(Variable):
         )
         # Property other than the home counts unless the family shows that it is
         # exempt or inaccessible (PDF pp. 407, 428-429), which it does by
-        # reporting. A household total cannot establish ownership across SPM
-        # units, or show whether an adult outside the assistance unit owns the
-        # property. It stands in only for a unit that covers the household and
-        # has no such adult.
-        whole_household = spm_unit.nb_persons() == spm_unit.household.nb_persons()
-        outsider = spm_unit.members("ms_tanf_is_adult_outside_assistance_unit", period)
-        uses_household_total = whole_household & ~spm_unit.any(outsider)
+        # reporting. The household total doesn't show who owns the property, so
+        # it stands in only when the household is clearly one TANF case.
+        one_case = spm_unit("ms_tanf_household_is_one_case", period)
         # The household rental input is left out because it can include a rented
         # second house on the home tract, which is exempt (PDF p. 411).
-        household_equity = where(uses_household_total, max_(other_equity, 0), 0)
+        household_equity = where(one_case, max_(other_equity, 0), 0)
         real_estate_equity = where(
             reported_equity >= 0, reported_equity, household_equity
         )
