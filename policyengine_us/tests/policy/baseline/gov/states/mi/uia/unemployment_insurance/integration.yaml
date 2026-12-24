@@ -117,3 +117,90 @@
       claimant:
         mi_ui_monetarily_eligible: false
         mi_ui: 0
+
+- name: Two claimants paid in the prior benefit year, one short of the requalifying pay
+  period: 2026
+  input:
+    people:
+      person1:
+        mi_ui_high_quarter_wages: 10_000
+        mi_ui_base_period_wages: 16_000
+        mi_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 446
+        unemployment_insurance_wages_since_prior_benefit_year: 2_000
+        weeks_unemployed: 10
+      person2:
+        mi_ui_high_quarter_wages: 10_000
+        mi_ui_base_period_wages: 16_000
+        mi_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 446
+        unemployment_insurance_wages_since_prior_benefit_year: 2_230
+        weeks_unemployed: 10
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MI
+  output:
+    # Each needs 5 x 446 = 2,230. The new weekly benefit rate is 4.1% x 10,000
+    # = 410 for both. Weeks: 0.43 x 16,000 / 410 = 16.8, down to 16.5, so 10
+    # weeks pay 10 x 410 = 4,100.
+    mi_ui_meets_requalifying_test: [false, true]
+    mi_ui_monetarily_eligible: [false, true]
+    mi_ui_weekly_benefit_amount: [410, 410]
+    mi_ui_max_weeks: [16.5, 16.5]
+    mi_ui: [0, 4_100]
+    modeled_state_unemployment_compensation: [0, 4_100]
+
+- name: A spouse who fails the requalifying test leaves the child's allowance to the other spouse
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 16_000
+        is_tax_unit_head: true
+        mi_ui_high_quarter_wages: 10_000
+        mi_ui_base_period_wages: 16_000
+        mi_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 446
+        unemployment_insurance_wages_since_prior_benefit_year: 2_229.99
+        weeks_unemployed: 1
+      person2:
+        age: 40
+        employment_income: 16_000
+        is_tax_unit_spouse: true
+        mi_ui_high_quarter_wages: 10_000
+        mi_ui_base_period_wages: 16_000
+        mi_ui_quarters_with_wages: 2
+        weeks_unemployed: 1
+      person3:
+        age: 10
+        is_tax_unit_dependent: true
+    marital_units:
+      couple:
+        members: [person1, person2]
+      child_unit:
+        members: [person3]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: MI
+  output:
+    # Only the spouse can set up a benefit year, so the $19.33 for the child goes
+    # to the spouse: 4.1% x 10,000 + 19.33 = 429.33, down to 429.
+    mi_ui_monetarily_eligible: [false, true, false]
+    mi_ui_dependent_allowance: [0, 19.33, 0]
+    mi_ui_weekly_benefit_amount: [410, 429, 0]
+    mi_ui: [0, 429, 0]

@@ -77,7 +77,9 @@
     state_code_str: MD
     state_group: CONTIGUOUS_US
   output:
-    snap_min_allotment: 22
+    # USDA's FY2023 minimum table, p. 1. 8% of the $281 one-person maximum is
+    # $22.48, which rounds to $22; the $1 published adjustment makes $23.
+    snap_min_allotment: 23
 
 - name: Maryland raised small federal allotments to $30 before the emergency allotments
   period: 2019-01
@@ -103,12 +105,14 @@
     snap_expected_contribution: 174
   output:
     # The $194 federal maximum minus $174 leaves $20. Maryland adds $10 to
-    # reach $30, and the emergency allotment raises the benefit to $194. The
-    # HB 456 (2022) fiscal note says Maryland last paid the supplement for
-    # March 2020.
+    # reach $30. The emergency allotment is $194 minus the $20 federal
+    # benefit: FNS leaves a state supplement out of the base benefit (question
+    # 15, May 20, 2021). The HB 456 (2022) fiscal note says Maryland last paid
+    # the supplement for March 2020.
+    # https://web.archive.org/web/20251117084029/https://fns-prod.azureedge.us/sites/default/files/resource-files/EA%20QAs_5_20_2021_FINAL.pdf#page=4
     # https://mgaleg.maryland.gov/2022RS/fnotes/bil_0006/hb0456.pdf#page=2
     snap_normal_allotment: 30
-    snap_emergency_allotment: 164
+    snap_emergency_allotment: 174
 
 - name: Maryland suspended its supplement from April 2020 while emergency allotments brought benefits to the maximum
   period: 2020-04
@@ -290,6 +294,71 @@
     # 8% of the $194 one-person maximum allotment is $15.52, rounded to
     # the nearest whole dollar: $16 (the USDA FY 2016 minimum benefit).
     snap_min_allotment: 16
+
+- name: FY 2023 published minimum allotments in every region
+  period: 2023-01
+  input:
+    snap_region_str: [CONTIGUOUS_US, AK_URBAN, AK_RURAL_1, AK_RURAL_2, GU, HI, VI]
+    snap_unit_size: [1, 1, 1, 1, 1, 1, 1]
+  output:
+    # USDA SNAP FY2023 Minimum Allotments, p. 1.
+    # https://www.fna.usda.gov/sites/default/files/resource-files/FY23-Minimum-Allotments.pdf#page=1
+    # 8% of the one-person maximums ($281, $351, $448, $545, $415, $538 and
+    # $362) rounds to $22, $28, $36, $44, $33, $43 and $29. Only the 48 states
+    # and DC need the $1 adjustment.
+    snap_min_allotment: [23, 28, 36, 44, 33, 43, 29]
+
+- name: 48 states and DC minimum at the start of FY2023
+  period: 2022
+  input:
+    state_code: [CA, CA, CA]
+    snap_unit_size:
+      2022-09: [1, 2, 3]
+      2022-10: [1, 2, 3]
+  output:
+    # FY2022: round(0.08 x $250) = $20.
+    # FY2023: round(0.08 x $281) = round($22.48) = $22; add $1.
+    # The minimum covers one- and two-person units only.
+    snap_min_allotment:
+      2022-09: [20, 20, 0]
+      2022-10: [23, 23, 0]
+
+- name: 48 states and DC minimum at the end of FY2023
+  period: 2023
+  input:
+    state_code: [CA, CA, CA]
+    snap_unit_size:
+      2023-09: [1, 2, 3]
+      2023-10: [1, 2, 3]
+  output:
+    # FY2023: round(0.08 x $281) = round($22.48) = $22; add $1.
+    # FY2024: round(0.08 x $291) = round($23.28) = $23; add $0.
+    snap_min_allotment:
+      2023-09: [23, 23, 0]
+      2023-10: [23, 23, 0]
+
+- name: FY 2023 minimum benefit in the last emergency-allotment month and the month after
+  period: 2023
+  input:
+    state_code: CA
+    snap_unit_size:
+      2023-02: 1
+      2023-03: 1
+    is_snap_eligible:
+      2023-02: true
+      2023-03: true
+    snap_expected_contribution:
+      2023-02: 270
+      2023-03: 270
+  output:
+    # The $281 maximum minus $270 leaves $11, so the $23 minimum applies. In
+    # February the emergency allotment raises the benefit to $281.
+    snap_normal_allotment:
+      2023-02: 23
+      2023-03: 23
+    snap_emergency_allotment:
+      2023-02: 258
+      2023-03: 0
 
 - name: FY 2025 minimum allotment rounds down to the nearest whole dollar
   period: 2025-01

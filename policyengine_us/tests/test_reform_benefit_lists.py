@@ -25,7 +25,8 @@ for every input:
    Parameter.update, so the parent node returns the new lists. Every call
    marks the parameter and its parent modified, even a call that adds nothing.
 2. Under each reform, every list parameter in the model holds, on every day,
-   the baseline list followed by the reform's own additions and nothing else.
+   the baseline list, less any members in REMOVALS, followed by the reform's own
+   additions and nothing else.
    That covers the household and SPM benefit lists, the lists their members
    sum (household_state_benefits, state_property_tax_refunds,
    child_care_subsidy_programs and the rest) and every other list. A reformed
@@ -72,7 +73,10 @@ from policyengine_us.reforms.congress.tlaib.end_child_poverty_act import (
 )
 from policyengine_us.reforms.states.tx.rebate.tx_rebate import tx_rebate
 from policyengine_us.system import CountryTaxBenefitSystem, system
-from policyengine_us.tools.parameters import add_to_list_parameter
+from policyengine_us.tools.parameters import (
+    add_to_list_parameter,
+    remove_from_list_parameter,
+)
 
 STATES = (
     "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS "
@@ -110,6 +114,14 @@ CHILD_CARE_SUBSIDIES = {
 }
 
 
+REFUNDABLE = "gov.irs.credits.refundable"
+# The End Child Poverty Act in the Economic Dignity for All Agenda replaces two
+# refundable credits with two of its own.
+REMOVALS = {
+    ("edaa_end_child_poverty_act", REFUNDABLE): {"eitc", "refundable_ctc"},
+}
+
+
 # additions() changes only on January 1 of these years.
 ADDITION_YEARS = range(2000, 2051)
 
@@ -125,12 +137,21 @@ def additions(name, parameter, year):
         if parameter == SPM or (parameter == STATE and year == 2027):
             return [own]
         return []
+    if name == "edaa_end_child_poverty_act" and parameter == REFUNDABLE:
+        return ["ecpa_filer_credit", "ecpa_adult_dependent_credit"]
     return [own] if parameter in (SPM, HOUSEHOLD) else []
 
 
+def removals(name, parameter):
+    """The variables a reform takes out of every value of a list parameter."""
+    return REMOVALS.get((name, parameter), set())
+
+
 def changes(name, parameter):
-    """True when a reform adds to a list parameter in any year."""
-    return any(additions(name, parameter, year) for year in ADDITION_YEARS)
+    """True when a reform adds to or takes from a list parameter in any year."""
+    return bool(removals(name, parameter)) or any(
+        additions(name, parameter, year) for year in ADDITION_YEARS
+    )
 
 
 def benefit_list(tax_benefit_system, parameter, year):
@@ -164,7 +185,7 @@ def members_on(parameter, day):
 
 
 def breakpoints(*parameters):
-    """The days on which these lists, or a reform's additions, can change.
+    """The days on which these lists, or a reform's own changes, can change.
 
     Lists that agree on each of these days agree on every day from the year
     1000 on: a list changes only on the first day of one of its values, and
@@ -406,6 +427,20 @@ def test_add_to_list_parameter_preserves_dated_metadata():
     ]
 
 
+def test_remove_from_list_parameter_keeps_every_other_member_in_order():
+    parameter = list_parameter(
+        {"2020-01-01": ["a", "b", "c"], "2025-01-01": None, "2026-01-01": ["c", "d"]}
+    )
+    for _ in range(2):
+        remove_from_list_parameter(parameter, ["b", "c", "z"])
+        assert dated(parameter) == [
+            ("2026-01-01", ["d"]),
+            ("2025-01-01", None),
+            ("2020-01-01", ["a"]),
+        ]
+        assert parameter.modified
+
+
 # --- 2 to 5. The reforms ---------------------------------------------------
 
 
@@ -423,7 +458,7 @@ def policy(request):
     gc.collect()
 
 
-def test_reform_lists_are_baseline_lists_plus_own_additions(policy):
+def test_reform_lists_are_baseline_lists_plus_own_changes(policy):
     name, reformed = policy
     lists = list_parameters(reformed)
     assert lists.keys() == BASELINE_LISTS.keys()
@@ -435,6 +470,8 @@ def test_reform_lists_are_baseline_lists_plus_own_additions(policy):
         for day in breakpoints(baseline, changed):
             expected = members_on(baseline, day)
             if expected is not None:
+                removed = removals(name, parameter_name)
+                expected = [member for member in expected if member not in removed]
                 expected += additions(name, parameter_name, int(day[:4]))
             assert members_on(changed, day) == expected, (parameter_name, day)
 
