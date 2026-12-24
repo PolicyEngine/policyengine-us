@@ -1,0 +1,84 @@
+# Schedule CT, requirement 2: filers "must include the Social Security numbers
+# ... of the taxpayer, spouse and qualified dependents".
+# https://hacienda.pr.gov/sites/default/files/schedule_ct_rev._jul_5_23_informative_-_instructions.pdf#page=1
+- name: A filer with only an ITIN gets no credit for a child with a green card
+  absolute_error_margin: 0.01
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 35
+        pr_gross_income_person: 15_000
+        ssn_card_type: OTHER_NON_CITIZEN
+      child:
+        age: 5
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: PR
+  output:
+    eitc_child_count: 1
+    pr_earned_income_credit_eligible: false
+    pr_earned_income_credit: 0
+
+- name: A green card holder gets the credit for a child with a green card
+  absolute_error_margin: 0.01
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 35
+        pr_gross_income_person: 15_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      child:
+        age: 5
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: PR
+  output:
+    eitc_child_count: 1
+    pr_earned_income_credit_eligible: true
+    # 33.98% x $15,000 = $5,097, capped at $3,864 for one dependent. Income is
+    # under the $19,870 phaseout threshold.
+    pr_earned_income_credit: 3_864
+
+- name: One spouse with only an ITIN bars a joint return
+  absolute_error_margin: 0.01
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 35
+        pr_gross_income_person: 15_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      spouse:
+        age: 35
+        ssn_card_type: OTHER_NON_CITIZEN
+      child:
+        age: 5
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+    tax_units:
+      tax_unit:
+        members: [parent, spouse, child]
+    households:
+      household:
+        members: [parent, spouse, child]
+        state_code: PR
+  output:
+    eitc_child_count: 1
+    pr_earned_income_credit_eligible: false
+    pr_earned_income_credit: 0

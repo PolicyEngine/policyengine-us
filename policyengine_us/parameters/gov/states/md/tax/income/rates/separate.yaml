@@ -3,7 +3,7 @@ metadata:
   type: marginal_rate
   threshold_unit: currency-USD
   rate_unit: /1
-  label: Maryland income tax rate for married filing separately filers.
+  label: Maryland income tax rate for married filing separately filers
   reference:
     - title: Maryland 2025 Resident Tax Forms and Instructions - Tax Computation Worksheet Schedules
       href: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=22
