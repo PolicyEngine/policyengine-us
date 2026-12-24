@@ -23,12 +23,47 @@ class md_itemized_deductions(Variable):
     defined_for = StateCode.MD
 
     def formula(tax_unit, period, parameters):
-        # Base itemized deductions (federal itemized deductions less SALT plus capped property taxes)
-        base_itemized = add(
-            tax_unit,
-            period,
-            ["itemized_deductions_less_salt", "capped_property_taxes"],
+        # Tax-General 10-218(b)(3) removes only income tax claimed on Schedule A.
+        property_tax = tax_unit("capped_property_taxes", period)
+        income_tax = add(
+            tax_unit, period, ["state_withheld_income_tax", "local_income_tax"]
         )
+        sales_tax = tax_unit("state_and_local_sales_tax", period)
+        salt = tax_unit("salt_deduction", period)
+        salt_if_sales = min_(
+            tax_unit("salt_cap", period),
+            property_tax
+            + tax_unit("personal_property_tax_deduction", period)
+            + sales_tax,
+        )
+        # Elect sales tax on a federal tie, including a tie at the cap.
+        claims_income_tax = (income_tax > sales_tax) & (salt > salt_if_sales)
+
+        # With only SALT or property totals supplied, assume any excess is
+        # income tax. The optional sales tax table alone proves no election.
+        simulation = tax_unit.simulation
+
+        def supplied(name):
+            return period in simulation.get_holder(name).get_input_periods(
+                simulation.branch_name
+            )
+
+        if (
+            supplied("salt_deduction") or supplied("capped_property_taxes")
+        ) and not any(
+            supplied(name)
+            for name in (
+                "state_and_local_sales_tax",
+                "actual_state_and_local_sales_tax",
+                "state_withheld_income_tax",
+                "local_income_tax",
+                "real_estate_taxes",
+            )
+        ):
+            allowed_salt = property_tax
+        else:
+            allowed_salt = where(claims_income_tax, property_tax, salt)
+        base_itemized = tax_unit("itemized_deductions_less_salt", period) + allowed_salt
         if parameters(period).gov.irs.deductions.itemized.limitation.obbb.applies:
             # Tax-General 10-218(b)(1) starts from federal itemized deductions
             # after the section 68 reduction R, and 10-218(b)(3) subtracts

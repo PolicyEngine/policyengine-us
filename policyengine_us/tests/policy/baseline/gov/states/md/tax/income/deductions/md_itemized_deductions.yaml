@@ -217,3 +217,110 @@
     capped_property_taxes: 0
   output:
     md_itemized_deductions: 0
+
+- name: Maryland keeps sales tax up to the phased federal cap
+  period: 2025
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    adjusted_gross_income: 550_000
+    charitable_deduction: 40_000
+    real_estate_taxes: 20_000
+    state_withheld_income_tax: 4_000
+    state_and_local_sales_tax: 6_000
+  output:
+    # Cap = 40,000 - 30% of 50,000. Maryland subtracts 7.5% of 350,000.
+    salt_deduction: 25_000
+    md_itemized_deductions: 38_750
+
+- name: Maryland keeps sales tax when joint filers exceed the 2027 cap by one dollar
+  period: 2027
+  input:
+    state_code: MD
+    filing_status: JOINT
+    adjusted_gross_income: 270_000
+    deductible_mortgage_interest: 20_000
+    real_estate_taxes: 19_589
+    state_withheld_income_tax: 20_000
+    state_and_local_sales_tax: 21_216
+  output:
+    salt_deduction: 40_804
+    # 20,000 + 40,804 - 7.5% of 70,000.
+    md_itemized_deductions: 55_554
+
+- name: Maryland keeps sales tax below the federal cap
+  period: 2025
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    adjusted_gross_income: 150_000
+    itemized_deductions_less_salt: 20_000
+    real_estate_taxes: 4_000
+    state_withheld_income_tax: 2_000
+    state_and_local_sales_tax: 3_000
+  output:
+    md_itemized_deductions: 27_000
+
+- name: Maryland keeps sales tax on a tie but removes income tax when it wins by a cent
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      alice:
+        real_estate_taxes: 4_000
+      bob:
+        real_estate_taxes: 4_000
+    tax_units:
+      income:
+        members: [alice]
+        filing_status: SINGLE
+        adjusted_gross_income: 150_000
+        itemized_deductions_less_salt: 20_000
+        state_withheld_income_tax: 3_000.01
+        state_and_local_sales_tax: 3_000
+      tie:
+        members: [bob]
+        filing_status: SINGLE
+        adjusted_gross_income: 150_000
+        itemized_deductions_less_salt: 20_000
+        state_withheld_income_tax: 3_000
+        state_and_local_sales_tax: 3_000
+    households:
+      first:
+        members: [alice]
+        state_code: MD
+      second:
+        members: [bob]
+        state_code: MD
+  output:
+    md_itemized_deductions: [24_000, 27_000]
+
+- name: Maryland keeps sales tax when either choice reaches the federal cap
+  period: 2025
+  input:
+    state_code: MD
+    filing_status: JOINT
+    adjusted_gross_income: 190_000
+    itemized_deductions_less_salt: 30_000
+    real_estate_taxes: 35_000
+    state_withheld_income_tax: 12_000
+    state_and_local_sales_tax: 6_000
+  output:
+    md_itemized_deductions: 70_000
+
+- name: Maryland applies the full section 68 reduction when sales tax is claimed
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    adjusted_gross_income: 1_000_000
+    interest_deduction: 101_000
+    real_estate_taxes: 4_000
+    state_withheld_income_tax: 3_000
+    state_and_local_sales_tax: 6_000
+  output:
+    # The full 101,000 + 4,000 + 6,000 is above the top bracket threshold.
+    # Section 68 takes 2/37 of 111,000. Maryland takes 7.5% of 800,000.
+    itemized_taxable_income_deductions_reduction: 6_000
+    md_itemized_deductions: 45_000

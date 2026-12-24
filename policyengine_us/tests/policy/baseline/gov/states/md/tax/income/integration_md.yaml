@@ -220,3 +220,27 @@
   output:
     # Calculated based on MD tax brackets for 2025 after standard deduction
     md_income_tax_before_credits: 90_667.25
+
+- name: Maryland income tax for a federal itemizer who deducts sales tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 80_000
+        deductible_mortgage_interest: 20_000
+        real_estate_taxes: 4_000
+    tax_units:
+      unit:
+        members: [filer]
+        state_withheld_income_tax: 2_000
+        state_and_local_sales_tax: 3_000
+    households:
+      home:
+        members: [filer]
+        state_code: MD
+  output:
+    # Taxable income = 80,000 - (20,000 + 4,000 + 3,000) - 3,200 = 49,800.
+    # Tax = 20 + 30 + 40 + 4.75% of 46,800 = 2,313.
+    md_income_tax: 2_313
