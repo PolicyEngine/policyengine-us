@@ -1188,6 +1188,17 @@ def test_census_classifies_every_source(year):
 
 
 @pytest.mark.parametrize("year", YEARS)
+def test_dc_power_and_gac_count_as_public_assistance(year):
+    # The classification tests accept any source, so a move between lists
+    # passes them.
+    lists = census_lists(year)
+    for name in ("dc_power", "dc_gac"):
+        holders = [source for source in CENSUS_SOURCES if name in lists[source]]
+        assert holders == ["public_assistance"], name
+    assert "dc_power" in cbo_lists(year)["means_tested_transfers"]
+
+
+@pytest.mark.parametrize("year", YEARS)
 def test_cbo_classifies_every_source(year):
     counted = set().union(*cbo_categories(year).values())
     for alias, parts in CBO_COUNTED_AS.items():

@@ -396,6 +396,27 @@
     census_family_money_income: [1_200, 0]
     census_household_money_income: 1_200
 
+- name: An older unrelated partner does not receive the parent's DC POWER
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 3, ssi: 0}
+      partner: {age: 45, ssi: 0}
+    spm_units:
+      spm_unit: {members: [parent, child, partner], tanf: 0, dc_power: 9_636}
+    families:
+      parent_family: {members: [parent, child]}
+      partner_family: {members: [partner]}
+    households:
+      household: {members: [parent, child, partner], state_code: DC}
+  output:
+    # The parent heads the assistance unit, D.C. Code § 4-205.72(b)(1).
+    # $9,636 + $0 + $0.
+    census_money_income: [9_636, 0, 0]
+    census_family_money_income: [9_636, 0]
+    census_household_money_income: 9_636
+
 - name: Reported payees override the default recipient of each payment
   period: 2026
   input:

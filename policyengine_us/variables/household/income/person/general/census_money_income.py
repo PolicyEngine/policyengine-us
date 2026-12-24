@@ -25,9 +25,9 @@ class census_money_income(Variable):
         "proportion to their own amounts when any is positive. Otherwise the "
         "payment goes to the reported common recipient if supplied. An "
         "unassigned payment within one family is split equally. When the "
-        "group spans families, TANF first goes to the oldest adult sharing "
-        "a family and SPM unit with a child, when available. Other "
-        "unassigned payments across families go to the oldest member. "
+        "group spans families, TANF and D.C. POWER first go to the oldest "
+        "adult sharing a family and SPM unit with a child, when available. "
+        "Other unassigned payments across families go to the oldest member. "
         "The variable covers people of every "
         "age, while Census asks the income questions of people 15 and older "
         "and records SSI paid for a younger child in a parent's or guardian's "
@@ -96,9 +96,12 @@ class census_money_income(Variable):
             )
             for name in group_sources:
                 share = common_share
-                if name == "tanf" and np.any(crosses_families & ~has_common_recipient):
+                if name in ("tanf", "dc_power") and np.any(
+                    crosses_families & ~has_common_recipient
+                ):
                     # Prefer an adult whose Census family includes a child in
-                    # this paying SPM unit.
+                    # this paying SPM unit. D.C. Code § 4-205.72(b)(1) makes
+                    # the child's parent the head of a POWER assistance unit.
                     child = person("is_child", period)
                     family_in_group = (
                         family_id.astype(np.int64, copy=False) * group.count
