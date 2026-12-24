@@ -191,7 +191,8 @@ def infer_missing_marital_units(situation, default_period=None, system=None):
     says they aren't married, or either is already in a couple. The filer is
     the return's head by step 2's inputs, or without entered roles its one
     true ``is_tax_unit_head`` input or only adult who isn't input as a
-    dependent. A marital unit is a married, co-habiting couple, so filers in
+    dependent. If its entered roles are incomplete, only that head input names
+    the filer. A marital unit is a married, co-habiting couple, so filers in
     different households stay apart.
 
     Everyone else receives their own unit, without claiming that their
@@ -522,14 +523,18 @@ def _separate_filer_pairs(
 def _separate_filer(members, people, default_period):
     """The person who files a SEPARATE tax unit's return, if the inputs say.
 
-    With entered roles, that is the unit's head by _entered_head_and_spouse.
-    Otherwise it is the one true is_tax_unit_head input, or else the only
-    adult who isn't input as a dependent.
+    With complete entered roles, that is the unit's head by
+    _entered_head_and_spouse. Otherwise it is the one true is_tax_unit_head
+    input, or else, when no roles are entered, the only adult who isn't input
+    as a dependent.
     """
+    heads = list(_true_role_inputs(members, people, "is_tax_unit_head", default_period))
     try:
         entered = _entered_head_and_spouse(members, people, default_period)
     except _Ambiguous:
-        return None
+        # Entered roles that can't settle the filer don't displace a head
+        # input, and don't leave the filer to be guessed from ages.
+        return heads[0] if len(heads) == 1 else None
     if entered is not None:
         head, spouse = entered
         # A return that names a spouse already says who the filer's spouse
@@ -544,7 +549,6 @@ def _separate_filer(members, people, default_period):
         ):
             return None
         return head
-    heads = list(_true_role_inputs(members, people, "is_tax_unit_head", default_period))
     adults = [
         name
         for name in members
@@ -656,13 +660,27 @@ def _enum_name(value):
     return str(getattr(value, "name", value)).split(".")[-1].upper()
 
 
+# TaxUnitRole's members in order. Core reads an integer enum input as a position.
+_ROLE_NAMES = ("UNSPECIFIED", "HEAD", "SPOUSE", "DEPENDENT")
+
+
+def _role_name(value):
+    if (
+        isinstance(value, numbers.Integral)
+        and not isinstance(value, bool)
+        and 0 <= value < len(_ROLE_NAMES)
+    ):
+        return _ROLE_NAMES[value]
+    return _enum_name(value)
+
+
 def _supplied_roles(unit_members, people):
     """Each member's tax_unit_role_input, or None if no one has one.
 
     is_tax_unit_head and is_tax_unit_spouse use tax_unit_role_input only when
-    every member of the unit supplies one. A partial set, or one without
-    exactly one HEAD and at most one SPOUSE, is an error there, so it is
-    ambiguous here.
+    every member of the unit supplies one. When either is calculated, a
+    partial set, or one without exactly one HEAD and at most one SPOUSE, is an
+    error, so it is ambiguous here.
     """
     roles = {}
     for name in unit_members:
@@ -672,9 +690,9 @@ def _supplied_roles(unit_members, people):
         if not isinstance(values, dict):
             values = {None: values}
         supplied = {
-            _enum_name(value)
+            _role_name(value)
             for value in values.values()
-            if value is not None and _enum_name(value) != "UNSPECIFIED"
+            if value is not None and _role_name(value) != "UNSPECIFIED"
         }
         if len(supplied) > 1:
             raise _Ambiguous
@@ -698,8 +716,11 @@ def _entered_head_and_spouse(unit_members, people, default_period):
     Either can be None. An is_tax_unit_head or is_tax_unit_spouse input wins
     over tax_unit_role_input, as in those variables: a true one names the head
     or spouse, a false one takes the role from the person tax_unit_role_input
-    gives it to, and a head can't also be the spouse. The false that Core fills
-    in for everyone else once anyone supplies such an input isn't read here.
+    gives it to, and a head can't also be the spouse. Unlike those variables,
+    this doesn't read the false that Core fills in for everyone else once
+    anyone supplies such an input. So a role input on one return doesn't undo
+    a couple the entered roles name, though the variables then give other
+    returns no head.
     """
     roles = _supplied_roles(unit_members, people)
     if roles is None:
