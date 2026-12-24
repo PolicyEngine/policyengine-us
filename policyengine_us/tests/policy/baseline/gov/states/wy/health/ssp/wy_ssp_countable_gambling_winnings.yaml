@@ -2,8 +2,8 @@
 - name: Fully allocated prizes leave no March income.
   period: 2026-03
   input:
-    state_code: WY
-    age: 65
+    state_code: {2026: WY}
+    age: {2026: 65}
     gambling_winnings: {2026: 30.03}
     wy_ssp_monthly_gambling_winnings: {2026-01: 19.99, 2026-02: 10.04}
   output:
@@ -15,7 +15,7 @@
 - name: One cent of unallocated annual income still counts.
   period: 2026-03
   input:
-    state_code: WY
+    state_code: {2026: WY}
     receives_ssi: true
     gambling_winnings: {2026: 30.04}
     wy_ssp_monthly_gambling_winnings: {2026-01: 19.99, 2026-02: 10.04}
@@ -27,8 +27,8 @@
 - name: Dated cash takes precedence when the annual total is one cent short.
   period: 2026-07
   input:
-    state_code: WY
-    age: 65
+    state_code: {2026: WY}
+    age: {2026: 65}
     gambling_winnings: {2026: 119.99}
     wy_ssp_monthly_gambling_winnings: {2026-07: 120}
   output:
@@ -39,8 +39,8 @@
 - name: A negative entry cannot cancel another month's gross receipt.
   period: 2026-07
   input:
-    state_code: WY
-    age: 65
+    state_code: {2026: WY}
+    age: {2026: 65}
     gambling_winnings: {2026: 120}
     wy_ssp_monthly_gambling_winnings: {2026-06: -120, 2026-07: 120}
   output:
@@ -53,18 +53,20 @@
   input:
     people:
       a:
-        age: 65
+        receives_ssi: {2026-07: true}
+        age: {2026: 65}
         wy_ssp_monthly_gambling_winnings: {2026-07: -0.01}
       b:
-        age: 65
+        receives_ssi: {2026-07: true}
+        age: {2026: 65}
         wy_ssp_monthly_gambling_winnings: {2026-07: 0.01}
     households:
       first:
         members: [a]
-        state_code: WY
+        state_code: {2026: WY}
       second:
         members: [b]
-        state_code: WY
+        state_code: {2026: WY}
   output:
     # max(-1, 0) = 0 cents for a. One cent for b exceeds zero.
     wy_ssp_eligible: [true, false]
@@ -73,8 +75,8 @@
 - name: Excess fees on a July prize leave recurring cash intact.
   period: 2026-07
   input:
-    state_code: WY
-    age: 65
+    state_code: {2026: WY}
+    age: {2026: 65}
     gambling_winnings: {2026: 240}
     wy_ssp_monthly_gambling_winnings: {2026-07: 120}
     wy_ssp_gambling_winnings_deductions: {2026-07: 130}
@@ -99,8 +101,8 @@
 - name: An in-kind raffle prize with no cash option stays in tax gross.
   period: 2026-07
   input:
-    state_code: WY
-    age: 65
+    state_code: {2026: WY}
+    age: {2026: 65}
     gambling_winnings: {2026: 120}
     wy_ssp_noncash_gambling_winnings: {2026: 120}
   output:
@@ -113,8 +115,8 @@
 - name: Dated cash and noncash prizes both reduce the undated balance.
   period: 2026-07
   input:
-    state_code: WY
-    age: 65
+    state_code: {2026: WY}
+    age: {2026: 65}
     gambling_winnings: {2026: 300}
     wy_ssp_noncash_gambling_winnings: {2026: 60}
     wy_ssp_monthly_gambling_winnings: {2026-07: 120}
@@ -125,8 +127,8 @@
 - name: A supplied countable amount determines eligibility.
   period: 2026-07
   input:
-    state_code: WY
-    age: 65
+    state_code: {2026: WY}
+    age: {2026: 65}
     gambling_winnings: {2026: 120}
     wy_ssp_countable_gambling_winnings: 0
   output:
