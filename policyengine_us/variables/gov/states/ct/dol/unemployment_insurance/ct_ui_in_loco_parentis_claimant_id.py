@@ -19,12 +19,18 @@ class ct_ui_in_loco_parentis_claimant_id(Variable):
     age, student or disability test, tax-unit dependency (the model's proxy for
     whole or main support), the five-dependent limit and the limit of 100% of
     the benefit rate still apply. An ID that names anyone else credits no one,
-    and the parent IDs then decide. If the claimant it names is paid no
-    benefits, for example for failing the § 31-236(a)(8) test for a later
-    benefit year (ct_ui_meets_requalifying_test), no one counts this person,
-    even if the other spouse is paid; that is the model's choice. The model
-    takes this as a direct input and does not test the parental role. Defaults
-    to -1, meaning that no claimant is designated.
+    and the parent IDs then decide. If the claimant it names is not monetarily
+    eligible (ct_ui_monetarily_eligible), for example for failing the
+    § 31-236(a)(8) test for a later benefit year
+    (ct_ui_meets_requalifying_test), no one counts this person, even if the
+    other spouse is paid. If that claimant is monetarily eligible but is paid
+    no benefits, because weeks_unemployed is zero or weekly earnings leave
+    nothing payable, ct_ui_dependent_allowance still counts this person for
+    that claimant, but ct_ui pays no allowance, and the other spouse still does
+    not count this person. In both situations, not letting the other spouse
+    count this person is the model's choice. The model takes this as a direct
+    input and does not test the parental role. Defaults to -1, meaning that no
+    claimant is designated.
     """
 
     value_type = int

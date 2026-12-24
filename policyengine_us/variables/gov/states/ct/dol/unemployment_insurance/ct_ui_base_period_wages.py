@@ -15,6 +15,8 @@ class ct_ui_base_period_wages(Variable):
     - Include dismissal payments, such as severance. They are part of "total
       wages" (§ 31-222(b)(1)), though ct_ui leaves them out of that separate
       test.
+    - Include the cash value of noncash pay, but leave out noncash pay for
+      agricultural labor or domestic service (§ 31-222(b)(1)).
     - On a claim based on federal civilian or military service, include the
       base-period service assigned to Connecticut, as if a covered employer had
       paid for it (5 U.S.C. §§ 8502(b) and 8521(b)). ct_ui says which military

@@ -5,12 +5,15 @@ class ct_ui_second_high_quarter_wages(Variable):
     documentation = """
     Total wages paid in the claimant's second-highest base-period quarter,
     per Conn. Gen. Stat. § 31-231a(b)(1), which averages the two highest
-    quarters. With wages in only one quarter this is zero, and the high
-    quarter is averaged with zero.
+    quarters. "Total wages" include the cash value of noncash pay, but not
+    noncash pay for agricultural labor or domestic service (§ 31-222(b)(1)).
+    With wages in only one quarter this is zero, and the high quarter is
+    averaged with zero.
 
     Leave out any quarter "previously used to establish a prior valid benefit
     year" (§ 31-230(a)). ct_ui_base_period_wages says which wages to enter,
-    including federal service and dismissal payments, and which to leave out.
+    including federal service, dismissal payments and noncash pay, and which to
+    leave out.
 
     PolicyEngine cannot derive quarterly wages from annual data, so this is a
     direct input rather than a computed value; populate it through the

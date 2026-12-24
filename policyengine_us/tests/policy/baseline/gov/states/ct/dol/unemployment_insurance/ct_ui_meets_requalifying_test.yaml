@@ -2006,12 +2006,12 @@
     # Two claimants, with an earlier year marked unpaid, then both ways, then only as
     # paid. The first has quarters (9,000, 8,159.99, 0, 1,000), then 6,665: 645 by
     # December 2025 and 40 x 150.50 = 6,020 from a new part-time job in the weeks
-    # claimed. 17,159.99 / 2 / 26 = 329.99, so 329, and 5 x 329 = 1,645 is met before
-    # the claim. 150.50 rounds to 151, and 2/3 x 151 = 100.67 rounds up to 101: 329 -
-    # 101 = 228. 40 x 228 = 9,120 is held to 26 x 329 = 8,554. The maximum is in
-    # dollars: 26 weeks at 228 would be 5,928. The second has the same quarters and 645,
-    # then a job that pays 480 a week in the 10 weeks claimed. 480 is below the limit of
-    # 1.5 x 329, or 494, and 2/3 x 480 = 320: 10 x (329 - 320) = 90.
+    # claimed. 17,159.99 / 2 / 26 is just below 330, so the rate is 329, and 5 x 329 =
+    # 1,645 is met before the claim. 150.50 rounds to 151, and 2/3 x 151 = 100.67 rounds
+    # up to 101: 329 - 101 = 228. 40 x 228 = 9,120 is held to 26 x 329 = 8,554. The
+    # maximum is in dollars: 26 weeks at 228 would be 5,928. The second has the same
+    # quarters and 645, then a job that pays 480 a week in the 10 weeks claimed. 480 is
+    # below the limit of 1.5 x 329, or 494, and 2/3 x 480 = 320: 10 x (329 - 320) = 90.
     ct_ui_meets_requalifying_test: [true, true, true, true, true, true]
     ct_ui_weekly_benefit_amount: [329, 329, 329, 329, 329, 329]
     ct_ui_weekly_payable: [228, 9, 228, 9, 228, 9]
