@@ -1,5 +1,5 @@
 # Vermont TANF Benefit Calculation
-# From February 2020, round the grant down and withhold payments below $10.
+# Withhold below $10 from June 2019 and floor grants from February 2020.
 # Source: 33 V.S.A. Section 1103, Rule 2242
 
 - name: Eligible with no income
@@ -194,3 +194,14 @@
   output:
     # $620.496 - $599.50 = $20.996. Drop the fraction under Rule 2242.
     vt_reach_up: 20
+
+- name: Withhold from June 2019 before whole-dollar flooring begins
+  period: 2019-05
+  input:
+    state_code: VT
+    vt_reach_up_eligible: {2019-05: true, 2019-06: true, 2020-01: true}
+    vt_reach_up_payment_standard: {2019-05: 620, 2019-06: 620, 2020-01: 620}
+    vt_reach_up_countable_income: {2019-05: 611, 2019-06: 611, 2020-01: 611}
+  output:
+    # $620 - $611 = $9. Bulletin 19-04 withholds it from June onward.
+    vt_reach_up: {2019-05: 9, 2019-06: 0, 2020-01: 0}

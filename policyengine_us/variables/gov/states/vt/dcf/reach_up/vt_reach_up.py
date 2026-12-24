@@ -22,6 +22,11 @@ class vt_reach_up(Variable):
         benefit = max_(payment_standard - countable_income, 0)
         return min_(benefit, payment_standard)
 
+    def formula_2019_06_01(spm_unit, period, parameters):
+        p = parameters(period).gov.states.vt.dcf.reach_up
+        benefit = vt_reach_up.formula(spm_unit, period, parameters)
+        return where(benefit >= p.minimum_grant, benefit, 0)
+
     def formula_2020_02_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.vt.dcf.reach_up
         standard = spm_unit("vt_reach_up_payment_standard", period)
