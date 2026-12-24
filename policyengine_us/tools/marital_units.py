@@ -200,7 +200,8 @@ def infer_missing_marital_units(situation, default_period=None, system=None):
     (several heads or spouses, a dependent also marked head or spouse beside a
     head and spouse pair, a tax_unit_role_input for only some of a tax unit's
     members, or role or is_married inputs that change between periods) leave
-    everyone in that tax unit and household in their own unit. A
+    everyone in that tax unit and household in their own unit, unless a head
+    input names a separate filer. A
     filing_status input that changes between periods counts as no status.
     Calculated values are never read: step 4 reads the same inputs and
     parameters the role formulas read, including the defaults Core fills in for
@@ -660,17 +661,13 @@ def _enum_name(value):
     return str(getattr(value, "name", value)).split(".")[-1].upper()
 
 
-# TaxUnitRole's members in order. Core reads an integer enum input as a position.
+# TaxUnitRole's members in order. Core reads a numeric enum input as a position.
 _ROLE_NAMES = ("UNSPECIFIED", "HEAD", "SPOUSE", "DEPENDENT")
 
 
 def _role_name(value):
-    if (
-        isinstance(value, numbers.Integral)
-        and not isinstance(value, bool)
-        and 0 <= value < len(_ROLE_NAMES)
-    ):
-        return _ROLE_NAMES[value]
+    if isinstance(value, numbers.Number) and value in range(len(_ROLE_NAMES)):
+        return _ROLE_NAMES[int(value)]
     return _enum_name(value)
 
 

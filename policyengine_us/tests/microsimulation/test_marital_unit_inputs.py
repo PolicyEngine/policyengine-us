@@ -774,12 +774,10 @@ def test_only_a_head_input_names_the_filer_of_incomplete_roles(roles):
     assert _separate_return_pairs(tax_units, people) == [["first", "second"]]
 
 
-def test_integer_roles_match_role_names():
-    # Core reads an integer enum input as a position in the enum.
+def test_numeric_roles_match_role_names():
+    # Core reads a numeric enum input as a position in the enum.
     from policyengine_us.tools import marital_units
 
-    roles = system.get_variable("tax_unit_role_input").possible_values
-    assert [role.name for role in roles] == list(marital_units._ROLE_NAMES)
     tax_units = {"one": ["first", "child"], "two": ["second"]}
 
     def pairs(first, child, child_age, second):
@@ -793,6 +791,9 @@ def test_integer_roles_match_role_names():
     # HEAD and an adult DEPENDENT, then no roles entered beside a minor.
     assert pairs(1, 3, 22, 1) == [["first", "second"]]
     assert pairs(0, 0, 10, 0) == [["first", "second"]]
+    assert pairs(1.0, 3.0, 22, True) == [["first", "second"]]
+    roles = system.get_variable("tax_unit_role_input").possible_values
+    assert [role.name for role in roles] == list(marital_units._ROLE_NAMES)
 
 
 def test_a_married_family_skips_a_person_input_as_a_child():
