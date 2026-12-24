@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.ltss_inputs import monthly_age_entered_in_month
 
 
 class PACCWAgeGroup(Enum):
@@ -24,9 +25,10 @@ class pa_ccw_age_group(Variable):
 
     def formula(person, period, parameters):
         year = period.this_year
-        # An entered monthly age comes first, including zero for a newborn. It is
-        # the age the child reaches during the month.
-        has_monthly_age = person("medicaid_ltss_monthly_age_explicit_marker", period)
+        # An age entered for this month comes first, including zero for a newborn.
+        # It is the age the child reaches during the month. An age entered for
+        # another month doesn't count.
+        has_monthly_age = monthly_age_entered_in_month(person, period)
         birth_year = person("birth_year", year)
         birth_month = person("social_security_birth_month", year)
         has_birth_date = (

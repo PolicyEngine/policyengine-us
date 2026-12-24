@@ -199,3 +199,49 @@
     pa_ccw_age_group:
       2025-07: [INFANT, INFANT]
       2025-08: [YOUNG_TODDLER, YOUNG_TODDLER]
+
+- name: A monthly age entered for July only gives way to the July 15 birth date from August.
+  period: 2025
+  input:
+    people:
+      child:
+        age: 1
+        monthly_age:
+          2025-07: 1
+        birth_year: 2024
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+    households:
+      household:
+        members: [child]
+        state_code: PA
+  output:
+    # OCDEL Enrollment & Co-Payment Manual, Section 408.7: a child who turns
+    # one on July 15 is a young toddler from August 1.
+    pa_ccw_age_group:
+      2025-07: [INFANT]
+      2025-08: [YOUNG_TODDLER]
+      2025-09: [YOUNG_TODDLER]
+      2025-12: [YOUNG_TODDLER]
+
+- name: Monthly ages entered for July and August only give way to the yearly age from September.
+  period: 2025
+  input:
+    people:
+      younger:
+        age: 1
+        monthly_age:
+          2025-07: 1
+          2025-08: 1.0833333333333333 # 13 months
+      older:
+        age: 3
+    households:
+      household:
+        members: [younger, older]
+        state_code: PA
+  output:
+    pa_ccw_age_group:
+      2025-07: [INFANT, PRE_SCHOOL]
+      2025-08: [YOUNG_TODDLER, PRE_SCHOOL]
+      2025-09: [YOUNG_TODDLER, PRE_SCHOOL]
+      2025-12: [YOUNG_TODDLER, PRE_SCHOOL]
