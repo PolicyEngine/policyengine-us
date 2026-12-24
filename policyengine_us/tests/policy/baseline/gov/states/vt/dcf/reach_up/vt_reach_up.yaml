@@ -231,3 +231,43 @@
   output:
     # Rule 2242(b) withholds $620 - $611 = $9 only for the first family.
     vt_reach_up: [0, 9]
+
+- name: Compare income before rounding and floor positive sub-dollar grants to zero
+  period: 2026-01
+  input:
+    age: 30
+    state_code: VT
+    immigration_status: CITIZEN
+    is_demographic_tanf_eligible:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+    vt_reach_up_payment_standard:
+      2026-01: 620
+      2026-02: 620
+      2026-03: 620
+      2026-04: 620
+      2026-05: 620.496
+    vt_reach_up_countable_income:
+      2026-01: 609.99
+      2026-02: 619.01
+      2026-03: 619.99
+      2026-04: 620.01
+      2026-05: 620.25
+  output:
+    # Rule 2240 compares income with the full standard, including $620.496.
+    vt_reach_up_eligible:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: false
+      2026-05: true
+    # Rule 2242 floors $10.01, $0.99, $0.01 and $0.246. April exceeds $620.
+    vt_reach_up:
+      2026-01: 10
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026-05: 0

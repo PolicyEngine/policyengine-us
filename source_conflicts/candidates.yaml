@@ -36425,3 +36425,51 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
   note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+- id: us-vt:reach-up-income-standard-rounding
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+  question: Does Vermont round the payment standard before comparing Reach Up income?
+  sources:
+  - kind: regulation
+    citation: Vermont Reach Up Eligibility Rules, Rule 2240(b)(4)-(5), pages 55-56
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/2200-Reach-Up.pdf#page=55
+  - kind: guidance
+    citation: Vermont TANF State Plan 2024-2027, page 23
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/Benefits/VT-TANF-State-Plan-2024-2027.pdf#page=23
+  readings:
+    statute: Rule 2240 compares countable income with the full payment standard.
+    other: The State Plan summary rounds the standard down before the income comparison.
+  example: Income of $620.25 is below $620.496 but exceeds a rounded $620 standard. The rule preserves eligibility with zero payment.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/vt/dcf/reach_up/eligibility/vt_reach_up_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11615
+  state: unreviewed
+- id: us-vt:reach-up-earner-grant-difference
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+  question: Does the statutory difference for participating earners allow Vermont to floor the grant and withhold small payments?
+  sources:
+  - kind: statute
+    citation: 33 V.S.A. section 1103(c)(1)
+    url: https://legislature.vermont.gov/statutes/fullchapter/33/011
+  - kind: regulation
+    citation: Vermont Reach Up Eligibility Rules, Rule 2242, pages 56-57
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/2200-Reach-Up.pdf#page=56
+  readings:
+    statute: A literal difference for a participating earner would retain fractional dollars and small awards.
+    other: Rule 2242 floors the difference and withholds ordinary grants below $10 while preserving eligibility.
+  example: With a $620 standard and $611 countable income including earnings, the difference is $9 and the ordinary payment under the rule is $0.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/vt/dcf/reach_up/vt_reach_up.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11615
+  state: unreviewed
