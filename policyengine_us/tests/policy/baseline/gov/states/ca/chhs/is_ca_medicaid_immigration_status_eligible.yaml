@@ -863,3 +863,44 @@
   output:
     # 366 > 365, so coverage history cannot extend the modeled period.
     is_ca_medicaid_immigration_status_eligible: false
+
+- name: Case 64, day 20 before the April 2022 extension.
+  period: year:2022-03
+  input:
+    state_code: CA
+    age: 30
+    ca_medi_cal_pregnancy_coverage: true
+    immigration_status: UNDOCUMENTED
+    is_pregnant: false
+    count_days_postpartum: 20
+  output:
+    # 20 < 60 and 20 < 365. Only April uses postpartum coverage.
+    is_pregnant_for_medicaid_nfc: true
+    is_ca_medicaid_immigration_status_eligible: false
+
+- name: Case 65, day 20 when the extension starts.
+  period: year:2022-04
+  input:
+    state_code: CA
+    age: 30
+    ca_medi_cal_pregnancy_coverage: true
+    immigration_status: UNDOCUMENTED
+    is_pregnant: false
+    count_days_postpartum: 20
+  output:
+    # 20 < 60 and 20 < 365. Only April uses postpartum coverage.
+    is_pregnant_for_medicaid_nfc: true
+    is_ca_medicaid_immigration_status_eligible: true
+
+- name: Case 66, day 20 in April without qualifying pregnancy coverage.
+  period: year:2022-04
+  input:
+    state_code: CA
+    age: 30
+    immigration_status: UNDOCUMENTED
+    is_pregnant: false
+    count_days_postpartum: 20
+  output:
+    # 20 < 365, but WIC 14005.185 requires qualifying pregnancy coverage.
+    is_pregnant_for_medicaid_nfc: true
+    is_ca_medicaid_immigration_status_eligible: false
