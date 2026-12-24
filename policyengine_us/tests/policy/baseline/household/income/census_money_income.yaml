@@ -484,6 +484,38 @@
     census_money_income: [0, 0, 9_636, 0, 0, 9_636]
     census_family_money_income: [0, 9_636, 0, 9_636]
 
+- name: A parent who qualifies for DC POWER in January only still receives it
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        ssi: 0
+        dc_power_head_or_spouse_eligible: {2026-01: true, 2026-12: false}
+      child: {age: 3, ssi: 0}
+      other_adult: {age: 50, ssi: 0}
+      other_child: {age: 8, ssi: 0}
+    tax_units:
+      parent_tax_unit: {members: [parent, child]}
+      other_tax_unit: {members: [other_adult, other_child]}
+    spm_units:
+      spm_unit:
+        members: [parent, child, other_adult, other_child]
+        tanf: 0
+        dc_gac: 0
+        dc_power: {2026-01: 983}
+    families:
+      parent_family: {members: [parent, child]}
+      other_family: {members: [other_adult, other_child]}
+    households:
+      household:
+        members: [parent, child, other_adult, other_child]
+        state_code: DC
+  output:
+    # One month at the four-person level, $983.
+    census_money_income: [983, 0, 0, 0]
+    census_family_money_income: [983, 0]
+
 - name: Reported payees override the default recipient of each payment
   period: 2026
   input:

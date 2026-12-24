@@ -128,9 +128,8 @@ class census_money_income(Variable):
                         # incapacitated, the model finds both eligible, so
                         # prefer the incapacitated one (§ 4-205.72(b)(2)).
                         # The model does not know who applied.
-                        qualifies = (
-                            add(person, period, ["dc_power_head_or_spouse_eligible"])
-                            > 0
+                        qualifies = any_month(
+                            person, period, ["dc_power_head_or_spouse_eligible"]
                         )
                         incapacitated = qualifies & person(
                             "is_incapable_of_self_care", period
