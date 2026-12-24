@@ -75,3 +75,31 @@ def test_second_highest_quarter_cannot_rise():
         (dollars(5_000), dollars(2_000)),
         (dollars(3_000), dollars(2_000.01)),
     )[0]
+
+
+@pytest.mark.parametrize(
+    "full, left, named, count",
+    [
+        # Each is a real record in which a stored amount above $131,072 is off by
+        # cents or dollars.
+        ((16_761_217.01 + 16_000, 12_001.98), (16_000, 12_001.98), 1, False),
+        ((0.01, 300_000.36, 2_000.78), (0, 20_000.36, 2_000.78), 1, True),
+        ((16_777_219, 10_002), (0, 10_002), 2, False),
+        ((16_777_216, 1, 1_500, 1_500), (0, 0, 1_500, 1_500), 3, True),
+        ((150_000, 0.01), (150_000, 0), 1, True),
+    ],
+)
+def test_large_records_that_storage_rounds_fit(full, left, named, count):
+    assert fits(full, left, named, count)
+
+
+def test_storage_rounding_does_not_excuse_a_real_rise():
+    # The other quarters rise by $1,000, far more than storage can explain.
+    assert not ui_wages_left_fit(
+        dollars(302_001.16),
+        dollars(23_001.14),
+        (dollars(300_000.36),),
+        (dollars(20_000.36),),
+        np.array([2]),
+        np.array([2]),
+    )[0]
