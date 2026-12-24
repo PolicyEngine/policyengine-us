@@ -39,15 +39,15 @@ class md_withheld_income_tax(Variable):
             p_local.frederick_county.tax.income.single.calc(reduced_agi, right=True)
             * reduced_agi
         )
-        # In any year, either Montgomery County's flat rate or its graduated
-        # schedule is zero.
-        is_montgomery = county == "MONTGOMERY_COUNTY_MD"
-        montgomery_withheld = (
-            flat_rate_withheld
-            + p_local.montgomery_county.tax.income.rates.calc(reduced_agi)
+        # Montgomery County's graduated schedule replaces its flat rate once it
+        # has nonzero rates.
+        montgomery_rates = p_local.montgomery_county.tax.income.rates
+        is_graduated_montgomery = (county == "MONTGOMERY_COUNTY_MD") & any(
+            montgomery_rates.rates
         )
+        montgomery_withheld = montgomery_rates.calc(reduced_agi)
         local_withheld = select(
-            [is_anne_arundel, is_frederick, is_montgomery],
+            [is_anne_arundel, is_frederick, is_graduated_montgomery],
             [anne_arundel_withheld, frederick_withheld, montgomery_withheld],
             default=flat_rate_withheld,
         )

@@ -13,8 +13,8 @@ metadata:
     - title: Maryland Department of Legislative Services, Issue Papers for the 2027 Legislative Session
       href: https://dls.maryland.gov/pubs/prod/RecurRpt/Issue_papers_2027_Legislative_Session.pdf#page=185
 # The rates are zero through 2026, while the county's flat rate in
-# gov.local.md.flat_rate applies. That rate drops to zero when these start. The
-# zeros are explicit because a bracket's first value also applies to earlier dates.
+# gov.local.md.flat_rate applies. Once any rate here is nonzero, this schedule
+# replaces the flat rate. The zeros are explicit because a bracket's first value also applies to earlier dates.
 brackets:
   - threshold:
       2021-01-01: 0

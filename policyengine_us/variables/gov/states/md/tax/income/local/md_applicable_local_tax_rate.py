@@ -40,14 +40,16 @@ class md_applicable_local_tax_rate(Variable):
         frederick_rate = tax_unit("md_frederick_county_tax_rate", period)
 
         # Montgomery County moved from a flat rate to marginal rates, so
-        # § 10-704(a)(2)(i) applies its lowest marginal rate from then on. In
-        # any year, either the flat rate or the schedule is zero.
-        is_montgomery = county == "MONTGOMERY_COUNTY_MD"
-        montgomery_rate = flat_rate + p.montgomery_county.tax.income.rates.rates[0]
+        # § 10-704(a)(2)(i) applies its lowest marginal rate once the graduated
+        # schedule has nonzero rates.
+        montgomery_rates = p.montgomery_county.tax.income.rates.rates
+        is_graduated_montgomery = (county == "MONTGOMERY_COUNTY_MD") & any(
+            montgomery_rates
+        )
 
         rate = select(
-            [is_anne_arundel, is_frederick, is_montgomery],
-            [anne_arundel_rate, frederick_rate, montgomery_rate],
+            [is_anne_arundel, is_frederick, is_graduated_montgomery],
+            [anne_arundel_rate, frederick_rate, montgomery_rates[0]],
             default=flat_rate,
         )
         return rate * in_md
