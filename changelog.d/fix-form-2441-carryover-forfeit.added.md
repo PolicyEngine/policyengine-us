@@ -1,0 +1,1 @@
+Add two person-level amounts a caller can supply for employer dependent care benefits: `dependent_care_employer_benefits_forfeited_or_carried_forward` (Form 2441 line 14) and `taxable_dependent_care_benefits_reported` (Form 2441 line 26, in place of the computed amount). Each applies only to the year entered.
