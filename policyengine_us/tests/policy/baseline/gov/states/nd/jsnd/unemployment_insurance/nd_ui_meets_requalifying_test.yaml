@@ -901,7 +901,7 @@
     nd_ui_maximum_benefit_amount: [0, 0, 0, 0, 0, 0]
     nd_ui: [0, 0, 0, 0, 0, 0]
 
-- name: Case 10, wages left at 1.5 x the highest quarter and at the $43 minimum, and a cent below.
+- name: Case 10, wages left at 1.5 x the highest quarter and at $43, and a cent below.
   period: 2026
   input:
     people:
@@ -1175,7 +1175,7 @@
       0, 0, 0]
     nd_ui: [1_935, 1_935, 1_935, 0, 0, 0, 387, 387, 387, 0, 0, 0, 0, 0, 0]
 
-- name: Case 12, a full record short of 1.5 x its highest quarter counts only if it is kept.
+- name: Case 12, a full record short of the 1.5-times test counts only if it is kept.
   period: 2026
   input:
     people:
@@ -3496,7 +3496,7 @@
     nd_ui_maximum_benefit_amount: [9_600, 9_600, 9_600, 1_476, 1_476, 1_476]
     nd_ui: [7_200, 7_200, 7_200, 1_107, 1_107, 1_107]
 
-- name: Case 29, a limit of the model, a claim filed after July 4, 2026 is tested on January 1's maximum.
+- name: Case 29, a limit of the model, January 1's maximum after the July 2026 change.
   period: 2026
   input:
     people:
