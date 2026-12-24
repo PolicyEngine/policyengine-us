@@ -816,3 +816,21 @@
     sd_ssp:
       2025-01: 1_359.55
       2025-07: 1_359.55
+
+- name: Partial-month foster care with income just above the prorated limit.
+  period: 2026-01
+  input:
+    state_code:
+      2026: SD
+    age:
+      2026: 65
+    sd_ssp_care_certified: true
+    sd_ssp_care_setting: ADULT_FOSTER_CARE
+    sd_ssp_approved_care_cost: 100.01
+    sd_ssp_care_partial_month_days: 3
+    ssi_gross_unearned_income:
+      2026: 12_401.28  # $1,033.44 per month.
+    ssi: 0
+  output:
+    # $100.01 x 31 / 3 = $1,033.43666..., less than $1,033.44.
+    sd_ssp_care: 0

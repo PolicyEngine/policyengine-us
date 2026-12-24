@@ -71,8 +71,9 @@ class sd_ssp_care(Variable):
         # ARSD 67:46:04:15 makes a resident whose net income exceeds the monthly
         # care rate ineligible. 67:46:06:01 applies this chapter 67:46:04 test
         # before the 67:46:06:09 partial-month rule, so the covered-days charge
-        # is scaled to a full month.
-        monthly_rate = cost * period.days / days
+        # is scaled to a full month. Multiply both sides by the covered
+        # days so the rate does not introduce a fraction of a cent.
+        scaled_cost = cost * period.days
         # Care uses gross income, including SSI, before state-approved
         # deductions. Federal SSI's $20/$65 exclusions are not applied.
         own_income = (
@@ -99,6 +100,5 @@ class sd_ssp_care(Variable):
             "sd_ssp_care_died_or_transferred", period
         )
         contribution = where(income_not_applied, 0, net_income)
-        return (
-            eligible * at_most(net_income, monthly_rate) * max_(cost - contribution, 0)
-        )
+        within_rate = at_most(net_income * days, scaled_cost)
+        return eligible * within_rate * max_(cost - contribution, 0)
