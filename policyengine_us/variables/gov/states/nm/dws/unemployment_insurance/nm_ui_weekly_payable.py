@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_cents import whole_cents
 
 
 class nm_ui_weekly_payable(Variable):
@@ -19,10 +20,9 @@ class nm_ui_weekly_payable(Variable):
         p = parameters(period).gov.states.nm.dws.unemployment_insurance.partial
         wba = person("nm_ui_weekly_benefit_amount", period)
         earnings = max_(person("nm_ui_gross_weekly_earnings", period), 0)
-        # Earnings are held in single precision, so go back to whole cents before
-        # rounding down.
-        earnings_cents = np.round(earnings.astype(np.float64) * 100)
-        disregard_cents = np.round(p.disregard_rate * wba.astype(np.float64) * 100, 6)
+        # Work in whole cents before rounding down.
+        earnings_cents = whole_cents(earnings)
+        disregard_cents = np.round(p.disregard_rate * whole_cents(wba), 6)
         reduction_cents = max_(earnings_cents - disregard_cents, 0)
         # NMSA § 51-1-4(F) rounds the Subsection (B)(2) benefit down to the
         # next whole dollar.

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_cents import whole_cents
 
 
 class nm_ui_weekly_benefit_amount(Variable):
@@ -17,9 +18,8 @@ class nm_ui_weekly_benefit_amount(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.nm.dws.unemployment_insurance.wba
         high_quarter_wages = person("nm_ui_high_quarter_wages", period)
-        # Wages are held in single precision, so go back to whole cents before
-        # taking a percentage and rounding down.
-        wages_cents = np.round(high_quarter_wages.astype(np.float64) * 100)
+        # Work in whole cents before taking a percentage and rounding down.
+        wages_cents = whole_cents(high_quarter_wages)
         replaced_cents = np.round(wages_cents * p.high_quarter_rate, 6)
         calculated = replaced_cents / (p.weeks_per_quarter * 100)
         # The minimum WBA bars eligibility (nm_ui_monetarily_eligible), so

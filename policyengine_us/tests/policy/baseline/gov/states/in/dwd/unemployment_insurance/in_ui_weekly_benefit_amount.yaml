@@ -64,3 +64,13 @@
     in_ui_base_period_wages: 33_191.49
   output:
     in_ui_weekly_benefit_amount: 300
+
+# Wages are read as their nearest cent. $6,417.0224609375 is $6,223.04 of 2026 wages
+# after the model grew them for a later year. 47% x $6,417.02 / 52 = $57.99998...
+- name: Wages with a fraction of a cent are read as their nearest cent
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_base_period_wages: 6_417.0224609375
+  output:
+    in_ui_weekly_benefit_amount: 57
