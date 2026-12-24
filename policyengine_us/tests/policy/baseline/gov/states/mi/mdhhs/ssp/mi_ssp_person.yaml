@@ -186,3 +186,19 @@
     # ($25,209.59 / 12 - $85) / 2 = $1,007.899583... in countable income.
     # $994 + $157.50 - $1,007.899583... = $143.600416..., truncated to $143.600.
     mi_ssp_person: 143.60
+
+- name: Ineligible spouse deeming uses the couple standard before the individual cap.
+  period: 2026-05
+  input:
+    people:
+      claimant: {age: {2026: 70}, mi_ssp_living_arrangement: DOMICILIARY_CARE}
+      spouse: {age: {2026: 50}, employment_income_before_lsr: {2026: 40620}}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: {2026: MI}}
+  output:
+    # SI 01320.430: (40,620 / 12 - 85) / 2 = 1,650. Min(2,162 - 1,650, 87) = 87.
+    mi_ssp_eligible: [true, false]
+    mi_ssp_person: [87, 0]
+    mi_ssp: 87

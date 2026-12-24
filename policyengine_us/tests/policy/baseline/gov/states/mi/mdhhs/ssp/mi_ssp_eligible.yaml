@@ -235,3 +235,118 @@
     # ($57,338.40 / 12 - $85) / 2 = $2,346.60 = $1,491 + $855.60.
     mi_ssp_eligible: [false, false]
     mi_ssp: 0
+
+- name: A couple with different care levels shares a joint income determination.
+  period: 2026-05
+  input:
+    people:
+      first: {age: {2026: 70}, mi_ssp_living_arrangement: DOMICILIARY_CARE,
+              employment_income_before_lsr: {2026: 43044}}
+      second: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE}
+    marital_units:
+      couple: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: {2026: MI}}
+  output:
+    # SI 02005.030: (43,044 / 12 - 85) / 2 = 1,751 > 1,491 + 87 + 157.50.
+    mi_ssp_eligible: [false, false]
+    mi_ssp_person: [0, 0]
+    mi_ssp: 0
+
+- name: A supported countable income input one float32 step below the cutoff is eligible.
+  period: 2026-05
+  input:
+    age: {2026: 70}
+    state_code: {2026: MI}
+    mi_ssp_living_arrangement: PERSONAL_CARE
+    ssi_countable_income_monthly: 1151.4999
+  output:
+    # SI 02005.001: 1,151.4999 < 994 + 157.50, even in float32.
+    mi_ssp_eligible: true
+
+- name: Mixed care spouses share a standard separately from a personal care single.
+  period: 2026-05
+  input:
+    people:
+      first: {age: {2026: 70}, mi_ssp_living_arrangement: DOMICILIARY_CARE, ssi_countable_income_monthly: 850}
+      second: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE, ssi_countable_income_monthly: 850}
+      single: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE, ssi_countable_income_monthly: 1151.50}
+    marital_units:
+      couple: {members: [first, second]}
+      alone: {members: [single]}
+    tax_units:
+      couple: {members: [first, second]}
+      alone: {members: [single]}
+    households:
+      one: {members: [first, second], state_code: {2026: MI}}
+      two: {members: [single], state_code: {2026: MI}}
+  output:
+    # SI 02005.030 G.1: (1,491 + 87 + 157.50 - 1,700) / 2 = 17.75.
+    # The single reaches 994 + 157.50 exactly.
+    mi_ssp_eligible: [true, true, false]
+    mi_ssp_person: [17.75, 17.75, 0]
+
+- name: December before the first Michigan rate table uses categorical eligibility.
+  period: 2015-12
+  input:
+    state_code: {2015: MI}
+    is_ssi_eligible: true
+    mi_ssp_living_arrangement: PERSONAL_CARE
+    ssi_countable_income_monthly: 890.50
+  output:
+    # Before the 2016 model boundary there is no combined income test.
+    mi_ssp_eligible: true
+
+- name: January at the first Michigan combined cutoff.
+  period: 2016-01
+  input:
+    state_code: {2016: MI}
+    is_ssi_eligible: true
+    mi_ssp_living_arrangement: PERSONAL_CARE
+    ssi_countable_income_monthly: 890.50
+  output:
+    # RFT 248 and 2016 FBR: 733 + 157.50 = 890.50.
+    mi_ssp_eligible: false
+
+- name: A cent either side of the individual care cutoffs.
+  period: 2026-05
+  input:
+    people:
+      d1: {age: {2026: 70}, mi_ssp_living_arrangement: DOMICILIARY_CARE, ssi_countable_income_monthly: 1080.99}
+      d2: {age: {2026: 70}, mi_ssp_living_arrangement: DOMICILIARY_CARE, ssi_countable_income_monthly: 1081.01}
+      p1: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE, ssi_countable_income_monthly: 1151.49}
+      p2: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE, ssi_countable_income_monthly: 1151.51}
+      h1: {age: {2026: 70}, mi_ssp_living_arrangement: HOME_FOR_AGED, ssi_countable_income_monthly: 1173.29}
+      h2: {age: {2026: 70}, mi_ssp_living_arrangement: HOME_FOR_AGED, ssi_countable_income_monthly: 1173.31}
+    marital_units:
+      a: {members: [d1]}
+      b: {members: [d2]}
+      c: {members: [p1]}
+      d: {members: [p2]}
+      e: {members: [h1]}
+      f: {members: [h2]}
+    households:
+      home: {members: [d1, d2, p1, p2, h1, h2], state_code: {2026: MI}}
+  output:
+    # RFT 248: 994 + (87, 157.50, 179.30) = (1,081, 1,151.50, 1,173.30).
+    mi_ssp_eligible: [true, false, true, false, true, false]
+
+- name: Mixed care joint income a cent below, at and a cent above the cutoff.
+  period: 2026-05
+  input:
+    people:
+      a: {age: {2026: 70}, mi_ssp_living_arrangement: DOMICILIARY_CARE, ssi_countable_income_monthly: 867.745}
+      b: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE, ssi_countable_income_monthly: 867.745}
+      c: {age: {2026: 70}, mi_ssp_living_arrangement: DOMICILIARY_CARE, ssi_countable_income_monthly: 867.75}
+      d: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE, ssi_countable_income_monthly: 867.75}
+      e: {age: {2026: 70}, mi_ssp_living_arrangement: DOMICILIARY_CARE, ssi_countable_income_monthly: 867.755}
+      f: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE, ssi_countable_income_monthly: 867.755}
+    marital_units:
+      below: {members: [a, b]}
+      at: {members: [c, d]}
+      above: {members: [e, f]}
+    households:
+      home: {members: [a, b, c, d, e, f], state_code: {2026: MI}}
+  output:
+    # SI 02005.030: (1,491 + 87 + 157.50) / 2 = 867.75 per spouse.
+    mi_ssp_eligible: [true, true, false, false, false, false]

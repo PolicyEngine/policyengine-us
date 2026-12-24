@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mi.mdhhs.ssp._mi_ssp_budget import (
+    care_balance,
+    has_care_cutoff,
+)
 from policyengine_us.variables.gov.states.mi.mdhhs.ssp.mi_ssp_living_arrangement import (
     MISSPLivingArrangement,
 )
@@ -12,6 +16,8 @@ class mi_ssp_person(Variable):
     definition_period = MONTH
     defined_for = "mi_ssp_eligible"
     reference = (
+        "https://secure.ssa.gov/poms.nsf/lnx/0501320430",
+        "https://secure.ssa.gov/poms.nsf/lnx/0502005030",
         "https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/660.pdf#page=1",
         "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/248.pdf#page=2",
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/mi.html",
@@ -34,12 +40,12 @@ class mi_ssp_person(Variable):
     def formula_2016(person, period, parameters):
         payment = mi_ssp_person.formula(person, period, parameters)
         category = person("mi_ssp_payment_category", period)
-        ssa_administered = (
-            (category == MISSPLivingArrangement.DOMICILIARY_CARE)
-            | (category == MISSPLivingArrangement.PERSONAL_CARE)
-            | (category == MISSPLivingArrangement.HOME_FOR_AGED)
-            | (category == MISSPLivingArrangement.INSTITUTION)
-        )
+        care = has_care_cutoff(category)
+        individual = person("mi_ssp_individual_amount", period)
+        couple = 2 * person("mi_ssp_couple_amount", period)
+        balance = care_balance(person, period, individual, couple)
+        payment = where(care, max_(0, balance), payment)
+        ssa_administered = care | (category == MISSPLivingArrangement.INSTITUTION)
 
         federal_amount = person("ssi_amount_if_eligible", period)
         excess_income = max_(0, -person("uncapped_ssi", period))
