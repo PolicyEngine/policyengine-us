@@ -11,6 +11,8 @@ class in_eap_income(Variable):
     reference = (
         # Sections 6 and 6.1 (pages 47-57) and Section 6.2 (pages 57-61).
         "https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2026.pdf#page=47",
+        # Sections 6 and 6.1 (pages 43-52) and Section 6.2 (pages 52-57).
+        "https://www.in.gov/ihcda/files/Indiana%20LIHEAP%20Intake%20and%20Operations%20Program%20Manual%20PY2027%20Final2.pdf#page=43",
     )
 
     def formula(spm_unit, period, parameters):
@@ -27,7 +29,9 @@ class in_eap_income(Variable):
         # Section 6.1 prefers paystub federal taxable gross when supplied; current wages
         # do not identify that paystub field. The manual asks for gross amounts:
         # Schedule C line 5, Schedule F line 9 and the Schedule E rent, partnership and
-        # S corporation, estate and trust, and farm rental lines. The existing
+        # S corporation, estate and trust, and farm rental lines. The PY2027 manual
+        # (page 47) also subtracts contract or hired labor, employee benefits, pension
+        # plans and wages from the Schedule C and F lines. The existing
         # self-employment, farm and rental inputs are net approximations of those
         # amounts: gross inputs and separate business/work-expense adjustments are not
         # modeled. Each source is floored at zero, so a loss in one source cannot

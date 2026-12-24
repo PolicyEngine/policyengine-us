@@ -1,0 +1,21 @@
+Source: https://webserver.rilegislature.gov/Statutes/TITLE44/44-33/44-33-9.htm
+Selected text and table values transcribed from the Rhode Island Legislature's HTML.
+
+R.I. Gen. Laws § 44-33-9. Computation of credit.
+
+(1) Income Range | 1 Person | 2 or More Persons
+less than $6000 | 3% | 3%
+$6001-9000 | 4% | 4%
+$9001-12000 | 5% | 5%
+$12001-15000 | 6% | 5%
+$15001-35000 | 6% | 6%
+
+(2) Indexing excerpts
+“percentage increase in the Consumer Price Index for all Urban Consumers (CPI-U) as published”
+“September 30”
+“compounded annually”
+“rounded up to the nearest five dollar”
+
+Context: The statute sets a $600 cap for 2022 and starts CPI-U indexing of the income ranges and cap in 2023.
+Use the prior calendar year's September index, round up to a $5 increment, and keep each adjusted amount at least
+as high as in the prior tax year.

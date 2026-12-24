@@ -60,3 +60,16 @@
         members: [p1]
   output:
     wic_countable_income: 10_000
+
+- name: WIC countable income includes TANF, which belongs to the whole unit.
+  period: 2026
+  input:
+    people:
+      p1:
+        employment_income: 10_000
+    spm_units:
+      spm_unit:
+        members: [p1]
+        tanf: 3_000
+  output:
+    wic_countable_income: 13_000
