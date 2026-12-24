@@ -443,8 +443,6 @@ def test_gross_test_income_matches_gross_income_at_equal_shares(gross_test_case)
         expected = np.minimum(
             _calculate(simulation, "snap_gross_income", month), actual_income
         )
-        louisiana = np.array([state == "LA" for state, _ in cases])
-        expected[louisiana] = np.trunc(expected[louisiana])
         np.testing.assert_allclose(
             _calculate(simulation, "snap_gross_test_income", month),
             expected,
