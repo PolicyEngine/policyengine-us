@@ -419,3 +419,54 @@
   output:
     # Only $3,600 / 12 rent and the reported $250 count, both below $400.
     ct_ssp_shelter_allowance: [300, 0, 250, 0]
+
+- name: Only the spouses share joint rent when individual shares are unknown
+  period: 2026-01
+  input:
+    people:
+      a: {age: 70, rent: 3600}
+      b: {age: 68, ct_ssp_joint_shelter_obligation: true}
+      roommate: {age: 40}
+      c: {age: 70, rent: 3600}
+      d: {age: 68}
+      renter: {age: 40, rent: 1200}
+    marital_units:
+      couple: {members: [a, b]}
+      other: {members: [c, d]}
+      single: {members: [roommate]}
+      tenant: {members: [renter]}
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      single: {members: [roommate]}
+      tenant: {members: [renter]}
+    households:
+      first: {members: [a, b, roommate], state_code: CT}
+      second: {members: [c, d, renter], state_code: CT}
+  output:
+    # DSS P-4520.05: $3,600 / 12 / 2 = $150 each for the joint obligation.
+    # Known shares stay separate: min($300, $200), $0 and $1,200 / 12.
+    ct_ssp_shelter_allowance: [150, 150, 0, 200, 0, 100]
+
+- name: Joint costs are split before the spouse cap and exclude the roommate
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a:
+        age: {"2026": 70}
+        rent: {"2026": 2400}
+        ct_ssp_joint_shelter_obligation: {2026-01: true, 2026-02: true, 2026-03: true}
+        ct_ssp_monthly_mortgage_obligation: {2026-01: 199.98, 2026-02: 200, 2026-03: 200.02}
+      b: {age: {"2026": 68}}
+      roommate: {age: {"2026": 40}, rent: {"2026": 1200}}
+    marital_units: {m: {members: [a, b]}, r: {members: [roommate]}}
+    spm_units: {s: {members: [a, b, roommate]}}
+    households: {h: {members: [a, b, roommate], state_code: {"2026": CT}}}
+  output:
+    # ($200 rent + mortgage) / 2 = $199.99, $200, $200.01 before the $200 cap.
+    # The roommate keeps $1,200 / 12 = $100 throughout.
+    ct_ssp_shelter_allowance:
+      2026-01: [199.99, 199.99, 100]
+      2026-02: [200, 200, 100]
+      2026-03: [200, 200, 100]

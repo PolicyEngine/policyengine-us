@@ -66,15 +66,18 @@ class ct_ssp_shelter_allowance(Variable):
         shelter_cost = rent + mortgage_share
 
         max_allowance = p.shelter_allowance[arrangement]
-        household = person.household
-        spouses_living_by_themselves = (
+        # DSS P-4520.05 divides the couple's costs equally when alone
+        # or when sharing a home without determined individual shares.
+        joint = person("ct_ssp_joint_shelter_obligation", period)
+        split_costs = (
             cohabiting_spouse
-            & (household.nb_persons() == 2)
-            & household.all(max_allowance > 0)
+            & (max_allowance > 0)
+            & (max_allowance[spouse_row] > 0)
+            & ((person.household.nb_persons() == 2) | joint | joint[spouse_row])
         )
         shelter_cost = where(
-            spouses_living_by_themselves,
-            household.sum(shelter_cost) / 2,
+            split_costs,
+            (shelter_cost + shelter_cost[spouse_row]) / 2,
             shelter_cost,
         )
         max_allowance = where(
