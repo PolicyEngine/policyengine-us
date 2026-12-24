@@ -52,6 +52,7 @@
     bank_account_assets: 50_000
     takes_up_part_d_lis_if_eligible: false
   output:
+    # The June payment is the only one in 2025, so July eligibility adds nothing.
     # June is month 6 and current resources exceed $16,590 + $1,500 = $18,090.
     # The 2026 payment is 0 x $1,254 = $0.
     part_d_lis_deemed_in_second_half:
@@ -82,7 +83,8 @@
     takes_up_part_d_lis_if_eligible: false
   output:
     # $185 / 12 is about $15.42 per allocated month, with no known payment
-    # date. 42 CFR 423.773(c)(2)(ii) requires deeming between July and
+    # date. MSP eligibility doesn't date it: the person is under 65 with no
+    # income. 42 CFR 423.773(c)(2)(ii) requires deeming between July and
     # December for carryover. $50,000 > $16,590 + $1,500 = $18,090, so the
     # 2026 award is 0 x $1,254 = $0 (Trustees Table IV.B9).
     part_d_lis_deemed_in_second_half:
@@ -184,3 +186,1152 @@
     part_d_lis_automatic_enrollment: true
     part_d_lis_deemed_in_second_half: false
     part_d_lis: 1_254
+
+- name: July MSP eligibility carries into the next year when no msp payment is reported.
+  period: 2026
+  input:
+    state_code: TX
+    medicare_enrolled: {2025: true, 2026: true}
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: {2025: false, 2026: false}
+    ssi: {2025: 0, 2026: 0}
+    # A yearly flag repeats a supplied month's value in the months after it,
+    # so August is set too. Only July is true.
+    msp_eligible: {2025: false, 2025-07: true, 2025-08: false, 2026: false}
+    bank_account_assets: 50_000
+    takes_up_part_d_lis_if_eligible: {2025: true, 2026: false}
+  output:
+    # July is month 7, so 42 CFR 423.773(c)(2)(ii) carries deeming to the
+    # next December. A deemed person needs no application, so the false 2026
+    # take-up flag changes nothing. $50,000 > $16,590 + $1,500 = $18,090
+    # rules out the ordinary 2026 tests. 1 x $1,254 (Trustees Table IV.B9).
+    part_d_lis_deemed_in_second_half: {2025: true}
+    part_d_lis_eligible: true
+    part_d_lis: 1_254
+
+- name: MSP eligibility counts from July through December only.
+  period: 2025
+  input:
+    # Each person is eligible in one month. The month after it is set to false,
+    # because a yearly flag repeats a supplied month's value in later months.
+    people:
+      june:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-06: true, 2025-07: false}
+      july:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: true, 2025-08: false}
+      december:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-12: true}
+    households:
+      june: {members: [june], state_code: TX}
+      july: {members: [july], state_code: TX}
+      december: {members: [december], state_code: TX}
+  output:
+    # Under 42 CFR 423.773(c)(2), month 6 falls in (i), January 1 to June 30,
+    # which ends with the year. Months 7 and 12 fall in (ii), which carries.
+    part_d_lis_deemed_in_second_half: [false, true, true]
+
+- name: MSP eligibility needs take-up and Medicare enrollment to carry over.
+  period: 2025
+  input:
+    people:
+      takes_up:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: true
+        takes_up_part_d_lis_if_eligible: true
+      does_not_take_up:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: true
+        takes_up_part_d_lis_if_eligible: false
+      not_in_medicare:
+        medicare_enrolled: false
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: true
+        takes_up_part_d_lis_if_eligible: true
+    households:
+      takes_up: {members: [takes_up], state_code: TX}
+      does_not_take_up: {members: [does_not_take_up], state_code: TX}
+      not_in_medicare: {members: [not_in_medicare], state_code: TX}
+  output:
+    # The proxy deems 1 of the 3. The second person gets no 2025 subsidy
+    # through the proxy, so there is no deeming to carry. The third is not a
+    # Part D eligible individual (42 CFR 423.773(a)).
+    part_d_lis_deemed_in_second_half: [true, false, false]
+
+- name: Eligibility dates a yearly msp total, and an msp of zero reads as not entered.
+  period: 2025
+  input:
+    people:
+      zero_payment:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: true, 2025-07: true}
+        msp: 0
+        takes_up_part_d_lis_if_eligible: true
+      eligible_all_year:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: true, 2025-07: true}
+        msp: 2_220
+        takes_up_part_d_lis_if_eligible: false
+      eligible_through_june:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: true, 2025-07: false}
+        msp: 2_220
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      zero_payment: {members: [zero_payment], state_code: TX}
+      eligible_all_year: {members: [eligible_all_year], state_code: TX}
+      eligible_through_june: {members: [eligible_through_june], state_code: TX}
+  output:
+    # Core stores a zero for a person whose msp is left blank, so the first
+    # person counts through eligibility. $2,220 / 12 = $185 a month confirms
+    # participation in 2025 without its dates. The second person is also
+    # eligible in months 7 to 12, which 42 CFR 423.773(c)(2)(ii) carries. The
+    # third is eligible in months 1 to 6 only, which (c)(2)(i) ends with the
+    # year. Participants need no application, so the take-up flag isn't used.
+    part_d_lis_deemed_in_second_half: [true, true, false]
+
+- name: One household's msp payment doesn't change another household's carryover.
+  period: 2025
+  input:
+    people:
+      pays_in_march:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: true, 2025-07: true}
+        msp: {2025-03: 185}
+        takes_up_part_d_lis_if_eligible: true
+      pays_in_september:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: true, 2025-07: true}
+        msp: {2025-09: 185}
+        takes_up_part_d_lis_if_eligible: true
+      reports_nothing:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: true, 2025-07: true}
+        takes_up_part_d_lis_if_eligible: true
+      reports_nothing_and_is_not_eligible:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        takes_up_part_d_lis_if_eligible: true
+    households:
+      march: {members: [pays_in_march], state_code: TX}
+      september: {members: [pays_in_september], state_code: TX}
+      nothing: {members: [reports_nothing], state_code: TX}
+      not_eligible: {members: [reports_nothing_and_is_not_eligible], state_code: TX}
+  output:
+    # Month 3 is in 42 CFR 423.773(c)(2)(i), which ends with the year, and
+    # month 9 is in (ii), which carries. The third person has no payment, so
+    # eligibility in months 7 to 12 carries whatever the first two report.
+    part_d_lis_deemed_in_second_half: [false, true, true, false]
+
+- name: Another household's dated msp payments don't move a yearly total.
+  period: 2025
+  input:
+    people:
+      yearly_total_and_eligible_in_july:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: true, 2025-08: false}
+        msp: 185
+        takes_up_part_d_lis_if_eligible: false
+      pays_july_to_december:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp:
+          2025: 1_110
+          2025-07: 185
+          2025-08: 185
+          2025-09: 185
+          2025-10: 185
+          2025-11: 185
+          2025-12: 185
+        takes_up_part_d_lis_if_eligible: false
+      yearly_total_and_eligible_in_june:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-06: true, 2025-07: false}
+        msp: 185
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      first: {members: [yearly_total_and_eligible_in_july], state_code: TX}
+      second: {members: [pays_july_to_december], state_code: TX}
+      third: {members: [yearly_total_and_eligible_in_june], state_code: TX}
+  output:
+    # The second person's payments are dated in months 7 to 12, so Core splits
+    # the other two people's $185 over months 1 to 6. The first person's $185
+    # still confirms participation in 2025, and month 7 is their only eligible
+    # month, so 42 CFR 423.773(c)(2)(ii) carries it. The third person's only
+    # eligible month is 6, which (c)(2)(i) ends with the year.
+    part_d_lis_deemed_in_second_half: [true, true, false]
+
+- name: Dated msp payments that add up to the yearly total leave nothing undated.
+  period: 2026
+  input:
+    # Listed under people so that Core stores the dated months before it splits
+    # the total.
+    people:
+      pays_january_to_march:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: true
+        msp: {2026: 608.70, 2026-01: 202.90, 2026-02: 202.90, 2026-03: 202.90}
+        takes_up_part_d_lis_if_eligible: true
+    households:
+      household: {members: [pays_january_to_march], state_code: TX}
+  output:
+    # 3 x $202.90 = $608.70, so every payment is dated January to March, which
+    # 42 CFR 423.773(c)(2)(i) ends with the year. Stored amounts are rounded,
+    # which leaves about $0.00003 for the other nine months.
+    part_d_lis_deemed_in_second_half: false
+
+- name: One cent of a yearly msp total without a date confirms participation.
+  period: 2025
+  input:
+    people:
+      one_cent_undated:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-01: true, 2025-02: true, 2025-03: true, 2025-07: true}
+        msp: {2025: 555.01, 2025-01: 185, 2025-02: 185, 2025-03: 185}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      first: {members: [one_cent_undated], state_code: TX}
+  output:
+    # $555.01 - 3 x $185 = $0.01, which Core splits over nine months. Month 7 is
+    # eligible, so 42 CFR 423.773(c)(2)(ii) carries it.
+    part_d_lis_deemed_in_second_half: true
+
+- name: The same cent counts when another household's dated payment leaves eight months.
+  period: 2025
+  input:
+    people:
+      one_cent_undated:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-01: true, 2025-02: true, 2025-03: true, 2025-07: true}
+        msp: {2025: 555.01, 2025-01: 185, 2025-02: 185, 2025-03: 185}
+        takes_up_part_d_lis_if_eligible: false
+      pays_in_april:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp: {2025-04: 185}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      first: {members: [one_cent_undated], state_code: TX}
+      second: {members: [pays_in_april], state_code: TX}
+  output:
+    # Before policyengine-core 3.49.44, Core splits the cent over the eight months
+    # that nobody dated, and the stored shares add up to $0.0099999998. The
+    # second person's only payment is in month 4, which 42 CFR
+    # 423.773(c)(2)(i) ends with the year.
+    part_d_lis_deemed_in_second_half: [true, false]
+
+- name: Another household's yearly msp total doesn't move a dated payment into later months.
+  period: 2025
+  input:
+    people:
+      yearly_total:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-06: true, 2025-07: false}
+        msp: 2_220
+        takes_up_part_d_lis_if_eligible: false
+      pays_in_april:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp: {2025-04: 185}
+        takes_up_part_d_lis_if_eligible: true
+      pays_in_april_and_july:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp: {2025-04: 185, 2025-07: 185}
+        takes_up_part_d_lis_if_eligible: true
+    households:
+      first: {members: [yearly_total], state_code: TX}
+      second: {members: [pays_in_april], state_code: TX}
+      third: {members: [pays_in_april_and_july], state_code: TX}
+  output:
+    # The first person's only eligible month is 6. The second paid in month 4
+    # only, which 42 CFR 423.773(c)(2)(i) ends with the year. The third also
+    # paid in month 7, which 42 CFR 423.773(c)(2)(ii) carries. That July entry
+    # makes policyengine-core store $0 for the second person from month 7. The
+    # next case leaves it out.
+    part_d_lis_deemed_in_second_half: [false, false, true]
+
+- name: A dated payment stays in its month when nobody pays in the second half.
+  period: 2025
+  input:
+    people:
+      yearly_total:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-06: true, 2025-07: false}
+        msp: 2_220
+        takes_up_part_d_lis_if_eligible: false
+      pays_in_april:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp: {2025-04: 185}
+        takes_up_part_d_lis_if_eligible: true
+    households:
+      first: {members: [yearly_total], state_code: TX}
+      second: {members: [pays_in_april], state_code: TX}
+  output:
+    # From policyengine-core 3.49.44, a yearly total beside a dated payment
+    # stores the $185 for April in May to December too. Nobody entered a
+    # payment for those months, so 42 CFR 423.773(c)(2)(i) ends both people's
+    # Extra Help with the year.
+    part_d_lis_deemed_in_second_half: [false, false]
+
+- name: A payment dated July 1 counts for July beside another household's yearly total.
+  period: 2025
+  input:
+    people:
+      yearly_total:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-06: true, 2025-07: false}
+        msp: 2_220
+        takes_up_part_d_lis_if_eligible: false
+      pays_on_july_1:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp: {"2025-07-01": 185}
+        takes_up_part_d_lis_if_eligible: true
+    households:
+      first: {members: [yearly_total], state_code: TX}
+      second: {members: [pays_on_july_1], state_code: TX}
+  output:
+    # The first day of a month stands for the whole month in a monthly input,
+    # so this is the same entry as 2025-07. 42 CFR 423.773(c)(2)(ii) carries it.
+    part_d_lis_deemed_in_second_half: [false, true]
+
+- name: A yearly MSP total carries Extra Help into the next year for a person eligible all year.
+  period: 2026
+  input:
+    state_code: TX
+    medicare_enrolled: {2025: true, 2026: true}
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: {2025: false, 2026: false}
+    ssi: {2025: 0, 2026: 0}
+    msp_eligible: {2025: true, 2026: false}
+    msp: {2025: 2_220, 2026: 0}
+    bank_account_assets: 50_000
+    takes_up_part_d_lis_if_eligible: {2025: false, 2026: false}
+  output:
+    # $2,220 confirms participation in 2025, and eligibility in months 7 to 12
+    # dates it, so 42 CFR 423.773(c)(2)(ii) carries deeming through December
+    # 2026. $50,000 > $16,590 + $1,500 = $18,090 rules out the ordinary 2026
+    # tests. 1 x $1,254 (Trustees Table IV.B9).
+    part_d_lis_deemed_in_second_half: {2025: true}
+    part_d_lis: 1_254
+
+- name: Supplied July 2012 MSP eligibility carries into 2013.
+  period: 2013
+  input:
+    state_code: {2012: TX, 2013: TX}
+    medicare_enrolled: {2012: true, 2013: true}
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: {2012: false, 2013: false}
+    ssi: {2012: 0, 2013: 0}
+    msp_eligible: {2012-07: true, 2013: false}
+    part_d_lis_income_eligible: false
+    part_d_lis_resource_eligible: false
+    takes_up_part_d_lis_if_eligible: {2012: true, 2013: false}
+  output:
+    # The savings program tests aren't modeled this early, so eligibility comes
+    # from the input. July 2012 deeming lasts through December 2013 (42 CFR
+    # 423.773(c)(2)(ii)). $2,023 x 12/12 = $2,023 (2023 Medicare Trustees,
+    # Table IV.B9, PDF p. 158).
+    part_d_lis_deemed_in_second_half: {2012: true}
+    part_d_lis: 2_023
+
+- name: A payment entered for July as 31 days carries into the next year.
+  period: 2026
+  input:
+    people:
+      one_entry:
+        age: {2025: 72, 2026: 73}
+        medicare_enrolled: {2025: true, 2026: true}
+        medicare_part_d_enrolled: true
+        medicaid_enrolled: {2025: false, 2026: false}
+        ssi: {2025: 0, 2026: 0}
+        msp_eligible: {2025: false, 2026: false}
+        msp: {"day:2025-07-01:31": 185}
+        bank_account_assets: 50_000
+        takes_up_part_d_lis_if_eligible: {2025: false, 2026: false}
+    households:
+      household_1: {members: [one_entry], state_code: {2025: TX, 2026: TX}}
+  output:
+    # 2025-07-01 plus 31 days is all of July, so this is July's $185.
+    # 42 CFR 423.773(c)(2)(ii) carries it through December 2026. $50,000 >
+    # $16,590 + $1,500 = $18,090 rules out the ordinary 2026 tests, so the
+    # amount is 1 x $1,254 (Trustees Table IV.B9).
+    part_d_lis_deemed_in_second_half: {2025: [true]}
+    part_d_lis: [1_254]
+
+- name: A payment entered for July as 31 days carries into the next year beside a yearly total.
+  period: 2026
+  input:
+    people:
+      yearly_total:
+        age: {2025: 72, 2026: 73}
+        medicare_enrolled: {2025: true, 2026: true}
+        medicare_part_d_enrolled: true
+        medicaid_enrolled: {2025: false, 2026: false}
+        ssi: {2025: 0, 2026: 0}
+        msp_eligible: {2025: false, 2026: false}
+        msp: {2025: 2_220}
+        bank_account_assets: 50_000
+        takes_up_part_d_lis_if_eligible: {2025: false, 2026: false}
+      one_entry:
+        age: {2025: 72, 2026: 73}
+        medicare_enrolled: {2025: true, 2026: true}
+        medicare_part_d_enrolled: true
+        medicaid_enrolled: {2025: false, 2026: false}
+        ssi: {2025: 0, 2026: 0}
+        msp_eligible: {2025: false, 2026: false}
+        msp: {"day:2025-07-01:31": 185}
+        bank_account_assets: 50_000
+        takes_up_part_d_lis_if_eligible: {2025: false, 2026: false}
+    households:
+      household_1: {members: [yearly_total], state_code: {2025: TX, 2026: TX}}
+      household_2: {members: [one_entry], state_code: {2025: TX, 2026: TX}}
+  output:
+    # 2025-07-01 plus 31 days is all of July, so this is July's $185.
+    # 42 CFR 423.773(c)(2)(ii) carries it through December 2026. $50,000 >
+    # $16,590 + $1,500 = $18,090 rules out the ordinary 2026 tests, so the
+    # amount is 1 x $1,254 (Trustees Table IV.B9).
+    # The yearly total has no months, and
+    # that person isn't eligible in any, so nothing carries: 0 x $1,254.
+    part_d_lis_deemed_in_second_half: {2025: [false, true]}
+    part_d_lis: [0, 1_254]
+
+- name: A payment entered for July to September as one amount carries into the next year.
+  period: 2026
+  input:
+    people:
+      one_entry:
+        age: {2025: 72, 2026: 73}
+        medicare_enrolled: {2025: true, 2026: true}
+        medicare_part_d_enrolled: true
+        medicaid_enrolled: {2025: false, 2026: false}
+        ssi: {2025: 0, 2026: 0}
+        msp_eligible: {2025: false, 2026: false}
+        msp: {"month:2025-07:3": 555}
+        bank_account_assets: 50_000
+        takes_up_part_d_lis_if_eligible: {2025: false, 2026: false}
+    households:
+      household_1: {members: [one_entry], state_code: {2025: TX, 2026: TX}}
+  output:
+    # Months 7 to 9 all fall from July to December, however $555 is split.
+    # 42 CFR 423.773(c)(2)(ii) carries it through December 2026. $50,000 >
+    # $16,590 + $1,500 = $18,090 rules out the ordinary 2026 tests, so the
+    # amount is 1 x $1,254 (Trustees Table IV.B9).
+    part_d_lis_deemed_in_second_half: {2025: [true]}
+    part_d_lis: [1_254]
+
+- name: A payment entered for July to September as one amount carries into the next year beside a yearly total.
+  period: 2026
+  input:
+    people:
+      yearly_total:
+        age: {2025: 72, 2026: 73}
+        medicare_enrolled: {2025: true, 2026: true}
+        medicare_part_d_enrolled: true
+        medicaid_enrolled: {2025: false, 2026: false}
+        ssi: {2025: 0, 2026: 0}
+        msp_eligible: {2025: false, 2026: false}
+        msp: {2025: 2_220}
+        bank_account_assets: 50_000
+        takes_up_part_d_lis_if_eligible: {2025: false, 2026: false}
+      one_entry:
+        age: {2025: 72, 2026: 73}
+        medicare_enrolled: {2025: true, 2026: true}
+        medicare_part_d_enrolled: true
+        medicaid_enrolled: {2025: false, 2026: false}
+        ssi: {2025: 0, 2026: 0}
+        msp_eligible: {2025: false, 2026: false}
+        msp: {"month:2025-07:3": 555}
+        bank_account_assets: 50_000
+        takes_up_part_d_lis_if_eligible: {2025: false, 2026: false}
+    households:
+      household_1: {members: [yearly_total], state_code: {2025: TX, 2026: TX}}
+      household_2: {members: [one_entry], state_code: {2025: TX, 2026: TX}}
+  output:
+    # Months 7 to 9 all fall from July to December, however $555 is split.
+    # 42 CFR 423.773(c)(2)(ii) carries it through December 2026. $50,000 >
+    # $16,590 + $1,500 = $18,090 rules out the ordinary 2026 tests, so the
+    # amount is 1 x $1,254 (Trustees Table IV.B9).
+    # The yearly total has no months, and
+    # that person isn't eligible in any, so nothing carries: 0 x $1,254.
+    part_d_lis_deemed_in_second_half: {2025: [false, true]}
+    part_d_lis: [0, 1_254]
+
+- name: A payment for July and August entered as 62 days counts for each of its months.
+  period: 2025
+  input:
+    people:
+      one_entry:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"day:2025-07-01:62": 370}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [one_entry], state_code: TX}
+  output:
+    # The entry names 62 days, and July is one of them, so 42 CFR
+    # 423.773(c)(2)(ii) carries it.
+    part_d_lis_automatic_enrollment: [true]
+    part_d_lis_deemed_in_second_half: [true]
+
+- name: A payment for July and August entered as 62 days counts for each of its months beside a yearly total.
+  period: 2025
+  input:
+    people:
+      yearly_total:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: 2_220
+        takes_up_part_d_lis_if_eligible: false
+      one_entry:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"day:2025-07-01:62": 370}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [yearly_total], state_code: TX}
+      household_2: {members: [one_entry], state_code: TX}
+  output:
+    # The entry names 62 days, and July is one of them, so 42 CFR
+    # 423.773(c)(2)(ii) carries it.
+    # The yearly total names no month.
+    part_d_lis_automatic_enrollment: [true, true]
+    part_d_lis_deemed_in_second_half: [false, true]
+
+- name: A payment for June and July entered as one amount counts for each of its months.
+  period: 2025
+  input:
+    people:
+      one_entry:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"month:2025-06:2": 370}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [one_entry], state_code: TX}
+  output:
+    # The entry names two months, and July is one of them, so 42 CFR
+    # 423.773(c)(2)(ii) carries it.
+    part_d_lis_automatic_enrollment: [true]
+    part_d_lis_deemed_in_second_half: [true]
+
+- name: A payment for June and July entered as one amount counts for each of its months beside a yearly total.
+  period: 2025
+  input:
+    people:
+      yearly_total:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: 2_220
+        takes_up_part_d_lis_if_eligible: false
+      one_entry:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"month:2025-06:2": 370}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [yearly_total], state_code: TX}
+      household_2: {members: [one_entry], state_code: TX}
+  output:
+    # The entry names two months, and July is one of them, so 42 CFR
+    # 423.773(c)(2)(ii) carries it.
+    # The yearly total names no month.
+    part_d_lis_automatic_enrollment: [true, true]
+    part_d_lis_deemed_in_second_half: [false, true]
+
+- name: A payment for July to December entered as one amount counts for each of its months.
+  period: 2025
+  input:
+    people:
+      one_entry:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"month:2025-07:6": 1_110}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [one_entry], state_code: TX}
+  output:
+    # The entry names six months, and July is one of them, so 42 CFR
+    # 423.773(c)(2)(ii) carries it.
+    part_d_lis_automatic_enrollment: [true]
+    part_d_lis_deemed_in_second_half: [true]
+
+- name: A payment for July to December entered as one amount counts for each of its months beside a yearly total.
+  period: 2025
+  input:
+    people:
+      yearly_total:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: 2_220
+        takes_up_part_d_lis_if_eligible: false
+      one_entry:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"month:2025-07:6": 1_110}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [yearly_total], state_code: TX}
+      household_2: {members: [one_entry], state_code: TX}
+  output:
+    # The entry names six months, and July is one of them, so 42 CFR
+    # 423.773(c)(2)(ii) carries it.
+    # The yearly total names no month.
+    part_d_lis_automatic_enrollment: [true, true]
+    part_d_lis_deemed_in_second_half: [false, true]
+
+- name: A payment for the first eleven months entered as one amount counts for each of its months.
+  period: 2025
+  input:
+    people:
+      one_entry:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"month:2025-01:11": 2_035}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [one_entry], state_code: TX}
+  output:
+    # The entry names eleven months, and July is one of them, so 42 CFR
+    # 423.773(c)(2)(ii) carries it.
+    part_d_lis_automatic_enrollment: [true]
+    part_d_lis_deemed_in_second_half: [true]
+
+- name: A payment for the first eleven months entered as one amount counts for each of its months beside a yearly total.
+  period: 2025
+  input:
+    people:
+      yearly_total:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: 2_220
+        takes_up_part_d_lis_if_eligible: false
+      one_entry:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"month:2025-01:11": 2_035}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [yearly_total], state_code: TX}
+      household_2: {members: [one_entry], state_code: TX}
+  output:
+    # The entry names eleven months, and July is one of them, so 42 CFR
+    # 423.773(c)(2)(ii) carries it.
+    # The yearly total names no month.
+    part_d_lis_automatic_enrollment: [true, true]
+    part_d_lis_deemed_in_second_half: [false, true]
+
+- name: A payment for April to June entered as one amount ends with the year.
+  period: 2025
+  input:
+    people:
+      one_entry:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"month:2025-04:3": 555}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [one_entry], state_code: TX}
+  output:
+    # Months 4 to 6 fall under 42 CFR 423.773(c)(2)(i), January 1 to June 30.
+    # The payment still counts in 2025.
+    part_d_lis_automatic_enrollment: [true]
+    part_d_lis_deemed_in_second_half: [false]
+
+- name: A payment for April to June entered as one amount ends with the year beside a yearly total.
+  period: 2025
+  input:
+    people:
+      yearly_total:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: 2_220
+        takes_up_part_d_lis_if_eligible: false
+      one_entry:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"month:2025-04:3": 555}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [yearly_total], state_code: TX}
+      household_2: {members: [one_entry], state_code: TX}
+  output:
+    # Months 4 to 6 fall under 42 CFR 423.773(c)(2)(i), January 1 to June 30.
+    # The payment still counts in 2025.
+    part_d_lis_automatic_enrollment: [true, true]
+    part_d_lis_deemed_in_second_half: [false, false]
+
+- name: A payment for June entered as 30 days ends with the year.
+  period: 2025
+  input:
+    people:
+      one_entry:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"day:2025-06-01:30": 185}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [one_entry], state_code: TX}
+  output:
+    # Month 6 falls under 42 CFR 423.773(c)(2)(i), January 1 to June 30.
+    # The payment still counts in 2025.
+    part_d_lis_automatic_enrollment: [true]
+    part_d_lis_deemed_in_second_half: [false]
+
+- name: A payment for June entered as 30 days ends with the year beside a yearly total.
+  period: 2025
+  input:
+    people:
+      yearly_total:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: 2_220
+        takes_up_part_d_lis_if_eligible: false
+      one_entry:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"day:2025-06-01:30": 185}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [yearly_total], state_code: TX}
+      household_2: {members: [one_entry], state_code: TX}
+  output:
+    # Month 6 falls under 42 CFR 423.773(c)(2)(i), January 1 to June 30.
+    # The payment still counts in 2025.
+    part_d_lis_automatic_enrollment: [true, true]
+    part_d_lis_deemed_in_second_half: [false, false]
+
+- name: A payment for June 1 ends with the year.
+  period: 2025
+  input:
+    people:
+      one_entry:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"2025-06-01": 185}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [one_entry], state_code: TX}
+  output:
+    # Month 6 falls under 42 CFR 423.773(c)(2)(i), January 1 to June 30.
+    # The payment still counts in 2025.
+    part_d_lis_automatic_enrollment: [true]
+    part_d_lis_deemed_in_second_half: [false]
+
+- name: A payment for June 1 ends with the year beside a yearly total.
+  period: 2025
+  input:
+    people:
+      yearly_total:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: 2_220
+        takes_up_part_d_lis_if_eligible: false
+      one_entry:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"2025-06-01": 185}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [yearly_total], state_code: TX}
+      household_2: {members: [one_entry], state_code: TX}
+  output:
+    # Month 6 falls under 42 CFR 423.773(c)(2)(i), January 1 to June 30.
+    # The payment still counts in 2025.
+    part_d_lis_automatic_enrollment: [true, true]
+    part_d_lis_deemed_in_second_half: [false, false]
+
+- name: All spellings of one month count for each person who used one.
+  period: 2025
+  input:
+    people:
+      month:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {2025-07: 185}
+        takes_up_part_d_lis_if_eligible: false
+      first_day:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"2025-07-01": 185}
+        takes_up_part_d_lis_if_eligible: false
+      first_day_without_zeros:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"2025-7-1": 185}
+        takes_up_part_d_lis_if_eligible: false
+      one_day:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"day:2025-07-01:1": 185}
+        takes_up_part_d_lis_if_eligible: false
+      one_month:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"month:2025-07:1": 185}
+        takes_up_part_d_lis_if_eligible: false
+      all_days:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"day:2025-07-01:31": 185}
+        takes_up_part_d_lis_if_eligible: false
+      all_days_and_august:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"day:2025-07-01:62": 370}
+        takes_up_part_d_lis_if_eligible: false
+      run:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"month:2025-07:3": 555}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [month], state_code: TX}
+      household_2: {members: [first_day], state_code: TX}
+      household_3: {members: [first_day_without_zeros], state_code: TX}
+      household_4: {members: [one_day], state_code: TX}
+      household_5: {members: [one_month], state_code: TX}
+      household_6: {members: [all_days], state_code: TX}
+      household_7: {members: [all_days_and_august], state_code: TX}
+      household_8: {members: [run], state_code: TX}
+  output:
+    # Each person entered July, month 7 (42 CFR 423.773(c)(2)(ii)). The first
+    # seven write it in different ways. Before policyengine-core 3.49.44, one
+    # person's July would erase another's that is spelled differently.
+    part_d_lis_deemed_in_second_half: [true, true, true, true, true, true, true, true]
+
+- name: June and July as days keep July when another household enters July as a month.
+  period: 2025
+  input:
+    people:
+      sixty_one_days:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"day:2025-06-01:61": 370}
+        takes_up_part_d_lis_if_eligible: false
+      july:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {2025-07: 185}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [sixty_one_days], state_code: TX}
+      household_2: {members: [july], state_code: TX}
+  output:
+    # 30 + 31 = 61 days are June and July, $185 each. Month 7 carries both
+    # people (42 CFR 423.773(c)(2)(ii)).
+    part_d_lis_deemed_in_second_half: [true, true]
+
+- name: A December payment beside a yearly total carries over.
+  period: 2025
+  input:
+    people:
+      yearly_total:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: 2_220
+        takes_up_part_d_lis_if_eligible: false
+      december:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"2025-12-01": 185}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [yearly_total], state_code: TX}
+      household_2: {members: [december], state_code: TX}
+  output:
+    # Month 12 is in 42 CFR 423.773(c)(2)(ii). The yearly total names no month.
+    part_d_lis_deemed_in_second_half: [false, true]
+
+- name: Twelve months entered as one amount are a yearly total.
+  period: 2025
+  input:
+    people:
+      twelve_months:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"month:2025-01:12": 2_220}
+        takes_up_part_d_lis_if_eligible: false
+      all_days:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {"day:2025-01-01:365": 2_220}
+        takes_up_part_d_lis_if_eligible: false
+      days_and_eligible_in_july:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: true, 2025-08: false}
+        msp: {"day:2025-01-01:365": 2_220}
+        takes_up_part_d_lis_if_eligible: false
+      april:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {2025-04: 185}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [twelve_months], state_code: TX}
+      household_2: {members: [all_days], state_code: TX}
+      household_3: {members: [days_and_eligible_in_july], state_code: TX}
+      household_4: {members: [april], state_code: TX}
+  output:
+    # The first three entries cover all of 2025, so they confirm participation
+    # but not its months. Only the third person is eligible in one of months 7
+    # to 12, which dates the total (42 CFR 423.773(c)(2)(ii)). Month 4 is in
+    # (c)(2)(i).
+    part_d_lis_automatic_enrollment: [true, true, true, true]
+    part_d_lis_deemed_in_second_half: [false, false, true, false]
+
+- name: Twelve separate months include July to December.
+  period: 2025
+  input:
+    people:
+      every_month:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {2025-01: 185, 2025-02: 185, 2025-03: 185, 2025-04: 185, 2025-05: 185, 2025-06: 185, 2025-07: 185, 2025-08: 185, 2025-09: 185, 2025-10: 185, 2025-11: 185, 2025-12: 185}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [every_month], state_code: TX}
+  output:
+    # Months 7 to 12 are dated, so 42 CFR 423.773(c)(2)(ii) carries them.
+    part_d_lis_deemed_in_second_half: [true]
+
+- name: June's own payment can use up an amount for June and July.
+  period: 2025
+  input:
+    people:
+      june_only:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {2025-06: 370, "month:2025-06:2": 370}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [june_only], state_code: TX}
+  output:
+    # $370 for June and July less $370 for June leaves $0 for July. Month 6 is in
+    # 42 CFR 423.773(c)(2)(i).
+    part_d_lis_automatic_enrollment: [true]
+    part_d_lis_deemed_in_second_half: [false]
+
+- name: A cent of a yearly total without a date counts beside a May payment.
+  period: 2025
+  input:
+    people:
+      one_cent_undated:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-01: true, 2025-07: true, 2025-08: false}
+        msp: {2025: 740.01, 2025-01: 185, 2025-02: 185, 2025-03: 185, 2025-04: 185}
+        takes_up_part_d_lis_if_eligible: false
+      pays_in_may:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {2025-05: 185}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [one_cent_undated], state_code: TX}
+      household_2: {members: [pays_in_may], state_code: TX}
+  output:
+    # $740.01 - 4 x $185 = $0.01 has no month, and July eligibility dates it.
+    # Month 5 is in 42 CFR 423.773(c)(2)(i).
+    part_d_lis_deemed_in_second_half: [true, false]
+
+- name: A yearly total of one cent counts beside January to April payments.
+  period: 2025
+  input:
+    people:
+      one_cent_total:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-01: true, 2025-07: true, 2025-08: false}
+        msp: 0.01
+        takes_up_part_d_lis_if_eligible: false
+      pays_january_to_april:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {2025-01: 185, 2025-02: 185, 2025-03: 185, 2025-04: 185}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [one_cent_total], state_code: TX}
+      household_2: {members: [pays_january_to_april], state_code: TX}
+  output:
+    # $0.01 has no month, and July eligibility dates it (42 CFR
+    # 423.773(c)(2)(ii)). Months 1 to 4 are in (c)(2)(i).
+    part_d_lis_deemed_in_second_half: [true, false]
+
+- name: Only what a yearly total adds to dated payments is undated.
+  period: 2025
+  input:
+    people:
+      nothing_left:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-01: true, 2025-07: true, 2025-08: false}
+        msp: {2025: 185, 2025-01: 185}
+        takes_up_part_d_lis_if_eligible: false
+      half_left:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-01: true, 2025-07: true, 2025-08: false}
+        msp: {2025: 370, 2025-01: 185}
+        takes_up_part_d_lis_if_eligible: false
+      rounded_nothing_left:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-01: true, 2025-07: true, 2025-08: false}
+        msp: {2025: 608.70, 2025-01: 202.90, 2025-02: 202.90, 2025-03: 202.90}
+        takes_up_part_d_lis_if_eligible: false
+      pays_in_july:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: false}
+        msp: {2025-07: 185}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [nothing_left], state_code: TX}
+      household_2: {members: [half_left], state_code: TX}
+      household_3: {members: [rounded_nothing_left], state_code: TX}
+      household_4: {members: [pays_in_july], state_code: TX}
+  output:
+    # $185 - $185 = $0 and $608.70 - 3 x $202.90 = $0 leave nothing undated.
+    # $370 - $185 = $185 does, and July eligibility dates it (42 CFR
+    # 423.773(c)(2)(ii)). The last payment is dated in month 7.
+    part_d_lis_deemed_in_second_half: [false, true, false, true]

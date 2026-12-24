@@ -74,13 +74,17 @@ Security, more interest and more assets):
     U.S.C. 1396a(r)(2), which the subsidy's income definition sets aside.
 """
 
+from importlib.metadata import version
 from types import SimpleNamespace
 
 import numpy as np
+import pandas as pd
 import pytest
+from policyengine_core.data import Dataset
+from policyengine_core.errors import SituationParsingError
 from policyengine_core.parameters import ParameterNode
 
-from policyengine_us import Simulation
+from policyengine_us import Microsimulation, Simulation
 from policyengine_us.parameters.uprating_extensions import (
     adjust_part_d_lis_resource_limit_for_inflation,
     extend_part_d_lis_resource_limits,
@@ -958,13 +962,19 @@ def _carryover_eligibility_and_payment(simulation):
     )
 
 
+# Core reads the first day of a month as the whole month in a monthly input.
+# Whole months can also be given in days.
+JULY_ENTRIES = ("2025-07", "2025-07-01", "day:2025-07-01:31")
+
+
+@pytest.mark.parametrize("july", JULY_ENTRIES)
 def test_dated_child_msp_survives_later_annual_write_to_named_ancestor(
-    msp_carryover_simulation,
+    msp_carryover_simulation, july
 ):
     original = msp_carryover_simulation
     middle = original.get_branch("middle")
     dated = middle.get_branch("dated")
-    dated.set_input("msp", "2025-07", [185])
+    dated.set_input("msp", july, [185])
     dated.get_holder("msp").set_input("2025", [185], branch_name=middle.branch_name)
 
     # The annual write contributes $185 / 12 to August. July is the child's
@@ -978,8 +988,9 @@ def test_dated_child_msp_survives_later_annual_write_to_named_ancestor(
     assert _carryover_eligibility_and_payment(original) == (False, False, 0)
 
 
+@pytest.mark.parametrize("july", JULY_ENTRIES)
 def test_dated_msp_replaces_cached_annual_allocation_of_same_amount(
-    msp_carryover_simulation,
+    msp_carryover_simulation, july
 ):
     original = msp_carryover_simulation
     original.set_input("msp", "2025", [2_220])
@@ -989,10 +1000,115 @@ def test_dated_msp_replaces_cached_annual_allocation_of_same_amount(
     # carryover and payment caches before supplying the same amount for July.
     assert dated.calculate("msp", "2025-07").item() == 185
     assert _carryover_eligibility_and_payment(dated) == (False, False, 0)
-    dated.set_input("msp", "2025-07", [185])
+    dated.set_input("msp", july, [185])
 
     # The amount stays $185, but the dated payment establishes 12 months of
     # carryover at the 2026 average, $1,254 × 12 / 12 = $1,254.
     assert dated.calculate("msp", "2025-07").item() == 185
     assert _carryover_eligibility_and_payment(dated) == (True, True, 1_254)
     assert _carryover_eligibility_and_payment(original) == (False, False, 0)
+
+
+def _second_half_and_current_year(simulation):
+    return tuple(
+        bool(np.asarray(simulation.calculate(name, 2025))[0])
+        for name in (
+            "part_d_lis_deemed_in_second_half",
+            "part_d_lis_automatic_enrollment",
+        )
+    )
+
+
+def test_msp_run_of_months_follows_later_writes(msp_carryover_simulation):
+    # YAML enters everything at once, so it can't replace an entry.
+    original = msp_carryover_simulation
+    original.set_input("msp", "2025", [2_220])
+    original.set_input("msp", "month:2025-07:3", [555])
+    child = original.get_branch("child")
+    assert _second_half_and_current_year(child) == (True, True)
+    # On a branch, a yearly $0 replaces the inherited run and total.
+    child.set_input("msp", "2025", [0])
+    assert _second_half_and_current_year(child) == (False, False)
+    # Entered again as $0, the run leaves only the undated yearly total.
+    original.set_input("msp", "month:2025-07:3", [0])
+    assert _second_half_and_current_year(original) == (False, True)
+    original.delete_arrays("msp", "2025")
+    for name in ("part_d_lis_deemed_in_second_half", "part_d_lis_automatic_enrollment"):
+        original.delete_arrays(name)
+    assert _second_half_and_current_year(original) == (False, False)
+
+
+@pytest.mark.parametrize(
+    "entry, amount, expected",
+    [
+        ("2025-07", 185, (True, True)),
+        ("month:2025-07:3", 555, (True, True)),
+        ("2025", 2_220, (False, True)),
+    ],
+)
+def test_sampling_keeps_the_months_of_msp_payments(entry, amount, expected):
+    # Core rebuilds a sample from monthly amounts, where a share of a yearly
+    # total looks like a payment entered for that month.
+    count = 4
+    ids = np.arange(1, count + 1)
+    data = {"person_id": ids, "household_id": ids, "person_household_id": ids}
+    for group in ("tax_unit", "spm_unit", "family", "marital_unit"):
+        data |= {f"{group}_id": ids, f"person_{group}_id": ids}
+    data |= {
+        "household_weight": np.ones(count),
+        "state_fips": np.full(count, 48),
+        "age": np.full(count, 70),
+        "medicare_enrolled": np.ones(count, bool),
+        "medicaid_enrolled": np.zeros(count, bool),
+        "ssi": np.zeros(count),
+        "msp_eligible": np.zeros(count, bool),
+        "takes_up_part_d_lis_if_eligible": np.zeros(count, bool),
+    }
+    columns = {f"{name}__2025": values for name, values in data.items()}
+    columns[f"msp__{entry}"] = np.full(count, float(amount))
+    simulation = Microsimulation(
+        dataset=Dataset.from_dataframe(pd.DataFrame(columns), "2025")
+    )
+    assert _second_half_and_current_year(simulation) == expected
+    simulation.subsample(2)
+    assert _second_half_and_current_year(simulation) == expected
+
+
+def _two_msp_households(first, second):
+    people = {
+        name: {
+            "medicare_enrolled": {2025: True},
+            "medicaid_enrolled": {2025: False},
+            "ssi": {2025: 0},
+            "msp_eligible": {2025: False},
+            "msp": msp,
+        }
+        for name, msp in (("first", first), ("second", second))
+    }
+    return Simulation(
+        tax_benefit_system=system,
+        situation={
+            "people": people,
+            "households": {
+                name: {"members": [name], "state_code": {2025: "TX"}} for name in people
+            },
+        },
+    )
+
+
+def test_twelve_dated_msp_months_beside_a_yearly_total():
+    dated = {f"2025-{month:02d}": 185 for month in range(1, 13)}
+    core = tuple(int(part) for part in version("policyengine-core").split(".")[:3])
+    if core < (3, 49, 44):
+        # This Core has no month left for the other household's total.
+        with pytest.raises(SituationParsingError, match="Inconsistent input for msp"):
+            _two_msp_households(dated, {"2025": 2_220})
+        return
+    simulation = _two_msp_households(dated, {"2025": 2_220})
+    carries = simulation.calculate("part_d_lis_deemed_in_second_half", 2025)
+    assert carries.tolist() == [True, False]
+
+
+def test_core_refuses_part_of_a_month_of_msp():
+    with pytest.raises(SituationParsingError):
+        _two_msp_households({"day:2025-07-10:10": 185}, {"2025": 2_220})

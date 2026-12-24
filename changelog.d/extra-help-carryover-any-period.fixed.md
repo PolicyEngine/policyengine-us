@@ -1,0 +1,1 @@
+Carry the Part D low-income subsidy into the next year for people the model finds eligible for a Medicare Savings Program in July through December, and read their savings program payments the same way whether entered in days, months, runs of months or a year.
