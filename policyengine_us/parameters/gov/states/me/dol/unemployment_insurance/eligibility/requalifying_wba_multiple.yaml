@@ -1,0 +1,19 @@
+description: Maine requires a claimant paid in an earlier benefit year to earn at least this multiple of the new weekly benefit amount, in covered work done since that year began, before receiving benefits in a later one under the Unemployment Insurance program.
+values:
+  # The multiple has been 8 since January 1, 1972. September 19, 1985 is when
+  # pay from work outside the program stopped counting toward it. Until
+  # September 24, 2025 the test was in 26 MRSA former §1192(5).
+  1985-09-19: 8
+metadata:
+  unit: /1
+  period: year
+  label: Maine UI requalifying pay multiple of the new weekly benefit amount
+  reference:
+    - title: 26 MRSA §1192-A(2)(F)
+      href: https://www.mainelegislature.org/legis/Statutes/26/title26sec1192-A.pdf#page=3
+    - title: PL 1985, c. 348, §5
+      href: https://lldc.mainelegislature.org/Open/Laws/1985/1985_PL_c348.pdf#page=9
+    - title: PL 1971, c. 538, §24
+      href: https://lldc.mainelegislature.org/Open/Laws/1971/1971_PL_c538.pdf#page=12
+    - title: PL 2025, c. 235, §§10-11
+      href: https://legislature.maine.gov/legis/bills/getPDF.asp?paper=HP0445&item=3&snum=132#page=7

@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.co.ccap.co_ccap_parameter_instant import (
     co_ccap_parameter_instant,
 )
+from policyengine_us.variables.household.demographic.geographic.county.county_str import (
+    household_county_str,
+)
 
 
 class co_ccap_fpg_eligible(Variable):
@@ -22,7 +25,7 @@ class co_ccap_fpg_eligible(Variable):
         instant_str = co_ccap_parameter_instant(period)
         p = parameters(instant_str).gov.states.co.ccap
         # Calculate monthly fpg limit, only for counties in Colorado.
-        county = household("county_str", period.this_year)
+        county = household_county_str(household, period.this_year)
         fpg_rate = np.zeros_like(county, dtype=float)
         mask = state_eligible
         if mask.any():
