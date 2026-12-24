@@ -54,5 +54,52 @@
       share_for_2026:
         share_of_care_and_support_costs_paid_by_tax_filer: {2026: 0.4}
   output:
-    # Payments and costs both grow with the CPI-U, so the ratio stays 52%.
+    # Both amounts come from 2024, so the ratio is 52%.
     effective_share_of_care_and_support_costs_paid_by_tax_filer: [0.52, 0.4]
+
+- name: Each person's share comes from the latest year in which they have a payment or a cost
+  period: 2026
+  input:
+    people:
+      figures_for_2024:
+        care_and_support_payments_from_tax_filer: {2024: 5_200}
+        care_and_support_costs: {2024: 10_000}
+      figures_for_both_years:
+        care_and_support_payments_from_tax_filer: {2024: 5_200, 2026: 3_000}
+        care_and_support_costs: {2024: 10_000, 2026: 12_000}
+      costs_without_payment_for_2026:
+        care_and_support_payments_from_tax_filer: {2024: 6_000}
+        care_and_support_costs: {2024: 10_000, 2026: 10_000}
+      zero_payment_for_2026:
+        care_and_support_payments_from_tax_filer: {2024: 6_000, 2026: 0}
+        care_and_support_costs: {2024: 10_000, 2026: 10_000}
+      payment_without_costs_for_2026:
+        care_and_support_payments_from_tax_filer: {2024: 6_000, 2026: 3_000}
+        care_and_support_costs: {2024: 10_000}
+      zeros_for_2026:
+        care_and_support_payments_from_tax_filer: {2024: 6_000, 2026: 0}
+        care_and_support_costs: {2024: 10_000, 2026: 0}
+      figures_for_2023_and_2025:
+        care_and_support_payments_from_tax_filer: {2023: 9_000, 2025: 2_000}
+        care_and_support_costs: {2023: 10_000, 2025: 8_000}
+      no_figures: {}
+  output:
+    # Both amounts come from one year: 5,200 / 10,000; 3,000 / 12,000; 0 /
+    # 10,000 twice; a payment with no costs for the same year, so no share;
+    # 6,000 / 10,000, because zero reads as not entered; 2,000 / 8,000.
+    effective_share_of_care_and_support_costs_paid_by_tax_filer: [0.52, 0.25, 0, 0, 0, 0.6, 0.25, 0]
+    share_of_care_and_support_costs_paid_by_tax_filer: [0.52, 0.25, 0, 0, 0, 0.6, 0.25, 0]
+
+- name: Figures for a later year don't count in an earlier one
+  period: 2025
+  input:
+    people:
+      figures_for_2024_and_2026:
+        care_and_support_payments_from_tax_filer: {2024: 5_200, 2026: 3_000}
+        care_and_support_costs: {2024: 10_000, 2026: 10_000}
+      figures_for_2026:
+        care_and_support_payments_from_tax_filer: {2026: 6_000}
+        care_and_support_costs: {2026: 10_000}
+  output:
+    # 5,200 / 10,000. The second person has nothing for 2025 or before.
+    effective_share_of_care_and_support_costs_paid_by_tax_filer: [0.52, 0]

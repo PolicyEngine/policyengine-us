@@ -184,6 +184,69 @@
     tax_units:
       unit: {members: [filer, mother]}
   output:
-    # Both amounts grow with the CPI-U, so the share stays 4,800 / 10,000 =
-    # 48%. Payments that grew with per-capita AGI instead would reach 50.5%.
+    # Both amounts come from 2024, so the share stays 4,800 / 10,000 = 48%.
     tax_filer_provides_over_half_of_support: [true, false]
+
+- name: Payments entered for 2024 without the costs are compared with the 2024 estimate
+  period: 2026
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true}
+      half:
+        age: 70
+        is_tax_unit_dependent: true
+        care_and_support_payments_from_tax_filer: {2024: 7_530}
+      dollar_over_half:
+        age: 70
+        is_tax_unit_dependent: true
+        care_and_support_payments_from_tax_filer: {2024: 7_531}
+      dollar_over_half_in_2026:
+        age: 70
+        is_tax_unit_dependent: true
+        care_and_support_payments_from_tax_filer: {2026: 7_981}
+      half_in_2026:
+        age: 70
+        is_tax_unit_dependent: true
+        care_and_support_payments_from_tax_filer: {2026: 7_980}
+    tax_units:
+      unit: {members: [filer, half, dollar_over_half, dollar_over_half_in_2026, half_in_2026]}
+    households:
+      home:
+        members: [filer, half, dollar_over_half, dollar_over_half_in_2026, half_in_2026]
+        state_code: {2024: TX, 2026: TX}
+  output:
+    # The guideline for one person is 15,060 for 2024 and 15,960 for 2026.
+    # Half is 7,530 and 7,980.
+    tax_filer_provides_over_half_of_support: [true, false, true, true, false]
+
+- name: Entered costs need no estimate, so a year before the poverty guidelines works
+  period: 1991
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true}
+      half:
+        age: 70
+        is_tax_unit_dependent: true
+        care_and_support_payments_from_tax_filer: 5_000
+        care_and_support_costs: 10_000
+      dollar_over_half:
+        age: 70
+        is_tax_unit_dependent: true
+        care_and_support_payments_from_tax_filer: 5_001
+        care_and_support_costs: 10_000
+      share_with_payment:
+        age: 70
+        is_tax_unit_dependent: true
+        share_of_care_and_support_costs_paid_by_tax_filer: 0.6
+        care_and_support_payments_from_tax_filer: 5_001
+      agreement_with_payment:
+        age: 70
+        is_tax_unit_dependent: true
+        is_claimed_under_multiple_support_agreement: true
+        care_and_support_payments_from_tax_filer: 5_001
+    tax_units:
+      unit: {members: [filer, half, dollar_over_half, share_with_payment, agreement_with_payment]}
+  output:
+    # The model's poverty guidelines start in 1992. A share or an agreement
+    # also settles the test without the costs.
+    tax_filer_provides_over_half_of_support: [true, false, true, true, false]

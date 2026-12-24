@@ -877,3 +877,493 @@
     is_qualifying_relative_dependent: [false, false]
     filing_status: HEAD_OF_HOUSEHOLD
     standard_deduction: 21_900
+
+- name: A parent's 2024 support figures decide the filer's 2026 status when nobody has newer ones.
+  period: 2026
+  input:
+    people:
+      under_half_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      under_half_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 4_800}
+        care_and_support_costs: {2024: 10_000}
+      over_half_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      over_half_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 6_000}
+        care_and_support_costs: {2024: 10_000}
+    tax_units:
+      under_half_unit: {members: [under_half_filer, under_half_parent]}
+      over_half_unit: {members: [over_half_filer, over_half_parent]}
+    households:
+      under_half_home: {members: [under_half_filer, under_half_parent], state_code: NY}
+      over_half_home: {members: [over_half_filer, over_half_parent], state_code: NY}
+  output:
+    # IRC 152(d)(1)(C) tests each person's own support. 4,800 / 10,000 = 48%
+    # and 6,000 / 10,000 = 60%, whatever another family enters. Rev. Proc.
+    # 2025-32: $24,150 for a head of household, $16,100 if single.
+    filing_status: [SINGLE, HEAD_OF_HOUSEHOLD]
+    standard_deduction: [16_100, 24_150]
+    ny_exemptions: [0, 1_000]
+
+- name: A filer who stops paying is single in the year entered with costs and no payment.
+  period: 2026
+  input:
+    people:
+      stopped_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      stopped_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 6_000}
+        care_and_support_costs: {2024: 10_000, 2026: 10_000}
+    tax_units:
+      stopped_unit: {members: [stopped_filer, stopped_parent]}
+    households:
+      stopped_home: {members: [stopped_filer, stopped_parent], state_code: NY}
+  output:
+    # The filer paid 6,000 in 2024 and nothing of the 10,000 in 2026, so 0%.
+    filing_status: [SINGLE]
+    standard_deduction: [16_100]
+    ny_exemptions: [0]
+
+- name: A family in another home that enters both amounts for 2026 leaves other families' 2024 figures in effect.
+  period: 2026
+  input:
+    people:
+      under_half_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      under_half_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 4_800}
+        care_and_support_costs: {2024: 10_000}
+      over_half_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      over_half_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 6_000}
+        care_and_support_costs: {2024: 10_000}
+      other_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      other_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 3_000
+        care_and_support_costs: 10_000
+    tax_units:
+      under_half_unit: {members: [under_half_filer, under_half_parent]}
+      over_half_unit: {members: [over_half_filer, over_half_parent]}
+      other_unit: {members: [other_filer, other_parent]}
+    households:
+      under_half_home: {members: [under_half_filer, under_half_parent], state_code: NY}
+      over_half_home: {members: [over_half_filer, over_half_parent], state_code: NY}
+      other_home: {members: [other_filer, other_parent], state_code: NY}
+  output:
+    # IRC 152(d)(1)(C) tests each person's own support. 4,800 / 10,000 = 48%
+    # and 6,000 / 10,000 = 60%, whatever another family enters. Rev. Proc.
+    # 2025-32: $24,150 for a head of household, $16,100 if single.
+    # The other family's 3,000 / 10,000 is 30%.
+    filing_status: [SINGLE, HEAD_OF_HOUSEHOLD, SINGLE]
+    standard_deduction: [16_100, 24_150, 16_100]
+    ny_exemptions: [0, 1_000, 0]
+
+- name: A family in another home that enters both amounts for 2026 doesn't bring back a payment another filer stopped.
+  period: 2026
+  input:
+    people:
+      stopped_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      stopped_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 6_000}
+        care_and_support_costs: {2024: 10_000, 2026: 10_000}
+      other_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      other_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 3_000
+        care_and_support_costs: 10_000
+    tax_units:
+      stopped_unit: {members: [stopped_filer, stopped_parent]}
+      other_unit: {members: [other_filer, other_parent]}
+    households:
+      stopped_home: {members: [stopped_filer, stopped_parent], state_code: NY}
+      other_home: {members: [other_filer, other_parent], state_code: NY}
+  output:
+    # The filer paid 6,000 in 2024 and nothing of the 10,000 in 2026, so 0%.
+    # The other family's 3,000 / 10,000 is 30%.
+    filing_status: [SINGLE, SINGLE]
+    standard_deduction: [16_100, 16_100]
+    ny_exemptions: [0, 0]
+
+- name: A family in another home that enters only a payment for 2026 leaves other families' 2024 figures in effect.
+  period: 2026
+  input:
+    people:
+      under_half_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      under_half_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 4_800}
+        care_and_support_costs: {2024: 10_000}
+      over_half_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      over_half_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 6_000}
+        care_and_support_costs: {2024: 10_000}
+      other_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      other_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 3_000
+    tax_units:
+      under_half_unit: {members: [under_half_filer, under_half_parent]}
+      over_half_unit: {members: [over_half_filer, over_half_parent]}
+      other_unit: {members: [other_filer, other_parent]}
+    households:
+      under_half_home: {members: [under_half_filer, under_half_parent], state_code: NY}
+      over_half_home: {members: [over_half_filer, over_half_parent], state_code: NY}
+      other_home: {members: [other_filer, other_parent], state_code: NY}
+  output:
+    # IRC 152(d)(1)(C) tests each person's own support. 4,800 / 10,000 = 48%
+    # and 6,000 / 10,000 = 60%, whatever another family enters. Rev. Proc.
+    # 2025-32: $24,150 for a head of household, $16,100 if single.
+    # The other family's 3,000 is under half of the 2026 estimate, 15,960 / 2
+    # = 7,980.
+    filing_status: [SINGLE, HEAD_OF_HOUSEHOLD, SINGLE]
+    standard_deduction: [16_100, 24_150, 16_100]
+    ny_exemptions: [0, 1_000, 0]
+
+- name: A family in another home that enters only a payment for 2026 doesn't bring back a payment another filer stopped.
+  period: 2026
+  input:
+    people:
+      stopped_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      stopped_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 6_000}
+        care_and_support_costs: {2024: 10_000, 2026: 10_000}
+      other_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      other_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 3_000
+    tax_units:
+      stopped_unit: {members: [stopped_filer, stopped_parent]}
+      other_unit: {members: [other_filer, other_parent]}
+    households:
+      stopped_home: {members: [stopped_filer, stopped_parent], state_code: NY}
+      other_home: {members: [other_filer, other_parent], state_code: NY}
+  output:
+    # The filer paid 6,000 in 2024 and nothing of the 10,000 in 2026, so 0%.
+    # The other family's 3,000 is under half of the 2026 estimate, 15,960 / 2
+    # = 7,980.
+    filing_status: [SINGLE, SINGLE]
+    standard_deduction: [16_100, 16_100]
+    ny_exemptions: [0, 0]
+
+- name: A family in another home that enters only the costs for 2026 leaves other families' 2024 figures in effect.
+  period: 2026
+  input:
+    people:
+      under_half_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      under_half_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 4_800}
+        care_and_support_costs: {2024: 10_000}
+      over_half_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      over_half_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 6_000}
+        care_and_support_costs: {2024: 10_000}
+      other_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      other_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_costs: 10_000
+    tax_units:
+      under_half_unit: {members: [under_half_filer, under_half_parent]}
+      over_half_unit: {members: [over_half_filer, over_half_parent]}
+      other_unit: {members: [other_filer, other_parent]}
+    households:
+      under_half_home: {members: [under_half_filer, under_half_parent], state_code: NY}
+      over_half_home: {members: [over_half_filer, over_half_parent], state_code: NY}
+      other_home: {members: [other_filer, other_parent], state_code: NY}
+  output:
+    # IRC 152(d)(1)(C) tests each person's own support. 4,800 / 10,000 = 48%
+    # and 6,000 / 10,000 = 60%, whatever another family enters. Rev. Proc.
+    # 2025-32: $24,150 for a head of household, $16,100 if single.
+    # The other family's filer pays none of the 10,000.
+    filing_status: [SINGLE, HEAD_OF_HOUSEHOLD, SINGLE]
+    standard_deduction: [16_100, 24_150, 16_100]
+    ny_exemptions: [0, 1_000, 0]
+
+- name: A family in another home that enters only the costs for 2026 doesn't bring back a payment another filer stopped.
+  period: 2026
+  input:
+    people:
+      stopped_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      stopped_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 6_000}
+        care_and_support_costs: {2024: 10_000, 2026: 10_000}
+      other_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      other_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_costs: 10_000
+    tax_units:
+      stopped_unit: {members: [stopped_filer, stopped_parent]}
+      other_unit: {members: [other_filer, other_parent]}
+    households:
+      stopped_home: {members: [stopped_filer, stopped_parent], state_code: NY}
+      other_home: {members: [other_filer, other_parent], state_code: NY}
+  output:
+    # The filer paid 6,000 in 2024 and nothing of the 10,000 in 2026, so 0%.
+    # The other family's filer pays none of the 10,000.
+    filing_status: [SINGLE, SINGLE]
+    standard_deduction: [16_100, 16_100]
+    ny_exemptions: [0, 0]
+
+- name: A family in the same home that enters both amounts for 2026 leaves other families' 2024 figures in effect.
+  period: 2026
+  input:
+    people:
+      under_half_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      under_half_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 4_800}
+        care_and_support_costs: {2024: 10_000}
+      over_half_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      over_half_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 6_000}
+        care_and_support_costs: {2024: 10_000}
+      other_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      other_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 3_000
+        care_and_support_costs: 10_000
+    tax_units:
+      under_half_unit: {members: [under_half_filer, under_half_parent]}
+      over_half_unit: {members: [over_half_filer, over_half_parent]}
+      other_unit: {members: [other_filer, other_parent]}
+    households:
+      home:
+        members: [under_half_filer, under_half_parent, over_half_filer, over_half_parent, other_filer, other_parent]
+        state_code: NY
+  output:
+    # IRC 152(d)(1)(C) tests each person's own support. 4,800 / 10,000 = 48%
+    # and 6,000 / 10,000 = 60%, whatever another family enters. Rev. Proc.
+    # 2025-32: $24,150 for a head of household, $16,100 if single.
+    # The other family's 3,000 / 10,000 is 30%.
+    filing_status: [SINGLE, HEAD_OF_HOUSEHOLD, SINGLE]
+    standard_deduction: [16_100, 24_150, 16_100]
+    ny_exemptions: [0, 1_000, 0]
+
+- name: A family in the same home that enters both amounts for 2026 doesn't bring back a payment another filer stopped.
+  period: 2026
+  input:
+    people:
+      stopped_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      stopped_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 6_000}
+        care_and_support_costs: {2024: 10_000, 2026: 10_000}
+      other_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      other_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 3_000
+        care_and_support_costs: 10_000
+    tax_units:
+      stopped_unit: {members: [stopped_filer, stopped_parent]}
+      other_unit: {members: [other_filer, other_parent]}
+    households:
+      home:
+        members: [stopped_filer, stopped_parent, other_filer, other_parent]
+        state_code: NY
+  output:
+    # The filer paid 6,000 in 2024 and nothing of the 10,000 in 2026, so 0%.
+    # The other family's 3,000 / 10,000 is 30%.
+    filing_status: [SINGLE, SINGLE]
+    standard_deduction: [16_100, 16_100]
+    ny_exemptions: [0, 0]
+
+- name: A family in the same home that enters only a payment for 2026 leaves other families' 2024 figures in effect.
+  period: 2026
+  input:
+    people:
+      under_half_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      under_half_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 4_800}
+        care_and_support_costs: {2024: 10_000}
+      over_half_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      over_half_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 6_000}
+        care_and_support_costs: {2024: 10_000}
+      other_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      other_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 3_000
+    tax_units:
+      under_half_unit: {members: [under_half_filer, under_half_parent]}
+      over_half_unit: {members: [over_half_filer, over_half_parent]}
+      other_unit: {members: [other_filer, other_parent]}
+    households:
+      home:
+        members: [under_half_filer, under_half_parent, over_half_filer, over_half_parent, other_filer, other_parent]
+        state_code: NY
+  output:
+    # IRC 152(d)(1)(C) tests each person's own support. 4,800 / 10,000 = 48%
+    # and 6,000 / 10,000 = 60%, whatever another family enters. Rev. Proc.
+    # 2025-32: $24,150 for a head of household, $16,100 if single.
+    # The other family's 3,000 is under half of the 2026 estimate, 15,960 / 2
+    # = 7,980.
+    filing_status: [SINGLE, HEAD_OF_HOUSEHOLD, SINGLE]
+    standard_deduction: [16_100, 24_150, 16_100]
+    ny_exemptions: [0, 1_000, 0]
+
+- name: A family in the same home that enters only a payment for 2026 doesn't bring back a payment another filer stopped.
+  period: 2026
+  input:
+    people:
+      stopped_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      stopped_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 6_000}
+        care_and_support_costs: {2024: 10_000, 2026: 10_000}
+      other_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      other_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 3_000
+    tax_units:
+      stopped_unit: {members: [stopped_filer, stopped_parent]}
+      other_unit: {members: [other_filer, other_parent]}
+    households:
+      home:
+        members: [stopped_filer, stopped_parent, other_filer, other_parent]
+        state_code: NY
+  output:
+    # The filer paid 6,000 in 2024 and nothing of the 10,000 in 2026, so 0%.
+    # The other family's 3,000 is under half of the 2026 estimate, 15,960 / 2
+    # = 7,980.
+    filing_status: [SINGLE, SINGLE]
+    standard_deduction: [16_100, 16_100]
+    ny_exemptions: [0, 0]
+
+- name: A family in the same home that enters only the costs for 2026 leaves other families' 2024 figures in effect.
+  period: 2026
+  input:
+    people:
+      under_half_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      under_half_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 4_800}
+        care_and_support_costs: {2024: 10_000}
+      over_half_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      over_half_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 6_000}
+        care_and_support_costs: {2024: 10_000}
+      other_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      other_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_costs: 10_000
+    tax_units:
+      under_half_unit: {members: [under_half_filer, under_half_parent]}
+      over_half_unit: {members: [over_half_filer, over_half_parent]}
+      other_unit: {members: [other_filer, other_parent]}
+    households:
+      home:
+        members: [under_half_filer, under_half_parent, over_half_filer, over_half_parent, other_filer, other_parent]
+        state_code: NY
+  output:
+    # IRC 152(d)(1)(C) tests each person's own support. 4,800 / 10,000 = 48%
+    # and 6,000 / 10,000 = 60%, whatever another family enters. Rev. Proc.
+    # 2025-32: $24,150 for a head of household, $16,100 if single.
+    # The other family's filer pays none of the 10,000.
+    filing_status: [SINGLE, HEAD_OF_HOUSEHOLD, SINGLE]
+    standard_deduction: [16_100, 24_150, 16_100]
+    ny_exemptions: [0, 1_000, 0]
+
+- name: A family in the same home that enters only the costs for 2026 doesn't bring back a payment another filer stopped.
+  period: 2026
+  input:
+    people:
+      stopped_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      stopped_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: {2024: 6_000}
+        care_and_support_costs: {2024: 10_000, 2026: 10_000}
+      other_filer: {age: 45, is_tax_unit_head: true, employment_income: 62_000}
+      other_parent:
+        age: 71
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_costs: 10_000
+    tax_units:
+      stopped_unit: {members: [stopped_filer, stopped_parent]}
+      other_unit: {members: [other_filer, other_parent]}
+    households:
+      home:
+        members: [stopped_filer, stopped_parent, other_filer, other_parent]
+        state_code: NY
+  output:
+    # The filer paid 6,000 in 2024 and nothing of the 10,000 in 2026, so 0%.
+    # The other family's filer pays none of the 10,000.
+    filing_status: [SINGLE, SINGLE]
+    standard_deduction: [16_100, 16_100]
+    ny_exemptions: [0, 0]
