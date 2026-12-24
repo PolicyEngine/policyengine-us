@@ -9,11 +9,14 @@ class fl_sr(Variable):
     definition_period = MONTH
     defined_for = "is_fl_sr_eligible"
     reference = (
-        "https://flrules.elaws.us/fac/6m-4.400",
+        "https://flrules.org/gateway/RuleNo.asp?ID=6M-4.400",
         "https://www.flsenate.gov/laws/statutes/2025/1002.84",
         "https://www.flsenate.gov/Laws/Statutes/2025/1002.87",
-        "https://flrules.elaws.us/fac/6m-4.500",
-        "https://www.fldoe.org/file/20628/2025-2027CCDFStatePlan.pdf#page=68",
+        "https://flrules.org/gateway/RuleNo.asp?ID=6M-4.500",
+        # Form DEL-SR 20, sections 44-45. PDF pages 12-13
+        "https://flrules.org/gateway/readRefFile.asp?refId=15178&filename=Form%20DEL-SR%2020.pdf#page=12",
+        # PDF pages 12-13
+        "https://flrules.org/gateway/readRefFile.asp?refId=19027&filename=Form%20DEL-SR%2020_clean%206M-4.610.pdf#page=12",
     )
 
     def formula(spm_unit, period, parameters):
@@ -24,7 +27,7 @@ class fl_sr(Variable):
         # month. Bound each child's attendance before combining siblings.
         attending_days = min_(max_(attending_days, 0), period.days)
         is_eligible_child = person("is_fl_sr_child_eligible", period)
-        # The CCDF State Plan pays the established rate for eligible care.
+        # DEL-SR 20 pays the approved rate less the family copay (6M-4.400(4)-(5)).
         scheduled_reimbursement = daily_rate * attending_days
         reimbursement = spm_unit.sum(
             where(is_eligible_child, scheduled_reimbursement, 0)
