@@ -278,3 +278,82 @@
     nc_sa_countable_income: 1_616
     # 1,792 + 70 - 1,616 = 246. Counting the interest would pay 240.
     nc_sa: 246
+
+- name: A reimbursed recurring item cannot absorb another item's deduction.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *raw_charge
+    medicaid_ltss_irwe_monthly_payments: 300
+    nc_sa_irwe_monthly_basic_cost: 100
+    medicaid_ltss_irwe_monthly_reimbursements: 250
+    # SA-3210 IV.B.4: max(0, min(250, 50) - 250) + min(50, 50) = 50.
+    nc_sa_irwe_verified_net_cost: 50
+  output:
+    # 920 - 20 + (600 - 65 - 50) / 2 = 1142.50. Round 1467 - 1142.50 up.
+    nc_sa_countable_income: 1142.50
+    nc_sa: 325
+
+- name: A one-time business expense cannot absorb another item's deduction.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *raw_charge
+    employment_income: {2026: 0}
+    self_employment_income: {2026: 7200}
+    medicaid_ltss_irwe_monthly_payments: 0
+    medicaid_ltss_irwe_nonrecurring_payment: 300
+    nc_sa_irwe_nonrecurring_basic_cost: 100
+    medicaid_ltss_irwe_nonrecurring_business_expenses: 250
+    # SA-3210 IV.B.4: max(0, 50 - 250) + (50 - 0) = 50.
+    nc_sa_irwe_verified_net_cost: 50
+  output:
+    # 920 - 20 + (600 - 65 - 50) / 2 = 1142.50. Round 324.50 up.
+    nc_sa_countable_income: 1142.50
+    nc_sa: 325
+
+- name: A verified net cost of zero replaces the gross charge only for its payer.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      reimbursed:
+        <<: &payer
+          age: 55
+          meets_ssi_disability_criteria: true
+          employment_income: 7200
+          social_security_disability: 11040
+          nc_sa_care_setting: ADULT_CARE_HOME
+          medicaid_ltss_irwe_working_when_paid: true
+          medicaid_ltss_irwe_monthly_payments: 50
+          nc_sa_irwe_monthly_basic_cost: 50
+        nc_sa_irwe_verified_net_cost: 0
+      other: *payer
+    marital_units:
+      first: {members: [reimbursed]}
+      second: {members: [other]}
+    households:
+      one: {members: [reimbursed], state_code: NC}
+      two: {members: [other], state_code: NC}
+  output:
+    # 900 + (535 - 0 or 50) / 2. Round 1467 less each result half up.
+    nc_sa_countable_income: [1167.50, 1142.50]
+    nc_sa: [300, 325]
+
+- name: Payments a cent below, at and above the verified basic cost.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *high_charge
+    medicaid_ltss_irwe_monthly_payments: [49.99, 50, 50.01]
+    age: {2026: [55, 55, 55]}
+    state_code: {2026: [NC, NC, NC]}
+    meets_ssi_disability_criteria: {2026: [true, true, true]}
+    employment_income: {2026: [7200, 7200, 7200]}
+    social_security_disability: {2026: [11040, 11040, 11040]}
+    nc_sa_care_setting: [ADULT_CARE_HOME, ADULT_CARE_HOME, ADULT_CARE_HOME]
+    medicaid_ltss_irwe_working_when_paid: [true, true, true]
+    nc_sa_irwe_monthly_basic_cost: [50, 50, 50]
+  output:
+    # 900 + (535 - min(payment, 50)) / 2.
+    nc_sa_countable_income: [1142.505, 1142.50, 1142.50]

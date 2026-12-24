@@ -49,9 +49,13 @@ class nc_sa_countable_income(Variable):
             ),
             0,
         )
+        # Pooled offsets cannot identify which item was reimbursed.
+        verified_net = person("nc_sa_irwe_verified_net_cost", period)
         irwe = where(
             age_disability_eligible & working,
-            monthly_expenses + nonrecurring_expense,
+            where(
+                verified_net >= 0, verified_net, monthly_expenses + nonrecurring_expense
+            ),
             0,
         )
         return _countable_income(person, period, parameters, irwe)

@@ -10,10 +10,9 @@ class nc_sa_irwe_monthly_basic_cost(Variable):
     defined_for = StateCode.NC
     documentation = (
         "Verified standard charge in the person's community for impairment-related "
-        "items and services with recurring payments in the modeled month. For each "
-        "payment, use the lower of its basic cost and the amount the person paid. "
-        "Add the verified amounts before subtracting reimbursements or business "
-        "expenses. Unverified amounts contribute zero."
+        "items and services with recurring payments in the modeled month. For multiple "
+        "items in this category, supply nc_sa_irwe_verified_net_cost for all "
+        "items instead. Unverified amounts contribute zero."
     )
     reference = "https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=186"
 
