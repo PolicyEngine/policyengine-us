@@ -86,3 +86,20 @@
     # 4 * 0.03 = 0.12
     # Factor: 1 + 0.12 = 1.12
     ss_retirement_age_adjustment_factor: 1.12
+
+- name: 36 and 60 months early give exactly 20 and 30 percent
+  period: 2024
+  # Tight enough to catch rates stored at eight decimal places
+  absolute_error_margin: 0.00000004
+  input:
+    people:
+      claims_at_64:
+        age: 64
+      claims_at_62:
+        age: 62
+    households:
+      household:
+        members: [claims_at_64, claims_at_62]
+  output:
+    # 42 U.S.C. 402(q)(9): 36 x 5/9% = 20%; 24 x 5/12% = 10% more
+    ss_retirement_age_adjustment_factor: [0.8, 0.7]

@@ -1,6 +1,7 @@
 - name: Case 1, no noncovered pension means no reduction.
   period: 2023
   input:
+    age: 62
     ss_aime: 3_001
     years_of_substantial_earnings: 10
   output:
@@ -11,6 +12,7 @@
 - name: Case 2, 30 years of substantial earnings exempts the worker.
   period: 2023
   input:
+    age: 62
     ss_aime: 3_001
     years_of_substantial_earnings: 30
     noncovered_pension: 24_000
@@ -22,6 +24,7 @@
 - name: Case 3, AIME below the first bend point in 2021.
   period: 2021
   input:
+    age: 62
     ss_aime: 903
     years_of_substantial_earnings: 21
     noncovered_pension: 24_000
@@ -36,6 +39,7 @@
 - name: Case 4, 24 years of substantial earnings in 2022.
   period: 2022
   input:
+    age: 62
     ss_aime: 2_000
     years_of_substantial_earnings: 24
     noncovered_pension: 36_000
@@ -53,6 +57,7 @@
   period: 2023
   absolute_error_margin: 0.01
   input:
+    age: 62
     ss_aime: 3_001
     years_of_substantial_earnings: 20
     noncovered_government_pension: 2_400
@@ -70,3 +75,61 @@
     ss_wep_reduction: 350
     ss_pia: 1_257.00
     ss_gpo_amount: 1_600.80
+
+- name: Case 6, the reduction uses the year of eligibility and comes off before the increases.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 66
+    ss_aime: 3_001
+    years_of_substantial_earnings: 20
+    noncovered_pension: 24_000
+  output:
+    # Turned 62 in 2019: bend points $926 and $5,583
+    # Regular PIA: 90% x $926 + 32% x ($3,001 - $926) = $833.40 + $664.00
+    #   = $1,497.40
+    # Factor reduction (90% - 40%) x $926 = $463.00
+    # First PIA = $1,034.40. Then, each cut to the dime:
+    # 1.6% $1,050.90, 1.3% $1,064.50, 5.9% $1,127.30, 8.7% $1,225.30
+    ss_wep_reduction: 463
+    ss_pia: 1_225.30
+
+- name: Case 7, half of the pension limits the reduction before the increases.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 66
+    ss_aime: 3_001
+    years_of_substantial_earnings: 20
+    noncovered_pension: 6_000
+  output:
+    # Half of the $500 monthly pension = $250, below the $463.00 of Case 6
+    # First PIA = $1,497.40 - $250 = $1,247.40. Then, each cut to the dime:
+    # 1.6% $1,267.30, 1.3% $1,283.70, 5.9% $1,359.40, 8.7% $1,477.60
+    ss_wep_reduction: 250
+    ss_pia: 1_477.60
+
+- name: Case 8, a worker first eligible before 1986 keeps the full amount.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      turned_62_in_1985:
+        age: 100
+        ss_aime: 1_000
+        years_of_substantial_earnings: 20
+        noncovered_pension: 24_000
+      turned_62_in_1986:
+        age: 99
+        ss_aime: 1_000
+        years_of_substantial_earnings: 20
+        noncovered_pension: 24_000
+    households:
+      household:
+        members: [turned_62_in_1985, turned_62_in_1986]
+  output:
+    # 42 U.S.C. 415(a)(7)(A) covers workers who become eligible after 1985.
+    # 1986 first bend point $297: (90% - 40%) x $297 = $148.50. The model
+    # doesn't have the higher factors that the law phased in for workers
+    # eligible in 1986 to 1989.
+    ss_wep_reduction: [0, 148.50]

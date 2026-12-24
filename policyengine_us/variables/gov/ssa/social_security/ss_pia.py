@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.social_security.always_on import (
+    basic_amounts,
+    eligibility_years,
+    whole_dollar_aime,
+)
 
 
 class ss_pia(Variable):
@@ -6,7 +11,17 @@ class ss_pia(Variable):
     entity = Person
     definition_period = YEAR
     label = "Primary Insurance Amount (PIA)"
-    documentation = "Primary Insurance Amount for Social Security benefits"
+    documentation = (
+        "Monthly basic amount for a retired worker: the formula of the year "
+        "in which the worker turns 62, then every cost-of-living increase "
+        "first paid by the end of the year asked for. The year of turning 62 "
+        "is the birth year plus 62, so a birthday on January 1, which the law "
+        "counts in the year before, is a year late. A worker younger than 62 "
+        "gets the formula of the year asked for, as somebody whose disability "
+        "or death makes them eligible in that year would. A worker who turned "
+        "62 before 1983 gets the 1983 formula. Cost-of-living increases after "
+        "the published ones follow the projected price index."
+    )
     unit = USD
     reference = (
         "https://www.ssa.gov/OACT/COLA/piaformula.html",
@@ -14,14 +29,13 @@ class ss_pia(Variable):
         "https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap7-subchapII-sec415.htm",
     )
 
-    def formula(person, period, parameters):
-        aime = person("ss_aime", period)
-
-        p = parameters(period).gov.ssa.social_security.pia
-
-        # Calculate PIA using the marginal rate scale, less any WEP reduction
-        pia = p.formula_factors.calc(aime) - person("ss_wep_reduction", period)
-
-        # SSA rounds down to nearest 10 cents (dime)
-        # Source: https://www.ssa.gov/OACT/ProgData/retirebenefit1.html
-        return np.floor(pia * 10) / 10
+    def formula_1983(person, period, parameters):
+        minimum_age = parameters(period).gov.ssa.social_security.minimum_retirement_age
+        year = period.start.year
+        return basic_amounts(
+            person.simulation.tax_benefit_system.parameters,
+            whole_dollar_aime(person("ss_aime", period)),
+            person("ss_wep_reduction", period),
+            eligibility_years(person("birth_year", period), year, minimum_age),
+            year,
+        )

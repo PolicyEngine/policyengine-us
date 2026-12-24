@@ -1,10 +1,14 @@
 # Tests for Primary Insurance Amount (PIA) calculation
+# The bend points are those of the year in which the worker turns 62, and the
+# cost-of-living increases since then follow (42 U.S.C. 415(a)(1)(A)-(B), (i)).
+# In the cases with age 62, that is the year asked for, so no increase applies.
 # Based on 2024 bend points: $1,174 and $7,078
 # Formula: 90% of first $1,174 + 32% of AIME between $1,174-$7,078 + 15% of AIME above $7,078
 
 - name: Zero AIME yields zero PIA
   period: 2024
   input:
+    age: 62
     ss_aime: 0
   output:
     ss_pia: 0
@@ -12,6 +16,7 @@
 - name: AIME below first bend point
   period: 2024
   input:
+    age: 62
     ss_aime: 1_000
   output:
     # 90% of $1,000 = $900
@@ -20,6 +25,7 @@
 - name: AIME exactly at first bend point
   period: 2024
   input:
+    age: 62
     ss_aime: 1_174
   output:
     # 90% of $1,174 = $1,056.60
@@ -28,6 +34,7 @@
 - name: AIME between bend points
   period: 2024
   input:
+    age: 62
     ss_aime: 4_000
   output:
     # 90% of $1,174 = $1,056.60
@@ -38,6 +45,7 @@
 - name: AIME exactly at second bend point
   period: 2024
   input:
+    age: 62
     ss_aime: 7_078
   output:
     # 90% of $1,174 = $1,056.60
@@ -48,6 +56,7 @@
 - name: AIME above second bend point
   period: 2024
   input:
+    age: 62
     ss_aime: 10_000
   output:
     # 90% of $1,174 = $1,056.60
@@ -59,6 +68,7 @@
 - name: Typical middle-income earner
   period: 2024
   input:
+    age: 62
     ss_aime: 3_500
   output:
     # 90% of $1,174 = $1,056.60
@@ -69,6 +79,7 @@
 - name: Low earner
   period: 2024
   input:
+    age: 62
     ss_aime: 500
   output:
     # 90% of $500 = $450
@@ -77,6 +88,7 @@
 - name: High earner
   period: 2024
   input:
+    age: 62
     ss_aime: 15_000
   output:
     # 90% of $1,174 = $1,056.60
@@ -88,6 +100,7 @@
 - name: High earner using 2026 bend points
   period: 2026
   input:
+    age: 62
     ss_aime: 10_000
   output:
     # 90% of $1,286 = $1,157.40
@@ -100,6 +113,7 @@
 - name: Windfall Elimination Provision with 20 years of substantial earnings
   period: 2023
   input:
+    age: 62
     ss_aime: 3_001
     years_of_substantial_earnings: 20
     noncovered_pension: 24_000
@@ -118,6 +132,7 @@
 - name: Windfall Elimination Provision with 25 years of substantial earnings
   period: 2023
   input:
+    age: 62
     ss_aime: 3_001
     years_of_substantial_earnings: 25
     noncovered_pension: 24_000
@@ -131,6 +146,7 @@
 - name: Windfall Elimination Provision reduction capped at half the noncovered pension
   period: 2023
   input:
+    age: 62
     ss_aime: 3_001
     years_of_substantial_earnings: 20
     noncovered_pension: 6_000
@@ -144,6 +160,7 @@
 - name: No Windfall Elimination Provision reduction in 2024 after repeal
   period: 2024
   input:
+    age: 62
     ss_aime: 3_001
     years_of_substantial_earnings: 20
     noncovered_pension: 24_000
@@ -155,3 +172,108 @@
     #   = $1,641.24, rounded down to $1,641.20
     ss_wep_reduction: 0
     ss_pia: 1_641.20
+
+- name: Worker who turned 62 five years ago gets that year's bend points and five increases
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 67
+    ss_aime: 1_449
+  output:
+    # Turned 62 in 2019: bend points $926 and $5,583
+    # 90% x $926 = $833.40, 32% x ($1,449 - $926) = $167.36
+    # Total = $1,000.76, cut to $1,000.70
+    # December 2019, 1.6%: $1,016.7112, cut to $1,016.70
+    # December 2020, 1.3%: $1,029.9171, cut to $1,029.90
+    # December 2021, 5.9%: $1,090.6641, cut to $1,090.60
+    # December 2022, 8.7%: $1,185.4822, cut to $1,185.40
+    # December 2023, 3.2%: $1,223.3328, cut to $1,223.30
+    ss_pia: 1_223.30
+
+- name: Worker who turned 62 the year before gets one increase
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 63
+    ss_aime: 4_000
+  output:
+    # Turned 62 in 2023: bend points $1,115 and $6,721
+    # 90% x $1,115 = $1,003.50, 32% x ($4,000 - $1,115) = $923.20
+    # Total = $1,926.70
+    # December 2023, 3.2%: $1,988.3544, cut to $1,988.30
+    ss_pia: 1_988.30
+
+- name: Worker who turns 62 next year gets the bend points of the year asked for
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 61
+    ss_aime: 4_000
+  output:
+    # Only disability or death could make this worker eligible by 2024, and
+    # the formula would then be 2024's: $1,056.60 + $904.32 = $1,960.92
+    ss_pia: 1_960.90
+
+- name: Average indexed earnings are cut to the dollar before the formula
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 67
+    ss_aime: 1_449.96
+  output:
+    # 42 U.S.C. 415(b)(1): $1,449, so the amount is that of the first worker
+    # above. With the 96 cents, the first amount would be $1,001.00.
+    ss_pia: 1_223.30
+
+- name: Workers of different ages in one household each keep their own year
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      turned_62_in_2016:
+        age: 70
+        ss_aime: 4_000
+      turned_62_in_2019:
+        age: 67
+        ss_aime: 1_449
+      turned_62_in_2023:
+        age: 63
+        ss_aime: 4_000
+      turns_62_in_2024:
+        age: 62
+        ss_aime: 4_000
+      no_earnings:
+        age: 70
+        ss_aime: 0
+      net_loss_over_the_career:
+        age: 70
+        ss_aime: -100
+    households:
+      household:
+        members:
+          - turned_62_in_2016
+          - turned_62_in_2019
+          - turned_62_in_2023
+          - turns_62_in_2024
+          - no_earnings
+          - net_loss_over_the_career
+  output:
+    # First worker, 2016 bend points $856 and $5,157:
+    # 90% x $856 = $770.40, 32% x ($4,000 - $856) = $1,006.08
+    # Total = $1,776.48, cut to $1,776.40. Then, each cut to the dime:
+    # 0.3% $1,781.70, 2.0% $1,817.30, 2.8% $1,868.10, 1.6% $1,897.90,
+    # 1.3% $1,922.50, 5.9% $2,035.90, 8.7% $2,213.00, 3.2% $2,283.80
+    ss_pia: [2_283.80, 1_223.30, 1_988.30, 1_960.90, 0, 0]
+
+- name: Worker who turned 62 before 1983 gets the 1983 formula
+  period: 1984
+  absolute_error_margin: 0.01
+  input:
+    age: 66
+    ss_aime: 1_000
+  output:
+    # Turned 62 in 1980. The model assumes 1983: bend points $254 and $1,528
+    # 90% x $254 = $228.60, 32% x ($1,000 - $254) = $238.72
+    # Total = $467.32, cut to $467.30
+    # December 1983, 3.5%: $483.6555, cut to $483.60
+    ss_pia: 483.60

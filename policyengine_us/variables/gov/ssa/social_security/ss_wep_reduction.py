@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.social_security.always_on import (
+    cohort_formula,
+    eligibility_years,
+    whole_dollar_aime,
+)
 
 
 class ss_wep_reduction(Variable):
@@ -8,8 +13,12 @@ class ss_wep_reduction(Variable):
     label = "Social Security Windfall Elimination Provision reduction"
     documentation = (
         "Monthly reduction to the Primary Insurance Amount for a worker with "
-        "a pension from employment not covered by Social Security. It "
-        "currently changes only ss_pia, which no benefit amount reads yet."
+        "a pension from employment not covered by Social Security, in the "
+        "dollars of the year of eligibility: ss_pia subtracts it before the "
+        "cost-of-living increases. The law's limit is half of the pension in "
+        "the first month that both are payable. The model has no such input, "
+        "so it uses the pension of the year asked for. It currently changes "
+        "only ss_pia, which no benefit amount reads yet."
     )
     unit = USD
     reference = (
@@ -22,13 +31,24 @@ class ss_wep_reduction(Variable):
         p = parameters(period).gov.ssa.social_security
         if not p.wep.in_effect:
             return 0
-        aime = person("ss_aime", period)
+        aime = whole_dollar_aime(person("ss_aime", period))
         years = person("years_of_substantial_earnings", period)
-        pia_factors = p.pia.formula_factors
-        first_factor_reduction = pia_factors.rates[0] - p.wep.first_factor.calc(years)
-        factor_reduction = first_factor_reduction * min_(
-            aime, pia_factors.thresholds[1]
+        eligibility_year = eligibility_years(
+            person("birth_year", period),
+            period.start.year,
+            p.minimum_retirement_age,
         )
+        substantial_earnings_factor = p.wep.first_factor.calc(years)
+        factor_reduction = np.zeros(len(aime))
+        tree = person.simulation.tax_benefit_system.parameters
+        for cohort in np.unique(eligibility_year):
+            bend_points, factors = cohort_formula(tree, int(cohort))
+            factor_reduction = where(
+                eligibility_year == cohort,
+                (factors[0] - substantial_earnings_factor) * min_(aime, bend_points[0]),
+                factor_reduction,
+            )
         monthly_pension = person("noncovered_pension", period) / MONTHS_IN_YEAR
         pension_limit = p.wep.pension_limit_rate * monthly_pension
-        return min_(factor_reduction, pension_limit)
+        applies = eligibility_year >= p.wep.first_eligibility_year
+        return where(applies, min_(factor_reduction, pension_limit), 0)
