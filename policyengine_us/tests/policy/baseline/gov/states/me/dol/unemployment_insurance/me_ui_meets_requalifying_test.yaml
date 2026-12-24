@@ -3675,8 +3675,9 @@
           - person4
         state_code: ME
   output:
-    # Claims filed in 2024 have minimums of 2,207.42 a quarter and 6,622.26 in all, a
-    # weekly amount from 100 to 573, and a 114 disregard. The earlier year began Sunday,
+    # Claims filed January to May 2024 have minimums of 2,207.42 a quarter and 6,622.26
+    # in all, a weekly amount from 100 to 573, and a 114 disregard.
+    # The earlier year began Sunday,
     # March 12, 2023, the new claim was filed the week of March 17, 2024, and the base
     # period runs from the fourth quarter of 2022 to the third quarter of 2023.
     # The first and third have 2,207.42 in each of the first two quarters. The other
@@ -3852,8 +3853,9 @@
         members: [person1, person2]
         state_code: ME
   output:
-    # Claims filed in 2025 have minimums of 2,289.34 a quarter and 6,868.02 in all, and
-    # a weekly amount of at least 104. The earlier year began Sunday, March 10, 2024,
+    # Claims filed January to May 2025 have minimums of 2,289.34 a quarter and 6,868.02
+    # in all, and a weekly amount of at least 104.
+    # The earlier year began Sunday, March 10, 2024,
     # the new claim was filed the week of March 16, 2025, and the base period runs from
     # the fourth quarter of 2023 to the third quarter of 2024. As in Case 49, the third
     # 2,289.34 is a bonus for work done in 2023, paid in the third quarter of 2024, and

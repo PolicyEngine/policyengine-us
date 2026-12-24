@@ -6,10 +6,9 @@ class me_ui_weekly_regular_payable(Variable):
     Regular (non-dependent) part of the Maine UI weekly payable benefit.
 
     The model rounds this part down to whole dollars on its own and charges it
-    to the maximum benefit amount. The dependents' part is the rest of the
-    weekly total, which is rounded down too, so the loss from rounding the
-    total falls on the dependents' part. A maximum benefit amount of 26 times
-    the WBA covers 26 full regular payments, and lasts longer when weekly
+    to the maximum benefit amount. The dependents' part is whatever is left of
+    the weekly total, which is rounded down too. A maximum benefit amount of 26
+    times the WBA covers 26 full regular payments, and lasts longer when weekly
     earnings reduce them.
     """
 
