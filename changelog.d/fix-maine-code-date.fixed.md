@@ -1,1 +1,0 @@
-Maine's child care credit now uses the federal credit rates that apply from 2026, and its dependent exemption and fairness credits count dependents by who qualifies for the federal section 24 credits rather than by the federal dollar amounts.
