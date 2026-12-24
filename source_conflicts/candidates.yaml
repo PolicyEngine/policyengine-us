@@ -27525,6 +27525,37 @@ candidates:
     "Montana does not supplement 1619(a) benefits". Nevada pays no supplement to disabled recipients, and Arkansas
     and Mississippi have no supplement in the model. Ruled in review, 2026-12-09:
     https://github.com/PolicyEngine/policyengine-us/pull/11782#pullrequestreview-6265984945'
+- id: us:ssn-valid-after-work-authorization-ends
+  program: income-tax
+  years:
+    from: 2018
+    type: tax
+  question: Does a Social Security number issued to a noncitizen while they could work still count for the EITC and the child tax credit after their permission to work ends?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 24(h)(7)(B)(i)
+    url: https://uscode.house.gov/us/usc/t26/s24/#h-7-B
+  - kind: statute
+    citation: 26 U.S.C. 32(m)
+    url: https://uscode.house.gov/us/usc/t26/s32/#m
+  - kind: instructions
+    citation: 2025 Form 1040 instructions, Social security number, PDF pages 22 (child tax credit), 45 (EIC) and 104 (Schedule 1-A)
+    url: https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=45
+  - kind: guidance
+    citation: 2025 Publication 596, Rule 2, PDF page 5
+    url: https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=5
+  readings:
+    statute: Both sections look at how the number was issued. Section 24(h)(7)(B)(i) takes one "issued ... to a citizen of the United States or pursuant to subclause (I)" of 42 U.S.C. 405(c)(2)(B)(i), which covers noncitizens the law allows to work. Section 32(m) takes any "other than a social security number issued pursuant to clause (II)". Neither asks whether permission to work continues.
+    other: The Form 1040 instructions say that if a card is marked "Valid for Work Only With DHS Authorization", "your SSN is valid for EIC purposes only as long as the DHS authorization is still valid". They say the same of a child's number for the child tax credit, and Publication 596 agrees.
+  example: A single parent with one citizen child earned $20,000 in 2025. Their number was issued on a work permit that ended in 2024. The statute gives them $4,328 of EITC. The instructions give them none.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/household/demographic/person/has_ssn_valid_for_work.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12889
+  state: open
+  note: No input says that a number was issued before permission to work ended. The model counts a noncitizen's number only with a current permit (NON_CITIZEN_VALID_EAD) or a current status that allows work, so these people get the instructions' result. Temporary protected status counts for as long as a person holds it, although 8 U.S.C. 1811(a) has made its permission to work renewable each year since July 2025. The same definition governs the education credits and the tip, overtime and senior deductions.
 - id: us:standard-plan-minimum-consolidated
   program: student-loans
   years:
