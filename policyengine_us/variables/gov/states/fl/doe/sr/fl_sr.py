@@ -20,6 +20,9 @@ class fl_sr(Variable):
         person = spm_unit.members
         daily_rate = person("fl_sr_max_daily_rate", period)
         attending_days = person("childcare_attending_days_per_month", period.this_year)
+        # Rule 6M-4.500(1)(c)-(d), (2) uses daily records for the calendar
+        # month. Bound each child's attendance before combining siblings.
+        attending_days = min_(max_(attending_days, 0), period.days)
         is_eligible_child = person("is_fl_sr_child_eligible", period)
         # The CCDF State Plan pays the established rate for eligible care.
         scheduled_reimbursement = daily_rate * attending_days

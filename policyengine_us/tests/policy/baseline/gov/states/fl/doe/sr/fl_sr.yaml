@@ -376,3 +376,63 @@
     fl_sr_copay: 144
     # Payment = 2 * ($28 * 20) - $144 = $976.
     fl_sr: 976
+
+- name: Attendance is limited to the days in each calendar month.
+  period: 2026-01
+  input:
+    <<: *single_child
+    people:
+      parent: *working_parent
+      child: {<<: *preschool_care, childcare_attending_days_per_month: 45}
+  output:
+    # Rule 6M-4.500(1)-(2). January pays 31 * $28 and February pays 28 * $28.
+    fl_sr: {"2026-01": 868, "2026-02": 784}
+
+- name: Negative attendance cannot reduce a sibling's payment.
+  period: 2026-01
+  input:
+    <<: *two_eligible
+    people:
+      parent: *working_parent
+      first_child: *preschool_care
+      second_child: {<<: *preschool_care, childcare_attending_days_per_month: -1}
+  output:
+    # $28 * 20 + $28 * 0 = $560.
+    fl_sr: 560
+
+- name: Each family and child has an independent attendance limit.
+  period: 2026-01
+  input:
+    people:
+      parent: *working_parent
+      first: {<<: *preschool_care, childcare_attending_days_per_month: 29}
+      second: {<<: *preschool_care, age: 6, childcare_attending_days_per_month: 10}
+      other_parent: *working_parent
+      third: {<<: *preschool_care, childcare_attending_days_per_month: 27}
+      fourth: {<<: *preschool_care, childcare_attending_days_per_month: 28}
+    tax_units:
+      a: {members: &a [parent, first, second]}
+      b: {members: &b [other_parent, third, fourth]}
+    spm_units:
+      a: {members: *a}
+      b: {members: *b}
+    households:
+      a: {<<: *miami_dade, members: *a}
+      b: {<<: *miami_dade, members: *b}
+  absolute_error_margin: 0.001
+  output:
+    # Miami-Dade FY 2025-26, p. 14. 28 * $28 + 10 * $22.14 and (27 + 28) * $28.
+    fl_sr: {"2026-02": [1005.40, 1540]}
+
+- name: A supplied copay leaves only the positive balance.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    <<: *single_child
+    spm_units:
+      family:
+        members: *single_members
+        fl_sr_copay: {"2026-01": 559.99, "2026-02": 560, "2026-03": 560.01}
+  output:
+    # max($28 * 20 - copay, 0) at one cent below, at and above $560.
+    fl_sr: {"2026-01": 0.01, "2026-02": 0, "2026-03": 0}
