@@ -487,11 +487,64 @@
       second: {members: [pays_in_april], state_code: TX}
       third: {members: [pays_in_april_and_july], state_code: TX}
   output:
-    # The first person's only eligible month is 6. From policyengine-core
-    # 3.49.44, a yearly total beside a dated payment stores the $185 for April
-    # in May to December too. Only July was entered, by the third person, and
-    # 42 CFR 423.773(c)(2)(ii) carries only that.
+    # The first person's only eligible month is 6. The second paid in month 4
+    # only, which 42 CFR 423.773(c)(2)(i) ends with the year. The third also
+    # paid in month 7, which 42 CFR 423.773(c)(2)(ii) carries. That July entry
+    # makes policyengine-core store $0 for the second person from month 7. The
+    # next case leaves it out.
     part_d_lis_deemed_in_second_half: [false, false, true]
+
+- name: A dated payment stays in its month when nobody pays in the second half.
+  period: 2025
+  input:
+    people:
+      yearly_total:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-06: true, 2025-07: false}
+        msp: 2_220
+        takes_up_part_d_lis_if_eligible: false
+      pays_in_april:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp: {2025-04: 185}
+        takes_up_part_d_lis_if_eligible: true
+    households:
+      first: {members: [yearly_total], state_code: TX}
+      second: {members: [pays_in_april], state_code: TX}
+  output:
+    # From policyengine-core 3.49.44, a yearly total beside a dated payment
+    # stores the $185 for April in May to December too. Nobody entered a
+    # payment for those months, so 42 CFR 423.773(c)(2)(i) ends both people's
+    # Extra Help with the year.
+    part_d_lis_deemed_in_second_half: [false, false]
+
+- name: A payment dated July 1 counts for July beside another household's yearly total.
+  period: 2025
+  input:
+    people:
+      yearly_total:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-06: true, 2025-07: false}
+        msp: 2_220
+        takes_up_part_d_lis_if_eligible: false
+      pays_on_july_1:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp: {"2025-07-01": 185}
+        takes_up_part_d_lis_if_eligible: true
+    households:
+      first: {members: [yearly_total], state_code: TX}
+      second: {members: [pays_on_july_1], state_code: TX}
+  output:
+    # The first day of a month stands for the whole month in a monthly input,
+    # so this is the same entry as 2025-07. 42 CFR 423.773(c)(2)(ii) carries it.
+    part_d_lis_deemed_in_second_half: [false, true]
 
 - name: A yearly MSP total carries Extra Help into the next year for a person eligible all year.
   period: 2026

@@ -5,7 +5,7 @@ from functools import wraps
 from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_core.holders import Holder
 from policyengine_core.holders.helpers import get_stored_input
-from policyengine_core.periods import MONTH, YEAR, period as to_period
+from policyengine_core.periods import DAY, MONTH, YEAR, period as to_period
 
 
 _PAYMENT_ALLOCATION_MARKERS = {
@@ -83,6 +83,14 @@ def _date_marker(holder):
     return holder.population.get_holder(marker_name)
 
 
+def _input_period(period):
+    """Read a date such as 2025-07-01 as its month, as Core does for a monthly input."""
+    period = to_period(period)
+    if period.unit == DAY and period.size == 1 and period.start.day == 1:
+        return period.start.period(MONTH)
+    return period
+
+
 def _months_to_record(holder, marker, input_period, branch_name):
     """List the months whose record this monthly input sets.
 
@@ -119,7 +127,7 @@ def install_part_d_lis_payment_allocation_tracking():
         ):
             return set_input(holder, period, array, branch_name)
 
-        input_period = to_period(period)
+        input_period = _input_period(period)
         if input_period.unit == YEAR:
             # Core preserves months that already have a supplied value on this branch.
             unallocated_months = [
