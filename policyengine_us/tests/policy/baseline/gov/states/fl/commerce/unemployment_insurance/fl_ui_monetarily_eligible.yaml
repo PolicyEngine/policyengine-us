@@ -247,7 +247,7 @@
         state_code: FL
   output:
     # B = 4 x $41,666.67 = $166,666.68. Float32 stores B as $166,666.6875,
-    # read as $166,666.69. The helper allows the one-cent difference.
+    # exactly 4 x the stored H of $41,666.671875.
     # floor($41,666.67 / 26) = $1,602, capped at $275.
     # After the waiting week, UI = min(25 x $275, $41,666.67, $6,325, 12 x $275).
     fl_ui_monetarily_eligible: true
@@ -270,7 +270,7 @@
   output:
     # B >= $3,400 and >= 1.5 x $41,666.67, with wages in four quarters, so
     # the statutory tests pass. Stored in float32, B is $166,666.75 and H
-    # $41,666.66796875, so B is 7.8 cents above 4 x H. Rounding explains up to
+    # $41,666.671875, so B is 6.3 cents above 4 x H. Rounding explains up to
     # 4.7, so consistency alone rejects the record.
     fl_ui_monetarily_eligible: false
     fl_ui_weekly_benefit_amount: 0

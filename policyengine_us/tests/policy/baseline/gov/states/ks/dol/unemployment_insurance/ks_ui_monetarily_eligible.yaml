@@ -360,7 +360,7 @@
         state_code: KS
   output:
     # B = 4 x $41,666.67 = $166,666.68. Float32 stores B as
-    # $166,666.6875, read as $166,666.69; the helper allows the extra cent.
+    # $166,666.6875, exactly 4 x the stored H of $41,666.671875.
     # $41,666.67 x 4.25% = $1,770.83, capped at $637.
     # B >= 30 x $637 = $19,110; 4 >= 2 quarters.
     ks_ui_weekly_benefit_amount: 637
@@ -403,8 +403,8 @@
         state_code: KS
   output:
     # WBA = $637, B >= 30 x $637 and 4 >= 2 quarters, so the statutory tests
-    # pass. Stored in float32, B is $166,666.75 and H $41,666.66796875, so B is
-    # 7.8 cents above 4 x H. Rounding explains up to 4.7, so consistency alone
+    # pass. Stored in float32, B is $166,666.75 and H $41,666.671875, so B is
+    # 6.3 cents above 4 x H. Rounding explains up to 4.7, so consistency alone
     # rejects the record.
     ks_ui_monetarily_eligible: false
     ks_ui: 0

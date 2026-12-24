@@ -78,8 +78,8 @@ of $150,000.23 count as equal.
 An identity with a sum or a multiple, L <= R, is checked on the stored amounts,
 because reading each one as whole cents can break it. When a later year has no
 wages of its own, PolicyEngine Core multiplies the last ones entered by the
-growth in incomes since, in one step, and stores the results, which have fractions
-of a cent. Four quarters of $5,000.13 and their total of $20,000.52 grow by 3%
+growth in incomes since, in one step and by the same factor for each, and stores
+the results, which have fractions of a cent. Four quarters of $5,000.13 and their total of $20,000.52 grow by 3%
 to $5,150.1339 and $20,600.5356. To the nearest cent that is $20,600.54, two
 cents more than four times $5,150.13. So L <= R passes when L - R is at most the
 sum over its inputs of |coefficient| x 3 x 50 x spacing cents. One rounding moves
@@ -90,9 +90,12 @@ amount is not in whole cents each quarter besides the highest counts as half a
 cent.
 
 So every real record passes, as entered or grown, unless incomes fell and some of
-its quarters held only a cent or a few. In exchange, a record that is off by a
-little can pass too: by a cent where the total is $32,768 or more, and by six cents
-for four quarters of $41,666.67.
+its quarters held only a cent or a few. That holds for amounts under $2 trillion.
+They reach float32 through float64, whose own rounding can add a cent far above
+that. In exchange, a record that is off by a little can pass too, and more so the
+larger the wages: by a cent for four equal quarters from a total of $32,768, and for
+some other records from about $28,670; by six cents for four quarters of
+$41,666.67; and by 43 cents for four of $500,000.
 
 The paragraphs above describe ui_wage_record_fits. The module also has two
 helpers for a state's own benefit formulas, whole_cents and reaches_multiple. They use

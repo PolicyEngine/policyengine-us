@@ -281,8 +281,9 @@
         members: [person1]
         state_code: AK
   output:
-    # B = 4 x $41,666.67 = $166,666.68. Stored B is $166,666.6875, which
-    # reads as $166,666.69. The allowed one-cent error preserves eligibility.
+    # B = 4 x $41,666.67 = $166,666.68. To the nearest cent the stored B is
+    # $166,666.69, a cent too much. The stored amounts, $166,666.6875 and
+    # $41,666.671875, are exactly 4 to 1.
     ak_ui_monetarily_eligible: true
     # $56 + floor(($166,666.68 - $2,500) / $250) x $2 = $1,368, capped at $370.
     ak_ui_weekly_benefit_amount: 370
