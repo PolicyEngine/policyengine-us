@@ -228,10 +228,11 @@ class ms_ui(Variable):
     base-period wages were earned in another state; Extended Benefits, federal
     emergency programs, training extensions and work sharing.
 
-    Microsim limitation: the wage inputs (high-quarter wages, base-period
-    wages, quarters with wages and gross weekly earnings) default to 0 and are
-    not imputed in the national dataset, so the program is inert in dataset
-    runs and produces nonzero benefits only when those inputs are supplied.
+    Microsim limitation: high-quarter wages, base-period wages and quarters
+    with wages default to 0 and are not imputed in the national dataset, so
+    the program is inert in dataset runs and produces nonzero benefits only
+    when those inputs are supplied. Gross weekly earnings default to 0 and are
+    not imputed either; left at 0, they mean no earnings in the weeks claimed.
     The claim-history inputs default to a first claim and are not imputed
     either.
     """

@@ -22,9 +22,10 @@
 # Weekly earnings are below the WBA plus 40, as § 71-5-11 Q(1) asks of a week of
 # unemployment, except in Case 32, which breaks that on purpose. A claimant marked as
 # paid with no prior WBA is an incomplete entry, and so is one with history but no
-# earlier year marked. Case 18 checks only how entries carry over.
+# earlier year marked, or with wages but a base-period entry left blank. Case 18 checks
+# only how entries carry over.
 #
-# Cases 21-32 pin each step of the payment for claimants marked only as paid, marked
+# Cases 21-33 pin each step of the payment for claimants marked only as paid, marked
 # in both inputs, and marked as having an earlier year that paid nothing.
 
 - name: Case 1, wages exactly 8 x the prior weekly benefit amount.
@@ -1810,7 +1811,7 @@
         weeks_unemployed: 5
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 101
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_100
       person4: # four quarters, 26 x the WBA is the limit
         ms_ui_high_quarter_wages: 2_625.99
         ms_ui_base_period_wages: 9_000
@@ -1919,9 +1920,10 @@
     #   89.75, cut to 89. The maximum is 4,001 / 3 = 1,333.67, cut to 1,333, and 17 x 89
     #   = 1,513 is held to it. 808 meets the test and 807.99 doesn't.
     # - 3: quarters of 2,625.99 and 1,376, and a covered job that goes on while
-    #   claiming, so 5 x 50.01 = 250.05 is in the 1,000. A week pays 100 - 10.01 =
-    #   89.99, cut to 89, and 4 x 89 = 356. The maximum is 4,001.99 / 3 = 1,333.997, cut
-    #   to 1,333.
+    #   claiming, so 5 x 50.01 = 250.05 is in the 1,100. The other 849.95, earned before
+    #   the claim, already meets the test of 808, so the first week claimed can be the
+    #   waiting week. A week pays 100 - 10.01 = 89.99, cut to 89, and 4 x 89 = 356. The
+    #   maximum is 4,001.99 / 3 = 1,333.997, cut to 1,333.
     # - 4: quarters of 2,625.99, 2,625, 1,875 and 1,874.01. The last two, 3,749.01, are
     #   for work after May 2025, so they are in the 4,000 of covered pay, with 250.99
     #   from 2026. 20 a week is within the disregard. 28 x 100 = 2,800 is held to 26 x
@@ -2030,7 +2032,7 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 101
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_100
       person4: # four quarters, 26 x the WBA is the limit
         ms_ui_high_quarter_wages: 2_625.99
         ms_ui_base_period_wages: 9_000
@@ -2233,7 +2235,7 @@
         weeks_unemployed: 5
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 101
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_100
       person4: # four quarters, 26 x the WBA is the limit
         ms_ui_high_quarter_wages: 2_625.99
         ms_ui_base_period_wages: 9_000
@@ -2527,3 +2529,410 @@
     ms_ui_weekly_payable: [0, 0, 0]
     ms_ui_maximum_benefit_amount: [1_333, 1_333, 1_333]
     ms_ui: [0, 0, 0]
+
+- name: Case 33, amounts that are not multiples of 5 or 10, and blank wage entries.
+  period: 2026
+  input:
+    people:
+      person1: # 26 x 31 = 806 is the limit
+        ms_ui_high_quarter_wages: 806
+        ms_ui_base_period_wages: 2_500
+        ms_ui_quarters_with_wages: 4
+        weeks_unemployed: 29
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+      person2: # exactly 40 x 31
+        ms_ui_high_quarter_wages: 806
+        ms_ui_base_period_wages: 1_240
+        ms_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+      person3: # one cent below 40 x 231
+        ms_ui_high_quarter_wages: 6_010
+        ms_ui_base_period_wages: 9_239.99
+        ms_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+      person4: # a third of the wages is the limit
+        ms_ui_high_quarter_wages: 806
+        ms_ui_base_period_wages: 1_401
+        ms_ui_quarters_with_wages: 2
+        weeks_unemployed: 18
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+      person5: # the lowest WBA, held to 26 x 30
+        ms_ui_high_quarter_wages: 780
+        ms_ui_base_period_wages: 2_500
+        ms_ui_quarters_with_wages: 4
+        weeks_unemployed: 29
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+      person6: # no count of quarters
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 4_000
+        ms_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+        unemployment_insurance_wages_since_prior_benefit_year: 1_000
+      person7: # no base-period wages entered
+        ms_ui_high_quarter_wages: 9_600
+        ms_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 9_800
+        unemployment_insurance_wages_since_prior_benefit_year: 9_800
+      person8: # no high-quarter wages entered
+        ms_ui_base_period_wages: 4_000
+        ms_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+      person9: # 26 x 31 = 806 is the limit
+        ms_ui_high_quarter_wages: 806
+        ms_ui_base_period_wages: 2_500
+        ms_ui_quarters_with_wages: 4
+        weeks_unemployed: 29
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+      person10: # exactly 40 x 31
+        ms_ui_high_quarter_wages: 806
+        ms_ui_base_period_wages: 1_240
+        ms_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+      person11: # one cent below 40 x 231
+        ms_ui_high_quarter_wages: 6_010
+        ms_ui_base_period_wages: 9_239.99
+        ms_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+      person12: # a third of the wages is the limit
+        ms_ui_high_quarter_wages: 806
+        ms_ui_base_period_wages: 1_401
+        ms_ui_quarters_with_wages: 2
+        weeks_unemployed: 18
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+      person13: # the lowest WBA, held to 26 x 30
+        ms_ui_high_quarter_wages: 780
+        ms_ui_base_period_wages: 2_500
+        ms_ui_quarters_with_wages: 4
+        weeks_unemployed: 29
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+      person14: # no count of quarters
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 4_000
+        ms_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+        unemployment_insurance_wages_since_prior_benefit_year: 1_000
+      person15: # no base-period wages entered
+        ms_ui_high_quarter_wages: 9_600
+        ms_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 9_800
+        unemployment_insurance_wages_since_prior_benefit_year: 9_800
+      person16: # no high-quarter wages entered
+        ms_ui_base_period_wages: 4_000
+        ms_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+      person17: # 26 x 31 = 806 is the limit
+        ms_ui_high_quarter_wages: 806
+        ms_ui_base_period_wages: 2_500
+        ms_ui_quarters_with_wages: 4
+        weeks_unemployed: 29
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+      person18: # exactly 40 x 31
+        ms_ui_high_quarter_wages: 806
+        ms_ui_base_period_wages: 1_240
+        ms_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+      person19: # one cent below 40 x 231
+        ms_ui_high_quarter_wages: 6_010
+        ms_ui_base_period_wages: 9_239.99
+        ms_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+      person20: # a third of the wages is the limit
+        ms_ui_high_quarter_wages: 806
+        ms_ui_base_period_wages: 1_401
+        ms_ui_quarters_with_wages: 2
+        weeks_unemployed: 18
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+      person21: # the lowest WBA, held to 26 x 30
+        ms_ui_high_quarter_wages: 780
+        ms_ui_base_period_wages: 2_500
+        ms_ui_quarters_with_wages: 4
+        weeks_unemployed: 29
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+      person22: # no count of quarters
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 4_000
+        ms_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+        unemployment_insurance_wages_since_prior_benefit_year: 1_000
+      person23: # no base-period wages entered
+        ms_ui_high_quarter_wages: 9_600
+        ms_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 9_800
+        unemployment_insurance_wages_since_prior_benefit_year: 9_800
+      person24: # no high-quarter wages entered
+        ms_ui_base_period_wages: 4_000
+        ms_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 101
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+          - person17
+          - person18
+          - person19
+          - person20
+          - person21
+          - person22
+          - person23
+          - person24
+        state_code: MS
+  output:
+    # Eight claimants marked only as paid, then the same eight marked in both inputs,
+    # then with an earlier year that paid nothing. The prior WBA is 101, so the test is
+    # 8 x 101 = 808. All meet it before the first week claimed, or have no test. Covered
+    # pay is for work in January-May 2026 unless noted.
+    # - 1: quarters of 806, 806, 444 and 444. The last two, 888, are for work after May
+    #   2025, so they are in the 900 of covered pay, with 12 from 2026. 806 / 26 = 31,
+    #   and 2,500 >= 40 x 31 = 1,240. 28 x 31 = 868 is held to 26 x 31 = 806, below
+    #   2,500 / 3 = 833.33.
+    # - 2: quarters of 806 and 434, exactly 1,240. 4 x 31 = 124. The maximum is 1,240 /
+    #   3 = 413.33, cut to 413.
+    # - 3: quarters of 6,010 and 3,229.99. 6,010 / 26 = 231.15, cut to 231. 9,239.99 <
+    #   40 x 231 = 9,240, so nothing is paid.
+    # - 4: quarters of 806 and 595. 17 x 31 = 527 is held to 1,401 / 3 = 467, below 806.
+    # - 5: quarters of 780, 780, 470 and 470. The last two, 940, are in the 1,000 of
+    #   covered pay, with 60 from 2026. 780 / 26 = 30, and 2,500 >= 40 x 30 = 1,200. 28
+    #   x 30 = 840 is held to 26 x 30 = 780, below 833.33.
+    # - 6 to 8 are incomplete entries: each leaves out one base-period entry on purpose,
+    #   and nothing else fills it in. A blank counts as zero, which fails an older test.
+    #   6 has quarters of 2,600 and 1,400, and earns 20 a week from church work: 900 + 5
+    #   x 20 = 1,000. 7 has 9,600 in July-September 2025 and 200 in October-December,
+    #   all for work in those months, so its covered pay is 9,800. 9,600 / 26 = 369,
+    #   capped at 235. 8 has the quarters of 6, but with no high quarter entered its WBA
+    #   is 0.
+    ms_ui_meets_requalifying_test:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    ms_ui_monetarily_eligible:
+      - true
+      - true
+      - false
+      - true
+      - true
+      - false
+      - false
+      - false
+      - true
+      - true
+      - false
+      - true
+      - true
+      - false
+      - false
+      - false
+      - true
+      - true
+      - false
+      - true
+      - true
+      - false
+      - false
+      - false
+    ms_ui_weekly_benefit_amount:
+      - 31
+      - 31
+      - 231
+      - 31
+      - 30
+      - 100
+      - 235
+      - 0
+      - 31
+      - 31
+      - 231
+      - 31
+      - 30
+      - 100
+      - 235
+      - 0
+      - 31
+      - 31
+      - 231
+      - 31
+      - 30
+      - 100
+      - 235
+      - 0
+    ms_ui_weekly_payable:
+      - 31
+      - 31
+      - 0
+      - 31
+      - 30
+      - 0
+      - 0
+      - 0
+      - 31
+      - 31
+      - 0
+      - 31
+      - 30
+      - 0
+      - 0
+      - 0
+      - 31
+      - 31
+      - 0
+      - 31
+      - 30
+      - 0
+      - 0
+      - 0
+    ms_ui_maximum_benefit_amount:
+      - 806
+      - 413
+      - 0
+      - 467
+      - 780
+      - 0
+      - 0
+      - 0
+      - 806
+      - 413
+      - 0
+      - 467
+      - 780
+      - 0
+      - 0
+      - 0
+      - 806
+      - 413
+      - 0
+      - 467
+      - 780
+      - 0
+      - 0
+      - 0
+    ms_ui:
+      - 806
+      - 124
+      - 0
+      - 467
+      - 780
+      - 0
+      - 0
+      - 0
+      - 806
+      - 124
+      - 0
+      - 467
+      - 780
+      - 0
+      - 0
+      - 0
+      - 806
+      - 124
+      - 0
+      - 467
+      - 780
+      - 0
+      - 0
+      - 0

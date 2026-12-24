@@ -34,8 +34,10 @@ class ms_ui_gross_weekly_earnings(Variable):
     to leave out bonus and severance pay; the input follows the statute.
 
     This is a direct input: PolicyEngine cannot derive weekly earnings during
-    a claim from annual data. It defaults to zero, so the program is inert in
-    microsimulation until supplied.
+    a claim from annual data. It defaults to zero, which means no earnings in
+    the weeks claimed, and does not by itself stop benefits. The program is
+    inert in microsimulation because the base-period wage and quarter inputs
+    also default to zero.
     """
 
     value_type = float
