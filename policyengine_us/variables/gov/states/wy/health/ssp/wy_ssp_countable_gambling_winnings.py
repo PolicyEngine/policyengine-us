@@ -28,4 +28,13 @@ class wy_ssp_countable_gambling_winnings(Variable):
         deductions = max_(
             cents(person("wy_ssp_gambling_winnings_deductions", period)), 0
         )
-        return max_(recurring + dated - deductions, 0) / 100
+        # M200 deducts fees from the payment they relate to. Without a
+        # dated payment, deductions refer to the estimated monthly share.
+        return (
+            where(
+                dated > 0,
+                max_(dated - deductions, 0) + recurring,
+                max_(recurring - deductions, 0),
+            )
+            / 100
+        )

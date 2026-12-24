@@ -10,7 +10,9 @@ class wy_ssp_gambling_winnings_deductions(Variable):
     documentation = (
         "For cash prizes received in the month, enter the sum of legal fees "
         "required to make the winnings available and amounts the payer "
-        "designates for medical expenses."
+        "designates for medical expenses. Cap each deduction at its payment "
+        "before summing. When dated cash is present, enter only deductions "
+        "for that cash. Otherwise enter deductions for the estimated share."
     )
     reference = "https://ecom.wyo.gov/m200-definition-of-terms"
 

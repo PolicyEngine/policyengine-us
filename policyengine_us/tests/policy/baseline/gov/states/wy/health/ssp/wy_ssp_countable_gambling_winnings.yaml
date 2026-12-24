@@ -69,3 +69,29 @@
     # max(-1, 0) = 0 cents for a. One cent for b exceeds zero.
     wy_ssp_eligible: [true, false]
     wy_ssp: [20, 0]
+
+- name: Excess fees on a July prize leave recurring cash intact.
+  period: 2026-07
+  input:
+    state_code: WY
+    age: 65
+    gambling_winnings: {2026: 240}
+    wy_ssp_monthly_gambling_winnings: {2026-07: 120}
+    wy_ssp_gambling_winnings_deductions: {2026-07: 130}
+  output:
+    # M200 nets the payment. max($120 - $130, 0) + ($240 - $120) / 12 = $10.
+    wy_ssp_countable_gambling_winnings: 10
+    wy_ssp_eligible: false
+    wy_ssp: 0
+
+- name: Deductions stop at the amount of the dated prize.
+  period: 2026-07
+  input:
+    state_code: {2026: WY}
+    age: {2026: 65}
+    wy_ssp_monthly_gambling_winnings: {2026-06: 120, 2026-07: 120, 2026-08: 120}
+    wy_ssp_gambling_winnings_deductions: {2026-06: 119.99, 2026-07: 120, 2026-08: 120.01}
+  output:
+    # $120 less fees, floored at zero, leaves one cent, zero and zero.
+    wy_ssp_countable_gambling_winnings: {2026-06: 0.01, 2026-07: 0, 2026-08: 0}
+    wy_ssp: {2026-06: 0, 2026-07: 20, 2026-08: 20}
