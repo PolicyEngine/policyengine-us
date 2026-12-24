@@ -17,4 +17,5 @@ class il_ipass_assist_income_eligible(Variable):
         fpg = spm_unit("spm_unit_fpg", period)
         # Income verified by Illinois Department of Revenue
         gross_income = add(spm_unit, period, ["irs_gross_income"])
-        return gross_income <= fpg * p.fpg_limit
+        # Compared to the cent: a stored total can be a fraction of a cent off.
+        return np.round(gross_income - fpg * p.fpg_limit, 2) <= 0

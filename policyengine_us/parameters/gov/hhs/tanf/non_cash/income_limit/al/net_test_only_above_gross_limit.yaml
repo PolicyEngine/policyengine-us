@@ -1,0 +1,21 @@
+description: Whether Alabama applies the SNAP BBCE net income limit to households whose members are all elderly or disabled only when their gross income is above its general BBCE gross income limit.
+
+values:
+  # Alabama confers expanded categorical eligibility on households at or
+  # below "130% of the Federal Poverty Level (FPL), or" 200% of the FPL "if
+  # all household members are elderly or disabled and the net income limit
+  # is at or below 100% of FPL" (Food Assistance Program Policy Manual,
+  # Chapter 2, section 210, B). A household at or below 130% is BBCE with no
+  # net condition; only the 200% route makes net income a condition of
+  # becoming BBCE. The February 2021 archive has the same income structure.
+  2015-10-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Alabama SNAP BBCE net income limit applies only above the general gross limit
+  reference:
+    - title: "Alabama DHR Food Assistance Program Policy Manual, Chapter 2, section 210, Public Assistance and Categorically Eligible Households #page 29-31"
+      href: https://apps.dhr.alabama.gov/POE/chapters/Chapter%202.pdf#page=29
+    - title: "Alabama DHR Food Assistance Program Policy Manual, Chapter 2, section 210, archived February 2021 #page 31-34"
+      href: https://web.archive.org/web/20210227041657/https://apps.dhr.alabama.gov/POE/chapters/Chapter%202.pdf#page=31

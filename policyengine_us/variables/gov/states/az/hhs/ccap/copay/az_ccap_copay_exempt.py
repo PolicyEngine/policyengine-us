@@ -14,7 +14,6 @@ class az_ccap_copay_exempt(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        # R6-5-4915: the same families served without regard to income under
-        # R6-5-4914(A) (DCS/DDD/foster referrals, Cash Assistance/Jobs families)
-        # also have no fee or copayment.
+        # R6-5-4915(C) exempts the families covered by R6-5-4914(A).
+        # In mixed families az_ccap_copay exempts the foster child separately.
         return spm_unit("az_ccap_categorically_eligible", period)
