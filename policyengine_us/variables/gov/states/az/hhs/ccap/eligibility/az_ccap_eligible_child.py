@@ -10,7 +10,7 @@ class az_ccap_eligible_child(Variable):
     reference = (
         "https://des.az.gov/services/child-and-family/child-care/how-apply-for-child-care-assistance",
         "https://des.az.gov/sites/default/files/dl/CCA-1227A.pdf",
-        "https://www.law.cornell.edu/cfr/text/45/98.20",
+        "https://www.ecfr.gov/current/title-45/section-98.20",
     )
 
     def formula(person, period, parameters):

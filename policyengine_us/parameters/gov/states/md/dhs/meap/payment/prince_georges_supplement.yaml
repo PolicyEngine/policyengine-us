@@ -1,0 +1,16 @@
+description: Maryland adds this amount to regular heating payments in Prince George's County under the Maryland Energy Assistance Program.
+# The FY27 county table prints totals, not the added amount. Its Level 1 to 6
+# cells equal the statewide cells plus $72, except oil Level 4; see md_meap.py.
+# The FY25 and FY26 matrices have no Prince George's County table.
+values:
+  2024-07-01: 0
+  2026-07-01: 72
+metadata:
+  unit: currency-USD
+  period: year
+  label: Maryland MEAP Prince George's County supplement
+  reference:
+  - title: FY27 MEAP Benefit Matrices, Prince George's County Supplement table
+    href: https://dhs.maryland.gov/documents/OHEP/FY27-MEAP-Benefit-Matrices.pdf#page=2
+  - title: COMAR 07.03.21.07 B(2), supplemental benefit increase
+    href: https://regs.maryland.gov/us/md/exec/comar/07.03.21.07

@@ -7,6 +7,7 @@ values:
     - alimony_income
     - child_support_received
     - pension_income
+    - military_retirement_income
     - total_unemployment_compensation
     - social_security
     - ssi 

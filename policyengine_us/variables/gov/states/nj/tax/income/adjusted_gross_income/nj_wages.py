@@ -20,7 +20,7 @@ class nj_wages(Variable):
         "https://law.justia.com/codes/new-jersey/title-54a/section-54a-6-21/",
         # 2025 NJ-1040 instructions, PDF pages 10-11: income New Jersey
         # taxes and does not tax, and line 15
-        "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=10",
+        "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=10",
     )
     defined_for = StateCode.NJ
 
