@@ -1,0 +1,7 @@
+Source: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=44
+Retrieved: 2026-11-30
+Native PDF SHA256: fe7977419b70d0c3dcc392c328adc5f58f3b99937e0d2f79aecf6ac368872c31
+Extraction: pdftotext, PDF page 44, left column, line 58 excerpt.
+
+If you claimed and were allowed a federal earned income
+credit (EIC), enter 40% of your federal EIC amount.

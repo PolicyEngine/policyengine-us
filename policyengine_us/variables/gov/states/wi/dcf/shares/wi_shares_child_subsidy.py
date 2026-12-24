@@ -21,6 +21,10 @@ class wi_shares_child_subsidy(Variable):
         # and policyengine-us parameter backdating carries it back to earlier
         # periods, so subsidies before 2026-02-01 are net of that later
         # copayment. Months before 2022-01-01 use the January 2022 rates.
+        # Part-time hours also follow the current handbook in earlier periods. The
+        # September 2023 state plan amendment counted care under 35 hours a week
+        # as part time and paid it by the hour:
+        # https://dcf.wisconsin.gov/files/wishares/ccdbg/wi-ccdf-state-plan-amendment-09-2023.pdf#page=104
         # The per-child subsidy is the least of the hourly maximum times the
         # monthly subsidized hours, the provider's monthly price, and the
         # monthly maximum rate (Section 18.5). pre_subsidy_childcare_expenses
