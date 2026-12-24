@@ -203,8 +203,8 @@
     state_code: {'2026': DE}
     spm_unit_size: {'2026': 2}
     de_poc_countable_income: {2026-10: 6_000, 2026-11: 6_000, 2026-12: 6_000}
-    de_poc_enrolled: {2026-10: true, 2026-11: true}
-    de_poc_at_redetermination: {2026-11: true}
+    de_poc_enrolled: {2026-10: true, 2026-11: true, 2026-12: false}
+    de_poc_at_redetermination: {2026-10: false, 2026-11: true, 2026-12: false}
   output:
     # 6_000 is below 129_424 * 0.68 * 0.85 / 12 = 6_233.922667.
     # It exceeds both 1_804 * 3.25 = 5_863 and 1_804 * 2.25 = 4_059.
@@ -239,6 +239,7 @@
     state_code: {'2026': DE, '2027': DE}
     spm_unit_size: {'2026': 8, '2027': 8}
     de_poc_enrolled: {2026-10: true, 2026-11: true, 2027-01: true, 2027-09: true}
+    de_poc_at_redetermination: {2026-10: true, 2026-11: true, 2027-01: true, 2027-09: true}
     de_poc_countable_income: {2026-10: 12_651, 2026-11: 12_652, 2027-01: 12_652, 2027-09: 12_652}
   output:
     # 12_651 <= 129_424 * (1.32 + 2 * 0.03) * 0.85 / 12 = 12_651.196 < 12_652.
