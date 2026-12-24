@@ -109,3 +109,35 @@
     # 45 CFR 98.20(b)(4): $999,999 < $1 million at certification.
     # The new $1 million balance fails only at redetermination.
     hi_ccap_asset_eligible: {2026-01: true, 2026-02: false}
+
+- name: Only the household with a confirmed Hawaii emergency waiver passes
+  period: 2021
+  input:
+    people:
+      covered: {}
+      ordinary: {}
+      denied: {}
+    spm_units:
+      covered:
+        members: [covered]
+        spm_unit_assets: &balances {2021: 1000000, 2022: 1000000, 2023: 1000000}
+        hi_ccap_asset_test_waived: &waivers {2021-09: true, 2022-05: true, 2023-10: true}
+      ordinary:
+        members: [ordinary]
+        spm_unit_assets: *balances
+      denied:
+        members: [denied]
+        spm_unit_assets: *balances
+        hi_ccap_asset_test_waived: *waivers
+        is_ccdf_asset_eligible: {2021: false, 2022: false, 2023: false}
+    households:
+      covered: {members: [covered], state_code: &states {2021: HI, 2022: HI, 2023: HI}}
+      ordinary: {members: [ordinary], state_code: *states}
+      denied: {members: [denied], state_code: *states}
+  output:
+    # $1 million passes the inclusive federal test but fails Hawaii's
+    # strict test unless waived. A federal denial still controls.
+    hi_ccap_asset_eligible:
+      2021-09: [true, false, false]
+      2022-05: [true, false, false]
+      2023-10: [true, false, false]

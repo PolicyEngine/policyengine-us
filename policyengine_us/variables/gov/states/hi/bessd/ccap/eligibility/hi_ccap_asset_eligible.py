@@ -27,6 +27,7 @@ class hi_ccap_asset_eligible(Variable):
             reported,
             np.datetime64(period.start.date),
         )
+        waived = spm_unit("hi_ccap_asset_test_waived", period)
         eligible = np.zeros(spm_unit.count, dtype=bool)
         for day in np.unique(dates):
             year = period.this_year.offset(day.item().year - period.start.year)
@@ -37,6 +38,6 @@ class hi_ccap_asset_eligible(Variable):
             result = federal
             if limit is not None:
                 assets = spm_unit.household("hi_ccap_countable_assets", year)
-                result = federal & (assets < limit)
+                result = federal & (waived | (assets < limit))
             eligible = where(dates == day, result, eligible)
         return eligible
