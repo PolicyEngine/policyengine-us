@@ -214,10 +214,12 @@ class dc_ui(Variable):
       dc_ui_base_period_wages_after_removal and
       dc_ui_quarters_with_wages_after_removal. The four in dollars grow with
       incomes when carried over. That does not change whether the ten times is
-      met, but it can change the wage tests and the weekly benefit amount. If
-      only some are entered again, the wages left can grow past the full ones,
-      and the model then refuses the claim. dc_ui_second_high_quarter_wages
-      grows too, but no formula reads it.
+      met, but it can change the wage tests and the weekly benefit amount. The
+      1.5-times test reads grown wages to the nearest cent, so a total of
+      exactly 1.5 times the highest quarter can come out just short, and the
+      weekly benefit amount $1 lower. If only some are entered again, the wages
+      left can grow past the full ones, and the model then refuses the claim.
+      dc_ui_second_high_quarter_wages grows too, but no formula reads it.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and dc_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.

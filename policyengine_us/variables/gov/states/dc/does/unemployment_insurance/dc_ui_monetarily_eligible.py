@@ -37,8 +37,9 @@ class dc_ui_monetarily_eligible(Variable):
     into a later year. The checks allow for the most that this can put the
     amounts off. So a real claim passes, unless incomes fell and some quarters
     held only a cent or a few. In exchange, entries that are a cent off can
-    pass once the full total is about $16,384 or more, or $8,192 after growth
-    if a quarter disappears. Larger amounts can be further off.
+    pass once the full total is about $16,384 or more. After growth, they can
+    pass from about $8,192 if one quarter disappears, and at any size if two
+    do. Larger amounts can be further off.
     These checks catch entry errors. They are not in the law, and they do not
     catch every record that could not happen.
     """
