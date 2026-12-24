@@ -26,7 +26,8 @@ class md_flat_rate_county_tax(Variable):
         p = parameters(period).gov.local.md.flat_rate
         flat_rate = p[safe_county]
 
-        # Progressive counties should not use flat rate
+        # Progressive counties should not use flat rate. Montgomery County needs
+        # no exclusion: its flat rate is zero once its graduated schedule starts.
         is_anne_arundel = county == "ANNE_ARUNDEL_COUNTY_MD"
         is_frederick = county == "FREDERICK_COUNTY_MD"
         is_progressive_county = is_anne_arundel | is_frederick
