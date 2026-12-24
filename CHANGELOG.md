@@ -1,3 +1,10 @@
+## [2.275.3] - 2026-12-24
+
+### Fixed
+
+- Give a Nebraska separate filer no extra standard deduction for age or blindness when the spouse itemizes, and give the same filer no Iowa standard deduction in the separate-column calculation from 2023.
+
+
 ## [2.275.2] - 2026-12-24
 
 ### Fixed
