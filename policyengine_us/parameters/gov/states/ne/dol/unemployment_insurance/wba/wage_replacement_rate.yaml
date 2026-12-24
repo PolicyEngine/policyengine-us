@@ -1,0 +1,14 @@
+description: Nebraska replaces this share of a claimant average weekly wage under the Unemployment Insurance program.
+
+values:
+  2018-01-01: 0.5
+
+metadata:
+  unit: /1
+  period: year
+  label: Nebraska UI wage replacement rate
+  reference:
+    - title: Neb. Rev. Stat. § 48-624(1)
+      href: https://nebraskalegislature.gov/laws/statutes.php?statute=48-624
+    - title: NDOL benefit amount overview
+      href: https://dol.nebraska.gov/UIBenefits/UIBenefitsOverview/BenefitAmounts

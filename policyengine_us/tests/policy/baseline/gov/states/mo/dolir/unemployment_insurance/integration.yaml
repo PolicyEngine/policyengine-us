@@ -1,0 +1,113 @@
+# End-to-end Missouri regular UI cases, RSMo §§ 288.030, 288.038, 288.040,
+# and 288.060 (the 2011 version).
+
+# $1,500 meets the high-quarter minimum and $2,250 = 1.5 x $1,500.
+# WBA = 4% x ($1,500 + $250) / 2 = $35. Weekly payable = $35.
+# MBA = min(20 x $35, ($910 + 3 x $250) / 3) = $553.33 recurring.
+# The one claimed week is the waiting week. 1 x $35 < $553.33, so the claim
+# does not exhaust and the waiting week stays unpaid: $35 x (1 - 1) = $0.
+- name: Minimum weekly benefit leaves a lone waiting week unpaid
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 32
+        mo_ui_high_quarter_wages: 1_500
+        mo_ui_second_high_quarter_wages: 250
+        mo_ui_base_period_wages: 2_250
+        mo_ui_quarters_with_wages: 4
+        weeks_unemployed: 1
+    households:
+      household:
+        members: [claimant]
+        state_code: MO
+  output:
+    people:
+      claimant:
+        mo_ui_monetarily_eligible: true
+        mo_ui_weekly_benefit_amount: 35
+        mo_ui_weekly_payable: 35
+        mo_ui_maximum_benefit_amount: 553.33
+        mo_ui: 0
+
+# $6,000 >= $1,500 and $17,000 >= 1.5 x $6,000. WBA = $200.
+# Payable = $200 - ($200 - max($20, 20% x $200)) = $40.
+# MBA = min($4,000, ($5,200 + $4,000 + $7,000) / 3) = $4,000.
+# 30 x $40 = $1,200 < $4,000, so the claim does not exhaust and the waiting
+# week stays unpaid. Annual regular UI = $40 x (30 - 1) = $1,160.
+- name: Partial benefits continue beyond 20 claim weeks
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 41
+        mo_ui_high_quarter_wages: 6_000
+        mo_ui_second_high_quarter_wages: 4_000
+        mo_ui_base_period_wages: 17_000
+        mo_ui_quarters_with_wages: 4
+        mo_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 30
+    households:
+      household:
+        members: [claimant]
+        state_code: MO
+  output:
+    people:
+      claimant:
+        mo_ui_monetarily_eligible: true
+        mo_ui_weekly_benefit_amount: 200
+        mo_ui_weekly_payable: 40
+        mo_ui_maximum_benefit_amount: 4_000
+        mo_ui: 1_160
+
+# $30,000 >= 1.5 x $9,000. WBA = min($320, 4% x $8,500) = $320.
+# MBA = min(20 x $320, ($8,320 + $8,000 + $13,000) / 3) = $6,400.
+# 24 x $320 = $7,680 >= $6,400, so the claim exhausts and the waiting week
+# is paid. Annual regular UI = $6,400.
+- name: Full weekly benefits exhaust the claim after 20 payments
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 50
+        mo_ui_high_quarter_wages: 9_000
+        mo_ui_second_high_quarter_wages: 8_000
+        mo_ui_base_period_wages: 30_000
+        mo_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+    households:
+      household:
+        members: [claimant]
+        state_code: MO
+  output:
+    people:
+      claimant:
+        mo_ui_monetarily_eligible: true
+        mo_ui_weekly_benefit_amount: 320
+        mo_ui_weekly_payable: 320
+        mo_ui_maximum_benefit_amount: 6_400
+        mo_ui: 6_400
+
+# $1,499 is below $1,500 even though $2,250 >= 1.5 x $1,499.
+# Two quarters of wages pass the alternate quarter count but $2,250 < $13,500.
+- name: A claimant who fails both wage tests receives zero
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 29
+        mo_ui_high_quarter_wages: 1_499
+        mo_ui_second_high_quarter_wages: 751
+        mo_ui_base_period_wages: 2_250
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [claimant]
+        state_code: MO
+  output:
+    people:
+      claimant:
+        mo_ui_monetarily_eligible: false
+        mo_ui: 0

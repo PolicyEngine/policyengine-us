@@ -1,0 +1,11 @@
+Source: https://labor.hawaii.gov/wp-content/uploads/2020/01/UI-Fund-Evaluation-2020.pdf#page=29
+Retrieved: 2026-11-30
+SHA-256 of downloaded source: c48c2e7ccf8c7fd0644d6afb4e833a139bbb62450e1e2f579cec543cd549ef0c
+PDF page 29 (Appendix B, printed page A-8), text extracted with pdftotext in layout mode.
+
+                                 APPENDIX B continued
+                              TOTAL AND TAXABLE WAGES
+                Total             %          Taxable          %      % Taxable of    Taxable
+  Year          Wages           change       Wages          change   Total Wages    Wage Base
+  2010      $16,292,046,023       - 2%    $10,916,560,473      85%       67%         $34,900
+  2011      $16,728,000,105         3%    $10,989,382,103       1%       66%         $34,200

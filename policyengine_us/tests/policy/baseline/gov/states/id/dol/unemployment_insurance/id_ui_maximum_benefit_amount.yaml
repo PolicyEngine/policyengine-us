@@ -1,0 +1,11 @@
+- name: Maximum benefit is WBA times table weeks
+  # floor($5200 / 26) = $200; ratio $10400 / $5200 = 2.00;
+  # $200 x 10 weeks (ratio 2.00, 3% to 3.9% column) = $2000.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 5200
+    id_ui_base_period_wages: 10400
+    id_ui_forecasted_unemployment_rate: 0.036
+  output:
+    id_ui_maximum_benefit_amount: 2000

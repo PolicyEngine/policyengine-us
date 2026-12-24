@@ -185,3 +185,47 @@
     # individually and do not net a business with a gain against one with a
     # loss (Example 1). Schedule 4, line 2 = 5,000.
     wi_homestead_disqualified_losses: 5_000
+
+- name: Case 10, a federal capital loss limit of $0 leaves no loss included in income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      head:
+        age: 70
+        taxable_private_pension_income: 14_000
+        long_term_capital_gains: -10_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: WI
+  output:
+    wi_homestead_disqualified_losses: 0
+    wi_homestead_income: 14_000
+
+- name: Case 11, a federal capital loss limit of $10,000 is added back in full.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 10_000
+    people:
+      head:
+        age: 70
+        taxable_private_pension_income: 14_000
+        long_term_capital_gains: -10_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: WI
+  output:
+    wi_homestead_disqualified_losses: 10_000
+    wi_homestead_income: 14_000
