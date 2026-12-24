@@ -797,3 +797,72 @@
     # 24(h)(7)(A)(i): "in the case of a joint return, the social security number
     # of at least 1 spouse".
     ctc: 2_200
+
+# One spouse is entered with has_tin and the other with its older name,
+# has_itin. Core then fills in has_tin, true, for the second spouse.
+# Schedule 8812 instructions: no credit when either spouse on a joint return
+# has neither a social security number nor an ITIN.
+- name: A green card holder whose spouse has neither number gets no child credit when the two are entered in different ways.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 20_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        has_tin: true
+      spouse:
+        age: 34
+        ssn_card_type: NONE
+        has_itin: false
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: TX
+  output:
+    filing_status: JOINT
+    filer_meets_ctc_identification_requirements: false
+    # Both spouses need a number that's valid for work.
+    eitc: 0
+    refundable_ctc: 0
+    income_tax: 0
+
+# Schedule 8812: 15% x ($20,000 - $2,500) = $2,625, limited to $1,700.
+- name: A green card holder whose spouse has an ITIN keeps the child credit when the two are entered in different ways.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 20_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        has_tin: true
+      spouse:
+        age: 34
+        ssn_card_type: NONE
+        has_itin: true
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: TX
+  output:
+    filing_status: JOINT
+    filer_meets_ctc_identification_requirements: true
+    # Both spouses need a number that's valid for work.
+    eitc: 0
+    refundable_ctc: 1_700
+    income_tax: -1_700
