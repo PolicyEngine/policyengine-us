@@ -414,6 +414,49 @@
     # which leaves about $0.00003 for the other nine months.
     part_d_lis_deemed_in_second_half: false
 
+- name: One cent of a yearly msp total without a date confirms participation.
+  period: 2025
+  input:
+    people:
+      one_cent_undated:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-01: true, 2025-02: true, 2025-03: true, 2025-07: true}
+        msp: {2025: 555.01, 2025-01: 185, 2025-02: 185, 2025-03: 185}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      first: {members: [one_cent_undated], state_code: TX}
+  output:
+    # $555.01 - 3 x $185 = $0.01, which Core splits over nine months. Month 7 is
+    # eligible, so 42 CFR 423.773(c)(2)(ii) carries it.
+    part_d_lis_deemed_in_second_half: true
+
+- name: The same cent counts when another household's dated payment leaves eight months.
+  period: 2025
+  input:
+    people:
+      one_cent_undated:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-01: true, 2025-02: true, 2025-03: true, 2025-07: true}
+        msp: {2025: 555.01, 2025-01: 185, 2025-02: 185, 2025-03: 185}
+        takes_up_part_d_lis_if_eligible: false
+      pays_in_april:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp: {2025-04: 185}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      first: {members: [one_cent_undated], state_code: TX}
+      second: {members: [pays_in_april], state_code: TX}
+  output:
+    # Core splits the cent over eight months, and the stored shares add up to
+    # $0.0099999998. The second person's only payment is in month 4.
+    part_d_lis_deemed_in_second_half: [true, false]
+
 - name: A yearly MSP total carries Extra Help into the next year for a person eligible all year.
   period: 2026
   input:

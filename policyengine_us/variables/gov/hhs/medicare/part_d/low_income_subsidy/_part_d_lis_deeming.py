@@ -120,9 +120,9 @@ def reported_msp_participation_within(person, period):
         undated_total = undated_total + np.where(allocated, payment, 0)
         if month in months:
             participates |= (payment > 0) & ~allocated
-    # When dated payments add up to the total, rounding can leave a fraction
-    # of a cent.
-    undated = undated_total >= 0.01
+    # Core stores each month's share as a 32-bit number, so round to the cent.
+    # When dated payments add up to the total, that leaves nothing.
+    undated = np.round(undated_total, 2) >= 0.01
     if undated.any():
         participates |= undated & msp_eligibility_proxy(person, period)
     return participates
