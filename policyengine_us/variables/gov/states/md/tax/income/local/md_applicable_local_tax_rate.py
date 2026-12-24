@@ -1,4 +1,14 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.md._md_county_str import md_county_str
+
+
+def lowest_marginal_rate(rates):
+    """The lowest rate a schedule imposes, or zero if it imposes none.
+
+    A zero rate is left out: the parameters use zero where a bracket has no
+    rate set, as in every Montgomery County bracket before 2027.
+    """
+    return min((rate for rate in rates if rate > 0), default=0)
 
 
 class md_applicable_local_tax_rate(Variable):
@@ -14,16 +24,13 @@ class md_applicable_local_tax_rate(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        county = tax_unit.household("county_str", period)
+        county = md_county_str(tax_unit.household, period)
 
         # Guard against non-MD counties in microsimulation:
         # defined_for masks results but doesn't prevent formula execution.
         in_md = tax_unit.household("state_code_str", period) == "MD"
-        # Fall back to a default MD county when the county is unknown/unmapped
-        # (County.UNKNOWN is the default), since gov.local.md.flat_rate has no
-        # UNKNOWN key and would otherwise raise ParameterNotFoundError. The
-        # non-MD path already falls back to the same default county.
-        safe_county = where(in_md & (county != "UNKNOWN"), county, "ALLEGANY_COUNTY_MD")
+        # gov.local.md.flat_rate has keys for Maryland counties only.
+        safe_county = where(in_md, county, "ALLEGANY_COUNTY_MD")
 
         p = parameters(period).gov.local.md
         flat_rate = p.flat_rate[safe_county]
@@ -31,7 +38,9 @@ class md_applicable_local_tax_rate(Variable):
         # Anne Arundel County imposes its tax on a marginal-rate basis, so
         # § 10-704(a)(2)(i) applies its lowest marginal rate.
         is_anne_arundel = county == "ANNE_ARUNDEL_COUNTY_MD"
-        anne_arundel_rate = p.anne_arundel_county.tax.income.single.rates[0]
+        anne_arundel_rate = lowest_marginal_rate(
+            p.anne_arundel_county.tax.income.single.rates
+        )
 
         # Frederick County applies a fixed rate by bracket, so the rate
         # applicable to the taxpayer's income level and filing status
@@ -49,7 +58,7 @@ class md_applicable_local_tax_rate(Variable):
 
         rate = select(
             [is_anne_arundel, is_frederick, is_graduated_montgomery],
-            [anne_arundel_rate, frederick_rate, montgomery_rates[0]],
+            [anne_arundel_rate, frederick_rate, lowest_marginal_rate(montgomery_rates)],
             default=flat_rate,
         )
         return rate * in_md
