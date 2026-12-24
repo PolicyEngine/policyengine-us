@@ -835,3 +835,14 @@
   output:
     # 49,999.60 rounds to 50,000, which is not below the 50,000 limit.
     pell_grant_simplified_formula_applies: false
+
+- name: Case 57, the model pays nothing where the 2023-24 schedule pays $767.
+  period: 2023
+  input:
+    cost_of_attending_college: 7_395
+    pell_grant_months_in_school: 9
+    pell_grant_efc: 6_656
+  output:
+    # 7,395 - 6,656 = 739 of remaining cost, below the 750 minimum.
+    # The published schedule pays 767 here. Issue 12945 tracks its bands.
+    pell_grant: 0
