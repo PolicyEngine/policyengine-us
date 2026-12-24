@@ -32,7 +32,10 @@ class nm_medical_care_expense_deduction(Variable):
         federal_deduction = tax_unit("tax_unit_itemizes", period) * tax_unit(
             "medical_expense_deduction", period
         )
-        expenses = tax_unit("itemized_medical_expenses", period) - federal_deduction
+        # A supplied federal deduction can exceed the expenses on record.
+        expenses = max_(
+            0, tax_unit("itemized_medical_expenses", period) - federal_deduction
+        )
         # Use `right=True` to reflect "over ... but not over ...".
         rate = select(
             [

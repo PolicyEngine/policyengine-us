@@ -828,8 +828,8 @@
     # 10% of 20,000 = 2,000 is under the floor. 15% of 2,000.
     nm_medical_care_expense_deduction: [300]
 
-- name: An itemizer with no income keeps nothing
-  # With a floor of zero, the federal deduction takes every expense.
+- name: An itemizer with almost no income keeps almost nothing
+  # The federal deduction takes all but $1,000 * 7.5% = $75 of the expenses.
   period: 2023
   absolute_error_margin: 0.01
   input:
@@ -842,11 +842,24 @@
         members: [a]
         filing_status: SINGLE
         tax_unit_itemizes: true
-        adjusted_gross_income: 0
+        adjusted_gross_income: 1_000
     households:
       a_household:
         members: [a]
         state_code: NM
   output:
-    # 25% of 0.
-    nm_medical_care_expense_deduction: [0]
+    # 25% of 75. Counting all 5,000 gave 1,250.
+    nm_medical_care_expense_deduction: [18.75]
+
+- name: A supplied federal deduction above the expenses on record gives zero
+  period: 2023
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    adjusted_gross_income: 30_000
+    tax_unit_itemizes: true
+    itemized_medical_expenses: 0
+    medical_expense_deduction: 20_000
+  output:
+    # max(0, 0 - 20,000) = 0, not 15% of -20,000.
+    nm_medical_care_expense_deduction: 0
