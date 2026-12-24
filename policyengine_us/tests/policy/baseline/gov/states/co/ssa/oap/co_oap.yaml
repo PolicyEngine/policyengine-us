@@ -764,3 +764,37 @@
     co_oap_first_month_fraction: {2026-01: 0.03288, 2026-02: 1}
   output:
     co_oap: {2026-01: 6, 2026-02: 189}
+
+- name: SNAP counts an annual Colorado OAP input in equal monthly shares
+  period: 2026
+  # $1,200 / 12 = $100 per month.
+  input: {age: 62, state_code: CO, ssi: 0, co_oap: 1_200}
+  output:
+    co_oap: {2026: 1_200, 2026-01: 100, 2026-10: 100}
+    snap_unearned_income_person: {2026-01: 100, 2026-10: 100}
+
+- name: SNAP sums individual Colorado OAP awards within each unit
+  period: 2026-01
+  # 3.532, 3.533. The first unit gets $1,032 + max($22, $189).
+  # In the second, $1,032 - $843 = $189. One cent either side
+  # gives $189 after flooring or dropping cents. At $1,032 the
+  # last positive cent ($189 minimum) disappears. 4 x $189 = $756.
+  input:
+    people:
+      a: {age: 62, ssi: 0, co_oap_countable_income: 0, snap_income_counted_share: 1}
+      b: {age: 62, ssi: 0, co_oap_countable_income: 1010, snap_income_counted_share: 1}
+      c: {age: 62, ssi: 0, co_oap_countable_income: 842.99, snap_income_counted_share: 1}
+      d: {age: 62, ssi: 0, co_oap_countable_income: 843, snap_income_counted_share: 1}
+      e: {age: 62, ssi: 0, co_oap_countable_income: 843.01, snap_income_counted_share: 1}
+      f: {age: 62, ssi: 0, co_oap_countable_income: 1031.99, snap_income_counted_share: 1}
+      g: {age: 62, ssi: 0, co_oap_countable_income: 1032, snap_income_counted_share: 1}
+      h: {age: 62, ssi: 0, co_oap_countable_income: 1032.01, snap_income_counted_share: 1}
+    households:
+      home: {members: [a, b], state_code: CO}
+      other: {members: [c, d, e, f, g, h], state_code: CO}
+    spm_units:
+      shared: {members: [a, b]}
+      other_unit: {members: [c, d, e, f, g, h]}
+  output:
+    co_oap: [1_032, 189, 189, 189, 189, 189, 0, 0]
+    snap_unearned_income: [1_221, 756]
