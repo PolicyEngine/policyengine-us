@@ -1,3 +1,11 @@
+## [2.265.0] - 2026-12-24
+
+### Added
+
+- Apply Idaho's requalifying pay test for a later unemployment insurance benefit year.
+- Apply Louisiana's requalifying wage test for a later unemployment insurance benefit year.
+
+
 ## [2.264.0] - 2026-12-24
 
 ### Added
