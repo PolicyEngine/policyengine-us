@@ -126,10 +126,13 @@ OTHER_QUARTER_SUFFIXES = (
     # California: the highest quarter of an earlier benefit year, which the
     # fixtures' first claims leave at zero.
     "_high_quarter_wages_in_prior_benefit_year",
-    # Delaware: the two highest quarters of the wages left to a claimant who falls
-    # short of its requalifying test, which the fixtures' first claims leave at zero.
+    # Kansas: the highest quarter of the wages left to a claimant who falls short
+    # of its requalifying test, which the fixtures' first claims leave at zero.
     "_high_quarter_wages_after_removal",
+    # Delaware and North Dakota: the second and, in North Dakota, third highest
+    # quarters of those wages.
     "_second_high_quarter_wages_after_removal",
+    "_third_high_quarter_wages_after_removal",
 )
 BASE_PERIOD_SUFFIXES = (
     "_base_period_wages",

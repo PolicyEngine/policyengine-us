@@ -86,7 +86,7 @@ def test_second_highest_quarter_cannot_rise():
         ((0.01, 300_000.36, 2_000.78), (0, 20_000.36, 2_000.78), 1, True),
         ((16_777_219, 10_002), (0, 10_002), 2, False),
         ((16_777_216, 1, 1_500, 1_500), (0, 0, 1_500, 1_500), 3, True),
-        ((150_000, 0.01), (150_000, 0), 1, True),
+        ((150_000.01, 0.01), (150_000.01, 0), 1, True),
     ],
 )
 def test_large_records_that_storage_rounds_fit(full, left, named, count):
