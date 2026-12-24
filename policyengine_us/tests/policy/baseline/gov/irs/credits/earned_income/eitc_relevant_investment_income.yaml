@@ -791,3 +791,28 @@
     eitc_relevant_investment_income: 13_000
     eitc_investment_income_eligible: false
     eitc: 0
+
+- name: A passive loss entered for 2024 and its earned part grow at the same rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 35
+        taxable_interest_income: 11_500
+        passive_partnership_s_corp_income:
+          2024: -10_000
+        eitc_passive_income_also_in_earned_income:
+          2024: -10_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    # The whole passive loss is also in earned income, so none is left in the
+    # passive basket: 11,500, under the 12,200 limit.
+    eitc_relevant_investment_income: 11_500
+    eitc_investment_income_eligible: true

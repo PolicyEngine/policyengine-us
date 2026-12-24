@@ -28,9 +28,10 @@ class social_security_retirement_base(Variable):
         projected = person(
             "social_security_retirement_projected_from_data_year", period
         )
-        check_data_year_only_projected(person, period, projected)
+        grown = person("social_security_retirement_grown_from_data_year", period)
+        check_data_year_only_projected(person, period, projected | grown)
         return where(
             projected,
             person("social_security_retirement_projected", period),
-            base,
+            where(grown, person("social_security_retirement_grown", period), base),
         )

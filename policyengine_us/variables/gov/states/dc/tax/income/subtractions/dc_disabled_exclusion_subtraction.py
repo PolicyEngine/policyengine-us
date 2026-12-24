@@ -18,9 +18,11 @@ class dc_disabled_exclusion_subtraction(Variable):
     def formula(person, period, parameters):
         # Determine disablity-related eligibility
         is_disabled = person("is_permanently_and_totally_disabled", period)
-        gets_ssi_or_ssdi = (
-            add(person, period, ["ssi", "social_security_disability"]) > 0
-        ) | (add(person, period, ["receives_ssi"]) > 0)
+        # D.C. Code 47-1803.02(a)(2)(V) covers a person "receiving Supplemental
+        # Security Income" and names no date, so any month of the tax year counts.
+        gets_ssi_or_ssdi = any_month(
+            person, period, ["ssi", "social_security_disability", "receives_ssi"]
+        )
         disabled_eligible = is_disabled & gets_ssi_or_ssdi
         # Determine income-related eligibility
         p = parameters(period).gov.states.dc.tax.income.subtractions.disabled_exclusion

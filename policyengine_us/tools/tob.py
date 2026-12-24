@@ -2,7 +2,10 @@
 
 import gc
 
-from policyengine_us.tools.period_branch import drop_inherited_values
+from policyengine_us.tools.period_branch import (
+    drop_inherited_values,
+    open_temporarily,
+)
 
 
 class TobCalculationMixin:
@@ -97,8 +100,9 @@ def income_tax_with_social_security_override(
         if taxable_social_security is None
         else "_tob_pre_1993_social_security"
     )
-    branch = simulation.get_branch(name, clone_system=True)
-    try:
+    with open_temporarily(
+        simulation, name, lambda: simulation.get_branch(name, clone_system=True)
+    ) as branch:
         if taxable_social_security is None:
             branch.tax_benefit_system.neutralize_variable(
                 "tax_unit_taxable_social_security"
@@ -109,10 +113,9 @@ def income_tax_with_social_security_override(
                 period, taxable_social_security
             )
         # The result must not keep a view into a branch's cached storage.
-        return branch.tax_unit("income_tax_chapter_1", period).copy()
-    finally:
-        simulation.branches.pop(name, None)
-        del branch
-        # Simulations and populations refer to each other. Collect their cycles
-        # before another counterfactual clones the parent simulation.
-        gc.collect()
+        tax = branch.tax_unit("income_tax_chapter_1", period).copy()
+    del branch
+    # The branch's copy of the tax-benefit system holds reference cycles.
+    # Collect them before another counterfactual clones the parent simulation.
+    gc.collect()
+    return tax

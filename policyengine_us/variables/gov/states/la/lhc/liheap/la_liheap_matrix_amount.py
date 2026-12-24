@@ -53,10 +53,9 @@ class la_liheap_matrix_amount(Variable):
         # Administration, so Social Security disability benefits and SSI receipt
         # also place a member in the group: SSI goes only to people who are aged
         # (65 or older), blind or disabled, and aged recipients already qualify
-        # by age.
-        receives_ssi = (add(person, period, ["ssi"]) > 0) | (
-            add(person, period, ["receives_ssi"]) > 0
-        )
+        # by age. Proof is shown at application, and the application month is not
+        # an input, so SSI in any month counts.
+        receives_ssi = any_month(person, period, ["ssi", "receives_ssi"])
         disabled = (
             person("is_disabled", period)
             | (person("social_security_disability", period) > 0)

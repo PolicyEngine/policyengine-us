@@ -2,7 +2,7 @@
 
 A tripwire over the switch-off cases in stage1_switch_off_cases.py: every
 code object in tools/social_security/data_year_projection.py, and the
-formulas of the three projection outputs, is watched with
+formulas of the five projection outputs, is watched with
 ``sys.monitoring`` (a module-attribute patch would miss the names the
 variable modules bind on import). Without the projection's inputs none of
 them may start. With them stored, only the check that refuses data-year
@@ -47,6 +47,8 @@ OUTPUT_FORMULAS = (
     "social_security_retirement_projected",
     "social_security_retirement_projected_from_data_year",
     "social_security_retirement_data_year_pia",
+    "social_security_retirement_grown",
+    "social_security_retirement_grown_from_data_year",
 )
 
 

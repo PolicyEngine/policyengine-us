@@ -95,6 +95,10 @@ class mo_federal_adjusted_gross_income(Variable):
         # Business and capital losses (loss_ald). The worksheet reports each
         # spouse's own business, rental, farm and capital gains or losses.
         loss_ald = tax_unit("loss_ald", period)
+        if not above_the_line(parameters, period, ["loss_ald"]):
+            # A reform that takes loss_ald off the list of deductions ends
+            # the deduction, so neither column subtracts a loss.
+            loss_ald = 0 * loss_ald
         allowed_against_gains = tax_unit("capital_losses_allowed_against_gains", period)
         limited_capital_loss = tax_unit("limited_capital_loss", period)
         business_loss = max_(0, loss_ald - allowed_against_gains - limited_capital_loss)
