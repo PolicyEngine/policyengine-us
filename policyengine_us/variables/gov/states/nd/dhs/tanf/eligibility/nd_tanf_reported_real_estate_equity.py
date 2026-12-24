@@ -11,10 +11,9 @@ class nd_tanf_reported_real_estate_equity(Variable):
         "countable, for example while the unit makes a good-faith effort to sell. A "
         "unit that co-owns property with people outside the unit, including others in "
         "the same home, reports its members' equal shares. The amount applies to every "
-        "month of the year, and to later years until another amount is entered. Enter it "
-        "for a year, because an amount for a single month is not read as such. When "
-        "equity changes within a year, enter nd_tanf_countable_real_estate_equity for "
-        "the months concerned. -1 means the unit has not reported an amount."
+        "month of the year. Enter one amount for each year, not for a single month. "
+        "When equity changes within a year, enter nd_tanf_countable_real_estate_equity "
+        "for the months concerned. -1 means the unit has not reported an amount."
     )
     unit = USD
     quantity_type = STOCK
