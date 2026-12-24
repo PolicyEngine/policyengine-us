@@ -5,6 +5,11 @@ class nv_tanf_resources_eligible(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Nevada TANF resources eligible"
+    documentation = (
+        "Real property coverage begins in January 2021, the first full month "
+        "of the plan effective December 31, 2020. Earlier months model cash "
+        "only because earlier property rules have not been verified."
+    )
     definition_period = MONTH
     reference = (
         # PDF pages 2–3, 7, and 11–13.

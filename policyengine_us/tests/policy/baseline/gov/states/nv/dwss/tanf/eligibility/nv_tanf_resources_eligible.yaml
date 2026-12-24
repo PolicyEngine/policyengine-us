@@ -297,3 +297,14 @@
       2026-01: [false, true]
       2026-02: [false, true]
       2026-03: [true, false]
+
+- name: Real property model coverage begins in the first full plan month
+  period: 2021-01
+  input:
+    state_code: {"2020": NV, "2021": NV}
+    spm_unit_cash_assets: {"2020": 0, "2021": 0}
+    nv_tanf_real_property_equity: {2020-12: 10_001, 2021-01: 10_001}
+  output:
+    # December models cash only ($0). Earlier legal treatment is unverified.
+    # January counts $0 + $10,001 > $10,000 (2020 State Plan, pp. 3, 16).
+    nv_tanf_resources_eligible: {2020-12: true, 2021-01: false}
