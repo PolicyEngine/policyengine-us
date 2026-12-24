@@ -20,9 +20,9 @@ class wv_ui_monetarily_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        # §21A-6-1(5): base period wages of not less than $2,200, earned in
-        # more than one quarter of the base period, or the same test on the
-        # alternative base period when the regular one fails. The wage and
+        # §21A-6-1(5): not less than $2,200 of wages paid in the base period,
+        # and wages earned in more than one quarter of it, or the same test on
+        # the alternative base period when the regular one fails. The wage and
         # quarter inputs describe whichever period applies to the claim.
         p = parameters(
             period

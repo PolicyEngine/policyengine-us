@@ -4203,13 +4203,13 @@
     # one. The first has not yet finished a week out of work. The first three have no
     # earnings: 158 a week. The fourth and fifth earn 150 a week: 158 - (150 - 60) = 68.
     # The sixth and seventh have base-period wages of 62,650, $662, and keep a regular
-    # job that pays 50 a week for fewer hours. They also took a part-time job at 100 a
-    # week, which is below 662 and so not deducted. The regular job pays a bonus of
-    # 80.20 each week, 20 of it for that week. Wages payable are 50 + 100 + 20 = 170, at
-    # least 61 and less than 662 + 60. A week pays 662 - (50 + 80.20 - 60) = 591.80, or
-    # 591. The last two have base-period wages of 2,200, $24, and took a part-time job
-    # at 70 a week while claiming. That is not below 24, so a week pays 24 - (70 - 60) =
-    # 14.
+    # job that pays 50 a week for fewer hours. They also took a part-time job while
+    # claiming, at 100 a week, which is below 662 and so not deducted; the model treats
+    # every claimed week alike. The regular job pays a bonus of 80.20 each week, 20 of
+    # it for that week. Wages payable are 50 + 100 + 20 = 170, at least 61 and less than
+    # 662 + 60. A week pays 662 - (50 + 80.20 - 60) = 591.80, or 591. The last two have
+    # base-period wages of 2,200, $24, and took a part-time job at 70 a week while
+    # claiming. That is not below 24, so a week pays 24 - (70 - 60) = 14.
     wv_ui_meets_requalifying_test:
       - true
       - true
@@ -4671,19 +4671,20 @@
     # and 100 - 60 = 40 is more than 24, so nothing is paid. The third to fifth and the
     # seventh have base-period wages of 62,650, $662. The third keeps a regular job with
     # fewer hours that pays 721, less than 662 + 60 = 722: 662 - (721 - 60) = 1, for the
-    # one paid week. The fourth is paid a 721 bonus each week, which leaves 1. Its
-    # part-time job, taken while claiming, pays 50, below 662, so that is not deducted:
-    # 9 x 1 = 9. The fifth took a part-time job at 722 a week, which is not below 662:
-    # 662 - (722 - 60) = 0. The second and fifth would not claim such weeks. They check
-    # that nothing is paid. The sixth keeps a regular job that now gives no hours and
-    # took a part-time job at 158.01 a week, which is at least 61, less than 158 + 60 =
-    # 218, and not below 158: 158 - 98.01 = 59.99, or 59, and 9 x 59 = 531. The seventh
-    # earns 100.20 in odd jobs and 50 in a part-time job taken while claiming, which is
-    # not deducted: 662 - 40.20 = 621.80, or 621, and 27 x 621 = 16,767, below 17,212.
-    # The eighth has base-period wages of 57,550, class 370, $608, and was paid 5,296 =
-    # 8 x 662: 25 x 608 = 15,200, below 15,808. The last two are incomplete entries. The
-    # ninth leaves out the quarters with wages and the tenth the base-period wages, so
-    # each fails its base-period test. Neither blank counts as a pass.
+    # one paid week. The fourth is paid a 721 bonus each week for work done before
+    # January 5, 2025, so it is not in the 2,536. That leaves 1. Its part-time job,
+    # taken while claiming, pays 50, below 662, so that is not deducted: 9 x 1 = 9. The
+    # fifth took a part-time job at 722 a week, which is not below 662: 662 - (722 - 60)
+    # = 0. The second and fifth would not claim such weeks. They check that nothing is
+    # paid. The sixth keeps a regular job that now gives no hours and took a part-time
+    # job at 158.01 a week, which is at least 61, less than 158 + 60 = 218, and not
+    # below 158: 158 - 98.01 = 59.99, or 59, and 9 x 59 = 531. The seventh earns 100.20
+    # in odd jobs and 50 in a part-time job taken while claiming, which is not deducted:
+    # 662 - 40.20 = 621.80, or 621, and 27 x 621 = 16,767, below 17,212. The eighth has
+    # base-period wages of 57,550, class 370, $608, and was paid 5,296 = 8 x 662: 25 x
+    # 608 = 15,200, below 15,808. The last two are incomplete entries. The ninth leaves
+    # out the quarters with wages and the tenth the base-period wages, so each fails its
+    # base-period test. Neither blank counts as a pass.
     wv_ui_meets_requalifying_test:
       - true
       - true
