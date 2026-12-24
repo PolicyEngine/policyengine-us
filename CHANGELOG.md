@@ -1,3 +1,28 @@
+## [2.274.4] - 2026-12-24
+
+### Fixed
+
+- Index federal amounts after 2027 as the statutes do, in place of old projections or no indexing: the EITC phase-out start and joint bonus and the alternative minimum tax 28% threshold grow from the 2027 IRS amounts; the additional standard deduction, the minimum business income deduction and its income test, and the EITC investment income limit (with Washington's copy) grow from their statutory base amounts. The separate filers' minimum tax limit is worked out from the exemption, which removes the parameter `gov.irs.income.amt.exemption.separate_limit`.
+
+
+## [2.274.3] - 2026-12-24
+
+### Fixed
+
+- Stop refusing the EITC, child tax credit, education credits, 2020 and 2021 recovery rebates, and tip, overtime and senior deductions to green card holders, refugees and others whose immigration status allows work because their Social Security card type is OTHER_NON_CITIZEN. The new has_ssn_valid_for_work variable says who has a number valid for work; nobody entered with has_tin (or has_itin) false does, whatever their card type. Require the filer's own valid number for the earned income credits of Oklahoma, Puerto Rico, Minnesota (through 2022) and California (through 2019), as their laws do. From 2020, require a Social Security number or an ITIN from California filers for CalEITC, the young child tax credit and the foster youth tax credit.
+
+
+## [2.274.2] - 2026-12-24
+
+### Fixed
+
+- Compare household income in dollars with 150%, 200% and 250% of the poverty line for ordinary Marketplace cost-sharing reductions, so income less than one percentage point above a limit is no longer treated as being at the limit. Round calculated income to the cent first, and give no reduction below 100% of the poverty line unless a modeled below-poverty exception applies.
+- Value Healthier Oregon and Washington Apple Health coverage using full-year, full-benefit Medicaid spending and project prices beyond 2024.
+- Accept a claimant's real wage record in twelve states' unemployment insurance rules when its amounts grew with incomes into a later year and no longer add up to the cent.
+- Cap New York's 529 subtraction at $5,000 ($10,000 for joint returns).
+  Exclude current 529 contributions from Rhode Island income additions.
+
+
 ## [2.274.1] - 2026-12-24
 
 ### Changed
