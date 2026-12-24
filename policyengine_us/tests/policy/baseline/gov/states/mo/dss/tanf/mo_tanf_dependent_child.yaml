@@ -53,3 +53,156 @@
     age: 30
   output:
     mo_tanf_dependent_child: false
+
+- name: An unclaimed 18-year-old secondary student counts when living with a parent
+  period: 2026-01
+  input:
+    people:
+      parent: {person_id: 11, age: 39}
+      student:
+        age: 18
+        parent_1_id: 11
+        is_tax_unit_dependent: false
+        is_in_secondary_school: true
+    households:
+      home: {members: [parent, student], state_code: MO}
+  output:
+    # The parent and student make two members: $234.
+    mo_tanf_dependent_child: [false, true]
+    mo_tanf_assistance_unit_size: 2
+    mo_tanf: 234
+
+- name: An 18-year-old who will finish secondary school at 19 does not count
+  period: 2026-01
+  input:
+    people:
+      parent: {person_id: 11, age: 39}
+      student:
+        age: 18
+        parent_1_id: 11
+        is_tax_unit_dependent: false
+        is_in_secondary_school: true
+        mo_tanf_expected_to_complete_secondary_school_before_19: false
+    households:
+      home: {members: [parent, student], state_code: MO}
+  output:
+    mo_tanf_dependent_child: [false, false]
+    mo_tanf: 0
+
+- name: A claimed 18-year-old who will finish secondary school at 19 does not count
+  period: 2026-01
+  input:
+    state_code: MO
+    age: 18
+    is_tax_unit_dependent: true
+    is_in_secondary_school: true
+    mo_tanf_expected_to_complete_secondary_school_before_19: false
+  output:
+    mo_tanf_dependent_child: false
+
+- name: Full-time college does not make part-time secondary attendance full time
+  period: 2026-01
+  input:
+    state_code: MO
+    age: 18
+    is_tax_unit_dependent: true
+    is_in_secondary_school: true
+    is_full_time_college_student: true
+    mo_tanf_attends_secondary_school_part_time: true
+  output:
+    mo_tanf_dependent_child: false
+
+- name: A part-time secondary student with an exception counts
+  period: 2026-01
+  input:
+    people:
+      parent: {person_id: 11, age: 39}
+      student:
+        age: 18
+        parent_1_id: 11
+        is_tax_unit_dependent: false
+        is_in_secondary_school: true
+        mo_tanf_attends_secondary_school_part_time: true
+        mo_tanf_part_time_student_exception: true
+    households:
+      home: {members: [parent, student], state_code: MO}
+  output:
+    # Two members: $234.
+    mo_tanf_dependent_child: [false, true]
+    mo_tanf: 234
+
+- name: An unclaimed 18-year-old student living with a marked caretaker counts until 19
+  period: 2026-01
+  input:
+    people:
+      grandma: {age: 55, mo_tanf_is_non_parent_caretaker: true}
+      student:
+        age: 18
+        parent_1_id: 99
+        is_tax_unit_dependent: false
+        is_in_secondary_school: true
+        monthly_age: {2026-01: 18, 2026-02: 19}
+    households:
+      home: {members: [grandma, student], state_code: MO}
+  output:
+    # Two members at 18: $234. No child at 19.
+    mo_tanf_dependent_child: {2026-01: [false, true], 2026-02: [false, false]}
+    mo_tanf: {2026-01: 234, 2026-02: 0}
+
+- name: A student who heads their own unit without a parent in the home is not a child
+  period: 2026-01
+  input:
+    people:
+      mother:
+        person_id: 33
+        age: 18
+        parent_1_id: 99
+        is_in_secondary_school: true
+        is_tax_unit_dependent: false
+      baby: {age: 0, parent_1_id: 33, is_tax_unit_dependent: true}
+    households:
+      home: {members: [mother, baby], state_code: MO}
+  output:
+    mo_tanf_dependent_child: [false, true]
+    mo_tanf: 234
+
+- name: A married student is not a dependent child
+  period: 2026-01
+  input:
+    people:
+      parent: {person_id: 11, age: 39}
+      student:
+        age: 18
+        parent_1_id: 11
+        is_tax_unit_dependent: false
+        is_in_secondary_school: true
+      spouse: {age: 18}
+    tax_units:
+      t0: {members: [parent]}
+      t1: {members: [student, spouse], filing_status: JOINT}
+    marital_units:
+      m0: {members: [parent]}
+      m1: {members: [student, spouse]}
+    spm_units:
+      s: {members: [parent, student, spouse]}
+    households:
+      h: {members: [parent, student, spouse], state_code: MO}
+  output:
+    # A dependent child must never have married (DSS Manual 0210.005.05).
+    mo_tanf_dependent_child: [false, false, false]
+    mo_tanf: 0
+
+- name: An unclaimed nonstudent counts at monthly age 17 and not at 18
+  period: 2026-01
+  input:
+    people:
+      grandma: {age: 55, mo_tanf_is_non_parent_caretaker: true}
+      child:
+        age: 18
+        is_tax_unit_dependent: false
+        monthly_age: {2026-01: 17, 2026-02: 18}
+    households:
+      home: {members: [grandma, child], state_code: MO}
+  output:
+    mo_tanf_dependent_child: {2026-01: [false, true], 2026-02: [false, false]}
+    mo_tanf: {2026-01: 234, 2026-02: 0}

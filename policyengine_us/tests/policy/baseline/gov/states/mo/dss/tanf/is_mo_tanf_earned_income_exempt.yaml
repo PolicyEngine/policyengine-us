@@ -152,3 +152,51 @@
     # younger sibling is a non-parent caretaker relative. The younger
     # sibling is a student dependent child, exempt under (9)(A)1.
     is_mo_tanf_earned_income_exempt: [false, true]
+
+- name: A part-time student who works full time has countable wages
+  period: 2026-01
+  input:
+    people:
+      parent: {person_id: 11, age: 39}
+      student:
+        age: 18
+        parent_1_id: 11
+        is_tax_unit_dependent: false
+        is_in_secondary_school: true
+        mo_tanf_attends_secondary_school_part_time: true
+        mo_tanf_part_time_student_exception: true
+        mo_tanf_part_time_student_works_full_time: true
+        employment_income_before_lsr: 36_000
+    households:
+      home: {members: [parent, student], state_code: MO}
+  output:
+    # The student is still a dependent child, but the $3,000 a month counts.
+    # The two-person gross limit is $678 x 1.85 = $1,254.30.
+    mo_tanf_dependent_child: [false, true]
+    is_mo_tanf_earned_income_exempt: [false, false]
+    mo_tanf_gross_earned_income: 3_000
+    mo_tanf: 0
+
+- name: A teen parent in secondary school is exempt when the baby is on another return
+  period: 2026-01
+  input:
+    people:
+      parent:
+        person_id: 11
+        age: 18
+        is_in_secondary_school: true
+        is_tax_unit_dependent: false
+        employment_income_before_lsr: 3_600
+      baby: {age: 0, parent_1_id: 11, is_tax_unit_dependent: false}
+    tax_units:
+      t0: {members: [parent]}
+      t1: {members: [baby]}
+    spm_units:
+      s0: {members: [parent, baby]}
+    households:
+      home: {members: [parent, baby], state_code: MO}
+  output:
+    # The $300 a month is excluded. Two members get $234.
+    is_mo_tanf_earned_income_exempt: [true, false]
+    mo_tanf_is_assistance_unit_member: [true, true]
+    mo_tanf: 234

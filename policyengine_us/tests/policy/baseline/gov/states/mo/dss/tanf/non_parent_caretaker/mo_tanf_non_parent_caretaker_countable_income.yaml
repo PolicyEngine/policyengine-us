@@ -173,3 +173,27 @@
   output:
     mo_tanf_non_parent_caretaker_countable_income: 677
     mo_tanf_non_parent_caretaker_needy: true
+
+- name: A qualifying new spouse's income is left out of the caretaker budget
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 55, mo_tanf_is_non_parent_caretaker: true}
+      spouse:
+        age: 54
+        mo_tanf_is_non_parent_caretaker: true
+        employment_income_before_lsr: 10_800
+        workers_compensation: 1_200
+        mo_tanf_new_spouse_disregard_applies: true
+      child1: {age: 6, is_tax_unit_dependent: true}
+      child2: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      joint: {members: [grandparent, spouse, child1, child2], filing_status: JOINT}
+    households:
+      home: {members: [grandparent, spouse, child1, child2], state_code: MO}
+  output:
+    # With the $900 of wages and $100 of workers' compensation left out, the
+    # caretaker is needy. The caretaker and two children get $292.
+    mo_tanf_non_parent_caretaker_countable_income: 0
+    mo_tanf_assistance_unit_size: 3
+    mo_tanf: 292
