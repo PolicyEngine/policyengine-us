@@ -14,23 +14,34 @@ def filer_social_security_addition(tax_unit, period, dependent):
     return where(tax_unit.any(dependent), max_(0, amount - benefits), amount)
 
 
-def magi_household_income(
-    tax_unit, period, parameters, family=None, count_energy_relief=False
-):
-    """Combine the return and required dependents before the zero floor.
+def household_energy_relief(tax_unit, period, parameters, family):
+    """The energy relief that magi_household_income leaves out for a tax family.
 
-    Medicaid and CHIP leave out Alaska's one-time energy relief (42 CFR
-    435.603(e)(1)). The premium tax credit uses the year's modified AGI (IRC
-    36B(d)(2)), so aca_magi passes count_energy_relief.
+    It covers the people whose income is in that total: the filers, and each
+    dependent in the family who must file.
+    """
+    person = tax_unit.members
+    relief = one_time_energy_relief(person, period, parameters)
+    counted = ~person("is_tax_unit_dependent", period)
+    dependent = magi_dependents(person, period)
+    if (dependent & (relief > 0)).any():
+        required = person("medicaid_person_is_required_to_file", period)
+        counted = counted | (dependent & required & family)
+    return tax_unit.sum(counted * relief)
+
+
+def signed_magi_household_income(tax_unit, period, parameters, family=None):
+    """Combine the return and required dependents, before the zero floor.
+
+    It leaves out Alaska's one-time energy relief (42 CFR 435.603(e)(1)).
     """
     person = tax_unit.members
     dependent = magi_dependents(person, period)
     additions = parameters(period).gov.hhs.medicaid.income.modification
     total = tax_unit("adjusted_gross_income", period) + add(tax_unit, period, additions)
     relief = one_time_energy_relief(person, period, parameters)
-    if not count_energy_relief:
-        # irs_gross_income counts sources for everyone but dependents.
-        total = total - tax_unit.sum(~person("is_tax_unit_dependent", period) * relief)
+    # irs_gross_income counts sources for everyone but dependents.
+    total = total - tax_unit.sum(~person("is_tax_unit_dependent", period) * relief)
 
     if family is not None:
         # Where roles disagree, the original ACA exclusion applies even
@@ -62,11 +73,15 @@ def magi_household_income(
         if family is not None:
             required = required & family
         if required.any():
-            dependent_magi = person("medicaid_magi_person", period)
-            if count_energy_relief:
-                dependent_magi = dependent_magi + relief
-            total = total + tax_unit.sum(required * dependent_magi)
-    return max_(0, total)
+            total = total + tax_unit.sum(
+                required * person("medicaid_magi_person", period)
+            )
+    return total
+
+
+def magi_household_income(tax_unit, period, parameters, family=None):
+    """Floor the combined income at zero."""
+    return max_(0, signed_magi_household_income(tax_unit, period, parameters, family))
 
 
 class medicaid_magi(Variable):

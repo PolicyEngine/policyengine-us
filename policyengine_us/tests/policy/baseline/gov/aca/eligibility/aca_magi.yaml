@@ -767,3 +767,109 @@
     aca_magi: 22_400
     # $20,000 + 2 x $1,000 for the filers and $1,150 for the child.
     medicaid_magi: 23_150
+
+- name: A child's Alaska energy relief leaves an entered Medicaid income in place
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    # Each parent has a $40,000 Medicaid income entered for the tax unit and no
+    # wages entered. Each child gets a $1,000 dividend.
+    people:
+      parent_without_relief:
+        age: 40
+        ak_permanent_fund_dividend: 0
+        ak_energy_relief: 0
+      child_without_relief:
+        age: 10
+        ak_permanent_fund_dividend: 1_000
+        ak_energy_relief: 0
+      parent_with_relief:
+        age: 40
+        ak_permanent_fund_dividend: 0
+        ak_energy_relief: 0
+      child_with_relief:
+        age: 10
+        ak_permanent_fund_dividend: 1_000
+        ak_energy_relief: 200
+      parent_of_filing_child:
+        age: 40
+        ak_permanent_fund_dividend: 0
+        ak_energy_relief: 0
+      filing_child:
+        age: 10
+        ak_permanent_fund_dividend: 1_000
+        ak_energy_relief: 200
+        taxable_interest_income: 150
+    tax_units:
+      without_relief:
+        members: [parent_without_relief, child_without_relief]
+        medicaid_magi: 40_000
+      with_relief:
+        members: [parent_with_relief, child_with_relief]
+        medicaid_magi: 40_000
+      filing:
+        members: [parent_of_filing_child, filing_child]
+        medicaid_magi: 40_000
+    households:
+      without_relief:
+        members: [parent_without_relief, child_without_relief]
+        state_code: WA
+      with_relief:
+        members: [parent_with_relief, child_with_relief]
+        state_code: WA
+      filing:
+        members: [parent_of_filing_child, filing_child]
+        state_code: WA
+  output:
+    # The children's gross income. The limited standard deduction for a dependent
+    # is $1,350 in 2026 (Rev. Proc. 2025-32), so only the third must file.
+    medicaid_irs_gross_income: [0, 1_000, 0, 1_200, 0, 1_350]
+    medicaid_person_is_required_to_file: [false, false, false, false, false, true]
+    # Modified AGI covers dependents who must file (26 CFR 1.36B-1(e)(1)). Only
+    # the third child's $200 joins the $40,000.
+    aca_magi: [40_000, 40_000, 40_200]
+
+- name: Alaska filers' energy relief joins an entered Medicaid income, and a loss absorbs it first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entered:
+        age: 40
+        ak_permanent_fund_dividend: 1_000
+        ak_energy_relief: 200
+      small_loss:
+        age: 40
+        self_employment_income: -1_100
+        ak_permanent_fund_dividend: 1_000
+        ak_energy_relief: 200
+      large_loss:
+        age: 40
+        self_employment_income: -5_000
+        ak_permanent_fund_dividend: 1_000
+        ak_energy_relief: 200
+    tax_units:
+      entered:
+        members: [entered]
+        medicaid_magi: 40_000
+      small_loss:
+        members: [small_loss]
+      large_loss:
+        members: [large_loss]
+    households:
+      entered:
+        members: [entered]
+        state_code: AK
+      small_loss:
+        members: [small_loss]
+        state_code: AK
+      large_loss:
+        members: [large_loss]
+        state_code: AK
+  output:
+    taxable_ak_energy_relief: [200, 200, 200]
+    # $1,000 - $1,100 and $1,000 - $5,000 are below zero.
+    medicaid_magi: [40_000, 0, 0]
+    # $40,000 + $200; $1,000 + $200 - $1,100; and $1,000 + $200 - $5,000,
+    # which is below zero.
+    aca_magi: [40_200, 100, 0]

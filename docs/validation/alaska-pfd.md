@@ -247,15 +247,23 @@ the relief all year would deny people who qualify in those eleven months. For
 someone assessed in the month of receipt, the model therefore understates
 income.
 
+For example, an Alaskan adult with \$24,400 of wages in 2024 has \$26,102 of
+federal gross income: the wages, a \$1,403.83 dividend and \$298.17 of relief.
+Their Medicaid income is \$25,803.83, under the \$25,968 limit, so they qualify.
+If they applied in October, when the payment arrived, that month's whole payment
+would count. Their annualized income would be \$25,803.83 + 12 × \$298.17 =
+\$29,381.87, over the limit. The model can't select that month, so it shows them
+as eligible.
+
 The regular dividend recurs every year, and the model still counts one twelfth
 of it each month. That follows Alaska's own practice: in Medicaid hearing
 decisions from 2017 to 2022 (OAH 17-0517-MDE, 17-0907-MDE, 18-0781-MDE and
 22-0286-MDE), the year's dividend counts as one twelfth in each month assessed.
 Those decisions don't cover a one-time relief payment.
 
-For example, an Alaskan adult with \$24,400 of wages in 2024 has \$26,102 of
-federal gross income: the wages, a \$1,403.83 dividend and \$298.17 of relief.
-Their Medicaid income is \$25,803.83, under the \$25,968 limit.
+A federal reform can count the relief under either name,
+`taxable_ak_energy_relief` or `ak_energy_relief`. Medicaid leaves out whichever
+one the list of gross income sources holds, and nothing when it holds neither.
 
 The relief still counts in federal amounts that Medicaid and the premium tax
 credit use:
@@ -265,4 +273,7 @@ credit use:
 - Federal income limits can reduce a deduction, such as the one for student loan
   interest. Medicaid income uses the deduction the person gets, so it can be
   slightly higher.
-- The premium tax credit uses the year's modified AGI (`aca_magi`).
+- The premium tax credit uses the year's modified AGI (`aca_magi`). It starts from
+  `medicaid_magi`, calculated or supplied, and adds back the relief of the filers
+  and of each dependent in the tax family who must file. A supplied
+  `medicaid_magi` should therefore leave the relief out.
