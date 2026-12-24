@@ -32,8 +32,16 @@ class dc_separate_disability_exclusion_adjustment(Variable):
         sources = parameters(period).gov.states.dc.tax.income.subtractions.sources
         if "dc_disability_exclusion" not in sources:
             return 0
-        without_d2440 = [s for s in sources if s != "dc_disability_exclusion"]
-        rise = disabled_exclusion(
-            person, period, parameters, without_d2440
-        ) - disabled_exclusion(person, period, parameters, sources)
-        return joint * filer * (person("dc_disability_exclusion", period) - rise)
+        added_back = person("dc_disability_exclusion", period)
+        other_exclusion = "dc_disabled_exclusion_subtraction"
+        # A reform can take the $10,000 exclusion away, so it can't rise.
+        if (
+            other_exclusion in sources
+            and not person.entity.get_variable(other_exclusion).is_neutralized
+        ):
+            without_d2440 = [s for s in sources if s != "dc_disability_exclusion"]
+            rise = disabled_exclusion(
+                person, period, parameters, without_d2440
+            ) - disabled_exclusion(person, period, parameters, sources)
+            added_back = added_back - rise
+        return joint * filer * added_back
