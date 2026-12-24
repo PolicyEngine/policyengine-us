@@ -15,9 +15,12 @@ class ma_ccfa_income_eligible(Variable):
         "Uses the published EEC monthly limits from October 2021 where available. "
         "Uses HHS estimates where published limits are unavailable. "
         "An explicit annual HHS SMI input takes precedence. "
-        "From October 2021, rounds a limit based on an estimate or an input to "
-        "the nearest whole dollar. That rounding is this model's choice, after "
-        "the EEC tables, which are in whole dollars."
+        "An input counts to the cent. "
+        "From October 2021, a limit based on an estimate or an input is rounded "
+        "to the nearest whole dollar in steps: the size-adjusted annual median "
+        "(estimates only), then the annual limit, then the monthly limit. That "
+        "rounding is this model's choice, after the EEC tables, which are in "
+        "whole dollars."
     )
     reference = (
         "https://www.mass.gov/doc/eecs-financial-assistance-policy-guide-february-1-2022/download#page=36",
@@ -44,14 +47,18 @@ class ma_ccfa_income_eligible(Variable):
         # zero. Every other family uses the table or the HHS estimate.
         entered_smi, is_entered = reported_amount(spm_unit, "hhs_smi", year)
         estimated_smi = smi(size, state, period, parameters)
-        annual_smi = where(is_entered, entered_smi, estimated_smi)
         # EEC publishes its limits in whole dollars, and no source we found says
-        # how to round one that the model works out itself. Rounding it to the
-        # nearest whole dollar, with 50 cents rounded up, is this model's
-        # choice, after EEC's tables. Rounding to a millionth of a dollar first
-        # removes binary noise, so exactly 50 cents always rounds up.
-        unrounded_limit = annual_smi * smi_rate / MONTHS_IN_YEAR
-        calculated_limit = np.floor(np.round(unrounded_limit, 6) + 0.5)
+        # how to round one that the model works out itself. Rounding the annual
+        # median, the annual limit and the monthly limit in turn is this model's
+        # choice. It reproduces 91 of the 92 published amounts. An entered
+        # median counts to the cent, so it skips the first step.
+        annual_smi = where(
+            is_entered,
+            np.round(entered_smi, 2),
+            _round_to_dollar(estimated_smi),
+        )
+        annual_limit = _round_to_dollar(annual_smi * smi_rate)
+        calculated_limit = _round_to_dollar(annual_limit / MONTHS_IN_YEAR)
 
         table_size = where((size >= 1) & (size <= 12), size, 0)
         p = parameters(period).gov.states.ma.eec.ccfa.income.monthly_limit
@@ -64,10 +71,18 @@ class ma_ccfa_income_eligible(Variable):
 
         # Every limit is a whole number of dollars. Core stores income as
         # float32, so income at the limit can land a fraction of a cent over
-        # it. Half a cent allows for that and still turns away income that is
-        # one cent a month over.
+        # it. Half a cent allows for that and normally still turns away income
+        # that is one cent a month over. With six or more income sources, the
+        # stored total can be off by up to a cent, so either result can flip.
         at_or_below_limit = countable_income.astype(np.float64) <= income_limit + 0.005
         return at_or_below_limit | homeless_exempt
+
+
+def _round_to_dollar(amount):
+    # Round to the nearest whole dollar, with 50 cents rounded up. Rounding to
+    # eight decimals first only removes binary noise. An amount in cents times
+    # a rate in whole percent has at most four decimals, so it can't be lifted.
+    return np.floor(np.round(amount, 8) + 0.5)
 
 
 def _income_test_inputs(spm_unit, period, parameters):
