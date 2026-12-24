@@ -8,12 +8,44 @@ from policyengine_us.variables.gov.states._ui_wages_left import ui_wages_left_fi
 
 
 class dc_ui_monetarily_eligible(Variable):
+    documentation = """
+    Monetarily eligible for District of Columbia Unemployment Insurance under
+    D.C. Code § 51-107(c): enough wages in the highest quarter and in the whole
+    base period, wages in at least two quarters, and a total of 1.5 times the
+    highest quarter, or up to $70 less. Wages in that quarter above the amount
+    needed for the maximum weekly benefit are left out of the last test.
+
+    A claimant who falls short of dc_ui_meets_requalifying_test loses some
+    wages under the same section. Every test then uses the wages left, entered
+    in the three inputs whose names end in "after_removal". As the model reads
+    the law, the full record need not meet the tests. A claimant who meets the
+    requalifying test keeps the full record, even if it is the one that fails.
+
+    A claimant who was paid in the earlier benefit year must also have a cent
+    or more of covered pay for work since that year began. Asking for it is the
+    model's choice, which dc_ui explains.
+
+    For a claimant who falls short, the formula also refuses entries that could
+    not happen. The wages left must fit in the number of quarters left. They
+    must be able to come from the full record: the highest quarter, the total
+    and the number of quarters can't be larger, and the total must fall by at
+    least as much as the highest quarter does, and by a cent more for each
+    quarter that disappears. If none disappears, a dollar is allowed for
+    amounts that are rounded when stored or carried over. These checks catch
+    entry errors. They are not in the law, and they do not catch every record
+    that could not happen.
+    """
+
     value_type = bool
     entity = Person
     label = "Monetarily eligible for District of Columbia Unemployment Insurance"
     definition_period = YEAR
     defined_for = StateCode.DC
-    reference = "https://code.dccouncil.gov/us/dc/council/code/sections/51-107"
+    reference = (
+        "https://code.dccouncil.gov/us/dc/council/code/sections/51-107",
+        "https://caselaw.findlaw.com/court/dc-court-of-appeals/1263185.html",
+        "https://www.law.cornell.edu/uscode/text/26/3304",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.dc.does.unemployment_insurance
