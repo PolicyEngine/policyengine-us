@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
-    supplement_ssi,
+    ssi_before_combined_limit,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._spouse_unearned_income_ssi_excludes import (
     spouse_unearned_income_ssi_excludes,
@@ -32,7 +32,7 @@ class ct_ssp_gross_income(Variable):
             person,
             period,
             ["ssi_earned_income", "ssi_gross_unearned_income"],
-        ) + supplement_ssi(person, period, parameters)
+        ) + ssi_before_combined_limit(person, period, "ssi")
         deemed_income = add(
             person,
             period,

@@ -96,11 +96,12 @@ def ssi_parental_deemed_income(
     if federal_children:
         # 42 USC 1382c(f)(2)(B) waives both income and resource deeming.
         # 20 CFR 416.1165(g)(6): "we do not deem your ineligible parent's
-        # income to you" once the $30 facility rate applies.
+        # income to you" once the $30 facility rate applies. It doesn't apply
+        # during a temporary stay that keeps the community rate (416.212(b)).
         arrangement = person("ssi_federal_living_arrangement", period)
         on_facility_rate = (
             arrangement == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
-        )
+        ) & ~person("ssi_temporary_institutionalization_applies", period)
         deeming_children = (
             _ssi_parental_deeming_child(person, year)
             & ~person("ssi_resource_deeming_waiver", period)

@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
-    supplement_ssi,
+    ssi_before_combined_limit,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
@@ -28,7 +28,7 @@ class wa_ssp_payment_category(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.wa.dshs.ssp
-        base_eligible = (supplement_ssi(person, period, parameters) > 0) | person(
+        base_eligible = (ssi_before_combined_limit(person, period, "ssi") > 0) | person(
             "receives_ssi", period
         )
 

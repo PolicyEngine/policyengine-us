@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
-    supplement_ssi,
+    ssi_before_combined_limit,
 )
 
 
@@ -19,5 +19,5 @@ class il_aabd_gross_unearned_income(Variable):
         if "ssi" not in sources:
             return income
         # Count SSI before the $30 limit that depends on private insurance.
-        unlimited = supplement_ssi(person, period, parameters)
+        unlimited = ssi_before_combined_limit(person, period, "ssi")
         return income + (unlimited - person("ssi", period))

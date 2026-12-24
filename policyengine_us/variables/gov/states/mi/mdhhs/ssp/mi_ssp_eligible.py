@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
-    supplement_ssi,
+    ssi_before_combined_limit,
 )
 from policyengine_us.variables.gov.states.mi.mdhhs.ssp.mi_ssp_living_arrangement import (
     MISSPLivingArrangement,
@@ -39,7 +39,7 @@ class mi_ssp_eligible(Variable):
         is_strict_category = (category == MISSPLivingArrangement.INDEPENDENT_LIVING) | (
             category == MISSPLivingArrangement.HOUSEHOLD_OF_ANOTHER
         )
-        receives_ssi = (supplement_ssi(person, period, parameters) > 0) | person(
+        receives_ssi = (ssi_before_combined_limit(person, period, "ssi") > 0) | person(
             "receives_ssi", period
         )
         is_ssi_eligible = person("is_ssi_eligible", period)

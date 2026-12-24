@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
-    supplement_ssi,
+    ssi_before_combined_limit,
 )
 
 
@@ -21,6 +21,6 @@ class ne_aabd_eligible(Variable):
         # disabled), resource, immigration eligibility, the federal
         # income test, and takeup -- so no separate is_ssi_eligible
         # check is needed.
-        return (supplement_ssi(person, period, parameters) > 0) | person(
+        return (ssi_before_combined_limit(person, period, "ssi") > 0) | person(
             "receives_ssi", period
         )
