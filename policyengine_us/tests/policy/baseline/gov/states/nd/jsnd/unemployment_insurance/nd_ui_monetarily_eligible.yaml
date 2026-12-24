@@ -31,3 +31,33 @@
       claimant:
         # floor($2,793 / 65) = $42, below the $43 minimum.
         nd_ui_monetarily_eligible: false
+
+# An exact tie with cents, and one cent below it. Dollars stored in single precision
+# refused the tie.
+- name: Base-period wages with cents, exactly at the high-quarter multiple and below
+  period: 2026
+  input:
+    people:
+      person1:
+        nd_ui_high_quarter_wages: 2_000.26
+        nd_ui_second_high_quarter_wages: 1_000.13
+        nd_ui_base_period_wages: 3_000.39
+        nd_ui_quarters_with_wages: 2
+      person2:
+        nd_ui_high_quarter_wages: 2_000.26
+        nd_ui_second_high_quarter_wages: 1_000.12
+        nd_ui_base_period_wages: 3_000.38
+        nd_ui_quarters_with_wages: 2
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: ND
+  output:
+    # 1.5 x 2,000.26 = 3,000.39. 3,000.39 / 65 and 3,000.38 / 65 round down to 46,
+    # above the 43 minimum.
+    nd_ui_monetarily_eligible: [true, false]
