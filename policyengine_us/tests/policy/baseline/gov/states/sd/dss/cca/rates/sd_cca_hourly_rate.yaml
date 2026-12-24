@@ -773,3 +773,47 @@
   output:
     # Brown and several other counties publish this minimum for ages 3–5.
     sd_cca_hourly_rate: 2.65
+
+- name: Every provider type and age band changes in the first full month of each schedule.
+  period: 2016
+  absolute_error_margin: 0.0001
+  input:
+    age: {2016: [2, 3, 6, 3, 6, 7, 4], 2018: [2, 3, 6, 3, 6, 7, 4], 2020: [2, 3, 6, 3, 6, 7, 4], 2022: [2, 3, 6, 3, 6, 7, 4], 2024: [2, 3, 6, 3, 6, 7, 4]}
+    state_code: {2016: [SD, SD, SD, SD, SD, SD, SD], 2018: [SD, SD, SD, SD, SD, SD, SD], 2020: [SD, SD, SD, SD, SD, SD, SD], 2022: [SD, SD, SD, SD, SD, SD, SD], 2024: [SD, SD, SD, SD, SD, SD, SD]}
+    county_str:
+      2016: &minnehaha [MINNEHAHA_COUNTY_SD, MINNEHAHA_COUNTY_SD, MINNEHAHA_COUNTY_SD, MINNEHAHA_COUNTY_SD, MINNEHAHA_COUNTY_SD, MINNEHAHA_COUNTY_SD, MINNEHAHA_COUNTY_SD]
+      2018: *minnehaha
+      2020: *minnehaha
+      2022: *minnehaha
+      2024: *minnehaha
+    meets_ccdf_activity_test:
+      2016: &active [true, true, true, true, true, true, true]
+      2018: *active
+      2020: *active
+      2022: *active
+      2024: *active
+    sd_cca_provider_type:
+      2016-05: &providers [FAMILY_DAY_CARE, FAMILY_DAY_CARE, FAMILY_DAY_CARE, LICENSED_CENTER, LICENSED_CENTER, BEFORE_AFTER_SCHOOL, INFORMAL]
+      2016-06: *providers
+      2018-06: *providers
+      2018-07: *providers
+      2020-06: *providers
+      2020-07: *providers
+      2022-06: *providers
+      2022-07: *providers
+      2024-06: *providers
+      2024-07: *providers
+  output:
+    # The Minnehaha County and statewide informal rates on each DSS chart. The
+    # June 16, 2018 charts first apply in July 2018.
+    sd_cca_hourly_rate:
+      2016-05: [0, 0, 0, 0, 0, 0, 0]
+      2016-06: [2.85, 2.75, 3, 3.55, 3.7, 3.3, 1.75]
+      2018-06: [2.85, 2.75, 3, 3.55, 3.7, 3.3, 1.75]
+      2018-07: [3, 2.85, 3, 3.6, 3.7, 3.7, 1.9]
+      2020-06: [3, 2.85, 3, 3.6, 3.7, 3.7, 1.9]
+      2020-07: [3.1, 2.85, 3, 3.8, 3.85, 3.7, 1.9]
+      2022-06: [3.1, 2.85, 3, 3.8, 3.85, 3.7, 1.9]
+      2022-07: [3.2, 3.1, 3.25, 4.3, 4.2, 4.6, 2.1]
+      2024-06: [3.2, 3.1, 3.25, 4.3, 4.2, 4.6, 2.1]
+      2024-07: [3.8, 3.7, 3.7, 5.65, 4.6, 5, 2.3]
