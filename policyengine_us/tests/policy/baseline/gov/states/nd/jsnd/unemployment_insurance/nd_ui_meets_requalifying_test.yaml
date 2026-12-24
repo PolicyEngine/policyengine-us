@@ -3577,13 +3577,16 @@
     # 26,777,221 / 16,777,219 = 1.60, or 12 weeks: 9,780 and 9 x 815 = 7,335.
     #
     # Wages this large are unusual, but all three records are possible.
-    nd_ui_meets_requalifying_test: [false, false, false, false, false, false, false, false, false]
+    nd_ui_meets_requalifying_test:
+      [false, false, false, false, false, false, false, false, false]
     nd_ui_monetarily_eligible: [true, true, true, true, true, true, true, true, true]
-    nd_ui_weekly_benefit_amount_with_all_wages: [815, 815, 815, 815, 815, 815, 815, 815, 815]
+    nd_ui_weekly_benefit_amount_with_all_wages:
+      [815, 815, 815, 815, 815, 815, 815, 815, 815]
     nd_ui_weekly_benefit_amount: [73, 73, 73, 46, 46, 46, 815, 815, 815]
     nd_ui_max_weeks: [20, 20, 20, 12, 12, 12, 12, 12, 12]
     nd_ui_weekly_payable: [73, 73, 73, 46, 46, 46, 815, 815, 815]
-    nd_ui_maximum_benefit_amount: [1_460, 1_460, 1_460, 552, 552, 552, 9_780, 9_780, 9_780]
+    nd_ui_maximum_benefit_amount:
+      [1_460, 1_460, 1_460, 552, 552, 552, 9_780, 9_780, 9_780]
     nd_ui: [657, 657, 657, 414, 414, 414, 7_335, 7_335, 7_335]
 
 - name: Case 24, a part-time job that never stopped counts.
