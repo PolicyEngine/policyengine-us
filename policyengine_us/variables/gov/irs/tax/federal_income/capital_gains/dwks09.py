@@ -23,7 +23,7 @@ class dwks09(Variable):
         ),
         dict(
             title="26 U.S. Code § 1(h)(2)",
-            href="https://www.law.cornell.edu/uscode/text/26/1#h_2",
+            href="https://uscode.house.gov/us/usc/t26/s1/#h-2",
         ),
     ]
 

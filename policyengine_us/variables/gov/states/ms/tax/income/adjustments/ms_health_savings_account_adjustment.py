@@ -21,8 +21,11 @@ class ms_health_savings_account_adjustment(Variable):
     )
     definition_period = YEAR
     reference = (
-        # Miss. Code Ann. § 71-9-11(3), enacted by H.B. 1213 (2005), sec. 2.
-        "https://billstatus.ls.state.ms.us/documents/2005/html/HB/1200-1299/HB1213PS.htm",
+        # Miss. Code Ann. § 27-7-15(4)(aa), as reprinted in 2026 H.B. 489
+        "https://billstatus.ls.state.ms.us/documents/2026/pdf/HB/0400-0499/HB0489PS.pdf#page=11",
+        # Health Savings Accounts Act, Miss. Code Ann. §§ 83-62-1 to 83-62-9,
+        # enacted by S.B. 2633 (2005); section 3(2) is the exclusion
+        "https://billstatus.ls.state.ms.us/documents/2005/pdf/SB/2600-2699/SB2633SG.pdf#page=4",
         "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80105228.pdf#page=2",
         "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf#page=6",
         "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf#page=13",

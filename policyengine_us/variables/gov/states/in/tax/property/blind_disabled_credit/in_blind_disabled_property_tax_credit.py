@@ -5,15 +5,18 @@ class in_blind_disabled_property_tax_credit(Variable):
     value_type = float
     entity = TaxUnit
     label = "Indiana blind or disabled property tax credit"
+    documentation = "Applies to property taxes first due and payable in 2026 or later."
     unit = USD
     definition_period = YEAR
     reference = (
+        # SEA 1 (2025), sections 84 and 243, PDF pages 143 and 342
         "https://iga.in.gov/pdf-documents/124/2025/senate/bills/SB0001/SB0001.05.ENRH.pdf#page=143",
         "https://www.in.gov/dlgf/files/2025-memos/250612-Cockerill-Memo-Legislation-Affecting-Deductions%2C-Exemptions%2C-and-Credits.pdf#page=4",
     )
     defined_for = StateCode.IN
 
-    def formula(tax_unit, period, parameters):
+    def formula_2026(tax_unit, period, parameters):
+        # SEA 1 section 243 starts with the 2025 assessment, payable in 2026.
         # SEA 1 (2025) IC 6-1.1-51.3-2: $125 credit for a blind or disabled
         # owner of a principal residence, capped at the property tax liability.
         # Modeling notes: modeled as one $125 credit per return (via
