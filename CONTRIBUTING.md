@@ -57,6 +57,21 @@ everything on a laptop.
 
 Python 3.9–3.14 (`requires-python = ">=3.9,<3.15"`; CI smoke-imports on every minor). Default branch: `main`.
 
+## Drafts and the full tests
+
+Main has no required checks, so GitHub won't stop a merge whose tests never ran. Follow these steps:
+
+1. **Open work in progress as a draft.** Each push to a draft runs the `Draft checks` workflow. It checks the dependency lock, the formatting and the changelog entry, and runs tests for the files you changed. It uses two machines, usually for a few minutes. The `Pull request` workflow is listed too, but it skips every job.
+2. **Mark the pull request ready for review to get the full tests.** That starts the `Pull request` workflow, which usually takes about an hour (about 40 jobs and 950 machine-minutes in December 2026). Each later push starts it again. Do one thing at a time: after a push, wait until GitHub lists its checks before you mark the pull request ready, and after you mark it ready, wait again before you push. GitHub can start two events that are seconds apart in either order, and the run that starts last cancels the other.
+3. **Merge only when the latest `Pull request` run at the head commit succeeded.** Green `Draft checks` don't count, and neither does a run at an older commit. If the head commit's latest run was skipped or cancelled, or it has none, turn the pull request back into a draft and mark it ready again. Then check that a new run is listed for the head commit. Re-running an older run isn't enough.
+
+Some details:
+
+- **`Draft checks` can leave tests out.** When your change matches more than 25 test folders and files, or more than 100 test files, it runs only the test files you edited, or none if you edited more than eight. That is so for most federal tax, SNAP and HHS variables and parameters. It also leaves whole slow folders, such as Social Security's, to the full tests. The job still passes, and its log says what ran.
+- **To run the full tests on a draft**, mark it ready and then turn it back into a draft. The full run carries on until you push or mark it ready again. Marking it ready starts the full tests from the beginning, even on the same commit, apart from the cases in the last point below.
+- **A pull request from a fork works the same way**, except that GitHub can hold a new contributor's runs until a maintainer approves them.
+- **No tests start** while the pull request has a merge conflict, when it targets a branch other than `main`, or when the head commit's message contains `[skip ci]`. None start either when a workflow marks the pull request ready with its own `GITHUB_TOKEN`: GitHub ignores that event, so a script needs a personal or app token.
+
 ## Writing variables and programs
 
 Four types of files usually change together:
@@ -139,7 +154,7 @@ A model that departs from the statute with no official source behind it is a bug
 
 ## Repo-specific anti-patterns
 
-- Branching on upstream (`git push upstream <branch>`) is preferred when you have write access, but fork PRs are fine here: PR CI needs no repository secrets (the only one, `CODECOV_TOKEN`, uploads with `fail_ci_if_error: false`, and codecov passes tokenless) and downloads no gated data, so fork PRs run the full suite green.
+- Branching on upstream (`git push upstream <branch>`) is preferred when you have write access, but fork PRs are fine here: PR CI needs no repository secrets (the only one, `CODECOV_TOKEN`, uploads with `fail_ci_if_error: false`, and codecov passes tokenless) and downloads no gated data, so a ready fork PR can run the full suite.
 - **Don't** hardcode logic just to pass specific test cases. Fix the root cause. No `period.start.year == 2024` conditional returns.
 - **Don't** delete code without grepping for callers (`grep -r 'name' --include='*.py' | grep -v test | grep -v __pycache__`). Tests may bypass the code being removed.
 - **Don't** modify the `Variable` or `Parameter` base-class contracts without coordinating with `policyengine-core`.

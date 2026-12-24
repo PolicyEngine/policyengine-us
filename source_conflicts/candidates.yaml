@@ -482,7 +482,8 @@ candidates:
   note: Under the statute-first rule the code applies the regulation's list, subtracting all federal payment credits
     (refundable AOC only, net premium tax credit, section 1341 credit and a residual input), from 2015, the first year
     the parameter covers, because the regulation's current text dates from a 2010 amendment. The item starts in 2018,
-    the first year whose worksheet PolicyEngine compared; worksheets before 2018 were not checked.
+    the first year whose worksheet PolicyEngine compared; worksheets before 2018 were not checked. From 2022 the
+    list reads the federal total of refundable credits in place of the credits' names.
 - id: us-al:ira-deduction-income-limit
   program: income-tax
   years:
@@ -5904,7 +5905,7 @@ candidates:
   years:
     from: 2020
     type: calendar
-  question: Does Hawaii's qualifying-wage test compare base-period wages with 26 times the weekly benefit amount as HRS § 383-22(b) determines it, raised to the next whole dollar, or with 26 times one twenty-first of high-quarter wages before rounding, as HAR § 12-5-1 directs?
+  question: Do Hawaii's two wage tests in HRS § 383-29(a)(5), base-period wages of 26 times the weekly benefit amount and, for a claimant with an earlier benefit year, wages of five times the new weekly benefit amount since that year began, multiply the amount HRS § 383-22(b) sets, raised to the next whole dollar, or one twenty-first of high-quarter wages before rounding, as HAR § 12-5-1 directs?
   sources:
   - kind: statute
     citation: HRS § 383-29(a)(5)
@@ -5918,18 +5919,26 @@ candidates:
   - kind: guidance
     citation: US DOL, Comparison of State Unemployment Insurance Laws 2021, Table 3-2, Hawaii
     url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2021/monetary.pdf#page=5
+  - kind: guidance
+    citation: Hawaii DLIR, Handbook for Employers, on a successive benefit year
+    url: https://labor.hawaii.gov/ui/test-handbook-for-employers/
+  - kind: guidance
+    citation: Hawaii DLIR, Unemployment Insurance FAQs flyer (Rev. 01.2026), on filing a new claim, PDF page 6
+    url: https://labor.hawaii.gov/ui/files/2026/01/Flyer-FAQs_UI-2026_Rev.01.2026.pdf#page=6
   readings:
-    statute: 'Base-period wages must be "not less than twenty-six times the individual''s weekly benefit amount, as determined under section 383-22(b)", and § 383-22(b) says "The weekly benefit amount, if not a multiple of $1, shall be computed to the next higher multiple of $1." That amount also carries the $5 minimum and the annual maximum.'
-    other: 'HAR § 12-5-1 says that "for purposes of section 383-29(a)(5), Hawaii Revised Statutes, the amount equals to one twenty-first of the individual''s total high quarter wages prior to rounding to a whole dollar amount shall be used". Read literally, it also drops the $5 minimum and the annual maximum from the test.'
-  example: With $10,000 of high-quarter wages, one twenty-first is $476.19. The statute's $477 weekly benefit needs $12,402 of base-period wages, while the regulation's unrounded amount needs $12,380.95, so $12,381 passes only under the regulation. With $20,000 of high-quarter wages in 2026, the literal regulation needs $24,761.90, while the $868 maximum needs $22,568.
+    statute: 'Base-period wages must be "not less than twenty-six times the individual''s weekly benefit amount, as determined under section 383-22(b)", and § 383-22(b) says "The weekly benefit amount, if not a multiple of $1, shall be computed to the next higher multiple of $1." That amount also carries the $5 minimum and the annual maximum. The test for a later benefit year asks for "at least five times the weekly benefit amount established for that individual in the succeeding benefit year", which is the same amount.'
+    other: 'HAR § 12-5-1 says that "for purposes of section 383-29(a)(5), Hawaii Revised Statutes, the amount equals to one twenty-first of the individual''s total high quarter wages prior to rounding to a whole dollar amount shall be used". Both tests are in that paragraph. Read literally, it also drops the $5 minimum and the annual maximum from them.'
+  example: 'For the 26-times test, one twenty-first of $10,000 of high-quarter wages is about $476.19. The statute''s $477 weekly benefit needs $12,402 of base-period wages, while 26 times the regulation''s unrounded amount is $12,380.952..., so at least $12,380.96 is needed, and $12,381 passes only under the regulation. With $20,000 of high-quarter wages in 2026, the literal regulation''s figure is $24,761.904..., so at least $24,761.91 is needed, while the $868 maximum needs $22,568. For the test for a later benefit year, take a claimant whose earlier Hawaii benefit year began on Sunday, March 16, 2025 and who files again on Sunday, March 15, 2026. Jobs covered by Hawaii''s law paid $10,000 in October to December 2024 and $4,000 from January 1 to March 15, 2025, for work done in those months. A covered job in October to December 2025 paid $2,381 in those months, and there was no other work. The base period, October 2024 to September 2025, holds $14,000 in two quarters, which passes the 26-times test on either reading. The statute needs 5 × $477 = $2,385 since March 16, 2025, so the claimant fails and gets nothing. The regulation''s figure is $2,380.952..., so at least $2,380.96 is needed and the claimant passes, and 11 weeks out of work in 2026 with no earnings pay 10 × $477 = $4,770. If the same quarters paid $20,000 and $10,000 and the later job $4,500, the result reverses: the statute needs 5 × $868 = $4,340 and pays 10 × $868 = $8,680, while the literal regulation''s figure is $4,761.904..., so at least $4,761.91 is needed, and it pays nothing.'
   pe_us:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/hi/dlir/unemployment_insurance/hi_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/hi/dlir/unemployment_insurance/hi_ui_meets_requalifying_test.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12123
+    - https://github.com/PolicyEngine/policyengine-us/pull/12963
   state: open
-  note: The code follows the statute until PolicyEngine rules on the regulation. It compares base-period wages with 26 times the § 383-22(b) weekly benefit amount, raised to the next whole dollar, at least $5 and at most the annual maximum, which is the amount hi_ui_weekly_benefit_amount computes. DOL's Table 3-2 lists $130, 26 × $5, as Hawaii's minimum qualifying base-period wages, which fits the statute's $5 minimum. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead, so this entry stays open until that ruling. hi_ui_monetarily_eligible.yaml Cases 3 and 4 pin the rounded amount ($12,401 passes only under the regulation), Cases 7 and 8 the maximum, and Cases 9 and 10 the minimum.
+  note: The code follows the statute until PolicyEngine rules on the regulation. Both tests multiply the § 383-22(b) weekly benefit amount, raised to the next whole dollar, at least $5 and at most the annual maximum, which is the amount hi_ui_weekly_benefit_amount computes. DOL's Table 3-2 lists $130, 26 × $5, as Hawaii's minimum qualifying base-period wages, which fits the statute's $5 minimum. DLIR's employer handbook and FAQs flyer state the test for a later benefit year as five times the weekly benefit amount of the new claim, with no mention of rounding. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead, so this entry stays open until that ruling. hi_ui_monetarily_eligible.yaml Cases 3 and 4 pin the rounded amount ($12,401 passes only under the regulation), Cases 7 and 8 the maximum, and Cases 9 and 10 the minimum. hi_ui_meets_requalifying_test.yaml Cases 13 to 15 pin the rounded amount, Cases 16 and 17 the maximum, and Case 18 the minimum.
 - id: us-hi:ui-benefit-duration
   program: unemployment-insurance
   years:
@@ -14412,7 +14421,7 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_meets_base_period_test.py
     - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/eligibility/min_bpw_aaw_share.yaml
     - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/eligibility/alternative_bpw_aaw_share.yaml
     prs:
@@ -14456,7 +14465,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_base_period_wages.py
-    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_meets_base_period_test.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12140
   state: open
@@ -24881,6 +24890,64 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12126
   state: unreviewed
   note: The "and above" row is the top row of the §21A-6-10 table as SB 246 (2009) enacted it ("40,150.00 - and above 424.00 11,024.00"), which SB 841 extended to class 404. The rate table keeps the $425 row, which fits classes 255 to 404, post-table (a) and both agency tables.
+- id: us-wv:ui-requalifying-returned-to-work
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Does pay from a covered job that a claimant held without a break since before the earlier benefit year began count toward the eight times the earlier weekly benefit rate that West Virginia requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: W. Va. Code §21A-6-1b
+    url: https://code.wvlegislature.gov/21A-6-1B/
+  - kind: statute
+    citation: W. Va. Code §21A-6-1b, Enrolled HB 1904 (1985), PDF page 26
+    url: https://code.wvlegislature.gov/signed_bills/1985/1985-RS-HB1904-ENR_signed.pdf#page=26
+  - kind: guidance
+    citation: WorkForce West Virginia, Notice To Employees, WVUC-B-59 (effective July 1, 2025), page 1
+    url: https://workforcewv.org/wp-content/uploads/2025/09/UC-Benefit-Rate-Poster-for-Website-Updated-7.25.pdf#page=1
+  readings:
+    statute: The claimant "must have returned to work and earned wages in covered employment after the beginning of his previous benefit year equal to or exceeding an amount eight times his weekly benefit rate amount established for the previous benefit year". The words "returned to work and" were added in 1985 to a section that already asked for the wages, which suggests that the claimant must go back to work after a break. The section does not define them or say how a job that never stopped is treated.
+    other: The poster asks only for the earnings. A claimant can "Re-qualify for benefits after a previous benefit year if you have earned at least eight times your previous weekly benefit amount in covered employment after the start of your previous claim."
+  example: 'A claimant has held a covered West Virginia job since 2023 that pays $60 every Saturday, on the day worked, and a covered full-time job that paid $7,500 in October to December 2024 and ended December 31, 2024. The earlier benefit year began Sunday, January 5, 2025, on $30,000 of base-period wages, at a $317 weekly benefit rate. The claimant does no other work. The Saturday job ends January 3, 2026, and a new claim takes effect Sunday, January 4, 2026. Its base period, October 2024 to September 2025, holds $7,500 + 13 × $60 + 39 × $60 = $10,620 in four quarters, for a $112 rate. Pay for work since January 5, 2025 is 52 × $60 = $3,120, above 8 × $317 = $2,536. The claimant is then out of work for 10 weeks with no earnings. If the law requires a return after a break, the claimant gets nothing. On the poster''s wording the claimant gets 9 × $112 = $1,008, below the $2,912 maximum.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12965
+  state: unreviewed
+  note: The model counts the pay, as the poster's wording does, because the statute leaves "returned to work" undefined. It has no input that tells a job that never stopped from a new one; wv_ui says that this is the model's choice. The federal act asks a state only for a claimant who "had work since the beginning of such year" (26 U.S.C. 3304(a)(7)). No court or Board of Review decision on the point was found, but Board decisions could not be searched. Case 18 of wv_ui_meets_requalifying_test.yaml tests this example.
+- id: us-wv:ui-requalifying-taxable-wage-limit
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Does pay above $9,500 from one employer in a calendar year count toward the eight times the earlier weekly benefit rate that West Virginia requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: W. Va. Code §21A-6-1b
+    url: https://code.wvlegislature.gov/21A-6-1B/
+  - kind: statute
+    citation: W. Va. Code §21A-1A-28(b)(1)
+    url: https://code.wvlegislature.gov/21A-1A-28/
+  - kind: guidance
+    citation: WorkForce West Virginia, Notice To Employees, WVUC-B-59 (effective July 1, 2025), page 1
+    url: https://workforcewv.org/wp-content/uploads/2025/09/UC-Benefit-Rate-Poster-for-Website-Updated-7.25.pdf#page=1
+  readings:
+    statute: Word for word, no, unless a certain federal tax applies to that pay. Section 21A-6-1b asks for "wages in covered employment". Section 21A-1A-28(b)(1) takes pay above $9,500 a year from one employer out of "wages" "unless that part of the remuneration is subject to a tax under a federal law imposing a tax against which credit may be taken for contributions required to be paid into a state unemployment fund". It also credits all pay "for the purposes of §21A-6-1, §21A-6-10, §21A-6-11, and §21A-6-13". Section 21A-6-1b is not in that list.
+    other: Yes. The poster asks whether "you have earned at least eight times your previous weekly benefit amount in covered employment after the start of your previous claim" and gives no limit.
+  example: 'All work is covered West Virginia work, paid in the month it is done. One employer pays a claimant $12,000 for January to May 2025 and lays the claimant off on May 30, 2025. A benefit year begins Sunday, June 1, 2025, on $30,000 of wages in 2024, at a $317 weekly benefit rate. The same employer pays the claimant $3,000 for work from September 1 to November 28, 2025. No federal tax of the kind that lifts the limit applies to the $3,000. The claimant does no other work. A new claim takes effect Sunday, May 31, 2026. Its base period, January to December 2025, holds $15,000 in four quarters, for a $158 rate. The test asks for 8 × $317 = $2,536. The claimant is then out of work for 10 weeks with no earnings. Word for word, the $9,500 was passed before June and the federal-tax exception does not apply, so none of the $3,000 is wages, and the claimant gets nothing. With no limit, $3,000 counts and the claimant gets 9 × $158 = $1,422, below the $4,108 maximum.'
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12965
+  state: unreviewed
+  note: 'This needs a ruling. The model counts all of the pay, as the poster''s wording does, and the statute read word for word points the other way, except for pay that is subject to a federal tax against which credit may be taken for state unemployment contributions. The 1985 act that last amended §21A-6-1b had the same gap in its list. No authority that applies the limit to this test was found. The test never asks for more than 8 × $662 = $5,296, so the limit matters only when the same employer had already paid much of the $9,500 earlier in the calendar year. The model has no input for pay by employer; to follow the statute word for word, users would leave the excess out of the wages they enter, unless that federal tax applies to it. Case 21 of wv_ui_meets_requalifying_test.yaml tests this example.'
 - id: us-wy:ccap-continuing-eligibility-employment-condition
   program: child-care-assistance
   years:
@@ -33190,6 +33257,37 @@ candidates:
     year at 19. The rule covers only a parent or caretaker relative whose income is above the parent group standard,
     and it requires the child to be "enrolled in Medicaid", which is narrower than the minimum essential coverage
     that the S32 page and 42 CFR 435.119(c)(1) accept. PE-US takes only the age from the rule.'
+- id: us-hi:ui-requalifying-new-job
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Must the work that Hawaii requires before it pays benefits in a later benefit year be in a new job, or does pay from a covered job that never stopped count?
+  sources:
+  - kind: statute
+    citation: HRS § 383-29(a)(5)
+    url: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0029.htm
+  - kind: regulation
+    citation: HAR § 12-5-33(a), successive benefit year requirements
+    url: https://labor.hawaii.gov/ui/files/2013/01/AdminRuleCh5-Title12.pdf#page=17
+  - kind: guidance
+    citation: Hawaii DLIR, Unemployment Insurance FAQs flyer (Rev. 01.2026), on filing a new claim, PDF page 6
+    url: https://labor.hawaii.gov/ui/files/2026/01/Flyer-FAQs_UI-2026_Rev.01.2026.pdf#page=6
+  - kind: guidance
+    citation: Hawaii DLIR, Unemployment Insurance FAQs, on filing a new claim
+    url: https://labor.hawaii.gov/ui/faq/
+  readings:
+    statute: 'It counts. The claimant must have "worked in covered employment for which wages were paid" since the earlier benefit year began. Neither the statute nor HAR § 12-5-33(a), which asks for services "performed" in covered employment "after the beginning of the prior benefit year", asks for a new job.'
+    other: 'It does not count, as the words of the FAQs read: "To qualify, you must have worked in a new job and earned wages at least five times the weekly benefit amount of your new claim."'
+  example: 'A claimant''s earlier Hawaii benefit year began on Sunday, March 16, 2025, and the claimant files again on Sunday, March 15, 2026. All jobs were covered by Hawaii''s law and paid in the months worked. A full-time job and a part-time job together paid $10,500 in October to December 2024 and $7,500 from January 1 to March 15, 2025, when the full-time job ended. The part-time job never stopped. It pays $50 every Friday, or $2,600 in the 52 weeks from March 16, 2025 to March 14, 2026, for work done in those weeks, and there was no other work. The base period, October 2024 to September 2025, holds $19,400 in four quarters. The new weekly benefit amount is $10,500 / 21 = $500, so the test needs 5 × $500 = $2,500. Under the statute the $2,600 counts, and 11 weeks claimed in 2026 with $50 of earnings each, which is below the $150 disregard, pay 10 × $500 = $5,000. Under the FAQs'' words nothing counts, and the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/hi/dlir/unemployment_insurance/hi_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12963
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The FAQs may only be summarizing the rule. DLIR's employer handbook asks that the claimant "have worked in covered employment" and does not mention a new job. The model takes the wages as an input, so hi_ui applies this reading by telling users what to enter. The years start with the flyer checked in December 2026. hi_ui_meets_requalifying_test.yaml Case 22 is this example.
 - id: us-ak:medicaid-adult-group-child-coverage-age
   program: medicaid
   years:
@@ -33597,6 +33695,35 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12190
   state: ruled
   note: Read by the first row that covers the wages, the overlapping bounds give the statutory amount for whole-dollar wages from $20,358 through $21,085, so that reading differs from the statute only for $20,332.00 to $20,357.99 and for the cents just above the misprinted rows' whole-dollar upper bounds from $20,383 through $21,059 (for example $20,383.50, statute $778, next row $779). Read by lower bound, all 28 rows are $1 above the statute. The rows "21060.00 to 21085.99 | 805" and "21086.00 and above | 806" and the other rows match the formula, except "17316.00 to 17314.99 | 661", whose upper bound falls below its lower bound, so no row covers $17,316.00 to $17,341.99; its $661 matches the formula. The January 2025 schedule (form 04-13-0125, https://web.archive.org/web/20251121144014/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=2) ended with "20332.00 and above | 777".
+- id: us-ut:ui-requalifying-unpaid-prior-year
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Utah's test of six times the weekly benefit amount for a later unemployment benefit year apply to a claimant whose preceding benefit year paid nothing?
+  sources:
+  - kind: statute
+    citation: Utah Code § 35A-4-403(1)(g)(i) and (4)
+    url: https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S403_2014040320140513.html
+  - kind: regulation
+    citation: Utah Admin. Code R994-403-104g(3), in the version of R994-403 effective November 9, 2026
+    url: https://adminrules.utah.gov/Rule/2243/51/8245/R994-403
+  - kind: statute
+    citation: 26 U.S.C. § 3304(a)(7)
+    url: https://www.law.cornell.edu/uscode/text/26/3304
+  readings:
+    statute: 'Yes. The test applies to "the individual applying for benefits in a successive benefit year", who must have had "subsequent employment since the effective date of the preceding benefit year equal to at least six times the individual''s weekly benefit amount, in insured work". It says nothing about whether the preceding year paid benefits, and subsection (4) lets the department waive by rule only subsections (1)(a) and (b).'
+    other: 'No. The rule says "Intervening covered employment is not required if the claimant did not receive benefits during the preceding benefit year." The federal act asks states for a work condition only for "an individual who has received compensation during his benefit year".'
+  example: 'A claimant''s earlier Utah claim took effect on Sunday, February 16, 2025, on wages from October 2023 to September 2024, with a weekly benefit amount of $300. The claimant claimed only the unpaid waiting week, was paid no benefits that year, and has done no work since it began. A new claim takes effect on Sunday, February 15, 2026. Its base period is October 2024 to September 2025. It holds $7,930 paid in October to December 2024 and $4,070 paid from January 1 to February 15, 2025, all for covered Utah work done in those months. The new weekly benefit amount is $7,930 / 26 = $305, minus $5, or $300. The $12,000 is at least $5,500 and at least 1.5 × $7,930 = $11,895, and was paid in two quarters. The claimant is then out of work for 10 weeks with no earnings. Under the rule there is no test, and 10 weeks less the waiting week pay 9 × $300 = $2,700, below the $3,000 maximum. Under the statute''s words, $0 of covered work is below 6 × $300 = $1,800, so the claimant gets nothing.'
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ut/dws/unemployment_insurance/ut_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/ut/dws/unemployment_insurance/ut_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12961
+  state: unreviewed
+  note: The model follows the rule, which is in force and fits the federal act. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead, so this needs a ruling. Paragraph (3) of the rule comes from an amendment proposed in August 2012 (DAR File No. 36619). The Department of Workforce Services' claimant guide (form 04-02-0926) and FAQ do not mention the test. Three web searches found no court or appeals-board decision on it. The rule's use of the lower of the two weekly benefit amounts is not part of this conflict, because the statute does not say which claim's amount to use.
 - id: us-ok:ui-2026-handbook-example-maximum
   program: unemployment-insurance
   years:
@@ -34563,6 +34690,108 @@ candidates:
   note: 'PolicyEngine uses the Medicaid value, 0 from 2014, until KS-15-0005 can be read. That KS-15-0005 made the same
     correction as the Medicaid amendment is an inference from its year and its retroactive date, not a reading. No Kansas
     CHIP rule or manual text on the point was found; K.A.R. 129-6-34(a)(8) covers Medicaid.'
+- id: us-ks:ui-requalifying-removes-earlier-wages
+  program: unemployment-insurance
+  years:
+    from: 2022
+    type: calendar
+  question: When a claimant with an earlier Kansas unemployment benefit year has not earned eight times the new weekly benefit amount since filing the earlier claim, does the new claim fail outright, or does it only lose the wages earned between the end of the earlier base period and that filing?
+  sources:
+  - kind: statute
+    citation: K.S.A. 44-705(e)
+    url: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0005.html
+  - kind: statute
+    citation: K.S.A. 44-704(b), (c), (d), (g) and (h), weekly benefit amount, maximum, minimum, total benefits and which wages count
+    url: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0004.html
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-4, printed page 3-8 (chapter PDF page 8), Kansas row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=8
+  readings:
+    statute: The claim only loses those wages. The wage credits "earned during the period commencing with the end of a prior base period and ending on the date that such individual filed a valid initial claim shall not be available for benefit purposes in a subsequent benefit year unless" the claimant has since earned "wages for insured work in an amount equal to at least eight times the claimant's current weekly benefit amount". Wages earned after that filing stay. So, on these words, does pay for work done before the earlier base period ended that was paid in the new one. If the wages left are at least 30 times the lower weekly benefit amount they give, and were paid in more than one quarter, the claimant still has a claim, paid on those wages. A claimant who was paid in the earlier year must also have worked since it began, as the model reads federal law (us-ks:ui-requalifying-work-since-paid-year).
+    other: The claim fails outright. No Kansas source we opened says it. The federal table lists 8 for Kansas under "WAGES NEEDED TO ESTABLISH NEW BENEFIT YEAR" and is silent on what happens to a claimant who falls short. It is a summary, not a ruling that the whole claim fails.
+  example: 'A claimant filed a Kansas claim on Monday, February 3, 2025 that set up a benefit year, and files again on Monday, February 9, 2026. All work is covered Kansas work, paid in the quarter in which it is done: $15,000 in October to December 2024, $2,500 in April to June 2025, $2,500 in July to September 2025, and nothing in January to March 2025 or after September 2025. The base period is October 2024 to September 2025. High-quarter wages of $15,000 give a weekly benefit amount of $637, and the $20,000 is at least 30 × $637 = $19,110. The claimant has earned $5,000 since February 3, 2025, below 8 × $637 = $5,096. That is also work since the earlier year began. The claimant is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. Under the statute the $15,000 is taken away. The $5,000 left, in two quarters, gives the $159 minimum and is at least 30 × $159 = $4,770, so the claimant gets 9 × $159 = $1,431, below the $1,666 maximum. If the claim fails outright, the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui_maximum_benefit_amount.py
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12969
+  state: ruled
+  note: 'The statute-first rule settles this: the words name the wages that are lost, and no source we opened says that the whole claim fails. "Ruled" covers only that question. The code works out the weekly benefit amount, the 30-times and two-quarter tests and the maximum benefit from the wages left, which users enter. Lowering the weekly amount and the maximum rests on the words "for benefit purposes", which 44-704(h) also uses about counting wages under the section that sets both. No text says it outright. The statute does not settle a second question, whether the "current weekly benefit amount" in the eight-times test is the amount before or after the wages come out. The code tests against the amount with all wages in and pays the amount without the lost ones. If the wages come out first, the test in the example is 8 × $159 = $1,272, the claimant meets it, keeps all the wages and gets 9 × $637 = $5,733. Case 21 of ks_ui_meets_requalifying_test.yaml is the example. Case 22 does not turn on the second question: the claimant''s $1,200 is below eight times either amount (8 × $170 = $1,360 and 8 × $595 = $4,760), so the statute gives $1,530 and an outright refusal $0. That case does rest on late pay, for work done before the earlier base period ended and paid in the new one, which stays on the statute''s words. We found no Kansas text on how the state treats such pay. It is not work since the earlier year, but the $1,200 is.'
+- id: us-ks:ui-requalifying-wages-start
+  program: unemployment-insurance
+  years:
+    from: 2022
+    type: calendar
+  question: Do the wages that Kansas looks for in a later unemployment benefit year, eight times the new weekly benefit amount, count from the day after the earlier claim was filed or from the start of the earlier benefit year?
+  sources:
+  - kind: statute
+    citation: K.S.A. 44-705(e)
+    url: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0005.html
+  - kind: statute
+    citation: K.S.A. 44-703(d), benefit year
+    url: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0003.html
+  - kind: statute
+    citation: L. 2024, ch. 83, § 1, which changed "first day" to "Sunday" in K.S.A. 44-703(d) from July 1, 2024
+    url: https://sos.ks.gov/publications/sessionlaws/2024/Chapter-83-HB-2570.html
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-4, printed page 3-8 (chapter PDF page 8), Kansas row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=8
+  readings:
+    statute: From the day after the filing. The earlier wages are those earned up to "the date that such individual filed a valid initial claim", and the claimant must have "subsequently earned" the eight times. Section 44-703(d) starts the benefit year on "the Sunday of the first week for which such individual files a valid claim", up to six days before the filing. Until July 1, 2024 it said "first day" in place of "Sunday".
+    other: From the start of the benefit year. The federal table lists 8 for Kansas in the column "Subsequent to Beginning of Preceding Benefit Year".
+  example: 'A worker is laid off and files a Kansas claim on Friday, February 7, 2025 that sets up a benefit year, which begins on Sunday, February 2. All work is covered Kansas work, paid in the quarter in which it is done: $10,000 in October to December 2024; $3,000 in January 2025; $600 for February 3 to 7, 2025; $2,900 in July to September 2025; and nothing else in the new base period or from then to the new filing. The worker files again on Monday, February 9, 2026. The base period is October 2024 to September 2025, with $16,500 in three quarters. High-quarter wages of $10,000 give a weekly benefit amount of $425, and $16,500 is at least 30 × $425 = $12,750. The test asks for 8 × $425 = $3,400. The worker is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. From the day after the filing, $2,900 counts and the worker falls short. Without the earlier wages the $2,900 left is below 30 × $159 = $4,770, so the worker gets nothing. From the start of the benefit year, $3,500 counts and the worker gets 9 × $425 = $3,825, below the $5,500 maximum.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui.py
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12969
+  state: ruled
+  note: 'The wages are an input. The notes on ks_ui tell users to count work from the day after the filing. Case 14 of ks_ui_meets_requalifying_test.yaml is this example. The federal series'' 1990 table 302 listed Kansas under "Subsequent to date of last valid claim", which matches the statute (https://oui.doleta.gov/unemploy/pdf/uilawcompar/1990/Benefits.pdf#page=29).'
+- id: us-ks:ui-requalifying-work-since-paid-year
+  program: unemployment-insurance
+  years:
+    from: 2022
+    type: calendar
+  question: Can a claimant who was paid in an earlier Kansas unemployment benefit year, has done no work since that year began, and still has enough base-period wages from late pay for older work, be paid in a new benefit year?
+  sources:
+  - kind: statute
+    citation: K.S.A. 44-705, opening words and (e)
+    url: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0005.html
+  - kind: statute
+    citation: K.S.A. 44-703(d) and (o), benefit year and when unpaid wages count as paid
+    url: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0003.html
+  - kind: statute
+    citation: 26 U.S.C. 3304(a)(7) and (c), approval of state laws (2024 edition, PDF pages 2 and 3)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleC-chap23-sec3304.pdf#page=2
+  - kind: guidance
+    citation: U.S. Department of Labor, Unemployment Insurance Program Letter 18-92, March 4, 1992, Interpretive Position, In General
+    url: https://www.dol.gov/sites/dolgov/files/ETA/advisories/UIPL/1992/uipl_1892.html
+  - kind: guidance
+    citation: U.S. Department of Labor, Conformity Requirements for State UC Laws, Double Dip, questions 1 to 3
+    url: https://oui.doleta.gov/unemploy/pdf/uilaws_doubledip.pdf
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Qualifying for a Second Benefit Year, printed page 3-8 (chapter PDF page 8)
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=8
+  readings:
+    statute: Kansas's clause does not say. It takes away only wages earned between the end of the earlier base period and the earlier filing, unless the claimant has since earned eight times the new weekly benefit amount. It does not say whether a paid claimant whose claim rests on other wages must have worked since. Section 44-705 pays "only if" the listed things are found, so its list does not promise payment to everyone who meets it. 26 U.S.C. 3304(a)(7) makes approval of the state's law depend on its requiring that "an individual who has received compensation during his benefit year is required to have had work since the beginning of such year in order to qualify for compensation in his next benefit year". It tells the state what its law must ask, and does not itself refuse a claimant.
+    other: 'No. The U.S. Department of Labor says of a claimant who was paid in the earlier year: "Such an individual must perform services for remuneration after the beginning of the first benefit year as a condition of receiving compensation in a second benefit year." It adds that "[r]emuneration received after the beginning of a benefit year for service performed prior to that year may not be used to meet the requalifying requirement." So late pay for older work is not enough, and nothing is paid.'
+  example: 'A worker files a Kansas claim on Monday, February 3, 2025 that sets up a benefit year, which begins on Sunday, February 2, and is paid benefits in it. The worker files again on Monday, February 9, 2026. The base period is October 2024 to September 2025. The worker has done no work of any kind since September 2024. Commissions for that covered Kansas work were paid in October 2024, $10,000, and in January 2025, $3,000. The $10,000 was for the September pay period and the $3,000 for a yearly pay period that ran to December 31, 2024. High-quarter wages of $10,000 give a weekly benefit amount of $425. The worker has earned nothing since February 3, 2025, below 8 × $425 = $3,400, so the wages earned from October 1, 2024 to February 3, 2025 are lost, but there are none. The $13,000, in two quarters, is at least 30 × $425 = $12,750. The worker is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. If Kansas''s clause is read alone, the worker gets 9 × $425 = $3,825, below the $4,333 maximum. If work since the earlier year began is required, the worker gets nothing.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/ks/dol/unemployment_insurance/ks_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12969
+  state: unreviewed
+  note: 'The code asks for the work, and pays nothing in the example. A cent of pay for any work is enough, insured or not, from the Sunday that began the earlier year to the day of the new filing. A claimant whose earlier year paid nothing is not asked. Federal law leaves the amount of work, and whether it must be covered, to state law. Kansas sets them only in the eight-times clause, which decides whether the earlier wages are lost. For a claimant whose wages left do not depend on that clause, the model asks only for some paid work of any kind. That is the model''s choice. The Department says that back pay, vacation pay, separation pay and disability pay are not work, and that self-employment can be. No section of the Kansas Employment Security Law, K.S.A. 44-701 to 44-777, states the work condition, and none says that the whole act must be read to conform to federal law. We could not open the claimant handbook. Under 44-703(d) such a claim may still be valid and start a benefit year; the law does not settle that. The example counts the commissions as earned when the work was done. If a commission is instead earned when its pay period ends, the $3,000 is lost, only one quarter is left, and the worker gets nothing under either reading. The program letter gives an expiration date of March 31, 1994. The Department''s page on this rule still cites it. The sixth claimant of Case 37 of ks_ui_meets_requalifying_test.yaml has the wages in the example and an earlier year that paid nothing, and gets $3,825. The twelfth and the last have the same wages and a paid year, and get nothing. Case 47 adds paid claimants with work since, and Case 52 one without it who also loses some wages.'
 - id: us-ca:sf-caap-eight-person-paes-grant
   program: ca_sf_caap
   years:
@@ -34987,6 +35216,90 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US reads the statute with current federal law, as the instructions do. It uses the year of the divorce, so it does not model an older agreement that was changed after 2018.
+- id: us-ms:ui-requalifying-other-state-work
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does pay for private work done wholly in another state count toward the eight times the prior weekly benefit amount that Mississippi requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. §§ 71-5-511(f) and 71-5-11 I(8) to (13), 2023 Miss. Laws, Senate Bill 2810 (as sent to Governor), §§ 40 and 11
+    url: https://billstatus.ls.state.ms.us/documents/2023/html/SB/2800-2899/SB2810SG.htm
+  - kind: regulation
+    citation: 20 Miss. Admin. Code Pt. 101, Regulation 603.02(A), PDF page 44
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000185c.pdf#page=44
+  - kind: regulation
+    citation: 20 Miss. Admin. Code Pt. 101, Regulation 311.00, PDF page 24
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000185c.pdf#page=24
+  readings:
+    statute: Section 71-5-511(f) counts service in "employment" as § 71-5-11 I defines it. Paragraph I(13) takes in "Service with respect to which a tax is required to be paid under any federal law imposing a tax against which credit may be taken for contributions required to be paid into a state unemployment fund", "notwithstanding any other provisions of this subsection". Read literally, that covers nearly every private job in the country, so the pay counts. Paragraphs I(8) to (12), which place work by its ties to Mississippi, point the other way.
+    regulation: 'The pay does not count. Regulation 603.02(A) says "To the extent that an employee performs services wholly or outside of the State of Mississippi for the person who employs him or her, he or she is not in "employment" within the meaning of the Law unless such services are incidental to service in this state, or unless such services are performed outside the United States for a Mississippi based employer." Regulation 311.00 says the requalifying wages "must be in covered employment". Regulation 603.02 does not mention paragraph I(13).'
+  example: A claimant was paid at a $235 weekly benefit amount in a benefit year that began June 1, 2025, and claims again effective June 7, 2026. The base period is 2025. Its wages are $2,600 in January-March and $1,400 in April-May, all earned and paid in those months for covered work in Mississippi, which gives a $100 weekly benefit amount. The claimant's only pay since June 1, 2025 is $1,880, earned and paid in January-May 2026 for work done wholly in Tennessee, not incidental to any work in Mississippi, for a private employer that owes the federal unemployment tax on it. Read literally, the statute counts it, which meets 8 × $235 = $1,880, and 10 weeks out of work pay 9 × $100 = $900. The regulation counts nothing, so the claimant gets nothing.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12967
+  state: unreviewed
+  note: The statute's own paragraphs point both ways and no decision or rule found applies either to this test, so ms_ui follows the agency's regulation, tells users to leave such pay out unless the regulation's exceptions apply, and says that this is the model's choice. The model tests the amount entered. Whether wages transferred from another state count on a combined-wage claim is a further question, which the model does not settle. The regulation's text is from an October 2017 print.
+- id: us-ms:ui-requalifying-return-to-work
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does pay from a part-time job that a claimant has held without a break since before the earlier benefit year began count toward Mississippi's requalifying wage test?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. § 71-5-511(f), 2023 Miss. Laws, Senate Bill 2810 (as sent to Governor), § 40
+    url: https://billstatus.ls.state.ms.us/documents/2023/html/SB/2800-2899/SB2810SG.htm
+  - kind: regulation
+    citation: 20 Miss. Admin. Code Pt. 101, Regulation 311.00, PDF page 24
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000185c.pdf#page=24
+  readings:
+    statute: Yes. The claimant qualifies if, "subsequent to the beginning of the next preceding benefit year during which he received benefits, he performed service in "employment"" and earned enough for it. Nothing asks for a break or a new job.
+    regulation: No, if its words are read strictly. A claimant "is not eligible for benefits in the second benefit year unless they have returned to work and earned eight (8) times their previous weekly benefit amount (WBA)", and someone who never left a job has not returned to it. The words can also be read to ask only for work since the earlier year began, which is the statute's test.
+  example: A claimant was paid at a $235 weekly benefit amount in a benefit year that began June 1, 2025, and claims again effective June 7, 2026. Since before June 1, 2025 the claimant has kept one covered part-time job in Mississippi, paid $50 at the end of each week, and it is the only work since that date. The base period is 2025, with covered Mississippi wages of $2,600 paid in January-March, $1,600 in April-June ($1,400 of it for work before June 1), $650 in July-September and $650 in October-December, which gives a $100 weekly benefit amount. Pay for work in the 53 weeks from June 1, 2025 to June 6, 2026 is 53 × $50 = $2,650, above 8 × $235 = $1,880. The claimant then claims 10 weeks while still in the job at $50 a week. Under the statute they pay 9 × ($100 - ($50 - $40)) = $810. Read strictly, the regulation pays nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12967
+  state: unreviewed
+  note: ms_ui tells users to count such pay. The other source is a regulation, so the statute-first rule in CONTRIBUTING.md does not settle the point by itself. No decision was found on it. The regulation's text is from an October 2017 print.
+- id: us-ms:ui-requalifying-unpaid-year-between
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: When a claimant's most recent earlier benefit year paid nothing but an older one did, which year's start and weekly benefit amount does Mississippi's requalifying wage test use?
+  sources:
+  - kind: statute
+    citation: Miss. Code Ann. § 71-5-511(f), 2023 Miss. Laws, Senate Bill 2810 (as sent to Governor), § 40
+    url: https://billstatus.ls.state.ms.us/documents/2023/html/SB/2800-2899/SB2810SG.htm
+  - kind: statute
+    citation: 2004 Miss. Laws, House Bill 973 (as sent to Governor), § 38, which struck "said" from "his said next preceding benefit year"
+    url: https://billstatus.ls.state.ms.us/documents/2004/html/HB/0900-0999/HB0973SG.htm
+  - kind: statute
+    citation: 2003 House Bill 759 (as introduced; not enacted), printing § 71-5-511 as it stood before the 2004 act
+    url: https://billstatus.ls.state.ms.us/documents/2003/html/HB/0700-0799/HB0759IN.htm
+  - kind: regulation
+    citation: 20 Miss. Admin. Code Pt. 101, Regulation 311.00, PDF page 24
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000185c.pdf#page=24
+  readings:
+    statute: The last year that paid, for both. The work must come after "the beginning of the next preceding benefit year during which he received benefits". The amount is the one "applicable to his next preceding benefit year"; until 2004 that read "his said next preceding benefit year", which meant the year that paid, and nothing found in the 2004 act shows that striking "said" was meant to change it.
+    other: The closing words, read alone, name the most recent year, paid or not. One version counts work from the start of the older, paid year but multiplies the most recent year's amount. Another applies no test at all, because the most recent year paid nothing. Regulation 311.00 speaks only of someone who "established one (1) benefit year, and received benefits" and claims in "the second benefit year".
+  example: A first benefit year began June 2, 2024 and paid at a $235 weekly benefit amount. A second began June 8, 2025 at $100, on covered wages of $2,600 in January-March and $1,400 in April-May 2024, and paid nothing, because the claimant had not requalified. A third claim is effective June 14, 2026. Its base period is 2025, with $780 in January-March and $420 in April-June, all earned and paid in those months for covered work in Mississippi, which gives a $30 weekly benefit amount. That $1,200 is the claimant's only pay since June 2, 2024. Using the first year, the claimant needs 8 × $235 = $1,880 and gets nothing. With the second year's amount the test is 8 × $100 = $800, and with no test there is nothing to meet, so in either case 10 weeks out of work pay 9 × $30 = $270.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12967
+  state: unreviewed
+  note: Follows one reading of an unsettled statute. The user describes the earlier year, so the reading sits in the instructions in ms_ui, which say to look past a year that paid nothing and that this is the model's choice. The regulation's text is from an October 2017 print.
 - id: us-nd:snap-bbce-net-income-test
   program: snap
   years:
@@ -35287,6 +35600,68 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11419
   state: ruled
+- id: us-mt:ui-requalifying-new-job
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Must the work that Montana requires before it pays benefits in a later benefit year be in a new job, or does pay from a covered job that never stopped count?
+  sources:
+  - kind: statute
+    citation: MCA 39-51-2107
+    url: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0070/0390-0510-0210-0070.html
+  - kind: regulation
+    citation: ARM 24.40.101(35), definition of separation
+    url: https://rules.mt.gov/browse/collections/aec52c46-128e-4279-9068-8af5d5432d74/policies/3503f07e-7d8c-4860-a2d5-a7730bff59cd
+  - kind: guidance
+    citation: Montana DLI, Claimant Handbook (PDF dated February 26, 2026), "Double-Dip", PDF page 9
+    url: https://uid.dli.mt.gov/_docs/claims-processing/claimant-handbook.pdf#page=9
+  - kind: guidance
+    citation: Montana DLI, Claimant Handbook (April 2021), PDF page 9
+    url: https://uid.dli.mt.gov/Portals/55/Documents/Claims-Processing/dli-uid-cl001.pdf#page=9
+  readings:
+    statute: It counts. The claimant must "perform services for remuneration following the initial separation from employment in the previous benefit year", and the services "must constitute employment as defined in 39-51-203 and 39-51-204". The section asks for covered work after the separation, not for a new employer. ARM 24.40.101(35) defines a separation as "any reduction in an employee's hours of insured employment for a particular employer", so a claimant can have one and keep working.
+    other: 'It does not count, as the words of the handbook read: "You cannot collect benefits on a new claim if you have not had a new job since the initial separation from work on the prior year''s claim. You cannot file for two consecutive years without a new job." The April 2021 edition has the same two sentences.'
+  example: 'All jobs are covered by Montana''s law, and pay comes in the month worked. A claimant''s main job paid $9,000 in October to December 2024 and $6,000 in January and February 2025, and ended on February 28, 2025. A second job has paid $900 a month since October 2024 and never stopped. The claimant claimed for the week of Sunday, March 2, 2025, was paid partial benefits in that benefit year, and did no other work. The second job ends on February 27, 2026, and a new claim is for the week of Sunday, March 1, 2026. Its base period, October 2024 to September 2025, holds $11,700, $8,700, $2,700 and $2,700, or $25,800. The weekly benefit amount is 1.9% × $20,400 = $387.60, rounded down to $387. The claimant needs the lesser of 3/13 × $11,700 = $2,700 and 6 × $387 = $2,322, and the second job paid 12 × $900 = $10,800 after the main job ended. The claimant is then out of work for 10 weeks with no earnings. Under the statute the claimant gets 9 × $387 = $3,483. Under the handbook''s words the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12968
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The handbook may only be summarizing the rule. The model takes the wages as an input, so mt_ui applies this reading by telling users what to enter. The years start with the first year the model computes. mt_ui_meets_requalifying_test.yaml Case 23 is this example.
+- id: us-mt:ui-requalifying-start-date
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: From what point does pay count toward the wages that Montana requires before it pays benefits in a later benefit year, the claimant's separation from work or the beginning of the earlier benefit year?
+  sources:
+  - kind: statute
+    citation: MCA 39-51-2107
+    url: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0070/0390-0510-0210-0070.html
+  - kind: statute
+    citation: Montana HB 726 (1991), Sec. 29, amending 39-51-2107, and Sec. 33, effective July 1, 1991, PDF pages 147-148
+    url: https://courts.mt.gov/external/leg/bills/1991/house/HB726.pdf#page=147
+  - kind: agency-practice
+    citation: U.S. Department of Labor, 2023 Comparison of State Unemployment Insurance Laws, Table 3-4, printed page 3-8, Montana row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=8
+  - kind: agency-practice
+    citation: Montana Unemployment Insurance Appeals Board, agenda for January 21, 2026, issue 3 of the item on 39-51-2107, PDF page 3
+    url: https://uid.dli.mt.gov/_docs/news/January-21-2026-UIAB-Web-Agenda.v2.pdf#page=3
+  readings:
+    statute: The separation. The claimant must "perform services for remuneration following the initial separation from employment in the previous benefit year". The 1991 act struck "after the beginning of that year" and put those words in its place.
+    other: The beginning of the earlier benefit year. The Department of Labor's table lists Montana's wages, "6 x WBA; or 3/13th of HQW, whichever is less", under "Subsequent to Beginning of Preceding Benefit Year", and the text above it says "Federal law requires that an individual must have worked since the beginning of one benefit year in order to qualify for benefits in the next benefit year." The Appeals Board's agenda speaks of services "following a claim for benefits in a prior year", in stating an issue and not in a ruling.
+  example: 'All jobs are covered by Montana''s law, and pay comes in the month worked. A claimant''s main job paid $4,500 in October to December 2024 and ended on December 31, 2024. A second job paid $1,500 a month from October 2024 to March 2025. The claimant claimed for the week of Sunday, March 2, 2025, was paid benefits in that benefit year, did no work after March 2025, and files a new claim for the week of Sunday, March 1, 2026. Its base period, October 2024 to September 2025, holds $9,000, $4,500, $0 and $0, or $13,500, which meets 1.5 × $9,000. The weekly benefit amount is 1.9% × $13,500 = $256.50, rounded down to $256. The claimant needs the lesser of 3/13 × $9,000 = $2,076.93 and 6 × $256 = $1,536. The claimant is then out of work for 10 weeks with no earnings. Counting from the end of the main job, pay is 3 × $1,500 = $4,500, and the claimant gets 9 × $256 = $2,304. Counting from the beginning of the earlier benefit year, pay is at most $1,500, and the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12968
+  state: unreviewed
+  note: The statute-first rule in CONTRIBUTING.md settles that the count starts at a separation and not with the benefit year. It does not settle which separation is the "initial" one. The model counts from the first job loss or cut in hours that the earlier claim was based on. The words "in the previous benefit year" could also mean the first one after that year began, here the end of the second job, and then the claimant in the example would get nothing. DLI's handbook speaks of "the initial separation from work on the prior year's claim", which supports the model's choice. The Montana row reads the same in substance in the 2016 and 2023 editions; no later edition was read. Section 39-51-2107 does not state the federal requirement that the 2023 edition describes, and the model does not check it. The claimant in the example meets it, having worked in March 2025 after the earlier benefit year began. The model takes the wages as an input, so mt_ui applies this reading by telling users what to enter. The years start with the first year the model computes. mt_ui_meets_requalifying_test.yaml Case 24 is this example.
 - id: us-ri:ri-works-earned-income-disregard-unit
   program: tanf
   years:
@@ -35341,6 +35716,35 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11590
   state: open
 
+- id: us-ri:ui-requalifying-previous-claim
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Does Rhode Island's 80 times the minimum hourly wage test for a later unemployment benefit year apply to a claimant whose earlier benefit year paid nothing?
+  sources:
+  - kind: statute
+    citation: R.I. Gen. Laws § 28-44-11(b)(2)
+    url: https://webserver.rilegislature.gov/Statutes/TITLE28/28-44/28-44-11.htm
+  - kind: guidance
+    citation: Rhode Island Department of Labor and Training, Unemployment Insurance FAQ, "What are the wage requirements?" (undated, read December 23, 2026)
+    url: https://dlt.ri.gov/individuals/unemployment-insurance/unemployment-insurance-faq
+  - kind: guidance
+    citation: Rhode Island Department of Labor and Training, Employer Handbook, PDF page 34 (amounts as of January 1, 2016)
+    url: https://dlt.ri.gov/documents/pdf/wrs/emphand.pdf#page=34
+  readings:
+    statute: 'No. The test applies to an "individual who has received benefits in a preceding benefit year". A year that paid nothing does not trigger it.'
+    other: 'Yes, as the agency''s words read. The FAQ says "if you have had a previous claim, you must have worked again since filing that claim and must have been paid taxable wages of at least eighty times the R.I. minimum hourly wage of $16, or $1,280." The handbook also says "if the claimant had a previous claim". Neither says that the earlier claim must have paid benefits.'
+  example: 'A claimant set up a benefit year on Sunday, March 23, 2025, on wages from October 2023 to September 2024. The claimant claimed no weeks and was paid no benefits, that year or before, and has done no work since it began. The claimant files again, effective Sunday, March 22, 2026, and is then out of work for 10 weeks with no earnings and no dependents. The new base period is October 2024 to September 2025. It holds $5,200 in October to December 2024 and $5,200 from January 1 to March 22, 2025, all earned and paid in those months for covered work in Rhode Island. That gives a weekly benefit amount of 3.85% × $5,200 = $200.20, rounded down to $200, and meets the base-period tests ($3,200 in one quarter, 1.5 × $5,200 = $7,800 and $6,400 in all). Under the statute there is no further test, and 10 weeks less the waiting week pay 9 × $200 = $1,800. Under the FAQ''s words, $0 is below $1,280, so the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ri/dlt/unemployment_insurance/ri_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/ri/dlt/unemployment_insurance/ri_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12966
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The FAQ and the handbook may only be summarizing the rule. The FAQ also says "paid taxable wages" where the statute says "earned wages"; ri_ui tells users to follow the statute there too. No decision on § 28-44-11(b)(2) was found; the Board of Review's own decisions were not searched.
 - id: us-nj:cdcc-statutory-income-ceilings
   program: child-and-dependent-care-credit
   years:
