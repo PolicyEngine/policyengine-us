@@ -63,4 +63,8 @@ class de_poc_income_eligible(Variable):
         income_limit = where(
             during_authorization, smi_limit, min_(fpl_limit, smi_limit)
         )
-        return countable_income <= income_limit
+        # Recover monthly cents after float32 storage and annual-to-monthly
+        # conversion. Keep fractional cents in the ceiling (e.g. 12,651.196).
+        income_cents = np.rint(countable_income.astype(np.float64) * 100)
+        limit_cents = np.round(income_limit * 100, 8)
+        return income_cents <= limit_cents

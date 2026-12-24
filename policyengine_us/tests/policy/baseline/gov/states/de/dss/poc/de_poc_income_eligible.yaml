@@ -264,3 +264,58 @@
   output:
     # Both 0 and -100 are below the size-two application limit of 1_804 * 2.25.
     de_poc_income_eligible: {2026-10: true, 2026-11: true}
+
+- name: Annual wages one monthly cent below, at and above the size-seven SMI ceiling.
+  period: 2026-10
+  input:
+    people:
+      below: {employment_income: {'2026': 148_513.92}}
+      equal: {employment_income: {'2026': 148_514.04}}
+      above: {employment_income: {'2026': 148_514.16}}
+    spm_units:
+      a: {members: [below], spm_unit_size: {'2026': 7}, de_poc_enrolled: true, de_poc_at_redetermination: true}
+      b: {members: [equal], spm_unit_size: {'2026': 7}, de_poc_enrolled: true, de_poc_at_redetermination: true}
+      c: {members: [above], spm_unit_size: {'2026': 7}, de_poc_enrolled: true, de_poc_at_redetermination: true}
+    households:
+      a: {members: [below], state_code: {'2026': DE}}
+      b: {members: [equal], state_code: {'2026': DE}}
+      c: {members: [above], state_code: {'2026': DE}}
+  output:
+    # 129_424 * 1.35 * 0.85 / 12 = 12_376.17 = 148_514.04 / 12.
+    de_poc_income_eligible: [true, true, false]
+
+- name: Redetermination at size eight uses the unrounded SMI ceiling.
+  period: 2026-10
+  input:
+    state_code: {'2026': DE}
+    spm_unit_size: {'2026': 8}
+    de_poc_enrolled: {2026-10: true, 2026-11: true}
+    de_poc_at_redetermination: {2026-10: true, 2026-11: true}
+    de_poc_countable_income: {2026-10: 12_651.19, 2026-11: 12_651.20}
+  output:
+    # 129_424 * 1.38 * 0.85 / 12 = 12_651.196.
+    de_poc_income_eligible: {2026-10: true, 2026-11: false}
+
+- name: Application and redetermination include equality at the size-two FPL limits.
+  period: 2026-10
+  input:
+    state_code: {'2026': DE, '2027': DE}
+    spm_unit_size: {'2026': 2, '2027': 2}
+    de_poc_enrolled: {2026-10: false, 2026-11: false, 2026-12: false, 2027-01: true, 2027-02: true, 2027-03: true}
+    de_poc_at_redetermination: {2026-10: false, 2026-11: false, 2026-12: false, 2027-01: true, 2027-02: true, 2027-03: true}
+    de_poc_countable_income: {2026-10: 4_058.99, 2026-11: 4_059, 2026-12: 4_059.01, 2027-01: 5_862.99, 2027-02: 5_863, 2027-03: 5_863.01}
+  output:
+    # ceil(21_640 / 12) = 1_804. Multiply by 2.25 for 4_059 or 3.25 for 5_863.
+    de_poc_income_eligible: {2026-10: true, 2026-11: true, 2026-12: false, 2027-01: true, 2027-02: true, 2027-03: false}
+
+- name: SMI binds even at application for a family of twelve.
+  period: 2026-10
+  input:
+    state_code: {'2026': DE}
+    spm_unit_size: {'2026': 12}
+    de_poc_enrolled: {2026-10: false, 2026-11: false}
+    de_poc_at_redetermination: {2026-10: false, 2026-11: false}
+    de_poc_countable_income: {2026-10: 13_751.30, 2026-11: 13_751.31}
+  output:
+    # 129_424 * 1.50 * 0.85 / 12 = 13_751.30, below (4_644 + 4 * 474) * 2.25.
+    de_poc_income_eligible: {2026-10: true, 2026-11: false}
