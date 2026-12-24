@@ -158,6 +158,8 @@
     tax_units:
       tax_unit:
         members: [parent, younger, older]
+        # Over the K-12 credit's $81,820 income limit, so the credit uses nothing.
+        adjusted_gross_income: 100_000
         k12_tuition_and_fees: 5_000
     households:
       household:
@@ -183,6 +185,8 @@
     tax_units:
       tax_unit:
         members: [parent, younger, older]
+        # Over the K-12 credit's $81,820 income limit, so the credit uses nothing.
+        adjusted_gross_income: 100_000
         k12_tuition_and_fees: 3_000
     households:
       household:
@@ -253,6 +257,8 @@
     tax_units:
       tax_unit:
         members: [parent, younger, older]
+        # Over the K-12 credit's $81,820 income limit, so the credit uses nothing.
+        adjusted_gross_income: 100_000
         k12_tuition_and_fees: 5_000
     households:
       household:
@@ -383,3 +389,396 @@
   output:
     # IRC 152(c)(3)(B) treats the age test as met: min(2,000, 2,500) = 2,000.
     mn_k12_education_subtraction: 2_000
+
+# Minn. Stat. 290.0132 subd. 4(a)(3) lowers the subtraction by "any amount used
+# to claim the credit under section 290.0674", so a dollar counts once. The
+# credit takes expenses first. It uses the smaller of the expenses and the
+# credit's cap (after the income phaseout) divided by 75%.
+
+- name: A credit that uses every dollar leaves nothing to subtract
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 8
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 60_000
+        k12_tuition_and_fees: 2_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # Credit: min(2,000 x 75%, 1,500) = 1,500.
+    # Used: min(2,000, 1,500 / 75%) = 2,000. Left: 0.
+    mn_k12_education_credit: 1_500
+    mn_k12_education_subtraction: 0
+
+- name: A credit under its cap uses every dollar
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 8
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 60_000
+        k12_tuition_and_fees: 1_200
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # Credit: min(1,200 x 75%, 1,500) = 900.
+    # Used: min(1,200, 2,000) = 1,200. Left: 0.
+    mn_k12_education_credit: 900
+    mn_k12_education_subtraction: 0
+
+- name: Expenses the credit cannot use are left for the subtraction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 8
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 60_000
+        k12_tuition_and_fees: 3_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # Credit: min(3,000 x 75%, 1,500) = 1,500.
+    # Used: min(3,000, 1,500 / 75%) = 2,000. Left: 1,000, under the 1,625 cap.
+    mn_k12_education_credit: 1_500
+    mn_k12_education_subtraction: 1_000
+
+- name: Expenses left over still meet the subtraction cap
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 8
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 60_000
+        k12_tuition_and_fees: 5_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # Used: min(5,000, 2,000) = 2,000. Left: 3,000, over the 1,625 cap.
+    mn_k12_education_credit: 1_500
+    mn_k12_education_subtraction: 1_625
+
+- name: A partly phased out credit uses fewer dollars
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 14
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 79_420
+        k12_tuition_and_fees: 3_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # Cap: 1,500 - (79,420 - 75,820) x 25% = 1,500 - 900 = 600.
+    # Credit: min(3,000 x 75%, 600) = 600.
+    # Used: min(3,000, 600 / 75%) = 800. Left: 2,200, under the 2,500 cap.
+    mn_k12_education_credit: 600
+    mn_k12_education_subtraction: 2_200
+
+- name: A family over the credit income limit keeps the whole subtraction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 14
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 85_000
+        k12_tuition_and_fees: 2_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # 85,000 is over the 81,820 limit, so the credit uses nothing.
+    # min(2,000, 2,500) = 2,000.
+    mn_k12_education_credit: 0
+    mn_k12_education_subtraction: 2_000
+
+- name: Two children with a tax-unit total share one leftover amount
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      younger:
+        age: 9
+        is_in_k12_school: true
+      older:
+        age: 15
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, younger, older]
+        adjusted_gross_income: 60_000
+        k12_tuition_and_fees: 6_000
+    households:
+      household:
+        members: [parent, younger, older]
+        state_code: MN
+  output:
+    # Credit: min(6,000 x 75%, 2 x 1,500) = 3,000.
+    # Used: min(6,000, 3,000 / 75%) = 4,000.
+    # Left: 2,000, under the caps' sum of 1,625 + 2,500 = 4,125.
+    mn_k12_education_credit: 3_000
+    mn_k12_education_subtraction: 2_000
+
+- name: Per-child records that add up to the total share the used amount in proportion
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      younger:
+        age: 9
+        is_in_k12_school: true
+        mn_k12_education_subtraction_qualifying_expenses_person: 4_500
+      older:
+        age: 15
+        is_in_k12_school: true
+        mn_k12_education_subtraction_qualifying_expenses_person: 1_500
+    tax_units:
+      tax_unit:
+        members: [parent, younger, older]
+        adjusted_gross_income: 60_000
+        k12_tuition_and_fees: 6_000
+    households:
+      household:
+        members: [parent, younger, older]
+        state_code: MN
+  output:
+    # Used: min(6,000, 3,000 / 75%) = 4,000.
+    # Younger: 4,500 - 4,000 x 4,500 / 6,000 = 1,500, under 1,625.
+    # Older: 1,500 - 4,000 x 1,500 / 6,000 = 500, under 2,500.
+    # 1,500 + 500 = 2,000.
+    mn_k12_education_credit: 3_000
+    mn_k12_education_subtraction: 2_000
+
+- name: Each child's cap applies to what the credit leaves
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      younger:
+        age: 9
+        is_in_k12_school: true
+        mn_k12_education_subtraction_qualifying_expenses_person: 7_500
+      older:
+        age: 15
+        is_in_k12_school: true
+        mn_k12_education_subtraction_qualifying_expenses_person: 2_500
+    tax_units:
+      tax_unit:
+        members: [parent, younger, older]
+        adjusted_gross_income: 60_000
+        k12_tuition_and_fees: 10_000
+    households:
+      household:
+        members: [parent, younger, older]
+        state_code: MN
+  output:
+    # Used: 4,000 of 10,000.
+    # Younger: 7,500 - 3,000 = 4,500, capped at 1,625.
+    # Older: 2,500 - 1,000 = 1,500, under 2,500.
+    # 1,625 + 1,500 = 3,125.
+    mn_k12_education_credit: 3_000
+    mn_k12_education_subtraction: 3_125
+
+- name: Per-child records already net of the credit are not lowered again
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 8
+        is_in_k12_school: true
+        mn_k12_education_subtraction_qualifying_expenses_person: 1_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 60_000
+        k12_tuition_and_fees: 3_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # Used: 2,000 of 3,000, which leaves 1,000. The record of 1,000 is within
+    # that, so no dollar counts twice.
+    mn_k12_education_credit: 1_500
+    mn_k12_education_subtraction: 1_000
+
+- name: Per-child records above the total lose the whole used amount
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 14
+        is_in_k12_school: true
+        mn_k12_education_subtraction_qualifying_expenses_person: 3_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 60_000
+        k12_tuition_and_fees: 1_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # The credit reads the total: 1,000 x 75% = 750, so it uses 1,000.
+    # 3,000 - 1,000 = 2,000, under 2,500.
+    mn_k12_education_credit: 750
+    mn_k12_education_subtraction: 2_000
+
+- name: Per-child records with no total give no credit and keep the subtraction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 8
+        is_in_k12_school: true
+        mn_k12_education_subtraction_qualifying_expenses_person: 1_500
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 60_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # The credit reads only the tax-unit total, so it uses nothing.
+    mn_k12_education_credit: 0
+    mn_k12_education_subtraction: 1_500
+
+- name: A 2023 family under the credit income limit counts each dollar once
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 8
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 30_000
+        k12_tuition_and_fees: 2_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # Credit: min(2,000 x 75%, 1,500) = 1,500.
+    # Used: 1,500 / 75% = 2,000. Left: 0.
+    mn_k12_education_credit: 1_500
+    mn_k12_education_subtraction: 0
+
+- name: Families on both sides of the credit income limit run together
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1:
+        age: 40
+      child_1:
+        age: 8
+        is_in_k12_school: true
+      parent_2:
+        age: 40
+      child_2:
+        age: 14
+        is_in_k12_school: true
+      parent_3:
+        age: 40
+    tax_units:
+      tax_unit_1:
+        members: [parent_1, child_1]
+        adjusted_gross_income: 60_000
+        k12_tuition_and_fees: 3_000
+      tax_unit_2:
+        members: [parent_2, child_2]
+        adjusted_gross_income: 85_000
+        k12_tuition_and_fees: 2_000
+      tax_unit_3:
+        members: [parent_3]
+        adjusted_gross_income: 60_000
+    households:
+      household_1:
+        members: [parent_1, child_1]
+        state_code: MN
+      household_2:
+        members: [parent_2, child_2]
+        state_code: MN
+      household_3:
+        members: [parent_3]
+        state_code: MN
+  output:
+    # Family 1: 3,000 - 1,500 / 75% = 1,000. Family 2: no credit, so 2,000.
+    mn_k12_education_credit: [1_500, 0, 0]
+    mn_k12_education_subtraction: [1_000, 2_000, 0]

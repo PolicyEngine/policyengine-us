@@ -38,11 +38,32 @@ class mn_k12_education_subtraction(Variable):
         )
         child_expenses = where(qualifying, expenses, 0)
         child_caps = where(qualifying, cap, 0)
-        per_child = tax_unit.sum(min_(child_expenses, child_caps))
+        recorded = tax_unit.sum(child_expenses)
+        unit_total = max_(tax_unit("k12_tuition_and_fees", period), 0)
+        # Subd. 4(a)(3) lowers the subtraction by "any amount used to claim the
+        # credit under section 290.0674". The credit takes expenses first. It
+        # uses the smaller of the expenses and its phased-out cap divided by
+        # its rate, which is the credit itself divided by its rate.
+        credit = tax_unit("mn_k12_education_credit", period)
+        credit_rate = parameters(
+            period
+        ).gov.states.mn.tax.income.credits.k12_education.expense_rate
+        used = credit / credit_rate if credit_rate > 0 else 0
+        left = max_(max_(unit_total, recorded) - used, 0)
+        # Children's records can't count more than the credit leaves. Any
+        # excess comes off each child in proportion to that child's expenses.
+        # Records that already leave out the credit's expenses have no excess.
+        kept_share = np.divide(
+            min_(recorded, left),
+            recorded,
+            out=np.zeros_like(recorded),
+            where=recorded > 0,
+        )
+        child_left = child_expenses * tax_unit.project(kept_share)
+        per_child = tax_unit.sum(min_(child_left, child_caps))
         # A household may hold only the tax unit's total, which the K-12
         # credit also reads. That total can't be split by child, so it meets
         # the sum of the children's caps.
-        unit_total = max_(tax_unit("k12_tuition_and_fees", period), 0)
-        pooled = min_(unit_total, tax_unit.sum(child_caps))
-        has_child_records = tax_unit.sum(child_expenses) > 0
+        pooled = min_(left, tax_unit.sum(child_caps))
+        has_child_records = recorded > 0
         return where(has_child_records, per_child, pooled)
