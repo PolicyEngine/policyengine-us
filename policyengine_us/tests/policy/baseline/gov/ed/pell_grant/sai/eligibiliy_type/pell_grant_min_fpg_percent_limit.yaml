@@ -209,3 +209,85 @@
     # 20 USC 1070a(b)(1)(C)(ii)(III) and (i)(I): 275 / 100 for the
     # independent non-parent and 325 / 100 for DEPENDENT_SINGLE.
     pell_grant_min_fpg_percent_limit: [2.75, 3.25]
+
+- name: A 45-year-old student supporting a 20-year-old child who is not a student qualifies for minimum Pell.
+  period: 2026
+  input:
+    people:
+      student:
+        age: 45
+        is_tax_unit_head: true
+        is_full_time_college_student: true
+        pell_grant_sai: 8_000
+        cost_of_attending_college: 20_000
+      child:
+        age: 20
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [student, child]
+        adjusted_gross_income: 80_000
+    households:
+      household:
+        members: [student, child]
+        state_code:
+          2024: CA
+  output:
+    # 20 USC 1070a(b)(1)(C)(ii) says "a parent" and gives no age. $80,000 is
+    # above 2.75 x $20,440 = $56,210 and below 4 x $20,440 = $81,760. The
+    # $8,000 SAI exceeds the $7,395 maximum, leaving the $740 minimum.
+    pell_grant_student_is_parent: [true, false]
+    pell_grant_min_fpg_percent_limit: [4, 3.25]
+    pell_grant_eligibility_type: [MINIMUM, INELIGIBLE]
+    pell_grant: [740, 0]
+
+- name: A 45-year-old student supporting a 24-year-old full-time student child qualifies for minimum Pell.
+  period: 2026
+  input:
+    people:
+      student:
+        age: 45
+        is_tax_unit_head: true
+        is_full_time_college_student: true
+        pell_grant_sai: 8_000
+        cost_of_attending_college: 20_000
+      child:
+        age: 24
+        is_tax_unit_dependent: true
+        is_full_time_college_student: true
+    tax_units:
+      tax_unit:
+        members: [student, child]
+        adjusted_gross_income: 80_000
+    households:
+      household:
+        members: [student, child]
+        state_code:
+          2024: CA
+  output:
+    # 20 USC 1070a(b)(1)(C)(ii) says "a parent" and gives no age. $80,000 is
+    # above 2.75 x $20,440 = $56,210 and below 4 x $20,440 = $81,760. The
+    # $8,000 SAI exceeds the $7,395 maximum, leaving the $740 minimum.
+    pell_grant_student_is_parent: [true, false]
+    pell_grant_min_fpg_percent_limit: [4, 3.25]
+    pell_grant_eligibility_type: [MINIMUM, INELIGIBLE]
+    pell_grant: [740, 0]
+
+- name: A disabled dependent mother older than the student is not a child without a recorded relationship
+  period: 2026
+  input:
+    people:
+      student:
+        age: 25
+        is_tax_unit_head: true
+      mother:
+        age: 60
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      tax_unit:
+        members: [student, mother]
+  output:
+    # 20 USC 1070a(b)(1)(C)(ii)(III): 275 / 100 for a student who is not a parent.
+    pell_grant_student_is_parent: [false, false]
+    pell_grant_min_fpg_percent_limit: [2.75, 3.25]

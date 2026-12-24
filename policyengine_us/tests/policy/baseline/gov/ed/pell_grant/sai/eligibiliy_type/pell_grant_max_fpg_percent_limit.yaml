@@ -176,3 +176,81 @@
     # 20 USC 1070a(b)(1)(A)(ii): 225 / 100 for a single parent
     # and a dependent student of a single parent.
     pell_grant_max_fpg_percent_limit: [2.25, 2.25]
+
+- name: A 45-year-old student supports a 20-year-old child who is not a student
+  period: 2026
+  input:
+    people:
+      student:
+        age: 45
+        is_tax_unit_head: true
+        is_full_time_college_student: true
+        pell_grant_sai: 8_000
+        cost_of_attending_college: 20_000
+      child:
+        age: 20
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [student, child]
+        adjusted_gross_income: 45_000
+    households:
+      household:
+        members: [student, child]
+        state_code:
+          2024: CA
+  output:
+    # 20 USC 1070a(a)(2)(D)(ii) says "a parent" and gives no age.
+    # (b)(1)(A)(ii): $45,000 <= 2.25 x $20,440 = $45,990.
+    pell_grant_student_is_parent: [true, false]
+    pell_grant_max_fpg_percent_limit: [2.25, 2.25]
+    pell_grant_eligibility_type: [MAXIMUM, MAXIMUM]
+
+- name: A 45-year-old student supports a 24-year-old child who is a full-time student
+  period: 2026
+  input:
+    people:
+      student:
+        age: 45
+        is_tax_unit_head: true
+        is_full_time_college_student: true
+        pell_grant_sai: 8_000
+        cost_of_attending_college: 20_000
+      child:
+        age: 24
+        is_tax_unit_dependent: true
+        is_full_time_college_student: true
+    tax_units:
+      tax_unit:
+        members: [student, child]
+        adjusted_gross_income: 45_000
+    households:
+      household:
+        members: [student, child]
+        state_code:
+          2024: CA
+  output:
+    # 20 USC 1070a(a)(2)(D)(ii) says "a parent" and gives no age.
+    # (b)(1)(A)(ii): $45,000 <= 2.25 x $20,440 = $45,990.
+    pell_grant_student_is_parent: [true, false]
+    pell_grant_max_fpg_percent_limit: [2.25, 2.25]
+    pell_grant_eligibility_type: [MAXIMUM, MAXIMUM]
+
+- name: A disabled dependent mother older than the student is not a child without a recorded relationship
+  period: 2026
+  input:
+    people:
+      student:
+        age: 25
+        is_tax_unit_head: true
+      mother:
+        age: 60
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      tax_unit:
+        members: [student, mother]
+  output:
+    # 20 USC 1070a(b)(1)(A)(iii): 175 / 100 for a student who is not a parent.
+    pell_grant_student_is_parent: [false, false]
+    pell_grant_max_fpg_percent_limit: [1.75, 2.25]
