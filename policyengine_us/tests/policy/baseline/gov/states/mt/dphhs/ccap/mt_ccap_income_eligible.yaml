@@ -1490,6 +1490,28 @@
     # ARM 37.80.202(1) admits income below 150%: 23,030 x 1.5 / 12 = 2,878.75.
     mt_ccap_income_eligible: [false, true]
 
+- name: In March 2023 families of two and three at exactly 150 percent aren't below the limit, and a cent less is.
+  period: 2023-03
+  input:
+    people:
+      p0: {age: {2023: 30}}
+      p1: {age: {2023: 30}}
+      p2: {age: {2023: 30}}
+      p3: {age: {2023: 30}}
+    spm_units:
+      u0: {members: [p0], spm_unit_size: {2023: 2}, mt_ccap_countable_income: 2_465, is_tanf_enrolled: false, mt_ccap_enrolled: false}
+      u1: {members: [p1], spm_unit_size: {2023: 2}, mt_ccap_countable_income: 2_464.99, is_tanf_enrolled: false, mt_ccap_enrolled: false}
+      u2: {members: [p2], spm_unit_size: {2023: 3}, mt_ccap_countable_income: 3_107.50, is_tanf_enrolled: false, mt_ccap_enrolled: false}
+      u3: {members: [p3], spm_unit_size: {2023: 3}, mt_ccap_countable_income: 3_107.49, is_tanf_enrolled: false, mt_ccap_enrolled: false}
+    households:
+      h0: {members: [p0], state_code: {2023: MT}}
+      h1: {members: [p1], state_code: {2023: MT}}
+      h2: {members: [p2], state_code: {2023: MT}}
+      h3: {members: [p3], state_code: {2023: MT}}
+  output:
+    # 19,720 x 1.5 / 12 = 2,465 and 24,860 x 1.5 / 12 = 3,107.50.
+    mt_ccap_income_eligible: [false, true, false, true]
+
 # Posted charts: each printed family size at its top passes and a dollar more
 # fails. Each case sets the unit's size directly and lists the outcomes in size
 # order, the top first.

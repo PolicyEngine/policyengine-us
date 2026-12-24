@@ -28,13 +28,15 @@ class mt_ccap_income_eligible(Variable):
         # family at that income belongs to the row, so the test is at or below the
         # rounded limit. Round to cents first so floating-point noise can't move a tie.
         # Before July 2023 the rule's text governs: income must be below the limit.
+        # That test rounds to a tenth of a cent, which keeps half-cent limits and
+        # stops floating-point noise from passing a family exactly at the limit.
         enrolled = spm_unit("mt_ccap_enrolled", period)
         fpg_rate = where(enrolled, p.fpg_limit.graduated, p.fpg_limit.initial)
         fpg_limit = np.floor(np.round(fpg * fpg_rate, 2) + 0.5)
         fpg_eligible = where(
             p.sliding_fee_scale_in_effect,
             countable_income <= fpg_limit,
-            countable_income < fpg * fpg_rate,
+            np.round(countable_income, 3) < np.round(fpg * fpg_rate, 3),
         )
         # 85% SMI ineligibility overlay (45 CFR 98.20(a)(2) / Sliding Fee Scale).
         # The FPG limit binds first for all but the largest households, so this
