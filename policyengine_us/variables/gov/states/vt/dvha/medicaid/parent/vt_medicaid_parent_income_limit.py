@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.parent._dollar_income_limit import (
     medicaid_parent_dollar_income_limit,
 )
+from policyengine_us.variables.household.demographic.geographic.county.county_str import (
+    county_name,
+)
 
 
 class vt_medicaid_parent_income_limit(Variable):
@@ -27,9 +30,15 @@ class vt_medicaid_parent_income_limit(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.vt.dvha.medicaid.parent.income_limit
+        # When another household in the run names its county, Core leaves this
+        # name blank for the rest. Read the household's own county then, such
+        # as one from its FIPS code, so that its limit doesn't depend on who
+        # else is in the run. A household with no known county gets the
+        # all-other-counties table.
         county = person.household("county_str", period)
-        # A household with no known county gets the all-other-counties table.
-        in_chittenden = county == "CHITTENDEN_COUNTY_VT"
+        missing = (county == "") | (county == "UNKNOWN")
+        own_county = county_name(person.household, period)
+        in_chittenden = where(missing, own_county, county) == "CHITTENDEN_COUNTY_VT"
         inside = medicaid_parent_dollar_income_limit(
             person, period, parameters, StateCode.VT, p, p.chittenden_county
         )

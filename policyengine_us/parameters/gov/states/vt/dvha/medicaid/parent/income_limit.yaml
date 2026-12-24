@@ -1,8 +1,6 @@
 description: Vermont limits Medicaid parent and caretaker relative income to this monthly dollar amount.
 metadata:
   propagate_metadata_to_children: true
-  economy: false
-  household: false
 chittenden_county:
   description: Vermont limits Medicaid parent and caretaker relative income in Chittenden County to this monthly dollar amount by household size, before any five-point MAGI disregard.
   metadata:

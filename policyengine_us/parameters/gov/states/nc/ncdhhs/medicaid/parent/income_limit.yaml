@@ -1,8 +1,6 @@
 description: North Carolina limits Medicaid parent and caretaker relative income to these monthly MAF dollar standards.
 metadata:
   propagate_metadata_to_children: true
-  economy: false
-  household: false
 amount:
   description: North Carolina limits Medicaid parent and caretaker relative income to this monthly MAF dollar standard by household size, before the five-point MAGI disregard.
   metadata:
