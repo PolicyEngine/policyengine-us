@@ -7,6 +7,18 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+def co_parent_keys(parent_1, parent_2, count):
+    """One key, row * count + other row, for each ordered pair of co-parents.
+
+    Row numbers arrive as int32. The product passes that limit at about
+    46,000 people, so the keys are int64.
+    """
+    both = (parent_1 >= 0) & (parent_2 >= 0)
+    first = parent_1[both].astype(np.int64)
+    second = parent_2[both].astype(np.int64)
+    return np.concatenate((first * count + second, second * count + first))
+
+
 class wv_works_has_specified_relative(Variable):
     value_type = bool
     entity = Person
@@ -33,12 +45,8 @@ class wv_works_has_specified_relative(Variable):
             period
         ).gov.hhs.tanf.cash.eligibility.age_limit.non_student
         # Two people whom a child's links name are partners, not relatives.
-        both = (parent_1 >= 0) & (parent_2 >= 0)
-        first, second = parent_1[both], parent_2[both]
-        partners = np.concatenate(
-            (first * person.count + second, second * person.count + first)
-        )
-        own_row = np.arange(person.count)
+        partners = co_parent_keys(parent_1, parent_2, person.count)
+        own_row = np.arange(person.count, dtype=np.int64)
         older_adult = np.zeros(person.count, dtype=bool)
         for member in group_member_indices(person.spm_unit):
             is_partner = np.isin(own_row * person.count + member, partners)
