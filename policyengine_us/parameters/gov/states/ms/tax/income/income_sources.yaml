@@ -20,7 +20,9 @@ values:
     - farm_operations_income
     - interest_income
     - qualified_dividend_income
-    - alimony_income
+    # Line 45: alimony follows the federal rules (Miss. Code Ann.
+    # § 27-7-15(2)(e)), so it counts only under a divorce before 2019.
+    - taxable_alimony_income
     - taxable_pension_income
     - taxable_retirement_distributions
     - taxable_social_security
@@ -46,5 +48,8 @@ metadata:
       href: https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100231.pdf#page=11 # Line 38 - 48
     - title: Mississippi Income Tax Instructions 2024
       href: https://www.dor.ms.gov/sites/default/files/Forms/Individual/80100241.pdf#page=10
+    # Alimony: page 4
+    - title: Miss. Code Ann. § 27-7-15(2)(e), as reprinted in 2026 House Bill 489
+      href: https://billstatus.ls.state.ms.us/documents/2026/pdf/HB/0400-0499/HB0489PS.pdf#page=4
     - title: "Mississippi Income Tax Instructions 2025 #page 10-11"
       href: https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf#page=10

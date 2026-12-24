@@ -321,7 +321,7 @@
   output:
     meets_tanf_non_cash_gross_income_test: false
 
-# The Arkansas standards start with the April 4, 2025 emergency rule, so
+# The Arkansas standards start with the April 5, 2025 emergency rule, so
 # they first apply in May 2025. Annual inputs are spread evenly over the
 # months.
 - name: AR one person at $1,500 a month meets the 130% standard from May 2025
