@@ -19,7 +19,7 @@ metadata:
     - title: Minnesota Rules 3400.0100, subpart 5
       href: https://www.revisor.mn.gov/rules/3400.0100/
 
-# Schedule changes take effect on the published service-period dates.
+# Historical schedules use service-period dates. DHS-6413O applies to the full October model month.
 # The L and M schedules repeat the last copay above the redetermination
 # income limit; the open-ended final bracket already covers that band.
 brackets:
