@@ -39,7 +39,9 @@ class dc_ui(Variable):
       weekly benefit amount. Left at zero, the claimant does not meet the test.
       That does not end the claim: it rests on the wages left.
     - unemployment_insurance_insured_wages_since_prior_benefit_year: covered
-      pay since that year began, as described below. D.C. does not use
+      pay since that year began, as described below. Enter zero for a claimant
+      who was paid in that year and has performed no services for pay since it
+      began, even if vacation or other pay came in. D.C. does not use
       unemployment_insurance_wages_since_prior_benefit_year.
 
     What the model does with it:
@@ -83,6 +85,10 @@ class dc_ui(Variable):
     - Example: a claim filed Monday, February 3, 2025 has a year that began
       February 2 and a base period that ended September 30, 2024. Take out pay
       received from October 1, 2024 to February 1, 2025.
+    - Single precision does not hold every cent above $131,072. The limits that
+      D.C. compares wages with are all far lower, so this does not move a
+      claimant across one. dc_ui_monetarily_eligible allows for it when it
+      checks the wages left against the full record.
     - If the new year begins six or more calendar quarters after the quarter in
       which the earlier year began, the new base period holds no such pay. In
       the example, that is a new year from July 2026 on.
@@ -120,11 +126,14 @@ class dc_ui(Variable):
       earning enough. Then describe that later claim. It does not give the lost
       wages back if more is earned after the filing.
     - Count gross pay for covered work: commissions, bonuses, noncash pay,
-      customers' tips (§ 51-101(3)), pay for vacation or sick leave taken in a
-      job held since (7 DCMR 321.8), part-time pay while drawing benefits, and
+      customers' tips (§ 51-101(3)), part-time pay while drawing benefits, and
       wages that are also in the new base period. Count pay above the yearly
       taxable wage limit, which the model reads as a limit on employers'
       contributions only (§ 51-103).
+    - Also count pay for vacation or sick leave taken in a job held since,
+      which 7 DCMR 321.8 has employers report as wages, if the claimant has
+      done some work since. Vacation pay alone does not show work: see "Work
+      since an earlier year that paid benefits" below.
     - Count pay from a job that never stopped. The law asks for services since
       the year began, not for a new job. The 2009 decision speaks of "new
       covered employment", but no such job was at issue there, so this is the
@@ -137,7 +146,8 @@ class dc_ui(Variable):
       year is pay for earlier work, so leave it out (980 A.2d 1066, on
       severance).
     - Not settled: severance or pay in place of notice from a later job, and
-      back pay for weeks not worked. The model counts whatever is entered.
+      back pay for weeks not worked. For a claimant who has worked since, the
+      model counts whatever is entered.
     - Not wages under § 51-101(3): payments under an employer's plan for its
       workers, or a class of them, for retirement, for sickness or accident
       disability and its medical costs, or for death, if the worker can neither
@@ -177,6 +187,14 @@ class dc_ui(Variable):
       next benefit year" (26 U.S.C. § 3304(a)(7)). That tells the state what
       its law must ask; it does not itself refuse a claimant. In 980 A.2d 1066
       the claimant had been paid, had done no work since, and was refused.
+    - Work here means services performed for pay. Pay can count as wages in the
+      base period and still not show work. The model has one input for the ten
+      times and for this condition. So if a claimant who was paid in the
+      earlier year has performed no services for pay since it began, enter zero
+      in unemployment_insurance_insured_wages_since_prior_benefit_year, even if
+      vacation pay, sick pay, severance, back pay or a late commission came in.
+      The model then pays nothing, which is its choice. Pay of those kinds that
+      counts as wages still goes in the base-period inputs, by payday.
     - A cent is enough only because no D.C. source gives another amount below
       the ten times. The court's reasoning speaks of the ten times, so it does
       not support paying a claimant with less.
