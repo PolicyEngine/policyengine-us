@@ -356,3 +356,95 @@
     # NMSA 7-2-18(E), (F): the younger spouse's income and property tax still
     # count. At $16,000, ($300 - $180) / 2 = $60.
     nm_property_tax_rebate: [60, 0]
+
+- name: Entered roles pair two separate filers when one claims an adult child
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 65
+        tax_unit_role_input: HEAD
+        rent: 6_000
+      child:
+        age: 22
+        tax_unit_role_input: DEPENDENT
+      person2:
+        age: 65
+        tax_unit_role_input: HEAD
+    tax_units:
+      tax_unit1:
+        members: [person1, child]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+    households:
+      household:
+        members: [person1, child, person2]
+        state_code: NM
+  output:
+    # NMSA 7-2-18(E): at $16,000, ($6,000 * 0.06 - $180) / 2 = $90 each.
+    nm_property_tax_rebate: [90, 90]
+
+- name: Entered roles pair two separate filers when one claims a parent
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 88
+        tax_unit_role_input: DEPENDENT
+      person1:
+        age: 65
+        tax_unit_role_input: HEAD
+        rent: 6_000
+      person2:
+        age: 65
+        tax_unit_role_input: HEAD
+    tax_units:
+      tax_unit1:
+        members: [parent, person1]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+    households:
+      household:
+        members: [parent, person1, person2]
+        state_code: NM
+  output:
+    # NMSA 7-2-18(E): at $16,000, ($6,000 * 0.06 - $180) / 2 = $90 each.
+    nm_property_tax_rebate: [90, 90]
+
+- name: Entered roles on one return pair its filer with a separate filer without roles
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 65
+        tax_unit_role_input: HEAD
+        rent: 6_000
+      child:
+        age: 22
+        tax_unit_role_input: DEPENDENT
+      person2:
+        age: 65
+    tax_units:
+      tax_unit1:
+        members: [person1, child]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+    households:
+      household:
+        members: [person1, child, person2]
+        state_code: NM
+  output:
+    # NMSA 7-2-18(E): at $16,000, ($6,000 * 0.06 - $180) / 2 = $90 each.
+    nm_property_tax_rebate: [90, 90]

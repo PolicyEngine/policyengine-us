@@ -323,6 +323,58 @@ def test_supplied_tax_roles_decide_the_couple(roles, pairs):
     assert _fallback_pairs(people) == pairs
 
 
+@pytest.mark.parametrize(
+    "inputs, pairs",
+    [
+        # A true role input wins over tax_unit_role_input, as in the role
+        # variables, so the dependent who is input as the head heads the couple,
+        ({"other": {"is_tax_unit_head": True}}, [["other", "spouse"]]),
+        # and one who is input as the spouse is the head's spouse.
+        ({"other": {"is_tax_unit_spouse": True}}, [["head", "other"]]),
+        # A false one takes the role away, and a head can't be the spouse.
+        ({"head": {"is_tax_unit_head": False}}, []),
+        ({"spouse": {"is_tax_unit_spouse": False}}, []),
+        ({"spouse": {"is_tax_unit_head": True}}, []),
+    ],
+)
+def test_role_inputs_win_over_supplied_tax_roles(inputs, pairs):
+    people = {
+        name: {"age": 45, "tax_unit_role_input": role, **inputs.get(name, {})}
+        for name, role in (
+            ("head", "HEAD"),
+            ("spouse", "SPOUSE"),
+            ("other", "DEPENDENT"),
+        )
+    }
+    assert _fallback_pairs(people) == pairs
+    # The role variables agree on who the head and spouse are.
+    dated = {
+        name: {variable: {"2024": value} for variable, value in person.items()}
+        for name, person in people.items()
+    }
+    sim = Simulation(situation={"people": dated})
+    roles = sim.calculate("is_tax_unit_head", 2024) | sim.calculate(
+        "is_tax_unit_spouse", 2024
+    )
+    couple = sorted(name for name, holds in zip(people, roles) if holds)
+    assert ([couple] if len(couple) == 2 else []) == pairs
+
+
+def test_roles_missing_in_another_household_pair_no_one():
+    # The role variables need a role for everyone in the tax unit, so a child
+    # living elsewhere without one makes the unit's roles an error there.
+    people = {
+        "head": {"age": 45, "tax_unit_role_input": "HEAD"},
+        "spouse": {"age": 45, "tax_unit_role_input": "SPOUSE"},
+        "child": {"age": 10},
+    }
+    households = {
+        "home": {"members": ["head", "spouse"]},
+        "elsewhere": {"members": ["child"]},
+    }
+    assert _fallback_pairs(people, households=households) == []
+
+
 def test_fallback_stops_at_a_false_is_married_or_another_household():
     adults = {"first": {"age": 45}, "second": {"age": 40}}
     unmarried = {"family": {"members": list(adults), "is_married": False}}
@@ -577,6 +629,139 @@ def _separate_return_pairs(tax_units, people, **groups):
             },
             {},
             [["first", "partner"]],
+        ),
+        # Entered roles name the filer beside an adult dependent child,
+        (
+            {"one": ["first", "child"], "two": ["second"]},
+            {
+                "first": {"age": 65, "tax_unit_role_input": "HEAD"},
+                "child": {"age": 22, "tax_unit_role_input": "DEPENDENT"},
+                "second": {"age": 65, "tax_unit_role_input": "HEAD"},
+            },
+            {},
+            [["first", "second"]],
+        ),
+        # or a dependent parent older than the filer,
+        (
+            {"one": ["parent", "first"], "two": ["second"]},
+            {
+                "parent": {"age": 88, "tax_unit_role_input": "DEPENDENT"},
+                "first": {"age": 65, "tax_unit_role_input": "HEAD"},
+                "second": {"age": 65, "tax_unit_role_input": "HEAD"},
+            },
+            {},
+            [["first", "second"]],
+        ),
+        # and the other return can have no role entered.
+        (
+            {"one": ["first", "child"], "two": ["second"]},
+            {
+                "first": {"age": 65, "tax_unit_role_input": "HEAD"},
+                "child": {"age": 22, "tax_unit_role_input": "DEPENDENT"},
+                "second": {"age": 65},
+            },
+            {},
+            [["first", "second"]],
+        ),
+        # Entered roles can make a minor the filer.
+        (
+            {"one": ["first"], "two": ["second"]},
+            {
+                "first": {"age": 17, "tax_unit_role_input": "HEAD"},
+                "second": {"age": 18},
+            },
+            {},
+            [["first", "second"]],
+        ),
+        # Roles for only some of a return's members are an error in the role
+        # variables, so they name no filer.
+        (
+            {"one": ["first", "child"], "two": ["second"]},
+            {
+                "first": {"age": 65, "tax_unit_role_input": "HEAD"},
+                "child": {"age": 10},
+                "second": {"age": 65, "tax_unit_role_input": "HEAD"},
+            },
+            {},
+            [],
+        ),
+        # So are roles without one HEAD.
+        (
+            {"one": ["first"], "two": ["second"]},
+            {
+                "first": {"age": 65, "tax_unit_role_input": "SPOUSE"},
+                "second": {"age": 65, "tax_unit_role_input": "HEAD"},
+            },
+            {},
+            [],
+        ),
+        # A true is_tax_unit_head input wins over an entered role, also
+        # when the other return's filer is known only from its roles.
+        (
+            {"one": ["first", "other"], "two": ["second", "child"]},
+            {
+                "first": {
+                    "age": 65,
+                    "tax_unit_role_input": "DEPENDENT",
+                    "is_tax_unit_head": True,
+                },
+                "other": {"age": 65, "tax_unit_role_input": "HEAD"},
+                "second": {"age": 65, "tax_unit_role_input": "HEAD"},
+                "child": {"age": 22, "tax_unit_role_input": "DEPENDENT"},
+            },
+            {},
+            [["first", "second"]],
+        ),
+        # A false one leaves the entered head without the role.
+        (
+            {"one": ["first"], "two": ["second"]},
+            {
+                "first": {
+                    "age": 65,
+                    "tax_unit_role_input": "HEAD",
+                    "is_tax_unit_head": False,
+                },
+                "second": {"age": 65, "tax_unit_role_input": "HEAD"},
+            },
+            {},
+            [],
+        ),
+        # A head also input as a dependent isn't a clear filer, and neither is
+        # the other adult, whose entered role is dependent.
+        (
+            {"one": ["first", "other"], "two": ["second"]},
+            {
+                "first": {
+                    "age": 65,
+                    "tax_unit_role_input": "HEAD",
+                    "is_tax_unit_dependent": True,
+                },
+                "other": {"age": 65, "tax_unit_role_input": "DEPENDENT"},
+                "second": {"age": 65, "tax_unit_role_input": "HEAD"},
+            },
+            {},
+            [],
+        ),
+        # A return whose roles name a spouse in another household doesn't pair
+        # its head with someone else.
+        (
+            {"one": ["first", "away"], "two": ["second"]},
+            {
+                "first": {
+                    "age": 65,
+                    "tax_unit_role_input": "HEAD",
+                    "is_tax_unit_head": True,
+                },
+                "away": {"age": 65, "tax_unit_role_input": "SPOUSE"},
+                "second": {"age": 65, "tax_unit_role_input": "HEAD"},
+            },
+            {
+                "households": {
+                    "home": {"members": ["first", "second"]},
+                    "elsewhere": {"members": ["away"]},
+                }
+            },
+            [],
         ),
     ],
 )
