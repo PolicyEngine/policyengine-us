@@ -7,7 +7,7 @@ class snap_gross_income(Variable):
     definition_period = MONTH
     label = "SNAP gross income"
     documentation = "Gross income for calculating SNAP eligibility"
-    reference = "https://www.law.cornell.edu/uscode/text/7/2014#d"
+    reference = "https://uscode.house.gov/us/usc/t7/s2014/#d"
     unit = USD
 
     adds = ["snap_earned_income", "snap_unearned_income"]

@@ -1,0 +1,89 @@
+# No waiting week or earnings deduction: $400.
+- name: Full weekly benefit without earnings
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_weekly_benefit_amount: 400
+    mi_ui_gross_weekly_earnings: 0
+  output:
+    mi_ui_weekly_payable: 400
+
+# $400 - 0.5 * floor($0.99) = $400.
+- name: Earnings below the first whole dollar
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_weekly_benefit_amount: 400
+    mi_ui_gross_weekly_earnings: 0.99
+  output:
+    mi_ui_weekly_payable: 400
+
+# $400 - 0.5 * $1 = $399.50.
+- name: First whole dollar reduces benefits
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_weekly_benefit_amount: 400
+    mi_ui_gross_weekly_earnings: 1
+  output:
+    mi_ui_weekly_payable: 399.5
+
+# $400 - 0.5 * floor($100.75) = $350.
+- name: Whole dollar earnings reduction ignores fractional dollars
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_weekly_benefit_amount: 400
+    mi_ui_gross_weekly_earnings: 100.75
+  output:
+    mi_ui_weekly_payable: 350
+
+# $400 - 0.5 * $400 = $200; $400 + $200 = 1.5 * $400.
+- name: Combined earnings and benefit limit at weekly benefit rate
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_weekly_benefit_amount: 400
+    mi_ui_gross_weekly_earnings: 400
+  output:
+    mi_ui_weekly_payable: 200
+
+# min($400 - 0.5 * $401, 1.5 * $400 - $401) = $199.
+- name: Combined earnings and benefit limit binds above weekly benefit rate
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_weekly_benefit_amount: 400
+    mi_ui_gross_weekly_earnings: 401
+  output:
+    mi_ui_weekly_payable: 199
+
+# 1.5 * $400 - $599 = $1.
+- name: Earnings immediately below the total limit
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_weekly_benefit_amount: 400
+    mi_ui_gross_weekly_earnings: 599
+  output:
+    mi_ui_weekly_payable: 1
+
+# 1.5 * $400 - $600 = $0.
+- name: Earnings equal to the total limit
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_weekly_benefit_amount: 400
+    mi_ui_gross_weekly_earnings: 600
+  output:
+    mi_ui_weekly_payable: 0
+
+# max(0, 1.5 * $400 - $601) = $0.
+- name: Earnings above the total limit
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_weekly_benefit_amount: 400
+    mi_ui_gross_weekly_earnings: 601
+  output:
+    mi_ui_weekly_payable: 0

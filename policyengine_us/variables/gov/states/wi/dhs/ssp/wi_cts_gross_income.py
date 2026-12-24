@@ -12,8 +12,10 @@ class wi_cts_gross_income(Variable):
     documentation = "All child support is excluded. Income sources outside the SSI cash-income sources are not counted. SSI recipients are excluded from the filing unit."
 
     def formula(person, period, parameters):
+        # Wis. Stat. 49.19(4)(es) counts "all earned and unearned income", so
+        # interest and dividends stay in, although SSI excludes them.
         return person("wi_cts_gross_earned_income", period) + max_(
-            person("ssi_unearned_income", period)
+            person("ssi_gross_unearned_income", period)
             - person("child_support_received", period),
             0,
         )

@@ -6,9 +6,11 @@ Follow the repository guidance in `CLAUDE.md` for commands, style, changelog ent
 
 Follow [Test design and CI cost](CLAUDE.md#test-design-and-ci-cost) before adding or expanding tests. Use variable-named YAML tests for policy calculations; reserve Python tests for behavior YAML cannot exercise. Preserve Core/data compatibility and isolation coverage, avoid repeated full-model construction, and do not add CI runners or parallel heavy processes without explicit authorization. Document the purpose and measured cost of new simulation-heavy Python tests in the PR.
 
+The only tests on a draft pull request are the short `Draft checks`. Mark it ready to get the full tests. Don't push and mark it ready within seconds of each other, in either order: wait until GitHub lists the first one's checks. Merge only when the latest `Pull request` run at the head commit succeeded. See [Drafts and the full tests](CONTRIBUTING.md#drafts-and-the-full-tests).
+
 ## Statutes against forms, instructions and agency practice
 
-When a statute conflicts with a regulation, form, instructions, manual or stated agency practice, follow the statute; forms and instructions fill gaps where the statute is silent. Register the choice and mark the code as [CONTRIBUTING.md](CONTRIBUTING.md#source-conflicts) describes. Never leave it only in a comment or a PR body.
+Follow the principles in [Source conflicts](CONTRIBUTING.md#source-conflicts). When a statute conflicts with a form, instructions, a manual or stated agency practice, follow the statute; forms and instructions fill gaps where the statute is silent. A Treasury regulation binds until a court sets it aside, so the statute-first rule doesn't override it. A regulation that flatly contradicts its statute isn't followed automatically: it goes to the project lead, who decides it case by case, so don't pick a side in a PR; keep the conflict's register entry open until the ruling. Where the text and the canons don't settle a reading, follow the administering agency's reading. Register the choice and mark the code as [CONTRIBUTING.md](CONTRIBUTING.md#source-conflicts) describes. Never leave it only in a comment or a PR body.
 
 ## Partner API contract tests
 

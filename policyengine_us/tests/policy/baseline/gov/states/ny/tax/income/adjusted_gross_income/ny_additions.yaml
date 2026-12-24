@@ -1,0 +1,190 @@
+# New York additions to federal adjusted gross income (Form IT-201 line 23,
+# Form IT-225 line 9), including the pass-through entity tax addbacks:
+#   Tax Law § 612(b)(43)(A), IT-225 code A-219: an amount equal to the
+#   § 606(kkk) state PTET credit claimed (IT-653 line 1). The credit applies
+#   to tax years beginning on or after January 1, 2021.
+#   Tax Law § 612(b)(43-a), IT-225 code A-222: an amount equal to the
+#   § 1310(g) NYC PTET credit claimed (IT-653 line 2). The NYC credit applies
+#   to tax years beginning on or after January 1, 2022.
+# ny_other_additions is the rest of IT-225 line 9 (excluding A-219 and A-222).
+
+- name: Case 1, no PTET addback in 2020, before the credit applies.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        s_corp_income: 200_000
+        ny_pass_through_entity_tax_direct_share: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        ny_other_additions: 1_500
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    # Only the other additions: 1,500.
+    ny_additions: 1_500
+
+- name: Case 2, state PTET credit is added back from 2021.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        s_corp_income: 200_000
+        ny_pass_through_entity_tax_direct_share: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+        in_nyc: false
+  output:
+    # A-219 = state credit = 10,000.
+    ny_additions: 10_000
+
+- name: Case 3, an NYC resident's NYC share is not added back in 2021.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        s_corp_income: 200_000
+        ny_pass_through_entity_tax_direct_share: 10_000
+        nyc_pass_through_entity_tax_direct_share: 4_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+        in_nyc: true
+  output:
+    # A-219 = 10,000. A-222 starts in 2022, when the NYC credit applies.
+    ny_additions: 10_000
+
+- name: Case 4, both PTET credits are added back from 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        s_corp_income: 200_000
+        ny_pass_through_entity_tax_direct_share: 10_000
+        nyc_pass_through_entity_tax_direct_share: 4_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+        in_nyc: true
+  output:
+    # A-219 10,000 + A-222 4,000 = 14,000.
+    ny_additions: 14_000
+
+- name: Case 5, PTET addbacks and other additions are summed into NY AGI.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        s_corp_income: 200_000
+        ny_pass_through_entity_tax_direct_share: 10_000
+        nyc_pass_through_entity_tax_direct_share: 4_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        ny_other_additions: 1_500
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+        in_nyc: true
+  output:
+    # 1,500 other + 10,000 A-219 + 4,000 A-222 = 15,500.
+    ny_additions: 15_500
+    # Federal AGI 200,000 + 15,500 additions - 0 subtractions = 215,500.
+    ny_agi: 215_500
+
+- name: Case 6, no NYC addback outside NYC, where no NYC credit is claimed.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        s_corp_income: 200_000
+        ny_pass_through_entity_tax_direct_share: 10_000
+        nyc_pass_through_entity_tax_direct_share: 4_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+        county_str: ALBANY_COUNTY_NY
+  output:
+    # A-222 equals the NYC credit claimed, which is 0 outside NYC; only
+    # A-219 = 10,000.
+    ny_additions: 10_000
+
+- name: Case 7, a dependent's direct share is not added back on the filer's return.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        s_corp_income: 200_000
+        ny_pass_through_entity_tax_direct_share: 10_000
+      person2:
+        age: 16
+        is_tax_unit_dependent: true
+        ny_pass_through_entity_tax_direct_share: 3_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NY
+        in_nyc: false
+  output:
+    # A-219 equals the filer's credit, 10,000 (the dependent's 3,000 is
+    # excluded from the credit).
+    ny_additions: 10_000

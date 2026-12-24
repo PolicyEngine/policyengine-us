@@ -127,3 +127,67 @@
     dependent_adjusted_gross_income: [0, -3_000]
     # 30,000 + (-3,000) + 3,000: the year's own capital result is 0.
     ut_homeowner_renter_relief_household_income: 30_000
+
+- name: Case 7, a repealed loss deduction leaves only the part that offset the person's own gain.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    age: 70
+    # A 1,000 gain in the year less a 10,000 carryover.
+    long_term_capital_gains: -9_000
+    long_term_capital_loss_carryover: 10_000
+    state_code: UT
+  output:
+    # max(-9,000 + 10,000, 0) - max(-9,000, 0) = 1,000.
+    ut_homeowner_renter_relief_loss_carryforward: 1_000
+
+- name: Case 8, after a repeal one spouse's carryover does not offset the other's gain.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        # No gain in the year less a 4,000 carryover.
+        long_term_capital_gains: -4_000
+        long_term_capital_loss_carryover: 4_000
+      spouse:
+        age: 68
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+        long_term_capital_gains: 4_000
+        long_term_capital_loss_carryover: 0
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: UT
+  output:
+    # Federal AGI holds the spouse's whole 4,000 gain. Head: max(-4,000 +
+    # 4,000, 0) - max(-4,000, 0) = 0. Spouse: no carryover.
+    adjusted_gross_income: 4_000
+    ut_homeowner_renter_relief_loss_carryforward: [0, 0]
+
+- name: Case 9, after a repeal a carryover does not offset capital gain distributions.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    age: 70
+    long_term_capital_gains: -4_000
+    long_term_capital_loss_carryover: 4_000
+    non_sch_d_capital_gains: 2_000
+    state_code: UT
+  output:
+    # Federal AGI holds the whole 2,000 of distributions.
+    adjusted_gross_income: 2_000
+    ut_homeowner_renter_relief_loss_carryforward: 0
