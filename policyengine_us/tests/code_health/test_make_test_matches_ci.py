@@ -18,8 +18,10 @@ import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+# The full set. A draft runs draft-checks.yaml, which has none of the suites.
 WORKFLOW = REPO_ROOT / ".github" / "workflows" / "pr.yaml"
-SHARD = re.compile(r"\s+--shard\s+\d+/\d+")
+DRAFT_WORKFLOW = WORKFLOW.with_name("draft-checks.yaml")
+SHARD = re.compile(r"\s+--shard\s+(\d+)/(\d+)")
 MAKE_TARGET = re.compile(r"\bmake\s+([\w-]+)")
 # CI's planned Rest Python shards run this target's groups; the planner reads
 # them from its dry run (code_health/test_rest_python_groups.py).
@@ -32,8 +34,8 @@ pytestmark = pytest.mark.skipif(
 
 
 @lru_cache(maxsize=None)
-def make_commands(target: str) -> frozenset:
-    """The shell commands ``make <target>`` would run, comments dropped."""
+def make_lines(target: str) -> tuple:
+    """The shell commands ``make <target>`` would run, in order, comments dropped."""
     output = subprocess.run(
         ["make", "-n", target],
         cwd=REPO_ROOT,
@@ -41,11 +43,15 @@ def make_commands(target: str) -> frozenset:
         text=True,
         check=True,
     ).stdout
-    return frozenset(
+    return tuple(
         line.strip()
         for line in output.splitlines()
         if line.strip() and not line.strip().startswith("#")
     )
+
+
+def make_commands(target: str) -> frozenset:
+    return frozenset(make_lines(target))
 
 
 def workflow_jobs(path):
@@ -58,10 +64,19 @@ def workflow_jobs(path):
             yield job
 
 
-def ci_suites():
-    """Every Make target and batch-runner command the PR workflow runs."""
+def job_steps(job):
+    """A job's own steps and those of the local composite actions it uses."""
+    for step in job.get("steps") or []:
+        yield step
+        if (step.get("uses") or "").startswith("./.github/actions/"):
+            action = REPO_ROOT / step["uses"] / "action.yaml"
+            yield from job_steps(yaml.safe_load(action.read_text())["runs"])
+
+
+def ci_suites(workflow=WORKFLOW):
+    """Every Make target the workflow runs, and its matrices' batch commands."""
     targets, commands = set(), set()
-    for job in workflow_jobs(WORKFLOW):
+    for job in workflow_jobs(workflow):
         matrix = (job.get("strategy") or {}).get("matrix") or {}
         # A planned matrix is an expression; its steps name the target.
         entries = [] if isinstance(matrix, str) else matrix.get("include") or []
@@ -73,7 +88,7 @@ def ci_suites():
                 targets.update(MAKE_TARGET.findall(cmd))
                 if "test_batched.py" in cmd:
                     commands.add(cmd.strip())
-        for step in job.get("steps") or []:
+        for step in job_steps(job):
             for target in MAKE_TARGET.findall(step.get("run") or ""):
                 if not target.startswith("$"):
                     targets.add(target)
@@ -98,6 +113,65 @@ def test_make_test_runs_every_ci_suite():
         {cmd: [] for cmd in sorted(commands) if SHARD.sub("", cmd) not in local}
     )
     assert not missing, f"make test skips CI suites: {missing}"
+
+
+def test_ci_runs_every_suite_of_make_test():
+    # A suite dropped from the full set would leave a green run without it.
+    targets, commands = ci_suites()
+    ci = {SHARD.sub("", command) for command in commands}
+    ci = ci.union(*(make_commands(target) for target in targets))
+    missing = sorted(make_commands("test") - ci)
+    assert not missing, f"CI skips suites of make test: {missing}"
+    # ci_suites reads the matrices, so check that a step runs each entry.
+    for file, command in (
+        ("baseline-tests.yaml", "uv run --no-sync ${{ matrix.cmd }}"),
+        ("contrib-tests.yaml", "uv run --no-sync make ${{ matrix.target }}"),
+    ):
+        (job,) = workflow_jobs(WORKFLOW.with_name(file))
+        assert command in [step.get("run") for step in job["steps"]], file
+
+
+@pytest.mark.parametrize("name", ("pr.yaml", "push.yaml"))
+def test_ci_runs_every_shard_of_a_suite_once(name):
+    # The two tests above drop the shard numbers of the matrices' commands and
+    # compare the Make targets with each other, so they can't see a shard that
+    # runs twice in place of another.
+    shards = {}
+    for job in workflow_jobs(WORKFLOW.with_name(name)):
+        matrix = (job.get("strategy") or {}).get("matrix") or {}
+        entries = [] if isinstance(matrix, str) else matrix.get("include") or []
+        for entry in entries:
+            commands = [entry["cmd"]] if "cmd" in entry else []
+            if "target" in entry:
+                commands.extend(make_lines(entry["target"]))
+            for command in commands:
+                for shard, count in SHARD.findall(command):
+                    shards.setdefault(SHARD.sub("", command), []).append(
+                        (int(shard), int(count))
+                    )
+    for folder in ("policy/baseline", "policy/contrib/states"):
+        assert any(folder in command for command in shards), f"no shards of {folder}"
+    for command, found in shards.items():
+        count = found[0][1]
+        assert sorted(found) == [(n, count) for n in range(1, count + 1)], command
+
+
+def test_a_draft_runs_none_of_the_suites():
+    # They start when the pull request is marked ready. Whatever starts it
+    # (Make, the batch runner or pytest), the only tests a draft runs under
+    # policyengine_us/tests are those run_selective_tests.py picks.
+    assert ci_suites(DRAFT_WORKFLOW) == (set(), set())
+    commands = [
+        line.strip()
+        for job in workflow_jobs(DRAFT_WORKFLOW)
+        for step in job_steps(job)
+        for line in (step.get("run") or "").splitlines()
+        if re.search(r"\bmake\b|pytest|policyengine-core test|policyengine_us", line)
+    ]
+    assert commands == [
+        "uv run --no-sync python policyengine_us/tests/run_selective_tests.py "
+        "--base-branch ${{ github.base_ref }} --coverage"
+    ]
 
 
 def test_make_test_never_runs_a_whole_tree_in_one_process():
