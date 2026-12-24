@@ -386,11 +386,15 @@
       person1:
         age:
           2022: 65
-        pa_ssp_care_home: PERSONAL_CARE
+        pa_ssp_care_home:
+          2022-11: NONE
+          2022-12: PERSONAL_CARE
       person2:
         age:
           2022: 65
-        pa_ssp_care_home: PERSONAL_CARE
+        pa_ssp_care_home:
+          2022-11: NONE
+          2022-12: PERSONAL_CARE
     marital_units:
       couple:
         members: [person1, person2]
@@ -403,6 +407,7 @@
         state_code:
           2022: PA
   output:
+    # Both spouses first enter care in December. Federal SSI is 1,261 / 2 = 630.50 each.
     # POMS SI 01415.054 K.2.b, code H: (2,218.40 - 1,261.00) / 2 = 478.70 each.
     ssi: [630.5, 630.5]
     pa_ssp: [478.7, 478.7]
