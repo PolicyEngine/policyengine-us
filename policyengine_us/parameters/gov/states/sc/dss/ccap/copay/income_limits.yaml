@@ -308,6 +308,7 @@ metadata:
 
 12:
   0:
+    # The scale prints $0 - $9,208 for 12 people. The $6 band starts at $9,209.
     2024-10-01: 9_208
     2025-10-01: 9_521
     2026-10-01: 9_805
