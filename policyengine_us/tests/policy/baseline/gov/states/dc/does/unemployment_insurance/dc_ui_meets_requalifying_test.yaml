@@ -9,7 +9,7 @@
 # earlier year marked only as a benefit year (it paid nothing), marked in both inputs
 # (it paid, so both are true in life), and marked only as paid.
 #
-# Dates, except in Cases 6, 28 and 42 and as a case says: the earlier claim was filed
+# Dates, except in Cases 6, 30 and 46 and as a case says: the earlier claim was filed
 # Monday, February 3, 2025. Its benefit year began Sunday, February 2, and its base
 # period was October 2023 to September 2024. The new claim was filed Monday, February 9,
 # 2026, for a year that began Sunday, February 8. Its base period is October 2024 to
@@ -287,24 +287,59 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 300
         unemployment_insurance_insured_wages_since_prior_benefit_year: 2_800
+      person4:
+        dc_ui_high_quarter_wages: 1_500
+        dc_ui_base_period_wages: 4_200
+        dc_ui_quarters_with_wages: 4
+        dc_ui_high_quarter_wages_after_removal: 1_500
+        dc_ui_base_period_wages_after_removal: 4_200
+        dc_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 444
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_200
+      person5:
+        dc_ui_high_quarter_wages: 1_500
+        dc_ui_base_period_wages: 4_200
+        dc_ui_quarters_with_wages: 4
+        dc_ui_high_quarter_wages_after_removal: 1_500
+        dc_ui_base_period_wages_after_removal: 4_200
+        dc_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 444
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_200
+      person6:
+        dc_ui_high_quarter_wages: 1_500
+        dc_ui_base_period_wages: 4_200
+        dc_ui_quarters_with_wages: 4
+        dc_ui_high_quarter_wages_after_removal: 1_500
+        dc_ui_base_period_wages_after_removal: 4_200
+        dc_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 444
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_200
     households:
       household:
-        members: [person1, person2, person3]
+        members: [person1, person2, person3, person4, person5, person6]
         state_code: DC
   output:
     # The new claim was filed Monday, July 13, 2026, so its base period is April 2025 to
     # March 2026. 1,500 in April-June and 1,300 in July-September 2025, both for work
     # since the earlier year began. 2,800 < 3,000, but no wages were received before
     # February 2, 2025, so the same figures are left. floor(1,500 / 26) = 57; 26 x 57 =
-    # 1,482; 9 x 57 = 513.
-    dc_ui_meets_requalifying_test: [false, false, false]
-    dc_ui_monetarily_eligible: [true, true, true]
-    dc_ui_weekly_benefit_amount: [57, 57, 57]
-    dc_ui_weekly_payable: [57, 57, 57]
-    dc_ui_maximum_benefit_amount: [1_482, 1_482, 1_482]
-    dc_ui: [513, 513, 513]
+    # 1,482; 9 x 57 = 513. The last three received 1,500, 1,000, 900 and 800 in the four
+    # quarters: 4,200 < 4,440.
+    dc_ui_meets_requalifying_test: [false, false, false, false, false, false]
+    dc_ui_monetarily_eligible: [true, true, true, true, true, true]
+    dc_ui_weekly_benefit_amount: [57, 57, 57, 57, 57, 57]
+    dc_ui_weekly_payable: [57, 57, 57, 57, 57, 57]
+    dc_ui_maximum_benefit_amount: [1_482, 1_482, 1_482, 1_482, 1_482, 1_482]
+    dc_ui: [513, 513, 513, 513, 513, 513]
 
-- name: Case 7, a claimant paid in the earlier year must have covered pay for work since.
+- name: Case 7, a claimant paid in the earlier year needs covered pay for work since.
   period: 2026
   input:
     people:
@@ -407,6 +442,102 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 300
         unemployment_insurance_insured_wages_since_prior_benefit_year: 0.01
+      person10:
+        dc_ui_high_quarter_wages: 6_000
+        dc_ui_base_period_wages: 15_000
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 6_000
+        dc_ui_base_period_wages_after_removal: 10_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        dc_ui_gross_weekly_earnings: 3_500
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+      person11:
+        dc_ui_high_quarter_wages: 6_000
+        dc_ui_base_period_wages: 15_000
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 6_000
+        dc_ui_base_period_wages_after_removal: 10_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        dc_ui_gross_weekly_earnings: 3_500
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+      person12:
+        dc_ui_high_quarter_wages: 6_000
+        dc_ui_base_period_wages: 15_000
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 6_000
+        dc_ui_base_period_wages_after_removal: 10_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        dc_ui_gross_weekly_earnings: 3_500
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+      person13:
+        dc_ui_high_quarter_wages: 6_000
+        dc_ui_base_period_wages: 10_000
+        dc_ui_quarters_with_wages: 2
+        dc_ui_high_quarter_wages_after_removal: 6_000
+        dc_ui_base_period_wages_after_removal: 10_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+      person14:
+        dc_ui_high_quarter_wages: 6_000
+        dc_ui_base_period_wages: 10_000
+        dc_ui_quarters_with_wages: 2
+        dc_ui_high_quarter_wages_after_removal: 6_000
+        dc_ui_base_period_wages_after_removal: 10_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+      person15:
+        dc_ui_high_quarter_wages: 6_000
+        dc_ui_base_period_wages: 10_000
+        dc_ui_quarters_with_wages: 2
+        dc_ui_high_quarter_wages_after_removal: 6_000
+        dc_ui_base_period_wages_after_removal: 10_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+      person16:
+        dc_ui_high_quarter_wages: 9_000
+        dc_ui_base_period_wages: 19_000
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 6_000
+        dc_ui_base_period_wages_after_removal: 10_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+      person17:
+        dc_ui_high_quarter_wages: 9_000
+        dc_ui_base_period_wages: 19_000
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 6_000
+        dc_ui_base_period_wages_after_removal: 10_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+      person18:
+        dc_ui_high_quarter_wages: 9_000
+        dc_ui_base_period_wages: 19_000
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 6_000
+        dc_ui_base_period_wages_after_removal: 10_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
     households:
       household:
         members:
@@ -419,6 +550,15 @@
           - person7
           - person8
           - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+          - person17
+          - person18
         state_code: DC
   output:
     # All base-period wages are commissions for work before February 2, 2025: 5,000
@@ -426,18 +566,35 @@
     # 2025. Only the 5,000 is lost. 10,000 >= 1.5 x 6,000, so the wages left give 230.
     # The first three did no work since. The next three had 5,000 from work that is not
     # covered. In each three the first claimant's year paid nothing, so nothing is
-    # asked, and the other two get nothing. The last three had one cent of covered pay
-    # in November 2025, which is enough.
+    # asked, and the other two get nothing. The next three had one cent of covered pay
+    # in November 2025, which is enough. The next three earn 3,500 in each week they
+    # claim, after the new filing, which does not count as work since. The next three
+    # did not receive the 5,000, so nothing is lost. The last three received 9,000 in
+    # place of it, so the highest quarter is lost.
     dc_ui_meets_requalifying_test: [
+      false, false, false, false, false, false, false, false, false,
       false, false, false, false, false, false, false, false, false
     ]
     dc_ui_monetarily_eligible: [
-      true, false, false, true, false, false, true, true, true
+      true, false, false, true, false, false, true, true, true,
+      true, false, false, true, false, false, true, false, false
     ]
-    dc_ui_weekly_benefit_amount: [230, 0, 0, 230, 0, 0, 230, 230, 230]
-    dc_ui_weekly_payable: [230, 0, 0, 230, 0, 0, 230, 230, 230]
-    dc_ui_maximum_benefit_amount: [5_980, 0, 0, 5_980, 0, 0, 5_980, 5_980, 5_980]
-    dc_ui: [2_070, 0, 0, 2_070, 0, 0, 2_070, 2_070, 2_070]
+    dc_ui_weekly_benefit_amount: [
+      230, 0, 0, 230, 0, 0, 230, 230, 230,
+      230, 0, 0, 230, 0, 0, 230, 0, 0
+    ]
+    dc_ui_weekly_payable: [
+      230, 0, 0, 230, 0, 0, 230, 230, 230,
+      0, 0, 0, 230, 0, 0, 230, 0, 0
+    ]
+    dc_ui_maximum_benefit_amount: [
+      5_980, 0, 0, 5_980, 0, 0, 5_980, 5_980, 5_980,
+      5_980, 0, 0, 5_980, 0, 0, 5_980, 0, 0
+    ]
+    dc_ui: [
+      2_070, 0, 0, 2_070, 0, 0, 2_070, 2_070, 2_070,
+      0, 0, 0, 2_070, 0, 0, 2_070, 0, 0
+    ]
 
 - name: Case 8, meets the test but misses only the $1,300 high-quarter minimum.
   period: 2026
@@ -598,20 +755,73 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 60
         unemployment_insurance_insured_wages_since_prior_benefit_year: 650
+      person7:
+        dc_ui_high_quarter_wages: 1_300
+        dc_ui_base_period_wages: 1_950
+        dc_ui_quarters_with_wages: 2
+        dc_ui_high_quarter_wages_after_removal: 650
+        dc_ui_base_period_wages_after_removal: 650
+        dc_ui_quarters_with_wages_after_removal: 1
+        dc_ui_gross_weekly_earnings: 700
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 650
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      person8:
+        dc_ui_high_quarter_wages: 1_300
+        dc_ui_base_period_wages: 1_950
+        dc_ui_quarters_with_wages: 2
+        dc_ui_high_quarter_wages_after_removal: 650
+        dc_ui_base_period_wages_after_removal: 650
+        dc_ui_quarters_with_wages_after_removal: 1
+        dc_ui_gross_weekly_earnings: 700
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 650
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      person9:
+        dc_ui_high_quarter_wages: 1_300
+        dc_ui_base_period_wages: 1_950
+        dc_ui_quarters_with_wages: 2
+        dc_ui_high_quarter_wages_after_removal: 650
+        dc_ui_base_period_wages_after_removal: 650
+        dc_ui_quarters_with_wages_after_removal: 1
+        dc_ui_gross_weekly_earnings: 700
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 650
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
     households:
       household:
-        members: [person1, person2, person3, person4, person5, person6]
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
         state_code: DC
   output:
     # 1,300 in October-December 2024, then 649.99 or 650 in July-September 2025. Both
     # are above 10 x 60 = 600. 1,949.99 is within $70 of 1.5 x 1,300 = 1,950, so only
-    # the $1,950 minimum refuses the first three.
-    dc_ui_meets_requalifying_test: [true, true, true, true, true, true]
-    dc_ui_monetarily_eligible: [false, false, false, true, true, true]
-    dc_ui_weekly_benefit_amount: [0, 0, 0, 50, 50, 50]
-    dc_ui_weekly_payable: [0, 0, 0, 50, 50, 50]
-    dc_ui_maximum_benefit_amount: [0, 0, 0, 1_300, 1_300, 1_300]
-    dc_ui: [0, 0, 0, 450, 450, 450]
+    # the $1,950 minimum refuses the first three. The last three also had pay from work
+    # that is not covered, 5,000 in all with the 650, and earn 700 a week: 50 + 50 - 462
+    # is below zero.
+    dc_ui_meets_requalifying_test: [
+      true, true, true, true, true, true, true, true, true
+    ]
+    dc_ui_monetarily_eligible: [false, false, false, true, true, true, true, true, true]
+    dc_ui_weekly_benefit_amount: [0, 0, 0, 50, 50, 50, 50, 50, 50]
+    dc_ui_weekly_payable: [0, 0, 0, 50, 50, 50, 0, 0, 0]
+    dc_ui_maximum_benefit_amount: [0, 0, 0, 1_300, 1_300, 1_300, 1_300, 1_300, 1_300]
+    dc_ui: [0, 0, 0, 450, 450, 450, 0, 0, 0]
 
 - name: Case 10, meets the test but has wages in only one quarter.
   period: 2026
@@ -937,28 +1147,28 @@
     # by 70.01 (refused), 70 and 35.01 (less $2), 35 and 0.01 (less $1), and nothing. 26
     # x 151 = 3,926, 26 x 152 = 3,952 and 26 x 153 = 3,978.
     dc_ui_meets_requalifying_test: [
-      true, true, true, true, true, true, true, true, true, true, true, true, true,
-      true, true, true, true, true
+      true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true
     ]
     dc_ui_monetarily_eligible: [
-      false, false, false, true, true, true, true, true, true, true, true, true, true,
-      true, true, true, true, true
+      false, false, false, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true
     ]
     dc_ui_weekly_benefit_amount: [
-      0, 0, 0, 151, 151, 151, 151, 151, 151, 152, 152, 152, 152, 152, 152, 153, 153,
-      153
+      0, 0, 0, 151, 151, 151, 151, 151, 151,
+      152, 152, 152, 152, 152, 152, 153, 153, 153
     ]
     dc_ui_weekly_payable: [
-      0, 0, 0, 151, 151, 151, 151, 151, 151, 152, 152, 152, 152, 152, 152, 153, 153,
-      153
+      0, 0, 0, 151, 151, 151, 151, 151, 151,
+      152, 152, 152, 152, 152, 152, 153, 153, 153
     ]
     dc_ui_maximum_benefit_amount: [
-      0, 0, 0, 3_926, 3_926, 3_926, 3_926, 3_926, 3_926, 3_952, 3_952, 3_952, 3_952,
-      3_952, 3_952, 3_978, 3_978, 3_978
+      0, 0, 0, 3_926, 3_926, 3_926, 3_926, 3_926, 3_926,
+      3_952, 3_952, 3_952, 3_952, 3_952, 3_952, 3_978, 3_978, 3_978
     ]
     dc_ui: [
-      0, 0, 0, 1_359, 1_359, 1_359, 1_359, 1_359, 1_359, 1_368, 1_368, 1_368, 1_368,
-      1_368, 1_368, 1_377, 1_377, 1_377
+      0, 0, 0, 1_359, 1_359, 1_359, 1_359, 1_359, 1_359,
+      1_368, 1_368, 1_368, 1_368, 1_368, 1_368, 1_377, 1_377, 1_377
     ]
 
 - name: Case 12, meets the test, with a highest quarter above the amount that counts.
@@ -1345,16 +1555,18 @@
     # 3,000. The full records pass every test (1.5 x 3,000 = 4,500). The wages left are
     # 1,299.99 or 1,300 with 900, then 1,300 with 649.99 or 650. 1,300 / 26 = 50.
     dc_ui_meets_requalifying_test: [
-      false, false, false, false, false, false, false, false, false, false, false,
-      false
+      false, false, false, false, false, false, false, false, false,
+      false, false, false
     ]
     dc_ui_monetarily_eligible: [
-      false, false, false, true, true, true, false, false, false, true, true, true
+      false, false, false, true, true, true, false, false, false,
+      true, true, true
     ]
     dc_ui_weekly_benefit_amount: [0, 0, 0, 50, 50, 50, 0, 0, 0, 50, 50, 50]
     dc_ui_weekly_payable: [0, 0, 0, 50, 50, 50, 0, 0, 0, 50, 50, 50]
     dc_ui_maximum_benefit_amount: [
-      0, 0, 0, 1_300, 1_300, 1_300, 0, 0, 0, 1_300, 1_300, 1_300
+      0, 0, 0, 1_300, 1_300, 1_300, 0, 0, 0,
+      1_300, 1_300, 1_300
     ]
     dc_ui: [0, 0, 0, 450, 450, 450, 0, 0, 0, 450, 450, 450]
 
@@ -1684,26 +1896,28 @@
     # 35.01 (less $2), 35 and 0.01 (less $1), and nothing. No full record is short:
     # 5,929.99 >= 1.5 x 3,000 = 4,500. 26 x 74 = 1,924 and 26 x 75 = 1,950.
     dc_ui_meets_requalifying_test: [
-      false, false, false, false, false, false, false, false, false, false, false,
-      false, false, false, false, false, false, false
+      false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false
     ]
     dc_ui_monetarily_eligible: [
-      false, false, false, true, true, true, true, true, true, true, true, true, true,
-      true, true, true, true, true
+      false, false, false, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true
     ]
     dc_ui_weekly_benefit_amount: [
-      0, 0, 0, 74, 74, 74, 74, 74, 74, 75, 75, 75, 75, 75, 75, 76, 76, 76
+      0, 0, 0, 74, 74, 74, 74, 74, 74,
+      75, 75, 75, 75, 75, 75, 76, 76, 76
     ]
     dc_ui_weekly_payable: [
-      0, 0, 0, 74, 74, 74, 74, 74, 74, 75, 75, 75, 75, 75, 75, 76, 76, 76
+      0, 0, 0, 74, 74, 74, 74, 74, 74,
+      75, 75, 75, 75, 75, 75, 76, 76, 76
     ]
     dc_ui_maximum_benefit_amount: [
-      0, 0, 0, 1_924, 1_924, 1_924, 1_924, 1_924, 1_924, 1_950, 1_950, 1_950, 1_950,
-      1_950, 1_950, 1_976, 1_976, 1_976
+      0, 0, 0, 1_924, 1_924, 1_924, 1_924, 1_924, 1_924,
+      1_950, 1_950, 1_950, 1_950, 1_950, 1_950, 1_976, 1_976, 1_976
     ]
     dc_ui: [
-      0, 0, 0, 666, 666, 666, 666, 666, 666, 675, 675, 675, 675, 675, 675, 684, 684,
-      684
+      0, 0, 0, 666, 666, 666, 666, 666, 666,
+      675, 675, 675, 675, 675, 675, 684, 684, 684
     ]
 
 - name: Case 17, wages left at the $444 maximum.
@@ -1869,16 +2083,18 @@
     # 11,518; 9 x 443 = 3,987. Of 12,000, 11,544 counts in the 1.5 test, so 17,316 is
     # needed and 17,246 is $70 short: 444 - 2 = 442.
     dc_ui_meets_requalifying_test: [
-      false, false, false, false, false, false, false, false, false, false, false,
-      false
+      false, false, false, false, false, false, false, false, false,
+      false, false, false
     ]
     dc_ui_monetarily_eligible: [
-      true, true, true, true, true, true, false, false, false, true, true, true
+      true, true, true, true, true, true, false, false, false,
+      true, true, true
     ]
     dc_ui_weekly_benefit_amount: [443, 443, 443, 444, 444, 444, 0, 0, 0, 442, 442, 442]
     dc_ui_weekly_payable: [443, 443, 443, 444, 444, 444, 0, 0, 0, 442, 442, 442]
     dc_ui_maximum_benefit_amount: [
-      11_518, 11_518, 11_518, 11_544, 11_544, 11_544, 0, 0, 0, 11_492, 11_492, 11_492
+      11_518, 11_518, 11_518, 11_544, 11_544, 11_544, 0, 0, 0,
+      11_492, 11_492, 11_492
     ]
     dc_ui: [3_987, 3_987, 3_987, 3_996, 3_996, 3_996, 0, 0, 0, 3_978, 3_978, 3_978]
 
@@ -1940,7 +2156,342 @@
     dc_ui_maximum_benefit_amount: [5_980, 5_980, 5_980, 5_980]
     dc_ui: [2_070, 2_070, 2_070, 2_070]
 
-- name: Case 19, a claimant who meets the test ignores the wages left.
+- name: Case 19, first claims at each limit ignore the wages left.
+  period: 2026
+  input:
+    people:
+      person1:
+        dc_ui_high_quarter_wages: 1_299.99
+        dc_ui_base_period_wages: 3_200
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 1_600
+        dc_ui_base_period_wages_after_removal: 3_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+      person2:
+        dc_ui_high_quarter_wages: 1_300
+        dc_ui_base_period_wages: 1_949.99
+        dc_ui_quarters_with_wages: 2
+        dc_ui_high_quarter_wages_after_removal: 1_600
+        dc_ui_base_period_wages_after_removal: 3_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+      person3:
+        dc_ui_high_quarter_wages: 20_000
+        dc_ui_base_period_wages: 20_000
+        dc_ui_quarters_with_wages: 1
+        dc_ui_high_quarter_wages_after_removal: 1_600
+        dc_ui_base_period_wages_after_removal: 3_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+      person4:
+        dc_ui_high_quarter_wages: 12_000
+        dc_ui_base_period_wages: 17_245.99
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 3_000
+        dc_ui_base_period_wages_after_removal: 20_000
+        dc_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+      person5:
+        dc_ui_high_quarter_wages: 12_000
+        dc_ui_base_period_wages: 17_246
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 3_000
+        dc_ui_base_period_wages_after_removal: 20_000
+        dc_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+      person6:
+        dc_ui_high_quarter_wages: 12_000
+        dc_ui_base_period_wages: 17_281
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 3_000
+        dc_ui_base_period_wages_after_removal: 20_000
+        dc_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+      person7:
+        dc_ui_high_quarter_wages: 12_000
+        dc_ui_base_period_wages: 17_316
+        dc_ui_quarters_with_wages: 4
+        dc_ui_high_quarter_wages_after_removal: 500
+        dc_ui_base_period_wages_after_removal: 600
+        dc_ui_quarters_with_wages_after_removal: 1
+        weeks_unemployed: 10
+      person8:
+        dc_ui_high_quarter_wages: 6_000
+        dc_ui_base_period_wages: 9_000
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 1_600
+        dc_ui_base_period_wages_after_removal: 3_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        dc_ui_gross_weekly_earnings: 75.76
+        weeks_unemployed: 10
+      person9:
+        dc_ui_high_quarter_wages: 6_000
+        dc_ui_base_period_wages: 9_000
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 1_600
+        dc_ui_base_period_wages_after_removal: 3_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        dc_ui_gross_weekly_earnings: 422.72
+        weeks_unemployed: 10
+      person10:
+        dc_ui_high_quarter_wages: 6_000
+        dc_ui_base_period_wages: 9_000
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 1_600
+        dc_ui_base_period_wages_after_removal: 3_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        dc_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 40
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+        state_code: DC
+  output:
+    # Inconsistent entries on purpose: a first claim has no wages left. In turn the
+    # claims miss only $1,300, only $1,950, only two quarters and only the 1.5 test. The
+    # next three are $70, $35 and nothing short of 17,316: 444 - 2, 444 - 1 and 444.
+    # Then weekly earnings: 280 - 50.0016 = 229.9984, 280 - 278.9952 = 1.0048, and 280 -
+    # 66 = 214 for 39 weeks, cut to 5,980.
+    dc_ui_meets_requalifying_test: [
+      true, true, true, true, true, true, true, true, true,
+      true
+    ]
+    dc_ui_monetarily_eligible: [
+      false, false, false, false, true, true, true, true, true,
+      true
+    ]
+    dc_ui_weekly_benefit_amount: [0, 0, 0, 0, 442, 443, 444, 230, 230, 230]
+    dc_ui_weekly_payable: [0, 0, 0, 0, 442, 443, 444, 229, 1, 214]
+    dc_ui_maximum_benefit_amount: [
+      0, 0, 0, 0, 11_492, 11_518, 11_544, 5_980, 5_980,
+      5_980
+    ]
+    dc_ui: [0, 0, 0, 0, 3_978, 3_987, 3_996, 2_061, 9, 5_980]
+
+- name: Case 20, meeting the test, at each limit, also ignores the wages left.
+  period: 2026
+  input:
+    people:
+      person1:
+        dc_ui_high_quarter_wages: 1_299.99
+        dc_ui_base_period_wages: 3_199.99
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 1_600
+        dc_ui_base_period_wages_after_removal: 3_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_900
+      person2:
+        dc_ui_high_quarter_wages: 1_299.99
+        dc_ui_base_period_wages: 3_199.99
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 1_600
+        dc_ui_base_period_wages_after_removal: 3_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_900
+      person3:
+        dc_ui_high_quarter_wages: 1_299.99
+        dc_ui_base_period_wages: 3_199.99
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 1_600
+        dc_ui_base_period_wages_after_removal: 3_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_900
+      person4:
+        dc_ui_high_quarter_wages: 1_300
+        dc_ui_base_period_wages: 1_949.99
+        dc_ui_quarters_with_wages: 2
+        dc_ui_high_quarter_wages_after_removal: 1_600
+        dc_ui_base_period_wages_after_removal: 3_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 649.99
+      person5:
+        dc_ui_high_quarter_wages: 1_300
+        dc_ui_base_period_wages: 1_949.99
+        dc_ui_quarters_with_wages: 2
+        dc_ui_high_quarter_wages_after_removal: 1_600
+        dc_ui_base_period_wages_after_removal: 3_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 649.99
+      person6:
+        dc_ui_high_quarter_wages: 1_300
+        dc_ui_base_period_wages: 1_949.99
+        dc_ui_quarters_with_wages: 2
+        dc_ui_high_quarter_wages_after_removal: 1_600
+        dc_ui_base_period_wages_after_removal: 3_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 649.99
+      person7:
+        dc_ui_high_quarter_wages: 20_000
+        dc_ui_base_period_wages: 20_000
+        dc_ui_quarters_with_wages: 1
+        dc_ui_high_quarter_wages_after_removal: 1_600
+        dc_ui_base_period_wages_after_removal: 3_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 444
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 20_000
+      person8:
+        dc_ui_high_quarter_wages: 20_000
+        dc_ui_base_period_wages: 20_000
+        dc_ui_quarters_with_wages: 1
+        dc_ui_high_quarter_wages_after_removal: 1_600
+        dc_ui_base_period_wages_after_removal: 3_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 444
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 20_000
+      person9:
+        dc_ui_high_quarter_wages: 20_000
+        dc_ui_base_period_wages: 20_000
+        dc_ui_quarters_with_wages: 1
+        dc_ui_high_quarter_wages_after_removal: 1_600
+        dc_ui_base_period_wages_after_removal: 3_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 444
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 20_000
+      person10:
+        dc_ui_high_quarter_wages: 12_000
+        dc_ui_base_period_wages: 17_245.99
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 3_000
+        dc_ui_base_period_wages_after_removal: 20_000
+        dc_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 444
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_245.99
+      person11:
+        dc_ui_high_quarter_wages: 12_000
+        dc_ui_base_period_wages: 17_245.99
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 3_000
+        dc_ui_base_period_wages_after_removal: 20_000
+        dc_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 444
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_245.99
+      person12:
+        dc_ui_high_quarter_wages: 12_000
+        dc_ui_base_period_wages: 17_245.99
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 3_000
+        dc_ui_base_period_wages_after_removal: 20_000
+        dc_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 444
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_245.99
+      person13:
+        dc_ui_high_quarter_wages: 12_000
+        dc_ui_base_period_wages: 17_246
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 3_000
+        dc_ui_base_period_wages_after_removal: 20_000
+        dc_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 444
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_246
+      person14:
+        dc_ui_high_quarter_wages: 12_000
+        dc_ui_base_period_wages: 17_246
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 3_000
+        dc_ui_base_period_wages_after_removal: 20_000
+        dc_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 444
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_246
+      person15:
+        dc_ui_high_quarter_wages: 12_000
+        dc_ui_base_period_wages: 17_246
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 3_000
+        dc_ui_base_period_wages_after_removal: 20_000
+        dc_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 444
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_246
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+        state_code: DC
+  output:
+    # Claimants from Cases 8, 9, 10 and 12, with wages left that would pass every wage
+    # test but could not come from the full record.
+    dc_ui_meets_requalifying_test: [
+      true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true
+    ]
+    dc_ui_monetarily_eligible: [
+      false, false, false, false, false, false, false, false, false,
+      false, false, false, true, true, true
+    ]
+    dc_ui_weekly_benefit_amount: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 442, 442, 442]
+    dc_ui_weekly_payable: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 442, 442, 442]
+    dc_ui_maximum_benefit_amount: [
+      0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 11_492, 11_492, 11_492
+    ]
+    dc_ui: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3_978, 3_978, 3_978]
+
+- name: Case 21, a claimant who meets the test ignores the wages left.
   period: 2026
   input:
     people:
@@ -2017,7 +2568,7 @@
     dc_ui_maximum_benefit_amount: [5_980, 5_980, 5_980, 5_980, 5_980, 5_980]
     dc_ui: [2_070, 2_070, 2_070, 2_070, 2_070, 2_070]
 
-- name: Case 20, without the earlier weekly amount, the claim rests on the wages left.
+- name: Case 22, without the earlier weekly amount, the claim rests on the wages left.
   period: 2026
   input:
     people:
@@ -2104,7 +2655,7 @@
     dc_ui_maximum_benefit_amount: [1_586, 1_586, 1_586, 1_586, 1_586, 1_586]
     dc_ui: [549, 549, 549, 405, 405, 405]
 
-- name: Case 21, the test multiplies the earlier weekly amount, not the new one.
+- name: Case 23, the test multiplies the earlier weekly amount, not the new one.
   period: 2026
   input:
     people:
@@ -2194,7 +2745,7 @@
     dc_ui_maximum_benefit_amount: [8_996, 8_996, 8_996, 1_586, 1_586, 1_586]
     dc_ui: [3_114, 3_114, 3_114, 549, 549, 549]
 
-- name: Case 22, pay from work that is not covered does not count.
+- name: Case 24, pay from work that is not covered does not count.
   period: 2026
   input:
     people:
@@ -2275,21 +2826,71 @@
         unemployment_insurance_prior_weekly_benefit_amount: 300
         unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.99
         unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person7:
+        dc_ui_high_quarter_wages: 6_000
+        dc_ui_base_period_wages: 8_999.99
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 1_600
+        dc_ui_base_period_wages_after_removal: 2_999.99
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.99
+        unemployment_insurance_wages_since_prior_benefit_year: 2_999.99
+      person8:
+        dc_ui_high_quarter_wages: 6_000
+        dc_ui_base_period_wages: 8_999.99
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 1_600
+        dc_ui_base_period_wages_after_removal: 2_999.99
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.99
+        unemployment_insurance_wages_since_prior_benefit_year: 2_999.99
+      person9:
+        dc_ui_high_quarter_wages: 6_000
+        dc_ui_base_period_wages: 8_999.99
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 1_600
+        dc_ui_base_period_wages_after_removal: 2_999.99
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.99
+        unemployment_insurance_wages_since_prior_benefit_year: 2_999.99
     households:
       household:
-        members: [person1, person2, person3, person4, person5, person6]
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
         state_code: DC
   output:
-    # 2,999.99 of covered pay, and 5,000 or 20,000 from all work since. The covered pay
-    # is a cent short of 3,000.
-    dc_ui_meets_requalifying_test: [false, false, false, false, false, false]
-    dc_ui_monetarily_eligible: [true, true, true, true, true, true]
-    dc_ui_weekly_benefit_amount: [61, 61, 61, 61, 61, 61]
-    dc_ui_weekly_payable: [61, 61, 61, 45, 45, 45]
-    dc_ui_maximum_benefit_amount: [1_586, 1_586, 1_586, 1_586, 1_586, 1_586]
-    dc_ui: [549, 549, 549, 405, 405, 405]
+    # 2,999.99 of covered pay, and 5,000, 20,000 or the same 2,999.99 from all work
+    # since. The covered pay is a cent short of 3,000.
+    dc_ui_meets_requalifying_test: [
+      false, false, false, false, false, false, false, false, false
+    ]
+    dc_ui_monetarily_eligible: [true, true, true, true, true, true, true, true, true]
+    dc_ui_weekly_benefit_amount: [61, 61, 61, 61, 61, 61, 61, 61, 61]
+    dc_ui_weekly_payable: [61, 61, 61, 45, 45, 45, 61, 61, 61]
+    dc_ui_maximum_benefit_amount: [
+      1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586
+    ]
+    dc_ui: [549, 549, 549, 405, 405, 405, 549, 549, 549]
 
-- name: Case 23, a full record that misses the 1.5 test, and wages left that meet it.
+- name: Case 25, a full record that misses the 1.5 test, and wages left that meet it.
   period: 2026
   input:
     people:
@@ -2342,7 +2943,7 @@
     dc_ui_maximum_benefit_amount: [1_976, 1_976, 1_976]
     dc_ui: [684, 684, 684]
 
-- name: Case 24, weekly earnings reduce the payment on the wages left.
+- name: Case 26, weekly earnings reduce the payment on the wages left.
   period: 2026
   input:
     people:
@@ -2596,26 +3197,28 @@
     # 66% of 166.66 is 109.9956, which leaves 1.0044; of 166.67, 110.0022, which leaves
     # 0.9978. The work is after the new filing, so it does not count toward the test.
     dc_ui_meets_requalifying_test: [
-      false, false, false, false, false, false, false, false, false, false, false,
-      false, false, false, false, false, false, false
+      false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false
     ]
     dc_ui_monetarily_eligible: [
-      true, true, true, true, true, true, true, true, true, true, true, true, true,
-      true, true, true, true, true
+      true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true
     ]
     dc_ui_weekly_benefit_amount: [
-      61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61
+      61, 61, 61, 61, 61, 61, 61, 61, 61,
+      61, 61, 61, 61, 61, 61, 61, 61, 61
     ]
     dc_ui_weekly_payable: [
-      45, 45, 45, 61, 61, 61, 60, 60, 60, 1, 1, 1, 0, 0, 0, 0, 0, 0
+      45, 45, 45, 61, 61, 61, 60, 60, 60,
+      1, 1, 1, 0, 0, 0, 0, 0, 0
     ]
     dc_ui_maximum_benefit_amount: [
-      1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586,
-      1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586
+      1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586,
+      1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586
     ]
     dc_ui: [405, 405, 405, 549, 549, 549, 540, 540, 540, 9, 9, 9, 0, 0, 0, 0, 0, 0]
 
-- name: Case 25, weekly earnings reduce the payment on all the wages.
+- name: Case 27, weekly earnings reduce the payment on all the wages.
   period: 2026
   input:
     people:
@@ -2828,28 +3431,31 @@
     # 50.0016 = 229.9984; 9 x 229 = 2,061. 66% of 422.72 is 278.9952, which leaves
     # 1.0048; of 422.73, 279.0018, which leaves 0.9982.
     dc_ui_meets_requalifying_test: [
-      true, true, true, true, true, true, true, true, true, true, true, true, true,
-      true, true
+      true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true
     ]
     dc_ui_monetarily_eligible: [
-      true, true, true, true, true, true, true, true, true, true, true, true, true,
-      true, true
+      true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true
     ]
     dc_ui_weekly_benefit_amount: [
-      230, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230
+      230, 230, 230, 230, 230, 230, 230, 230, 230,
+      230, 230, 230, 230, 230, 230
     ]
     dc_ui_weekly_payable: [
-      214, 214, 214, 230, 230, 230, 229, 229, 229, 1, 1, 1, 0, 0, 0
+      214, 214, 214, 230, 230, 230, 229, 229, 229,
+      1, 1, 1, 0, 0, 0
     ]
     dc_ui_maximum_benefit_amount: [
-      5_980, 5_980, 5_980, 5_980, 5_980, 5_980, 5_980, 5_980, 5_980, 5_980, 5_980,
-      5_980, 5_980, 5_980, 5_980
+      5_980, 5_980, 5_980, 5_980, 5_980, 5_980, 5_980, 5_980, 5_980,
+      5_980, 5_980, 5_980, 5_980, 5_980, 5_980
     ]
     dc_ui: [
-      1_926, 1_926, 1_926, 2_070, 2_070, 2_070, 2_061, 2_061, 2_061, 9, 9, 9, 0, 0, 0
+      1_926, 1_926, 1_926, 2_070, 2_070, 2_070, 2_061, 2_061, 2_061,
+      9, 9, 9, 0, 0, 0
     ]
 
-- name: Case 26, weeks out of work, up to the maximum on the wages left.
+- name: Case 28, weeks out of work, up to the maximum on the wages left.
   period: 2026
   input:
     people:
@@ -3164,33 +3770,37 @@
     # the 1,586 maximum. The limit is in dollars, not weeks: at 45 a week, 35 x 45 =
     # 1,575 is paid over 35 weeks, and 36 x 45 = 1,620 is cut to 1,586.
     dc_ui_meets_requalifying_test: [
-      false, false, false, false, false, false, false, false, false, false, false,
-      false, false, false, false, false, false, false, false, false, false, false,
-      false, false
+      false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false
     ]
     dc_ui_monetarily_eligible: [
-      true, true, true, true, true, true, true, true, true, true, true, true, true,
-      true, true, true, true, true, true, true, true, true, true, true
+      true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true
     ]
     dc_ui_weekly_benefit_amount: [
-      61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61,
-      61, 61, 61, 61
+      61, 61, 61, 61, 61, 61, 61, 61, 61,
+      61, 61, 61, 61, 61, 61, 61, 61, 61,
+      61, 61, 61, 61, 61, 61
     ]
     dc_ui_weekly_payable: [
-      61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 45, 45,
-      45, 45, 45, 45
+      61, 61, 61, 61, 61, 61, 61, 61, 61,
+      61, 61, 61, 61, 61, 61, 61, 61, 61,
+      45, 45, 45, 45, 45, 45
     ]
     dc_ui_maximum_benefit_amount: [
-      1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586,
-      1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586,
-      1_586, 1_586
+      1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586,
+      1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586,
+      1_586, 1_586, 1_586, 1_586, 1_586, 1_586
     ]
     dc_ui: [
-      0, 0, 0, 0, 0, 0, 61, 61, 61, 1_525, 1_525, 1_525, 1_586, 1_586, 1_586, 1_586,
-      1_586, 1_586, 1_575, 1_575, 1_575, 1_586, 1_586, 1_586
+      0, 0, 0, 0, 0, 0, 61, 61, 61,
+      1_525, 1_525, 1_525, 1_586, 1_586, 1_586, 1_586, 1_586, 1_586,
+      1_575, 1_575, 1_575, 1_586, 1_586, 1_586
     ]
 
-- name: Case 27, weeks out of work, up to the maximum on all the wages.
+- name: Case 29, weeks out of work, up to the maximum on all the wages.
   period: 2026
   input:
     people:
@@ -3430,31 +4040,31 @@
     # 25 x 230 = 5,750. 27 x 230 = 6,210 is cut to 5,980. At 214 a week, 27 x 214 =
     # 5,778 and 51 x 214 = 10,914, cut to 5,980.
     dc_ui_meets_requalifying_test: [
-      true, true, true, true, true, true, true, true, true, true, true, true, true,
-      true, true, true, true, true
+      true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true
     ]
     dc_ui_monetarily_eligible: [
-      true, true, true, true, true, true, true, true, true, true, true, true, true,
-      true, true, true, true, true
+      true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true
     ]
     dc_ui_weekly_benefit_amount: [
-      230, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230,
-      230, 230
+      230, 230, 230, 230, 230, 230, 230, 230, 230,
+      230, 230, 230, 230, 230, 230, 230, 230, 230
     ]
     dc_ui_weekly_payable: [
-      230, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230, 214, 214, 214, 214,
-      214, 214
+      230, 230, 230, 230, 230, 230, 230, 230, 230,
+      230, 230, 230, 214, 214, 214, 214, 214, 214
     ]
     dc_ui_maximum_benefit_amount: [
-      5_980, 5_980, 5_980, 5_980, 5_980, 5_980, 5_980, 5_980, 5_980, 5_980, 5_980,
-      5_980, 5_980, 5_980, 5_980, 5_980, 5_980, 5_980
+      5_980, 5_980, 5_980, 5_980, 5_980, 5_980, 5_980, 5_980, 5_980,
+      5_980, 5_980, 5_980, 5_980, 5_980, 5_980, 5_980, 5_980, 5_980
     ]
     dc_ui: [
-      0, 0, 0, 230, 230, 230, 5_750, 5_750, 5_750, 5_980, 5_980, 5_980, 5_778, 5_778,
-      5_778, 5_980, 5_980, 5_980
+      0, 0, 0, 230, 230, 230, 5_750, 5_750, 5_750,
+      5_980, 5_980, 5_980, 5_778, 5_778, 5_778, 5_980, 5_980, 5_980
     ]
 
-- name: Case 28, a claim one quarter later, whose highest quarter changes.
+- name: Case 30, a claim one quarter later, whose highest quarter changes.
   period: 2026
   input:
     people:
@@ -3510,7 +4120,7 @@
     dc_ui_maximum_benefit_amount: [1_482, 1_482, 1_482]
     dc_ui: [513, 513, 513]
 
-- name: Case 29, the payday decides, not when the work was done.
+- name: Case 31, the payday decides, not when the work was done.
   period: 2026
   input:
     people:
@@ -3565,7 +4175,7 @@
     dc_ui_maximum_benefit_amount: [1_976, 1_976, 1_976]
     dc_ui: [684, 684, 684]
 
-- name: Case 30, pay counts from the Sunday that began the earlier year.
+- name: Case 32, pay counts from the Sunday that began the earlier year.
   period: 2026
   input:
     people:
@@ -3619,7 +4229,7 @@
     dc_ui_maximum_benefit_amount: [5_980, 5_980, 5_980]
     dc_ui: [2_070, 2_070, 2_070]
 
-- name: Case 31, falls short by $240, or meets the test, at an earlier amount of $444.
+- name: Case 33, falls short by $240, or meets the test, at an earlier amount of $444.
   period: 2026
   input:
     people:
@@ -3708,7 +4318,7 @@
     dc_ui_maximum_benefit_amount: [2_184, 2_184, 2_184, 8_996, 8_996, 8_996]
     dc_ui: [756, 756, 756, 3_114, 3_114, 3_114]
 
-- name: Case 32, wages left that could not come from the full record are refused.
+- name: Case 34, wages left that could not come from the full record are refused.
   period: 2026
   input:
     people:
@@ -3945,19 +4555,19 @@
     # 4,000 does not fit in two quarters of at most 1,600; and two quarters hold wages,
     # but one holds them all. Each entry would pass the wage tests.
     dc_ui_meets_requalifying_test: [
-      false, false, false, false, false, false, false, false, false, false, false,
-      false, false, false, false, false, false, false
+      false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false
     ]
     dc_ui_monetarily_eligible: [
-      false, false, false, false, false, false, false, false, false, false, false,
-      false, false, false, false, false, false, false
+      false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false
     ]
     dc_ui_weekly_benefit_amount: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     dc_ui_weekly_payable: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     dc_ui_maximum_benefit_amount: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     dc_ui: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 
-- name: Case 33, the check on the wages left allows a dollar, and a cent for each lost quarter.
+- name: Case 35, the check on the wages left allows a dollar for rounding.
   period: 2026
   input:
     people:
@@ -4123,20 +4733,22 @@
     # disappears, but the total falls only as much as the highest quarter. floor(5,000 /
     # 26) = 192; 26 x 192 = 4,992; 8,000 >= 1.5 x 5,000.
     dc_ui_meets_requalifying_test: [
-      false, false, false, false, false, false, false, false, false, false, false,
-      false
+      false, false, false, false, false, false, false, false, false,
+      false, false, false
     ]
     dc_ui_monetarily_eligible: [
-      true, true, true, false, false, false, true, true, true, false, false, false
+      true, true, true, false, false, false, true, true, true,
+      false, false, false
     ]
     dc_ui_weekly_benefit_amount: [192, 192, 192, 0, 0, 0, 192, 192, 192, 0, 0, 0]
     dc_ui_weekly_payable: [192, 192, 192, 0, 0, 0, 192, 192, 192, 0, 0, 0]
     dc_ui_maximum_benefit_amount: [
-      4_992, 4_992, 4_992, 0, 0, 0, 4_992, 4_992, 4_992, 0, 0, 0
+      4_992, 4_992, 4_992, 0, 0, 0, 4_992, 4_992, 4_992,
+      0, 0, 0
     ]
     dc_ui: [1_728, 1_728, 1_728, 0, 0, 0, 1_728, 1_728, 1_728, 0, 0, 0]
 
-- name: Case 34, cents lost in storing wages above $131,072 do not refuse a claim.
+- name: Case 36, cents lost in storing wages above $131,072 do not refuse a claim.
   period: 2026
   input:
     people:
@@ -4224,7 +4836,7 @@
     dc_ui_maximum_benefit_amount: [11_544, 11_544, 11_544, 11_544, 11_544, 11_544]
     dc_ui: [3_996, 3_996, 3_996, 3_996, 3_996, 3_996]
 
-- name: Case 35, the full record gets no new check, even for a claimant with an earlier year.
+- name: Case 37, the full record gets no new check.
   period: 2026
   input:
     people:
@@ -4275,7 +4887,7 @@
     dc_ui_maximum_benefit_amount: [1_976, 1_976, 1_976, 1_976]
     dc_ui: [684, 684, 684, 684]
 
-- name: Case 36, pay and the threshold are compared in whole cents.
+- name: Case 38, pay and the threshold are compared in whole cents.
   period: 2026
   input:
     people:
@@ -4400,19 +5012,22 @@
     # 300.01 = 3,000.10 and 10 x 299.99 = 2,999.90. Each fails a cent below. The wages
     # left are blank.
     dc_ui_meets_requalifying_test: [
-      true, true, true, false, false, false, true, true, true, false, false, false
+      true, true, true, false, false, false, true, true, true,
+      false, false, false
     ]
     dc_ui_monetarily_eligible: [
-      true, true, true, false, false, false, true, true, true, false, false, false
+      true, true, true, false, false, false, true, true, true,
+      false, false, false
     ]
     dc_ui_weekly_benefit_amount: [230, 230, 230, 0, 0, 0, 230, 230, 230, 0, 0, 0]
     dc_ui_weekly_payable: [230, 230, 230, 0, 0, 0, 230, 230, 230, 0, 0, 0]
     dc_ui_maximum_benefit_amount: [
-      5_980, 5_980, 5_980, 0, 0, 0, 5_980, 5_980, 5_980, 0, 0, 0
+      5_980, 5_980, 5_980, 0, 0, 0, 5_980, 5_980, 5_980,
+      0, 0, 0
     ]
     dc_ui: [2_070, 2_070, 2_070, 0, 0, 0, 2_070, 2_070, 2_070, 0, 0, 0]
 
-- name: Case 37, cents in the highest quarter.
+- name: Case 39, cents in the highest quarter.
   period: 2026
   input:
     people:
@@ -4572,20 +5187,22 @@
     # 1,611.99 / 26 = 61.9996 and 1,612 / 26 = 62. 6,005.99 / 26 = 230.9996 and 6,006 /
     # 26 = 231. 26 x 62 = 1,612; 9 x 62 = 558; 26 x 231 = 6,006; 9 x 231 = 2,079.
     dc_ui_meets_requalifying_test: [
-      false, false, false, false, false, false, true, true, true, true, true, true
+      false, false, false, false, false, false, true, true, true,
+      true, true, true
     ]
     dc_ui_monetarily_eligible: [
-      true, true, true, true, true, true, true, true, true, true, true, true
+      true, true, true, true, true, true, true, true, true,
+      true, true, true
     ]
     dc_ui_weekly_benefit_amount: [61, 61, 61, 62, 62, 62, 230, 230, 230, 231, 231, 231]
     dc_ui_weekly_payable: [61, 61, 61, 62, 62, 62, 230, 230, 230, 231, 231, 231]
     dc_ui_maximum_benefit_amount: [
-      1_586, 1_586, 1_586, 1_612, 1_612, 1_612, 5_980, 5_980, 5_980, 6_006, 6_006,
-      6_006
+      1_586, 1_586, 1_586, 1_612, 1_612, 1_612, 5_980, 5_980, 5_980,
+      6_006, 6_006, 6_006
     ]
     dc_ui: [549, 549, 549, 558, 558, 558, 2_070, 2_070, 2_070, 2_079, 2_079, 2_079]
 
-- name: Case 38, pay after the base period counts, however low the base-period wages.
+- name: Case 40, pay after the base period counts, however low the base-period wages.
   period: 2026
   input:
     people:
@@ -4672,7 +5289,280 @@
     dc_ui_maximum_benefit_amount: [1_300, 1_300, 1_300, 0, 0, 0]
     dc_ui: [450, 450, 450, 0, 0, 0]
 
-- name: Case 39, a claim that continues into 2027, with its wages entered again.
+- name: Case 41, no wages in the base period, whatever the test says.
+  period: 2026
+  input:
+    people:
+      person1:
+        dc_ui_high_quarter_wages: 0
+        dc_ui_base_period_wages: 0
+        dc_ui_quarters_with_wages: 0
+        dc_ui_high_quarter_wages_after_removal: 0
+        dc_ui_base_period_wages_after_removal: 0
+        dc_ui_quarters_with_wages_after_removal: 0
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 150
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_440
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+      person2:
+        dc_ui_high_quarter_wages: 0
+        dc_ui_base_period_wages: 0
+        dc_ui_quarters_with_wages: 0
+        dc_ui_high_quarter_wages_after_removal: 0
+        dc_ui_base_period_wages_after_removal: 0
+        dc_ui_quarters_with_wages_after_removal: 0
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 150
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_440
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+      person3:
+        dc_ui_high_quarter_wages: 0
+        dc_ui_base_period_wages: 0
+        dc_ui_quarters_with_wages: 0
+        dc_ui_high_quarter_wages_after_removal: 0
+        dc_ui_base_period_wages_after_removal: 0
+        dc_ui_quarters_with_wages_after_removal: 0
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 150
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_440
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+      person4:
+        dc_ui_high_quarter_wages: 0
+        dc_ui_base_period_wages: 0
+        dc_ui_quarters_with_wages: 0
+        dc_ui_high_quarter_wages_after_removal: 0
+        dc_ui_base_period_wages_after_removal: 0
+        dc_ui_quarters_with_wages_after_removal: 0
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 444
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_500
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+      person5:
+        dc_ui_high_quarter_wages: 0
+        dc_ui_base_period_wages: 0
+        dc_ui_quarters_with_wages: 0
+        dc_ui_high_quarter_wages_after_removal: 0
+        dc_ui_base_period_wages_after_removal: 0
+        dc_ui_quarters_with_wages_after_removal: 0
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 444
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_500
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+      person6:
+        dc_ui_high_quarter_wages: 0
+        dc_ui_base_period_wages: 0
+        dc_ui_quarters_with_wages: 0
+        dc_ui_high_quarter_wages_after_removal: 0
+        dc_ui_base_period_wages_after_removal: 0
+        dc_ui_quarters_with_wages_after_removal: 0
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 444
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_500
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: DC
+  output:
+    # All the covered pay came in October-December 2025, after the base period. 4,440 >=
+    # 10 x 150 and 3,500 < 10 x 444, but either way there is no claim.
+    dc_ui_meets_requalifying_test: [true, true, true, false, false, false]
+    dc_ui_monetarily_eligible: [false, false, false, false, false, false]
+    dc_ui_weekly_benefit_amount: [0, 0, 0, 0, 0, 0]
+    dc_ui_weekly_payable: [0, 0, 0, 0, 0, 0]
+    dc_ui_maximum_benefit_amount: [0, 0, 0, 0, 0, 0]
+    dc_ui: [0, 0, 0, 0, 0, 0]
+
+- name: Case 42, the smallest weekly amounts.
+  period: 2026
+  input:
+    people:
+      person1:
+        dc_ui_high_quarter_wages: 1_300
+        dc_ui_base_period_wages: 1_950
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 480
+        dc_ui_base_period_wages_after_removal: 480
+        dc_ui_quarters_with_wages_after_removal: 1
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 48
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 480
+      person2:
+        dc_ui_high_quarter_wages: 1_300
+        dc_ui_base_period_wages: 1_950
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 480
+        dc_ui_base_period_wages_after_removal: 480
+        dc_ui_quarters_with_wages_after_removal: 1
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 48
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 480
+      person3:
+        dc_ui_high_quarter_wages: 1_300
+        dc_ui_base_period_wages: 1_950
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 480
+        dc_ui_base_period_wages_after_removal: 480
+        dc_ui_quarters_with_wages_after_removal: 1
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 48
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 480
+      person4:
+        dc_ui_high_quarter_wages: 1_300
+        dc_ui_base_period_wages: 1_950
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 479.99
+        dc_ui_base_period_wages_after_removal: 479.99
+        dc_ui_quarters_with_wages_after_removal: 1
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 48
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 479.99
+      person5:
+        dc_ui_high_quarter_wages: 1_300
+        dc_ui_base_period_wages: 1_950
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 479.99
+        dc_ui_base_period_wages_after_removal: 479.99
+        dc_ui_quarters_with_wages_after_removal: 1
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 48
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 479.99
+      person6:
+        dc_ui_high_quarter_wages: 1_300
+        dc_ui_base_period_wages: 1_950
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 479.99
+        dc_ui_base_period_wages_after_removal: 479.99
+        dc_ui_quarters_with_wages_after_removal: 1
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 48
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 479.99
+      person7:
+        dc_ui_high_quarter_wages: 1_325
+        dc_ui_base_period_wages: 1_950
+        dc_ui_quarters_with_wages: 2
+        dc_ui_high_quarter_wages_after_removal: 625
+        dc_ui_base_period_wages_after_removal: 625
+        dc_ui_quarters_with_wages_after_removal: 1
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 625
+      person8:
+        dc_ui_high_quarter_wages: 1_325
+        dc_ui_base_period_wages: 1_950
+        dc_ui_quarters_with_wages: 2
+        dc_ui_high_quarter_wages_after_removal: 625
+        dc_ui_base_period_wages_after_removal: 625
+        dc_ui_quarters_with_wages_after_removal: 1
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 625
+      person9:
+        dc_ui_high_quarter_wages: 1_325
+        dc_ui_base_period_wages: 1_950
+        dc_ui_quarters_with_wages: 2
+        dc_ui_high_quarter_wages_after_removal: 625
+        dc_ui_base_period_wages_after_removal: 625
+        dc_ui_quarters_with_wages_after_removal: 1
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 625
+      person10:
+        dc_ui_high_quarter_wages: 3_000
+        dc_ui_base_period_wages: 4_950
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 1_325
+        dc_ui_base_period_wages_after_removal: 1_950
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_950
+      person11:
+        dc_ui_high_quarter_wages: 3_000
+        dc_ui_base_period_wages: 4_950
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 1_325
+        dc_ui_base_period_wages_after_removal: 1_950
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_950
+      person12:
+        dc_ui_high_quarter_wages: 3_000
+        dc_ui_base_period_wages: 4_950
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 1_325
+        dc_ui_base_period_wages_after_removal: 1_950
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_950
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+        state_code: DC
+  output:
+    # D.C. sets no minimum. 1,325 with 1,950 in all is 37.50 short of 1.5 x 1,325 =
+    # 1,987.50, so the WBA is floor(1,325 / 26) - 2 = 48, the smallest there is. 26 x 48
+    # = 1,248.
+    # The first six have an earlier amount of 48, so the test is 480: 1,300 in
+    # October-December 2024, 170 or 170.01 in January 2025, and 480 or 479.99 for work
+    # since. Then 1,325 in October-December 2024 with 625 for work since, above 600; and
+    # 3,000 in that quarter, which is lost, with 1,325 and 625 for work since, below
+    # 3,000.
+    dc_ui_meets_requalifying_test: [
+      true, true, true, false, false, false, true, true, true,
+      false, false, false
+    ]
+    dc_ui_monetarily_eligible: [
+      true, true, true, false, false, false, true, true, true,
+      true, true, true
+    ]
+    dc_ui_weekly_benefit_amount: [50, 50, 50, 0, 0, 0, 48, 48, 48, 48, 48, 48]
+    dc_ui_weekly_payable: [50, 50, 50, 0, 0, 0, 48, 48, 48, 48, 48, 48]
+    dc_ui_maximum_benefit_amount: [
+      1_300, 1_300, 1_300, 0, 0, 0, 1_248, 1_248, 1_248,
+      1_248, 1_248, 1_248
+    ]
+    dc_ui: [450, 450, 450, 0, 0, 0, 432, 432, 432, 432, 432, 432]
+
+- name: Case 43, a claim that continues into 2027, with its wages entered again.
   period: 2027
   input:
     people:
@@ -4874,7 +5764,7 @@
     dc_ui_maximum_benefit_amount: [5_980, 5_980, 5_980, 1_586, 1_586, 1_586]
     dc_ui: [920, 920, 920, 244, 244, 244]
 
-- name: Case 40, growth in wages that are not entered again does not change the test.
+- name: Case 44, growth in wages that are not entered again does not change the test.
   period: 2028
   input:
     people:
@@ -5092,7 +5982,7 @@
     ]
     dc_ui_monetarily_eligible: [true, true, true, true, true, true, false, false, false]
 
-- name: Case 41, rounding as wages carry over into 2027 does not refuse a claim.
+- name: Case 45, rounding as wages carry over into 2027 does not refuse a claim.
   period: 2027
   input:
     people:
@@ -5249,7 +6139,7 @@
     dc_ui_meets_requalifying_test: [false, false, false, false, false, false]
     dc_ui_monetarily_eligible: [true, true, true, true, true, true]
 
-- name: Case 42, a different claim in 2027, after the claim filed in 2026.
+- name: Case 46, a different claim in 2027, after the claim filed in 2026.
   period: 2027
   input:
     people:
