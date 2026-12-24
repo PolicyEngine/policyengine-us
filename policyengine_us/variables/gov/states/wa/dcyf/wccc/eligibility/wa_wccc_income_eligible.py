@@ -20,10 +20,9 @@ class wa_wccc_income_eligible(Variable):
         p = parameters(period).gov.states.wa.dcyf.wccc.eligibility.income
         is_homeless = spm_unit("wa_wccc_hgp_eligible", period)
         uses_homeless_rate = p.homeless_smi_limit_applies & is_homeless
-        person = spm_unit.members
-        is_parent = person("is_tax_unit_head_or_spouse", period.this_year)
-        is_in_school = person("is_in_k12_school", period.this_year)
-        has_high_school_parent = spm_unit.any(is_parent & is_in_school)
+        has_high_school_parent = spm_unit.any(
+            spm_unit.members("wa_wccc_high_school_parent", period)
+        )
 
         # WAC 110-15-0023(2)(b) sets a strict homeless grace period limit.
         # RCW 43.216.814(3)(a)(ii) sets an inclusive high-school parent limit.

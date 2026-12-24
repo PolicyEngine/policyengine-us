@@ -230,3 +230,17 @@
   output:
     # $84,000 > $112,299 × 60% = $67,379.40.
     wa_wccc_income_eligible: false
+
+- name: High school equivalency training qualifies through age 21
+  period: 2026-01
+  input:
+    state_code: WA
+    own_children_in_household: 1
+    is_in_secondary_school: true
+    is_in_k12_school: false
+    axes:
+      - - {name: age, period: "2026", index: 0, count: 2, min: 21, max: 22}
+  output:
+    # RCW 43.216.814 includes 21, but 22 > 21 leaves the initial 60% rate.
+    wa_wccc_smi_rate: [0.85, 0.6]
+  absolute_error_margin: 0.000001

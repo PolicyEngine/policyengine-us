@@ -294,3 +294,30 @@
     wa_wccc_income_eligible: false
     wa_wccc_eligible: false
     wa_wccc: 0
+
+- name: Middle-school head and dependent high-school parent in separate homes
+  period: 2026-10
+  input:
+    people:
+      middle: {age: 13, is_tax_unit_head_or_spouse: true, is_in_k12_school: true, own_children_in_household: 1}
+      high: {age: 18, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, is_in_k12_school: true, own_children_in_household: 1}
+      first: *homeless_child
+      second: *homeless_child
+    spm_units:
+      one: &school_unit
+        members: &one [middle, first]
+        wa_wccc_countable_income: 7000
+        wa_wccc_smi_limit: 7000
+        snap: 0
+        is_snap_eligible: false
+      two: {<<: *school_unit, members: &two [high, second]}
+    tax_units:
+      a: {members: *one}
+      b: {members: *two}
+    households:
+      a: {members: *one, state_code: WA, is_homeless: true}
+      b: {members: *two, state_code: WA, is_homeless: true}
+  output:
+    # $7,000 < $7,000 is false, $7,000 <= $7,000 is true.
+    wa_wccc_income_eligible: [false, true]
+    wa_wccc_eligible: [false, true]
