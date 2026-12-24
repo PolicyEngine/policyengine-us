@@ -86,7 +86,7 @@ def filer_taxable_social_security(person, period, parameters, roth_magi_before_s
     filing_status = tax_unit("filing_status", period)
     cohabiting_separate = (
         filing_status == filing_status.possible_values.SEPARATE
-    ) & tax_unit("cohabitating_spouses", period)
+    ) & tax_unit("filer_lives_with_spouse", period)
     base = where(
         cohabiting_separate,
         rates.threshold.base.separate_cohabitating,

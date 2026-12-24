@@ -13,3 +13,54 @@
   output:
     roth_ira_magi: 1550
     roth_ira_contributions: 3380
+
+- name: A dependent in a default marital unit does not make a separate filer cohabiting
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 12000
+        roth_ira_contributions_desired: 7500
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      separate_return:
+        members: [filer, child]
+        filing_status: SEPARATE
+        cohabitating_spouses: false
+    households:
+      household:
+        members: [filer, child]
+  # Pub. 590-A Table 2-1: 12000 < 153000, so min(12000, 7500) = 7500.
+  output:
+    roth_ira_contributions: [7500, 0]
+
+- name: Inferred cohabitation applies to both Roth and Social Security
+  period: 2026
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 5000
+        social_security: 8000
+        roth_ira_contributions_desired: 7500
+      second:
+        age: 40
+    tax_units:
+      first_return:
+        members: [first]
+        filing_status: SEPARATE
+      second_return:
+        members: [second]
+        filing_status: SEPARATE
+    marital_units:
+      couple:
+        members: [first, second]
+  # Pub. 915 W1: .85 x min(8000, 5000 + 4000) = 6800.
+  # Pub. 590-A Table 2-1: 5000 + 6800 = 11800 >= 10000, so zero.
+  output:
+    taxable_social_security: [6800, 0]
+    roth_ira_magi: [11800, 0]
+    roth_ira_contributions: [0, 0]

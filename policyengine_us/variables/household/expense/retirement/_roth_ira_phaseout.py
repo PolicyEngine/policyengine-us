@@ -4,9 +4,7 @@ from policyengine_us.model_api import *
 def roth_ira_phaseout_range(person, period, phase_out):
     filing_status = person.tax_unit("filing_status", period)
     separate = filing_status == filing_status.possible_values.SEPARATE
-    lives_with_spouse = person.tax_unit("cohabitating_spouses", period) | (
-        person.marital_unit.nb_persons() == 2
-    )
+    lives_with_spouse = person.tax_unit("filer_lives_with_spouse", period)
     dependent = person("is_tax_unit_dependent", period)
     dependent_lives_with_spouse = person("dependent_lives_with_spouse", period)
     single_schedule = (separate & ~lives_with_spouse & ~dependent) | (
