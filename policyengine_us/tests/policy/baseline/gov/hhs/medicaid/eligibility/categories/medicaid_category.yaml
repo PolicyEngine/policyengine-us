@@ -609,3 +609,31 @@
     is_medicaid_eligible: true
     medicaid_category: OLDER_CHILD
     medicaid_group: CHILD
+
+- name: PA optional SSP preserves adult expansion for a blind personal care resident
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code: PA
+    age: 40
+    is_blind: true
+    taxable_private_pension_income: 19_680
+    pa_ssp_care_home: PERSONAL_CARE
+  output:
+    # 19,680 / 12 - 20 = 1,620. SSP = 994 + 639.30 - 1,620.
+    # 42 CFR 435.119(b)(4) excludes mandatory groups only.
+    pa_ssp: 159.60
+    is_adult_for_medicaid: true
+    medicaid_category: ADULT
+    medicaid_group: EXPANSION_ADULT
+    medicaid_federal_share: 0.90
+
+- name: PA independent blind adult retains expansion with a small supplement
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {state_code: PA, age: 40, is_blind: true, taxable_pension_income: 12_420}
+  output:
+    # (994 + 22.10 - (12,420 / 12 - 20)) * 12 = 13.20.
+    pa_ssp: 13.20
+    is_adult_for_medicaid: true
+    medicaid_category: ADULT
