@@ -1,0 +1,19 @@
+description: Wisconsin limits the stillborn child credit to this amount per return for the taxable year in which the stillbirth occurs.
+# 71.07(8n)(b) allows 2,000 for the taxable year; the amounts for each
+# stillbirth in (c)4-6 limit it. 2025 Wisconsin Act 241 first applies to
+# taxable years beginning in 2026.
+metadata:
+  label: Wisconsin stillborn child credit annual limit
+  period: year
+  unit: currency-USD
+  reference:
+    - title: Wisconsin Statutes 71.07(8n)(b) and (c)4-6
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/71.pdf#page=50
+    - title: 2025 Wisconsin Act 241, sections 1 and 3
+      href: https://docs.legis.wisconsin.gov/2025/related/acts/241.pdf#page=1
+    - title: 2026 Wisconsin Form 1 instructions, line 15
+      href: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=17
+
+values:
+  2025-01-01: 0
+  2026-01-01: 2_000

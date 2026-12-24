@@ -7,7 +7,7 @@ class wv_lieap(Variable):
     label = "West Virginia modeled regular heating LIEAP payment"
     unit = USD
     definition_period = YEAR
-    defined_for = "wv_lieap_income_eligible"
+    defined_for = "wv_lieap_eligible"
     reference = (
         # PDF pages 1736-1738,1760-1762,1780-1781
         "https://web.archive.org/web/20260302130424/https://bfa.wv.gov/media/39948/download?inline#page=1736",
@@ -49,8 +49,5 @@ class wv_lieap(Variable):
         # Convert those to cents half up, matching the printed $70.79/$147.02.
         mills = np.rint(base * multiplier * 1_000)
         amount = np.floor((mills + 5) / 10) / 100
-        pays_for_heat = spm_unit("has_heating_expense", period)
         # Above 20 members is unmodeled coverage, not legal ineligibility.
-        # Existing heating-cost facts approximate the documented obligation;
-        # designated rent charges and some dwelling facts remain unobserved.
-        return where((size <= p.max_household_size) & pays_for_heat, amount, 0)
+        return where(size <= p.max_household_size, amount, 0)

@@ -13,8 +13,9 @@ values:
     # variable stands for each, is a separate question
     # (PolicyEngine/policyengine-us#9763); the footnote does not list the
     # foreign earned income exclusion.
-    # Retirement contributions (IRA, 401k, 403b)
-    - traditional_ira_contributions
+    # Retirement contributions (IRA, 401k, 403b). AGI already holds an IRA
+    # contribution that wasn't deducted, so only the deduction is added.
+    - traditional_ira_deduction
     - traditional_401k_contributions
     - traditional_403b_contributions
     # HSA contributions (no Archer MSA variable exists)

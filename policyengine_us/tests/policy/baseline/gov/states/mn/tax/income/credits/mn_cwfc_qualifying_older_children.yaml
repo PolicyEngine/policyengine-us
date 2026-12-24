@@ -1,0 +1,45 @@
+- name: Case 1, qualifying children aged 18 and 20 count as older children and a 5-year-old does not.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 45
+        is_eitc_qualifying_child: false
+      person2:
+        age: 5
+        is_eitc_qualifying_child: true
+      person3:
+        age: 18
+        is_eitc_qualifying_child: true
+      person4:
+        age: 20
+        is_eitc_qualifying_child: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: MN
+  output:
+    mn_cwfc_qualifying_older_children: 2
+
+- name: Case 2, an 18-year-old who is not an EITC qualifying child is not a qualifying older child.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 45
+        is_eitc_qualifying_child: false
+      person2:
+        age: 18
+        is_eitc_qualifying_child: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    mn_cwfc_qualifying_older_children: 0

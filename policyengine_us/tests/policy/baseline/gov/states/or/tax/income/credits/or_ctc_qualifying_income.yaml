@@ -1,0 +1,114 @@
+# ORS 315.273(1)(c)(A): adjusted gross income as modified by Oregon "but with
+# ... added back: (i) Losses of the taxpayer, to the extent that those losses
+# exceed $20,000". ORS 315.004(2)(b) fixes the federal code for this credit at
+# December 31, 2023, so a reform that takes loss_ald off
+# gov.irs.ald.deductions doesn't reach it: the credit still takes the loss off.
+
+- name: Current law adds back the loss above 20,000.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+        self_employment_income: -45_000
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        # Federal AGI 10,000 - 45,000 = -35,000.
+        or_agi: -35_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    # -35,000 + (45,000 - 20,000) = -10,000, below the 26,550 phase-out start.
+    or_ctc_qualifying_income: -10_000
+    or_ctc: 1_050
+
+- name: Current law subtracts a loss below 20,000.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 40_000
+        self_employment_income: -15_000
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        # Federal AGI 40,000 - 15,000 = 25,000.
+        or_agi: 25_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    # Below the 26,550 phase-out start.
+    or_ctc_qualifying_income: 25_000
+    or_ctc: 1_050
+
+- name: After a repeal the credit still subtracts a loss below 20,000.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    people:
+      parent:
+        age: 30
+        employment_income: 40_000
+        self_employment_income: -15_000
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        # Federal AGI is the 40,000 of wages.
+        or_agi: 40_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    # 40,000 - 15,000. Without the loss, 40,000 is above the 31,550 where the
+    # credit ends.
+    or_ctc_qualifying_income: 25_000
+    or_ctc: 1_050
+
+- name: After a repeal the credit still adds back only the loss above 20,000.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+        self_employment_income: -45_000
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    # Federal AGI is the 10,000 of wages. It is below the federal standard
+    # deduction, so there is no federal tax for Oregon to subtract.
+    adjusted_gross_income: 10_000
+    or_agi: 10_000
+    # 10,000 - 45,000 + 25,000, as under current law.
+    or_ctc_qualifying_income: -10_000
+    or_ctc: 1_050
