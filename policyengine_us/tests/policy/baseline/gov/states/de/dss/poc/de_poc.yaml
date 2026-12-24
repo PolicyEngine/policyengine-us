@@ -344,3 +344,20 @@
     de_poc_copay:
       2026-09: 0
       2026-10: 0
+
+- name: The ongoing fee cap raises the November payment by seventy dollars.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {'2026': DE}
+    spm_unit_size: {'2026': 2}
+    de_poc_enrolled: {2026-10: true, 2026-11: true}
+    de_poc_at_redetermination: {2026-10: true, 2026-11: false}
+    de_poc_countable_income: {2026-10: 5_000, 2026-11: 6_000}
+    de_poc_eligible: {2026-10: true, 2026-11: true}
+    de_poc_maximum_weekly_benefit: {2026-10: 190, 2026-11: 190}
+    spm_unit_pre_subsidy_childcare_expenses: {'2026': 6_000}
+  output:
+    # min(190 * 52 / 12, 6_000 / 12) = 500. Both months pay 500 - 350 = 150.
+    # Without the cap, November would pay 500 - 6_000 * 7% = 80.
+    de_poc: {2026-10: 150, 2026-11: 150}
