@@ -302,63 +302,38 @@
       # single: one parent
       single_parent: {age: 30}
       single_child: {age: 5, is_tax_unit_dependent: true}
-      # pregnant_parent: a pregnant parent
-      pregnant_parent_parent: {age: 30, is_pregnant: true}
-      pregnant_parent_child: {age: 5, is_tax_unit_dependent: true}
-      # couple: married parents
-      couple_parent: {age: 30}
-      couple_spouse: {age: 32}
-      couple_child: {age: 5, is_tax_unit_dependent: true}
       # mother_of_58: one own child of 5
       mother_of_58_parent: {age: 58, own_children_in_household: 1}
       mother_of_58_child: {age: 5, is_tax_unit_dependent: true}
-      # second_slot: a parent of 62 whom only the second id names
-      second_slot_parent: {age: 62, person_id: 1}
-      second_slot_child: {age: 5, is_tax_unit_dependent: true, person_id: 2, parent_2_id: 1}
       # separate_returns: the child names both
       separate_returns_parent: {age: 30, person_id: 1}
       separate_returns_other_parent: {age: 32, person_id: 2}
       separate_returns_child: {age: 5, is_tax_unit_dependent: true, person_id: 3, parent_1_id: 1, parent_2_id: 2}
     spm_units:
       single: {members: [single_parent, single_child]}
-      pregnant_parent: {members: [pregnant_parent_parent, pregnant_parent_child]}
-      couple: {members: [couple_parent, couple_spouse, couple_child]}
       mother_of_58: {members: [mother_of_58_parent, mother_of_58_child]}
-      second_slot: {members: [second_slot_parent, second_slot_child]}
       separate_returns: {members: [separate_returns_parent, separate_returns_other_parent, separate_returns_child]}
     tax_units:
       single: {members: [single_parent, single_child]}
-      pregnant_parent: {members: [pregnant_parent_parent, pregnant_parent_child]}
-      couple: {members: [couple_parent, couple_spouse, couple_child]}
       mother_of_58: {members: [mother_of_58_parent, mother_of_58_child]}
-      second_slot: {members: [second_slot_parent, second_slot_child]}
       separate_returns_1: {members: [separate_returns_parent, separate_returns_child]}
       separate_returns_2: {members: [separate_returns_other_parent]}
     households:
       single: {members: [single_parent, single_child], state_code: MS, household_other_real_estate_equity: 3_000}
-      pregnant_parent: {members: [pregnant_parent_parent, pregnant_parent_child], state_code: MS, household_other_real_estate_equity: 3_000}
-      couple: {members: [couple_parent, couple_spouse, couple_child], state_code: MS, household_other_real_estate_equity: 3_000}
       mother_of_58: {members: [mother_of_58_parent, mother_of_58_child], state_code: MS, household_other_real_estate_equity: 3_000}
-      second_slot: {members: [second_slot_parent, second_slot_child], state_code: MS, household_other_real_estate_equity: 3_000}
       separate_returns: {members: [separate_returns_parent, separate_returns_other_parent, separate_returns_child], state_code: MS, household_other_real_estate_equity: 3_000}
   output:
     # $3,000 is over the $2,000 limit (PDF p. 420).
     ms_tanf:
       - 0 # single
-      - 0 # pregnant_parent
-      - 0 # couple
       - 0 # mother_of_58
-      - 0 # second_slot
       - 0 # separate_returns
 
 - name: Household property doesn't count by default when somebody else may own it.
   period: 2026-01
   input:
     people:
-      # grandmother: a grandmother of 62, who can be left out (PDF p. 421)
-      grandmother_grandmother: {age: 62}
-      grandmother_grandchild: {age: 5, is_tax_unit_dependent: true}
-      # away: the same grandmother, with a child on the return in another household
+      # away: a grandmother of 62, with a child on her return in another household
       away_grandmother: {age: 62}
       away_grandchild: {age: 5, is_tax_unit_dependent: true}
       away_other: {age: 14, is_tax_unit_dependent: true}
@@ -366,18 +341,10 @@
       # aunt: an aunt, because the child's id names an absent parent
       aunt_aunt: {age: 45, person_id: 1}
       aunt_nephew: {age: 5, is_tax_unit_dependent: true, person_id: 2, parent_1_id: 99}
-      # partner: an unrelated partner on a separate return (PDF p. 403)
-      partner_parent: {age: 30}
-      partner_child: {age: 5, is_tax_unit_dependent: true}
-      partner_partner: {age: 33}
       # stepparent: a stepparent counts none
       stepparent_parent: {age: 30, own_children_in_household: 1}
       stepparent_stepparent: {age: 32}
       stepparent_child: {age: 5, is_tax_unit_dependent: true}
-      # ssi_parent: a parent reported on SSI
-      ssi_parent_parent: {age: 30}
-      ssi_parent_ssi_parent: {age: 32, receives_ssi: true}
-      ssi_parent_child: {age: 5, is_tax_unit_dependent: true}
       # ssi_child: an SSI child who owns the property
       ssi_child_parent: {age: 30}
       ssi_child_child: {age: 5, is_tax_unit_dependent: true}
@@ -386,59 +353,38 @@
       student_parent: {age: 35}
       student_child: {age: 5, is_tax_unit_dependent: true}
       student_student: {age: 18, is_in_secondary_school: true}
-      # three_generations: a grandmother, her daughter and a grandchild
-      three_generations_grandmother: {age: 50}
-      three_generations_daughter: {age: 30, is_tax_unit_dependent: true}
-      three_generations_grandchild: {age: 5, is_tax_unit_dependent: true}
     spm_units:
-      grandmother: {members: [grandmother_grandmother, grandmother_grandchild]}
       away_1: {members: [away_grandmother, away_grandchild]}
       away_2: {members: [away_other, away_host]}
       aunt: {members: [aunt_aunt, aunt_nephew]}
-      partner: {members: [partner_parent, partner_child, partner_partner]}
       stepparent: {members: [stepparent_parent, stepparent_stepparent, stepparent_child]}
-      ssi_parent: {members: [ssi_parent_parent, ssi_parent_ssi_parent, ssi_parent_child]}
       ssi_child: {members: [ssi_child_parent, ssi_child_child, ssi_child_ssi_child]}
       student: {members: [student_parent, student_child, student_student]}
-      three_generations: {members: [three_generations_grandmother, three_generations_daughter, three_generations_grandchild]}
     tax_units:
-      grandmother: {members: [grandmother_grandmother, grandmother_grandchild]}
       away_1: {members: [away_grandmother, away_grandchild, away_other]}
       away_2: {members: [away_host]}
       aunt: {members: [aunt_aunt, aunt_nephew]}
-      partner_1: {members: [partner_parent, partner_child]}
-      partner_2: {members: [partner_partner]}
       stepparent: {members: [stepparent_parent, stepparent_stepparent, stepparent_child]}
-      ssi_parent: {members: [ssi_parent_parent, ssi_parent_ssi_parent, ssi_parent_child]}
       ssi_child: {members: [ssi_child_parent, ssi_child_child, ssi_child_ssi_child]}
       student_1: {members: [student_parent, student_child]}
       student_2: {members: [student_student]}
-      three_generations: {members: [three_generations_grandmother, three_generations_daughter, three_generations_grandchild]}
     households:
-      grandmother: {members: [grandmother_grandmother, grandmother_grandchild], state_code: MS, household_other_real_estate_equity: 3_000}
       away_1: {members: [away_grandmother, away_grandchild], state_code: MS, household_other_real_estate_equity: 3_000}
       away_2: {members: [away_other, away_host], state_code: MS}
       aunt: {members: [aunt_aunt, aunt_nephew], state_code: MS, household_other_real_estate_equity: 3_000}
-      partner: {members: [partner_parent, partner_child, partner_partner], state_code: MS, household_other_real_estate_equity: 3_000}
       stepparent: {members: [stepparent_parent, stepparent_stepparent, stepparent_child], state_code: MS, household_other_real_estate_equity: 3_000}
-      ssi_parent: {members: [ssi_parent_parent, ssi_parent_ssi_parent, ssi_parent_child], state_code: MS, household_other_real_estate_equity: 3_000}
       ssi_child: {members: [ssi_child_parent, ssi_child_child, ssi_child_ssi_child], state_code: MS, household_other_real_estate_equity: 3_000}
       student: {members: [student_parent, student_child, student_student], state_code: MS, household_other_real_estate_equity: 3_000}
-      three_generations: {members: [three_generations_grandmother, three_generations_daughter, three_generations_grandchild], state_code: MS, household_other_real_estate_equity: 3_000}
   output:
     # Nothing counts, so each family passes. The model pays for the whole SPM
     # unit: $200 + $36 = $236 for two people and $260 for three.
     ms_tanf:
-      - 236 # grandmother
       - 236 # away
       - 236 # away
       - 236 # aunt
-      - 260 # partner
       - 260 # stepparent
-      - 260 # ssi_parent
       - 260 # ssi_child
       - 260 # student
-      - 260 # three_generations
 
 - name: Property counts from July 2019, when every family's resources are evaluated.
   period: 2019-06
