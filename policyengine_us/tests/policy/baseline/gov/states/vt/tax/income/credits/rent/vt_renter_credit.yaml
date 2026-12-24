@@ -1369,3 +1369,52 @@
     vt_renter_credit_months_rented: -1
     vt_renter_credit_domicile_status: UNREPORTED
     vt_renter_credit: 1_324
+
+- name: Case 14, the year's credit is rounded before the months are applied.
+  period: 2025
+  input:
+    state_code: VT
+    county: ADDISON_COUNTY_VT
+    age: 30
+    employment_income: 25_100
+    rent: 6_000
+    housing_assistance: 0
+    rent_is_shared_with_another_tax_unit: false
+    vt_renter_credit_months_rented: 9
+    vt_renter_credit_domicile_status: FULL_YEAR
+  output:
+    # $1,324 x ($52,850 - $25,100) / ($52,850 - $24,400) = $1,291.42, which the
+    # department's calculator rounds to $1,291. $1,291 x 9/12 = $968.25.
+    vt_renter_credit: 968
+
+- name: Case 15, the same renter's full year is the same with and without the months.
+  period: 2025
+  input:
+    people:
+      reports_twelve_months:
+        age: 30
+        employment_income: 25_100
+        rent: 6_000
+      reports_nothing:
+        age: 30
+        employment_income: 25_100
+        rent: 6_000
+    tax_units:
+      first:
+        members: [reports_twelve_months]
+        vt_renter_credit_months_rented: 12
+        vt_renter_credit_domicile_status: FULL_YEAR
+      second:
+        members: [reports_nothing]
+    households:
+      first_home:
+        members: [reports_twelve_months]
+        state_code: VT
+        county: ADDISON_COUNTY_VT
+      second_home:
+        members: [reports_nothing]
+        state_code: VT
+        county: ADDISON_COUNTY_VT
+  output:
+    # $1,291.42 for the year, rounded.
+    vt_renter_credit: [1_291, 1_291]

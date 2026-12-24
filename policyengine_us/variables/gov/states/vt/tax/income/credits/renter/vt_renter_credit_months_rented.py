@@ -10,7 +10,8 @@ class vt_renter_credit_months_rented(Variable):
     defined_for = StateCode.VT
     documentation = (
         "Calendar months of the year in which the claimant rented a home in "
-        "Vermont (Form RCC-146, line 7), from 0 to 12. The default, -1, means "
+        "Vermont (Form RCC-146, line 7), a whole number from 0 to 12. A "
+        "fraction is cut down to the whole number below it. The default, -1, means "
         "not reported: anyone who paid rent then gets the Department of "
         "Taxes' full-year amount. Only tax year 2025 uses this."
     )

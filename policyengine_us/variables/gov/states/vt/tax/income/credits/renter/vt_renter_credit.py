@@ -48,20 +48,20 @@ class vt_renter_credit(Variable):
         ]
         fmr = p.fair_market_rent[exemptions][safe_county]
         has_housing_assistance = tax_unit.spm_unit("housing_assistance", period) > 0
-        proration_numerator = 1
-        proration_denominator = 1
+        prorate = np.zeros(tax_unit.count, dtype=bool)
+        share_of_year = 1
         reported_period = p.reported_rental_period
         if reported_period.in_effect:
             months_rented = tax_unit("vt_renter_credit_months_rented", period)
             prorate = (months_rented >= 0) & ~has_housing_assistance
-            proration_numerator = where(prorate, months_rented, 1)
-            proration_denominator = where(prorate, MONTHS_IN_YEAR, 1)
+            share_of_year = where(prorate, months_rented / MONTHS_IN_YEAR, 1)
             # 6066(b)(1) says the credit itself may not exceed the maximum, so
             # the months and the income phase-out apply to HUD's rent before the
             # cap. The shared-home reduction below still follows the cap, as it
-            # does for claims that don't report the months. fair_market_rent holds Chittenden's three- and
-            # four-bedroom rents at the amount where 10% reaches the cap, so
-            # use HUD's own. The lookup uses four bedrooms for larger tax units.
+            # does for claims that don't report the months. fair_market_rent
+            # holds Chittenden's three- and four-bedroom rents at the amount
+            # where 10% reaches the cap, so use HUD's own. The lookup uses four
+            # bedrooms for larger tax units.
             chittenden_fmr = reported_period.chittenden_fair_market_rent[
                 clip(exemptions, 3, 4)
             ]
@@ -74,8 +74,7 @@ class vt_renter_credit(Variable):
         # before applying the income phase-out: its 2021 calculator computes
         # ROUND(FMR * 12 * 10%, 0), and its published tables are whole dollars.
         base_credit_amount = np.floor(fmr * MONTHS_IN_YEAR * p.fmr_rate + 0.5)
-        fmr_credit_numerator = base_credit_amount * proration_numerator
-        full_credit_unsubsidized = fmr_credit_numerator / proration_denominator
+        full_credit_unsubsidized = base_credit_amount * share_of_year
 
         # Compute what the spreadsheet calls the "percent rebate claimable"
         vt_renter_credit_income = tax_unit("vt_renter_credit_income", period)
@@ -84,10 +83,11 @@ class vt_renter_credit(Variable):
         percent_rebate_claimable = income_diff / income_threshold_diff
         # Multiply before dividing so whole-dollar inputs preserve exact
         # half-dollar credits instead of floating-point values just below them.
-        partial_credit_unsubsidized = (
-            income_diff
-            * fmr_credit_numerator
-            / (income_threshold_diff * proration_denominator)
+        annual_partial_credit = income_diff * base_credit_amount / income_threshold_diff
+        # The 2025 calculator (Calculator!G17) rounds the year's credit to whole
+        # dollars before it multiplies by the months over 12.
+        partial_credit_unsubsidized = share_of_year * where(
+            prorate, np.floor(annual_partial_credit + 0.5), annual_partial_credit
         )
         # If shared residence, reduce by a given fraction.
         shared_rent = tax_unit("rent_is_shared_with_another_tax_unit", period)
