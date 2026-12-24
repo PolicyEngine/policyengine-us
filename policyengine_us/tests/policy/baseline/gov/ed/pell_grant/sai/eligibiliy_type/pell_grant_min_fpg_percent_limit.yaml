@@ -342,8 +342,10 @@
       other_home:
         members: [other_parent]
   output:
-    # 20 USC 1070a(b)(1)(C)(ii): 400 / 100 for a single parent. The child's
-    # parent IDs name both the parent they live with and the one who claims them.
+    # 20 USC 1070a(b)(1)(C)(ii): 400 / 100 for the student, a single parent. The
+    # child's parent IDs name the other parent too. That parent's 4 comes from the
+    # model's household type, which treats any unmarried filer as single without
+    # checking the statute's head-of-household condition.
     pell_grant_student_is_parent: [true, false, true]
     pell_grant_min_fpg_percent_limit: [4, 3.25, 4]
 
