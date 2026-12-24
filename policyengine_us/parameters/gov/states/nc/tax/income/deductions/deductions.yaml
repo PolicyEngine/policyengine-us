@@ -1,5 +1,13 @@
 description: North Carolina allows for these deductions from taxable income.
 values:
+  # The deduction for military retirement pay starts with tax year 2021.
+  2015-01-01:
+    - us_govt_interest
+    - nc_standard_or_itemized_deductions
+    - nc_child_deduction
+    - taxable_social_security
+    - salt_refund_income
+    - nc_other_subtractions
   2021-01-01:
     - us_govt_interest
     - nc_standard_or_itemized_deductions

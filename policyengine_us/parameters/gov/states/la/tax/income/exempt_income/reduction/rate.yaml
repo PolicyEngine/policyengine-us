@@ -1,6 +1,7 @@
 description: Louisiana reduces the exempt adjusted gross income by this rate, based on the exempt income amount.
 
-# The reduction applied only in 2021. The in_effect parameter disables it from 2022.
+# The reduction ended after tax year 2021 (Act 395 of 2021), so the in_effect
+# parameter turns it off from 2022. The 2019 and 2020 forms print the same rates.
 brackets:
   - threshold: 
       2021-01-01: 0
@@ -14,7 +15,6 @@ brackets:
       2021-01-01: 50_000
     rate:
       2021-01-01: 0.40
-      2022-01-01: 0.45
 
 metadata:
   reference:
