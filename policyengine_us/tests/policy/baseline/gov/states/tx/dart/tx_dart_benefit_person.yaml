@@ -31,14 +31,23 @@
   output:
     tx_dart_benefit_person: 726
 
-- name: Veteran gets reduced fare benefit
+- name: Veteran in no other group gets reduced fare benefit from March 2025
   period: 2025
   input:
     state_code: TX
     age: 35
     is_veteran: true
+    is_disabled: false
+    is_full_time_student: false
+    snap: 0
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    wic: 0
+    is_medicare_eligible: false
   output:
-    tx_dart_benefit_person: 726
+    # 2 x $0 + 10 x ($126 - $63).
+    tx_dart_benefit_person: 630
 
 - name: Student gets reduced fare benefit
   period: 2025

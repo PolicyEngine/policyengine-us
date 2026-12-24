@@ -111,7 +111,7 @@
   output:
     tx_dart_free_ride_benefit: 0
 
-- name: Multiple young children each receive free ride benefit
+- name: Two young children with one adult each receive free ride benefit
   period: 2025
   input:
     people:
@@ -121,12 +121,11 @@
         age: 1
       child2:
         age: 3
-      child3:
-        age: 4
     households:
       household:
-        members: [parent, child1, child2, child3]
+        members: [parent, child1, child2]
         state_code: TX
   output:
-    # Each eligible child gets $1,452 annual benefit
-    tx_dart_free_ride_benefit: [0, 1_452, 1_452, 1_452]
+    # Up to two children under five ride free with each paying adult.
+    # Each child gets $1,452 annual benefit
+    tx_dart_free_ride_benefit: [0, 1_452, 1_452]

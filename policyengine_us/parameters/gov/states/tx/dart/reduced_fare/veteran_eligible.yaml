@@ -1,0 +1,14 @@
+description: Dallas Area Rapid Transit (DART) provides the Reduced Fare Program to veterans if this is true.
+values:
+  2018-08-01: false
+  2025-03-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: DART Reduced Fare Program veteran eligibility
+  reference:
+    - title: "DART Board of Directors, October 22, 2024, fare structure amendment #page 137-138,144,146"
+      href: https://dartorgcmsblob.dart.org/prod/docs/default-source/about-dart/2024-10-22-dart-board-of-directors-agenda-packet.pdf#page=137
+    - title: DART Announces Streamlined Fare Structure Effective March 1, 2025
+      href: https://www.dart.org/about/news-and-events/newsreleases/newsrelease-detail/dart-announces-streamlined-fare-structure-effective-march-1--2025
