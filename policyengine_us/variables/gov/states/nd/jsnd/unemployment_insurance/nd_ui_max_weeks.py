@@ -15,6 +15,12 @@ class nd_ui_max_weeks(Variable):
     nd_ui_base_period_wages_after_removal and
     nd_ui_high_quarter_wages_after_removal. The ratio can rise when wages are
     taken out, and so can the weeks.
+
+    The formula adds a millionth to the ratio, so that rounding does not put a
+    total that is exactly at a line between two lengths below it. When the
+    highest quarter is above about $8,000, a total a cent below a line can then
+    get the longer one. Above $131,072 single precision does not hold every
+    cent either.
     """
 
     value_type = int

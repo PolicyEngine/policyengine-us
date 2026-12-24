@@ -85,6 +85,12 @@ class nd_ui(Variable):
       year also needs pay for work done since it began. Pay at irregular
       intervals, such as a late commission, may belong in the quarters worked
       instead; nd_ui_base_period_wages explains.
+    - Very large amounts: the model stores dollars in single precision, which
+      does not hold every cent above $131,072. So when a total is above that, a
+      claimant within a few cents of 1.5 times the highest quarter can land on
+      either side of it: within a cent or two just above $131,072, and about 20
+      cents at $2 million. This goes for all the wages and for the wages left.
+      nd_ui_monetarily_eligible lists the entries that the model refuses.
     - Severance, vacation pay and bonuses: the law does not say when they are
       earned. The model's choice is to treat severance as earned on the day the
       job ended, and the others when the work that they reward was done. Back
@@ -95,14 +101,17 @@ class nd_ui(Variable):
       this claim, a combined-wage claim that North Dakota paid included. Count
       it even if it paid nothing or its benefits were later repaid, because the
       law asks about a valid claim, not about payment.
-    - A valid claim is one whose wages are enough under § 52-06-04 (N.D. Admin.
-      Code § 27-03-01-01(11)). So a claim sets up a benefit year if
-      nd_ui_monetarily_eligible is true, even if nd_ui is zero. Do not mark one
-      whose wages were too low. If only the wages left are too low, the law
-      does not settle whether a year starts. The model's choice is that none
-      does, because the state sets the first day of a benefit year only for
-      a claimant who "has been paid the wages required under section 52-06-04"
-      (§ 52-06-09).
+    - A valid claim is one filed by "an individual who has registered for work"
+      and whose wages are enough under § 52-06-04 (N.D. Admin. Code
+      § 27-03-01-01(11)). nd_ui_monetarily_eligible looks at the wages. The
+      model does not ask about registration, so check that yourself. Mark an
+      earlier claim if the claimant had registered for work and
+      nd_ui_monetarily_eligible is true for it, even if nd_ui is zero. Do not
+      mark one if the claimant never registered or the wages were too low.
+    - If only the wages left are too low, the law does not settle whether a
+      year starts. The model's choice is that none does, because the state sets
+      the first day of a benefit year only for a claimant who "has been paid
+      the wages required under section 52-06-04" (§ 52-06-09).
     - Do not mark a claim refused only for lack of work since a paid year,
       unless the state did start a benefit year on it. This too is the model's
       choice.
@@ -236,8 +245,8 @@ class nd_ui(Variable):
       input for the later year, a blank for another counts as zero or false. So
       enter that input for all of them, the wages left included.
     - For a different claim, enter that claim's own history. If the claim
-      described before it set up a benefit year, that year is now the earlier
-      one, even if it paid nothing. If it did not, keep the history from before
+      described before it was a valid claim, as above, its year is now the
+      earlier one, even if it paid nothing. If not, keep the history from before
       it and add the insured wages, and the pay for any work, earned since.
       Work out and enter all ten wage inputs again, because the new claim has a
       new base period. Enter every history input again, with false or zero for

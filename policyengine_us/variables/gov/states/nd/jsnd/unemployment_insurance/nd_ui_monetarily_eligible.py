@@ -44,14 +44,26 @@ class nd_ui_monetarily_eligible(Variable):
       wages as the number of quarters says.
     - They must be able to come from the full record. The total, the number of
       quarters and the highest, second, third and fourth quarters can't rise
-      when wages are taken out.
-    - The fourth quarter is the total less the other three. It is allowed a
-      dollar of rounding, because amounts that carry over into a later year, or
-      are above $131,072, are not exact to the cent. The same rounding can
-      still make the model refuse a real claim with a quarter that holds only
-      about a cent.
-    These are not statutory tests, and they do not catch every record that
-    could not happen.
+      when wages are taken out. A quarter that is gone must have held at least
+      a cent.
+    These are not statutory tests. They do not catch every record that could
+    not happen, and passing them does not show that the right wages were taken
+    out.
+
+    The fourth quarter is the total less the other three, so the rounding of
+    each amount adds up in it.
+    - Within the wages left, the check allows it a dollar.
+    - Against the full record, the check allows a dollar for amounts that grew
+      into a later year, plus the most that single precision can put each
+      amount off when it is above $131,072. A quarter that is gone needs a
+      cent, less that storage error.
+    - So the model can still refuse two kinds of real claim: one whose amounts
+      grew into a later year and that lost a quarter of only a few cents, and
+      one whose wages left add up to more than about $6 million.
+
+    The 1.5-times test has no allowance. When a total is above $131,072, a
+    claimant within a few cents of the line can land on either side of it: a
+    cent or two just above $131,072, about 20 cents at $2 million.
     """
 
     value_type = bool
