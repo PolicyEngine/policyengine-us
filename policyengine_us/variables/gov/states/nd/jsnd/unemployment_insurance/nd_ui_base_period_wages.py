@@ -17,12 +17,18 @@ class nd_ui_base_period_wages(Variable):
       awarded under a state or federal statute goes to "the quarters with
       respect to which" it was paid (§ 52-01-01(31)), which the model reads as
       the quarters it covers.
+    - Pay at irregular intervals, or not based on a fixed period of time, such
+      as a late commission: the same section says that, to decide whether the
+      wages are enough, it "must be allocated to weeks or quarters in
+      accordance with regulations". We found no such regulation. The model's
+      choice is to leave that pay in the quarter in which it was paid.
     - Wages earned between the end of an earlier claim's base period and the
       day that claim was filed: include them here, even for a claimant who
       loses them. What is left without them goes in
       nd_ui_base_period_wages_after_removal. nd_ui explains.
     - Work for a firm in which the claimant's spouse or child (or parent, for a
-      claimant under 18) owns a quarter or more: no more than ten times the
+      claimant under 18) owns or controls a quarter or more, alone or together,
+      directly or indirectly, or did during the job: no more than ten times the
       weekly benefit amount counts, unless the interest was ceded
       (§ 52-06-04(2)). In a corporation the claimant's own share counts too.
       The model does not apply this cap, so enter the wages after it, here and

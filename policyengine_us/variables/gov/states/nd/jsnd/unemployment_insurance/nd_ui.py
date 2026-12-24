@@ -82,7 +82,9 @@ class nd_ui(Variable):
       the earlier base period ended that was paid in the new one. The model
       goes by when the work was done, so such pay stays in the wages left. It
       is not work since the earlier year, so a claimant who was paid in that
-      year also needs pay for work done since it began.
+      year also needs pay for work done since it began. Pay at irregular
+      intervals, such as a late commission, may belong in the quarters worked
+      instead; nd_ui_base_period_wages explains.
     - Severance, vacation pay and bonuses: the law does not say when they are
       earned. The model's choice is to treat severance as earned on the day the
       job ended, and the others when the work that they reward was done. Back
@@ -226,8 +228,7 @@ class nd_ui(Variable):
       incomes when carried over. Growth can raise the weekly benefit amount and
       with it the ten-times test, so a claimant who met the test can then fall
       short. If only some are entered again, the wages left can grow past the
-      full ones, and the model then refuses the claim. Rounding as they grow
-      can have the same effect when the quarters left are equal.
+      full ones, and the model then refuses the claim.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and nd_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
@@ -259,6 +260,8 @@ class nd_ui(Variable):
       Pay since of $8,000.00 to $8,149.99 wrongly fails.
     - One that began January 1 to July 4, 2026, run for 2027: $800, not $815.
       The same range wrongly passes.
+    - One that began before July 7, 2024, run for 2025: $786, not the maximum
+      in force before that date, which the model does not hold.
 
     Not modeled: non-monetary eligibility; disqualifications; the pension
     offset (N.D.C.C. § 52-06-02(15)); the ownership-interest wage caps

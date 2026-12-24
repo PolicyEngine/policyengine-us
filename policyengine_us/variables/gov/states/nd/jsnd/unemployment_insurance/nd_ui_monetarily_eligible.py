@@ -48,8 +48,8 @@ class nd_ui_monetarily_eligible(Variable):
     - The fourth quarter is the total less the other three. It is allowed a
       dollar of rounding, because amounts that carry over into a later year, or
       are above $131,072, are not exact to the cent. The same rounding can
-      still make the model refuse a real claim whose quarters are equal or hold
-      only about a cent.
+      still make the model refuse a real claim with a quarter that holds only
+      about a cent.
     These are not statutory tests, and they do not catch every record that
     could not happen.
     """
@@ -91,8 +91,12 @@ class nd_ui_monetarily_eligible(Variable):
         # are then the wages used, are a real record and can come from the full one.
         fourth_cents = total_cents - high_cents - second_cents - third_cents
         most_in_fourth = where(quarters == 4, third_cents, 0)
+        # Equal quarters can add up to a cent less than a total that was rounded as it
+        # grew. ui_wage_record_fits would refuse that, so give it no more than they add
+        # up to. The limits on the fourth quarter refuse a total more than a dollar over.
+        capped_total = min_(total_cents, quarters * high_cents) / 100
         wages_left_fit = (
-            ui_wage_record_fits(total, high, quarters_with_wages=quarters)
+            ui_wage_record_fits(capped_total, high, quarters_with_wages=quarters)
             & where(quarters >= 3, third_cents > 0, third_cents == 0)
             & (second_cents <= high_cents)
             & (third_cents <= second_cents)
