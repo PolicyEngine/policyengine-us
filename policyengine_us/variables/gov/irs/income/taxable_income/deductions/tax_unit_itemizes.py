@@ -9,13 +9,22 @@ class tax_unit_itemizes(Variable):
     documentation = "Whether tax unit elects to itemize deductions rather than claim the standard deduction."
     definition_period = YEAR
     reference = (
-        # 26 U.S.C. 63(e) lets the taxpayer elect to itemize.
+        # 26 U.S.C. 63(e) lets the taxpayer elect to itemize. Under 63(b), an
+        # individual who does not elect takes the standard deduction.
         "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section63&num=0&edition=prelim",
         "https://interactive.marylandtaxes.gov/Individuals/iFile_ChooseForm/PriorYearForms/Resident_Booklet_2022.pdf#page=5",
     )
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.irs
+        if (
+            "itemized_taxable_income_deductions"
+            not in p.deductions.deductions_if_itemizing
+        ):
+            # Under a reform that removes itemized deductions from the
+            # deductions an itemizer takes, there is nothing to elect.
+            # 26 U.S.C. 63(b) then gives everyone the standard deduction.
+            return np.zeros(tax_unit.count, dtype=bool)
         limitation = p.deductions.itemized.limitation
         if "charitable_contributions_ald" in p.ald.deductions:
             # In 2020 a unit that does not itemize deducts charitable

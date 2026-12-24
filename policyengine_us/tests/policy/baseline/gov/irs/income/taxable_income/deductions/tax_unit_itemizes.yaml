@@ -480,3 +480,115 @@
     md_income_tax: -675.90
     md_local_income_tax_before_refundable_credits: 0
     md_montgomery_eitc: 675.90
+
+- name: With itemized deductions repealed, an Iowa filer who owes no federal tax either way takes the standard deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &itemized_deductions_repealed
+    gov.irs.deductions.deductions_if_itemizing:
+      - qualified_business_income_deduction
+      - tip_income_deduction
+      - overtime_income_deduction
+      - additional_senior_deduction
+      - auto_loan_interest_deduction
+    age: 45
+    long_term_capital_gains: 45_000
+    deductible_mortgage_interest: 20_000
+    state_code: IA
+  output:
+    # All of the gain is in the 0% bracket, so the federal taxes tie. 26 U.S.C.
+    # 63(b) gives a filer who does not itemize the standard deduction.
+    tax_unit_itemizes: false
+    income_tax: 0
+    taxable_income: 28_900  # 45_000 - 16_100
+    # 28_900 * 3.8% - 40 personal exemption credit
+    state_income_tax: 1_058.20
+
+- name: With itemized deductions repealed, a Maryland filer keeps the federal standard deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *itemized_deductions_repealed
+    age: 60
+    long_term_capital_gains: 0
+    taxable_private_pension_income: 50_000
+    deductible_mortgage_interest: 32_000
+    state_code: MD
+  output:
+    # Md. Code, Tax-General 10-218(a) allows Maryland itemized deductions only
+    # to a federal itemizer, so there is no Maryland deduction to gain.
+    tax_unit_itemizes: false
+    taxable_income: 33_900  # 50_000 - 16_100
+    income_tax: 3_820  # 12_400 * 10% + 21_500 * 12%
+
+- name: With itemized deductions repealed, the minimum tax takes off no section 68 reduction
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    <<: *itemized_deductions_repealed
+    age: 50
+    long_term_capital_gains: 2_000_000
+    taxable_private_pension_income: 200_000
+    deductible_mortgage_interest: 0
+    charitable_cash_donations: 500_000
+    state_code: TX
+  output:
+    tax_unit_itemizes: false
+    # 16_100 standard deduction + 1_000 of gifts under section 170(p)
+    taxable_income: 2_182_900
+    # The exemption is phased out. Of 2_182_900 + 16_100 = 2_199_000 of minimum
+    # taxable income, 199_000 is taxed at 26% (51_740). The gains owe
+    # 362_600 * 15% + 1_637_400 * 20% = 381_870. The minimum tax before the
+    # regular tax is 433_610, and net investment income tax is 76_000.
+    income_tax: 509_610
+
+- name: With itemized and standard deductions repealed, states keep their own standard deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.deductions.deductions_if_itemizing:
+      - qualified_business_income_deduction
+      - tip_income_deduction
+      - overtime_income_deduction
+      - additional_senior_deduction
+      - auto_loan_interest_deduction
+    gov.irs.deductions.standard.amount.SINGLE: 0
+    people:
+      virginian:
+        age: 40
+        employment_income: 60_000
+      georgian:
+        age: 40
+        employment_income: 60_000
+      coloradan:
+        age: 40
+        employment_income: 60_000
+    tax_units:
+      virginia_unit:
+        members: [virginian]
+      georgia_unit:
+        members: [georgian]
+      colorado_unit:
+        members: [coloradan]
+    households:
+      virginia:
+        members: [virginian]
+        state_code: VA
+      georgia:
+        members: [georgian]
+        state_code: GA
+      colorado:
+        members: [coloradan]
+        state_code: CO
+  output:
+    # No one gave gifts or paid mortgage interest, but each has state tax
+    # withheld, which would exceed a standard deduction of zero.
+    tax_unit_itemizes: [false, false, false]
+    # 12_400 * 10% + 38_000 * 12% + 9_600 * 22%, with nothing deducted
+    income_tax: [7_912, 7_912, 7_912]
+    # Virginia: 60_000 - 8_750 standard deduction - 930 exemption = 50_320,
+    # and 720 + 33_320 * 5.75%.
+    # Georgia: (60_000 - 15_000 standard deduction) * 4.99%.
+    # Colorado: 60_000 * 4.4%, with no state tax to add back because none was
+    # deducted.
+    state_income_tax: [2_635.90, 2_245.50, 2_640]
