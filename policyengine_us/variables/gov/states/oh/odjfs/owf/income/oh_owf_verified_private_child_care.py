@@ -11,5 +11,11 @@ class oh_owf_verified_private_child_care(Variable):
     reference = "https://codes.ohio.gov/ohio-administrative-code/rule-5101:1-23-20"
     documentation = (
         "Verified amount the assistance group paid from private funds for care "
-        "for children living in the home during the month."
+        "for children living in the home during the month. "
+        "A month without an entry counts as $0. An amount entered for a year is "
+        "split over its twelve months."
     )
+
+    def formula(spm_unit, period, parameters):
+        # A formula stops a one-month input from carrying into later months.
+        return 0

@@ -12,5 +12,11 @@ class oh_owf_verified_private_adult_care(Variable):
     documentation = (
         "Verified amount the assistance group paid from private funds for care "
         "for incapacitated adults living in the home during the month. Enter it "
-        "for the group that paid, even if the adult is outside that group."
+        "for the group that paid, even if the adult is outside that group. "
+        "A month without an entry counts as $0. An amount entered for a year is "
+        "split over its twelve months."
     )
+
+    def formula(spm_unit, period, parameters):
+        # A formula stops a one-month input from carrying into later months.
+        return 0

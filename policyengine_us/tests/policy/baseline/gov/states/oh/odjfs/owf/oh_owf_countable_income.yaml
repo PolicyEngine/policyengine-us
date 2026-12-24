@@ -307,3 +307,51 @@
     # ($1,400 - $250) x 50% + $20 = $595. $640 - $595 = $45.
     oh_owf_countable_income: 595
     oh_owf: 45
+
+- name: A yearly wage a cent under 1,273 a month counts as 1,272.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 15_275.99
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # $15,275.99 / 12 = $1,272.9992, which counts as $1,272.
+    # ($1,272 - $250) x 50% = $511. $521 - $511 = $10, which is payable.
+    oh_owf_countable_income: 511
+    oh_owf: 10
+
+- name: Yearly unearned income a cent under 512 a month counts as 511.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        social_security_retirement: 6_143.99
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # $6,143.99 / 12 = $511.9992, which counts as $511.
+    # $521 - $511 = $10, which is payable.
+    oh_owf_countable_income: 511
+    oh_owf: 10

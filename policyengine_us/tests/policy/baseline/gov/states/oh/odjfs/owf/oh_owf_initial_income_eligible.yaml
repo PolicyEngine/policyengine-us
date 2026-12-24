@@ -326,3 +326,37 @@
     # $882 > $21,150 / 12 x 50% = $881.25.
     oh_owf_initial_income_eligible: false
     oh_owf: 0
+
+- name: Unearned cents are dropped in the initial test.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income: 880
+        tanf_gross_unearned_income: 1.99
+      child: *applicant_child
+    spm_units: *applicant_unit
+    households: *applicant_household
+  output:
+    # $880 + $1 = $881 <= $881.25. With the cents, $881.99 would fail.
+    # ($880 - $250) x 50% + $1 = $316. $521 - $316 = $205.
+    oh_owf_initial_income_eligible: true
+    oh_owf_countable_income: 316
+    oh_owf: 205
+
+- name: A yearly wage a cent under 882 a month passes the initial test.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 10_583.99
+      child: *applicant_child
+    spm_units: *applicant_unit
+    households: *applicant_household
+  output:
+    # $10,583.99 / 12 = $881.9992, which counts as $881 <= $881.25.
+    # ($881 - $250) x 50% = $315.50. $521 - $315.50 = $205.50.
+    oh_owf_initial_income_eligible: true
+    oh_owf: 205.50

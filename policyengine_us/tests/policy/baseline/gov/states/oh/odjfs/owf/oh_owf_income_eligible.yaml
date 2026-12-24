@@ -194,3 +194,81 @@
   output:
     # In whole cents, $521 is not below $521.
     oh_owf_income_eligible: false
+
+- name: Two sources of earnings that reach the payment standard exactly are not eligible.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 15_501.72
+        self_employment_income_before_lsr: 2.28
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # $1,291.81 + $0.19 = $1,292, stored as 1,291.99988. It counts as $1,292.
+    # ($1,292 - $250) x 50% = $521, which equals the standard.
+    oh_owf_countable_income: 521
+    oh_owf_income_eligible: false
+    oh_owf: 0
+
+- name: Two sources of unearned income that reach the payment standard exactly are not eligible.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        social_security_retirement: 6_250.80
+        rental_income: 1.20
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # $520.90 + $0.10 = $521, stored as 520.99994. It counts as $521, the standard.
+    oh_owf_countable_income: 521
+    oh_owf_income_eligible: false
+    oh_owf: 0
+
+- name: Two sources of very high earnings with care reach the payment standard exactly.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 791_999.40
+        self_employment_income_before_lsr: 0.60
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        oh_owf_verified_private_child_care: 32_354
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # $65,999.95 + $0.05 = $66,000, stored as 65,999.99219.
+    # ($66,000 - $250) x 50% - $32,354 = $521, which equals the standard.
+    oh_owf_countable_income: 521
+    oh_owf_income_eligible: false
+    oh_owf: 0
