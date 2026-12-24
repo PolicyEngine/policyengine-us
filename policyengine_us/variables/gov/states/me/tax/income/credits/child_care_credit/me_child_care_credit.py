@@ -28,7 +28,8 @@ class me_child_care_credit(Variable):
         # § 111(1-A) fixes Maine's "Code" at the IRC and amendments as of
         # December 31, 2025. That Code includes the section 21 rates that
         # apply from 2026 (P.L. 119-21, sec. 70405), so Maine reads the
-        # current federal credit in every year.
+        # federal credit in every year. A reform that cuts or repeals the
+        # federal credit therefore also changes Maine's.
         cdcc = tax_unit("cdcc", period)
         # Line 2a: Column A
         cdcc_regular_portion = cdcc * (1 - step_4_share_of_expenses)

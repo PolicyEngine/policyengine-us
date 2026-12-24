@@ -78,3 +78,31 @@
         state_code: ME
   output:
     me_section_24_dependent: [false, false]
+
+- name: 2026 spouse without a TIN bars the child even if a reform relaxes the federal child credit filer test
+  # IRC 24(e)(2) in the Code as of December 31, 2025. Setting the federal filer test
+  # to true stands in for a reform that drops the other spouse's TIN requirement.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 35
+      spouse:
+        age: 35
+        ssn_card_type: NONE
+        has_tin: false
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        filer_meets_child_ctc_identification_requirements: true
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: ME
+  output:
+    ctc_qualifying_child: [false, false, true]
+    me_section_24_dependent: [false, false, false]

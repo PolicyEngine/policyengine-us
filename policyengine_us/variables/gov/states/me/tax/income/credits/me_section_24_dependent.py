@@ -7,10 +7,11 @@ class me_section_24_dependent(Variable):
     label = "Dependent for whom a Maine filer qualifies for a federal section 24 credit"
     documentation = (
         "Whether the filer qualifies for the federal Child Tax Credit or, from "
-        "2018, the credit for other dependents for this dependent under the "
-        "Code as Maine adopts it. This tests who qualifies, not the federal "
-        "dollar amounts, so a reform that sets those amounts to zero does not "
-        "remove the dependent from Maine's credits."
+        "2018, the credit for other dependents for this dependent. This tests "
+        "who qualifies, not the federal dollar amounts, so a reform that sets "
+        "those amounts to zero does not remove the dependent from Maine's "
+        "credits. A reform of the federal child identification rule still "
+        "applies."
     )
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
@@ -41,16 +42,19 @@ class me_section_24_dependent(Variable):
         # The credit for other dependents (IRC 24(h)(4)) reaches every other
         # dependent, including a child who fails, or whose filer fails, the
         # Child Tax Credit social security number rule. The dependent needs an
-        # SSN, ITIN or ATIN, and the filer (on a joint return, each spouse) an
-        # SSN or ITIN (IRC 24(e)).
-        other_dependent = (
-            p.counts_other_dependents
-            & person("has_tin", period)
-            & person.tax_unit("filer_meets_ctc_identification_requirements", period)
+        # SSN, ITIN or ATIN (IRC 24(e)(1)).
+        other_dependent = p.counts_other_dependents & person("has_tin", period)
+        # For either credit the filer, and on a joint return each spouse, needs
+        # an SSN or ITIN (IRC 24(e)(2)). ctc_qualifying_child applies that test
+        # already, but a federal reform can drop it.
+        filer_has_tin = person.tax_unit(
+            "filer_meets_ctc_identification_requirements", period
         )
         # A return on which a filer can be claimed as a dependent has no
         # dependents (IRC 152(b)(1)).
         filer_is_dependent = person.tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
-        return (qualifying_child | other_dependent) & ~filer_is_dependent
+        return (
+            (qualifying_child | other_dependent) & filer_has_tin & ~filer_is_dependent
+        )
