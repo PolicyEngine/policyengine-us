@@ -8,6 +8,7 @@ class is_pa_ssp_only_for_medicaid(Variable):
     definition_period = YEAR
     defined_for = StateCode.PA
     reference = (
+        "https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter299/s299.36.html",
         "https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/2023-medicaid-state-plan/0010%20Attach.%202.2A.pdf#page=21",
         "https://www.law.cornell.edu/cfr/text/42/435.232",
     )
@@ -27,8 +28,12 @@ class is_pa_ssp_only_for_medicaid(Variable):
             parameters(period).gov.ssa.ssi.amount.individual
             * p.medicaid_gross_income_limit_rate
         )
-        return (
-            ~receives_ssi
-            & (monthly_gross <= limit)
-            & (add(person, period, ["pa_ssp"]) > 0)
+        # A float32 residual at the combined standard is not a payment.
+        # Check each month in cents before combining months for the year.
+        payable = np.logical_or.reduce(
+            [
+                np.round(person("pa_ssp", month), 2) > 0
+                for month in period.get_subperiods(MONTH)
+            ]
         )
+        return ~receives_ssi & (monthly_gross <= limit) & payable

@@ -35,3 +35,14 @@
     is_pa_ssp_only_for_medicaid: true
     medicaid_category: SSI_RECIPIENT
     is_medicaid_eligible: true
+
+- name: PA caller reports only a one-cent December payment
+  period: 2026
+  input:
+    state_code: PA
+    age: 65
+    ssi: 0
+    pa_ssp: {2026-12: 0.01}
+  output:
+    # One payable month out of twelve is sufficient for the annual flag.
+    is_pa_ssp_only_for_medicaid: true

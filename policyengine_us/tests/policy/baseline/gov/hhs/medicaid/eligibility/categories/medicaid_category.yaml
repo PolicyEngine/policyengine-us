@@ -677,3 +677,34 @@
       t3: {members: [above]}
   output:
     medicaid_category: [SSI_RECIPIENT, SSI_RECIPIENT, NONE]
+
+- name: PA SSP is payable only below the independent living standard
+  period: 2026
+  input:
+    # 55 Pa. Code 299.36. (25,406.40 / 12 - 85) / 2 = 994 + 22.10.
+    # A 24-cent annual wage difference changes monthly countable income by a cent.
+    people:
+      below: {age: 65, employment_income: 25_406.16}
+      exact: {age: 65, employment_income: 25_406.40}
+      above: {age: 65, employment_income: 25_406.64}
+    households:
+      h1: {members: [below], state_code: PA}
+      h2: {members: [exact], state_code: PA}
+      h3: {members: [above], state_code: PA}
+    marital_units:
+      m1: {members: [below]}
+      m2: {members: [exact]}
+      m3: {members: [above]}
+    tax_units:
+      t1: {members: [below]}
+      t2: {members: [exact]}
+      t3: {members: [above]}
+  output:
+    medicaid_category: [SSI_RECIPIENT, SENIOR_OR_DISABLED, SENIOR_OR_DISABLED]
+
+- name: PA retirement income exactly exhausts the state supplement
+  period: 2026
+  input: {state_code: PA, age: 65, social_security_retirement: 12_433.20}
+  output:
+    # 12,433.20 / 12 - 20 = 1,016.10. The payable difference is zero.
+    medicaid_category: SENIOR_OR_DISABLED
