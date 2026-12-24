@@ -147,3 +147,25 @@
   output:
     # $72,760 * 75% / 12 * 185% = $8,412.88.
     de_tanf_gross_income_eligible: [true, false]
+
+- name: Case 10, the published limit still applies in September 2027.
+  period: 2027-09
+  input:
+    spm_unit_size: {2027: 4}
+    spm_unit_fpg: {2027: 33_600}
+    state_code: {2027: DE}
+    de_tanf_gross_income: 3_818
+  output:
+    # The published limit is $3,817.
+    de_tanf_gross_income_eligible: false
+
+- name: Case 11, the percentage applies again from October 2027.
+  period: 2027-10
+  input:
+    spm_unit_size: {2027: 4}
+    spm_unit_fpg: {2027: 33_600}
+    state_code: {2027: DE}
+    de_tanf_gross_income: 3_818
+  output:
+    # $33,600 * 75% / 12 * 185% = $3,885.
+    de_tanf_gross_income_eligible: true

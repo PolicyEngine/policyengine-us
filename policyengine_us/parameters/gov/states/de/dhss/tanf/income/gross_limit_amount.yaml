@@ -1,7 +1,7 @@
 description: Delaware limits monthly gross income to this amount by family size under the Temporary Assistance for Needy Families program.
 
 # DHSS publishes this table for October 2026 through September 2027, for one to ten
-# people. Zero means that no amount is published, so the model uses 185% of the
+# people. Zero means that no amount is entered here, so the model uses 185% of the
 # standard of need.
 brackets:
   - threshold:
