@@ -20,15 +20,10 @@ class nv_tanf_resources_eligible(Variable):
         year = period.this_year
         cash = spm_unit("spm_unit_cash_assets", year)
         unit_equity = spm_unit("nv_tanf_real_property_equity", period)
-        single_unit = spm_unit.nb_persons() == spm_unit.household(
-            "household_size", year
-        )
-        other_equity = spm_unit.household("household_other_real_estate_equity", year)
-        rental_equity = spm_unit.household("household_rental_property_equity", year)
-        household_equity = where(
-            single_unit, max_(0, other_equity) + max_(0, rental_equity), 0
-        )
-        equity = where(unit_equity >= 0, unit_equity, household_equity)
+        # Household net balances cannot identify unavailable shares or
+        # separate underwater parcels (A-513–514 and A-542).
+        annual_equity = spm_unit("nv_tanf_annual_real_property_equity", year)
+        equity = where(unit_equity >= 0, unit_equity, annual_equity)
         exempt_equity = max_(0, spm_unit("nv_tanf_exempt_real_property_equity", period))
         assets = cash + max_(0, equity - exempt_equity)
         # Compare the resource total in whole cents.

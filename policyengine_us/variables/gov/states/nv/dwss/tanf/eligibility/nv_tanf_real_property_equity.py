@@ -8,10 +8,9 @@ class nv_tanf_real_property_equity(Variable):
     documentation = (
         "Sum the unit's available equity in each property, flooring each property at "
         "zero. Include rental equity once and exclude the usual home and qualifying "
-        "contiguous land. Supply each unit's equity when multiple SPM units share a "
-        "household. The default of -1 means the unit did not report a monthly amount. "
-        "The single-unit fallback treats household other real estate equity and rental "
-        "property equity as separate balances."
+        "contiguous land. Enter zero to override the annual balance. Missing "
+        "months use nv_tanf_annual_real_property_equity for this unit, which "
+        "defaults to zero. Household net balances are insufficient under A-542."
     )
     definition_period = MONTH
     unit = USD
@@ -27,5 +26,5 @@ class nv_tanf_real_property_equity(Variable):
         self.dtype = np.float64
 
     def formula(spm_unit, period, parameters):
-        # Use the household fallback in months without a reported amount.
+        # Use the annual unit balance in months without a reported amount.
         return -1
