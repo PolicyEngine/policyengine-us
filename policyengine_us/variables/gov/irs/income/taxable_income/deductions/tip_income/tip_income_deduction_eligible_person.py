@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.ssn_card_types import has_accepted_ssn_card_type
 
 
 class tip_income_deduction_eligible_person(Variable):
@@ -13,16 +14,15 @@ class tip_income_deduction_eligible_person(Variable):
     )
 
     def formula(person, period, parameters):
-        ssn_card_type = person("ssn_card_type", period)
-        ssn_card_str = ssn_card_type.decode_to_str()
         p = parameters(period).gov.irs.deductions.tip_income
         # 26 U.S.C. 224(e)(1) requires the SSN of the individual who received
         # the tips, so on a joint return a spouse without tips needs none.
-        eligible_ssn_card_type = np.isin(ssn_card_str, p.eligible_ssn_card_type)
+        # Under 224(e)(2) it is an SSN as section 24(h)(7) defines it.
+        has_ssn = has_accepted_ssn_card_type(person, period, p.eligible_ssn_card_type)
         # A dependent's tips are the dependent's own income (26 U.S.C. 73(a)
         # for a child's services) and go on the dependent's own return. This
         # matches irs_gross_income, which leaves dependents' income out of the
         # unit. An input dependent never counts, even where the head-or-spouse
         # inference has to pick one because no other adult is a filer.
         filer = ~person("is_tax_unit_dependent", period)
-        return eligible_ssn_card_type & filer
+        return has_ssn & filer

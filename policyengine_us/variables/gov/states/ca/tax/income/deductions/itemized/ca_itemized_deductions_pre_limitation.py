@@ -29,6 +29,9 @@ class ca_itemized_deductions_pre_limitation(Variable):
         # and column B removal (Form 540 line 78, "IRC 1341"), the column C
         # deduction when federal tax used the credit, and the bar for income
         # California did not tax, including Social Security repayments.
+        # California does not allow the federal educator expense deduction
+        # of IRC 67(b)(13) (R&TC 17076; FTB summary of P.L. 119-21, sec.
+        # 70110).
         federal_components = parameters(period).gov.irs.deductions.itemized_deductions
         deductions = [
             variable
@@ -41,6 +44,7 @@ class ca_itemized_deductions_pre_limitation(Variable):
                 "misc_deduction",
                 "wagering_losses_deduction",
                 "casualty_loss_deduction",
+                "itemized_educator_expense_deduction",
             )
         ]
         deductions += [

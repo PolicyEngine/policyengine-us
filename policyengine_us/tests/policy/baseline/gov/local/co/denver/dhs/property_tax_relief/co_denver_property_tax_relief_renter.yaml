@@ -1,7 +1,10 @@
-- name: Case 1, eligible, get $1800.
+- name: Case 1, eligible with zero income and rent above the maximum, get $1000.
   period: 2023
   input:
     co_denver_property_tax_relief_renter_eligible: true 
+    co_denver_property_tax_relief_income: 0
+    co_denver_property_tax_relief_renter_income_limit: 20_000
+    rent: 12_000
   output:
     co_denver_renter_property_tax_relief: 1_000
 
@@ -11,4 +14,104 @@
     co_denver_property_tax_relief_renter_eligible: false
   output:
     co_denver_renter_property_tax_relief: 0
-    
+
+# Cases 3-9: income limit 20,000; base 372; maximum 1,000.
+# Rebate = 372 + (1,000 - 372) x (20,000 - income) / 20,000, with the share
+# kept between 0 and 1, rounded to the whole dollar through 2024, then capped
+# at rent paid.
+
+- name: Case 3, income at the limit, get the $372 base.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    co_denver_property_tax_relief_renter_eligible: true
+    co_denver_property_tax_relief_income: 20_000
+    co_denver_property_tax_relief_renter_income_limit: 20_000
+    rent: 12_000
+  output:
+    # Share below the limit = 0, so 372 + 628 x 0 = 372.
+    co_denver_renter_property_tax_relief: 372
+
+- name: Case 4, income half the limit, get the midpoint.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    co_denver_property_tax_relief_renter_eligible: true
+    co_denver_property_tax_relief_income: 10_000
+    co_denver_property_tax_relief_renter_income_limit: 20_000
+    rent: 12_000
+  output:
+    # 372 + 628 x 10,000 / 20,000 = 372 + 314 = 686.
+    co_denver_renter_property_tax_relief: 686
+
+- name: Case 5, income a quarter of the limit.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    co_denver_property_tax_relief_renter_eligible: true
+    co_denver_property_tax_relief_income: 5_000
+    co_denver_property_tax_relief_renter_income_limit: 20_000
+    rent: 12_000
+  output:
+    # 372 + 628 x 15,000 / 20,000 = 372 + 471 = 843.
+    co_denver_renter_property_tax_relief: 843
+
+- name: Case 6, income one dollar under the limit.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    co_denver_property_tax_relief_renter_eligible: true
+    co_denver_property_tax_relief_income: 19_999
+    co_denver_property_tax_relief_renter_income_limit: 20_000
+    rent: 12_000
+  output:
+    # 372 + 628 x 1 / 20,000 = 372.03, rounded to 372 through 2024.
+    co_denver_renter_property_tax_relief: 372
+
+- name: Case 7, zero income, rent caps the maximum.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    co_denver_property_tax_relief_renter_eligible: true
+    co_denver_property_tax_relief_income: 0
+    co_denver_property_tax_relief_renter_income_limit: 20_000
+    rent: 600
+  output:
+    # min(1,000, 600 rent paid) = 600.
+    co_denver_renter_property_tax_relief: 600
+
+- name: Case 8, rent below the base amount.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    co_denver_property_tax_relief_renter_eligible: true
+    co_denver_property_tax_relief_income: 10_000
+    co_denver_property_tax_relief_renter_income_limit: 20_000
+    rent: 300
+  output:
+    # The base is lowered to the 300 paid, and the rebate cannot exceed it.
+    co_denver_renter_property_tax_relief: 300
+
+- name: Case 9, negative income does not raise the rebate above the maximum.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    co_denver_property_tax_relief_renter_eligible: true
+    co_denver_property_tax_relief_income: -5_000
+    co_denver_property_tax_relief_renter_income_limit: 20_000
+    rent: 12_000
+  output:
+    # Share 25,000 / 20,000 = 1.25, kept at 1, so 1,000.
+    co_denver_renter_property_tax_relief: 1_000
+
+- name: Case 10, income one dollar under the limit in 2025, no rounding.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    co_denver_property_tax_relief_renter_eligible: true
+    co_denver_property_tax_relief_income: 19_999
+    co_denver_property_tax_relief_renter_income_limit: 20_000
+    rent: 12_000
+  output:
+    # 372 + 628 x 1 / 20,000 = 372.0314; the rounding rule ends after 2024.
+    co_denver_renter_property_tax_relief: 372.0314

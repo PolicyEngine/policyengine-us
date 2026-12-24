@@ -1,0 +1,79 @@
+# Family size under 34 CFR 685.209(b)(9) of a borrower whom another taxpayer
+# claims as a dependent: the borrower and their own children who live with
+# them, assumed to receive more than half their support from the borrower.
+
+- name: Case 1, a dependent with no children of their own is a family of one.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 50
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person2:
+        age: 20
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: HEAD_OF_HOUSEHOLD
+  output:
+    # The head's payments use the tax unit's size instead.
+    income_driven_repayment_dependent_family_size: [0, 1]
+
+- name: Case 2, a dependent's own child in the household counts.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 50
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person2:
+        age: 22
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        own_children_in_household: 1
+      person3:
+        age: 1
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: HEAD_OF_HOUSEHOLD
+  output:
+    # 685.209(b)(9)(i)(A) and (C): the borrower and their child.
+    income_driven_repayment_dependent_family_size: [0, 2, 1]
+
+- name: Case 3, a child whose parent id names the dependent counts.
+  period: 2026
+  input:
+    people:
+      person1:
+        person_id: 1
+        age: 50
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person2:
+        person_id: 2
+        parent_1_id: 1
+        age: 22
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+      person3:
+        person_id: 3
+        parent_1_id: 2
+        age: 1
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [person1, person2, person3]
+  output:
+    income_driven_repayment_dependent_family_size: [0, 2, 1]

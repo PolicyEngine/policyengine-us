@@ -10,5 +10,5 @@ class sstb_self_employment_income_would_be_qualified(Variable):
         "business income before the §199A(d)(3) applicable-percentage phaseout."
     )
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/199A#c_3_A"
+    reference = "https://uscode.house.gov/us/usc/t26/s199A/#c-3-A"
     default_value = True

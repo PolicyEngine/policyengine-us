@@ -7,7 +7,7 @@ class social_security_taxable_self_employment_income(Variable):
     label = "Taxable self-employment income for computing Social Security tax"
     definition_period = YEAR
     unit = USD
-    reference = "https://www.law.cornell.edu/uscode/text/26/1402#b"
+    reference = "https://uscode.house.gov/us/usc/t26/s1402/#b"
 
     def formula(person, period, parameters):
         p = parameters(period).gov.irs.payroll.social_security
