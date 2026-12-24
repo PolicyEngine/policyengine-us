@@ -9,28 +9,31 @@ class vt_reach_up_dependent_child(Variable):
     reference = "https://legislature.vermont.gov/statutes/section/33/011/01101"
     defined_for = StateCode.VT
 
-    def formula_2024_01_01(person, period, parameters):
-        year = period.this_year
-        age = person("age", year)
-        secondary_student = person("is_in_secondary_school", year)
-        full_time_student = person("is_full_time_student", year)
-        dependent = person("is_tax_unit_dependent", year)
-        head_or_spouse = person("is_tax_unit_head_or_spouse", year)
+    def formula(person, period, parameters):
+        limits = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+        return _qualifies(person, period, limits.non_student, limits.student)
 
-        p = parameters(period).gov
-        federal = p.hhs.tanf.cash.eligibility.age_limit
-        federal_age_eligible = age < where(
-            secondary_student, federal.student, federal.non_student
+    def formula_2024_01_01(person, period, parameters):
+        gov = parameters(period).gov
+        limit = (
+            gov.states.vt.dcf.reach_up.eligibility.full_time_secondary_student_age_limit
         )
-        vermont_age_limit = (
-            p.states.vt.dcf.reach_up.eligibility.full_time_secondary_student_age_limit
+        return _qualifies(
+            person, period, gov.hhs.tanf.cash.eligibility.age_limit.non_student, limit
         )
-        # Age below the limit stands in for expected completion before that age.
-        older_student_eligible = (
-            secondary_student & full_time_student & (age < vermont_age_limit)
-        )
-        return (
-            dependent
-            & ~head_or_spouse
-            & (federal_age_eligible | older_student_eligible)
-        )
+
+
+def _qualifies(person, period, child_limit, student_limit):
+    age = person("monthly_age", period)
+    previous_age = person("monthly_age", period.offset(-1))
+    # Rule 2221(b)-(c) includes the month the child reaches the limit.
+    # An unchanged integer age alone does not identify a birthday month.
+    minor = (age < child_limit) | ((age == child_limit) & (previous_age < child_limit))
+    on_time = person("vt_reach_up_expected_to_finish_on_time", period)
+    delayed = person("vt_reach_up_disability_delays_completion", period)
+    birthday = (age == student_limit) & (previous_age < student_limit)
+    student = person("vt_reach_up_full_time_secondary_student", period)
+    qualifies = ((age < student_limit) & (on_time | delayed)) | (birthday & delayed)
+    return person("vt_reach_up_lives_with_caretaker", period) & (
+        minor | (student & qualifies)
+    )

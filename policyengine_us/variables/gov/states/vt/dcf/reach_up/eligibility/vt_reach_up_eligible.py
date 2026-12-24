@@ -10,26 +10,19 @@ class vt_reach_up_eligible(Variable):
     defined_for = StateCode.VT
 
     def formula(spm_unit, period, parameters):
-        demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
-        return demographic_eligible & _financial_and_immigration_eligible(
-            spm_unit, period
-        )
-
-    def formula_2024_01_01(spm_unit, period, parameters):
         people = spm_unit.members
         demographic_eligible = spm_unit.any(
             people("vt_reach_up_dependent_child", period)
             | people("is_pregnant", period)
         )
-        return demographic_eligible & _financial_and_immigration_eligible(
-            spm_unit, period
+        immigration_eligible = (
+            add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
         )
-
-
-def _financial_and_immigration_eligible(spm_unit, period):
-    immigration_eligible = (
-        add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
-    )
-    income_eligible = spm_unit("vt_reach_up_income_eligible", period)
-    resources_eligible = spm_unit("vt_reach_up_resources_eligible", period)
-    return immigration_eligible & income_eligible & resources_eligible
+        income_eligible = spm_unit("vt_reach_up_income_eligible", period)
+        resources_eligible = spm_unit("vt_reach_up_resources_eligible", period)
+        return (
+            demographic_eligible
+            & immigration_eligible
+            & income_eligible
+            & resources_eligible
+        )

@@ -1,0 +1,295 @@
+- name: Rule 2253 excludes student wages under the prior child definition.
+  period: 2023
+  input: &family
+    people:
+      adult: &adult
+        age: 36
+        person_id: 1
+        tax_unit_role_input: HEAD
+        immigration_status: CITIZEN
+        pre_subsidy_rent: 3_696
+      youth: &youth
+        age: 15
+        person_id: 2
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 14_400
+    tax_units:
+      family: {members: [adult, youth]}
+    spm_units:
+      family: {members: [adult, youth], spm_unit_cash_assets: 0}
+    households:
+      family: {members: [adult, youth], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # All $14,400 / 12 excluded. ($942 + $308) * 0.496 - $0 = $620.
+    vt_reach_up_dependent_child: {2023-09: [false, true]}
+    vt_reach_up_countable_earned_income_person: {2023-09: [0, 0]}
+    vt_reach_up: {2023-09: 620}
+
+- name: The 2024 rule edition did not introduce the exclusion in August.
+  period: 2024
+  input: *family
+  output:
+    # Both months exclude all $1,200, leaving the full $620.
+    vt_reach_up_dependent_child: {2024-07: [false, true], 2024-08: [false, true]}
+    vt_reach_up_countable_earned_income_person: {2024-07: [0, 0], 2024-08: [0, 0]}
+    vt_reach_up: {2024-07: 620, 2024-08: 620}
+
+- name: Part-time attendance after the 18th birthday month is insufficient.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      adult:
+        <<: *adult
+        monthly_age: 36
+      youth:
+        <<: *youth
+        age: 18
+        monthly_age: 18.0833
+        is_full_time_student: false
+  output: &no_grant
+    # ($1,200 - $350) * 0.75 = $637.50 exceeds $620.
+    vt_reach_up_dependent_child: [false, false]
+    vt_reach_up_countable_earned_income_person: [0, 637.50]
+    vt_reach_up: 0
+
+- name: A separately filing child lives with a parent in the same unit.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      adult: *adult
+      youth:
+        <<: *youth
+        age: 16
+        tax_unit_role_input: HEAD
+    tax_units:
+      first: {members: [adult]}
+      second: {members: [youth]}
+  output: &grant
+    # All $1,200 excluded. ($942 + $308) * 0.496 = $620.
+    vt_reach_up_dependent_child: [false, true]
+    vt_reach_up_countable_earned_income_person: [0, 0]
+    vt_reach_up: 620
+
+- name: A minor parent and infant form their own unit without tax roles.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 17
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 14_400
+      infant: {age: 1}
+    spm_units:
+      family: {members: [parent, infant]}
+    households:
+      family: {members: [parent, infant], state_code: VT}
+  output:
+    # Ordinary disregard for the parent ($1,200 - $350) * 0.75.
+    vt_reach_up_countable_earned_income_person: [637.50, 0]
+    vt_reach_up_dependent_child: [false, true]
+
+- name: A minor parent claimed by the grandparent receives separate benefits.
+  period: 2026-01
+  input:
+    people:
+      adult: *adult
+      youth:
+        <<: *youth
+        age: 17
+        employment_income_before_lsr: 9_600
+      infant: {age: 1, person_id: 3, parent_1_id: 2, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      family: {members: [adult, youth, infant]}
+    spm_units:
+      older: {members: [adult]}
+      younger: {members: [youth, infant]}
+    households:
+      family: {members: [adult, youth, infant], state_code: VT}
+  output:
+    # ($9,600 / 12 - $350) * 0.75 = $337.50.
+    vt_reach_up_countable_earned_income_person: [0, 337.50, 0]
+    vt_reach_up_dependent_child: [false, false, true]
+
+- name: Monthly age overrides annual age when the student turns 22.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      adult:
+        <<: *adult
+        monthly_age: {2026-04: 36, 2026-05: 36, 2026-06: 36}
+      youth:
+        <<: *youth
+        age: 21
+        monthly_age: {2026-04: 21.9167, 2026-05: 22, 2026-06: 22.0833}
+  output:
+    # No disability delay. The ordinary route requires age below 22.
+    vt_reach_up: {2026-04: 620, 2026-05: 0, 2026-06: 0}
+
+- name: Nonstudents qualify through their 18th birthday month.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      adult:
+        <<: *adult
+        monthly_age: {2026-05: 36, 2026-06: 36, 2026-07: 36}
+      youth:
+        <<: *youth
+        age: 18
+        monthly_age: {2026-05: 17.9167, 2026-06: 18, 2026-07: 18.0833}
+        is_in_secondary_school: false
+        is_full_time_student: false
+        employment_income_before_lsr: 0
+  output:
+    # No income, so each eligible month pays the full $620.
+    vt_reach_up: {2026-05: 620, 2026-06: 620, 2026-07: 0}
+
+- name: Four-year college enrollment qualifies without K-12 enrollment.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      adult: *adult
+      youth:
+        <<: *youth
+        age: 17
+        is_in_secondary_school: false
+        is_in_k12_school: false
+        four_year_college_student: true
+        is_full_time_student: false
+  output: *grant
+
+- name: Imputed K-12 status does not override a dropout's attendance flags.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      adult: *adult
+      youth:
+        <<: *youth
+        age: 17
+        is_in_secondary_school: false
+        is_full_time_student: false
+  output:
+    # ($1,200 - $350) * 0.75 = $637.50.
+    vt_reach_up_countable_earned_income_person: [0, 637.50]
+    vt_reach_up: 0
+
+- name: A March birthday before June graduation defeats expected completion.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      adult: *adult
+      youth:
+        <<: *youth
+        age: 21
+        vt_reach_up_expected_to_finish_on_time: false
+  output: *no_grant
+
+- name: Documented disability alone delays graduation through the birthday month.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      adult:
+        <<: *adult
+        monthly_age: {2026-04: 36, 2026-05: 36, 2026-06: 36}
+      youth:
+        <<: *youth
+        age: 22
+        monthly_age: {2026-04: 21.9167, 2026-05: 22, 2026-06: 22.0833}
+        vt_reach_up_expected_to_finish_on_time: {2026-04: false, 2026-05: false, 2026-06: false}
+        vt_reach_up_disability_delays_completion: {2026-04: true, 2026-05: true, 2026-06: true}
+  output:
+    # All wages excluded through May, then $637.50 exceeds $620.
+    vt_reach_up: {2026-04: 620, 2026-05: 620, 2026-06: 0}
+
+- name: Secondary attendance ends after the month of completion.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      adult: *adult
+      youth:
+        <<: *youth
+        age: 20
+        vt_reach_up_full_time_secondary_student: {2026-06: true, 2026-07: false}
+  output:
+    # $620 with a qualifying child in June, no child in July.
+    vt_reach_up: {2026-06: 620, 2026-07: 0}
+
+- name: A break with planned return and less than half-time enrollment both qualify.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      adult: *adult
+      youth:
+        <<: *youth
+        age: 17
+        is_in_secondary_school: false
+        is_full_time_student: false
+        is_in_k12_school: false
+        # July break, August enrollment, September withdrawal.
+        vt_reach_up_student: {2026-07: true, 2026-08: true, 2026-09: false}
+  output:
+    # Only September counts wages ($1,200 - $350) * 0.75.
+    vt_reach_up_countable_earned_income_person:
+      2026-07: [0, 0]
+      2026-08: [0, 0]
+      2026-09: [0, 637.50]
+
+- name: Before Act 133 full-time students qualify at 18 and age out at 19.
+  period: 2023
+  input:
+    people:
+      first_parent: {age: 36, person_id: 1, tax_unit_role_input: HEAD}
+      first_student:
+        <<: *youth
+        age: 18
+      second_parent: {age: 36, person_id: 3, tax_unit_role_input: HEAD}
+      second_student:
+        <<: *youth
+        age: 19
+        person_id: 4
+        parent_1_id: 3
+    tax_units:
+      first: {members: [first_parent, first_student]}
+      second: {members: [second_parent, second_student]}
+    spm_units:
+      first: {members: [first_parent, first_student]}
+      second: {members: [second_parent, second_student]}
+    households:
+      first: {members: [first_parent, first_student], state_code: VT}
+      second: {members: [second_parent, second_student], state_code: VT}
+  output:
+    # Rule 2276(O) predates the August bulletin. The older student counts
+    # ($1,200 - $250) * 0.75 = $712.50 in both months.
+    vt_reach_up_dependent_child:
+      2023-07: [false, true, false, false]
+      2023-08: [false, true, false, false]
+    vt_reach_up_countable_earned_income_person:
+      2023-07: [0, 0, 0, 712.50]
+      2023-08: [0, 0, 0, 712.50]
+
+- name: Monthly full-time secondary enrollment also excludes student earnings.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      adult: *adult
+      youth:
+        <<: *youth
+        age: 20
+        is_in_secondary_school: false
+        is_full_time_student: false
+        vt_reach_up_full_time_secondary_student: true
+  output: *grant

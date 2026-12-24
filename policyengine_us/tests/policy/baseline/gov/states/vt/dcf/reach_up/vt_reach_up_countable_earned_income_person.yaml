@@ -185,7 +185,28 @@
         state_code: VT
   output:
     # Ordinary disregard: ($1,200 - $350) * 0.75 = $637.50 per earner.
-    # Starting in August, exclude the $1,200 for each student dependent.
+    # Rule 2253(a)(16) already applied in 2023. In both months exclude the $1,200 for each student dependent.
     vt_reach_up_countable_earned_income_person:
-      2024-07: [637.50, 0, 637.50, 637.50, 637.50, 637.50, 637.50]
+      2024-07: [637.50, 0, 637.50, 0, 637.50, 0, 0]
       2024-08: [637.50, 0, 637.50, 0, 637.50, 0, 0]
+
+- name: Ordinary disregard within one cent of the flat amount before and after Act 133.
+  period: 2024
+  absolute_error_margin: 0.00002
+  input:
+    people:
+      below:
+        tanf_gross_earned_income: {2023-12: 249.99, 2024-01: 349.99}
+      at:
+        tanf_gross_earned_income: {2023-12: 250, 2024-01: 350}
+      above:
+        tanf_gross_earned_income: {2023-12: 250.01, 2024-01: 350.01}
+    households:
+      family:
+        members: [below, at, above]
+        state_code: {2023: VT, 2024: VT}
+  output:
+    # max(wages - monthly flat amount, 0) * 0.75 leaves only $0.01 * 0.75.
+    vt_reach_up_countable_earned_income_person:
+      2023-12: [0, 0, 0.0075]
+      2024-01: [0, 0, 0.0075]
