@@ -1,0 +1,29 @@
+- name: Hawaii compares cents without rounding up to the federal ceiling
+  period: 2026
+  input:
+    people:
+      a: {}
+      b: {}
+      c: {}
+      d: {}
+      e: {}
+      f: {}
+    spm_units:
+      a: {members: [a], spm_unit_assets: 999999.97}
+      b: {members: [b], spm_unit_assets: 999999.98}
+      c: {members: [c], spm_unit_assets: 999999.99}
+      d: {members: [d], spm_unit_assets: 1000000}
+      e: {members: [e], spm_unit_assets: 1000000.01}
+      f: {members: [f], spm_unit_assets: -1}
+    households:
+      a: {members: [a], state_code: HI}
+      b: {members: [b], state_code: HI}
+      c: {members: [c], state_code: HI}
+      d: {members: [d], state_code: HI}
+      e: {members: [e], state_code: HI}
+      f: {members: [f], state_code: HI}
+  output:
+    # HAR 17-798.3-9(b)(2) excludes equality. Differences in cents
+    # from $1 million are -3, -2, -1, 0, +1 and -100,000,100.
+    hi_ccap_asset_eligible: {2026-10: [true, true, true, false, false, true]}
+    is_ccdf_asset_eligible: [true, true, true, true, false, true]
