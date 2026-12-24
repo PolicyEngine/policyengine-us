@@ -226,3 +226,23 @@
       2022-06: 694.10
       # July uses the published Group III one-person limit of $730.
       2022-07: 730
+
+- name: Every published Group II gross limit from July 2022.
+  period: 2026-01
+  input:
+    spm_unit_size: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    state_code: [VA, VA, VA, VA, VA, VA, VA, VA, VA, VA, VA]
+    county_str: [PITTSYLVANIA_COUNTY_VA, PITTSYLVANIA_COUNTY_VA, PITTSYLVANIA_COUNTY_VA, PITTSYLVANIA_COUNTY_VA, PITTSYLVANIA_COUNTY_VA, PITTSYLVANIA_COUNTY_VA, PITTSYLVANIA_COUNTY_VA, PITTSYLVANIA_COUNTY_VA, PITTSYLVANIA_COUNTY_VA, PITTSYLVANIA_COUNTY_VA, PITTSYLVANIA_COUNTY_VA]
+  output:
+    # Section 305, Appendix 1 (7/22). Eleven people get the ten-person limit plus $189.
+    va_tanf_need_standard: [524, 767, 966, 1152, 1361, 1522, 1703, 1901, 2068, 2253, 2442]
+
+- name: Every published Group III gross limit from July 2022.
+  period: 2026-01
+  input:
+    spm_unit_size: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    state_code: [VA, VA, VA, VA, VA, VA, VA, VA, VA, VA, VA]
+    county_str: [ARLINGTON_COUNTY_VA, ARLINGTON_COUNTY_VA, ARLINGTON_COUNTY_VA, ARLINGTON_COUNTY_VA, ARLINGTON_COUNTY_VA, ARLINGTON_COUNTY_VA, ARLINGTON_COUNTY_VA, ARLINGTON_COUNTY_VA, ARLINGTON_COUNTY_VA, ARLINGTON_COUNTY_VA, ARLINGTON_COUNTY_VA]
+  output:
+    # Section 305, Appendix 1 (7/22). Eleven people get the ten-person limit plus $189.
+    va_tanf_need_standard: [730, 974, 1175, 1361, 1622, 1773, 1960, 2158, 2326, 2509, 2698]

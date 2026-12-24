@@ -13,17 +13,25 @@ class va_tanf_income_eligibility(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        # Two-step income test per Virginia TANF Manual Section 305.1
-        # Step 1: Gross income <= Need Standard
+        # Two-step income test per Virginia TANF Manual Section 305.1.
+        # Both steps compare whole cents: incomes are paid in cents, and
+        # single precision can move an exact tie either way.
+        # Step 1: gross income may equal the need standard.
         gross_income = spm_unit("va_tanf_gross_income", period)
         need_standard = spm_unit("va_tanf_need_standard", period)
-        # Monthly conversions and income sums can move exact equality by
-        # two float32 increments. Keep the gross boundary inclusive.
-        gross_limit = need_standard + 2 * np.spacing(np.abs(need_standard))
-        step1_pass = gross_income <= gross_limit
+        step1_pass = np.round(gross_income, 2) <= np.round(need_standard, 2)
 
-        # Step 2: Countable income must be below the grant standard.
+        # Step 2: countable income must be below the grant standard.
         countable_income = spm_unit("va_tanf_countable_income", period)
+        # Expected DCSE collections reserve part of the disregard for payment
+        # only. Apply the full eligibility disregard at the second screen.
+        expected_by_dcse = spm_unit("va_tanf_child_support_expected_by_dcse", period)
+        unearned = spm_unit("va_tanf_unearned_income_before_deductions", period)
+        disregard = spm_unit("va_tanf_child_support_disregard", period)
+        payment_unearned = spm_unit("va_tanf_countable_unearned_income", period)
+        countable_income = countable_income + where(
+            expected_by_dcse > 0, max_(unearned - disregard, 0) - payment_unearned, 0
+        )
         # Two-parent (TANF-UP) units are screened at the TANF standard unless
         # the separate TANF-UP standards are in effect.
         p_up = parameters(period).gov.states.va.dss.tanf.payment.up_grant_standard
@@ -32,8 +40,6 @@ class va_tanf_income_eligibility(Variable):
         grant_standard = spm_unit("va_tanf_grant_standard", period)
         up_grant_standard = spm_unit("va_tanf_up_grant_standard", period)
         applicable_grant = where(uses_up_standards, up_grant_standard, grant_standard)
-        # Treat the same roundoff below the grant as equality.
-        net_limit = applicable_grant - 2 * np.spacing(np.abs(applicable_grant))
-        step2_pass = countable_income < net_limit
+        step2_pass = np.round(countable_income, 2) < np.round(applicable_grant, 2)
 
         return step1_pass & step2_pass

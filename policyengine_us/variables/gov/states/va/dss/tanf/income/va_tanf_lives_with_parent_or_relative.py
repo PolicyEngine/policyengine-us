@@ -1,0 +1,30 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
+
+
+class va_tanf_lives_with_parent_or_relative(Variable):
+    value_type = bool
+    entity = Person
+    label = "Lives with a parent or relative for Virginia TANF"
+    definition_period = MONTH
+    defined_for = StateCode.VA
+    reference = (
+        "https://law.lis.virginia.gov/vacode/title63.2/chapter6/section63.2-602/",
+        "https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section10/",
+    )
+    documentation = (
+        "Whether the child lives with a parent or relative. Supply the "
+        "relationship when known. Otherwise, a parent whom parent_1_id or "
+        "parent_2_id names in the household counts, and another adult in the "
+        "SPM unit is a proxy for a parent or relative. The child's own child "
+        "is neither."
+    )
+
+    def formula(person, period, parameters):
+        first, second = co_resident_parent_indices(person, period)
+        lives_with_named_parent = (first >= 0) | (second >= 0)
+        adult = person("is_adult", period.this_year)
+        other_adults = person.spm_unit.sum(adult) - adult
+        return lives_with_named_parent | (other_adults > 0)

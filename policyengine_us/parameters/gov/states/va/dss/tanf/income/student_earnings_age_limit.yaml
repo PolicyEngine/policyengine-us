@@ -1,0 +1,19 @@
+description: Virginia disregards the earnings of qualifying secondary school students below this age in Temporary Assistance for Needy Families.
+values:
+  2004-09-01: 18
+  2019-07-01: 19
+
+metadata:
+  unit: year
+  label: Virginia TANF student earnings disregard age limit
+  reference:
+    - title: 2019 Virginia Acts of Assembly, Chapter 376, amending Va. Code § 63.2-602
+      href: https://legacylis.virginia.gov/cgi-bin/legp604.exe?191+ful+CHAP0376
+    - title: Va. Code § 1-214(A) - July 1 effective date
+      href: https://law.lis.virginia.gov/vacode/title1/chapter2.1/section1-214/
+    - title: 22VAC40-295-50(D) - Income eligibility
+      href: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/
+    - title: Virginia TANF Transmittal 75, Section 305.1 A.1.d
+      href: https://townhall.virginia.gov/L/GetFile.cfm?File=C%3A%2FTownHall%2Fdocroot%2FGuidanceDocs_Proposed%2F765%2FGDoc_DSS_6272_20220906.pdf#page=9
+    - title: 'Virginia TANF Manual Sections 305.1 and 305.3 #page 33,51'
+      href: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=33

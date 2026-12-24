@@ -290,33 +290,63 @@
     va_tanf_eligibility: true
     va_tanf: 0
 
-- name: Arlington a fraction of a cent below the grant stays eligible.
+- name: Arlington wages, self-employment, pension and child care produce net income exactly at the grant.
   period: 2026-01
+  absolute_error_margin: 0.001
   input:
     people:
       parent:
         age: 40
         is_mother: true
-        employment_income_before_lsr: 6_181.44
-        pension_income: 2_929.20
+        employment_income_before_lsr: 3_848.89
+        self_employment_income_before_lsr: 6_298.11
+        pension_income: 1_148.82
       child:
         age: 5
         is_child: true
     spm_units:
       unit:
         members: [parent, child]
+        childcare_expenses: 1_392.02
     households:
       household:
         members: [parent, child]
         state_code: VA
         county_str: ARLINGTON_COUNTY_VA
   output:
-    # ($6,181.44 / 12 - $209) * 0.8 + $2,929.20 / 12 = $488.996.
-    # The $0.004 deficit is positive and below the $10 payment minimum.
-    va_tanf_countable_income: 488.996
+    # Earnings: ($3,848.89 + $6,298.11) / 12 = $845.5833.
+    # ($845.5833 - $209) * 0.8 = $509.2667. Care: $1,392.02 / 12 = $116.0017.
+    # Pension: $1,148.82 / 12 = $95.735.
+    # $509.2667 - $116.0017 + $95.735 = $489, equal to the grant.
+    va_tanf_countable_income: 489
+    va_tanf_grant_standard: 489
+    va_tanf_income_eligibility: false
+
+- name: Arlington twelve-person unit fails one cent above the gross limit.
+  period: 2026-01
+  input:
+    state_code: VA
+    county_str: ARLINGTON_COUNTY_VA
+    spm_unit_size: 12
+    va_tanf_gross_income: 2_887.01
+    va_tanf_countable_income: 987.07
+  output:
+    # $2,509 + 2 * $189 = $2,887. Net income is below the $1,444 grant.
+    va_tanf_need_standard: 2_887
+    va_tanf_income_eligibility: false
+
+- name: Arlington eight-person unit one cent below the grant passes.
+  period: 2026-01
+  input:
+    state_code: VA
+    county_str: ARLINGTON_COUNTY_VA
+    spm_unit_size: 8
+    va_tanf_gross_income: 1_398
+    va_tanf_countable_income: 1_078.99
+  output:
+    # $1,398 <= $2,158 and $1,078.99 < $1,079.
+    va_tanf_grant_standard: 1_079
     va_tanf_income_eligibility: true
-    va_tanf_eligibility: true
-    va_tanf: 0
 
 - name: Arlington equality at the grant fails in the first model year.
   period: 2015-01
