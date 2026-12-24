@@ -32,16 +32,17 @@
 # two highest quarters, rounded down and held between $228 and $767 in a 2026 run ($207
 # and $698 in 2024, $217 and $732 in 2025, $239 and $804 in 2027). One week is the
 # unpaid waiting week, so 10 weeks out of work pay 9 weeks. A week with earnings of 2 x
-# the weekly amount or more pays nothing. In other weeks half of the earnings above a
-# quarter of the weekly amount come off, with the earnings and the quarter in whole
-# dollars. The benefit is held to 8 to 24 x the weekly amount, by base period wages over
-# best quarter wages.
+# the weekly amount or more pays nothing, and some cases enter such weeks to check it.
+# In other weeks half of the earnings above a quarter of the weekly amount come off,
+# with the earnings and the quarter in whole dollars. The benefit is held to 8 to 24 x
+# the weekly amount, by base period wages over best quarter wages.
 #
-# Cases 43 to 52 check the whole payment of a returning claimant, marked both ways and
-# marked only as paid, and Case 53 repeats most of them after an earlier year that paid
-# nothing. The line of each person gives the quarters and then the pay from October on.
-# Weekly earnings are covered pay and part of that pay, except where a case says
-# otherwise.
+# Cases 43 to 52, 54 and 55 check the whole payment of a returning claimant, marked both
+# ways and marked only as paid, and Case 53 repeats most of Cases 43 to 49 after an
+# earlier year that paid nothing. The line of each person gives the quarters and then
+# the pay from October on. Weekly earnings are covered pay and part of that pay, except
+# where a case says otherwise. In these cases everyone who passes the test earned the
+# pay needed before the first week entered.
 
 - name: Case 1, pay exactly 6 x the new weekly benefit amount.
   period: 2026
@@ -2376,7 +2377,7 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 217
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_366
-        unemployment_insurance_wages_since_prior_benefit_year: 3_366
+        unemployment_insurance_wages_since_prior_benefit_year: 6_366
       person2: # (29,578.94, 0, 0, 0), then 3,366
         mt_ui_high_quarter_wages: 29_578.94
         mt_ui_second_high_quarter_wages: 0
@@ -2386,6 +2387,7 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_366
+        unemployment_insurance_wages_since_prior_benefit_year: 6_566
       person3: # (29,573.45, 5.50, 0, 0), then 26,000
         mt_ui_high_quarter_wages: 29_573.45
         mt_ui_second_high_quarter_wages: 5.5
@@ -2422,7 +2424,7 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 217
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_366
-        unemployment_insurance_wages_since_prior_benefit_year: 3_366
+        unemployment_insurance_wages_since_prior_benefit_year: 6_366
       person7: # (29,578.94, 0, 0, 0), then 3,366
         mt_ui_high_quarter_wages: 29_578.94
         mt_ui_second_high_quarter_wages: 0
@@ -2431,6 +2433,7 @@
         weeks_unemployed: 16
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_366
+        unemployment_insurance_wages_since_prior_benefit_year: 6_566
       person8: # (29,573.45, 5.50, 0, 0), then 26,000
         mt_ui_high_quarter_wages: 29_573.45
         mt_ui_second_high_quarter_wages: 5.5
@@ -2474,12 +2477,15 @@
     # the 1.5 test but reach 50% x 59,106.64 = 29,553.32, the first one exactly. 1.9% of
     # 29,553.32 is 561.51, 1.9% of 29,578.94 is 561.99986 and 1.9% of 29,578.95 is
     # 562.00005, so the weekly amount is 561, 561, then 562. They need 6 x 561 = 3,366
-    # or 6 x 562 = 3,372, below 3/13 of the best quarter. The last is a cent short. All
-    # have 8 weeks, because wages are below 1.25 x the best quarter. Earnings up to a
-    # quarter of 561, 140, change nothing. 200 takes off (200 - 140) / 2 = 30. 29 x 561
-    # = 16,269 and 15 x 531 = 7,965 are held to 8 x 561 = 4,488. The third loses (1,123
-    # - 140) / 2 = 491.50 a week, so 19 x 70.50 = 1,339.50. The fourth earns 2 x 562 =
-    # 1,124, too much for a week of unemployment.
+    # or 6 x 562 = 3,372, below 3/13 of the best quarter. The first two had exactly
+    # that. Their weekly earnings are from work that is not covered, so pay from all
+    # work is 3,366 + 30 x 100 = 6,366 and 3,366 + 16 x 200 = 6,566. The next two had
+    # 26,000 - 20 x 1,124 = 3,520 before the first week claimed. The last is a cent
+    # short. All have 8 weeks, because wages are below 1.25 x the best quarter. Earnings
+    # up to a quarter of 561, 140, change nothing. 200 takes off (200 - 140) / 2 = 30.
+    # 29 x 561 = 16,269 and 15 x 531 = 7,965 are held to 8 x 561 = 4,488. The third
+    # loses (1,123 - 140) / 2 = 491.50 a week, so 19 x 70.50 = 1,339.50. The fourth
+    # earns 2 x 562 = 1,124, too much for a week of unemployment.
     mt_ui_meets_base_period_test:
       - true
       - true
@@ -2542,6 +2548,7 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_414
+        unemployment_insurance_wages_since_prior_benefit_year: 3_464
       person2: # (24,000, 6,000, 0, 0), then 3,420
         mt_ui_high_quarter_wages: 24_000
         mt_ui_second_high_quarter_wages: 6_000
@@ -2559,6 +2566,7 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_414
+        unemployment_insurance_wages_since_prior_benefit_year: 4_271.94
       person4: # (2,800, 1,400, 0, 0), then 646.16
         mt_ui_high_quarter_wages: 2_800
         mt_ui_second_high_quarter_wages: 1_400
@@ -2595,6 +2603,7 @@
         weeks_unemployed: 1
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_414
+        unemployment_insurance_wages_since_prior_benefit_year: 3_464
       person8: # (24,000, 6,000, 0, 0), then 3,420
         mt_ui_high_quarter_wages: 24_000
         mt_ui_second_high_quarter_wages: 6_000
@@ -2610,6 +2619,7 @@
         weeks_unemployed: 6
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_414
+        unemployment_insurance_wages_since_prior_benefit_year: 4_271.94
       person10: # (2,800, 1,400, 0, 0), then 646.16
         mt_ui_high_quarter_wages: 2_800
         mt_ui_second_high_quarter_wages: 1_400
@@ -2656,13 +2666,15 @@
     # go from 8 to 10 at 1.25 x 24,000 = 30,000, and from 10 to 12 at 1.5 x the best
     # quarter. The first three qualify by the 50 percent test. 1.9% x 29,999.99 =
     # 569.9998, so the weekly amount is 569, and 1.9% x 30,000 = 570. They need 6 x 569
-    # = 3,414 or 6 x 570 = 3,420. The first has claimed only the waiting week. The
-    # second is paid 11 weeks, 6,270, held to 10 x 570 = 5,700. A quarter of 569 is 142,
-    # so 142.99 changes nothing, and the third gets 5 x 569 = 2,845. The last three get
-    # the 228 minimum and need 3/13 of the best quarter, 646.15, rounded up to 646.16.
-    # 19 x 228 = 4,332 is held to 12 x 228 = 2,736. The fifth is half a cent short of
-    # 1.5 x 2,800.01 = 4,200.015 and fails, whatever the pay since. The sixth has a cent
-    # more and gets 9 x 228 = 2,052.
+    # = 3,414 or 6 x 570 = 3,420. The first and third had exactly 3,414. Their weekly
+    # earnings are from work that is not covered, so pay from all work is 3,414 + 50 =
+    # 3,464 and 3,414 + 6 x 142.99 = 4,271.94. The first has claimed only the waiting
+    # week. The second is paid 11 weeks, 6,270, held to 10 x 570 = 5,700. A quarter of
+    # 569 is 142, so 142.99 changes nothing, and the third gets 5 x 569 = 2,845. The
+    # last three get the 228 minimum and need 3/13 of the best quarter, 646.15, rounded
+    # up to 646.16. 19 x 228 = 4,332 is held to 12 x 228 = 2,736. The fifth is half a
+    # cent short of 1.5 x 2,800.01 = 4,200.015 and fails, whatever the pay since. The
+    # sixth has a cent more and gets 9 x 228 = 2,052.
     mt_ui_meets_base_period_test:
       - true
       - true
@@ -2754,6 +2766,7 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 2_964
+        unemployment_insurance_wages_since_prior_benefit_year: 2_974
       person3: # (12,000, 11,999.99, 0, 0), then 4,550
         mt_ui_high_quarter_wages: 12_000
         mt_ui_second_high_quarter_wages: 11_999.99
@@ -2804,6 +2817,7 @@
         weeks_unemployed: 20
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 2_964
+        unemployment_insurance_wages_since_prior_benefit_year: 2_974
       person9: # (12,000, 11,999.99, 0, 0), then 4,550
         mt_ui_high_quarter_wages: 12_000
         mt_ui_second_high_quarter_wages: 11_999.99
@@ -2856,11 +2870,14 @@
     # 16,000 = 28,000, 14 or 16 at 2 x 12,000 = 24,000, and 16 or 18 at 2.25 x 10,000 =
     # 22,500. The weekly amount is 1.9% x 26,000 = 494, 1.9% x 23,999.99 = 455.9998, so
     # 455, then 456, and 1.9% x 20,000 = 380. Each needs 6 x that amount: 2,964, 2,730,
-    # 2,736 or 2,280. The first loses (900 - 123) / 2 = 388.50 a week, so 29 x 105.50 =
-    # 3,059.50. 19 x 494 = 9,386 is held to 14 x 494 = 6,916. The third earns 2 x 455 =
-    # 910, too much for a week of unemployment. The fourth has claimed no week yet. 17 x
-    # 380 = 6,460 is held to 16 x 380 = 6,080. A quarter of 380 is 95, so 95.99 changes
-    # nothing, and the last gets 14 x 380 = 5,320.
+    # 2,736 or 2,280. The first had 30,000 - 30 x 900.50 = 2,985 before the first week
+    # claimed, and the third 4,550 - 2 x 910 = 2,730. The second had exactly 2,964. Its
+    # weekly earnings are from work that is not covered, so pay from all work is 2,964 +
+    # 20 x 0.50 = 2,974. The first loses (900 - 123) / 2 = 388.50 a week, so 29 x 105.50
+    # = 3,059.50. 19 x 494 = 9,386 is held to 14 x 494 = 6,916. The third earns 2 x 455
+    # = 910, too much for a week of unemployment. The fourth has claimed no week yet. 17
+    # x 380 = 6,460 is held to 16 x 380 = 6,080. A quarter of 380 is 95, so 95.99
+    # changes nothing, and the last gets 14 x 380 = 5,320.
     mt_ui_meets_base_period_test:
       - true
       - true
@@ -3667,6 +3684,7 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 4_188
+        unemployment_insurance_wages_since_prior_benefit_year: 5_688
       person2: # (1,700, 1,700, 365.53, 0), then 26.78
         mt_ui_high_quarter_wages: 1_700
         mt_ui_second_high_quarter_wages: 1_700
@@ -3716,6 +3734,7 @@
         weeks_unemployed: 5
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 4_188
+        unemployment_insurance_wages_since_prior_benefit_year: 5_688
       person8: # (1,700, 1,700, 365.53, 0), then 26.78
         mt_ui_high_quarter_wages: 1_700
         mt_ui_second_high_quarter_wages: 1_700
@@ -3770,15 +3789,17 @@
         state_code: MT
   output:
     # Six claimants marked both ways, then the same six marked only as paid, with the
-    # dates in Case 34. The first has the 698 maximum and needs 6 x 698 = 4,188. 300 a
-    # week takes off (300 - 174) / 2 = 63, and 4 x 635 = 2,540. The rest get the 207
-    # minimum and need 3/13 x 1,700 = 392.31. The second has that pay and 3,765.53 in
-    # base period wages, just over 7% x 53,793.28 = 3,765.5296, and gets 4 x 207 = 828.
-    # The third is a cent short of the pay, and the fourth a cent short of the wages.
-    # The last two lost their jobs on Friday, December 30, 2022, were paid from the week
-    # of January 8, 2023, and claimed again for the week of Sunday, January 7, 2024, so
-    # all 52 weeks fall in 2024. 51 x 207 = 10,557 is held to 16 x 207 = 3,312. The last
-    # loses (410 - 51) / 2 = 179.50 a week, and 51 x 27.50 = 1,402.50.
+    # dates in Case 34. The first has the 698 maximum and needs 6 x 698 = 4,188. It had
+    # exactly that, and earns 300 a week from work that is not covered, so pay from all
+    # work is 4,188 + 5 x 300 = 5,688. 300 a week takes off (300 - 174) / 2 = 63, and 4
+    # x 635 = 2,540. The rest get the 207 minimum and need 3/13 x 1,700 = 392.31. The
+    # second has that pay and 3,765.53 in base period wages, just over 7% x 53,793.28 =
+    # 3,765.5296, and gets 4 x 207 = 828. The third is a cent short of the pay, and the
+    # fourth a cent short of the wages. The last two lost their jobs on Friday, December
+    # 30, 2022, were paid from the week of January 8, 2023, and claimed again for the
+    # week of Sunday, January 7, 2024, so all 52 weeks begin in 2024. 51 x 207 = 10,557
+    # is held to 16 x 207 = 3,312. The last loses (410 - 51) / 2 = 179.50 a week, and 51
+    # x 27.50 = 1,402.50.
     mt_ui_meets_base_period_test:
       - true
       - true
@@ -3861,6 +3882,7 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 4_392
+        unemployment_insurance_wages_since_prior_benefit_year: 5_892
       person2: # (1,800, 1,800, 347.54, 0), then 352.46
         mt_ui_high_quarter_wages: 1_800
         mt_ui_second_high_quarter_wages: 1_800
@@ -3886,6 +3908,7 @@
         weeks_unemployed: 5
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 4_392
+        unemployment_insurance_wages_since_prior_benefit_year: 5_892
       person5: # (1,800, 1,800, 347.54, 0), then 352.46
         mt_ui_high_quarter_wages: 1_800
         mt_ui_second_high_quarter_wages: 1_800
@@ -3907,11 +3930,13 @@
         state_code: MT
   output:
     # Three claimants marked both ways, then the same three marked only as paid, with
-    # the dates in Case 27. The first has the 732 maximum and needs 6 x 732 = 4,392. 300
-    # a week takes off (300 - 183) / 2 = 58.50, and 4 x 673.50 = 2,694. The second has
-    # 3,947.54, just over 7% x 56,393.42 = 3,947.5394, and the 217 minimum, and needs
-    # 3/13 x 1,800 = 415.39. 56 a week takes off (56 - 54) / 2 = 1, and 4 x 216 = 864.
-    # The third has a cent less in base period wages and fails.
+    # the dates in Case 27. The first has the 732 maximum and needs 6 x 732 = 4,392. It
+    # had exactly that, and earns 300 a week from work that is not covered, so pay from
+    # all work is 4,392 + 5 x 300 = 5,892. 300 a week takes off (300 - 183) / 2 = 58.50,
+    # and 4 x 673.50 = 2,694. The second has 3,947.54, just over 7% x 56,393.42 =
+    # 3,947.5394, and the 217 minimum, and needs 3/13 x 1,800 = 415.39. 56 a week takes
+    # off (56 - 54) / 2 = 1, and 4 x 216 = 864. The third has a cent less in base period
+    # wages and fails.
     mt_ui_meets_base_period_test: [true, true, false, true, true, false]
     mt_ui_meets_requalifying_test: [true, true, false, true, true, false]
     mt_ui_monetarily_eligible: [true, true, false, true, true, false]
@@ -3934,6 +3959,7 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 4_824
+        unemployment_insurance_wages_since_prior_benefit_year: 6_324
       person2: # (22,000, 22,000, 0, 0), then 4,823.99
         mt_ui_high_quarter_wages: 22_000
         mt_ui_second_high_quarter_wages: 22_000
@@ -3966,6 +3992,7 @@
         weeks_unemployed: 5
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 4_824
+        unemployment_insurance_wages_since_prior_benefit_year: 6_324
       person6: # (22,000, 22,000, 0, 0), then 4,823.99
         mt_ui_high_quarter_wages: 22_000
         mt_ui_second_high_quarter_wages: 22_000
@@ -4002,10 +4029,12 @@
   output:
     # Four claimants marked both ways, then the same four marked only as paid, with the
     # dates in Case 29. The first two have the 804 maximum and need 6 x 804 = 4,824. The
-    # second is a cent short. 300 a week takes off (300 - 201) / 2 = 49.50, and 4 x
-    # 754.50 = 3,018. The third has 4,339.10, just over 7% x 61,987.12 = 4,339.0984, and
-    # the 239 minimum. It needs 3/13 x 1,960 = 452.31 and gets 4 x 239 = 956. The fourth
-    # has a cent less in base period wages and fails.
+    # first had exactly that, and earns 300 a week from work that is not covered, so pay
+    # from all work is 4,824 + 5 x 300 = 6,324. The second is a cent short. 300 a week
+    # takes off (300 - 201) / 2 = 49.50, and 4 x 754.50 = 3,018. The third has 4,339.10,
+    # just over 7% x 61,987.12 = 4,339.0984, and the 239 minimum. It needs 3/13 x 1,960
+    # = 452.31 and gets 4 x 239 = 956. The fourth has a cent less in base period wages
+    # and fails.
     mt_ui_meets_base_period_test: [true, true, true, false, true, true, true, false]
     mt_ui_meets_requalifying_test: [true, false, true, false, true, false, true, false]
     mt_ui_monetarily_eligible: [true, false, true, false, true, false, true, false]
@@ -4028,7 +4057,7 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_prior_weekly_benefit_amount: 217
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_366
-        unemployment_insurance_wages_since_prior_benefit_year: 3_366
+        unemployment_insurance_wages_since_prior_benefit_year: 6_366
       person2: # Case 43
         mt_ui_high_quarter_wages: 29_578.94
         mt_ui_second_high_quarter_wages: 0
@@ -4037,6 +4066,7 @@
         weeks_unemployed: 16
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_366
+        unemployment_insurance_wages_since_prior_benefit_year: 6_566
       person3: # Case 43
         mt_ui_high_quarter_wages: 29_573.45
         mt_ui_second_high_quarter_wages: 5.5
@@ -4061,6 +4091,7 @@
         weeks_unemployed: 1
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_414
+        unemployment_insurance_wages_since_prior_benefit_year: 3_464
       person6: # Case 44
         mt_ui_high_quarter_wages: 24_000
         mt_ui_second_high_quarter_wages: 6_000
@@ -4076,6 +4107,7 @@
         weeks_unemployed: 6
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 3_414
+        unemployment_insurance_wages_since_prior_benefit_year: 4_271.94
       person8: # Case 44
         mt_ui_high_quarter_wages: 2_800
         mt_ui_second_high_quarter_wages: 1_400
@@ -4117,6 +4149,7 @@
         weeks_unemployed: 20
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 2_964
+        unemployment_insurance_wages_since_prior_benefit_year: 2_974
       person13: # Case 45
         mt_ui_high_quarter_wages: 12_000
         mt_ui_second_high_quarter_wages: 11_999.99
@@ -4641,3 +4674,432 @@
       - 2_052
       - 0
       - 0
+
+- name: Case 54, a floor with half a cent, 3/13 to the cent, and two equal amounts.
+  period: 2026
+  input:
+    people:
+      person1: # (2,800.03, 1,400.01, 0, 0), then 700
+        mt_ui_high_quarter_wages: 2_800.03
+        mt_ui_second_high_quarter_wages: 1_400.01
+        mt_ui_base_period_wages: 4_200.04
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 700
+      person2: # (2,000.18, 2,000.18, 199.64, 0), then 261.94
+        mt_ui_high_quarter_wages: 2_000.18
+        mt_ui_second_high_quarter_wages: 2_000.18
+        mt_ui_base_period_wages: 4_200
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 461.58
+      person3: # (2,000.18, 2,000.18, 199.64, 0), then 261.93
+        mt_ui_high_quarter_wages: 2_000.18
+        mt_ui_second_high_quarter_wages: 2_000.18
+        mt_ui_base_period_wages: 4_200
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 461.57
+      person4: # (5,928, 3,000, 0, 0), then 1,368
+        mt_ui_high_quarter_wages: 5_928
+        mt_ui_second_high_quarter_wages: 3_000
+        mt_ui_base_period_wages: 8_928
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_368
+      person5: # (5,928, 3,000, 0, 0), then 1,367.99
+        mt_ui_high_quarter_wages: 5_928
+        mt_ui_second_high_quarter_wages: 3_000
+        mt_ui_base_period_wages: 8_928
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_367.99
+      person6: # (2,800.03, 1,400.01, 0, 0), then 700
+        mt_ui_high_quarter_wages: 2_800.03
+        mt_ui_second_high_quarter_wages: 1_400.01
+        mt_ui_base_period_wages: 4_200.04
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 700
+      person7: # (2,000.18, 2,000.18, 199.64, 0), then 261.94
+        mt_ui_high_quarter_wages: 2_000.18
+        mt_ui_second_high_quarter_wages: 2_000.18
+        mt_ui_base_period_wages: 4_200
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 461.58
+      person8: # (2,000.18, 2,000.18, 199.64, 0), then 261.93
+        mt_ui_high_quarter_wages: 2_000.18
+        mt_ui_second_high_quarter_wages: 2_000.18
+        mt_ui_base_period_wages: 4_200
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 461.57
+      person9: # (5,928, 3,000, 0, 0), then 1,368
+        mt_ui_high_quarter_wages: 5_928
+        mt_ui_second_high_quarter_wages: 3_000
+        mt_ui_base_period_wages: 8_928
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_368
+      person10: # (5,928, 3,000, 0, 0), then 1,367.99
+        mt_ui_high_quarter_wages: 5_928
+        mt_ui_second_high_quarter_wages: 3_000
+        mt_ui_base_period_wages: 8_928
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_367.99
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+        state_code: MT
+  output:
+    # Five claimants marked both ways, then the same five marked only as paid. The first
+    # has 4,200.04 in base period wages, half a cent below 1.5 x 2,800.03 = 4,200.045,
+    # and far below 29,553.32, so it fails whatever the pay since. Rounding the
+    # 4,200.045 to the even cent, 4,200.04, would pass it. With no weekly amount the new
+    # test reads false too. It has 10 weeks, because it is below 1.5 x the best quarter.
+    # The others get the 228 minimum, since 1.9% x 4,000.36 = 76.01 and 1.9% x 8,928 =
+    # 169.63, and 6 x 228 = 1,368. The second and third have 4,200 in base period wages,
+    # 2.0998 x the best quarter, which gives 16 weeks. 3/13 x 2,000.18 is exactly
+    # 461.58. The second was paid 199.64 + 261.94 = 461.58, and the third a cent less.
+    # For the last two 3/13 x 5,928 is 1,368 too, so both amounts are the same. The
+    # fourth was paid 1,368, and the last a cent less. 8,928 is 1.506 x 5,928, which
+    # gives 12 weeks. Those who pass get 9 x 228 = 2,052.
+    mt_ui_meets_base_period_test:
+      - false
+      - true
+      - true
+      - true
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+    mt_ui_meets_requalifying_test:
+      - false
+      - true
+      - false
+      - true
+      - false
+      - false
+      - true
+      - false
+      - true
+      - false
+    mt_ui_monetarily_eligible:
+      - false
+      - true
+      - false
+      - true
+      - false
+      - false
+      - true
+      - false
+      - true
+      - false
+    mt_ui_weekly_benefit_amount: [0, 228, 228, 228, 228, 0, 228, 228, 228, 228]
+    mt_ui_max_weeks: [10, 16, 16, 12, 12, 10, 16, 16, 12, 12]
+    mt_ui_weekly_payable: [0, 228, 0, 228, 0, 0, 228, 0, 228, 0]
+    mt_ui_maximum_benefit_amount: [0, 3_648, 0, 2_736, 0, 0, 3_648, 0, 2_736, 0]
+    mt_ui: [0, 2_052, 0, 2_052, 0, 0, 2_052, 0, 2_052, 0]
+
+- name: Case 55, amounts with cents that meet a line exactly or miss it by a cent.
+  period: 2026
+  input:
+    people:
+      person1: # (19,079.87, 9,539.93, 0, 0), then 5,000
+        mt_ui_high_quarter_wages: 19_079.87
+        mt_ui_second_high_quarter_wages: 9_539.93
+        mt_ui_base_period_wages: 28_619.8
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+      person2: # (20,200, 20,200, 18,180, 18,180), then 0
+        mt_ui_high_quarter_wages: 20_200
+        mt_ui_second_high_quarter_wages: 20_200
+        mt_ui_base_period_wages: 76_760
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 36_360
+      person3: # (4,974.80, 2,487.40, 0, 0), then 1,148.03
+        mt_ui_high_quarter_wages: 4_974.8
+        mt_ui_second_high_quarter_wages: 2_487.4
+        mt_ui_base_period_wages: 7_462.2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_148.03
+      person4: # (4,890.60, 2,445.30, 0, 0), then 1,128.60
+        mt_ui_high_quarter_wages: 4_890.6
+        mt_ui_second_high_quarter_wages: 2_445.3
+        mt_ui_base_period_wages: 7_335.9
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_128.6
+      person5: # (4,340.70, 2,170.35, 0, 0), then 1,001.70
+        mt_ui_high_quarter_wages: 4_340.7
+        mt_ui_second_high_quarter_wages: 2_170.35
+        mt_ui_base_period_wages: 6_511.05
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 228
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_001.7
+      person6: # (12,095.30, 3,904.70, 2,142.95, 0), then 0
+        mt_ui_high_quarter_wages: 12_095.3
+        mt_ui_second_high_quarter_wages: 3_904.7
+        mt_ui_base_period_wages: 18_142.95
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_142.95
+      person7: # (8,000, 4,000, 0, 0), then 8,000
+        mt_ui_high_quarter_wages: 8_000
+        mt_ui_second_high_quarter_wages: 4_000
+        mt_ui_base_period_wages: 12_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person8: # (19,995.62, 18,267.54, 0, 0), then 5,000
+        mt_ui_high_quarter_wages: 19_995.62
+        mt_ui_second_high_quarter_wages: 18_267.54
+        mt_ui_base_period_wages: 38_263.16
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+      person9: # (19,079.87, 9,539.93, 0, 0), then 5,000
+        mt_ui_high_quarter_wages: 19_079.87
+        mt_ui_second_high_quarter_wages: 9_539.93
+        mt_ui_base_period_wages: 28_619.8
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+      person10: # (20,200, 20,200, 18,180, 18,180), then 0
+        mt_ui_high_quarter_wages: 20_200
+        mt_ui_second_high_quarter_wages: 20_200
+        mt_ui_base_period_wages: 76_760
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 36_360
+      person11: # (4,974.80, 2,487.40, 0, 0), then 1,148.03
+        mt_ui_high_quarter_wages: 4_974.8
+        mt_ui_second_high_quarter_wages: 2_487.4
+        mt_ui_base_period_wages: 7_462.2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_148.03
+      person12: # (4,890.60, 2,445.30, 0, 0), then 1,128.60
+        mt_ui_high_quarter_wages: 4_890.6
+        mt_ui_second_high_quarter_wages: 2_445.3
+        mt_ui_base_period_wages: 7_335.9
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_128.6
+      person13: # (4,340.70, 2,170.35, 0, 0), then 1,001.70
+        mt_ui_high_quarter_wages: 4_340.7
+        mt_ui_second_high_quarter_wages: 2_170.35
+        mt_ui_base_period_wages: 6_511.05
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 228
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_001.7
+      person14: # (12,095.30, 3,904.70, 2,142.95, 0), then 0
+        mt_ui_high_quarter_wages: 12_095.3
+        mt_ui_second_high_quarter_wages: 3_904.7
+        mt_ui_base_period_wages: 18_142.95
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_142.95
+      person15: # (8,000, 4,000, 0, 0), then 8,000
+        mt_ui_high_quarter_wages: 8_000
+        mt_ui_second_high_quarter_wages: 4_000
+        mt_ui_base_period_wages: 12_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person16: # (19,995.62, 18,267.54, 0, 0), then 5,000
+        mt_ui_high_quarter_wages: 19_995.62
+        mt_ui_second_high_quarter_wages: 18_267.54
+        mt_ui_base_period_wages: 38_263.16
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+        state_code: MT
+  output:
+    # Eight claimants marked both ways, then the same eight marked only as paid. The
+    # first has 28,619.80, half a cent below 1.5 x 19,079.87 = 28,619.805, and below
+    # 29,553.32, so it fails like the first in Case 54, with 10 weeks. For the second,
+    # 1% x 76,760 and 1.9% x 40,400 are both 767.60, which rounds down to 767, the
+    # maximum. Its pay in April to September 2025, 36,360, is above 6 x 767 = 4,602.
+    # 76,760 is 3.8 x the best quarter, which gives 24 weeks. The next three have
+    # exactly 1.5 x the best quarter, 12 weeks and the 228 minimum. 3/13 x 4,974.80 =
+    # 1,148.0308, so 1,148.03 falls short. 3/13 x 4,890.60 = 1,128.60 and 3/13 x
+    # 4,340.70 = 1,001.70, exactly what the fourth and fifth were paid. The fifth's
+    # earlier weekly amount was 228 too. The sixth has exactly 1.5 x 12,095.30 =
+    # 18,142.95. 1.9% x 16,000 = 304, and 2,142.95 is above 6 x 304 = 1,824. For the
+    # seventh, 1.9% x 12,000 is exactly 228, the minimum. It needs 6 x 228 = 1,368 and
+    # was paid as much as in its best quarter. For the last, 1.9% x 38,263.16 =
+    # 727.00004, so 727, and a cent less in either quarter would give 726. It needs 6 x
+    # 727 = 4,362. 38,263.16 is 1.91 x the best quarter, which gives 14 weeks. 9 weeks
+    # pay 9 x 767 = 6,903, 9 x 228 = 2,052, 9 x 304 = 2,736 or 9 x 727 = 6,543.
+    mt_ui_meets_base_period_test:
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    mt_ui_meets_requalifying_test:
+      - false
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+    mt_ui_monetarily_eligible:
+      - false
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+    mt_ui_weekly_benefit_amount:
+      - 0
+      - 767
+      - 228
+      - 228
+      - 228
+      - 304
+      - 228
+      - 727
+      - 0
+      - 767
+      - 228
+      - 228
+      - 228
+      - 304
+      - 228
+      - 727
+    mt_ui_max_weeks: [10, 24, 12, 12, 12, 12, 12, 14, 10, 24, 12, 12, 12, 12, 12, 14]
+    mt_ui_weekly_payable:
+      - 0
+      - 767
+      - 0
+      - 228
+      - 228
+      - 304
+      - 228
+      - 727
+      - 0
+      - 767
+      - 0
+      - 228
+      - 228
+      - 304
+      - 228
+      - 727
+    mt_ui_maximum_benefit_amount:
+      - 0
+      - 18_408
+      - 0
+      - 2_736
+      - 2_736
+      - 3_648
+      - 2_736
+      - 10_178
+      - 0
+      - 18_408
+      - 0
+      - 2_736
+      - 2_736
+      - 3_648
+      - 2_736
+      - 10_178
+    mt_ui:
+      - 0
+      - 6_903
+      - 0
+      - 2_052
+      - 2_052
+      - 2_736
+      - 2_052
+      - 6_543
+      - 0
+      - 6_903
+      - 0
+      - 2_052
+      - 2_052
+      - 2_736
+      - 2_052
+      - 6_543
