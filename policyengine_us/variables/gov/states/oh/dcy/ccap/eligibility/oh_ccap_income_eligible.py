@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.oh.dcy.ccap.eligibility.oh_ccap_fpg import (
+    monthly_fpg_ceiling,
+)
 
 
 class oh_ccap_income_eligible(Variable):
@@ -48,6 +51,5 @@ class oh_ccap_income_eligible(Variable):
         )
         enrolled = spm_unit("oh_ccap_enrolled", period)
         rate = where(enrolled, p.ongoing_eligibility, initial_rate)
-        # Round the monthly standard to cents before rounding up to a whole dollar.
-        income_limit = np.ceil(np.round(fpg * rate, 2))
+        income_limit = monthly_fpg_ceiling(fpg, rate)
         return countable_income <= income_limit

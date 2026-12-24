@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.oh.dcy.ccap.eligibility.oh_ccap_fpg import (
+    monthly_fpg_ceiling,
+)
 
 
 class oh_ccap_copay(Variable):
@@ -27,37 +30,17 @@ class oh_ccap_copay(Variable):
         # oh_ccap_countable_income; this floor defensively covers any other
         # negative income so it cannot produce a negative copayment.
         monthly_income = max_(countable_income, 0)
-        # (B)(1)-(2): annualize income and divide by the annual FPG to get the
-        # family's percentage of the federal poverty level.
-        fpg_annual = fpg_monthly * MONTHS_IN_YEAR
-        annual_income = monthly_income * MONTHS_IN_YEAR
-        fpl_ratio = where(fpg_annual > 0, annual_income / fpg_annual, 0)
-        # (B)(3): round the FPL ratio up to the next five per cent. The
-        # increment's spacing must stay in lockstep with the threshold spacing
-        # in copay/multiplier.yaml (1.05, 1.10, ...). Those thresholds are
-        # shifted down by 1e-4 so that a ratio rounded exactly onto a 5% band
-        # (which float32 stores as e.g. 1.0499999) still lands in that band
-        # rather than the prior one.
-        ratio_in_increments = np.round(fpl_ratio / p.rounding_increment, 4)
-        rounded_ratio = np.ceil(ratio_in_increments) * p.rounding_increment
-        # PL 21's desk aid makes each band inclusive of its rounded-up dollar
-        # endpoint (a family at exactly a band's published maximum stays in
-        # that band), so step down one band when income also fits the
-        # previous band's ceiled dollar maximum.
-        previous_ratio = max_(rounded_ratio - p.rounding_increment, 0)
-        # Round the monthly income limits to cents before taking the ceiling.
-        previous_band_max = np.ceil(
-            np.round(previous_ratio * fpg_annual / MONTHS_IN_YEAR, 2)
+        # (B)(1)-(4): annualizing both amounts leaves the ratio unchanged.
+        # Compare income directly to the lower band's inclusive dollar
+        # endpoint so even a cent above it moves to the next band.
+        increment = p.rounding_increment
+        ratio = monthly_income.astype(np.float64) / where(
+            fpg_monthly > 0, fpg_monthly, 1
         )
-        rounded_ratio = where(
-            monthly_income <= previous_band_max, previous_ratio, rounded_ratio
-        )
-        # (B)(4): the band's maximum monthly income is the rounded percentage
-        # times the annual FPG, divided by twelve, rounded up to the nearest
-        # dollar.
-        band_max_monthly_income = np.ceil(
-            np.round(rounded_ratio * fpg_annual / MONTHS_IN_YEAR, 2)
-        )
+        lower_band = np.floor(ratio / increment)
+        lower_max = monthly_fpg_ceiling(fpg_monthly, lower_band * increment)
+        rounded_ratio = (lower_band + (monthly_income > lower_max)) * increment
+        band_max_monthly_income = monthly_fpg_ceiling(fpg_monthly, rounded_ratio)
         # (B)(5): multiply the band-maximum monthly income by the copay
         # multiplier, round to the nearest dollar, annualize, and divide by
         # the number of weeks in the state fiscal year for the weekly copay.
@@ -70,9 +53,7 @@ class oh_ccap_copay(Variable):
         # (A)(3)(a): families at or below 100% FPG have a zero copayment;
         # per the PL 21 desk aid the 100% standard is the ceiled dollar
         # amount.
-        waiver_income_limit = np.ceil(
-            np.round(p.fpl_waiver_threshold * fpg_annual / MONTHS_IN_YEAR, 2)
-        )
+        waiver_income_limit = monthly_fpg_ceiling(fpg_monthly, p.fpl_waiver_threshold)
         weekly_copay = where(monthly_income <= waiver_income_limit, 0, weekly_copay)
         # The model assumes one family care arrangement and retains the
         # pre-distribution family copay.

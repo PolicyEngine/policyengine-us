@@ -263,3 +263,25 @@
           max: 83_592  # 6,966/month
   output:
     oh_ccap_income_eligible: [true, false]
+
+- name: Supplied monthly guideline of 2917.00153 retains fractional cents before ceiling.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      household: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent]
+        oh_ccap_fpg: 2917.00153
+        oh_ccap_enrolled: true
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-10
+          min: 8751.99
+          max: 8752.01
+          count: 3
+  output:
+    # Synthetic uprating to isolate the ceiling. 2,917.00153 * 3 = 8,751.00459, ceiled to 8,752.
+    oh_ccap_income_eligible: [true, true, false]

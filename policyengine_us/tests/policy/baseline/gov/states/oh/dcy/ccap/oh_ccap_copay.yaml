@@ -486,3 +486,154 @@
     # ceil((15,650 + 17 * 5,500) * 1.15 / 12) = 10,461.
     # 10,461 * .077 = 805.497, below the half-dollar tie.
     oh_ccap_copay: 805
+
+- name: September uses the prior October waiver standard.
+  period: 2026-09
+  input:
+    state_code: {2026: OH}
+    spm_unit_size: {2026: 7}
+    oh_ccap_countable_income: 4_170
+  output:
+    # PL 21. ceil(48,650 * 1.05 / 12) = 4,257. 4,257 * .07 = 297.99.
+    oh_ccap_copay: 298
+
+- name: October waiver and 120 percent cap include the endpoint in separate households.
+  period: 2026-10
+  input:
+    people:
+      a: {age: 35}
+      b: {age: 35}
+    households:
+      first: {members: [a], state_code: {2026: OH}}
+      second: {members: [b], state_code: {2026: OH}}
+    spm_units:
+      first:
+        members: [a]
+        spm_unit_size: {2026: 7}
+        oh_ccap_countable_income: {2026-10: 4_170}
+      second:
+        members: [b]
+        spm_unit_size: {2026: 8}
+        oh_ccap_countable_income: {2026-10: 5_572}
+  output:
+    # PL 45. 50,040 / 12 = 4,170. 55,720 * 1.20 / 12 = 5,572.
+    # 5,572 * .0805 = 448.546.
+    oh_ccap_copay: [0, 449]
+
+- name: Allocated annual self-employment income can cross a band by a cent.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2026: OH}
+    spm_unit_size: {2026: 8}
+    self_employment_income: {2026: 66_864.12}
+  output:
+    # Section M(2)(b). 66,864.12 / 12 exceeds 5,572.
+    # ceil(55,720 * 1.25 / 12) * .084 = 5,805 * .084 = 487.62.
+    oh_ccap_countable_income: 5_572.01
+    oh_ccap_copay: 488
+
+- name: Supplied income around the October size 7 band endpoint.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      household: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent]
+        spm_unit_size: {2026: 7}
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-10
+          min: 4169.99
+          max: 4170.01
+          count: 3
+  output:
+    # PL 45. 50,040 / 12 = 4,170. ceil(4,170 * 1.05) * .07 = 306.53.
+    oh_ccap_copay: [0, 0, 307]
+
+- name: Supplied income around the October size 8 band endpoint.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      household: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent]
+        spm_unit_size: {2026: 8}
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-10
+          min: 5571.99
+          max: 5572.01
+          count: 3
+  output:
+    # PL 45. 5,572 * .0805 = 448.546. 5,805 * .084 = 487.62.
+    oh_ccap_copay: [449, 449, 488]
+
+- name: Supplied monthly guideline of 8751.00459 retains fractional cents before ceiling.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      household: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent]
+        oh_ccap_fpg: 8751.00459
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-10
+          min: 8751.99
+          max: 8752.01
+          count: 3
+  output:
+    # Synthetic uprating to isolate the ceiling. ceil(8,751.00459 * 1.05) = 9,189. 9,189 * .07 = 643.23.
+    oh_ccap_copay: [0, 0, 643]
+
+- name: Supplied monthly guideline of 7292.503825 retains fractional cents before ceiling.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      household: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent]
+        oh_ccap_fpg: 7292.503825
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-10
+          min: 8751.99
+          max: 8752.01
+          count: 3
+  output:
+    # Synthetic uprating to isolate the ceiling. 7,292.503825 * 1.20 = 8,751.00459. 8,752 * .0805 = 704.536.
+    # ceil(7,292.503825 * 1.25) * .084 = 9,116 * .084 = 765.744.
+    oh_ccap_copay: [705, 705, 766]
+
+- name: September 2025 uses the 2024 guideline before PL 21.
+  period: 2025-09
+  input:
+    state_code: {2025: OH}
+    spm_unit_size: {2025: 2}
+    oh_ccap_countable_income: 1_763
+  output:
+    # ceil((15,060 + 5,380) * 1.05 / 12) = 1,789. 1,789 * .07 = 125.23.
+    oh_ccap_copay: 125
+
+- name: October 2025 applies the PL 21 waiver.
+  period: 2025-10
+  input:
+    state_code: {2025: OH}
+    spm_unit_size: {2025: 2}
+    oh_ccap_countable_income: 1_763
+  output:
+    # ceil((15,650 + 5,500) / 12) = 1,763.
+    oh_ccap_copay: 0
