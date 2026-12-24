@@ -51,7 +51,15 @@ def medicaid_income_eligible(
     https://dssmanuals.mo.gov/family-mo-healthnet-magi/1810-000-00/1810-020-00/1810-020-10/
     https://dssmanuals.mo.gov/family-mo-healthnet-magi/1805-000-00/1805-030-00/1805-030-20/1805-030-20-20/1805-030-20-20-05/
 
-    This function applies that round-up convention uniformly. It is a modeling
+    Ohio instead publishes the limit and the five-point disregard as two
+    whole-dollar amounts, each rounded up. Where
+    ``gov.hhs.medicaid.income.rounds_disregard_separately`` is true, this
+    function rounds the two parts up separately and adds them. For example,
+    Ohio's 156% limit for a household of 2 in 2026 is $2,814 plus $91, or
+    $2,905, while one round-up of 161% gives $2,904:
+    https://dam.assets.ohio.gov/image/upload/benefits.ohio.gov/2026_Medicaid_Standards_Help_Sheet_09012026.pdf#page=1
+
+    Every other state gets the single round-up. That is a modeling
     approximation, not an assertion that every state rounds identically:
     against a state that publishes an exact or annual standard (for example,
     California's DHCS program income eligibility comparison chart,
@@ -114,9 +122,22 @@ def medicaid_income_eligible(
                     person("is_pregnant_for_medicaid_nfc", period), magi_disregard, 0
                 )
             monthly_limit = where(uses_florida_schedule, florida_limit, monthly_limit)
-    # Stabilize the calculated limit at cent precision before ceiling it, so
+    # income_limit includes the MAGI disregard. Hold the disregard apart where the
+    # state rounds it separately, so each part gets its own ceiling.
+    p = parameters(period).gov.hhs.medicaid
+    rounds_separately = p.income.rounds_disregard_separately[
+        person.household("state_code_str", period)
+    ]
+    separate_disregard = where(
+        rounds_separately,
+        annual_fpg * p.eligibility.categories.parent.fpl_disregard / MONTHS_IN_YEAR,
+        0,
+    )
+    # Stabilize each calculated amount at cent precision before ceiling it, so
     # floating-point noise cannot turn an exact whole dollar into an extra dollar.
-    monthly_limit = np.ceil(np.round(monthly_limit, 2))
+    monthly_limit = np.ceil(np.round(monthly_limit - separate_disregard, 2)) + np.ceil(
+        np.round(separate_disregard, 2)
+    )
     effective_limit = monthly_limit * MONTHS_IN_YEAR / annual_fpg
     # Use the same inclusive comparison for every state. Matching the stored
     # ratio's precision admits the exact limit without an isclose tolerance

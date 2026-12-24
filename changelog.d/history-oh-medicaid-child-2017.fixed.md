@@ -1,1 +1,1 @@
-Ohio children with employer, Marketplace or other direct-purchase health coverage now qualify for Medicaid on income only up to 161% of the poverty guideline; the 211% limit covers uninsured children.
+Ohio children with employer, Marketplace or other direct-purchase health coverage now qualify for Medicaid on income only up to 161% of the poverty guideline; the 211% limit covers uninsured children. Ohio's 2026 Medicaid limits now round the monthly limit and the 5% disregard up separately, as the state publishes them.
