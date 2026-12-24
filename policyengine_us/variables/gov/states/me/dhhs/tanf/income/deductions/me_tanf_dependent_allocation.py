@@ -59,13 +59,10 @@ class me_tanf_dependent_allocation(Variable):
         )
 
         # Only the adults' own income can be allocated. Child support is the
-        # child's income (Section D(7)). A loss does not reduce earnings, as
-        # in me_tanf_countable_unearned_income.
+        # child's income (Section D(7)). These are the same amounts that
+        # me_tanf_countable_income adds up, so nothing comes off twice.
         earned = payer * person("me_tanf_earned_income_after_disregard_person", period)
-        unearned = payer * (
-            person("me_tanf_gross_unearned_income", period)
-            - person("child_support_received", period)
-        )
+        unearned = payer * person("me_tanf_unearned_income_person", period)
 
         # The child care deduction is one amount for the household, and the
         # model doesn't know who pays for the care. Split it in proportion to
@@ -81,8 +78,8 @@ class me_tanf_dependent_allocation(Variable):
             out=np.zeros_like(group_earned),
             where=total_earned > 0,
         )
-        income = max_(group_earned - child_care * earnings_share, 0) + max_(
-            group_sum(unearned), 0
+        income = max_(group_earned - child_care * earnings_share, 0) + group_sum(
+            unearned
         )
         allocation = min_(need, income)
 

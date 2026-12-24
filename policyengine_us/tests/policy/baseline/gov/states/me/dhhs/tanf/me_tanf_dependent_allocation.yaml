@@ -381,3 +381,66 @@
     me_tanf_countable_income: {2026-10: [500, 800]}
     # Adult included, size 2: $805 - $500 and $805 - $800
     me_tanf: {2026-10: [305, 5]}
+
+- name: Case 10, a grandparent's rental loss does not offset the parent's income.
+  period: 2026
+  input:
+    people:
+      # $303/month of Social Security
+      parent_1: {age: 30, is_tax_unit_head_or_spouse: true, social_security: 3_636}
+      child_on_ssi_1: {age: 8, is_tax_unit_head_or_spouse: false, ssi: {2026-10: 600}}
+      child_1: {age: 5, is_tax_unit_head_or_spouse: false}
+      # $1,108/month of earnings and a $303/month rental loss
+      grandparent_1: {age: 60, is_tax_unit_head_or_spouse: true, employment_income_before_lsr: 13_296, rental_income: -3_636}
+      parent_2: {age: 30, is_tax_unit_head_or_spouse: true, social_security: 3_636}
+      child_on_ssi_2: {age: 8, is_tax_unit_head_or_spouse: false, ssi: {2026-10: 600}}
+      child_2: {age: 5, is_tax_unit_head_or_spouse: false}
+      grandparent_2: {age: 60, is_tax_unit_head_or_spouse: true, employment_income_before_lsr: 13_296, rental_income: -3_636}
+      # $508/month and $1,108/month of earnings
+      parent_3a: {age: 30, is_tax_unit_head_or_spouse: true, employment_income_before_lsr: 6_096}
+      child_on_ssi_3a: {age: 8, is_tax_unit_head_or_spouse: false, receives_ssi: {2026-10: true}}
+      child_3a: {age: 5, is_tax_unit_head_or_spouse: false}
+      parent_3b: {age: 35, is_tax_unit_head_or_spouse: true, employment_income_before_lsr: 13_296}
+      child_on_ssi_3b: {age: 9, is_tax_unit_head_or_spouse: false, receives_ssi: {2026-10: true}}
+      child_3b: {age: 6, is_tax_unit_head_or_spouse: false}
+    spm_units:
+      rental_loss:
+        members: [parent_1, child_on_ssi_1, child_1, grandparent_1]
+        spm_unit_cash_assets: 0
+      rental_loss_and_child_care:
+        members: [parent_2, child_on_ssi_2, child_2, grandparent_2]
+        spm_unit_cash_assets: 0
+        childcare_expenses: 2_100  # $175/month (YEAR variable)
+      two_tax_units_with_earnings:
+        members: [parent_3a, child_on_ssi_3a, child_3a, parent_3b, child_on_ssi_3b, child_3b]
+        spm_unit_cash_assets: 0
+    tax_units:
+      tax_unit_1:
+        members: [parent_1, child_on_ssi_1, child_1]
+      tax_unit_1_grandparent:
+        members: [grandparent_1]
+      tax_unit_2:
+        members: [parent_2, child_on_ssi_2, child_2]
+      tax_unit_2_grandparent:
+        members: [grandparent_2]
+      tax_unit_3a:
+        members: [parent_3a, child_on_ssi_3a, child_3a]
+      tax_unit_3b:
+        members: [parent_3b, child_on_ssi_3b, child_3b]
+    households:
+      household:
+        members: [parent_1, child_on_ssi_1, child_1, grandparent_1, parent_2, child_on_ssi_2, child_2, grandparent_2, parent_3a, child_on_ssi_3a, child_3a, parent_3b, child_on_ssi_3b, child_3b]
+        state_code: ME
+  output:
+    # Units 1 and 2: the parent's $303. Unit 3: ($508 - $108) * 0.5 = $200
+    # and $303 of ($1,108 - $108) * 0.5 = $500
+    me_tanf_dependent_allocation: {2026-10: [303, 303, 503]}
+    # Unit 1: $500 + $303 - $303 = $500
+    # Unit 2: $500 - $175 + $303 - $303 = $325
+    # Unit 3: $200 + $500 - $503 = $197
+    me_tanf_countable_income: {2026-10: [500, 325, 197]}
+    # Rule 127A, PDF page 4, adult included, sizes 3, 3 and 4
+    me_tanf_standard_of_need: {2026-10: [1_078, 1_078, 1_356]}
+    me_tanf_maximum_benefit: {2026-10: [943, 943, 1_187]}
+    # $1,078 - $500, $1,078 - $325 and $1,356 - $197
+    me_tanf: {2026-10: [578, 753, 1_159]}
