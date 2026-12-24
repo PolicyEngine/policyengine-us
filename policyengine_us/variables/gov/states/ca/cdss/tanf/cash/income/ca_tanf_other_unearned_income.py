@@ -17,5 +17,11 @@ class ca_tanf_other_unearned_income(Variable):
         # excluded from the AU (MPP 82-832.1(d)), is not counted.
         person = spm_unit.members
         is_member = person("ca_tanf_is_assistance_unit_member", period)
-        income = add(person, period, p.other_unearned)
+        # Amounts are stored in single precision. Restore each source to the cent
+        # and add in double precision, so that the family's total is right to the
+        # cent. Adding in single precision can move a family across a limit.
+        income = sum(
+            np.round(add(person, period, [source]).astype(np.float64), 2)
+            for source in p.other_unearned
+        )
         return spm_unit.sum(income * is_member)
