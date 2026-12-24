@@ -86,7 +86,9 @@ def test_gross_income_counts_the_payment_wherever_the_recipient_lives(
     assert change == pytest.approx(expected, abs=TOLERANCE)
 
 
-@settings(max_examples=10, deadline=None)
+# Each example calculates two full net incomes, about 5 seconds, so draw only two
+# beyond the four published payments.
+@settings(max_examples=2, deadline=None)
 @example(year=2022, payment=662)
 @example(year=2023, payment=662)
 @example(year=2024, payment=298)
