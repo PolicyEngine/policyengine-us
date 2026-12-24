@@ -15,7 +15,7 @@ class dc_ccsp_income_test_waived(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.dc.dhs.ccsp.age_threshold
         person = spm_unit.members
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         is_disabled = person("is_disabled", period)
         # parent is disabled # income waived
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)

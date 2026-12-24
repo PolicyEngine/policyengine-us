@@ -1,0 +1,17 @@
+description: Oklahoma requires this many unpaid waiting weeks before Unemployment Insurance benefits are payable.
+values:
+  # 40 O.S. 2-206: "a waiting period of one (1) week", and no week counts
+  # toward it "If benefits have been paid with respect thereto". Enacted by
+  # Laws 1980, c. 323, effective July 1, 1980, and never amended. The
+  # Commission issues no payment for the waiting week and does not subtract it
+  # from the maximum benefit amount.
+  1980-07-01: 1
+metadata:
+  unit: week
+  period: year
+  label: Oklahoma UI unpaid waiting weeks
+  reference:
+    - title: "40 O.S. § 2-206 #page 62-63"
+      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=62
+    - title: Oklahoma Employment Security Commission, Unemployment Benefits
+      href: https://oklahoma.gov/oesc/individuals/unemployment.html
