@@ -37,8 +37,8 @@ class mo_tanf_dependent_child(Variable):
             & (~part_time | exception)
         )
         # An 18-year-old student is someone's child, not a caretaker, when
-        # they are claimed as a dependent or live with a parent or with a
-        # marked non-parent caretaker.
+        # they are claimed as a dependent or live with a parent, or share a
+        # tax unit with a marked non-parent caretaker.
         first, second = established_parent_indices(person, period)
         marked = person("mo_tanf_is_non_parent_caretaker", year)
         lives_with_caretaker = (person.tax_unit.sum(marked) - marked) > 0

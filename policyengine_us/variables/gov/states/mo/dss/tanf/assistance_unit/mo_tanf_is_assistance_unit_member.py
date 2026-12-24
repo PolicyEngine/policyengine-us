@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mo.dss.tanf.assistance_unit._mo_tanf_parent_links import (
     parents_of,
+    tax_unit_parent,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
@@ -68,7 +69,8 @@ class mo_tanf_is_assistance_unit_member(Variable):
         unknown_child = dependent_child & ~has_parent_ids(person, period.this_year)
         # Known parent ids take precedence over the legacy head/spouse proxy.
         # Preserve that proxy when a child's two parent ids are unknown.
-        presumed_parent = parent | person.tax_unit.any(unknown_child)
+        own_parent = tax_unit_parent(person, period, dependent_child)
+        presumed_parent = own_parent | person.tax_unit.any(unknown_child)
         parent_caretaker = caretaker & ~non_parent & presumed_parent
         # Membership as a parent does not depend on who claims whom for
         # taxes. 13 CSR 40-2.300(5)(C) and the Combined IM Policy Manual
@@ -87,7 +89,7 @@ class mo_tanf_is_assistance_unit_member(Variable):
         # 18-year-old parent in secondary school, Max's d1049 approves
         # interpretation (i): her, her baby and her own parent form one unit.
         other_parent = (
-            parent
+            own_parent
             & ~non_parent
             & ~dependent_child
             & ~excluding_benefit

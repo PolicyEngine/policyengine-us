@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mo.dss.tanf.assistance_unit._mo_tanf_parent_links import (
     established_parent_indices,
+    tax_unit_parent,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
@@ -57,11 +58,12 @@ class mo_tanf_non_parent_caretaker(Variable):
         status_eligible = person("mo_tanf_immigration_status_eligible", period)
         cash_eligible_child = dependent_child & ~excluding_benefit & status_eligible
         parent = person("mo_tanf_is_parent_of_dependent_child", period.this_year)
-        other_parent = parent & ~cash_eligible_child
+        own_parent = tax_unit_parent(person, period, dependent_child)
+        other_parent = own_parent & ~cash_eligible_child
         unknown_child = dependent_child & ~has_parent_ids(person, period.this_year)
         # A known child's ids override the presumed parenthood of an
         # unmarked head/spouse; retain the proxy only for unknown links.
-        parent_caretaker = caretaker & (parent | person.tax_unit.any(unknown_child))
+        parent_caretaker = caretaker & (own_parent | person.tax_unit.any(unknown_child))
         parent_in_home = person.tax_unit.any(
             (parent_caretaker | other_parent) & ~non_parent
         )

@@ -913,3 +913,32 @@
   output:
     # The spouse may be the child's other parent, so nothing is deemed.
     mo_tanf_deemed_stepparent_income: 0
+
+- name: A stepparent with their own child in another unit still deems income
+  period: 2026-01
+  input:
+    people:
+      ex: {person_id: 1, age: 33}
+      own_child: {person_id: 2, age: 9, parent_1_id: 1, parent_2_id: 3, is_tax_unit_dependent: true}
+      stepparent: {person_id: 3, age: 35, employment_income_before_lsr: 10_800}
+      parent: {person_id: 4, age: 34}
+      child: {person_id: 5, age: 5, parent_1_id: 4, is_tax_unit_dependent: true}
+    marital_units:
+      m0: {members: [ex]}
+      m1: {members: [own_child]}
+      m2: {members: [stepparent, parent]}
+      m3: {members: [child]}
+    tax_units:
+      t0: {members: [ex, own_child]}
+      t1: {members: [stepparent, parent, child]}
+    spm_units:
+      s0: {members: [ex, own_child]}
+      s1: {members: [stepparent, parent, child]}
+    households:
+      home: {members: [ex, own_child, stepparent, parent, child], state_code: MO}
+  output:
+    # The stepparent's own child is in the home, so two people's needs come
+    # off: $900 - $90 - $678 = $132 deemed. $234 - $132 = $102.
+    mo_tanf_assistance_unit_size: [2, 2]
+    mo_tanf_deemed_stepparent_income: [0, 132]
+    mo_tanf: [234, 102]

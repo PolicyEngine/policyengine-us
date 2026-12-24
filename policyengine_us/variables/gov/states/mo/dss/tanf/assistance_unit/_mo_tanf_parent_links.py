@@ -2,6 +2,7 @@ import numpy as np
 
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    has_parent_ids,
 )
 
 
@@ -34,3 +35,19 @@ def parents_of(person, period, children, group=None):
             relevant = relevant & (group[parent] == group)
         parents[parent[relevant]] = True
     return parents
+
+
+def tax_unit_parent(person, period, children):
+    """The annual parent flag, for a parent of a child in their own tax unit.
+
+    The flag covers the whole home. When every child in the person's tax unit
+    has known ids and the only children who name the person are on another
+    return, the flag says nothing about the children here.
+    """
+    flag = person("mo_tanf_is_parent_of_dependent_child", period.this_year)
+    tax_unit_id = person.tax_unit.reference_entity.members_entity_id
+    only_elsewhere = parents_of(person, period, children) & ~parents_of(
+        person, period, children, tax_unit_id
+    )
+    unknown_child = children & ~has_parent_ids(person, period.this_year)
+    return flag & ~(only_elsewhere & ~person.tax_unit.any(unknown_child))

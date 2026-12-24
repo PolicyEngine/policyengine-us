@@ -36,12 +36,18 @@ class mo_tanf_countable_resources(Variable):
         # their resources are excluded in every case.
         npcr_family = person("mo_tanf_non_parent_caretaker_budget_member", period)
         member = person("mo_tanf_is_assistance_unit_member", period)
-        # The same holds for a marked caretaker whom a parent in the home
-        # replaces.
-        marked = person("mo_tanf_is_non_parent_caretaker", period.this_year)
+        # The same holds for a marked caretaker, and that caretaker's spouse,
+        # when a parent in the home replaces them.
+        year = period.this_year
+        marked = person("mo_tanf_is_non_parent_caretaker", year)
+        head_or_spouse = person("is_tax_unit_head_or_spouse", year)
+        filer = head_or_spouse & ~person("is_tax_unit_dependent", year)
+        marked_couple = marked | (filer & person.tax_unit.any(marked & filer))
         # RSMo 208.026(7) disregards a new spouse's assets for six months.
         new_spouse = person("mo_tanf_new_spouse_income_and_assets_disregarded", period)
-        excluded = excluding_benefit | new_spouse | ((npcr_family | marked) & ~member)
+        excluded = (
+            excluding_benefit | new_spouse | ((npcr_family | marked_couple) & ~member)
+        )
         # This component list must mirror spm_unit_cash_assets.adds: the
         # subtraction below assumes the person-level components sum to the
         # unit aggregate, so a divergence would under- or over-subtract.
