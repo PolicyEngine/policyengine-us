@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
+from policyengine_us.variables.household.marginal_tax_rate_helpers import (
+    user_set_variables,
+)
 
 
 class ct_ssp_shelter_allowance(Variable):
@@ -32,15 +35,19 @@ class ct_ssp_shelter_allowance(Variable):
         spouse_row = max_(spouse, 0)
         # Age order can pair a filer with an adult child. A nonmarried
         # return contradicts that pairing within the same tax unit only.
-        tax_unit = person.tax_unit
-        tax_id = tax_unit.reference_entity.members_entity_id
-        status = tax_unit("filing_status", year)
-        married_return = (status == status.possible_values.JOINT) | (
-            status == status.possible_values.SEPARATE
-        )
-        cohabiting_spouse = (spouse >= 0) & (
-            (tax_id != tax_id[spouse_row]) | married_return
-        )
+        # Only a supplied status is evidence independent of age order.
+        # Computing it would also require historical federal tax rules.
+        cohabiting_spouse = spouse >= 0
+        if "filing_status" in user_set_variables(person.simulation, year):
+            tax_unit = person.tax_unit
+            tax_id = tax_unit.reference_entity.members_entity_id
+            status = tax_unit("filing_status", year)
+            married_return = (status == status.possible_values.JOINT) | (
+                status == status.possible_values.SEPARATE
+            )
+            cohabiting_spouse = (spouse >= 0) & (
+                (tax_id != tax_id[spouse_row]) | married_return
+            )
 
         obligation = person("ct_ssp_monthly_mortgage_obligation", period)
         reported = obligation != -1
