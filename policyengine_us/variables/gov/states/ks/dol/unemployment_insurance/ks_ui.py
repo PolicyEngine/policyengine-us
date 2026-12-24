@@ -17,13 +17,19 @@ class ks_ui(Variable):
     keeps all the wages. One who falls short loses some, and the claim rests on
     the wages left.
 
+    A second rule covers a claimant whose earlier year paid benefits. The model
+    asks for pay from some work since that year began, because federal law
+    requires the state's law to ask for it. "Work since an earlier year that
+    paid benefits", below, explains.
+
     Enter the history in unemployment_insurance_has_prior_benefit_year and
     unemployment_insurance_insured_wages_since_prior_benefit_year;
     unemployment_insurance_received_in_prior_benefit_year also marks an earlier
-    year. The defaults describe a first claim. Where those inputs' own notes
-    differ from these, follow these for Kansas. Kansas uses neither
-    unemployment_insurance_prior_weekly_benefit_amount nor
-    unemployment_insurance_wages_since_prior_benefit_year.
+    year, one that paid. For such a year,
+    unemployment_insurance_wages_since_prior_benefit_year takes pay for work
+    that the insured wages leave out. The defaults describe a first claim.
+    Where those inputs' own notes differ from these, follow these for Kansas.
+    Kansas does not use unemployment_insurance_prior_weekly_benefit_amount.
 
     What the model does with it:
     - A first claim, or a claimant who meets the test: the claim uses
@@ -43,6 +49,8 @@ class ks_ui(Variable):
       is below 8 x $637 = $5,096. The $15,000 is lost. The $5,000 left gives
       the $159 minimum and meets 30 x $159 = $4,770, so the claim pays $159 a
       week, up to $5,000 / 3 = $1,666.
+    - A claimant who was paid in the earlier year and has no pay for work since
+      it began: nothing is payable, whichever wages the claim rests on.
     - If a claimant falls short and the wages left are blank, the model takes
       it that none are left and pays nothing. If the law takes nothing away,
       enter the same three figures again.
@@ -73,8 +81,10 @@ class ks_ui(Variable):
       owed 21 days after its pay period counts as paid on the 21st day
       (44-703(o)), so pay for a period that ended on August 31, received in
       October, counts as paid on September 21. The model follows the words, so
-      such pay can carry a claim even with no wages since. How the state treats
-      it is not settled.
+      such pay stays in the wages left. It is not work since the earlier year,
+      so a claimant who was paid in that year also needs pay for work done
+      since it began. A claimant whose earlier year paid nothing does not. We
+      found no Kansas text on how the state treats such pay.
     - Lowering the weekly benefit amount and the maximum benefit too is how the
       model reads "shall not be available for benefit purposes". The law does
       not say it outright. 44-704(h) uses "for benefit purposes" when it says
@@ -89,8 +99,15 @@ class ks_ui(Variable):
       claim as valid if its wages meet 44-705(e). The model reads that to mean
       that no other claim is valid. So a claim sets up a benefit year if
       ks_ui_monetarily_eligible is true, even if ks_ui is zero, and none starts
-      if it is false. A year under another state's law is not settled; leaving
-      it out is the model's choice.
+      if its wages miss the 30-times or two-quarter test.
+    - A claimant refused only because no work was done since a paid year may
+      still have a valid claim under 44-703(d), and so a new benefit year. The
+      law does not settle this, or whether work after the filing would open the
+      claim. The model pays nothing, and counts work only to the day of filing.
+    - A year under another state's law is not settled for Kansas's eight-times
+      test. Federal law does not require the work described below in that case,
+      and leaves it to state law. Leaving such a year out of both is the
+      model's choice.
     - An exception for separation pay: a claimant "whose benefit amount is
       completely reduced" for 52 or more weeks by separation, termination,
       severance or similar pay gets a new benefit year once that pay is used
@@ -108,15 +125,15 @@ class ks_ui(Variable):
       ones in all the base-period inputs. The law does not say whether that
       reopens the test, so using the corrected amount is the model's choice.
 
-    Wages since the earlier claim:
+    Wages since the earlier claim, for the eight-times test:
     - Days to count: work from the day after the earlier claim was filed to the
       day the new one is filed. Leave out work between the Sunday that began
       the earlier benefit year and the filing day, that day included. The law
       gives no last day. Stopping at the new filing is the model's choice,
       because the claim must be valid when it is filed.
-    - The model assumes that a claimant left with no valid claim can file again
-      after earning enough; then describe that later claim. We found no rule
-      that sets a wait. A claim payable on the wages left starts a benefit
+    - The model assumes that a claimant whose wages miss the tests can file
+      again after earning enough; then describe that later claim. We found no
+      rule that sets a wait. A claim payable on the wages left starts a benefit
       year. The model does not give the lost wages back if more is earned later
       in it.
     - Wages to count: gross pay for work done on those days in insured work,
@@ -128,7 +145,9 @@ class ks_ui(Variable):
     - Back pay from an award or a settlement: it belongs to the weeks that the
       award or agreement names. If that names none, it belongs to the weeks
       when, "in the judgment of the secretary," it would have been paid
-      (44-703(o)). Count it if those weeks are after the earlier filing.
+      (44-703(o)). Count it if those weeks are after the earlier filing. If it
+      is the only pay since an earlier year that paid benefits, see the next
+      part.
     - Pay above the yearly taxable wage limit: count it. This is the model's
       choice. 44-703(o)(1) and (2) leave that pay out of "wages", the word in
       this test and in the maximum benefit (44-704(g)). 44-703(a)(3) puts it
@@ -181,6 +200,43 @@ class ks_ui(Variable):
       schedule that applied when the first claim for the new benefit year was
       filed.
 
+    Work since an earlier year that paid benefits:
+    - Who is asked: only a claimant marked in
+      unemployment_insurance_received_in_prior_benefit_year. One whose earlier
+      year paid nothing is not asked, and neither is a first claim. The amount
+      asked for is a cent or more.
+    - Why: federal law approves a state's law only if, among other things, "an
+      individual who has received compensation during his benefit year is
+      required to have had work since the beginning of such year in order to
+      qualify for compensation in his next benefit year" (26 U.S.C.
+      § 3304(a)(7)). That tells the state what its law must ask; it does not
+      itself refuse a claimant. The U.S. Department of Labor says that the
+      claimant "must perform services for remuneration after the beginning of
+      the first benefit year" (Unemployment Insurance Program Letter 18-92). No
+      section of the Kansas Employment Security Law states this, and none says
+      that the whole act must be read to conform to federal law. We could not
+      open the claimant handbook. So asking for the work is the model's choice.
+    - How much, and what kind: federal law leaves the amount of work, and
+      whether it must be insured, to state law. Kansas sets them only in the
+      eight-times test, which decides whether the earlier wages are lost. A
+      claimant who falls short of that test can still be paid on the wages
+      left, and there the model asks only for some paid work of any kind. That
+      too is the model's choice.
+    - What to enter: put pay for all work done from the Sunday that began the
+      earlier benefit year to the day the new claim is filed in
+      unemployment_insurance_wages_since_prior_benefit_year. Include insured
+      work, work up to the day the earlier claim was filed, work that is not
+      insured and genuine self-employment. Leave out volunteer work. The model
+      reads the larger of this and the insured wages, so it can stay at zero if
+      insured wages are entered.
+    - What is not work: the Department says that pay received since the year
+      began for work done before it does not count, and neither do back pay,
+      vacation pay, separation pay and disability pay. Leave them out of this
+      input. If a claimant who was paid in the earlier year has only such pay
+      since, enter zero in both wage inputs. That also keeps back pay out of
+      the eight-times test for that claimant. Kansas's words, "has returned to
+      work and subsequently earned", support it, but it is the model's reading.
+
     Claims that continue past January 1, and later claims. Each calendar year
     is worked out on its own. The model charges a new waiting week and gives a
     new maximum benefit in each one, whatever the claim has already used.
@@ -211,13 +267,13 @@ class ks_ui(Variable):
     - For a different claim, enter that claim's own history. If the claim
       described before it set up a benefit year, that year is now the earlier
       one, even if it paid nothing. If it did not, keep the history from before
-      it and add insured wages earned since. Work out and enter all six wage
-      inputs again, because the new claim has a new base period. The wages to
-      take out still depend on the earlier claim that set up a benefit year.
-      Enter every history input again, with false or zero for one that does not
-      apply: each keeps the last value entered. Set the history inputs to false
-      and zero only if no Kansas benefit year came before, or for the
-      separation-pay exception above.
+      it and add the insured wages, and the pay for any work, earned since.
+      Work out and enter all six wage inputs again, because the new claim has a
+      new base period. The wages to take out still depend on the earlier claim
+      that set up a benefit year. Enter every history input again, with false
+      or zero for one that does not apply: each keeps the last value entered.
+      Set the history inputs to false and zero only if no Kansas benefit year
+      came before, or for the separation-pay exception above.
 
     Minimum and maximum weekly benefit amounts. Each July 1 the law changes
     both. It fixes them for a claim when its benefit year begins (44-704(c) and
@@ -283,6 +339,11 @@ class ks_ui(Variable):
         "https://www.law.cornell.edu/cfr/text/20/616.8",
         "https://www.law.cornell.edu/uscode/text/5/8502",
         "https://www.law.cornell.edu/uscode/text/5/8521",
+        "https://www.law.cornell.edu/uscode/text/26/3304",
+        # U.S. Department of Labor: Unemployment Insurance Program Letter 18-92, then
+        # its page on work between two benefit years
+        "https://www.dol.gov/sites/dolgov/files/ETA/advisories/UIPL/1992/uipl_1892.html",
+        "https://oui.doleta.gov/unemploy/pdf/uilaws_doubledip.pdf",
     )
 
     def formula(person, period, parameters):

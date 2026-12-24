@@ -13,7 +13,9 @@ class ks_ui_meets_requalifying_test(Variable):
     other inputs say. The amount multiplied is the new claim's, worked out from
     all of its base-period wages (ks_ui_weekly_benefit_amount_with_all_wages).
     The test reads neither the earlier year's weekly benefit amount nor pay
-    from work that is not insured. Amounts are compared in whole cents.
+    from work that is not insured. Amounts are compared in whole cents. A
+    claimant who was paid in the earlier year also needs pay from some work of
+    any kind since it began, which ks_ui_monetarily_eligible checks.
 
     A claimant who meets the test keeps all the base-period wages. One who
     falls short loses those earned between the end of the earlier base period

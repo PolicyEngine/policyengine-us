@@ -1,7 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_wage_records import (
     nearest_cents,
-    reading_error_cents,
     ui_wage_record_fits,
 )
 
@@ -19,17 +18,32 @@ class ks_ui_monetarily_eligible(Variable):
     not meet the two tests, and a claimant who meets the requalifying test
     keeps the full record, even if it is the one that fails.
 
+    A claimant who was paid in the earlier benefit year must also have pay for
+    some work since that year began: a cent or more in either
+    unemployment_insurance_wages_since_prior_benefit_year or
+    unemployment_insurance_insured_wages_since_prior_benefit_year. Federal law
+    requires a state's law to ask such a claimant for work (26 U.S.C.
+    § 3304(a)(7)). Asking for it here is the model's choice. ks_ui explains.
+
     The formula also rejects wage inputs that no real four-quarter base period
     could produce: base-period wages, high-quarter wages and the number of
     quarters with wages must meet the necessary conditions listed in the
-    _ui_wage_records module docstring. For a claimant who falls short, the full
-    record and the wages left must each meet them. The wages left also need a
-    highest quarter, a total and a number of quarters no larger than the full
-    record's, and a total that is lower by at least as much as the highest
-    quarter is. One cent less is allowed, because amounts that carry over into
-    a later year are each rounded to a cent. These are input-consistency
-    checks, not statutory tests. High-quarter wages left at zero make the
-    claimant ineligible.
+    _ui_wage_records module docstring. High-quarter wages left at zero make
+    the claimant ineligible. For a claimant who falls short, the full record
+    and the wages left must each meet the conditions, and the two are compared
+    to catch typing errors:
+    - The highest quarter, the total and the number of quarters left can't be
+      larger than the full record's.
+    - If quarters disappear, the total must fall by more than the highest
+      quarter does, by at least a cent for each quarter that disappears.
+    - If none disappears, the total must fall by at least as much as the
+      highest quarter, less a dollar. The dollar covers rounding: amounts that
+      carry over into a later year, or are above $131,072, are not exact to
+      the cent. It is enough for totals up to $2 million.
+    - The same rounding can still make the model refuse a real claim if the
+      quarters that disappear held less than a dollar in all.
+    These are input-consistency checks, not statutory tests, and they do not
+    catch every record that could not happen.
     """
 
     value_type = bool
@@ -37,7 +51,12 @@ class ks_ui_monetarily_eligible(Variable):
     label = "Monetarily eligible for Kansas Unemployment Insurance"
     definition_period = YEAR
     defined_for = StateCode.KS
-    reference = "https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0005.html"
+    reference = (
+        "https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0005.html",
+        "https://www.law.cornell.edu/uscode/text/26/3304",
+        # U.S. Department of Labor, Unemployment Insurance Program Letter 18-92
+        "https://www.dol.gov/sites/dolgov/files/ETA/advisories/UIPL/1992/uipl_1892.html",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ks.dol.unemployment_insurance.eligibility
@@ -57,27 +76,36 @@ class ks_ui_monetarily_eligible(Variable):
         ) & ui_wage_record_fits(
             total_used, high_used, quarters_with_wages=quarters_used
         )
-        # Taking wages out can't raise the highest quarter, the total or the count,
-        # and it lowers the total by at least as much as the highest quarter. Amounts
-        # carried into a later year are each rounded, which can shift that by a cent.
+        # Taking wages out can't raise the highest quarter, the total or the count.
+        # A quarter that disappears had at least a cent, on top of what the highest
+        # quarter lost. If none does, allow a dollar for amounts that are rounded when
+        # they carry over or are stored.
         high_fall = nearest_cents(high) - nearest_cents(high_left)
         total_fall = nearest_cents(total) - nearest_cents(total_left)
-        reading_error = (
-            reading_error_cents(high)
-            + reading_error_cents(high_left)
-            + reading_error_cents(total)
-            + reading_error_cents(total_left)
-        )
+        quarters_lost = quarters - quarters_left
+        least_other_fall = where(quarters_lost > 0, quarters_lost, -100)
         left_fits_full = (
             (high_fall >= 0)
             & (total_fall >= 0)
-            & (high_fall - total_fall <= 1 + reading_error)
-            & (quarters_left <= quarters)
+            & (quarters_lost >= 0)
+            & (total_fall - high_fall >= least_other_fall)
         )
+        # 26 U.S.C. 3304(a)(7): pay for any work since the earlier year began.
+        pay_since = max_(
+            person(
+                "unemployment_insurance_insured_wages_since_prior_benefit_year", period
+            ),
+            person("unemployment_insurance_wages_since_prior_benefit_year", period),
+        )
+        was_paid = person(
+            "unemployment_insurance_received_in_prior_benefit_year", period
+        )
+        has_worked_since = ~was_paid | (nearest_cents(pay_since) > 0)
         wba = person("ks_ui_weekly_benefit_amount", period)
         return (
             records_fit
             & (meets_test | left_fits_full)
+            & has_worked_since
             & (total_used >= p.wba_multiplier * wba)
             & (quarters_used >= p.quarters_with_wages)
         )
