@@ -474,3 +474,15 @@
     oh_ccap_copay: 389
     # OAC 5180:6-1-10 Appendix A, p. 9. 1,265.98 - 389 = 876.98.
     oh_ccap: 876.98
+
+- name: January 115 percent copay rounds directly to dollars.
+  period: 2026-01
+  input:
+    state_code: {2026: OH}
+    spm_unit_size: {2026: 18}
+    oh_ccap_countable_income: 10_400
+  output:
+    # PL 21 and OAC 5180:2-16-05(B)(5).
+    # ceil((15,650 + 17 * 5,500) * 1.15 / 12) = 10,461.
+    # 10,461 * .077 = 805.497, below the half-dollar tie.
+    oh_ccap_copay: 805

@@ -62,9 +62,10 @@ class oh_ccap_copay(Variable):
         # multiplier, round to the nearest dollar, annualize, and divide by
         # the number of weeks in the state fiscal year for the weekly copay.
         multiplier = p.multiplier.calc(rounded_ratio)
-        unrounded_copay = np.round(band_max_monthly_income * multiplier, 2)
-        # The desk aid rounds exact half dollars up.
-        rounded_copay = np.floor(unrounded_copay + 0.5)
+        # Round directly to dollars. Move one floating-point step toward
+        # positive infinity to restore exact half ties lost in multiplication.
+        product = band_max_monthly_income * multiplier
+        rounded_copay = np.floor(np.nextafter(product, np.inf) + 0.5)
         weekly_copay = rounded_copay * MONTHS_IN_YEAR / p.weeks_in_fiscal_year
         # (A)(3)(a): families at or below 100% FPG have a zero copayment;
         # per the PL 21 desk aid the 100% standard is the ceiled dollar
