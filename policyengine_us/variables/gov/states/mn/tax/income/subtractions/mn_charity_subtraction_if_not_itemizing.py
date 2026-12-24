@@ -9,7 +9,8 @@ class mn_charity_subtraction_if_not_itemizing(Variable):
     definition_period = YEAR
     reference = (
         "https://www.revisor.mn.gov/statutes/cite/290.0132#stat.290.0132.7",
-        "https://www.revenue.state.mn.us/sites/default/files/2026-11/m1m-26.pdf#page=4",
+        # 2026 Schedule M1M, Worksheet for Line 13
+        "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1m-26_0.pdf#page=4",
     )
     defined_for = StateCode.MN
 
