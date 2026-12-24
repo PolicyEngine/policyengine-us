@@ -1049,3 +1049,94 @@
     md_federal_eitc_without_ssn_requirement: 0
     md_eitc: 0
     md_local_eitc: 0
+
+- name: Maryland SSN parent above the filing level with a supplied zero claims both credits
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 25_000
+        ssn_card_type: CITIZEN
+      child:
+        age: 4
+        ssn_card_type: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        takes_up_eitc: true
+        tax_unit_is_filer: false
+        eitc: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+        county_str: BALTIMORE_CITY_MD
+  output:
+    # $4,328 - 15.98% x ($25,000 - $23,350) = $4,064.33 allowable.
+    # 10-704(c)(2): 45% of it. (d)(1): $4,064.33 x 0.32 is above the city tax,
+    # ($25,000 - $6,700 - 2 x $3,200) x 3.2% = $380.80.
+    md_eitc: 1_828.95
+    md_local_eitc: 380.80
+
+- name: Maryland matches a known federal filer's supplied credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 14_000
+        ssn_card_type: CITIZEN
+      child:
+        age: 4
+        ssn_card_type: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        takes_up_eitc: true
+        tax_unit_is_filer: true
+        would_file_taxes_voluntarily: false
+        would_file_if_eligible_for_refundable_credit: false
+        eitc: 1_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+        county_str: BALTIMORE_CITY_MD
+  output:
+    # 10-704(c)(2). 45% x the $1,000 on the federal return.
+    md_federal_eitc_without_ssn_requirement: 1_000
+    md_eitc: 450
+
+- name: Maryland counts an ITIN child once when the supplied count includes the child
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 18_000
+        ssn_card_type: CITIZEN
+      child:
+        age: 4
+        ssn_card_type: NONE
+        has_tin: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        takes_up_eitc: true
+        eitc_child_count: 1
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+        county_str: BALTIMORE_CITY_MD
+  output:
+    # IRC 32(b). One child: 45% x $4,328, not the two-child $7,152.
+    md_federal_eitc_without_ssn_requirement: 4_328
+    md_eitc: 1_947.60

@@ -10457,8 +10457,8 @@ candidates:
     other: Instruction 18 gives the credit to a filer who "claimed an earned income credit on your federal return" or
       would have been eligible but for an ITIN, and worksheet 19B takes the federal credit "from your federal return".
       Read literally, a work SSN holder who files no federal return gets no state or county credit.
-  example: In 2025 a single Baltimore City resident aged 30 with a work SSN, no children, $10,000 of wages and no
-    federal return receives $649 from the state and $110.40 from the city under the statute, or $0 from both
+  example: In 2025 a single Baltimore City resident aged 30 with a work SSN, no children, $17,000 of wages and no
+    federal return receives $160.93 from the state and $51.50 from the city under the statute, or $0 from both
     under the federal claim reading.
   pe_us:
     follows: statute

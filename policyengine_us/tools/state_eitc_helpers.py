@@ -147,7 +147,12 @@ def federal_eitc_tax_unit(tax_unit, period):
     # separated spouse who passes the marital test counts as unmarried.
     files = known | ((state == StateCode.MD) & ~tax_unit("tax_unit_is_joint", period))
     filing_changed = (files != inferred) | (files != known)
-    changed = id_changed | filing_changed
+    # A known filer's positive federal credit already reflects the return, so
+    # keep it. A zero may only mean the propensities predicted no return.
+    refigure = (files != known) | (
+        (files != inferred) & (tax_unit("eitc", period) == 0)
+    )
+    changed = id_changed | refigure
     if not changed.any():
         return tax_unit, changed, files
 
@@ -164,12 +169,12 @@ def federal_eitc_tax_unit(tax_unit, period):
     # federal SSN rules, including in itemization branches.
     branch.set_input("eitc_identification_accepted", period, accepted)
     # IRC 32(c)(3)(D) filters the federal count by identification.
-    # Keep any supplied count beyond the children represented here.
-    count = (
-        tax_unit("eitc_child_count", period)
-        - tax_unit.sum(child & federal_ids)
-        + tax_unit.sum(child & accepted)
-    )
+    # Keep any supplied count beyond the children represented here, but do
+    # not add a child whom a supplied count may already include.
+    supplied = tax_unit("eitc_child_count", period)
+    accepted_children = tax_unit.sum(child & accepted)
+    count = supplied - tax_unit.sum(child & federal_ids) + accepted_children
+    count = min_(count, max_(supplied, accepted_children))
     branch.set_input("eitc_child_count", period, max_(0, count))
     if filing_changed.any():
         # The federal formula ORs three inputs. A known nonfiler must
