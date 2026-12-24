@@ -45,10 +45,14 @@ JOINT:
     2027-01-01: 1_700
   metadata:
     uprating:
-      # The same formula from the $600 in 26 U.S.C. 63(f) gives
-      # $1,250 for 2018 on the model's index; the IRS published $1,300. So this
-      # amount still grows from its last published value.
-      parameter: gov.irs.uprating
+      # The same formula from the $600 in 26 U.S.C. 63(f). It gives each amount
+      # the IRS published from 2019 to 2027. For 2018 it gives $1,250 on the
+      # model's index (an increase of $699.76), and the IRS published $1,300.
+      parameter: gov.irs.indexing.c_cpi_u
+      base:
+        period: 1988
+        value: 600
+        floor: true
       rounding:
         type: downwards
         interval: 50
@@ -69,7 +73,11 @@ SEPARATE:
   metadata:
     uprating:
       # See JOINT.
-      parameter: gov.irs.uprating
+      parameter: gov.irs.indexing.c_cpi_u
+      base:
+        period: 1988
+        value: 600
+        floor: true
       rounding:
         type: downwards
         interval: 50
@@ -115,7 +123,11 @@ SURVIVING_SPOUSE:
   metadata:
     uprating:
       # See JOINT.
-      parameter: gov.irs.uprating
+      parameter: gov.irs.indexing.c_cpi_u
+      base:
+        period: 1988
+        value: 600
+        floor: true
       rounding:
         type: downwards
         interval: 50

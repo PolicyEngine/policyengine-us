@@ -861,9 +861,10 @@
     qualified_business_income_deduction: 800
     income_tax: 82_566.36
 
-- name: The minimum deduction's income test is indexed in 2028
+- name: The minimum deduction and its income test are indexed in 2028
   # 26 U.S.C. 199A(i): $1,000 plus an increase from a 2025 base, to the nearest
-  # $5: 1,000 x (186.74737 / 177.11375 - 1) = 54.39 -> 55, so $1,055.
+  # $5: 1,000 x (186.74737 / 177.11375 - 1) = 54.39 -> 55, so $1,055. The $400
+  # deduction grows the same way: 400 x 0.054392 = 21.76 -> 20, so $420.
   period: 2028
   absolute_error_margin: 0.01
   input:
@@ -881,4 +882,4 @@
         taxable_income_less_qbid: 50_000
   output:
     # Below the test, 20% of 1,050. At the test, the minimum.
-    qualified_business_income_deduction: [210, 415]
+    qualified_business_income_deduction: [210, 420]

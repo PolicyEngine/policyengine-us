@@ -100,9 +100,12 @@ def test_base_mode_covers_the_statutory_amounts():
         "gov.irs.credits.ctc.refundable.individual_max",
         "gov.irs.deductions.standard.dependent.amount",
         "gov.irs.deductions.standard.dependent.additional_earned_income",
-        "gov.irs.deductions.standard.aged_or_blind.amount.SINGLE",
-        "gov.irs.deductions.standard.aged_or_blind.amount.HEAD_OF_HOUSEHOLD",
+        *(
+            f"gov.irs.deductions.standard.aged_or_blind.amount.{status}"
+            for status in ME_STFC_STATUSES
+        ),
         "gov.irs.deductions.qbi.deduction_floor.amount[1].threshold",
+        "gov.irs.deductions.qbi.deduction_floor.amount[1].amount",
         "gov.irs.ald.educator_expense.cap",
         "gov.irs.gross_income.health_savings_account_contributions.limit.self_only",
         "gov.irs.gross_income.health_savings_account_contributions.limit.family",
@@ -363,18 +366,24 @@ STATUTE = {
         "downwards",
         50,
     ),
-    # 63(f) $750 for unmarried filers, base year 1987, increases rounded to the
-    # next lowest $50. The $600 for other filers still chains from its last
-    # published value: see its back-test departure for 2018 below.
+    # 63(f) $750 for unmarried filers and $600 for others, base year 1987,
+    # increases rounded to the next lowest $50.
     **{
         f"gov.irs.deductions.standard.aged_or_blind.amount.{status}": Statute(
-            "26 U.S.C. 63(f)", IRS_C_CPI_U, 750, 1988, True, "downwards", 50
+            "26 U.S.C. 63(f)", IRS_C_CPI_U, amount, 1988, True, "downwards", 50
         )
-        for status in ("SINGLE", "HEAD_OF_HOUSEHOLD")
+        for amount, statuses in (
+            (750, ("SINGLE", "HEAD_OF_HOUSEHOLD")),
+            (600, ("JOINT", "SEPARATE", "SURVIVING_SPOUSE")),
+        )
+        for status in statuses
     },
-    # 199A(i) $1,000 income test, base year 2025, nearest $5.
+    # 199A(i) $1,000 income test and $400 deduction, base year 2025, nearest $5.
     "gov.irs.deductions.qbi.deduction_floor.amount[1].threshold": Statute(
         "26 U.S.C. 199A(i)", IRS_UPRATING, 1_000, 2026, True, "nearest", 5
+    ),
+    "gov.irs.deductions.qbi.deduction_floor.amount[1].amount": Statute(
+        "26 U.S.C. 199A(i)", IRS_UPRATING, 400, 2026, True, "nearest", 5
     ),
     # 62(a)(2)(D) $250; 62(d)(3) base year 2014, nearest $50.
     "gov.irs.ald.educator_expense.cap": Statute(
@@ -627,12 +636,18 @@ def test_projections_follow_the_statute_table(parameter):
     [
         ("gov.irs.deductions.standard.aged_or_blind.amount.SINGLE", 2018),
         ("gov.irs.deductions.standard.aged_or_blind.amount.HEAD_OF_HOUSEHOLD", 2018),
+        # From 2019: the 2018 departure is in the back-tests below.
+        ("gov.irs.deductions.standard.aged_or_blind.amount.JOINT", 2019),
+        ("gov.irs.deductions.standard.aged_or_blind.amount.SEPARATE", 2019),
+        ("gov.irs.deductions.standard.aged_or_blind.amount.SURVIVING_SPOUSE", 2019),
         ("gov.irs.deductions.qbi.deduction_floor.amount[1].threshold", 2026),
     ],
 )
 def test_statute_table_gives_the_published_amounts_through_2027(name, first):
     """The back-tests below skip 2027, whose window lacks October 2025. These
-    amounts match the IRS's in 2027 too, on the index the projections use."""
+    amounts match the IRS's in 2027 too, on the index the projections use. The
+    $400 in 199A(i) is left out: the formula gives $410 for 2027, and the IRS
+    published $415."""
     statute, parameter = STATUTE[name], get_parameter(PARAMETERS, name)
     for year in range(first, 2028):
         published = parameter(f"{year}-01-01")

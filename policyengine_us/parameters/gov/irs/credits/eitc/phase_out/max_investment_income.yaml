@@ -3,7 +3,12 @@ metadata:
   unit: currency-USD
   period: year
   label: EITC maximum investment income
-  uprating: gov.irs.uprating
+  uprating:
+    # 26 U.S.C. 32(j)(2)(B): rounded to the next lowest multiple of $50.
+    parameter: gov.irs.uprating
+    rounding:
+      type: downwards
+      interval: 50
   reference:
     - title: 2027 IRS data release
       href: https://www.irs.gov/pub/irs-drop/rp-26-35.pdf#page=10

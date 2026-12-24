@@ -7,7 +7,12 @@ metadata:
   unit: currency-USD
   period: year
   label: Washington WFTC maximum investment income
-  uprating: gov.irs.uprating
+  uprating:
+    # 26 U.S.C. 32(j)(2)(B): rounded to the next lowest multiple of $50.
+    parameter: gov.irs.uprating
+    rounding:
+      type: downwards
+      interval: 50
   reference:
     - title: RCW 82.08.0206(2)(d) - Internal Revenue Code as of June 9, 2022
       href: https://app.leg.wa.gov/RCW/default.aspx?cite=82.08.0206
