@@ -34423,7 +34423,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/id/dol/unemployment_insurance/id_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12935
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The rule agrees with it. The model tests the amount entered, and id_ui tells users to count from the Sunday of the filing week. In 112 Idaho 104 (1986) the claim was filed on Tuesday, June 19, 1984 and the court took the benefit year to have begun on June 17, a Sunday. The test itself was then 5 1/2 times.
 - id: us-in:snap-bbce-net-income-test
