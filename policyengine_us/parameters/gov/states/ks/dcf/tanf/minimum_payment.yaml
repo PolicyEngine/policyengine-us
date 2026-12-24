@@ -6,6 +6,8 @@ values:
   0000-01-01: 0
   # Commissioner's Letter 1027 of April 21, 2000 describes a minimum already in
   # force. When it began isn't confirmed.
+  # Until August 18, 2017 it left out a family's first month (Revision 84). The
+  # model has no application date, so it applies the minimum to every month.
   2000-04-01: 10
 
 metadata:
@@ -19,3 +21,5 @@ metadata:
       href: https://content.dcf.ks.gov/ees/keesm/current/keesm1512.htm#1512.5
     - title: Kansas Commissioner's Letter 1027, KEESM 1512.5
       href: https://content.dcf.ks.gov/ees/keesm/scl_10_500.htm
+    - title: KEESM Revision 84 Summary of Changes
+      href: https://content.dcf.ks.gov/ees/keesm/soc_rev_84_08-17.html

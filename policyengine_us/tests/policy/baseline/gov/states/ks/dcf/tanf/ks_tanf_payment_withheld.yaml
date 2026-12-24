@@ -78,3 +78,53 @@
         county: {2026: ALLEN_COUNTY_KS}
   output:
     ks_tanf_payment_withheld: false
+
+- name: Abolishing ks_tanf withholds nothing from a family with a $309 grant
+  period: 2026-02
+  input:
+    gov.abolitions.ks_tanf: true
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf: 0
+    ks_tanf_payment_withheld: false
+
+- name: An entered $0 is not a withheld payment when the grant is $309
+  period: 2026-02
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        ks_tanf: {2026: 0}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_payment_withheld: false
+    meets_snap_categorical_eligibility: false
+
+- name: A grant of less than a dollar is withheld before the $10 minimum is documented
+  period: 1999-09
+  input:
+    state_code: {1999: KS}
+    ks_tanf_eligible: true
+    ks_tanf_maximum_benefit: 309
+    ks_tanf_countable_income: 308.50
+  output:
+    # 309 - 308.50 = 0.50. Whole dollars: 0.
+    ks_tanf: 0
+    ks_tanf_payment_withheld: true

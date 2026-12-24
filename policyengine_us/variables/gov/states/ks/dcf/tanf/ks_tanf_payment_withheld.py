@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf import (
+    ks_tanf_grant_before_minimum,
+)
 
 
 class ks_tanf_payment_withheld(Variable):
@@ -19,8 +22,11 @@ class ks_tanf_payment_withheld(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        # An eligible unit always has a positive budgetary deficit, so it gets
-        # $0 only when the minimum payment or the whole-dollar rule withholds it.
+        # Read the calculated grant, not ks_tanf, which is also $0 when it is
+        # entered as $0 or abolished. An eligible unit whose grant rounds down
+        # to $0 gets no payment either.
+        grant = ks_tanf_grant_before_minimum(spm_unit, period)
+        minimum_payment = parameters(period).gov.states.ks.dcf.tanf.minimum_payment
         takes_up = spm_unit("takes_up_tanf_if_eligible", period.this_year)
         abolished = parameters(period).gov.hhs.tanf.abolish_tanf
-        return takes_up & (spm_unit("ks_tanf", period) == 0) & (not abolished)
+        return takes_up & ((grant < minimum_payment) | (grant == 0)) & (not abolished)

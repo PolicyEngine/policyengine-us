@@ -1,6 +1,35 @@
 from policyengine_us.model_api import *
 
 
+def ks_tanf_grant_before_minimum(spm_unit, period):
+    """Return the whole-dollar monthly grant before the minimum payment."""
+    # Per K.A.R. 30-4-100 and KEESM 6220 (Assigned Support Retained by
+    # CSS, TANF only):
+    # Benefit = payment standard - countable income. Assigned child support
+    # is retained by the state, so it is counted only for the income
+    # eligibility test and excluded from the payment amount:
+    # "If eligible, the support shall be excluded in determining the amount
+    # of payment."
+    # We treat all received child support as assigned to the state at the
+    # moment; we don't track CSS retention status.
+    maximum_benefit = spm_unit("ks_tanf_maximum_benefit", period)
+    countable_income = spm_unit("ks_tanf_countable_income", period)
+    # Subtract only assistance-unit members' child support, matching the
+    # SSI exclusion applied to countable income (KEESM 4113).
+    person = spm_unit.members
+    is_member = person("ks_tanf_is_monthly_assistance_unit_member", period)
+    assigned_child_support = spm_unit.sum(
+        person("child_support_received", period) * is_member
+    )
+    benefit_countable_income = countable_income - assigned_child_support
+    benefit = max_(maximum_benefit - benefit_countable_income, 0)
+    # KEESM 7402 and K.A.R. 30-4-140(a): "All money payments shall be
+    # rounded down to the next lowest dollar." Amounts are single
+    # precision, so first round off the error, which is far below a tenth
+    # of a cent. Rounding to cents would raise a $9.996 deficit to $10.
+    return np.floor(np.round(benefit.astype(np.float64), 3))
+
+
 class ks_tanf(Variable):
     value_type = float
     entity = SPMUnit
@@ -17,31 +46,7 @@ class ks_tanf(Variable):
     defined_for = "ks_tanf_eligible"
 
     def formula(spm_unit, period, parameters):
-        # Per K.A.R. 30-4-100 and KEESM 6220 (Assigned Support Retained by
-        # CSS, TANF only):
-        # Benefit = payment standard - countable income. Assigned child support
-        # is retained by the state, so it is counted only for the income
-        # eligibility test and excluded from the payment amount:
-        # "If eligible, the support shall be excluded in determining the amount
-        # of payment."
-        # We treat all received child support as assigned to the state at the
-        # moment; we don't track CSS retention status.
-        maximum_benefit = spm_unit("ks_tanf_maximum_benefit", period)
-        countable_income = spm_unit("ks_tanf_countable_income", period)
-        # Subtract only assistance-unit members' child support, matching the
-        # SSI exclusion applied to countable income (KEESM 4113).
-        person = spm_unit.members
-        is_member = person("ks_tanf_is_monthly_assistance_unit_member", period)
-        assigned_child_support = spm_unit.sum(
-            person("child_support_received", period) * is_member
-        )
-        benefit_countable_income = countable_income - assigned_child_support
-        benefit = max_(maximum_benefit - benefit_countable_income, 0)
-        # KEESM 7402 and K.A.R. 30-4-140(a): "All money payments shall be
-        # rounded down to the next lowest dollar." Amounts are single
-        # precision, so first round off the error, which is far below a tenth
-        # of a cent. Rounding to cents would raise a $9.996 deficit to $10.
-        payment = np.floor(np.round(benefit.astype(np.float64), 3))
+        payment = ks_tanf_grant_before_minimum(spm_unit, period)
         # K.A.R. 30-4-140(a) and KEESM 1512.5: no payment is issued below the
         # minimum, and the unit stays a recipient (ks_tanf_payment_withheld).
         # We don't prorate the application month at the moment (KEESM 7401).
