@@ -325,3 +325,59 @@
     # Adult included, size 4: min($1,187, $1,356 - $597) = $759
     # and min($1,187, $1,356 - $72) = $1,187
     me_tanf: {2026-10: [759, 1_187]}
+
+- name: Case 8, a rental loss does not reduce the earnings that can be allocated.
+  period: 2026
+  input:
+    people:
+      # $1,108/month of earnings and a $400/month rental loss
+      parent: {age: 30, is_tax_unit_head_or_spouse: true, employment_income_before_lsr: 13_296, rental_income: -4_800}
+      child_on_ssi: {age: 8, is_tax_unit_head_or_spouse: false, receives_ssi: {2026-10: true}}
+      younger_child: {age: 5, is_tax_unit_head_or_spouse: false}
+    spm_units:
+      spm_unit:
+        members: [parent, child_on_ssi, younger_child]
+    tax_units:
+      tax_unit:
+        members: [parent, child_on_ssi, younger_child]
+    households:
+      household:
+        members: [parent, child_on_ssi, younger_child]
+        state_code: ME
+  output:
+    # Earnings: ($1,108 - $108) * 0.5 = $500. Unearned income stops at $0.
+    me_tanf_dependent_allocation: {2026-10: 303}
+    # $500 - $303 = $197
+    me_tanf_countable_income: {2026-10: 197}
+    # Adult included, size 2: min($705, $805 - $197) = $608
+    me_tanf: {2026-10: 608}
+
+- name: Case 9, one tax unit spread over two SPM units.
+  period: 2026
+  input:
+    people:
+      parent: {age: 31, is_tax_unit_head_or_spouse: true}
+      child_on_ssi: {age: 8, is_tax_unit_head_or_spouse: false, receives_ssi: {2026-10: true}}
+      # $500/month of Social Security
+      child: {age: 5, is_tax_unit_head_or_spouse: false, social_security: 6_000}
+      # $800/month of Social Security
+      spouse_elsewhere: {age: 30, is_tax_unit_head_or_spouse: true, social_security: 9_600}
+      child_elsewhere: {age: 6, is_tax_unit_head_or_spouse: false}
+    spm_units:
+      spm_unit:
+        members: [parent, child_on_ssi, child]
+      spm_unit_elsewhere:
+        members: [spouse_elsewhere, child_elsewhere]
+    tax_units:
+      tax_unit:
+        members: [parent, child_on_ssi, child, spouse_elsewhere, child_elsewhere]
+    households:
+      household:
+        members: [parent, child_on_ssi, child, spouse_elsewhere, child_elsewhere]
+        state_code: ME
+  output:
+    # The child on SSI does not live with the spouse who has income.
+    me_tanf_dependent_allocation: {2026-10: [0, 0]}
+    me_tanf_countable_income: {2026-10: [500, 800]}
+    # Adult included, size 2: $805 - $500 and $805 - $800
+    me_tanf: {2026-10: [305, 5]}
