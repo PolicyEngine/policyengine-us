@@ -292,13 +292,21 @@ def test_alabama_ends_only_the_deductions_its_law_ties_to_the_federal_ones(chang
     assert after == pytest.approx(60_000 - 2_000 - 100, abs=0.01)
 
 
+def test_mississippi_ends_only_the_alimony_deduction(change):
+    """Miss. Code Ann. 27-7-15(2)(e) follows the federal rules on whether alimony
+    is deductible. The other deductions have rules of their own."""
+    before, after = change("ms_agi_adjustments", "MS")
+    # Health savings account, penalty and half of the tax on 92.35% of 30,000
+    # at 15.3%.
+    others = 2_000 + 100 + 2_119.43
+    assert before == pytest.approx(others + 3_600, abs=0.01)
+    assert after == pytest.approx(others, abs=0.01)
+
+
 @pytest.mark.parametrize(
     "place, deduction, amount",
     [
         ("AZ", "az_adoption_expense_subtraction", 2_500),
-        # Health savings account, alimony, penalty and half of the tax on 92.35%
-        # of 30,000 at 15.3%.
-        ("MS", "ms_agi_adjustments", 2_000 + 3_600 + 100 + 2_119.43),
         ("NJ", "nj_early_withdrawal_penalty_offset", 100),
         ("NJ", "nj_alimony_deduction", 3_600),
     ],
