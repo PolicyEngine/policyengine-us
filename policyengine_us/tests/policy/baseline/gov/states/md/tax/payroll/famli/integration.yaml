@@ -2,8 +2,10 @@
 # income. The net income cases set income taxes, credits, benefits and health
 # costs to zero, so net income is wages less employee payroll tax.
 # Social Security is 6.2% and Medicare 1.45% of wages.
-# Maryland's new-employer unemployment tax rate is 2.6% less the 0.15% that
-# Md. Code, Lab. & Empl. s. 8-605.1(b)(2) subtracts from 2026, so 2.45%.
+# The model's default Maryland unemployment contribution rate is 2.45%: 2.6%
+# less the 0.15% that Md. Code, Lab. & Empl. s. 8-605.1(b)(2) subtracts from
+# 2026. An employer's assigned rate can differ. The model leaves out the
+# separate 0.15% administrative fee in s. 8-605.1(b)(1), $12.75 on $8,500.
 
 - name: Case 1, in 2026 the worker owes only federal payroll tax.
   period: 2026
@@ -476,3 +478,70 @@
     # (40,000 * 1 + 60,000 * 0.5) / 100,000 = 0.7.
     # 100,000 * 0.45% own share + 100,000 * 0.45% * (1 - 0.7) = 585.
     employer_total_additional_state_payroll_tax: 585
+
+- name: Maryland contributions stay out of the sales tax a filer elects.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    # The same worker, whose employer withholds the 225 or pays it.
+    people:
+      withheld: {age: 40, employment_income: 50_000}
+      paid:
+        age: 40
+        employment_income: 50_000
+        employer_headcount: 14
+        employer_state_payroll_premium_deduction_share: 0
+    tax_units:
+      tax_unit_1: {members: [withheld], state_withheld_income_tax: 2_000, local_income_tax: 100, state_and_local_sales_tax: 10_000}
+      tax_unit_2: {members: [paid], state_withheld_income_tax: 2_000, local_income_tax: 100, state_and_local_sales_tax: 10_000}
+    households:
+      household_1: {members: [withheld], state_code: MD}
+      household_2: {members: [paid], state_code: MD}
+  output:
+    # The contribution is an income tax: max(2,000 + 100 + 225, 10,000) = 10,000.
+    state_and_local_sales_or_income_tax: [10_000, 10_000]
+
+- name: A Maryland contribution the employer pays counts for Social Security up to the cap.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below_cap:
+        age: 40
+        employment_income: 50_000
+        employer_headcount: 14
+        employer_state_payroll_premium_deduction_share: 0
+      across_cap:
+        age: 40
+        employment_income: 191_900
+        employer_headcount: 14
+        employer_state_payroll_premium_deduction_share: 0
+    households:
+      household_1: {members: [below_cap], state_code: MD}
+      household_2: {members: [across_cap], state_code: MD}
+  output:
+    # 50,000 * 0.45% = 225 and 191,900 * 0.45% = 863.55.
+    md_famli_employer_pickup: [225, 863.55]
+    # 50,225 * 6.2% = 3,113.95. 191,900 + 863.55 passes the 192,300 cap, and
+    # 192,300 * 6.2% = 11,922.60.
+    employee_social_security_tax: [3_113.95, 11_922.60]
+
+- name: A Maryland contribution the employer pays costs the worker only the payroll tax on it.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 50_000
+    employer_headcount: 14
+    employer_state_payroll_premium_deduction_share: 0
+    state_code: MD
+    income_tax_before_refundable_credits: 0
+    household_state_tax_before_refundable_credits: 0
+    local_income_tax_before_refundable_credits: 0
+    household_refundable_tax_credits: 0
+    household_benefits: 0
+    household_health_costs: 0
+  output:
+    # 50,225 * 7.65% = 3,842.2125, with nothing withheld for Maryland.
+    employee_payroll_tax: 3_842.2125
+    # 50,000 cash - 3,842.2125. The employer sends the 225 to Maryland.
+    household_net_income: 46_157.7875
