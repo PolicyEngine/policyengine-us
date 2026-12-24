@@ -18,7 +18,7 @@ class or_tanf_child_support_disregard(Variable):
             person("child_support_received", period) * counts
         )
         age = person("age", period.this_year)
-        is_child = counts & (age < p.age_threshold.minor_child)
+        is_child = age < p.age_threshold.minor_child
         num_children = spm_unit.sum(is_child)
         disregard = p.income.child_support_disregard
         max_disregard_by_children = num_children * disregard.per_child

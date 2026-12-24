@@ -7,8 +7,10 @@ class or_tanf_dependent_child(Variable):
     label = "Oregon TANF dependent child"
     documentation = (
         "Whether the person is under 18, or is 18 and attends secondary school "
-        "full time, and is not married or is separated. The model does not "
-        "know about emancipation or whether a caretaker relative is present."
+        "full time, and is not married or is separated. For an 18-year-old, "
+        "enter both is_in_secondary_school and is_full_time_student. The "
+        "model does not check emancipation, the caretaker relative, the "
+        "minor parent provisions or who is in the filing group."
     )
     definition_period = MONTH
     reference = (

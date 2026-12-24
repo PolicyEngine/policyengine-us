@@ -20,8 +20,8 @@ class or_tanf_countable_income_eligible(Variable):
             person("or_tanf_need_group_member", period)
             & person("is_adult", period.this_year)
         )
-        # Need groups without an adult have their own charts, which are not
-        # modeled here, so they keep the limit for the whole unit.
+        # The limits modeled here are for need groups with an adult. Other need
+        # groups keep the limit for the whole unit.
         size = where(
             has_adult,
             spm_unit("or_tanf_need_group_size", period),

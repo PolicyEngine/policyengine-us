@@ -147,3 +147,9 @@
   output:
     or_tanf_payment_standard: 228
     or_tanf_eli_income_eligible: false
+
+- name: Income a fraction of a cent under the limit counts as the limit
+  # $863.99994 is $864 with single-precision noise. $864 < $864 is false.
+  period: 2026-01
+  input: {state_code: OR, spm_unit_size: 2, or_tanf_countable_income: 863.99994}
+  output: {or_tanf_eli_income_eligible: false}

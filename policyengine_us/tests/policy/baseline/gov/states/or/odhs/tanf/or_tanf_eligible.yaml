@@ -560,3 +560,43 @@
   output:
     or_tanf_eligible: {2026-09: false, 2026-10: true, 2026-11: false}
     or_tanf: {2026-09: 0, 2026-10: 10, 2026-11: 0}
+
+- name: Eligibility needed a benefit group member before the ten-dollar minimum
+  # In January 2021 the grant size was not yet an eligibility test. The parent
+  # receives SSI and the child does not meet the citizenship requirement.
+  period: 2021-01
+  input:
+    people:
+      parent: {age: 35, immigration_status: CITIZEN, ssi: 700}
+      child: {age: 5, immigration_status: UNDOCUMENTED}
+    spm_units:
+      family: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output:
+    or_tanf_eligible: false
+
+- name: A married minor who is separated is a dependent child
+  # January is six months before the due month, so only the dependent-child
+  # route is open. The two-person standard is $432.
+  period: 2024-01
+  input:
+    people:
+      applicant:
+        age: 17
+        immigration_status: CITIZEN
+        is_pregnant: true
+        is_separated: true
+        or_tanf_pregnancy_due_date: "2024-07-20"
+      spouse: {age: 20, immigration_status: CITIZEN, is_separated: true}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      joint_unit: {members: [applicant, spouse]}
+    spm_units:
+      family: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: OR}
+  output:
+    or_tanf_eligible: true
+    or_tanf: 432

@@ -4,8 +4,8 @@ import numpy as np
 def round_or_tanf_amount(amount):
     """Remove single-precision noise from a monthly dollar amount.
 
-    Income is entered in cents, and the 50% earned income deduction can leave
-    half a cent, so amounts are rounded to a tenth of a cent.
+    Amounts are rounded to a tenth of a cent, not a cent, because the 50%
+    earned income deduction can leave half a cent.
     """
     return np.round(np.asarray(amount, dtype=np.float64), 3)
 
