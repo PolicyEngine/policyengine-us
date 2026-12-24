@@ -10,6 +10,14 @@ metadata:
     - Assistance unit size
   label: Maine TANF child-only standard of need
   reference:
+    - title: Maine Public Assistance Manual, TANF Rule 86A (July 2008), Charts, page 2b
+      href: https://web.archive.org/web/20161020010235/http://www.maine.gov/dhhs/ofi/manuals/tanf.pdf#page=213
+    - title: Maine TANF State Plan effective January 1, 2015, Attachment A
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/documents/ofi/reports/2014/State-Plan-2015.pdf#page=24
+    - title: Maine TANF State Plan 2021, Attachment A
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/Maine%20TANF%20State%20Plan%202021.pdf#page=29
+    - title: 10-144 C.M.R. Chapter 331, TANF 118A Rule Pages
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf#page=128
     - title: 10-144 C.M.R. Chapter 331, TANF 121A Rule Pages
       href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-09/TANF%20121A%20Rule%20Pages%20%28Clean%29.pdf#page=2
     - title: 10-144 C.M.R. Chapter 331, TANF Rule 125A
@@ -18,6 +26,10 @@ metadata:
       href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2026-08/TANF%20127A%20Rule%20Pages%20%28Clean%29.pdf#page=4
 
 1:
+  2013-11-01: 174
+  2017-10-01: 201
+  2018-10-01: 204
+  2019-10-01: 209
   2020-10-01: 212
   2021-10-01: 214
   2022-10-01: 224
@@ -27,6 +39,10 @@ metadata:
   2026-10-01: 303
 
 2:
+  2013-11-01: 332
+  2017-10-01: 384
+  2018-10-01: 390
+  2019-10-01: 399
   2020-10-01: 404
   2021-10-01: 409
   2022-10-01: 429
@@ -36,6 +52,10 @@ metadata:
   2026-10-01: 579
 
 3:
+  2013-11-01: 491
+  2017-10-01: 568
+  2018-10-01: 577
+  2019-10-01: 590
   2020-10-01: 598
   2021-10-01: 605
   2022-10-01: 634
@@ -44,7 +64,16 @@ metadata:
   2025-10-01: 835
   2026-10-01: 855
 
+# 891 and 908 are as printed for four children. They look like misprints: the
+# law keeps the gap between need and maximum fixed, and that gap was 141 before
+# October 2018 and again from June 2020 (2017 Public Law, chapter 284, section
+# NNNNNNN-11).
 4:
+  2013-11-01: 649
+  2017-10-01: 750
+  2018-10-01: 891
+  2019-10-01: 908
+  2020-06-01: 779
   2020-10-01: 790
   2021-10-01: 798
   2022-10-01: 837
@@ -54,6 +83,10 @@ metadata:
   2026-10-01: 1_127
 
 5:
+  2013-11-01: 809
+  2017-10-01: 935
+  2018-10-01: 950
+  2019-10-01: 972
   2020-10-01: 985
   2021-10-01: 995
   2022-10-01: 1_043
@@ -63,6 +96,10 @@ metadata:
   2026-10-01: 1_407
 
 6:
+  2013-11-01: 967
+  2017-10-01: 1_118
+  2018-10-01: 1_136
+  2019-10-01: 1_162
   2020-10-01: 1_177
   2021-10-01: 1_190
   2022-10-01: 1_247
@@ -72,6 +109,10 @@ metadata:
   2026-10-01: 1_682
 
 7:
+  2013-11-01: 1_125
+  2017-10-01: 1_301
+  2018-10-01: 1_322
+  2019-10-01: 1_352
   2020-10-01: 1_370
   2021-10-01: 1_385
   2022-10-01: 1_452
@@ -81,6 +122,10 @@ metadata:
   2026-10-01: 1_958
 
 8:
+  2013-11-01: 1_284
+  2017-10-01: 1_484
+  2018-10-01: 1_508
+  2019-10-01: 1_542
   2020-10-01: 1_562
   2021-10-01: 1_579
   2022-10-01: 1_656

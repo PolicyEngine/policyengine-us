@@ -61,8 +61,7 @@ class me_tanf_is_dependent_child(Variable):
     defined_for = StateCode.ME
 
     def formula(person, period, parameters):
-        p = parameters(period).gov
-        limit = p.states.me.dhhs.tanf.dependent_child_age_limit
+        limit = parameters(period).gov.states.me.dhhs.tanf.dependent_child_age_limit
         year = period.this_year
         age = person("age", year)
         # A student must attend full time from age 18. Once anyone's record
@@ -74,9 +73,9 @@ class me_tanf_is_dependent_child(Variable):
             | person("is_in_k12_school", year)
         )
         # The default is false from age 18. The federal age test in
-        # is_person_demographic_tanf_eligible counts anyone under 19 in
+        # is_person_demographic_tanf_eligible counts anyone aged 18 in
         # secondary school as a child without it, so this does too.
-        assumed = default | (age < p.hhs.tanf.cash.eligibility.age_limit.student)
+        assumed = default | (np.floor(age) <= limit.non_student)
         full_time = person("is_full_time_student", year) | (~entered & assumed)
         student = person("is_in_secondary_school", year) & full_time
         return age < where(student, limit.student, limit.non_student)

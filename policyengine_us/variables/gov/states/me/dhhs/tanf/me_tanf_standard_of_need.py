@@ -24,15 +24,12 @@ class me_tanf_standard_of_need(Variable):
         capped_size = clip(unit_size, 1, max_size)
         additional_members = max_(unit_size - max_size, 0)
 
-        # Look up base amount
-        base_amount = p.standard_of_need.amount[capped_size]
-        if p.child_only_chart_available:
-            child_only = spm_unit("me_tanf_child_only", period)
-            base_amount = where(
-                child_only,
-                p.standard_of_need.child_only_amount[capped_size],
-                base_amount,
-            )
+        # Look up base amount in the chart for the unit
+        base_amount = where(
+            spm_unit("me_tanf_child_only", period),
+            p.standard_of_need.child_only_amount[capped_size],
+            p.standard_of_need.amount[capped_size],
+        )
 
         # Add incremental amount for households larger than max size
         incremental = additional_members * p.standard_of_need.additional_person

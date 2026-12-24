@@ -5,7 +5,17 @@ class me_tanf_dependent_allocation(Variable):
     value_type = float
     entity = SPMUnit
     label = "Maine TANF dependent allocation"
-    documentation = "Income that adults in the assistance unit keep for a spouse or child who is left out of the unit because of SSI."
+    documentation = (
+        "Income that adults in the assistance unit keep for a spouse or child who "
+        "is left out of the unit because of SSI. The need comes from the regular "
+        "chart when a spouse is one of the people supported, whatever the spouse's "
+        "age or schooling, and from the child-only chart otherwise. The amount "
+        "depends on whose income it is. An amount entered for the whole unit, in "
+        "me_tanf_countable_earned_income or me_tanf_countable_unearned_income, "
+        "doesn't show that, so nothing is set aside from it. An amount entered "
+        "directly in me_tanf_earned_income_after_disregard_person or "
+        "me_tanf_unearned_income_person counts even for someone on SSI."
+    )
     unit = USD
     definition_period = MONTH
     # 10-144 C.M.R. Ch. 331, Ch. IV, Section B(4)(a)
@@ -37,20 +47,20 @@ class me_tanf_dependent_allocation(Variable):
             return np.bincount(group, weights=values)
 
         head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
-        payer = member & ~child & head_or_spouse
+        # An adult is anyone aged 18 or older here, students included.
+        payer = member & head_or_spouse & person("is_adult", period.this_year)
         supported = ~member & (child | head_or_spouse)
         supported_count = group_sum(supported)
 
         # The rule deducts "the appropriate full need standard". Use the
-        # child-only chart for children and the regular chart with a spouse.
+        # regular chart when a spouse is one of the people supported, whatever
+        # the spouse's age or schooling, and the child-only chart otherwise.
         capped_count = clip(supported_count, 1, p.max_unit_size).astype(int)
-        base_need = p.standard_of_need.amount[capped_count]
-        if p.child_only_chart_available:
-            base_need = where(
-                group_sum(supported & ~child) > 0,
-                base_need,
-                p.standard_of_need.child_only_amount[capped_count],
-            )
+        base_need = where(
+            group_sum(supported & head_or_spouse) > 0,
+            p.standard_of_need.amount[capped_count],
+            p.standard_of_need.child_only_amount[capped_count],
+        )
         additional_people = max_(supported_count - p.max_unit_size, 0)
         need = where(
             supported_count > 0,

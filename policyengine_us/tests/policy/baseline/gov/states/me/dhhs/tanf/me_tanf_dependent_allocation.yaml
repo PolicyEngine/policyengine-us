@@ -172,7 +172,7 @@
     # $805 less countable income
     me_tanf: {2026-10: [505, 505, 508]}
 
-- name: Case 4, the regular amount applies before the model's child-only amounts start.
+- name: Case 4, the child-only need on both sides of October 2020.
   period: 2020
   input:
     people:
@@ -190,9 +190,8 @@
         members: [parent, child_on_ssi, younger_child]
         state_code: ME
   output:
-    # September: adult included, size 1. October: Rule 121A, PDF page 2, child
-    # only, size 1.
-    me_tanf_dependent_allocation: {2020-09: 354, 2020-10: 212}
+    # Child only, size 1: Rule 118A, PDF page 128, then Rule 121A, PDF page 2
+    me_tanf_dependent_allocation: {2020-09: 209, 2020-10: 212}
 
 - name: Case 5, a grandparent's income cannot be allocated to a parent's child on SSI.
   period: 2026
@@ -444,3 +443,111 @@
     me_tanf_maximum_benefit: {2026-10: [943, 943, 1_187]}
     # $1,078 - $500, $1,078 - $325 and $1,356 - $197
     me_tanf: {2026-10: [578, 753, 1_159]}
+
+- name: Case 11, a spouse on SSI who is 18 and in school full time.
+  period: 2026
+  input:
+    people:
+      parent: {age: 22, is_tax_unit_head_or_spouse: true, employment_income_before_lsr: 18_000}
+      spouse_on_ssi: {age: 18, is_tax_unit_head_or_spouse: true, ssi: {2026-10: 600}, is_in_secondary_school: true, is_full_time_student: true}
+      child: {age: 1, is_tax_unit_head_or_spouse: false}
+    spm_units:
+      spm_unit:
+        members: [parent, spouse_on_ssi, child]
+        spm_unit_cash_assets: 0
+    tax_units:
+      tax_unit:
+        members: [parent, spouse_on_ssi, child]
+    households:
+      household:
+        members: [parent, spouse_on_ssi, child]
+        state_code: ME
+  output:
+    # The spouse is also a dependent child under Chapter II, Section A(2)(b).
+    me_tanf_is_dependent_child: {2026-10: [false, true, true]}
+    # A spouse is supported, so Rule 127A, PDF page 4, adult included, size 1
+    me_tanf_dependent_allocation: {2026-10: 512}
+    # ($1,500 - $108) * 0.5 - $512 = $184
+    me_tanf_countable_income: {2026-10: 184}
+    # Adult included, size 2: min($705, $805 - $184) = $621
+    me_tanf: {2026-10: 621}
+
+- name: Case 12, a child on SSI who is 19 and in school full time.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, is_tax_unit_head_or_spouse: true, employment_income_before_lsr: 18_000}
+      student_on_ssi: {age: 19, is_tax_unit_head_or_spouse: false, ssi: {2026-10: 600}, is_in_secondary_school: true, is_full_time_student: true}
+      younger_child: {age: 5, is_tax_unit_head_or_spouse: false}
+    spm_units:
+      spm_unit:
+        members: [parent, student_on_ssi, younger_child]
+        spm_unit_cash_assets: 0
+    tax_units:
+      tax_unit:
+        members: [parent, student_on_ssi, younger_child]
+    households:
+      household:
+        members: [parent, student_on_ssi, younger_child]
+        state_code: ME
+  output:
+    # Only a child is supported, so Rule 127A, PDF page 4, child only, size 1
+    me_tanf_dependent_allocation: {2026-10: 303}
+    # ($1,500 - $108) * 0.5 - $303 = $393
+    me_tanf_countable_income: {2026-10: 393}
+    # Adult included, size 2: min($705, $805 - $393) = $412
+    me_tanf: {2026-10: 412}
+
+- name: Case 13, a working parent who is 18 and in school full time.
+  period: 2026
+  input:
+    people:
+      parent: {age: 18, is_tax_unit_head_or_spouse: true, employment_income_before_lsr: 18_000, is_in_secondary_school: true, is_full_time_student: true}
+      child_on_ssi: {age: 2, is_tax_unit_head_or_spouse: false, ssi: {2026-10: 600}}
+      younger_child: {age: 1, is_tax_unit_head_or_spouse: false}
+    spm_units:
+      spm_unit:
+        members: [parent, child_on_ssi, younger_child]
+        spm_unit_cash_assets: 0
+    tax_units:
+      tax_unit:
+        members: [parent, child_on_ssi, younger_child]
+    households:
+      household:
+        members: [parent, child_on_ssi, younger_child]
+        state_code: ME
+  output:
+    # The parent is an adult who must support the child, as in Case 1.
+    me_tanf_dependent_allocation: {2026-10: 303}
+    # ($1,500 - $108) * 0.5 - $303 = $393
+    me_tanf_countable_income: {2026-10: 393}
+    # Adult included, size 2: min($705, $805 - $393) = $412
+    me_tanf: {2026-10: 412}
+
+- name: Case 14, earnings entered as one total for the unit.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, is_tax_unit_head_or_spouse: true}
+      child_on_ssi: {age: 8, is_tax_unit_head_or_spouse: false, ssi: {2026-10: 600}}
+      younger_child: {age: 1, is_tax_unit_head_or_spouse: false}
+    spm_units:
+      spm_unit:
+        members: [parent, child_on_ssi, younger_child]
+        spm_unit_cash_assets: 0
+        # ($1,500 - $108) * 0.5
+        me_tanf_countable_earned_income: {2026-10: 696}
+    tax_units:
+      tax_unit:
+        members: [parent, child_on_ssi, younger_child]
+    households:
+      household:
+        members: [parent, child_on_ssi, younger_child]
+        state_code: ME
+  output:
+    # A total doesn't show who earned it, so nothing is set aside. Entering
+    # the parent's $1,500 instead sets aside $303, as in Case 1.
+    me_tanf_dependent_allocation: {2026-10: 0}
+    me_tanf_countable_income: {2026-10: 696}
+    # Adult included, size 2: min($705, $805 - $696) = $109
+    me_tanf: {2026-10: 109}

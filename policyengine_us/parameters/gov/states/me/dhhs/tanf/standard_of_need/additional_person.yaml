@@ -3,8 +3,9 @@ description: Maine provides this additional amount to the standard of need for e
 values:
   2013-11-01: 159
   2017-10-01: 184
-  2018-10-01: 187
-  2019-10-01: 191
+  2018-10-01: 189
+  2019-10-01: 193
+  2020-06-01: 190
   2020-10-01: 192
   2021-10-01: 195
   2022-10-01: 204
@@ -20,6 +21,10 @@ metadata:
   reference:
     - title: 10-144 C.M.R. Chapter 331, Appendix Charts (Table 2)
       href: https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-331-app-Charts
+    - title: Maine TANF State Plan 2021, Attachment A
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/Maine%20TANF%20State%20Plan%202021.pdf#page=29
+    - title: 10-144 C.M.R. Chapter 331, TANF 118A Rule Pages
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf#page=128
     - title: 10-144 C.M.R. Chapter 331, TANF 121A Rule Pages
       href: https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-09/TANF%20121A%20Rule%20Pages%20%28Clean%29.pdf#page=2
     - title: 10-144 C.M.R. Chapter 331, TANF Rule 125A

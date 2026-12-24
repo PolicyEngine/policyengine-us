@@ -251,7 +251,7 @@
     me_tanf_maximum_benefit: {2026-10: 705}
     me_tanf: {2026-10: 705}
 
-- name: Case 12, the model's child-only amounts start in October 2020.
+- name: Case 12, child-only amounts on both sides of October 2020.
   period: 2020
   input:
     people:
@@ -273,12 +273,10 @@
         members: [caretaker, child]
         state_code: ME
   output:
-    # September uses the adult-included amounts for size 1, the only ones the
-    # model has before October 2020. Maine had child-only amounts by then.
-    # October: Rule 121A, PDF page 2, child only, size 1.
-    me_tanf_standard_of_need: {2020-09: 354, 2020-10: 212}
-    me_tanf_maximum_benefit: {2020-09: 290, 2020-10: 176}
-    me_tanf: {2020-09: 290, 2020-10: 176}
+    # Child only, size 1: Rule 118A, PDF page 128, then Rule 121A, PDF page 2
+    me_tanf_standard_of_need: {2020-09: 209, 2020-10: 212}
+    me_tanf_maximum_benefit: {2020-09: 173, 2020-10: 176}
+    me_tanf: {2020-09: 173, 2020-10: 176}
 
 - name: Case 13, no grant when everyone receives SSI.
   period: 2026
@@ -307,3 +305,32 @@
     me_tanf_standard_of_need: {2026-10: 0}
     me_tanf_maximum_benefit: {2026-10: 0}
     me_tanf: {2026-10: 0}
+
+- name: Case 14, child-only amounts in January 2015.
+  period: 2015
+  input:
+    people:
+      caretaker:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        receives_ssi: {2015-01: true}
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: ME
+  output:
+    me_tanf_child_only: {2015-01: true}
+    # State Plan effective January 1, 2015, PDF page 24, adult not included,
+    # size 1: min($138, $174 - $0) = $138
+    me_tanf_standard_of_need: {2015-01: 174}
+    me_tanf_maximum_benefit: {2015-01: 138}
+    me_tanf: {2015-01: 138}

@@ -10,6 +10,14 @@ metadata:
     - Assistance unit size
   label: Maine TANF child-only maximum benefit
   reference:
+    - title: SSA POMS SI BOS00830.404 - Maine TANF (Effective 11/2013)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0500830404BOS
+    - title: Maine TANF State Plan effective January 1, 2015, Attachment A
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/documents/ofi/reports/2014/State-Plan-2015.pdf#page=24
+    - title: Maine TANF State Plan 2021, Attachment A
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/Maine%20TANF%20State%20Plan%202021.pdf#page=29
+    - title: 10-144 C.M.R. Chapter 331, TANF 118A Rule Pages
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf#page=128
     - title: 10-144 C.M.R. Chapter 331, TANF 121A Rule Pages
       href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-09/TANF%20121A%20Rule%20Pages%20%28Clean%29.pdf#page=2
     - title: 10-144 C.M.R. Chapter 331, TANF Rule 125A
@@ -18,6 +26,10 @@ metadata:
       href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2026-08/TANF%20127A%20Rule%20Pages%20%28Clean%29.pdf#page=4
 
 1:
+  2013-11-01: 138
+  2017-10-01: 165
+  2018-10-01: 168
+  2019-10-01: 173
   2020-10-01: 176
   2021-10-01: 178
   2022-10-01: 188
@@ -27,6 +39,10 @@ metadata:
   2026-10-01: 267
 
 2:
+  2013-11-01: 262
+  2017-10-01: 314
+  2018-10-01: 320
+  2019-10-01: 329
   2020-10-01: 334
   2021-10-01: 339
   2022-10-01: 359
@@ -36,6 +52,10 @@ metadata:
   2026-10-01: 509
 
 3:
+  2013-11-01: 386
+  2017-10-01: 463
+  2018-10-01: 472
+  2019-10-01: 485
   2020-10-01: 493
   2021-10-01: 500
   2022-10-01: 529
@@ -45,6 +65,10 @@ metadata:
   2026-10-01: 750
 
 4:
+  2013-11-01: 508
+  2017-10-01: 609
+  2018-10-01: 621
+  2019-10-01: 638
   2020-10-01: 649
   2021-10-01: 657
   2022-10-01: 696
@@ -54,6 +78,10 @@ metadata:
   2026-10-01: 986
 
 5:
+  2013-11-01: 634
+  2017-10-01: 760
+  2018-10-01: 775
+  2019-10-01: 797
   2020-10-01: 810
   2021-10-01: 820
   2022-10-01: 868
@@ -63,6 +91,10 @@ metadata:
   2026-10-01: 1_232
 
 6:
+  2013-11-01: 756
+  2017-10-01: 907
+  2018-10-01: 925
+  2019-10-01: 951
   2020-10-01: 966
   2021-10-01: 979
   2022-10-01: 1_036
@@ -72,6 +104,10 @@ metadata:
   2026-10-01: 1_471
 
 7:
+  2013-11-01: 880
+  2017-10-01: 1_056
+  2018-10-01: 1_077
+  2019-10-01: 1_107
   2020-10-01: 1_125
   2021-10-01: 1_140
   2022-10-01: 1_207
@@ -81,6 +117,10 @@ metadata:
   2026-10-01: 1_713
 
 8:
+  2013-11-01: 1_004
+  2017-10-01: 1_204
+  2018-10-01: 1_228
+  2019-10-01: 1_262
   2020-10-01: 1_282
   2021-10-01: 1_299
   2022-10-01: 1_376

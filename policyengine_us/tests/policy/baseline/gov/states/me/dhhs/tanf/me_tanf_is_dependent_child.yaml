@@ -81,3 +81,17 @@
         state_code: ME
   output:
     me_tanf_is_dependent_child: {2026-10: [true, false, true]}
+
+- name: Case 5, students before the federal age limits start in July 2010.
+  period: 2010
+  input:
+    people:
+      part_time: {age: 18, is_in_secondary_school: true, is_full_time_student: false}
+      not_given: {age: 18, is_in_secondary_school: true}
+      full_time: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+    households:
+      household:
+        members: [part_time, not_given, full_time]
+        state_code: ME
+  output:
+    me_tanf_is_dependent_child: {2010-06: [false, true, true]}
