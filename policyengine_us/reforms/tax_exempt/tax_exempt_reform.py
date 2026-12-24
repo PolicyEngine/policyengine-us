@@ -42,7 +42,8 @@ def create_tax_exempt() -> Reform:
 
         def formula(person, period, parameters):
             sources = parameters(period).gov.irs.gross_income.sources
-            total = 0
+            # Add in 64 bits, as the baseline formula does.
+            total = np.zeros(person.count, dtype=np.float64)
             not_dependent = ~person("is_tax_unit_dependent", period)
             for source in sources:
                 # Add positive values only - losses are deducted later.
@@ -74,15 +75,11 @@ def create_tax_exempt() -> Reform:
 
 
 def create_tax_exempt_reform(parameters, period, bypass: bool = False):
-    if bypass:
+    if bypass or reform_is_active(
+        parameters, period, "gov.contrib.tax_exempt.in_effect"
+    ):
         return create_tax_exempt()
-
-    p = parameters(period).gov.contrib.tax_exempt
-
-    if p.in_effect:
-        return create_tax_exempt()
-    else:
-        return None
+    return None
 
 
 tax_exempt_reform = create_tax_exempt_reform(None, None, bypass=True)

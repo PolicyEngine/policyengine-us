@@ -1,0 +1,45 @@
+# Ohio Revised Code 4141.30(D).
+
+# $7,040 / 20 * 0.5 = $176; min(26,20) * 176 = $3,520.
+- name: Minimum maximum benefit amount
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 7_040
+    oh_ui_qualifying_weeks: 20
+  output:
+    oh_ui_maximum_benefit_amount: 3_520
+
+# $23,000 / 23 * 0.5 = $500; min(26,23) * 500 = $11,500.
+- name: Additional qualifying weeks
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 23_000
+    oh_ui_qualifying_weeks: 23
+  output:
+    oh_ui_maximum_benefit_amount: 11_500
+
+# $52,000 / 26 * 0.5 = $1,000, capped at $842 for class C.
+# 26 * $842 = $21,892.
+- name: Maximum possible benefit amount
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 52_000
+    oh_ui_qualifying_weeks: 26
+    oh_ui_dependents_count: 3
+  output:
+    oh_ui_maximum_benefit_amount: 21_892
+
+# $54,000 / 27 * 0.5 = $1,000, capped at $842 for class C.
+# min(26,27) * 842 = $21,892.
+- name: Benefit amount capped above 26 weeks
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 54_000
+    oh_ui_qualifying_weeks: 27
+    oh_ui_dependents_count: 3
+  output:
+    oh_ui_maximum_benefit_amount: 21_892

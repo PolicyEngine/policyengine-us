@@ -19,6 +19,13 @@ TAX_UNIT_ADDITIONS = [
 # on a dependent is the filer's exclusion for the dependent's tuition, which
 # adjusted gross income deducts and this adds back.
 PERSON_ADDITIONS = ["tax_exempt_interest_income", "us_bonds_for_higher_ed"]
+# The additions that are above-the-line deductions here. One a reform has
+# repealed is already in adjusted gross income.
+EXCLUSIONS = {
+    "us_bonds_for_higher_ed",
+    "specified_possession_income",
+    "puerto_rico_income",
+}
 
 
 class medicare_irmaa_tax_year_magi(Variable):
@@ -28,8 +35,8 @@ class medicare_irmaa_tax_year_magi(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1395r#i_4",
-        "https://www.law.cornell.edu/uscode/text/26/135#c_1",
+        "https://uscode.house.gov/us/usc/t42/s1395r/#i-4",
+        "https://uscode.house.gov/us/usc/t26/s135/#c-1",
         "https://www.irs.gov/pub/irs-prior/f8815--2025.pdf#page=3",
     )
     documentation = (
@@ -45,13 +52,17 @@ class medicare_irmaa_tax_year_magi(Variable):
         filer_amounts = parameters(
             period
         ).gov.irs.ald.filer_amounts_recorded_on_dependents
+        repealed = EXCLUSIONS - set(above_the_line(parameters, period, EXCLUSIONS))
         return add(
             tax_unit,
             period,
-            ["adjusted_gross_income", *TAX_UNIT_ADDITIONS],
+            [
+                "adjusted_gross_income",
+                *(v for v in TAX_UNIT_ADDITIONS if v not in repealed),
+            ],
         ) + tax_unit_non_dep_add(
             tax_unit,
             period,
-            PERSON_ADDITIONS,
+            [v for v in PERSON_ADDITIONS if v not in repealed],
             include_dependents=filer_amounts,
         )

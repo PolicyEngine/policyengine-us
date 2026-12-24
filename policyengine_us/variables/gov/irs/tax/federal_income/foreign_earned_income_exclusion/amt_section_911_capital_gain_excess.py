@@ -21,7 +21,7 @@ class amt_section_911_capital_gain_excess(Variable):
     reference = [
         dict(
             title="26 U.S. Code § 911(f)(2)(B)(i)",
-            href="https://www.law.cornell.edu/uscode/text/26/911#f_2_B_i",
+            href="https://uscode.house.gov/us/usc/t26/s911/#f-2-B-i",
         ),
         dict(
             title="2025 Form 6251 instructions, Part III, Form 2555",

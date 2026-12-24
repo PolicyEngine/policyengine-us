@@ -351,3 +351,34 @@
     state_code: CT
   output:
     ct_c4k_payment_rate: 268
+
+- name: Siblings receiving care in two different regions of Tolland County.
+  period: 2026-01
+  input:
+    people:
+      child1:
+        ct_c4k_eligible_child: true
+        ct_c4k_provider_town: Coventry
+        ct_c4k_provider_type: RECREATIONAL
+        ct_c4k_care_level: FULL_TIME_PLUS
+        ct_c4k_age_group: INFANT_TODDLER
+        is_disabled: false
+        ct_c4k_provider_accredited: false
+      child2:
+        ct_c4k_eligible_child: true
+        ct_c4k_provider_town: Andover
+        ct_c4k_provider_type: RECREATIONAL
+        ct_c4k_care_level: FULL_TIME_PLUS
+        ct_c4k_age_group: INFANT_TODDLER
+        is_disabled: false
+        ct_c4k_provider_accredited: false
+    households:
+      household:
+        members: [child1, child2]
+        state_code: CT
+        county_str: TOLLAND_COUNTY_CT
+  output:
+    # January 2026 weekly rate schedule: Coventry is Eastern and
+    # Andover is North Central (page 3); their rates differ (page 1).
+    ct_c4k_provider_region: [EASTERN, NORTH_CENTRAL]
+    ct_c4k_payment_rate: [424, 559]
