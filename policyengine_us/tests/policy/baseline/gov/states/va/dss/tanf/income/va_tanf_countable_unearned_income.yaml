@@ -409,3 +409,20 @@
     va_tanf_child_support_disregard: 0
     va_tanf_gross_income: 0
     va_tanf_countable_unearned_income: 0
+
+- name: Support entries below zero or above the alimony change nothing
+  period: 2026-01
+  input:
+    state_code: [VA, VA, VA, VA]
+    pension_income: [600, 720, 0, 0]
+    child_support_received: [0, 480, 1_200, 1_800]
+    alimony_income: [720, 0, 720, 0]
+    va_tanf_spousal_support_paid_with_child_support: [600, 0, -60, 0]
+    va_tanf_child_support_ineligible_for_disregard: [0, -100, 0, 0]
+    va_tanf_child_support_expected_by_dcse: [0, 0, 0, -50]
+  output:
+    # 1: only the $60 of alimony can share the $100. $50 pension + $60 - $60 = $50.
+    # 2: a negative amount adds nothing to the $40 of support. $60 + $40 - $40 = $60.
+    # 3: a negative amount takes nothing from the $100 of support. $100 + $60 - $100 = $60.
+    # 4: a negative collection does not raise the $100. $150 - $100 = $50.
+    va_tanf_countable_unearned_income: [50, 60, 60, 50]

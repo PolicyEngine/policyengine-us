@@ -26,6 +26,11 @@ class va_tanf_lives_with_parent_or_relative(Variable):
         first, second = co_resident_parent_indices(person, period)
         lives_with_named_parent = (first >= 0) | (second >= 0)
         adult = person("is_adult", period.this_year)
-        spouses = person.marital_unit.sum(adult)
-        other_adults = person.spm_unit.sum(adult) - spouses
+        # Leave out a spouse only when the spouse is in the same SPM unit.
+        unit = person.spm_unit.reference_entity.members_entity_id
+        adult_spouse = person.marital_unit.sum(adult) - adult
+        spouse_in_unit = person.marital_unit.sum(unit) - unit == unit
+        other_adults = (
+            person.spm_unit.sum(adult) - adult - adult_spouse * spouse_in_unit
+        )
         return lives_with_named_parent | (other_adults > 0)

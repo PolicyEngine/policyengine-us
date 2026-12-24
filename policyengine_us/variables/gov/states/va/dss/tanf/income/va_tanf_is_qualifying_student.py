@@ -8,15 +8,18 @@ class va_tanf_is_qualifying_student(Variable):
     definition_period = MONTH
     defined_for = StateCode.VA
     reference = (
+        # 22VAC40-295-50(D)
+        "https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/",
         "https://law.lis.virginia.gov/vacode/title63.2/chapter6/section63.2-602/",
         # TANF Manual 305.1, PDF pages 31-33
         "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=31",
     )
     documentation = (
         "Supply monthly status when school enrollment or attendance is known. "
-        "The student must attend secondary school or equivalent training, "
-        "meet local school board requirements, and attend full-time at age 18. "
-        "Otherwise, use annual enrollment and full-time status as proxies."
+        "Otherwise, any student under 18 counts, part-time or full-time. The "
+        "model takes ages 5 to 17 as in school unless is_full_time_student or "
+        "is_in_k12_school says otherwise. At age 18 the student must attend "
+        "secondary school or equivalent training full-time."
     )
 
     def formula(person, period, parameters):
@@ -24,4 +27,4 @@ class va_tanf_is_qualifying_student(Variable):
         age = person("monthly_age", period)
         secondary = person("is_in_secondary_school", year)
         full_time = person("is_full_time_student", year)
-        return secondary & ((age < 18) | full_time)
+        return where(age < 18, secondary | full_time, secondary & full_time)

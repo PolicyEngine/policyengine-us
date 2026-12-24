@@ -4,10 +4,11 @@ from policyengine_us.model_api import *
 def support_disregard(spm_unit, period, parameters, reserved=0):
     """Support disregarded in a month, with part of each cap already reserved.
 
-    The Appropriation Act disregards child support up to its cap, and spousal
-    support paid under the same order shares it. The regulation disregards up
-    to its own cap of child and spousal support together. A dollar counts
-    toward both caps, so the unit gets the larger amount, never the sum.
+    The Appropriation Act disregards child support up to its cap. Under the
+    manual, spousal support paid under the same order shares that cap. The
+    regulation disregards up to its own cap of child and spousal support
+    together. A dollar counts toward both caps, so the unit gets the larger
+    amount, never the sum.
     """
     p = parameters(period).gov.states.va.dss.tanf.income.deductions
     received = spm_unit("va_tanf_child_support_received", period)

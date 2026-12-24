@@ -7,11 +7,20 @@ def _sum_after_student_disregard(spm_unit, period, parameters, earnings):
         period
     ).gov.states.va.dss.tanf.income.student_earnings_age_limit
     # Supply monthly_age as age on the first day of the month when known.
+    age = person("monthly_age", period)
+    head = person("is_household_head", period.this_year)
+    relative = person("va_tanf_lives_with_parent_or_relative", period)
+    # Under 18, the regulation leaves out only the head of household. A student
+    # who lives with another adult, a spouse included, or with the named head
+    # is not the head. At 18, the manual covers the student as an eligible
+    # child, who must live with a parent or relative.
+    can_head = person("is_adult", period.this_year) | head
+    someone_else_heads = person.spm_unit.sum(can_head) - can_head > 0
     disregard = (
-        (person("monthly_age", period) < age_limit)
-        & person("va_tanf_is_qualifying_student", period)
-        & person("va_tanf_lives_with_parent_or_relative", period)
-        & ~person("is_household_head", period.this_year)
+        person("va_tanf_is_qualifying_student", period)
+        & (age < age_limit)
+        & ~head
+        & (relative | ((age < 18) & someone_else_heads))
     )
     return spm_unit.sum(where(disregard, 0, earnings))
 
