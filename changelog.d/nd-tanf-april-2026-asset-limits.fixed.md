@@ -1,1 +1,1 @@
-Applied North Dakota's April 2026 TANF asset limits, counted available nonexempt real estate equity, and enforced the whole-dollar and minimum grant rules.
+Count a unit's available nonexempt real estate equity toward North Dakota's TANF asset limit, and let the unit report its own monthly amount.
