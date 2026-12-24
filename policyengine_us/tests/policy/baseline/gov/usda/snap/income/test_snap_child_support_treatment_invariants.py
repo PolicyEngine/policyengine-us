@@ -35,7 +35,7 @@ also check:
    every member's gross-test share equals their counted share, it equals
    snap_gross_income (a differential check of the two implementations). Where
    a state's rounding makes that higher than actual income, it equals actual
-   income instead. Louisiana drops the cents of either.
+   income instead.
 
 A monthly formula reads the parameter on the month's first day:
 policyengine-core resolves parameters(period) to period.start. The value
