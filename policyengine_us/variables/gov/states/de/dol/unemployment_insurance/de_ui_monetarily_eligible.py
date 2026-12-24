@@ -1,28 +1,55 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_wage_records import (
+    nearest_cents,
     ui_wage_record_fits,
 )
+from policyengine_us.variables.gov.states._ui_wages_left import ui_wages_left_fit
 
 
 class de_ui_monetarily_eligible(Variable):
-    """Monetary eligibility under 19 Del. C. § 3315(6)a. Base-period wages
-    must be at least 36 times the weekly benefit amount, or short of that by
-    no more than $180 (with the weekly benefit then reduced under
-    de_ui_weekly_benefit_amount), and in no case less than $720.
+    documentation = """
+    Monetarily eligible for Delaware Unemployment Insurance: base-period wages
+    of at least $720, and of at least 36 times the weekly benefit amount or
+    short of that by no more than $180 (19 Del. C. § 3315(6)a.). A shortfall
+    within the $180 lowers the weekly benefit (de_ui_weekly_benefit_amount).
 
-    Because § 3313(t) sets the weekly benefit at 1/46 of the 2 highest
+    A claimant who falls short of de_ui_meets_requalifying_test loses some
+    wages (§ 3315(6)b.). The tests then use the wages left, entered in the
+    three inputs whose names end in "after_removal", and the weekly benefit
+    amount they give.
+
+    A claimant who was paid in the earlier benefit year must also have pay for
+    some work since that year began: a cent or more in either
+    unemployment_insurance_wages_since_prior_benefit_year or
+    unemployment_insurance_insured_wages_since_prior_benefit_year. Delaware's
+    law does not ask for it. Federal law requires a state's law to ask such a
+    claimant for work (26 U.S.C. § 3304(a)(7)). Asking for it here is the
+    model's choice. de_ui explains.
+
+    Because § 3313(t) sets the weekly benefit at 1/46 of the two highest
     quarters' wages, base-period wages that include those quarters meet the
     36-times test whenever that 1/46 share is at least $20. The test and the
-    $180 tolerance bind only when the $20 minimum raises the weekly benefit,
-    and there the $720 floor decides eligibility.
+    $180 bind only when the $20 minimum raises the weekly benefit, and there
+    the $720 floor decides eligibility.
 
     The formula also rejects wage inputs that no real four-quarter base period
     could produce: base-period, high-quarter and second-highest quarter wages
     must meet the necessary conditions listed in the _ui_wage_records module
-    docstring. This is an input-consistency check, not a statutory test.
-    High-quarter wages left at zero make the claimant ineligible.
-    Second-highest quarter wages left at zero while base-period wages exceed
-    high-quarter wages also make the claimant ineligible.
+    docstring. High-quarter wages left at zero make the claimant ineligible. So
+    do second-highest quarter wages left at zero while base-period wages exceed
+    high-quarter wages.
+
+    For a claimant who falls short, the full record and the wages left must
+    each meet those conditions, and the two are compared to catch typing
+    errors. The highest quarter, the second-highest and the total left can't be
+    larger than the full record's. Neither can what is left in the other two
+    quarters, but there a dollar is allowed, because amounts that carry over
+    into a later year, or are above $131,072, are not exact to the cent. The
+    formula can't tell those from other amounts, so the dollar applies to every
+    claim.
+
+    These are input-consistency checks, not statutory tests, and they do not
+    catch every record that could not happen.
     """
 
     value_type = bool
@@ -33,21 +60,52 @@ class de_ui_monetarily_eligible(Variable):
     reference = (
         "https://delcode.delaware.gov/title19/c033/sc02/index.html",
         "https://laborfiles.delaware.gov/main/dui/handbook/UI%20Claimant%20Handbook.pdf#page=17",
+        "https://www.law.cornell.edu/uscode/text/26/3304",
+        # U.S. Department of Labor, Unemployment Insurance Program Letter 18-92
+        "https://www.dol.gov/sites/dolgov/files/ETA/advisories/UIPL/1992/uipl_1892.html",
     )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.de.dol.unemployment_insurance.eligibility
+        meets_test = person("de_ui_meets_requalifying_test", period)
+        high = person("de_ui_high_quarter_wages", period)
+        second = person("de_ui_second_high_quarter_wages", period)
+        total = person("de_ui_base_period_wages", period)
+        high_left = person("de_ui_high_quarter_wages_after_removal", period)
+        second_left = person("de_ui_second_high_quarter_wages_after_removal", period)
+        total_left = person("de_ui_base_period_wages_after_removal", period)
+        full_record_fits = ui_wage_record_fits(
+            total, high, second_high_quarter_wages=second
+        )
+        wages_left_fit = ui_wage_record_fits(
+            total_left, high_left, second_high_quarter_wages=second_left
+        ) & ui_wages_left_fit(
+            total, total_left, (high, second), (high_left, second_left)
+        )
+        # The wages that the claim rests on.
+        base_period_wages = where(meets_test, total, total_left)
         unreduced_wba = person("de_ui_unreduced_weekly_benefit_amount", period)
-        base_period_wages = person("de_ui_base_period_wages", period)
         required_wages = p.wba_multiplier * unreduced_wba
         shortfall = max_(required_wages - base_period_wages, 0)
         # A zero shortfall meets the 36-times test outright; a positive one up
         # to the tolerance qualifies with a reduced weekly benefit.
         within_tolerance = shortfall <= p.shortfall_tolerance
         meets_floor = base_period_wages >= p.min_base_period_wages
-        wage_record_fits = ui_wage_record_fits(
-            base_period_wages,
-            person("de_ui_high_quarter_wages", period),
-            second_high_quarter_wages=person("de_ui_second_high_quarter_wages", period),
+        # 26 U.S.C. 3304(a)(7): pay for any work since the earlier year began.
+        pay_since = max_(
+            person(
+                "unemployment_insurance_insured_wages_since_prior_benefit_year", period
+            ),
+            person("unemployment_insurance_wages_since_prior_benefit_year", period),
         )
-        return wage_record_fits & within_tolerance & meets_floor
+        was_paid = person(
+            "unemployment_insurance_received_in_prior_benefit_year", period
+        )
+        has_worked_since = ~was_paid | (nearest_cents(pay_since) > 0)
+        return (
+            full_record_fits
+            & (meets_test | wages_left_fit)
+            & has_worked_since
+            & within_tolerance
+            & meets_floor
+        )

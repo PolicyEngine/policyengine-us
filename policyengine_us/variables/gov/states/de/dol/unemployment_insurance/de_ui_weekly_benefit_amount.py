@@ -2,11 +2,16 @@ from policyengine_us.model_api import *
 
 
 class de_ui_weekly_benefit_amount(Variable):
-    """Weekly benefit amount payable to a monetarily eligible claimant: the
-    19 Del. C. § 3313(t) amount, reduced under § 3315(6)a. by $1 for each $36
-    or major fraction of $36 by which base-period wages fall short of 36 times
-    that amount. The reduction is zero when base-period wages meet the
-    36-times test.
+    documentation = """
+    What the claim pays for a full week: the 19 Del. C. § 3313(t) amount, less
+    $1 for each $36, or major fraction of $36, by which base-period wages fall
+    short of 36 times that amount (§ 3315(6)a.). Wages that meet the 36 times
+    bring no reduction. A claimant who is not monetarily eligible gets zero.
+
+    Most claims use de_ui_base_period_wages. A claimant who falls short of
+    de_ui_meets_requalifying_test loses some wages (§ 3315(6)b.), so that claim
+    uses de_ui_base_period_wages_after_removal and the amount that the wages
+    left give.
     """
 
     value_type = float
@@ -23,7 +28,11 @@ class de_ui_weekly_benefit_amount(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.de.dol.unemployment_insurance
         unreduced_wba = person("de_ui_unreduced_weekly_benefit_amount", period)
-        base_period_wages = person("de_ui_base_period_wages", period)
+        base_period_wages = where(
+            person("de_ui_meets_requalifying_test", period),
+            person("de_ui_base_period_wages", period),
+            person("de_ui_base_period_wages_after_removal", period),
+        )
         shortfall = max_(
             p.eligibility.wba_multiplier * unreduced_wba - base_period_wages, 0
         )
