@@ -1973,3 +1973,126 @@
     state_sales_tax_income_bracket: 10
     state_sales_tax: 1_084
     income_tax: 14_035.52
+
+# Two separate Texas couples, each with $40,000 of Social Security per spouse,
+# entered three ways. The filer's table income is $83,600 + $14,000 + $18,200 =
+# $115,800 for the first and $46,600 + $46,700 + $26,700 = $120,000 for the
+# second. Page 16 gives a Texas family of two $1,084 and $1,155.
+# First: $83,600 - $30,000 - $1,084 = $52,516 of taxable income, and
+# $5,578.50 + 22% x ($52,516 - $48,475) = $6,467.52.
+# Second: Medicare premiums above 7.5% of AGI add $945 of medical deductions.
+# $46,600 - $30,000 - $1,155 - $945 = $14,500 of taxable income, and
+# $1,192.50 + 12% x ($14,500 - $11,925) = $1,501.50.
+- name: A separate Texas couple's Social Security entered for each person keeps the filer's row, 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      texas_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 14_000, deductible_interest_expense: 30_000, social_security: 40_000}
+      texas_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+    tax_units:
+      texas: {members: [texas_filer, texas_spouse], filing_status: SEPARATE}
+    spm_units:
+      texas: {members: [texas_filer, texas_spouse]}
+    households:
+      texas: {members: [texas_filer, texas_spouse], state_code: TX}
+  output:
+    adjusted_gross_income: 83_600
+    state_sales_tax_income_bracket: 10
+    state_sales_tax: 1_084
+    income_tax: 6_467.52
+
+- name: A separate Texas couple's Social Security entered as the unit's total beside the spouse's own keeps the filer's row, 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      texas_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 14_000, deductible_interest_expense: 30_000}
+      texas_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+    tax_units:
+      texas: {members: [texas_filer, texas_spouse], filing_status: SEPARATE, tax_unit_social_security: 80_000}
+    spm_units:
+      texas: {members: [texas_filer, texas_spouse]}
+    households:
+      texas: {members: [texas_filer, texas_spouse], state_code: TX}
+  output:
+    adjusted_gross_income: 83_600
+    state_sales_tax_income_bracket: 10
+    state_sales_tax: 1_084
+    income_tax: 6_467.52
+
+- name: A separate Texas couple's Social Security entered as the unit's untaxed amount beside the spouse's own keeps the filer's row, 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      texas_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 14_000, deductible_interest_expense: 30_000}
+      texas_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+    tax_units:
+      texas: {members: [texas_filer, texas_spouse], filing_status: SEPARATE, adjusted_gross_income: 83_600, tax_exempt_social_security: 36_400}
+    spm_units:
+      texas: {members: [texas_filer, texas_spouse]}
+    households:
+      texas: {members: [texas_filer, texas_spouse], state_code: TX}
+  output:
+    adjusted_gross_income: 83_600
+    state_sales_tax_income_bracket: 10
+    state_sales_tax: 1_084
+    income_tax: 6_467.52
+
+- name: A separate Texas couple's Social Security entered for each person reaches the next row, 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      texas_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 20_000, veterans_benefits: 46_700, deductible_interest_expense: 30_000, social_security: 40_000}
+      texas_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+    tax_units:
+      texas: {members: [texas_filer, texas_spouse], filing_status: SEPARATE}
+    spm_units:
+      texas: {members: [texas_filer, texas_spouse]}
+    households:
+      texas: {members: [texas_filer, texas_spouse], state_code: TX}
+  output:
+    adjusted_gross_income: 46_600
+    state_sales_tax_income_bracket: 11
+    state_sales_tax: 1_155
+    income_tax: 1_501.50
+
+- name: A separate Texas couple's Social Security entered as the unit's total beside the spouse's own reaches the next row, 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      texas_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 20_000, veterans_benefits: 46_700, deductible_interest_expense: 30_000}
+      texas_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+    tax_units:
+      texas: {members: [texas_filer, texas_spouse], filing_status: SEPARATE, tax_unit_social_security: 80_000}
+    spm_units:
+      texas: {members: [texas_filer, texas_spouse]}
+    households:
+      texas: {members: [texas_filer, texas_spouse], state_code: TX}
+  output:
+    adjusted_gross_income: 46_600
+    state_sales_tax_income_bracket: 11
+    state_sales_tax: 1_155
+    income_tax: 1_501.50
+
+- name: A separate Texas couple's Social Security entered as the unit's untaxed amount beside the spouse's own reaches the next row, 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      texas_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 20_000, veterans_benefits: 46_700, deductible_interest_expense: 30_000}
+      texas_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+    tax_units:
+      texas: {members: [texas_filer, texas_spouse], filing_status: SEPARATE, adjusted_gross_income: 46_600, tax_exempt_social_security: 53_400}
+    spm_units:
+      texas: {members: [texas_filer, texas_spouse]}
+    households:
+      texas: {members: [texas_filer, texas_spouse], state_code: TX}
+  output:
+    adjusted_gross_income: 46_600
+    state_sales_tax_income_bracket: 11
+    state_sales_tax: 1_155
+    income_tax: 1_501.50

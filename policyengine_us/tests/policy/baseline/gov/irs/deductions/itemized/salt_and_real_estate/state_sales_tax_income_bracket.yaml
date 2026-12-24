@@ -1121,3 +1121,202 @@
     # taking it out again in single precision would round this into row 15.
     tax_unit_taxable_social_security: 40_217.41
     state_sales_tax_income_bracket: 16
+
+# A couple's Social Security, entered three ways. Each case holds the same
+# eight couples, and each couple must land in the same row in all three. Except
+# in the first case, the user enters the spouse's own benefits and a unit
+# amount, and leaves the filer's own benefits out. On a separate return, the
+# spouse's untaxed part stays out of the row.
+- name: Couples' Social Security entered for each person gives the same rows, 2025
+  period: 2025
+  input:
+    people:
+      half_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 14_000, social_security: 40_000}
+      half_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      below_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 18_199.99, social_security: 40_000}
+      below_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      at_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 18_200, social_security: 40_000}
+      at_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      above_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 18_200.01, social_security: 40_000}
+      above_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      opposite_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 20_000, veterans_benefits: 46_700, social_security: 40_000}
+      opposite_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      spouse_only_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 82_000}
+      spouse_only_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      filer_only_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 80_000, social_security: 40_000}
+      filer_only_spouse: {age: 67, tax_unit_role_input: SPOUSE}
+      joint_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 14_000, social_security: 40_000}
+      joint_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+    tax_units:
+      half: {members: [half_filer, half_spouse], filing_status: SEPARATE}
+      below: {members: [below_filer, below_spouse], filing_status: SEPARATE}
+      at: {members: [at_filer, at_spouse], filing_status: SEPARATE}
+      above: {members: [above_filer, above_spouse], filing_status: SEPARATE}
+      opposite: {members: [opposite_filer, opposite_spouse], filing_status: SEPARATE}
+      spouse_only: {members: [spouse_only_filer, spouse_only_spouse], filing_status: SEPARATE}
+      filer_only: {members: [filer_only_filer, filer_only_spouse], filing_status: SEPARATE}
+      joint: {members: [joint_filer, joint_spouse], filing_status: JOINT}
+    spm_units:
+      half: {members: [half_filer, half_spouse]}
+      below: {members: [below_filer, below_spouse]}
+      at: {members: [at_filer, at_spouse]}
+      above: {members: [above_filer, above_spouse]}
+      opposite: {members: [opposite_filer, opposite_spouse]}
+      spouse_only: {members: [spouse_only_filer, spouse_only_spouse]}
+      filer_only: {members: [filer_only_filer, filer_only_spouse]}
+      joint: {members: [joint_filer, joint_spouse]}
+    households:
+      half: {members: [half_filer, half_spouse], state_code: TX}
+      below: {members: [below_filer, below_spouse], state_code: TX}
+      at: {members: [at_filer, at_spouse], state_code: TX}
+      above: {members: [above_filer, above_spouse], state_code: TX}
+      opposite: {members: [opposite_filer, opposite_spouse], state_code: TX}
+      spouse_only: {members: [spouse_only_filer, spouse_only_spouse], state_code: TX}
+      filer_only: {members: [filer_only_filer, filer_only_spouse], state_code: TX}
+      joint: {members: [joint_filer, joint_spouse], state_code: TX}
+  output:
+    # Untaxed benefits: $80,000 - $43,600 = $36,400 with $40,000 of wages, and
+    # $80,000 - $26,600 = $53,400 with $20,000. The filer has half of each.
+    # half: $83,600 + $14,000 + $18,200 = $115,800. below, at and above add
+    # $18,199.99, $18,200 and $18,200.01 of VA benefits to $101,800.
+    # opposite: $46,600 + $46,700 + $26,700 = $120,000.
+    # spouse_only: $116,000. The untaxed $6,000 would reach $122,000.
+    # filer_only: $114,000 + $6,000 = $120,000.
+    # joint: $76,600 + $14,000 + $43,400 = $134,000.
+    adjusted_gross_income: [83_600, 83_600, 83_600, 83_600, 46_600, 116_000, 114_000, 76_600]
+    state_sales_tax_income_bracket: [10, 10, 11, 11, 11, 10, 11, 11]
+
+- name: Couples' Social Security entered as the unit's total beside the spouse's own gives the same rows, 2025
+  period: 2025
+  input:
+    people:
+      half_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 14_000}
+      half_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      below_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 18_199.99}
+      below_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      at_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 18_200}
+      at_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      above_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 18_200.01}
+      above_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      opposite_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 20_000, veterans_benefits: 46_700}
+      opposite_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      spouse_only_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 82_000}
+      spouse_only_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      filer_only_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 80_000}
+      filer_only_spouse: {age: 67, tax_unit_role_input: SPOUSE}
+      joint_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 14_000}
+      joint_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+    tax_units:
+      half: {members: [half_filer, half_spouse], filing_status: SEPARATE, tax_unit_social_security: 80_000}
+      below: {members: [below_filer, below_spouse], filing_status: SEPARATE, tax_unit_social_security: 80_000}
+      at: {members: [at_filer, at_spouse], filing_status: SEPARATE, tax_unit_social_security: 80_000}
+      above: {members: [above_filer, above_spouse], filing_status: SEPARATE, tax_unit_social_security: 80_000}
+      opposite: {members: [opposite_filer, opposite_spouse], filing_status: SEPARATE, tax_unit_social_security: 80_000}
+      spouse_only: {members: [spouse_only_filer, spouse_only_spouse], filing_status: SEPARATE, tax_unit_social_security: 40_000}
+      filer_only: {members: [filer_only_filer, filer_only_spouse], filing_status: SEPARATE, tax_unit_social_security: 40_000}
+      joint: {members: [joint_filer, joint_spouse], filing_status: JOINT, tax_unit_social_security: 80_000}
+    spm_units:
+      half: {members: [half_filer, half_spouse]}
+      below: {members: [below_filer, below_spouse]}
+      at: {members: [at_filer, at_spouse]}
+      above: {members: [above_filer, above_spouse]}
+      opposite: {members: [opposite_filer, opposite_spouse]}
+      spouse_only: {members: [spouse_only_filer, spouse_only_spouse]}
+      filer_only: {members: [filer_only_filer, filer_only_spouse]}
+      joint: {members: [joint_filer, joint_spouse]}
+    households:
+      half: {members: [half_filer, half_spouse], state_code: TX}
+      below: {members: [below_filer, below_spouse], state_code: TX}
+      at: {members: [at_filer, at_spouse], state_code: TX}
+      above: {members: [above_filer, above_spouse], state_code: TX}
+      opposite: {members: [opposite_filer, opposite_spouse], state_code: TX}
+      spouse_only: {members: [spouse_only_filer, spouse_only_spouse], state_code: TX}
+      filer_only: {members: [filer_only_filer, filer_only_spouse], state_code: TX}
+      joint: {members: [joint_filer, joint_spouse], state_code: TX}
+  output:
+    # Untaxed benefits: $80,000 - $43,600 = $36,400 with $40,000 of wages, and
+    # $80,000 - $26,600 = $53,400 with $20,000. The filer has half of each.
+    # half: $83,600 + $14,000 + $18,200 = $115,800. below, at and above add
+    # $18,199.99, $18,200 and $18,200.01 of VA benefits to $101,800.
+    # opposite: $46,600 + $46,700 + $26,700 = $120,000.
+    # spouse_only: $116,000. The untaxed $6,000 would reach $122,000.
+    # filer_only: $114,000 + $6,000 = $120,000.
+    # joint: $76,600 + $14,000 + $43,400 = $134,000.
+    adjusted_gross_income: [83_600, 83_600, 83_600, 83_600, 46_600, 116_000, 114_000, 76_600]
+    state_sales_tax_income_bracket: [10, 10, 11, 11, 11, 10, 11, 11]
+
+- name: Couples' Social Security entered as the unit's untaxed amount beside the spouse's own gives the same rows, 2025
+  period: 2025
+  input:
+    people:
+      half_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 14_000}
+      half_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      below_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 18_199.99}
+      below_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      at_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 18_200}
+      at_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      above_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 18_200.01}
+      above_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      opposite_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 20_000, veterans_benefits: 46_700}
+      opposite_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      spouse_only_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 82_000}
+      spouse_only_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+      filer_only_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 80_000}
+      filer_only_spouse: {age: 67, tax_unit_role_input: SPOUSE}
+      joint_filer: {age: 67, tax_unit_role_input: HEAD, employment_income: 40_000, veterans_benefits: 14_000}
+      joint_spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 40_000}
+    tax_units:
+      half: {members: [half_filer, half_spouse], filing_status: SEPARATE, adjusted_gross_income: 83_600, tax_exempt_social_security: 36_400}
+      below: {members: [below_filer, below_spouse], filing_status: SEPARATE, adjusted_gross_income: 83_600, tax_exempt_social_security: 36_400}
+      at: {members: [at_filer, at_spouse], filing_status: SEPARATE, adjusted_gross_income: 83_600, tax_exempt_social_security: 36_400}
+      above: {members: [above_filer, above_spouse], filing_status: SEPARATE, adjusted_gross_income: 83_600, tax_exempt_social_security: 36_400}
+      opposite: {members: [opposite_filer, opposite_spouse], filing_status: SEPARATE, adjusted_gross_income: 46_600, tax_exempt_social_security: 53_400}
+      spouse_only: {members: [spouse_only_filer, spouse_only_spouse], filing_status: SEPARATE, adjusted_gross_income: 116_000, tax_exempt_social_security: 6_000}
+      filer_only: {members: [filer_only_filer, filer_only_spouse], filing_status: SEPARATE, adjusted_gross_income: 114_000, tax_exempt_social_security: 6_000}
+      joint: {members: [joint_filer, joint_spouse], filing_status: JOINT, adjusted_gross_income: 76_600, tax_exempt_social_security: 43_400}
+    spm_units:
+      half: {members: [half_filer, half_spouse]}
+      below: {members: [below_filer, below_spouse]}
+      at: {members: [at_filer, at_spouse]}
+      above: {members: [above_filer, above_spouse]}
+      opposite: {members: [opposite_filer, opposite_spouse]}
+      spouse_only: {members: [spouse_only_filer, spouse_only_spouse]}
+      filer_only: {members: [filer_only_filer, filer_only_spouse]}
+      joint: {members: [joint_filer, joint_spouse]}
+    households:
+      half: {members: [half_filer, half_spouse], state_code: TX}
+      below: {members: [below_filer, below_spouse], state_code: TX}
+      at: {members: [at_filer, at_spouse], state_code: TX}
+      above: {members: [above_filer, above_spouse], state_code: TX}
+      opposite: {members: [opposite_filer, opposite_spouse], state_code: TX}
+      spouse_only: {members: [spouse_only_filer, spouse_only_spouse], state_code: TX}
+      filer_only: {members: [filer_only_filer, filer_only_spouse], state_code: TX}
+      joint: {members: [joint_filer, joint_spouse], state_code: TX}
+  output:
+    # Untaxed benefits: $80,000 - $43,600 = $36,400 with $40,000 of wages, and
+    # $80,000 - $26,600 = $53,400 with $20,000. The filer has half of each.
+    # half: $83,600 + $14,000 + $18,200 = $115,800. below, at and above add
+    # $18,199.99, $18,200 and $18,200.01 of VA benefits to $101,800.
+    # opposite: $46,600 + $46,700 + $26,700 = $120,000.
+    # spouse_only: $116,000. The untaxed $6,000 would reach $122,000.
+    # filer_only: $114,000 + $6,000 = $120,000.
+    # joint: $76,600 + $14,000 + $43,400 = $134,000.
+    adjusted_gross_income: [83_600, 83_600, 83_600, 83_600, 46_600, 116_000, 114_000, 76_600]
+    state_sales_tax_income_bracket: [10, 10, 11, 11, 11, 10, 11, 11]
+
+- name: An entered untaxed amount splits by the spouses' own benefits on a separate return, 2025
+  period: 2025
+  input:
+    people:
+      filer: {age: 67, tax_unit_role_input: HEAD, social_security: 30_000}
+      spouse: {age: 67, tax_unit_role_input: SPOUSE, social_security: 10_000}
+    tax_units:
+      tax_unit: {members: [filer, spouse], filing_status: SEPARATE, adjusted_gross_income: 108_000, tax_exempt_social_security: 20_000}
+    spm_units:
+      spm_unit: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: TX}
+  output:
+    # The filer has $30,000 of the $40,000, so $15,000 of the untaxed $20,000.
+    # $108,000 + $15,000 = $123,000.
+    state_sales_tax_income_bracket: 11
