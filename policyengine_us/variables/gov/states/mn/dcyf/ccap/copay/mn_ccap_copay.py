@@ -1,5 +1,7 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.states.mn.dcyf.ccap.eligibility.mn_ccap_at_redetermination import (
+    certification_history,
+)
 
 
 def _scheduled_biweekly_copay(spm_unit, period, parameters):
@@ -39,22 +41,6 @@ def _scheduled_biweekly_copay(spm_unit, period, parameters):
     )
 
 
-def _prior_months_in_eligibility_period(spm_unit, period):
-    # Only consecutive months of reported enrollment establish a history.
-    # Count from the first such month and restart at each annual renewal.
-    enrolled = np.ones(spm_unit.count, dtype=bool)
-    months = np.zeros(spm_unit.count, dtype=int)
-    while period.start.year >= FIRST_MODELED_YEAR and has_input_for_period(
-        spm_unit.simulation, "mn_ccap_enrolled", period
-    ):
-        enrolled &= spm_unit("mn_ccap_enrolled", period)
-        if not enrolled.any():
-            break
-        months += enrolled
-        period = period.offset(-1)
-    return max_(months - 1, 0) % MONTHS_IN_YEAR
-
-
 class mn_ccap_copay(Variable):
     value_type = float
     entity = SPMUnit
@@ -72,7 +58,7 @@ class mn_ccap_copay(Variable):
     def formula(spm_unit, period, parameters):
         biweekly_copay = _scheduled_biweekly_copay(spm_unit, period, parameters)
         # The fee may decrease but cannot rise again before redetermination.
-        prior_months = _prior_months_in_eligibility_period(spm_unit, period)
+        prior_months, _ = certification_history(spm_unit, period)
         for offset in range(1, MONTHS_IN_YEAR):
             protected = prior_months >= offset
             if not protected.any():
@@ -83,13 +69,6 @@ class mn_ccap_copay(Variable):
             biweekly_copay = where(
                 protected, min_(biweekly_copay, prior_fee), biweekly_copay
             )
-        approved_copay = spm_unit("mn_ccap_approved_biweekly_copay", period)
-        enrolled = spm_unit("mn_ccap_enrolled", period)
-        biweekly_copay = where(
-            enrolled & (approved_copay >= 0),
-            min_(biweekly_copay, approved_copay),
-            biweekly_copay,
-        )
         # Convert the biweekly copayment to a monthly amount (26 biweekly pay
         # periods per year over 12 months).
         return biweekly_copay * (WEEKS_IN_YEAR / 2) / MONTHS_IN_YEAR

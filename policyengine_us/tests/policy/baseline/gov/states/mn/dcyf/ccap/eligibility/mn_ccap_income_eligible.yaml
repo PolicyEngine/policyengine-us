@@ -409,3 +409,109 @@
     # $106,786 + $30,000 = $136,786, one dollar over the limit.
     mn_ccap_countable_income: {2026: [136_785, 136_786]}
     mn_ccap_income_eligible: [true, false]
+
+- name: Annual renewal uses the published 67 percent limit only in month thirteen.
+  period: 2026-11
+  input:
+    people: {parent: {}, child: {}}
+    spm_units:
+      family:
+        members: [parent, child]
+        mn_ccap_enrolled:
+          2025-11: true
+          2025-12: true
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home: {members: [parent, child], state_code: {2025: MN, 2026: MN}}
+    axes:
+      - - {name: mn_ccap_countable_income, period: 2026, count: 3, min: 67_400.99, max: 67_401.01}
+  output:
+    # DHS-6413O p. 5 and §142E.10 subd. 1. $67,401 + $0.01 exceeds
+    # the inclusive renewal limit but remains below $85,509.
+    mn_ccap_income_eligible:
+      2026-10: [true, true, true]
+      2026-11: [true, true, false]
+      2026-12: [true, true, true]
+
+- name: A reported November renewal changes only the renewing family's income limit.
+  period: 2026-11
+  input:
+    people: {a: {}, b: {}, c: {}, d: {}}
+    spm_units:
+      renewing:
+        members: [a, b]
+        mn_ccap_countable_income: {2026: 75_000}
+        mn_ccap_enrolled: {2026-10: true, 2026-11: true}
+        mn_ccap_at_redetermination: {2026-11: true}
+      continuing:
+        members: [c, d]
+        mn_ccap_countable_income: {2026: 75_000}
+        mn_ccap_enrolled: {2026-10: true, 2026-11: true}
+    households:
+      first: {members: [a, b], state_code: {2026: MN}}
+      second: {members: [c, d], state_code: {2026: MN}}
+  output:
+    # DHS-6413O p. 5. $67,401 < $75,000 <= $85,509.
+    mn_ccap_income_eligible:
+      2026-10: [true, true]
+      2026-11: [false, true]
+
+- name: Two-person entrance limit includes the last cent.
+  period: 2026-10
+  input:
+    people: {parent: {}, child: {}}
+    spm_units:
+      family: {members: [parent, child], mn_ccap_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: {2026: MN}}
+    axes:
+      - - {name: mn_ccap_countable_income, period: 2026, count: 3, min: 47281.99, max: 47282.01}
+  output:
+    # DHS-6413O p. 5. The limit is $47,282. Only $47,282 + $0.01 exceeds it.
+    mn_ccap_income_eligible: [true, true, false]
+
+- name: Two-person continuing limit includes the last cent.
+  period: 2026-10
+  input:
+    people: {parent: {}, child: {}}
+    spm_units:
+      family: {members: [parent, child], mn_ccap_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: MN}}
+    axes:
+      - - {name: mn_ccap_countable_income, period: 2026, count: 3, min: 85508.99, max: 85509.01}
+  output:
+    # DHS-6413O p. 5. The limit is $85,509. Only $85,509 + $0.01 exceeds it.
+    mn_ccap_income_eligible: [true, true, false]
+
+- name: Applicants outside the published sizes use October SMI.
+  period: 2026-11
+  input:
+    people: {a: {}, b: {}}
+    spm_units:
+      small:
+        members: [a]
+        spm_unit_size: {2026: 1}
+        mn_ccap_countable_income: {2026: 36_156}
+      large:
+        members: [b]
+        spm_unit_size: {2026: 14}
+        mn_ccap_countable_income: {2026: 108_469}
+    households:
+      first: {members: [a], state_code: {2026: MN}}
+      second: {members: [b], state_code: {2026: MN}}
+  output:
+    # FY2027 SMI and 45 CFR 96.85(b). $147,939 * 0.52 * 47% =
+    # $36,156.2916. $147,939 * (1.32 + 8 * 0.03) * 47% = $108,468.8748.
+    mn_ccap_income_eligible: [true, false]

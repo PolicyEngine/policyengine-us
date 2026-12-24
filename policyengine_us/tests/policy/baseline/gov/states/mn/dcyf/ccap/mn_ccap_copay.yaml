@@ -995,7 +995,7 @@
       family:
         members: [parent, child]
         mn_ccap_enrolled: {2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
-        mn_ccap_approved_biweekly_copay: {2026-10: 27, 2026-12: -1}
+        mn_ccap_at_redetermination: {2026-12: true}
     households:
       home: {members: [parent, child], state_code: {2026: MN}}
   output:
@@ -1013,11 +1013,51 @@
     spm_units:
       family:
         members: [parent, child]
-        mn_ccap_enrolled: true
-        mn_ccap_approved_biweekly_copay: 2
+        mn_ccap_enrolled: {2026-09: true, 2026-10: true}
     households:
       home: {members: [parent, child], state_code: {2026: MN}}
   output:
     # DHS-6413N and DHS-6413O p. 6: $16,000 moves from $2 to $0.
     # min($2, $0) * 26 / 12 = $0.
     mn_ccap_copay: 0
+
+- name: A fee reduction survives a January income increase until enrollment breaks.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: MN, 2027: MN}
+    spm_unit_size: {2026: 2, 2027: 2}
+    mn_ccap_countable_income: {2026: 16_000, 2027: 17_000}
+    mn_ccap_enrolled: {2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true, 2027-01: true, 2027-02: false, 2027-03: true}
+  output:
+    # DHS-6413N/O p. 6 and §142E.15 subd. 2. September $2 * 26 / 12
+    # falls to $0 in October. January keeps min($0, $2) until a gap.
+    mn_ccap_copay: {2026-09: 4.33, 2026-10: 0, 2027-01: 0, 2027-03: 4.33}
+
+- name: September enrollment protects the fee without a supplied approval.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: MN}
+    spm_unit_size: {2026: 2}
+    mn_ccap_countable_income: {2026: 22_000}
+    mn_ccap_enrolled: {2026-09: true, 2026-10: true, 2026-11: false, 2026-12: true}
+  output:
+    # DHS-6413N/O p. 6. min($27, $28) * 26 / 12 = $58.50 until
+    # the gap. Reenrollment starts at $28 * 26 / 12 = $60.67.
+    mn_ccap_copay: {2026-10: 58.50, 2026-12: 60.67}
+
+- name: The first nonzero October fee starts at exactly $16,230.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people: {a: {}, b: {}}
+    spm_units:
+      family: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: {2026: MN}}
+    axes:
+      - - {name: mn_ccap_countable_income, period: 2026, count: 3, min: 16_229.99, max: 16_230.01}
+  output:
+    # DHS-6413O p. 6. $2 * 26 / 12 = $4.33 starting at $16,230.
+    mn_ccap_copay: [0, 4.33, 4.33]

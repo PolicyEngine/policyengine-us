@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
+from policyengine_us.variables.gov.states.mn.dcyf.ccap.eligibility.mn_ccap_at_redetermination import (
+    certification_history,
+)
 
 
 class mn_ccap_income_eligible(Variable):
@@ -43,15 +46,13 @@ class mn_ccap_income_eligible(Variable):
 
 
 def _income_limit_type(spm_unit, period):
-    # Apply the 85% during-period limit to all enrolled families.
-    # The separate 67% test at redetermination requires an event the model
-    # does not track.
     enrolled = spm_unit("mn_ccap_enrolled", period)
-    # Minnesota Family Investment Program / Diversionary Work Program
-    # families enter at 67% of SMI; all other families enter at 47%.
+    _, renewing = certification_history(spm_unit, period)
+    # Section 142E.10 subd. 1 uses the same 67% limit at renewal
+    # and at entry for MFIP and DWP families.
     on_mfip_or_dwp = spm_unit("is_tanf_enrolled", period)
     return select(
-        [enrolled, on_mfip_or_dwp],
+        [enrolled & ~renewing, renewing | on_mfip_or_dwp],
         ["exit_during_period", "entrance_mfip"],
         default="entrance_other",
     )
