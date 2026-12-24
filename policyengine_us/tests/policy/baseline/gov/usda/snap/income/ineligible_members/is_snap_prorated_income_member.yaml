@@ -181,3 +181,43 @@
   output:
     is_snap_prorated_income_member:
       2026-12: false
+
+# Iowa Code 239.2(1)(b) counts all of the income of a member who is ineligible
+# because of immigration status, with no exception for one who also fails the
+# ABAWD time limit. The manual lists the two groups under different methods and
+# doesn't say which applies to someone in both.
+- name: Iowa counts all of the income of an undocumented member who also fails the ABAWD time limit.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_general_work_requirements: true
+    meets_snap_work_requirements_person: false
+    state_code: IA
+  output:
+    is_snap_prorated_income_member:
+      2026-06: true
+      2026-07: false
+
+- name: Iowa counts all of the income of a trafficking survivor who also fails the ABAWD time limit.
+  period: 2026
+  input:
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    meets_snap_general_work_requirements: true
+    meets_snap_work_requirements_person: false
+    state_code: IA
+  output:
+    is_snap_prorated_income_member:
+      2026-06: true
+      2026-07: false
+
+- name: Iowa still prorates the income of a citizen who fails the ABAWD time limit.
+  period: 2026
+  input:
+    immigration_status: CITIZEN
+    meets_snap_general_work_requirements: true
+    meets_snap_work_requirements_person: false
+    state_code: IA
+  output:
+    is_snap_prorated_income_member:
+      2026-06: true
+      2026-07: true
