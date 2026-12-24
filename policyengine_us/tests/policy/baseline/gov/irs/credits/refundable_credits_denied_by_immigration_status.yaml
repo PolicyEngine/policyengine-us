@@ -438,3 +438,143 @@
     income_tax_before_refundable_credits: 0
     refundable_credits_denied_by_immigration_status: 50
     income_tax_refundable_credits: 0
+
+# The Social Security number test and the refund rule ask different questions.
+# The first asks whether the filer's number is valid for work: 26 U.S.C. 32(m)
+# and 24(h)(7). The second asks whether the filer is a qualified alien: 8 U.S.C.
+# 1641(b). TD 10064 (PDF page 16) says the two "cover different populations of
+# people". Each parent below has a citizen child and $20,000 of wages, so owes
+# no income tax: the head of household standard deduction is $23,625 in 2025 and
+# $24,150 in 2026.
+- name: Number test and refund rule in 2025, before the refund rule starts
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      permanent_resident:
+        age: 30
+        employment_income: 20_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      permanent_resident_child:
+        age: 5
+      refugee:
+        age: 30
+        employment_income: 20_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: REFUGEE
+      refugee_child:
+        age: 5
+      tps_holder:
+        age: 30
+        employment_income: 20_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: TPS
+      tps_holder_child:
+        age: 5
+      parolee:
+        age: 30
+        employment_income: 20_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: PAROLED_ONE_YEAR
+      parolee_child:
+        age: 5
+    tax_units:
+      permanent_resident_unit:
+        members: [permanent_resident, permanent_resident_child]
+      refugee_unit:
+        members: [refugee, refugee_child]
+      tps_holder_unit:
+        members: [tps_holder, tps_holder_child]
+      parolee_unit:
+        members: [parolee, parolee_child]
+    households:
+      permanent_resident_household:
+        members: [permanent_resident, permanent_resident_child]
+        state_code: TX
+      refugee_household:
+        members: [refugee, refugee_child]
+        state_code: TX
+      tps_holder_household:
+        members: [tps_holder, tps_holder_child]
+        state_code: TX
+      parolee_household:
+        members: [parolee, parolee_child]
+        state_code: TX
+  output:
+    # The one-child maximum (Rev. Proc. 2024-40, section 2.06). The parolee must
+    # apply for permission to work, 8 CFR 274a.12(c)(11), so has no valid number.
+    eitc: [4_328, 4_328, 4_328, 0]
+    # The smaller of $1,700 and 15% of wages over $2,500, $2,625: 24(d)(1), (h)(5)
+    # and (h)(6).
+    refundable_ctc: [1_700, 1_700, 1_700, 0]
+    refundable_credits_denied_by_immigration_status: [0, 0, 0, 0]
+    # A refund of $4,328 + $1,700 = $6,028.
+    income_tax: [-6_028, -6_028, -6_028, 0]
+
+- name: Number test and refund rule in 2026, when refunds need a qualified status
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      permanent_resident:
+        age: 30
+        employment_income: 20_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      permanent_resident_child:
+        age: 5
+      refugee:
+        age: 30
+        employment_income: 20_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: REFUGEE
+      refugee_child:
+        age: 5
+      tps_holder:
+        age: 30
+        employment_income: 20_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: TPS
+      tps_holder_child:
+        age: 5
+      parolee:
+        age: 30
+        employment_income: 20_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: PAROLED_ONE_YEAR
+      parolee_child:
+        age: 5
+    tax_units:
+      permanent_resident_unit:
+        members: [permanent_resident, permanent_resident_child]
+      refugee_unit:
+        members: [refugee, refugee_child]
+      tps_holder_unit:
+        members: [tps_holder, tps_holder_child]
+      parolee_unit:
+        members: [parolee, parolee_child]
+    households:
+      permanent_resident_household:
+        members: [permanent_resident, permanent_resident_child]
+        state_code: TX
+      refugee_household:
+        members: [refugee, refugee_child]
+        state_code: TX
+      tps_holder_household:
+        members: [tps_holder, tps_holder_child]
+        state_code: TX
+      parolee_household:
+        members: [parolee, parolee_child]
+        state_code: TX
+  output:
+    # The one-child maximum (Rev. Proc. 2025-32, section 4.06).
+    eitc: [4_427, 4_427, 4_427, 0]
+    # The smaller of $1,700 and 15% of wages over $2,500, $2,625.
+    refundable_ctc: [1_700, 1_700, 1_700, 0]
+    # Permanent residents and refugees are qualified aliens, 8 U.S.C. 1641(b)(1)
+    # and (3). A TPS holder has a valid number but isn't one, so loses the whole
+    # refund of $4,427 + $1,700 = $6,127. A parolee is one, (b)(4), but has no
+    # valid number, so there is nothing to refund.
+    refundable_credits_denied_by_immigration_status: [0, 0, 6_127, 0]
+    income_tax: [-6_127, -6_127, 0, 0]
