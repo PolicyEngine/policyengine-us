@@ -7,8 +7,6 @@ class mo_tanf_non_parent_caretaker_included(Variable):
     label = "Missouri TANF non-parent caretaker included in the assistance group"
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/regulations/missouri/13-CSR-40-2-300",
-        "https://www.law.cornell.edu/regulations/missouri/13-CSR-40-2-310",
         "https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-005-15/",
         "https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-005-35/",
     )
@@ -25,7 +23,12 @@ class mo_tanf_non_parent_caretaker_included(Variable):
         person = spm_unit.members
         npcr = person("mo_tanf_non_parent_caretaker", period)
         opts_out = person("mo_tanf_non_parent_caretaker_opts_out", period.this_year)
-        may_be_included = needy & ~spm_unit.any(npcr & opts_out)
+        status_eligible = person("mo_tanf_immigration_status_eligible", period)
+        may_be_included = (
+            needy
+            & spm_unit.any(npcr & status_eligible)
+            & ~spm_unit.any(npcr & status_eligible & opts_out)
+        )
         if not may_be_included.any():
             return may_be_included
         # Optional members are limited by DSS Manual 0210.005.15: "Do not
