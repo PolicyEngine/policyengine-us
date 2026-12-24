@@ -245,7 +245,7 @@
     hi_ccap_asset_eligible:
       2026-10: [true, true, false, false]
 
-- name: Case 8, the first month starting after August 6 uses the strict limit.
+- name: Case 8, without a determination date the screen uses month start.
   period: 2021
   input:
     people:
@@ -275,3 +275,28 @@
       2021-07: 1_500
       2021-08: 1_500
       2021-09: 0
+
+- name: Case 9, an August 6 determination applies the strict limit immediately.
+  period: 2021
+  input:
+    people:
+      parent: *student_parent
+      infant: *infant_in_licensed_care
+    tax_units:
+      tax_unit:
+        members: *zero_members
+    spm_units:
+      spm_unit:
+        <<: *care_expenses
+        members: *zero_members
+        spm_unit_assets: 1_000_000
+        hi_ccap_eligibility_determination_date: {2021-08: "2021-08-06"}
+    households:
+      household:
+        members: *zero_members
+        state_code: HI
+  output:
+    # HAR 17-798.3-9(b)(2): $1 million is not below $1 million.
+    # Ineligible on August 6, so none of the $18,000 / 12 bill is paid.
+    hi_ccap_eligible: {2021-08: false}
+    hi_ccap: {2021-08: 0}

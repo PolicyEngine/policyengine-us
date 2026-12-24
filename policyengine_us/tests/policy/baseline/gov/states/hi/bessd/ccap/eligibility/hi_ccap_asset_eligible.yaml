@@ -67,3 +67,45 @@
   output:
     # $800,000 < $1 million, but 45 CFR 98.20(a)(2)(ii) still applies.
     hi_ccap_asset_eligible: {2026-10: false}
+
+- name: The determination day controls the August 2021 transition
+  period: 2021-08
+  input:
+    people:
+      before: {}
+      effective: {}
+      after: {}
+    spm_units:
+      before:
+        members: [before]
+        hi_ccap_eligibility_determination_date: "2021-08-05"
+        spm_unit_assets: {2021: 1000000}
+      effective:
+        members: [effective]
+        hi_ccap_eligibility_determination_date: "2021-08-06"
+        spm_unit_assets: {2021: 1000000}
+      after:
+        members: [after]
+        hi_ccap_eligibility_determination_date: "2021-08-07"
+        spm_unit_assets: {2021: 1000000}
+    households:
+      before: {members: [before], state_code: HI}
+      effective: {members: [effective], state_code: HI}
+      after: {members: [after], state_code: HI}
+  output:
+    # $1 million <= the federal ceiling on Aug 5. Equality fails
+    # HAR 17-798.3-9(b)(2) from Aug 6 onward.
+    hi_ccap_asset_eligible: [true, false, false]
+
+- name: A certification carries its asset assessment across January
+  period: 2026
+  input:
+    state_code: HI
+    spm_unit_assets: {2025: 999999, 2026: 1000000}
+    hi_ccap_eligibility_determination_date:
+      2026-01: "2025-10-01"
+      2026-02: "2026-02-01"
+  output:
+    # 45 CFR 98.20(b)(4): $999,999 < $1 million at certification.
+    # The new $1 million balance fails only at redetermination.
+    hi_ccap_asset_eligible: {2026-01: true, 2026-02: false}
