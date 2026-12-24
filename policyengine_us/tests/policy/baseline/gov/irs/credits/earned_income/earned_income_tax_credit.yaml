@@ -333,3 +333,42 @@
     eitc: [0, 0, 4_427]
     # 15% x ($20,000 - $2,500) = $2,625, capped at $1,700.
     refundable_ctc: [0, 0, 1_700]
+
+- name: A green card holder with no taxpayer number gets no refund, whichever name the entries use
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 20_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        has_itin: false
+      child:
+        age: 4
+        has_tin: true
+      neighbor:
+        age: 35
+        employment_income: 20_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      neighbors_child:
+        age: 4
+    tax_units:
+      family:
+        members: [parent, child]
+      neighbors:
+        members: [neighbor, neighbors_child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: TX
+      next_door:
+        members: [neighbor, neighbors_child]
+        state_code: TX
+  output:
+    # The first parent has neither number: IRC 32(m) and 24(h)(7) refuse both
+    # credits. The neighbor gets $4,427 and $1,700.
+    eitc: [0, 4_427]
+    refundable_ctc: [0, 1_700]

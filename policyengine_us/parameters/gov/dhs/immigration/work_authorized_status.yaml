@@ -9,6 +9,8 @@ description: The United States authorizes noncitizens with these immigration sta
 # - QUALIFIED_BATTERED_NONCITIZEN: permission follows an approved petition,
 #   8 U.S.C. 1154(a)(1)(K)
 values:
+  # The model's list starts with the 1987 rule. An earlier one isn't modeled.
+  0000-01-01: []
   # 8 CFR 274a.12(a), effective June 1, 1987: permanent residents (1), refugees
   # (3), people granted asylum (5), citizens of Compact of Free Association
   # countries (8) and people granted withholding of deportation (10).

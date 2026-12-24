@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 
 
 class has_ssn_valid_for_work(Variable):
@@ -43,7 +44,7 @@ class has_ssn_valid_for_work(Variable):
         status = person("immigration_status", period)
         works_by_status = np.isin(status.decode_to_str(), p.work_authorized_status)
         other_noncitizen = card_type == card_types.OTHER_NON_CITIZEN
-        # has_tin is false only for a person entered as having neither a social
-        # security number nor an ITIN. Left blank, it is true.
-        has_number = person("has_tin", period)
+        # False only for a person entered as having neither a social security
+        # number nor an ITIN. Left blank, it is true.
+        has_number = has_taxpayer_number(person, period)
         return has_number & (always_valid | (other_noncitizen & works_by_status))

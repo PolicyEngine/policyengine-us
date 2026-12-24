@@ -652,3 +652,52 @@
     # $2,000 x 34% x 85% = $578.
     ca_eitc: 578
     ca_yctc: 1_000
+
+- name: 2020 filer entered with has_itin false gets no CalEITC when the child is entered with has_tin
+  absolute_error_margin: 0.01
+  period: 2020
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 2_000
+        ssn_card_type: NONE
+        has_itin: false
+      child:
+        age: 4
+        has_tin: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    ca_eitc_child_count: 1
+    ca_eitc_eligible: false
+    ca_eitc: 0
+    ca_yctc: 0
+
+- name: 2020 child entered with has_itin false doesn't count when the parent is entered with has_tin
+  period: 2020
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 2_000
+        ssn_card_type: NONE
+        has_tin: true
+      child:
+        age: 4
+        has_itin: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    ca_eitc_child_count: 0
+    ca_yctc: 0

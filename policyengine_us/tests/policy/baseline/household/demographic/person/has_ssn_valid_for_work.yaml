@@ -153,3 +153,39 @@
         has_itin: true
   output:
     has_ssn_valid_for_work: [false, true]
+
+- name: Case 7, a has_itin entry still counts when someone else is entered with has_tin.
+  # Core fills in has_tin's default, true, for the people entered with has_itin.
+  period: 2026
+  input:
+    people:
+      older_name_without_number:
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        has_itin: false
+      older_name_with_number:
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        has_itin: true
+      newer_name_without_number:
+        ssn_card_type: CITIZEN
+        has_tin: false
+      newer_name_with_number:
+        ssn_card_type: CITIZEN
+        has_tin: true
+      nothing_entered:
+        ssn_card_type: CITIZEN
+  output:
+    has_ssn_valid_for_work: [false, true, false, true, true]
+
+- name: Case 8, a citizen's number is valid in the years before the list of statuses starts.
+  period: 1986
+  input:
+    people:
+      citizen:
+        ssn_card_type: CITIZEN
+      noncitizen:
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+  output:
+    has_ssn_valid_for_work: [true, false]

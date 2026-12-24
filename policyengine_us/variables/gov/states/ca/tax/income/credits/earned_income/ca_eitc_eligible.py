@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 
 
 class ca_eitc_eligible(Variable):
@@ -63,7 +64,7 @@ class ca_eitc_eligible(Variable):
         if p.eligibility.itin_eligible:
             is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
             meets_identification_requirements = tax_unit.all(
-                ~is_head_or_spouse | person("has_tin", period)
+                ~is_head_or_spouse | has_taxpayer_number(person, period)
             )
         else:
             meets_identification_requirements = tax_unit(
