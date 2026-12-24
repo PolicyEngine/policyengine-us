@@ -350,3 +350,63 @@
   output:
     # SI 02005.030: (1,491 + 87 + 157.50) / 2 = 867.75 per spouse.
     mi_ssp_eligible: [true, true, false, false, false, false]
+
+- name: Domiciliary care couple a cent below, at and a cent above the joint cutoff.
+  period: 2026-05
+  input:
+    people:
+      a: {age: {2026: 70}, mi_ssp_living_arrangement: DOMICILIARY_CARE, ssi_countable_income_monthly: 1080.995}
+      b: {age: {2026: 70}, mi_ssp_living_arrangement: DOMICILIARY_CARE, ssi_countable_income_monthly: 1080.995}
+      c: {age: {2026: 70}, mi_ssp_living_arrangement: DOMICILIARY_CARE, ssi_countable_income_monthly: 1081.000}
+      d: {age: {2026: 70}, mi_ssp_living_arrangement: DOMICILIARY_CARE, ssi_countable_income_monthly: 1081.000}
+      e: {age: {2026: 70}, mi_ssp_living_arrangement: DOMICILIARY_CARE, ssi_countable_income_monthly: 1081.005}
+      f: {age: {2026: 70}, mi_ssp_living_arrangement: DOMICILIARY_CARE, ssi_countable_income_monthly: 1081.005}
+    marital_units:
+      below: {members: [a, b]}
+      at: {members: [c, d]}
+      above: {members: [e, f]}
+    households:
+      home: {members: [a, b, c, d, e, f], state_code: {2026: MI}}
+  output:
+    # RFT 248: (1,491 + 671.00) / 2 = 1,081.00. Split the cent as 0.005 each.
+    mi_ssp_eligible: [true, true, false, false, false, false]
+
+- name: Personal care couple a cent below, at and a cent above the joint cutoff.
+  period: 2026-05
+  input:
+    people:
+      a: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE, ssi_countable_income_monthly: 1151.495}
+      b: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE, ssi_countable_income_monthly: 1151.495}
+      c: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE, ssi_countable_income_monthly: 1151.500}
+      d: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE, ssi_countable_income_monthly: 1151.500}
+      e: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE, ssi_countable_income_monthly: 1151.505}
+      f: {age: {2026: 70}, mi_ssp_living_arrangement: PERSONAL_CARE, ssi_countable_income_monthly: 1151.505}
+    marital_units:
+      below: {members: [a, b]}
+      at: {members: [c, d]}
+      above: {members: [e, f]}
+    households:
+      home: {members: [a, b, c, d, e, f], state_code: {2026: MI}}
+  output:
+    # RFT 248: (1,491 + 812.00) / 2 = 1,151.50. Split the cent as 0.005 each.
+    mi_ssp_eligible: [true, true, false, false, false, false]
+
+- name: Home for aged couple a cent below, at and a cent above the joint cutoff.
+  period: 2026-05
+  input:
+    people:
+      a: {age: {2026: 70}, mi_ssp_living_arrangement: HOME_FOR_AGED, ssi_countable_income_monthly: 1173.295}
+      b: {age: {2026: 70}, mi_ssp_living_arrangement: HOME_FOR_AGED, ssi_countable_income_monthly: 1173.295}
+      c: {age: {2026: 70}, mi_ssp_living_arrangement: HOME_FOR_AGED, ssi_countable_income_monthly: 1173.300}
+      d: {age: {2026: 70}, mi_ssp_living_arrangement: HOME_FOR_AGED, ssi_countable_income_monthly: 1173.300}
+      e: {age: {2026: 70}, mi_ssp_living_arrangement: HOME_FOR_AGED, ssi_countable_income_monthly: 1173.305}
+      f: {age: {2026: 70}, mi_ssp_living_arrangement: HOME_FOR_AGED, ssi_countable_income_monthly: 1173.305}
+    marital_units:
+      below: {members: [a, b]}
+      at: {members: [c, d]}
+      above: {members: [e, f]}
+    households:
+      home: {members: [a, b, c, d, e, f], state_code: {2026: MI}}
+  output:
+    # RFT 248: (1,491 + 855.60) / 2 = 1,173.30. Split the cent as 0.005 each.
+    mi_ssp_eligible: [true, true, false, false, false, false]
