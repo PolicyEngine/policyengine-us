@@ -81,20 +81,23 @@ amounts under $2 trillion, which reach float32 through float64; far above
 that, float64's own rounding can add a cent. The arithmetic uses Python integers,
 so it cannot overflow.
 
-When a later year has no wages of its own, the model grows the last ones with
-incomes, which leaves fractions of a cent. Reading each amount as whole cents
-can then break an identity with a sum or a multiple by a cent or two: four
-quarters of $5,000.13 and their total of $20,000.52 grow by 3% to $5,150.1339
-and $20,600.5356, which read as $5,150.13 and $20,600.54, two cents more than
-four times $5,150.13. So a record that can't be in whole cents also fits such an
-identity if its stored amounts do, give or take the rounding of each: when it
-was entered, and in each of up to four years of growth. It can't be in whole
-cents if one of its amounts is not stored as any whole number of cents, or if it
-misses the identity by less than a whole-cent record would, which is a cent less
-the storage rounding. A record in whole cents gets no such allowance. When the
-total is above about $30,000, some grown records are stored just as a record in
-whole cents that misses by a cent would be. Those still fail: about one in 200
-with three equal quarters of up to $30,000.
+When a later year has no wages of its own, PolicyEngine Core multiplies the last
+ones entered by the growth in incomes since, in one step, and stores the results.
+They have fractions of a cent. Reading each amount as whole cents can then break
+an identity with a sum or a multiple by a cent or two: four quarters of
+$5,000.13 and their total of $20,000.52 grow by 3% to $5,150.1339 and
+$20,600.5356, which read as $5,150.13 and $20,600.54, two cents more than four
+times $5,150.13. So a record with an amount that no whole number of cents is
+stored as also fits such an identity if its stored amounts do, give or take three
+times 50 x spacing cents for each: once for storing the result, and up to twice
+for storing the amount entered, whose error grows with it. In the lower bound
+with Q, a cent can have shrunk with incomes, so each quarter besides the highest
+then counts as half a cent.
+
+A record in whole cents gets no such allowance. When the total is above about
+$49,000, every amount of some grown records is stored just as a whole number of
+cents would be, and those can still fail: with one year's growth of 3.1%, about
+one in 180 records of three equal quarters of $1,000 to $30,000.
 
 The paragraphs above describe ui_wage_record_fits. The module also has two
 helpers for a state's own benefit formulas, whole_cents and reaches_multiple. They use
@@ -105,9 +108,11 @@ means above $131,072 and for amounts with a fraction of a cent.
 
 import numpy as np
 
-# How many times a stored amount can have been rounded: when it was entered and in
-# each of four years of growth.
-_GROWTH_ROUNDINGS = 5
+# The most storage roundings, of the size of the amount now stored, in an amount that
+# grew: one for the result and two for the amount entered. The most that rounding can
+# move an amount is between a 2**-25 and a 2**-24 share of it. So the entered amount's
+# error, grown, is less than twice the result's.
+_GROWTH_ROUNDINGS = 3
 _to_int = np.frompyfunc(int, 1, 1)
 # The float32 gap at its largest finite value, which np.spacing reports as
 # infinite because the next value up is infinity.
@@ -217,11 +222,12 @@ def reaches_multiple(wage_cents, multiple, other_wage_cents):
 
 
 def _sum_test(amounts):
-    """A test of whether some cents plus a sum of coefficient x amount is at most 0.
+    """A test of whether a sum of coefficient x amount is at most zero.
 
     It is on the read cents, allowing for their reading errors, or, for a record
-    that can't be in whole cents, on the stored amounts, allowing for how often
-    each can have been rounded. amounts maps names to dollars.
+    with an amount that is not in whole cents, on the stored amounts, allowing for
+    how far rounding can have moved each. amounts maps names to dollars. The test can
+    add a cent for each quarter besides the highest.
     """
     read = {k: (nearest_cents(v), reading_error_cents(v)) for k, v in amounts.items()}
     stored = {k: _stored_cents(v) for k, v in amounts.items()}
@@ -229,8 +235,12 @@ def _sum_test(amounts):
     for _, _, has_fraction in stored.values():
         grown = grown | has_fraction
 
-    def at_most_zero(cents=0, **coefficients):
-        exact = np.asarray(cents, dtype=np.float64)
+    def at_most_zero(extra_quarters=0, **coefficients):
+        # Each of the extra quarters has at least a cent, or half a cent if incomes
+        # fell. They would have to halve to leave less.
+        cents = extra_quarters
+        exact = np.asarray(extra_quarters, dtype=np.float64)
+        shrunk = exact / 2
         error, rounding = 0, 0.0
         for name, k in coefficients.items():
             size = np.abs(k)
@@ -239,9 +249,8 @@ def _sum_test(amounts):
             weight = np.asarray(k, dtype=np.float64)
             exact = exact + weight * stored[name][0]
             rounding = rounding + np.abs(weight) * stored[name][1]
-        not_whole_cents = grown | (exact < 1 - rounding)
         return (cents <= error) | (
-            not_whole_cents & (exact <= _GROWTH_ROUNDINGS * rounding)
+            grown & (exact - shrunk <= _GROWTH_ROUNDINGS * rounding)
         )
 
     return at_most_zero

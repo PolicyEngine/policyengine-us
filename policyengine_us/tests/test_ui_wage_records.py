@@ -749,33 +749,60 @@ def test_whole_cents_reads_a_fraction_of_a_cent_as_the_nearest_cent():
     ]
 
 
-@pytest.mark.parametrize("years", [1, 2, 4])
+def grown(amounts, factor):
+    """Amounts as PolicyEngine Core stores them after growing with incomes."""
+    return [np.float32(amount * np.float32(factor)) for amount in amounts]
+
+
+# A fall, a year's growth as projected from 2026 to 2027, and several years' growth.
+GROWTH = (0.9, 0.98, 1.0311717, 1.0951, 1.4)
+
+
+@pytest.mark.parametrize("factor", GROWTH)
 @pytest.mark.parametrize("count", [2, 3, 4])
-def test_equal_quarters_fit_after_growing_into_a_later_year(count, years):
-    # The model grows each stored amount by the same factor and stores it again.
-    rng = np.random.default_rng(count * 10 + years)
-    # Totals stay below $30,000 after growth. Above that, some grown records are
+def test_equal_quarters_fit_after_growing_into_a_later_year(count, factor):
+    # Totals stay below $49,000 after growth. Above that, some grown records are
     # stored just as a record in whole cents that misses by a cent.
-    quarter = rng.integers(1_000_00, 22_000_00 // count, 20_000)
-    amounts = [stored(count * quarter), stored(quarter), stored(quarter)]
-    for factor in 1 + rng.uniform(-0.02, 0.08, years):
-        amounts = [amount * np.float32(factor) for amount in amounts]
-    total, high, second = amounts
+    quarter = np.random.default_rng(count).integers(
+        1_000_00, 35_000_00 // count, 20_000
+    )
+    total, high = grown([stored(count * quarter), stored(quarter)], factor)
     quarters = np.full(len(quarter), count)
     # The highest two consecutive quarters are twice one, whichever they are.
-    pair = 2 * high
+    (pair,) = grown([stored(2 * quarter)], factor)
     assert ui_wage_record_fits(total, high).all()
     assert ui_wage_record_fits(total, high, quarters_with_wages=quarters).all()
-    assert ui_wage_record_fits(total, high, second, pair, quarters).all()
+    assert ui_wage_record_fits(
+        total, high, highest_two_consecutive_quarter_wages=pair
+    ).all()
+    assert ui_wage_record_fits(total, high, high, pair, quarters).all()
 
 
-@pytest.mark.parametrize("years", [1, 4])
-def test_real_records_fit_after_growing_into_a_later_year(years):
-    b, h, s, c, q = REAL[REAL[:, 0] < 22_000_00].T
-    amounts = [stored(x) for x in (b, h, s, c)]
-    for factor in 1 + np.random.default_rng(years).uniform(0, 0.08, years):
-        amounts = [amount * np.float32(factor) for amount in amounts]
+@pytest.mark.parametrize("factor", GROWTH)
+def test_real_records_fit_after_growing_into_a_later_year(factor):
+    b, h, s, c, q = REAL[REAL[:, 0] < 35_000_00].T
+    amounts = grown([stored(x) for x in (b, h, s, c)], factor)
     assert ui_wage_record_fits(*amounts, q).all()
+
+
+@pytest.mark.parametrize(
+    "quarters, factor",
+    [
+        # Each other quarter's cent shrinks with incomes.
+        ((1_000_22, 1, 1, 1), 0.98),
+        # Both amounts then read as $25,779.38.
+        ((25_000_08, 1), 1.0311717),
+        # The amounts entered were stored at twice today's spacing.
+        ((4_103_24, 2), 0.98),
+        ((18_000_20, 18_000_20, 18_000_20), 1.0311717),
+    ],
+)
+def test_a_grown_record_fits(quarters, factor):
+    quarters = [*quarters, *[0] * (4 - len(quarters))]
+    b, h, s, c, q = record(quarters)
+    b, h, s, c = grown([stored(x) for x in (b, h, s, c)], factor)
+    assert ui_wage_record_fits(b, h, quarters_with_wages=q)
+    assert ui_wage_record_fits(b, h, s, c, q)
 
 
 def test_a_grown_total_that_no_record_gives_fails():
@@ -784,3 +811,14 @@ def test_a_grown_total_that_no_record_gives_fails():
     high = np.float32([5_150.1339, 5_150.1339])
     total = np.float32([20_600.5356, 20_600.5506])
     assert ui_wage_record_fits(total, high).tolist() == [True, False]
+    # This total is 0.78 cents above four quarters. Rounding explains up to 0.59.
+    assert not ui_wage_record_fits(
+        np.float32(19_576.734375), np.float32(4_894.181640625)
+    )
+
+
+def test_a_grown_record_needs_wages_in_each_quarter_it_counts():
+    amount = np.float32(5_150.1339)
+    assert ui_wage_record_fits(amount, amount, quarters_with_wages=1)
+    for quarters in (2, 3, 4):
+        assert not ui_wage_record_fits(amount, amount, quarters_with_wages=quarters)
