@@ -727,3 +727,66 @@
     ca_tanf_applicant_financial_test: [true, true, true, true]
     ca_tanf_recipient_financial_test: [false, false, true, true]
     ca_tanf: [0, 0, 1_200.005, 1_200.01]
+
+- name: Case 18, 2026 larger Los Angeles families with several workers at and just below the recipient limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  # New applicants, nine people: ($68,320.74 - $7,200) / 2 + $1,011.63 = $31,572.00 = 12 x $2,631, which fails.
+  # New applicants, ten people: ($75,368.69 - $7,200) / 2 + $427.65 = $34,511.995 < 12 x $2,876 = $34,512.
+  # Cash is $34,512 + $1,200 pregnancy special need - $34,511.995 = $1,200.005.
+  # Enrolled, six people: ($54,289.69 - $7,200) / 2 + $479.15 = $24,023.995 < 12 x ($1,902 + $100) = $24,024.
+  input:
+    people:
+      nine_worker1: {age: 40, is_pregnant: true, employment_income: 18_075.29, immigration_status: CITIZEN}
+      nine_worker2: {age: 40, employment_income: 17_469.29, immigration_status: CITIZEN}
+      nine_worker3: {age: 40, employment_income: 10_764.01, immigration_status: CITIZEN}
+      nine_worker4: {age: 40, employment_income: 9_323.08, immigration_status: CITIZEN}
+      nine_worker5: {age: 40, employment_income: 12_689.07, immigration_status: CITIZEN}
+      nine_child1: {age: 5, immigration_status: CITIZEN}
+      nine_child2: {age: 5, immigration_status: CITIZEN}
+      nine_child3: {age: 5, immigration_status: CITIZEN}
+      nine_child4: {age: 5, immigration_status: CITIZEN}
+      ten_worker1: {age: 40, is_pregnant: true, employment_income: 16_272.60, immigration_status: CITIZEN}
+      ten_worker2: {age: 40, employment_income: 13_747.39, immigration_status: CITIZEN}
+      ten_worker3: {age: 40, employment_income: 9_402.30, immigration_status: CITIZEN}
+      ten_worker4: {age: 40, employment_income: 13_211.90, immigration_status: CITIZEN}
+      ten_worker5: {age: 40, employment_income: 7_402.53, immigration_status: CITIZEN}
+      ten_worker6: {age: 40, employment_income: 15_331.97, immigration_status: CITIZEN}
+      ten_child1: {age: 5, immigration_status: CITIZEN}
+      ten_child2: {age: 5, immigration_status: CITIZEN}
+      ten_child3: {age: 5, immigration_status: CITIZEN}
+      ten_child4: {age: 5, immigration_status: CITIZEN}
+      six_worker1: {age: 40, is_pregnant: true, employment_income: 13_015.29, immigration_status: CITIZEN}
+      six_worker2: {age: 40, employment_income: 41_274.40, immigration_status: CITIZEN}
+      six_child1: {age: 5, immigration_status: CITIZEN}
+      six_child2: {age: 5, immigration_status: CITIZEN}
+      six_child3: {age: 5, immigration_status: CITIZEN}
+      six_child4: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      nine_unit:
+        members: &nine_members [nine_worker1, nine_worker2, nine_worker3, nine_worker4, nine_worker5, nine_child1, nine_child2, nine_child3, nine_child4]
+        is_tanf_enrolled: {2026-01: false}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 1_011.63
+      ten_unit:
+        members: &ten_members [ten_worker1, ten_worker2, ten_worker3, ten_worker4, ten_worker5, ten_worker6, ten_child1, ten_child2, ten_child3, ten_child4]
+        is_tanf_enrolled: {2026-01: false}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 427.65
+      six_unit:
+        members: &six_members [six_worker1, six_worker2, six_child1, six_child2, six_child3, six_child4]
+        is_tanf_enrolled: {2026-01: true}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 479.15
+    households:
+      nine_home: {members: *nine_members, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      ten_home: {members: *ten_members, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      six_home: {members: *six_members, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_maximum_payment: [31_572, 34_512, 22_824]
+    ca_tanf_recipient_financial_test: [false, true, true]
+    ca_tanf_financial_eligible: [false, true, true]
+    ca_tanf: [0, 1_200.005, 0.005]
