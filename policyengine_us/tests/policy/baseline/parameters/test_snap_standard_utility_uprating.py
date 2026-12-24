@@ -81,14 +81,20 @@ def test_amounts_that_change_off_the_usual_date(region, date, amount):
     [
         # Oregon Transmittal OEP-PT-26-033, page 3.
         ("OR", 533),
-        # Maryland SNAP Manual section 600, page 1.
-        ("MD", 592),
         # Pennsylvania SNAP Handbook, chapter 560, Appendix A.
         ("PA", 887),
     ],
 )
 def test_growth_matches_amounts_states_published_for_fy2027(region, amount):
     assert STANDARD.main.children[region]("2026-10-01") == amount
+
+
+def test_growth_method_matches_maryland_amount_for_fy2027():
+    # Maryland Action Transmittals 26-05, page 4 ($572), and 27-06, page 5
+    # ($592). The file has both amounts, so this checks the method alone.
+    maryland = STANDARD.main.children["MD"]
+    growth = SNAP.uprating("2026-10-01") / SNAP.uprating("2025-10-01")
+    assert round(maryland("2025-10-01") * growth) == maryland("2026-10-01")
 
 
 def test_household_size_states_agree_across_both_files():

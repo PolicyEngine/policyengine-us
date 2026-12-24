@@ -10913,6 +10913,39 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11910
   state: ruled
   note: The September 2026 manual conflicts with the $50 minimum that took effect October 1, 2024. Maryland DHS Information Memo 25-02 confirms the statutory date and amount.
+- id: us-md:snap-telephone-allowance-2026
+  program: snap
+  years:
+    from: 2026
+    to: 2026
+    type: federal-fiscal
+    note: January to September 2026
+  question: Is Maryland's SNAP telephone allowance $40 or $41 from January to September 2026?
+  sources:
+  - kind: guidance
+    citation: "Maryland DHS Action Transmittal 26-05, SNAP Mass Changes for October 2025 #page 4"
+    url: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2026/26-05%20AT%20SNAP%20Mass%20Changes%20for%20October%202025.pdf#page=4
+  - kind: guidance
+    citation: USDA standard utility allowance table, fiscal year 2026 (revised May 2026), Maryland row and footnote
+    url: https://www.fna.usda.gov/sites/default/files/resource-files/2026-05-21-SUA-Table-FY26.xlsx
+  - kind: guidance
+    citation: "Maryland DHS Action Transmittal 27-06, SNAP Mass Changes for October 2026 #page 5"
+    url: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2027/27-%2006%20AT%20SNAP%20Mass%20Changes%20for%20October%202026.pdf#page=5
+  - kind: manual
+    citation: "Maryland SNAP Manual, section 600, Standards for Income and Deductions (September 2026) #page 1"
+    url: https://dhs.maryland.gov/documents/FIA/Manuals/Supplemental%20Nutrition%20Assistance%20Program%20%28SNAP%29/600%20Standards/600%20Standards%20for%20Income%20and%20Deductions%20SEPT%202026.pdf#page=1
+  readings:
+    state-notice: AT 26-05 lists a telephone allowance of $40, "Effective October 1, 2025".
+    usda-table: The table lists $41 for Maryland, and its footnote says "Maryland's SUA is effective January 1".
+  example: In March 2026 a Maryland household whose only utility cost is a telephone has a $40 allowance under the state's notice and $41 under USDA's table.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/deductions/utility/single/phone.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12905
+  state: open
+  note: PolicyEngine keeps the $41 it already had, from January 1, 2026. The arithmetic favors it. A 3.5% rise takes Maryland's fiscal 2026 standard allowance from $572 to $592 and its limited allowance from $350 to $362, the amounts in AT 27-06. The same rise takes $41 to $42, the telephone amount in AT 27-06 and the manual, but takes $40 to $41. So AT 26-05 may have repeated the earlier $40. That is an inference; no source found says so. October to December 2025 is $40 in both readings.
 - id: us-md:unmarried-childless-eitc-filing-status
   program: income-tax
   question: Does the statutory term individual permit married separate filers, or may instructions limit this Maryland
