@@ -8,7 +8,8 @@ class wa_pte_owner_occupant(Variable):
     documentation = (
         "Include joint ownership by spouses, domestic partners or cotenants. "
         "Report the exemption once for the qualifying residence. "
-        "An answer carries into later years until another is entered."
+        "An answer carries into later years until one is entered for anyone in "
+        "the same simulation."
     )
     definition_period = YEAR
     defined_for = StateCode.WA

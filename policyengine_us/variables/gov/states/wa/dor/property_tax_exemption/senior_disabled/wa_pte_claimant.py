@@ -14,7 +14,7 @@ class wa_pte_claimant(Variable):
         "person's ownership and occupancy. If no one in the tax unit is entered, "
         "the claimant is the sole member, the head or a joint spouse. The bill "
         "estimate does not read this input. An answer carries into later years "
-        "until another is entered."
+        "until one is entered for anyone in the same simulation."
     )
     definition_period = YEAR
     defined_for = StateCode.WA
