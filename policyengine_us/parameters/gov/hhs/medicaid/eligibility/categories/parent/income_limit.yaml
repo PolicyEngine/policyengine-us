@@ -1,4 +1,4 @@
-description: Maximum family income for parents to qualify for Medicaid.
+description: Maximum family income for parents to qualify for Medicaid, as a share of the poverty guideline. States with their own dollar table under gov.states use that table instead.
 metadata:
   unit: /1
   label: Medicaid parent income limit
