@@ -34,7 +34,7 @@
 # whole payment of a returning claimant: each base-period route, the weekly amount, the
 # earnings limit and reduction, the weeks paid and the yearly maximum. They run once
 # with both history inputs true and once with only the paid one, and Case 37 with only
-# the unpaid one.
+# the unpaid one. Cases 36 and 38 include that marking too.
 
 - name: Case 1, pay exactly 3 x the prior weekly benefit amount.
   period: 2026
@@ -3695,7 +3695,7 @@
     # 4,823.67, cut to 4,823, and 5 x 480 = 2,400. The next three and the last three
     # have the dates of the first claimant of Case 36, are marked both ways, only as
     # paid, and only with an earlier year that paid nothing, and earned 1,893 = 3 x 631
-    # in covered work after September 2026. The next three were paid $27,000 in
+    # in covered work after September 2026. Claimants 3 to 5 were paid $27,000 in
     # October-December 2025 and $25,500 in January 2026: 52,500 >= 1.5 x 27,000 =
     # 40,500. 27,000 / 25 = 1,080 is held to 657. The maximum is the lesser of 26 x 657
     # = 17,082 and 52,500 / 3 = 17,500, and 26 weeks pay 17,082. The last three have the
