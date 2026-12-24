@@ -2,8 +2,9 @@
 
 The YAML cases check pay a cent below and at the threshold. The weekly benefit amount
 is in whole dollars between a minimum and a maximum, so a multiple that is off by a tiny
-fraction can move every threshold by less than a cent. No case in dollars and cents would
-show that, so this compares the parameter with the law's number directly.
+fraction can move every threshold by less than half a cent, which rounding to whole
+cents hides. No case in dollars and cents would show that, so this compares the
+parameter with the law's number directly.
 """
 
 from policyengine_us.system import system

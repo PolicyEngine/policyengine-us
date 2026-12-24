@@ -3,6 +3,7 @@
 # benefit amount. The model uses the amounts in effect on January 1: for 2026,
 # minimums of $2,397.68 a quarter and $7,193.04 in all, a weekly amount from $108 to
 # $623, and a $123 disregard; for 2027, $2,498.24, $7,494.72, $113 to $649, and $128.
+# Cases 49 to 52 give the amounts and the dates of claims filed in 2024 and 2025.
 #
 # 2026 claims: the earlier year began Sunday, March 9, 2025, and the new claim was
 # filed the week of Sunday, March 15, 2026. The base period runs from the fourth
@@ -19,6 +20,7 @@
 # railroad, which § 1043(11) keeps out of employment. So they are part of the pay
 # from any work and never of the insured pay. A week is one of unemployment only if
 # it brings in less than the weekly benefit amount plus $123 in 2026 or $128 in 2027.
+# Cases 30, 37, 38, 49 and 50 enter some weeks above or at that limit, and say so.
 # The test does not read the pay from any work or the prior weekly benefit amount. A
 # case that leaves one of them out has not entered it.
 #
@@ -34,7 +36,9 @@
 # Cases 35 to 48 check the whole payment of a claimant who was paid before: the
 # base-period minimums, the weekly amount, partial benefits, the dependents'
 # allowance, the waiting week and both limits on the maximum. They come in pairs,
-# with the earlier year marked in both inputs and then only as paid.
+# with the earlier year marked in both inputs and then only as paid. So do Cases 49
+# to 54: claims filed in 2024 and 2025, when the smallest weekly amount and so the
+# lowest test were lower, and base-period wages with cents in the yearly maximum.
 
 - name: Case 1, pay exactly 8 x the new weekly benefit amount.
   period: 2026
@@ -1780,13 +1784,14 @@
         state_code: ME
   output:
     # 4,795.36 / 44 = 108.99, rounded down to 108; 17,643.99 / 44 = 400.9998, to 400;
-    # 28,600 / 44 = 650, held to 623. Earnings that reach the weekly amount plus 123
-    # leave no week of unemployment, so the first three parents get nothing, not even
-    # the 25 for the child. The fourth's 745.99 is a cent below 746: 623 - (745.99 -
-    # 123) = 0.01, so the week pays floor(0.01 + 25) = 25, all of it allowance. The year
-    # pays nothing, because the allowance goes only with a week that pays a regular
-    # benefit. The maximums are 26 x 108 = 2,808, 20,042 / 3 = 6,681, 31,000 / 3 =
-    # 10,333 and 37,400 / 3 = 12,467.
+    # 28,600 / 44 = 650, held to 623. The entries of the first three parents can't
+    # happen together: earnings that reach the weekly amount plus 123 leave no week of
+    # unemployment, and each has 10 such weeks entered. They are here on purpose, to
+    # test the limit itself. All three get nothing, not even the 25 for the child. The
+    # fourth's 745.99 is a cent below 746: 623 - (745.99 - 123) = 0.01, so the week pays
+    # floor(0.01 + 25) = 25, all of it allowance. The year pays nothing, because the
+    # allowance goes only with a week that pays a regular benefit. The maximums are 26 x
+    # 108 = 2,808, 20,042 / 3 = 6,681, 31,000 / 3 = 10,333 and 37,400 / 3 = 12,467.
     me_ui_meets_requalifying_test: [true, true, true, true, true, true, true, true]
     me_ui_monetarily_eligible: [true, false, true, false, true, false, true, false]
     me_ui_weekly_benefit_amount: [108, 108, 400, 108, 623, 108, 623, 108]
@@ -1864,7 +1869,9 @@
         state_code: ME
   output:
     # The people of Case 37, with the earlier year marked only as paid. Every result is
-    # the same.
+    # the same. As there, the entries of the first three parents can't happen together:
+    # weeks with earnings at the limit are not weeks of unemployment. They are here on
+    # purpose, to test the limit itself.
     me_ui_meets_requalifying_test: [true, true, true, true, true, true, true, true]
     me_ui_monetarily_eligible: [true, false, true, false, true, false, true, false]
     me_ui_weekly_benefit_amount: [108, 108, 400, 108, 623, 108, 623, 108]
@@ -3589,3 +3596,383 @@
     me_ui_dependent_allowance: [0, 25, 0, 0, 0, 25, 0, 0, 0, 0, 0]
     me_ui_weekly_payable: [113, 673, 0, 0, 649, 25, 0, 0, 0, 0, 0]
     me_ui: [2_498, 17_549, 0, 0, 5_841, 0, 0, 0, 0, 0, 0]
+
+- name: Case 49, claims filed in 2024, with a test as low as 800, marked both ways.
+  period: 2024
+  input:
+    people:
+      parent1: # exactly 8 x 100
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 2_207.42
+        me_ui_second_high_quarter_wages: 2_207.42
+        me_ui_base_period_wages: 6_622.26
+        me_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 800
+        unemployment_insurance_wages_since_prior_benefit_year: 2_500
+      child1: {age: 10, is_tax_unit_dependent: true}
+      child2: {age: 10, is_tax_unit_dependent: true}
+      child3: {age: 10, is_tax_unit_dependent: true}
+      child4: {age: 10, is_tax_unit_dependent: true}
+      parent2: # at 100 + 114
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 2_207.42
+        me_ui_second_high_quarter_wages: 2_207.42
+        me_ui_base_period_wages: 8_829.68
+        me_ui_gross_weekly_earnings: 214
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_414.84
+        unemployment_insurance_wages_since_prior_benefit_year: 7_000
+      child5: {age: 10, is_tax_unit_dependent: true}
+      person3: # a cent below 8 x 100
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 2_207.42
+        me_ui_second_high_quarter_wages: 2_207.42
+        me_ui_base_period_wages: 6_622.26
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 799.99
+      person4: # exactly 8 x 573
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 13_000
+        me_ui_second_high_quarter_wages: 13_000
+        me_ui_base_period_wages: 30_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_584
+    tax_units:
+      tax_unit1:
+        members: [parent1, child1, child2, child3, child4]
+      tax_unit2:
+        members: [parent2, child5]
+      tax_unit3:
+        members: [person3]
+      tax_unit4:
+        members: [person4]
+    households:
+      household:
+        members:
+          - parent1
+          - child1
+          - child2
+          - child3
+          - child4
+          - parent2
+          - child5
+          - person3
+          - person4
+        state_code: ME
+  output:
+    # Claims filed in 2024 have minimums of 2,207.42 a quarter and 6,622.26 in all, a
+    # weekly amount from 100 to 573, and a 114 disregard. The earlier year began Sunday,
+    # March 12, 2023, the new claim was filed the week of March 17, 2024, and the base
+    # period runs from the fourth quarter of 2022 to the third quarter of 2023.
+    # The first and third have 2,207.42 in each of the first two quarters. The other
+    # 2,207.42 is a bonus for work done in 2022, paid in the third quarter of 2023. It
+    # is in the base period by the date it was paid, and out of the test by the date it
+    # was earned. All their covered work since March 12, 2023 was in the fourth quarter.
+    # 4,414.84 / 44 = 100.3, rounded down to 100, so the test is 8 x 100 = 800, the
+    # lowest in any year the model covers. The first has 800 and four children: 4 x 25 =
+    # 100 is held to 0.75 x 100 = 75. The week pays 100 - (150 - 114) + 75 = 139, of
+    # which 64 is regular. 9 x 64 = 576 is below 6,622.26 / 3 = 2,207, so 9 x 139 =
+    # 1,251. The third is a cent short and gets nothing.
+    # The second worked in all four quarters, so 4,414.84 counts. These entries can't
+    # happen together: 214 a week reaches 100 + 114, which leaves no week of
+    # unemployment. They are here on purpose, to test that limit. The maximum is 26 x
+    # 100 = 2,600, below 8,829.68 / 3 = 2,943. The fourth has 26,000 / 44 = 590, held to
+    # 573, needs 8 x 573 = 4,584 and gets 9 x 573 = 5,157. The maximum is 30,000 / 3 =
+    # 10,000.
+    me_ui_meets_requalifying_test:
+      - true # parent1
+      - true # child1
+      - true # child2
+      - true # child3
+      - true # child4
+      - true # parent2
+      - true # child5
+      - false # person3
+      - true # person4
+    me_ui_monetarily_eligible:
+      - true # parent1
+      - false # child1
+      - false # child2
+      - false # child3
+      - false # child4
+      - true # parent2
+      - false # child5
+      - false # person3
+      - true # person4
+    me_ui_weekly_benefit_amount: [100, 100, 100, 100, 100, 100, 100, 100, 573]
+    me_ui_maximum_benefit_amount: [2_207, 300, 300, 300, 300, 2_600, 300, 2_207, 10_000]
+    me_ui_dependent_allowance: [75, 0, 0, 0, 0, 0, 0, 0, 0]
+    me_ui_weekly_regular_payable: [64, 0, 0, 0, 0, 0, 0, 0, 573]
+    me_ui_weekly_payable: [139, 0, 0, 0, 0, 0, 0, 0, 573]
+    me_ui: [1_251, 0, 0, 0, 0, 0, 0, 0, 5_157]
+
+- name: Case 50, claims filed in 2024, marked only as paid.
+  period: 2024
+  input:
+    people:
+      parent1: # exactly 8 x 100
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 2_207.42
+        me_ui_second_high_quarter_wages: 2_207.42
+        me_ui_base_period_wages: 6_622.26
+        me_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 800
+        unemployment_insurance_wages_since_prior_benefit_year: 2_500
+      child1: {age: 10, is_tax_unit_dependent: true}
+      child2: {age: 10, is_tax_unit_dependent: true}
+      child3: {age: 10, is_tax_unit_dependent: true}
+      child4: {age: 10, is_tax_unit_dependent: true}
+      parent2: # at 100 + 114
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 2_207.42
+        me_ui_second_high_quarter_wages: 2_207.42
+        me_ui_base_period_wages: 8_829.68
+        me_ui_gross_weekly_earnings: 214
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_414.84
+        unemployment_insurance_wages_since_prior_benefit_year: 7_000
+      child5: {age: 10, is_tax_unit_dependent: true}
+      person3: # a cent below 8 x 100
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 2_207.42
+        me_ui_second_high_quarter_wages: 2_207.42
+        me_ui_base_period_wages: 6_622.26
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 799.99
+      person4: # exactly 8 x 573
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 13_000
+        me_ui_second_high_quarter_wages: 13_000
+        me_ui_base_period_wages: 30_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_584
+    tax_units:
+      tax_unit1:
+        members: [parent1, child1, child2, child3, child4]
+      tax_unit2:
+        members: [parent2, child5]
+      tax_unit3:
+        members: [person3]
+      tax_unit4:
+        members: [person4]
+    households:
+      household:
+        members:
+          - parent1
+          - child1
+          - child2
+          - child3
+          - child4
+          - parent2
+          - child5
+          - person3
+          - person4
+        state_code: ME
+  output:
+    # The people of Case 49, with the earlier year marked only as paid. Every result is
+    # the same. As there, the bonus of the first and third is for work done in 2022, and
+    # the entries of the second can't happen together. They are here on purpose, to test
+    # the limit on weekly earnings.
+    me_ui_meets_requalifying_test:
+      - true # parent1
+      - true # child1
+      - true # child2
+      - true # child3
+      - true # child4
+      - true # parent2
+      - true # child5
+      - false # person3
+      - true # person4
+    me_ui_monetarily_eligible:
+      - true # parent1
+      - false # child1
+      - false # child2
+      - false # child3
+      - false # child4
+      - true # parent2
+      - false # child5
+      - false # person3
+      - true # person4
+    me_ui_weekly_benefit_amount: [100, 100, 100, 100, 100, 100, 100, 100, 573]
+    me_ui_maximum_benefit_amount: [2_207, 300, 300, 300, 300, 2_600, 300, 2_207, 10_000]
+    me_ui_dependent_allowance: [75, 0, 0, 0, 0, 0, 0, 0, 0]
+    me_ui_weekly_regular_payable: [64, 0, 0, 0, 0, 0, 0, 0, 573]
+    me_ui_weekly_payable: [139, 0, 0, 0, 0, 0, 0, 0, 573]
+    me_ui: [1_251, 0, 0, 0, 0, 0, 0, 0, 5_157]
+
+- name: Case 51, claims filed in 2025, with a test as low as 832, marked both ways.
+  period: 2025
+  input:
+    people:
+      person1: # exactly 8 x 104
+        me_ui_high_quarter_wages: 2_289.34
+        me_ui_second_high_quarter_wages: 2_289.34
+        me_ui_base_period_wages: 6_868.02
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 832
+      person2: # a cent below 8 x 104
+        me_ui_high_quarter_wages: 2_289.34
+        me_ui_second_high_quarter_wages: 2_289.34
+        me_ui_base_period_wages: 6_868.02
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 831.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: ME
+  output:
+    # Claims filed in 2025 have minimums of 2,289.34 a quarter and 6,868.02 in all, and
+    # a weekly amount of at least 104. The earlier year began Sunday, March 10, 2024,
+    # the new claim was filed the week of March 16, 2025, and the base period runs from
+    # the fourth quarter of 2023 to the third quarter of 2024. As in Case 49, the third
+    # 2,289.34 is a bonus for work done in 2023, paid in the third quarter of 2024, and
+    # all covered work since March 10, 2024 was in the fourth quarter. 4,578.68 / 44 =
+    # 104.06, rounded down to 104, so the test is 8 x 104 = 832. The first gets 9 x 104
+    # = 936, below 6,868.02 / 3 = 2,289. The second is a cent short.
+    me_ui_meets_requalifying_test: [true, false]
+    me_ui_monetarily_eligible: [true, false]
+    me_ui_weekly_benefit_amount: [104, 104]
+    me_ui_maximum_benefit_amount: [2_289, 2_289]
+    me_ui_weekly_payable: [104, 0]
+    me_ui: [936, 0]
+
+- name: Case 52, claims filed in 2025, marked only as paid.
+  period: 2025
+  input:
+    people:
+      person1: # exactly 8 x 104
+        me_ui_high_quarter_wages: 2_289.34
+        me_ui_second_high_quarter_wages: 2_289.34
+        me_ui_base_period_wages: 6_868.02
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 832
+      person2: # a cent below 8 x 104
+        me_ui_high_quarter_wages: 2_289.34
+        me_ui_second_high_quarter_wages: 2_289.34
+        me_ui_base_period_wages: 6_868.02
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 831.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: ME
+  output:
+    # The people of Case 51, with the earlier year marked only as paid. Every result is
+    # the same. As there, the third 2,289.34 is a bonus for work done in 2023.
+    me_ui_meets_requalifying_test: [true, false]
+    me_ui_monetarily_eligible: [true, false]
+    me_ui_weekly_benefit_amount: [104, 104]
+    me_ui_maximum_benefit_amount: [2_289, 2_289]
+    me_ui_weekly_payable: [104, 0]
+    me_ui: [936, 0]
+
+- name: Case 53, the yearly maximum from wages with cents, marked both ways.
+  period: 2026
+  input:
+    people:
+      person1: # 60 cents
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 19_999.60
+        me_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 19
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_200
+        unemployment_insurance_wages_since_prior_benefit_year: 7_000
+      person2: # 20 cents
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 19_999.20
+        me_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 19
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_200
+    households:
+      household:
+        members: [person1, person2]
+        state_code: ME
+  output:
+    # The claim of Case 29's first claimant, with cents in the base-period wages. The
+    # week pays 400 - (150 - 123) = 373, and 18 x 373 = 6,714 is held to a third of the
+    # wages: 19,999.60 / 3 = 6,666.53, rounded to 6,667, and 19,999.20 / 3 = 6,666.40,
+    # rounded to 6,666. Wages rounded down to 19,999 first would give the first 6,666,
+    # and wages rounded up to 20,000 first would give the second 6,667.
+    me_ui_meets_requalifying_test: [true, true]
+    me_ui_monetarily_eligible: [true, true]
+    me_ui_weekly_benefit_amount: [400, 400]
+    me_ui_maximum_benefit_amount: [6_667, 6_666]
+    me_ui_weekly_payable: [373, 373]
+    me_ui: [6_667, 6_666]
+
+- name: Case 54, the yearly maximum from wages with cents, marked only as paid.
+  period: 2026
+  input:
+    people:
+      person1: # 60 cents
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 19_999.60
+        me_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 19
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_200
+        unemployment_insurance_wages_since_prior_benefit_year: 7_000
+      person2: # 20 cents
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 19_999.20
+        me_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 19
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_200
+    households:
+      household:
+        members: [person1, person2]
+        state_code: ME
+  output:
+    # The people of Case 53, with the earlier year marked only as paid. Every result is
+    # the same.
+    me_ui_meets_requalifying_test: [true, true]
+    me_ui_monetarily_eligible: [true, true]
+    me_ui_weekly_benefit_amount: [400, 400]
+    me_ui_maximum_benefit_amount: [6_667, 6_666]
+    me_ui_weekly_payable: [373, 373]
+    me_ui: [6_667, 6_666]
