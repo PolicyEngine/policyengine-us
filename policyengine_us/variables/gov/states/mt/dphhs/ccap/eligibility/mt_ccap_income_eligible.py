@@ -15,7 +15,9 @@ class mt_ccap_income_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.mt.dphhs.ccap.income
         countable_income = spm_unit("mt_ccap_countable_income", period)
-        fpg = spm_unit("spm_unit_fpg", period)
+        # Monthly limits can fall between cents. Compare both limits by year.
+        annual_income = countable_income * MONTHS_IN_YEAR
+        fpg = spm_unit("spm_unit_fpg", period.this_year)
         # ARM 37.80.202(1): initial eligibility for income below 150% FPG (first-
         # time applicant). ARM 37.80.202(2): graduated eligibility for non-TANF
         # households at annual redetermination, income below 185% FPG. We proxy "at
@@ -36,12 +38,12 @@ class mt_ccap_income_eligible(Variable):
         # below" 85% SMI. The two comparators intentionally differ.
         enrolled = spm_unit("mt_ccap_enrolled", period)
         fpg_rate = where(enrolled, p.fpg_limit.graduated, p.fpg_limit.initial)
-        fpg_eligible = below(countable_income, fpg * fpg_rate)
+        fpg_eligible = below(annual_income, fpg * fpg_rate)
         # 85% SMI ineligibility overlay (45 CFR 98.20(a)(2) / Sliding Fee Scale).
         # With the 185% FPG ceiling the FPG limit binds first for all but the
         # largest households, so this rarely controls eligibility.
-        smi = spm_unit("hhs_smi", period)
-        smi_eligible = countable_income <= smi * p.income_limit_smi_rate
+        smi = spm_unit("hhs_smi", period.this_year)
+        smi_eligible = at_most(annual_income, smi * p.income_limit_smi_rate)
         income_eligible = fpg_eligible & smi_eligible
         # TANF cash-assistance families are categorically income eligible (TANF
         # child care pathway; their income is far below the FPG limits regardless).

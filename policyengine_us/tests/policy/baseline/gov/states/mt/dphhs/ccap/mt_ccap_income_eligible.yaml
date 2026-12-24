@@ -408,3 +408,27 @@
     # ARM 37.80.202(1) requires income "below" 150% FPG.
     # $40,980 / 12 = $3,415 = ($27,320 / 12) x 1.5.
     mt_ccap_income_eligible: false
+
+- name: Montana renewal for three people, $4,211.83 x 12 = $50,541.96.
+  period: 2026-01
+  input:
+    state_code: MT
+    spm_unit_size: 3
+    mt_ccap_enrolled: true
+    is_tanf_enrolled: false
+    mt_ccap_countable_income: 4_211.83
+  output:
+    # $27,320 x 1.85 = $50,542, or $4,211.8333... per month.
+    mt_ccap_income_eligible: true
+
+- name: Montana renewal for three people, $50,542 equals the exclusive annual limit.
+  period: 2026-01
+  input:
+    state_code: MT
+    spm_unit_size: 3
+    mt_ccap_enrolled: true
+    is_tanf_enrolled: false
+    employment_income: 50_542
+  output:
+    # $27,320 x 1.85 = $50,542, or $4,211.8333... per month.
+    mt_ccap_income_eligible: false
