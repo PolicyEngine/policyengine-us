@@ -235,9 +235,11 @@
         members: [parent, child]
         state_code: WV
   output:
-    child_care_subsidies: 7_623
-    # 14,000 - 7,623.
-    spm_unit_capped_work_childcare_expenses: 6_377
+    # Appendix A uses the 2024 guideline: $2,500 / ($20,440 / 12) = 146.8%, the 150%
+    # row at $7.25 a day. The state pays $37 x 21 x 12 - $7.25 x 21 x 12 = $7,497.
+    child_care_subsidies: 7_497
+    # 14,000 - 7,497.
+    spm_unit_capped_work_childcare_expenses: 6_503
 
 - name: Colorado, a subsidy the SPM counted as a resource before
   period: 2026
