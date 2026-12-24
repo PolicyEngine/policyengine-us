@@ -436,3 +436,13 @@
     # and counts as $2,944.00 = 8*$368. 719.995 is stored just below itself and counts as
     # $719.99, below 8*$90 = $720.
     wy_ui_monetarily_eligible: [true, false]
+
+- name: Wages above $65,536 less than a cent below 1.4 times, and one cent more
+  period: 2026
+  input:
+    state_code: [WY, WY]
+    wy_ui_high_quarter_wages: [67_115.51, 67_115.51]
+    wy_ui_base_period_wages: [93_961.71, 93_961.72]
+  output:
+    # 1.4 * $67,115.51 = $93,961.714, between the two.
+    wy_ui_monetarily_eligible: [false, true]
