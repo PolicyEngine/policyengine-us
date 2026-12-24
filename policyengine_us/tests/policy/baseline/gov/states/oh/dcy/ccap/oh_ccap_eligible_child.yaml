@@ -249,9 +249,10 @@
     oh_ccap_eligible_child: [true, false]
     people:
       older_child:
-        # The model uses its existing under-18 limit before November 2025.
+        # The predecessor protects this child through the period in which
+        # they turn 18. At 18 they are below 18 + 1 = 19.
         oh_ccap_eligible_child:
-          2025-10: false
+          2025-10: true
 
 - name: Case 12, an enrolled sibling cannot qualify new applicants at either cutoff.
   period: 2026-01
@@ -398,3 +399,37 @@
     # Only the age 0.01 years below each limit passes. The four limits
     # are 13, 18, 13 + 1 = 14 and 18 + 1 = 19 respectively.
     oh_ccap_eligible_child: [true, false, false, true, false, false, true, false, false, true, false, false]
+
+- name: Case 15, both protections apply from November 2023 and across the 2025 rule change.
+  period: 2025-10
+  input:
+    people:
+      ordinary:
+        oh_ccap_child_age_continuation: &protected
+          2023-10: true
+          2023-11: true
+          2025-10: true
+          2025-11: true
+        age: {2023: 13, 2025: 13}
+        immigration_status: {2023: CITIZEN, 2025: CITIZEN}
+      special:
+        oh_ccap_child_age_continuation: *protected
+        age: {2023: 18, 2025: 18}
+        has_developmental_delay: {2023: true, 2025: true}
+        immigration_status: {2023: CITIZEN, 2025: CITIZEN}
+    spm_units:
+      family:
+        members: [ordinary, special]
+        oh_ccap_enrolled: {2023-10: true, 2023-11: true, 2025-10: true, 2025-11: true}
+    households:
+      home:
+        members: [ordinary, special]
+        state_code: {2023: OH, 2025: OH}
+  output:
+    # Compare identical ages across rule versions. OAC 5180:2-16-02(B)(3)
+    # protects ages 13 < 13 + 1 and 18 < 18 + 1 from November 2023.
+    oh_ccap_eligible_child:
+      2025-10: [true, true]
+      2023-10: [false, false]
+      2023-11: [true, true]
+      2025-11: [true, true]
