@@ -28,7 +28,8 @@ class id_ctc_qualifying_children(Variable):
         qualifying_child = person(
             "ctc_qualifying_child_ignoring_filer_identification", period
         )
-        # For 2021 only, IRC 24(i)(2)(A) substitutes age 18 for age 17
-        # in IRC 24(c)(1), so Idaho also counts 17-year-olds that year.
+        # For 2021 only, former IRC 24(i)(2)(A), added by P.L. 117-2, sec.
+        # 9611, substituted age 18 for age 17 in IRC 24(c)(1), so Idaho also
+        # counts 17-year-olds that year.
         age_eligible = person("age", period) < p.ineligible_age
         return tax_unit.sum(qualifying_child & age_eligible)

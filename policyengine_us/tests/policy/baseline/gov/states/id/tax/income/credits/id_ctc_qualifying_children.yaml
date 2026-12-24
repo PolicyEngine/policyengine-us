@@ -48,7 +48,8 @@
     id_ctc: 205
 
 - name: Idaho counts a child aged 17 in 2021
-  # IRC 24(i)(2)(A) raises the age limit in IRC 24(c)(1) for 2021 only.
+  # Former IRC 24(i)(2)(A), added by P.L. 117-2, sec. 9611, raised the age
+  # limit in IRC 24(c)(1) for 2021 only.
   period: 2021
   input:
     people:
