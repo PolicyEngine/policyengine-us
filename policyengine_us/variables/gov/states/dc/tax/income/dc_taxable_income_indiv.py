@@ -16,7 +16,13 @@ class dc_taxable_income_indiv(Variable):
         "Each spouse's DC taxable income when they file separately on the "
         "same return: their DC AGI, with their own capital losses limited as "
         "on a separate return (dc_separate_capital_loss_adjustment), less "
-        "their part of the DC deduction."
+        "their part of the DC deduction. The Form D-2440 disability exclusion "
+        "is added back, as married filers must file a joint return to claim "
+        "it."
     )
-    adds = ["dc_agi", "dc_separate_capital_loss_adjustment"]
+    adds = [
+        "dc_agi",
+        "dc_separate_capital_loss_adjustment",
+        "dc_disability_exclusion",
+    ]
     subtracts = ["dc_deduction_indiv"]

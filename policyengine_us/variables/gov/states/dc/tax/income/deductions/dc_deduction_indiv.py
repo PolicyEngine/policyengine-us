@@ -17,8 +17,15 @@ class dc_deduction_indiv(Variable):
         tax_unit_deduction = person.tax_unit("dc_deduction_joint", period)
         # Each spouse's DC AGI when filing separately. The parts add up to the
         # joint deduction, so the joint computation is unaffected.
-        person_agi = person("dc_agi", period) + person(
-            "dc_separate_capital_loss_adjustment", period
+        # dc_taxable_income_indiv makes the same two adjustments.
+        person_agi = add(
+            person,
+            period,
+            [
+                "dc_agi",
+                "dc_separate_capital_loss_adjustment",
+                "dc_disability_exclusion",
+            ],
         )
         head = person("is_tax_unit_head", period)
         spouse = person("is_tax_unit_spouse", period)

@@ -12,6 +12,9 @@
         is_tax_unit_spouse: true
         age: 65
         irs_gross_income: 10_000
+        # No SSI. The model would otherwise pay it at 65, as the people here
+        # have no income inputs behind irs_gross_income, and SSI qualifies.
+        ssi: 0
       person3:
         is_tax_unit_dependent: true
         age: 17
@@ -85,3 +88,194 @@
         state_code: DC
   output:
     dc_disabled_exclusion_subtraction: [0, 0, 0]
+
+# D.C. Code 47-1803.02(a)(2)(V): "Income derived from any source, not to
+# exceed $10,000, for a person who has been determined to have a permanent and
+# total disability by the Social Security Administration, is receiving
+# Supplemental Security Income or Social Security Disability, ...; and, whose
+# household adjusted gross income, as defined in section 47-863(a)(2), is less
+# than $100,000."
+- name: Social Security Disability is enough without the permanent disability flag
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        social_security_disability: 6_000
+        irs_gross_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        adjusted_gross_income: 30_000
+    households:
+      household:
+        members: [head]
+        state_code: DC
+  output:
+    # min(30,000 of own income, 10,000).
+    dc_disabled_exclusion_subtraction: 10_000
+
+- name: SSI is enough without the permanent disability flag
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        ssi: 2_000
+        irs_gross_income: 7_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        adjusted_gross_income: 7_000
+    households:
+      household:
+        members: [head]
+        state_code: DC
+  output:
+    # All 7,000 of own gross income, as it is under 10,000.
+    dc_disabled_exclusion_subtraction: 7_000
+
+- name: A permanent and total disability is enough without a benefit
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        is_permanently_and_totally_disabled: true
+        ssi: 0
+        social_security_disability: 0
+        irs_gross_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        adjusted_gross_income: 30_000
+    households:
+      household:
+        members: [head]
+        state_code: DC
+  output:
+    dc_disabled_exclusion_subtraction: 10_000
+
+- name: Neither a disability nor a benefit gives no exclusion
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        ssi: 0
+        social_security_disability: 0
+        irs_gross_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        adjusted_gross_income: 30_000
+    households:
+      household:
+        members: [head]
+        state_code: DC
+  output:
+    dc_disabled_exclusion_subtraction: 0
+
+- name: The exclusion is capped at the disabled spouse's own income
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        irs_gross_income: 40_000
+      spouse:
+        is_tax_unit_spouse: true
+        age: 50
+        is_permanently_and_totally_disabled: true
+        irs_gross_income: 4_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        adjusted_gross_income: 44_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: DC
+  output:
+    # The spouse's own 4,000. The household's 44,000 used to give 10,000.
+    dc_disabled_exclusion_subtraction: [0, 4_000]
+
+- name: Household adjusted gross income counts every tax unit, below and at the limit
+  # 47-863(a)(2): "the adjusted gross income of all persons residing in a
+  # household". In both homes the disabled person's own return has 30,000.
+  period: 2025
+  input:
+    people:
+      a_disabled:
+        is_tax_unit_head: true
+        age: 50
+        is_permanently_and_totally_disabled: true
+        irs_gross_income: 30_000
+      a_sibling:
+        is_tax_unit_head: true
+        age: 45
+        irs_gross_income: 69_999
+      b_disabled:
+        is_tax_unit_head: true
+        age: 50
+        is_permanently_and_totally_disabled: true
+        irs_gross_income: 30_000
+      b_sibling:
+        is_tax_unit_head: true
+        age: 45
+        irs_gross_income: 70_000
+    tax_units:
+      a_disabled_unit:
+        members: [a_disabled]
+        adjusted_gross_income: 30_000
+      a_sibling_unit:
+        members: [a_sibling]
+        adjusted_gross_income: 69_999
+      b_disabled_unit:
+        members: [b_disabled]
+        adjusted_gross_income: 30_000
+      b_sibling_unit:
+        members: [b_sibling]
+        adjusted_gross_income: 70_000
+    households:
+      a:
+        members: [a_disabled, a_sibling]
+        state_code: DC
+      b:
+        members: [b_disabled, b_sibling]
+        state_code: DC
+  output:
+    # a: 30,000 + 69,999 = 99,999, less than 100,000.
+    # b: 30,000 + 70,000 = 100,000, not less than 100,000.
+    dc_disabled_exclusion_subtraction: [10_000, 0, 0, 0]
+
+- name: Household adjusted gross income counts a dependent's own income
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        is_permanently_and_totally_disabled: true
+        employment_income: 90_000
+      child:
+        is_tax_unit_dependent: true
+        age: 17
+        employment_income: 10_000
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: DC
+  output:
+    # The return's federal AGI leaves the child's wages out.
+    adjusted_gross_income: 90_000
+    # 90,000 + 10,000 = 100,000, not less than 100,000.
+    dc_disabled_exclusion_subtraction: [0, 0]

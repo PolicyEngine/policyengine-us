@@ -2,6 +2,10 @@
 # your spouse, and line 10 subtracts federal AGI less taxable Social Security
 # less $15,000. Each filer gets a share of the line 10 exclusion in proportion
 # to their capped payments, so the return's exclusion is counted once.
+# The form's requirements include: "If you are married or registered domestic
+# partners, you are filing a joint return"; "You were under the age of 65 on
+# December 31, 2025"; and "You retired on disability and were permanently and
+# totally disabled when you retired" (2025 Form D-2440 instructions).
 - name: disability payments are over the cap, and the reduced income is positive
   period: 2021
   absolute_error_margin: 0.01
@@ -9,11 +13,13 @@
     people:
       person1:
         is_tax_unit_head: true
+        retired_on_total_disability: true
         total_disability_payments: 6_000
       person2:
         is_tax_unit_spouse: true
+        retired_on_total_disability: true
         total_disability_payments: 4_000
-        age: 65
+        age: 64
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -34,11 +40,13 @@
     people:
       person1:
         is_tax_unit_head: true
+        retired_on_total_disability: true
         total_disability_payments: 7_000
       person2:
         is_tax_unit_spouse: true
+        retired_on_total_disability: true
         total_disability_payments: 6_000
-        age: 65
+        age: 64
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -58,11 +66,13 @@
     people:
       person1:
         is_tax_unit_head: true
+        retired_on_total_disability: true
         total_disability_payments: 4_000
       person2:
         is_tax_unit_spouse: true
+        retired_on_total_disability: true
         total_disability_payments: 3_000
-        age: 65
+        age: 64
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -85,6 +95,7 @@
         is_tax_unit_head: true
         age: 50
         employment_income: 18_000
+        retired_on_total_disability: true
         total_disability_payments: 5_000
       spouse:
         is_tax_unit_spouse: true
@@ -109,9 +120,11 @@
     people:
       head:
         is_tax_unit_head: true
+        retired_on_total_disability: true
         total_disability_payments: 4_000
       child:
         is_tax_unit_dependent: true
+        retired_on_total_disability: true
         total_disability_payments: 5_000
     tax_units:
       tax_unit:
@@ -125,3 +138,134 @@
   output:
     # Line 4 is the head's 4,000. Line 9: 20,000 - 15,000 = 5,000. Line 10: 0.
     dc_disability_exclusion: [0, 0]
+
+- name: A filer aged 65 at the end of the year gets no exclusion
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 64
+        retired_on_total_disability: true
+        total_disability_payments: 5_000
+      spouse:
+        is_tax_unit_spouse: true
+        age: 65
+        retired_on_total_disability: true
+        total_disability_payments: 4_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        adjusted_gross_income: 16_000
+        tax_unit_taxable_social_security: 0
+    households:
+      household:
+        members: [head, spouse]
+        state_code: DC
+  output:
+    # Line 4 is the head's 5,000. Line 9: 16,000 - 15,000 = 1,000. Line 10:
+    # 4,000, all the head's.
+    dc_disability_exclusion: [4_000, 0]
+
+- name: Payments to a filer who did not retire on total disability do not count
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        is_permanently_and_totally_disabled: true
+        total_disability_payments: 5_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        adjusted_gross_income: 10_000
+        tax_unit_taxable_social_security: 0
+    households:
+      household:
+        members: [head]
+        state_code: DC
+  output:
+    dc_disability_exclusion: 0
+
+- name: A married filer who files a separate return gets no exclusion
+  # The single filer has the same income and gets min(6,000, 5,200) = 5,200,
+  # as 10,000 is under 15,000. The separated head of household is still
+  # married and does not file a joint return.
+  period: 2025
+  input:
+    people:
+      single:
+        is_tax_unit_head: true
+        age: 50
+        retired_on_total_disability: true
+        total_disability_payments: 6_000
+      separate:
+        is_tax_unit_head: true
+        age: 50
+        retired_on_total_disability: true
+        total_disability_payments: 6_000
+      separated_head:
+        is_tax_unit_head: true
+        age: 50
+        is_separated: true
+        retired_on_total_disability: true
+        total_disability_payments: 6_000
+    tax_units:
+      single_unit:
+        members: [single]
+        filing_status: SINGLE
+        adjusted_gross_income: 10_000
+        tax_unit_taxable_social_security: 0
+      separate_unit:
+        members: [separate]
+        filing_status: SEPARATE
+        adjusted_gross_income: 10_000
+        tax_unit_taxable_social_security: 0
+      separated_unit:
+        members: [separated_head]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 10_000
+        tax_unit_taxable_social_security: 0
+    households:
+      a: {members: [single], state_code: DC}
+      b: {members: [separate], state_code: DC}
+      c: {members: [separated_head], state_code: DC}
+  output:
+    dc_disability_exclusion: [5_200, 0, 0]
+
+- name: Spouses who file separately on the same D.C. return give up the exclusion
+  # Each spouse has 9,000 of wages. Line 4 is the head's 5,000. Line 9:
+  # 18,000 - 15,000 = 3,000. Line 10: 2,000, on a joint return only.
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 9_000
+        retired_on_total_disability: true
+        total_disability_payments: 5_000
+      spouse:
+        is_tax_unit_spouse: true
+        age: 50
+        employment_income: 9_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        dc_deduction_joint: 6_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: DC
+  output:
+    dc_disability_exclusion: [2_000, 0]
+    # Joint: 18,000 - 2,000 - 6,000 = 10,000, taxed at 4% = 400.
+    dc_taxable_income_joint: 10_000
+    dc_income_tax_before_credits_joint: 400
+    # Separately the two incomes add up to 18,000 - 6,000 = 12,000. The tax is
+    # 4% of 12,000 = 480, as both are in the first band (up to 10,000).
+    dc_income_tax_before_credits_indiv: 480
+    # The couple picks the smaller tax, the joint 400.
+    dc_files_separately: false
+    dc_income_tax_before_credits: 400

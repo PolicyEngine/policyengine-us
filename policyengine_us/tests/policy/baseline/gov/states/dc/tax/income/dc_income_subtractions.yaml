@@ -42,7 +42,7 @@
 - name: A dependent's persons-with-disabilities exclusion is not subtracted
   # D.C. Code 47-1803.02(a)(2)(V) excludes the disabled person's own income.
   # The disabled head gets the $10,000 exclusion, plus $6,200 of taxable
-  # Social Security Disability (D-40 line 10). The disabled child's exclusion
+  # Social Security Disability (D-40 line 10). A disabled child's exclusion
   # would be on the child's own return.
   period: 2025
   input:
@@ -66,7 +66,8 @@
         members: [head, child]
         state_code: DC
   output:
-    dc_disabled_exclusion_subtraction: [10_000, 10_000]
+    # The child has no gross income of their own on this return.
+    dc_disabled_exclusion_subtraction: [10_000, 0]
     dc_income_subtractions: [16_200, 0]
 
 - name: Without the head's disability, a disabled child gives the filer no exclusion
@@ -92,6 +93,6 @@
         members: [head, child]
         state_code: DC
   output:
-    dc_disabled_exclusion_subtraction: [0, 10_000]
+    dc_disabled_exclusion_subtraction: [0, 0]
     dc_income_subtractions: [0, 0]
     dc_taxable_income_joint: 7_500
