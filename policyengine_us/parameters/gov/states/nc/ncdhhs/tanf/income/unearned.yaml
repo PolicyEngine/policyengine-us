@@ -12,6 +12,7 @@ values:
     - total_unemployment_compensation
     - gi_cash_assistance
     - social_security
+    - workers_compensation
     # general_assistance is not counted per the WF-114 income chart, which
     # starts on the referenced page 6; the General Assistance row is on page 11
 metadata:
@@ -19,5 +20,9 @@ metadata:
   period: year
   label: North Carolina TANF unearned income
   reference:
-    - title: WORK FIRST | Income and Budgeting (Change No. 04-2023, January 1, 2024)
+    - title: 10A NCAC 71W .0408(d)(5) (readopted October 1, 2021; formerly (e)(5), classifying workers' compensation as unearned income)
+      href: https://reports.oah.state.nc.us/ncac/title%2010a%20-%20health%20and%20human%20services/chapter%2071%20-%20adult%20and%20family%20support/subchapter%20w/10a%20ncac%2071w%20.0408.pdf#page=1
+    - title: "WORK FIRST | Income and Budgeting (Change No. 01-2022) #page 16"
+      href: https://policies.ncdhhs.gov/wp-content/uploads/efs-wf-cn-01-2022a1.pdf#page=16
+    - title: "WORK FIRST | Income and Budgeting (Change No. 04-2023, January 1, 2024) #page 6,22"
       href: https://policies.ncdhhs.gov/wp-content/uploads/wf-114_1-2-2024.pdf#page=6

@@ -49,10 +49,10 @@ class eitc_earned_income(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/32#c_2",
-        "https://www.law.cornell.edu/uscode/text/26/402#e_3",
-        "https://www.law.cornell.edu/uscode/text/26/125#a",
-        "https://www.law.cornell.edu/uscode/text/26/106#d",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-2",
+        "https://uscode.house.gov/us/usc/t26/s402/#e-3",
+        "https://uscode.house.gov/us/usc/t26/s125/#a",
+        "https://uscode.house.gov/us/usc/t26/s106/#d",
         "https://www.irs.gov/publications/p596",
         "https://www.irs.gov/instructions/i1040gi",
         # Strike and lockout benefits as earned income.

@@ -44,7 +44,7 @@ class medicaid_household_income(Variable):
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.603#d",
-        "https://www.law.cornell.edu/uscode/text/26/36B#d_2_A",
+        "https://uscode.house.gov/us/usc/t26/s36B/#d-2-A",
         "https://www.irs.gov/pub/irs-prior/i8962--2025.pdf#page=8",
     )
 

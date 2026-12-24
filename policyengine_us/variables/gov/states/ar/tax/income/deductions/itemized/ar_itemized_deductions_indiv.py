@@ -9,6 +9,7 @@ class ar_itemized_deductions_indiv(Variable):
     definition_period = YEAR
     reference = (
         "https://www.dfa.arkansas.gov/wp-content/uploads/2022_AR3_ItemizedDeduction.pdf",
+        # 2025 Form AR3, lines 30-35
         "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR3_ItemizedDeduction.pdf#page=1",
         # PDF pages 12, 22
         "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=12",
@@ -30,8 +31,9 @@ class ar_itemized_deductions_indiv(Variable):
         person_agi = person("ar_agi_indiv", period)
         is_head = person("is_tax_unit_head", period)
         is_spouse = person("is_tax_unit_spouse", period)
-        head_agi = person.tax_unit.sum(where(is_head, person_agi, 0))
-        spouse_agi = person.tax_unit.sum(where(is_spouse, person_agi, 0))
+        # Divide in 64-bit so that a share a cent below a tie isn't rounded up.
+        head_agi = person.tax_unit.sum(where(is_head, person_agi, 0)).astype(float)
+        spouse_agi = person.tax_unit.sum(where(is_spouse, person_agi, 0)).astype(float)
         total_agi = head_agi + spouse_agi
 
         # AR3 rounds the primary filer's AGI share to the nearest whole percent.

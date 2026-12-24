@@ -1,0 +1,22 @@
+description: Utah requires a claimant paid in the preceding benefit year to earn at least this multiple of the lower of the two weekly benefit amounts in covered work since that year began before receiving benefits in a later one under the Unemployment Insurance program.
+
+values:
+  # Utah Code § 35A-4-403(1)(g)(i): "at least six times the individual's weekly
+  # benefit amount". R994-403-104g(2)(c) applies it to the "original or
+  # subsequent claim, whichever is lower". The date is the effective date of the
+  # cited version of § 35A-4-403 (amended by 2014 Laws ch. 371) and marks the
+  # start of parameter coverage, not the date the rule was enacted, which is
+  # unverified.
+  2014-05-13: 6
+
+metadata:
+  unit: /1
+  period: year
+  label: Utah UI requalifying wage multiple of the lower weekly benefit amount
+  reference:
+    - title: Utah Code § 35A-4-403(1)(g)(i)
+      href: https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S403_2014040320140513.html
+    - title: Utah Admin. Code R994-403-104g(2)(c)
+      href: https://adminrules.utah.gov/Rule/2243/51/8245/R994-403
+    - title: Utah Admin. Code R994-403-104g(2)(c) (Cornell Legal Information Institute copy)
+      href: https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R994-403-104g

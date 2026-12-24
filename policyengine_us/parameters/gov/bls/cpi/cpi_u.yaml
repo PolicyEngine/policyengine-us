@@ -1,7 +1,7 @@
 description: The Bureau of Labor Statistics publishes this Consumer Price Index for All Urban Consumers (U.S. city average, all items, not seasonally adjusted).
 values:
   # BLS series CUUR0000SA0 (U.S. city average, all items, not seasonally
-  # adjusted, 1982-84=100), retrieved from BLS on 2026-11-12. Published to
+  # adjusted, 1982-84=100), updated from BLS on 2026-12-13. Published to
   # one decimal through 2006 and three decimals from 2007.
   1913-01-01: 9.8
   1913-02-01: 9.8
@@ -1370,6 +1370,7 @@ values:
   2026-08-01: 334.980
   2026-09-01: 336.940
   2026-10-01: 337.511
+  2026-11-01: 336.040
   # CBO's February 2026 projections of each calendar year's average CPI-U.
   # Tax parameters use the average over the 12 months ending August instead;
   # CBO's projections of that average are in tax_year_projection/cpi_u.yaml.
@@ -1389,13 +1390,13 @@ metadata:
   label: CPI-U
   economy: false
   reference:
-    - title: BLS | CPI-U, U.S. city average, all items, not seasonally adjusted (CUUR0000SA0), monthly values through October 2026
+    - title: BLS | CPI-U, U.S. city average, all items, not seasonally adjusted (CUUR0000SA0), monthly values through November 2026
       href: https://data.bls.gov/timeseries/CUUR0000SA0
-    - title: CBO | Tax Parameters and Effective Marginal Tax Rates | June 2024
+    - title: CBO | Economic Projections | June 2024
       # Source: https://www.cbo.gov/data/budget-economic-data#10
       # Row: 158
       href: https://www.cbo.gov/system/files/2024-06/51135-2024-06-Economic-Projections.xlsx
-    - title: CBO | Tax Parameters and Effective Marginal Tax Rates | January 2025
+    - title: CBO | Economic Projections | January 2025
       # Source: https://www.cbo.gov/data/budget-economic-data#10
       # Row: 158
       href: https://www.cbo.gov/system/files/2025-01/51135-2025-01-Economic-Projections.xlsx

@@ -1,20 +1,23 @@
-description: Puerto Rico limits the low income tax credit to filers below this income limit, based on the number of eligible people.
+description: Puerto Rico sets this income limit for the low income tax credit based on marital status.
 brackets:
   - threshold:
       2011-01-01: 0
     amount:
-      2011-01-01: 15_000 
+      2011-01-01: 15_000
   - threshold:
-      2011-01-01: 2
+      2011-01-01: 1
     amount:
-      2011-01-01: 30_000 
+      2011-01-01: 30_000
 metadata:
+  period: year
   type: single_amount
   threshold_unit: int
   amount_unit: currency-USD
-  label: Puerto Rico low income tax credit income limit 
+  label: Puerto Rico low income tax credit income limit
   reference:
-    - title: P.R. Laws tit. 13, § 30212 (a)
+    - title: P.R. Laws tit. 13, § 30212(a) (Puerto Rico Internal Revenue Code, Section 1052.02(a))
       href: https://law.justia.com/codes/puerto-rico/title-thirteen/subtitle-17/part-ii/chapter-1007/subchapter-b/30212/
-    - title: Gov. of Puerto Rico Form 481.10 2023 
+    - title: "Puerto Rico Form 481.10 2025, lines H.1 and I.1 #page 3-4"
+      href: https://hacienda.pr.gov/sites/default/files/documentos/481.10_2025_informative.pdf#page=3
+    - title: Gov. of Puerto Rico Form 481.10 2023
       href: https://hacienda.pr.gov/sites/default/files/documentos/481.10_2023_informative.pdf#page=4

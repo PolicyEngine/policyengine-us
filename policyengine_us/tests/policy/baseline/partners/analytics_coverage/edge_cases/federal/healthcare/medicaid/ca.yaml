@@ -1,7 +1,8 @@
 # California-specific Medicaid policy (only cases whose outputs differ from
 # the federal.yaml TX baseline for CA-policy reasons):
-# - CA extends the infant category through age 1 (age < 2 vs age < 1
-#   elsewhere; infant/age_range/in_ca.yaml) with a 2.66 FPL limit.
+# - CA covers uninsured young children (ages 1-5) up to 2.66 FPL (vs TX's
+#   1.49 young child limit); CA's Medicaid infant band ends at age 1
+#   (SPA CA-13-0021-MM1 S30; CMS footnote 6 is Separate CHIP, not Medicaid).
 # - CA keeps a high senior/disabled asset limit in 2026 ($130,000 vs $2,000
 #   in most states) and a 1.38 FPL income limit for the optional pathway.
 # CA Medicaid 2026 anchors (MACPAC FY 2023 Exhibit 22 / MedPAC-MACPAC uprated via bridged CMS NHE 1.18889012):
@@ -105,18 +106,19 @@
         is_ssi_aged: false
         msp: 0.0
         msp_eligible: false
-        # CA-only INFANT at age 1: 2.01 FPL < CA infant limit 2.66 with the
-        # extended age < 2 range (in TX this age/income would be over the
-        # 1.49 young child limit). Valuation = 2026 CA CHILD anchor $4,395.45.
+        # CA uninsured YOUNG_CHILD at age 1: 2.01 FPL < CA uninsured young
+        # child limit 2.66 (in TX this age/income would be over the 1.49
+        # young child limit; CA's Medicaid infant band is under age 1).
+        # Valuation = 2026 CA CHILD anchor $4,395.45.
         medicaid: 4_395.45
         is_medicaid_eligible: true
-        medicaid_category: 0  # INFANT
+        medicaid_category: 1  # YOUNG_CHILD
         chip: 0.0
         is_aca_ptc_eligible: false
     tax_units:
       tax_unit:
-        aca_ptc: 6_687.78
-        premium_tax_credit: 6_687.78
+        aca_ptc: 6_688.22
+        premium_tax_credit: 6_688.22
 - name: medicaid_ca_senior_high_asset_limit (ca)
   period: 2026
   absolute_error_margin: 0.1
