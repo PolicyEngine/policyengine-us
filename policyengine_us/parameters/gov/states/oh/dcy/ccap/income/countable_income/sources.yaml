@@ -25,6 +25,10 @@ values:
     # benefits are countable unearned income.
     - railroad_benefits
     - oh_ccap_owf_basic_assistance
+    # 5180:2-16-03(C)(1) lists no strike pay among gross earnings, so (H)(2)
+    # counts it as gross unearned income until 5180:6-1-03(C)(1)(h) makes it
+    # earnings on 2026-08-01 (see earned_sources.yaml).
+    - strike_benefits
     #
     # Rule numbers: OAC 5180:6-1-03 (effective 2026-08-01) replaced OAC
     # 5180:2-16-03 (effective 2022-02-27). Paragraphs (F) and (H) keep their
@@ -42,6 +46,25 @@ values:
     #   home energy assistance (I)(13), non-recurring lump sums (I)(24) — none
     #   are in the PolicyEngine income-source list, so nothing to exclude.
     #
+  2026-08-01:
+    - employment_income
+    - self_employment_income
+    - farm_operations_income
+    - rental_income
+    - social_security
+    - child_support_received
+    - alimony_income
+    - workers_compensation
+    - total_unemployment_compensation
+    - pension_income
+    - military_retirement_income
+    - dividend_income
+    - interest_income
+    - veterans_benefits
+    - railroad_benefits
+    - oh_ccap_owf_basic_assistance
+    - strike_benefits
+
 metadata:
   unit: list
   period: year

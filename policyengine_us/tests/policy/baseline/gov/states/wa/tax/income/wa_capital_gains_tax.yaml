@@ -108,3 +108,60 @@
     # Taxable LTCG = 1,000,000 - 108,000 - 270,000 = 622,000.
     # Tax = 622,000 * 0.07 = 43,540.
     wa_capital_gains_tax: 43_540
+
+- name: 2026 standard deduction is DOR's published $290,000.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    long_term_capital_gains: 400_000
+    state_code: WA
+  output:
+    # WA DOR, tax year 2026: standard deduction 290,000.
+    # Taxable LTCG: $400,000 - $290,000 = $110,000
+    # $110,000 * 0.07 = $7,700
+    wa_capital_gains_tax: 7_700
+
+- name: 2026 charitable deduction is capped at DOR's $116,000.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    long_term_capital_gains: 700_000
+    charitable_cash_donations: 500_000
+    state_code: WA
+  output:
+    # WA DOR, tax year 2026: maximum deduction 116,000. Donations above any
+    # threshold up to 384,000 exceed the cap, so this case pins the cap only.
+    # Charitable deduction: min($500,000 - $290,000, $116,000) = $116,000
+    # Taxable LTCG: $700,000 - $290,000 - $116,000 = $294,000
+    # $294,000 * 0.07 = $20,580
+    wa_capital_gains_tax: 20_580
+
+- name: 2026 charitable deduction starts above DOR's $290,000 threshold.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    long_term_capital_gains: 700_000
+    charitable_cash_donations: 350_000
+    state_code: WA
+  output:
+    # WA DOR, tax year 2026: threshold 290,000, maximum deduction 116,000.
+    # Donations fall between the threshold and threshold + cap, so the
+    # threshold sets the deduction.
+    # Charitable deduction: min($350,000 - $290,000, $116,000) = $60,000
+    # Taxable LTCG: $700,000 - $290,000 - $60,000 = $350,000
+    # $350,000 * 0.07 = $24,500
+    wa_capital_gains_tax: 24_500
+
+- name: 2026 donations equal to DOR's $290,000 threshold give no charitable deduction.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    long_term_capital_gains: 700_000
+    charitable_cash_donations: 290_000
+    state_code: WA
+  output:
+    # RCW 82.87.080(1) allows only donations in excess of the threshold.
+    # Charitable deduction: $290,000 - $290,000 = $0
+    # Taxable LTCG: $700,000 - $290,000 = $410,000
+    # $410,000 * 0.07 = $28,700
+    wa_capital_gains_tax: 28_700
