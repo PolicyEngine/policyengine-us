@@ -2211,9 +2211,9 @@
     # Case 2 with a separate weekly job that began after the new filing. The first $54,
     # half of 108, costs nothing. 108 - (54.01 - 54) = 107.99, so 107. 108 - (60 - 54) =
     # 102. 108 - (161 - 54) = 1. 108 - (161.01 - 54) = 0.99, so 0. At 108 + 54 = 162 a
-    # week no longer counts as unemployment (§ 3302(26)), so weeks_unemployed would leave
-    # it out. The 10 weeks entered at 162 or more a week, up to $4,200, only test the
-    # formula. Earnings above 4,130 do not meet the test.
+    # week no longer counts as unemployment (§ 3302(26)), and weeks_unemployed would
+    # leave it out. The 10 weeks entered at 162 or more a week, up to $4,200, only test
+    # the formula. Earnings above 4,130 do not meet the test.
     de_ui_meets_requalifying_test:
       - false
       - false
@@ -6094,8 +6094,8 @@
   output:
     # All pay from a new job came after September 2025, so the base period is empty. The
     # weekly amount is the $20 minimum and the test 200, but there are no wages to pay
-    # on. $4,200 a week and $50,000 from any work test the limits. Weeks with so much pay
-    # are not weeks of unemployment, so the 10 entered only test the formula.
+    # on. $4,200 a week and $50,000 from any work test the limits. Weeks with so much
+    # pay are not weeks of unemployment, so the 10 entered only test the formula.
     de_ui_meets_requalifying_test:
       - false
       - false
