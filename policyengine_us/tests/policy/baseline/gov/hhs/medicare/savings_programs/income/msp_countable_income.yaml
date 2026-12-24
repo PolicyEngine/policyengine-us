@@ -449,7 +449,7 @@
         social_security_retirement: 13_200
       person2:
         age: 70
-        interest_income: 120
+        pension_income: 120
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -492,7 +492,7 @@
         alimony_income: 12_000
       person2:
         age: 70
-        interest_income: 120
+        pension_income: 120
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -508,7 +508,7 @@
         members: [person1, person2]
         state_code: IL
   output:
-    # PM 15-04-03-a: alimony earns no exemption; the $10 of interest earns $10.
+    # PM 15-04-03-a: alimony earns no exemption; the $10 of pension earns $10.
     # 42 U.S.C. 1396a(r)(2) keeps the SSI $20 for the couple:
     # (12,000 + 120) / 12 = 1,010; 1,010 - 20 = 990.
     msp_countable_income: [990, 990]
