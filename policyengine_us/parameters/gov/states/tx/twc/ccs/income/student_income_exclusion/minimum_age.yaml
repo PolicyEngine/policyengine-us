@@ -1,0 +1,13 @@
+description: Texas applies the Child Care Services student income exclusion starting at this age.
+values:
+  2013-01-08: 14
+
+metadata:
+  unit: year
+  period: year
+  label: Texas CCS student income exclusion minimum age
+  reference:
+    - title: 40 TAC §809.44(b)(10), Calculating Family Income
+      href: https://www.twc.texas.gov/sites/default/files/ogc/docs/rules-chapter-809-child-care-services-twc.pdf#page=28
+    - title: Texas Workforce Commission Chapter 809 Child Care Services final rules adopted December 18, 2012
+      href: https://www.twc.texas.gov/sites/default/files/ogc/docs/fr-809-ch-rev-12-12-twc.pdf#page=59

@@ -6,12 +6,15 @@ metadata:
   rate_unit: currency-USD
   label: Colorado child tax credit head of household amount
   reference:
-    - title: House Bill 23-1112, Section 2, (4.5), (a), (I)
+    - title: "House Bill 23-1112, Section 2, C.R.S. 39-22-129(4.5)(a)(I) and (8) #page 5-6"
       href: https://leg.colorado.gov/sites/default/files/2023a_1112_signed.pdf#page=5
     - title: 2024 Colorado Child Tax Credit Instructions, Section B
       href: https://tax.colorado.gov/sites/tax/files/documents/DR0104CN_2024.pdf#page=2
     - title: 2025 Colorado Individual Tax Filing Guide 104 Book, Section B
       href: https://tax.colorado.gov/sites/tax/files/documents/Book104_2025.pdf#page=26
+    - title: 'Colorado Department of Revenue, Income Tax Topics: Child Tax Credit (November 2026)'
+      href: https://tax.colorado.gov/sites/default/files/2026-11/ITT_Child_Tax_Credit_Nov_2026.pdf#page=3
+# C.R.S. 39-22-129(8) directs the Department to adjust AGI limits for inflation.
 brackets:
   - threshold:
       2024-01-01: -.inf
@@ -20,15 +23,19 @@ brackets:
   - threshold:
       2024-01-01: 25_000
       2025-01-01: 26_000
+      2026-01-01: 27_000
     amount:
       2024-01-01: 600
   - threshold:
       2024-01-01: 50_000
       2025-01-01: 51_000
+      2026-01-01: 52_000
     amount:
       2024-01-01: 200
   - threshold:
       2024-01-01: 75_000
       2025-01-01: 77_000
+      # Candidate: us-co:ctc-2026-inflation-adjusted-income-limits
+      2026-01-01: 79_000
     amount:
       2024-01-01: 0
