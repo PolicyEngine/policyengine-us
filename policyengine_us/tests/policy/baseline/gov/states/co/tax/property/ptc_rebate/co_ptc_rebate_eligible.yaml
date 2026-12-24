@@ -1,0 +1,199 @@
+- name: Case 1, single senior just below the 2025 income limit.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 65
+    tax_units:
+      tax_unit:
+        members: [person1]
+        co_ptc_rebate_income: 19_093
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    co_ptc_rebate_eligible: true
+
+- name: Case 2, single senior at the 2025 income limit.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 65
+    tax_units:
+      tax_unit:
+        members: [person1]
+        co_ptc_rebate_income: 19_094
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    co_ptc_rebate_eligible: false
+
+- name: Case 3, single person aged 64.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 64
+    tax_units:
+      tax_unit:
+        members: [person1]
+        co_ptc_rebate_income: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    co_ptc_rebate_eligible: false
+
+- name: Case 4, surviving spouse aged 58.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 58
+        is_surviving_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        co_ptc_rebate_income: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    co_ptc_rebate_eligible: true
+
+- name: Case 5, surviving spouse aged 57.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 57
+        is_surviving_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        co_ptc_rebate_income: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    co_ptc_rebate_eligible: false
+
+- name: Case 6, married couple with one spouse 66, just below the spouses limit.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 64
+      person2:
+        age: 66
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        co_ptc_rebate_income: 25_787
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CO
+  output:
+    co_ptc_rebate_eligible: true
+
+- name: Case 7, married couple at the spouses limit.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 64
+      person2:
+        age: 66
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        co_ptc_rebate_income: 25_788
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CO
+  output:
+    co_ptc_rebate_eligible: false
+
+- name: Case 8, married couple with neither spouse qualifying.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 63
+      person2:
+        age: 64
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        co_ptc_rebate_income: 10_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CO
+  output:
+    co_ptc_rebate_eligible: false
+
+- name: Case 9, a disabled 40-year-old qualifies in 2024.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 40
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        co_ptc_rebate_income: 10_000
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    co_ptc_rebate_eligible: true
+
+- name: Case 10, a disabled 40-year-old does not qualify from 2025.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        co_ptc_rebate_income: 10_000
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    co_ptc_rebate_eligible: false
+
+- name: Case 11, a 70-year-old dependent does not make the filer eligible.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 45
+      person2:
+        age: 70
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        co_ptc_rebate_income: 10_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CO
+  output:
+    co_ptc_rebate_eligible: false

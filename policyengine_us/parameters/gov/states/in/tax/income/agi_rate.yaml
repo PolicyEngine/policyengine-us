@@ -1,22 +1,27 @@
 description: Indiana taxes Indiana adjusted gross income at this rate.
 values:
-  2014-01-01: 0.034 # "For taxable years beginning before January 1, 2015"
-  2015-01-01: 0.033
-  2017-01-01: 0.0323
-  2023-01-01: 0.0315
-  2024-01-01: 0.0305
-  2025-01-01: 0.03
-  2026-01-01: 0.0295
-  2027-01-01: 0.029
-  # From 2025 onwards, the rate depends on the state's revenue growth.
+  2014-01-01: 0.034 # IC 6-3-2-1(b)(1): taxable years beginning before January 1, 2015
+  2015-01-01: 0.033 # (b)(2)
+  2017-01-01: 0.0323 # (b)(3)
+  2023-01-01: 0.0315 # (b)(4)
+  2024-01-01: 0.0305 # (b)(5)
+  2025-01-01: 0.03 # (b)(6)
+  2026-01-01: 0.0295 # (b)(7)
+  2027-01-01: 0.029 # (b)(8): taxable years 2027 through 2029
+  # From 2030, IC 6-3-2-1(b)(9) and later subdivisions lower the rate by 0.05
+  # percentage point in steps, each only if the budget agency determines under
+  # subsection (e) that state general fund revenue grew by at least 3.5%. Those
+  # contingent cuts are not modeled, so the 2.9% rate continues.
 metadata:
   period: year
   unit: /1
   label: Indiana AGI tax rate
   reference:
-    - title: IC 6-3-2-1 Tax rate (a)(3)
-      href: https://iga.in.gov/laws/2024/ic/titles/6#6-3-2-1
-    - title: 2024 IT-40 Income Tax Form
-      href: https://forms.in.gov/Download.aspx?id=16379
-    - title: 2025 IT-40 Income Tax Form
-      href: https://forms.in.gov/Download.aspx?id=16915
+    - title: IC 6-3-2-1(b)(1)-(8)
+      href: https://iga.in.gov/laws/2026/ic/titles/6#6-3-2-1
+    - title: 2024 IT-40 Income Tax Form Instruction Booklet
+      href: https://forms.in.gov/Download.aspx?id=16379#page=37
+    - title: 2025 IT-40 Income Tax Form Instruction Booklet
+      href: https://forms.in.gov/Download.aspx?id=16915#page=37
+    - title: 2026 Form IT-40, line 8
+      href: https://forms.in.gov/Download.aspx?id=17294#page=1
