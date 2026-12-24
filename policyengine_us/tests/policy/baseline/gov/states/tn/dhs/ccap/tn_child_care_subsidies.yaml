@@ -28,11 +28,15 @@
         state_code: TN
         county_str: DAVIDSON_COUNTY_TN
   output:
-    # Monthly tn_ccap = 802.43; annual = 802.43 * 12 = 9_629.20
-    tn_child_care_subsidies: 9_629.20
+    # Jan-Sep: 208 * 52 / 12 - 98.90 per month.
+    # Oct-Dec: new $239 weekly center preschool rate exceeds the
+    # $1,000 monthly bill, so the subsidy is 1,000 - 98.90.
+    # Annual = 9 * (208 * 52 / 12 - 98.90) + 3 * (1,000 - 98.90).
+    # TDHS reimbursement chart effective October 1, 2026, PDF page 1.
+    tn_child_care_subsidies: 9_925.20
     # The federal aggregator picks up the TN entry in
     # gov/hhs/ccdf/child_care_subsidy_programs.yaml.
-    child_care_subsidies: 9_629.20
+    child_care_subsidies: 9_925.20
 
 - name: Case 2, ineligible family has no annual subsidy.
   period: 2026

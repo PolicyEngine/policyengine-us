@@ -93,3 +93,289 @@
     state_code: NE
   output:
     ne_standard_deduction: 21_100  # 17_700 + 1_700 * 2
+
+# Neb. Rev. Stat. 77-2716.01: "Taxpayers who are allowed additional federal
+# standard deduction amounts because of age or blindness shall be allowed an
+# increase in the Nebraska standard deduction for each additional amount allowed
+# on the federal return."
+- name: 2026 aged single filer, federal additional amounts as they are
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+        taxable_private_pension_income: 60_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    spm_units:
+      spm_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: NE
+  output:
+    # 8,850 + 2,050
+    ne_standard_deduction: 10_900
+
+- name: 2026 aged single filer, federal additional amounts at zero
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.deductions.standard.aged_or_blind.amount.SINGLE: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.JOINT: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.SEPARATE: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.HEAD_OF_HOUSEHOLD: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.SURVIVING_SPOUSE: 0
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+        taxable_private_pension_income: 60_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    spm_units:
+      spm_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: NE
+  output:
+    # Only the base amount is left.
+    additional_standard_deduction: 0
+    ne_standard_deduction: 8_850
+
+- name: 2026 aged single filer, federal basic and additional amounts at zero
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.deductions.standard.amount.SINGLE: 0
+    gov.irs.deductions.standard.amount.JOINT: 0
+    gov.irs.deductions.standard.amount.SEPARATE: 0
+    gov.irs.deductions.standard.amount.HEAD_OF_HOUSEHOLD: 0
+    gov.irs.deductions.standard.amount.SURVIVING_SPOUSE: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.SINGLE: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.JOINT: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.SEPARATE: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.HEAD_OF_HOUSEHOLD: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.SURVIVING_SPOUSE: 0
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+        taxable_private_pension_income: 60_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    spm_units:
+      spm_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: NE
+  output:
+    # The base amount can't exceed the federal one, which is zero.
+    basic_standard_deduction: 0
+    additional_standard_deduction: 0
+    ne_standard_deduction: 0
+
+- name: 2026 aged and blind single filer, federal additional amounts as they are
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+        is_blind: true
+        taxable_private_pension_income: 60_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    spm_units:
+      spm_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: NE
+  output:
+    # 8,850 + 2,050 x 2
+    ne_standard_deduction: 12_950
+
+- name: 2026 aged and blind single filer, federal additional amounts at zero
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.deductions.standard.aged_or_blind.amount.SINGLE: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.JOINT: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.SEPARATE: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.HEAD_OF_HOUSEHOLD: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.SURVIVING_SPOUSE: 0
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+        is_blind: true
+        taxable_private_pension_income: 60_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    spm_units:
+      spm_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: NE
+  output:
+    # Only the base amount is left.
+    additional_standard_deduction: 0
+    ne_standard_deduction: 8_850
+
+- name: 2026 aged and blind single filer, federal basic and additional amounts at zero
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.deductions.standard.amount.SINGLE: 0
+    gov.irs.deductions.standard.amount.JOINT: 0
+    gov.irs.deductions.standard.amount.SEPARATE: 0
+    gov.irs.deductions.standard.amount.HEAD_OF_HOUSEHOLD: 0
+    gov.irs.deductions.standard.amount.SURVIVING_SPOUSE: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.SINGLE: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.JOINT: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.SEPARATE: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.HEAD_OF_HOUSEHOLD: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.SURVIVING_SPOUSE: 0
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+        is_blind: true
+        taxable_private_pension_income: 60_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    spm_units:
+      spm_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: NE
+  output:
+    # The base amount can't exceed the federal one, which is zero.
+    basic_standard_deduction: 0
+    additional_standard_deduction: 0
+    ne_standard_deduction: 0
+
+- name: 2026 couple, both aged, federal additional amounts as they are
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+        taxable_private_pension_income: 60_000
+      spouse:
+        age: 70
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: NE
+  output:
+    # 17,700 + 1,700 x 2
+    ne_standard_deduction: 21_100
+
+- name: 2026 couple, both aged, federal additional amounts at zero
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.deductions.standard.aged_or_blind.amount.SINGLE: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.JOINT: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.SEPARATE: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.HEAD_OF_HOUSEHOLD: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.SURVIVING_SPOUSE: 0
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+        taxable_private_pension_income: 60_000
+      spouse:
+        age: 70
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: NE
+  output:
+    # Only the base amount is left.
+    additional_standard_deduction: 0
+    ne_standard_deduction: 17_700
+
+- name: 2026 couple, both aged, federal basic and additional amounts at zero
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.deductions.standard.amount.SINGLE: 0
+    gov.irs.deductions.standard.amount.JOINT: 0
+    gov.irs.deductions.standard.amount.SEPARATE: 0
+    gov.irs.deductions.standard.amount.HEAD_OF_HOUSEHOLD: 0
+    gov.irs.deductions.standard.amount.SURVIVING_SPOUSE: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.SINGLE: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.JOINT: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.SEPARATE: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.HEAD_OF_HOUSEHOLD: 0
+    gov.irs.deductions.standard.aged_or_blind.amount.SURVIVING_SPOUSE: 0
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+        taxable_private_pension_income: 60_000
+      spouse:
+        age: 70
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: NE
+  output:
+    # The base amount can't exceed the federal one, which is zero.
+    basic_standard_deduction: 0
+    additional_standard_deduction: 0
+    ne_standard_deduction: 0
