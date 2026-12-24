@@ -16679,6 +16679,12 @@ candidates:
     citation: 2014 R.I. Public Laws ch. 145, art. 15 § 2, R.I. Gen. Laws § 40-5.2-20(f)(2)
     url: https://webserver.rilegislature.gov/PublicLaws/law14/law14145-15.htm
   - kind: statute
+    citation: 2016 R.I. Public Laws ch. 142, art. 7 § 7
+    url: https://webserver.rilegislature.gov/PublicLaws/law16/law16142-07.htm
+  - kind: statute
+    citation: 2017 R.I. Public Laws ch. 302, art. 9 § 1
+    url: https://webserver.rilegislature.gov/PublicLaws/law17/law17302-09.htm
+  - kind: statute
     citation: 2022 R.I. Public Laws ch. 231, art. 13 § 1, R.I. Gen. Laws § 40-5.2-20(f)(2)
     url: https://webserver.rilegislature.gov/PublicLaws/law22/law22231-13.htm
   - kind: statute
@@ -16691,7 +16697,7 @@ candidates:
     citation: 2019 CCAP rule § 4.6.1(A)(1)(a)(1), (2), and (5)
     url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_10838_20190822120618.pdf#page=31
   - kind: regulation
-    citation: 2022 emergency CCAP rule § 4.6.1(A)(1)(a)(1), (2), and (5)
+    citation: 2022 CCAP rule § 4.6.1(A)(1)(a)(1), (2), and (5)
     url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_12801_20220705102934421.pdf#page=34
   - kind: regulation
     citation: 2026 CCAP rule § 4.6.1(A)(1)(a)(1), (2), and (5)
@@ -16700,7 +16706,8 @@ candidates:
     statute: Continue eligibility through 225% of the federal poverty guideline, through 300% from July 1, 2022,
       and through 325% from January 1, 2027.
     other: Deny continuation at equality under the rule's below and reach clauses, even though its above clause
-      describes losing eligibility only after income exceeds the ceiling.
+      describes losing eligibility only after income exceeds the ceiling and its family cost-sharing table sets
+      a co-payment for income up to and including the ceiling.
   pe_us:
     follows: statute
     code:
