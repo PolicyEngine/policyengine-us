@@ -5904,7 +5904,7 @@ candidates:
   years:
     from: 2020
     type: calendar
-  question: Does Hawaii's qualifying-wage test compare base-period wages with 26 times the weekly benefit amount as HRS § 383-22(b) determines it, raised to the next whole dollar, or with 26 times one twenty-first of high-quarter wages before rounding, as HAR § 12-5-1 directs?
+  question: Do Hawaii's two wage tests in HRS § 383-29(a)(5), base-period wages of 26 times the weekly benefit amount and, for a claimant with an earlier benefit year, wages of five times the new weekly benefit amount since that year began, multiply the amount HRS § 383-22(b) sets, raised to the next whole dollar, or one twenty-first of high-quarter wages before rounding, as HAR § 12-5-1 directs?
   sources:
   - kind: statute
     citation: HRS § 383-29(a)(5)
@@ -5918,18 +5918,26 @@ candidates:
   - kind: guidance
     citation: US DOL, Comparison of State Unemployment Insurance Laws 2021, Table 3-2, Hawaii
     url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2021/monetary.pdf#page=5
+  - kind: guidance
+    citation: Hawaii DLIR, Handbook for Employers, on a successive benefit year
+    url: https://labor.hawaii.gov/ui/test-handbook-for-employers/
+  - kind: guidance
+    citation: Hawaii DLIR, Unemployment Insurance FAQs flyer (Rev. 01.2026), on filing a new claim, PDF page 6
+    url: https://labor.hawaii.gov/ui/files/2026/01/Flyer-FAQs_UI-2026_Rev.01.2026.pdf#page=6
   readings:
-    statute: 'Base-period wages must be "not less than twenty-six times the individual''s weekly benefit amount, as determined under section 383-22(b)", and § 383-22(b) says "The weekly benefit amount, if not a multiple of $1, shall be computed to the next higher multiple of $1." That amount also carries the $5 minimum and the annual maximum.'
-    other: 'HAR § 12-5-1 says that "for purposes of section 383-29(a)(5), Hawaii Revised Statutes, the amount equals to one twenty-first of the individual''s total high quarter wages prior to rounding to a whole dollar amount shall be used". Read literally, it also drops the $5 minimum and the annual maximum from the test.'
-  example: With $10,000 of high-quarter wages, one twenty-first is $476.19. The statute's $477 weekly benefit needs $12,402 of base-period wages, while the regulation's unrounded amount needs $12,380.95, so $12,381 passes only under the regulation. With $20,000 of high-quarter wages in 2026, the literal regulation needs $24,761.90, while the $868 maximum needs $22,568.
+    statute: 'Base-period wages must be "not less than twenty-six times the individual''s weekly benefit amount, as determined under section 383-22(b)", and § 383-22(b) says "The weekly benefit amount, if not a multiple of $1, shall be computed to the next higher multiple of $1." That amount also carries the $5 minimum and the annual maximum. The test for a later benefit year asks for "at least five times the weekly benefit amount established for that individual in the succeeding benefit year", which is the same amount.'
+    other: 'HAR § 12-5-1 says that "for purposes of section 383-29(a)(5), Hawaii Revised Statutes, the amount equals to one twenty-first of the individual''s total high quarter wages prior to rounding to a whole dollar amount shall be used". Both tests are in that paragraph. Read literally, it also drops the $5 minimum and the annual maximum from them.'
+  example: 'For the 26-times test, one twenty-first of $10,000 of high-quarter wages is about $476.19. The statute''s $477 weekly benefit needs $12,402 of base-period wages, while 26 times the regulation''s unrounded amount is $12,380.952..., so at least $12,380.96 is needed, and $12,381 passes only under the regulation. With $20,000 of high-quarter wages in 2026, the literal regulation''s figure is $24,761.904..., so at least $24,761.91 is needed, while the $868 maximum needs $22,568. For the test for a later benefit year, take a claimant whose earlier Hawaii benefit year began on Sunday, March 16, 2025 and who files again on Sunday, March 15, 2026. Jobs covered by Hawaii''s law paid $10,000 in October to December 2024 and $4,000 from January 1 to March 15, 2025, for work done in those months. A covered job in October to December 2025 paid $2,381 in those months, and there was no other work. The base period, October 2024 to September 2025, holds $14,000 in two quarters, which passes the 26-times test on either reading. The statute needs 5 × $477 = $2,385 since March 16, 2025, so the claimant fails and gets nothing. The regulation''s figure is $2,380.952..., so at least $2,380.96 is needed and the claimant passes, and 11 weeks out of work in 2026 with no earnings pay 10 × $477 = $4,770. If the same quarters paid $20,000 and $10,000 and the later job $4,500, the result reverses: the statute needs 5 × $868 = $4,340 and pays 10 × $868 = $8,680, while the literal regulation''s figure is $4,761.904..., so at least $4,761.91 is needed, and it pays nothing.'
   pe_us:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/hi/dlir/unemployment_insurance/hi_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/hi/dlir/unemployment_insurance/hi_ui_meets_requalifying_test.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12123
+    - https://github.com/PolicyEngine/policyengine-us/pull/12963
   state: open
-  note: The code follows the statute until PolicyEngine rules on the regulation. It compares base-period wages with 26 times the § 383-22(b) weekly benefit amount, raised to the next whole dollar, at least $5 and at most the annual maximum, which is the amount hi_ui_weekly_benefit_amount computes. DOL's Table 3-2 lists $130, 26 × $5, as Hawaii's minimum qualifying base-period wages, which fits the statute's $5 minimum. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead, so this entry stays open until that ruling. hi_ui_monetarily_eligible.yaml Cases 3 and 4 pin the rounded amount ($12,401 passes only under the regulation), Cases 7 and 8 the maximum, and Cases 9 and 10 the minimum.
+  note: The code follows the statute until PolicyEngine rules on the regulation. Both tests multiply the § 383-22(b) weekly benefit amount, raised to the next whole dollar, at least $5 and at most the annual maximum, which is the amount hi_ui_weekly_benefit_amount computes. DOL's Table 3-2 lists $130, 26 × $5, as Hawaii's minimum qualifying base-period wages, which fits the statute's $5 minimum. DLIR's employer handbook and FAQs flyer state the test for a later benefit year as five times the weekly benefit amount of the new claim, with no mention of rounding. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead, so this entry stays open until that ruling. hi_ui_monetarily_eligible.yaml Cases 3 and 4 pin the rounded amount ($12,401 passes only under the regulation), Cases 7 and 8 the maximum, and Cases 9 and 10 the minimum. hi_ui_meets_requalifying_test.yaml Cases 13 to 15 pin the rounded amount, Cases 16 and 17 the maximum, and Case 18 the minimum.
 - id: us-hi:ui-benefit-duration
   program: unemployment-insurance
   years:
@@ -33180,6 +33188,37 @@ candidates:
     year at 19. The rule covers only a parent or caretaker relative whose income is above the parent group standard,
     and it requires the child to be "enrolled in Medicaid", which is narrower than the minimum essential coverage
     that the S32 page and 42 CFR 435.119(c)(1) accept. PE-US takes only the age from the rule.'
+- id: us-hi:ui-requalifying-new-job
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Must the work that Hawaii requires before it pays benefits in a later benefit year be in a new job, or does pay from a covered job that never stopped count?
+  sources:
+  - kind: statute
+    citation: HRS § 383-29(a)(5)
+    url: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0029.htm
+  - kind: regulation
+    citation: HAR § 12-5-33(a), successive benefit year requirements
+    url: https://labor.hawaii.gov/ui/files/2013/01/AdminRuleCh5-Title12.pdf#page=17
+  - kind: guidance
+    citation: Hawaii DLIR, Unemployment Insurance FAQs flyer (Rev. 01.2026), on filing a new claim, PDF page 6
+    url: https://labor.hawaii.gov/ui/files/2026/01/Flyer-FAQs_UI-2026_Rev.01.2026.pdf#page=6
+  - kind: guidance
+    citation: Hawaii DLIR, Unemployment Insurance FAQs, on filing a new claim
+    url: https://labor.hawaii.gov/ui/faq/
+  readings:
+    statute: 'It counts. The claimant must have "worked in covered employment for which wages were paid" since the earlier benefit year began. Neither the statute nor HAR § 12-5-33(a), which asks for services "performed" in covered employment "after the beginning of the prior benefit year", asks for a new job.'
+    other: 'It does not count, as the words of the FAQs read: "To qualify, you must have worked in a new job and earned wages at least five times the weekly benefit amount of your new claim."'
+  example: 'A claimant''s earlier Hawaii benefit year began on Sunday, March 16, 2025, and the claimant files again on Sunday, March 15, 2026. All jobs were covered by Hawaii''s law and paid in the months worked. A full-time job and a part-time job together paid $10,500 in October to December 2024 and $7,500 from January 1 to March 15, 2025, when the full-time job ended. The part-time job never stopped. It pays $50 every Friday, or $2,600 in the 52 weeks from March 16, 2025 to March 14, 2026, for work done in those weeks, and there was no other work. The base period, October 2024 to September 2025, holds $19,400 in four quarters. The new weekly benefit amount is $10,500 / 21 = $500, so the test needs 5 × $500 = $2,500. Under the statute the $2,600 counts, and 11 weeks claimed in 2026 with $50 of earnings each, which is below the $150 disregard, pay 10 × $500 = $5,000. Under the FAQs'' words nothing counts, and the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/hi/dlir/unemployment_insurance/hi_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12963
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The FAQs may only be summarizing the rule. DLIR's employer handbook asks that the claimant "have worked in covered employment" and does not mention a new job. The model takes the wages as an input, so hi_ui applies this reading by telling users what to enter. The years start with the flyer checked in December 2026. hi_ui_meets_requalifying_test.yaml Case 22 is this example.
 - id: us-ak:medicaid-adult-group-child-coverage-age
   program: medicaid
   years:
