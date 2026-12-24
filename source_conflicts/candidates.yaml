@@ -4257,7 +4257,7 @@ candidates:
     - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui_monetarily_eligible.py
     - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/13001
   state: ruled
   note: 'The statute-first rule settles this: the words name the wages that are lost, and the handbook and FAQs are guidance. The handbook says that it "should not be considered to have the force of law". "Ruled" covers only that question. We found no regulation, court decision or board decision that adopts the handbook''s version, and we do not know what the Division does with a claimant who has enough other wages. The statute does not settle a second question, whether the 10 times uses the weekly amount before or after the wages come out. The code tests against the amount with all wages in. The example does not turn on it: $1,000 is also below 10 × $131 = $1,310. Case 35 of de_ui_meets_requalifying_test.yaml is the example. The years start with the handbook we read; the code applies the rule from 2004, the model''s first year.'
 - id: us-de:ui-requalifying-new-employment
@@ -4285,7 +4285,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/13001
   state: unreviewed
   note: The wages are an input, and de_ui tells users to leave out a job that never stopped. That is the better reading of the statute's words, not an express rule. The law does not settle a return to the old employer after the job had ended, which the model counts, or a recall from a layoff that never ended the job, which it does not. Case 36 of de_ui_meets_requalifying_test.yaml enters the example both ways.
 - id: us-de:ui-requalifying-wages-start
@@ -4320,7 +4320,7 @@ candidates:
     - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui.py
     - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui_meets_requalifying_test.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/13001
   state: unreviewed
   note: The wages are an input. The notes on de_ui tell users to count from the day after the filing, as the statute says; the handbook and FAQs are guidance and may only be summarizing. No one has reviewed the choice. Regulation 1202 makes a claim "effective as of the Sunday immediately preceding the date of filing" (19 DE Admin. Code 1202 § 6.1.1), and we do not know which date the Division uses. Case 37 of de_ui_meets_requalifying_test.yaml enters the example both ways.
 - id: us-de:ui-requalifying-work-since-paid-year
@@ -4358,7 +4358,7 @@ candidates:
     - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui_monetarily_eligible.py
     - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/13001
   state: unreviewed
   note: The code asks for the work, and pays nothing in the example. A cent of pay for any work is enough, covered or not, from the Sunday that began the earlier year to the day of the new filing. A claimant whose earlier year paid nothing is not asked. Federal law leaves the amount of work, and whether it must be covered, to state law. Delaware sets them only as the price of using the earlier wages, so asking for 10 times as a condition for every paid claimant, as the handbook does, would refuse claims that the statute pays. Section 3305 says that the chapter conforms to the Social Security Act; it states a purpose and refuses no one. The program letter gives an expiration date of March 31, 1994, and the Department's page on this rule still cites it. Case 8 of de_ui_meets_requalifying_test.yaml is the example, for a year that paid benefits and for one that did not.
 - id: us-fl:liheap-energy-in-unsubsidized-rent
