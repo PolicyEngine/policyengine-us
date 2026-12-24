@@ -374,7 +374,7 @@
     # Without an eligible foster child, count $12,000 / 12 = $1,000.
     id_iccp_countable_income: 1_000
 
-- name: Do not round a four-person household above the exact applicant limit
+- name: Do not let addition push a four-person household above the posted applicant limit
   period: 2026-10
   absolute_error_margin: 0
   input:

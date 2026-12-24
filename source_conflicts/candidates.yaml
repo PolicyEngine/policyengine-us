@@ -12407,10 +12407,11 @@ candidates:
 - id: us-mo:ccs-chart-guideline-year-2026
   program: child-care-assistance
   years:
-    from: 2026
+    from: 2024
     type: calendar
-  question: Does a new Missouri Child Care Subsidy applicant in 2026 face 150% of the 2026 poverty guideline, or
-    150% of the 2025 guideline, which DESE's income chart prints through 2026?
+  question: Does a new Missouri Child Care Subsidy applicant face 150% of the current year's poverty guideline, or
+    150% of the guideline in DESE's posted income chart, which was the 2023 guideline from January 2024 through
+    October 2025 and the 2025 guideline through 2026?
   sources:
   - kind: regulation
     citation: 5 CSR 25-200.060(1), incorporating the Child Care Subsidy Eligibility Policy Manual revised November
@@ -12427,6 +12428,9 @@ candidates:
     citation: DESE, November 2025 Child Care Eligibility Income Guidelines and Sliding Fee Chart, updated July 1,
       2026
     url: https://dese.mo.gov/sites/g/files/zuston521/files/media/pdf/2026/07/Income%20Elig%20_Updated%206.29.26.pdf#page=1
+  - kind: guidance
+    citation: DESE, October 2023 Child Care Eligibility Income Guidelines and Sliding Fee Chart
+    url: https://dese.mo.gov/sites/g/files/zuston521/files/media/pdf/2023/09/October%202023%20Child%20Care%20Subsidy%20Income%20Limits%20and%20Sliding%20Fee%20Chart%20DESE_0.pdf#page=1
   readings:
     statute: The entry cites no statute. 5 CSR 25-200.060(1) incorporates the manual revised November 2022 and no
       later amendment. In the copy DESE lists, 4.7 caps adjusted gross income at 85% of state median income at application
@@ -12435,8 +12439,10 @@ candidates:
     other: Manual 2010.045.00 caps a new applicant's adjusted gross income at "150% of the federal poverty level",
       and DESE's chart, headed November 2025 and updated July 1, 2026, tops the traditional scale at $3,331 a month
       for a family of three, 150% of the 2025 guideline.
+      The October 2023 chart tops it at $2,465 a month for a family of two, 150% of the 2023 guideline.
   example: A family of three that applies in August 2026 with $3,400 a month of adjusted gross income qualifies
-    at 150% of the 2026 guideline ($3,415) but not under the chart ($3,331).
+    at 150% of the 2026 guideline ($3,415) but not under the chart ($3,331). A family of two that applies in
+    June 2024 with $2,500 qualifies at 150% of the 2024 guideline ($2,555) but not under the October 2023 chart ($2,465).
   pe_us:
     follows: gap-fill
     code:
@@ -12445,7 +12451,8 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10670
   state: ruled
-  note: On 2026-11-06, PolicyEngine took the chart's 2025 guideline through 2026. The incorporated manual leaves
+  note: On 2026-11-06, PolicyEngine took the chart's 2025 guideline through 2026. On 2026-12-13
+    it took the October 2023 chart's 2023 guideline until the November 2025 chart replaced it. The incorporated manual leaves
     the maximums to the chart, and neither manual names a guideline year, so the agency's chart fills the gap. The
     model also keeps 4.7's 85% of state median income as an outer limit, which the July 2026 chart restates. From
     2027 a lag of one year extrapolates until DESE posts a new chart.

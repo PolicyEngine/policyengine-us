@@ -1426,7 +1426,31 @@
   output:
     mt_ccap_income_eligible: false
 
-- name: New applicant of 3 at 3,108 dollars qualifies in 2023-03.
+- name: New applicant of 3 at 3,107 dollars qualifies in 2023-03.
+  period: 2023-03
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 4
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mt_ccap_countable_income: 3_107
+        is_tanf_enrolled: false
+        mt_ccap_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2023: MT
+  output:
+    mt_ccap_income_eligible: true
+
+- name: New applicant of 3 at 3,108 dollars doesn't qualify in 2023-03.
   period: 2023-03
   input:
     people:
@@ -1448,31 +1472,23 @@
         state_code:
           2023: MT
   output:
-    mt_ccap_income_eligible: true
+    mt_ccap_income_eligible: false
 
-- name: New applicant of 3 at 3,109 dollars doesn't qualify in 2023-03.
-  period: 2023-03
+- name: In June 2022 a new applicant of three at exactly 150 percent isn't below the limit.
+  period: 2022-06
   input:
     people:
-      person1:
-        age: 30
-      person2:
-        age: 4
-      person3:
-        age: 7
+      at: {age: {2022: 30}}
+      below: {age: {2022: 30}}
     spm_units:
-      spm_unit:
-        members: [person1, person2, person3]
-        mt_ccap_countable_income: 3_109
-        is_tanf_enrolled: false
-        mt_ccap_enrolled: false
+      at: {members: [at], spm_unit_size: {2022: 3}, mt_ccap_countable_income: 2_878.75, is_tanf_enrolled: false, mt_ccap_enrolled: false}
+      below: {members: [below], spm_unit_size: {2022: 3}, mt_ccap_countable_income: 2_878.74, is_tanf_enrolled: false, mt_ccap_enrolled: false}
     households:
-      household:
-        members: [person1, person2, person3]
-        state_code:
-          2023: MT
+      first: {members: [at], state_code: {2022: MT}}
+      second: {members: [below], state_code: {2022: MT}}
   output:
-    mt_ccap_income_eligible: false
+    # ARM 37.80.202(1) admits income below 150%: 23,030 x 1.5 / 12 = 2,878.75.
+    mt_ccap_income_eligible: [false, true]
 
 # Posted charts: each printed family size at its top passes and a dollar more
 # fails. Each case sets the unit's size directly and lists the outcomes in size
