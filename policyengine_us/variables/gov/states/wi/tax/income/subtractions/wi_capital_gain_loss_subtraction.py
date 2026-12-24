@@ -40,18 +40,20 @@ class wi_capital_gain_loss_subtraction(Variable):
         gain_subtraction = max_(0, us_cg - wi_cg)
         # Wis. Stat. 71.05(10)(c)2 sets Wisconsin's own limit on the net loss
         # that offsets ordinary income. Subtract the part of the filers' net
-        # loss within that limit that federal AGI did not deduct. The federal
-        # limit has never been below Wisconsin's, so this is zero unless a
-        # reform lowers the federal one; wi_capital_gain_loss_addition covers
-        # the opposite case. Like limited_capital_loss, this nets capital gain
+        # loss that is within that limit but above the federal one. This is
+        # zero while the federal limit is at least Wisconsin's, as it is under
+        # current law. wi_capital_gain_loss_addition covers a federal loss
+        # above Wisconsin's. Like limited_capital_loss, this nets capital gain
         # distributions, leaves out dependents, and allows no loss when a
         # reform takes capital gains out of federal gross income.
-        gross_income_sources = parameters(period).gov.irs.gross_income.sources
-        if "capital_gains" not in gross_income_sources:
+        p_irs = parameters(period).gov.irs
+        if "capital_gains" not in p_irs.gross_income.sources:
             return gain_subtraction
         net_loss = tax_unit_non_dep_sum("capital_losses", tax_unit, period) - tax_unit(
             "capital_losses_allowed_against_gains", period
         )
-        wi_loss = min_(net_loss, tax_unit("wi_capital_loss_limit", period))
-        us_loss = tax_unit("limited_capital_loss", period)
-        return gain_subtraction + max_(0, wi_loss - us_loss)
+        filing_status = tax_unit("filing_status", period)
+        us_limit = p_irs.ald.loss.capital.max[filing_status]
+        wi_limit = tax_unit("wi_capital_loss_limit", period)
+        excess_loss = min_(net_loss, wi_limit) - min_(net_loss, us_limit)
+        return gain_subtraction + max_(0, excess_loss)
