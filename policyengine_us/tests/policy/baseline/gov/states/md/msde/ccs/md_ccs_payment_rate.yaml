@@ -298,3 +298,93 @@
     md_ccs_region: [REGION_W, REGION_Z]
     # Informal, REGULAR (age 5), 8 hours = 3 units: Anne Arundel $135, Allegany $83
     md_ccs_payment_rate: [0, 135, 0, 83]
+
+- name: Families with an UNKNOWN county name, informal care.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      montgomery_parent:
+        age: 30
+        employment_income: 40_000
+        is_tax_unit_head_or_spouse: true
+      montgomery_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        md_ccs_provider_type: INFORMAL
+      unknown_frederick_code_parent:
+        age: 30
+        employment_income: 40_000
+        is_tax_unit_head_or_spouse: true
+      unknown_frederick_code_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        md_ccs_provider_type: INFORMAL
+      unknown_virginia_code_parent:
+        age: 30
+        employment_income: 40_000
+        is_tax_unit_head_or_spouse: true
+      unknown_virginia_code_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        md_ccs_provider_type: INFORMAL
+      unknown_only_parent:
+        age: 30
+        employment_income: 40_000
+        is_tax_unit_head_or_spouse: true
+      unknown_only_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        md_ccs_provider_type: INFORMAL
+    tax_units:
+      tax_unit_1:
+        members: [montgomery_parent, montgomery_child]
+      tax_unit_2:
+        members: [unknown_frederick_code_parent, unknown_frederick_code_child]
+      tax_unit_3:
+        members: [unknown_virginia_code_parent, unknown_virginia_code_child]
+      tax_unit_4:
+        members: [unknown_only_parent, unknown_only_child]
+    spm_units:
+      spm_unit_1:
+        members: [montgomery_parent, montgomery_child]
+      spm_unit_2:
+        members: [unknown_frederick_code_parent, unknown_frederick_code_child]
+      spm_unit_3:
+        members: [unknown_virginia_code_parent, unknown_virginia_code_child]
+      spm_unit_4:
+        members: [unknown_only_parent, unknown_only_child]
+    households:
+      household_1:
+        members: [montgomery_parent, montgomery_child]
+        state_code: MD
+        county_str: MONTGOMERY_COUNTY_MD
+      household_2:
+        members: [unknown_frederick_code_parent, unknown_frederick_code_child]
+        state_code: MD
+        county_str: UNKNOWN
+        county_fips: "24021"
+      household_3:
+        members: [unknown_virginia_code_parent, unknown_virginia_code_child]
+        state_code: MD
+        county_str: UNKNOWN
+        county_fips: "51013"
+      household_4:
+        members: [unknown_only_parent, unknown_only_child]
+        state_code: MD
+        county_str: UNKNOWN
+  output:
+    # Frederick's code gives Region Y. A Virginia code (51013) or none leaves
+    # Allegany, Region Z.
+    md_ccs_region: [REGION_X, REGION_Y, REGION_Z, REGION_Z]
+    # Informal, REGULAR (age 5), 8 hours = 3 units: Montgomery $177,
+    # Frederick $125, Allegany $83
+    md_ccs_payment_rate: [0, 177, 0, 125, 0, 83, 0, 83]
