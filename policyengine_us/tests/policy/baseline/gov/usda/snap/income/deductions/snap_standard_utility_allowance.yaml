@@ -214,8 +214,8 @@
       2017-01: 338
 
 # Annual sums use nine months of the previous October amount and three
-# months of the new amount. Existing FY2018–2026 values remain controls;
-# 2026 keeps $766/month because no later change is currently encoded.
+# months of the new amount. Existing FY2018–2026 values remain controls.
+# October to December 2026 use $793/month, projected from $766.
 - name: Ohio utility amounts preserve consecutive model years through 2026
   period: 2017
   input:
@@ -252,7 +252,8 @@
       2023: 7986
       2024: 8754
       2025: 9012
-      2026: 9192
+      # 9 * 766, then 3 * 793 projected from October (766 * 333.952 / 322.561).
+      2026: 9273
 
 - name: Ohio update leaves the existing Texas October 2017 amount unchanged
   period: 2017
@@ -387,7 +388,7 @@
       2023: 6_828  # 560 * 9 + 596 * 3
       2024: 7_299  # 596 * 9 + 645 * 3
       2025: 7_794  # 645 * 9 + 663 * 3
-      2026: 7_956  # 663 * 12; no later change is currently encoded
+      2026: 8_025  # 663 * 9 + 686 * 3 (ACIN I-40-26)
 
 - name: Case 19, the bounded FY2017 repair leaves an unmodified state unchanged.
   period: 2017
@@ -798,3 +799,25 @@
       - 0
       - 0
       - 0
+
+- name: California SUA for October 2026 under the FFY 2027 COLA
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: SUA
+    snap_utility_region_str: CA
+  output:
+    snap_standard_utility_allowance: 686  # ACIN I-40-26, PDF page 3
+
+- name: Allowances grow with the June CPI-U after the last published amount
+  # Oregon: 515 * 342.578 / 322.561 = 546.96. California: 686 * 342.578 /
+  # 333.952 = 703.72. North Carolina, three people: 768 * 342.578 / 322.561 =
+  # 815.66.
+  period: 2028-01
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, SUA, SUA]
+    snap_utility_region_str: [OR, CA, NC]
+    spm_unit_size: [1, 1, 3]
+  output:
+    snap_standard_utility_allowance: [547, 704, 816]

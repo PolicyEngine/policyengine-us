@@ -2,11 +2,6 @@ from policyengine_us.model_api import *
 
 
 def create_dc_tax_threshold_joint_ratio_reform(parameters, period, bypass=False):
-    if not bypass:
-        joint_ratio = parameters(period).gov.contrib.dc_tax_threshold_joint_ratio
-    else:
-        joint_ratio = None
-
     class dc_income_tax_before_credits_joint(Variable):
         value_type = float
         entity = TaxUnit
@@ -29,7 +24,12 @@ def create_dc_tax_threshold_joint_ratio_reform(parameters, period, bypass=False)
         def apply(self):
             self.update_variable(dc_income_tax_before_credits_joint)
 
-    if bypass or joint_ratio != 1:
+    if bypass or reform_is_active(
+        parameters,
+        period,
+        "gov.contrib.dc_tax_threshold_joint_ratio",
+        lambda ratio: ratio != 1,
+    ):
         return reform
     else:
         return None

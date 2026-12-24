@@ -1,0 +1,89 @@
+# assigned_ct_covered_connecticut = ct_covered_connecticut x effective_takes_up_aca.
+# C.G.S. 19a-754c(b)(1) covers people "receiving coverage under a qualified
+# health plan offered through the exchange".
+
+- name: Take-up defaults to true, so the assigned amount equals the amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    ct_covered_connecticut: 1_000
+  output:
+    assigned_ct_covered_connecticut: 1_000
+
+- name: A tax unit that does not take up Marketplace coverage gets nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    ct_covered_connecticut: 1_000
+    takes_up_aca_if_eligible: false
+  output:
+    assigned_ct_covered_connecticut: 0
+
+- name: A household in another state gets nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    ct_covered_connecticut: 1_000
+  output:
+    assigned_ct_covered_connecticut: 0
+
+- name: A Social Security recipient who enrolls gets the premium left after the federal credit.
+  # Income is 24,000 of Social Security, 24,000 / 15,650 = 153.35% of the 2025
+  # poverty line: under the 175% limit, and over Medicaid's 138% of the 2026
+  # line (1.38 x 15,960 = 22,024.80). The federal contribution at 153% is
+  # 4.19% + (3 / 50) x (6.60% - 4.19%) = 4.3346%, rounded to 4.33% (26 CFR
+  # 1.36B-3(g)(1)): 0.0433 x 24,000 = 1,039.20. Federal credit: 12,000 -
+  # 1,039.20 = 10,960.80. Connecticut pays the other 1,039.20, so the two add
+  # up to the 12,000 benchmark premium.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      person1:
+        age: 63
+        social_security_retirement: 24_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 12_000
+        takes_up_aca_if_eligible: true
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    aca_magi: 24_000
+    assigned_aca_ptc: 10_960.80
+    ct_covered_connecticut: 1_039.20
+    assigned_ct_covered_connecticut: 1_039.20
+    healthcare_benefit_value: 12_000
+
+- name: The same person gets nothing without enrolling, though the amount is the whole premium.
+  # None of the Social Security is taxable (12,000 of provisional income is
+  # under 25,000), so no return is required, and without enrolling there is no
+  # credit to file for. aca_ptc is 0 and ct_covered_connecticut is the whole
+  # 12,000. Nobody is enrolled, so the program pays nothing.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      person1:
+        age: 63
+        social_security_retirement: 24_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 12_000
+        takes_up_aca_if_eligible: false
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    aca_ptc: 0
+    ct_covered_connecticut: 12_000
+    assigned_ct_covered_connecticut: 0
+    healthcare_benefit_value: 0
