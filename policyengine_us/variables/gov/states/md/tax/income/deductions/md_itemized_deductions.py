@@ -26,8 +26,7 @@ class md_itemized_deductions(Variable):
         # Tax-General 10-218(b)(3) removes only income tax claimed on Schedule A.
         cap = tax_unit("salt_cap", period)
         capped_property_tax = tax_unit("capped_property_taxes", period)
-        real_estate_tax = add(tax_unit, period, ["real_estate_taxes"])
-        property_tax = real_estate_tax + tax_unit(
+        property_tax = capped_property_tax + tax_unit(
             "personal_property_tax_deduction", period
         )
         income_tax = add(
@@ -36,29 +35,11 @@ class md_itemized_deductions(Variable):
         sales_tax = tax_unit("state_and_local_sales_tax", period)
         salt_with_income_tax = min_(cap, property_tax + income_tax)
         salt_with_sales_tax = min_(cap, property_tax + sales_tax)
-        # Elect sales tax on a federal tie, including a tie at the cap.
+        # Elect sales tax on a federal tie, including a tie at the cap. An
+        # entered salt_deduction doesn't show which tax was claimed, so it is
+        # not read here.
         claims_sales_tax = salt_with_sales_tax >= salt_with_income_tax
-
-        # A household can enter its deduction or its capped property tax as a
-        # total. The total then differs from the taxes behind it, and nothing
-        # shows which tax was claimed, so read the excess as income tax.
-        federal_salt = max_(salt_with_income_tax, salt_with_sales_tax)
-        if parameters(
-            period
-        ).gov.simulation.limit_itemized_deductions_to_taxable_income:
-            agi = tax_unit("adjusted_gross_income", period)
-            exemptions = tax_unit("exemptions", period)
-            federal_salt = min_(federal_salt, max_(0, agi - exemptions))
-        taxes_match_totals = np.isclose(
-            tax_unit("salt_deduction", period), federal_salt, rtol=0, atol=0.05
-        ) & np.isclose(
-            capped_property_tax, min_(real_estate_tax, cap), rtol=0, atol=0.05
-        )
-        allowed_salt = where(
-            claims_sales_tax & taxes_match_totals,
-            salt_with_sales_tax,
-            capped_property_tax,
-        )
+        allowed_salt = where(claims_sales_tax, salt_with_sales_tax, capped_property_tax)
         base_itemized = tax_unit("itemized_deductions_less_salt", period) + allowed_salt
         if parameters(period).gov.irs.deductions.itemized.limitation.obbb.applies:
             # Tax-General 10-218(b)(1) starts from federal itemized deductions
