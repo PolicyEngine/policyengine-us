@@ -903,6 +903,9 @@
     veterans_benefits: 1_080
     ct_ssp_protected_va_pension: 90
   output:
+    # SSI is supplied at its right amount. POMS SI 00830.308 B says the $90 is not
+    # income, but the model's federal formula counts it and would pay $0 of SSI.
+    # The state payment would then come out at $75, not $45.
     # $30 SSI + $1,080 / 12 VA pension - $90 protected pension = $30.
     # $75 - $30 = $45.
     ct_ssp_countable_income: 30
@@ -1139,8 +1142,8 @@
     # $599.88 / 12 = $49.99 leaves $0.01 of SSI payable. $600.12 / 12 = $50.01
     # leaves none.
     ct_ssp_eligible_person: [true, true, true, false, true]
-    # $75 - $50.00 = $25.00 and $75 - $50.01 = $24.99.
-    ct_ssp_person: [25, 25, 25, 0, 24.99]
+    # $75 - $50.00 = $25.00, $75 - $49.9992 = $25.0008 and $75 - $50.01 = $24.99.
+    ct_ssp_person: [25, 25, 25.0008, 0, 24.99]
 
 - name: Case 35, a fraction of a cent of SSI is not SSI receipt.
   period: 2026-01
@@ -1175,6 +1178,11 @@
   output:
     # $1,440 / 12 = $120 of VA benefits. 38 U.S.C. § 5503(d)(2) caps the reduced
     # pension at $90, so $120 - $90 = $30 counts. $75 - $30 = $45.
+    # NOTE: This is what the model pays, not the right amount. POMS SI 00830.308 B
+    # says the $90 is not income, so SSI should count $30 - $20 = $10 and pay $20.
+    # The right supplement is $75 - $30 - $20 = $25. The model's federal formula
+    # counts all $120 and pays $0 of SSI.
+    ssi: 0
     ct_ssp_countable_income: 30
     ct_ssp_person: 45
 
@@ -1312,7 +1320,7 @@
     ct_ssp_person: [0, 0]
     ct_ssp: [0, 0]
 
-- name: Case 41, the payment uses the same whole cents as the tests.
+- name: Case 41, the payment is not rounded to whole cents.
   period: 2026-01
   absolute_error_margin: 0.001
   input:
@@ -1356,13 +1364,13 @@
       c: {members: [half_cent], state_code: CT}
       d: {members: [half_cent_split], state_code: CT}
   output:
-    # $599.95 / 12 = $49.9958, which is $50.00. SSI would pay
-    # $30 - $29.9958 = $0.0042, which is $0.00. $75 - $50.00 = $25.00.
-    # $605.06 / 12 = $50.4217, which is $50.42. $75 - $50.42 = $24.58.
-    # $606.06 / 12 = $50.505, which goes up to $50.51. $75 - $50.51 = $24.49.
-    # $461.61 + $72.85 + $71.60 = $606.06 gives the same.
+    # $599.95 / 12 = $49.9958. SSI would pay $30 - $29.9958 = $0.0042, which
+    # the SSI test rounds to $0.00. $75 - $49.9958 = $25.0042.
+    # $605.06 / 12 = $50.4217. $75 - $50.4217 = $24.5783.
+    # $606.06 / 12 = $50.505. $75 - $50.505 = $24.495.
+    # $461.61 + $72.85 + $71.60 = $606.06 gives $24.495 too.
     ct_ssp_eligible_person: [true, true, true, true]
-    ct_ssp_person: [25, 24.58, 24.49, 24.49]
+    ct_ssp_person: [25.0042, 24.5783, 24.495, 24.495]
 
 - name: Case 42, income of a spouse at home does not count for a facility resident.
   period: 2026-01
@@ -1521,3 +1529,111 @@
     ct_ssp_income_eligible: [true, false]
     ct_ssp_eligible_person: [true, false]
     ct_ssp_person: [45, 0]
+
+- name: Case 45, rounding does not take a cent from a couple in the community.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker_one_source: &community_worker
+        age: 80
+        immigration_status: CITIZEN
+        employment_income: 1_369.05
+      spouse_one_source:
+        age: 80
+        immigration_status: CITIZEN
+        taxable_pension_income: 414.40
+      worker_two_sources:
+        <<: *community_worker
+      spouse_two_sources:
+        age: 80
+        immigration_status: CITIZEN
+        taxable_pension_income: 266.54
+        social_security_retirement: 147.86
+      only_worker:
+        <<: *community_worker
+        employment_income: 1_032.25
+      spouse_no_income:
+        age: 80
+        immigration_status: CITIZEN
+    marital_units:
+      one_source: {members: [worker_one_source, spouse_one_source]}
+      two_sources: {members: [worker_two_sources, spouse_two_sources]}
+      one_worker: {members: [only_worker, spouse_no_income]}
+    tax_units:
+      one_source: {members: [worker_one_source, spouse_one_source]}
+      two_sources: {members: [worker_two_sources, spouse_two_sources]}
+      one_worker: {members: [only_worker, spouse_no_income]}
+    spm_units:
+      one_source: {members: [worker_one_source, spouse_one_source]}
+      two_sources: {members: [worker_two_sources, spouse_two_sources]}
+      one_worker: {members: [only_worker, spouse_no_income]}
+    households:
+      one_source: {members: [worker_one_source, spouse_one_source], state_code: CT}
+      two_sources: {members: [worker_two_sources, spouse_two_sources], state_code: CT}
+      one_worker: {members: [only_worker, spouse_no_income], state_code: CT}
+  output:
+    # The first two couples have the same income: $266.54 + $147.86 = $414.40.
+    # Wages are $1,369.05 / 12 = $114.0875 and the pension is $34.5333 a month.
+    # SSI counts ($114.0875 - $65) / 2 + $34.5333 - $20 = $39.0771 and pays each
+    # spouse ($1,491 - $39.0771) / 2 = $725.9615.
+    # Worker: $725.9615 - $562 = $163.9615, plus ($114.0875 - $65) / 2 = $24.5438.
+    # $198.55 - $188.5052 = $10.0448.
+    # Second spouse: $725.9615 + $34.5333 - $562 = $198.4948 counts.
+    # $198.55 - $198.4948 = $0.0552, which is $0.06 to the cent.
+    # Third couple: wages of $1,032.25 / 12 = $86.0208 leave SSI of
+    # ($1,491 - $0.5104) / 2 = $745.2448 each.
+    # The worker: $198.55 - ($183.2448 + ($86.0208 - $65) / 2) = $4.7948.
+    # The spouse: $198.55 - ($745.2448 - $562) = $15.3052, which is $15.31.
+    # Rounding income to whole cents first would pay $0.05 and $15.30.
+    ct_ssp_person: [10.0448, 0.0552, 10.0448, 0.0552, 4.7948, 15.3052]
+
+- name: Case 46, half a cent of SSI is SSI receipt and the next amount down is not.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      pensioner_one_source:
+        <<: *resident
+        taxable_pension_income: 959.88
+      spouse_one_source:
+        <<: *resident
+      pensioner_three_sources:
+        <<: *resident
+        taxable_pension_income: 158.60
+        social_security_retirement: 569.07
+        veterans_benefits: 232.21
+      spouse_three_sources:
+        <<: *resident
+      pensioner_one_cent_more:
+        <<: *resident
+        taxable_pension_income: 959.89
+      spouse_one_cent_more:
+        <<: *resident
+    marital_units:
+      one_source: {members: [pensioner_one_source, spouse_one_source]}
+      three_sources: {members: [pensioner_three_sources, spouse_three_sources]}
+      one_cent_more: {members: [pensioner_one_cent_more, spouse_one_cent_more]}
+    tax_units:
+      one_source: {members: [pensioner_one_source, spouse_one_source]}
+      three_sources: {members: [pensioner_three_sources, spouse_three_sources]}
+      one_cent_more: {members: [pensioner_one_cent_more, spouse_one_cent_more]}
+    spm_units:
+      one_source: {members: [pensioner_one_source, spouse_one_source]}
+      three_sources: {members: [pensioner_three_sources, spouse_three_sources]}
+      one_cent_more: {members: [pensioner_one_cent_more, spouse_one_cent_more]}
+    households:
+      one_source: {members: [pensioner_one_source, spouse_one_source], state_code: CT}
+      three_sources: {members: [pensioner_three_sources, spouse_three_sources], state_code: CT}
+      one_cent_more: {members: [pensioner_one_cent_more, spouse_one_cent_more], state_code: CT}
+  output:
+    # $158.60 + $569.07 + $232.21 = $959.88. $959.88 / 12 = $79.99, so each spouse
+    # is due $30 - ($79.99 - $20) / 2 = $0.005 of SSI. Half a cent goes up to a
+    # cent, so the spouse without income receives SSI.
+    # $959.89 / 12 = $79.9908 leaves $0.0046, which goes down to $0.00. That
+    # spouse has neither SSI nor income of their own.
+    # The pensioners' $79.99 exceeds the $75 allowance.
+    ct_ssp_income_eligible: [false, true, false, true, false, true]
+    ct_ssp_eligible_person: [false, true, false, true, false, false]
+    # $75 - $0.005 = $74.995.
+    ct_ssp_person: [0, 74.995, 0, 74.995, 0, 0]

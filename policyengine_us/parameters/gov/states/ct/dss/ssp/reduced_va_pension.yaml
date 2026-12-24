@@ -1,4 +1,4 @@
-description: Connecticut excludes up to this amount of a reduced Veterans pension from a Medicaid facility resident's income under the State Supplement to the Aged, Blind or Disabled program.
+description: Connecticut protects this amount of a reduced Veterans pension when it sets what a resident pays toward Medicaid facility care, and the model also excludes it, as its own reading, under the State Supplement to the Aged, Blind or Disabled program.
 values:
   # NOTE: DSS documents this protection for what a resident pays toward Medicaid
   # care (UP-11-10, page 2). Using it in the State Supplement is the model's
