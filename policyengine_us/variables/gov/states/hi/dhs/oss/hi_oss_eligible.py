@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
+    _apply_ssi_exclusions_monthly,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_couple_total,
+)
 from policyengine_us.variables.gov.states.hi.dhs.oss.hi_oss_living_arrangement import (
     HIOSSLivingArrangement,
 )
@@ -12,6 +18,22 @@ def _hi_oss_standard(person, period, parameters):
     couple = parameters(period).gov.states.hi.dhs.oss.payment.couple.amount[arrangement]
     deeming = person("is_ssi_spousal_deeming_applies_monthly", period)
     return where(deeming & (amount > 0), max_(amount, couple), amount)
+
+
+def _temporary_couple_income(person, period, parameters):
+    # SI 02005.050 B.3: combine before applying one set of exclusions.
+    earned = person("ssi_earned_income", period) - person(
+        "ssi_blind_or_disabled_working_student_exclusion_monthly", period
+    )
+    unearned = person("ssi_unearned_income", period) + person(
+        "ssi_in_kind_support_and_maintenance_monthly", period
+    )
+    return _apply_ssi_exclusions_monthly(
+        _ssi_couple_total(person, period.this_year, max_(earned, 0)),
+        _ssi_couple_total(person, period.this_year, unearned),
+        parameters,
+        period,
+    )
 
 
 class hi_oss_eligible(Variable):
@@ -55,6 +77,19 @@ class hi_oss_eligible(Variable):
         )
         standard = _hi_oss_standard(person, period, parameters)
         below_ceiling = countable < federal_rate + standard
+
+        # SI 02005.001 D.1.b and SI 02005.050 B.3: passing the joint
+        # federal test preserves eligibility during a temporary absence.
+        # Individual payment budgets and the facility cap still apply.
+        temporary = (
+            in_medicaid_facility
+            & person("hi_oss_temporary_facility_absence", period)
+            & person("ssi_claim_is_joint", period.this_year)
+            & ~person("ssi_couple_computation_applies", period)
+        )
+        if np.any(temporary):
+            combined = _temporary_couple_income(person, period, parameters)
+            below_ceiling = below_ceiling | (temporary & (combined < federal.couple))
 
         # SI 01320.150 B.1 and SI 01320.430 D require an independent
         # shelter valuation and exclusions for the individual comparison.

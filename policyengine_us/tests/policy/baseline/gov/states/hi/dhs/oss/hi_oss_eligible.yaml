@@ -1,0 +1,21 @@
+- name: Temporary Title XIX absence preserves joint eligibility
+  # $13,200 / 12 - $20 = $1,080 < $1,491 for the established couple.
+  # $1,080 exceeds $30 + $45, so the separate facility payment is zero.
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: 70
+        hi_oss_temporary_facility_absence: true
+        social_security: 13_200
+        ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY
+      spouse: {age: 68}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: HI}
+  output:
+    hi_oss_eligible: [true, false]
+    hi_oss: [0, 0]

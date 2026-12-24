@@ -372,6 +372,7 @@
     hi_oss_eligible: [true, false, false]
     hi_oss: [0, 0, 0]
 
+# Established couple with both spouses temporarily in the facility.
 - name: Medicaid facility couple eligibility uses the full joint federal rate.
   period: 2026-01
   input:
