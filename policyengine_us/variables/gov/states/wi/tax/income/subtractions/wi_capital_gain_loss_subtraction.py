@@ -11,6 +11,7 @@ class wi_capital_gain_loss_subtraction(Variable):
         "https://www.revenue.wi.gov/TaxForms2021/2021-ScheduleWDf.pdf#page=2",
         "https://www.revenue.wi.gov/TaxForms2022/2022-ScheduleWDf.pdf#page=2",
         "https://docs.legis.wisconsin.gov/statutes/statutes/71/i/05/6/b/9",
+        "https://docs.legis.wisconsin.gov/statutes/statutes/71/i/05/10/c",
         "https://www.law.cornell.edu/uscode/text/26/852#b_3_B",
         "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-Inst.pdf#page=2",
     )
@@ -35,5 +36,22 @@ class wi_capital_gain_loss_subtraction(Variable):
         wi_cg = totcg - cg_reduction
         # calculate Schedule WD, Line 29a
         us_cg = totcg
-        # return Schedule SB capital gain subtraction (WB Line 29d)
-        return max_(0, us_cg - wi_cg)
+        # calculate the Schedule SB capital gain subtraction (WD Line 29d)
+        gain_subtraction = max_(0, us_cg - wi_cg)
+        # Wis. Stat. 71.05(10)(c)2 sets Wisconsin's own limit on the net loss
+        # that offsets ordinary income. Subtract the part of the filers' net
+        # loss within that limit that federal AGI did not deduct. The federal
+        # limit has never been below Wisconsin's, so this is zero unless a
+        # reform lowers the federal one; wi_capital_gain_loss_addition covers
+        # the opposite case. Like limited_capital_loss, this nets capital gain
+        # distributions, leaves out dependents, and allows no loss when a
+        # reform takes capital gains out of federal gross income.
+        gross_income_sources = parameters(period).gov.irs.gross_income.sources
+        if "capital_gains" not in gross_income_sources:
+            return gain_subtraction
+        net_loss = tax_unit_non_dep_sum("capital_losses", tax_unit, period) - tax_unit(
+            "capital_losses_allowed_against_gains", period
+        )
+        wi_loss = min_(net_loss, tax_unit("wi_capital_loss_limit", period))
+        us_loss = tax_unit("limited_capital_loss", period)
+        return gain_subtraction + max_(0, wi_loss - us_loss)

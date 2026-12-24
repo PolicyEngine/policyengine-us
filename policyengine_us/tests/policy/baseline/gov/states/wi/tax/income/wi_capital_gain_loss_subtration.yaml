@@ -65,3 +65,197 @@
     state_code: WI
   output:
     wi_capital_gain_loss_subtraction: 300
+
+- name: Wisconsin keeps its own $3,000 loss limit when the federal limit is $0
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      person:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -5_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: WI
+  output:
+    wi_capital_gain_loss_subtraction: 3_000
+    wi_agi: 157_000
+    wi_income_tax: 7_680.36
+
+- name: Wisconsin keeps its own $500 loss limit in 2022 when the federal limit is $0
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      person:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -5_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: WI
+  output:
+    wi_capital_gain_loss_subtraction: 500
+    wi_agi: 159_500
+
+- name: Wisconsin's $3,000 loss limit applies from 2023 when the federal limit is $0
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      person:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -5_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: WI
+  output:
+    wi_capital_gain_loss_subtraction: 3_000
+    wi_agi: 157_000
+
+- name: Wisconsin subtracts only the loss above the federal one
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 1_000
+    people:
+      person:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -5_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: WI
+  output:
+    # 3,000 - 1,000
+    wi_capital_gain_loss_subtraction: 2_000
+    wi_agi: 157_000
+
+- name: Wisconsin's $1,500 separate-return loss limit applies when the federal limit is $0
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      person:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -5_000
+    tax_units:
+      tax_unit:
+        members: [person]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [person]
+        state_code: WI
+  output:
+    wi_capital_gain_loss_subtraction: 1_500
+    wi_agi: 158_500
+
+- name: A married Wisconsin head of household keeps the $1,500 limit when the federal limit is $0
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      person:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -5_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        wi_school_property_tax_credit_marital_status: MARRIED
+    households:
+      household:
+        members: [person, child]
+        state_code: WI
+  output:
+    wi_capital_gain_loss_subtraction: 1_500
+
+- name: Capital gain distributions net against the Wisconsin loss when the federal limit is $0
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      person:
+        age: 40
+        employment_income: 160_000
+        short_term_capital_gains: -1_800
+        non_sch_d_capital_gains: 1_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: WI
+  output:
+    # 1,800 - 1,000
+    wi_capital_gain_loss_subtraction: 800
+
+- name: A dependent's loss is not in the filer's Wisconsin loss when the federal limit is $0
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      person:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -1_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: -5_000
+    tax_units:
+      tax_unit:
+        members: [person, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [person, child]
+        state_code: WI
+  output:
+    wi_capital_gain_loss_subtraction: 1_000
