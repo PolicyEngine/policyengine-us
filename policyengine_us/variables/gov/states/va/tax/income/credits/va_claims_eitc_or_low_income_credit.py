@@ -51,68 +51,23 @@ class va_claims_eitc_or_low_income_credit(Variable):
         if not has_barred_item.any():
             return has_barred_item
         simulation = tax_unit.simulation
-        claiming_name = "va_claims_eitc_or_low_income_credit"
-        not_claiming_name = "va_forgoes_eitc_or_low_income_credit"
-        sentinel = object()
-        previous_claiming = simulation.branches.get(claiming_name, sentinel)
-        claiming_branch = None
-        try:
-            claiming_branch = get_override_branch(
-                simulation,
-                claiming_name,
-                period,
-                {
-                    "va_claims_eitc_or_low_income_credit": np.ones(
-                        (tax_unit.count,), dtype=bool
-                    )
-                },
-            )
+        choice = "va_claims_eitc_or_low_income_credit"
+        with temporary_override_branch(
+            simulation, choice, period, {choice: np.ones(tax_unit.count, dtype=bool)}
+        ) as claiming:
             # Without a federal EITC or a low-income credit once the items are
             # given up, claiming gives up the items for nothing.
-            low_income_credit = claiming_branch.calculate(
-                "va_low_income_tax_credit", period
-            )
+            low_income_credit = claiming.calculate("va_low_income_tax_credit", period)
             may_gain_credit = (tax_unit("eitc", period) > 0) | (low_income_credit > 0)
             has_choice = has_barred_item & may_gain_credit
             if not has_choice.any():
                 return has_choice
-            tax_if_claiming = claiming_branch.calculate("va_income_tax", period)
-        finally:
-            if previous_claiming is sentinel:
-                if claiming_branch is None:
-                    simulation.branches.pop(claiming_name, None)
-                elif (
-                    claiming_branch is not simulation
-                    and simulation.branches.get(claiming_name) is claiming_branch
-                ):
-                    del simulation.branches[claiming_name]
-            else:
-                simulation.branches[claiming_name] = previous_claiming
-
-        previous_not_claiming = simulation.branches.get(not_claiming_name, sentinel)
-        not_claiming_branch = None
-        try:
-            not_claiming_branch = get_override_branch(
-                simulation,
-                not_claiming_name,
-                period,
-                {
-                    "va_claims_eitc_or_low_income_credit": np.zeros(
-                        (tax_unit.count,), dtype=bool
-                    )
-                },
-            )
-            tax_if_not_claiming = not_claiming_branch.calculate("va_income_tax", period)
-        finally:
-            if previous_not_claiming is sentinel:
-                if not_claiming_branch is None:
-                    simulation.branches.pop(not_claiming_name, None)
-                elif (
-                    not_claiming_branch is not simulation
-                    and simulation.branches.get(not_claiming_name)
-                    is not_claiming_branch
-                ):
-                    del simulation.branches[not_claiming_name]
-            else:
-                simulation.branches[not_claiming_name] = previous_not_claiming
+            tax_if_claiming = claiming.calculate("va_income_tax", period)
+        with temporary_override_branch(
+            simulation,
+            "va_forgoes_eitc_or_low_income_credit",
+            period,
+            {choice: np.zeros(tax_unit.count, dtype=bool)},
+        ) as forgoing:
+            tax_if_not_claiming = forgoing.calculate("va_income_tax", period)
         return has_choice & (tax_if_claiming < tax_if_not_claiming)

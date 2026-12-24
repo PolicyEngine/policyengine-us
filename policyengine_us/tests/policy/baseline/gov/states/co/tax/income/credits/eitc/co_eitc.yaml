@@ -627,6 +627,39 @@
     eitc: 0
     co_eitc: 0
 
+# C.R.S. 39-22-123.5(2.7) pays a share of the federal credit a younger filer
+# "would have been allowed under section 32 (n)(1)" of the federal code. That
+# paragraph changes only the age test, so IRC 32(m)'s number test still applies.
+- name: Colorado under-25 credit takes a green card holder and refuses an ITIN filer
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      permanent_resident:
+        age: 21
+        employment_income: 5_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      status_not_given:
+        age: 21
+        employment_income: 5_000
+        ssn_card_type: OTHER_NON_CITIZEN
+    tax_units:
+      permanent_resident_unit:
+        members: [permanent_resident]
+      status_not_given_unit:
+        members: [status_not_given]
+    households:
+      permanent_resident_household:
+        members: [permanent_resident]
+        state_code: CO
+      status_not_given_household:
+        members: [status_not_given]
+        state_code: CO
+  output:
+    # 50% of the federal childless phase-in: 7.65% x $5,000 = $382.50.
+    co_eitc: [191.25, 0]
+
 - name: Colorado under-25 expansion does not apply in 2021
   # C.R.S. 39-22-123.5(2.7) applies from the 2022 income tax year. The federal
   # credit is $0: foster care at age 8 does not meet the 2021 former-foster-youth

@@ -5,7 +5,12 @@ from policyengine_us.variables.gov.states._ui_wage_records import (
 
 
 class ak_ui_monetarily_eligible(Variable):
-    """Alaska UI monetary eligibility under AS 23.20.350.
+    documentation = """
+    Whether a claimant meets the Alaska UI base-period wage tests of AS
+    23.20.350 and, if paid in the prior benefit year, the AS 23.20.381(g) pay
+    test for a later one (ak_ui_meets_requalifying_test). The law makes the pay
+    test a disqualification, not a monetary test. The model applies it here
+    because it bars every payment.
 
     The formula also rejects wage inputs that no real base period could
     produce: base-period wages, high-quarter wages and the number of quarters
@@ -21,7 +26,14 @@ class ak_ui_monetarily_eligible(Variable):
     label = "Alaska UI monetary eligibility"
     definition_period = YEAR
     defined_for = StateCode.AK
-    reference = ("https://www.akleg.gov/basis/statutes.asp#23.20.350",)
+    reference = (
+        "https://www.akleg.gov/basis/statutes.asp#23.20.350",
+        "https://www.akleg.gov/basis/statutes.asp#23.20.376",
+        # The test for a later benefit year
+        "https://www.akleg.gov/basis/statutes.asp#23.20.381",
+        # Subsection (a)(14) puts that test among the nonmonetary ones
+        "https://www.law.cornell.edu/regulations/alaska/8-AAC-85.010",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ak.dol.unemployment_insurance.eligibility
@@ -44,4 +56,5 @@ class ak_ui_monetarily_eligible(Variable):
             & (wages >= p.min_base_period_wages)
             & (quarters >= p.min_quarters)
             & (adjusted >= p.min_base_period_wages)
+            & person("ak_ui_meets_requalifying_test", period)
         )

@@ -1,0 +1,35 @@
+- name: Case 1, weekly hours without a daily schedule are the authorized hours.
+  period: 2026-01
+  input:
+    childcare_hours_per_week: 20
+    state_code: NE
+  output:
+    ne_child_care_subsidy_authorized_weekly_hours: 20
+
+- name: Case 2, weekly hours without a daily schedule stop at 60.
+  period: 2026-01
+  input:
+    childcare_hours_per_week: 70
+    state_code: NE
+  output:
+    ne_child_care_subsidy_authorized_weekly_hours: 60
+
+- name: Case 3, a daily schedule counts at most 18 hours a day.
+  period: 2026-01
+  input:
+    childcare_hours_per_day: 20
+    childcare_days_per_week: 2
+    state_code: NE
+  output:
+    # min(40, 18 x 2)
+    ne_child_care_subsidy_authorized_weekly_hours: 36
+
+- name: Case 4, weekly hours below the daily schedule are the authorized hours.
+  period: 2026-01
+  input:
+    childcare_hours_per_week: 20
+    childcare_hours_per_day: 8
+    childcare_days_per_week: 5
+    state_code: NE
+  output:
+    ne_child_care_subsidy_authorized_weekly_hours: 20

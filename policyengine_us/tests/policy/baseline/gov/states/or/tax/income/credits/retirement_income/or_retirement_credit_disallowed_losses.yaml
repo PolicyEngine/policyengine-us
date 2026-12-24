@@ -1,0 +1,48 @@
+# ORS 316.157(2)(c): income is adjusted gross income under the Internal Revenue
+# Code "as amended and in effect on December 31, 2022" (2023 edition). A reform
+# that takes loss_ald off gov.irs.ald.deductions amends the code later, so the
+# credit still takes the loss off, and still adds back the part above $1,000.
+
+- name: Current law adds back a business loss above 1,000.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    age: 63
+    taxable_private_pension_income: 20_000
+    self_employment_income: -5_000
+  output:
+    # 5,000 - 1,000 = 4,000. AGI 15,000 + 4,000 = 19,000.
+    or_retirement_credit_disallowed_losses: 4_000
+    or_retirement_credit_household_income: 19_000
+
+- name: After a repeal a business loss counts as it does today.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    state_code: OR
+    age: 63
+    taxable_private_pension_income: 20_000
+    self_employment_income: -5_000
+  output:
+    # AGI is the 20,000 pension. 20,000 - 5,000 + 4,000 = 19,000. Without
+    # taking the loss off it would be 24,000.
+    adjusted_gross_income: 20_000
+    or_retirement_credit_disallowed_losses: 4_000
+    or_retirement_credit_household_income: 19_000
+
+- name: After a repeal a capital loss counts as it does today.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    state_code: OR
+    age: 63
+    taxable_private_pension_income: 20_000
+    long_term_capital_gains: -3_000
+  output:
+    # 20,000 - 3,000 + (3,000 - 1,000) = 19,000.
+    adjusted_gross_income: 20_000
+    or_retirement_credit_disallowed_losses: 2_000
+    or_retirement_credit_household_income: 19_000
