@@ -744,3 +744,43 @@
     pa_ui_credit_weeks: [26, 26]
   output:
     pa_ui_weekly_benefit_amount: [131, 588]
+
+# 63% of $32,784.13 is $20,654.0019, and $20,653.99 counts as $20,654: 37% is outside the
+# highest quarter. So it is with $105,698, 63% of $167,774.61 being $105,698.0043. 63% of
+# $131,746.03 is $82,999.9989, less than $83,000. $335,544.50 rounds up to $335,545, more
+# than 63% of $532,610 = $335,544.30.
+- name: The 37 percent test on the top line with cents and with high wages
+  period: 2026
+  input:
+    state_code: [PA, PA, PA, PA]
+    pa_ui_high_quarter_wages: [20_653.99, 105_698, 83_000, 335_544.50]
+    pa_ui_base_period_wages: [32_784.13, 167_774.61, 131_746.03, 532_610]
+    pa_ui_credit_weeks: [26, 26, 26, 26]
+  output:
+    pa_ui_weekly_benefit_amount: [605, 605, 0, 0]
+
+# $17,076.69 and $27,105.86 of 2026 wages grow to about these amounts. They count as
+# $17,609.00 and $27,950.79, and 63% of $27,950.79 is $17,608.9977.
+- name: 2026 wages carried to 2027 just short of 37 percent outside the highest quarter
+  period: 2027
+  input:
+    state_code: PA
+    pa_ui_high_quarter_wages: 17_608.998
+    pa_ui_base_period_wages: 27_950.795
+    pa_ui_credit_weeks: 26
+  output:
+    pa_ui_weekly_benefit_amount: 0
+
+# $15,375 is on the $604 line. $603 needs $15,362 x 100 / 63 = $24,384.13, rounded up, and
+# $602 needs $15,337 x 100 / 63 = $24,344.44: $24,350 reaches the second. $2,475 is on the
+# second $98 line. $97 needs $2,437 x 100 / 63 = $3,868.25, and $96 needs $2,412 x 100 / 63
+# = $3,828.57: $3,850 reaches the second.
+- name: Two rates lower from the line below the maximum and from a repeated line
+  period: 2026
+  input:
+    state_code: [PA, PA]
+    pa_ui_high_quarter_wages: [15_375, 2_475]
+    pa_ui_base_period_wages: [24_350, 3_850]
+    pa_ui_credit_weeks: [26, 26]
+  output:
+    pa_ui_weekly_benefit_amount: [602, 96]

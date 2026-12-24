@@ -397,3 +397,27 @@
     # these in 2027. WBA = floor(0.04 * $10,150.85 = $406.03) = $406; 8 * $406 = $3,248,
     # and $3,247.9949 counts as $3,247.99.
     wy_ui_monetarily_eligible: [false, true, false]
+
+- name: Exactly 1.4 times the high quarter with cents, a cent less, and with high wages
+  period: 2026
+  input:
+    state_code: [WY, WY, WY, WY, WY]
+    wy_ui_high_quarter_wages: [3_607.25, 3_607.25, 119_838.75, 167_773.75, 100_000]
+    wy_ui_base_period_wages: [5_050.15, 5_050.14, 167_774.25, 234_883.25, 139_999.98]
+  output:
+    # 1.4 * $3,607.25 = $5,050.15, 1.4 * $119,838.75 = $167,774.25 and 1.4 * $167,773.75 =
+    # $234,883.25, all exact. 1.4 * $100,000 = $140,000, two cents above the last wages.
+    wy_ui_monetarily_eligible: [true, false, true, true, false]
+
+- name: Repeat claimants must also meet the wage tests
+  period: 2026
+  input:
+    state_code: [WY, WY, WY]
+    wy_ui_high_quarter_wages: [5_000, 2_000, 60_000]
+    wy_ui_base_period_wages: [6_000, 4_000, 100_000]
+    wy_ui_received_benefits_in_prior_benefit_year: [true, true, true]
+    wy_ui_wages_since_prior_benefit_year: [1_600, 640, 5_000]
+  output:
+    # $6,000 < 1.4 * $5,000 = $7,000, though $1,600 = 8 * $200. $4,000 < $4,900, though
+    # $640 = 8 * $80. $5,000 < 8 * $651 = $5,208, though the wage tests are met.
+    wy_ui_monetarily_eligible: [false, false, false]

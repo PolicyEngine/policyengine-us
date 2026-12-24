@@ -29,7 +29,7 @@ class id_ui_max_weeks(Variable):
             high_quarter_wages > 0, base_period_wages / high_quarter_wages, 0
         )
         # Single precision stores 3% just below 0.03. Adding half the gap to the next
-        # stored number gives the highest rate that is stored as this one.
+        # stored number gives the top of the range of rates that are stored as this one.
         stored_rate = person("id_ui_forecasted_unemployment_rate", period)
         rate = stored_rate.astype(np.float64) + np.spacing(stored_rate) / 2
         base_weeks = p.base_weeks.calc(ratio)

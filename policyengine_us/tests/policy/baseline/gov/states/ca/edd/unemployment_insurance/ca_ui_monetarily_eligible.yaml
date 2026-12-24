@@ -132,3 +132,17 @@
     ca_ui_base_period_wages: [1_177.464, 1_345.545]
   output:
     ca_ui_monetarily_eligible: [false, true]
+
+# First: $999.24 and $1,249.05 of 2026 wages, exactly 1.25 times, grow to about these amounts.
+# They count as $1,030.39 and $1,287.98, below 1.25 × $1,030.39 = $1,287.9875. Second:
+# $1,089.29 and $1,361.62 count as $1,123.24 and $1,404.06, above 1.25 × $1,123.24 =
+# $1,404.05. In single precision, 100 times the first total and the second high quarter end
+# in exactly half a cent, which must not go up.
+- name: 2026 wages carried to 2027 just below and just above 1.25 times
+  period: 2027
+  input:
+    state_code: [CA, CA]
+    ca_ui_high_quarter_wages: [1_030.388, 1_123.245]
+    ca_ui_base_period_wages: [1_287.985, 1_404.064]
+  output:
+    ca_ui_monetarily_eligible: [false, true]

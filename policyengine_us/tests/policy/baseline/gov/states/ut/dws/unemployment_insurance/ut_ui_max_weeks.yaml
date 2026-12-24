@@ -79,3 +79,17 @@
     # .27 x 8,907.40 = 2,404.998 -> 2,404; 2,404 / 185 = 12.99 -> 12.
     # .27 x 8,907.41 = 2,405.0007 -> 2,405; 2,405 / 185 = 13.
     ut_ui_max_weeks: [12, 13]
+
+- name: Low wages with cents exactly at 26 weeks and one cent less, and higher wages in fewer quarters
+  period: 2026
+  input:
+    state_code: [UT, UT, UT, UT]
+    ut_ui_high_quarter_wages: [2_444, 2_444, 30_000, 40_000]
+    ut_ui_base_period_wages: [8_570.38, 8_570.37, 80_000, 63_000]
+    ut_ui_quarters_with_wages: [4, 4, 3, 2]
+  output:
+    # WBA = floor(2,444 / 26) - 5 = 89; 26 x 89 = 2,314. .27 x 8,570.38 = 2,314.0026 ->
+    # 2,314, and .27 x 8,570.37 = 2,313.9999 -> 2,313: 26 weeks and 25.99 -> 25.
+    # At the $806 maximum: .27 x 80,000 = 21,600; / 806 = 26.8, capped at 26.
+    # .27 x 63,000 = 17,010; / 806 = 21.1 -> 21.
+    ut_ui_max_weeks: [26, 25, 26, 21]

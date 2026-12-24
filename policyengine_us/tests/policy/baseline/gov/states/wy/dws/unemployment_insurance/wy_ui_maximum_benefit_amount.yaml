@@ -68,3 +68,14 @@
     # stored just above that and read as $12,926.67: 30% is $3,878.001, just above
     # 14*$277=$3,878, so MBA=15*$277=$4,155. 30%*$12,926.66=$3,877.998, so MBA=$3,878.
     wy_ui_maximum_benefit_amount: [2_016, 2_160, 1_495, 4_155, 3_878]
+
+- name: Thirty percent of wages between 25 and 26 weeks, and at the maximum weekly amount
+  period: 2026
+  input:
+    state_code: [WY, WY]
+    wy_ui_high_quarter_wages: [5_000, 20_000]
+    wy_ui_base_period_wages: [17_000, 30_000]
+  output:
+    # WBA=$200; 30%*$17,000=$5,100=25.5*$200, so MBA=26*$200=$5,200.
+    # WBA=$651; 30%*$30,000=$9,000=13.8*$651, so MBA=14*$651=$9,114.
+    wy_ui_maximum_benefit_amount: [5_200, 9_114]

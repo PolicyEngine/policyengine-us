@@ -206,7 +206,7 @@
 # $6,899.04, $3,446.47 and $10,348.56 of 2026 wages grow to about these amounts. They count
 # as $7,114.09, $3,553.90 and $10,671.14: 1.5 × $7,114.09 = $10,671.135, and ($7,114.09 +
 # $3,553.90) / 42 = $253.9998, so $253. In single precision, 100 times the high quarter is
-# half a cent more and rounds to $7,114.10, which would give $254.
+# half a cent more and rounds to $7,114.10, which would give $254 in the division.
 - name: 2026 wages carried to 2027 just below a whole-dollar benefit
   period: 2027
   input:
@@ -217,3 +217,17 @@
     ga_ui_quarters_with_wages: 4
   output:
     ga_ui_weekly_benefit_amount: 253
+
+# $1,480.08, $666.03 and $2,220.12 of 2026 wages, exactly 1.5 times, grow to about these
+# amounts. They count as $1,526.22, $686.79 and $2,289.32, below 1.5 × $1,526.22 =
+# $2,289.33. The alternate amount, floor($1,526.22 / 21) = $72, needs 40 × $72 = $2,880.
+- name: 2026 wages exactly at 1.5 times read as a cent below it in 2027
+  period: 2027
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 1_526.2166
+    ga_ui_second_high_quarter_wages: 686.7913
+    ga_ui_base_period_wages: 2_289.325
+    ga_ui_quarters_with_wages: 3
+  output:
+    ga_ui_weekly_benefit_amount: 0

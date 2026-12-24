@@ -152,3 +152,15 @@
     ky_ui_last_two_quarters_wages: [3_944.1387, 3_853.035, 20_000]
   output:
     ky_ui_monetarily_eligible: [false, false, true]
+- name: Exactly $1,500 outside a low high quarter with cents, and half a cent below 1.5 times
+  # $4,098.40 - $2,598.40 = $1,500. The weekly amount is $48.87, rounded to $49, and 8 x $49
+  # = $392. 1.5 x $43,739.97 = $65,609.955, more than $65,609.95. Eight times the $720
+  # maximum is $5,760.
+  period: 2026
+  input:
+    state_code: [KY, KY]
+    ky_ui_high_quarter_wages: [2_598.40, 43_739.97]
+    ky_ui_base_period_wages: [4_098.40, 65_609.95]
+    ky_ui_last_two_quarters_wages: [392, 5_760]
+  output:
+    ky_ui_monetarily_eligible: [true, false]

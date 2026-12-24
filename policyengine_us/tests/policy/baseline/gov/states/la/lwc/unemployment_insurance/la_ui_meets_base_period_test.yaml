@@ -19,7 +19,7 @@
     la_ui_high_quarter_wages: [600.25, 600.25]
     la_ui_base_period_wages: [1_200, 1_199.99]
   output:
-    # 1.5 x $600.25 = $900.38, so only the $1,200 minimum decides. Single precision got
+    # 1.5 x $600.25 = $900.375, so only the $1,200 minimum decides. Single precision got
     # both right too. The case pins the minimum, which no other case in this file does
     # with whole cents.
     la_ui_meets_base_period_test: [true, false]
@@ -69,4 +69,16 @@
   output:
     # 1.5 x $800.58 = $1,200.87. In whole-cent dollars, even in double precision, the
     # product comes out a hair above the wages.
+    la_ui_meets_base_period_test: true
+
+- name: 2026 wages carried to 2027 that just reach 1.5 times the high quarter
+  period: 2027
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 6_319.3496
+    la_ui_base_period_wages: 9_479.025
+  output:
+    # $6,128.32 and $9,192.48 of 2026 wages grow to about these amounts. They count as
+    # $6,319.35 and $9,479.03, and 1.5 x $6,319.35 = $9,479.025. Rounding to a tenth of a
+    # cent first would read the base wages as $9,479.02.
     la_ui_meets_base_period_test: true

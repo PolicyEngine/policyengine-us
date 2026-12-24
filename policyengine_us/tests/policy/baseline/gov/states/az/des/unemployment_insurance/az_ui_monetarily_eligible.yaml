@@ -241,3 +241,16 @@
     az_ui_quarters_with_wages: 2
   output:
     az_ui_monetarily_eligible: false
+
+# $5,933.10 and $8,899.65 of 2026 wages, exactly 1.5 times, grow to about these amounts.
+# They count as $6,118.04 and $9,177.07, and 1.5 × $6,118.04 = $9,177.06. In single
+# precision, 100 times the high quarter ends in exactly half a cent, which must not go up.
+- name: 2026 wages exactly at 1.5 times read as a cent above it in 2027
+  period: 2027
+  input:
+    state_code: AZ
+    az_ui_high_quarter_wages: 6_118.045
+    az_ui_base_period_wages: 9_177.067
+    az_ui_quarters_with_wages: 2
+  output:
+    az_ui_monetarily_eligible: true

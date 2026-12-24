@@ -112,7 +112,8 @@
 
 # 1.5 * $2,971.82 = $4,457.73 and 1.5 * $65,537.34 = $98,306.01, both exact. In whole-cent
 # dollars, even in double precision, the first product comes out a hair above the wages.
-# In single precision, 100 times $65,537.34 rounds to a cent more.
+# In single precision, 100 times $65,537.34 ends in exactly half a cent, which must not
+# go up.
 - name: Base period wages with cents exactly at 1.5 times a low and a high quarter's wages
   period: 2026
   input:
@@ -121,3 +122,15 @@
     sc_ui_base_period_wages: [4_457.73, 98_306.01]
   output:
     sc_ui_monetarily_eligible: [true, true]
+
+# $5,059.23 and $7,588.84 of 2026 wages grow to about these amounts. They count as $5,216.93
+# and $7,825.40, and 1.5 * $5,216.93 = $7,825.395. Rounding to a tenth of a cent first would
+# read the high quarter as $5,216.94.
+- name: 2026 wages carried to 2027 that just reach 1.5 times high quarter wages
+  period: 2027
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 5_216.9346
+    sc_ui_base_period_wages: 7_825.3965
+  output:
+    sc_ui_monetarily_eligible: true
