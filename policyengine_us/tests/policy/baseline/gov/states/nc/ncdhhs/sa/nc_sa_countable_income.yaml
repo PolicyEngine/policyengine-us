@@ -357,3 +357,34 @@
   output:
     # 900 + (535 - min(payment, 50)) / 2.
     nc_sa_countable_income: [1142.505, 1142.50, 1142.50]
+
+- name: The claim month's age controls across a midyear 65th birthday.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *high_charge
+    age: {2026: 64}
+    monthly_age: 65
+    social_security_disability: {2026: 0}
+    social_security_retirement: {2026: 11040}
+  output:
+    # SA-3210 p. 186: no continuation. 900 + (600 - 65) / 2 = 1167.50.
+    nc_sa_countable_income: 1167.50
+    # Round 1467 - 1167.50 = 299.50 up.
+    nc_sa: 300
+
+- name: Prior disability benefits allow continuation without current disability.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *high_charge
+    age: {2026: 66}
+    meets_ssi_disability_criteria: {2026: false}
+    is_blind: {2026: false}
+    social_security_disability: {2026: 0}
+    social_security_retirement: {2026: 11040}
+    nc_sa_irwe_age_65_continuation: true
+  output:
+    # 900 + (600 - 65 - 50) / 2 = 1142.50. Round 324.50 up.
+    nc_sa_countable_income: 1142.50
+    nc_sa: 325

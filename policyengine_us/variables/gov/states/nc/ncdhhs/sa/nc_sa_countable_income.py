@@ -21,12 +21,12 @@ class nc_sa_countable_income(Variable):
     def formula_2026_06_01(person, period, parameters):
         # SA-3210 IV.B.4 allows qualifying impairment-related costs required for work.
         aged_threshold = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
-        under_age_limit = person("age", period.this_year) < aged_threshold
+        under_age_limit = person("monthly_age", period) < aged_threshold
         disabled = person("meets_ssi_disability_criteria", period.this_year) | person(
             "is_blind", period.this_year
         )
         age_65_continuation = person("nc_sa_irwe_age_65_continuation", period)
-        age_disability_eligible = (disabled & under_age_limit) | age_65_continuation
+        age_disability_eligible = where(under_age_limit, disabled, age_65_continuation)
         working = person("medicaid_ltss_irwe_working_when_paid", period)
         monthly_expenses = max_(
             min_(
@@ -67,7 +67,7 @@ class nc_sa_countable_income(Variable):
 def _countable_income(person, period, parameters, irwe):
     # SA is always a one-person budget: no spousal or parental deeming.
     # SA-3210 IV sets the same flat and one-half exclusions as SSI.
-    # SA-3210 V.C uses the current SSA budget for SSI recipients.
+    # SA-3210 V.C requires callers to supply SSA-budgeted wages for SSI recipients.
     federal = person("ssi", period)
     receives_ssi = (federal > 0) | person("receives_ssi", period)
     # The flat exclusions and IRWE reduce earnings before the one-half exclusion.
