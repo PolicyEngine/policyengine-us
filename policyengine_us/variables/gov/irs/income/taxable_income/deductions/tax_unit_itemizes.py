@@ -63,25 +63,27 @@ class tax_unit_itemizes(Variable):
                 + agi_reduction
             )
             if choice_is_replaced:
-                # A filer with nothing that only an itemizer deducts has
-                # nothing to elect. A list can keep an expired deduction worth
-                # zero, such as car loan interest from 2029.
-                may_itemize = (
-                    sum(
-                        itemizing.calculate(deduction, period, map_to="tax_unit")
-                        for deduction in itemizer_only
-                    )
-                    > 0
-                )
-                # Itemizing must deduct more by over a cent. Equal totals stored
-                # in 32 bits can differ by a few steps, as for the taxes below.
+                # Equal totals stored in 32 bits can differ by a few steps, as
+                # for the taxes below, so a difference has to be over a cent
+                # and over four steps to count.
                 larger_deduction = max_(
                     np.abs(itemized_deductions), np.abs(standard_deduction)
                 )
                 steps = 4 * np.spacing(larger_deduction.astype(np.float32))
-                standard_deduction = standard_deduction.astype(np.float64) + max_(
-                    0.01, steps
+                tolerance = max_(0.01, steps)
+                # A filer with nothing that only an itemizer deducts has
+                # nothing to elect. A list can keep an expired deduction worth
+                # zero, such as car loan interest from 2029. Take what both
+                # lists share off the total, rather than adding up the rest, so
+                # that a total entered directly counts.
+                shared_deductions = sum(
+                    itemizing.calculate(deduction, period, map_to="tax_unit")
+                    for deduction in p.deductions.deductions_if_itemizing
+                    if deduction not in itemizer_only
                 )
+                may_itemize = itemized_deductions - shared_deductions > tolerance
+                # Itemizing also has to deduct more by over the tolerance.
+                standard_deduction = standard_deduction.astype(np.float64) + tolerance
         elif limitation.applies and limitation.obbb.applies:
             standard_deduction = add(
                 tax_unit,

@@ -738,3 +738,71 @@
     tax_unit_itemizes: false
     income_tax: 0
     state_income_tax: 1_020.20  # (45_000 - 17_100) * 3.8% - 40
+
+- name: Mortgage interest that a reform lets only itemizers deduct is worth itemizing for
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &only_mortgage_interest_to_itemize
+    gov.irs.deductions.deductions_if_itemizing:
+      - deductible_mortgage_interest
+    gov.irs.deductions.deductions_if_not_itemizing:
+      - standard_deduction
+    age: 45
+    employment_income: 60_000
+    deductible_mortgage_interest: 30_000
+    state_code: TX
+  output:
+    tax_unit_itemizes: true
+    taxable_income: 30_000  # 60_000 - 30_000
+    income_tax: 3_352  # 12_400 * 10% + 17_600 * 12%
+
+- name: The same deduction entered as the itemizing total is worth itemizing for
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *only_mortgage_interest_to_itemize
+    deductible_mortgage_interest: 0
+    taxable_income_deductions_if_itemizing: 30_000
+  output:
+    tax_unit_itemizes: true
+    taxable_income: 30_000
+    income_tax: 3_352
+
+- name: Mortgage interest that a reform lets only itemizers deduct is worth itemizing for, with five deductions on both lists
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &mortgage_interest_and_five_shared
+    gov.irs.deductions.deductions_if_itemizing:
+      - qualified_business_income_deduction
+      - tip_income_deduction
+      - overtime_income_deduction
+      - additional_senior_deduction
+      - auto_loan_interest_deduction
+      - deductible_mortgage_interest
+    gov.irs.deductions.deductions_if_not_itemizing:
+      - qualified_business_income_deduction
+      - tip_income_deduction
+      - overtime_income_deduction
+      - additional_senior_deduction
+      - auto_loan_interest_deduction
+      - standard_deduction
+    age: 45
+    employment_income: 60_000
+    deductible_mortgage_interest: 30_000
+    state_code: TX
+  output:
+    tax_unit_itemizes: true
+    taxable_income: 30_000  # 60_000 - 30_000
+    income_tax: 3_352  # 12_400 * 10% + 17_600 * 12%
+
+- name: The same deduction entered as the itemizing total is worth itemizing for, with five deductions on both lists
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *mortgage_interest_and_five_shared
+    deductible_mortgage_interest: 0
+    taxable_income_deductions_if_itemizing: 30_000
+  output:
+    tax_unit_itemizes: true
+    taxable_income: 30_000
+    income_tax: 3_352
