@@ -5,7 +5,8 @@
 # The payment is a flat grant, never gap-filled:
 # 1. If not eligible: $0
 # 2. If gross income < $1,026: benefit = full maximum grant for family size
-# 3. If gross income >= $1,026: benefit = maximum grant * 0.5
+# 3. If gross income >= $1,026: benefit = half the maximum grant, rounded to the
+#    nearest dollar with halves up
 
 - name: Case 1, ineligible receives zero.
   period: 2024-01
@@ -222,3 +223,169 @@
   output:
     # Exclude $50 + $600 for the SSI parent. Gross income of $450 is below $1,026.
     ar_tea: 204
+
+# $1,026 x 0.80 x 0.40 = $328.32. See the TEA manual, pp. 89 and 91-92.
+# Cash assets meet the $3,000 limit, and $247 x 0.50 = $123.50, rounded to $124.
+- name: Four-person recipient grant rounds up at the gross income trigger
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 12_312
+      child1:
+        age: 10
+      child2:
+        age: 8
+      child3:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2, child3]
+        spm_unit_cash_assets: 3_000
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        state_code: AR
+  output:
+    ar_tea_countable_income: 328.32
+    ar_tea_resources_eligible: true
+    ar_tea_eligible: true
+    ar_tea_maximum_benefit: 247
+    ar_tea: 124
+
+# $373 x 0.50 = $186.50, rounded to $187. See the TEA manual, pp. 91-92.
+- name: Reduced grant rounds a half dollar above an even dollar up
+  period: 2026-01
+  input:
+    state_code: AR
+    tanf_gross_earned_income: 1_026
+    ar_tea_eligible: true
+    ar_tea_maximum_benefit: 373
+  output:
+    ar_tea: 187
+
+# $1,025.99 is below the $1,026 trigger, so the family gets the full $415.
+- name: Below the current trigger an eight-person unit gets its full grant
+  period: 2026-01
+  input:
+    state_code: AR
+    ar_tea_eligible: true
+    spm_unit_size: 8
+    tanf_gross_earned_income: 1_025.99
+  output:
+    ar_tea_maximum_benefit: 415
+    ar_tea: 415
+
+# $446 meets the old trigger. Half of $415 is $207.50, rounded up to $208.
+- name: December 2022 already rounds at the 446 dollar trigger
+  period: 2022-12
+  input:
+    state_code: {"2022": AR}
+    spm_unit_size: {"2022": 8}
+    ar_tea_eligible: true
+    tanf_gross_earned_income: 446
+  output:
+    ar_tea_maximum_benefit: 415
+    ar_tea: 208
+
+# $1,026 meets the new trigger. Half of $415 is $207.50, rounded up to $208.
+- name: January 2023 rounds at the new trigger
+  period: 2023-01
+  input:
+    state_code: AR
+    ar_tea_eligible: true
+    spm_unit_size: 8
+    tanf_gross_earned_income: 1_026
+  output:
+    ar_tea_maximum_benefit: 415
+    ar_tea: 208
+
+# Rounding is dated December 6, 2011, so January 2012 is the first rounded month.
+# Half of $415 is $207.50.
+- name: December 2011 does not round yet
+  period: 2011-12
+  input:
+    state_code: {2011: AR}
+    ar_tea_eligible: true
+    ar_tea_maximum_benefit: 415
+    tanf_gross_earned_income: 446
+  output:
+    ar_tea: 207.50
+
+- name: January 2012 rounds at the 446 dollar trigger
+  period: 2012-01
+  input:
+    state_code: AR
+    ar_tea_eligible: true
+    ar_tea_maximum_benefit: 415
+    tanf_gross_earned_income: 446
+  output:
+    ar_tea: 208
+
+- name: January 2023 pays the full grant at the former trigger
+  period: 2023-01
+  input:
+    state_code: AR
+    ar_tea_eligible: true
+    spm_unit_size: 8
+    tanf_gross_earned_income: 446
+  output:
+    ar_tea: 415
+
+# Five people minus one SSI recipient is four: $247. Half is $123.50, so $124.
+- name: Round the reduced four-person grant after SSI exclusion at the trigger
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 1026}
+      spouse: {age: 34, receives_ssi: true}
+      one: {age: 10}
+      two: {age: 8}
+      three: {age: 6}
+    spm_units:
+      unit:
+        members: [parent, spouse, one, two, three]
+        spm_unit_cash_assets: 0
+        is_tanf_enrolled: true
+    households:
+      home: {members: [parent, spouse, one, two, three], state_code: AR}
+  output:
+    ar_tea_eligible: true
+    ar_tea_maximum_benefit: 247
+    ar_tea: 124
+
+# 20 CAR § 502-520(a)(1). Countable income is $900 x 80% x 40% + $126 = $414.
+# Gross income for the trigger is $900, below $1,026, so the grant is $162.
+- name: Assigned child support counts for eligibility but not for the trigger
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 900}
+      child: {age: 10, child_support_received: {2024: 1512}}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0, is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea_countable_income: 414
+    ar_tea: 162
+
+# The child's support is already left out, so the parent's $1,026 stays whole.
+# One parent gets half of $162 with a second child: $81.
+- name: The support of a child on SSI does not lower the parent's gross income
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 1026}
+      recipient: {age: 10, receives_ssi: true, child_support_received: {2024: 1512}}
+      child: {age: 8}
+    spm_units:
+      unit: {members: [parent, recipient, child], spm_unit_cash_assets: 0, is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, recipient, child], state_code: AR}
+  output:
+    ar_tea_countable_income: 328.32
+    ar_tea: 81

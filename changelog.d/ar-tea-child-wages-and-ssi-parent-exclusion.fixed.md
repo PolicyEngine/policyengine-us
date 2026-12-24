@@ -1,1 +1,1 @@
-Corrected how Arkansas TEA counts child and minor-parent earnings, determines SSI assistance-unit membership, and disregards income for SSI recipients and protected Medicaid recipients.
+Corrected Arkansas TEA: qualifying children must be under 18, the grant and the income and resource tests follow the assistance unit instead of the whole SPM unit, children's earnings and SSI recipients' income are left out, second vehicles count as resources, and halved grants round to the nearest dollar.

@@ -209,3 +209,72 @@
   output:
     # Disregard the entire $300, leaving $0 x 80% = $0.
     ar_tea_countable_earned_income: 0
+
+# Manual § 2341 is dated December 6, 2011, so January 2012 is the first month.
+# December: $700 x 80% = $560. January: $0.
+- name: Child earnings are disregarded from January 2012.
+  period: 2011-12
+  input:
+    people:
+      parent: {age: {2011: 35, 2012: 35}}
+      child:
+        age: {2011: 16, 2012: 16}
+        tanf_gross_earned_income: {2011-12: 700, 2012-01: 700}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: {2011-12: false, 2012-01: false}
+    households:
+      home: {members: [parent, child], state_code: {2011: AR, 2012: AR}}
+  output:
+    ar_tea_countable_earned_income: {2011-12: 560, 2012-01: 0}
+
+# Manual p. 22: a legally married minor parent keeps earnings wherever the spouse
+# lives. A separate return shows the marriage. $300 x 80% = $240.
+- name: A married minor parent living apart keeps her earnings.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 17, own_children_in_household: 1, tanf_gross_earned_income: 300}
+      child: {age: 1}
+    tax_units:
+      return: {members: [parent, child], filing_status: SEPARATE}
+    marital_units:
+      parent_unit: {members: [parent]}
+      child_unit: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea_countable_earned_income: 240
+
+- name: A grandparent's separate return does not make a minor parent married.
+  period: 2024-01
+  input:
+    people:
+      grandmother: {age: 42}
+      parent: {age: 17, own_children_in_household: 1, tanf_gross_earned_income: 300}
+      child: {age: 1}
+    tax_units:
+      return: {members: [grandmother, parent, child], filing_status: SEPARATE}
+    spm_units:
+      unit: {members: [grandmother, parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [grandmother, parent, child], state_code: AR}
+  output:
+    ar_tea_countable_earned_income: 0
+
+# The child's loss is disregarded too. $700 x 80% = $560.
+- name: A disregarded child's loss does not offset the parent's wages.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 700}
+      child: {age: 16, tanf_gross_earned_income: -100}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea_countable_earned_income: 560

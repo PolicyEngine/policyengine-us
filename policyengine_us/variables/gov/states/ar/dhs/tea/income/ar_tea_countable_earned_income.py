@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ar.dhs.tea.income._ar_tea_income import (
-    countable_gross_earned_income,
-)
 
 
 class ar_tea_countable_earned_income(Variable):
@@ -17,9 +14,8 @@ class ar_tea_countable_earned_income(Variable):
     defined_for = StateCode.AR
 
     def formula(spm_unit, period, parameters):
-        tea = parameters(period).gov.states.ar.dhs.tea
-        p = tea.income.work_deduction
-        gross_earned = countable_gross_earned_income(spm_unit, period, tea)
+        p = parameters(period).gov.states.ar.dhs.tea.income.work_deduction
+        gross_earned = add(spm_unit, period, ["ar_tea_gross_earned_income"])
 
         # Step 1: Apply 20% work expense deduction (applies to all)
         after_work_expense = gross_earned * (1 - p.expense_rate)

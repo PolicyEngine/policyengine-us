@@ -205,3 +205,232 @@
   output:
     # Four members minus one SSI recipient gives the three-person maximum of $204.
     ar_tea_maximum_benefit: 204
+
+- name: An 18-year-old sibling is excluded from grant size
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 38}
+      child: {age: 17}
+      sibling: {age: 18, is_in_secondary_school: true}
+    households:
+      h: {members: [parent, child, sibling], state_code: AR}
+    spm_units:
+      u: {members: [parent, child, sibling]}
+  output:
+    # 3 SPM members - 1 aged-out sibling = 2 TEA members. $0 gross yields $162.
+    ar_tea_eligible: true
+    ar_tea_maximum_benefit: 162
+    ar_tea: 162
+
+- name: A parent receiving SSI is excluded from the grant
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 38, ssi: 500}
+      child: {age: 17}
+    households:
+      h: {members: [parent, child], state_code: AR}
+    spm_units:
+      u: {members: [parent, child]}
+  output:
+    # $500 of SSI in January excludes the parent.
+    # 2 SPM members - 1 SSI recipient = 1 TEA member, with a full $81 grant.
+    ar_tea_eligible: true
+    ar_tea_maximum_benefit: 81
+    ar_tea: 81
+
+- name: An aged-out sibling files in a separate tax unit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42, person_id: 101}
+      child: {age: 15, parent_1_id: 101}
+      sibling: {age: 21, parent_1_id: 101}
+    households:
+      h: {members: [parent, child, sibling], state_code: AR}
+    spm_units:
+      u: {members: [parent, child, sibling]}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [sibling]}
+  output:
+    # 21 >= 18. Subtract the aged-out member from 3, so the grant is $162.
+    ar_tea_eligible: true
+    ar_tea_maximum_benefit: 162
+    ar_tea: 162
+
+- name: A minor parent is included with their own qualifying child
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, person_id: 101}
+      child: {age: 0, parent_1_id: 101}
+    households:
+      h: {members: [parent, child], state_code: AR}
+    spm_units:
+      u: {members: [parent, child]}
+  output:
+    # 1 minor parent + 1 qualifying child = 2 TEA members and a $162 grant.
+    ar_tea_eligible: true
+    ar_tea_maximum_benefit: 162
+    ar_tea: 162
+
+# 20 CAR § 502-909(a) and manual § 4133: the family is paid for the month of the
+# change. Three members get $204 through February, and two get $162 in March.
+- name: A family on TEA keeps the older child in the birthday-month grant
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42, person_id: 101}
+      younger: {age: 15, parent_1_id: 101}
+      older:
+        age: 17
+        parent_1_id: 101
+        monthly_age: {2026-01: 17, 2026-02: 18, 2026-03: 18}
+    households:
+      h: {members: [parent, younger, older], state_code: AR}
+    spm_units:
+      u:
+        members: [parent, younger, older]
+        receives_tanf: {2026-01: true, 2026-02: true, 2026-03: true}
+  output:
+    ar_tea: {2026-01: 204, 2026-02: 204, 2026-03: 162}
+
+- name: An unrelated adult boarder is outside the grant
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42, person_id: 101}
+      child: {age: 15, parent_1_id: 101}
+      other: {age: 35, is_related_to_head_or_spouse: false}
+    households: &three_person_household
+      h: {members: [parent, child, other], state_code: AR}
+    spm_units: &three_person_spm
+      u: {members: [parent, child, other]}
+    tax_units: &two_tax_units
+      family: {members: [parent, child]}
+      separate: {members: [other]}
+  output:
+    ar_tea_unit_member: [true, true, false]
+    ar_tea_maximum_benefit: 162
+    ar_tea: 162
+
+- name: A separately filing aged-out sibling is excluded without a parent ID
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42, person_id: 101}
+      child: {age: 15, parent_1_id: 101}
+      other: {age: 21}
+    households: *three_person_household
+    spm_units: *three_person_spm
+    tax_units: *two_tax_units
+  output:
+    ar_tea_maximum_benefit: 162
+    ar_tea: 162
+
+- name: A parent with reported SSI receipt leaves a child-only grant
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42, person_id: 101, receives_ssi: true, ssi: 0}
+      child: {age: 15, parent_1_id: 101}
+    households:
+      h: {members: [parent, child], state_code: AR}
+    spm_units:
+      u: {members: [parent, child]}
+  output:
+    ar_tea_maximum_benefit: 81
+    ar_tea: 81
+
+- name: SSI computed through the take-up formula excludes a parent
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 35}
+      spouse: {age: 34, uncapped_ssi: 300, takes_up_ssi_if_eligible: true}
+      child: {age: 10}
+    spm_units:
+      unit: {members: [parent, spouse, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, spouse, child], state_code: AR}
+  output:
+    ssi: [0, 300, 0]
+    ar_tea_maximum_benefit: 162
+    ar_tea: 162
+
+- name: Zero included members gives a zero maximum
+  period: 2026-01
+  input: {state_code: AR, age: 17}
+  output:
+    ar_tea_eligible: false
+    ar_tea_maximum_benefit: 0
+    ar_tea: 0
+
+# 20 CAR § 502-402(d)-(e). The undocumented parent is not an applicant.
+# One child gets $81.
+- name: An undocumented parent is outside the grant of a citizen child
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 35, immigration_status: UNDOCUMENTED}
+      child: {age: 10}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea_unit_member: [false, true]
+    ar_tea_maximum_benefit: 81
+    ar_tea: 81
+
+# 20 CAR § 502-402: one caretaker relative can join. Both parent ids name people
+# who live elsewhere, so two grandparents are relatives. One + one child = $162.
+- name: Only one of two grandparents joins a grandchild's grant
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 60, person_id: 101}
+      grandfather: {age: 58, person_id: 102}
+      child: {age: 8, person_id: 103, parent_1_id: 901, parent_2_id: 902}
+    spm_units:
+      unit: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, false, true]
+    ar_tea_maximum_benefit: 162
+    ar_tea: 162
+
+- name: The second grandparent joins when the first receives SSI
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 60, person_id: 101, receives_ssi: true}
+      grandfather: {age: 58, person_id: 102}
+      child: {age: 8, person_id: 103, parent_1_id: 901, parent_2_id: 902}
+    spm_units:
+      unit: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: AR}
+  output:
+    ar_tea_unit_member: [false, true, true]
+    ar_tea_maximum_benefit: 162
+    ar_tea: 162
+
+# Manual § 4134 adds a new spouse who gets no SSI. Three members get $204.
+- name: A stepparent joins the grant of a child linked to one parent
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42, person_id: 101}
+      stepparent: {age: 40, person_id: 102}
+      child: {age: 15, person_id: 103, parent_1_id: 101}
+    spm_units:
+      unit: {members: [parent, stepparent, child]}
+    households:
+      home: {members: [parent, stepparent, child], state_code: AR}
+  output:
+    ar_tea_maximum_benefit: 204
+    ar_tea: 204

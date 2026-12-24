@@ -1,8 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ar.dhs.tea.income._ar_tea_income import (
-    countable_gross_earned_income,
-    countable_unearned_income,
-)
 
 
 class ar_tea(Variable):
@@ -11,9 +7,7 @@ class ar_tea(Variable):
     label = "Arkansas Transitional Employment Assistance"
     unit = USD
     definition_period = MONTH
-    reference = (
-        "https://codeofarrules.arkansas.gov/Rules/Rule?chapterID=186&levelType=section&partID=792&sectionID=52682&subChapterID=230&subPartID=7993&titleID=20",
-    )
+    reference = "https://codeofarrules.arkansas.gov/Rules/Rule?chapterID=186&levelType=section&partID=792&sectionID=52682&subChapterID=230&subPartID=7993&titleID=20"
     defined_for = "ar_tea_eligible"
 
     def formula(spm_unit, period, parameters):
@@ -30,16 +24,33 @@ class ar_tea(Variable):
 
         maximum_benefit = spm_unit("ar_tea_maximum_benefit", period)
 
-        # Countable monthly gross income before work deductions.
-        gross_earned = countable_gross_earned_income(spm_unit, period, p)
-        unearned = countable_unearned_income(spm_unit, period, p)
-        gross_income = gross_earned + unearned
+        # Countable monthly gross income before work deductions, excluding
+        # assigned child support. A TEA family assigns its support to the state.
+        person = spm_unit.members
+        unearned = person("ar_tea_unearned_income", period)
+        excluded = add(
+            person, period, p.payment_standard.trigger.excluded_income_sources
+        )
+        # Where the income is already disregarded, there is no support to exclude.
+        is_counted = unearned == person("tanf_gross_unearned_income", period)
+        counted_unearned = unearned - where(is_counted, excluded, 0)
+        gross_income = np.round(
+            add(spm_unit, period, ["ar_tea_gross_earned_income"]).astype(float)
+            + spm_unit.sum(counted_unearned),
+            2,
+        )
 
         # When gross income >= trigger: payment reduced by 50% of the maximum.
         # When gross income < trigger: payment is the full maximum grant.
         above_trigger = gross_income >= p.payment_standard.trigger.amount
         reduced_payment = maximum_benefit * (
             1 - p.payment_standard.trigger.reduction_rate
+        )
+        # Round to the nearest dollar, with half dollars up.
+        reduced_payment = where(
+            p.payment_standard.trigger.round_to_dollar,
+            np.floor(reduced_payment + 0.5),
+            reduced_payment,
         )
         return where(
             above_trigger,

@@ -1,0 +1,42 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
+    caretaker_relative,
+    parent_or_stepparent,
+    receives_ssi,
+)
+
+
+class ar_tea_unit_member(Variable):
+    value_type = bool
+    entity = Person
+    label = "Member of the Arkansas TEA assistance unit"
+    documentation = (
+        "Qualifying children, their parents and stepparents, and one caretaker "
+        "relative of children whose parents live elsewhere. The caretaker is "
+        "assumed to choose to join. SSI recipients and people without a "
+        "qualifying immigration status stay out."
+    )
+    definition_period = MONTH
+    defined_for = StateCode.AR
+    reference = (
+        # 20 CAR § 502-402, PDF pages 58-61.
+        "https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F20CARpt502.pdf#page=58",
+        # Manual § 2201.
+        "https://humanservices.arkansas.gov/wp-content/uploads/TEA_MANUAL-10.1.24.pdf#page=40",
+    )
+
+    def formula(person, period, parameters):
+        p = parameters(period).gov.states.ar.dhs.tea
+        age_limit = p.eligibility.child_age_limit
+        ssi = p.payment_standard.excludes_ssi_recipients & receives_ssi(person, period)
+        can_join = ~ssi & person("is_citizen_or_legal_immigrant", period.this_year)
+        child = person("ar_tea_qualifying_child", period)
+        adult_member = can_join & (
+            parent_or_stepparent(person, period, age_limit)
+            | caretaker_relative(person, period, age_limit, can_join)
+        )
+        # Without a qualifying child nobody is eligible, so this only sets the
+        # amounts shown for a household that fails.
+        no_child = ~person.spm_unit.any(child)
+        other_adult = no_child & ~ssi & (person("monthly_age", period) >= age_limit)
+        return child | adult_member | other_adult
