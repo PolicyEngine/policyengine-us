@@ -440,6 +440,7 @@ ND:
   2023-10-01: 735
   2024-10-01: 765
   2025-10-01: 772
+  2026-04-01: 775
   2026-10-01: 802
 NE:
   2010-01-01: 0
@@ -882,6 +883,8 @@ metadata:
     href: https://bfa.wv.gov/media/40020/download?inline#page=403
   - title: Wyoming DFS SNAP and POWER Policy Manual, Table I (October 1, 2026 to September 30, 2027)
     href: https://dfs.wyo.gov/about/policy-manuals/snap-and-power-policy-manual/table-i-snap-income-limits
+  - title: North Dakota SNAP release effective April 1, 2026 (standard utility allowance $775)
+    href: https://www.nd.gov/dhs/policymanuals/SNAP/Content/Policy%20Update%20Documentation/2026/SNAP%20Release%2026.3%20Effective%204.1.2026.pdf#page=1
   breakdown:
   - snap_utility_region
   label: SNAP standard utility allowance

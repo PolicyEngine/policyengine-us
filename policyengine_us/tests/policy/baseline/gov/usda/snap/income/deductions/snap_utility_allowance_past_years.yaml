@@ -1,0 +1,17 @@
+# Past allowances corrected to the amounts that each state published. Every
+# household's allowance type is given, so these cases test amounts only.
+
+- name: North Dakota raised its heating allowance to $775 in April 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: SUA
+    snap_utility_region_str: ND
+  output:
+    # SNAP release effective April 1, 2026, page 1. The next release (26.7,
+    # page 4) changes $775 to $802.
+    snap_utility_allowance:
+      2026-03: 772
+      2026-04: 775
+      2026-09: 775
+      2026-10: 802
