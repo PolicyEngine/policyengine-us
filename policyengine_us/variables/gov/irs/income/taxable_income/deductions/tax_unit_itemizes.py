@@ -17,18 +17,22 @@ class tax_unit_itemizes(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.irs
-        itemized = {
-            "itemized_taxable_income_deductions",
-            "total_itemized_taxable_income_deductions",
-            *p.deductions.itemized_deductions,
+        # 26 U.S.C. 63(b) allows these whether or not the filer itemizes. A
+        # reform's itemizing list can keep one that the other list has dropped,
+        # such as the senior deduction from 2029.
+        open_to_all = {
+            "qualified_business_income_deduction",
+            "tip_income_deduction",
+            "overtime_income_deduction",
+            "additional_senior_deduction",
+            "auto_loan_interest_deduction",
+            *p.deductions.deductions_if_not_itemizing,
         }
-        if itemized.isdisjoint(p.deductions.deductions_if_itemizing):
+        if open_to_all.issuperset(p.deductions.deductions_if_itemizing):
             # A reform has removed itemized deductions, so there is nothing to
             # elect, and 26 U.S.C. 63(b) gives everyone the standard deduction.
             # A reform that keeps one itemized deduction, such as
-            # charitable_deduction, still leaves a choice. The senior and car
-            # loan interest deductions are not itemized, so a list that keeps
-            # them after they expire leaves none.
+            # charitable_deduction, still leaves a choice.
             return np.zeros(tax_unit.count, dtype=bool)
         limitation = p.deductions.itemized.limitation
         if "charitable_contributions_ald" in p.ald.deductions:
