@@ -25,9 +25,12 @@ class census_money_income(Variable):
         "proportion to their own amounts when any is positive. Otherwise the "
         "payment goes to the reported common recipient if supplied. An "
         "unassigned payment within one family is split equally. When the "
-        "group spans families, TANF first goes to the oldest adult sharing "
-        "a family and SPM unit with a child, when available. Other "
-        "unassigned payments across families go to the oldest member. "
+        "group spans families, D.C. POWER first goes to a tax unit head or "
+        "spouse who meets its personal conditions, when the model finds one: "
+        "to one who is incapable of self-care, if any, and otherwise to the "
+        "oldest. Without one, D.C. POWER, like TANF, goes to the oldest "
+        "adult sharing a family and SPM unit with a child, when available. "
+        "Other unassigned payments across families go to the oldest member. "
         "The variable covers people of every "
         "age, while Census asks the income questions of people 15 and older "
         "and records SSI paid for a younger child in a parent's or guardian's "
@@ -96,9 +99,13 @@ class census_money_income(Variable):
             )
             for name in group_sources:
                 share = common_share
-                if name == "tanf" and np.any(crosses_families & ~has_common_recipient):
+                if name in ("tanf", "dc_power") and np.any(
+                    crosses_families & ~has_common_recipient
+                ):
                     # Prefer an adult whose Census family includes a child in
-                    # this paying SPM unit.
+                    # this paying SPM unit. This infers a likely recipient; it
+                    # is not a rule of either program. Anyone under 18 counts
+                    # as a child here, including a parent.
                     child = person("is_child", period)
                     family_in_group = (
                         family_id.astype(np.int64, copy=False) * group.count
@@ -113,6 +120,32 @@ class census_money_income(Variable):
                         person.get_rank(group, -age, caregiver) == 0,
                         share,
                     )
+                    if name == "dc_power":
+                        # First choice for POWER: a head or spouse who meets
+                        # its personal conditions in any month. Those cover
+                        # more than parents (D.C. Code § 4-205.72a(a)(5):
+                        # caretakers aged 60 or older). When one parent is
+                        # incapacitated, the model finds both eligible, so
+                        # prefer the incapacitated one (§ 4-205.72(b)(2)).
+                        # The model does not know who applied.
+                        qualifies = any_month(
+                            person, period, ["dc_power_head_or_spouse_eligible"]
+                        )
+                        incapacitated = qualifies & person(
+                            "is_incapable_of_self_care", period
+                        )
+                        recipient = where(
+                            group.project(group.any(incapacitated)),
+                            incapacitated,
+                            qualifies,
+                        )
+                        share = where(
+                            crosses_families
+                            & ~has_common_recipient
+                            & group.project(group.any(recipient)),
+                            person.get_rank(group, -age, recipient) == 0,
+                            share,
+                        )
                 if name in person_parts:
                     # The payable total, which can differ from the sum of the
                     # person amounts (an eligibility test on the group, or a
