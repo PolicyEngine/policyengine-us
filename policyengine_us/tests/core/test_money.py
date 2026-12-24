@@ -91,3 +91,23 @@ def test_nonfinite():
         assert not compare(np.nan, 0)
         assert not compare(0, np.nan)
     assert np.isnan(money.to_cents(np.nan))
+
+
+@pytest.mark.parametrize("direction", [-1, 1])
+def test_one_step_from_whole_dollar(direction):
+    dollar = np.float32(40_000)
+    amount = np.nextafter(dollar, dollar + np.float32(direction))
+    assert money.to_cents(amount) == 40_000
+    assert money.round_up_to_dollar(amount) == 40_000
+
+
+def test_whole_dollar_sum():
+    total = np.array([18_050.22, 16_443.91, 5_302.87], dtype=np.float32).sum()
+    assert money.to_cents(total) == 39_797
+    assert money.round_up_to_dollar(total) == 39_797
+
+
+def test_every_stored_cent_through_70000():
+    for start in range(0, 7_000_000, 100_000):
+        exact = np.arange(start + 1, start + 100_001) / 100
+        np.testing.assert_array_equal(money.to_cents(exact.astype(np.float32)), exact)

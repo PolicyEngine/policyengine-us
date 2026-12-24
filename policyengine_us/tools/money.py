@@ -22,16 +22,18 @@ __all__ = [
 def to_cents(amount):
     """Return float64 dollars rounded to cents, ties away from zero.
 
-    Compare with the half-cent boundary in the input precision. A stored
-    float32 such as 1.005 may be just below the decimal tie. Only recover
-    ties while a float32 step is smaller than half a cent.
+    Below $16,384, recover decimal ties such as float32(1.005) by storing
+    the half-cent boundary at the same precision. At higher magnitudes
+    this can mistake addition error for a tie. At $40,000 the stored
+    midpoint is just one float32 step above a whole dollar. From $16,384
+    onward, round the stored amount to the nearest cent in float64.
     """
     raw = np.asarray(amount)
     magnitude = np.abs(raw.astype(np.float64))
     cents = np.floor(magnitude * 100)
     midpoint = (cents + 0.5) / 100
     if raw.dtype == np.float32:
-        midpoint = np.where(magnitude < 65_536, midpoint.astype(np.float32), midpoint)
+        midpoint = np.where(magnitude < 16_384, midpoint.astype(np.float32), midpoint)
     rounded = cents + (magnitude >= midpoint)
     return np.copysign(rounded / 100, raw)
 
