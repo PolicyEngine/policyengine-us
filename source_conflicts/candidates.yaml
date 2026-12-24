@@ -35077,6 +35077,108 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. PolicyEngine applies no net test at any date."
+- id: us-nd:ui-requalifying-removes-earlier-wages
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: 'When a claimant with an earlier North Dakota unemployment benefit year has not earned ten times the new weekly benefit amount since filing the earlier claim, does the new claim fail outright, or does it only lose the wages earned between the end of the earlier base period and that filing?'
+  sources:
+  - kind: statute
+    citation: 'N.D.C.C. § 52-06-04(1) and (2), weekly benefit amount, qualifying wages and the wages of a later benefit year (PDF pages 7 and 8)'
+    url: https://ndlegis.gov/cencode/t52c06.pdf#page=8
+  - kind: statute
+    citation: 'N.D.C.C. § 52-06-05, weeks of benefits by the ratio of base-period to highest-quarter wages (PDF page 9)'
+    url: https://ndlegis.gov/cencode/t52c06.pdf#page=9
+  - kind: guidance
+    citation: 'U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2021, Table 3-4, printed page 3-8 (chapter PDF page 8), North Dakota row'
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2021/monetary.pdf#page=8
+  - kind: guidance
+    citation: 'Job Service North Dakota, Glossary of Unemployment Insurance Terms, Double-Dip Claim'
+    url: https://www.jobsnd.com/unemployment-individuals/glossary-unemployment-insurance-terms
+  readings:
+    statute: 'The claim only loses those wages. The wage credits "earned during the period commencing with the end of the prior base period and ending on the date on which the individual filed a valid claim are not available for benefit purposes in a subsequent benefit year unless" the claimant has "subsequently earned wages for insured work in an amount equal to at least ten times the individual''s current weekly benefit amount". Wages earned after that filing stay. If the wages left are in at least two quarters, are at least 1.5 times the highest of them and give at least $43 a week, the claimant still has a claim, paid on those wages. A claimant who was paid in the earlier year must also have worked since it began, as the model reads federal law (us-nd:ui-requalifying-work-since-paid-year).'
+    other: 'The claim fails outright. No source we opened says it. The federal table lists 10 for North Dakota under "WAGES NEEDED TO ESTABLISH NEW BENEFIT YEAR" and is silent on what happens to a claimant who falls short. The state''s glossary defines a double-dip claim as a second benefit year "established without earning 10 times the weekly benefit amount", so it treats such a year as established, and does not mention the lost wages.'
+  example: 'A claimant filed a North Dakota claim on Tuesday, February 4, 2025 that set up a benefit year, and files again on Monday, February 2, 2026. All work is insured North Dakota work, paid in the quarter in which it is done: $15,000 in October to December 2024, $7,500 in January 2025, $1,500 in April to June 2025, $1,500 in July to September 2025, and nothing else. The base period is October 2024 to September 2025. The two highest quarters and half the third are $23,250, and 1/65 of that gives a weekly benefit amount of $357. The $25,500 is at least 1.5 × $15,000 = $22,500. The claimant has earned $3,000 since February 4, 2025, below 10 × $357 = $3,570. That is also work since the earlier year began. The claimant is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. Under the statute the $22,500 earned by February 4, 2025 is taken away. The $3,000 left, in two quarters, gives $46 a week and is at least 1.5 × $1,500 = $2,250, so the claimant gets 9 × $46 = $414, below the maximum of 12 × $46 = $552. If the claim fails outright, the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui_max_weeks.py
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui.py
+    prs:
+    - [PR_URL]
+  state: ruled
+  note: 'The statute-first rule settles this: the words name the wages that are lost, and no source we opened says that the whole claim fails. "Ruled" covers only that question. The code works out the weekly benefit amount, the three wage tests, the weeks and the maximum benefit from the wages left, which users enter. The statute does not settle whether the "current weekly benefit amount" in the test is the amount before or after the wages come out. The code tests against the amount with all wages in and pays the amount without the lost ones. If the wages came out first, the test in the example would be 10 × $46 = $460, the claimant would meet it, keep all the wages and get 9 × $357 = $3,213. The fourth claimant of Case 3 of nd_ui_meets_requalifying_test.yaml is the example. The clause is about a different ten times from the cap on wages from a family firm in the next sentence of § 52-06-04(2).'
+- id: us-nd:ui-requalifying-wages-start
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: 'Do the wages that North Dakota looks for in a later unemployment benefit year, ten times the new weekly benefit amount, count from the day after the earlier claim was filed or from the separation from the job lost before it?'
+  sources:
+  - kind: statute
+    citation: 'N.D.C.C. § 52-06-04(1) and (2), weekly benefit amount, qualifying wages and the wages of a later benefit year (PDF pages 7 and 8)'
+    url: https://ndlegis.gov/cencode/t52c06.pdf#page=8
+  - kind: statute
+    citation: 'N.D.C.C. § 52-01-01(3) and (6), base period and benefit year (PDF page 1)'
+    url: https://ndlegis.gov/cencode/t52c01.pdf#page=1
+  - kind: guidance
+    citation: 'Job Service North Dakota, Glossary of Unemployment Insurance Terms, Double-Dip Claim'
+    url: https://www.jobsnd.com/unemployment-individuals/glossary-unemployment-insurance-terms
+  - kind: guidance
+    citation: 'U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2021, Table 3-4, printed page 3-8 (chapter PDF page 8), North Dakota row'
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2021/monetary.pdf#page=8
+  readings:
+    statute: 'From the day after the filing. The earlier wages are those earned up to "the date on which the individual filed a valid claim", and the claimant must have "subsequently earned" the ten times. The federal table agrees: it lists North Dakota in the column "Subsequent to Date of Last Valid Claim".'
+    other: 'From the separation. The state''s glossary defines a double-dip claim as "[a] second benefit year established without earning 10 times the weekly benefit amount of the second benefit year following the separation from employment within the first claim."'
+  example: 'A worker is laid off from the main job on Friday, February 14, 2025, keeps an insured part-time job, and files a North Dakota claim on Tuesday, March 11, 2025 that sets up a benefit year. The worker files again on Monday, March 9, 2026. The base period is October 2024 to September 2025. All work is insured North Dakota work, paid in the quarter in which it is done: $15,000 in October to December 2024; $6,900 from January 1 to February 14, 2025; $600 from the part-time job from February 15 to March 11, 2025; $1,500 in April to June 2025; $1,500 in July to September 2025; and nothing else. Quarters of $15,000, $7,500, $1,500 and $1,500 give a weekly benefit amount of $357, and the test asks for 10 × $357 = $3,570. The worker is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. From the day after the filing, $3,000 counts and the worker falls short. The $22,500 earned by March 11, 2025 is lost, and the $3,000 left pays 9 × $46 = $414. From the separation, $3,600 counts and the worker gets 9 × $357 = $3,213.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui.py
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui_meets_requalifying_test.py
+    prs:
+    - [PR_URL]
+  state: ruled
+  note: 'The wages are an input. The notes on nd_ui tell users to count work from the day after the filing. Case 26 of nd_ui_meets_requalifying_test.yaml is this example. Under the statute the $600 is itself among the wages that can be lost. The two readings give the same result for a worker with no insured pay between the layoff and the filing.'
+- id: us-nd:ui-requalifying-work-since-paid-year
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: 'Can a claimant who was paid in an earlier North Dakota unemployment benefit year, has done no work since that year began, and still has enough base-period wages from late pay for older work, be paid in a new benefit year?'
+  sources:
+  - kind: statute
+    citation: 'N.D.C.C. § 52-06-04(1) and (2), weekly benefit amount, qualifying wages and the wages of a later benefit year (PDF pages 7 and 8)'
+    url: https://ndlegis.gov/cencode/t52c06.pdf#page=8
+  - kind: statute
+    citation: 'N.D.C.C. § 52-07.1-03(3)(c), on who has exhausted regular benefits for extended benefits (PDF page 1)'
+    url: https://ndlegis.gov/api/cencode/t52c07-1.pdf#page=1
+  - kind: statute
+    citation: '26 U.S.C. 3304(a)(7) and (c), approval of state laws (2024 edition, PDF pages 2 and 3)'
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleC-chap23-sec3304.pdf#page=2
+  - kind: guidance
+    citation: 'U.S. Department of Labor, Unemployment Insurance Program Letter 18-92, March 4, 1992, Interpretive Position, In General'
+    url: https://www.dol.gov/sites/dolgov/files/ETA/advisories/UIPL/1992/uipl_1892.html
+  - kind: guidance
+    citation: 'U.S. Department of Labor, Conformity Requirements for State UC Laws, Double Dip, questions 1 to 3'
+    url: https://oui.doleta.gov/unemploy/pdf/uilaws_doubledip.pdf
+  readings:
+    statute: 'North Dakota''s clause does not say. It takes away only wages earned between the end of the earlier base period and the earlier filing, unless the claimant has since earned ten times the new weekly benefit amount. It does not say whether a paid claimant whose claim rests on other wages must have worked since. Section 52-07.1-03(3)(c), on extended benefits, describes "a state law provision which requires that an individual who has received benefits during a benefit year must have had work since the beginning of such year in order to qualify for benefits in the individual''s next benefit year", but imposes none. 26 U.S.C. 3304(a)(7) makes approval of the state''s law depend on its requiring that "an individual who has received compensation during his benefit year is required to have had work since the beginning of such year in order to qualify for compensation in his next benefit year". It tells the state what its law must ask, and does not itself refuse a claimant.'
+    other: 'No. The U.S. Department of Labor says of a claimant who was paid in the earlier year: "Such an individual must perform services for remuneration after the beginning of the first benefit year as a condition of receiving compensation in a second benefit year." It adds that "[r]emuneration received after the beginning of a benefit year for service performed prior to that year may not be used to meet the requalifying requirement." So late pay for older work is not enough, and nothing is paid.'
+  example: 'A worker files a North Dakota claim on Tuesday, February 4, 2025 that sets up a benefit year, which begins on Sunday, February 2, and is paid benefits in it. The worker files again on Monday, February 2, 2026. The base period is October 2024 to September 2025. The worker has done no work of any kind since September 2024. Commissions for that insured North Dakota work were paid in October 2024, $15,000, and in January 2025, $7,500. 1/65 of the $22,500 gives a weekly benefit amount of $346. The worker has earned nothing since February 4, 2025, below 10 × $346 = $3,460, so the wages earned from October 1, 2024 to February 4, 2025 are lost, but there are none. The $22,500, in two quarters, is exactly 1.5 × $15,000. The worker is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. If North Dakota''s clause is read alone, the worker gets 9 × $346 = $3,114, below the maximum of 12 × $346 = $4,152. If work since the earlier year began is required, the worker gets nothing.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui.py
+    prs:
+    - [PR_URL]
+  state: unreviewed
+  note: 'The code asks for the work, and pays nothing in the example. A cent of pay for any work is enough, insured or not, from the Sunday that began the earlier year to the day of the new filing. A claimant whose earlier year paid nothing is not asked. Federal law leaves the amount of work, and whether it must be insured, to state law. North Dakota sets them only in the ten-times clause, which decides whether the earlier wages are lost. For a claimant whose wages left do not depend on that clause, the model asks only for some paid work of any kind. That is the model''s choice. The Department says that back pay, vacation pay, separation pay and disability pay are not work. No section we read, in N.D.C.C. chapters 52-01 to 52-07.1, states the work condition, and none says that the whole law must be read to conform to federal law. We did not read chapters 52-08 onward. The example counts the commissions as earned when the work was done, which the statute does not settle. If they were earned when paid, both would be lost and the worker would get nothing under either reading. The program letter gives an expiration date of March 31, 1994. The Department''s page on this rule still cites it. The first claimant of Case 17 of nd_ui_meets_requalifying_test.yaml is the example, marked three ways: $3,114 for a year that paid nothing and $0 for one that paid.'
 - id: us-co:pension-subtraction-under-55-cap
   program: income-tax
   years:
