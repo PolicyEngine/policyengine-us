@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    ssi_before_combined_limit,
+)
 from policyengine_us.variables.gov.states.id.dhw.aabd.id_aabd_living_arrangement import (
     IDAAbdLivingArrangement,
 )
@@ -32,6 +35,8 @@ class id_aabd(Variable):
 
         # AABD cash = basic allowance - countable income, capped at max
         # (Section 514). Idaho mirrors SSI disregards (Sections 540-546).
-        countable_income = person("ssi_countable_income_monthly", period)
+        countable_income = ssi_before_combined_limit(
+            person, period, "ssi_countable_income_monthly"
+        )
         financial_need = max_(0, per_person_allowance - countable_income)
         return min_(financial_need, per_person_max)

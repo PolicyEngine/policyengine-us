@@ -568,3 +568,116 @@
   output:
     # Manual 205-10: income alone must rule SSI out. $80 is below $994.
     ut_dws_ssp: [0, 0]
+
+- name: Own income above $30 does not end Idaho's supplement
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        social_security_survivors: {2026: 1_200}
+        meets_ssi_disability_criteria: {2026: true}
+        id_aabd_living_arrangement: SINGLE
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: ID}}
+  output:
+    # $80 countable is below $994, so the full supplement applies.
+    ssi: 0
+    id_aabd: 53
+
+- name: Own income above $30 does not reduce Massachusetts's supplement
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        social_security_survivors: {2026: 1_200}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: MA}}
+  output:
+    # $80 countable is below $994, so the full supplement applies.
+    ssi: 0
+    ma_state_supplement: 114.39
+
+- name: Own income above $30 does not reduce Montana's supplement
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        social_security_survivors: {2026: 1_200}
+        meets_ssi_disability_criteria: {2026: true}
+        mt_ssp_payment_category: FOSTER_CARE
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: MT}}
+  output:
+    # $80 countable is below $994, so the full supplement applies.
+    ssi: 0
+    mt_ssp: 52.75
+
+- name: A parent's earnings count in Idaho as they would without the $30 limit
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+        employment_income: {2026: 48_000}
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        id_aabd_living_arrangement: SINGLE
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: ID}}
+  output:
+    # Without the limit, ($4,000 - $85) / 2 - $994 - $20 = $943.50 is countable,
+    # more than the $545 allowance.
+    ssi: [0, 30]
+    id_aabd: [0, 0]
+
+- name: A parent's high earnings end Wyoming's supplement as they would without the $30 limit
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+        employment_income: {2026: 60_000}
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: WY}}
+  output:
+    # Without the limit, $1,443.50 is countable, so no SSI is payable, and Wyoming
+    # supplements only SSI recipients.
+    ssi: [0, 30]
+    wy_ssp: [0, 0]
