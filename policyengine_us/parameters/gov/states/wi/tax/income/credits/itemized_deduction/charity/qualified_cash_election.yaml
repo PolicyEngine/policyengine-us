@@ -1,0 +1,10 @@
+description: Wisconsin allows the temporary election for qualifying cash gifts for its itemized deduction credit.
+metadata:
+  unit: bool
+  period: year
+  label: Wisconsin itemized deduction credit qualified cash election
+  reference:
+    - title: 26 U.S.C. (2022 edition) 170
+      href: https://www.govinfo.gov/content/pkg/USCODE-2022-title26/html/USCODE-2022-title26-subtitleA-chap1-subchapB-partVI-sec170.htm
+values:
+  2026-01-01: false

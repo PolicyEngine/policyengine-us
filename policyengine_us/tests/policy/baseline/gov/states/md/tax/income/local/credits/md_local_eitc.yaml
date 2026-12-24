@@ -44,3 +44,107 @@
     md_local_income_tax_before_credits: 2_000
   output:
     md_local_eitc: 0
+
+- name: Montgomery County family, local EITC at the flat rate (2026)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        eitc: 200
+        md_taxable_income: 15_000
+        md_must_file: true
+        is_eligible_md_poverty_line_credit: true
+    households:
+      household:
+        members: [parent, child]
+        state_code_str: MD
+        county_str: MONTGOMERY_COUNTY_MD
+  output:
+    # 200 * 10 * 0.032 = 64, below the county tax of 15,000 * 0.032 = 480
+    md_local_eitc: 64
+
+- name: Montgomery County family, local EITC at the lowest marginal rate (2027)
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        eitc: 200
+        md_taxable_income: 15_000
+        md_must_file: true
+        is_eligible_md_poverty_line_credit: true
+    households:
+      household:
+        members: [parent, child]
+        state_code_str: MD
+        county_str: MONTGOMERY_COUNTY_MD
+  output:
+    # 200 * 10 * 0.027 = 54, below the county tax of 15,000 * 0.027 = 405
+    md_local_eitc: 54
+
+- name: Montgomery County family, local EITC capped at county tax (2026)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        eitc: 3_000
+        md_taxable_income: 15_000
+        md_must_file: true
+        is_eligible_md_poverty_line_credit: true
+    households:
+      household:
+        members: [parent, child]
+        state_code_str: MD
+        county_str: MONTGOMERY_COUNTY_MD
+  output:
+    # min(3,000 * 10 * 0.032, 15,000 * 0.032) = min(960, 480) = 480
+    md_local_eitc: 480
+
+- name: Montgomery County family, local EITC capped at county tax (2027)
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        eitc: 3_000
+        md_taxable_income: 15_000
+        md_must_file: true
+        is_eligible_md_poverty_line_credit: true
+    households:
+      household:
+        members: [parent, child]
+        state_code_str: MD
+        county_str: MONTGOMERY_COUNTY_MD
+  output:
+    # min(3,000 * 10 * 0.027, 15,000 * 0.027) = min(810, 405) = 405
+    md_local_eitc: 405

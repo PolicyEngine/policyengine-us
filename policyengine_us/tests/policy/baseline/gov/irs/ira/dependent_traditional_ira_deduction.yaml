@@ -188,3 +188,53 @@
     # $5,000 of contributions and the $7,000 limit.
     ira_compensation: [80_000, 3_788.06]
     dependent_traditional_ira_deduction: [0, 3_788.06]
+
+# 26 U.S.C. 219(f)(1), from 2020: compensation includes "any amount which is
+# included in the individual's gross income and paid to the individual to aid
+# the individual in the pursuit of graduate or postdoctoral study." Stipends
+# have no input of their own, so ira_compensation is supplied.
+- name: A dependent parent's taxable graduate stipend, supplied as compensation, supports their IRA deduction
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+        ira_compensation: 50_000
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 30_000
+        tax_exempt_interest_income: 9_000
+        # The stipend is gross income (26 U.S.C. 61, 117).
+        miscellaneous_income: 4_000
+        ira_compensation: 4_000
+        traditional_ira_contributions: 4_000
+    marital_units:
+      filer_unit:
+        members: [filer]
+      mother_unit:
+        members: [mother]
+    tax_units:
+      tax_unit:
+        members: [filer, mother]
+    households:
+      household:
+        members: [filer, mother]
+        state_code: NY
+  output:
+    # The lesser of 4,000 contributed and 4,000 of compensation, under the
+    # 2024 limit of 7,000 + 1,000.
+    dependent_traditional_ira_deduction: [0, 4_000]
+    # Modified AGI: 4,000 - 4,000 + 9,000. Combined income 9,000 + 15,000 =
+    # 24,000 is under $25,000, so no benefits are taxable.
+    dependent_taxable_ss_magi: [0, 9_000]
+    # Under the 2024 limit of $5,050. Without the deduction it would be 4,000
+    # + 0.5 x (13,000 + 15,000 - 25,000) = 5,500.
+    dependent_gross_income: [0, 4_000]
+    filing_status: HEAD_OF_HOUSEHOLD
+    standard_deduction: 21_900
+    ny_exemptions: 1_000

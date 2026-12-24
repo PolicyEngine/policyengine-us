@@ -1,0 +1,27 @@
+from policyengine_us.model_api import *
+
+
+class MedicaidCommunityEngagementReview(Enum):
+    NONE = "No application or renewal"
+    APPLICATION = "New application"
+    RENEWAL = "Renewal"
+
+
+class medicaid_community_engagement_review(Variable):
+    value_type = Enum
+    entity = Person
+    label = "Medicaid application or renewal for early community engagement enforcement"
+    definition_period = MONTH
+    possible_values = MedicaidCommunityEngagementReview
+    default_value = MedicaidCommunityEngagementReview.NONE
+    documentation = (
+        "Enter a new application in its submission month. Enter a Nebraska "
+        "renewal in the month the coverage period ends or a Montana renewal "
+        "in the month the renewal is initiated. This input identifies the "
+        "individuals whose 2026 eligibility is reviewed under the early rules."
+    )
+    reference = (
+        "https://dhhs.ne.gov/Documents/MLTC-WR-Requirements-FAQ.pdf#page=2",
+        "https://www.medicaid.gov/medicaid/spa/downloads/MT-26-0008.pdf#page=3",
+        "https://hhs.iowa.gov/media/19817/download?inline=#page=1",
+    )

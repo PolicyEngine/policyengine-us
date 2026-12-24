@@ -10,7 +10,7 @@ class new_clean_vehicle_credit_eligible(Variable):
         "Eligible for nonrefundable credit for the purchase of a new clean vehicle"
     )
     unit = USD
-    reference = "https://www.law.cornell.edu/uscode/text/26/30D"
+    reference = "https://uscode.house.gov/us/usc/t26/s30D/"
     defined_for = "purchased_qualifying_new_clean_vehicle"
 
     def formula(tax_unit, period, parameters):

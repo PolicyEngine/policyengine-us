@@ -1,0 +1,61 @@
+- name: Section 68 reduction reaches the full itemized total
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 1_000_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+  output:
+    # 1 - (105,000 x 2/37) / 105,000 = 35/37.
+    itemized_taxable_income_deductions_allowed_share: 0.945946
+
+- name: Section 68 reduction reaches only income above the bracket start
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 700_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+  output:
+    # 1 - (59,400 x 2/37) / 106,500 = 0.969852.
+    itemized_taxable_income_deductions_allowed_share: 0.969852
+
+- name: Zero federal itemized total leaves the allowed share at one
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code: OR
+    total_itemized_taxable_income_deductions: 0
+    itemized_taxable_income_deductions_reduction: 0
+  output:
+    # A zero total keeps the full share, 1.
+    itemized_taxable_income_deductions_allowed_share: 1
+
+- name: The 2017 section 68 reduction leaves the allowed share at one
+  period: 2017
+  absolute_error_margin: 0.0001
+  input:
+    state_code: OR
+    total_itemized_taxable_income_deductions: 100_000
+    itemized_taxable_income_deductions_reduction: 20_000
+  output:
+    # The gate gives 1 in 2017. Applying 1 - 20,000 / 100,000 would give 0.8.
+    itemized_taxable_income_deductions_allowed_share: 1

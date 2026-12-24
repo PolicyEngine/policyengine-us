@@ -6,13 +6,21 @@ class ok_tanf_resources_eligible(Variable):
     entity = SPMUnit
     label = "Oklahoma TANF resources eligible"
     definition_period = MONTH
-    reference = (
-        "https://www.law.cornell.edu/regulations/oklahoma/Okla-Admin-Code-SS-340-10-3-5"
-    )
+    reference = "https://oklahoma.gov/content/dam/ok/en/omma/content/rulemaking-process/rules/Register_Volume-42_Issue-20.pdf#page=564"
     defined_for = StateCode.OK
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ok.dhs.tanf.resources
-        # Per OAC 340:10-3-5: Maximum countable reserve is $1,000
-        resources = spm_unit("spm_unit_cash_assets", period.this_year)
+        total = spm_unit("spm_unit_cash_assets", period.this_year)
+        person = spm_unit.members
+        member = person("ok_tanf_is_assistance_unit_member", period)
+        # OAC 340:10-3-57(a)(1), (3) excludes the parent's own resources.
+        # Subtract identifiable excluded assets from the unit total so the
+        # calculation also accepts an aggregate cash assets input.
+        components = spm_unit.simulation.tax_benefit_system.get_variable(
+            "spm_unit_cash_assets"
+        ).adds
+        person_assets = add(person, period.this_year, components)
+        excluded_assets = spm_unit.sum(~member * person_assets)
+        resources = max_(total - excluded_assets, 0)
         return resources <= p.limit

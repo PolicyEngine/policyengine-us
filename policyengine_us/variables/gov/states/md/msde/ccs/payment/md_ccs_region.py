@@ -22,7 +22,7 @@ class md_ccs_region(Variable):
     definition_period = MONTH
     defined_for = StateCode.MD
     label = "Maryland CCS rate region"
-    reference = "https://earlychildhood.marylandpublicschools.org/families/child-care-scholarship-program/child-care-scholarship-rates"
+    reference = "https://regs.maryland.gov/us/md/exec/comar/13A.14.06.11"
 
     def formula(household, period, parameters):
         county = household("county_str", period)
