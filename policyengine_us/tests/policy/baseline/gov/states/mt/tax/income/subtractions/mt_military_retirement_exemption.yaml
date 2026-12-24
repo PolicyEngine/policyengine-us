@@ -965,7 +965,7 @@
   output:
     mt_military_retirement_exemption: {2024: 0, 2025: 15_000}
 
-- name: Eligibility is false in a year before the lookback has parameters
+- name: The exemption is zero in a year whose lookback has no parameters
   period: 2018
   input:
     state_name: MT
@@ -984,4 +984,27 @@
     mt_military_retirement_start_date: "2019-06-01"
   output:
     # The five-year window would have ended in 2028.
+    mt_military_retirement_exemption: 15_000
+
+- name: An earlier resident with no start date is assumed to qualify
+  period: 2026
+  input:
+    state_name: MT
+    military_retirement_pay: 30_000
+    employment_income: 50_000
+    mt_military_retirement_exemption_residency_date: "2021-05-01"
+  output:
+    # The model's documented assumption, not a rule of law.
+    mt_military_retirement_exemption: 15_000
+
+- name: A window reform can be written as a decimal
+  period: 2029
+  input:
+    gov.states.mt.tax.income.subtractions.military_retirement.eligibility_years: 6.0
+    state_name: MT
+    military_retirement_pay: 30_000
+    employment_income: 50_000
+    mt_military_retirement_start_date: "2019-06-01"
+  output:
+    # 2029 is the sixth year from 2024.
     mt_military_retirement_exemption: 15_000
