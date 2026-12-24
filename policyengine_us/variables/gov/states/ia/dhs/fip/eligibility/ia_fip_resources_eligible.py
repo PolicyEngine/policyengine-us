@@ -10,16 +10,36 @@ class ia_fip_resources_eligible(Variable):
     reference = (
         "https://www.legis.iowa.gov/docs/iac/rule/441.41.26.pdf",
         "https://www.legis.iowa.gov/docs/iac/chapter/01-14-1998.441.41.pdf#page=20",
+        # Iowa Code 239B.2(2) and 239B.7(7)
+        "https://www.legis.iowa.gov/docs/ico/chapter/239B.pdf#page=2",
+        "https://www.legis.iowa.gov/docs/ico/chapter/239B.pdf#page=7",
+        "https://hhs.iowa.gov/sites/default/files/4-D.pdf#page=4",
     )
 
+    # The edition of December 31, 1997 already prints the real estate and
+    # returning-applicant provisions. Its filing history includes amendments that
+    # took effect in 1998, so it does not show when they took effect. This formula
+    # keeps January 1998 as its start.
     def formula_1998_01_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.ia.dhs.fip.resources
-        current_recipient = spm_unit("is_tanf_enrolled", period)
-        prior_month_recipient = spm_unit.any(
-            spm_unit.members("ia_fip_is_recipient", period.offset(-1))
+        current_recipient = spm_unit("is_tanf_enrolled", period) | spm_unit.any(
+            spm_unit.members("ia_fip_is_recipient", period)
         )
+        # 441-41.26(1)"e" looks at the month before the month of application, which
+        # is earlier than last month when the unit applied before this month.
+        months_since_application = max_(
+            spm_unit("ia_fip_months_since_application", period), 0
+        )
+        recipient_before_application = np.zeros_like(current_recipient)
+        for months in np.unique(months_since_application):
+            recipient_in_month = spm_unit.any(
+                spm_unit.members("ia_fip_is_recipient", period.offset(-1 - int(months)))
+            )
+            recipient_before_application |= (
+                months_since_application == months
+            ) & recipient_in_month
         limit = where(
-            current_recipient | prior_month_recipient,
+            current_recipient | recipient_before_application,
             p.recipient_limit,
             p.applicant_limit,
         )

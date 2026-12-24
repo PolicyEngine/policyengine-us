@@ -6,7 +6,8 @@ class ia_fip_available_real_estate_equity(Variable):
     entity = Person
     label = "Available nonhomestead real estate equity for Iowa FIP"
     documentation = (
-        "For a person whose resources Iowa counts, enter their share of equity "
+        "For a person whose resources Iowa counts, including a parent in the unit "
+        "whose own needs are left out of the grant, enter their share of equity "
         "in nonhomestead property they own and "
         "control for the month, after legal debts, claims, and liens against each "
         "property. Floor each property's equity at zero. Use equal shares for "

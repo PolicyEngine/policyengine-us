@@ -5965,6 +5965,41 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12123
   state: ruled
   note: The readings give the same amount for a totally unemployed claimant, whose 26 full payments reach the cap. The same FAQ also says "you can be paid for only 26 weeks of total unemployment during the one-year period that your claim is effective", which fits the dollar cap, and DLIR's claimant handbook (Rev. 1.26), page 24, defines the maximum benefit amount as "The highest total benefit you can receive in a benefit year." hi_ui.yaml Case 6 and integration.yaml Case 3 pay a partial claimant for more than 26 weeks.
+- id: us-ia:fip-returning-applicant-resource-limit
+  program: tanf
+  years:
+    from: 1997
+    type: calendar
+    note: The rule text appears in the chapter 441-41 edition of December 31, 1997. Its effective date is unverified. The code applies it from January 1998.
+  question: Which resource limit does Iowa's Family Investment Program apply to a family that applies again when a member was an Iowa recipient in the month before the month of application, the $2,000 applicant limit or the $5,000 participant limit?
+  sources:
+  - kind: statute
+    citation: Iowa Code 239B.7(7)(a) and (b), resource limitations
+    url: https://www.legis.iowa.gov/docs/ico/chapter/239B.pdf#page=7
+  - kind: statute
+    citation: Iowa Code 239B.1(1) and (11), "applicant" and "participant"
+    url: https://www.legis.iowa.gov/docs/ico/chapter/239B.pdf#page=1
+  - kind: statute
+    citation: Iowa Code 239B.2(2), income and resources the department considers
+    url: https://www.legis.iowa.gov/docs/ico/chapter/239B.pdf#page=2
+  - kind: regulation
+    citation: Iowa Administrative Code 441-41.26(1)"e" (ARC 9277C, effective July 1, 2025)
+    url: https://www.legis.iowa.gov/docs/iac/rule/441.41.26.pdf#page=1
+  - kind: manual
+    citation: Iowa HHS Employees' Manual 4-D, revised May 29, 2026, printed pages 1 and 2 (PDF pages 4 and 5)
+    url: https://hhs.iowa.gov/sites/default/files/4-D.pdf#page=4
+  readings:
+    statute: Section 239B.2(2) has the department consider the family's resources "unless specifically exempted as provided in section 239B.7 or by rule". Rule 441-41.26(1)"e" is such a rule. It says "Applicant assistance units with at least one member who was a recipient in Iowa in the month prior to the month of application are subject to the $5,000 limit." Employees' Manual 4-D applies the same limit.
+    other: Section 239B.7(7) sets $2,000 for "an applicant family" and $5,000 for "a participant family", and section 239B.1 defines a participant as a person "who is receiving" assistance. Read alone, those sections give a family that applies again the $2,000 limit.
+  example: An Iowa parent and child with no income and $3,000 in the bank received FIP for December 2025, lost it, and reapply in January 2026. Under the rule they pass the resource test and the full monthly grant for two is $361. With a $2,000 limit they get $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/dhs/fip/eligibility/ia_fip_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11399
+  state: ruled
+  note: Follows the regulation under "Regulations are law" in CONTRIBUTING.md, as us-ks:tanf-resource-limit-equality does. The regulation does not flatly contradict the statute, because section 239B.2(2) lets the department exempt resources by rule and section 239B.8(4)(b) calls a family that reapplies after a month or less without cash assistance a "participant family". The case "A December Iowa FIP recipient reapplies in January" in ia_fip_resources_eligible_real_estate_and_prior_month.yaml pins the reading. The sources' text is not captured under source_conflicts/sources yet.
 - id: us-ia:medicaid-infant-income-standard
   program: medicaid
   years:
