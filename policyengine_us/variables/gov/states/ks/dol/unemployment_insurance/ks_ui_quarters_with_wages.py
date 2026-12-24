@@ -5,9 +5,9 @@ class ks_ui_quarters_with_wages(Variable):
     documentation = """
     Number of base-period quarters in which wages for insured work were paid,
     for the claim being modeled. ks_ui_base_period_wages says which quarters
-    and which wages to use, assigned federal service included, and when to take
-    out wages earned before an earlier claim. After taking them out, count only
-    the quarters that still hold wages.
+    and which wages to use, assigned federal service included. Count all the
+    wages here, even those the law may take away because of an earlier claim.
+    What is left after that goes in ks_ui_quarters_with_wages_after_removal.
 
     A later year without its own value keeps the last number entered.
 

@@ -1,1 +1,1 @@
-Apply Kansas's requalifying wage test for a later unemployment insurance benefit year.
+Apply Kansas's wage test for a later unemployment insurance benefit year: a claimant who has not earned eight times the new weekly benefit amount since the earlier claim loses the wages the law names, and is paid on the wages left.

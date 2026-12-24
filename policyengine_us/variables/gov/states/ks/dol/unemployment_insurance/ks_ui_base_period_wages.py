@@ -16,17 +16,26 @@ class ks_ui_base_period_wages(Variable):
       Back pay from an award or a settlement goes instead to the weeks that the
       award or agreement names. If that names none, it goes to the weeks when,
       in the secretary's judgment, it would have been paid (44-703(o)).
-    - Severance, separation pay and pay in lieu of notice after a job ends:
-      leave them out, as the model reads the law. 44-704(f)(2) says that most
-      such pay is not wages "[f]or the purposes of this section", and 44-704
-      also sets the weekly benefit amount and the maximum benefit. Severance
-      paid as scheduled, with all other benefits kept up as if the job had not
-      ended, is wages (44-704(f)(1)(B)): include it.
+    - Pay that comes due because a job ended: leave it out of the three
+      base-period inputs and the three for the wages left. "For the purposes of
+      this section", 44-704(f)(2)(C) leaves out of wages "severance pay,
+      separation pay, bonuses, wages in lieu of notice or remuneration of a
+      similar nature that is payable after the severance of the employment
+      relationship". That section sets the weekly benefit amount and the
+      maximum benefit. Severance paid as scheduled, with all other benefits
+      kept up as if the job had not ended, is wages (44-704(f)(1)(B)): include
+      it.
+    - Other bonuses are wages (44-703(o)): include them. So is a bonus that was
+      already payable when the job ended, even if it was paid later.
+    - Leaving that pay out of every test is the model's choice, because it has
+      one total for all of them. The 30-times and two-quarter tests are in
+      44-705(e), which has no such rule. The model can wrongly refuse a
+      claimant who needs that pay to meet them. The rule does not reach the
+      eight-times test either, which is also in 44-705(e); ks_ui covers it.
     - Wages earned between the end of an earlier claim's base period and the
-      day that claim was filed: include them. Take them out of this input,
-      ks_ui_high_quarter_wages and ks_ui_quarters_with_wages only to run a
-      claim again after it falls short of the test for a later benefit year.
-      ks_ui explains.
+      day that claim was filed: include them here, even for a claimant who
+      loses them. What is left without them goes in
+      ks_ui_base_period_wages_after_removal. ks_ui explains.
     - Leave out wages from a job that ended in a discharge for gross misconduct
       connected with the work, whose credits the law cancels (44-706(b)).
     - On a combined-wage claim, include wages that other states transferred to

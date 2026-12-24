@@ -11,13 +11,14 @@ class ks_ui_meets_requalifying_test(Variable):
     The model applies the test whether or not the earlier year paid anything. A
     claimant with no earlier benefit year, the default, meets it whatever the
     other inputs say. The amount multiplied is the new claim's, worked out from
-    all of its base-period wages. The test reads neither the earlier year's
-    weekly benefit amount nor pay from work that is not insured. Amounts are
-    compared in whole cents.
+    all of its base-period wages (ks_ui_weekly_benefit_amount_with_all_wages).
+    The test reads neither the earlier year's weekly benefit amount nor pay
+    from work that is not insured. Amounts are compared in whole cents.
 
-    The law takes away some earlier wages from a claimant who falls short. The
-    model refuses the claim instead, which is stricter in the cases that ks_ui
-    describes. ks_ui also says what to enter.
+    A claimant who meets the test keeps all the base-period wages. One who
+    falls short loses those earned between the end of the earlier base period
+    and the filing of the earlier claim, and the claim rests on the wages left.
+    ks_ui says what to enter.
     """
 
     value_type = bool
@@ -33,7 +34,7 @@ class ks_ui_meets_requalifying_test(Variable):
         has_prior_benefit_year = person(
             "unemployment_insurance_has_prior_benefit_year", period
         ) | person("unemployment_insurance_received_in_prior_benefit_year", period)
-        new_wba = person("ks_ui_weekly_benefit_amount", period)
+        new_wba = person("ks_ui_weekly_benefit_amount_with_all_wages", period)
         wages = person(
             "unemployment_insurance_insured_wages_since_prior_benefit_year", period
         )

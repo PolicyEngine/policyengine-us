@@ -5,8 +5,9 @@ class ks_ui_high_quarter_wages(Variable):
     documentation = """
     Highest total wages for insured work paid in one quarter of the base period
     of the claim being modeled. ks_ui_base_period_wages says which quarters and
-    which wages to use, assigned federal service included, and when to take out
-    wages earned before an earlier claim.
+    which wages to use, assigned federal service included. Count all the wages
+    here, even those the law may take away because of an earlier claim. What is
+    left after that goes in ks_ui_high_quarter_wages_after_removal.
 
     For a claim that continues past January 1, enter the same amount again for
     the new year. Left out, it grows with incomes, and so can the weekly
