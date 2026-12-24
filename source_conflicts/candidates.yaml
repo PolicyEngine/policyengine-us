@@ -5904,7 +5904,7 @@ candidates:
   years:
     from: 2020
     type: calendar
-  question: Does Hawaii's qualifying-wage test compare base-period wages with 26 times the weekly benefit amount as HRS § 383-22(b) determines it, raised to the next whole dollar, or with 26 times one twenty-first of high-quarter wages before rounding, as HAR § 12-5-1 directs?
+  question: Do Hawaii's two wage tests in HRS § 383-29(a)(5), base-period wages of 26 times the weekly benefit amount and, for a claimant with an earlier benefit year, wages of five times the new weekly benefit amount since that year began, multiply the amount HRS § 383-22(b) sets, raised to the next whole dollar, or one twenty-first of high-quarter wages before rounding, as HAR § 12-5-1 directs?
   sources:
   - kind: statute
     citation: HRS § 383-29(a)(5)
@@ -5918,18 +5918,26 @@ candidates:
   - kind: guidance
     citation: US DOL, Comparison of State Unemployment Insurance Laws 2021, Table 3-2, Hawaii
     url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2021/monetary.pdf#page=5
+  - kind: guidance
+    citation: Hawaii DLIR, Handbook for Employers, on a successive benefit year
+    url: https://labor.hawaii.gov/ui/test-handbook-for-employers/
+  - kind: guidance
+    citation: Hawaii DLIR, Unemployment Insurance FAQs flyer (Rev. 01.2026), on filing a new claim, PDF page 6
+    url: https://labor.hawaii.gov/ui/files/2026/01/Flyer-FAQs_UI-2026_Rev.01.2026.pdf#page=6
   readings:
-    statute: 'Base-period wages must be "not less than twenty-six times the individual''s weekly benefit amount, as determined under section 383-22(b)", and § 383-22(b) says "The weekly benefit amount, if not a multiple of $1, shall be computed to the next higher multiple of $1." That amount also carries the $5 minimum and the annual maximum.'
-    other: 'HAR § 12-5-1 says that "for purposes of section 383-29(a)(5), Hawaii Revised Statutes, the amount equals to one twenty-first of the individual''s total high quarter wages prior to rounding to a whole dollar amount shall be used". Read literally, it also drops the $5 minimum and the annual maximum from the test.'
-  example: With $10,000 of high-quarter wages, one twenty-first is $476.19. The statute's $477 weekly benefit needs $12,402 of base-period wages, while the regulation's unrounded amount needs $12,380.95, so $12,381 passes only under the regulation. With $20,000 of high-quarter wages in 2026, the literal regulation needs $24,761.90, while the $868 maximum needs $22,568.
+    statute: 'Base-period wages must be "not less than twenty-six times the individual''s weekly benefit amount, as determined under section 383-22(b)", and § 383-22(b) says "The weekly benefit amount, if not a multiple of $1, shall be computed to the next higher multiple of $1." That amount also carries the $5 minimum and the annual maximum. The test for a later benefit year asks for "at least five times the weekly benefit amount established for that individual in the succeeding benefit year", which is the same amount.'
+    other: 'HAR § 12-5-1 says that "for purposes of section 383-29(a)(5), Hawaii Revised Statutes, the amount equals to one twenty-first of the individual''s total high quarter wages prior to rounding to a whole dollar amount shall be used". Both tests are in that paragraph. Read literally, it also drops the $5 minimum and the annual maximum from them.'
+  example: 'For the 26-times test, one twenty-first of $10,000 of high-quarter wages is about $476.19. The statute''s $477 weekly benefit needs $12,402 of base-period wages, while 26 times the regulation''s unrounded amount is $12,380.952..., so at least $12,380.96 is needed, and $12,381 passes only under the regulation. With $20,000 of high-quarter wages in 2026, the literal regulation''s figure is $24,761.904..., so at least $24,761.91 is needed, while the $868 maximum needs $22,568. For the test for a later benefit year, take a claimant whose earlier Hawaii benefit year began on Sunday, March 16, 2025 and who files again on Sunday, March 15, 2026. Jobs covered by Hawaii''s law paid $10,000 in October to December 2024 and $4,000 from January 1 to March 15, 2025, for work done in those months. A covered job in October to December 2025 paid $2,381 in those months, and there was no other work. The base period, October 2024 to September 2025, holds $14,000 in two quarters, which passes the 26-times test on either reading. The statute needs 5 × $477 = $2,385 since March 16, 2025, so the claimant fails and gets nothing. The regulation''s figure is $2,380.952..., so at least $2,380.96 is needed and the claimant passes, and 11 weeks out of work in 2026 with no earnings pay 10 × $477 = $4,770. If the same quarters paid $20,000 and $10,000 and the later job $4,500, the result reverses: the statute needs 5 × $868 = $4,340 and pays 10 × $868 = $8,680, while the literal regulation''s figure is $4,761.904..., so at least $4,761.91 is needed, and it pays nothing.'
   pe_us:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/hi/dlir/unemployment_insurance/hi_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/hi/dlir/unemployment_insurance/hi_ui_meets_requalifying_test.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12123
+    - https://github.com/PolicyEngine/policyengine-us/pull/12963
   state: open
-  note: The code follows the statute until PolicyEngine rules on the regulation. It compares base-period wages with 26 times the § 383-22(b) weekly benefit amount, raised to the next whole dollar, at least $5 and at most the annual maximum, which is the amount hi_ui_weekly_benefit_amount computes. DOL's Table 3-2 lists $130, 26 × $5, as Hawaii's minimum qualifying base-period wages, which fits the statute's $5 minimum. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead, so this entry stays open until that ruling. hi_ui_monetarily_eligible.yaml Cases 3 and 4 pin the rounded amount ($12,401 passes only under the regulation), Cases 7 and 8 the maximum, and Cases 9 and 10 the minimum.
+  note: The code follows the statute until PolicyEngine rules on the regulation. Both tests multiply the § 383-22(b) weekly benefit amount, raised to the next whole dollar, at least $5 and at most the annual maximum, which is the amount hi_ui_weekly_benefit_amount computes. DOL's Table 3-2 lists $130, 26 × $5, as Hawaii's minimum qualifying base-period wages, which fits the statute's $5 minimum. DLIR's employer handbook and FAQs flyer state the test for a later benefit year as five times the weekly benefit amount of the new claim, with no mention of rounding. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead, so this entry stays open until that ruling. hi_ui_monetarily_eligible.yaml Cases 3 and 4 pin the rounded amount ($12,401 passes only under the regulation), Cases 7 and 8 the maximum, and Cases 9 and 10 the minimum. hi_ui_meets_requalifying_test.yaml Cases 13 to 15 pin the rounded amount, Cases 16 and 17 the maximum, and Case 18 the minimum.
 - id: us-hi:ui-benefit-duration
   program: unemployment-insurance
   years:
@@ -24813,6 +24821,64 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12126
   state: unreviewed
   note: The "and above" row is the top row of the §21A-6-10 table as SB 246 (2009) enacted it ("40,150.00 - and above 424.00 11,024.00"), which SB 841 extended to class 404. The rate table keeps the $425 row, which fits classes 255 to 404, post-table (a) and both agency tables.
+- id: us-wv:ui-requalifying-returned-to-work
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Does pay from a covered job that a claimant held without a break since before the earlier benefit year began count toward the eight times the earlier weekly benefit rate that West Virginia requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: W. Va. Code §21A-6-1b
+    url: https://code.wvlegislature.gov/21A-6-1B/
+  - kind: statute
+    citation: W. Va. Code §21A-6-1b, Enrolled HB 1904 (1985), PDF page 26
+    url: https://code.wvlegislature.gov/signed_bills/1985/1985-RS-HB1904-ENR_signed.pdf#page=26
+  - kind: guidance
+    citation: WorkForce West Virginia, Notice To Employees, WVUC-B-59 (effective July 1, 2025), page 1
+    url: https://workforcewv.org/wp-content/uploads/2025/09/UC-Benefit-Rate-Poster-for-Website-Updated-7.25.pdf#page=1
+  readings:
+    statute: The claimant "must have returned to work and earned wages in covered employment after the beginning of his previous benefit year equal to or exceeding an amount eight times his weekly benefit rate amount established for the previous benefit year". The words "returned to work and" were added in 1985 to a section that already asked for the wages, which suggests that the claimant must go back to work after a break. The section does not define them or say how a job that never stopped is treated.
+    other: The poster asks only for the earnings. A claimant can "Re-qualify for benefits after a previous benefit year if you have earned at least eight times your previous weekly benefit amount in covered employment after the start of your previous claim."
+  example: 'A claimant has held a covered West Virginia job since 2023 that pays $60 every Saturday, on the day worked, and a covered full-time job that paid $7,500 in October to December 2024 and ended December 31, 2024. The earlier benefit year began Sunday, January 5, 2025, on $30,000 of base-period wages, at a $317 weekly benefit rate. The claimant does no other work. The Saturday job ends January 3, 2026, and a new claim takes effect Sunday, January 4, 2026. Its base period, October 2024 to September 2025, holds $7,500 + 13 × $60 + 39 × $60 = $10,620 in four quarters, for a $112 rate. Pay for work since January 5, 2025 is 52 × $60 = $3,120, above 8 × $317 = $2,536. The claimant is then out of work for 10 weeks with no earnings. If the law requires a return after a break, the claimant gets nothing. On the poster''s wording the claimant gets 9 × $112 = $1,008, below the $2,912 maximum.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12965
+  state: unreviewed
+  note: The model counts the pay, as the poster's wording does, because the statute leaves "returned to work" undefined. It has no input that tells a job that never stopped from a new one; wv_ui says that this is the model's choice. The federal act asks a state only for a claimant who "had work since the beginning of such year" (26 U.S.C. 3304(a)(7)). No court or Board of Review decision on the point was found, but Board decisions could not be searched. Case 18 of wv_ui_meets_requalifying_test.yaml tests this example.
+- id: us-wv:ui-requalifying-taxable-wage-limit
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Does pay above $9,500 from one employer in a calendar year count toward the eight times the earlier weekly benefit rate that West Virginia requires before it pays benefits in a later benefit year?
+  sources:
+  - kind: statute
+    citation: W. Va. Code §21A-6-1b
+    url: https://code.wvlegislature.gov/21A-6-1B/
+  - kind: statute
+    citation: W. Va. Code §21A-1A-28(b)(1)
+    url: https://code.wvlegislature.gov/21A-1A-28/
+  - kind: guidance
+    citation: WorkForce West Virginia, Notice To Employees, WVUC-B-59 (effective July 1, 2025), page 1
+    url: https://workforcewv.org/wp-content/uploads/2025/09/UC-Benefit-Rate-Poster-for-Website-Updated-7.25.pdf#page=1
+  readings:
+    statute: Word for word, no, unless a certain federal tax applies to that pay. Section 21A-6-1b asks for "wages in covered employment". Section 21A-1A-28(b)(1) takes pay above $9,500 a year from one employer out of "wages" "unless that part of the remuneration is subject to a tax under a federal law imposing a tax against which credit may be taken for contributions required to be paid into a state unemployment fund". It also credits all pay "for the purposes of §21A-6-1, §21A-6-10, §21A-6-11, and §21A-6-13". Section 21A-6-1b is not in that list.
+    other: Yes. The poster asks whether "you have earned at least eight times your previous weekly benefit amount in covered employment after the start of your previous claim" and gives no limit.
+  example: 'All work is covered West Virginia work, paid in the month it is done. One employer pays a claimant $12,000 for January to May 2025 and lays the claimant off on May 30, 2025. A benefit year begins Sunday, June 1, 2025, on $30,000 of wages in 2024, at a $317 weekly benefit rate. The same employer pays the claimant $3,000 for work from September 1 to November 28, 2025. No federal tax of the kind that lifts the limit applies to the $3,000. The claimant does no other work. A new claim takes effect Sunday, May 31, 2026. Its base period, January to December 2025, holds $15,000 in four quarters, for a $158 rate. The test asks for 8 × $317 = $2,536. The claimant is then out of work for 10 weeks with no earnings. Word for word, the $9,500 was passed before June and the federal-tax exception does not apply, so none of the $3,000 is wages, and the claimant gets nothing. With no limit, $3,000 counts and the claimant gets 9 × $158 = $1,422, below the $4,108 maximum.'
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/wv/workforce/unemployment_insurance/wv_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12965
+  state: unreviewed
+  note: 'This needs a ruling. The model counts all of the pay, as the poster''s wording does, and the statute read word for word points the other way, except for pay that is subject to a federal tax against which credit may be taken for state unemployment contributions. The 1985 act that last amended §21A-6-1b had the same gap in its list. No authority that applies the limit to this test was found. The test never asks for more than 8 × $662 = $5,296, so the limit matters only when the same employer had already paid much of the $9,500 earlier in the calendar year. The model has no input for pay by employer; to follow the statute word for word, users would leave the excess out of the wages they enter, unless that federal tax applies to it. Case 21 of wv_ui_meets_requalifying_test.yaml tests this example.'
 - id: us-wy:ccap-continuing-eligibility-employment-condition
   program: child-care-assistance
   years:
@@ -33122,6 +33188,37 @@ candidates:
     year at 19. The rule covers only a parent or caretaker relative whose income is above the parent group standard,
     and it requires the child to be "enrolled in Medicaid", which is narrower than the minimum essential coverage
     that the S32 page and 42 CFR 435.119(c)(1) accept. PE-US takes only the age from the rule.'
+- id: us-hi:ui-requalifying-new-job
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Must the work that Hawaii requires before it pays benefits in a later benefit year be in a new job, or does pay from a covered job that never stopped count?
+  sources:
+  - kind: statute
+    citation: HRS § 383-29(a)(5)
+    url: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0029.htm
+  - kind: regulation
+    citation: HAR § 12-5-33(a), successive benefit year requirements
+    url: https://labor.hawaii.gov/ui/files/2013/01/AdminRuleCh5-Title12.pdf#page=17
+  - kind: guidance
+    citation: Hawaii DLIR, Unemployment Insurance FAQs flyer (Rev. 01.2026), on filing a new claim, PDF page 6
+    url: https://labor.hawaii.gov/ui/files/2026/01/Flyer-FAQs_UI-2026_Rev.01.2026.pdf#page=6
+  - kind: guidance
+    citation: Hawaii DLIR, Unemployment Insurance FAQs, on filing a new claim
+    url: https://labor.hawaii.gov/ui/faq/
+  readings:
+    statute: 'It counts. The claimant must have "worked in covered employment for which wages were paid" since the earlier benefit year began. Neither the statute nor HAR § 12-5-33(a), which asks for services "performed" in covered employment "after the beginning of the prior benefit year", asks for a new job.'
+    other: 'It does not count, as the words of the FAQs read: "To qualify, you must have worked in a new job and earned wages at least five times the weekly benefit amount of your new claim."'
+  example: 'A claimant''s earlier Hawaii benefit year began on Sunday, March 16, 2025, and the claimant files again on Sunday, March 15, 2026. All jobs were covered by Hawaii''s law and paid in the months worked. A full-time job and a part-time job together paid $10,500 in October to December 2024 and $7,500 from January 1 to March 15, 2025, when the full-time job ended. The part-time job never stopped. It pays $50 every Friday, or $2,600 in the 52 weeks from March 16, 2025 to March 14, 2026, for work done in those weeks, and there was no other work. The base period, October 2024 to September 2025, holds $19,400 in four quarters. The new weekly benefit amount is $10,500 / 21 = $500, so the test needs 5 × $500 = $2,500. Under the statute the $2,600 counts, and 11 weeks claimed in 2026 with $50 of earnings each, which is below the $150 disregard, pay 10 × $500 = $5,000. Under the FAQs'' words nothing counts, and the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/hi/dlir/unemployment_insurance/hi_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12963
+  state: ruled
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The FAQs may only be summarizing the rule. DLIR's employer handbook asks that the claimant "have worked in covered employment" and does not mention a new job. The model takes the wages as an input, so hi_ui applies this reading by telling users what to enter. The years start with the flyer checked in December 2026. hi_ui_meets_requalifying_test.yaml Case 22 is this example.
 - id: us-ak:medicaid-adult-group-child-coverage-age
   program: medicaid
   years:
@@ -33529,6 +33626,35 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12190
   state: ruled
   note: Read by the first row that covers the wages, the overlapping bounds give the statutory amount for whole-dollar wages from $20,358 through $21,085, so that reading differs from the statute only for $20,332.00 to $20,357.99 and for the cents just above the misprinted rows' whole-dollar upper bounds from $20,383 through $21,059 (for example $20,383.50, statute $778, next row $779). Read by lower bound, all 28 rows are $1 above the statute. The rows "21060.00 to 21085.99 | 805" and "21086.00 and above | 806" and the other rows match the formula, except "17316.00 to 17314.99 | 661", whose upper bound falls below its lower bound, so no row covers $17,316.00 to $17,341.99; its $661 matches the formula. The January 2025 schedule (form 04-13-0125, https://web.archive.org/web/20251121144014/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=2) ended with "20332.00 and above | 777".
+- id: us-ut:ui-requalifying-unpaid-prior-year
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Utah's test of six times the weekly benefit amount for a later unemployment benefit year apply to a claimant whose preceding benefit year paid nothing?
+  sources:
+  - kind: statute
+    citation: Utah Code § 35A-4-403(1)(g)(i) and (4)
+    url: https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S403_2014040320140513.html
+  - kind: regulation
+    citation: Utah Admin. Code R994-403-104g(3), in the version of R994-403 effective November 9, 2026
+    url: https://adminrules.utah.gov/Rule/2243/51/8245/R994-403
+  - kind: statute
+    citation: 26 U.S.C. § 3304(a)(7)
+    url: https://www.law.cornell.edu/uscode/text/26/3304
+  readings:
+    statute: 'Yes. The test applies to "the individual applying for benefits in a successive benefit year", who must have had "subsequent employment since the effective date of the preceding benefit year equal to at least six times the individual''s weekly benefit amount, in insured work". It says nothing about whether the preceding year paid benefits, and subsection (4) lets the department waive by rule only subsections (1)(a) and (b).'
+    other: 'No. The rule says "Intervening covered employment is not required if the claimant did not receive benefits during the preceding benefit year." The federal act asks states for a work condition only for "an individual who has received compensation during his benefit year".'
+  example: 'A claimant''s earlier Utah claim took effect on Sunday, February 16, 2025, on wages from October 2023 to September 2024, with a weekly benefit amount of $300. The claimant claimed only the unpaid waiting week, was paid no benefits that year, and has done no work since it began. A new claim takes effect on Sunday, February 15, 2026. Its base period is October 2024 to September 2025. It holds $7,930 paid in October to December 2024 and $4,070 paid from January 1 to February 15, 2025, all for covered Utah work done in those months. The new weekly benefit amount is $7,930 / 26 = $305, minus $5, or $300. The $12,000 is at least $5,500 and at least 1.5 × $7,930 = $11,895, and was paid in two quarters. The claimant is then out of work for 10 weeks with no earnings. Under the rule there is no test, and 10 weeks less the waiting week pay 9 × $300 = $2,700, below the $3,000 maximum. Under the statute''s words, $0 of covered work is below 6 × $300 = $1,800, so the claimant gets nothing.'
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ut/dws/unemployment_insurance/ut_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/ut/dws/unemployment_insurance/ut_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12961
+  state: unreviewed
+  note: The model follows the rule, which is in force and fits the federal act. CONTRIBUTING.md sends a regulation that flatly contradicts its statute to the project lead, so this needs a ruling. Paragraph (3) of the rule comes from an amendment proposed in August 2012 (DAR File No. 36619). The Department of Workforce Services' claimant guide (form 04-02-0926) and FAQ do not mention the test. Three web searches found no court or appeals-board decision on it. The rule's use of the lower of the two weekly benefit amounts is not part of this conflict, because the statute does not say which claim's amount to use.
 - id: us-ok:ui-2026-handbook-example-maximum
   program: unemployment-insurance
   years:
