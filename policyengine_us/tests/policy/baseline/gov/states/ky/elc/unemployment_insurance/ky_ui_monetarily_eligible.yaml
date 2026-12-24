@@ -26,15 +26,15 @@
   output: {ky_ui_monetarily_eligible: false}
 # Exact limits. Wages are stored in single precision, so the formula compares whole
 # cents. The weekly amount is 1.1923% of base-period wages, rounded to a dollar, and
-# the last two quarters are well above eight times it in every case.
+# the last two quarters are well above eight times it except in the last case.
 - name: Base period exactly 1.5 times the high quarter, with cents
   period: 2026
-  input: {state_code: KY, ky_ui_high_quarter_wages: 5_908.54, ky_ui_base_period_wages: 8_862.81, ky_ui_last_two_quarters_wages: 3_000}
+  input: {state_code: KY, ky_ui_high_quarter_wages: 5_908.54, ky_ui_base_period_wages: 8_862.81, ky_ui_last_two_quarters_wages: 2_900}
   # 1.5 x $5,908.54 = $8,862.81. $2,954.27 is outside the high quarter.
   output: {ky_ui_monetarily_eligible: true}
 - name: One cent below 1.5 times the high quarter
   period: 2026
-  input: {state_code: KY, ky_ui_high_quarter_wages: 5_908.54, ky_ui_base_period_wages: 8_862.80, ky_ui_last_two_quarters_wages: 3_000}
+  input: {state_code: KY, ky_ui_high_quarter_wages: 5_908.54, ky_ui_base_period_wages: 8_862.80, ky_ui_last_two_quarters_wages: 2_900}
   output: {ky_ui_monetarily_eligible: false}
 - name: Half a cent below 1.5 times a higher high quarter
   period: 2026
@@ -58,3 +58,16 @@
   period: 2026
   input: {state_code: KY, ky_ui_high_quarter_wages: 1_499.994, ky_ui_base_period_wages: 3_000, ky_ui_last_two_quarters_wages: 1_500}
   output: {ky_ui_monetarily_eligible: false}
+- name: Last two quarters with a fraction of a cent at eight times the weekly amount
+  # $1,745.59, $3,394.20 and $325.84 of 2026 wages grow to about these amounts in 2027.
+  # The weekly amount is 1.1923% x $3,500 = $41.73, rounded to $42, and 8 x $42 = $336.
+  # $335.997 counts as $336.00 and $335.994 as $335.99.
+  period: 2026
+  input:
+    state_code: [KY, KY]
+    ky_ui_high_quarter_wages: [1_800, 1_800]
+    ky_ui_base_period_wages: [3_500, 3_500]
+    ky_ui_last_two_quarters_wages: [335.997, 335.994]
+  output:
+    ky_ui_weekly_benefit_amount: [42, 42]
+    ky_ui_monetarily_eligible: [true, false]

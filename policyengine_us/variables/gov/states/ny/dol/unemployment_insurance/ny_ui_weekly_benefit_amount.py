@@ -26,12 +26,10 @@ class ny_ui_weekly_benefit_amount(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ny.dol.unemployment_insurance.wba
         quarters = person("ny_ui_quarters_with_wages", period)
-        # Convert once to integer cents so binary floating point cannot move a
+        # Convert once to whole cents so binary floating point cannot move a
         # value across a threshold or the statute's final whole-dollar floor.
-        high_cents = whole_cents(person("ny_ui_high_quarter_wages", period)).astype(int)
-        second_cents = whole_cents(
-            person("ny_ui_second_high_quarter_wages", period)
-        ).astype(int)
+        high_cents = whole_cents(person("ny_ui_high_quarter_wages", period))
+        second_cents = whole_cents(person("ny_ui_second_high_quarter_wages", period))
         low = high_cents <= p.low_high_quarter_threshold * 100
         four_quarters = quarters == 4
         two_or_three_standard = (~four_quarters) & (

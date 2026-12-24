@@ -74,3 +74,25 @@
     id_ui_forecasted_unemployment_rate: [0.085, 0.085]
   output:
     id_ui_max_weeks: [10, 0]
+- name: Forecast rate a hair below each column that starts at 3 to 8 percent
+  # $8000 / $2000 = 4.00; 26 weeks in the 8% column, one less per column below it. Each
+  # rate is a ten-millionth or a hundred-thousandth under the start of a column, so the
+  # column before it applies. A rate rounded to six or four decimals would move up.
+  period: 2026
+  input:
+    state_code: [ID, ID, ID, ID, ID, ID, ID]
+    id_ui_high_quarter_wages: [2000, 2000, 2000, 2000, 2000, 2000, 2000]
+    id_ui_base_period_wages: [8000, 8000, 8000, 8000, 8000, 8000, 8000]
+    id_ui_forecasted_unemployment_rate: [0.0299999, 0.0399999, 0.0499999, 0.0599999, 0.0699999, 0.0799999, 0.02999]
+  output:
+    id_ui_max_weeks: [20, 21, 22, 23, 24, 25, 20]
+- name: Forecast rate exactly at the 5 and 7 percent columns
+  # 26 weeks less 3 at 5% and less 1 at 7%.
+  period: 2026
+  input:
+    state_code: [ID, ID]
+    id_ui_high_quarter_wages: [2000, 2000]
+    id_ui_base_period_wages: [8000, 8000]
+    id_ui_forecasted_unemployment_rate: [0.05, 0.07]
+  output:
+    id_ui_max_weeks: [23, 25]

@@ -138,3 +138,25 @@
     ny_ui_quarters_with_wages: [3, 3]
   output:
     ny_ui_weekly_benefit_amount: [153, 146]
+- name: Second-highest quarter that single precision would round to a cent less
+  # $5,145.38 and $4,940.23 of 2026 wages grow to these amounts in 2027. They read as
+  # $5,305.77 and $5,094.23, which add up to $10,400: $10,400 / 52 = $200. In single
+  # precision, 100 times the second one is 509,422 cents, which would give $199.
+  period: 2026
+  input:
+    <<: *eligible
+    ny_ui_high_quarter_wages: 5_305.77
+    ny_ui_second_high_quarter_wages: 5_094.2251
+    ny_ui_base_period_wages: 10_400
+  output:
+    ny_ui_weekly_benefit_amount: 200
+- name: Wages too large to hold as whole cents in an integer
+  # Not a real record. The rate stays at the $869 maximum.
+  period: 2026
+  input:
+    <<: *eligible
+    ny_ui_high_quarter_wages: 1.0e+17
+    ny_ui_second_high_quarter_wages: 5.0e+16
+    ny_ui_base_period_wages: 1.5e+17
+  output:
+    ny_ui_weekly_benefit_amount: 869

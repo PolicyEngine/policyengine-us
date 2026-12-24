@@ -41,3 +41,15 @@
     # WBA=$273; 30%*$13,650.01=$4,095.003, just above 15*$273=$4,095. The statute rounds
     # to no cent first, so MBA=16*$273=$4,368. 30%*$13,650=$4,095 stays at $4,095.
     wy_ui_maximum_benefit_amount: [4_368, 4_095]
+
+- name: Wages with a fraction of a cent whose thirty percent is an exact WBA multiple
+  period: 2026
+  input:
+    state_code: [WY, WY]
+    wy_ui_high_quarter_wages: [5_150, 5_150]
+    wy_ui_base_period_wages: [10_300.002, 10_300.01]
+  output:
+    # $4,994.32 and $9,988.64 of 2026 wages grow to about the first amounts in 2027.
+    # WBA = 0.04 x $5,150 = $206. $10,300.002 counts as $10,300.00, and 30% of it is
+    # $3,090 = 15 x $206. 30% of $10,300.01 is $3,090.003, so the MBA is 16 x $206.
+    wy_ui_maximum_benefit_amount: [3_090, 3_296]
