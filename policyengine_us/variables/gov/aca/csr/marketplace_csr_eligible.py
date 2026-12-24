@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.csr._income import csr_income
 
 
 class marketplace_csr_eligible(Variable):
@@ -32,7 +33,7 @@ class marketplace_csr_eligible(Variable):
         every_enrollee_eligible = ~tax_unit.any(enrollee & ~ptc_eligible)
         category = tax_unit("selected_marketplace_plan_category", period)
         silver_selected = category == category.possible_values.SILVER
-        magi = max_(tax_unit("aca_magi", period), 0)
+        magi = csr_income(tax_unit, period)
         guideline = tax_unit("aca_fpg", period).astype(np.float64)
         # Zero represents an undefined guideline. Compare against the
         # inclusive dollar ceiling in float64 to avoid rounding onto it.

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.csr._income import csr_income
 
 
 class MarketplaceCSRCategory(Enum):
@@ -22,7 +23,7 @@ class marketplace_csr_category(Variable):
 
     def formula(tax_unit, period, parameters):
         eligible = tax_unit("marketplace_csr_eligible", period)
-        magi = max_(tax_unit("aca_magi", period), 0)
+        magi = csr_income(tax_unit, period)
         guideline = tax_unit("aca_fpg", period).astype(np.float64)
         # A float32 ratio can round income just above an inclusive limit
         # down to that limit. Compare against dollar cutoffs in float64.
