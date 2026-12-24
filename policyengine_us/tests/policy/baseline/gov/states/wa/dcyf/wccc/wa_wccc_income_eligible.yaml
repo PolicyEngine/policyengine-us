@@ -406,3 +406,24 @@
   output:
     # $7,000 > $6,000 but reported participation suffices under RCW 43.216.802(3).
     wa_wccc_income_eligible: true
+
+- name: Zero and negative monthly incomes satisfy the initial test
+  period: 2026-01
+  input:
+    <<: *initial_edges
+    axes:
+      - - {name: wa_wccc_countable_income, index: 0, count: 2, min: -100, max: 0}
+  output:
+    # Both -$100 and $0 are below $139,313 × 60% / 12 = $6,965.65.
+    wa_wccc_income_eligible: [true, true]
+
+- name: Supplied monthly limit and income preserve sub-cent differences
+  period: 2026-01
+  input:
+    <<: *recipient
+    snap: 0
+    wa_wccc_smi_limit: 6000.001
+    wa_wccc_countable_income: 6000.002
+  output:
+    # $6,000.002 - $6,000.001 = $0.001 above the inclusive limit.
+    wa_wccc_income_eligible: false

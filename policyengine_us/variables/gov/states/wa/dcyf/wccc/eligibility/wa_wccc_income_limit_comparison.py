@@ -1,14 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.hhs_smi import smi
-
-
-def decimal_values(values):
-    # Core stores dollars and rates as float32. Use their shortest round-trip
-    # decimal representation before arithmetic (e.g. 0.65, not 0.649999976).
-    # Unlike cent rounding, this preserves fractional monthly amounts.
-    if values.dtype == np.float32:
-        return values.astype(str).astype(np.float64)
-    return values.astype(np.float64)
+from policyengine_us.variables.gov.states.wa.dcyf.wccc.eligibility.wa_wccc_smi_limit import (
+    annual_smi_limit,
+    decimal_values,
+)
 
 
 def annual_income(spm_unit, period, parameters):
@@ -38,24 +32,17 @@ class wa_wccc_income_limit_comparison(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        supplied = spm_unit.simulation.input_variables
-        if "wa_wccc_countable_income" in supplied:
-            income = (
-                decimal_values(spm_unit("wa_wccc_countable_income", period))
-                * MONTHS_IN_YEAR
-            )
+        supplied = spm_unit.simulation._get_recorded_input_array
+        monthly_income = supplied("wa_wccc_countable_income", period)
+        monthly_limit = supplied("wa_wccc_smi_limit", period)
+        if monthly_income is not None:
+            income = decimal_values(monthly_income) * MONTHS_IN_YEAR
         else:
             income = annual_income(spm_unit, period, parameters)
-        if "wa_wccc_smi_limit" in supplied:
-            limit = (
-                decimal_values(spm_unit("wa_wccc_smi_limit", period)) * MONTHS_IN_YEAR
-            )
+        if monthly_limit is not None:
+            limit = decimal_values(monthly_limit) * MONTHS_IN_YEAR
         else:
-            year = period.start.year - (period.start.month < 10)
-            size = spm_unit("spm_unit_size", period.this_year)
-            state = spm_unit.household("state_code_str", period.this_year)
-            rate = decimal_values(spm_unit("wa_wccc_smi_rate", period))
-            limit = smi(size, state, f"{year}-10-01", parameters) * rate
+            limit = annual_smi_limit(spm_unit, period, parameters)
         # Ignore only binary64 arithmetic noise at equality.
         equal = np.isclose(income, limit, rtol=8 * np.finfo(np.float64).eps, atol=0)
         return where(equal, 0, np.sign(income - limit))

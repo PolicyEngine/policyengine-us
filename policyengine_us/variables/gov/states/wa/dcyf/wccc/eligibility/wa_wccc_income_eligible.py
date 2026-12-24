@@ -18,6 +18,12 @@ class wa_wccc_income_eligible(Variable):
     )
 
     def formula(spm_unit, period, parameters):
+        # Retain the earlier model outside the Fair Start period.
+        return spm_unit("wa_wccc_countable_income", period) <= spm_unit(
+            "wa_wccc_smi_limit", period
+        )
+
+    def formula_2021_10_01(spm_unit, period, parameters):
         return meets_income_limit(spm_unit, period, parameters)
 
     def formula_2024_11_01(spm_unit, period, parameters):
