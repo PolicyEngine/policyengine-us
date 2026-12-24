@@ -6,7 +6,9 @@ class tax_filer_provides_over_half_of_support(Variable):
     entity = Person
     label = "Tax filer provides over half of this person's support"
     definition_period = YEAR
-    # The default is the answer for someone with no figures.
+    # The default is the answer for someone with no figures. It's also what the
+    # others get when this variable is entered for one person only
+    # (https://github.com/PolicyEngine/policyengine-core/issues/810).
     default_value = True
     documentation = """
     Whether the tax filer provides over half of this person's support for the
@@ -33,8 +35,7 @@ class tax_filer_provides_over_half_of_support(Variable):
 
     Enter the figures, not this variable. Core stores an entry for one person
     as an entry for everyone in the simulation, so the others would get the
-    default instead of a calculation
-    (https://github.com/PolicyEngine/policyengine-core/issues/810).
+    default instead of a calculation.
 
     For a child whose custodial parent released the claim to the filer, leave
     the figures out. IRC 152(e) doesn't ask for the filer's own share to be
