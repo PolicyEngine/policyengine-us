@@ -347,6 +347,47 @@
     medicaid_child_has_other_coverage: [true, true, true, false, false, false, false]
     is_older_child_for_medicaid: [false, false, false, true, true, true, true]
 
+# 2015 is the first year the model computes, and $36,162 is 180% of that year's
+# poverty guideline for three people, $20,090. Ohio's limit starts in January 2014;
+# tests/policy/baseline/parameters/test_oh_medicaid_child_limit_start.py checks
+# that month, which no household can reach.
+- name: Ohio families of three at 180% FPL in 2015, only the child with employer coverage is above the limit
+  period: 2015
+  input:
+    people:
+      insured_family_parent1: {age: 35, employment_income: 36_162}
+      insured_family_parent2: {age: 35}
+      insured_family_child: {age: 10, has_esi: true}
+      uninsured_family_parent1: {age: 35, employment_income: 36_162}
+      uninsured_family_parent2: {age: 35}
+      uninsured_family_child: {age: 10}
+    marital_units:
+      insured_family_parents: {members: [insured_family_parent1, insured_family_parent2]}
+      insured_family_child_unit: {members: [insured_family_child]}
+      uninsured_family_parents: {members: [uninsured_family_parent1, uninsured_family_parent2]}
+      uninsured_family_child_unit: {members: [uninsured_family_child]}
+    families:
+      insured_family: {members: [insured_family_parent1, insured_family_parent2, insured_family_child]}
+      uninsured_family: {members: [uninsured_family_parent1, uninsured_family_parent2, uninsured_family_child]}
+    tax_units:
+      insured_family: {members: [insured_family_parent1, insured_family_parent2, insured_family_child]}
+      uninsured_family: {members: [uninsured_family_parent1, uninsured_family_parent2, uninsured_family_child]}
+    spm_units:
+      insured_family: {members: [insured_family_parent1, insured_family_parent2, insured_family_child]}
+      uninsured_family: {members: [uninsured_family_parent1, uninsured_family_parent2, uninsured_family_child]}
+    households:
+      insured_family:
+        members: [insured_family_parent1, insured_family_parent2, insured_family_child]
+        state_code: OH
+      uninsured_family:
+        members: [uninsured_family_parent1, uninsured_family_parent2, uninsured_family_child]
+        state_code: OH
+  output:
+    medicaid_household_size: [3, 3, 3, 3, 3, 3]
+    medicaid_income_level: [1.8, 1.8, 1.8, 1.8, 1.8, 1.8]
+    is_older_child_for_medicaid: [false, false, false, false, false, true]
+    is_medicaid_eligible: [false, false, false, false, false, true]
+
 # $36,288 is 180% of the 2016 poverty guideline for three people, $20,160.
 - name: Ohio's limit for a child with employer coverage already applies in 2016
   period: 2016
