@@ -154,3 +154,31 @@
       2026-01: 45
       2026-02: 45
       2026-03: 0
+
+- name: Combined insurance can be decisive even though Medicaid alone is below half
+  period: 2026-03
+  input:
+    people:
+      below:
+        age: {2026: 12}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: false
+      half:
+        age: {2026: 12}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: false
+      above:
+        age: {2026: 12}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+      medicaid:
+        age: {2026: 12}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+        ssi_medicaid_pays_majority_of_care: true
+  output:
+    # SI 00520.011 C.1 and C.6. For $100 of care, the caller compares
+    # $40 plus $9.99, $10 or $10.01 with $50. Only $50.01 exceeds half.
+    # For the last child Medicaid alone pays $50.01, plus $10 private.
+    ssi_medical_facility_rate_due_to_combined_coverage: [false, false, true, false]
+    ssi_federal_living_arrangement: [OWN_HOUSEHOLD, OWN_HOUSEHOLD, MEDICAL_TREATMENT_FACILITY, MEDICAL_TREATMENT_FACILITY]
