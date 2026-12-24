@@ -15,18 +15,19 @@ class tip_income_after_sstb_net_income_limit(Variable):
         "Tips for the IRS SSTB transition after limiting tips from each "
         "self-employed SSTB to its positive net income, including tips. "
         "The default uses reported SSTB self-employment income as the net "
-        "profit of one tip-producing business when there are no wages "
-        "or other self-employment income, then subtracts deductions "
-        "allocable to that business. With no self-employment income "
-        "entered, the income inputs cannot tell an SSTB that breaks even "
-        "exactly from an SSTB employee whose wages were not entered. The "
-        "model limits tips to $0 only when is_self_employed and "
-        "business_is_sstb are both true and there are no wages, farm, "
-        "partnership or S corporation income. Otherwise it keeps all "
-        "reported tips, so for a break-even business set both flags or "
+        "profit of one tip-producing business, then subtracts deductions "
+        "allocable to that business. It applies only when there are no "
+        "wages and no farm, partnership, S corporation or other "
+        "self-employment income. If business_is_sstb is true and neither "
+        "self-employment input is positive, any reported loss limits tips "
+        "to $0. With no self-employment income entered, the income inputs "
+        "cannot tell an SSTB that breaks even exactly from an SSTB "
+        "employee whose wages were not entered. The model then limits tips "
+        "to $0 only when is_self_employed is also true. Otherwise it keeps "
+        "all reported tips, so for a break-even business set both flags or "
         "supply this variable. For tips from mixed jobs or businesses, "
         "supply employee and non-SSTB tips plus the separately limited "
-        "tips from each SSTB."
+        "tips from each SSTB. Tips from a non-SSTB business are not limited."
     )
 
     def formula(person, period, parameters):
@@ -37,25 +38,28 @@ class tip_income_after_sstb_net_income_limit(Variable):
             person("business_is_sstb", period), self_employment_income, 0
         )
         # Zero profit alone does not identify a break-even business: an SSTB
-        # employee whose wages were not entered has the same incomes. Partners
-        # and S corporation shareholders can also set is_self_employed, so
-        # any income they report from those entities rules this case out.
-        breaks_even = (
-            person("is_self_employed", period)
-            & person("business_is_sstb", period)
-            & (self_employment_income == 0)
-            & (sstb_income == 0)
-            & (person("partnership_income", period) == 0)
-            & (person("s_corp_income", period) == 0)
+        # employee whose wages were not entered has the same incomes. A loss
+        # or is_self_employed shows that the person runs a business.
+        sstb_without_profit = (
+            person("business_is_sstb", period)
+            & (self_employment_income <= 0)
+            & (sstb_income <= 0)
+            & (
+                (self_employment_income < 0)
+                | (sstb_income < 0)
+                | person("is_self_employed", period)
+            )
         )
         has_only_sstb_income = ((sstb_income != 0) & (self_employment_income == 0)) | (
             (sstb_income == 0) & (legacy_sstb_income != 0)
         )
         sole_sstb = (
-            (has_only_sstb_income | breaks_even)
+            (has_only_sstb_income | sstb_without_profit)
             & (person("employment_income", period) == 0)
             & (person("farm_operations_income", period) == 0)
+            & (person("partnership_income", period) == 0)
             & (person("partnership_self_employment_net_earnings", period) == 0)
+            & (person("s_corp_income", period) == 0)
         )
         deductions = add(
             person,
