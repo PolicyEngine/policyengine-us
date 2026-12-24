@@ -7209,6 +7209,87 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows the state release; verify concurrent applicability during October 2022-September 2023.
+- id: us-il:tanf-inconsequential-income-regular-support
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+    note: The text was checked only as amended effective March 8, 2024. When subsection (cc) began and its earlier wording
+      are not verified.
+  question: Does Illinois TANF exempt small amounts of a person's regular unearned income, such as monthly help from a
+    relative, as inconsequential income, or only petty income such as gifts and prizes?
+  sources:
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 112.110(cc)
+    url: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.110
+  - kind: manual
+    citation: IDHS Policy Manual PM 08-01-07-q, Petty Income
+    url: https://www.dhs.state.il.us/page.aspx?item=15315
+  - kind: manual
+    citation: IDHS Policy Manual PM 08-01-07-e, Contributions
+    url: https://www.dhs.state.il.us/page.aspx?item=15290
+  readings:
+    statute: No statute is supplied; the regulation exempts "Inconsequential income, which is defined as gifts, prizes
+      or other unearned income (excluding that which is otherwise exempted in this Section) of up to $50 per person
+      per quarter". Read broadly, "other unearned income" takes in regular support. The text also leaves open whether
+      the first $50 is disregarded or only a total of up to $50 is exempt.
+    other: PM 08-01-07-q exempts up to $50 a quarter of petty income, which "includes, but is not limited to, cash
+      gifts (graduation, birthday, Christmas, etc.) and cash prizes". PM 08-01-07-e says to "Budget contributions
+      from relatives who have no legal responsibility to support the child(ren) (e.g., grandparents) as nonexempt
+      unearned income".
+  example: A grandparent gives a parent $20 a month. All $60 a quarter counts under the manual. On the broad reading,
+    $10 counts if the first $50 is disregarded, and all $60 counts if only a total of up to $50 is exempt.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/il/dhs/tanf/income/sources/unearned.yaml
+    - policyengine_us/variables/gov/states/il/dhs/tanf/income/unearned/il_tanf_countable_unearned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11422
+  state: open
+  note: Not ruled. PE-US follows the manual and counts financial_assistance (help from friends or relatives) in full. No
+    input singles out gifts or prizes, so it doesn't model the exemption for them (issue 11363, item 3). For the same input
+    in Illinois LIHEAP, the rule's word "Gifts" was followed over the manual (us-il:liheap-cash-gifts). This file's
+    "conflicting-source" means following a source against a statute, and here a regulation and a manual differ, so
+    follows is "unknown". Whether the Axiom corpus holds these texts was not checked, and no captures were added.
+- id: us-il:tanf-disability-disregard-child-payments
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+    note: The regulation was checked only as amended effective March 8, 2024.
+  question: Does Illinois TANF disregard a child's disability-based payment, such as Social Security paid because a parent
+    is disabled, up to the one-person SSI payment level, or only a parent's payment for the parent's own disability?
+  sources:
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 112.110(aa)
+    url: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.110
+  - kind: manual
+    citation: IDHS Policy Manual PM 08-01-07-c, Government Benefits/Private Pensions/Union Benefits
+    url: https://www.dhs.state.il.us/page.aspx?item=15286
+  - kind: plan
+    citation: Illinois TANF State Plan, January 1, 2023 to June 30, 2025
+    url: https://www.dhs.state.il.us/page.aspx?item=172771
+  readings:
+    statute: No statute is supplied; the regulation says "Payments based on disability status are disregarded in an amount
+      up to the Supplemental Security Income (SSI) payment level for one person with no income". It doesn't say whose
+      payments.
+    other: PM 08-01-07-c says "This disregard only applies to a parent of a child included in the TANF unit". The State
+      Plan disregards "Payments based on the disability status of a parent in the home" and doesn't say who receives them.
+  example: In October 2026 a mother and child have no income but the $400 a month that the child gets on an absent father's
+    Social Security disability record. The grant is $231 if the payment counts, and $631 if the disregard (up to $994)
+    covers it.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/il/dhs/tanf/income/sources/unearned.yaml
+    - policyengine_us/variables/gov/states/il/dhs/tanf/income/unearned/il_tanf_countable_unearned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11422
+  state: open
+  note: Not ruled. PE-US follows the manual and counts a child's disability-based payments in full. Survivors benefits are
+    not based on disability, so they count on either reading. The model also counts a parent's own disability payments in
+    full, which both sources disregard in part (issue 11363, item 1). No captures were added.
 - id: us-il:ui-spouse-and-child-allowances
   program: unemployment-insurance
   years:
@@ -9927,6 +10008,32 @@ candidates:
   state: ruled
   note: Ruled in October 2026 as built. The paragraph states its own limits, while paragraph (13) expressly imports
     federal conditions.
+- id: us-ma:ccfa-one-person-income-limit-start
+  program: child-care-assistance
+  years:
+    from: 2023
+    to: 2025
+    type: calendar
+  question: When does Massachusetts's $3,416 one-person entry limit for Child Care Financial Assistance take effect?
+  sources:
+  - kind: plan
+    citation: Massachusetts FFY 2022–2024 CCDF State Plan, Amendment 4, section 3.1.3(b) and (e), PDF page 62
+    url: https://www.mass.gov/doc/ma-eec-ccdf-state-plan-fy-2022-2024-amend-4/download#page=62
+  - kind: plan
+    citation: Massachusetts FFY 2025–2027 CCDF State Plan, cover page and section 2.2.4(a) and (d), PDF pages 1, 30 and 32
+    url: https://www.mass.gov/doc/20241108-approved-2025-2027-ccdf-state-plan/download#page=30
+  readings:
+    plan: Amendment 4 prints N/A for one person in its table effective October 1, 2023.
+    other: The FFY 2025–2027 plan covers October 1, 2024 to September 30, 2027. It prints $3,416 for one person and says the SMI chart was updated on October 1, 2023. The amount is 50% of the FFY 2025 one-person median, $157,680 times 52% divided by 12.
+  example: A one-person family with $3,300 in monthly income applies in October 2023. A $3,416 limit admits it. The HHS estimate for that year, $3,152.30, does not.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/ma/eec/ccfa/income/monthly_limit/half_smi.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11452
+  state: open
+  note: PE-US uses the HHS estimate from October 2023 and starts $3,416 on October 1, 2024, when the plan that prints it takes effect. PolicyEngine has recorded no ruling.
 - id: us-ma:connectorcare-income-bands-2026
   program: connectorcare
   years:
@@ -18045,6 +18152,74 @@ candidates:
   note: 'PE-US follows the statute: a household below 110% of the poverty guideline is income-eligible even above
     the 60% SMI limit, which the comment finds below that floor from household size 17 in 2025 to 2027 (oh_liheap_eligible.py,
     gov/hhs/liheap/fpg_floor.yaml). Verify the applicable fiscal-year tables and large-household calculations.'
+- id: us-oh:owf-initial-dependent-care-deduction
+  program: ohio-works-first
+  years:
+    from: 2015
+    type: calendar
+  question: Does verified private dependent care reduce income for the initial Ohio Works First gross-income test?
+  sources:
+  - kind: statute
+    citation: Ohio Revised Code 5107.10(A)(1), (A)(3) and (D)(1)(a)-(b), PDF pages 1 and 3
+    url: https://codes.ohio.gov/assets/laws/revised-code/authenticated/51/5107/5107.10/10-3-2023/5107.10-10-3-2023.pdf#page=3
+  - kind: regulation
+    citation: Ohio Administrative Code 5101:1-23-20(A)(1) and (H)(1)(a)-(d), PDF pages 1 and 10
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-20_20220707.pdf#page=10
+  - kind: regulation
+    citation: May 2017 Ohio Administrative Code 5101:1-23-20(H)(1), PDF pages 10-11
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-20_20170501.pdf#page=10
+  - kind: regulation
+    citation: Ohio Administrative Code 5101:1-23-20(H)(1), filed May 4, 2010, PDF page 9
+    url: https://www.registerofohio.state.oh.us/pdfs/5101/1/23/5101$1-23-20_PH_OF_N_RU_20100504_1130.pdf#page=9
+  - kind: regulation
+    citation: Ohio Administrative Code 5101:1-23-20(A)(1)(a), the version the May 2010 filing replaced, PDF page 1
+    url: https://www.registerofohio.state.oh.us/pdfs/5101/1/23/5101$1-23-20_PH_OF_R_RU_20100504_1130.pdf#page=1
+  - kind: plan
+    citation: Ohio 2024 TANF State Plan, Initial Income Test and Continued Eligibility, PDF page 4
+    url: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/OWF/tanf/2024%20TANF%20State%20Plan%20Combined.pdf#page=4
+  readings:
+    statute: The initial test allows only disregards required by federal statutes or regulations or by the two listed Ohio statutes. None of them requires a disregard for privately paid dependent care.
+    other: The administrative rule subtracts verified private dependent care before adding unearned income and comparing income with the initial limit.
+  example: In January 2026 a two-person applicant has $950 in gross monthly earnings and pays $100 for care. The statute compares $950 with the $881.25 limit, so the family gets nothing. The rule compares $850, so the family gets $271 ($521 minus $250 in countable income).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/oh/odjfs/owf/eligibility/oh_owf_initial_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11535
+  state: open
+  note: PE-US follows the statute until PolicyEngine rules. For the statute, the list of disregards for this test is closed and leaves out care costs. Read that way, the rule contradicts it, and CONTRIBUTING.md sends the question to the project lead. Nothing in Title IV-A (42 U.S.C. 601-619) or 45 CFR parts 260-265 requires a dependent care disregard. ORC 5101.17 covers Economic Opportunity Act payments, and ORC 5117.10 covers energy credits. Ohio's TANF plan describes this test as gross income and deducts care only when it computes the benefit. It likens the test to the former AFDC gross income test, which also applied without the care disregard (45 CFR 233.20(a)(3)(xiii) and (a)(11)(i)(D)). For the rule, ORC 5107.10(A)(1) gives gross earned income the meaning "established in rules", and (A)(3) builds gross income from it. The version replaced in 2010 used that power. For this test it said gross earned income "shall be defined to exclude the actual verified dependent care costs of the assistance group". If the deduction is part of that definition, nothing conflicts, the rule is law, and the family in the example gets $271. Against that, paragraph (A)(1) of the current rule defines gross earned income as wages "before taxes or deductions" and deducts care in a separate step, (H)(1)(b). The choice does not affect current recipients. By law, families that reapply within four months also skip the initial test (ORC 5107.10(D)(4)), but the model looks only at current enrollment, so it applies the test to them.
+- id: us-oh:owf-dependent-care-unearned-income
+  program: ohio-works-first
+  years:
+    from: 2015
+    type: calendar
+  question: Can verified private dependent care exceeding remaining earned income reduce gross unearned income in the Ohio Works First countable-income test?
+  sources:
+  - kind: statute
+    citation: Ohio Revised Code 5107.10(A)(1) and (D)(3), PDF pages 1 and 3
+    url: https://codes.ohio.gov/assets/laws/revised-code/authenticated/51/5107/5107.10/10-3-2023/5107.10-10-3-2023.pdf#page=3
+  - kind: regulation
+    citation: Ohio Administrative Code 5101:1-23-20(H)(2)(a)-(f) and (I)(1), PDF page 11
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-20_20220707.pdf#page=11
+  - kind: regulation
+    citation: May 2017 Ohio Administrative Code 5101:1-23-20(H)(2) and (I)(1), PDF page 11
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-20_20170501.pdf#page=11
+  - kind: regulation
+    citation: Ohio Administrative Code 5101:1-23-20(H)(2), filed May 4, 2010, PDF page 9
+    url: https://www.registerofohio.state.oh.us/pdfs/5101/1/23/5101$1-23-20_PH_OF_N_RU_20100504_1130.pdf#page=9
+  readings:
+    statute: Limit the care deduction to the earned income remaining after the earned-income disregards. Add gross unearned income in full.
+    other: Subtract verified private care from remaining earned income, then add gross unearned income. The rule gives no explicit floor for the remainder.
+  example: With $521 in gross unearned income, no earned income and $100 in verified private care, countable income is $521 under the statutory reading and $421 under the rule arithmetic. In January 2026 the two-person standard is $521, so the grant is $0 or $100.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/oh/odjfs/owf/income/oh_owf_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11535
+  state: open
+  note: PE-US follows the statute until PolicyEngine rules. ORC 5107.10(A)(1) leaves the meaning of countable income to the rules, so the care deduction itself is authorized. The rule sets no floor on earned income after care, and (D)(3) allows no disregard from gross unearned income, so PE-US stops the deduction once net earned income reaches zero.
 - id: us-oh:rss-couple-income-standard
   program: ssi-state-supplement
   years:
@@ -26600,48 +26775,6 @@ candidates:
     ($7,280, $10,930 and $12,140), so the $24,250 is the one cell the stated method doesn't produce. The model applies the formula as the
     statute and 423.773(d)(2)(ii) state it, from the statute's 2006 amount of $20,000. The difference reaches only
     couples whose countable resources fall within $10 to $20 of the limit.
-- id: us:part-d-lis-deemed-period-over-one-year
-  program: medicare-part-d-low-income-subsidy
-  years:
-    from: 2006
-    type: calendar
-  question: Can deemed eligibility for the Part D low-income subsidy that starts in July through December last through
-    the end of the next calendar year, up to 18 months, when the statute limits determinations to one year?
-  sources:
-  - kind: statute
-    citation: 42 U.S.C. 1395w-114(a)(3)(B)(ii) and (v)
-    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap7-subchapXVIII-partD-subpart2-sec1395w-114.pdf#page=3
-  - kind: regulation
-    citation: 42 CFR 423.773(c)(2), as amended at 75 FR 19825, effective June 7, 2010
-    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol3/pdf/CFR-2025-title42-vol3-part423-subpartP.pdf#page=3
-  - kind: regulation
-    citation: 42 CFR 423.773(c)(2) before that amendment (October 1, 2009 edition)
-    url: https://www.govinfo.gov/content/pkg/CFR-2009-title42-vol3/pdf/CFR-2009-title42-vol3-sec423-773.pdf#page=2
-  - kind: manual
-    citation: Medicare Prescription Drug Benefit Manual, chapter 13, sections 40.2.2 and 40.2.5, PDF pp. 16-17
-    url: https://www.cms.gov/medicare/prescription-drug-coverage/prescriptiondrugcovcontra/downloads/chapter-13-premium-and-cost-sharing-subsidies-for-low-income-individuals-v09-14-2018.pdf#page=16
-  readings:
-    statute: Clause (ii) says determinations take effect in "the month in which the individual applies" and last "for
-      a period specified by the Secretary, but not to exceed 1 year." If that covers people treated as eligible under
-      clause (v), who don't apply, a July 2025 deeming ends by June 2026.
-    other: The regulation deems a person found eligible between July 1 and December 31 "eligible for the remainder
-      of the calendar year and the following calendar year." The version before June 7, 2010 said "for a period up to
-      one year", while CMS's manual already used the July rule.
-  example: A Texan in a Medicare Savings Program in July 2025 has 2026 income over the subsidy's limit. The regulation
-    pays the subsidy through December 2026, $1,254 at the 2026 average. A one-year limit from July 2025 would end it
-    after June 2026, $627.
-  pe_us:
-    follows: conflicting-source
-    code:
-    - policyengine_us/variables/gov/hhs/medicare/part_d/low_income_subsidy/part_d_lis_deemed_in_second_half.py
-    - policyengine_us/variables/gov/hhs/medicare/part_d/low_income_subsidy/part_d_lis_deemed_eligible.py
-    prs: []
-  state: unreviewed
-  note: The two texts can be read together. Clause (ii) times a determination from an application, and clause (v) lets
-    CMS treat Medicaid beneficiaries as eligible with no application. The 2010 preamble (75 FR 19716-19717) also describes
-    a second deeming for the next calendar year, which would last 12 months. Under "Regulations are law" in CONTRIBUTING.md
-    the regulation binds unless it flatly contradicts the statute. The model applies the July rule from 2006, so for
-    deemings before June 7, 2010 it follows the manual over the regulation then in force.
 - id: us:recovery-rebate-joint-claimable-spouse
   program: recovery-rebate-credit
   years:
@@ -35190,6 +35323,41 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US reads the statute with current federal law, as the instructions do. It uses the year of the divorce, so it does not model an older agreement that was changed after 2018.
+- id: us-ms:tanf-resource-test-before-july-2019
+  program: tanf
+  years:
+    from: 2017
+    to: 2019
+    type: calendar
+    note: January 2017 through June 2019
+  question: Did Mississippi TANF's $2,000 resource test apply between January 2017 and June 2019?
+  sources:
+  - kind: plan
+    citation: Mississippi TANF State Plan, Evaluation of Resources (Miss. Admin. Code tit. 18, pt. 19), PDF page 4
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000566c.pdf#page=4
+  - kind: guidance
+    citation: MDHS TANF eligibility flyer, Eligibility Criteria, Resources (file created January 5, 2017)
+    url: https://www.mdhs.ms.gov/wp-content/uploads/2018/02/MDHS_TANF-Eligibility-Flyer.pdf
+  readings:
+    statute: No statute is supplied. The State Plan says broad-based categorical eligibility exempted TANF families
+      from being tested for resources from June 2010, with certain exceptions, and that every family's resources are
+      evaluated from July 1, 2019.
+    other: The flyer says the family must not own property other than the home, or have cash or other resources,
+      exceeding $2,000.
+  example: In June 2019, a parent and child with no income and $3,000 in the bank receive $146 under the State Plan
+    unless an exception applies, and $0 under the flyer. PE-US pays $0. With $3,000 of land instead of cash, PE-US
+    pays $146.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/ms/dhs/tanf/resources/limit.yaml
+    - policyengine_us/variables/gov/states/ms/dhs/tanf/eligibility/ms_tanf_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11543
+  state: open
+  note: The limit starts in January 2017 (limit.yaml), so PE-US applies the test to cash in these months, as the flyer
+    does. PR 11543 adds reported real estate other than the home only from July 1, 2019, when both sources agree, and
+    leaves the earlier cash test unchanged. The State Plan doesn't list the exceptions.
 - id: us-ms:ui-requalifying-other-state-work
   program: unemployment-insurance
   years:

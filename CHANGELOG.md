@@ -1,3 +1,28 @@
+## [2.273.6] - 2026-12-24
+
+### Fixed
+
+- Counted participating children's unearned income in both Illinois TANF budget steps, except for a child who is a parent or an 18-year-old not marked as a full-time student; treated active farm profit as earned income; stopped farm and investment losses from offsetting other income; left foster children and their own children out of the assistance unit; counted a foster child or that child's own child in an excluded parent's diversion only when a parent link names that parent; and dropped cents from unearned income.
+- Corrected Massachusetts Child Care Financial Assistance eligibility to use the state's published monthly income limits, with their October start dates, from October 2021.
+- Count the non-home real estate equity that a unit reports toward Mississippi TANF's $2,000 resource limit from July 2019, and compare the total in whole cents.
+- Deducted verified, privately paid dependent care from Ohio Works First countable earned income in the month it was paid.
+- Undo the change in 2.273.3 that carried Extra Help into the next year for people the model finds eligible for a Medicare Savings Program (#12893). With the newest policyengine-core, two ways of entering a payment lost the subsidy. It returns once those are fixed.
+
+
+## [2.273.5] - 2026-12-24
+
+### Fixed
+
+- Correct Connecticut's Medicaid facility allowance history and count available income, including federal SSI, toward the supplement. Leave a spouse's income out of a facility resident's budget. Require facility residents to receive SSI or have too much income for it, protect up to $90 a month of the reduced VA pension, and stop paying facility residents the therapeutic-diet add-on. In every living arrangement, income equal to the need no longer qualifies. Eligibility tests compare whole cents, with half a cent going up.
+
+
+## [2.273.4] - 2026-12-24
+
+### Fixed
+
+- Count D.C. POWER cash assistance once in annual SPM unit and household benefit totals, Census money income, and CBO means-tested transfers under baseline policy and reforms, and, when an SPM unit spans families and no recipient is reported, attribute it in Census money income to a head or spouse who qualifies for it, or else to the oldest adult in a child's family.
+
+
 ## [2.273.3] - 2026-12-24
 
 ### Fixed
