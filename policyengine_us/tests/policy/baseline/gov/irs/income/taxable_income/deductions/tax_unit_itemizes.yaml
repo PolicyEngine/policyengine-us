@@ -707,7 +707,7 @@
 - name: With only the charitable deduction left to itemize, a filer with no gifts takes the standard deduction
   period: 2026
   absolute_error_margin: 0.01
-  input:
+  input: &only_charity_left_to_itemize
     gov.irs.deductions.deductions_if_itemizing:
       - qualified_business_income_deduction
       - charitable_deduction
@@ -725,3 +725,16 @@
     tax_unit_itemizes: false
     income_tax: 0
     state_income_tax: 1_058.20  # (45_000 - 16_100) * 3.8% - 40
+
+- name: With only the charitable deduction left to itemize, a small gift does not beat the standard deduction in a tie
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *only_charity_left_to_itemize
+    charitable_cash_donations: 1_000
+  output:
+    # Federal tax is zero either way. Itemizing deducts 1_000 - 0.5% * 45_000 =
+    # 775, against 16_100 + 1_000 for a filer who does not itemize.
+    tax_unit_itemizes: false
+    income_tax: 0
+    state_income_tax: 1_020.20  # (45_000 - 17_100) * 3.8% - 40
