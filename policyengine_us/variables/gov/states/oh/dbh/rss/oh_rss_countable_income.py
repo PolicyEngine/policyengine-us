@@ -28,22 +28,15 @@ class oh_rss_countable_income(Variable):
             - person("ssi_blind_or_disabled_working_student_exclusion", period),
             0,
         )
-        # Interest and dividends are excluded under 5160:1-3-03.2(D)(2)(v).
-        unearned = max_(
-            person("ssi_unearned_income", period)
-            - person("interest_income", period)
-            - person("dividend_income", period),
-            0,
-        )
+        # 5160:1-3-03.2(D)(2)(v) excludes interest and dividends, as SSI does
+        # (20 CFR 416.1124(c)(22)), so ssi_unearned_income leaves them out.
+        unearned = max_(person("ssi_unearned_income", period), 0)
         earned = where(
             couple, _ssi_couple_total(person, period.this_year, earned), earned
         )
         unearned = where(
             couple, _ssi_couple_total(person, period.this_year, unearned), unearned
         )
-        # NOTE: PolicyEngine's federal SSI still counts interest and dividends
-        # (#10079), so for an SSI recipient with that income the SSI counted
-        # here is understated and RSS is overstated by the same amount.
         # NOTE: SSI's joint-claim test reads only aged, blind or disabled
         # status, so a spouse who declines SSI is still budgeted jointly
         # (#10138).

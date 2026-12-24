@@ -1,0 +1,12 @@
+description: Massachusetts requires this many unpaid waiting weeks under the Unemployment Insurance program.
+values:
+  2026-01-01: 1
+metadata:
+  label: Massachusetts UI unpaid waiting weeks
+  unit: week
+  period: year
+  reference:
+    - title: Massachusetts General Laws, Chapter 151A, Section 23(a)
+      href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section23
+    - title: Massachusetts DUA, FAQs about unemployment insurance for workers
+      href: https://www.mass.gov/info-details/faqs-about-unemployment-insurance-for-workers

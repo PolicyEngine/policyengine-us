@@ -24,10 +24,10 @@ metadata:
   - title: Virginia 2021 Form 760 Resident Individual Income Tax Booklet
     href: https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2021-760-instructions.pdf#page=32
   # 2025 EITC reflected in statute
-  - title: House Bill 1600 (2025 Appropriations Act)
-    href: https://legiscan.com/VA/text/HB1600/id/3262750/Virginia-2025-HB1600-Chaptered.pdf#page=783
+  - title: 2025 Acts of Assembly, Chapter 725 (HB 1600), Item 4-14, eleventh enactment, § 58.1-339.8 B 3 b
+    href: https://budget.lis.virginia.gov/item/2025/1/HB1600/Chapter/4/4-14/
   # HB 30 (2026) 3rd enactment clause extends the 20% refundable EITC through TY2029; it expires (0%) for TY2030+
-  - title: House Bill 30 (2026 Appropriation Act, Special Session I, Chapter 1), Item 4-14 #1c (third enactment clause)
-    href: https://budget.lis.virginia.gov/amendment/2026/2/HB30/Introduced/CR/4-14/1c
+  - title: 2026 Acts of Assembly, Special Session I, Chapter 1 (HB 30), Item 4-14, third enactment, § 58.1-339.8 B 3 b
+    href: https://budget.lis.virginia.gov/item/2026/2/HB30/Chapter/4/4-14/
   - title: Virginia Department of Taxation 2026 Legislative Summary - refundable EITC
     href: https://www.tax.virginia.gov/sites/default/files/inline-files/2026-legislative-summary.pdf#page=9
