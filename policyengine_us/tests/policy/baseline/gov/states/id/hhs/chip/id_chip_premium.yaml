@@ -183,7 +183,7 @@
     id_chip_premium: 1_440 # $15 * 8 * 12
 
 # The corrected bands start in 2021. No source was found for 2015 through 2020,
-# so those years keep the earlier bands: $10 from 134% and $15 from 151%.
+# so those years keep the earlier calculation, with thresholds of 134% and 151%.
 - name: Case 11, A 2020 family at 150.5% of FPG keeps the earlier bands.
   period: 2020
   absolute_error_margin: 0.0001

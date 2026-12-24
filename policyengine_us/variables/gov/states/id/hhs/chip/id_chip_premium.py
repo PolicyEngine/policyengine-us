@@ -11,8 +11,8 @@ class id_chip_premium(Variable):
         "premium with no family cap, tiered by the tax unit's income as a "
         "fraction of the federal poverty line. From 2021, each band starts "
         "strictly above its threshold. No source was found for earlier "
-        "years, which keep the bands the model already used: 134% and 151%, "
-        "each including its threshold."
+        "years, which keep the calculation the model already used, with "
+        "thresholds of 134% and 151%."
     )
     definition_period = YEAR
     defined_for = StateCode.ID
