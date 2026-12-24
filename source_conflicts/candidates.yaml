@@ -3778,6 +3778,119 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12121
   state: ruled
   note: The code follows § 51-107(h), the reading DOES's published threshold reflects, and the weekly benefit file cites (h) at the rounding line. The eligibility file caps high-quarter wages for the 1.5 × test at 26 × the maximum weekly benefit ($11,544 at the $444 maximum), the amount needed for the maximum when rounding down. Reading the 2016 re-enactment of (b)(1) as controlling over the older (h) would round up instead. The code computes benefits from 2017, the first calendar year after the maximum weekly benefit parameter starts on October 1, 2016.
+- id: us-dc:ui-requalifying-removes-earlier-wages
+  program: unemployment-insurance
+  years:
+    from: 2017
+    type: calendar
+  question: When a claimant with an earlier D.C. unemployment benefit year has not received ten times that year's weekly benefit amount for covered work since it began, does the new claim fail outright, or does it only lose the wages received between the end of the earlier base period and the start of that year?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 51-107(c)(2)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/51-107
+  - kind: statute
+    citation: D.C. Code § 51-101(6) and (8), base period and benefit year
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/51-101
+  - kind: guidance
+    citation: DOES, Claimant's Rights and Responsibilities, January 2020, Wage Requirements, PDF page 4
+    url: https://does.dc.gov/sites/default/files/dc/sites/does/publication/attachments/01_03_20_UI%20Claimant%27s%20Rights%20and%20Responsibilities.pdf#page=4
+  - kind: guidance
+    citation: DOES, older claimant booklet (cover title 2011), PDF page 6
+    url: https://does.dc.gov/sites/default/files/dc/sites/does/publication/attachments/UI%20Book_1.pdf#page=6
+  - kind: statute
+    citation: D.C. Code § 51-107(c)(2), as the D.C. Court of Appeals read it in 980 A.2d 1066 (D.C. 2009), No. 07-AA-156
+    url: https://caselaw.findlaw.com/court/dc-court-of-appeals/1263185.html
+  - kind: statute
+    citation: D.C. Code § 51-107(c)(2), as the D.C. Court of Appeals described it in 726 A.2d 678 (D.C. 1999), No. 97-AA-964
+    url: https://caselaw.findlaw.com/court/dc-court-of-appeals/1404374.html
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-4, printed page 3-8 (chapter PDF page 8), D.C. row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=8
+  readings:
+    statute: The claim only loses those wages. "Wages received by an individual in the period intervening between the end of his last base period and the beginning of his last benefit year shall not be available for benefit purposes in a subsequent benefit year unless he has, subsequent to the commencement of such last benefit year, performed services for which he received wages for employment as defined in this subchapter, in an amount equal to at least 10 times the weekly benefit amount for which he qualifies in such last benefit year." The subject of the sentence is the wages. If the wages left still meet the wage tests of § 51-107(c)(1), the claim is a "valid claim" under § 51-101(8) and is paid on them.
+    other: 'The claim fails outright. The January 2020 booklet says: "The following additional wage requirements must be met in cases where you are filing back-to-back initial claims", and then "Between the date you filed your first claim and the date you filed your second claim, you must have been paid wages equal to at least ten (10) times the weekly benefit amount of the first claim you filed." The older booklet says the same, but with "requirement" in the singular. The court decisions upheld refusals of a second year of benefits and also speak of a requirement for that year.'
+  example: 'A claimant filed a D.C. claim on Monday, February 3, 2025 that set up a benefit year from Sunday, February 2, with a weekly benefit amount of $444, and files again on Monday, February 9, 2026. All pay is for covered D.C. work done in the quarter in which it was received: $9,000 in October to December 2024, $1,000 in January 2025 before February 2, $2,200 in April to June 2025, $2,000 in July to September 2025, and nothing else up to the new filing. The base period is October 2024 to September 2025. The claimant has received $4,200 for work since February 2, 2025, below 10 × $444 = $4,440. The claimant is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. Under the statute the $10,000 received before February 2, 2025 is lost. The $4,200 left, in two quarters, is at least 1.5 × $2,200 = $3,300. $2,200 / 26, rounded down, is $84, so the claimant gets 9 × $84 = $756. If the claim fails outright, the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13000
+  state: unreviewed
+  note: The statute's words name the wages that are lost, and the statute-first rule would prefer them to the booklets, which say that their statements "do not have the effect of law or regulation". The entry stays unreviewed because the 2009 decision speaks both ways and its reasoning went further. It says that wages "cannot be included in the calculation" unless services were performed, and also that the claimant "did not satisfy the statutory requirements to qualify for a second benefit year". That claimant had been paid in the first year, had done no work since, and had $81,844.40 of severance from the job lost before it. The opinion describes the hearing judge's ruling as about "the severance pay respondent received during his first benefit year", and also says that he did not "receive wages after his first benefit year began". Pay received after that year began is not among the wages that the sentence takes away. So if the severance was wages, the court's reasoning went further than the sentence's own words. The 1999 decision was about whether the agency was bound by not telling the claimant of the rule. She conceded that she had not met it. Neither decision says what happens to a claimant with some covered pay below ten times. The federal table lists 10 for D.C. under "WAGES NEEDED TO ESTABLISH NEW BENEFIT YEAR". Its column for insured work is blank for D.C., though the statute has asked for covered work since September 24, 1993 (D.C. Law 10-15 § 104(b)(2)). Case 33 of dc_ui_meets_requalifying_test.yaml is the example. With $240 more in July to September 2025 the claimant meets the test, keeps every wage and gets 9 × $346 = $3,114. Both decisions were read on FindLaw.
+- id: us-dc:ui-requalifying-work-since-paid-year
+  program: unemployment-insurance
+  years:
+    from: 2017
+    type: calendar
+  question: Can a claimant who was paid in an earlier D.C. unemployment benefit year, has done no covered work since that year began, and still has enough base-period wages from late pay for older work, be paid in a new benefit year?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 51-107(c)(2)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/51-107
+  - kind: statute
+    citation: D.C. Code § 51-107(c)(2), as the D.C. Court of Appeals read it in 980 A.2d 1066 (D.C. 2009), No. 07-AA-156
+    url: https://caselaw.findlaw.com/court/dc-court-of-appeals/1263185.html
+  - kind: statute
+    citation: 26 U.S.C. 3304(a)(7) and (c), approval of state laws (2024 edition, PDF pages 2 and 3)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleC-chap23-sec3304.pdf#page=2
+  - kind: regulation
+    citation: 7 DCMR 321.8(a), vacation and sick-leave pay that employers report as wages
+    url: https://dcregs.dc.gov/Common/DCMR/RuleList.aspx?ChapterNum=7-3
+  - kind: guidance
+    citation: U.S. Department of Labor, Unemployment Insurance Program Letter 18-92, March 4, 1992, Interpretive Position, In General
+    url: https://www.dol.gov/sites/dolgov/files/ETA/advisories/UIPL/1992/uipl_1892.html
+  - kind: guidance
+    citation: U.S. Department of Labor, Conformity Requirements for State UC Laws, Double Dip, questions 1 to 3
+    url: https://oui.doleta.gov/unemploy/pdf/uilaws_doubledip.pdf
+  readings:
+    statute: D.C.'s sentence does not say. It asks for covered work since the earlier year began only as the price of keeping the wages received between the end of the earlier base period and the start of that year. Pay received later for older work is not among those wages, and the sentence does not say whether a claim can rest on it alone. 26 U.S.C. 3304(a)(7) makes approval of the state's law depend on its requiring that "an individual who has received compensation during his benefit year is required to have had work since the beginning of such year in order to qualify for compensation in his next benefit year". It tells the state what its law must ask, and does not itself refuse a claimant.
+    other: 'No. The D.C. Court of Appeals refused a claimant who had been paid and had done no work since the first year began, because "he did not return to new covered employment and earn ten times his weekly benefit amount from that new employment". The U.S. Department of Labor says of a claimant who was paid in the earlier year: "Such an individual must perform services for remuneration after the beginning of the first benefit year as a condition of receiving compensation in a second benefit year."'
+  example: 'A worker files a D.C. claim on Monday, February 3, 2025 that sets up a benefit year from Sunday, February 2, with a weekly benefit amount of $300, and is paid benefits in it. The worker files again on Monday, February 9, 2026 and has done no work of any kind since the earlier year began. Commissions for covered D.C. work done before it were received as follows: $5,000 in October to December 2024, $6,000 on February 14, 2025 and $4,000 in April 2025. The base period is October 2024 to September 2025. The worker has received nothing for work since February 2, 2025, below 10 × $300 = $3,000, so the $5,000 is lost. The $10,000 left, in two quarters, is at least 1.5 × $6,000 = $9,000, and $6,000 / 26, rounded down, is $230. The worker is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. If D.C.''s sentence is read alone, the worker gets 9 × $230 = $2,070, below the $5,980 maximum. If work since the earlier year began is required, the worker gets nothing.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13000
+  state: unreviewed
+  note: 'The code asks for the work, and pays nothing in the example. A cent of covered pay is enough, for work from the Sunday that began the earlier year, received by the day of the new filing. The cent is the model''s own bar. The 2009 decision speaks of ten times the weekly benefit amount, so it supports refusing a claimant with no work since and gives no support for paying one with some pay below ten times. The code reads covered pay only, because that is the work D.C.''s sentence names; federal law leaves the kind and amount of work to the state. Work means services performed. 7 DCMR 321.8 has employers report vacation and sick-leave pay as wages, which bears on the base period and the ten times, not on whether the claimant worked. The Department''s letter says: "Disability benefit payments, vacation pay, separation pay or back pay may not be used to satisfy the ''work'' requirement because, although such pay may be considered remuneration, it is not payable for services performed". One input feeds the ten times and this condition, so the notes on dc_ui tell a paid claimant who has performed no services for pay since the earlier year began to enter zero, even if vacation pay, severance, back pay or a late commission came in. That claimant gets nothing, which is the model''s choice. No D.C. source that we opened says whether leave pay shows work. For a claimant who has done some work since, the notes count vacation and sick-leave pay toward the ten times. A claimant whose earlier year paid nothing is not asked. The court''s reasoning does not depend on payment, so extending the condition to that claimant would be defensible; it is not settled. The Department''s letter gives an expiration date of March 31, 1994, and its page on this rule still cites it. Case 7 of dc_ui_meets_requalifying_test.yaml has this worker: an earlier year that paid nothing gives $2,070, a paid one gives nothing, and a cent of covered pay since gives $2,070. The decision was read on FindLaw.'
+- id: us-dc:ui-requalifying-wages-start
+  program: unemployment-insurance
+  years:
+    from: 2017
+    type: calendar
+  question: Do the ten times the earlier weekly benefit amount that D.C. looks for in a later unemployment benefit year count from the Sunday that began the earlier year or from the day the earlier claim was filed?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 51-107(c)(2)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/51-107
+  - kind: statute
+    citation: D.C. Code § 51-101(6) and (8), base period and benefit year
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/51-101
+  - kind: guidance
+    citation: DOES, Claimant's Rights and Responsibilities, January 2020, Wage Requirements, PDF page 4
+    url: https://does.dc.gov/sites/default/files/dc/sites/does/publication/attachments/01_03_20_UI%20Claimant%27s%20Rights%20and%20Responsibilities.pdf#page=4
+  - kind: guidance
+    citation: DOES, older claimant booklet (cover title 2011), PDF page 6
+    url: https://does.dc.gov/sites/default/files/dc/sites/does/publication/attachments/UI%20Book_1.pdf#page=6
+  readings:
+    statute: From the Sunday. The claimant must have performed the services "subsequent to the commencement of such last benefit year", and § 51-101(8) starts a benefit year on "the first day of the first week with respect to which the individual first files a valid claim for benefits", up to six days before the filing.
+    other: From the filing. Both booklets count wages "[b]etween the date you filed your first claim and the date you filed your second claim".
+  example: 'A worker files a D.C. claim on Friday, February 7, 2025 that sets up a benefit year from Sunday, February 2, with a weekly benefit amount of $300, and files again on Monday, February 9, 2026. All pay is for covered D.C. work done in the quarter in which it was received: $6,000 in October to December 2024; $200 for February 3 to 6, 2025, received by February 6; $1,500 in April to June 2025; $1,400 in July to September 2025; and nothing else up to the new filing. The base period is October 2024 to September 2025, with $9,100 in four quarters. The test asks for 10 × $300 = $3,000. The worker is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. From the Sunday, $3,100 counts, so the worker keeps every wage and gets 9 × $230 = $2,070. From the filing, $2,900 counts and the worker falls short. Without the $6,000, the highest quarter of $1,500 gives $57 a week, or 9 × $57 = $513. If falling short ends the claim, as the booklets put it, the worker gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui.py
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13000
+  state: ruled
+  note: The statute-first rule settles this. The wages are an input, and the notes on dc_ui tell users to count from the Sunday. Case 32 of dc_ui_meets_requalifying_test.yaml is the example. The two booklets stop counting at the day of the second filing. The statute gives no last day; stopping there too is the model's choice.
 - id: us-de:eitc-refundable-option-start-year
   program: income-tax
   years:
