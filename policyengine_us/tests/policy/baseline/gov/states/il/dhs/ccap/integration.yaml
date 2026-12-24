@@ -285,7 +285,19 @@
       spm_unit:
         members: [person1, person2]
         spm_unit_fpg: 12_000
-        il_ccap_fpg: 12_000
+        il_ccap_fpg:
+          2025-01: 1_000
+          2025-02: 1_000
+          2025-03: 1_000
+          2025-04: 1_000
+          2025-05: 1_000
+          2025-06: 1_000
+          2025-07: 1_000
+          2025-08: 1_000
+          2025-09: 1_000
+          2025-10: 1_000
+          2025-11: 1_000
+          2025-12: 1_000
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -295,6 +307,10 @@
         state_code: IL
         county_str: COOK_COUNTY_IL
   output:
+    # Synthetic $12,000 / 12 = $1,000 in both program years.
+    il_ccap_fpg:
+      2025-06: 1_000
+      2025-07: 1_000
     # The family meets every 2025 eligibility rule all year; the in_effect
     # gate alone zeroes January through June. From July the Case 1 arithmetic
     # applies: 67 * 20 = $1,340 cap, $39 copay, $1,301 payment.

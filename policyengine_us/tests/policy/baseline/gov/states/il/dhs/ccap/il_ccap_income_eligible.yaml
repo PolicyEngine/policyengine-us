@@ -538,3 +538,107 @@
     # $5,000 exceeds the $4,058 applicant and $4,959 renewal limits
     # but falls below $6,172. The caller ends the July-September extension.
     il_ccap_income_eligible: [true, false]
+
+- name: June 2025 uses the unrounded applicant limit before the July switch.
+  period: 2025-06
+  input:
+    state_code: {2025: [IL, IL]}
+    spm_unit_size: {2025: [2, 2]}
+    # $21,150 * 2.25 / 12 = $3,965.625 before July rounding.
+    il_ccap_countable_income: [3965.62, 3965.63]
+  output:
+    il_ccap_income_eligible: [true, false]
+
+# IDHS 01.02.01, July schedules. Each size from 2 to 10 has a triple
+# one cent below, at and one cent above the inclusive published amount.
+# Applicants: ($15,650 + $5,500 per extra person in 2025, or $15,960
+# + $5,680 in 2026) * 2.25 / 12, rounded half up.
+# Enrolled: $122,136 or $128,140 * size factor * 0.85 / 12, rounded
+# half up. Factors start at 0.68 for two, add 0.16 through six and
+# 0.03 thereafter.
+
+- name: July 2025 applicant limits for sizes two through ten.
+  period: 2025-07
+  input:
+    state_code:
+      2025: &illinois [IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL, IL]
+    spm_unit_size:
+      2025: &sizes [2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10]
+    il_ccap_countable_income: [
+      3965.99, 3966, 3966.01,
+      4996.99, 4997, 4997.01,
+      6027.99, 6028, 6028.01,
+      7058.99, 7059, 7059.01,
+      8090.99, 8091, 8091.01,
+      9121.99, 9122, 9122.01,
+      10152.99, 10153, 10153.01,
+      11183.99, 11184, 11184.01,
+      12215.99, 12216, 12216.01,
+    ]
+  output:
+    il_ccap_income_eligible: &included [true, true, false, true, true, false, true, true, false, true, true, false, true, true, false, true, true, false, true, true, false, true, true, false, true, true, false]
+
+- name: July 2025 enrolled limits for sizes two through ten.
+  period: 2025-07
+  input:
+    state_code:
+      2025: *illinois
+    spm_unit_size:
+      2025: *sizes
+    il_ccap_enrolled: &enrolled [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    il_ccap_countable_income: [
+      5882.99, 5883, 5883.01,
+      7266.99, 7267, 7267.01,
+      8650.99, 8651, 8651.01,
+      10035.99, 10036, 10036.01,
+      11419.99, 11420, 11420.01,
+      11678.99, 11679, 11679.01,
+      11938.99, 11939, 11939.01,
+      12197.99, 12198, 12198.01,
+      12457.99, 12458, 12458.01,
+    ]
+  output:
+    il_ccap_income_eligible: *included
+
+- name: July 2026 applicant limits for sizes two through ten.
+  period: 2026-07
+  input:
+    state_code:
+      2026: *illinois
+    spm_unit_size:
+      2026: *sizes
+    il_ccap_countable_income: [
+      4057.99, 4058, 4058.01,
+      5122.99, 5123, 5123.01,
+      6187.99, 6188, 6188.01,
+      7252.99, 7253, 7253.01,
+      8317.99, 8318, 8318.01,
+      9382.99, 9383, 9383.01,
+      10447.99, 10448, 10448.01,
+      11512.99, 11513, 11513.01,
+      12577.99, 12578, 12578.01,
+    ]
+  output:
+    il_ccap_income_eligible: *included
+
+- name: July 2026 enrolled limits for sizes two through ten.
+  period: 2026-07
+  input:
+    state_code:
+      2026: *illinois
+    spm_unit_size:
+      2026: *sizes
+    il_ccap_enrolled: *enrolled
+    il_ccap_countable_income: [
+      6171.99, 6172, 6172.01,
+      7623.99, 7624, 7624.01,
+      9076.99, 9077, 9077.01,
+      10528.99, 10529, 10529.01,
+      11980.99, 11981, 11981.01,
+      12252.99, 12253, 12253.01,
+      12525.99, 12526, 12526.01,
+      12797.99, 12798, 12798.01,
+      13069.99, 13070, 13070.01,
+    ]
+  output:
+    il_ccap_income_eligible: *included

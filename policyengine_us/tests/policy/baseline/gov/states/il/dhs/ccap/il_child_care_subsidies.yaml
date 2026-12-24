@@ -27,7 +27,19 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        il_ccap_fpg: 12_000
+        il_ccap_fpg:
+          2026-01: 1_000
+          2026-02: 1_000
+          2026-03: 1_000
+          2026-04: 1_000
+          2026-05: 1_000
+          2026-06: 1_000
+          2026-07: 1_000
+          2026-08: 1_000
+          2026-09: 1_000
+          2026-10: 1_000
+          2026-11: 1_000
+          2026-12: 1_000
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -37,6 +49,10 @@
         state_code: IL
         county_str: COOK_COUNTY_IL
   output:
+    # Synthetic $12,000 / 12 = $1,000 in both program years.
+    il_ccap_fpg:
+      2026-06: 1_000
+      2026-07: 1_000
     # Licensed center Group 1A under-two full-day cap is 67 * 20 = $1,340 in
     # both charts. Family-size-two Table A copay at $2,000 a month is $39 under
     # the 2025 chart (January-June) and $40 under the 2026 chart (July-December).
