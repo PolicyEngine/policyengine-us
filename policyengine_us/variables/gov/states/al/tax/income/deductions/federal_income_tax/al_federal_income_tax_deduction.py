@@ -49,7 +49,8 @@ class al_federal_income_tax_deduction(Variable):
         # PTC and section 1341 relief. Non-refundable credits already reduced
         # federal_tax, so the AOC entry includes only its refundable portion.
         # The regulation's current text (amended 2010) governs every modeled
-        # year, so the same list applies from 2015.
+        # year. From 2022 the list reads the federal total of refundable
+        # credits, so credits that reforms add count too.
         part_i = max_(federal_tax - add(tax_unit, period, p.credits), 0)
 
         # Part II (Act 2022-37) applies only to tax year 2021, the one year the
