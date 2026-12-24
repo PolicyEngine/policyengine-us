@@ -1,16 +1,17 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import (
-    ssi_living_arrangement_amount,
-)
 from policyengine_us.variables.gov.states.hi.dhs.oss.hi_oss_living_arrangement import (
     HIOSSLivingArrangement,
 )
 
 
-def _below_income_ceiling(income, ceiling):
-    # Countable income at the ceiling can land one step lower in float32.
-    cutoff = np.nextafter(ceiling.astype(income.dtype), -np.inf)
-    return income < cutoff
+def _hi_oss_standard(person, period, parameters):
+    # SI 01320.430 D.2 uses the higher schedule for the deemed budget.
+    # The claimant-only budget always uses the effective individual amount.
+    amount = person("hi_oss_payment_amount", period)
+    arrangement = person("hi_oss_living_arrangement", period)
+    couple = parameters(period).gov.states.hi.dhs.oss.payment.couple.amount[arrangement]
+    deeming = person("is_ssi_spousal_deeming_applies_monthly", period)
+    return where(deeming & (amount > 0), max_(amount, couple), amount)
 
 
 class hi_oss_eligible(Variable):
@@ -38,10 +39,6 @@ class hi_oss_eligible(Variable):
         deeming = person("is_ssi_spousal_deeming_applies_monthly", period)
         joint = person("hi_oss_couple_rate_applies", period)
         federal = parameters(period).gov.ssa.ssi.amount
-        rates = parameters(period).gov.states.hi.dhs.oss.payment
-        individual_rate = rates.individual.amount[arrangement]
-        couple_rate = rates.couple.amount[arrangement]
-
         # A Medicaid facility limits payment while eligibility uses the full FBR.
         federal_rate = where(
             in_medicaid_facility,
@@ -52,29 +49,16 @@ class hi_oss_eligible(Variable):
             ),
             person("ssi_amount_if_eligible", period),
         )
-        supplement_rate = where(
-            deeming,
-            max_(individual_rate, couple_rate),
-            person("hi_oss_payment_amount", period),
-        )
-        below_ceiling = _below_income_ceiling(countable, federal_rate + supplement_rate)
+        standard = _hi_oss_standard(person, period, parameters)
+        below_ceiling = countable < federal_rate + standard
 
-        # Deeming also requires eligibility on the claimant's own income.
-        own_income = max_(
-            countable
-            - person("ssi_income_deemed_from_ineligible_spouse_monthly", period),
-            0,
+        # SI 01320.150 B.1 and SI 01320.430 D require an independent
+        # shelter valuation and exclusions for the individual comparison.
+        own_balance = person("uncapped_ssi_without_spousal_deeming", period)
+        own_balance = own_balance + where(
+            in_medicaid_facility, federal.individual - federal.medical_facility, 0
         )
-        own_federal_rate = where(
-            in_medicaid_facility,
-            federal.individual,
-            ssi_living_arrangement_amount(
-                person, period, parameters, federal.individual
-            ),
-        )
-        below_own_ceiling = _below_income_ceiling(
-            own_income, own_federal_rate + individual_rate
-        )
+        below_own_ceiling = own_balance + person("hi_oss_payment_amount", period) > 0
         return (
             is_eligible
             & in_qualifying_facility

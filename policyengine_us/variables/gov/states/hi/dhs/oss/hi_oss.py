@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi._ssi_state_supplement import (
-    ssi_state_supplement,
+    federal_supplement_payment,
+)
+from policyengine_us.variables.gov.states.hi.dhs.oss.hi_oss_eligible import (
+    _hi_oss_standard,
 )
 
 
@@ -21,14 +24,17 @@ class hi_oss(Variable):
     )
 
     def formula(person, period, parameters):
-        arrangement = person("hi_oss_living_arrangement", period)
-        rates = parameters(period).gov.states.hi.dhs.oss.payment
-        return ssi_state_supplement(
-            person,
-            period,
-            parameters,
-            rates.individual.amount[arrangement],
-            rates.couple.amount[arrangement],
-            federal_payment_rules=True,
-            joint=person("hi_oss_couple_rate_applies", period),
-        )
+        # Current-month budgeting approximates stable income. SI 02005.001
+        # E.2 generally uses income from two months earlier for payment.
+        standard = _hi_oss_standard(person, period, parameters)
+        income = person("ssi_countable_income_monthly", period)
+        federal = person("ssi_amount_if_eligible", period)
+        payment = standard - max_(income - federal, 0)
+
+        # Compare the two awards before federal rounding (SI 01320.430 D).
+        own_balance = person("uncapped_ssi_without_spousal_deeming", period)
+        own_payment = person("hi_oss_payment_amount", period) + min_(own_balance, 0)
+        deeming = person("is_ssi_spousal_deeming_applies_monthly", period)
+        payment = where(deeming, min_(payment, own_payment), payment)
+        take_up = person("takes_up_ssi_if_eligible", period.this_year)
+        return take_up * federal_supplement_payment(payment, parameters, period)

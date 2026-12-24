@@ -297,3 +297,44 @@
     # ($43,032 / 12 - $85) / 2 = $1,750.50.
     # $967 + $784 - $1,750.50 = $0.50, raised to $1.
     hi_oss: 1
+
+- name: Claimant-only budget values outside shelter independently
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: 70
+        social_security: 18_720
+        hi_oss_care_facility_type: COMMUNITY_CARE
+        ssi_receives_outside_shelter_support: true
+        ssi_shelter_support_value: 300
+      spouse:
+        age: 60
+        employment_income: 6_000
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: HI}
+  # SI 01320.150 B.1: $1,560 + $300 - $20 = $1,840 > $994 + $829.
+  output:
+    hi_oss_eligible: [false, false]
+    hi_oss: [0, 0]
+
+- name: Payment override
+  period: 2026-01
+  input: {state_code: HI, age: 70, hi_oss_care_facility_type: COMMUNITY_CARE, hi_oss_payment_amount: 100}
+  # A supplied $100 less zero excess income pays $100.
+  output: {hi_oss: 100}
+
+- name: Abolishing the Hawaii rate leaves no supplement even with no income.
+  period: 2026-01
+  input:
+    gov.abolitions.hi_oss_payment_amount: true
+    state_code: HI
+    age: 70
+    hi_oss_care_facility_type: COMMUNITY_CARE
+  output:
+    # Zero standard less zero excess income = $0.
+    hi_oss: 0
