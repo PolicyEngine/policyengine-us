@@ -38,7 +38,8 @@ def assessment_year_fact(person, name, period):
     if source is None or has_input_for_period(simulation, name, period):
         return collection_year_value
     # A reform that changes how a fact is inferred replaces this inference.
-    # is_veteran is its own source, so its reforms already apply below.
+    # is_veteran is its own source and describes the year it is read for, so a
+    # reform to it applies as of the assessment year.
     if source != name and reform_changed_variable(
         simulation.tax_benefit_system, name, period
     ):
