@@ -1,0 +1,56 @@
+description: Maine uses these sales tax fairness credit totals for joint filers, surviving spouses and heads of household with qualifying dependents, before rounding to a multiple of $5.
+# One qualifying dependent on a joint or surviving spouse return, or two
+# on a head of household return.
+lower:
+  values:
+    2021-01-01: 205
+    2022-01-01: 210
+    2023-01-01: 225
+    2024-01-01: 240
+    2025-01-01: 250
+    # $200 x 1.279 = $255.80, rounded down to $255.
+    2026-01-01: 255
+    # (175 + 25) x 1.318
+    2027-01-01: 263.60
+# Two or more qualifying dependents on a joint or surviving spouse return,
+# or three or more on a head of household return.
+higher:
+  values:
+    2021-01-01: 235
+    2022-01-01: 240
+    2023-01-01: 255
+    2024-01-01: 270
+    2025-01-01: 280
+    # $225 x 1.279 = $287.775, rounded down to $285.
+    2026-01-01: 285
+    # (175 + 50) x 1.318
+    2027-01-01: 296.55
+metadata:
+  propagate_metadata_to_children: true
+  uprating: gov.irs.uprating
+  unit: currency-USD
+  reference:
+  - title: §5213-A. Sales tax fairness credit (1)(A-1)(2)(a) and (b)
+    href: https://legislature.maine.gov/statutes/36/title36sec5213-A.html
+  - title: §5403. Annual adjustments for inflation (5)(A)
+    href: https://legislature.maine.gov/statutes/36/title36sec5403.html
+  - title: 2021 Form 1040ME Property Tax Fairness Credit / Sales Tax Fairness Credit
+    href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/21_1040me_sched_pstfc_dwnldff.pdf#page=4
+  - title: 2022 Form 1040ME Property Tax Fairness Credit / Sales Tax Fairness Credit
+    href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/22_1040me_sched_pstfc_ff.pdf#page=4
+  - title: 2023 Form 1040ME Property Tax Fairness Credit / Sales Tax Fairness Credit
+    href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/23_1040me_sched_pstfc_ff.pdf#page=4
+  - title: 2024 Form 1040ME Property Tax Fairness Credit / Sales Tax Fairness Credit
+    href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_Form%201040ME_Sch%20PTFC_ff.pdf#page=4
+  - title: 2025 Form 1040ME Property Tax Fairness Credit / Sales Tax Fairness Credit
+    href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_sch_ptfc_fillable.pdf#page=4
+  # The index is taken "as of the date the assessor determines the
+  # cost-of-living adjustment pursuant to section 5403."
+  - title: §5402. Definitions (1)
+    href: https://legislature.maine.gov/statutes/36/title36sec5402.html
+  - title: Maine Revenue Services, 2026 Individual Income Tax Rates
+    href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf#page=1
+  - title: Maine Revenue Services, 2027 Individual Income Tax Rates
+    href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/ind_tax_rate_sched_2027.pdf
+  period: year
+  label: Maine sales tax fairness credit for filers with qualifying dependents

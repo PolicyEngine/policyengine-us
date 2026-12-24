@@ -43,7 +43,7 @@ def ca_state_supplement_rates(person, period, parameters, joint):
     """
     p = parameters(period).gov.states.ca.cdss.state_supplement.payment_standard
     fbr = parameters(period).gov.ssa.ssi.amount
-    age = person("monthly_age", period)
+    age = person("age_in_month", period)
     child = person("is_tax_unit_dependent", period.this_year) & (
         age < p.dependent.age_limit
     )

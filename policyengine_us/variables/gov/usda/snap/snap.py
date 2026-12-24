@@ -6,14 +6,11 @@ class snap(Variable):
     entity = SPMUnit
     definition_period = MONTH
     documentation = (
-        "Final SNAP benefit amount, equal to net income minus food contribution"
+        "SNAP benefit: the regular benefit plus any emergency allotment and DC's "
+        "temporary local benefit"
     )
     label = "SNAP allotment"
     reference = "https://www.law.cornell.edu/uscode/text/7/2017#a"
     unit = USD
-    exhaustive_parameter_dependencies = [
-        "gov.usda.snap",
-        "gov.ssa",
-    ]
     defined_for = "takes_up_snap_if_eligible"
     adds = ["snap_if_takes_up"]

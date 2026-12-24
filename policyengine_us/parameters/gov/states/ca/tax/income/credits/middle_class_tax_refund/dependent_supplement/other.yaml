@@ -1,0 +1,50 @@
+description: >-
+  California adds this amount to the one-time payment for single and separate filers
+  whose 2020 return claimed the dependent exemption credit for one or more dependents,
+  based on 2020 California adjusted gross income, under the Middle Class Tax Refund
+  program. PolicyEngine attributes the payment to eligibility tax year 2020; the amount
+  is zero outside 2020.
+metadata:
+  threshold_unit: currency-USD
+  amount_unit: currency-USD
+  period: year
+  type: single_amount
+  label: California Middle Class Tax Refund single and separate dependent supplement
+  reference:
+    - title: Cal. Welf. & Inst. Code § 8161(b)(1)(C)
+      href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=8161
+    - title: AB 192 (Stats. 2022, ch. 51), Sec. 6, adding Welf. & Inst. Code § 8161(b)(1)(C)
+      href: https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202120220AB192
+    - title: Franchise Tax Board, AB 192 bill analysis (amended June 13 and June 26, 2022), applicable amount chart
+      href: https://www.ftb.ca.gov/tax-pros/law/legislation/2021-2022/AB192-061322-062622.pdf#page=2
+    - title: Franchise Tax Board Public Service Bulletin 22.13, California Middle Class Tax Refund payments
+      href: https://www.ftb.ca.gov/about-ftb/newsroom/public-service-bulletins/2022/13.html
+
+# Section 8161(b)(1) bands read "$X or less" and "more than $X", so
+# thresholds are band tops, looked up with right=True. Income above the
+# last band top gets nothing. The payment uses only the 2020 return, so
+# amounts are zero in every other year; the 2019 zero keeps the 2020
+# value from backfilling into earlier years.
+brackets:
+  - threshold:
+      2020-01-01: -.inf
+    amount:
+      2019-01-01: 0
+      2020-01-01: 350
+      2021-01-01: 0
+  - threshold:
+      2020-01-01: 75_000
+    amount:
+      2019-01-01: 0
+      2020-01-01: 250
+      2021-01-01: 0
+  - threshold:
+      2020-01-01: 125_000
+    amount:
+      2019-01-01: 0
+      2020-01-01: 200
+      2021-01-01: 0
+  - threshold:
+      2020-01-01: 250_000
+    amount:
+      2020-01-01: 0
