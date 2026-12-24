@@ -114,3 +114,39 @@
     snap_utility_allowance:
       2022-09: [436, 475]
       2022-10: [446, 486]
+
+- name: Indiana's limited allowance is $274 from May 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA]
+    snap_utility_region_str: [IN, IN]
+  output:
+    # Program Policy Manual 3020.00.00, copy archived May 16, 2023.
+    snap_utility_allowance:
+      2023-04: [447, 266]
+      2023-05: [502, 274]
+
+- name: Indiana's heating allowance falls to $473 in May 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA]
+    snap_utility_region_str: [IN, IN]
+  output:
+    # Program Policy Manual 3020.00.00, copy archived June 12, 2024.
+    snap_utility_allowance:
+      2024-04: [502, 274]
+      2024-05: [473, 276]
+
+- name: Indiana's heating allowance is $473 through September 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA]
+    snap_utility_region_str: [IN, IN]
+  output:
+    # The September 2025 edition gives these amounts through September 30, 2025.
+    snap_utility_allowance:
+      2025-09: [473, 276]
+      2025-10: [486, 283]

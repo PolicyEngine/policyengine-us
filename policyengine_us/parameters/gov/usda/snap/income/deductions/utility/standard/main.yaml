@@ -277,6 +277,7 @@ IN:
   2021-05-01: 417
   2022-05-01: 447
   2023-05-01: 502
+  2024-05-01: 473
   2025-10-01: 486
   2026-10-01: 504
 KS:
@@ -887,6 +888,8 @@ metadata:
     href: https://www.nd.gov/dhs/policymanuals/SNAP/Content/Policy%20Update%20Documentation/2026/SNAP%20Release%2026.3%20Effective%204.1.2026.pdf#page=1
   - title: North Dakota Amended Manual Letter 3858 (corrected standard utility allowance, effective October 1, 2024)
     href: https://www.nd.gov/dhs/policymanuals/43005/Content/MLs/2024/Amended%20SNAP%20ML%203858%20Effective%20October.1.2024.pdf#page=17
+  - title: Indiana DFR SNAP/TANF Program Policy Manual, 3020.00.00 (utility standards from May 1, 2024, archived copy)
+    href: https://web.archive.org/web/20240612071755/https://www.in.gov/fssa/dfr/files/3000.pdf
   breakdown:
   - snap_utility_region
   label: SNAP standard utility allowance

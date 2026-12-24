@@ -252,7 +252,8 @@ IN:
   2020-03-01: 250
   2021-05-01: 259
   2022-05-01: 266
-  2023-05-01: 276
+  2023-05-01: 274
+  2024-05-01: 276
   2025-10-01: 283
   2026-10-01: 293
 KS:
@@ -821,6 +822,10 @@ metadata:
     href: https://dfs.wyo.gov/about/policy-manuals/snap-and-power-policy-manual/table-i-snap-income-limits
   - title: New York State Register, December 7, 2022, 18 NYCRR 387.12(f)(3)(v)(b) ($366 for Nassau and Suffolk Counties)
     href: https://dos.ny.gov/system/files/documents/2022/12/120722.pdf#page=47
+  - title: Indiana DFR SNAP/TANF Program Policy Manual, 3020.00.00 (utility standards from May 1, 2023, archived copy)
+    href: https://web.archive.org/web/20230516150543/https://www.in.gov/fssa/dfr/files/3000.pdf
+  - title: Indiana DFR SNAP/TANF Program Policy Manual, 3020.00.00 (utility standards from May 1, 2024, archived copy)
+    href: https://web.archive.org/web/20240612071755/https://www.in.gov/fssa/dfr/files/3000.pdf
   breakdown:
   - snap_utility_region
   uprating: gov.usda.snap.uprating
