@@ -11,7 +11,7 @@ from policyengine_us.tools.period_branch import get_override_branch
 COMBINED_COVERAGE = "ssi_medical_facility_rate_due_to_combined_coverage"
 
 
-def ssi_before_combined_limit(person, period, name):
+def before_combined_limit(person, period, name):
     """A monthly SSI variable as it would be without the $30 limit.
 
     A branch without the limit gives these children's values, so their rate,

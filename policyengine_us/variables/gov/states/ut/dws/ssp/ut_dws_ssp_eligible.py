@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
-    ssi_before_combined_limit,
-)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
     SSIFederalLivingArrangement,
 )
@@ -31,7 +28,7 @@ class ut_dws_ssp_eligible(Variable):
     def formula(person, period, parameters):
         # 205-10: "Customers who are receiving Supplemental Security Income
         # (SSI) or who meet SSI criteria other than income are eligible".
-        receives_ssi = (ssi_before_combined_limit(person, period, "ssi") > 0) | person(
+        receives_ssi = (person("ssi_before_combined_limit", period) > 0) | person(
             "receives_ssi", period
         )
         # is_ssi_eligible applies SSI's aged, blind or disabled, resource and
@@ -45,7 +42,7 @@ class ut_dws_ssp_eligible(Variable):
         # reaches every eligible non-recipient who does not live alone, though
         # 205-10 lets DWS reduce the amounts "to stay within budget".
         over_income_for_ssi = person("is_ssi_eligible", period) & (
-            ssi_before_combined_limit(person, period, "uncapped_ssi") <= 0
+            person("uncapped_ssi_before_combined_limit", period) <= 0
         )
         # Not eligible: "Individuals who live in a public or private
         # institution where Medicaid pays more than 50 percent of their cost of

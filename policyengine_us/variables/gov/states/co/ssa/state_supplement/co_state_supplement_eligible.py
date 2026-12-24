@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
-    ssi_before_combined_limit,
-)
 
 
 class co_state_supplement_eligible(Variable):
@@ -18,7 +15,7 @@ class co_state_supplement_eligible(Variable):
         # "receiving SSI due to a disability or blindness". 3.548(A)
         # calculates grants "on an individual basis with just one client per
         # case", so each member of an SSI couple qualifies on their own.
-        receives_ssi = (ssi_before_combined_limit(person, period, "ssi") > 0) | person(
+        receives_ssi = (person("ssi_before_combined_limit", period) > 0) | person(
             "receives_ssi", period
         )
         is_disabled = person("is_ssi_disabled", period.this_year)

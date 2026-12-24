@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
-    ssi_before_combined_limit,
-)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._spouse_unearned_income_ssi_excludes import (
     spouse_unearned_income_ssi_excludes,
 )
@@ -45,7 +42,7 @@ class ct_ssp_countable_income(Variable):
         in_facility = arrangement == arrangement.possible_values.MEDICAID_FACILITY
         total_unearned = (
             person("ssi_gross_unearned_income", period)
-            + ssi_before_combined_limit(person, period, "ssi")
+            + person("ssi_before_combined_limit", period)
             + where(in_facility, 0, deemed_unearned)
         )
         # NOTE: DSS documents this protection for the Medicaid patient share

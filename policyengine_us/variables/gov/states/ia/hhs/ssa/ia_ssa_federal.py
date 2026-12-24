@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
-    ssi_before_combined_limit,
-)
 from policyengine_us.variables.gov.states.ia.hhs.ssa._ia_ssa_spouses import (
     ia_ssa_spouse_value,
 )
@@ -47,9 +44,9 @@ class ia_ssa_federal(Variable):
             max_(dependent, ia_ssa_spouse_value(person, period, dependent)),
             dependent,
         )
-        recipient_income = ssi_before_combined_limit(
-            person, period, "ssi_countable_income_monthly"
-        ) + ssi_before_combined_limit(person, period, "ssi")
+        recipient_income = person(
+            "ssi_countable_income_monthly_before_combined_limit", period
+        ) + person("ssi_before_combined_limit", period)
         group_income = (
             where(
                 joint,

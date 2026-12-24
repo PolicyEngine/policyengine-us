@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
-    ssi_before_combined_limit,
-)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
     SSIFederalLivingArrangement,
 )
@@ -23,7 +20,7 @@ class md_paa_imputed_federal_ssi(Variable):
     )
 
     def formula(person, period, parameters):
-        amount = ssi_before_combined_limit(person, period, "ssi_amount_if_eligible")
+        amount = person("ssi_amount_if_eligible_before_combined_limit", period)
         countable_income = person("md_paa_countable_income", period)
         imputed_ssi = max_(amount - countable_income, 0)
         # SSA cannot pay SSI to people who fail its citizen or

@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
-    ssi_before_combined_limit,
-)
 from policyengine_us.variables.gov.states.id.dhw.aabd.id_aabd_living_arrangement import (
     IDAAbdLivingArrangement,
 )
@@ -19,7 +16,7 @@ class id_aabd_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        receives_ssi = (ssi_before_combined_limit(person, period, "ssi") > 0) | person(
+        receives_ssi = (person("ssi_before_combined_limit", period) > 0) | person(
             "receives_ssi", period
         )
         la = person("id_aabd_living_arrangement", period)

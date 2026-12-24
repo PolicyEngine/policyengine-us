@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
-    ssi_before_combined_limit,
-)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
 )
@@ -25,7 +22,6 @@ class mn_msa_person(Variable):
     )
 
     def formula(person, period, parameters):
-        parent_deemed = "ssi_unearned_income_deemed_from_ineligible_parent_monthly"
         # Countable-income logic intentionally duplicates
         # mn_msa_net_income_eligible to avoid a defined_for cycle (this
         # variable is gated on mn_msa_eligible_person, which depends on
@@ -54,9 +50,9 @@ class mn_msa_person(Variable):
             person, period.this_year, special_needs
         )
         special_needs_share = special_needs / max_(couple_special_needs, 1)
-        ssi = ssi_before_combined_limit(person, period, "ssi")
+        ssi = person("ssi_before_combined_limit", period)
         receives_ssi = ssi > 0
-        ssi_fbr = ssi_before_combined_limit(person, period, "ssi_amount_if_eligible")
+        ssi_fbr = person("ssi_amount_if_eligible_before_combined_limit", period)
         p = parameters(period).gov.ssa.ssi.income.exclusions
         # Net income uses SSI's income exclusions (Minn. Stat. 256D.435 subd.
         # 4a), so interest and dividends stay out, as in
@@ -68,8 +64,9 @@ class mn_msa_person(Variable):
             [
                 "ssi_unearned_income",
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
+                "ssi_unearned_income_deemed_from_ineligible_parent_monthly_before_combined_limit",
             ],
-        ) + ssi_before_combined_limit(person, period, parent_deemed)
+        )
         disregard = where(is_medicaid_facility, 0, p.general)
 
         # SSI track: aggregate FBR + unearned for the two spouses,
@@ -106,10 +103,8 @@ class mn_msa_person(Variable):
             [
                 "ssi_unearned_income",
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
+                "ssi_unearned_income_deemed_from_ineligible_parent_monthly_before_combined_limit",
             ],
-        ) + sum(
-            ssi_before_combined_limit(person, month, parent_deemed)
-            for month in period.this_year.get_subperiods(MONTH)
         )
         couple_earned = _ssi_couple_total(person, period.this_year, annual_earned)
         couple_unearned = _ssi_couple_total(person, period.this_year, annual_unearned)

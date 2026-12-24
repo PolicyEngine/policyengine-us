@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
-    ssi_before_combined_limit,
-)
 
 
 class ne_aabd(Variable):
@@ -31,7 +28,5 @@ class ne_aabd(Variable):
         # SSI's deeming formula. We don't track any of these at the moment,
         # so the budgetary-need offset is zero in the model.
         standard_of_need = person("ne_aabd_standard_of_need", period)
-        federal_ssi = ssi_before_combined_limit(
-            person, period, "ssi_amount_if_eligible"
-        )
+        federal_ssi = person("ssi_amount_if_eligible_before_combined_limit", period)
         return max_(0, standard_of_need - federal_ssi)

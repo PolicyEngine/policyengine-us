@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
-    ssi_before_combined_limit,
-)
 from policyengine_us.variables.gov.states.ia.hhs.ssa._ia_ssa_spouses import (
     ia_ssa_spouse_value,
 )
@@ -95,7 +92,7 @@ class ia_ssa(Variable):
         # additional $20 payment is necessary". The $20 is SSI's general income
         # exclusion, so the federal parameter is used. Only positive amounts
         # count as other income, and the eligible couple shares one $20.
-        receives_ssi = (ssi_before_combined_limit(person, period, "ssi") > 0) | person(
+        receives_ssi = (person("ssi_before_combined_limit", period) > 0) | person(
             "receives_ssi", period
         )
         sources = federal.income.sources

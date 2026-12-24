@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
-    ssi_before_combined_limit,
-)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
 )
@@ -63,10 +60,8 @@ def ssi_state_supplement(
         joint = person("ssi_couple_computation_applies", period)
     couple_total = _ssi_couple_total(person, period.this_year, couple_rate / 2)
     standard = where(joint, couple_total / 2, individual_rate)
-    countable = ssi_before_combined_limit(
-        person, period, "ssi_countable_income_monthly"
-    )
-    federal_amount = ssi_before_combined_limit(person, period, "ssi_amount_if_eligible")
+    countable = person("ssi_countable_income_monthly_before_combined_limit", period)
+    federal_amount = person("ssi_amount_if_eligible_before_combined_limit", period)
     excess = max_(countable - federal_amount, 0)
     payment = max_(standard - excess, 0)
 

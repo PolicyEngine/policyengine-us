@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
-    ssi_before_combined_limit,
-)
 
 
 class mn_msa_gross_income(Variable):
@@ -20,7 +17,6 @@ class mn_msa_gross_income(Variable):
     )
 
     def formula(person, period, parameters):
-        parent_deemed = "ssi_unearned_income_deemed_from_ineligible_parent_monthly"
         # Minn. Stat. 256P.06 subd. 3(2)(i) and Combined Manual 0017.15.42
         # count interest and dividends for MSA; SSI excludes them (20 CFR
         # 416.1124(c)(22)).
@@ -32,8 +28,9 @@ class mn_msa_gross_income(Variable):
                 "ssi_gross_unearned_income",
                 "ssi_earned_income_deemed_from_ineligible_spouse_monthly",
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
+                "ssi_unearned_income_deemed_from_ineligible_parent_monthly_before_combined_limit",
             ],
-        ) + ssi_before_combined_limit(person, period, parent_deemed)
+        )
         # MSA gross income is measured before deductions and disregards.
         # Its net-income calculation adopts SSI exclusions (256D.435),
         # but the gross test and guardian-fee cap must restore the employee's
@@ -48,6 +45,6 @@ class mn_msa_gross_income(Variable):
             income += min_(wages, premiums) / MONTHS_IN_YEAR
 
         # CM 0017 substitutes the full FBR for an SSI recipient's payment.
-        ssi = ssi_before_combined_limit(person, period, "ssi")
-        ssi_fbr = ssi_before_combined_limit(person, period, "ssi_amount_if_eligible")
+        ssi = person("ssi_before_combined_limit", period)
+        ssi_fbr = person("ssi_amount_if_eligible_before_combined_limit", period)
         return income + where(ssi > 0, ssi_fbr, 0)

@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
-    ssi_before_combined_limit,
-)
 
 
 class md_paa_eligible(Variable):
@@ -35,7 +32,7 @@ class md_paa_eligible(Variable):
         # 02302.010 B.2.b lists Maryland among the States that do not
         # supplement 1619(a) payments; the model follows COMAR (candidate
         # us:ssi-state-supplement-section-1619a-recipients).
-        receives_ssi = (ssi_before_combined_limit(person, period, "ssi") > 0) | person(
+        receives_ssi = (person("ssi_before_combined_limit", period) > 0) | person(
             "receives_ssi", period
         )
         ssdi = person("social_security_disability", period)
