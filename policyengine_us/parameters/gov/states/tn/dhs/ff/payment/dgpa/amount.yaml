@@ -7,6 +7,10 @@ metadata:
   period: month
   label: Tennessee Families First differential grant supplement
   reference:
+    - title: Tennessee Administrative Code § 1240-01-50-.20 (2008), p. 27
+      href: https://publications.tnsosfiles.com/rules/1240/1240-01/1240-01-50.20081124.pdf#page=27
+    - title: 2018 Welfare Rules Databook, pp. 118–119, note 10
+      href: https://acf.gov/sites/default/files/documents/opre/2018_welfare_rules_databook_final_08_07_2019_508.pdf#page=128
     - title: Tennessee Administrative Code § 1240-01-50-.20(1)(g)(3) (2018)
       href: https://publications.tnsosfiles.com/rules/1240/1240-01/1240-01-50.20181129.pdf#page=27
     - title: Tennessee Administrative Code § 1240-01-50-.20(1)(g)(3) (2021)
@@ -16,7 +20,31 @@ brackets:
   - threshold:
       2008-11-01: 1
     amount:
-      2008-11-01: 0
+      2008-11-01: 45
+      2018-12-01: 50
+      2021-07-01: 100
+  - threshold:
+      2008-11-01: 2
+    amount:
+      2008-11-01: 50
+      2018-12-01: 50
+      2021-07-01: 100
+  - threshold:
+      2008-11-01: 3
+    amount:
+      2008-11-01: 47
+      2018-12-01: 50
+      2021-07-01: 100
+  - threshold:
+      2008-11-01: 4
+    amount:
+      2008-11-01: 16
+      2018-12-01: 50
+      2021-07-01: 100
+  - threshold:
+      2008-11-01: 5
+    amount:
+      2008-11-01: 27
       2018-12-01: 50
       2021-07-01: 100
   - threshold:

@@ -290,3 +290,69 @@
       b: {members: [other], state_code: {2021: TN}}
   output:
     tn_ff_payment_standard: [571, 502]  # DHS allotments, p. 1: $471 + $100 and $502 + $0.
+
+- name: Historical differential for size 1 across December 2018
+  period: 2018-12
+  input:
+    age: {2018: 70}
+    state_code: {2018: TN}
+    spm_unit_size: {2018: 1}
+  output:
+    tn_ff_payment_standard:
+      2018-11: 140  # $95 + $45
+      2018-12: 203  # $153 + $50
+
+- name: Historical differential for size 2 across December 2018
+  period: 2018-12
+  input:
+    age: {2018: 70}
+    state_code: {2018: TN}
+    spm_unit_size: {2018: 2}
+  output:
+    tn_ff_payment_standard:
+      2018-11: 192  # $142 + $50
+      2018-12: 265  # $215 + $50
+
+- name: Historical differential for size 3 across December 2018
+  period: 2018-12
+  input:
+    age: {2018: 70}
+    state_code: {2018: TN}
+    spm_unit_size: {2018: 3}
+  output:
+    tn_ff_payment_standard:
+      2018-11: 232  # $185 + $47
+      2018-12: 327  # $277 + $50
+
+- name: Historical differential for size 4 across December 2018
+  period: 2018-12
+  input:
+    age: {2018: 70}
+    state_code: {2018: TN}
+    spm_unit_size: {2018: 4}
+  output:
+    tn_ff_payment_standard:
+      2018-11: 242  # $226 + $16
+      2018-12: 389  # $339 + $50
+
+- name: Historical differential for size 5 across December 2018
+  period: 2018-12
+  input:
+    age: {2018: 70}
+    state_code: {2018: TN}
+    spm_unit_size: {2018: 5}
+  output:
+    tn_ff_payment_standard:
+      2018-11: 291  # $264 + $27
+      2018-12: 451  # $401 + $50
+
+- name: Historical differential for size 6 across December 2018
+  period: 2018-12
+  input:
+    age: {2018: 70}
+    state_code: {2018: TN}
+    spm_unit_size: {2018: 6}
+  output:
+    tn_ff_payment_standard:
+      2018-11: 305  # $305 + $0
+      2018-12: 461  # $461 + $0
