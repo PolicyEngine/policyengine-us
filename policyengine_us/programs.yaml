@@ -3621,6 +3621,18 @@ programs:
     verified_start_year: 2021
     notes: High-income personal income tax assigned via county
 
+  - id: or_metro_shs
+    name: Metro Supportive Housing Services tax
+    full_name: Metro Supportive Housing Services Personal Income Tax
+    category: Taxes
+    agency: Local
+    status: partial
+    coverage: Metro district, OR
+    variable: or_metro_shs_tax
+    parameter_prefix: gov.local.or.metro.tax.income.shs
+    verified_start_year: 2021
+    notes: Applies only when the household reports living in the Metro district via in_metro_district_or.
+
   - id: co_denver_occupational_privilege_tax
     name: Denver occupational privilege tax
     full_name: Denver Occupational Privilege Tax (employee)

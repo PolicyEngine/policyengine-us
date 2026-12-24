@@ -1,0 +1,163 @@
+- name: Metro SHS for single at $200,000 in 2025
+  period: 2025
+  input:
+    state_code: OR
+    in_metro_district_or: true
+    filing_status: SINGLE
+    or_taxable_income: 200_000
+  output:
+    # (200,000 - 125,000) × 1% = 750
+    or_metro_shs_tax: 750
+
+- name: Metro SHS for single at $200,000 in 2026
+  period: 2026
+  input:
+    state_code: OR
+    in_metro_district_or: true
+    filing_status: SINGLE
+    or_taxable_income: 200_000
+  output:
+    # (200,000 - 128,000) × 1% = 720
+    or_metro_shs_tax: 720
+
+- name: Metro SHS for single at $200,000 in 2027
+  period: 2027
+  input:
+    state_code: OR
+    in_metro_district_or: true
+    filing_status: SINGLE
+    or_taxable_income: 200_000
+  output:
+    # (200,000 - 132,000) × 1% = 680
+    or_metro_shs_tax: 680
+
+- name: Metro SHS for separate at $200,000 in 2026
+  period: 2026
+  input:
+    state_code: OR
+    in_metro_district_or: true
+    filing_status: SEPARATE
+    or_taxable_income: 200_000
+  output:
+    # (200,000 - 128,000) × 1% = 720
+    or_metro_shs_tax: 720
+
+- name: Metro SHS for joint at $300,000 in 2026
+  period: 2026
+  input:
+    state_code: OR
+    in_metro_district_or: true
+    filing_status: JOINT
+    or_taxable_income: 300_000
+  output:
+    # (300,000 - 205,000) × 1% = 950
+    or_metro_shs_tax: 950
+
+- name: Metro SHS for head of household at $300,000 in 2027
+  period: 2027
+  input:
+    state_code: OR
+    in_metro_district_or: true
+    filing_status: HEAD_OF_HOUSEHOLD
+    or_taxable_income: 300_000
+  output:
+    # (300,000 - 211,000) × 1% = 890
+    or_metro_shs_tax: 890
+
+- name: Metro SHS for surviving spouse at $205,000 in 2026
+  period: 2026
+  input:
+    state_code: OR
+    in_metro_district_or: true
+    filing_status: SURVIVING_SPOUSE
+    or_taxable_income: 205_000
+  output:
+    # (205,000 - 205,000) × 1% = 0
+    or_metro_shs_tax: 0
+
+- name: Metro SHS for single at $128,001 in 2026
+  period: 2026
+  input:
+    state_code: OR
+    in_metro_district_or: true
+    filing_status: SINGLE
+    or_taxable_income: 128_001
+  output:
+    # (128,001 - 128,000) × 1% = 0.01
+    or_metro_shs_tax: 0.01
+
+- name: Metro SHS for single at $200,000 in 2020
+  period: 2020
+  input:
+    state_code: OR
+    in_metro_district_or: true
+    filing_status: SINGLE
+    or_taxable_income: 200_000
+  output:
+    # Before 2021 the tax is zero on all $200,000
+    or_metro_shs_tax: 0
+
+- name: Multnomah County alone does not establish Metro residency
+  period: 2026
+  input:
+    state_code: OR
+    county_str: MULTNOMAH_COUNTY_OR
+    filing_status: SINGLE
+    or_taxable_income: 200_000
+  output:
+    # Without district residency, 0 × $720 = $0.
+    in_metro_district_or: false
+    or_metro_shs_tax: 0
+
+- name: Only the household inside Metro owes SHS
+  period: 2026
+  input:
+    people:
+      alice: {}
+      bob: {}
+    tax_units:
+      inside:
+        members: [alice]
+        filing_status: SINGLE
+        or_taxable_income: 200_000
+      outside:
+        members: [bob]
+        filing_status: SINGLE
+        or_taxable_income: 200_000
+    households:
+      inside:
+        members: [alice]
+        state_code: OR
+        in_metro_district_or: true
+      outside:
+        members: [bob]
+        state_code: OR
+        in_metro_district_or: false
+  output:
+    # (200,000 - 128,000) × 1% = 720 inside, 0 × 720 = 0 outside.
+    or_metro_shs_tax: [720, 0]
+
+- name: Oregon wages flow through taxable income to Metro SHS
+  period: 2026
+  input:
+    state_code: OR
+    in_metro_district_or: true
+    age: 40
+    employment_income: 202_910
+  output:
+    # Wages less Oregon standard deduction = 202,910 - 2,910 = 200,000.
+    or_taxable_income: 200_000
+    # (200,000 - 128,000) × 1% = 720.
+    or_metro_shs_tax: 720
+
+- name: A Washington resident with the district flag has no Oregon taxable income
+  period: 2026
+  input:
+    state_code: WA
+    in_metro_district_or: true
+    age: 40
+    employment_income: 202_910
+  output:
+    # Oregon taxable income is zero, so max(0 - 128,000, 0) × 1% = 0.
+    or_taxable_income: 0
+    or_metro_shs_tax: 0

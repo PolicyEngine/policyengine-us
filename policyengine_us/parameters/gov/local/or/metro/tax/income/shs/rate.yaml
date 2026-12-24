@@ -1,0 +1,10 @@
+description: Metro taxes resident income above the filing threshold at this rate for Supportive Housing Services.
+values:
+  2021-01-01: 0.01
+metadata:
+  label: Metro Supportive Housing Services income tax rate
+  unit: /1
+  period: year
+  reference:
+    - title: Portland Revenue Division, Metro Supportive Housing Services personal income tax
+      href: https://www.portland.gov/revenue/personal-tax
