@@ -9,12 +9,12 @@
 # September 2025. All of October-December 2024 and January 1-4, 2025 come before
 # the earlier year began. The rest of January-March 2025 and all of April-
 # September 2025 come after it. October 2025 to January 3, 2026 is after the base
-# period but counts too. Cases 21, 24, 25 and 42 to 44 give their own dates. Case 23
-# checks only how entered values carry over.
+# period but counts too. Cases 21, 24, 25, 42 to 44 and 48 give their own dates. Case
+# 23 checks only how entered values carry over.
 #
-# In Cases 31 to 41, unless a case says otherwise, the base-period pay is $500 for work
-# on January 1-3, 2025 and the rest in October-December 2024. All pay since the earlier
-# year began is from October-December 2025.
+# In Cases 31 to 41, 46 and 47, unless a case says otherwise, the base-period pay is
+# $500 for work on January 1-3, 2025 and the rest in October-December 2024. All pay
+# since the earlier year began is from October-December 2025.
 #
 # Unless a case says otherwise, the prior weekly benefit rate is $317 (base-period
 # wages of $30,000), so the test is 8 x 317 = 2,536. New base-period wages are
@@ -30,7 +30,7 @@
 #
 # A claimant marked only as paid in the earlier year is an incomplete entry: a claimant
 # who was paid had a benefit year. Cases 1 to 35 check the test and what it bars. Cases
-# 36 to 44 check the rest of the payment, once for each way of marking the earlier year.
+# 36 to 48 check the rest of the payment, once for each way of marking the earlier year.
 
 - name: Case 1, wages exactly 8 x the prior weekly benefit rate.
   period: 2026
@@ -3848,3 +3848,1360 @@
     wv_ui_weekly_payable: [158, 158, 158]
     wv_ui_maximum_benefit_amount: [4_108, 4_108, 4_108]
     wv_ui: [1_422, 1_422, 1_422]
+
+- name: Case 45, quarters count by when wages were earned, not when they were paid.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 24
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 192
+      person2:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 1
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 24
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 192
+      person3:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 24
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 192
+      person4:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 1
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 24
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 192
+      person5:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 24
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 192
+      person6:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 1
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 24
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 192
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: WV
+  output:
+    # Two claimants marked both ways, then the same two marked only as paid, then with
+    # an earlier year that paid nothing. The law asks for 2,200 "paid" in the base
+    # period and wages "earned" in more than one of its quarters (§21A-6-1(5)). Each was
+    # paid 2,200 in the base period, which is class 1, $24, and has earned 192 = 8 x 24
+    # since January 5, 2025. The first was paid 2,200 in December 2024 for work that
+    # month, then earned 192 in September 2025 that was paid in October. The 192 was
+    # paid too late to add to the 2,200, but it was earned in the base period, so the
+    # wages were earned in two quarters: 9 x 24 = 216. The second earned 2,200 in
+    # December 2024, 200 of it paid on January 3, 2025, then earned and was paid 192 in
+    # October 2025. It was paid in two quarters of the base period but earned wages in
+    # only one, so it fails. The alternative base period, January-December 2025, has
+    # only 392 of pay.
+    wv_ui_meets_requalifying_test: [true, true, true, true, true, true]
+    wv_ui_monetarily_eligible: [true, false, true, false, true, false]
+    wv_ui_weekly_benefit_amount: [24, 24, 24, 24, 24, 24]
+    wv_ui_weekly_payable: [24, 0, 24, 0, 24, 0]
+    wv_ui_maximum_benefit_amount: [624, 624, 624, 624, 624, 624]
+    wv_ui: [216, 0, 216, 0, 216, 0]
+
+- name: Case 46, no, one and two weeks out of work.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 0
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person2:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 1
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person3:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person4:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 1
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person5:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person6:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 50
+        wv_ui_weekly_bonus_payable: 20
+        wv_ui_weekly_bonus_paid: 80.2
+        wv_ui_accepted_part_time_wages: 100
+        wv_ui_not_separated_from_employment: true
+        weeks_unemployed: 1
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person7:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 50
+        wv_ui_weekly_bonus_payable: 20
+        wv_ui_weekly_bonus_paid: 80.2
+        wv_ui_accepted_part_time_wages: 100
+        wv_ui_not_separated_from_employment: true
+        weeks_unemployed: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person8:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        wv_ui_accepted_part_time_wages: 70
+        weeks_unemployed: 1
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person9:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        wv_ui_accepted_part_time_wages: 70
+        weeks_unemployed: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person10:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 0
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person11:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 1
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person12:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person13:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 1
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person14:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person15:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 50
+        wv_ui_weekly_bonus_payable: 20
+        wv_ui_weekly_bonus_paid: 80.2
+        wv_ui_accepted_part_time_wages: 100
+        wv_ui_not_separated_from_employment: true
+        weeks_unemployed: 1
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person16:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 50
+        wv_ui_weekly_bonus_payable: 20
+        wv_ui_weekly_bonus_paid: 80.2
+        wv_ui_accepted_part_time_wages: 100
+        wv_ui_not_separated_from_employment: true
+        weeks_unemployed: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person17:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        wv_ui_accepted_part_time_wages: 70
+        weeks_unemployed: 1
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person18:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        wv_ui_accepted_part_time_wages: 70
+        weeks_unemployed: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person19:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 0
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person20:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 1
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person21:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person22:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 1
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person23:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person24:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 50
+        wv_ui_weekly_bonus_payable: 20
+        wv_ui_weekly_bonus_paid: 80.2
+        wv_ui_accepted_part_time_wages: 100
+        wv_ui_not_separated_from_employment: true
+        weeks_unemployed: 1
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person25:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 50
+        wv_ui_weekly_bonus_payable: 20
+        wv_ui_weekly_bonus_paid: 80.2
+        wv_ui_accepted_part_time_wages: 100
+        wv_ui_not_separated_from_employment: true
+        weeks_unemployed: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person26:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        wv_ui_accepted_part_time_wages: 70
+        weeks_unemployed: 1
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person27:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        wv_ui_accepted_part_time_wages: 70
+        weeks_unemployed: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+          - person17
+          - person18
+          - person19
+          - person20
+          - person21
+          - person22
+          - person23
+          - person24
+          - person25
+          - person26
+          - person27
+        state_code: WV
+  output:
+    # Nine claimants marked both ways, then the same nine marked only as paid, then with
+    # an earlier year that paid nothing. The first week out of work is not paid
+    # (§§21A-6-1(4) and 21A-6-2), so no weeks and one week pay nothing and two weeks pay
+    # one. The first has not yet finished a week out of work. The first three have no
+    # earnings: 158 a week. The fourth and fifth earn 150 a week: 158 - (150 - 60) = 68.
+    # The sixth and seventh have base-period wages of 62,650, $662, and keep a regular
+    # job that pays 50 a week for fewer hours. They also took a part-time job at 100 a
+    # week, which is below 662 and so not deducted. The regular job pays a bonus of
+    # 80.20 each week, 20 of it for that week. Wages payable are 50 + 100 + 20 = 170, at
+    # least 61 and less than 662 + 60. A week pays 662 - (50 + 80.20 - 60) = 591.80, or
+    # 591. The last two have base-period wages of 2,200, $24, and took a part-time job
+    # at 70 a week while claiming. That is not below 24, so a week pays 24 - (70 - 60) =
+    # 14.
+    wv_ui_meets_requalifying_test:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    wv_ui_monetarily_eligible:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    wv_ui_weekly_benefit_amount:
+      - 158
+      - 158
+      - 158
+      - 158
+      - 158
+      - 662
+      - 662
+      - 24
+      - 24
+      - 158
+      - 158
+      - 158
+      - 158
+      - 158
+      - 662
+      - 662
+      - 24
+      - 24
+      - 158
+      - 158
+      - 158
+      - 158
+      - 158
+      - 662
+      - 662
+      - 24
+      - 24
+    wv_ui_weekly_payable:
+      - 158
+      - 158
+      - 158
+      - 68
+      - 68
+      - 591
+      - 591
+      - 14
+      - 14
+      - 158
+      - 158
+      - 158
+      - 68
+      - 68
+      - 591
+      - 591
+      - 14
+      - 14
+      - 158
+      - 158
+      - 158
+      - 68
+      - 68
+      - 591
+      - 591
+      - 14
+      - 14
+    wv_ui_maximum_benefit_amount:
+      - 4_108
+      - 4_108
+      - 4_108
+      - 4_108
+      - 4_108
+      - 17_212
+      - 17_212
+      - 624
+      - 624
+      - 4_108
+      - 4_108
+      - 4_108
+      - 4_108
+      - 4_108
+      - 17_212
+      - 17_212
+      - 624
+      - 624
+      - 4_108
+      - 4_108
+      - 4_108
+      - 4_108
+      - 4_108
+      - 17_212
+      - 17_212
+      - 624
+      - 624
+    wv_ui:
+      - 0
+      - 0
+      - 158
+      - 0
+      - 68
+      - 0
+      - 591
+      - 0
+      - 14
+      - 0
+      - 0
+      - 158
+      - 0
+      - 68
+      - 0
+      - 591
+      - 0
+      - 14
+      - 0
+      - 0
+      - 158
+      - 0
+      - 68
+      - 0
+      - 591
+      - 0
+      - 14
+
+- name: Case 47, very small payments, part dollars, and inputs left out.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 82.1
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person2:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person3:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 721
+        wv_ui_not_separated_from_employment: true
+        weeks_unemployed: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person4:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 2
+        wv_ui_weekly_bonus_paid: 721
+        wv_ui_accepted_part_time_wages: 50
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person5:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 2
+        wv_ui_accepted_part_time_wages: 722
+        weeks_unemployed: 28
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person6:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        wv_ui_accepted_part_time_wages: 158.01
+        wv_ui_not_separated_from_employment: true
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person7:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 100.2
+        wv_ui_accepted_part_time_wages: 50
+        weeks_unemployed: 28
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person8:
+        wv_ui_base_period_wages: 57_550
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 662
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_296
+      person9:
+        wv_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person10:
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person11:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 82.1
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person12:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person13:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 721
+        wv_ui_not_separated_from_employment: true
+        weeks_unemployed: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person14:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 2
+        wv_ui_weekly_bonus_paid: 721
+        wv_ui_accepted_part_time_wages: 50
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person15:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 2
+        wv_ui_accepted_part_time_wages: 722
+        weeks_unemployed: 28
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person16:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        wv_ui_accepted_part_time_wages: 158.01
+        wv_ui_not_separated_from_employment: true
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person17:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 100.2
+        wv_ui_accepted_part_time_wages: 50
+        weeks_unemployed: 28
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person18:
+        wv_ui_base_period_wages: 57_550
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 662
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_296
+      person19:
+        wv_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person20:
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person21:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 82.1
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person22:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person23:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 721
+        wv_ui_not_separated_from_employment: true
+        weeks_unemployed: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person24:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 2
+        wv_ui_weekly_bonus_paid: 721
+        wv_ui_accepted_part_time_wages: 50
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person25:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 2
+        wv_ui_accepted_part_time_wages: 722
+        weeks_unemployed: 28
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person26:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        wv_ui_accepted_part_time_wages: 158.01
+        wv_ui_not_separated_from_employment: true
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person27:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 100.2
+        wv_ui_accepted_part_time_wages: 50
+        weeks_unemployed: 28
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person28:
+        wv_ui_base_period_wages: 57_550
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 662
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_296
+      person29:
+        wv_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person30:
+        wv_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+          - person17
+          - person18
+          - person19
+          - person20
+          - person21
+          - person22
+          - person23
+          - person24
+          - person25
+          - person26
+          - person27
+          - person28
+          - person29
+          - person30
+        state_code: WV
+  output:
+    # Ten claimants marked both ways, then the same ten marked only as paid, then with
+    # an earlier year that paid nothing. The law sets no least payment. The first earns
+    # 82.10 a week: 24 - (82.10 - 60) = 1.90, or 1, and 9 x 1 = 9. The second earns 100,
+    # and 100 - 60 = 40 is more than 24, so nothing is paid. The third to fifth and the
+    # seventh have base-period wages of 62,650, $662. The third keeps a regular job with
+    # fewer hours that pays 721, less than 662 + 60 = 722: 662 - (721 - 60) = 1, for the
+    # one paid week. The fourth is paid a 721 bonus each week, which leaves 1. Its
+    # part-time job, taken while claiming, pays 50, below 662, so that is not deducted:
+    # 9 x 1 = 9. The fifth took a part-time job at 722 a week, which is not below 662:
+    # 662 - (722 - 60) = 0. The second and fifth would not claim such weeks. They check
+    # that nothing is paid. The sixth keeps a regular job that now gives no hours and
+    # took a part-time job at 158.01 a week, which is at least 61, less than 158 + 60 =
+    # 218, and not below 158: 158 - 98.01 = 59.99, or 59, and 9 x 59 = 531. The seventh
+    # earns 100.20 in odd jobs and 50 in a part-time job taken while claiming, which is
+    # not deducted: 662 - 40.20 = 621.80, or 621, and 27 x 621 = 16,767, below 17,212.
+    # The eighth has base-period wages of 57,550, class 370, $608, and was paid 5,296 =
+    # 8 x 662: 25 x 608 = 15,200, below 15,808. The last two are incomplete entries. The
+    # ninth leaves out the quarters with wages and the tenth the base-period wages, so
+    # each fails its base-period test. Neither blank counts as a pass.
+    wv_ui_meets_requalifying_test:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    wv_ui_monetarily_eligible:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - false
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - false
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - false
+      - false
+    wv_ui_weekly_benefit_amount:
+      - 24
+      - 24
+      - 662
+      - 662
+      - 662
+      - 158
+      - 662
+      - 608
+      - 158
+      - 0
+      - 24
+      - 24
+      - 662
+      - 662
+      - 662
+      - 158
+      - 662
+      - 608
+      - 158
+      - 0
+      - 24
+      - 24
+      - 662
+      - 662
+      - 662
+      - 158
+      - 662
+      - 608
+      - 158
+      - 0
+    wv_ui_weekly_payable:
+      - 1
+      - 0
+      - 1
+      - 1
+      - 0
+      - 59
+      - 621
+      - 608
+      - 0
+      - 0
+      - 1
+      - 0
+      - 1
+      - 1
+      - 0
+      - 59
+      - 621
+      - 608
+      - 0
+      - 0
+      - 1
+      - 0
+      - 1
+      - 1
+      - 0
+      - 59
+      - 621
+      - 608
+      - 0
+      - 0
+    wv_ui_maximum_benefit_amount:
+      - 624
+      - 624
+      - 17_212
+      - 17_212
+      - 17_212
+      - 4_108
+      - 17_212
+      - 15_808
+      - 4_108
+      - 0
+      - 624
+      - 624
+      - 17_212
+      - 17_212
+      - 17_212
+      - 4_108
+      - 17_212
+      - 15_808
+      - 4_108
+      - 0
+      - 624
+      - 624
+      - 17_212
+      - 17_212
+      - 17_212
+      - 4_108
+      - 17_212
+      - 15_808
+      - 4_108
+      - 0
+    wv_ui:
+      - 9
+      - 0
+      - 1
+      - 9
+      - 0
+      - 531
+      - 16_767
+      - 15_200
+      - 0
+      - 0
+      - 9
+      - 0
+      - 1
+      - 9
+      - 0
+      - 531
+      - 16_767
+      - 15_200
+      - 0
+      - 0
+      - 9
+      - 0
+      - 1
+      - 9
+      - 0
+      - 531
+      - 16_767
+      - 15_200
+      - 0
+      - 0
+
+- name: Case 48, 52 weeks out of work in 2028.
+  period: 2028
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 52
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person2:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        wv_ui_weekly_bonus_payable: 20
+        wv_ui_accepted_part_time_wages: 150
+        wv_ui_accepted_part_time_bonus_paid: 20
+        wv_ui_not_separated_from_employment: true
+        weeks_unemployed: 52
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person3:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 400
+        wv_ui_accepted_part_time_wages: 100
+        weeks_unemployed: 52
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person4:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 75
+        weeks_unemployed: 52
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person5:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 41
+        wv_ui_weekly_bonus_payable: 10
+        wv_ui_weekly_bonus_paid: 10
+        wv_ui_accepted_part_time_wages: 10
+        wv_ui_not_separated_from_employment: true
+        weeks_unemployed: 52
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person6:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        wv_ui_accepted_part_time_wages: 24
+        weeks_unemployed: 52
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person7:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 52
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person8:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        wv_ui_weekly_bonus_payable: 20
+        wv_ui_accepted_part_time_wages: 150
+        wv_ui_accepted_part_time_bonus_paid: 20
+        wv_ui_not_separated_from_employment: true
+        weeks_unemployed: 52
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person9:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 400
+        wv_ui_accepted_part_time_wages: 100
+        weeks_unemployed: 52
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person10:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 75
+        weeks_unemployed: 52
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person11:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 41
+        wv_ui_weekly_bonus_payable: 10
+        wv_ui_weekly_bonus_paid: 10
+        wv_ui_accepted_part_time_wages: 10
+        wv_ui_not_separated_from_employment: true
+        weeks_unemployed: 52
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person12:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        wv_ui_accepted_part_time_wages: 24
+        weeks_unemployed: 52
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person13:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 52
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person14:
+        wv_ui_base_period_wages: 15_000
+        wv_ui_quarters_with_wages: 2
+        wv_ui_weekly_bonus_payable: 20
+        wv_ui_accepted_part_time_wages: 150
+        wv_ui_accepted_part_time_bonus_paid: 20
+        wv_ui_not_separated_from_employment: true
+        weeks_unemployed: 52
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person15:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 400
+        wv_ui_accepted_part_time_wages: 100
+        weeks_unemployed: 52
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person16:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 75
+        weeks_unemployed: 52
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person17:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        wv_ui_gross_weekly_earnings: 41
+        wv_ui_weekly_bonus_payable: 10
+        wv_ui_weekly_bonus_paid: 10
+        wv_ui_accepted_part_time_wages: 10
+        wv_ui_not_separated_from_employment: true
+        weeks_unemployed: 52
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+      person18:
+        wv_ui_base_period_wages: 2_200
+        wv_ui_quarters_with_wages: 2
+        wv_ui_accepted_part_time_wages: 24
+        weeks_unemployed: 52
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 317
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_536
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+          - person17
+          - person18
+        state_code: WV
+  output:
+    # Six claimants marked both ways, then the same six marked only as paid, then with
+    # an earlier year that paid nothing. The earlier year began Sunday, January 3, 2027,
+    # and this one Sunday, January 2, 2028. The base period is October 2026 to September
+    # 2027: 500 for January 1-2, 2027 and the rest in October-December 2026. The 2,536
+    # is from October-December 2027. All 52 weeks from January 2 end by December 30,
+    # 2028, and 51 are paid. Weeks are not capped, only dollars (§21A-6-10 post-table
+    # (c)). The first: 158 - (150 - 60) = 68, and 51 x 68 = 3,468, below 4,108. The
+    # second keeps a regular job that now gives no hours and took a part-time job that
+    # pays 150 a week and a weekly bonus of 20 for that week. Wages payable are 170, at
+    # least 61 and less than 218. The job's 170 is not below 158: 158 - 110 = 48, and 51
+    # x 48 = 2,448. The third has a rate of 662, for wages of 62,650, and earns 400 a
+    # week in odd jobs and 100 in a part-time job, which is not deducted: 662 - 340 =
+    # 322, and 51 x 322 = 16,422, below 17,212. The last three have wages of 2,200, $24.
+    # The fourth: 24 - (75 - 60) = 9, and 51 x 9 = 459, below 624. The fifth keeps a
+    # regular job at 41 a week, with a weekly bonus of 10 paid for that week, and took a
+    # part-time job at 10. Wages payable are 61, less than 24 + 60 = 84. Only 51 is
+    # deductible, which is not over 60, so a week pays 24. The sixth took a part-time
+    # job at 24, which is not below 24 but is not over 60 either: 24. For both, 51 x 24
+    # = 1,224 is held to 26 x 24 = 624.
+    wv_ui_meets_requalifying_test:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    wv_ui_monetarily_eligible:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    wv_ui_weekly_benefit_amount:
+      - 158
+      - 158
+      - 662
+      - 24
+      - 24
+      - 24
+      - 158
+      - 158
+      - 662
+      - 24
+      - 24
+      - 24
+      - 158
+      - 158
+      - 662
+      - 24
+      - 24
+      - 24
+    wv_ui_weekly_payable:
+      - 68
+      - 48
+      - 322
+      - 9
+      - 24
+      - 24
+      - 68
+      - 48
+      - 322
+      - 9
+      - 24
+      - 24
+      - 68
+      - 48
+      - 322
+      - 9
+      - 24
+      - 24
+    wv_ui_maximum_benefit_amount:
+      - 4_108
+      - 4_108
+      - 17_212
+      - 624
+      - 624
+      - 624
+      - 4_108
+      - 4_108
+      - 17_212
+      - 624
+      - 624
+      - 624
+      - 4_108
+      - 4_108
+      - 17_212
+      - 624
+      - 624
+      - 624
+    wv_ui:
+      - 3_468
+      - 2_448
+      - 16_422
+      - 459
+      - 624
+      - 624
+      - 3_468
+      - 2_448
+      - 16_422
+      - 459
+      - 624
+      - 624
+      - 3_468
+      - 2_448
+      - 16_422
+      - 459
+      - 624
+      - 624

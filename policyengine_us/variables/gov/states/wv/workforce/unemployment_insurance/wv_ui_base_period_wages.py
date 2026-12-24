@@ -9,10 +9,11 @@ class wv_ui_base_period_wages(Variable):
     (§ 21A-1A-5(a)). For a claimant who is not eligible under the regular one,
     it is the alternative base period, the last four completed calendar
     quarters (§§ 21A-1A-5(b) and 21A-6-1(5)). Work out which period applies,
-    then enter its wages here and its quarters with wages in
-    wv_ui_quarters_with_wages; the model does not compare the two periods. The
-    model uses these wages for the $2,200 test (§ 21A-6-1(5)) and to find the
-    wage class in the § 21A-6-10 benefit table.
+    then enter the wages paid in it here and the number of its quarters in
+    which wages were earned, whenever paid, in wv_ui_quarters_with_wages; the
+    model does not compare the two periods. The model uses these wages for the
+    $2,200 test (§ 21A-6-1(5)) and to find the wage class in the § 21A-6-10
+    benefit table.
     - Taxable wage base: do not stop at it. All remuneration counts here
       (§ 21A-1A-28(b)(1)).
     - An earlier West Virginia claim: include pay from before its benefit year
