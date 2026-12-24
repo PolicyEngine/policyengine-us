@@ -1,3 +1,10 @@
+## [2.264.0] - 2026-12-24
+
+### Added
+
+- Apply Nevada's requalifying pay test for a later unemployment insurance benefit year.
+
+
 ## [2.263.0] - 2026-12-24
 
 ### Added
