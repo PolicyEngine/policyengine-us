@@ -1,0 +1,102 @@
+# 30 Del. C. 1106(b)(9) subtracts "The amount of any refund of Delaware State
+# income taxes imposed under this chapter, to the extent included in federal
+# adjusted gross income for the tax period."
+
+- name: Without the input, the whole refund is taken as Delaware's
+  period: 2025
+  input:
+    state_code: DE
+    salt_refund_income: 1_000
+  output:
+    de_state_tax_refund_subtraction: 1_000
+
+- name: The part that is not a Delaware refund is not subtracted
+  period: 2025
+  input:
+    state_code: DE
+    salt_refund_income: 1_000
+    de_non_delaware_tax_refund_income: 400
+  output:
+    # 1,000 - 400.
+    de_state_tax_refund_subtraction: 600
+
+- name: A refund that is all another state's is not subtracted
+  period: 2025
+  input:
+    state_code: DE
+    salt_refund_income: 1_000
+    de_non_delaware_tax_refund_income: 1_000
+  output:
+    de_state_tax_refund_subtraction: 0
+
+- name: An amount above the refund in federal income leaves nothing to subtract
+  period: 2025
+  input:
+    state_code: DE
+    salt_refund_income: 1_000
+    de_non_delaware_tax_refund_income: 1_500
+  output:
+    de_state_tax_refund_subtraction: 0
+
+- name: The rule is the same in 2021
+  period: 2021
+  input:
+    state_code: DE
+    salt_refund_income: 1_000
+    de_non_delaware_tax_refund_income: 400
+  output:
+    de_state_tax_refund_subtraction: 600
+    de_subtractions: 600
+
+- name: Each spouse's own refund is split
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 50_000
+        salt_refund_income: 1_000
+        de_non_delaware_tax_refund_income: 1_000
+      spouse:
+        age: 40
+        employment_income: 40_000
+        salt_refund_income: 700
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: DE
+  output:
+    # The head moved from another state, so none of the $1,000 is Delaware's.
+    de_subtractions: [0, 700]
+    # 50,000 + 1,000 - 0; 40,000 + 700 - 700.
+    de_agi_indiv: [51_000, 40_000]
+
+- name: Another state's refund stays in Delaware taxable income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+        employment_income: 60_000
+        salt_refund_income: 1_000
+        de_non_delaware_tax_refund_income: 400
+    households:
+      household:
+        members: [person]
+        state_code: DE
+  output:
+    # Federal AGI 60,000 + 1,000 = 61,000; less 1,000 - 400 = 600; less the
+    # 3,250 standard deduction.
+    de_taxable_income_joint: 57_150
+    # 2.2% x 3,000 + 3.9% x 5,000 + 4.8% x 10,000 + 5.2% x 5,000
+    # + 5.55% x (57,150 - 25,000)
+    # = 66 + 195 + 480 + 260 + 1,784.325 = 2,785.325. Subtracting the whole
+    # refund gave 5.55% x 400 = 22.20 less, 2,763.125.
+    de_income_tax_before_non_refundable_credits_unit: 2_785.325
