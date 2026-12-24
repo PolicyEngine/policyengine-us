@@ -21,4 +21,6 @@ class co_denver_property_tax_relief_applicant_rent(Variable):
         person = spm_unit.members
         elderly_or_disabled = person("is_co_denver_dhs_elderly_disabled", period)
         qualifies = person.marital_unit.any(elderly_or_disabled)
-        return spm_unit.sum(person("rent", period) * qualifies)
+        # A negative amount isn't a payment, so it can't offset someone else's.
+        paid = max_(person("rent", period), 0)
+        return spm_unit.sum(paid * qualifies)

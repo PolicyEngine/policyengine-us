@@ -536,3 +536,85 @@
     # 626.75, capped at the $500 that the couple paid.
     co_denver_property_tax_relief_renter_eligible: true
     co_denver_property_tax_relief: 500
+
+- name: Case 20, a minor dependent qualifies an owner in the same home who is in another SPM unit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 45
+        real_estate_taxes: 400
+      child:
+        age: 9
+        is_tax_unit_dependent: true
+      second:
+        age: 50
+        real_estate_taxes: 600
+    tax_units:
+      first_return:
+        members: [first, child]
+      second_return:
+        members: [second]
+    spm_units:
+      first_unit:
+        members: [first, child]
+        co_denver_property_tax_relief_income: 20_000
+      second_unit:
+        members: [second]
+        co_denver_property_tax_relief_income: 20_000
+    households:
+      household:
+        members: [first, child, second]
+        state_code: CO
+        in_denver: true
+  output:
+    # Program guidelines (May 2026), page 2: a dependent minor child in the home.
+    # Each scaled amount is above what its owner paid, so each gets the tax paid.
+    co_denver_property_tax_relief_homeowner_eligible: [true, true]
+    co_denver_property_tax_relief: [400, 600]
+
+- name: Case 21, a negative payment doesn't reduce what someone else paid.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter:
+        age: 70
+        rent: 300
+      other_renter:
+        age: 65
+        rent: -300
+      owner:
+        age: 70
+        real_estate_taxes: 400
+      other_owner:
+        age: 65
+        real_estate_taxes: -400
+    tax_units:
+      return1:
+        members: [renter]
+      return2:
+        members: [other_renter]
+      return3:
+        members: [owner]
+      return4:
+        members: [other_owner]
+    spm_units:
+      renters:
+        members: [renter, other_renter]
+        co_denver_property_tax_relief_income: 20_000
+      owners:
+        members: [owner, other_owner]
+        co_denver_property_tax_relief_income: 20_000
+    households:
+      renters_home:
+        members: [renter, other_renter]
+        state_code: CO
+        in_denver: true
+      owners_home:
+        members: [owner, other_owner]
+        state_code: CO
+        in_denver: true
+  output:
+    co_denver_property_tax_relief: [300, 400]

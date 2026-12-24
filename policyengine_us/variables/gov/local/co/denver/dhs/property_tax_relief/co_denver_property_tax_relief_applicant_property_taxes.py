@@ -26,11 +26,15 @@ class co_denver_property_tax_relief_applicant_property_taxes(Variable):
         elderly_or_disabled = person("is_co_denver_dhs_elderly_disabled", period)
         adult = person("age", period) >= p.adult_age
         minor_dependent = person("is_tax_unit_dependent", period) & ~adult
-        qualifies = person.marital_unit.any(elderly_or_disabled) | person.spm_unit.any(
+        # The guidelines ask for a minor dependent in the home, not in the owner's
+        # own family, so look at the whole household.
+        qualifies = person.marital_unit.any(elderly_or_disabled) | person.household.any(
             minor_dependent
         )
         if p.surviving_spouse_eligible:
             survivor = person("is_surviving_spouse", period)
             sole_adult = adult & (person.household.sum(adult) == 1)
             qualifies = qualifies | (survivor & sole_adult)
-        return spm_unit.sum(person("real_estate_taxes", period) * qualifies)
+        # A negative amount isn't a payment, so it can't offset someone else's.
+        paid = max_(person("real_estate_taxes", period), 0)
+        return spm_unit.sum(paid * qualifies)
