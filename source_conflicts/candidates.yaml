@@ -4207,6 +4207,77 @@ candidates:
   note: The model uses the table, which states the amounts that the agency applies, for its sizes and months. It uses the
     percentages for other months and for more than ten people. The October 2026 COLA administrative notice was not found
     and may settle the question. An excerpt of the table is in source_conflicts/sources/us-de/.
+- id: us-de:tanf-student-child-age
+  program: tanf
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Can an 18-year-old secondary school student be the child who qualifies a family for Delaware TANF?
+  sources:
+  - kind: statute
+    citation: 31 Del. C. § 505(1)
+    url: https://delcode.delaware.gov/title31/c005/index.html#505
+  - kind: manual
+    citation: Delaware Social Services Manual §§ 3027 and 3027.1, PDF pp. 37-38
+    url: https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/3000.pdf#page=37
+  - kind: manual
+    citation: Delaware Social Services Manual § 4004.6, PDF p. 6
+    url: https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/4000.pdf#page=6
+  - kind: guidance
+    citation: DHSS TANF web page, eligibility
+    url: https://dhss.delaware.gov/dss/division-of-social-services/temporary-assistance-for-needy-families-tanf/
+  readings:
+    statute: Section 505(1) grants assistance with respect to a child or children under the age of 18.
+    other: The Department also accepts an 18-year-old secondary school student who will graduate before age 19, and it
+      leaves dependent children's wages out of income.
+  example: A parent whose only child is an 18-year-old student gets nothing under the statute and a grant under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/de/dhss/tanf/eligibility/de_tanf_eligible.py
+    - policyengine_us/variables/gov/states/de/dhss/tanf/eligibility/de_tanf_is_dependent_child.py
+    - policyengine_us/parameters/gov/states/de/dhss/tanf/eligibility/child_age_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11425
+    - https://github.com/PolicyEngine/policyengine-us/pull/11396
+  state: open
+  note: The model follows the statute on which families qualify. The statute does not say whose wages count, so the model
+    follows the Department there and leaves out an 18-year-old student's wages when a younger child qualifies the family.
+    The captured clause is in source_conflicts/sources/us-de/. The rest of section 505 was not read.
+- id: us-de:tanf-income-equal-to-limit
+  program: tanf
+  years:
+    from: 2024
+    to: 2027
+    type: federal-fiscal
+  question: Does a Delaware TANF family qualify when its income exactly equals the gross or net income limit?
+  sources:
+  - kind: regulation
+    citation: 16 Del. Admin. Code 4000, sections 4008 and 4008.1.1, PDF pages 11-12
+    url: https://regulations.delaware.gov/api/AdminCode/title16/4000/e3ad16a9-edc5-4935-a97b-fb9e2ca33b12#page=11
+  - kind: plan
+    citation: Delaware TANF State Plan, October 2023 to September 2026, PDF pages 6-7
+    url: https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/06/Delaware-TANF-State-Plan-2023-2026.pdf#page=6
+  - kind: guidance
+    citation: DHSS TANF web page, Income Limits and Payment Amounts, effective October 1, 2026 through September 30, 2027
+    url: https://dhss.delaware.gov/dss/division-of-social-services/temporary-assistance-for-needy-families-tanf/
+  readings:
+    statute: No statute sets the test. The general rules of section 4008 and the State Plan require income below the limits.
+    other: Single steps of section 4008.1.1 and the State Plan exhibits deny a family whose income exceeds the limit, and
+      the web table calls its limits maximums.
+  example: A family of four with exactly $3,817 of gross income in October 2026 fails under the general rule and passes
+    if the table's amount is a maximum.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/de/dhss/tanf/eligibility/de_tanf_gross_income_eligible.py
+    - policyengine_us/variables/gov/states/de/dhss/tanf/eligibility/de_tanf_net_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11425
+  state: open
+  note: The model requires income below every limit, as the general rule says. The denial steps do not say that a family
+    at the limit qualifies.
 - id: us-de:tanf-ten-person-payment-standard
   program: tanf
   years:
@@ -4251,8 +4322,8 @@ candidates:
     above eight and has the same form as section 4007.2. The October 2026 COLA administrative notice was not found and
     may settle the question. The October 2022 notice (A-07-2022, PDF page 7) lists every size to 18, and each amount
     equals the per-person rule. The $1 may be a rounding effect, since each web amount is the earlier standard times
-    1.2, rounded down, and $69 times 1.2 is $82.80. https://github.com/PolicyEngine/policyengine-us/pull/11425 proposes
-    the web table's amount. Excerpts of both documents are in source_conflicts/sources/us-de/.
+    1.2, rounded down, and $69 times 1.2 is $82.80. An earlier version of
+    https://github.com/PolicyEngine/policyengine-us/pull/11425 proposed the web table's amount. Excerpts of both documents are in source_conflicts/sources/us-de/.
 - id: us-fl:liheap-energy-in-unsubsidized-rent
   program: liheap
   years:

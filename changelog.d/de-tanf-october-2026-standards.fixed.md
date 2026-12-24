@@ -1,0 +1,1 @@
+Correct Delaware TANF: exclude dependent children's wages, limit each earner's work deduction to their own wages, use the recipient income test after receipt in the prior four months, require income below the limits, and pay whole-dollar grants of at least $10.
