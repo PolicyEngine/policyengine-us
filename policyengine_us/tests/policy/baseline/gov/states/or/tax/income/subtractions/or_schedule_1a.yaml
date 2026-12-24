@@ -29,6 +29,53 @@
     or_agi: 149_700
     or_ctc_qualifying_income: 152_500
 
+# Oregon subtracts the federal deduction the filer claims (Schedule OR-ASC
+# code 390), so it follows the federal option for service businesses (SSTBs).
+- name: 2025 an SSTB worker has no Oregon tip subtraction without federal relief
+  period: 2025
+  input: &or_sstb_tips
+    state_code: OR
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    adjusted_gross_income: 100_000
+    or_federal_tax_liability_subtraction: 0
+    tip_income: 5_000
+    treasury_tipped_occupation_code: 102
+    business_is_sstb: true
+  output:
+    tip_income_deduction: 0
+    or_income_subtractions: 0
+    or_agi: 100_000
+    or_ctc_qualifying_income: 100_000
+
+- name: 2025 Oregon subtracts the tips an SSTB worker deducts under federal relief
+  period: 2025
+  input:
+    <<: *or_sstb_tips
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+  output:
+    # $100,000 - $5,000 = $95,000. The Kids Credit adds the $5,000 back.
+    tip_income_deduction: 5_000
+    or_income_subtractions: 5_000
+    or_agi: 95_000
+    or_ctc_qualifying_income: 100_000
+
+- name: 2025 Oregon subtracts only the tips left after the federal business income limit
+  period: 2025
+  input:
+    <<: *or_sstb_tips
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    self_employment_income: 2_000
+    self_employment_tax_ald_person: 100
+    self_employed_health_insurance_ald_person: 300
+    self_employed_pension_contribution_ald_person: 200
+  output:
+    # $2,000 - $100 - $300 - $200 = $1,400, below the $5,000 of tips.
+    tip_income_deduction: 1_400
+    or_income_subtractions: 1_400
+    or_agi: 98_600
+    or_ctc_qualifying_income: 100_000
+
 - name: 2025 overtime after the federal cap and phaseout
   period: 2025
   input:

@@ -1098,6 +1098,83 @@
     tip_income_after_sstb_net_income_limit: 5_000
     tip_income_deduction: 5_000
 
+# A break-even SSTB and an SSTB employee whose wages were not entered both
+# report no income. is_self_employed tells them apart.
+- name: Transition gives a self-employed worker no deduction when the SSTB breaks even
+  period: 2025
+  input: &break_even_sstb
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    adjusted_gross_income: 100_000
+    treasury_tipped_occupation_code: 102
+    business_is_sstb: true
+    is_self_employed: true
+    self_employment_income: 0
+    tip_income: 5_000
+  output:
+    # Section 224(c): min($5,000 of tips, $0 of net income) is $0.
+    tip_income_deduction_occupation_requirement_met: true
+    tip_income_after_sstb_net_income_limit: 0
+    tip_income_deduction: 0
+
+- name: Transition keeps an SSTB employee's tips when wages were not entered
+  period: 2025
+  input: &sstb_without_income
+    <<: *break_even_sstb
+    is_self_employed: false
+  output:
+    # The business net income limit does not apply to an employee.
+    tip_income_after_sstb_net_income_limit: 5_000
+    tip_income_deduction: 5_000
+
+- name: Transition uses the limited amount supplied for a break-even SSTB without the self-employment flag
+  period: 2025
+  input:
+    <<: *sstb_without_income
+    # min($5,000 of tips, $0 of net income).
+    tip_income_after_sstb_net_income_limit: 0
+  output:
+    tip_income_deduction: 0
+
+# is_self_employed also covers people who may receive tips outside a sole
+# proprietorship. Other income means the break-even case is not established.
+- name: Transition keeps tips when a self-employed worker also has wages
+  period: 2025
+  input:
+    <<: *break_even_sstb
+    employment_income: 40_000
+  output:
+    tip_income_after_sstb_net_income_limit: 5_000
+    tip_income_deduction: 5_000
+
+- name: Transition keeps tips when a self-employed worker has partnership income
+  period: 2025
+  input:
+    <<: *break_even_sstb
+    partnership_income: 40_000
+  output:
+    tip_income_after_sstb_net_income_limit: 5_000
+    tip_income_deduction: 5_000
+
+- name: Transition keeps tips when a self-employed worker has S corporation income
+  period: 2025
+  input:
+    <<: *break_even_sstb
+    s_corp_income: 40_000
+  output:
+    tip_income_after_sstb_net_income_limit: 5_000
+    tip_income_deduction: 5_000
+
+- name: Transition does not apply the SSTB limit to a break-even business outside an SSTB
+  period: 2025
+  input:
+    <<: *break_even_sstb
+    business_is_sstb: false
+  output:
+    tip_income_after_sstb_net_income_limit: 5_000
+    tip_income_deduction: 5_000
+
 - name: Transition uses separately limited tips for mixed employment
   period: 2025
   input:
