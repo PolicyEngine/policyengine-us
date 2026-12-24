@@ -36675,3 +36675,34 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/13046
   state: unreviewed
   note: The sources differ only for income exactly equal to the limit.
+- id: us:medicaid-parent-five-point-disregard-work-requirement
+  program: medicaid
+  years:
+    from: 2027
+    type: calendar
+  question: Does a parent who doesn't meet the adult group's work requirement get the five-point disregard at the parent limit?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.603(d)(4)
+    url: https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(d)(4)
+  - kind: regulation
+    citation: 42 CFR 435.119(d)
+    url: https://www.ecfr.gov/current/title-42/section-435.119
+  - kind: regulation
+    citation: 42 CFR 435.558(d)(1), 91 FR 33477, June 3, 2026 (PDF page 130)
+    url: https://www.govinfo.gov/content/pkg/FR-2026-06-03/pdf/2026-11094.pdf#page=130
+  - kind: guidance
+    citation: CMS final rule preamble, 78 FR 42187, July 15, 2013 (PDF page 28)
+    url: https://www.govinfo.gov/content/pkg/FR-2013-07-15/pdf/2013-16271.pdf#page=28
+  readings:
+    statute: The regulation applies the disregard under the group with the highest income standard. For a parent who can be in the adult group, that is the adult group, whether or not the parent meets the work requirement.
+    other: CMS describes the disregard as going to people within five points of the highest standard for which they can obtain eligibility, and a State must consider all other bases of eligibility before it denies coverage for failing the work requirement. The parent limit would then be the highest standard for that parent.
+  example: In 2027 a New Jersey parent with one child aged 15, no work and $514 a month in unemployment benefits is over the $421 limit and isn't covered. With the disregard at the parent limit, the parent would be covered.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/parent/_dollar_income_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13046
+  state: unreviewed
+  note: It matters only for parents whose youngest child is 14 to 17, with income within five points of the parent limit and no exemption from the work requirement. No source names this parent. The work test reads SNAP, which can read Medicaid enrollment, so the other reading needs that loop broken first.

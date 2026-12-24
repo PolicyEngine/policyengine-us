@@ -30,11 +30,10 @@ class vt_medicaid_parent_income_limit(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.vt.dvha.medicaid.parent.income_limit
-        # When another household in the run names its county, Core leaves this
-        # name blank for the rest. Read the household's own county then, such
-        # as one from its FIPS code, so that its limit doesn't depend on who
-        # else is in the run. A household with no known county gets the
-        # all-other-counties table.
+        # When another household in the run names its county for this year, Core
+        # leaves this name blank for the rest. Read the household's own county
+        # then, such as one from its FIPS code. A household with no known
+        # county gets the all-other-counties table.
         county = person.household("county_str", period)
         missing = (county == "") | (county == "UNKNOWN")
         own_county = county_name(person.household, period)

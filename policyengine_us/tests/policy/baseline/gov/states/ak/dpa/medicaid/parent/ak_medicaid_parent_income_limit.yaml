@@ -204,3 +204,25 @@
     # $2,752 x 12 = $33,024.
     medicaid_category: [PARENT, OLDER_CHILD, ADULT, OLDER_CHILD]
     is_medicaid_eligible: [true, true, true, true]
+
+# 42 CFR 435.603(d)(4) gives the five points at the highest standard. If a
+# reform set the adult group's limit at 100% of the guideline (95% plus the
+# five points), Alaska's parent table would be the highest one.
+- name: Alaska parents get the five points if a reform puts the adult limit below the parent table
+  period: 2026
+  absolute_error_margin: 0.000001
+  input:
+    gov.hhs.medicaid.eligibility.categories.adult.income_limit.AK: 1.00
+    people:
+      person_1: {age: 30, medicaid_household_size: 1}
+      person_2: {age: 30, medicaid_household_size: 3}
+    households:
+      household:
+        members: [person_1, person_2]
+        state_code: AK
+  output:
+    medicaid_parent_income_limit:
+      # $1,854 x 12 / $19,950 + 5%
+      - 1.16518797
+      # $3,446 x 12 / $34,150 + 5%
+      - 1.26089312
