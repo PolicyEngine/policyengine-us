@@ -36509,6 +36509,9 @@ candidates:
   - kind: plan
     citation: WV-13-0014-MM1, form S14 page 3 (PDF page 10)
     url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-13-0014-MM1.pdf#page=10
+  - kind: plan
+    citation: WV-15-0006, form S25 page 3 (PDF page 7), effective July 1, 2015, which picks the S14 standard
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-15-0006.pdf#page=7
   - kind: manual
     citation: West Virginia Income Maintenance Manual chapter 4, Appendix A, P/C Medicaid limit (PDF page 398)
     url: https://bfa.wv.gov/media/40020/download?inline#page=398
