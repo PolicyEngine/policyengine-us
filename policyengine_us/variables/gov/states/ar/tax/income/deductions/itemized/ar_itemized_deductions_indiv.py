@@ -31,16 +31,22 @@ class ar_itemized_deductions_indiv(Variable):
         person_agi = person("ar_agi_indiv", period)
         is_head = person("is_tax_unit_head", period)
         is_spouse = person("is_tax_unit_spouse", period)
-        head_agi = person.tax_unit.sum(where(is_head, person_agi, 0))
-        spouse_agi = person.tax_unit.sum(where(is_spouse, person_agi, 0))
-        total_agi = head_agi + spouse_agi
+        # Work in whole cents, so that storing AGI as a 32-bit number can't move
+        # an exact half percent.
+        head_cents = np.round(
+            person.tax_unit.sum(where(is_head, person_agi, 0)).astype(float) * 100
+        )
+        spouse_cents = np.round(
+            person.tax_unit.sum(where(is_spouse, person_agi, 0)).astype(float) * 100
+        )
+        total_cents = head_cents + spouse_cents
 
         # AR3 rounds the primary filer's AGI share to the nearest whole percent.
         # DFA does not specify percentage ties. We use half-up, consistent
         # with its dollar-rounding example (instructions p. 12).
-        has_agi = total_agi > 0
-        head_share = np.zeros_like(total_agi)
-        head_percent = 100 * head_agi[has_agi] / total_agi[has_agi]
+        has_agi = total_cents > 0
+        head_share = np.zeros_like(total_cents)
+        head_percent = 100 * head_cents[has_agi] / total_cents[has_agi]
         head_share[has_agi] = np.floor(head_percent + 0.5) / 100
         head_deds = unit_deds * head_share
         return where(

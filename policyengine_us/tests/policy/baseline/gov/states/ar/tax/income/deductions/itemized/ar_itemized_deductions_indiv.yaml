@@ -353,7 +353,7 @@
     # The primary gets 63,000 of the 100,000 pool. The spouse gets 37,000.
     ar_itemized_deductions_indiv: [63_000, 37_000]
 
-- name: One cent on either side of an exact half percent share, two couples in one run
+- name: One cent below an exact half percent share and exactly on it, two couples in one run
   period: 2025
   input:
     people:
@@ -383,6 +383,47 @@
     # 268,387 / 333,400 is exactly 80.5%, which rounds to 81%. One cent less is
     # 80.499997%, which rounds to 80%.
     ar_itemized_deductions_indiv: [80_000, 20_000, 81_000, 19_000]
+
+- name: An exact half percent share with cents rounds up, and one cent less rounds down
+  period: 2025
+  input:
+    people:
+      head1:
+        ar_agi_indiv: 559.41
+        real_estate_taxes: 100_000
+      spouse1:
+        ar_agi_indiv: 788.59
+      head2:
+        ar_agi_indiv: 559.42
+        real_estate_taxes: 100_000
+      spouse2:
+        ar_agi_indiv: 788.58
+      head3:
+        ar_agi_indiv: 559.43
+        real_estate_taxes: 100_000
+      spouse3:
+        ar_agi_indiv: 788.57
+    tax_units:
+      tax_unit1:
+        members: [head1, spouse1]
+      tax_unit2:
+        members: [head2, spouse2]
+      tax_unit3:
+        members: [head3, spouse3]
+    households:
+      household1:
+        members: [head1, spouse1]
+        state_code: AR
+      household2:
+        members: [head2, spouse2]
+        state_code: AR
+      household3:
+        members: [head3, spouse3]
+        state_code: AR
+  output:
+    # 559.42 / 1,348 is exactly 41.5%, which rounds to 42%. One cent less is
+    # 41.4993% and rounds to 41%. One cent more is 41.5007% and rounds to 42%.
+    ar_itemized_deductions_indiv: [41_000, 59_000, 42_000, 58_000, 42_000, 58_000]
 
 - name: Arkansas removes mortgage insurance premiums before the 2021 AR3 split
   period: 2021

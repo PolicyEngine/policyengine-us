@@ -529,7 +529,8 @@ def _check(units, year):
 
     # 1. AR3 line 33 rounds only the primary's share. At an exact tie the
     # rounding can even change which filing method is cheaper, so check both copies.
-    agi = np.asarray(sim.calculate("ar_agi_indiv", year), dtype=float)
+    # Compare whole cents, as the formula does.
+    agi = np.round(np.asarray(sim.calculate("ar_agi_indiv", year), dtype=float) * 100)
     total = agi[head] + agi[spouse]
     percent = np.divide(
         100 * agi[head], total, out=np.zeros_like(total), where=total > 0
