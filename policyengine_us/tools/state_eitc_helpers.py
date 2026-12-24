@@ -98,8 +98,7 @@ def identification_with_state_eitc_waiver(person, period, valid_ssn):
     return has_tin & ~issued_late
 
 
-# Discard supplied results downstream of the state overrides. Adjust the
-# federal child count only for children whose identification test changes.
+# Discard supplied results downstream of the state overrides.
 EITC_IDENTIFICATION_OUTPUTS = (
     "filer_meets_eitc_identification_requirements",
     "eitc_demographic_eligible",
@@ -131,15 +130,19 @@ def federal_eitc_tax_unit(tax_unit, period):
     accepted = accepted & (valid_ssn | person_waived)
     # Without 5219-S(7), IRC 32(m) requires the work SSN itself to
     # have been issued in time, even if an ITIN met the deadline.
-    needs_work_ssn = tax_unit.project((state == StateCode.ME) & ~waived)
-    if needs_work_ssn.any():
-        accepted = accepted & (
-            ~needs_work_ssn | person("me_eitc_ssn_issued_by_due_date", period)
-        )
+    late_work_ssn = tax_unit.project(state == StateCode.ME) & ~person(
+        "me_eitc_ssn_issued_by_due_date", period
+    )
+    accepted = accepted & (person_waived | ~late_work_ssn)
+    # The model's federal credit ignores issuance dates, but the return's own
+    # figures reflect them. Recompute if the state differs from either.
     federal_ids = person("eitc_identification_accepted", period)
+    timely_federal_ids = federal_ids & ~late_work_ssn
     child = person("is_eitc_qualifying_child", period)
     relevant = person("is_tax_unit_head_or_spouse", period) | child
-    id_changed = tax_unit.any(relevant & (accepted != federal_ids))
+    id_changed = tax_unit.any(
+        relevant & ((accepted != federal_ids) | (accepted != timely_federal_ids))
+    )
 
     inferred = eitc_filing_requirement_met(tax_unit, period)
     known = eitc_filing_requirement_met(tax_unit, period, use_filing_input=True)
@@ -168,14 +171,18 @@ def federal_eitc_tax_unit(tax_unit, period):
     # Set only the EITC identification test. Other credits retain their
     # federal SSN rules, including in itemization branches.
     branch.set_input("eitc_identification_accepted", period, accepted)
-    # IRC 32(c)(3)(D) filters the federal count by identification.
-    # Keep any supplied count beyond the children represented here, but do
-    # not add a child whom a supplied count may already include.
-    supplied = tax_unit("eitc_child_count", period)
-    accepted_children = tax_unit.sum(child & accepted)
-    count = supplied - tax_unit.sum(child & federal_ids) + accepted_children
-    count = min_(count, max_(supplied, accepted_children))
-    branch.set_input("eitc_child_count", period, max_(0, count))
+    # IRC 32(c)(3)(D) filters the count by identification. A supplied federal
+    # count doesn't say which children it includes, so where the state treats
+    # anyone's number differently, count the children themselves.
+    branch.set_input(
+        "eitc_child_count",
+        period,
+        where(
+            id_changed,
+            tax_unit.sum(child & accepted),
+            tax_unit("eitc_child_count", period),
+        ),
+    )
     if filing_changed.any():
         # The federal formula ORs three inputs. A known nonfiler must
         # clear all three, even if a propensity or requirement is true.

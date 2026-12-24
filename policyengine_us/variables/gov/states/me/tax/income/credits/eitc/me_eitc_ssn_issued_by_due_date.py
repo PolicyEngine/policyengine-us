@@ -8,7 +8,9 @@ class me_eitc_ssn_issued_by_due_date(Variable):
     documentation = (
         "True if the person's Social Security number valid for work was issued "
         "on or before the federal return due date, including extensions. "
-        "Maine checks this only when the IRC 32(m) waiver does not apply. "
+        "Without the IRC 32(m) waiver, Maine's credit requires it. With the "
+        "waiver, a late work SSN means that the state counts the children "
+        "itself instead of reading a supplied federal credit or child count. "
         "If the person had a timely ITIN and received a work SSN later than "
         "the deadline, set this to false and me_eitc_tin_issued_by_due_date "
         "to true. Assume timely issuance when the date is unknown."

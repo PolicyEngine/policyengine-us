@@ -1257,3 +1257,211 @@
   output:
     # IRC 32(b). One child: 25% x $4,328, not the two-child $7,152.
     me_eitc: 1_082
+
+- name: Maine parent with a timely ITIN and a late work SSN, with the federal figures supplied
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 18_000
+        ssn_card_type: NON_CITIZEN_VALID_EAD
+        me_eitc_tin_issued_by_due_date: true
+        me_eitc_ssn_issued_by_due_date: false
+      child:
+        age: 4
+        ssn_card_type: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_is_filer: true
+        takes_up_eitc: true
+        eitc: 0
+        eitc_child_count: 1
+    households:
+      household:
+        members: [parent, child]
+        state_code: ME
+  output:
+    # 5219-S(1-A), (7). The timely ITIN counts, so one child: 25% x $4,328.
+    me_federal_eitc_without_ssn_requirement: 4_328
+    me_eitc: 1_082
+
+- name: Maine parent with a timely ITIN and a late work SSN, without the federal figures
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 18_000
+        ssn_card_type: NON_CITIZEN_VALID_EAD
+        me_eitc_tin_issued_by_due_date: true
+        me_eitc_ssn_issued_by_due_date: false
+      child:
+        age: 4
+        ssn_card_type: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_is_filer: true
+        takes_up_eitc: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: ME
+  output:
+    # 5219-S(1-A), (7). The timely ITIN counts, so one child: 25% x $4,328.
+    me_federal_eitc_without_ssn_requirement: 4_328
+    me_eitc: 1_082
+
+- name: Maine child with a timely ITIN and a late work SSN, with the federal figures supplied
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 18_000
+        ssn_card_type: NON_CITIZEN_VALID_EAD
+        me_eitc_tin_issued_by_due_date: true
+        me_eitc_ssn_issued_by_due_date: true
+      first:
+        age: 4
+        ssn_card_type: NON_CITIZEN_VALID_EAD
+        me_eitc_tin_issued_by_due_date: true
+        me_eitc_ssn_issued_by_due_date: true
+      second:
+        age: 7
+        ssn_card_type: NON_CITIZEN_VALID_EAD
+        me_eitc_tin_issued_by_due_date: true
+        me_eitc_ssn_issued_by_due_date: false
+    tax_units:
+      tax_unit:
+        members: [parent, first, second]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_is_filer: true
+        takes_up_eitc: true
+        eitc: 4_328
+        eitc_child_count: 1
+    households:
+      household:
+        members: [parent, first, second]
+        state_code: ME
+  output:
+    # 5219-S(1-A), (7). The timely ITIN counts, so two children: 25% x $7,152.
+    me_federal_eitc_without_ssn_requirement: 7_152
+    me_eitc: 1_788
+
+- name: Maine child with a timely ITIN and a late work SSN, without the federal figures
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 18_000
+        ssn_card_type: NON_CITIZEN_VALID_EAD
+        me_eitc_tin_issued_by_due_date: true
+        me_eitc_ssn_issued_by_due_date: true
+      first:
+        age: 4
+        ssn_card_type: NON_CITIZEN_VALID_EAD
+        me_eitc_tin_issued_by_due_date: true
+        me_eitc_ssn_issued_by_due_date: true
+      second:
+        age: 7
+        ssn_card_type: NON_CITIZEN_VALID_EAD
+        me_eitc_tin_issued_by_due_date: true
+        me_eitc_ssn_issued_by_due_date: false
+    tax_units:
+      tax_unit:
+        members: [parent, first, second]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_is_filer: true
+        takes_up_eitc: true
+    households:
+      household:
+        members: [parent, first, second]
+        state_code: ME
+  output:
+    # 5219-S(1-A), (7). The timely ITIN counts, so two children: 25% x $7,152.
+    me_federal_eitc_without_ssn_requirement: 7_152
+    me_eitc: 1_788
+
+- name: Maine child with a late work SSN and no earlier ITIN, with the federal figures supplied
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 18_000
+        ssn_card_type: NON_CITIZEN_VALID_EAD
+        me_eitc_tin_issued_by_due_date: true
+        me_eitc_ssn_issued_by_due_date: true
+      first:
+        age: 4
+        ssn_card_type: NON_CITIZEN_VALID_EAD
+        me_eitc_tin_issued_by_due_date: true
+        me_eitc_ssn_issued_by_due_date: true
+      second:
+        age: 7
+        ssn_card_type: NON_CITIZEN_VALID_EAD
+        me_eitc_tin_issued_by_due_date: false
+        me_eitc_ssn_issued_by_due_date: false
+    tax_units:
+      tax_unit:
+        members: [parent, first, second]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_is_filer: true
+        takes_up_eitc: true
+        eitc: 4_328
+        eitc_child_count: 1
+    households:
+      household:
+        members: [parent, first, second]
+        state_code: ME
+  output:
+    # IRC 32(c)(3)(D), (m) and 5219-S(7). Only the timely child counts: 25% x $4,328.
+    me_federal_eitc_without_ssn_requirement: 4_328
+    me_eitc: 1_082
+
+- name: Maine child with a late work SSN and no earlier ITIN, without the federal figures
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 18_000
+        ssn_card_type: NON_CITIZEN_VALID_EAD
+        me_eitc_tin_issued_by_due_date: true
+        me_eitc_ssn_issued_by_due_date: true
+      first:
+        age: 4
+        ssn_card_type: NON_CITIZEN_VALID_EAD
+        me_eitc_tin_issued_by_due_date: true
+        me_eitc_ssn_issued_by_due_date: true
+      second:
+        age: 7
+        ssn_card_type: NON_CITIZEN_VALID_EAD
+        me_eitc_tin_issued_by_due_date: false
+        me_eitc_ssn_issued_by_due_date: false
+    tax_units:
+      tax_unit:
+        members: [parent, first, second]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_is_filer: true
+        takes_up_eitc: true
+    households:
+      household:
+        members: [parent, first, second]
+        state_code: ME
+  output:
+    # IRC 32(c)(3)(D), (m) and 5219-S(7). Only the timely child counts: 25% x $4,328.
+    me_federal_eitc_without_ssn_requirement: 4_328
+    me_eitc: 1_082
