@@ -15,9 +15,8 @@ class wi_capital_loss(Variable):
     defined_for = StateCode.WI
 
     def formula(tax_unit, period, parameters):
-        # calculate Schedule WD, Line 18
-        GAIN_SOURCES = ["short_term_capital_gains", "long_term_capital_gains"]
-        netcg = add(tax_unit, period, GAIN_SOURCES)
+        # Schedule WD, Line 18: the filers' own net gain or loss
+        net_gain_loss = tax_unit("wi_net_capital_gain_loss", period)
         # return Schedule WD, Line 28, as a positive amount as on form
         limit = tax_unit("wi_capital_loss_limit", period)
-        return where(netcg < 0, min_(limit, -netcg), 0)
+        return min_(limit, max_(0, -net_gain_loss))

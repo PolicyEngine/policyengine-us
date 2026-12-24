@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    filer_schedule_d_lines,
+)
 
 
 class wi_capital_gain_loss_subtraction(Variable):
@@ -18,16 +21,14 @@ class wi_capital_gain_loss_subtraction(Variable):
     defined_for = StateCode.WI
 
     def formula(tax_unit, period, parameters):
-        # calculate Schedule WD, Line 8
-        stcg_net = add(tax_unit, period, ["short_term_capital_gains"])
-        # calculate Schedule WD, Line 17
+        # Schedule WD, Line 18: the filers' own net gain or loss. A
+        # dependent's gains and losses are on the dependent's own return.
+        net_gain_loss = tax_unit("wi_net_capital_gain_loss", period)
+        totcg = max_(0, net_gain_loss)
+        # Schedule WD, Line 17: the filers' own long-term part of Line 18.
         # Capital gain distributions retain their long-term character when
         # reported directly on Form 1040, without a federal Schedule D.
-        ltcg_net = add(
-            tax_unit, period, ["long_term_capital_gains", "non_sch_d_capital_gains"]
-        )
-        # calculate Schedule WD, Line 18
-        totcg = max_(0, stcg_net + ltcg_net)
+        ltcg_net = filer_schedule_d_lines(tax_unit, period).line_15
         # calculate Schedule WD, Line 20, the capital gain reduction
         p = parameters(period).gov.states.wi.tax.income.subtractions
         fraction = p.capital_gain.fraction
@@ -43,17 +44,14 @@ class wi_capital_gain_loss_subtraction(Variable):
         # loss that is within that limit but above the federal one. This is
         # zero while the federal limit is at least Wisconsin's, as it is under
         # current law. wi_capital_gain_loss_addition covers a federal loss
-        # above Wisconsin's. Like limited_capital_loss, this nets capital gain
-        # distributions, leaves out dependents, and allows no loss when a
-        # reform takes capital gains out of federal gross income.
+        # above Wisconsin's. Like limited_capital_loss, this allows no loss
+        # when a reform takes capital gains out of federal gross income.
         p_irs = parameters(period).gov.irs
         if "capital_gains" not in p_irs.gross_income.sources:
             return gain_subtraction
-        net_loss = tax_unit_non_dep_sum("capital_losses", tax_unit, period) - tax_unit(
-            "capital_losses_allowed_against_gains", period
-        )
+        net_loss = max_(0, -net_gain_loss)
         filing_status = tax_unit("filing_status", period)
         us_limit = p_irs.ald.loss.capital.max[filing_status]
-        wi_limit = tax_unit("wi_capital_loss_limit", period)
-        excess_loss = min_(net_loss, wi_limit) - min_(net_loss, us_limit)
-        return gain_subtraction + max_(0, excess_loss)
+        wi_capital_loss = tax_unit("wi_capital_loss", period)
+        excess_loss = max_(0, wi_capital_loss - min_(net_loss, us_limit))
+        return gain_subtraction + excess_loss

@@ -83,3 +83,78 @@
     filing_status: HEAD_OF_HOUSEHOLD
   output:
     wi_capital_loss: 3_000
+
+- name: A dependent's gain does not shrink the filer's Wisconsin capital loss
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -5_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 7_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: WI
+  output:
+    # The filer's own net loss is 5,000, up to the $3,000 limit.
+    wi_capital_loss: 3_000
+
+- name: A dependent's loss is not in the filer's Wisconsin capital loss
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -1_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: -5_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: WI
+  output:
+    # Only the filer's own 1,000.
+    wi_capital_loss: 1_000
+
+- name: The filer's capital gain distributions net against the Wisconsin capital loss
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 160_000
+        short_term_capital_gains: -5_000
+        non_sch_d_capital_gains: 4_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: WI
+  output:
+    # Schedule WD line 18: -5,000 + 4,000 = -1,000.
+    wi_capital_loss: 1_000

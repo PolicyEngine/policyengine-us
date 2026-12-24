@@ -33,3 +33,31 @@
     state_code: WI
   output:
     wi_capital_gain_loss_addition: 0
+
+
+- name: A dependent's gain does not raise the filer's 2022 Wisconsin addition
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -5_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 7_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: WI
+  output:
+    # Wis. Stat. 71.05(10)(c): the filer deducts 500 of the 5,000 net loss in
+    # 2022. Federal AGI deducts 3,000, so Wisconsin adds back 2,500.
+    wi_capital_gain_loss_addition: 2_500
+    wi_agi: 159_500
