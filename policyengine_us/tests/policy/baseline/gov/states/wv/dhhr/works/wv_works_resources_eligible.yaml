@@ -141,3 +141,24 @@
   output:
     # max(0, -500) + 2,500 = 2,500 > 2,000.
     wv_works_resources_eligible: false
+
+# WV Income Maintenance Manual §5.5.39.B counts income-producing property.
+- name: Rental equity counts independently of losses on other property
+  period: 2026-01
+  input:
+    state_code: WV
+    household_other_real_estate_equity: -500
+    household_rental_property_equity: 2_500
+  output:
+    # max(0, -500) + 2,500 = 2,500 > 2,000.
+    wv_works_resources_eligible: false
+
+- name: An underwater rental cannot offset other equity
+  period: 2026-01
+  input:
+    state_code: WV
+    household_other_real_estate_equity: 2_500
+    household_rental_property_equity: -500
+  output:
+    # 2,500 + max(0, -500) = 2,500 > 2,000.
+    wv_works_resources_eligible: false
