@@ -38,7 +38,7 @@
   period: 2023
   input:
     spm_unit_size: 1 
-    co_denver_property_tax_relief_income: 20_0000
+    co_denver_property_tax_relief_income: 20_000
     rent: 1_000
     age: 50
     in_denver: true

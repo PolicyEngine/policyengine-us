@@ -14,26 +14,17 @@ class co_denver_property_tax_relief_homeowner_eligible(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.local.co.denver.dhs.property_tax_relief
-        person = spm_unit.members
-        # The owner's own age, disability or loss of a spouse counts, so test only
-        # the people who pay the property taxes and their spouses.
-        homeowner = person.marital_unit.any(person("real_estate_taxes", period) > 0)
-        pays_property_taxes = add(spm_unit, period, ["real_estate_taxes"]) > 0
-        adult = person("age", period) >= p.adult_age
-        has_minor_dependent = spm_unit.any(
-            person("is_tax_unit_dependent", period) & ~adult
+        # The owner's own age, disability or loss of a spouse counts, or a minor
+        # dependent in the home, so someone who qualifies has to pay some of the
+        # property taxes.
+        applicant_pays_property_taxes = (
+            spm_unit("co_denver_property_tax_relief_applicant_property_taxes", period)
+            > 0
         )
-        elderly_or_disabled = person("is_co_denver_dhs_elderly_disabled", period)
-        qualifies = spm_unit.any(homeowner & elderly_or_disabled) | has_minor_dependent
-        if p.surviving_spouse_eligible:
-            survivor = person("is_surviving_spouse", period)
-            sole_adult = adult & (person.household.sum(adult) == 1)
-            qualifies = qualifies | spm_unit.any(homeowner & survivor & sole_adult)
 
         income = spm_unit("co_denver_property_tax_relief_income", period)
         homeowner_income_limit = spm_unit(
             "co_denver_property_tax_relief_homeowner_income_limit", period
         )
 
-        return pays_property_taxes & qualifies & (income <= homeowner_income_limit)
+        return applicant_pays_property_taxes & (income <= homeowner_income_limit)

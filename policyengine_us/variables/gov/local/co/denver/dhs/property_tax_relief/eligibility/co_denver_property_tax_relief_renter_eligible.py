@@ -18,13 +18,11 @@ class co_denver_property_tax_relief_renter_eligible(Variable):
         if not p.renter_eligible:
             return False
 
-        # The renter's own age or disability counts, so test only the people who
-        # pay the rent and their spouses.
-        person = spm_unit.members
-        renter = person.marital_unit.any(person("rent", period) > 0)
-        elderly_or_disabled = person("is_co_denver_dhs_elderly_disabled", period)
-        qualifies = spm_unit.any(renter & elderly_or_disabled)
-        pays_rent = add(spm_unit, period, ["rent"]) > 0
+        # The renter's own age or disability counts, or their spouse's, so someone
+        # who qualifies has to pay some of the rent.
+        applicant_pays_rent = (
+            spm_unit("co_denver_property_tax_relief_applicant_rent", period) > 0
+        )
 
         income = spm_unit("co_denver_property_tax_relief_income", period)
         renter_income_limit = spm_unit(
@@ -33,4 +31,4 @@ class co_denver_property_tax_relief_renter_eligible(Variable):
 
         renter_income_eligible = income <= renter_income_limit
 
-        return pays_rent & qualifies & renter_income_eligible
+        return applicant_pays_rent & renter_income_eligible

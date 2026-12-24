@@ -444,3 +444,95 @@
   output:
     co_denver_property_tax_relief_homeowner_eligible: false
     co_denver_property_tax_relief: 0
+
+- name: Case 17, an older renter who pays $300 of a shared rent gets no more than $300.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        rent: 300
+      second:
+        age: 50
+        rent: 5_700
+    tax_units:
+      first_return:
+        members: [first]
+      second_return:
+        members: [second]
+    spm_units:
+      spm_unit:
+        members: [first, second]
+        co_denver_property_tax_relief_income: 20_000
+    households:
+      household:
+        members: [first, second]
+        state_code: CO
+        in_denver: true
+  output:
+    # 372 + 628 x (33,650 - 20,000) / 33,650 = 626.75, capped at the $300 that the
+    # 70-year-old paid (D.R.M.C. 53-497(b)).
+    co_denver_property_tax_relief_renter_eligible: true
+    co_denver_property_tax_relief: 300
+
+- name: Case 18, an older owner who pays $400 of shared property taxes gets no more than $400.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        real_estate_taxes: 400
+      second:
+        age: 50
+        real_estate_taxes: 1_600
+    tax_units:
+      first_return:
+        members: [first]
+      second_return:
+        members: [second]
+    spm_units:
+      spm_unit:
+        members: [first, second]
+        co_denver_property_tax_relief_income: 20_000
+    households:
+      household:
+        members: [first, second]
+        state_code: CO
+        in_denver: true
+  output:
+    # 372 + 1,428 x (83,400 - 20,000) / 83,400 = 1,457.55, capped at $400.
+    co_denver_property_tax_relief_homeowner_eligible: true
+    co_denver_property_tax_relief: 400
+
+- name: Case 19, rent that a younger spouse pays counts for the couple.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        rent: 100
+      second:
+        age: 50
+        rent: 400
+    tax_units:
+      tax_unit:
+        members: [first, second]
+    marital_units:
+      marital_unit:
+        members: [first, second]
+    spm_units:
+      spm_unit:
+        members: [first, second]
+        co_denver_property_tax_relief_income: 20_000
+    households:
+      household:
+        members: [first, second]
+        state_code: CO
+        in_denver: true
+  output:
+    # 626.75, capped at the $500 that the couple paid.
+    co_denver_property_tax_relief_renter_eligible: true
+    co_denver_property_tax_relief: 500
