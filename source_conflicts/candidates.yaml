@@ -745,6 +745,37 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12194
   state: open
   note: PE-US follows the statute until PolicyEngine rules. The rule, last amended effective September 17, 2012, keeps the $15 disregard that HB 19 (2015) replaced with one third of the weekly benefit amount. Under the source-conflict principles in CONTRIBUTING.md, a regulation that flatly contradicts its statute goes to the project lead. The Spanish FAQ is guidance, which the statute-first rule settles. The disregard parameter starts on August 1, 2015, when HB 19 (Act 2015-157) took effect.
+- id: us-al:vehicle-loan-interest-income-limit
+  program: income-tax
+  years:
+    from: 2025
+    to: 2028
+    type: tax
+  question: Which income phases out Alabama's vehicle loan interest deduction, federal modified adjusted gross income
+    or Alabama adjusted gross income?
+  sources:
+  - kind: statute
+    citation: Ala. Code §40-18-15(a)(2)
+    url: https://alison.legislature.state.al.us/code-of-alabama?section=40-18-15
+  - kind: worksheet
+    citation: 2025 Alabama Form 40 booklet, Qualified Vehicle Loan Interest Worksheet, line 3
+    url: https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf#page=31
+  readings:
+    statute: Interest is limited to the amount allowable as an interest deduction for federal income tax purposes in
+      the corresponding tax year, so federal modified adjusted gross income would decide.
+    other: The worksheet uses the federal cap and thresholds but takes line 10 of Form 40, Alabama adjusted gross
+      income.
+  example: In 2025 a single filer aged 50 has $95,000 of wages and $40,000 of Social Security, and pays $5,000 of
+    qualified vehicle loan interest. Federal income is $129,000, so the federal deduction is 0. Alabama does not tax
+    the Social Security, so Alabama income is $95,000 and the worksheet allows $5,000.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/al/tax/income/deductions/itemized/al_vehicle_loan_interest_deduction.py
+    prs: []
+  state: open
+  note: PolicyEngine follows the worksheet. The item us-al:ira-deduction-income-limit asks the same question about
+    IRA contributions and follows the statute.
 - id: us-ar:bound-rounding-ties-down
   program: income-tax
   years:
