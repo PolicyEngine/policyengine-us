@@ -7,7 +7,9 @@ class dc_ui_weekly_benefit_amount(Variable):
     What the claim pays for a full week: the wages in the highest quarter
     divided by 26, rounded down to a whole dollar and held to the maximum (D.C.
     Code § 51-107(b) and (h)). It is $1 or $2 lower if the total is short of
-    1.5 times the highest quarter by up to $35 or $70 (§ 51-107(c)(2)).
+    1.5 times the highest quarter by up to $35 or $70 (§ 51-107(c)(2)). For
+    that comparison, wages in the highest quarter above the amount needed for
+    the maximum are left out.
 
     A claimant who falls short of dc_ui_meets_requalifying_test loses some
     wages under the same section, so that claim uses the wages left, from

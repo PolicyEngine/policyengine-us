@@ -74,6 +74,7 @@ class dc_ui(Variable):
       ended to the Saturday before the earlier benefit year began, whichever
       employer paid it. Go by payday, not by when the work was done.
     - Keep pay received later, even for work done before the earlier year.
+      dc_ui_base_period_wages has a note on severance and similar pay.
     - Then enter the highest quarter, the total and the number of quarters that
       still hold wages. The highest quarter may be a different one.
     - The earlier year began on the Sunday of the week for which that claim was
@@ -89,10 +90,12 @@ class dc_ui(Variable):
       received from the first day of the quarter in which the earlier year
       began. Also leave the wages of that base period out of all six wage
       inputs, whatever was earned since: they "are not available for reuse in
-      qualifying for any subsequent benefit years" (§ 51-101(6)(B)). Whether
-      this also covers claims on the ordinary base period is not settled. It
-      makes no difference to claims filed in 2026 or 2027, because no two such
-      base periods overlap.
+      qualifying for any subsequent benefit years" (§ 51-101(6)(B)). The law
+      does not say whether "in qualifying for" also keeps them out of the
+      weekly benefit amount. Leaving them out of both is the model's choice.
+      Whether the sentence also covers claims on the ordinary base period is
+      not settled. It makes no difference to claims filed in 2026 or 2027,
+      because no two such base periods overlap.
 
     Which earlier year, and which weekly benefit amount:
     - The year is the claimant's most recent D.C. one before this claim. A
@@ -121,13 +124,20 @@ class dc_ui(Variable):
       job held since (7 DCMR 321.8), part-time pay while drawing benefits, and
       wages that are also in the new base period. Count pay above the yearly
       taxable wage limit, which the model reads as a limit on employers'
-      contributions only (§ 51-103), and pay from a job that never stopped,
-      because the law asks for services, not for a new job.
+      contributions only (§ 51-103).
+    - Count pay from a job that never stopped. The law asks for services since
+      the year began, not for a new job. The 2009 decision speaks of "new
+      covered employment", but no such job was at issue there, so this is the
+      model's reading.
     - Leave out pay for work done before that Sunday, whenever it was received,
-      and pay not yet received. Severance from a job lost before the earlier
-      year is pay for earlier work (980 A.2d 1066).
-    - Not settled: severance from a later job, pay in place of notice, and back
-      pay for weeks not worked. The model counts whatever is entered.
+      and pay not yet received. If one payment covers work before and after
+      that Sunday, count only the part for the later work. The wages left go
+      by the payday alone.
+    - Severance or pay in place of notice from a job lost before the earlier
+      year is pay for earlier work, so leave it out (980 A.2d 1066, on
+      severance).
+    - Not settled: severance or pay in place of notice from a later job, and
+      back pay for weeks not worked. The model counts whatever is entered.
     - Not wages under § 51-101(3): payments under an employer's plan for its
       workers, or a class of them, for retirement, for sickness or accident
       disability and its medical costs, or for death, if the worker can neither
@@ -141,8 +151,8 @@ class dc_ui(Variable):
       foreign government or a designated international organization, for one's
       son, daughter or spouse, or under 21 for a parent, casual labor outside
       the employer's business, insurance sales paid only by commission, and
-      household work for an employer who pays less than $500 a quarter. The
-      section has more items, and exceptions.
+      household work for an employer who did not pay $500 or more in cash in
+      any calendar quarter. The section has more items, and exceptions.
     - Federal civilian and military work: leave it out on an ordinary claim
       (§ 51-101(2)(E)). On a claim based on federal service, count the service
       assigned to D.C. That is how the model reads 5 U.S.C. §§ 8502(b) and
