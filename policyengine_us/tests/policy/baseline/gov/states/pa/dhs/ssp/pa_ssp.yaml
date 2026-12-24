@@ -492,3 +492,40 @@
     pa_ssp: 682.40
     # PA-1000 line 4 counts half of SSI and SSP: (12 * 841.00 + 682.40) / 2.
     pa_property_tax_or_rent_rebate_income: 5387.20
+
+- name: Personal care income cutoff in three households across the January 2023 increase.
+  period: 2023-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below:
+        age: {2022: 65, 2023: 65}
+        pa_ssp_care_home: {2022-12: PERSONAL_CARE, 2023-01: PERSONAL_CARE}
+        ssi_countable_income_monthly: {2022-12: 1280.29, 2023-01: 1553.29}
+      at:
+        age: {2022: 65, 2023: 65}
+        pa_ssp_care_home: {2022-12: PERSONAL_CARE, 2023-01: PERSONAL_CARE}
+        ssi_countable_income_monthly: {2022-12: 1280.30, 2023-01: 1553.30}
+      above:
+        age: {2022: 65, 2023: 65}
+        pa_ssp_care_home: {2022-12: PERSONAL_CARE, 2023-01: PERSONAL_CARE}
+        ssi_countable_income_monthly: {2022-12: 1280.31, 2023-01: 1553.31}
+    marital_units:
+      first: {members: [below]}
+      second: {members: [at]}
+      third: {members: [above]}
+    tax_units:
+      first: {members: [below]}
+      second: {members: [at]}
+      third: {members: [above]}
+    households:
+      first: {members: [below], state_code: {2022: PA, 2023: PA}}
+      second: {members: [at], state_code: {2022: PA, 2023: PA}}
+      third: {members: [above], state_code: {2022: PA, 2023: PA}}
+  output:
+    pa_ssp:
+      # POMS SI 01415.054 and .055 K.2.a, code H, with supplied computational income.
+      # 841 + 439.30 = 1,280.30 and 914 + 639.30 = 1,553.30.
+      # Residuals of 0.01, 0 and -0.01 give 1, 0 and 0 (SI 02001.005).
+      2022-12: [1, 0, 0]
+      2023-01: [1, 0, 0]
