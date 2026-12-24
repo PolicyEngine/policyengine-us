@@ -34944,7 +34944,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12967
   state: unreviewed
   note: The statute's own paragraphs point both ways and no decision or rule found applies either to this test, so ms_ui follows the agency's regulation, tells users to leave such pay out unless the regulation's exceptions apply, and says that this is the model's choice. The model tests the amount entered. Whether wages transferred from another state count on a combined-wage claim is a further question, which the model does not settle. The regulation's text is from an October 2017 print.
 - id: us-ms:ui-requalifying-return-to-work
@@ -34969,7 +34969,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12967
   state: unreviewed
   note: ms_ui tells users to count such pay. The other source is a regulation, so the statute-first rule in CONTRIBUTING.md does not settle the point by itself. No decision was found on it. The regulation's text is from an October 2017 print.
 - id: us-ms:ui-requalifying-unpaid-year-between
@@ -35000,7 +35000,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/ms/mdes/unemployment_insurance/ms_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12967
   state: unreviewed
   note: Follows one reading of an unsettled statute. The user describes the earlier year, so the reading sits in the instructions in ms_ui, which say to look past a year that paid nothing and that this is the model's choice. The regulation's text is from an October 2017 print.
 - id: us-nd:snap-bbce-net-income-test
