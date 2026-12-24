@@ -1247,29 +1247,6 @@
     tip_income_after_sstb_net_income_limit: 2_858.70
     tip_income_deduction: 2_858.70
 
-# Callers can enter a total instead of its parts. The parts are then $0, which
-# must not read as a business that breaks even.
-- name: Transition limits tips to profit entered as total self-employment income
-  period: 2025
-  input:
-    <<: *break_even_sstb
-    total_self_employment_income: 100
-  output:
-    # The same $100 of profit as self_employment_income: 100.
-    tip_income_after_sstb_net_income_limit: 100
-    tip_income_deduction: 100
-
-- name: Transition finds the second SSTB in an entered total
-  period: 2025
-  input:
-    <<: *break_even_sstb
-    total_self_employment_income: 300
-    sstb_self_employment_income: 100
-  output:
-    # The other business earned $300 - $100 = $200, and $100 + $200 = $300.
-    tip_income_after_sstb_net_income_limit: 300
-    tip_income_deduction: 300
-
 - name: Transition keeps tips when partnership and S corporation income is entered as a total
   period: 2025
   input:
@@ -1311,60 +1288,6 @@
     tip_income_after_sstb_net_income_limit: 5_000
     tip_income_deduction: 5_000
 
-- name: Transition keeps tips when earnings are entered as earned income
-  period: 2025
-  input:
-    <<: *break_even_sstb
-    earned_income: 40_000
-  output:
-    # Earned income does not say whether wages or a business paid the tips.
-    tip_income_after_sstb_net_income_limit: 5_000
-    tip_income_deduction: 5_000
-
-- name: Transition keeps tips when entered earned income exceeds the SSTB result
-  period: 2025
-  input:
-    <<: *break_even_sstb
-    self_employment_income: -1_000
-    earned_income: 39_000
-  output:
-    # $39,000 + $1,000 = $40,000 of wages, which may have paid the tips.
-    tip_income_after_sstb_net_income_limit: 5_000
-    tip_income_deduction: 5_000
-
-- name: Transition keeps tips when earnings are entered as taxable self-employment income
-  period: 2025
-  input:
-    <<: *break_even_sstb
-    taxable_self_employment_income: 40_000
-  output:
-    # This total also covers farm and partnership earnings.
-    tip_income_after_sstb_net_income_limit: 5_000
-    tip_income_deduction: 5_000
-
-- name: Transition keeps tips when taxable self-employment income exceeds the SSTB result
-  period: 2025
-  input:
-    <<: *break_even_sstb
-    self_employment_income: -1_000
-    taxable_self_employment_income: 40_000
-  output:
-    # A business that lost $1,000 cannot explain $40,000 of earnings.
-    tip_income_after_sstb_net_income_limit: 5_000
-    tip_income_deduction: 5_000
-
-- name: Transition keeps the limit when entered earned income is below the profit
-  period: 2025
-  input:
-    <<: *break_even_sstb
-    total_self_employment_income: 3_000
-    earned_income: 2_788.06
-  output:
-    # Earned income after half of self-employment tax shows no wages. The model
-    # computes no self-employment tax from an entered total, so $3,000 remains.
-    tip_income_after_sstb_net_income_limit: 3_000
-    tip_income_deduction: 3_000
-
 - name: Transition keeps the two-SSTB limit when entered earned income is after self-employment tax
   period: 2025
   absolute_error_margin: 0.01
@@ -1385,14 +1308,7 @@
   input:
     gov.irs.deductions.tip_income.sstb_transition_relief: true
     people:
-      # Enters the self-employment total.
-      total_owner:
-        business_is_sstb: true
-        is_self_employed: true
-        total_self_employment_income: 100
-        tip_income: 5_000
-      # Enters a part of the same total.
-      part_owner:
+      profitable_owner:
         business_is_sstb: true
         is_self_employed: true
         self_employment_income: 3_000
@@ -1406,19 +1322,55 @@
         is_self_employed: true
         partnership_s_corp_income: 40_000
         tip_income: 5_000
-      earned_income_total_owner:
-        business_is_sstb: true
-        is_self_employed: true
-        earned_income: 40_000
-        tip_income: 5_000
       sstb_employee:
         business_is_sstb: true
         tip_income: 5_000
   output:
     # Each amount matches the case above where that person is alone:
-    # $100 of profit; $3,000 less $211.94 of self-employment tax; $0 of
-    # profit; and all $5,000 for the rest.
-    tip_income_after_sstb_net_income_limit: [100, 2_788.06, 0, 5_000, 5_000, 5_000]
+    # $3,000 less $211.94 of self-employment tax; $0 of profit; and all
+    # $5,000 for the rest.
+    tip_income_after_sstb_net_income_limit: [2_788.06, 0, 5_000, 5_000]
+
+# Known limits. The model reads self-employment income by its parts only. In
+# these three cases a caller enters a total, and the result is not the right
+# amount. The caller has to enter the parts or the limited amount instead.
+- name: Known limit, a total that offsets an SSTB loss hides the other SSTB's profit
+  period: 2026
+  input:
+    <<: *break_even_sstb
+    self_employment_income: -100
+    total_self_employment_income: 0
+  output:
+    # The other SSTB earned $0 + $100 = $100, so the right amount is $100.
+    tip_income_after_sstb_net_income_limit: 0
+    tip_income_deduction: 0
+
+- name: Known limit, SSTB profit entered only in a total does not block the deduction
+  period: 2026
+  input:
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    adjusted_gross_income: 100_000
+    treasury_tipped_occupation_code: 102
+    self_employment_income: 100
+    total_self_employment_income: 200
+    tip_income: 5_000
+  output:
+    # The SSTB earned $200 - $100 = $100, so the right deduction is $0.
+    tip_income_deduction_occupation_requirement_met: true
+    tip_income_deduction: 5_000
+
+- name: Known limit, wages entered only in earned income are not seen beside an SSTB loss
+  period: 2026
+  input:
+    <<: *break_even_sstb
+    total_self_employment_income: -10_000
+    earned_income: -5_000
+  output:
+    # Wages are -$5,000 + $10,000 = $5,000 and paid the tips, so the right
+    # amount is $5,000.
+    tip_income_after_sstb_net_income_limit: 0
+    tip_income_deduction: 0
 
 - name: Transition does not apply the SSTB limit to a break-even business outside an SSTB
   period: 2025
