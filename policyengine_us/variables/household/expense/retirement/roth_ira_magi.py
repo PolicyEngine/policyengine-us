@@ -74,7 +74,16 @@ def filer_taxable_social_security(person, period, parameters, roth_magi_before_s
     tax_unit = person.tax_unit
     if _is_supplied(person.simulation, "taxable_social_security", period):
         return tax_unit_non_dep_sum("taxable_social_security", tax_unit, period)
-    if _is_supplied(person.simulation, "tax_unit_taxable_social_security", period):
+    # These inputs break the dependency on the traditional IRA deduction,
+    # so the ordinary return can supply the benefits directly.
+    if any(
+        _is_supplied(person.simulation, name, period)
+        for name in (
+            "tax_unit_taxable_social_security",
+            "tax_unit_combined_income_for_social_security_taxability",
+            "taxable_ss_magi",
+        )
+    ):
         return tax_unit("tax_unit_taxable_social_security", period)
 
     gross_ss = tax_unit("tax_unit_social_security_for_taxability", period)

@@ -64,3 +64,20 @@
     taxable_social_security: [6800, 0]
     roth_ira_magi: [11800, 0]
     roth_ira_contributions: [0, 0]
+
+- name: Roth MAGI uses taxable benefits from the modeled return with supplied SS MAGI
+  period: 2026
+  input:
+    age: 40
+    filing_status: SEPARATE
+    cohabitating_spouses: true
+    employment_income: 5000
+    social_security: 8000
+    taxable_ss_magi: 0
+    roth_ira_contributions_desired: 7500
+  # Pub. 915 W1: .85 x (0 + 8000 / 2) = 3400. MAGI = 5000 + 3400.
+  # Pub. 590-A W2-2: 5000 x (10000 - 8400) / 10000 = 800.
+  output:
+    adjusted_gross_income: 8400
+    roth_ira_magi: 8400
+    roth_ira_contributions: 800
