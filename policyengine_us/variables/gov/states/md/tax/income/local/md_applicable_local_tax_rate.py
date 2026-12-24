@@ -2,13 +2,21 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.md._md_county_str import md_county_str
 
 
-def lowest_marginal_rate(rates):
+def lowest_marginal_rate(scale):
     """The lowest rate a schedule imposes, or zero if it imposes none.
 
-    A zero rate is left out: the parameters use zero where a bracket has no
-    rate set, as in every Montgomery County bracket before 2027.
+    Two kinds of bracket are left out. The parameters use a zero rate where a
+    bracket has no rate set, as in every Montgomery County bracket before
+    2027, and an infinite threshold where a bracket isn't in use.
     """
-    return min((rate for rate in rates if rate > 0), default=0)
+    return min(
+        (
+            rate
+            for threshold, rate in zip(scale.thresholds, scale.rates)
+            if rate > 0 and np.isfinite(threshold)
+        ),
+        default=0,
+    )
 
 
 class md_applicable_local_tax_rate(Variable):
@@ -39,7 +47,7 @@ class md_applicable_local_tax_rate(Variable):
         # § 10-704(a)(2)(i) applies its lowest marginal rate.
         is_anne_arundel = county == "ANNE_ARUNDEL_COUNTY_MD"
         anne_arundel_rate = lowest_marginal_rate(
-            p.anne_arundel_county.tax.income.single.rates
+            p.anne_arundel_county.tax.income.single
         )
 
         # Frederick County applies a fixed rate by bracket, so the rate
@@ -51,14 +59,14 @@ class md_applicable_local_tax_rate(Variable):
         # Montgomery County moved from a flat rate to marginal rates, so
         # § 10-704(a)(2)(i) applies its lowest marginal rate once the graduated
         # schedule has nonzero rates.
-        montgomery_rates = p.montgomery_county.tax.income.rates.rates
+        montgomery = p.montgomery_county.tax.income.rates
         is_graduated_montgomery = (county == "MONTGOMERY_COUNTY_MD") & any(
-            montgomery_rates
+            montgomery.rates
         )
 
         rate = select(
             [is_anne_arundel, is_frederick, is_graduated_montgomery],
-            [anne_arundel_rate, frederick_rate, lowest_marginal_rate(montgomery_rates)],
+            [anne_arundel_rate, frederick_rate, lowest_marginal_rate(montgomery)],
             default=flat_rate,
         )
         return rate * in_md

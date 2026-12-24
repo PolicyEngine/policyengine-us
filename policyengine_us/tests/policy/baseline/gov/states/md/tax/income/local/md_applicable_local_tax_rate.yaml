@@ -151,3 +151,15 @@
   output:
     # Lowest of 2.70%, 2.50% and 3.20%
     md_applicable_local_tax_rate: 0.025
+
+- name: A bracket that an infinite threshold switches off does not set the lowest rate (2027)
+  period: 2027
+  absolute_error_margin: 0.0001
+  input:
+    gov.local.md.montgomery_county.tax.income.rates[0].rate: 0.032
+    gov.local.md.montgomery_county.tax.income.rates[1].threshold: .inf
+    state_code_str: MD
+    county_str: MONTGOMERY_COUNTY_MD
+  output:
+    # The 3.00% bracket starts at infinity, so the lowest of 3.20% and 3.30%
+    md_applicable_local_tax_rate: 0.032
