@@ -307,3 +307,28 @@
     wy_ui_weekly_benefit_amount: 651
     # 26 * $651 = $16,926, below 30% * $166,666.68, so the cap is $16,926.
     wy_ui: 16_926
+
+# An exact tie with cents, and one cent below it. Dollars stored in single precision
+# refused the tie.
+- name: Base-period wages with cents, exactly at the high-quarter multiple and below
+  period: 2026
+  input:
+    people:
+      person1:
+        wy_ui_high_quarter_wages: 4_096.45
+        wy_ui_base_period_wages: 5_735.03
+      person2:
+        wy_ui_high_quarter_wages: 4_096.45
+        wy_ui_base_period_wages: 5_735.02
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WY
+  output:
+    # 1.4 x 4,096.45 = 5,735.03, above the 4,900 minimum.
+    wy_ui_monetarily_eligible: [true, false]

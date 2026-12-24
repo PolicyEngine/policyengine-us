@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple,
+    whole_cents,
+)
 
 
 class dc_ui_monetarily_eligible(Variable):
@@ -19,11 +23,10 @@ class dc_ui_monetarily_eligible(Variable):
         high_quarter_for_test = min_(
             high_quarter_wages, p.wba.max_amount * p.wba.divisor
         )
-        required_wages = (
-            p.eligibility.base_period_wages_multiplier * high_quarter_for_test
-        )
-        meets_multiplier_with_tolerance = (
-            base_period_wages + p.eligibility.multiplier_tolerance >= required_wages
+        meets_multiplier_with_tolerance = reaches_multiple(
+            whole_cents(base_period_wages) + p.eligibility.multiplier_tolerance * 100,
+            p.eligibility.base_period_wages_multiplier,
+            whole_cents(high_quarter_for_test),
         )
         return (
             (high_quarter_wages >= p.eligibility.min_high_quarter_wages)
