@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nd.jsnd.unemployment_insurance._unbounded_weekly_amount import (
+    nd_ui_unbounded_weekly_amount,
+)
 
 
 class nd_ui_weekly_benefit_amount(Variable):
@@ -15,10 +18,5 @@ class nd_ui_weekly_benefit_amount(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.nd.jsnd.unemployment_insurance.wba
-        two_and_half_quarters = (
-            person("nd_ui_high_quarter_wages", period)
-            + person("nd_ui_second_high_quarter_wages", period)
-            + person("nd_ui_third_high_quarter_wages", period) / 2
-        )
-        amount = np.floor(two_and_half_quarters / p.divisor)
+        amount = nd_ui_unbounded_weekly_amount(person, period, p.divisor)
         return min_(max_(amount, p.min_amount), p.max_amount)
