@@ -294,6 +294,84 @@
     # $30,000 - $10,000 in stocks = $20,000
     meets_tanf_non_cash_asset_test: true
 
+- name: Two Nebraskans whose deposits add up to exactly $25,000 pass.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 60, bank_account_assets: 5_000.02, ssi: 0}
+      person2: {age: 60, bank_account_assets: 19_999.98, ssi: 0}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NE
+  output:
+    # The two balances are stored as 5,000.0200 and 19,999.9805.
+    meets_tanf_non_cash_asset_test: true
+
+- name: Nebraska counts one dollar of cash in a household total that also holds $1 million of stocks.
+  period: 2026-01
+  input:
+    state_code: NE
+    bank_account_assets: 25_000
+    stock_assets: 1_000_000
+    snap_assets: 1_025_001
+    ssi: 0
+  output:
+    # $1,025,001 - $1,000,000 in stocks = $25,001
+    meets_tanf_non_cash_asset_test: false
+
+- name: Nebraska counts one cent of cash in a household total.
+  period: 2026-01
+  input:
+    state_code: NE
+    bank_account_assets: 25_000
+    snap_assets: 25_000.01
+    ssi: 0
+  output:
+    meets_tanf_non_cash_asset_test: false
+
+- name: Nebraska passes a household total that only adds up its members' assets.
+  period: 2026-01
+  input:
+    state_code: NE
+    bank_account_assets: 25_000
+    stock_assets: 1_000_000.37
+    snap_assets: 1_025_000.37
+    ssi: 0
+  output:
+    meets_tanf_non_cash_asset_test: true
+
+- name: One Nebraska household's total doesn't hide another's deposits.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 60, ssi: 0}
+      person2: {age: 60, bank_account_assets: 26_000, ssi: 0}
+      person3: {age: 60, bank_account_assets: 24_000, ssi: 0}
+    spm_units:
+      spm_unit1:
+        members: [person1]
+        snap_assets: 25_001
+      spm_unit2:
+        members: [person2]
+      spm_unit3:
+        members: [person3]
+    households:
+      household1:
+        members: [person1]
+        state_code: NE
+      household2:
+        members: [person2]
+        state_code: NE
+      household3:
+        members: [person3]
+        state_code: NE
+  output:
+    meets_tanf_non_cash_asset_test: [false, false, true]
+
 - name: Texas still counts stocks toward its $5,000 limit.
   period: 2026-01
   input:
