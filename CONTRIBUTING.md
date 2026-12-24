@@ -68,7 +68,7 @@ Main has no required checks, so GitHub won't stop a merge whose tests never ran.
 Some details:
 
 - **`Draft checks` can leave tests out.** When your change matches more than 25 test folders and files, or more than 100 test files, it runs only the test files you edited, or none if you edited more than eight. That is so for most federal tax, SNAP and HHS variables and parameters. It also leaves whole slow folders, such as Social Security's, to the full tests. The job still passes, and its log says what ran.
-- **To run the full tests on a draft**, mark it ready and then turn it back into a draft. The full run carries on until you push or mark it ready again. Marking it ready always starts the full tests from the beginning, even on the same commit.
+- **To run the full tests on a draft**, mark it ready and then turn it back into a draft. The full run carries on until you push or mark it ready again. Marking it ready starts the full tests from the beginning, even on the same commit, apart from the cases in the last point below.
 - **A pull request from a fork works the same way**, except that GitHub can hold a new contributor's runs until a maintainer approves them.
 - **No tests start** while the pull request has a merge conflict, when it targets a branch other than `main`, or when the head commit's message contains `[skip ci]`. None start either when a workflow marks the pull request ready with its own `GITHUB_TOKEN`: GitHub ignores that event, so a script needs a personal or app token.
 

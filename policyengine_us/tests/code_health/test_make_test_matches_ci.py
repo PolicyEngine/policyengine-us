@@ -34,8 +34,8 @@ pytestmark = pytest.mark.skipif(
 
 
 @lru_cache(maxsize=None)
-def make_commands(target: str) -> frozenset:
-    """The shell commands ``make <target>`` would run, comments dropped."""
+def make_lines(target: str) -> tuple:
+    """The shell commands ``make <target>`` would run, in order, comments dropped."""
     output = subprocess.run(
         ["make", "-n", target],
         cwd=REPO_ROOT,
@@ -43,11 +43,15 @@ def make_commands(target: str) -> frozenset:
         text=True,
         check=True,
     ).stdout
-    return frozenset(
+    return tuple(
         line.strip()
         for line in output.splitlines()
         if line.strip() and not line.strip().startswith("#")
     )
+
+
+def make_commands(target: str) -> frozenset:
+    return frozenset(make_lines(target))
 
 
 def workflow_jobs(path):
@@ -129,18 +133,24 @@ def test_ci_runs_every_suite_of_make_test():
 
 @pytest.mark.parametrize("name", ("pr.yaml", "push.yaml"))
 def test_ci_runs_every_shard_of_a_suite_once(name):
-    # The two tests above drop the shard numbers, so they can't see a shard
-    # that runs twice in place of another.
+    # The two tests above drop the shard numbers of the matrices' commands and
+    # compare the Make targets with each other, so they can't see a shard that
+    # runs twice in place of another.
     shards = {}
     for job in workflow_jobs(WORKFLOW.with_name(name)):
         matrix = (job.get("strategy") or {}).get("matrix") or {}
         entries = [] if isinstance(matrix, str) else matrix.get("include") or []
-        for command in (entry.get("cmd", "") for entry in entries):
-            for shard, count in SHARD.findall(command):
-                shards.setdefault(SHARD.sub("", command), []).append(
-                    (int(shard), int(count))
-                )
-    assert shards, "found no sharded suite"
+        for entry in entries:
+            commands = [entry["cmd"]] if "cmd" in entry else []
+            if "target" in entry:
+                commands.extend(make_lines(entry["target"]))
+            for command in commands:
+                for shard, count in SHARD.findall(command):
+                    shards.setdefault(SHARD.sub("", command), []).append(
+                        (int(shard), int(count))
+                    )
+    for folder in ("policy/baseline", "policy/contrib/states"):
+        assert any(folder in command for command in shards), f"no shards of {folder}"
     for command, found in shards.items():
         count = found[0][1]
         assert sorted(found) == [(n, count) for n in range(1, count + 1)], command
