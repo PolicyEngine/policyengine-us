@@ -9927,6 +9927,32 @@ candidates:
   state: ruled
   note: Ruled in October 2026 as built. The paragraph states its own limits, while paragraph (13) expressly imports
     federal conditions.
+- id: us-ma:ccfa-one-person-income-limit-start
+  program: child-care-assistance
+  years:
+    from: 2023
+    to: 2025
+    type: calendar
+  question: When does Massachusetts's $3,416 one-person entry limit for Child Care Financial Assistance take effect?
+  sources:
+  - kind: plan
+    citation: Massachusetts FFY 2022–2024 CCDF State Plan, Amendment 4, section 3.1.3(b) and (e), PDF page 62
+    url: https://www.mass.gov/doc/ma-eec-ccdf-state-plan-fy-2022-2024-amend-4/download#page=62
+  - kind: plan
+    citation: Massachusetts FFY 2025–2027 CCDF State Plan, cover page and section 2.2.4(a) and (d), PDF pages 1, 30 and 32
+    url: https://www.mass.gov/doc/20241108-approved-2025-2027-ccdf-state-plan/download#page=30
+  readings:
+    plan: Amendment 4 prints N/A for one person in its table effective October 1, 2023.
+    other: The FFY 2025–2027 plan covers October 1, 2024 to September 30, 2027. It prints $3,416 for one person and says the SMI chart was updated on October 1, 2023. The amount is 50% of the FFY 2025 one-person median, $157,680 times 52% divided by 12.
+  example: A one-person family with $3,300 in monthly income applies in October 2023. A $3,416 limit admits it. The HHS estimate for that year, $3,152.30, does not.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/ma/eec/ccfa/income/monthly_limit/half_smi.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11452
+  state: open
+  note: PE-US uses the HHS estimate from October 2023 and starts $3,416 on October 1, 2024, when the plan that prints it takes effect. PolicyEngine has recorded no ruling.
 - id: us-ma:connectorcare-income-bands-2026
   program: connectorcare
   years:
