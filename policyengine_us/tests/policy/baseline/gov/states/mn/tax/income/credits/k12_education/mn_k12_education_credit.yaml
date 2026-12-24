@@ -107,3 +107,74 @@
     # Credit limit = 2 * 1,500 - 5,450 * 2 / 4 = 3,000 - 2,725 = 275
     # Expense credit = 5,000 * 0.75 = 3,750
     mn_k12_education_credit: 275
+
+- name: 2021 Schedule M1ED with 1 qualifying child and $30,000 of income
+  period: 2021
+  input:
+    state_code: MN
+    adjusted_gross_income: 30_000
+    mn_k12_qualifying_children: 1
+    k12_tuition_and_fees: 2_000
+  output:
+    mn_k12_education_credit: 1_000
+
+- name: 2022 Schedule M1ED with 2 qualifying children and $30,000 of income
+  period: 2022
+  input:
+    state_code: MN
+    adjusted_gross_income: 30_000
+    mn_k12_qualifying_children: 2
+    k12_tuition_and_fees: 6_000
+  output:
+    mn_k12_education_credit: 2_000
+
+- name: 2022 Schedule M1ED with 2 qualifying children and $34,500 of income
+  period: 2022
+  input:
+    state_code: MN
+    adjusted_gross_income: 34_500
+    mn_k12_qualifying_children: 2
+    k12_tuition_and_fees: 6_000
+  output:
+    mn_k12_education_credit: 1_500
+
+- name: 2022 Schedule M1ED with 2 qualifying children and $37,500 of income
+  period: 2022
+  input:
+    state_code: MN
+    adjusted_gross_income: 37_500
+    mn_k12_qualifying_children: 2
+    k12_tuition_and_fees: 6_000
+  output:
+    mn_k12_education_credit_eligible: false
+    mn_k12_education_credit: 0
+
+- name: 2023 Schedule M1ED with 1 qualifying child and $60,000 of income
+  period: 2023
+  input:
+    state_code: MN
+    adjusted_gross_income: 60_000
+    mn_k12_qualifying_children: 1
+    k12_tuition_and_fees: 2_000
+  output:
+    mn_k12_education_credit: 1_500
+
+- name: 2023 Schedule M1ED with 3 qualifying children and $78,000 of income
+  period: 2023
+  input:
+    state_code: MN
+    adjusted_gross_income: 78_000
+    mn_k12_qualifying_children: 3
+    k12_tuition_and_fees: 6_000
+  output:
+    mn_k12_education_credit: 500
+
+- name: 2024 Schedule M1ED with 2 qualifying children and $75,000 of income
+  period: 2024
+  input:
+    state_code: MN
+    adjusted_gross_income: 75_000
+    mn_k12_qualifying_children: 2
+    k12_tuition_and_fees: 4_000
+  output:
+    mn_k12_education_credit: 2_380

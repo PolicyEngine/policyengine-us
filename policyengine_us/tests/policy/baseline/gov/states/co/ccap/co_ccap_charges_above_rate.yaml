@@ -1,0 +1,435 @@
+# 8 CCR 1403-1 3.128(T): a provider may not charge a CCCAP family more than the
+# daily reimbursement rate, so the provider absorbs each eligible child's
+# charges above the county rate. Without a county, a household reads Adams
+# County; without a provider type, rating or schedule, a center at Tier 1 &
+# Tier 2, full time, five days a week. An infant there gets $76.71 a day x
+# 260 / 12 = $1,662.05 a month from October 2025, through 2026.
+
+- name: Case 1, the provider absorbs the charges above the county rate for an eligible child, not a teenager's.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      infant:
+        age: 0
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 24_000
+      teenager:
+        age: 15
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      spm_unit:
+        members: [parent, infant, teenager]
+        co_ccap_parent_fee: 100
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, infant, teenager]
+        state_code: CO
+  output:
+    # $2,000 - $1,662.05; the 15-year-old falls outside 3.132(D).
+    co_ccap_charges_above_rate: 337.95
+    co_ccap_reimbursement: 1_662.05
+    co_ccap_subsidy: 1_562.05
+
+- name: Case 2, over a year the family pays the parent fee and the teenager's charges.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent:
+        age: 30
+      infant:
+        age: 0
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 24_000
+      teenager:
+        age: 15
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      spm_unit:
+        members: [parent, infant, teenager]
+        co_ccap_parent_fee: 1_200
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, infant, teenager]
+        state_code: CO
+  output:
+    # 12 x $1,562.05 = $18,744.60 paid and 12 x $337.95 = $4,055.40 absorbed.
+    co_ccap_subsidy: 18_744.60
+    child_care_charges_providers_absorb: 4_055.40
+    # $36,000 - $18,744.60 - $4,055.40 = $13,200: the $1,200 fee and the
+    # teenager's $12,000.
+    childcare_expenses: 13_200
+
+- name: Case 3, a parent fee above the reimbursement leaves the family the reimbursement.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent:
+        age: 30
+      infant:
+        age: 0
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 24_000
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        co_ccap_parent_fee: 24_000
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, infant]
+        state_code: CO
+  output:
+    # The fee stops at the $1,662.05 reimbursement (3.124(L)), so the county
+    # pays nothing, and the provider absorbs the $337.95 above the rate.
+    co_ccap_subsidy: 0
+    co_ccap_capped_parent_fee: 19_944.60
+    child_care_charges_providers_absorb: 4_055.40
+    # $24,000 - $4,055.40 = 12 x $1,662.05.
+    childcare_expenses: 19_944.60
+
+- name: Case 4, repealing the program's payment ends the write-off, since no fiscal agreement bars the charges.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    gov.abolitions.co_ccap_subsidy: true
+    people:
+      parent:
+        age: 30
+      infant:
+        age: 0
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 24_000
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        co_ccap_parent_fee: 100
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, infant]
+        state_code: CO
+  output:
+    co_ccap_subsidy: 0
+    co_ccap_charges_above_rate: 0
+
+- name: Case 5, an after-school charge the provider absorbs leaves the teenager's child care bill alone.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        after_school_expenses: 24_000
+      teenager:
+        age: 17
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      spm_unit:
+        members: [parent, child, teenager]
+        co_ccap_parent_fee: 24_000
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, child, teenager]
+        state_code: CO
+  output:
+    # Care after school alone takes the part-time unit: 37.33 x 0.55 = $20.53
+    # a day, or $5,337.80 over 260 days. The fee covers it, and the provider
+    # absorbs $24,000 - $5,337.80.
+    co_ccap_subsidy: 0
+    child_care_charges_providers_absorb: 18_662.20
+    regular_child_care_charges_providers_absorb: 0
+    childcare_expenses: 12_000
+
+- name: Case 6, for a child with both kinds of care, the family's child care expense is the parent fee.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+        after_school_expenses: 12_000
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        co_ccap_parent_fee: 2_400
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    # The county rate is 37.33 x 260 = $9,705.80 a year for both kinds of care.
+    co_ccap_subsidy: 7_305.80
+    # $24,000 - $9,705.80, of which $12,000 - $9,705.80 is child care.
+    child_care_charges_providers_absorb: 14_294.20
+    regular_child_care_charges_providers_absorb: 2_294.20
+    # $12,000 - $7,305.80 - $2,294.20.
+    childcare_expenses: 2_400
+
+- name: Case 7, charges entered for a child above the SPM unit's bill don't lower the SPM expense.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 30_000
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 1
+        pre_subsidy_childcare_expenses: 720
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 530.88
+        co_ccap_parent_fee: 831
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    # One day a month at $44.24 is $530.88 a year. The fee covers it, and the
+    # provider absorbs the rest of the $720.
+    co_ccap_subsidy: 0
+    child_care_charges_providers_absorb: 189.12
+    childcare_expenses: 530.88
+    # The unit's $530.88 bill holds none of the $189.12.
+    spm_unit_capped_work_childcare_expenses: 530.88
+
+- name: Case 8, with charges entered by child alone, the SPM expense keeps a teenager's after-school bill.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 30_000
+      infant:
+        age: 0
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 24_000
+      teenager:
+        age: 15
+        is_tax_unit_dependent: true
+        after_school_expenses: 6_000
+    spm_units:
+      spm_unit:
+        members: [parent, infant, teenager]
+        co_ccap_parent_fee: 24_000
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, infant, teenager]
+        state_code: CO
+  output:
+    # As in case 3, for the infant.
+    co_ccap_subsidy: 0
+    child_care_charges_providers_absorb: 4_055.40
+    # The SPM reads the unit's bill, which has only the teenager's $6,000.
+    spm_unit_capped_work_childcare_expenses: 6_000
+
+- name: Case 9, a unit bill below the child's charges takes only the part of the write-off it holds.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 30_000
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 14_000
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        co_ccap_parent_fee: 1_518
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    # $44.24 x 260 - $1,518.
+    co_ccap_subsidy: 9_984.40
+    # $14,000 - $44.24 x 260.
+    child_care_charges_providers_absorb: 2_497.60
+    # The $12,000 bill leaves out $2,000 of the $14,000, so it holds $497.60 of
+    # the write-off: $12,000 - $9,984.40 - $497.60.
+    spm_unit_capped_work_childcare_expenses: 1_518
+
+- name: Case 10, a teenager's own charges don't cancel the write-off on a sibling's after-school bill.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 30_000
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        after_school_expenses: 6_000
+      teenager:
+        age: 15
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      spm_unit:
+        members: [parent, child, teenager]
+        co_ccap_parent_fee: 1_200
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, child, teenager]
+        state_code: CO
+  output:
+    # The part-time rate is $20.53 x 260 = $5,337.80 a year.
+    co_ccap_subsidy: 4_137.80
+    child_care_charges_providers_absorb: 662.20
+    regular_child_care_charges_providers_absorb: 0
+    # The SPM's bill is the $6,000 after school: $6,000 - $4,137.80 - $662.20.
+    spm_unit_capped_work_childcare_expenses: 1_200
+
+- name: Case 11, an ineligible sibling's own charges don't cancel the write-off.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 30_000
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 14_000
+      teenager:
+        age: 15
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 6_000
+    spm_units:
+      spm_unit:
+        members: [parent, child, teenager]
+        spm_unit_pre_subsidy_childcare_expenses: 14_000
+        co_ccap_parent_fee: 1_518
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, child, teenager]
+        state_code: CO
+  output:
+    child_care_charges_providers_absorb: 2_497.60
+    # The bill holds all of the 3-year-old's $14,000: $14,000 - $9,984.40 -
+    # $2,497.60.
+    spm_unit_capped_work_childcare_expenses: 1_518
+
+- name: Case 12, a payment for one child's after-school care doesn't pay a sibling's bill.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent:
+        age: 30
+      younger:
+        age: 3
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 14_000
+      older:
+        age: 8
+        is_tax_unit_dependent: true
+        after_school_expenses: 6_000
+    spm_units:
+      spm_unit:
+        members: [parent, younger, older]
+        co_ccap_parent_fee: 1_824
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, younger, older]
+        state_code: CO
+  output:
+    # $44.24 x 260 + $20.53 x 260 - $1,824.
+    co_ccap_subsidy: 15_016.20
+    co_ccap_after_school_subsidy: 5_337.80
+    # $14,000 - ($15,016.20 - $5,337.80) - ($14,000 - $44.24 x 260).
+    childcare_expenses: 1_824
+
+- name: Case 13, a Colorado family beside a Vermont family with a payment above one provider's bill.
+  # Case 1 in vt_ccfap_payment_above_bill.yaml works out Vermont's amounts.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      co_parent:
+        age: 30
+      co_preschooler:
+        age: 3
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 14_000
+      co_schoolchild:
+        age: 8
+        is_tax_unit_dependent: true
+        after_school_expenses: 6_000
+      vt_parent:
+        age: 30
+      vt_infant:
+        age: 0
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 7
+        pre_subsidy_childcare_expenses: 18_720
+      vt_preschooler:
+        age: 3
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 7
+        pre_subsidy_childcare_expenses: 16_900
+    spm_units:
+      co_spm_unit:
+        members: [co_parent, co_preschooler, co_schoolchild]
+        co_ccap_parent_fee: 1_824
+        co_ccap_eligible: true
+      vt_spm_unit:
+        members: [vt_parent, vt_infant, vt_preschooler]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 10_400
+    households:
+      co_household:
+        members: [co_parent, co_preschooler, co_schoolchild]
+        state_code: CO
+      vt_household:
+        members: [vt_parent, vt_infant, vt_preschooler]
+        state_code: VT
+  output:
+    # Colorado pays 44.24 x 260 = $11,502.40 of the $14,000 and 20.53 x 260 =
+    # $5,337.80 of the $6,000, less the $1,824 fee.
+    child_care_subsidies: [15_016.20, 38_168]
+    child_care_subsidies_above_provider_bills: [0, 5_928]
+    regular_child_care_charges_providers_absorb: [2_497.60, 0]
+    # The Colorado family owes the fee: $14,000 - ($15,016.20 - $5,337.80) -
+    # $2,497.60. The Vermont family owes $35,620 - ($38,168 - $5,928).
+    childcare_expenses: [1_824, 3_380]

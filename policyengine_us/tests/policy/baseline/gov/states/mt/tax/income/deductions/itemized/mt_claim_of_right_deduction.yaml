@@ -104,7 +104,6 @@
         charitable_deduction: 10_000
         mt_child_dependent_care_expense_deduction_joint: 0
         mt_federal_income_tax_deduction_unit: 0
-        mt_federal_income_tax_deduction_for_federal_itemization: 0
     households:
       household:
         members: [person1]
@@ -114,7 +113,6 @@
     mt_claim_of_right_deduction: 5_000
     mt_misc_deductions: 5_000
     mt_itemized_deductions_joint: 15_000
-    mt_itemized_deductions_for_federal_itemization_joint: 15_000
 
 - name: A partial positive federal deduction is allocated exactly once to its payers.
   period: 2023
@@ -165,14 +163,12 @@
     mt_casualty_loss_deduction_joint: 400
     mt_child_dependent_care_expense_deduction_joint: 0
     mt_federal_income_tax_deduction_unit: 0
-    mt_federal_income_tax_deduction_for_federal_itemization: 0
   output:
     # 2,000 + 1,000 + 300 - 2% * 40,000 = 2,500; federal misc is unused.
     mt_misc_deductions_subject_to_floor_joint: 2_500
     mt_misc_deductions: 0
     mt_casualty_loss_deduction_joint: 400
     mt_itemized_deductions_joint: 12_900
-    mt_itemized_deductions_for_federal_itemization_joint: 12_900
 
 - name: Same-class spouse repayments are aggregated before the 2017 threshold test.
   period: 2017
@@ -210,7 +206,6 @@
         mt_medical_expense_deduction_indiv: 0
         mt_salt_deduction_indiv: 0
         mt_federal_income_tax_deduction_indiv: 0
-        mt_federal_income_tax_deduction_for_federal_itemization_indiv: 0
         deductible_mortgage_interest: 0
         investment_interest_expense: 0
       spouse:
@@ -222,7 +217,6 @@
         mt_medical_expense_deduction_indiv: 0
         mt_salt_deduction_indiv: 0
         mt_federal_income_tax_deduction_indiv: 0
-        mt_federal_income_tax_deduction_for_federal_itemization_indiv: 0
         deductible_mortgage_interest: 0
         investment_interest_expense: 0
     tax_units:
@@ -244,7 +238,6 @@
     mt_misc_deductions_subject_to_floor_joint: 2_800
     mt_misc_deductions_subject_to_floor_indiv: [1_200, 1_600]
     mt_itemized_deductions_indiv: [6_200, 6_600]
-    mt_itemized_deductions_for_federal_itemization_indiv: [6_200, 6_600]
 
 - name: The 2017 floor pool excludes dependents and uses both spouses raw expenses.
   period: 2017
@@ -256,10 +249,12 @@
       spouse:
         unreimbursed_business_employee_expenses: 1_500
         tax_preparation_fees: 300
+        other_limited_miscellaneous_deductions: 1_000
       dependent:
         is_tax_unit_dependent: true
         claim_of_right_repayment: 2_000
         unreimbursed_business_employee_expenses: 9_000
+        other_limited_miscellaneous_deductions: 2_500
     tax_units:
       unit:
         members: [head, spouse, dependent]
@@ -269,7 +264,9 @@
         members: [head, spouse, dependent]
         state_code: MT
   output:
-    mt_misc_deductions_subject_to_floor_joint: 1_800
+    # 2017 Form 2 Schedule III lines 21 to 26, the couple only:
+    # 1,000 + 200 + 1,500 + 300 + 1,000 - 2% * 60,000.
+    mt_misc_deductions_subject_to_floor_joint: 2_800
 
 - name: The 2017 miscellaneous floor cannot produce a negative deduction.
   period: 2017
@@ -683,3 +680,26 @@
     taxable_income_deductions: 16_500
     taxable_income: 0
     mt_taxable_income_joint: [0]
+
+- name: The 2017 floor pool includes each spouse's own other limited expenses on separate returns.
+  period: 2017
+  input:
+    people:
+      head:
+        other_limited_miscellaneous_deductions: 1_500
+        mt_agi_indiv: 40_000
+        mt_married_filing_separately_on_same_return_eligible: true
+      spouse:
+        other_limited_miscellaneous_deductions: 500
+        mt_agi_indiv: 20_000
+        mt_married_filing_separately_on_same_return_eligible: true
+    tax_units:
+      unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    # 1,500 - 2% * 40,000 and 500 - 2% * 20,000.
+    mt_misc_deductions_subject_to_floor_indiv: [700, 100]

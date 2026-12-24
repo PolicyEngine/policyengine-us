@@ -55,10 +55,11 @@ Invariants:
 5. Bounds and order: each index is positive in every year, and strictly
    increasing from its last published dip (direct purchase from 2020, Part B
    from 2023, medical care CPI throughout) to 2100.
-6. Extension rule: past its source's last year, the medical care CPI and
-   Part B indexes grow at their last published one-year rates to 2100. The
-   ESI and direct purchase indexes instead glide to the Medicare Trustees'
-   long-range per capita health spending rates (tested in
+6. Extension rule: past its source's last year, the medical care CPI index
+   grows at its last published one-year rate to 2100. The ESI and direct
+   purchase indexes instead glide to the Medicare Trustees' long-range per
+   capita health spending rates, and the Part B index to their long-range
+   growth in Part B spending per enrollee (tested in
    test_long_range_health_growth.py, test_esi_premium_uprating.py and
    test_uprating_extensions.py). Every index holds its 2100 value after.
 7. No premium input follows out-of-pocket spending.
@@ -297,18 +298,48 @@ BLS_MEDICAL_CPI_ANNUAL_MEAN = dict(
 )
 
 
-@pytest.mark.parametrize("year", sorted(CBO_MEDICAL_CPI))
+# BLS published no October 2025 index, so its 2025 annual average (M13) is
+# the mean of the other 11 months. The parameter uses it in place of CBO's
+# 2025 figure, so CBO's 2025 level and its 2025 and 2026 changes no longer
+# apply.
+BLS_MEDICAL_CPI_2025_ANNUAL_AVERAGE = 580.102
+YEARS_NOT_FROM_CBO = {2025}
+CHANGES_ACROSS_THE_BLS_2025_VALUE = {2025, 2026}
+
+
+@pytest.mark.parametrize("year", sorted(set(CBO_MEDICAL_CPI) - YEARS_NOT_FROM_CBO))
 def test_medical_cpi_is_cbo_calendar_year_series(year):
     assert _index(MEDICAL_CPI, year) == CBO_MEDICAL_CPI[year]
 
 
-@pytest.mark.parametrize("year", sorted(CBO_MEDICAL_CPI_PERCENT_CHANGE))
+def test_medical_cpi_2025_is_bls_annual_average():
+    assert _index(MEDICAL_CPI, 2025) == BLS_MEDICAL_CPI_2025_ANNUAL_AVERAGE
+
+
+@pytest.mark.parametrize(
+    "year",
+    sorted(set(CBO_MEDICAL_CPI_PERCENT_CHANGE) - CHANGES_ACROSS_THE_BLS_2025_VALUE),
+)
 def test_medical_cpi_levels_match_cbo_percent_changes(year):
     """CBO publishes levels and percentage changes to three decimals, so each
     change agrees with the levels within rounding. The 2023 change also
     checks the BLS 2022 value that precedes CBO's series."""
     change = 100 * (_index(MEDICAL_CPI, year) / _index(MEDICAL_CPI, year - 1) - 1)
     assert change == pytest.approx(CBO_MEDICAL_CPI_PERCENT_CHANGE[year], abs=0.001)
+
+
+@pytest.mark.parametrize(
+    "year, expected_change",
+    [
+        # 100 * (580.102 / 563.841 - 1)
+        (2025, 2.883969),
+        # 100 * (600.332 / 580.102 - 1)
+        (2026, 3.487318),
+    ],
+)
+def test_medical_cpi_changes_across_the_bls_2025_value(year, expected_change):
+    change = 100 * (_index(MEDICAL_CPI, year) / _index(MEDICAL_CPI, year - 1) - 1)
+    assert change == pytest.approx(expected_change, abs=0.000001)
 
 
 @pytest.mark.parametrize("year", sorted(BLS_MEDICAL_CPI_ANNUAL_MEAN))
@@ -399,7 +430,7 @@ def test_each_index_strictly_increases_after_its_last_dip(path, offset, gap):
 
 
 # Indexes that repeat their last published growth rate after their last year.
-CONSTANT_EXTENSIONS = sorted({MEDICAL_CPI, PART_B})
+CONSTANT_EXTENSIONS = [MEDICAL_CPI]
 
 
 @given(st.sampled_from(CONSTANT_EXTENSIONS), st.integers(0, END_YEAR))
