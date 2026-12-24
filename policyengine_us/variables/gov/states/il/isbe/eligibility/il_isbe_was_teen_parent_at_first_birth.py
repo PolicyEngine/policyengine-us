@@ -17,7 +17,9 @@ class il_isbe_was_teen_parent_at_first_birth(Variable):
     )
     defined_for = StateCode.IL
 
-    def formula(spm_unit, period, parameters):
+    # Match the first modeled threshold year. ISBE does not specify the
+    # start date or the under-20 proxy borrowed from IDHS Teen Parent Services.
+    def formula_2015(spm_unit, period, parameters):
         person = spm_unit.members
         age = person("age", period)
 

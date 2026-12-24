@@ -542,3 +542,22 @@
   output:
     # Two own children minus one link leaves one unlinked child. 35 - 17 = 18.
     il_isbe_was_teen_parent_at_first_birth: true
+
+- name: Before the first modeled teen-parent threshold.
+  period: 2014
+  input: &young_parent
+    people:
+      parent: {age: 21, is_tax_unit_head: true}
+      child: {age: 2}
+    households:
+      h: {members: [parent, child], state_code: IL}
+  output:
+    # 21 - 2 = 19, but the modeled cutoff starts in 2015.
+    il_isbe_was_teen_parent_at_first_birth: false
+
+- name: First modeled year of the teen-parent threshold.
+  period: 2015
+  input: *young_parent
+  output:
+    # 21 - 2 = 19 < 20.
+    il_isbe_was_teen_parent_at_first_birth: true
