@@ -19,7 +19,7 @@ class me_ccap_income_eligible(Variable):
     defined_for = StateCode.ME
     reference = (
         "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCAP%20Full%20Rule%208.18.2025_1.pdf#page=12",
-        "https://web.legis.maine.gov/doc/11515#page=126",
+        "https://legislature.maine.gov/doc/11515#page=126",
     )
 
     def formula(spm_unit, period, parameters):
