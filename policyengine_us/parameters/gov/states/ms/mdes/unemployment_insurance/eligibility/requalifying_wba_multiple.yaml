@@ -1,0 +1,27 @@
+description: Mississippi requires a claimant paid in an earlier benefit year to earn at least this multiple of that year's weekly benefit amount, in covered work done since that year began, before receiving benefits in a later one under the Unemployment Insurance program.
+
+values:
+  # Miss. Code Ann. § 71-5-511(f): "not less than eight (8) times his weekly
+  # benefit amount applicable to his next preceding benefit year." July 1, 2004
+  # is when the 2004 act that restated the section took effect. The test is
+  # older: a 2003 bill prints it as existing law, and DOL's September 1990
+  # table lists it. Its enactment date is unverified.
+  2004-07-01: 8
+
+metadata:
+  unit: /1
+  period: year
+  label: Mississippi UI requalifying wage multiple of the prior weekly benefit amount
+  reference:
+    - title: Miss. Code Ann. § 71-5-511(f), 2023 Miss. Laws, Senate Bill 2810 (as sent to Governor), § 40
+      href: https://billstatus.ls.state.ms.us/documents/2023/html/SB/2800-2899/SB2810SG.htm
+    - title: 20 Miss. Admin. Code Pt. 101, Regulation 311.00, New Benefit Year Requalification Provision
+      href: https://www.sos.ms.gov/adminsearch/ACCode/00000185c.pdf#page=24
+    - title: 2004 Miss. Laws, House Bill 973 (as sent to Governor), §§ 38 and 61, amending § 71-5-511
+      href: https://billstatus.ls.state.ms.us/documents/2004/html/HB/0900-0999/HB0973SG.htm
+    - title: 2003 House Bill 759 (as introduced; not enacted), printing § 71-5-511 before the 2004 act
+      href: https://billstatus.ls.state.ms.us/documents/2003/html/HB/0700-0799/HB0759IN.htm
+    - title: US DOL, Comparison of State Unemployment Insurance Laws (1990), Benefits, Table 302 (rev. September 1990)
+      href: https://oui.doleta.gov/unemploy/pdf/uilawcompar/1990/Benefits.pdf#page=29
+    - title: Miss. Code Ann. § 71-5-511, Mississippi Employment Security Law (MDES compilation), page with paragraph (e)
+      href: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=88

@@ -10,6 +10,6 @@ class is_snap_abawd_indian_exempt(Variable):
     reference = (
         "https://www.congress.gov/119/plaws/publ21/PLAW-119publ21.pdf#page=11",
         "https://www.congress.gov/119/plaws/publ21/PLAW-119publ21.pdf#page=12",
-        "https://www.law.cornell.edu/uscode/text/25/1603",
-        "https://www.law.cornell.edu/uscode/text/25/1679",
+        "https://uscode.house.gov/us/usc/t25/s1603/",
+        "https://uscode.house.gov/us/usc/t25/s1679/",
     )

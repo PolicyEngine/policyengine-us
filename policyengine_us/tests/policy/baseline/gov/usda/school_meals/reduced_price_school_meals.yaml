@@ -71,6 +71,8 @@
   period: 2021
   absolute_error_margin: 0.01
   input:
+    # Turn off the federal pandemic waivers to test the rule they override.
+    federal_universal_free_school_meals: [false, false]
     state_code: [WA, NC]
     school_meal_fpg_ratio: [1.8, 1.8]
     meets_school_meal_categorical_eligibility: [false, false]
@@ -86,6 +88,8 @@
   period: 2022
   absolute_error_margin: 0.01
   input:
+    # Turn off the federal pandemic waivers to test the rule they override.
+    federal_universal_free_school_meals: false
     state_code: MD
     school_meal_fpg_ratio: 1.8
     meets_school_meal_categorical_eligibility: false
@@ -101,6 +105,8 @@
   period: 2022
   absolute_error_margin: 0.01
   input:
+    # Turn off the federal pandemic waivers to test the rule they override.
+    federal_universal_free_school_meals: [false, false]
     state_code: [WA, NC]
     school_meal_fpg_ratio: [1.8, 1.8]
     meets_school_meal_categorical_eligibility: [false, false]
@@ -249,3 +255,131 @@
   output:
     # Both meals use the same tier, so its share of the net subsidy is one.
     reduced_price_school_meals: [100, 0]
+
+# A parent earning $30,000 and a school-age child in Guam and the Virgin
+# Islands. Two-person limits from the 48-state table (91 FR 17934): free
+# $28,132, reduced price $40,034, so the tier is REDUCED. SY 2025-26 rates
+# (90 FR 34827, 34829): lunch REDUCED 5.58, PAID 0.57; breakfast REDUCED
+# 2.88, PAID 0.51. Value above the paid rate: (5.58 - 0.57 + 2.88 - 0.51) *
+# 180 school days = 7.38 * 180 = 1,328.40.
+- name: Parent and child earning $30,000 in Guam and the Virgin Islands receive reduced-price meals at the territory rates in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 30_000
+      person2:
+        age: 10
+      person3:
+        age: 35
+        employment_income: 30_000
+      person4:
+        age: 10
+    spm_units:
+      spm_unit1:
+        members: [person1, person2]
+        meets_school_meal_categorical_eligibility: false
+      spm_unit2:
+        members: [person3, person4]
+        meets_school_meal_categorical_eligibility: false
+    households:
+      household1:
+        members: [person1, person2]
+        state_code: GU
+      household2:
+        members: [person3, person4]
+        state_code: VI
+  output:
+    school_meal_tier: [REDUCED, REDUCED]
+    reduced_price_school_meals: [1_328.40, 1_328.40]
+
+# Part-year household categorical eligibility. Georgia, 2025, at the
+# January 2025 rates for the contiguous states (SY 2024-25): free breakfast
+# $2.37 and lunch $4.43, reduced price $2.07 and $4.03, paid $0.39 and
+# $0.42, over 180 school days. A child's free meals are worth
+# (6.80 - 0.81) * 180 = $1,078.20 a year above the paid rates, and
+# reduced-price meals (6.10 - 0.81) * 180 = $952.20.
+
+- name: A reduced-price child with SNAP from October gets nine months at the reduced price.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+        is_in_k12_school: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        school_meal_fpg_ratio: 1.6
+        tanf: 0
+        snap:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 100
+          2025-11: 0
+          2025-12: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # 6.10 + 3 / 12 * (6.80 - 6.10)
+    school_meal_daily_subsidy: 6.275
+    # 952.20 * 9 / 12 + 1,078.20 * 3 / 12
+    school_meal_net_subsidy: 983.70
+    free_school_meals: 269.55
+    reduced_price_school_meals: 714.15
+
+- name: A supplied free meal value keeps the year's split of the meal values.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 8
+        is_in_k12_school: true
+    spm_units:
+      spm_unit:
+        members: [child]
+        school_meal_fpg_ratio: 1.6
+        tanf: 0
+        snap: 0
+        free_school_meals: 0
+        receives_tanf:
+          2025-01: false
+          2025-02: false
+          2025-03: false
+          2025-04: false
+          2025-05: false
+          2025-06: false
+          2025-07: false
+          2025-08: false
+          2025-09: false
+          2025-10: false
+          2025-11: false
+          2025-12: true
+    households:
+      household:
+        members: [child]
+        state_code: GA
+  output:
+    school_meal_categorical_eligibility_months: 1
+    # 952.20 + 1 / 12 * (1,078.20 - 952.20)
+    school_meal_net_subsidy: 962.70
+    # As on main, reported TANF in December makes the tier free for the
+    # year, so the supplied zero leaves no reduced-price meals and no
+    # approval.
+    reduced_price_school_meals: 0
+    is_approved_for_free_or_reduced_price_school_meals: false

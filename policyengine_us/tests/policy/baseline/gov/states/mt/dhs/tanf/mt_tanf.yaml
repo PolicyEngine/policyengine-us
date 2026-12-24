@@ -2,49 +2,111 @@
   period: 2023-01
   absolute_error_margin: 0.1
   input:
+    state_code: MT
     mt_tanf_eligible: false
     mt_tanf_payment_standard: 100
     mt_tanf_countable_income: 0
   output:
+    state_code: MT
     mt_tanf: 0
 
 - name: Case 2, If eligible, they get difference between grant standard and countable income, countable income is 0.
   period: 2023-01
   absolute_error_margin: 0.1
   input:
+    state_code: MT
     mt_tanf_eligible: true
     mt_tanf_payment_standard: 100
     mt_tanf_countable_income: 0
   output:
+    state_code: MT
     mt_tanf: 100
 
 - name: Case 3, If eligible, they get difference between grant standard and countable income.
   period: 2023-01
   absolute_error_margin: 0.1
   input:
+    state_code: MT
     mt_tanf_eligible: true
     mt_tanf_payment_standard: 100
     mt_tanf_countable_income: 20
   output:
+    state_code: MT
     mt_tanf: 80
 
 - name: Case 4, If eligible but countable income exceeds grant standard, they get 0.
   period: 2023-01
   absolute_error_margin: 0.1
   input:
+    state_code: MT
     mt_tanf_eligible: true
     mt_tanf_payment_standard: 100
     mt_tanf_countable_income: 110
   output:
+    state_code: MT
     mt_tanf: 0
 
 - name: Case 5, negative countable income caps benefit at payment standard.
   period: 2024-01
   absolute_error_margin: 0.1
   input:
+    state_code: MT
     mt_tanf_eligible: true
     mt_tanf_payment_standard: 725
     mt_tanf_countable_income: -500
   output:
+    state_code: MT
     # Benefit capped at payment standard, not $725 - (-$500) = $1,225
     mt_tanf: 725
+
+- name: Montana parent with two children and no countable income receives the payment standard
+  period: 2024-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent:
+        age: 40
+      child1:
+        age: 10
+      child2:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+        mt_tanf_meets_work_requirements: true
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: MT
+  output:
+    state_code: MT
+    mt_tanf_eligible: true
+    # DPHHS payment standard effective July 1, 2023: $725 for three people.
+    # https://dphhs.mt.gov/hcsd/TANF
+    mt_tanf: 725
+
+- name: Otherwise identical California household is ineligible for Montana TANF
+  period: 2024-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent:
+        age: 40
+      child1:
+        age: 10
+      child2:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+        mt_tanf_meets_work_requirements: true
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: CA
+  output:
+    state_code: CA
+    # TANF 302-1 (ARM 37.78.221) requires Montana residency.
+    # https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF302-1Jan012018.pdf
+    mt_tanf_eligible: false
+    mt_tanf: 0
