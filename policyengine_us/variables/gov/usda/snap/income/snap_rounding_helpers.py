@@ -10,6 +10,10 @@ KEEP_CENTS = 0
 ROUND_HALF_UP = 1
 DROP_CENTS = 2
 
+# How far a calculation's result can be from the true amount, in steps between
+# neighboring 32-bit numbers. A step is $0.00003 at $410 and $0.0005 at $4,100.
+MAX_STORAGE_STEPS = 4
+
 
 class SnapRounding(NamedTuple):
     """The method each household's state uses at each step of its SNAP budget.
@@ -96,11 +100,23 @@ def round_half_up(amount):
     return np.sign(cents) * np.floor(np.abs(cents) + 0.5)
 
 
+def drop_cents(amount):
+    """Drop the cents of an amount, toward zero.
+
+    A share of a whole-cent amount can end just under a dollar, and its cents
+    drop too: 1,229.99 shared by three is 409.996667, so 409. Only the error of
+    a stored 32-bit amount counts as the next dollar (410 stored as 409.99997).
+    """
+    size = np.abs(np.asarray(amount, dtype=np.float64))
+    error = MAX_STORAGE_STEPS * np.spacing(size.astype(np.float32))
+    return np.sign(amount) * np.floor(size + error)
+
+
 def round_snap_amount(amount, method):
     """Round a monthly SNAP amount by each household's `method`."""
     return select(
         [method == ROUND_HALF_UP, method == DROP_CENTS],
-        [round_half_up(amount), np.trunc(np.round(amount, 2))],
+        [round_half_up(amount), drop_cents(amount)],
         default=amount,
     )
 
