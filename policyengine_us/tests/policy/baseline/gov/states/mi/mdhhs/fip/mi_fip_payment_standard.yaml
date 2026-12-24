@@ -540,3 +540,47 @@
     # The mother cares for a dependent child. RFT 210 p. 1, ineligible
     # grantee, two certified members: $325.
     mi_fip_payment_standard: 325
+
+- name: A student parent whose unmarried partner gets SSI is the grantee
+  period: 2026-01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+      partner: {person_id: 2, age: 20, ssi: 800}
+      child: {person_id: 3, parent_1_id: 1, parent_2_id: 2, age: 1}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [partner]}
+      m3: {members: [child]}
+    spm_units:
+      family: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: MI}
+  output:
+    # Parent and child are certified. RFT 210 p. 1, eligible grantee: $478.
+    mi_fip_payment_standard: 478
+    mi_fip: 478
+
+- name: Two grown siblings are not a couple
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, age: 50}
+      minor: {person_id: 2, parent_1_id: 1, age: 16}
+      first: {person_id: 3, parent_1_id: 1, age: 27, tanf_gross_earned_income: 3_000}
+      second: {person_id: 4, parent_1_id: 1, age: 26}
+    tax_units:
+      t1: {members: [mother, minor]}
+      t2: {members: [first, second]}
+    spm_units:
+      family: {members: [mother, minor, first, second]}
+    households:
+      home: {members: [mother, minor, first, second], state_code: MI}
+  output:
+    # Mother and minor only, with no income: $478.
+    mi_fip_certified_group_size: 2
+    mi_fip: 478

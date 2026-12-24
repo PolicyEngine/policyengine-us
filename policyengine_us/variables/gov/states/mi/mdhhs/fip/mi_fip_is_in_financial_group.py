@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mi.mdhhs.fip._family import (
     lives_with_parent,
-    lives_with_spouse,
+    spouse_index,
 )
 
 
@@ -14,8 +14,9 @@ class mi_fip_is_in_financial_group(Variable):
         "son or daughter who is not a dependent child, a parent, a spouse or "
         "pregnant is outside the group of the parent they live with. The model "
         "sees that only when parent_1_id or parent_2_id names the parent, and "
-        "otherwise counts everyone in the SPM unit. Marital units show who is "
-        "a spouse."
+        "otherwise counts everyone in the SPM unit. Enter marital units when a "
+        "grown child's spouse lives in the unit: without them the model can "
+        "miss the couple."
     )
     definition_period = MONTH
     default_value = True
@@ -33,6 +34,6 @@ class mi_fip_is_in_financial_group(Variable):
             & ~person("mi_fip_meets_dependent_child_age_limit", year)
             & ~person("is_parent", year)
             & ~person("is_pregnant", period)
-            & ~lives_with_spouse(person, period)
+            & (spouse_index(person, period) < 0)
         )
         return ~receives_ssi & ~grown_child

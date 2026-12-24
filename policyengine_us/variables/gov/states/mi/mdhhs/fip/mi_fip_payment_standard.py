@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mi.mdhhs.fip._family import (
-    lives_with_spouse,
+    partner_index,
 )
 
 
@@ -41,11 +41,12 @@ class mi_fip_payment_standard(Variable):
         can_be_grantee = person("mi_fip_is_in_financial_group", period)
         adult = ~person("mi_fip_meets_dependent_child_age_limit", year)
         # A parent who is a dependent child by age is the grantee only in a
-        # unit without an adult other than their spouse.
-        adults_in_couple = person.marital_unit.sum(adult) * lives_with_spouse(
-            person, period
-        )
-        other_adults = spm_unit.project(spm_unit.sum(adult)) - adults_in_couple
+        # unit without an adult other than their spouse or their child's other
+        # parent.
+        unit = person.spm_unit.members_entity_id
+        partner = partner_index(person, period)
+        adult_partner = (partner >= 0) & (unit[partner] == unit) & adult[partner]
+        other_adults = spm_unit.project(spm_unit.sum(adult)) - adult_partner
         student_parent = person("is_parent", year) & (other_adults == 0)
         has_eligible_grantee = spm_unit.any(can_be_grantee & (adult | student_parent))
         standard = where(
