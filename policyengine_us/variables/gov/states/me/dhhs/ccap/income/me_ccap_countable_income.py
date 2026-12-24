@@ -10,4 +10,26 @@ class me_ccap_countable_income(Variable):
     defined_for = StateCode.ME
     reference = "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCAP%20Full%20Rule%208.18.2025_1.pdf#page=13"
 
-    adds = "gov.states.me.dhhs.ccap.income.countable_income.sources"
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # The exact limit and the next whole cent can share a float32 value.
+        self.dtype = np.float64
+
+    def formula(spm_unit, period, parameters):
+        sources = parameters(
+            period
+        ).gov.states.me.dhhs.ccap.income.countable_income.sources
+        total = np.zeros(spm_unit.members.count, dtype=np.float64)
+        for source in sources:
+            annual = (
+                spm_unit.members.entity.get_variable(source).definition_period == YEAR
+            )
+            values = spm_unit.members(source, period.this_year if annual else period)
+            amounts = values.astype(np.float64)
+            if values.dtype == np.float32:
+                # Recover dollar-and-cent inputs before monthly conversion.
+                # Keep fractional cents when no whole-cent value maps back.
+                cents = np.round(amounts, 2)
+                amounts = where(cents.astype(np.float32) == values, cents, amounts)
+            total += amounts / MONTHS_IN_YEAR if annual else amounts
+        return spm_unit.sum(total)

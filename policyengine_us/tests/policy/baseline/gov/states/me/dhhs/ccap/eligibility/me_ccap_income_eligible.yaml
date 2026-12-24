@@ -559,3 +559,54 @@
       2024-07: true
       2024-08: true
       2024-09: false
+
+- name: Exact limits and the first higher cent remain distinct in two Maine households
+  period: 2026-10
+  input:
+    people:
+      a: {}
+      b: {}
+    spm_units:
+      eleven:
+        members: [a]
+        spm_unit_size: {2026: 11}
+        # FY 2027 SMI and 45 CFR 96.85(b).
+        # $122,022 * (1.32 + 5 * 0.03) * 1.25 / 12 = $18,684.61875.
+        me_ccap_countable_income: {2026-10: 18684.61875, 2026-11: 18684.62, 2026-12: 18684.61}
+      thirteen:
+        members: [b]
+        spm_unit_size: {2026: 13}
+        # FY 2026: $118,065 * (1.32 + 7 * 0.03) * 1.25 / 12 = $18,816.609375.
+        me_ccap_countable_income: {2026-01: 18816.609375, 2026-02: 18816.61, 2026-03: 18816.60}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    households:
+      first: {members: [a], state_code: {2026: ME}}
+      second: {members: [b], state_code: {2026: ME}}
+  output:
+    spm_units:
+      eleven:
+        me_ccap_income_eligible: {2026-10: true, 2026-11: false, 2026-12: true}
+      thirteen:
+        me_ccap_income_eligible: {2026-01: true, 2026-02: false, 2026-03: true}
+
+- name: Annual wages just below the size eleven cutoff
+  period: 2026-10
+  input:
+    state_code: {2026: ME}
+    spm_unit_size: {2026: 11}
+    # $122,022 * 1.47 * 1.25 = $224,215.425.
+    employment_income: {2026: 224215.42}
+  output:
+    me_ccap_income_eligible: true
+
+- name: Annual wages one cent above the size two cutoff
+  period: 2026-10
+  input:
+    state_code: {2026: ME}
+    spm_unit_size: {2026: 2}
+    # $122,022 * 0.68 * 1.25 = $103,718.70.
+    employment_income: {2026: 103718.71}
+  output:
+    me_ccap_income_eligible: false
