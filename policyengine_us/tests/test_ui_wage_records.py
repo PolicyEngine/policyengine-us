@@ -210,11 +210,11 @@ def test_exact_checks_and_rounding_with_eight_quarters():
     assert fits([13_107_202], [13_107_203], n=8).tolist() == [False]
     assert fits([13_107_203], [13_107_202], q=[1], n=8).tolist() == [False]
     assert fits([13_107_202], [13_107_202], q=[1], n=8).tolist() == [True]
-    # Five quarters of $131,072.07 make $655,360.35. Three roundings of B and of
-    # each of the five H explain 18 cents more, and not 19 (the coefficient follows
+    # Five quarters of $131,072.24 make $655,361.20. Three roundings of B and of
+    # each of the five H explain 20 cents more, and not 21 (the coefficient follows
     # Q and n, not four).
     for limit in (dict(q=[5, 5], n=8), dict(n=5)):
-        assert fits([65_536_053, 65_536_054], [13_107_207] * 2, **limit).tolist() == [
+        assert fits([65_536_140, 65_536_141], [13_107_224] * 2, **limit).tolist() == [
             True,
             False,
         ]
@@ -846,6 +846,10 @@ def test_real_records_fit_after_growing_into_a_later_year(factor, short):
         # The amounts entered were stored at twice today's spacing.
         ((4_103_24, 2), 0.98),
         ((18_000_20, 18_000_20, 18_000_20), 1.0311717),
+        # B, $912.33, is stored as a whole number of cents would be. H is not.
+        ((1_013_68, 1, 1), 0.9),
+        # Each cent is worth 0.8 of one.
+        ((3_000_00, 1, 1, 1), 0.8),
     ],
 )
 def test_a_grown_record_fits(quarters, factor):
@@ -873,10 +877,11 @@ def test_a_grown_record_fits_under_the_options(total, quarter, count, options):
 
 
 def test_shrunk_cents_in_a_longer_base_period():
-    # $3,000 and four quarters of a cent, after incomes fell by a tenth.
-    b, h = grown([stored(3_000_04), stored(3_000_00)], 0.9)
-    counted = dict(quarters_with_wages=5, max_base_period_quarters=8)
-    assert ui_wage_record_fits(b, h, **counted)
+    # $3,000 and four to seven quarters of a cent, after incomes fell by a tenth.
+    for cents in (4, 5, 6, 7):
+        b, h = grown([stored(3_000_00 + cents), stored(3_000_00)], 0.9)
+        counted = dict(quarters_with_wages=cents + 1, max_base_period_quarters=8)
+        assert ui_wage_record_fits(b, h, **counted)
     # A tenth of a cent is too little for four more quarters.
     assert not ui_wage_record_fits(np.float32(2_700.001), h, **counted)
 
