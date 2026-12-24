@@ -136,7 +136,7 @@
       2026-08: false
       2026-12: false
 
-- name: Louisiana still prorates a refugee's income, as federal rules require.
+- name: Louisiana still prorates a refugee's income, one of the two methods federal rules allow.
   period: 2026
   input:
     immigration_status: REFUGEE
@@ -166,6 +166,87 @@
     immigration_status: UNDOCUMENTED
     meets_snap_work_requirements_person: true
     state_code: IA
+  output:
+    is_snap_prorated_income_member:
+      2026-12: false
+
+# 7 CFR 273.11(c)(3)(i)(A)-(G) names neither battered noncitizens nor trafficking
+# survivors, so a state may count all of their income.
+- name: Louisiana stops prorating a battered noncitizen's income in August 2026.
+  period: 2026
+  input:
+    immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+    meets_snap_work_requirements_person: true
+    state_code: LA
+  output:
+    is_snap_prorated_income_member:
+      2026-07: true
+      2026-08: false
+
+- name: Louisiana stops prorating a trafficking survivor's income in August 2026.
+  period: 2026
+  input:
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    meets_snap_work_requirements_person: true
+    state_code: LA
+  output:
+    is_snap_prorated_income_member:
+      2026-07: true
+      2026-08: false
+
+- name: Iowa stops prorating a battered noncitizen's income in July 2026.
+  period: 2026
+  input:
+    immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+    meets_snap_work_requirements_person: true
+    state_code: IA
+  output:
+    is_snap_prorated_income_member:
+      2026-06: true
+      2026-07: false
+      2026-08: false
+
+- name: Iowa stops prorating a trafficking survivor's income in July 2026.
+  period: 2026
+  input:
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    meets_snap_work_requirements_person: true
+    state_code: IA
+  output:
+    is_snap_prorated_income_member:
+      2026-06: true
+      2026-07: false
+      2026-08: false
+
+# Kansas counts all of an undocumented member's income but prorates these (KEESM
+# 4212.2).
+- name: Kansas still prorates a battered noncitizen's income.
+  period: 2026
+  input:
+    immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+    meets_snap_work_requirements_person: true
+    state_code: KS
+  output:
+    is_snap_prorated_income_member:
+      2026-12: true
+
+- name: Kansas still prorates a trafficking survivor's income.
+  period: 2026
+  input:
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    meets_snap_work_requirements_person: true
+    state_code: KS
+  output:
+    is_snap_prorated_income_member:
+      2026-12: true
+
+- name: Louisiana leaves an ineligible student who is a trafficking survivor out of proration.
+  period: 2026
+  input:
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    meets_snap_work_requirements_person: true
+    is_snap_ineligible_student: true
+    state_code: LA
   output:
     is_snap_prorated_income_member:
       2026-12: false

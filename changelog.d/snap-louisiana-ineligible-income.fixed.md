@@ -1,1 +1,1 @@
-Count all of the income of undocumented and similar ineligible household members for SNAP in Louisiana from August 1, 2026.
+Count all of the income of undocumented and similar ineligible household members for SNAP in Louisiana from August 1, 2026, including battered noncitizens and trafficking survivors, whose income Iowa also counts in full from June 2, 2026.

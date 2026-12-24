@@ -1,5 +1,6 @@
 Source: https://www.doa.la.gov/media/oq1j3hys/67.docx
 Section 1980 of Part III, fetched 2026-12-23, text extracted from the Word file's paragraphs, one per line.
+DOCX SHA256: 3fd1fd1480482d007d880c0fa17ddca7d818569850a97571da7409032b4e2302
 
 §1980. Income Exclusions
 A. In addition to those income exclusions previously adopted and codified in Chapter 19, Certification of Eligible Households, the following income types will be excluded from countable income for the Supplemental Nutrition Assistance Program (SNAP):

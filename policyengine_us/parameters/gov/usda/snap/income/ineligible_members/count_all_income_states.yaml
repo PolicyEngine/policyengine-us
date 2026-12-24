@@ -31,8 +31,11 @@ values:
     - TN
     - UT
   # Louisiana Act 745 of 2026 (R.S. 46:233.4(F)) counts the entire income of
-  # members ineligible under 7 U.S.C. 2015(f) from August 1, 2026. As in Iowa,
-  # the federal rule still prorates the statuses it excludes from that option.
+  # members ineligible under 7 U.S.C. 2015(f) from August 1, 2026. For the
+  # statuses in 7 CFR 273.11(c)(3)(i)(A)-(G), (c)(3)(ii) doesn't allow a full
+  # count: a state counts all but a pro rata share, or counts none and caps the
+  # benefit. The model keeps the first for Louisiana, as LAC 67:III.1980(A)(15)
+  # does. The agency's practice after August 1, 2026 is not verified.
   2026-08-01:
     - AZ
     - GU

@@ -1,5 +1,6 @@
 Source: https://legis.la.gov/legis/ViewDocument.aspx?d=1480470#page=1
 Pages 1-3, fetched 2026-12-23, text extracted with pdftotext -layout (poppler). pdftotext drops strike-through and underline marks, so deleted and added words both appear.
+PDF SHA256: c22661f06f42ff6d12c8d12255c0079955cd8da49158858411512b45e1926643
 
      2026 Regular Session                                                              ENROLLED
                                        ACT No. 745
