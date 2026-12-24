@@ -40,11 +40,14 @@ class ky_ccap_is_caretaker(Variable):
         )
         # Section 1(28): the spouse of either kind of caregiver at home counts
         # too, even when filing separately. Someone reported not to be a
-        # caregiver does not bring in a spouse, and the child is never one.
+        # caregiver does not bring in a spouse. The child is never the
+        # caregiver's spouse, and an estimate does not add the child's own.
         # An inferred marital unit can pair a parent with their adult child.
         # The co-resident spouse calculation rules out those parent links.
-        known_or_spouse = _ssi_couple_total(person, year, known) > 0
-        presumed = fallback & (role == -1)
+        known_or_spouse = known | (
+            (_ssi_couple_total(person, year, known) > 0) & ~child
+        )
+        presumed = fallback & (role == -1) & ~child
         presumed_spouse = (_ssi_couple_total(person, year, presumed) > 0) & ~child
         estimated = where(
             person.spm_unit.any(known), known_or_spouse, fallback | presumed_spouse

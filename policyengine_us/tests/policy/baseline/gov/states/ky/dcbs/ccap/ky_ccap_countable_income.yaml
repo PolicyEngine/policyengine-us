@@ -589,6 +589,7 @@
         age: 32
         employment_income: 36_000
         weekly_hours_worked_before_lsr: 30
+        ky_ccap_is_applicant_or_responsible_adult: {2023-08: true}
       person2:
         age: 4
         immigration_status: CITIZEN
@@ -611,9 +612,56 @@
         members: [person1, person2, person3]
         state_code: KY
   output:
+    # July omits every role and August reports the parent as the applicant.
     # $36,000 / 12 = $3,000. A single parent needs 20 hours and works 30.
     # Counting the child as a spouse would require 40 hours, 5 of them the child's.
+    ky_ccap_countable_income: {2023-07: 3_000, 2023-08: 3_000}
+    ky_ccap_income_eligible: {2023-07: true, 2023-08: true}
+    ky_ccap_activity_eligible: {2023-07: true, 2023-08: true}
+    ky_ccap_eligible: {2023-07: true, 2023-08: true}
+
+- name: Case 21, an eligible 18-year-old child's own spouse does not count.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 45
+        tax_unit_role_input: HEAD
+        employment_income: 36_000
+        weekly_hours_worked_before_lsr: 30
+      person2:
+        age: 18
+        is_disabled: true
+        tax_unit_role_input: DEPENDENT
+        weekly_hours_worked_before_lsr: 10
+        immigration_status: CITIZEN
+      person3:
+        age: 20
+        employment_income: 30_000
+        weekly_hours_worked_before_lsr: 30
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2, person3]
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+      tax_unit2:
+        members: [person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    people:
+      person2:
+        ky_ccap_eligible_child: {2023-07: true}
+    # The parent earns $36,000 / 12 = $3,000, below $4,623. Adding the child's
+    # spouse would give $66,000 / 12 = $5,500.
     ky_ccap_countable_income: {2023-07: 3_000}
     ky_ccap_income_eligible: {2023-07: true}
-    ky_ccap_activity_eligible: {2023-07: true}
     ky_ccap_eligible: {2023-07: true}
