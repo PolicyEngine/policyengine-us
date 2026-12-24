@@ -11,28 +11,20 @@ Sort each record's quarters from most wages to least. Taking wages out can't
 raise any place in that order: no quarter gains wages, so for every amount
 the number of quarters above it can't rise. So the highest quarter, the
 second highest and so on, their rest and the total can only fall or stay.
+
+A record that carries over into a later year keeps these limits, because
+PolicyEngine Core multiplies every amount by the same growth in incomes. Only
+storing the amounts can break them, by a little. So sums are compared as
+_ui_wage_records compares them: on the stored amounts, within three storage
+roundings of each.
 """
 
 import numpy as np
 
 from policyengine_us.variables.gov.states._ui_wage_records import (
+    _sum_test,
     nearest_cents,
-    reading_error_cents,
 )
-
-# Amounts that carry over to a later year have fractions of a cent and are
-# each rounded when stored, so equal falls can differ by some cents.
-ROUNDING_ALLOWANCE_CENTS = 100
-
-
-def storage_error_cents(*amounts):
-    """The most cents that storage can move a sum or difference of dollar amounts.
-
-    Three times each amount's reading error: once for storing the amount, and up to
-    twice for storing the one entered, if it then grew with incomes into a later
-    year. Its error grows with it, to less than twice that of the result.
-    """
-    return 3 * sum(reading_error_cents(amount) for amount in amounts)
 
 
 def ui_wages_left_fit(
@@ -50,30 +42,29 @@ def ui_wages_left_fit(
     the state's inputs go. quarters and quarters_left count the quarters with
     wages, where the state asks for them.
 
-    Single precision does not hold every cent above $131,072, and at $16.8
-    million it holds only even dollars. So the comparison of the total with
-    the named quarters also allows for storage_error_cents of each amount. Below
-    $131,072 that is nothing.
+    No named amount may rise, nor the total, nor the count. The wages outside
+    the named quarters may not rise either, and must fall by at least a cent
+    for each quarter that disappears from among them. If an amount is not in
+    whole cents, the record grew, and half a cent is enough, because a cent
+    shrinks when incomes fall.
+
+    A real pair passes, as entered or grown, unless incomes fell and quarters
+    that disappeared held only a cent or a few each. In exchange, a pair that is
+    a cent off can pass where the full total is $16,384 or more. Larger amounts
+    can be further off.
     """
-    falls = [
-        nearest_cents(full) - nearest_cents(left)
-        for full, left in zip(highest_quarters, highest_quarters_left, strict=True)
-    ]
-    total_fall = nearest_cents(total) - nearest_cents(total_left)
-    rest_fall = total_fall - sum(falls)
-    amounts = (total, total_left, *highest_quarters, *highest_quarters_left)
-    storage_error = storage_error_cents(*amounts)
-    fits = total_fall >= 0
-    for fall in falls:
-        fits = fits & (fall >= 0)
-    if quarters is None:
-        return fits & (rest_fall >= -ROUNDING_ALLOWANCE_CENTS - storage_error)
-    # A quarter that disappears from the rest had at least a cent.
-    named = len(falls)
-    rest_lost = np.maximum(quarters, named) - np.maximum(quarters_left, named)
-    least_rest_fall = np.where(rest_lost > 0, rest_lost, -ROUNDING_ALLOWANCE_CENTS)
-    return (
-        fits
-        & (quarters >= quarters_left)
-        & (rest_fall >= least_rest_fall - storage_error)
-    )
+    fits = nearest_cents(total_left) <= nearest_cents(total)
+    amounts = {"total": total, "total_left": total_left}
+    # Wages left outside the named quarters, less those in the full record.
+    rise = {"total": -1, "total_left": 1}
+    pairs = zip(highest_quarters, highest_quarters_left, strict=True)
+    for place, (full, left) in enumerate(pairs):
+        fits = fits & (nearest_cents(left) <= nearest_cents(full))
+        amounts |= {f"full_{place}": full, f"left_{place}": left}
+        rise |= {f"full_{place}": 1, f"left_{place}": -1}
+    lost = 0
+    if quarters is not None:
+        named = len(highest_quarters)
+        lost = np.maximum(quarters, named) - np.maximum(quarters_left, named)
+        fits = fits & (quarters_left <= quarters)
+    return fits & _sum_test(amounts)(extra_quarters=np.maximum(lost, 0), **rise)
