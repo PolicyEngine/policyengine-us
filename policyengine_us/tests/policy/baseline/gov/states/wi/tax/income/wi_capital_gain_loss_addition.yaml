@@ -61,3 +61,21 @@
     # 2022. Federal AGI deducts 3,000, so Wisconsin adds back 2,500.
     wi_capital_gain_loss_addition: 2_500
     wi_agi: 159_500
+
+- name: Distributions a reform leaves out of federal income do not raise the Wisconsin addition
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.gross_income.sources: [irs_employment_income, taxable_dependent_care_benefits, taxable_strike_benefits, self_employment_income, sstb_self_employment_income, partnership_s_corp_income, farm_operations_income, farm_rent_income, other_net_gain_gross_income, capital_gains, taxable_interest_income, rental_income, dividend_income, taxable_pension_income, taxable_disability_benefits, debt_relief, estate_income, taxable_unemployment_compensation, taxable_social_security, illicit_income, taxable_retirement_distributions, taxable_roth_conversions, miscellaneous_income, gambling_winnings, ak_permanent_fund_dividend, taxable_alimony_income, salt_refund_income, military_retirement_income]
+    state_code: WI
+    age: 40
+    employment_income: 160_000
+    short_term_capital_gains: 900
+    long_term_capital_gains: -5_000
+    non_sch_d_capital_gains: 4_000
+  output:
+    # Federal income leaves out the 4,000 of distributions, so the net loss is
+    # 900 - 5,000 = -4,100 on both returns. Each deducts 3,000 of it:
+    # 160,000 - 3,000 = 157,000.
+    wi_capital_gain_loss_addition: 0
+    wi_agi: 157_000

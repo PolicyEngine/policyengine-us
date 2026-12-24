@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
-    filer_schedule_d_lines,
+from policyengine_us.variables.gov.states.wi.tax.income.wi_schedule_wd_lines import (
+    wi_schedule_wd_lines,
 )
 
 
@@ -26,9 +26,8 @@ class wi_capital_gain_loss_subtraction(Variable):
         net_gain_loss = tax_unit("wi_net_capital_gain_loss", period)
         totcg = max_(0, net_gain_loss)
         # Schedule WD, Line 17: the filers' own long-term part of Line 18.
-        # Capital gain distributions retain their long-term character when
-        # reported directly on Form 1040, without a federal Schedule D.
-        ltcg_net = filer_schedule_d_lines(tax_unit, period).line_15
+        # It includes capital gain distributions reported directly on Form 1040.
+        ltcg_net = wi_schedule_wd_lines(tax_unit, period, parameters).line_17
         # calculate Schedule WD, Line 20, the capital gain reduction
         p = parameters(period).gov.states.wi.tax.income.subtractions
         fraction = p.capital_gain.fraction
@@ -52,6 +51,7 @@ class wi_capital_gain_loss_subtraction(Variable):
         net_loss = max_(0, -net_gain_loss)
         filing_status = tax_unit("filing_status", period)
         us_limit = p_irs.ald.loss.capital.max[filing_status]
-        wi_capital_loss = tax_unit("wi_capital_loss", period)
-        excess_loss = max_(0, wi_capital_loss - min_(net_loss, us_limit))
+        # A supplied wi_capital_loss can exceed the filers' net loss.
+        wi_loss = min_(net_loss, tax_unit("wi_capital_loss", period))
+        excess_loss = max_(0, wi_loss - min_(net_loss, us_limit))
         return gain_subtraction + excess_loss

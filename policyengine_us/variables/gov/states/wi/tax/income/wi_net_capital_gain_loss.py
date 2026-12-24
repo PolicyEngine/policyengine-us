@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
-    filer_schedule_d_lines,
+from policyengine_us.variables.gov.states.wi.tax.income.wi_schedule_wd_lines import (
+    wi_schedule_wd_lines,
 )
 
 
@@ -25,8 +25,4 @@ class wi_net_capital_gain_loss(Variable):
     defined_for = StateCode.WI
 
     def formula(tax_unit, period, parameters):
-        lines = filer_schedule_d_lines(tax_unit, period)
-        # Schedule WD, lines 8 and 17. This adds the two lines instead of
-        # reading line_16, which follows a supplied net_capital_gains that
-        # federal adjusted gross income does not read.
-        return lines.line_7 + lines.line_15
+        return wi_schedule_wd_lines(tax_unit, period, parameters).line_18

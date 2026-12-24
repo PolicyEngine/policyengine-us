@@ -530,3 +530,19 @@
     # 30% of the filer's own 10,000: 160,000 + 10,000 - 3,000 = 167,000.
     wi_capital_gain_loss_subtraction: 3_000
     wi_agi: 167_000
+
+- name: A supplied Wisconsin capital loss is not subtracted without a net loss
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    age: 40
+    employment_income: 160_000
+    limited_capital_loss: 3_000
+    wi_capital_loss: 1_000
+  output:
+    # Federal AGI deducts 3,000 and Wisconsin allows 1,000, so Wisconsin adds
+    # 2,000 and subtracts nothing: 160,000 - 1,000 = 159,000.
+    wi_capital_gain_loss_addition: 2_000
+    wi_capital_gain_loss_subtraction: 0
+    wi_agi: 159_000
