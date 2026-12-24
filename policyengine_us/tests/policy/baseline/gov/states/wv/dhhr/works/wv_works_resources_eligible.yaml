@@ -224,3 +224,48 @@
   output:
     # Owner has 5,000, tenant has 0, and neighbor retains 2,001 > 2,000.
     wv_works_resources_eligible: [false, true, false]
+
+# WV Income Maintenance Manual §5.4. Compare the combined amount in cents.
+- name: Fractional cash and equity straddle the first modeled resource limit
+  period: 2011-01
+  input:
+    people:
+      below: {}
+      at_limit: {}
+      above: {}
+    spm_units:
+      first:
+        members: [below]
+        spm_unit_cash_assets: 1_500.12
+      second:
+        members: [at_limit]
+        spm_unit_cash_assets: 1_500.12
+      third:
+        members: [above]
+        spm_unit_cash_assets: 1_500.12
+    households:
+      one:
+        members: [below]
+        state_code: WV
+        household_other_real_estate_equity: 499.87
+      two:
+        members: [at_limit]
+        state_code: WV
+        household_other_real_estate_equity: 499.88
+      three:
+        members: [above]
+        state_code: WV
+        household_other_real_estate_equity: 499.89
+  output:
+    # 1,500.12 + (499.87, 499.88, 499.89) = 1,999.99, 2,000, 2,000.01.
+    wv_works_resources_eligible: [true, true, false]
+
+- name: Adding cash preserves a fraction just below half a cent
+  period: 2011-02
+  input:
+    state_code: WV
+    spm_unit_cash_assets: 1_500
+    household_other_real_estate_equity: 500.00497
+  output:
+    # 1,500 + 500.00497 = 2,000.00497, which rounds to 2,000.00.
+    wv_works_resources_eligible: true

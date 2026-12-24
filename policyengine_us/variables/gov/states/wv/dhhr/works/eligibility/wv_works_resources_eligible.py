@@ -24,7 +24,9 @@ class wv_works_resources_eligible(Variable):
         # after exclusions is unknown. Count one member per SPM unit.
         units = spm_unit.household.sum(spm_unit.members_position == 0)
         reported = spm_unit("wv_works_countable_real_estate_equity", year)
-        equity = where(reported >= 0, reported, (other + rental) / units)
-        countable_resources = cash_assets + equity
+        equity = where(
+            reported >= 0, reported, (other.astype(np.float64) + rental) / units
+        )
+        countable_resources = cash_assets.astype(np.float64) + equity
         # Compare the total in whole cents because inputs are stored as float32.
-        return round_(countable_resources.astype(np.float64), 2) <= p.limit
+        return round_(countable_resources, 2) <= p.limit
