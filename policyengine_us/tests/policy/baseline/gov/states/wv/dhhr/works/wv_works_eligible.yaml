@@ -102,10 +102,10 @@
     # $5,760 / 12 = $480 and $5,772 / 12 = $481. Both pass the $786 gross test.
     wv_works_income_eligible: [true, true]
     wv_works_countable_income: [480, 481]
-    # The model treats $480 as eligible at equality. Step 9 leaves equality unstated.
-    # $481 exceeds the $480 standard by $1 and fails the net test.
-    wv_works_eligible: [true, false]
-    # $480 - $480 = $0. The ineligible unit also receives $0.
+    # Net income must be below the $480 standard (W. Va. Code 9-9-6(d)).
+    # $480 equals it and $481 exceeds it, so both fail the net test.
+    wv_works_eligible: [false, false]
+    # Neither unit is eligible, so each receives $0.
     wv_works: [0, 0]
 
 - name: Case 8, pregnancy alone does not meet the dependent child requirement.
@@ -157,7 +157,7 @@
     wv_works_eligible: false
     wv_works: 0
 
-- name: A co-resident minor parent is a specified relative
+- name: A co-resident minor parent who graduated from high school is a specified relative
   period: 2026-01
   input:
     people:
@@ -166,6 +166,8 @@
     spm_units: *unit
     households: *home
   output:
+    # The model has no input for the parent's living arrangement or diploma.
+    # The case takes the minor-parent rules of Manual 3.4.1.B as met.
     # The linked parent and child qualify for $480 - $0 = $480.
     wv_works_eligible: true
     wv_works: 480
@@ -214,3 +216,79 @@
     wv_works_eligible: [true, false, false]
     # $417 - $318 = $99. $450 and $582 both exceed $417.
     wv_works: [99, 0, 0]
+
+- name: An excluded child's earnings pass the gross screen and net income fails
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, taxable_pension_income: 6000}
+      child: {age: 17, employment_income_before_lsr: 9600}
+    spm_units: *unit
+    households: *home
+  output:
+    # Leave out $9,600 / 12 = $800. Gross $6,000 / 12 = $500 <= $786.
+    # Net $500 exceeds $480, so the unit is ineligible.
+    wv_works_income_eligible: true
+    wv_works_countable_income: 500
+    wv_works_eligible: false
+    wv_works: 0
+
+- name: An unrelated guardian is not a specified relative
+  period: 2026-01
+  input:
+    people:
+      guardian: {age: 40}
+      child: {age: 5, wv_works_has_specified_relative: false}
+    spm_units: {unit: {members: [guardian, child]}}
+    households: {home: {members: [guardian, child], state_code: WV}}
+  output:
+    # The supplied flag says the guardian is unrelated, so no child qualifies.
+    wv_works_eligible: false
+    wv_works: 0
+
+- name: A married minor who files separately from an absent spouse is not a dependent child
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      child: {age: 17, person_id: 2, parent_1_id: 1}
+    tax_units:
+      parent_return: {members: [parent]}
+      minor_return: {members: [child], filing_status: SEPARATE}
+    spm_units: *unit
+    households: *home
+  output:
+    # Marriage emancipates the only minor, so $0 income still yields $0.
+    wv_works_eligible: false
+    wv_works: 0
+
+- name: An 18-year-old full-time pupil who leaves school in June loses eligibility
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      child:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        wv_works_in_secondary_school: {2026-05: true, 2026-06: false}
+    spm_units: *unit
+    households: *home
+  output:
+    # The limit is 19 in May and 18 in June. The May grant is $480 - $0.
+    wv_works_eligible: {2026-05: true, 2026-06: false}
+    wv_works: {2026-05: 480, 2026-06: 0}
+
+- name: An adult reported to receive SSI with no payment leaves the assistance group
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, ssi: 0, receives_ssi: true}
+      child: {age: 5}
+    spm_units: *unit
+    households: *home
+  output:
+    # Two people less the SSI recipient leave size one: $417 - $0 = $417.
+    wv_works_assistance_group_size: 1
+    wv_works_eligible: true
+    wv_works: 417

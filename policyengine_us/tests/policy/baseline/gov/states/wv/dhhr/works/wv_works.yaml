@@ -155,7 +155,7 @@
     # $2,341.20 wages + $4,355.28 pension + $0 TANF = $6,696.48.
     wv_lieap_countable_income: {2026: 6696.48}
 
-- name: Exact net limit from mixed income uses the equality convention
+- name: Mixed income exactly at the net limit is ineligible
   period: 2026-01
   absolute_error_margin: 0.001
   input:
@@ -166,8 +166,8 @@
     households: *home
   output:
     # $400.30 x 60% + $239.82 = $480 after cent rounding.
-    # The model treats equality as eligible and $480 - $480 = $0.
-    wv_works_eligible: true
+    # Income must be below the $480 standard, so the unit is ineligible.
+    wv_works_eligible: false
     wv_works: 0
 
 - name: One cent below or above the net limit
@@ -208,6 +208,35 @@
         wv_works_countable_income: 480.00003
     households: *home
   output:
-    # $480.00003 rounds to $480.00. At equality, $480 - $480 = $0.
-    wv_works_eligible: true
+    # $480.00003 rounds to $480.00, which is not below $480.
+    wv_works_eligible: false
+    wv_works: 0
+
+- name: Half-cent income that rounds to the limit does not trigger the minimum
+  period: 2026-01
+  input:
+    people: *family
+    spm_units:
+      unit:
+        members: [parent, child]
+        wv_works_countable_income: 479.995
+    households: *home
+  output:
+    # $479.995 rounds to $480.00, which is not below $480.
+    wv_works_eligible: false
+    wv_works: 0
+
+- name: The grant subtracts cent-rounded income
+  period: 2026-01
+  input:
+    people: *family
+    spm_units:
+      unit:
+        members: [parent, child]
+        wv_works_eligible: true
+        wv_works_countable_income: 479.995
+    households: *home
+  output:
+    # With eligibility supplied, $480 - $480.00 = $0 and the $35 minimum
+    # does not apply.
     wv_works: 0

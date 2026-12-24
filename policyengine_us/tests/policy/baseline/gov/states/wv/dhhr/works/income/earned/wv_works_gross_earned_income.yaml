@@ -1,0 +1,98 @@
+# Unit tests for wv_works_gross_earned_income
+# Leaves out the earnings of dependent children under 18, in school or not, and
+# of anyone under 18 who is enrolled in secondary school.
+# Sources: W. Va. Code 9-9-3(j)(2) and WV Income Maintenance Manual Section 4.5.2.A
+
+- name: A dependent child's separate tax return does not matter
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      child: {age: 17, person_id: 2, parent_1_id: 1, tax_unit_role_input: HEAD, employment_income_before_lsr: 9600}
+    tax_units:
+      parent_return: {members: [parent]}
+      child_return: {members: [child]}
+    spm_units: &unit {unit: {members: [parent, child]}}
+    households: &home {home: {members: [parent, child], state_code: WV}}
+  output:
+    # Leave out $9,600 / 12 = $800. The grant is $480 - $0.
+    wv_works_gross_earned_income: [0, 0]
+    wv_works: 480
+
+- name: An enrolled minor parent's earnings are left out
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, person_id: 1, is_in_secondary_school: true, employment_income_before_lsr: 4800}
+      child: {age: 1, person_id: 2, parent_1_id: 1}
+    spm_units: *unit
+    households: *home
+  output:
+    # Leave out $4,800 / 12 = $400. The grant is $480 - $0.
+    wv_works_gross_earned_income: [0, 0]
+    wv_works: 480
+
+- name: An enrolled minor parent's age limit is 18
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, person_id: 1, is_in_secondary_school: true, employment_income_before_lsr: 4800}
+      child: {age: 1, person_id: 2, parent_1_id: 1}
+    spm_units: *unit
+    households: *home
+    axes:
+      - - {name: age, index: 0, min: 17, max: 18, count: 2, period: 2026}
+  output:
+    # At 17 the $400 is left out. At 18 it counts, and $480 - $400 x 60% = $240.
+    wv_works_gross_earned_income: [0, 0, 400, 0]
+    wv_works: [480, 240]
+
+- name: A minor parent starts secondary school in September
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 17
+        person_id: 1
+        is_in_secondary_school: true
+        wv_works_in_secondary_school: {2026-08: false, 2026-09: true}
+        employment_income_before_lsr: 4800
+      child: {age: 1, person_id: 2, parent_1_id: 1}
+    spm_units: *unit
+    households: *home
+  output:
+    # August counts $400 x 60% = $240 and pays $480 - $240 = $240.
+    # September leaves out the $400 and pays $480.
+    wv_works_gross_earned_income: {2026-08: [400, 0], 2026-09: [0, 0]}
+    wv_works: {2026-08: 240, 2026-09: 480}
+
+- name: Two exempt earners leave gross income at the limit before child care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, employment_income_before_lsr: 10800, taxable_pension_income: 1092}
+      child_a: {age: 17, employment_income_before_lsr: 9600}
+      child_b: {age: 16, employment_income_before_lsr: 4800}
+    spm_units: {unit: {members: [parent, child_a, child_b], childcare_expenses: 1800}}
+    households: {home: {members: [parent, child_a, child_b], state_code: WV}}
+  output:
+    # Gross is $900 + $91 = $991, at the limit for three people.
+    wv_works_gross_earned_income: [900, 0, 0]
+    wv_works_income_eligible: true
+    # $900 x 60% - $150 + $91 = $481, and $542 - $481 = $61.
+    wv_works_countable_income: 481
+    wv_works: 61
+
+- name: An exempt child's business loss does not offset the parent's wages
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, employment_income_before_lsr: 9600}
+      child: {age: 17, self_employment_income_before_lsr: -1200}
+    spm_units: *unit
+    households: *home
+  output:
+    # Gross stays $9,600 / 12 = $800, above $786, so the grant is $0.
+    wv_works_gross_earned_income: [800, 0]
+    wv_works_income_eligible: false
+    wv_works: 0

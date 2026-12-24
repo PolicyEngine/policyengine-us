@@ -1,0 +1,63 @@
+# Unit tests for wv_works_has_specified_relative
+# Source: WV Income Maintenance Manual Section 3.3.2
+
+- name: A linked parent elsewhere does not rule out a grandmother in the home
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 60, person_id: 1}
+      child: {age: 10, person_id: 2, parent_1_id: 99}
+    spm_units: &unit {unit: {members: [grandmother, child]}}
+    households: &home {home: {members: [grandmother, child], state_code: WV}}
+  output:
+    wv_works_has_specified_relative: [false, true]
+    # $480 - $0 = $480 for two people.
+    wv_works: 480
+
+- name: A linked parent in another SPM unit of the home is a specified relative
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      child: {age: 10, person_id: 2, parent_1_id: 1}
+    spm_units:
+      parent_unit: {members: [parent]}
+      child_unit: {members: [child]}
+    households: {home: {members: [parent, child], state_code: WV}}
+  output:
+    wv_works_has_specified_relative: [false, true]
+
+- name: A child whose linked parent lives elsewhere has no relative when alone
+  period: 2026-01
+  input:
+    people:
+      child: {age: 10, person_id: 2, parent_1_id: 99}
+    spm_units: {unit: {members: [child]}}
+    households: {home: {members: [child], state_code: WV}}
+  output:
+    wv_works_has_specified_relative: false
+
+- name: An unlinked minor parent is identified by the parent input
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, is_parent: true, employment_income_before_lsr: 4800}
+      child: {age: 1}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: WV}}
+  output:
+    wv_works_has_specified_relative: [false, true]
+    # The out-of-school parent's $400 counts: $480 - $400 x 60% = $240.
+    wv_works: 240
+
+- name: Two unlinked minor parents are not each other's relatives
+  period: 2026-01
+  input:
+    people:
+      parent_a: {age: 17, is_parent: true}
+      parent_b: {age: 16, is_parent: true}
+      child: {age: 1}
+    spm_units: {unit: {members: [parent_a, parent_b, child]}}
+    households: {home: {members: [parent_a, parent_b, child], state_code: WV}}
+  output:
+    wv_works_has_specified_relative: [false, false, true]

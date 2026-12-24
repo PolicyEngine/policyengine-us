@@ -16,7 +16,8 @@ class wv_works(Variable):
         size = spm_unit("wv_works_assistance_group_size", period)
         capped_size = np.clip(size, 1, p.max_household_size)
         payment_standard = p.payment_standard.amount[capped_size]
-        countable_income = spm_unit("wv_works_countable_income", period)
+        # Subtract the same cent-rounded income that the net screen tests.
+        countable_income = np.round(spm_unit("wv_works_countable_income", period), 2)
         benefit = np.round(payment_standard - countable_income, 2)
         issuance = where(benefit > 0, max_(benefit, p.minimum_payment), 0)
         return where(size > 0, min_(issuance, payment_standard), 0)

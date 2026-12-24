@@ -7,7 +7,10 @@ class wv_works_countable_earned_income(Variable):
     label = "West Virginia WV Works countable earned income"
     unit = USD
     definition_period = MONTH
-    reference = "https://bfa.wv.gov/media/40020/download?inline#page=583"
+    reference = (
+        "https://code.wvlegislature.gov/9-9-3/",
+        "https://bfa.wv.gov/media/40020/download?inline#page=583",
+    )
     defined_for = StateCode.WV
 
     def formula(spm_unit, period, parameters):

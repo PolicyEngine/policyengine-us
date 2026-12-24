@@ -24668,6 +24668,119 @@ candidates:
   note: 'PE-US follows the form and worked example: box (c) excludes the person''s own amounts on 2025 Schedule
     M lines 35-46, and the list holds lines 36, 38 and 39 (wv_senior_citizen_disability_deduction_person.py, excluded_income_sources.yaml).
     Verify the stale range and resulting amount difference.'
+- id: us-wv:works-minor-earnings-school-enrollment
+  program: tanf
+  years:
+    from: 1999
+    type: calendar
+    note: The 1999 act dropped the school condition. It passed March 13, 1999, in effect ninety days from passage.
+  question: Does WV WORKS leave out the earnings of a dependent child under 18 who is out of school?
+  sources:
+  - kind: statute
+    citation: W. Va. Code § 9-9-3(j)(2) ("Earnings of minor children")
+    url: https://code.wvlegislature.gov/9-9-3/
+  - kind: statute
+    citation: 1997 Enrolled Senate Bill 430, § 9-9-3(h) ("earnings of minor children in school"), superseded
+    url: https://www.wvlegislature.gov/Bill_Text_HTML/1997_SESSIONS/RS/signed_bills/senate/SB430%20ENR_signed.pdf
+  - kind: statute
+    citation: 1999 Enrolled Senate Bill 455, § 9-9-3(h)(2) ("Earnings of minor children")
+    url: https://code.wvlegislature.gov/signed_bills/1999/1999-RS-SB455-ENR_signed.pdf
+  - kind: statute
+    citation: W. Va. Code § 9-2-6(2) (department policies must be "not inconsistent with state law")
+    url: https://code.wvlegislature.gov/9-2-6/
+  - kind: manual
+    citation: West Virginia Income Maintenance Manual, Chapter 4, § 4.5.2.A, p. 119 (PDF p. 583)
+    url: https://bfa.wv.gov/media/40020/download?inline#page=583
+  - kind: plan
+    citation: West Virginia FFY 2024 TANF State Plan, p. 6 ("Earnings of minor dependent children")
+    url: https://bfa.wv.gov/media/39875/download?inline#page=6
+  - kind: plan
+    citation: West Virginia FFY 2027 TANF State Plan, posted as a draft, p. 5
+    url: https://bfa.wv.gov/media/40015/download?inline#page=5
+  readings:
+    statute: Leave out the earnings of every dependent child under 18, in school or not.
+    other: Leave out the earnings of a child or parent under 18 only when enrolled in secondary school or equivalent.
+  example: In January 2026 a parent has no income and a 17-year-old who has left school earns $800 a month. Under
+    the statute countable income is $0 and the two-person grant is $480. Under the manual's enrollment condition the
+    $800 exceeds the $786 gross limit and the grant is $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wv/dhhr/works/income/earned/wv_works_gross_earned_income.py
+    - policyengine_us/variables/gov/states/wv/dhhr/works/income/earned/wv_works_in_secondary_school.py
+    - policyengine_us/variables/gov/states/wv/dhhr/works/eligibility/wv_works_has_specified_relative.py
+    - policyengine_us/variables/gov/states/wv/dhhr/works/eligibility/wv_works_is_emancipated.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11552
+  state: ruled
+  note: The model uses the manual's rule only to also leave out the earnings of parents under 18 who are enrolled. It
+    counts the earnings of an out-of-school parent under 18 who heads a household and of a married minor. That part
+    rests on the state plan ("minor dependent children") and the manual, not on the statute, because "minor children" could
+    cover them and § 9-9-3(k) defines "Minor child head of household" as "an emancipated minor under the age of eighteen
+    years". A 17-year-old parent alone with a baby who earns $400 a month gets $240 if the earnings count and $480 if
+    they don't. The manual text is the 2026 edition; earlier editions weren't checked.
+- id: us-wv:works-net-income-equal-to-payment-standard
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Does net income exactly equal to the maximum WV WORKS benefit pass the net income screen?
+  sources:
+  - kind: statute
+    citation: W. Va. Code § 9-9-6(d) (family income "is below the income test levels established by the department")
+    url: https://code.wvlegislature.gov/9-9-6/
+  - kind: manual
+    citation: West Virginia Income Maintenance Manual § 4.5.3.B, step 9, p. 123 (PDF p. 587)
+    url: https://bfa.wv.gov/media/40020/download?inline#page=587
+  - kind: manual
+    citation: West Virginia Income Maintenance Manual § 18.22.4.B, step 3, p. 177 (PDF p. 1586), Employment Assistance
+      Program
+    url: https://bfa.wv.gov/media/40020/download?inline#page=1586
+  - kind: agency-practice
+    citation: Board of Review decision 26-BOR-1101, conclusion of law 1 (net income "could not exceed" $480)
+    url: https://oig.wv.gov/media/39523/download?inline
+  readings:
+    statute: Net income must be below the maximum benefit, so equality fails.
+    other: Step 9 denies a group whose income "exceeds" the maximum and passes one whose income is "less than" it. It
+      doesn't mention equality. The decision's "could not exceed" would let equality pass.
+  example: In January 2026 a parent and child with $480 a month of pension income are ineligible under the statute
+    and eligible under the decision's wording. The grant is $0 either way.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wv/dhhr/works/eligibility/wv_works_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11552
+  state: ruled
+  note: The manual's Employment Assistance Program step compares income with the same maximum and makes a group whose income
+    "equals or exceeds" it ineligible. Equality wasn't at issue in the decision, where income was $559. The model applies
+    the test to cent-rounded income in every year it covers; earlier manual editions weren't checked.
+- id: us-wv:works-gross-income-equal-to-standard-of-need
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Does gross income exactly equal to the standard of need pass the WV WORKS gross income screen?
+  sources:
+  - kind: statute
+    citation: W. Va. Code § 9-9-6(d) (family income "is below the income test levels established by the department")
+    url: https://code.wvlegislature.gov/9-9-6/
+  - kind: manual
+    citation: West Virginia Income Maintenance Manual § 4.5.3.A, step 4, p. 122 (PDF p. 586)
+    url: https://bfa.wv.gov/media/40020/download?inline#page=586
+  readings:
+    statute: Income must be below the test levels, so gross income equal to the standard of need fails.
+    other: Step 4 passes income "equal to or less than" the standard of need.
+  example: In January 2026 a parent and child with $786 a month of wages have $471.60 of countable income. Under
+    the manual the $8.40 grant is raised to $35. Under the statute's "below" the grant is $0.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/wv/dhhr/works/eligibility/wv_works_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11552
+  state: open
+  note: The pull request leaves the gross screen as it was, so equality passes. Earlier manual editions weren't checked.
 - id: us-wv:zero-exemption-return-500-allowance
   program: income-tax
   years:

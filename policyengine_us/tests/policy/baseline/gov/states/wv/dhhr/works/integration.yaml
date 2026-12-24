@@ -3,7 +3,8 @@
 #
 # Program Rules:
 # - Gross income limit: 100% of the standard of need
-# - Net income limit: the payment standard
+# - Net income must be below the payment standard
+# - Earnings of dependent children under 18 and of enrolled minor parents are left out
 # - The unit must include a dependent child
 # - 40% earned income disregard
 # - Dependent care deduction (no cap)
@@ -12,6 +13,7 @@
 # - From January 2025, a positive benefit below $35 is issued at $35
 #
 # Sources:
+# - W. Va. Code 9-9-3(j)(2) and 9-9-6(d)
 # - WV Income Maintenance Manual Sections 1.5.17, 4.5.2, and 4.5.3, and Chapter 4 Appendix A
 # - West Virginia TANF State Plan, October 2024 to September 2026, pages 6 and 13
 
@@ -317,3 +319,90 @@
     wv_works_eligible: true
     # $480 - $180 = $300.
     wv_works: 300
+
+- name: Exclude an out-of-school dependent child's wages from every step
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 17, is_in_secondary_school: false, employment_income_before_lsr: 9600}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: WV}}
+  output:
+    # Leave out $9,600 / 12 = $800 under W. Va. Code 9-9-3(j)(2).
+    wv_works_income_eligible: true
+    wv_works_countable_income: 0
+    wv_works_eligible: true
+    # $480 - $0 = $480.
+    wv_works: 480
+
+- name: Grandmother cares for a working teen whose linked parent lives elsewhere
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 60, person_id: 1}
+      teen: {age: 17, person_id: 2, parent_1_id: 99, employment_income_before_lsr: 12000}
+      child: {age: 10, person_id: 3}
+    spm_units: {unit: {members: [grandmother, teen, child]}}
+    households: {home: {members: [grandmother, teen, child], state_code: WV}}
+  output:
+    # Leave out $12,000 / 12 = $1,000. Counted, it would exceed the $991 limit.
+    wv_works_income_eligible: true
+    wv_works_countable_income: 0
+    wv_works_eligible: true
+    # $542 - $0 = $542 for three people.
+    wv_works: 542
+
+- name: Count the wages of an 18-year-old full-time pupil
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 18, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 9600}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: WV}}
+  output:
+    # The pupil is a dependent child for eligibility but is not under 18.
+    # $9,600 / 12 = $800 exceeds $786. $800 x 60% = $480.
+    wv_works_income_eligible: false
+    wv_works_countable_income: 480
+    wv_works_eligible: false
+    wv_works: 0
+
+- name: Count the wages of an out-of-school minor parent who graduated from high school
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, person_id: 1, is_in_secondary_school: false, employment_income_before_lsr: 4800}
+      child: {age: 1, person_id: 2, parent_1_id: 1}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: WV}}
+  output:
+    # "Minor children" could cover this parent. Counting the wages rests on the
+    # state plan ("minor dependent children") and Manual 4.5.2.A (enrolled parents).
+    # $4,800 / 12 = $400 and $400 x 60% = $240.
+    wv_works_income_eligible: true
+    wv_works_countable_income: 240
+    wv_works_eligible: true
+    # $480 - $240 = $240.
+    wv_works: 240
+
+- name: Count the wages of a married out-of-school minor parent
+  period: 2026-01
+  input:
+    people:
+      spouse: {age: 20, person_id: 1}
+      parent: {age: 17, person_id: 2, is_in_secondary_school: false, employment_income_before_lsr: 4800}
+      child: {age: 1, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      couple: {members: [spouse, parent]}
+      child_unit: {members: [child]}
+    spm_units: {unit: {members: [spouse, parent, child]}}
+    households: {home: {members: [spouse, parent, child], state_code: WV}}
+  output:
+    # Marriage emancipates the minor. Counting the wages rests on the state plan
+    # and the manual, as in the case above. $400 x 60% = $240.
+    wv_works_countable_income: 240
+    wv_works_eligible: true
+    # $542 - $240 = $302 for three people.
+    wv_works: 302

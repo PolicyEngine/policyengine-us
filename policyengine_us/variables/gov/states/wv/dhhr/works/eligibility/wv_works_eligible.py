@@ -8,9 +8,10 @@ class wv_works_eligible(Variable):
     definition_period = MONTH
     reference = (
         "https://code.wvlegislature.gov/9-9-3/",
+        "https://code.wvlegislature.gov/9-9-6/",
         # PDF pages 6, 13
         "https://bfa.wv.gov/media/39875/download?inline#page=6",
-        # PDF pages 334–337 and 587
+        # PDF pages 334-337, 587
         "https://bfa.wv.gov/media/40020/download?inline#page=334",
     )
     defined_for = StateCode.WV
@@ -24,13 +25,14 @@ class wv_works_eligible(Variable):
         capped_size = np.clip(size, 1, works.max_household_size)
         payment_standard = works.payment_standard.amount[capped_size]
         countable_income = spm_unit("wv_works_countable_income", period)
-        # Step 9 leaves equality unstated. At equality the model allows a $0 grant.
-        net_income_eligible = np.round(countable_income, 2) <= payment_standard
+        # W. Va. Code 9-9-6(d) allows cash assistance only when income is "below"
+        # the test levels, so net income equal to the payment standard fails.
+        net_income_eligible = np.round(countable_income, 2) < payment_standard
 
         tanf_child_ages = p.gov.hhs.tanf.cash.eligibility.age_limit
         person = spm_unit.members
         age = person("monthly_age", period)
-        full_time_secondary = person("is_in_secondary_school", year) & person(
+        full_time_secondary = person("wv_works_in_secondary_school", period) & person(
             "is_full_time_student", year
         )
         age_limit = where(

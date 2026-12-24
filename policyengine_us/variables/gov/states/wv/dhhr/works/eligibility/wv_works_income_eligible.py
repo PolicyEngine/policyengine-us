@@ -6,7 +6,10 @@ class wv_works_income_eligible(Variable):
     entity = SPMUnit
     label = "West Virginia WV Works income eligible"
     definition_period = MONTH
-    reference = "https://bfa.wv.gov/media/40020/download?inline#page=586"
+    reference = (
+        "https://code.wvlegislature.gov/9-9-3/",
+        "https://bfa.wv.gov/media/40020/download?inline#page=586",
+    )
     defined_for = StateCode.WV
 
     def formula(spm_unit, period, parameters):

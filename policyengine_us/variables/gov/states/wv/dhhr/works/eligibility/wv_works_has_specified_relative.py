@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
+    unlinked_parent,
 )
 
 
@@ -13,9 +14,12 @@ class wv_works_has_specified_relative(Variable):
     reference = "https://bfa.wv.gov/media/40020/download?inline#page=335"
     defined_for = StateCode.WV
     documentation = (
-        "Uses co-resident parent links when supplied. With unknown parent links "
-        "the model presumes an older adult in the SPM unit is a specified relative. "
-        "Supply this flag when the child's caretaker relationship is known."
+        "True when a linked parent lives in the household. Otherwise the model "
+        "presumes that an older adult in the SPM unit is a specified relative, "
+        "such as a grandparent, even when a linked parent lives elsewhere. "
+        "A child without parent links can also live with an older minor whom "
+        "the inputs identify as a parent. Supply this flag when the caretaker "
+        "is unrelated or the relationship is known."
     )
 
     def formula(person, period, parameters):
@@ -27,5 +31,12 @@ class wv_works_has_specified_relative(Variable):
         adult_age = parameters(
             period
         ).gov.hhs.tanf.cash.eligibility.age_limit.non_student
-        presumed_relative = (oldest >= adult_age) & (oldest > age)
-        return where(has_parent_ids(person, year), has_parent, presumed_relative)
+        older_adult = (oldest >= adult_age) & (oldest > age)
+        # Without links, an is_parent input or an own-child count can still
+        # show that a minor in the unit is the child's parent.
+        is_unlinked_parent = unlinked_parent(person, year)
+        oldest_parent = person.spm_unit.max(where(is_unlinked_parent, age, -1))
+        older_parent = (
+            (oldest_parent > age) & ~is_unlinked_parent & ~has_parent_ids(person, year)
+        )
+        return has_parent | older_adult | older_parent

@@ -95,3 +95,16 @@
     # $8,400 / 12 = $700 in excluded earnings. Gross income is
     # $2,160 / 12 = $180, which passes the $786 standard of need.
     wv_works_income_eligible: true
+
+- name: Exclude an out-of-school dependent child's wages before the gross screen
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 17, is_in_secondary_school: false, employment_income_before_lsr: 9600}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: WV}}
+  output:
+    # $9,600 / 12 = $800 is left out (W. Va. Code 9-9-3(j)(2)).
+    # Gross income is $0, below the $786 standard of need.
+    wv_works_income_eligible: true

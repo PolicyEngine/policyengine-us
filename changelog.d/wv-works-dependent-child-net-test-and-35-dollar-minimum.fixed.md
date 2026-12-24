@@ -1,1 +1,1 @@
-Corrected West Virginia WORKS dependent-child eligibility, excluded qualifying pupil earnings and adult SSI recipients from the applicable screens, and applied the $35 minimum to positive full-month grants from January 2025.
+Corrected West Virginia WORKS dependent-child eligibility, left out the earnings of dependent children under 18 and of enrolled minor parents and excluded adult SSI recipients from the assistance group, required net income below the payment standard, and applied the $35 minimum to positive full-month grants from January 2025.
