@@ -2,7 +2,8 @@ from policyengine_us.model_api import *
 
 
 class nj_ui_gross_weekly_earnings(Variable):
-    """Remuneration paid or payable to the claimant for one representative
+    documentation = """
+    Remuneration paid or payable to the claimant for one representative
     claimed week, with cents, before the N.J.S.A. 43:21-3(b) disregard. Stored
     at the annual period but holds a single weekly amount, applied to every
     week in weeks_unemployed; claims whose weeks have different earnings are
@@ -18,8 +19,12 @@ class nj_ui_gross_weekly_earnings(Variable):
     during the early voting period. From July 22, 2026, P.L.2026, c.47 also
     covers work during the period for processing mail-in ballots, but only
     while the board's compensation to the worker does not exceed $1,000 in the
-    calendar year; above that limit, the board's pay counts as remuneration
-    (source-conflict candidate us-nj:ui-election-board-pay-limit).
+    calendar year; above that limit, the board's pay counts as remuneration.
+    N.J.A.C. 12:17-8.12(b) and NJDOL's calculator page give no such limit for
+    election-day pay; the model follows the statute.
+
+    For a claim that continues past January 1, enter the new year's amount even
+    if it has not changed. Left out, it grows with incomes.
 
     This direct weekly input cannot be derived from annual data and defaults
     to 0.
@@ -38,4 +43,7 @@ class nj_ui_gross_weekly_earnings(Variable):
         "https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41289?f=templates$fn=document-frameset.htm",
         # PDF page 15
         "https://pub.njleg.state.nj.us/Bills/2026/AL26/47_.PDF#page=15",
+        # N.J.A.C. 12:17-8.12(b)
+        "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_regs.pdf#page=76",
+        "https://www.nj.gov/labor/myunemployment/before/about/calculator/",
     )

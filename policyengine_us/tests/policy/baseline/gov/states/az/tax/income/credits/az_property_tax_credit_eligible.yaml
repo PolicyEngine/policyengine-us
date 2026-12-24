@@ -112,3 +112,25 @@
     rent: 0
   output:
     az_property_tax_credit_eligible: true
+
+- name: One month of reported SSI in the tax year qualifies a renter under 65
+  period: 2025
+  # Reported SSI: June only, then never. July's value holds until December.
+  input:
+    state_code: [AZ, AZ]
+    is_tax_unit_head_or_spouse: [true, true]
+    age: [40, 40]
+    employment_income: [1_500, 1_500]
+    ssi: [0, 0]
+    receives_ssi:
+      2025-06: [true, false]
+      2025-07: [false, false]
+    real_estate_taxes: [0, 0]
+    rent: [9_600, 9_600]
+  output:
+    # The 2025 Form 140PTC instructions (page 1) ask about SSI payments "during
+    # 2025".
+    az_property_tax_credit_eligible: [true, false]
+    # Schedule 1 gives $502 up to $1,750 of income. 15% of rent is
+    # 0.15 x 9,600 = $1,440. The credit is the smaller of the two.
+    az_property_tax_credit: [502, 0]
