@@ -22,8 +22,8 @@ class ca_tanf_applicant_financial_test(Variable):
         )
         income_limit = spm_unit("ca_tanf_income_limit", period)
 
-        # Compare at annual cent precision to retain differences smaller
-        # than a monthly cent.
+        # Round the family's total once, to the annual cent. This removes
+        # storage error and keeps differences smaller than a monthly cent.
         annual_income = np.round(countable_income_applicant.astype(np.float64), 2)
         annual_limit = np.round(income_limit.astype(np.float64), 2)
         return annual_income < annual_limit

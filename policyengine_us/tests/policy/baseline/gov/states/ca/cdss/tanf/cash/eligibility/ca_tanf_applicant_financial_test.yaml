@@ -480,3 +480,84 @@
     ca_tanf_recipient_financial_test: true
     ca_tanf_financial_eligible: true
     ca_tanf: 5_166.06
+
+- name: Three Los Angeles workers in 2022, both splits of the same pay exactly at MBSAC
+  period: 2022
+  absolute_error_margin: 0.002
+  # The disregard is $90 through June and $450 from July. The lower two earn under $450 a month,
+  # so only January to June count: ($2,000.01 + $2,000.01) / 2 - 2 x 6 x $90 = $920.01.
+  # $24,231.99 - 6 x $90 - 6 x $450 = $20,991.99. The total is $21,912.00 = 12 x $1,826.
+  # One worker's $2,000.01 / 2 - $540 = $460.005 has half a cent, so rounding each worker fails.
+  input:
+    people:
+      a_parent1: {age: 40, employment_income: 24_231.99, immigration_status: CITIZEN}
+      a_parent2: {age: 40, employment_income: 2_000.01, immigration_status: CITIZEN}
+      a_teen: {age: 17, employment_income: 2_000.01, immigration_status: CITIZEN}
+      a_child: {age: 5, immigration_status: CITIZEN}
+      b_parent1: {age: 40, employment_income: 24_231.99, immigration_status: CITIZEN}
+      b_parent2: {age: 40, employment_income: 2_000.00, immigration_status: CITIZEN}
+      b_teen: {age: 17, employment_income: 2_000.02, immigration_status: CITIZEN}
+      b_child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      a_unit:
+        members: &limit_a [a_parent1, a_parent2, a_teen, a_child]
+        is_tanf_enrolled: {2022-01: false}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+      b_unit:
+        members: &limit_b [b_parent1, b_parent2, b_teen, b_child]
+        is_tanf_enrolled: {2022-01: false}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+    households:
+      a_home: {members: *limit_a, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      b_home: {members: *limit_b, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_income_limit: [21_912, 21_912]
+    ca_tanf_countable_income_applicant: [21_912, 21_912]
+    ca_tanf_applicant_financial_test: [false, false]
+    ca_tanf_recipient_financial_test: [true, true]
+    ca_tanf_financial_eligible: [false, false]
+    ca_tanf: [0, 0]
+
+- name: Three Los Angeles workers in 2022, both splits of the same pay one annual cent below
+  period: 2022
+  absolute_error_margin: 0.002
+  # $24,231.96 - $3,240 + ($2,000.03 + $2,000.03) / 2 - $1,080 = $21,911.99 < $21,912.
+  # Recipient income is ($28,232.02 - 12 x $550) / 2 = $10,816.01.
+  # Cash is 12 x $1,116 - $10,816.01 = $2,575.99.
+  input:
+    people:
+      a_parent1: {age: 40, employment_income: 24_231.96, immigration_status: CITIZEN}
+      a_parent2: {age: 40, employment_income: 2_000.03, immigration_status: CITIZEN}
+      a_teen: {age: 17, employment_income: 2_000.03, immigration_status: CITIZEN}
+      a_child: {age: 5, immigration_status: CITIZEN}
+      b_parent1: {age: 40, employment_income: 24_231.96, immigration_status: CITIZEN}
+      b_parent2: {age: 40, employment_income: 2_000.02, immigration_status: CITIZEN}
+      b_teen: {age: 17, employment_income: 2_000.04, immigration_status: CITIZEN}
+      b_child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      a_unit:
+        members: &below_a [a_parent1, a_parent2, a_teen, a_child]
+        is_tanf_enrolled: {2022-01: false}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+      b_unit:
+        members: &below_b [b_parent1, b_parent2, b_teen, b_child]
+        is_tanf_enrolled: {2022-01: false}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+    households:
+      a_home: {members: *below_a, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      b_home: {members: *below_b, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_income_limit: [21_912, 21_912]
+    ca_tanf_countable_income_applicant: [21_911.99, 21_911.99]
+    ca_tanf_applicant_financial_test: [true, true]
+    ca_tanf_recipient_financial_test: [true, true]
+    ca_tanf_financial_eligible: [true, true]
+    ca_tanf: [2_575.99, 2_575.99]

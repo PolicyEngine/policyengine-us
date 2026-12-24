@@ -20,10 +20,13 @@ class ca_tanf_recipient_financial_test(Variable):
         # Per MPP 44-207.212, an enrolled unit stays eligible up to its income
         # reporting threshold, and per MPP 44-315.46 income above the MAP is
         # applied to the pregnancy special need, so an enrolled unit is tested
-        # against the MAP plus that payment.
-        enrolled = spm_unit("is_tanf_enrolled", period.first_month)
+        # against the MAP plus that payment. MPP 44-207.111 considers a
+        # qualifying returner a current recipient, so it gets the same threshold.
+        current_recipient = spm_unit("ca_tanf_considered_current_recipient", period)
         pregnancy_special_need = add(
             spm_unit, period, ["ca_tanf_pregnancy_special_need"]
         )
-        threshold = maximum_payment + where(enrolled, pregnancy_special_need, 0)
+        threshold = maximum_payment + where(
+            current_recipient, pregnancy_special_need, 0
+        )
         return countable_income < threshold

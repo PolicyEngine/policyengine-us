@@ -1,0 +1,49 @@
+# MPP 44-207.111 considers a family that reapplies within three calendar months
+# of qualifying subsidized employment ending a current recipient.
+- name: Enrolled families and qualifying returners are considered current recipients
+  period: 2023
+  input:
+    people:
+      enrolled_parent: {age: 30}
+      same_month_parent: {age: 30}
+      third_month_parent: {age: 30}
+      fourth_month_parent: {age: 30}
+      applicant_parent: {age: 30}
+    spm_units:
+      enrolled:
+        members: [enrolled_parent]
+        is_tanf_enrolled: {2023-01: true}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: -1}
+      same_month:
+        members: [same_month_parent]
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: 0}
+      third_month:
+        members: [third_month_parent]
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: 3}
+      fourth_month:
+        members: [fourth_month_parent]
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: 4}
+      applicant:
+        members: [applicant_parent]
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: -1}
+    households:
+      h1: {members: [enrolled_parent], state_code: CA}
+      h2: {members: [same_month_parent], state_code: CA}
+      h3: {members: [third_month_parent], state_code: CA}
+      h4: {members: [fourth_month_parent], state_code: CA}
+      h5: {members: [applicant_parent], state_code: CA}
+  output:
+    ca_tanf_considered_current_recipient: [true, true, true, false, false]
+
+- name: A December reapplication one month after the job ended counts for the year
+  period: 2023
+  input:
+    state_code: CA
+    is_tanf_enrolled: {2023-01: false}
+    ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-12: 1}
+  output:
+    ca_tanf_considered_current_recipient: true

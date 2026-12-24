@@ -538,3 +538,146 @@
     ca_tanf_recipient_financial_test: false
     ca_tanf_eligible: false
     ca_tanf: 0
+
+- name: Case 15, 2023 Los Angeles pregnant returners get the enrolled family's result at the MAP.
+  period: 2023
+  absolute_error_margin: 0.01
+  # Recipient income is ($28,680 / 12 - $600) / 2 = $895 a month, equal to the MAP for two.
+  # MPP 44-207.111 considers a qualifying returner a current recipient, so its threshold is
+  # $895 + $100 = $995, as for an enrolled family. Cash is 12 x ($995 - $895) = $1,200.
+  # A reapplication in the fourth month and an ordinary applicant are tested against $895.
+  input:
+    people:
+      same_month_parent: {age: 30, is_pregnant: true, employment_income: 28_680, immigration_status: CITIZEN}
+      same_month_child: {age: 5, immigration_status: CITIZEN}
+      first_month_parent: {age: 30, is_pregnant: true, employment_income: 28_680, immigration_status: CITIZEN}
+      first_month_child: {age: 5, immigration_status: CITIZEN}
+      third_month_parent: {age: 30, is_pregnant: true, employment_income: 28_680, immigration_status: CITIZEN}
+      third_month_child: {age: 5, immigration_status: CITIZEN}
+      enrolled_parent: {age: 30, is_pregnant: true, employment_income: 28_680, immigration_status: CITIZEN}
+      enrolled_child: {age: 5, immigration_status: CITIZEN}
+      fourth_month_parent: {age: 30, is_pregnant: true, employment_income: 28_680, immigration_status: CITIZEN}
+      fourth_month_child: {age: 5, immigration_status: CITIZEN}
+      applicant_parent: {age: 30, is_pregnant: true, employment_income: 28_680, immigration_status: CITIZEN}
+      applicant_child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      same_month_unit:
+        members: [same_month_parent, same_month_child]
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: 0}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+      first_month_unit:
+        members: [first_month_parent, first_month_child]
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: 1}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+      third_month_unit:
+        members: [third_month_parent, third_month_child]
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: 3}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+      enrolled_unit:
+        members: [enrolled_parent, enrolled_child]
+        is_tanf_enrolled: {2023-01: true}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: -1}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+      fourth_month_unit:
+        members: [fourth_month_parent, fourth_month_child]
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: 4}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+      applicant_unit:
+        members: [applicant_parent, applicant_child]
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: -1}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+    households:
+      same_month_home: {members: [same_month_parent, same_month_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      first_month_home: {members: [first_month_parent, first_month_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      third_month_home: {members: [third_month_parent, third_month_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      enrolled_home: {members: [enrolled_parent, enrolled_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      fourth_month_home: {members: [fourth_month_parent, fourth_month_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      applicant_home: {members: [applicant_parent, applicant_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # Order: same month, first month, third month, enrolled, fourth month, applicant.
+    ca_tanf_recipient_financial_test: [true, true, true, true, false, false]
+    ca_tanf_financial_eligible: [true, true, true, true, false, false]
+    ca_tanf: [1_200, 1_200, 1_200, 1_200, 0, 0]
+
+- name: Case 16, 2023 Los Angeles pregnant returners between and at the MAP plus the special need.
+  period: 2023
+  absolute_error_margin: 0.01
+  # At $29,880, recipient income is ($2,490 - $600) / 2 = $945 a month, below $995.
+  # Cash is 12 x ($995 - $945) = $600. An ordinary applicant fails against $895.
+  # At $31,080, recipient income is ($2,590 - $600) / 2 = $995, equal to the threshold, so it fails.
+  input:
+    people:
+      returner_parent: {age: 30, is_pregnant: true, employment_income: 29_880, immigration_status: CITIZEN}
+      returner_child: {age: 5, immigration_status: CITIZEN}
+      enrolled_parent: {age: 30, is_pregnant: true, employment_income: 29_880, immigration_status: CITIZEN}
+      enrolled_child: {age: 5, immigration_status: CITIZEN}
+      applicant_parent: {age: 30, is_pregnant: true, employment_income: 29_880, immigration_status: CITIZEN}
+      applicant_child: {age: 5, immigration_status: CITIZEN}
+      returner_at_limit_parent: {age: 30, is_pregnant: true, employment_income: 31_080, immigration_status: CITIZEN}
+      returner_at_limit_child: {age: 5, immigration_status: CITIZEN}
+      enrolled_at_limit_parent: {age: 30, is_pregnant: true, employment_income: 31_080, immigration_status: CITIZEN}
+      enrolled_at_limit_child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      returner_unit:
+        members: [returner_parent, returner_child]
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: 0}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+      enrolled_unit:
+        members: [enrolled_parent, enrolled_child]
+        is_tanf_enrolled: {2023-01: true}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: -1}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+      applicant_unit:
+        members: [applicant_parent, applicant_child]
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: -1}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+      returner_at_limit_unit:
+        members: [returner_at_limit_parent, returner_at_limit_child]
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: 0}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+      enrolled_at_limit_unit:
+        members: [enrolled_at_limit_parent, enrolled_at_limit_child]
+        is_tanf_enrolled: {2023-01: true}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: -1}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+    households:
+      returner_home: {members: [returner_parent, returner_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      enrolled_home: {members: [enrolled_parent, enrolled_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      applicant_home: {members: [applicant_parent, applicant_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      returner_at_limit_home: {members: [returner_at_limit_parent, returner_at_limit_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      enrolled_at_limit_home: {members: [enrolled_at_limit_parent, enrolled_at_limit_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # Order: returner, enrolled, applicant, returner at the limit, enrolled at the limit.
+    ca_tanf_recipient_financial_test: [true, true, false, false, false]
+    ca_tanf_financial_eligible: [true, true, false, false, false]
+    ca_tanf: [600, 600, 0, 0, 0]

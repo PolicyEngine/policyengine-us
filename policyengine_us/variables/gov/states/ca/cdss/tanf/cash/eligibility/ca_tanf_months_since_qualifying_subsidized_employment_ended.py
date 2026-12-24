@@ -12,7 +12,7 @@ class ca_tanf_months_since_qualifying_subsidized_employment_ended(Variable):
         # AB 74 (2013), WIC 11322.63(b) and 11322.64(f).
         "https://www.leginfo.ca.gov/pub/13-14/bill/asm/ab_0051-0100/ab_74_bill_20130627_chaptered.html",
         # PDF pages 11, 16. MPP 44-207.111 and statutory references.
-        "https://cdss.ca.gov/ord/entres/getinfo/pdf/11EAS.pdf#page=11",
+        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/11EAS.pdf#page=11",
     )
     documentation = (
         "For a family reapplying after leaving aid due to AB 98 or expanded "
