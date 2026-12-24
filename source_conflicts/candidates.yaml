@@ -10544,79 +10544,48 @@ candidates:
     dependency condition in the section is (a)(2)(ii)'s, for a spouse on a separate return. COMAR 03.04.02.02B
     assigns the dependent taxpayer filing status and says nothing about the exemption. Main counted the filer, as
     the statute does. The booklet was read for 2025 only.
-- id: us-md:eitc-federal-claim
-  program: income-tax
+- id: us-md:famli-wages-401k-deferrals
+  program: md-famli
   years:
-    from: 2025
-    to: 2025
-    type: tax
-  question: May an otherwise eligible unmarried Maryland resident with a work SSN claim the state and county EITCs
-    without filing a federal return?
+    from: 2027
+    type: calendar
+  question: Do an employee's elective 401(k) deferrals count as wages for Maryland Family and Medical Leave Insurance
+    contributions?
   sources:
   - kind: statute
-    citation: Md. Code, Tax-General 10-704(a)(3), (b), (c)(1)-(3) and (d)(1)
-    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-704&enactments=false
-  - kind: instructions
-    citation: Comptroller of Maryland, 2025 Maryland Resident Tax Booklet, Instructions 18 and 19
-    url: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=22
+    citation: Md. Code, Lab. & Empl. s. 8-101(aa)(1), (aa)(3)(iv)1, adopted by s. 8.3-101(r)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gle&section=8-101&enactments=false
+  - kind: regulation
+    citation: COMAR 09.32.01.14A(2)(a)
+    url: https://regs.maryland.gov/us/md/exec/comar/09.32.01.14
+  - kind: guidance
+    citation: Maryland Labor, Employer's Quick Reference Guide, Taxable Contributions under IRS Section 125 Cafeteria
+      Plans and 401K plans
+    url: https://labor.maryland.gov/employment/empguide/empguide.pdf#page=19
   readings:
-    statute: The claimant files a Maryland return. Both credits use the federal credit allowable under IRC 32,
-      so an unmarried resident may compute that amount even without claiming it on a federal return.
-    other: Instruction 18 gives the credit to a filer who "claimed an earned income credit on your federal return" or
-      would have been eligible but for an ITIN, and worksheet 19B takes the federal credit "from your federal return".
-      Read literally, a work SSN holder who files no federal return gets no state or county credit.
-  example: In 2025 a single Baltimore City resident aged 30 with a work SSN, no children, $17,000 of wages and no
-    federal return receives $160.93 from the state and $51.50 from the city under the statute, or $0 from both
-    under the federal claim reading.
+    statute: Section 8-101(aa)(3)(iv)1 leaves out of wages "any payment made to or on behalf of an employee" that is
+      "from or to a trust exempt from tax under § 401(a) of the Internal Revenue Code at the time of the payment". A
+      deferral the employer pays into a qualified trust on the employee's behalf is such a payment.
+    other: COMAR 09.32.01.14A(2)(a) leaves out payments "[i]nto a deferred compensation plan that are not deducted from
+      an employee's salary if the employee may withdraw money from the plan only on retirement or separation from employment".
+      A deferral is deducted from salary, so it stays in wages. The guide says "Elective employee contributions and deferrals
+      under IRS section 401k plans are taxable."
+  example: $60,000 of salary with a $4,000 deferral gives a $270 employee contribution under the regulation and guide,
+    versus $252 if the deferral comes out.
   pe_us:
     follows: statute
     code:
-    - policyengine_us/tools/state_eitc_helpers.py
-    - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/md_federal_eitc_without_ssn_requirement.py
-    - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/federal_eitc_without_age_minimum.py
+    - policyengine_us/variables/gov/states/md/tax/payroll/famli/md_famli_taxable_wages.py
     prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/10527
-  state: ruled
-  note: The comparison covers the 2025 booklet. IRC 32(d)(1) allows the federal credit to a married person "only if a
-    joint return is filed", so a married couple needs one under either reading. A separated spouse who passes IRC
-    32(d)(2)(B) is not treated as married.
-- id: us-md:eitc-itin-qualifying-children
-  program: income-tax
-  years:
-    from: 2020
-    type: tax
-  question: Does a qualifying child identified by an ITIN count for the Maryland EITC when the filer and spouse have valid
-    SSNs, given that Instruction 18 speaks only of a filer or spouse without one?
-  sources:
-  - kind: statute
-    citation: Md. Code, Tax-General 10-704(c)(1)(i), (c)(2)(iii), (d)(1)(i) and (e)(2)
-    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-704&enactments=false
-  - kind: instructions
-    citation: Comptroller of Maryland, 2025 Maryland Resident Tax Booklet, Instruction 18
-    url: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=22
-  readings:
-    statute: The state credit, the refund and the county credit start from the federal credit allowable "or that would
-      have been allowable but for the limitation under 32(m)". Section 32(m) defines the number that sections 32(c)(1)(E)
-      and 32(c)(3)(D) require, so a qualifying child with an ITIN or any Social Security number counts.
-    other: Instruction 18 lets a filer calculate the federal credit "disregarding the SSN requirement" when "you or your
-      spouse do not possess a valid SSN", so a filer and spouse with valid SSNs compute the federal credit as written,
-      and a child without a valid SSN drops out.
-  example: In 2025 an unmarried citizen parent with $10,000 of wages, no state tax and an only child who has an ITIN gets
-    a $1,530 refund (45% of the one-child federal amount, $3,400) under the statute, which PE-US follows, and $292.05
-    (45% of the zero-child federal amount, $649) under Instruction 18.
-  pe_us:
-    follows: statute
-    code:
-    - policyengine_us/tools/state_eitc_helpers.py
-    - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/md_federal_eitc_without_ssn_requirement.py
-    - policyengine_us/variables/gov/states/md/tax/income/local/credits/md_local_eitc.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/10527
-  state: ruled
-  note: From 2020 PE-US counts a child with an ITIN or any Social Security number (federal_eitc_tax_unit in
-    state_eitc_helpers.py) and takes that federal credit as the basis for the state credit, the refund and the county
-    credit (md_federal_eitc_without_ssn_requirement.py, md_local_eitc.py). Page 11 of the same booklet requires "A valid SSN or
-    ITIN" for any dependent claim. Recheck if the Comptroller revises Instruction 18.
+    - https://github.com/PolicyEngine/policyengine-us/pull/10674
+  state: open
+  note: The code follows the statute until PolicyEngine rules on the regulation. CONTRIBUTING.md sends a regulation that
+    contradicts its statute to the project lead, so this entry stays open until that ruling. The statute's exclusion turns
+    on who receives the payment and does not carve out salary reductions. 26 U.S.C. 401(k)(2)(A) describes a deferral in
+    the same terms, as an election "to have the employer make payments as contributions to a trust under the plan on behalf
+    of the employee". Federal payroll tax law has the same trust exclusion in 26 U.S.C. 3121(a)(5)(A) and counts deferrals
+    as wages only through a separate rule, 26 U.S.C. 3121(v)(1). Section 8-101(aa) has no such rule. Case 14 of md_famli_taxable_wages.yaml
+    and case 11 of md_employee_famli_contribution.yaml pin the statute reading.
 - id: us-md:meap-garrett-oil-level-four
   program: liheap
   years:
@@ -11279,86 +11248,6 @@ candidates:
     invariant test's statutory oracle (test_me_childless_eitc_age_gate.py). Captures of the worksheet and the
     instructions page are in source_conflicts/sources/us-me/. Worksheets for 2020 to 2023 are unchecked, so the
     conflict may start earlier.
-- id: us-me:eitc-itin-qualifying-children
-  program: income-tax
-  years:
-    from: 2021
-    type: tax
-  question: Does a qualifying child identified by an ITIN count for the Maine EITC, when the worksheet changes the federal
-    identification answer only for the filer and spouse?
-  sources:
-  - kind: statute
-    citation: 36 M.R.S. 5219-S(7)
-    url: https://legislature.maine.gov/statutes/36/title36sec5219-S.html
-  - kind: worksheet
-    citation: Maine Revenue Services, Earned Income Tax Credit Worksheet for Tax Year 2024, instructions
-    url: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_earned_income_cred_ff_0.pdf
-  readings:
-    statute: For an individual who files a federal income tax return, notwithstanding section 32(m), the number that
-      sections 32(c)(1)(E) and 32(c)(3)(D) require means an ITIN or a Social Security number issued by the federal
-      return due date, so a child with an ITIN is a qualifying child.
-    other: The worksheet has the filer answer "Yes" to the federal Step 1, question 2 when "you (or your spouse, if
-      married)" filed with an SSN or ITIN, and complete the other federal steps as written, so a child without a valid
-      SSN adds nothing to the amount.
-  example: In 2025 a parent who files a federal return, with $10,000 of wages and an only child who has an ITIN, gets
-    $850 (25% of the one-child federal amount, $3,400) under the statute, which PE-US follows, and $162.25 (25% of the
-    zero-child amount, $649) under the worksheet.
-  pe_us:
-    follows: statute
-    code:
-    - policyengine_us/tools/state_eitc_helpers.py
-    - policyengine_us/variables/gov/states/me/tax/income/credits/eitc/me_federal_eitc_without_ssn_requirement.py
-    - policyengine_us/variables/gov/states/me/tax/income/credits/me_eitc.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/10527
-  state: ruled
-  note: 'Subsection 7 names 32(c)(3)(D), the qualifying child''s number, so from 2021 PE-US counts a child with an ITIN
-    or an SSN, either one issued by the federal return due date (state_eitc_helpers.py), and takes that federal credit
-    as the basis (me_federal_eitc_without_ssn_requirement.py). Both readings apply only to a filer who files a federal
-    return (me_eitc_ssn_limitation_waived.py); the worksheet asks whether "you (or your spouse, if married)" filed one.
-    Recheck if Maine Revenue Services revises the worksheet.'
-- id: us-me:eitc-number-issued-by-due-date
-  program: income-tax
-  years:
-    from: 2021
-    type: tax
-  question: Does the return due date in 36 M.R.S. 5219-S(7) limit only a Social Security number, or an ITIN as well?
-  sources:
-  - kind: statute
-    citation: 36 M.R.S. 5219-S(7) ("a federal individual taxpayer identification number issued to an individual by the
-      Internal Revenue Service or a social security number issued to an individual by the Social Security Administration
-      on or before the due date for filing the return for the taxable year")
-    url: https://legislature.maine.gov/statutes/36/title36sec5219-S.html
-  - kind: worksheet
-    citation: Maine Revenue Services, Earned Income Tax Credit Worksheet for Tax Year 2024, special instructions for
-      line 1 ("using either a SSN or an ITIN issued by the IRS on or before the due date of the return")
-    url: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_earned_income_cred_ff_0.pdf
-  - kind: instructions
-    citation: 2025 Form 1040ME instructions, Schedule A line 4, refundable earned income tax credit ("using an ITIN
-      assigned by the IRS on or before the due date for filing the return")
-    url: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf#page=10
-  readings:
-    statute: The words allow either reading. Under the last-antecedent rule the date modifies only the Social Security
-      number, so an ITIN counts whenever the IRS issued it. Read as closing two parallel phrases ("issued to an
-      individual by"), it modifies both numbers.
-    other: Maine Revenue Services applies the date to both. The worksheet asks for an SSN or an ITIN issued by the due
-      date, and the instructions ask for an ITIN assigned by it.
-  example: In 2025 a filer aged 35 with no children and $10,000 of wages, whose ITIN was issued after the due date, gets
-    $324.50 (50% of $649) if the date limits only a Social Security number. If it limits both, as PE-US has it, the
-    filer gets $0.
-  pe_us:
-    follows: gap-fill
-    code:
-    - policyengine_us/tools/state_eitc_helpers.py
-    - policyengine_us/variables/gov/states/me/tax/income/credits/eitc/me_eitc_tin_issued_by_due_date.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/10527
-  state: ruled
-  note: The statute's words and the canons leave a tie, and the agency breaks true ties. The input
-    me_eitc_tin_issued_by_due_date is true if the person had either number in time, and defaults to true. Both agency
-    pages describe the filer's and spouse's numbers. PE-US applies the date to a child's number too, because subsection
-    7 sets one rule for 32(c)(1)(E) and 32(c)(3)(D). Cases in me_eitc_itin.yaml pin a late ITIN for a filer and for a
-    child. Captures of both pages are in source_conflicts/sources/us-me/. Worksheets for 2021 to 2023 are unchecked.
 - id: us-me:fairness-credit-loss-add-backs
   program: income-tax
   years:
@@ -18151,6 +18040,159 @@ candidates:
     federal ceiling (eligibility/maximum_fpg_household_size.yaml, eligibility/fpg_rate.yaml, oh_liheap_income_limit.py).
     The statute-first rule requires capping these seasons at the federal ceiling; verify the ceiling amounts for
     each season.
+- id: us-md:eitc-federal-claim
+  program: income-tax
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: May an otherwise eligible unmarried Maryland resident with a work SSN claim the state and county EITCs
+    without filing a federal return?
+  sources:
+  - kind: statute
+    citation: Md. Code, Tax-General 10-704(a)(3), (b), (c)(1)-(3) and (d)(1)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-704&enactments=false
+  - kind: instructions
+    citation: Comptroller of Maryland, 2025 Maryland Resident Tax Booklet, Instructions 18 and 19
+    url: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=22
+  readings:
+    statute: The claimant files a Maryland return. Both credits use the federal credit allowable under IRC 32,
+      so an unmarried resident may compute that amount even without claiming it on a federal return.
+    other: Instruction 18 gives the credit to a filer who "claimed an earned income credit on your federal return" or
+      would have been eligible but for an ITIN, and worksheet 19B takes the federal credit "from your federal return".
+      Read literally, a work SSN holder who files no federal return gets no state or county credit.
+  example: In 2025 a single Baltimore City resident aged 30 with a work SSN, no children, $17,000 of wages and no
+    federal return receives $160.93 from the state and $51.50 from the city under the statute, or $0 from both
+    under the federal claim reading.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/tools/state_eitc_helpers.py
+    - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/md_federal_eitc_without_ssn_requirement.py
+    - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/federal_eitc_without_age_minimum.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10527
+  state: ruled
+  note: The comparison covers the 2025 booklet. IRC 32(d)(1) allows the federal credit to a married person "only if a
+    joint return is filed", so a married couple needs one under either reading. A separated spouse who passes IRC
+    32(d)(2)(B) is not treated as married.
+- id: us-md:eitc-itin-qualifying-children
+  program: income-tax
+  years:
+    from: 2020
+    type: tax
+  question: Does a qualifying child identified by an ITIN count for the Maryland EITC when the filer and spouse have valid
+    SSNs, given that Instruction 18 speaks only of a filer or spouse without one?
+  sources:
+  - kind: statute
+    citation: Md. Code, Tax-General 10-704(c)(1)(i), (c)(2)(iii), (d)(1)(i) and (e)(2)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-704&enactments=false
+  - kind: instructions
+    citation: Comptroller of Maryland, 2025 Maryland Resident Tax Booklet, Instruction 18
+    url: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=22
+  readings:
+    statute: The state credit, the refund and the county credit start from the federal credit allowable "or that would
+      have been allowable but for the limitation under 32(m)". Section 32(m) defines the number that sections 32(c)(1)(E)
+      and 32(c)(3)(D) require, so a qualifying child with an ITIN or any Social Security number counts.
+    other: Instruction 18 lets a filer calculate the federal credit "disregarding the SSN requirement" when "you or your
+      spouse do not possess a valid SSN", so a filer and spouse with valid SSNs compute the federal credit as written,
+      and a child without a valid SSN drops out.
+  example: In 2025 an unmarried citizen parent with $10,000 of wages, no state tax and an only child who has an ITIN gets
+    a $1,530 refund (45% of the one-child federal amount, $3,400) under the statute, which PE-US follows, and $292.05
+    (45% of the zero-child federal amount, $649) under Instruction 18.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/tools/state_eitc_helpers.py
+    - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/md_federal_eitc_without_ssn_requirement.py
+    - policyengine_us/variables/gov/states/md/tax/income/local/credits/md_local_eitc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10527
+  state: ruled
+  note: From 2020 PE-US counts a child with an ITIN or any Social Security number (federal_eitc_tax_unit in
+    state_eitc_helpers.py) and takes that federal credit as the basis for the state credit, the refund and the county
+    credit (md_federal_eitc_without_ssn_requirement.py, md_local_eitc.py). Page 11 of the same booklet requires "A valid SSN or
+    ITIN" for any dependent claim. Recheck if the Comptroller revises Instruction 18.
+- id: us-me:eitc-itin-qualifying-children
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does a qualifying child identified by an ITIN count for the Maine EITC, when the worksheet changes the federal
+    identification answer only for the filer and spouse?
+  sources:
+  - kind: statute
+    citation: 36 M.R.S. 5219-S(7)
+    url: https://legislature.maine.gov/statutes/36/title36sec5219-S.html
+  - kind: worksheet
+    citation: Maine Revenue Services, Earned Income Tax Credit Worksheet for Tax Year 2024, instructions
+    url: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_earned_income_cred_ff_0.pdf
+  readings:
+    statute: For an individual who files a federal income tax return, notwithstanding section 32(m), the number that
+      sections 32(c)(1)(E) and 32(c)(3)(D) require means an ITIN or a Social Security number issued by the federal
+      return due date, so a child with an ITIN is a qualifying child.
+    other: The worksheet has the filer answer "Yes" to the federal Step 1, question 2 when "you (or your spouse, if
+      married)" filed with an SSN or ITIN, and complete the other federal steps as written, so a child without a valid
+      SSN adds nothing to the amount.
+  example: In 2025 a parent who files a federal return, with $10,000 of wages and an only child who has an ITIN, gets
+    $850 (25% of the one-child federal amount, $3,400) under the statute, which PE-US follows, and $162.25 (25% of the
+    zero-child amount, $649) under the worksheet.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/tools/state_eitc_helpers.py
+    - policyengine_us/variables/gov/states/me/tax/income/credits/eitc/me_federal_eitc_without_ssn_requirement.py
+    - policyengine_us/variables/gov/states/me/tax/income/credits/me_eitc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10527
+  state: ruled
+  note: 'Subsection 7 names 32(c)(3)(D), the qualifying child''s number, so from 2021 PE-US counts a child with an ITIN
+    or an SSN, either one issued by the federal return due date (state_eitc_helpers.py), and takes that federal credit
+    as the basis (me_federal_eitc_without_ssn_requirement.py). Both readings apply only to a filer who files a federal
+    return (me_eitc_ssn_limitation_waived.py); the worksheet asks whether "you (or your spouse, if married)" filed one.
+    Recheck if Maine Revenue Services revises the worksheet.'
+- id: us-me:eitc-number-issued-by-due-date
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does the return due date in 36 M.R.S. 5219-S(7) limit only a Social Security number, or an ITIN as well?
+  sources:
+  - kind: statute
+    citation: 36 M.R.S. 5219-S(7) ("a federal individual taxpayer identification number issued to an individual by the
+      Internal Revenue Service or a social security number issued to an individual by the Social Security Administration
+      on or before the due date for filing the return for the taxable year")
+    url: https://legislature.maine.gov/statutes/36/title36sec5219-S.html
+  - kind: worksheet
+    citation: Maine Revenue Services, Earned Income Tax Credit Worksheet for Tax Year 2024, special instructions for
+      line 1 ("using either a SSN or an ITIN issued by the IRS on or before the due date of the return")
+    url: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_earned_income_cred_ff_0.pdf
+  - kind: instructions
+    citation: 2025 Form 1040ME instructions, Schedule A line 4, refundable earned income tax credit ("using an ITIN
+      assigned by the IRS on or before the due date for filing the return")
+    url: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf#page=10
+  readings:
+    statute: The words allow either reading. Under the last-antecedent rule the date modifies only the Social Security
+      number, so an ITIN counts whenever the IRS issued it. Read as closing two parallel phrases ("issued to an
+      individual by"), it modifies both numbers.
+    other: Maine Revenue Services applies the date to both. The worksheet asks for an SSN or an ITIN issued by the due
+      date, and the instructions ask for an ITIN assigned by it.
+  example: In 2025 a filer aged 35 with no children and $10,000 of wages, whose ITIN was issued after the due date, gets
+    $324.50 (50% of $649) if the date limits only a Social Security number. If it limits both, as PE-US has it, the
+    filer gets $0.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/tools/state_eitc_helpers.py
+    - policyengine_us/variables/gov/states/me/tax/income/credits/eitc/me_eitc_tin_issued_by_due_date.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10527
+  state: ruled
+  note: The statute's words and the canons leave a tie, and the agency breaks true ties. The input
+    me_eitc_tin_issued_by_due_date is true if the person had either number in time, and defaults to true. Both agency
+    pages describe the filer's and spouse's numbers. PE-US applies the date to a child's number too, because subsection
+    7 sets one rule for 32(c)(1)(E) and 32(c)(3)(D). Cases in me_eitc_itin.yaml pin a late ITIN for a filer and for a
+    child. Captures of both pages are in source_conflicts/sources/us-me/. Worksheets for 2021 to 2023 are unchecked.
 - id: us-oh:heap-fy2027-smi-household-size-cutoff
   program: liheap
   years:
@@ -36184,6 +36226,37 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12899
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The 2016 edition, read in the Vermont legislature's copy, lists the same 10; editions after 2023 were not opened. The 10 matches North Carolina's rule for claims filed before July 1, 1999. The statute's two standards also speak of "the individual's base period", so how the later-year test fits with the base period is not settled; the model applies the standards to both, and nc_ui says so. Case 21 of nc_ui_meets_requalifying_test.yaml pins the statute reading.
+- id: us-nc:ui-requalifying-work-since-paid-year
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Can a claimant who was paid in an earlier North Carolina unemployment benefit year, has done no work since that year began, and meets the state's wage test for a later year with late pay for older work, be paid in the new benefit year?
+  sources:
+  - kind: statute
+    citation: N.C. Gen. Stat. § 96-14.1(b)
+    url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_96/GS_96-14.1.html
+  - kind: statute
+    citation: 26 U.S.C. 3304(a)(7) and (c), approval of state laws (2024 edition, PDF pages 2 and 3)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleC-chap23-sec3304.pdf#page=2
+  - kind: guidance
+    citation: U.S. Department of Labor, Unemployment Insurance Program Letter 18-92, March 4, 1992, Interpretive Position, In General
+    url: https://www.dol.gov/sites/dolgov/files/ETA/advisories/UIPL/1992/uipl_1892.html
+  - kind: guidance
+    citation: U.S. Department of Labor, Conformity Requirements for State UC Laws, Double Dip, questions 1 to 3
+    url: https://oui.doleta.gov/unemploy/pdf/uilaws_doubledip.pdf
+  readings:
+    statute: 'North Carolina''s text does not ask for work done since. "A valid claim for a second benefit year is one that meets the employment and wage standards in this subsection since the beginning date of the prior benefit year and before the date the new benefit claim is filed", and the standards are wages paid. 26 U.S.C. 3304(a)(7) makes approval of the state''s law depend on its requiring that "an individual who has received compensation during his benefit year is required to have had work since the beginning of such year in order to qualify for compensation in his next benefit year". It tells the state what its law must ask, and does not itself refuse a claimant.'
+    other: 'No. The U.S. Department of Labor says of a claimant who was paid in the earlier year: "Such an individual must perform services for remuneration after the beginning of the first benefit year as a condition of receiving compensation in a second benefit year." It adds that "[r]emuneration received after the beginning of a benefit year for service performed prior to that year may not be used to meet the requalifying requirement." So late pay for older work is not enough, and nothing is paid.'
+  example: 'A worker loses a North Carolina job on Friday, January 31, 2025 and files a claim on Monday, February 3 that sets up a benefit year, which begins on Sunday, February 2, and is paid benefits in it. The worker has done no work of any kind since January 31, 2025. The worker files again on Monday, February 9, 2026, so the new year begins on Sunday, February 8, and the base period is October 2024 to September 2025. All pay is for insured North Carolina work: $12,000 paid in October to December 2024, and two commissions for that work that could first be drawn on the days they were paid, $4,500 on February 14, 2025 and $4,500 on April 15, 2025. The base period has $21,000 in three quarters, above 6 × $1,314.71713 = $7,888.3028. Its last two quarters have $4,500, so the weekly benefit amount is $4,500 / 52 = $86.54, rounded down to $86. Since February 2, 2025 the worker was paid $9,000 in two quarters, which is above $7,888.3028. The worker is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. If North Carolina''s text is read alone, the worker gets 9 × $86 = $774. If work since the earlier year began is required, the worker gets nothing.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/nc/des/unemployment_insurance/nc_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12989
+  state: unreviewed
+  note: 'North Carolina''s formula reads only wages counted by when they were paid, so the choice is in what nc_ui tells users to enter: zero wages and zero quarters since the earlier year for a claimant who was paid in it and has done no paid work since. With those entries the example gives nothing. With the wages as paid it gives $774. A claimant whose earlier year paid nothing is not asked for work. Federal law leaves the amount of work, and whether it must be covered, to state law, and North Carolina names none, so any paid work is enough. That is the model''s choice. Section 96-14.1(a) says that the purpose of the article is to provide benefits "as required by federal law", which leans toward asking for the work. Section 96-19(b) lets the Division suspend a provision that the U.S. Department of Labor says is out of conformity with federal law. No other section of chapter 96, searched on the legislature''s site on December 23, 2026, ties this test to federal law. Kansas has the same question (us-ks:ui-requalifying-work-since-paid-year).'
 - id: us-md:separate-filer-filing-requirement
   program: income-tax
   years:
@@ -36414,3 +36487,30 @@ candidates:
     prs: []
   state: unreviewed
   note: The code follows Montana's list, because the statute doesn't say which federal taxes count. The 2018 and 2019 lists start from Form 1040 lines 11 and 12b, which already take in Schedule 2, but they also list the alternative minimum tax from Schedule 2, so the code reads those lines as the tax before Schedule 2 is added; otherwise that tax would count twice. The 2017 instructions have no list. The code treats 2017 the same way because the statute's words are the same.
+- id: us-vt:renter-credit-2025-proration-and-cap
+  program: renter-credit
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: Does the $2,500 maximum limit the renter credit after the rental months and the income phase-out, or the annual fair market rent amount before them?
+  sources:
+  - kind: statute
+    citation: 2020 Vt. Act 160 § 3, 32 V.S.A. § 6066(b)(1) and (b)(1)(E)
+    url: https://legislature.vermont.gov/Documents/2020/Docs/ACTS/ACT160/ACT160%20As%20Enacted.pdf#page=7
+  - kind: calculator
+    citation: 2025 Vermont Renter Credit Website Calculator, Calculator sheet G13 and G17 and Base Credit Amounts table
+    url: https://tax.vermont.gov/sites/tax/files/documents/2025%20Renter%20Credit%20Website%20Calculator.xlsx
+  readings:
+    statute: The maximum limits the credit, so apply the rental-month fraction and the income phase-out to the fair market rent amount first.
+    other: The Department's workbook starts from its table of annual amounts, already capped at $2,500, and applies the phase-out and the rental-month fraction to that.
+  example: An otherwise eligible unsubsidized Chittenden household with four exemptions and six rental months has a $1,540 prorated amount. Prorating the capped annual $2,500 amount instead gives $1,250. With twelve months, eight people, four exemptions and $82,780 of income, midway through the phase-out, the amounts are $1,540 and $1,250.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/vt/tax/income/credits/renter/vt_renter_credit.py
+    - policyengine_us/parameters/gov/states/vt/tax/income/credits/renter/reported_rental_period/chittenden_fair_market_rent.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11095
+  state: unreviewed
+  note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
