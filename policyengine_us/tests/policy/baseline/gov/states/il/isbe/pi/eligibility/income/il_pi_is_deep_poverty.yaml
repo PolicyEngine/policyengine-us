@@ -73,9 +73,9 @@
       b: {age: 30}
       c: {age: 30}
     households:
-      ha: {members: [a], state_code: IL}
-      hb: {members: [b], state_code: IL}
-      hc: {members: [c], state_code: IL}
+      ha: {members: [a], state_code: {2025: IL, 2026: IL}}
+      hb: {members: [b], state_code: {2025: IL, 2026: IL}}
+      hc: {members: [c], state_code: {2025: IL, 2026: IL}}
     spm_units:
       below:
         members: [a]
