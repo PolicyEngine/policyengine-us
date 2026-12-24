@@ -4,8 +4,9 @@ values:
   2017-10-01: 127
   2018-10-01: 127
   2019-10-01: 136
-  # Inferred from the last two IM 25-12 rows ($3,183 - $3,037).
-  # The model carries it forward because IM 26-13 ends at size 21.
+  # Not published. IM 25-12 ends at size 21, so this is the step between its
+  # last two rows ($3,183 - $3,037). IM 26-13 also ends at size 21, so the
+  # model keeps the same step from January 2026.
   2025-01-01: 146
 
 metadata:

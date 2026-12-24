@@ -1,1 +1,1 @@
-Updated Maryland Temporary Cash Assistance to use the published payment standards for assistance units of 1 to 21 people effective January 1, 2026.
+Correct the source page for the Maryland Temporary Cash Assistance amount for units of more than 21 people, and note that the amount is inferred.

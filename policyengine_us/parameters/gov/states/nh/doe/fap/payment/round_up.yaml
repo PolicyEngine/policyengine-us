@@ -1,0 +1,14 @@
+description: New Hampshire rounds fractional Fuel Assistance Program awards up if this is true. Otherwise it rounds to the nearest dollar with ties up.
+values:
+  2024-10-01: false
+  2025-10-01: true
+
+metadata:
+  unit: bool
+  period: year
+  label: New Hampshire FAP upward rounding of fractional awards
+  reference:
+    - title: 24-25 New Hampshire Fuel Assistance Program income guidelines and benefits, Utility Heat and Heat Included in Rent
+      href: https://liheapch.acf.gov/docs/2025/benefits-matricies/NH_BenefitMatrix_2025.pdf#page=1
+    - title: PY26 New Hampshire Fuel Assistance Program Benefits, Utility Heat Benefits
+      href: https://liheapch.acf.gov/docs/2026/benefits-matricies/NH_BenefitMatrix_2026.pdf#page=1
