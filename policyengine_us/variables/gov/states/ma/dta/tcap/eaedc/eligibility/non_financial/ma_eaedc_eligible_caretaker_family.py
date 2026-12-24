@@ -6,19 +6,24 @@ class ma_eaedc_eligible_caretaker_family(Variable):
     entity = SPMUnit
     label = "Eligible caretaker family for the Massachusetts EAEDC"
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-703-700"
+    # PDF pages 114–115
+    reference = "https://www.mass.gov/doc/chapter-703-nonfinancial-eligibility-0/download#page=114"
     defined_for = StateCode.MA
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.ma.dta.tcap.eaedc.age_threshold
         person = spm_unit.members
-        eligible_dependent = person("ma_eaedc_eligible_dependent", period)
-        eligible_dependent_present = spm_unit.any(eligible_dependent)
-
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        age = person("age_in_month", period)
-        age_eligible_caretaker = age >= p.caretaker
-        eligible_caretaker_present = spm_unit.any(
-            age_eligible_caretaker & head_or_spouse
+        member = person("ma_eaedc_assistance_unit_member", period)
+        p = parameters(period).gov.states.ma.dta.tcap.eaedc.age_threshold
+        ward = person("ma_eaedc_eligible_dependent", period)
+        custody = person("ma_eaedc_caretaker_custody_eligible", period)
+        adult = person("age_in_month", period) >= p.caretaker
+        caretaker = adult & person("is_tax_unit_head_or_spouse", period.this_year)
+        # A missing verification closes the case even if that ward is excluded.
+        return (
+            spm_unit.any(member & ward)
+            & ~spm_unit.any(ward & ~custody)
+            & spm_unit.any(member & caretaker)
+            & ~spm_unit.any(
+                ~ward & person("ma_tafdc_eligible_dependent", period.this_year)
+            )
         )
-        return eligible_dependent_present & eligible_caretaker_present

@@ -15,16 +15,15 @@ class ma_eaedc_countable_earned_income(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        earned_income_after_disregard = person(
-            "ma_eaedc_earned_income_after_disregard_person", period
+        member = person("ma_eaedc_assistance_unit_member", period)
+        earned_income_after_disregard = where(
+            member, person("ma_eaedc_earned_income_after_disregard_person", period), 0
         )
         total_earned_income_after_disregard = spm_unit.sum(
             earned_income_after_disregard
         )
         # dependent care deduction
-        dependent_care_deduction = add(
-            spm_unit, period, ["ma_eaedc_dependent_care_deduction_person"]
-        )
+        dependent_care_deduction = spm_unit("ma_eaedc_dependent_care_deduction", period)
         # Per 106 CMR 704.275(B)(3), the dependent care deduction is not
         # applied to income from a renter, roomer, or boarder. It reduces only
         # each member's other earned income after the work-related expense

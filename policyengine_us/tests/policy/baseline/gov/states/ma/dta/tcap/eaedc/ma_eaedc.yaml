@@ -60,8 +60,8 @@
 - name: Case 3, applicant is a household with 1 dependent child.
   period: 2022
   absolute_error_margin: 1
-  input:
-    people:
+  input: &earnings_caretaker
+    people: &earnings_people
       person1:
         age: 40
         weekly_hours_worked_before_lsr: 40
@@ -70,7 +70,7 @@
         weekly_hours_worked: 40
         ma_tcap_gross_earned_income: 12_000
         ma_tcap_gross_unearned_income: 100
-      person2:
+      person2: &unverified_child
         age: 5
         is_tax_unit_dependent: true
         is_tafdc_related_to_head_or_spouse: false
@@ -100,6 +100,23 @@
     # standard assistance: 522 per month
     # dependent care deduction: 175 per month 
     # 515.9 - 175 < 522 
+
+- name: Earnings caretaker has exact January and May eligibility and May grant
+  period: 2022
+  absolute_error_margin: 0
+  input:
+    <<: *earnings_caretaker
+    people:
+      <<: *earnings_people
+      person2: {<<: *unverified_child, ma_eaedc_caretaker_custody_eligible: true}
+  output:
+    # At the modeled 33%, January nets $770 x 0.67 - $175 + $100 / 12 = $349.23.
+    # May nets $770 - $175 + $100 / 12 = $603.33. The $522 standard lies between them.
+    ma_eaedc_eligible:
+      2022-01: true
+      2022-05: false
+    ma_eaedc:
+      2022-05: 0
 
 - name: Case 4, applicant is caring a disabled person with income higher than $1500 monthly.
   period: 2022
@@ -175,8 +192,8 @@
     ma_eaedc_non_financial_eligible: false
     ma_eaedc_income_eligible: true
     ma_eaedc_assets_limit_eligible: true
-    # Jan-Mar 2025 (pre-FY25): 522*3 = 1566; Apr-Dec 2025 (post-FY25): 574.2*9 = 5167.8
-    ma_eaedc_standard_assistance: 6_733.80
+    # Jan-Mar use the model’s own $522 x 3 = $1,566. Apr-Dec: $573.90 x 9 = $5,165.10.
+    ma_eaedc_standard_assistance: 6_731.10
     ma_eaedc_net_income: 6_087.6
     ma_eaedc: 0
 
@@ -211,20 +228,20 @@
     ma_tcap_gross_earned_income: [800, 0] # 800 per month
     ma_tafdc_countable_earned_income: [150, 0]
     ma_tafdc_applicable_income_grant_amount: 150
-    ma_tafdc_eligible: true
-    ma_tafdc_payment_standard: 688
-    ma_tafdc_eligible_dependent: [False, True]
+    ma_tafdc_eligible: false
+    ma_tafdc_payment_standard: 553
+    ma_tafdc_eligible_dependent: [False, False]
     ma_tafdc_dependent_care_deduction: 0
-    ma_tafdc: 538 # January payment standard of $688 minus $150 in countable income
-    ma_eaedc_eligible: true
+    ma_tafdc: 0 # No related dependent or qualifying pregnancy month
+    ma_eaedc_eligible: false
     ma_eaedc_immigration_status_eligible: true
     ma_eaedc_financial_eligible: true
-    ma_eaedc_non_financial_eligible: true
+    ma_eaedc_non_financial_eligible: false
     ma_eaedc_income_eligible: true
     ma_eaedc_assets_limit_eligible: true
     ma_eaedc_standard_assistance: 522
     ma_eaedc_net_income: 381.9
-    ma_eaedc: 0  # because tafdc is higher than eaedc    
+    ma_eaedc: 0  # No custody report
 
 - name: Rest-home applicant with non-home real-estate equity above the asset limit
   period: 2026-01
@@ -489,3 +506,267 @@
     # May-Dec: ($441.10 - $370) x 8 = $568.80.
     # $459.30 + $193.20 + $568.80 = $1,221.30.
     ma_eaedc: 1_221.3
+
+- name: Unrelated legal guardian with one child receives EAEDC
+  period: 2025-05
+  input: &guardian_family
+    people:
+      guardian: &guardian
+        age: {2025: 40}
+        rent: {2025: 12_000}
+      child: &ward
+        age: {2025: 6}
+        is_tafdc_related_to_head_or_spouse: {2025: false}
+        ma_eaedc_caretaker_custody_eligible: true
+    spm_units:
+      family:
+        members: [guardian, child]
+        ma_eaedc_living_arrangement: A
+    tax_units:
+      family:
+        members: [guardian, child]
+    households:
+      family:
+        members: [guardian, child]
+        state_code: {2025: MA}
+  output:
+    # Arrangement A, row two. $573.90 - $0 income = $573.90.
+    ma_eaedc_standard_assistance: 573.90
+    ma_eaedc: 573.90
+    ma_tafdc_if_claimed: 0
+
+- name: EAEDC income at the published ceiling is eligible with zero grant
+  period: 2025-05
+  absolute_error_margin: 0
+  input:
+    <<: *guardian_family
+    people:
+      guardian: {<<: *guardian, ma_tcap_gross_unearned_income: 573.90}
+      child: *ward
+  output:
+    # $573.90 <= $573.90 and $573.90 - $573.90 = $0.
+    ma_eaedc_income_eligible: true
+    ma_eaedc: 0
+
+- name: EAEDC income one cent over the published ceiling is ineligible
+  period: 2025-05
+  input:
+    <<: *guardian_family
+    people:
+      guardian: {<<: *guardian, ma_tcap_gross_unearned_income: 573.91}
+      child: *ward
+  output:
+    # $573.91 is $0.01 above the $573.90 standard.
+    ma_eaedc_income_eligible: false
+
+- name: Unrelated caretaker lacks custody and good cause when verification is due
+  period: 2025-05
+  absolute_error_margin: 0
+  input:
+    <<: *guardian_family
+    people:
+      guardian: *guardian
+      child: {<<: *ward, ma_eaedc_caretaker_custody_eligible: false}
+  output:
+    # No qualifying caretaker category makes the $573.90 standard payable.
+    ma_eaedc_eligible_caretaker_family: false
+    ma_eaedc: 0
+
+- name: A guardian reports only one of two wards in the assistance unit
+  period: 2025-05
+  input: &two_wards
+    people:
+      guardian: &applying_guardian
+        <<: *guardian
+        ma_eaedc_reported_assistance_unit_membership: INCLUDED
+      child: &included_ward
+        <<: *ward
+        ma_eaedc_reported_assistance_unit_membership: INCLUDED
+      other_ward: &excluded_ward
+        <<: *ward
+        ma_eaedc_caretaker_custody_eligible: true
+        ma_eaedc_reported_assistance_unit_membership: EXCLUDED
+        ma_tcap_gross_unearned_income: 100
+    spm_units:
+      family: {members: [guardian, child, other_ward], ma_eaedc_living_arrangement: A}
+    tax_units:
+      family: {members: [guardian, child, other_ward]}
+    households:
+      family: {members: [guardian, child, other_ward], state_code: {2025: MA}}
+  output:
+    # Both wards meet custody. The excluded ward's $100 stays out.
+    ma_eaedc_eligible_caretaker_family: true
+    ma_eaedc_standard_assistance: 573.90
+    ma_eaedc_net_income: 0
+    ma_eaedc: 573.90
+
+- name: Only the excluded ward meets the caretaker custody requirement
+  period: 2025-05
+  input:
+    <<: *two_wards
+    people:
+      guardian: *applying_guardian
+      child: {<<: *included_ward, ma_eaedc_caretaker_custody_eligible: false}
+      other_ward: {<<: *excluded_ward, ma_eaedc_caretaker_custody_eligible: true}
+  output:
+    # The included child lacks verification, so the $573.90 standard is not payable.
+    ma_eaedc: 0
+    ma_eaedc_eligible_caretaker_family: false
+
+- name: A nonapplying elderly spouse cannot qualify a younger applicant
+  period: 2025-05
+  input:
+    people:
+      applicant:
+        age: {2025: 40}
+        ma_eaedc_reported_assistance_unit_membership: INCLUDED
+      spouse:
+        age: {2025: 67}
+        is_ssi_eligible: false
+        ma_eaedc_reported_assistance_unit_membership: EXCLUDED
+    spm_units:
+      couple: {members: &couple [applicant, spouse], ma_eaedc_living_arrangement: A}
+    tax_units:
+      couple: {members: *couple, filing_status: {2025: JOINT}}
+    households:
+      couple: {members: *couple, state_code: {2025: MA}}
+  output:
+    # The sole applicant is under 65 and has no other qualifying category.
+    ma_eaedc: 0
+    ma_eaedc_eligible_elderly_present: false
+
+- name: A first cousin once removed qualifies under the TAFDC relationship rule
+  period: 2025-05
+  input:
+    <<: *guardian_family
+    people:
+      guardian: *guardian
+      child: {<<: *ward, is_tafdc_related_to_head_or_spouse: {2025: true}}
+  output:
+    # Two related people with rent and no income.
+    ma_tafdc: 753
+    ma_eaedc: 0
+
+- name: One ward lacks custody after the verification period
+  period: 2025-05
+  input:
+    <<: *two_wards
+    people:
+      guardian: *guardian
+      child: *ward
+      other_ward: {<<: *ward, ma_eaedc_caretaker_custody_eligible: false}
+  output:
+    # Both wards must qualify, so none of the three-person grant is payable.
+    ma_eaedc_eligible_caretaker_family: false
+    ma_eaedc: 0
+
+- name: A guardian with two verified wards
+  period: 2025-05
+  input:
+    <<: *two_wards
+    people: {guardian: *guardian, child: *ward, other_ward: *ward}
+  output:
+    # Arrangement A, three members and zero income.
+    ma_eaedc: 706.70
+
+- name: A guardian's adult son earns $2,000 a month
+  period: 2025-05
+  input:
+    <<: *two_wards
+    people:
+      guardian: {<<: *guardian, person_id: {2025: 10}}
+      child: *ward
+      other_ward:
+        age: {2025: 25}
+        parent_1_id: {2025: 10}
+        employment_income_before_lsr: {2025: 24_000}
+    tax_units:
+      guardian_unit: {members: [guardian, child]}
+      adult_son: {members: [other_ward]}
+  output:
+    # Only the guardian and ward count. $573.90 - $0.
+    ma_eaedc_assistance_unit_member: [true, true, false]
+    ma_eaedc_net_income: 0
+    ma_eaedc: 573.90
+
+- name: A parent has a related child and two wards
+  period: 2025-05
+  input:
+    people:
+      parent: *guardian
+      child: {age: {2025: 6}}
+      ward1: *ward
+      ward2: *ward
+    spm_units:
+      family: {members: &four [parent, child, ward1, ward2], ma_eaedc_living_arrangement: A}
+    tax_units:
+      family: {members: *four}
+    households:
+      family: {members: *four, state_code: {2025: MA}}
+  output:
+    # The parent and own child get $753. No separate grant for the wards.
+    ma_eaedc_assistance_unit_member: [false, false, true, true]
+    ma_tafdc: 753
+    ma_eaedc: 0
+
+- name: Only the caregiver counts when caring for a disabled adult
+  period: 2025-05
+  input:
+    <<: *guardian_family
+    people:
+      guardian: *guardian
+      child: {age: {2025: 30}, is_disabled: {2025: true}, is_tax_unit_dependent: {2025: true}}
+  output:
+    # One caregiver in A less zero income.
+    ma_eaedc_eligible_disabled_dependent_present: true
+    ma_eaedc_assistance_unit_member: [true, false]
+    ma_eaedc: 441.10
+
+- name: Only the spouse has a monthly age
+  period: 2026-05
+  input:
+    people:
+      elder: {age: {2026: 70}, is_ssi_eligible: false}
+      spouse: {age: {2026: 55}, monthly_age: 55}
+    spm_units:
+      family: {members: &pair [elder, spouse], ma_eaedc_living_arrangement: A}
+    tax_units:
+      family: {members: *pair, filing_status: {2026: JOINT}}
+    households:
+      family: {members: *pair, state_code: {2026: MA}}
+  output:
+    # One elderly applicant and no deemed income.
+    ma_eaedc: 441.10
+
+- name: A ward's half-sibling shares an absent parent
+  period: 2025-05
+  input:
+    <<: *two_wards
+    people:
+      guardian: *guardian
+      child: {<<: *ward, parent_1_id: {2025: 81}}
+      other_ward:
+        age: {2025: 18}
+        parent_2_id: {2025: 81}
+        is_in_secondary_school: {2025: false}
+        is_tafdc_related_to_head_or_spouse: {2025: false}
+  output:
+    # One caretaker, one child and one sibling with zero income.
+    ma_eaedc_assistance_unit_member: [true, true, true]
+    ma_eaedc: 706.70
+
+- name: The same elderly applicant has no spouse income in March
+  period: 2025-03
+  input:
+    people:
+      elder: {age: {2025: 70}, is_ssi_eligible: false}
+      spouse: {age: {2025: 55}}
+    spm_units:
+      family: {members: *pair, ma_eaedc_living_arrangement: A}
+    tax_units:
+      family: {members: *pair, filing_status: {2025: JOINT}}
+    households:
+      family: {members: *pair, state_code: {2025: MA}}
+  output:
+    # March uses the model's $401 for one person with $0 deemed.
+    ma_eaedc: 401
