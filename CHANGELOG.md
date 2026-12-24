@@ -1,3 +1,21 @@
+## [2.267.0] - 2026-12-24
+
+### Added
+
+- Apply Maine's requalifying pay test for a later unemployment insurance benefit year.
+
+### Fixed
+
+- Use the allowed self-employment tax deduction when calculating federal and California child care earnings, so that they rise when a reform repeals the deduction.
+- Count net Schedule C business profit before the federal self-employment tax deduction for New York’s expense-based child and dependent care credit.
+- Fixed one-dollar rounding errors at a few wage or earnings amounts in the unemployment insurance benefits of Arkansas, DC, Indiana, Michigan, New Mexico, North Dakota, Rhode Island, Vermont and Washington, and a half-week error in Michigan's number of weeks.
+- Start the 0.8 percentage point increase in Multnomah County's Preschool for All income tax in 2028, after the county delayed it from 2027.
+
+### Removed
+
+- Remove the parameter gov.irs.ald.misc.self_emp_tax_adj, which was always zero.
+
+
 ## [2.266.0] - 2026-12-24
 
 ### Added
