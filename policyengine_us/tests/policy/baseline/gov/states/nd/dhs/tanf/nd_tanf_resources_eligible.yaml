@@ -1,6 +1,6 @@
 # North Dakota TANF Resource Eligibility Unit Tests
 #
-# Resource Limits:
+# Resource limits before April 2026 (Cases 1 to 10):
 # - 1 person: $3,000
 # - 2 persons: $6,000
 # - 3+ persons: $6,000 + $25 per additional person beyond 2
@@ -237,3 +237,29 @@
     # Limit: $6,000 + $25 * (10-2) = $6,000 + $200 = $6,200
     # $6,200 <= $6,200 = true
     nd_tanf_resources_eligible: true
+
+# April 2026 limits
+
+- name: Case 11, April 2026 limits for one to four people, at the limit and one dollar over.
+  period: 2026-04
+  input:
+    spm_unit_size: {2026: [1, 1, 2, 2, 3, 3, 4, 4]}
+    spm_unit_cash_assets: {2026: [9_000, 9_001, 15_000, 15_001, 15_500, 15_501, 16_000, 16_001]}
+    state_code: {2026: [ND, ND, ND, ND, ND, ND, ND, ND]}
+  output:
+    # N.D.A.C. 75-02-01.2-22 as amended April 1, 2026: assets may not exceed
+    # $9,000 for one person, $15,000 for two and $500 for each additional person.
+    # https://ndlegis.gov/admcode/arc202604399.pdf#page=236
+    # Three people: $15,000 + $500 = $15,500. Four: $15,000 + 2 * $500 = $16,000.
+    nd_tanf_resources_eligible: [true, false, true, false, true, false, true, false]
+
+- name: Case 12, the earlier limits still apply in March 2026.
+  period: 2026-03
+  input:
+    spm_unit_size: {2026: [1, 1, 2, 2, 4, 4]}
+    spm_unit_cash_assets: {2026: [3_000, 3_001, 6_000, 6_001, 6_050, 6_051]}
+    state_code: {2026: [ND, ND, ND, ND, ND, ND]}
+  output:
+    # $3,000 for one person, $6,000 for two and $25 for each additional person.
+    # Four people: $6,000 + 2 * $25 = $6,050.
+    nd_tanf_resources_eligible: [true, false, true, false, true, false]

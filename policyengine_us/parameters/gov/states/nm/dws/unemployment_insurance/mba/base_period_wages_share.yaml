@@ -1,0 +1,12 @@
+description: New Mexico limits total benefits to this share of base-period wages under the Unemployment Insurance program.
+values:
+  2011-07-01: 0.6
+metadata:
+  unit: /1
+  period: year
+  label: New Mexico UI base-period wages share
+  reference:
+    - title: NMSA 1978 § 51-1-4(E)
+      href: https://nmonesource.com/nmos/nmsa/en/4425/1/document.do#page=10
+    - title: New Mexico DWS Your Unemployment Insurance claimant handbook
+      href: https://www.dws.nm.gov/Portals/0/DM/UI/Unemployment_Insurance_Handbook.pdf#page=6

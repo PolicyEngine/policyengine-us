@@ -6,7 +6,10 @@ class az_property_tax_credit_eligible(Variable):
     entity = TaxUnit
     label = "Eligible for the Arizona Property Tax Credit"
     definition_period = YEAR
-    reference = "https://www.azleg.gov/viewdocument/?docName=https://www.azleg.gov/ars/43/01072.htm"
+    reference = (
+        "https://www.azleg.gov/viewdocument/?docName=https://www.azleg.gov/ars/43/01072.htm",
+        "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PTCi.pdf#page=1",
+    )
     defined_for = StateCode.AZ
 
     def formula(tax_unit, period, parameters):
@@ -18,10 +21,10 @@ class az_property_tax_credit_eligible(Variable):
         age = person("age", period)
         age_eligible_head_or_spouse = (age >= p.age_threshold) & head_or_spouse
 
-        receives_ssi = (person("ssi", period) > 0) | (
-            add(person, period, ["receives_ssi"]) > 0
-        )
-        head_or_spouse_receives_ssi = (receives_ssi > 0) & head_or_spouse
+        # The Form 140PTC instructions ask about SSI payments "during 2025", the
+        # tax year, so one month is enough.
+        receives_ssi = any_month(person, period, ["ssi", "receives_ssi"])
+        head_or_spouse_receives_ssi = receives_ssi & head_or_spouse
 
         age_or_ssi_eligible = tax_unit.any(
             age_eligible_head_or_spouse | head_or_spouse_receives_ssi

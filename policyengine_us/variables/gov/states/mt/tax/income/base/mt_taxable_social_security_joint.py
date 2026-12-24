@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import reform_changed_variable
 
 
 class mt_taxable_social_security_joint(Variable):
@@ -7,16 +8,25 @@ class mt_taxable_social_security_joint(Variable):
     label = "Montana taxable social security benefits for joint filers"
     defined_for = StateCode.MT
     definition_period = YEAR
-    reference = "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2021_Montana_Individual_Income_Tax_Return_Form_2.pdf#page=6"
+    reference = (
+        "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2021_Montana_Individual_Income_Tax_Return_Form_2.pdf#page=6",
+        "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=5",
+    )
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.mt.tax.income.social_security.amount
         p_irs = parameters(period).gov.irs.social_security.taxability.rate
+        person = tax_unit.members
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         # Joint filers run the Taxable Social Security Benefits Schedule once
         # in a single column, combining both spouses' lines 1-9 and applying
-        # the joint base amounts once (Form 2, page 6).
-        # line 1 total net SS amount
-        social_security = add(tax_unit, period, ["social_security"])
+        # the joint base amounts once (Form 2, page 6). Only head and spouse
+        # benefits, tax-exempt interest, and subtractions belong on the
+        # spouses' return (IRS Pub 915, p. 5).
+        # line 1 total net SS amount (floored at 0 after netting repayments; IRS Pub 915 p. 15)
+        social_security = max_(
+            0, tax_unit.sum(person("social_security", period) * head_or_spouse)
+        )
         # line 2 SS multiplied by the base rate
         social_security_benefits_fraction = social_security * p_irs.base.benefit_cap
         # line 3: irs_gross_income - taxable_social_security
@@ -24,8 +34,8 @@ class mt_taxable_social_security_joint(Variable):
         taxable_ss = add(tax_unit, period, ["taxable_social_security"])
         reduced_gross_income = max_(gross_income - taxable_ss, 0)
         # line 5: tax exempt interest income
-        tax_exempt_interest_income = add(
-            tax_unit, period, ["tax_exempt_interest_income"]
+        tax_exempt_interest_income = tax_unit.sum(
+            person("tax_exempt_interest_income", period) * head_or_spouse
         )
         # line 6: Sum of line 2, 3, 4, 5
         income_increased_by_ss_and_interest = (
@@ -39,10 +49,27 @@ class mt_taxable_social_security_joint(Variable):
         ) - add(tax_unit, period, ["student_loan_interest_ald"])
         # line 8: Montana subtractions + ald
         # Subtractions Schedule line 35 includes the partial pension, annuity,
-        # and IRA income exemption (line 34).
-        subtractions = add(tax_unit, period, ["mt_subtractions"]) + tax_unit(
-            "mt_pension_exemption_joint", period
-        )
+        # and IRA income exemption (line 34) and uses the joint 529 tuition
+        # subtraction election (matching mt_agi_joint; former MCA
+        # 15-30-2110(11)(a)).
+        sim = tax_unit.simulation
+        subtractions = tax_unit.sum(person("mt_subtractions", period) * head_or_spouse)
+        subtraction_list = parameters(period).gov.states.mt.tax.income.subtractions
+        if (
+            "mt_tuition_subtraction_person" in subtraction_list.subtractions
+            and not has_input_for_period(sim, "mt_subtractions", period)
+            and not reform_changed_variable(
+                sim.tax_benefit_system, "mt_subtractions", period
+            )
+        ):
+            subtractions = (
+                subtractions
+                + tax_unit("mt_tuition_subtraction", period)
+                - tax_unit.sum(
+                    person("mt_tuition_subtraction_person", period) * head_or_spouse
+                )
+            )
+        subtractions = subtractions + tax_unit("mt_pension_exemption_joint", period)
         increased_subtractions = subtractions + ald_less_student_loan
         # line 9: line 6 - line 8, if line 8 >= line 6, return 0
         income_reduced_by_subtractions = max_(
@@ -78,3 +105,6 @@ class mt_taxable_social_security_joint(Variable):
         adjusted_taxable_amount = social_security * p_irs.additional.excess
         # line 20
         return min_(adjusted_taxable_amount, adjusted_tax_amount)
+
+    def formula_2024(tax_unit, period, parameters):
+        return tax_unit("tax_unit_taxable_social_security", period)

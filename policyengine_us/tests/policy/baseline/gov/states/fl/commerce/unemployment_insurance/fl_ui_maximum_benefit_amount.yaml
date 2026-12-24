@@ -1,0 +1,84 @@
+# § 443.111(5)(b): floor(min(BPW/4, $6,325, weeks x WBA)).
+
+# WBA = min(10,000/26 rounded down, $275) = $275; 12 x $275 = $3,300.
+# min($5,000, $6,325, $3,300) = $3,300.
+- name: Florida 2026 maximum benefit amount is limited by duration
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        fl_ui_high_quarter_wages: 10_000
+        fl_ui_base_period_wages: 20_000
+        fl_ui_quarters_with_wages: 4
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    people:
+      person1:
+        fl_ui_maximum_benefit_amount: 3_300
+
+# WBA = floor($2,600/26) = $100; BPW/4 = $975.75; 12 x $100 = $1,200.
+# floor(min($975.75, $6,325, $1,200)) = $975.
+- name: Florida maximum benefit amount is limited by base period wages and rounded down
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        fl_ui_high_quarter_wages: 2_600
+        fl_ui_base_period_wages: 3_903
+        fl_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    people:
+      person1:
+        fl_ui_maximum_benefit_amount: 975
+
+# With 23 permitted weeks, WBA = $275 and BPW/4 = $10,000.
+# min($10,000, $6,325, 23 x $275) = $6,325, the statutory ceiling.
+- name: Florida maximum benefit amount at highest duration tier
+  period: 2026
+  input:
+    gov.states.fl.commerce.unemployment_insurance.duration.state_unemployment_rate: 0.105
+    people:
+      person1:
+        age: 35
+        fl_ui_high_quarter_wages: 10_000
+        fl_ui_base_period_wages: 40_000
+        fl_ui_quarters_with_wages: 4
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    people:
+      person1:
+        fl_ui_maximum_benefit_amount: 6_325
+
+# FloridaCommerce Reviewing Your Notice of Monetary Determination, file p. 4:
+# https://www.floridajobs.org/docs/default-source/reemployment-assistance-center/unemployment/guides/20240523_guide_en_reviewmondet.pdf#page=4
+# WBA = floor($6,317.03/26) = $242; floor($11,794.83/4) = $2,948;
+# 12 x $242 = $2,904, smaller than the wages share and statutory ceiling.
+- name: FloridaCommerce monetary determination worked example
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        fl_ui_high_quarter_wages: 6_317.03
+        fl_ui_base_period_wages: 11_794.83
+        fl_ui_quarters_with_wages: 3
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    people:
+      person1:
+        fl_ui_maximum_benefit_amount: 2_904
