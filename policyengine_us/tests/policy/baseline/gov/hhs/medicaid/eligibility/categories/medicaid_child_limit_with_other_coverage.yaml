@@ -702,19 +702,56 @@
     is_medicaid_eligible: [false, true]
 
 # A fraction of a cent still rounds up to the next dollar. Projected guidelines
-# aren't whole dollars, so this fixes the guideline for one person at $16,080.50:
-# 156% / 12 = $2,090.465, or $2,091, and 5% / 12 = $67.0020833, or $68. The limit is
-# $2,159 a month. Rounding the disregard to $67.00 first would give $2,158.
-- name: Ohio rounds a fraction of a cent up to the next dollar
-  period: 2026
+# aren't whole dollars, so an amount can sit just above one. These cases fix each
+# year's guideline at its projection when written, so a new projection can't move
+# them. Each limit is tested at the monthly amount and one cent a month above it.
+#   2028, 10 people, insured: 156% is $9,204.115761 and 5% is $295.003710, so $9,205 + $296 = $9,501.
+#   2028, 10 people, uninsured: 206% is $12,154.152864 and 5% is $295.003710, so $12,155 + $296 = $12,451.
+#   2030, 9 people, insured: 156% is $8,821.002184 and 5% is $282.724429, so $8,822 + $283 = $9,105.
+#   2031, 7 people, uninsured: 206% is $9,708.004234 and 5% is $235.631171, so $9,709 + $236 = $9,945.
+- name: Ohio insured and uninsured children in a household of 10 at the 2028 limit with a fraction of a cent
+  period: 2028
   input:
-    gov.hhs.fpg.first_person.CONTIGUOUS_US: 16_080.5
+    gov.hhs.fpg.first_person.CONTIGUOUS_US: 16845.292365418725
+    gov.hhs.fpg.additional_person.CONTIGUOUS_US: 5995.066455863305
     people:
-      at_limit: {age: 10, medicaid_household_size: 1, medicaid_household_income: 25_908, has_esi: true}
-      above_limit: {age: 10, medicaid_household_size: 1, medicaid_household_income: 25_920, has_esi: true}
+      insured_at_limit: {age: 10, medicaid_household_size: 10, medicaid_household_income: 114_012, has_esi: true}
+      insured_above_limit: {age: 10, medicaid_household_size: 10, medicaid_household_income: 114_012.12, has_esi: true}
+      uninsured_at_limit: {age: 10, medicaid_household_size: 10, medicaid_household_income: 149_412}
+      uninsured_above_limit: {age: 10, medicaid_household_size: 10, medicaid_household_income: 149_412.12}
     households:
       household:
-        members: [at_limit, above_limit]
+        members: [insured_at_limit, insured_above_limit, uninsured_at_limit, uninsured_above_limit]
+        state_code: OH
+  output:
+    is_older_child_for_medicaid: [true, false, true, false]
+
+- name: Ohio insured child in a household of 9 at the 2030 limit with a fraction of a cent
+  period: 2030
+  input:
+    gov.hhs.fpg.first_person.CONTIGUOUS_US: 17637.583920134934
+    gov.hhs.fpg.additional_person.CONTIGUOUS_US: 6277.034878845014
+    people:
+      insured_at_limit: {age: 10, medicaid_household_size: 9, medicaid_household_income: 109_260, has_esi: true}
+      insured_above_limit: {age: 10, medicaid_household_size: 9, medicaid_household_income: 109_260.12, has_esi: true}
+    households:
+      household:
+        members: [insured_at_limit, insured_above_limit]
+        state_code: OH
+  output:
+    is_older_child_for_medicaid: [true, false]
+
+- name: Ohio uninsured child in a household of 7 at the 2031 limit with a fraction of a cent
+  period: 2031
+  input:
+    gov.hhs.fpg.first_person.CONTIGUOUS_US: 18036.803285053564
+    gov.hhs.fpg.additional_person.CONTIGUOUS_US: 6419.112948565429
+    people:
+      uninsured_at_limit: {age: 10, medicaid_household_size: 7, medicaid_household_income: 119_340}
+      uninsured_above_limit: {age: 10, medicaid_household_size: 7, medicaid_household_income: 119_340.12}
+    households:
+      household:
+        members: [uninsured_at_limit, uninsured_above_limit]
         state_code: OH
   output:
     is_older_child_for_medicaid: [true, false]

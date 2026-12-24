@@ -20,6 +20,18 @@ class medicaid_income_level(Variable):
         return income / fpg(size, state_group, period, parameters)
 
 
+def _round_up_to_dollar(amount):
+    """Round an amount up to a whole dollar, keeping any fraction of a cent.
+
+    An amount within a hundredth of a cent of a whole dollar is that dollar, so
+    floating-point noise cannot add or drop one.
+    """
+    amount = np.asarray(amount, dtype=np.float64)
+    nearest = np.rint(amount)
+    is_whole = np.isclose(amount, nearest, rtol=0, atol=0.0001)
+    return where(is_whole, nearest, np.ceil(amount))
+
+
 def medicaid_income_eligible(
     person, period, parameters, income_limit, *, florida_category=None, chip=False
 ):
@@ -133,12 +145,9 @@ def medicaid_income_eligible(
         annual_fpg * p.eligibility.categories.parent.fpl_disregard / MONTHS_IN_YEAR,
         0,
     )
-    # Two amounts rounded up separately must keep any fraction of a cent, which
-    # still rounds up to the next dollar. Rounding to a millionth of a dollar
-    # only removes floating-point noise around an exact whole dollar.
-    separately_rounded_limit = np.ceil(
-        np.round(monthly_limit - separate_disregard, 6)
-    ) + np.ceil(np.round(separate_disregard, 6))
+    separately_rounded_limit = _round_up_to_dollar(
+        monthly_limit - separate_disregard
+    ) + _round_up_to_dollar(separate_disregard)
     # Stabilize the single amount at cent precision before ceiling it, so
     # floating-point noise cannot turn an exact whole dollar into an extra dollar.
     monthly_limit = where(
