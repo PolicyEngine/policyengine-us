@@ -1,3 +1,16 @@
+## [2.262.0] - 2026-12-24
+
+### Added
+
+- Added an `is_licensed_foster_parent` input.
+
+### Fixed
+
+- Excluded the income of people entered as licensed foster parents from Idaho Child Care Program countable income when only foster children need care.
+- Compute Kansas's weekly unemployment benefit amount from whole cents, so that a result just below a whole dollar is no longer rounded up.
+- Update cash assistance amounts for 2026: Maryland Temporary Cash Assistance payment standards from January 1, 2026, North Dakota TANF asset limits from April 1, 2026, Wyoming POWER payment standards from July 1, 2026, and Delaware TANF payment standards and Texas TANF maximum grants from October 1, 2026.
+
+
 ## [2.261.0] - 2026-12-24
 
 ### Added
