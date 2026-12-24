@@ -1255,6 +1255,7 @@ programs:
         full_name: Oklahoma Child Care Subsidy Program
         variable: ok_ccs
         parameter_prefix: gov.states.ok.dhs.ccs
+        notes: From February 2027, calculates the income limits from the state's 55% (entry) and 70% (renewal) shares of state median income, because the state has not printed dollar limits. Treats a family as new unless ok_ccs_enrolled is true or ok_ccs_certified_assets shows an earlier approval.
       - state: SD
         status: partial
         name: South Dakota CCA

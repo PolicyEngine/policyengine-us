@@ -428,3 +428,58 @@
     ok_ccs_eligible_child: [false, false]
     ok_ccs_eligible: {2026-01: false, 2026-02: false}
     ok_ccs: 0
+
+- name: Case 15, a family that first applies in February 2027 is over the new limit.
+  period: 2027-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &parent_2027
+        age: {2027: 30}
+        weekly_hours_worked_before_lsr: {2027: 40}
+        employment_income: {2027: 55_200}  # $4,600/month.
+      child: &child_2027
+        age: {2027: 3}
+        ok_ccs_star_level: {2027-01: STAR_3, 2027-02: STAR_3}
+        childcare_hours_per_day: {2027: 8}
+        childcare_attending_days_per_month: {2027: 12}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+    households:
+      family: {members: [parent, child], state_code: {2027: OK}}
+  output:
+    # The October 2026 limit for two is $4,649. From February, 55% of the
+    # median is $96,528 * 0.68 * 0.55 / 12 = $3,008.46.
+    ok_ccs_income_eligible: {2027-01: true, 2027-02: false}
+    # January: 12 * $31.50 = $378, less the $223 copayment.
+    ok_ccs: {2027-01: 155, 2027-02: 0}
+
+- name: Case 16, a renewing family between the two new limits stays eligible.
+  period: 2027-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {<<: *parent_2027, employment_income: {2027: 45_600}}  # $3,800/month.
+      child: *child_2027
+      new_parent: {<<: *parent_2027, employment_income: {2027: 45_600}}
+      new_child: *child_2027
+    spm_units:
+      renewing:
+        members: [parent, child]
+        ok_ccs_enrolled: {2027-02: true}
+        ok_ccs_certified_assets: {2027-02: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+      new:
+        members: [new_parent, new_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+    households:
+      renewing: {members: [parent, child], state_code: {2027: OK}}
+      new: {members: [new_parent, new_child], state_code: {2027: OK}}
+  output:
+    # $3,008 to enter < $3,800 <= $3,829 to renew.
+    ok_ccs_eligible: [true, false]
+    # The top copayment band for two starts at $3,093 and charges $223.
+    # 12 * $31.50 - $223 = $155.
+    ok_ccs: [155, 0]
