@@ -519,3 +519,43 @@
   output:
     # $80,000 + $48,123.10 = $122,022 * 0.84 * 1.25 = $128,123.10.
     me_ccap_income_eligible: true
+
+- name: Maine CCAP switches from the federal income limit to the expanded limit in July
+  period: 2024-06
+  input:
+    people:
+      parent: {age: {2024: 28}, employment_income: {2024: 85_000}}
+      child: {age: {2024: 4}}
+    spm_units:
+      family: {members: &pair [parent, child]}
+    tax_units:
+      family: {members: *pair}
+    households:
+      family: {members: *pair, state_code: {2024: ME}}
+  output:
+    # Maine rulemaking report pp. 125-126 and FY 2024 HHS SMI.
+    # $104,719 * 0.68 * (0.85 or 1.25) = $60,527.582 or $89,011.15.
+    me_ccap_income_eligible: {2024-06: false, 2024-07: true}
+
+- name: Monthly income one cent below, at and above the June and July limits
+  period: 2024-06
+  input:
+    state_code: {2024: ME}
+    # Use the same monthly SMI on both sides of the expansion.
+    me_ccap_smi: {2024-04: 6000, 2024-05: 6000, 2024-06: 6000, 2024-07: 6000, 2024-08: 6000, 2024-09: 6000}
+    # $6,000 * 0.85 = $5,100 through June, then $6,000 * 1.25 = $7,500.
+    me_ccap_countable_income:
+      2024-04: 5099.99
+      2024-05: 5100
+      2024-06: 5100.01
+      2024-07: 7500
+      2024-08: 7499.99
+      2024-09: 7500.01
+  output:
+    me_ccap_income_eligible:
+      2024-04: true
+      2024-05: true
+      2024-06: false
+      2024-07: true
+      2024-08: true
+      2024-09: false
