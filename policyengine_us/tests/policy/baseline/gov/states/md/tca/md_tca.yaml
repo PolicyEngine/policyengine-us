@@ -9,7 +9,7 @@
         members: [person1]
         md_tca_eligible: true
         md_tca_maximum_benefit: 727
-        md_tca_countable_income: 200
+        md_tca_payment_countable_income: 200
     households:
       household:
         state_code: MD
@@ -28,7 +28,7 @@
         members: [person1]
         md_tca_eligible: true
         md_tca_maximum_benefit: 575
-        md_tca_countable_income: 0
+        md_tca_payment_countable_income: 0
     households:
       household:
         state_code: MD
@@ -47,7 +47,7 @@
         members: [person1]
         md_tca_eligible: true
         md_tca_maximum_benefit: 575
-        md_tca_countable_income: 600
+        md_tca_payment_countable_income: 600
     households:
       household:
         state_code: MD
@@ -66,7 +66,7 @@
         members: [person1]
         md_tca_eligible: false
         md_tca_maximum_benefit: 575
-        md_tca_countable_income: 0
+        md_tca_payment_countable_income: 0
     households:
       household:
         state_code: MD
@@ -84,7 +84,7 @@
         members: [person1]
         md_tca_eligible: true
         md_tca_maximum_benefit: 448
-        md_tca_countable_income: 443.2
+        md_tca_payment_countable_income: 443.2
     households:
       household:
         state_code: MD
@@ -105,7 +105,7 @@
         members: [person1]
         md_tca_eligible: true
         md_tca_maximum_benefit: 448
-        md_tca_countable_income: 438
+        md_tca_payment_countable_income: 438
     households:
       household:
         state_code: MD
@@ -124,7 +124,7 @@
         members: [person1]
         md_tca_eligible: true
         md_tca_maximum_benefit: 448
-        md_tca_countable_income: 438.5
+        md_tca_payment_countable_income: 438.5
     households:
       household:
         state_code: MD
@@ -146,7 +146,7 @@
         members: [person1]
         md_tca_eligible: true
         md_tca_maximum_benefit: 727
-        md_tca_countable_income: 200.75
+        md_tca_payment_countable_income: 200.75
     households:
       household:
         state_code: MD
@@ -168,7 +168,7 @@
         md_tca_child_support_noncooperation: false
         md_tca_eligible: true
         md_tca_maximum_benefit: 727
-        md_tca_countable_income: 200
+        md_tca_payment_countable_income: 200
     households:
       household:
         state_code: MD
@@ -189,7 +189,7 @@
         md_tca_child_support_noncooperation: true
         md_tca_eligible: true
         md_tca_maximum_benefit: 727
-        md_tca_countable_income: 200
+        md_tca_payment_countable_income: 200
     households:
       household:
         state_code: MD
@@ -211,7 +211,7 @@
         md_tca_child_support_noncooperation: true
         md_tca_eligible: true
         md_tca_maximum_benefit: 575
-        md_tca_countable_income: 563
+        md_tca_payment_countable_income: 563
     households:
       household:
         state_code: MD
@@ -221,3 +221,27 @@
     # Grant = $575 - $563 = $12, at least the $10 minimum
     # Benefit = $12 * (1 - 0.25) = $9
     md_tca: 9
+
+- name: Case 12, use the payment disregard after an applicant passes the initial test.
+  period: 2025-12
+  input:
+    people:
+      person1:
+        age: {2025: 35}
+        tanf_gross_earned_income: 300
+      person2:
+        age: {2025: 16}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        is_tanf_enrolled: false
+    households:
+      household:
+        state_code: {2025: MD}
+  output:
+    # $300 * 12 / 52 gives $69 whole dollars a week, or $276.
+    # TCA Manual 902.5–902.6: $276 * 80% = $220.8, below the $596 standard.
+    # After approval, $276 * 60% = $165.60. The grant is $596 - $165.
+    md_tca_countable_earned_income: 220.8
+    md_tca_income_eligible: true
+    md_tca: 431
