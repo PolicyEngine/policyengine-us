@@ -16,7 +16,9 @@ class ky_ccap_child_care_worker_income_exclusion(Variable):
         "This also establishes compliance with the activity requirement. "
         "A monthly report applies only to that month. An omitted month "
         "defaults to false. An annual report sets every month, so use monthly "
-        "reports for partial years. For October 2022, report true only for "
+        "reports for partial years. An annual report can be lost if anyone in "
+        "the simulation has a monthly report, so then report every unit "
+        "monthly. For October 2022, report true only for "
         "determinations on or after October 24."
     )
     reference = (

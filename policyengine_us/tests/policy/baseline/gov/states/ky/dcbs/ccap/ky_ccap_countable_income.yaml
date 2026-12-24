@@ -581,30 +581,39 @@
     ky_ccap_activity_eligible: {2023-07: true}
     ky_ccap_eligible: {2023-07: true}
 
-- name: Case 20, a child in their own tax unit has no spouse to count.
+- name: Case 20, a child who shares the parent's marital unit is not a spouse.
   period: 2023
   input:
     people:
       person1:
         age: 32
-        employment_income: 48_000
+        employment_income: 36_000
         weekly_hours_worked_before_lsr: 30
       person2:
         age: 4
         immigration_status: CITIZEN
+      person3:
+        age: 2
+        immigration_status: CITIZEN
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
     tax_units:
-      tax_unit1:
-        members: [person1]
-      tax_unit2:
-        members: [person2]
+      tax_unit:
+        members: [person1, person2, person3]
     spm_units:
       spm_unit:
-        members: [person1, person2]
+        members: [person1, person2, person3]
     households:
       household:
-        members: [person1, person2]
+        members: [person1, person2, person3]
         state_code: KY
   output:
-    # Omitting marital units puts both people in one unit, which is not a
-    # marriage. The adult is outside the child's tax unit and has no role.
-    ky_ccap_countable_income: {2023-07: 0}
+    # $36,000 / 12 = $3,000. A single parent needs 20 hours and works 30.
+    # Counting the child as a spouse would require 40 hours, 5 of them the child's.
+    ky_ccap_countable_income: {2023-07: 3_000}
+    ky_ccap_income_eligible: {2023-07: true}
+    ky_ccap_activity_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: true}
