@@ -18,13 +18,14 @@ class va_tanf_lives_with_parent_or_relative(Variable):
         "Whether the child lives with a parent or relative. Supply the "
         "relationship when known. Otherwise, a parent whom parent_1_id or "
         "parent_2_id names in the household counts, and another adult in the "
-        "SPM unit is a proxy for a parent or relative. The child's own child "
-        "is neither."
+        "SPM unit is a proxy for a parent or relative. The statute's list of "
+        "relatives has neither the student's spouse nor the student's child."
     )
 
     def formula(person, period, parameters):
         first, second = co_resident_parent_indices(person, period)
         lives_with_named_parent = (first >= 0) | (second >= 0)
         adult = person("is_adult", period.this_year)
-        other_adults = person.spm_unit.sum(adult) - adult
+        spouses = person.marital_unit.sum(adult)
+        other_adults = person.spm_unit.sum(adult) - spouses
         return lives_with_named_parent | (other_adults > 0)

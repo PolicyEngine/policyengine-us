@@ -460,7 +460,8 @@
     households:
       home: {members: [parent, student], state_code: {2019: VA}}
   output:
-    # The act that covers full-time students at 18 takes effect on July 1, 2019.
+    # 22VAC40-295-50(D) covers students under 18. The act that makes full-time
+    # students eligible at 18 takes effect on July 1, 2019.
     # $12,000 / 12 = $1,000 counts.
     va_tanf_gross_income: 1_000
 
@@ -561,6 +562,62 @@
     va_tanf_gross_income: [1_000, 0]
     va_tanf_countable_earned_income: [632.80, 0]
     va_tanf: [0, 0]
+
+- name: A student's spouse is not a parent or relative who qualifies the student
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 12_000
+      spouse: {age: 20, is_household_head: true}
+      child: {age: 1}
+    marital_units:
+      couple: {members: [student, spouse]}
+      child_unit: {members: [child]}
+    tax_units:
+      family: {members: [student, spouse, child]}
+    spm_units:
+      family: {members: [student, spouse, child]}
+    households:
+      home:
+        members: [student, spouse, child]
+        state_code: {2026: VA}
+        county_str: {2026: ARLINGTON_COUNTY_VA}
+  output:
+    # Va. Code 63.2-602(A)(3) lists the relatives, and a spouse is not one.
+    # $12,000 / 12 = $1,000 gross. ($1,000 - $209) * 0.8 = $632.80,
+    # above the $587 grant standard for three people.
+    va_tanf_lives_with_parent_or_relative: [false, false, true]
+    va_tanf_gross_income: 1_000
+    va_tanf_countable_earned_income: 632.80
+    va_tanf: 0
+
+- name: A married student who lives with a parent still qualifies
+  period: 2026-01
+  input:
+    people:
+      student:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 12_000
+      spouse: {age: 20}
+      parent: {age: 45, is_household_head: true}
+    marital_units:
+      couple: {members: [student, spouse]}
+      parent_unit: {members: [parent]}
+    spm_units:
+      family: {members: [student, spouse, parent]}
+    households:
+      home: {members: [student, spouse, parent], state_code: {2026: VA}}
+  output:
+    # The parent is an adult in the SPM unit who is not the student's spouse.
+    va_tanf_gross_income: 0
+    va_tanf_countable_earned_income: 0
 
 - name: A named parent in the household qualifies a student in another SPM unit
   period: 2026-01

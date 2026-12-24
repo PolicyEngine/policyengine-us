@@ -22800,6 +22800,40 @@ candidates:
   state: open
   note: Neither the regulation nor the act says how the two amounts combine. PolicyEngine gives the larger, never the
     sum. PolicyEngine has recorded no ruling.
+- id: us-va:tanf-student-earnings-at-18
+  program: tanf
+  years:
+    from: 2019
+    type: calendar
+    note: From July 2019, when full-time secondary students became eligible until 19.
+  question: Does Virginia TANF disregard the earnings of a full-time secondary student who is 18?
+  sources:
+  - kind: statute
+    citation: Va. Code § 63.2-602(A)(1), as amended by 2019 Virginia Acts of Assembly, Chapter 376
+    url: https://legacylis.virginia.gov/cgi-bin/legp604.exe?191+ful+CHAP0376
+  - kind: regulation
+    citation: 22VAC40-295-50(D)
+    url: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/
+  - kind: manual
+    citation: Virginia TANF Manual, Chapter 300, Sections 305.1 and 305.3, PDF pages 32-33 and 51
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=32
+  readings:
+    statute: The statute makes a full-time secondary student who is 18 an eligible child and says nothing about
+      the student's earnings. The regulation, from 2004, disregards a student's earnings only under 18.
+    other: The manual disregards the earnings of an eligible child who is a student, and from age 18 until 19 it
+      requires full-time attendance.
+  example: In January 2026, a parent in Arlington whose 18-year-old attends secondary school full-time and earns
+    $1,000 a month gets $489 under the manual and $0 under the regulation.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/va/dss/tanf/income/student_earnings_age_limit.yaml
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_earned_income_before_deductions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11493
+  state: open
+  note: The regulation predates the 2019 act. PolicyEngine follows the manual, which carries out the act, and has
+    recorded no ruling.
 - id: us-va:tanf-up-standards-below-tanf
   program: tanf
   years:
