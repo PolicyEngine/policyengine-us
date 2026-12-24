@@ -128,3 +128,31 @@
     # Neither unit has income or assets, so only the size differs.
     me_tanf_income_eligible: {2026-10: [true, true]}
     me_tanf_eligible: {2026-10: [false, true]}
+
+- name: Case 9, a part-time student aged 18 is not a dependent child.
+  period: 2026
+  input:
+    people:
+      caretaker_1: {age: 40, ssi: {2026-10: 700}}
+      part_time_student_1: {age: 18, is_in_secondary_school: true, is_full_time_student: false}
+      caretaker_2: {age: 40, ssi: {2026-10: 700}}
+      full_time_student_2: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+      caretaker_3: {age: 40, ssi: {2026-10: 700}}
+      pregnant_part_time_student_3: {age: 18, is_in_secondary_school: true, is_full_time_student: false, is_pregnant: true}
+    spm_units:
+      part_time:
+        members: [caretaker_1, part_time_student_1]
+      full_time:
+        members: [caretaker_2, full_time_student_2]
+      pregnant:
+        members: [caretaker_3, pregnant_part_time_student_3]
+    households:
+      household:
+        members: [caretaker_1, part_time_student_1, caretaker_2, full_time_student_2, caretaker_3, pregnant_part_time_student_3]
+        state_code: ME
+  output:
+    # 10-144 C.M.R. Chapter 331, Chapter II, Section A(2)(b)
+    is_demographic_tanf_eligible: {2026-10: [1, 1, 1]}
+    me_tanf_eligible: {2026-10: [false, true, true]}
+    # Rule 127A, PDF page 4, size 1: child only, then adult included
+    me_tanf: {2026-10: [0, 267, 448]}

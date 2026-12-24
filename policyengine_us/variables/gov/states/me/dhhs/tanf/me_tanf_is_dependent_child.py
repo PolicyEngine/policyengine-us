@@ -1,6 +1,52 @@
 from policyengine_us.model_api import *
 
 
+def _gave_input(record, name, year, default_period):
+    """Whether one person's record gives the input for the year."""
+    value = record.get(name) if isinstance(record, dict) else None
+    if not isinstance(value, dict):
+        value = {default_period: value}
+    return any(
+        entry is not None and to_period(str(key)).start.year == year.start.year
+        for key, entry in value.items()
+        if key is not None
+    )
+
+
+def _entered(person, name, year):
+    """Which people's own records give a yearly input.
+
+    Once one person gives it, Core stores false for everyone who doesn't, so
+    only the household's original records tell the two apart. Without them, as
+    in a dataset, this counts nobody.
+    """
+    simulation = person.simulation
+    nobody = person.filled_array(False)
+    if not has_input_for_period(simulation, name, year):
+        return nobody
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    records = situation.get("people")
+    if not records or person.count % len(records):
+        return nobody
+    default_period = (
+        getattr(simulation, "_ltss_builder_default_period", None)
+        or simulation.default_input_period
+    )
+    entered = np.array(
+        [_gave_input(record, name, year, default_period) for record in records.values()]
+    )
+    # An axis enters the input for one person in each copy of the household.
+    for axis_group in situation.get("axes") or ():
+        for axis in axis_group:
+            if axis.get("name") == name:
+                entered[axis.get("index") or 0] = True
+    return np.tile(entered, person.count // len(records))
+
+
 class me_tanf_is_dependent_child(Variable):
     value_type = bool
     entity = Person
@@ -15,11 +61,14 @@ class me_tanf_is_dependent_child(Variable):
         limit = p.states.me.dhhs.tanf.dependent_child_age_limit
         year = period.this_year
         age = person("age", year)
-        # is_full_time_student is false by default from age 18. The federal
-        # age test in is_person_demographic_tanf_eligible counts anyone under
-        # 19 in secondary school as a child without it, so this does too.
-        full_time = person("is_full_time_student", year) | (
+        # A student must attend full time from age 18. When a person's record
+        # doesn't say, is_full_time_student is false from that age. The
+        # federal age test in is_person_demographic_tanf_eligible counts
+        # anyone under 19 in secondary school as a child without it, so this
+        # does too, unless the record says the person isn't full time.
+        assumed_full_time = (
             age < p.hhs.tanf.cash.eligibility.age_limit.student
-        )
+        ) & ~_entered(person, "is_full_time_student", year)
+        full_time = person("is_full_time_student", year) | assumed_full_time
         student = person("is_in_secondary_school", year) & full_time
         return age < where(student, limit.student, limit.non_student)
