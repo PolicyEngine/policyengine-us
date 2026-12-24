@@ -1,3 +1,10 @@
+## [2.265.1] - 2026-12-24
+
+### Fixed
+
+- Start Maryland's fiscal 2026 SNAP standard and limited utility allowances in October 2025, and add its fiscal 2027 standard, limited and telephone amounts.
+
+
 ## [2.265.0] - 2026-12-24
 
 ### Added
