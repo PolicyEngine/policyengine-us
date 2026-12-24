@@ -3818,7 +3818,7 @@ candidates:
     - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui_weekly_benefit_amount.py
     - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/13000
   state: unreviewed
   note: The statute's words name the wages that are lost, and the statute-first rule would prefer them to the booklets, which say that their statements "do not have the effect of law or regulation". The entry stays unreviewed because the 2009 decision speaks both ways and its reasoning went further. It says that wages "cannot be included in the calculation" unless services were performed, and also that the claimant "did not satisfy the statutory requirements to qualify for a second benefit year". That claimant had been paid in the first year, had done no work since, and had $81,844.40 of severance from the job lost before it. The opinion describes the hearing judge's ruling as about "the severance pay respondent received during his first benefit year", and also says that he did not "receive wages after his first benefit year began". Pay received after that year began is not among the wages that the sentence takes away. So if the severance was wages, the court's reasoning went further than the sentence's own words. The 1999 decision was about whether the agency was bound by not telling the claimant of the rule. She conceded that she had not met it. Neither decision says what happens to a claimant with some covered pay below ten times. The federal table lists 10 for D.C. under "WAGES NEEDED TO ESTABLISH NEW BENEFIT YEAR". Its column for insured work is blank for D.C., though the statute has asked for covered work since September 24, 1993 (D.C. Law 10-15 § 104(b)(2)). Case 33 of dc_ui_meets_requalifying_test.yaml is the example. With $240 more in July to September 2025 the claimant meets the test, keeps every wage and gets 9 × $346 = $3,114. Both decisions were read on FindLaw.
 - id: us-dc:ui-requalifying-work-since-paid-year
@@ -3856,7 +3856,7 @@ candidates:
     - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui_monetarily_eligible.py
     - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/13000
   state: unreviewed
   note: 'The code asks for the work, and pays nothing in the example. A cent of covered pay is enough, for work from the Sunday that began the earlier year, received by the day of the new filing. The cent is the model''s own bar. The 2009 decision speaks of ten times the weekly benefit amount, so it supports refusing a claimant with no work since and gives no support for paying one with some pay below ten times. The code reads covered pay only, because that is the work D.C.''s sentence names; federal law leaves the kind and amount of work to the state. Work means services performed. 7 DCMR 321.8 has employers report vacation and sick-leave pay as wages, which bears on the base period and the ten times, not on whether the claimant worked. The Department''s letter says: "Disability benefit payments, vacation pay, separation pay or back pay may not be used to satisfy the ''work'' requirement because, although such pay may be considered remuneration, it is not payable for services performed". One input feeds the ten times and this condition, so the notes on dc_ui tell a paid claimant who has performed no services for pay since the earlier year began to enter zero, even if vacation pay, severance, back pay or a late commission came in. That claimant gets nothing, which is the model''s choice. No D.C. source that we opened says whether leave pay shows work. For a claimant who has done some work since, the notes count vacation and sick-leave pay toward the ten times. A claimant whose earlier year paid nothing is not asked. The court''s reasoning does not depend on payment, so extending the condition to that claimant would be defensible; it is not settled. The Department''s letter gives an expiration date of March 31, 1994, and its page on this rule still cites it. Case 7 of dc_ui_meets_requalifying_test.yaml has this worker: an earlier year that paid nothing gives $2,070, a paid one gives nothing, and a cent of covered pay since gives $2,070. The decision was read on FindLaw.'
 - id: us-dc:ui-requalifying-wages-start
@@ -3888,7 +3888,7 @@ candidates:
     - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui.py
     - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui_meets_requalifying_test.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/13000
   state: ruled
   note: The statute-first rule settles this. The wages are an input, and the notes on dc_ui tell users to count from the Sunday. Case 32 of dc_ui_meets_requalifying_test.yaml is the example. The two booklets stop counting at the day of the second filing. The statute gives no last day; stopping there too is the model's choice.
 - id: us-de:eitc-refundable-option-start-year
