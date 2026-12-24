@@ -33,6 +33,12 @@
 # 2019. In all of these, pay shown in Q4 and Q1 came before the earlier year began.
 # Cases 28 to 32 use 2027 and check only how entered values carry over.
 #
+# Case 64 is for a claim filed on Sunday, January 1, 2023, after an earlier year that
+# began on Sunday, January 2, 2022. Its base period is the fourth quarter of 2021 and
+# the first three quarters of 2022, and "then" starts on October 1, 2022. Its pay in Q1
+# and Q2 came after January 2, 2022, for work done after it. That claim has a 53-week
+# benefit year.
+#
 # Cases 47 to 61 check the whole payment of a claimant with an earlier year: the
 # 26-times test, the other base-period checks, weekly earnings, the weeks paid and the
 # smallest amounts. Each group of claimants comes three times: with an earlier year that
@@ -4206,3 +4212,136 @@
     hi_ui_weekly_payable: [0, 648, 0, 648]
     hi_ui_maximum_benefit_amount: [16_848, 16_848, 16_848, 16_848]
     hi_ui: [0, 3_888, 0, 3_888]
+
+- name: Case 64, a 53-week benefit year, with the earlier year marked each way.
+  period: 2023
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 13_000
+        hi_ui_quarters_with_wages: 2
+        hi_ui_gross_weekly_earnings: 400
+        weeks_unemployed: 53
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+      person2:
+        hi_ui_high_quarter_wages: 17_000
+        hi_ui_base_period_wages: 20_815
+        hi_ui_quarters_with_wages: 3
+        hi_ui_gross_weekly_earnings: 600.5
+        weeks_unemployed: 53
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_815
+        unemployment_insurance_wages_since_prior_benefit_year: 4_115
+      person3:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 13_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 53
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+      person4:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 13_000
+        hi_ui_quarters_with_wages: 2
+        hi_ui_gross_weekly_earnings: 400
+        weeks_unemployed: 53
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+      person5:
+        hi_ui_high_quarter_wages: 17_000
+        hi_ui_base_period_wages: 20_815
+        hi_ui_quarters_with_wages: 3
+        hi_ui_gross_weekly_earnings: 600.5
+        weeks_unemployed: 53
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_815
+        unemployment_insurance_wages_since_prior_benefit_year: 4_115
+      person6:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 13_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 53
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+      person7:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 13_000
+        hi_ui_quarters_with_wages: 2
+        hi_ui_gross_weekly_earnings: 400
+        weeks_unemployed: 53
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+      person8:
+        hi_ui_high_quarter_wages: 17_000
+        hi_ui_base_period_wages: 20_815
+        hi_ui_quarters_with_wages: 3
+        hi_ui_gross_weekly_earnings: 600.5
+        weeks_unemployed: 53
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 300
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_815
+        unemployment_insurance_wages_since_prior_benefit_year: 4_115
+      person9:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 13_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 53
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+        state_code: HI
+  output:
+    # A benefit year has 53 weeks if a claim filed 52 weeks after it began would overlap
+    # a quarter of its base period (HRS § 383-1). This one began on January 1, 2023, on
+    # the base period October 2021 to September 2022. A claim filed on December 31, 2023
+    # would use July 2022 to June 2023, which overlaps July to September 2022. So it
+    # runs through January 6, 2024. All 53 weeks are claimed and are entered in 2023, as
+    # one benefit year. One is the unpaid waiting week, so 52 are paid.
+    # Person 1: quarters (10,500, 2,500, 0, 0), then nothing. 10,500 / 21 = 500. 2,500
+    # is exactly 5 x 500, and 13,000 is exactly 26 x 500. With 400 a week of earnings,
+    # 500 - (400 - 150) = 250. 52 x 250 = 13,000 is exactly the maximum. 51 payments
+    # would be 12,750.
+    # Person 2: quarters (17,000, 3,000, 815, 0), then nothing. 17,000 / 21 is above the
+    # 2023 maximum of 763. 3,000 + 815 = 3,815 is exactly 5 x 763, and 20,815 is above
+    # 26 x 763 = 19,838. With 600.50 a week of earnings, 763 - (600.50 - 150) = 312.50,
+    # raised to 313. 52 x 313 = 16,276 is below 19,838, so the number of weeks alone
+    # sets the total. The other inputs are filled in: 300 more of pay from work that is
+    # not covered, and an earlier weekly amount of 300.
+    # Person 3: the wages of person 1, with no earnings. 52 x 500 = 26,000 is held to
+    # 13,000. The longer year does not raise the maximum.
+    # Persons 1 to 3 have an earlier year that paid nothing. Persons 4 to 6 repeat them
+    # with both history inputs true, and persons 7 to 9 with the earlier year marked
+    # only as paid.
+    hi_ui_meets_requalifying_test: [true, true, true, true, true, true, true, true, true]
+    hi_ui_monetarily_eligible: [true, true, true, true, true, true, true, true, true]
+    hi_ui_weekly_benefit_amount: [500, 763, 500, 500, 763, 500, 500, 763, 500]
+    hi_ui_weekly_payable: [250, 313, 500, 250, 313, 500, 250, 313, 500]
+    hi_ui_maximum_benefit_amount:
+      - 13_000
+      - 19_838
+      - 13_000
+      - 13_000
+      - 19_838
+      - 13_000
+      - 13_000
+      - 19_838
+      - 13_000
+    hi_ui: [13_000, 16_276, 13_000, 13_000, 16_276, 13_000, 13_000, 16_276, 13_000]
