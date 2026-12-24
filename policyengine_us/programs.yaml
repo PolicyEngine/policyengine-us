@@ -3549,7 +3549,7 @@ programs:
     variable: md_local_income_tax_before_refundable_credits
     parameter_prefix: gov.local.md
     verified_start_year: 2021
-    notes: County piggyback income tax on Maryland taxable income, less the local earned income credit and local poverty level credit; optional county refundable local EITCs are not modeled (Montgomery County's match is modeled separately as md_montgomery_eitc)
+    notes: County piggyback income tax on Maryland taxable income (graduated in Anne Arundel and Frederick Counties and, from 2027, Montgomery County), less the local earned income credit and local poverty level credit; optional county refundable local EITCs are not modeled (Montgomery County's match is modeled separately as md_montgomery_eitc)
 
   - id: nyc_income_tax
     name: NYC income tax

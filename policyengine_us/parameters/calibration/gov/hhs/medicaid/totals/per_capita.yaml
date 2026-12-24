@@ -11,26 +11,35 @@ metadata:
   # (Exhibit 21 national benefit spending divided by Exhibit 14 ever-enrolled
   # counts, matching the state spending/enrollment ratio definition used by
   # calculate_per_capita_cost). FY 2022 from MACStats Dec 2024 archive;
-  # FY 2023 from MACStats Feb 2026 (Exhibits 14 & 21). For reference, MACPAC
+  # FY 2023 from MACStats Feb 2026 and FY 2024 from MACStats Dec 2026
+  # (Exhibits 14 & 21). For reference, MACPAC
   # Exhibits 19 & 22 FY 2023 national benefit spending per full-year
   # equivalent (FYE) enrollee is $4,040 (child), $8,021 (new adult group),
-  # $5,757 (other adult), $27,361 (disabled), and $20,305 (aged).
+  # $5,757 (other adult), $27,361 (disabled), and $20,305 (aged). For FY 2024
+  # it is $4,683, $8,685, $6,646, $30,917, and $22,447.
   - title: EXHIBIT 14. Medicaid Enrollment by State, Eligibility Group, and Dually Eligible Status | MACPAC
     href: https://www.macpac.gov/publication/medicaid-enrollment-by-state-eligibility-group-and-dually-eligible-status/
   - title: EXHIBIT 21. Medicaid Spending by State, Eligibility Group, and Dually Eligible Status | MACPAC
     href: https://www.macpac.gov/publication/medicaid-benefit-spending-by-state-eligibility-group-and-dually-eligible-status/
+  - title: "EXHIBITS 14 and 21. Medicaid Enrollment and Spending by State, Eligibility Group, and Dually Eligible Status, FY 2024 | MACPAC #page 51-53,66-68"
+    href: https://www.macpac.gov/wp-content/uploads/2026/12/MACSTATS_Dec2026_WEB-508.pdf#page=51
 NON_EXPANSION_ADULT:
   2022-01-01: 5_006
   2023-01-01: 5_168
+  2024-01-01: 5_281
 EXPANSION_ADULT:
   2022-01-01: 7_054
   2023-01-01: 7_379
+  2024-01-01: 7_017
 CHILD:
   2022-01-01: 3_538
   2023-01-01: 3_702
+  2024-01-01: 3_952
 AGED_DISABLED:
   2022-01-01: 21_297
   2023-01-01: 22_518
+  2024-01-01: 24_203
 NONE:
   2022-01-01: 0
   2023-01-01: 0
+  2024-01-01: 0

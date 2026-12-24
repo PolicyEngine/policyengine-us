@@ -9,8 +9,9 @@ class medicaid_cost_if_enrolled(Variable):
     definition_period = YEAR
     documentation = (
         "Annual full-benefit Medicaid cost if enrolled, anchored to state-by-"
-        "cost-group MACPAC FY 2023 full-year equivalent (FYE) per-enrollee "
-        "spending (Exhibit 22), MACStats Exhibit 20 institutional and HCBS "
+        "cost-group MACPAC FY 2023 and FY 2024 full-year equivalent (FYE) "
+        "per-enrollee spending (Exhibit 22), MACStats Exhibit 20 "
+        "institutional and HCBS "
         "LTSS benchmarks, MedPAC-MACPAC non-institutional and non-LTSS "
         "Medicare dual wraparound benchmarks (Exhibits 16, 17, 18, and 29; "
         "MACStats Exhibit 19), and unwinding-bridged CMS NHE medical-cost "
@@ -50,8 +51,10 @@ class medicaid_cost_if_enrolled(Variable):
         "https://uscode.house.gov/us/usc/t42/s1396a/#a-25",
         "https://www.ecfr.gov/current/title-42/section-433.139#p-433.139(b)(1)",
         "https://uscode.house.gov/us/usc/t42/s1396e/",
-        # PDF pages 64-65, 69-71
+        # FY 2023, PDF pages 64-65, 69-71
         "https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=64",
+        # FY 2024, PDF pages 64-65, 69-71
+        "https://www.macpac.gov/wp-content/uploads/2026/12/MACSTATS_Dec2026_WEB-508.pdf#page=64",
         # PDF pages 38-39, 43, 64
         "https://www.macpac.gov/wp-content/uploads/2026/10/Dec25_MedPAC_MACPAC_DualsDataBook-WEB508-FINAL.pdf#page=38",
     )
