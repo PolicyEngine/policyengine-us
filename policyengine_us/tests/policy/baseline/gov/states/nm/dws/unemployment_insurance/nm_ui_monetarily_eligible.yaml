@@ -51,6 +51,7 @@
   input:
     state_code: NM
     nm_ui_high_quarter_wages: 2_818.693359375
+    nm_ui_base_period_wages: 5_000
     nm_ui_quarters_with_wages: 2
     weeks_unemployed: 5
   output:
