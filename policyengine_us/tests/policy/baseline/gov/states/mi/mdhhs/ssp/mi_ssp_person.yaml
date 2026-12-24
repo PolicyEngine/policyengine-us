@@ -166,7 +166,7 @@
     # $994 + $179.30 - $1,160.96 = $12.34.
     mi_ssp_person: 12.34
 
-- name: May personal care payment drops digits after the third decimal place.
+- name: Annual wage conversion retains fractional cents before Michigan rounds the supplement.
   period: 2026-05
   absolute_error_margin: 0.00001
   input:
@@ -183,6 +183,8 @@
         state_code:
           2026: MI
   output:
+    # This pins inherited annual conversion only. SSA transmission drops
+    # fractional cents first (SI 02001.010 A.4-5), tested separately below.
     # ($25,209.59 / 12 - $85) / 2 = $1,007.899583... in countable income.
     # $994 + $157.50 - $1,007.899583... = $143.600416..., truncated to $143.600.
     mi_ssp_person: 143.60
@@ -298,3 +300,18 @@
   output:
     # SI 02001.005: 994 + 157.50 less income gives 0.99, 1 and 1.01.
     mi_ssp_person: [1, 1, 1.01]
+
+- name: Personal care after SSA transmits monthly wages to cents.
+  period: 2026-05
+  absolute_error_margin: 0.00001
+  input:
+    age: {2026: 70}
+    state_code: {2026: MI}
+    mi_ssp_living_arrangement: PERSONAL_CARE
+    # SI 02001.010 A.4-5: 25,209.59 / 12 = 2,100.79916... becomes
+    # 2,100.79. Supply the transmitted wage on the model's annual basis.
+    employment_income_before_lsr: {2026: 25209.48}
+  output:
+    # SI 00820.500: (2,100.79 - 20 - 65) / 2 = 1,007.895.
+    # SI 02001.010: 994 + 157.50 - 1,007.895 = 143.605, up to 143.61.
+    mi_ssp_person: 143.61
