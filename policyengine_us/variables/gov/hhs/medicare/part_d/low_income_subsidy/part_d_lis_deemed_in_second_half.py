@@ -6,6 +6,7 @@ from policyengine_us.variables.gov.hhs.medicare.part_d.low_income_subsidy._part_
     lis_residence_eligible,
     msp_eligibility_proxy,
     reported_msp_participation,
+    reported_msp_participation_within,
 )
 
 
@@ -44,7 +45,7 @@ class part_d_lis_deemed_in_second_half(Variable):
         second_half = period.start.offset(6, MONTH).period(MONTH, 6)
         medicaid = full_benefit_medicaid_enrolled(person, period)
         ssi = dated_ssi_receipt(person, second_half)
-        msp = reported_msp_participation(person, second_half, require_dates=True)
+        msp = reported_msp_participation_within(person, second_half)
         known = medicare & (medicaid | ssi | msp)
         # A person's own payments show whether they took part and when, so the
         # proxy is for people without any. A zero can't rule it out: once one

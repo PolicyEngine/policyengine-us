@@ -350,6 +350,65 @@
     # eligibility in months 7 to 12 carries whatever the first two report.
     part_d_lis_deemed_in_second_half: [false, true, true, false]
 
+- name: Another household's dated msp payments don't move a yearly total.
+  period: 2025
+  input:
+    people:
+      yearly_total_and_eligible_in_july:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: true, 2025-08: false}
+        msp: 185
+        takes_up_part_d_lis_if_eligible: false
+      pays_july_to_december:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp:
+          2025: 1_110
+          2025-07: 185
+          2025-08: 185
+          2025-09: 185
+          2025-10: 185
+          2025-11: 185
+          2025-12: 185
+        takes_up_part_d_lis_if_eligible: false
+      yearly_total_and_eligible_in_june:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-06: true, 2025-07: false}
+        msp: 185
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      first: {members: [yearly_total_and_eligible_in_july], state_code: TX}
+      second: {members: [pays_july_to_december], state_code: TX}
+      third: {members: [yearly_total_and_eligible_in_june], state_code: TX}
+  output:
+    # The second person's payments are dated in months 7 to 12, so Core splits
+    # the other two people's $185 over months 1 to 6. The first person's $185
+    # still confirms participation in 2025, and month 7 is their only eligible
+    # month, so 42 CFR 423.773(c)(2)(ii) carries it. The third person's only
+    # eligible month is 6, which (c)(2)(i) ends with the year.
+    part_d_lis_deemed_in_second_half: [true, true, false]
+
+- name: Dated msp payments that add up to the yearly total leave nothing undated.
+  period: 2026
+  input:
+    state_code: TX
+    medicare_enrolled: true
+    medicaid_enrolled: false
+    ssi: 0
+    msp_eligible: true
+    msp: {2026: 608.70, 2026-01: 202.90, 2026-02: 202.90, 2026-03: 202.90}
+    takes_up_part_d_lis_if_eligible: true
+  output:
+    # 3 x $202.90 = $608.70, so every payment is dated January to March, which
+    # 42 CFR 423.773(c)(2)(i) ends with the year. Stored amounts are rounded,
+    # which leaves about $0.00003 for the other nine months.
+    part_d_lis_deemed_in_second_half: false
+
 - name: A yearly MSP total carries Extra Help into the next year for a person eligible all year.
   period: 2026
   input:

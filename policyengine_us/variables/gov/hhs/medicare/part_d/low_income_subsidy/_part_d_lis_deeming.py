@@ -88,22 +88,41 @@ def msp_eligibility_proxy(person, period):
     return eligible
 
 
-def reported_msp_participation(person, period, *, require_dates=False):
-    """Find reported MSP payments, using dated evidence where timing matters.
-
-    An annual total confirms participation without its months. Where timing
-    matters, a month's share of the total counts only if the person is also
-    eligible for the program in that month.
-    """
+def reported_msp_participation(person, period):
+    """Find reported MSP payments, dated or not."""
     participates = person.filled_array(False)
     for month in period.get_subperiods(MONTH):
         payment = monthly_input(person, month, "msp")
         if payment is not None:
-            received_payment = payment > 0
-            if require_dates and received_payment.any():
-                allocated = payment_allocation(person, month, "msp")
-                if allocated is not None:
-                    eligible = msp_eligible_in_month(person, month)
-                    received_payment &= ~allocated | eligible
-            participates |= received_payment
+            participates |= payment > 0
+    return participates
+
+
+def reported_msp_participation_within(person, period):
+    """Find reported MSP participation within some months of a year.
+
+    A dated payment counts in its own month. An annual total confirms
+    participation without its months, so it counts if the person is also
+    eligible for the program in one of these months. Core splits a total over
+    the months in which nobody has a dated payment, so where it lands depends
+    on the other people in the simulation and says nothing about timing.
+    """
+    months = period.get_subperiods(MONTH)
+    participates = person.filled_array(False)
+    undated_total = person.filled_array(0.0)
+    for month in period.this_year.get_subperiods(MONTH):
+        payment = monthly_input(person, month, "msp")
+        if payment is None or not np.any(payment > 0):
+            continue
+        allocated = payment_allocation(person, month, "msp")
+        if allocated is None:
+            allocated = person.filled_array(False)
+        undated_total = undated_total + np.where(allocated, payment, 0)
+        if month in months:
+            participates |= (payment > 0) & ~allocated
+    # When dated payments add up to the total, rounding can leave a fraction
+    # of a cent.
+    undated = undated_total >= 0.01
+    if undated.any():
+        participates |= undated & msp_eligibility_proxy(person, period)
     return participates
