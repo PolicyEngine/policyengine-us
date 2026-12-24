@@ -55,7 +55,7 @@ class tx_ccs_board_copay(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.tx.twc.ccs.copay.board
         income = spm_unit("tx_ccs_countable_income", period)
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("tx_ccs_family_size", period)
         state = spm_unit.household("state_code_str", period)
         # TWC sets each Board Contract Year's income ranges from the SMI that
         # takes effect on October 1, so read the SMI at this month.

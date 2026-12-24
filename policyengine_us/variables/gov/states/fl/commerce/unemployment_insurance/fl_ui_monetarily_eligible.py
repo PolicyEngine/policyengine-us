@@ -1,21 +1,12 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states._ui_wage_records import (
-    ui_wage_record_fits,
-)
 
 
 class fl_ui_monetarily_eligible(Variable):
-    """Monetary eligibility for Florida Unemployment Insurance.
-
-    The formula also rejects wage inputs that no real four-quarter base period
-    could produce: base-period wages, high-quarter wages and the number of
-    quarters with wages must meet the necessary conditions listed in the
-    _ui_wage_records module docstring. This is an input-consistency check, not
-    a statutory test. High-quarter wages left at zero make the claimant
-    ineligible. All three inputs must come from one assignment of wages to
-    quarters, either as employers reported them or as reassigned to the quarter
-    earned under Fla. Admin. Code r. 73B-11.016(1)(b); a record that mixes the
-    two can fail the check.
+    documentation = """
+    Whether a claimant meets both of Florida's wage tests: the base-period
+    tests (fl_ui_meets_base_period_test) and, for a claimant paid in an earlier
+    benefit year, the test in Fla. Stat. § 443.091(2) of pay earned since that
+    year began (fl_ui_meets_requalifying_test).
     """
 
     value_type = bool
@@ -24,26 +15,11 @@ class fl_ui_monetarily_eligible(Variable):
     definition_period = YEAR
     defined_for = StateCode.FL
     reference = (
-        "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0443/Sections/0443.111.html",
-        "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0443/Sections/0443.091.html",
+        "https://www.flsenate.gov/Laws/Statutes/2026/443.111",
+        "https://www.flsenate.gov/Laws/Statutes/2026/443.091",
     )
 
     def formula_2026_01_01(person, period, parameters):
-        # Fla. Stat. § 443.111(2) and § 443.091(1)(g).
-        p = parameters(period).gov.states.fl.commerce.unemployment_insurance.eligibility
-        high_quarter_wages = person("fl_ui_high_quarter_wages", period)
-        base_period_wages = person("fl_ui_base_period_wages", period)
-        quarters_with_wages = person("fl_ui_quarters_with_wages", period)
-        meets_quarters_test = quarters_with_wages >= p.min_quarters_with_wages
-        meets_wages_minimum = base_period_wages >= p.min_base_period_wages
-        meets_multiplier = (
-            base_period_wages >= high_quarter_wages * p.min_base_period_wages_multiplier
-        )
-        wage_record_fits = ui_wage_record_fits(
-            base_period_wages,
-            high_quarter_wages,
-            quarters_with_wages=quarters_with_wages,
-        )
-        return wage_record_fits & (
-            meets_quarters_test & meets_wages_minimum & meets_multiplier
-        )
+        meets_base_period_test = person("fl_ui_meets_base_period_test", period)
+        meets_requalifying_test = person("fl_ui_meets_requalifying_test", period)
+        return meets_base_period_test & meets_requalifying_test
