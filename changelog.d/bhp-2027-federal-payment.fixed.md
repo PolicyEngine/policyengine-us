@@ -1,0 +1,1 @@
+Leave enrollees who are not "eligible aliens" out of the federal Basic Health Program payment from 2027, and use the 2027 income reconciliation factor of 93.77 percent.
