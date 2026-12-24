@@ -109,3 +109,65 @@
     # 1,000 + 100 - 200 - 209 = 691, and 30% rounds up to 208. 785 - 208.
     # 1,000 - 200 - 209 = 591, and 30% rounds up to 178. 785 - 178.
     snap: [577, 607]
+
+# Only the child is eligible, so a third of each adult's income counts in the next
+# three cases (7 CFR 273.11(c)(2)(ii)). Illinois drops cents. SNAP is 298 less 30%
+# of net income, rounded up.
+- name: An entered unearned income a cent over its sources rounds once, though only a third counts
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 40, immigration_status: UNDOCUMENTED, alimony_income: {2026: 7_386}, financial_assistance: {2026: 7_374}, snap_unearned_income_person: 1_230.01, weekly_hours_worked_before_lsr: 40} # 615.50 and 614.50 a month
+      second: {age: 40, immigration_status: UNDOCUMENTED, weekly_hours_worked_before_lsr: 40}
+      child: {age: 8, is_tax_unit_dependent: true}
+    spm_units: &unit_with_eligible_child
+      spm_unit:
+        members: [first, second, child]
+        housing_cost: 0
+        snap_utility_allowance: 0
+        tanf: 0
+    tax_units: &tax_unit_with_eligible_child
+      tax_unit:
+        members: [first, second, child]
+    households: &illinois_household_with_eligible_child
+      household:
+        members: [first, second, child]
+        state_code: IL
+  output:
+    # 1,230.01 / 3 = 410.003
+    snap_unearned_income: 410
+    # 410 - 209 = 201, and 30% rounds up to 61. 298 - 61.
+    snap: 237
+
+- name: The same entered unearned income counts the same without its sources
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 40, immigration_status: UNDOCUMENTED, snap_unearned_income_person: 1_230.01, weekly_hours_worked_before_lsr: 40}
+      second: {age: 40, immigration_status: UNDOCUMENTED, weekly_hours_worked_before_lsr: 40}
+      child: {age: 8, is_tax_unit_dependent: true}
+    spm_units: *unit_with_eligible_child
+    tax_units: *tax_unit_with_eligible_child
+    households: *illinois_household_with_eligible_child
+  output:
+    snap_unearned_income: 410
+    snap: 237
+
+- name: An entered unearned income equal to its sources keeps their rounding
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 40, immigration_status: UNDOCUMENTED, alimony_income: {2026: 7_386}, financial_assistance: {2026: 7_374}, snap_unearned_income_person: 1_230, weekly_hours_worked_before_lsr: 40} # 615.50 and 614.50 a month
+      second: {age: 40, immigration_status: UNDOCUMENTED, weekly_hours_worked_before_lsr: 40}
+      child: {age: 8, is_tax_unit_dependent: true}
+    spm_units: *unit_with_eligible_child
+    tax_units: *tax_unit_with_eligible_child
+    households: *illinois_household_with_eligible_child
+  output:
+    # 615.50 / 3 = 205.17 and 614.50 / 3 = 204.83, so 205 + 204
+    snap_unearned_income: 409
+    # 409 - 209 = 200, and 30% is 60. 298 - 60.
+    snap: 238

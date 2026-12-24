@@ -105,13 +105,21 @@ def round_snap_amount(amount, method):
     )
 
 
+def is_calculated(stored, calculated):
+    """Whether the stored amount is the model's own calculation, to the cent.
+
+    Compare whole amounts: a share or a rate shrinks a difference of a cent.
+    """
+    return np.abs(stored - calculated) < HALF_A_CENT
+
+
 def unless_entered(stored, calculated, corrected):
     """`corrected` where the stored amount is the model's own calculation.
 
     An amount that was entered directly, or that a reform changed, isn't what the
     model calculates from the amounts underneath, so it stays as stored.
     """
-    return where(np.abs(stored - calculated) < HALF_A_CENT, corrected, stored)
+    return where(is_calculated(stored, calculated), corrected, stored)
 
 
 def round_net_income(net_income, rounding):

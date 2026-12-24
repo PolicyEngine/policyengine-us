@@ -1,9 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
     KEEP_CENTS,
+    is_calculated,
     round_snap_amount,
     snap_rounding,
-    unless_entered,
 )
 from policyengine_us.variables.gov.usda.snap.income.snap_unearned_income_person import (
     calculated_unearned_income,
@@ -32,8 +32,8 @@ def counted_unearned_income(spm_unit, period, parameters, share, rounding):
                 amount = amount * ~excludes_account_interest(person, period, parameters)
             rounded = round_snap_amount(amount, person_each_income)
             change = change + (rounded - amount)
-        by_person = unless_entered(
-            person_total * share, calculated_total * share, by_person + change
+        by_person = where(
+            is_calculated(person_total, calculated_total), by_person + change, by_person
         )
         for source in p.unearned_spm_unit:
             amount = add(spm_unit, period, [source])
