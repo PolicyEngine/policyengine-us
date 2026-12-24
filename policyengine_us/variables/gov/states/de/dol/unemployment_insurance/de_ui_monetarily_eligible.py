@@ -47,9 +47,9 @@ class de_ui_monetarily_eligible(Variable):
     - A dollar is allowed for amounts that grew when they carried over into a
       later year. The formula can't tell those from other amounts, so the
       dollar applies to every claim.
-    - An amount above $131,072 is not stored to the cent. The most that this
-      can put each amount off is allowed too, once for when it was entered and
-      once for when it carried over.
+    - An amount above $131,072 is not stored to the cent. Three times the most
+      that this can put each amount off is allowed too: once for the amount as
+      it is, and up to twice for the one entered, if it then grew.
 
     These are input-consistency checks, not statutory tests. They do not catch
     every record that could not happen, and they know no dates. Two records can
