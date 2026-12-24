@@ -191,6 +191,7 @@
       asset_waiver:
         members: &waiver_members [parent_waiver, child_waiver]
         spm_unit_assets: 1_000_001
+        il_ccap_protective_care_category: INTACT
         il_ccap_protective_care_override: true
       default_assets:
         members: &default_members [parent_default, child_default]
@@ -335,6 +336,90 @@
         il_ccap_eligible: {2026-07: false}
         il_ccap: {2026-07: 0}
       asset_waiver:
-        # The asset waiver alone does not satisfy the activity test.
+        # The copay override alone does not satisfy the activity test.
         il_ccap_eligible: {2026-07: false}
         il_ccap: {2026-07: 0}
+
+- name: Approved referrals waive income, assets and activity but still require a child.
+  period: 2026-07
+  input:
+    state_code: {2026: [IL, IL, IL, IL, IL]}
+    spm_unit_assets: {2026: [1000001, 1000001, 1000001, 1000001, 1000001]}
+    il_ccap_eligible_child: [true, true, true, true, false]
+    il_ccap_countable_income: [5000, 5000, 5000, 5000, 5000]
+    il_ccap_parent_meets_working_requirements: [false, false, false, false, false]
+    il_ccap_protective_care_category: [INTACT, DEPLOYED, YOUTH, EXTENDED, INTACT]
+    il_ccap_protective_care_override: [true, true, true, true, true]
+    pre_subsidy_childcare_expenses: {2026: [24000, 24000, 24000, 24000, 24000]}
+    il_ccap_max_monthly_reimbursement: [1340, 1340, 1340, 1340, 1340]
+  output:
+    # $5,000 and $1,000,001 are disregarded. min($2,000, $67 x 20) - $0.
+    il_ccap_eligible: [true, true, true, true, false]
+    il_ccap: [1340, 1340, 1340, 1340, 0]
+
+- name: Extended family and youth referrals begin in different months.
+  period: 2023
+  input:
+    state_code: [IL, IL]
+    il_ccap_eligible_child: [true, true]
+    il_ccap_income_eligible: [false, false]
+    il_ccap_protective_care_category: [EXTENDED, YOUTH]
+  output:
+    # September adds extended families, October adds parenting youth.
+    il_ccap_eligible:
+      2023-08: [false, false]
+      2023-09: [true, false]
+      2023-10: [true, true]
+
+- name: The Illinois asset test starts in June 2016.
+  period: 2016
+  input:
+    state_code: IL
+    il_ccap_eligible_child: true
+    il_ccap_income_eligible: true
+    il_ccap_parent_meets_working_requirements: true
+    spm_unit_assets: 1_000_001
+  output:
+    # $1,000,001 - $1,000,000 = $1 excess from June.
+    il_ccap_eligible: {2016-05: true, 2016-06: false}
+
+- name: An approved emergency worker has an asset waiver.
+  period: 2020-05
+  input:
+    state_code: {2020: IL}
+    il_ccap_eligible_child: true
+    il_ccap_income_eligible: true
+    il_ccap_parent_meets_working_requirements: true
+    spm_unit_assets: {2020: 1_000_001}
+    il_ccap_asset_waiver: true
+  output:
+    # The emergency approval waives the $1 excess.
+    il_ccap_eligible: true
+
+- name: Local active duty at renewal waives copay only and CCAP excludes unrelated assets.
+  period: 2026-07
+  input:
+    state_code: {2026: [IL, IL, IL]}
+    spm_unit_assets: {2026: [1000001, 1000001, 1000001]}
+    il_ccap_enrolled: [true, true, true]
+    il_ccap_eligible_child: [true, true, true]
+    il_ccap_income_eligible: [true, true, true]
+    il_ccap_parent_meets_working_requirements: [true, true, true]
+    il_ccap_protective_care_override: [false, false, true]
+    il_ccap_family_assets: [999999.99, 1000000, 1000000.01]
+  output:
+    # Removing the unrelated partner's share leaves -1, 0 and +1 cent relative to the cap.
+    il_ccap_eligible: [true, true, false]
+
+- name: Asset changes after a December determination wait until renewal.
+  period: 2026
+  input:
+    state_code: IL
+    spm_unit_assets: {2025: 999999, 2026: 1000001}
+    il_ccap_determination_date: {2026-01: '2025-12-01', 2026-12: '2026-12-01'}
+    il_ccap_eligible_child: true
+    il_ccap_income_eligible: true
+    il_ccap_parent_meets_working_requirements: true
+  output:
+    # $999,999 is $1 below the cap. At renewal the new stock is $1 above.
+    il_ccap_eligible: {2026-01: true, 2026-12: false}

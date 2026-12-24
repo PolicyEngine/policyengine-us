@@ -20,10 +20,21 @@ class il_ccap_eligible(Variable):
         income_eligible = spm_unit("il_ccap_income_eligible", period)
         has_eligible_child = add(spm_unit, period, ["il_ccap_eligible_child"]) > 0
 
-        meets_asset_limit = spm_unit("is_ccdf_asset_eligible", period.this_year)
-        asset_limit_waived = spm_unit("il_ccap_protective_care_override", period)
+        category = spm_unit("il_ccap_protective_care_category", period)
+        groups = category.possible_values
+        protective = (
+            (category == groups.INTACT)
+            | (category == groups.DEPLOYED)
+            | ((category == groups.YOUTH) & p.youth_waiver)
+            | ((category == groups.EXTENDED) & p.extended_waiver)
+        )
+
+        assets = spm_unit("il_ccap_family_assets", period)
+        limit = parameters(period).gov.hhs.ccdf.asset_limit
         assets_eligible = where(
-            p.asset_limit_applies, meets_asset_limit | asset_limit_waived, True
+            p.asset_limit_applies,
+            (assets <= limit) | spm_unit("il_ccap_asset_waiver", period),
+            True,
         )
 
         parent_meets_working_requirements = spm_unit(
@@ -35,6 +46,5 @@ class il_ccap_eligible(Variable):
         activity_eligible = parent_meets_working_requirements | (
             p.homeless_activity_exemption & is_homeless
         )
-        return (
-            income_eligible & has_eligible_child & assets_eligible & activity_eligible
-        )
+        ordinary = income_eligible & assets_eligible & activity_eligible
+        return has_eligible_child & (protective | ordinary)
