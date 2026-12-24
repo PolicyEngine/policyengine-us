@@ -31,6 +31,29 @@
   output:
     tax_unit_itemizes: True
 
+- name: Large taxes one rounding step apart are equal, so the larger deduction decides
+  # Stored in 32 bits, amounts near 278_978 are 0.03125 apart.
+  period: 2024
+  input:
+    gov.simulation.branch_to_determine_itemization: true
+    itemized_taxable_income_deductions: 1_500
+    standard_deduction: 14_600
+    tax_liability_if_itemizing: 278_977.96875
+    tax_liability_if_not_itemizing: 278_978
+  output:
+    tax_unit_itemizes: False
+
+- name: One dollar of a large tax still decides
+  period: 2024
+  input:
+    gov.simulation.branch_to_determine_itemization: true
+    itemized_taxable_income_deductions: 1_500
+    standard_deduction: 14_600
+    tax_liability_if_itemizing: 278_977
+    tax_liability_if_not_itemizing: 278_978
+  output:
+    tax_unit_itemizes: True
+
 - name: When tax liability is equal and itemized below standard, unit does not itemize
   period: 2024
   input:
@@ -415,6 +438,9 @@
       tax_unit:
         members: [head, spouse]
         state_withheld_income_tax: 1_100
+        # Gross income of 16_500 is below the 25_100 Maryland filing level. The
+        # case says that a return is due, so that the match depends on the tax.
+        md_must_file: true
     households: *montgomery
   output:
     # Itemizing costs 10% of (16_500 - 11_400 - 1_100) = 400 federally.
@@ -424,6 +450,33 @@
     # Maryland refunds 45% of the 1_502 federal EITC less state tax.
     # Montgomery matches the refund, doubling the saving from 280 to 560.
     tax_unit_itemizes: true
+    md_income_tax: -675.90
+    md_local_income_tax_before_refundable_credits: 0
+    md_montgomery_eitc: 675.90
+
+- name: 2021 Montgomery County joint filers below the Maryland filing level take the standard deduction
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.branch_to_determine_itemization: true
+    people:
+      head:
+        age: 45
+        employment_income: 16_500
+        deductible_mortgage_interest: 11_400
+      spouse:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        state_withheld_income_tax: 1_100
+    households: *montgomery
+  output:
+    # Itemizing costs 400 federally, as in the case above. Gross income of
+    # 16_500 is below the 25_100 Maryland filing level, so there is no Maryland
+    # tax to save. The refunds are 45% of the 1_502 federal EITC either way.
+    md_must_file: false
+    tax_unit_itemizes: false
     md_income_tax: -675.90
     md_local_income_tax_before_refundable_credits: 0
     md_montgomery_eitc: 675.90

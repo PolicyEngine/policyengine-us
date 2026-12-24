@@ -61,10 +61,11 @@ class wa_working_families_tax_credit_age_expansion_eligible(Variable):
         # (26 U.S.C. 32(j), inside the pinned June 9, 2022 Code), so it tracks
         # the current tax year -- matching Washington DOR's published limits --
         # even though the WFTC's structural rules stay on the frozen snapshot.
-        eitc = parameters(period).gov.irs.credits.eitc
+        # It comes from Washington's own parameters, so a later change to the
+        # federal credit does not move it.
         investment_income_eligible = (
             tax_unit("eitc_relevant_investment_income", period)
-            <= eitc.phase_out.max_investment_income
+            <= wftc.federal_eitc.phase_out.max_investment_income
         )
         # RCW 82.08.0206(2)(b) earned income, as in wa_working_families_tax_credit.
         earnings = tax_unit("eitc_earned_income", period)

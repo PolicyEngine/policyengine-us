@@ -12,6 +12,8 @@ class mn_amt_taxable_income(Variable):
         # 2026 Schedule M1MT, lines 1-20, and its line 4 and 18 instructions
         # PDF pages 1-2
         "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1mt-26.pdf#page=1",
+        # 2017 Schedule M1MT, lines 9-13
+        "https://web.archive.org/web/20180417091248/http://www.revenue.state.mn.us/Forms_and_Instructions/m1mt_17.pdf#page=1",
         "https://www.revenue.state.mn.us/sites/default/files/2023-02/m1mt_21.pdf",
         "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1mt_22.pdf",
         # 2024 Schedule M1MT, line 12
@@ -56,7 +58,19 @@ class mn_amt_taxable_income(Variable):
             # Line 13 (impairment-related work expenses) has no input here.
             "misc_deduction",
         ]
-        some_itm_deds = itemizing * add(tax_unit, period, SOME_DEDUCTIONS)
+        # Minnesota's minimum tax never deducts investment fees and similar
+        # expenses: the 2017 M1MT has no line for them (lines 9-13), and line
+        # 14 of later years takes employee expenses only. Take them out of the
+        # federal misc_deduction, which counts them above its 2% floor.
+        investment_fees = min_(
+            tax_unit("misc_deduction", period),
+            tax_unit_non_dep_sum(
+                "other_limited_miscellaneous_deductions", tax_unit, period
+            ),
+        )
+        some_itm_deds = itemizing * (
+            add(tax_unit, period, SOME_DEDUCTIONS) - investment_fees
+        )
         # 290.091, subd. 2(a)(6) and M1MT line 4. The 290.091 definition
         # starts from federal alternative minimum taxable income under the
         # Internal Revenue Code as amended through May 1, 2026 (290.01,

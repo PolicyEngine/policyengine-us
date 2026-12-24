@@ -9,6 +9,7 @@ values:
   2024-01-01: 12_500
   2025-01-01: 12_800
   2026-01-01: 17_600
+  2027-01-01: 18_600
 
 metadata:
   period: year
@@ -21,3 +22,5 @@ metadata:
       href: https://legislation.nysenate.gov/pdf/bills/2025/s3006c#page=122
     - title: New York State Department of Labor, Experience Rating Contribution Rates (IA 318.12), 2026 edition (taxable wage base)
       href: https://forms.labor.ny.gov/UI/IA318.12.pdf#page=1
+    - title: New York State Department of Labor, Historical UI Wage Base Figures (2027)
+      href: https://dol.ny.gov/bizserve/ui/prg/rate/wbarchive

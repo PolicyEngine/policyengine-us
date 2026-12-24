@@ -2,13 +2,20 @@ from policyengine_us.model_api import *
 
 
 class il_ui_dependent_allowance(Variable):
-    """Weekly allowance for a dependent spouse or one or more dependent children.
+    documentation = """
+    Weekly allowance for a dependent spouse or one or more dependent children.
 
-    Marital and tax-unit membership proxy for the support and relationship tests.
-    A spouse with no entered Illinois base-period wages is treated as
+    Marital and tax-unit membership proxy for the support and relationship
+    tests. A spouse with no entered Illinois base-period wages is treated as
     monetarily ineligible and therefore as a dependent nonworking spouse,
     whatever the spouse earns; the claimant's share of the spouse's support
     is not checked.
+
+    A spouse who fails only the § 607(B) test for a later benefit year is not a
+    nonworking spouse, because § 401(I)(C) looks only to § 500(E). A parent who
+    fails only that test does not keep the child allowance from the other
+    parent: as the model reads § 401(I)(C), only a parent "allowed benefits
+    with respect to a week" does.
     """
 
     value_type = float
@@ -21,6 +28,7 @@ class il_ui_dependent_allowance(Variable):
         "https://ftp.ilga.gov/ILCS/Ch%200820/Act%200405/082004050K401.html",
         "https://ides.illinois.gov/faqs/job-seekers/claiming-dependents-cli101l.html",
         "https://ides.illinois.gov/content/dam/soi/en/web/ides/ides_forms_and_publications/CLI110L.pdf#page=19",
+        "https://ftp.ilga.gov/ILCS/Ch%200820/Act%200405/082004050K607.html",
     )
 
     def formula_2026(person, period, parameters):

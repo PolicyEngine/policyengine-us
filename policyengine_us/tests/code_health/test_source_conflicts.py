@@ -176,7 +176,7 @@ KNOWN_UNMARKED: dict[str, int] = {
     "policyengine_us/variables/gov/irs/credits/ctc/refundable/ctc_credit_limit_worksheet_b_applies.py": 1,
     "policyengine_us/variables/gov/irs/credits/earned_income/eitc_relevant_investment_income.py": 1,
     "policyengine_us/variables/gov/irs/credits/earned_income/eligibility/eitc_eligible.py": 1,
-    "policyengine_us/variables/gov/irs/tax_unit_is_required_to_file.py": 1,
+    "policyengine_us/variables/gov/irs/tax_unit_is_required_to_file_under_section_6012.py": 1,
     "policyengine_us/variables/gov/local/ca/cc/ga/ca_cc_general_assistance_maximum_grant.py": 1,
     "policyengine_us/variables/gov/local/ca/cc/ga/eligibility/ca_cc_general_assistance_eligible.py": 1,
     "policyengine_us/variables/gov/local/ny/nyc/tax/income/credits/household/nyc_household_credit.py": 2,
@@ -909,6 +909,12 @@ PENDING_SNAP_BBCE_NET_TEST_CANDIDATES = (
     "us-la:snap-bbce-net-income-test",
     "us-nm:snap-bbce-net-income-test",
     "us-ri:snap-bbce-net-income-test",
+    "us-ar:snap-bbce-net-income-test",
+    "us-id:snap-bbce-net-income-test",
+    "us-in:snap-bbce-net-income-test",
+    "us-ms:snap-bbce-net-income-test",
+    "us-nd:snap-bbce-net-income-test",
+    "us-co:snap-bbce-net-income-test",
 )
 
 
