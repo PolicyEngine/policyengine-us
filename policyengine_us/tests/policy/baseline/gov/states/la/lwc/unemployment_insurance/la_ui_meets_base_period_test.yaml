@@ -34,3 +34,13 @@
     # Wages carried to a later year can hold a fraction of a cent. They count as their
     # nearest cent: $1,199.996 as $1,200.00 and $1,199.994 as $1,199.99.
     la_ui_meets_base_period_test: [true, false]
+
+- name: Base wages that single precision turns into a cent less, exactly 1.5 times
+  period: 2026
+  input:
+    state_code: [LA, LA]
+    la_ui_high_quarter_wages: [43_690.70, 43_690.70]
+    la_ui_base_period_wages: [65_536.05, 65_536.04]
+  output:
+    # 1.5 x $43,690.70 = $65,536.05. In single precision, 100 times that is 6,553,604.
+    la_ui_meets_base_period_test: [true, false]

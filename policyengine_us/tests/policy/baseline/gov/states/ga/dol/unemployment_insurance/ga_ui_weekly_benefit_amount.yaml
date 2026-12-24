@@ -115,3 +115,17 @@
     ga_ui_quarters_with_wages: [3, 3]
   output:
     ga_ui_weekly_benefit_amount: [365, 0]
+
+# $2,100.12 + $2,099.87 = $4,199.99, a cent short of 42 × $100, so the amount is $99.
+# $2,099.87 is stored slightly above itself, so rounding it up would give $100. All the
+# wages are in two quarters, more than 1.5 × $2,100.12.
+- name: Second-highest quarter that must not round up to a whole-dollar benefit
+  period: 2026
+  input:
+    state_code: [GA, GA]
+    ga_ui_high_quarter_wages: [2_100.12, 2_100.12]
+    ga_ui_second_high_quarter_wages: [2_099.87, 2_099.88]
+    ga_ui_base_period_wages: [4_199.99, 4_200]
+    ga_ui_quarters_with_wages: [2, 2]
+  output:
+    ga_ui_weekly_benefit_amount: [99, 100]

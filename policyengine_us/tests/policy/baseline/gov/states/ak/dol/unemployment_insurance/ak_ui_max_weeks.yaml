@@ -52,3 +52,14 @@
   output:
     # Each ratio is below its threshold, so each claimant gets the row before.
     ak_ui_max_weeks: [16, 18, 20, 22, 24]
+
+- name: Wages that single precision turns into a cent less, exactly at a ratio of 1.5
+  period: 2026
+  input:
+    state_code: [AK, AK]
+    ak_ui_high_quarter_wages: [43_690.70, 43_690.70]
+    ak_ui_base_period_wages: [65_536.05, 65_536.04]
+    ak_ui_quarters_with_wages: [2, 2]
+  output:
+    # 1.5 x 43,690.70 = 65,536.05. In single precision, 100 times that is 6,553,604.
+    ak_ui_max_weeks: [18, 16]

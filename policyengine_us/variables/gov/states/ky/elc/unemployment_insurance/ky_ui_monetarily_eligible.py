@@ -30,11 +30,11 @@ class ky_ui_monetarily_eligible(Variable):
         high = whole_cents(person("ky_ui_high_quarter_wages", period))
         total = whole_cents(person("ky_ui_base_period_wages", period))
         last_two = whole_cents(person("ky_ui_last_two_quarters_wages", period))
-        wba = person("ky_ui_weekly_benefit_amount", period)
+        wba = whole_cents(person("ky_ui_weekly_benefit_amount", period))
         return (
             (high >= p.high_quarter_minimum * 100)
             & reaches_multiple(total, p.base_period_to_high_quarter_multiplier, high)
             & (total - high >= p.outside_high_quarter_minimum * 100)
-            & reaches_multiple(last_two, p.last_two_quarters_wba_multiplier, wba * 100)
+            & reaches_multiple(last_two, p.last_two_quarters_wba_multiplier, wba)
             & person("ky_ui_meets_requalifying_test", period)
         )

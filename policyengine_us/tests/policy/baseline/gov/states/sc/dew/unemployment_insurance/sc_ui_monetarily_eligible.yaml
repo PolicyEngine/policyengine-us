@@ -87,3 +87,13 @@
     sc_ui_base_period_wages: [4_454.996, 4_454.994, 4_455, 4_455]
   output:
     sc_ui_monetarily_eligible: [true, false, true, false]
+
+# 1.5 * $43,690.70 = $65,536.05. In single precision, 100 times that is 6,553,604.
+- name: Base period wages that single precision turns into a cent less, exactly at 1.5 times
+  period: 2026
+  input:
+    state_code: [SC, SC]
+    sc_ui_high_quarter_wages: [43_690.70, 43_690.70]
+    sc_ui_base_period_wages: [65_536.05, 65_536.04]
+  output:
+    sc_ui_monetarily_eligible: [true, false]

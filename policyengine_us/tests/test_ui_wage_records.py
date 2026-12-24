@@ -747,3 +747,12 @@ def test_whole_cents_reads_a_fraction_of_a_cent_as_the_nearest_cent():
         1_570_78,
         1_047_19,
     ]
+
+
+def test_reaches_multiple_is_exact_when_given_single_precision():
+    # Eight times every weekly amount from $39 to $746. In single precision, 8 x $43
+    # came out at 34,400.0039 cents, so $344.00 was not enough.
+    weekly_cents = np.arange(39, 747, dtype=np.float32) * 100
+    wages = 8 * np.arange(39, 747, dtype=np.float64) * 100
+    assert reaches_multiple(wages, 8, weekly_cents).all()
+    assert not reaches_multiple(wages - 1, 8, weekly_cents).any()
