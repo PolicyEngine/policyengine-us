@@ -26,5 +26,6 @@ class wa_wccc_eligible(Variable):
         # when the household is homeless).
         is_hgp_eligible = spm_unit("wa_wccc_hgp_eligible", period)
         comparison = spm_unit("wa_wccc_income_limit_comparison", period)
-        hgp_path = is_hgp_eligible & (comparison < 0)
+        p = parameters(period).gov.states.wa.dcyf.wccc.eligibility.income
+        hgp_path = is_hgp_eligible & p.homeless_smi_limit_applies & (comparison < 0)
         return has_eligible_child & activity_eligible & (standard_path | hgp_path)

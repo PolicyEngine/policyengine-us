@@ -18,7 +18,7 @@ class wa_wccc_income_eligible(Variable):
     def formula(spm_unit, period, parameters):
         comparison = spm_unit("wa_wccc_income_limit_comparison", period)
         p = parameters(period).gov.states.wa.dcyf.wccc.eligibility.income
-        is_homeless = spm_unit.household("is_homeless", period.this_year)
+        is_homeless = spm_unit("wa_wccc_hgp_eligible", period)
         uses_homeless_rate = p.homeless_smi_limit_applies & is_homeless
         person = spm_unit.members
         is_parent = person("is_tax_unit_head_or_spouse", period.this_year)

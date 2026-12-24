@@ -160,3 +160,73 @@
         is_homeless: false
   output:
     wa_wccc_smi_rate: 0.6
+
+- name: Before the initial SMI rule, retain the previous modeled applicant rate
+  period: 2021-09
+  input: &historical
+    state_code: WA
+    spm_unit_size: 4
+    is_homeless: true
+    wa_wccc_countable_income: 7000
+  output:
+    # Legacy model uses the applicant rate before the October transition.
+    wa_wccc_income_eligible: false
+
+- name: October emergency rule includes reapplication equality
+  period: 2021-10
+  input:
+    state_code: WA
+    spm_unit_size: 2
+    employment_income: 47331.57
+    is_wccc_enrolled: true
+  output:
+    # $107,085 × 0.68 × 65% = $47,331.57.
+    wa_wccc_income_eligible: true
+
+- name: Before July the ordinary applicant limit applies to homeless families
+  period: 2023-06
+  input: *historical
+  output:
+    # $112,299 × 60% / 12 = $5,614.95 < $7,000.
+    wa_wccc_income_eligible: false
+
+- name: July emergency rule admits the same homeless family
+  period: 2023-07
+  input: *historical
+  output:
+    # $112,299 × 85% / 12 = $7,954.5125 > $7,000.
+    wa_wccc_income_eligible: true
+
+- name: July emergency rule excludes equality
+  period: 2023-07
+  input:
+    state_code: WA
+    spm_unit_size: 4
+    is_homeless: true
+    employment_income: 95454.15
+  output:
+    # $112,299 × 85% = $95,454.15 exactly.
+    wa_wccc_income_eligible: false
+
+- name: November emergency renewal continues the homeless limit
+  period: 2023-11
+  input: *historical
+  output:
+    # $120,416 × 85% / 12 = $8,529.466... > $7,000.
+    wa_wccc_income_eligible: true
+
+- name: October initial SMI threshold includes equality
+  period: 2021-10
+  input:
+    <<: *historical
+    wa_wccc_countable_income: 5354.25
+  output:
+    # $107,085 × 60% / 12 = $5,354.25.
+    wa_wccc_income_eligible: true
+
+- name: January 2023 homeless applicant is still subject to the initial limit
+  period: 2023-01
+  input: *historical
+  output:
+    # $84,000 > $112,299 × 60% = $67,379.40.
+    wa_wccc_income_eligible: false
