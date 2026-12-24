@@ -1,17 +1,135 @@
-- name: standard allowance heating credit eligibility, household resources over 25_333
-  period: 2022
+# Income ceilings come from Table A of the MI-1040CR-7 instructions. The
+# instructions allow the standard credit only if total household resources
+# are less than the ceiling for the number of exemptions (TY2025 book, lines
+# 36 through 38, page 9; Table A, page 12).
+
+- name: Case 1, zero exemptions use the 0 or 1 exemption ceiling of 17,243.
+  period: 2025
   input:
-    mi_household_resources: 25_334
     state_code: MI
-    tax_unit_fpg: 23_030
-  output: # 25_334 > 23_030 * 1.1 = 25333
+    mi_exemptions_count: 0
+    mi_household_resources: 17_242
+  output:
+    mi_standard_home_heating_credit_eligible: true
+
+- name: Case 2, one exemption, resources one dollar below the 17,243 ceiling.
+  period: 2025
+  input:
+    state_code: MI
+    mi_exemptions_count: 1
+    mi_household_resources: 17_242
+  output:
+    mi_standard_home_heating_credit_eligible: true
+
+- name: Case 3, one exemption, resources exactly at the 17,243 ceiling.
+  period: 2025
+  input:
+    state_code: MI
+    mi_exemptions_count: 1
+    mi_household_resources: 17_243
+  output: # Resources must be less than the ceiling.
     mi_standard_home_heating_credit_eligible: false
 
-- name: standard allowance heating credit eligibility, household resources at or below 25_333
+- name: Case 4, two exemptions, resources one dollar below the 23,271 ceiling.
+  period: 2025
+  input:
+    state_code: MI
+    mi_exemptions_count: 2
+    mi_household_resources: 23_270
+  output:
+    mi_standard_home_heating_credit_eligible: true
+
+- name: Case 5, two exemptions, resources exactly at the 23,271 ceiling.
+  period: 2025
+  input:
+    state_code: MI
+    mi_exemptions_count: 2
+    mi_household_resources: 23_271
+  output:
+    mi_standard_home_heating_credit_eligible: false
+
+- name: Case 6, six exemptions, resources exactly at the 47,471 ceiling.
+  period: 2025
+  input:
+    state_code: MI
+    mi_exemptions_count: 6
+    mi_household_resources: 47_471
+  output:
+    mi_standard_home_heating_credit_eligible: false
+
+- name: Case 7, eight exemptions, resources one dollar below the ceiling.
+  period: 2025
+  input:
+    state_code: MI
+    mi_exemptions_count: 8
+    mi_household_resources: 59_584
+  output: # 47,471 + (8 - 6) * 6,057 = 59,585
+    mi_standard_home_heating_credit_eligible: true
+
+- name: Case 8, eight exemptions, resources exactly at the 59,585 ceiling.
+  period: 2025
+  input:
+    state_code: MI
+    mi_exemptions_count: 8
+    mi_household_resources: 59_585
+  output:
+    mi_standard_home_heating_credit_eligible: false
+
+- name: Case 9, 2022 ceiling for three exemptions is 25,357.
   period: 2022
   input:
-    mi_household_resources: 25_333
     state_code: MI
-    tax_unit_fpg: 23_030
-  output: # 25_333 <= 23_030 * 1.1 = 25333
+    mi_exemptions_count: 3
+    mi_household_resources: 25_356
+  output:
     mi_standard_home_heating_credit_eligible: true
+
+- name: Case 10, 2027 single claimant with a special exemption uses the two-exemption ceiling.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        is_blind: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        mi_household_resources: 20_000
+    households:
+      household:
+        members: [person1]
+        state_code: MI
+  output:
+    # One personal exemption plus one special exemption for blindness.
+    # The two-exemption ceiling is 23,271 in 2025 and rises with uprating,
+    # so 20,000 is below it. The one-exemption ceiling (17,243 in 2025) and
+    # 110% of the one-person poverty guideline are both below 20,000.
+    mi_exemptions_count: 2
+    mi_standard_home_heating_credit_eligible: true
+
+- name: Case 11, 2027 one exemption, resources well above the ceiling.
+  period: 2027
+  input:
+    state_code: MI
+    mi_exemptions_count: 1
+    mi_household_resources: 20_000
+  output: # The one-exemption ceiling is 17,243 in 2025, about 18,200 uprated to 2027.
+    mi_standard_home_heating_credit_eligible: false
+
+- name: Case 12, 2027 seven exemptions, resources below the ceiling.
+  period: 2027
+  input:
+    state_code: MI
+    mi_exemptions_count: 7
+    mi_household_resources: 53_000
+  output: # 47,471 + 6,057 = 53,528 in 2025, higher when uprated to 2027.
+    mi_standard_home_heating_credit_eligible: true
+
+- name: Case 13, 2027 seven exemptions, resources well above the ceiling.
+  period: 2027
+  input:
+    state_code: MI
+    mi_exemptions_count: 7
+    mi_household_resources: 60_000
+  output: # The 2025 ceiling of 53,528, uprated to 2027, is about 56,400.
+    mi_standard_home_heating_credit_eligible: false

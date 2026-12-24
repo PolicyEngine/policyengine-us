@@ -14,8 +14,8 @@ class is_snap_employment_training_or_work_incentive_student(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/cfr/text/7/273.5#b",
-        "https://www.law.cornell.edu/uscode/text/7/2015#e",
+        "https://www.ecfr.gov/current/title-7/section-273.5#p-273.5(b)",
+        "https://uscode.house.gov/us/usc/t7/s2015/#e",
     )
 
     def formula(person, period, parameters):

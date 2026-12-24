@@ -25,7 +25,7 @@ class tx_tanf_dependent_care_deduction(Variable):
         person = spm_unit.members
         is_dependent = person("is_tax_unit_dependent", period)
         is_incapacitated = person("is_incapable_of_self_care", period)
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
 
         # Eligible for deduction: dependent child OR incapacitated adult
         eligible_for_deduction = is_dependent | is_incapacitated
