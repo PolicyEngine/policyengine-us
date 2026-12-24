@@ -18,8 +18,11 @@ class hi_ccap_income_eligible(Variable):
         # Monthly gross income must not exceed 85% of the State Median
         # Income for a family of the same size (HAR 17-798.2-9(b)(1)).
         annual_smi = smi(size, state, period.this_year, parameters)
-        monthly_limit = annual_smi * p.smi_rate / MONTHS_IN_YEAR
-        income_eligible = at_most(countable_income, monthly_limit)
+        # A monthly limit can fall between cents. Preserve the stored
+        # income when annualizing, then compare annual amounts in cents.
+        annual_income = countable_income.astype(np.float64) * MONTHS_IN_YEAR
+        annual_limit = annual_smi * p.smi_rate
+        income_eligible = to_cents(annual_income) <= to_cents(annual_limit)
         # The income test is waived for family units receiving child
         # protective services (HAR 17-798.2-9(b)(1)(B)). The foster-parent
         # waiver under (b)(1)(A) is not modeled because no licensed
