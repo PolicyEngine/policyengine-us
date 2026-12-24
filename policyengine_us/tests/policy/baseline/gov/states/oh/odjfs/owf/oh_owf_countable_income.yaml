@@ -78,9 +78,7 @@
     social_security: 0
     state_code: OH
   output:
-    # $100,000 / 12 = $8,333.33, which counts as $8,333.
-    # ($8,333 - $250) x 50% = $4,041.50.
-    oh_owf_countable_income: 4_041.50
+    oh_owf_countable_income: 4041.67
 - name: Case 11, small unearned income only.
   period: 2025-01
   input:
@@ -210,13 +208,13 @@
     # max(($500 - $250) x 50% - $200, $0) + $100 = $100.
     oh_owf_countable_income: 100
 
-- name: Wages of 1,272.99 count as 1,272 and leave a ten-dollar grant.
+- name: Private child care leaves a continuing recipient a ten-dollar grant.
   period: 2026-01
   input:
     people:
       parent:
         age: 35
-        tanf_gross_earned_income: 1_272.99
+        employment_income_before_lsr: 16_704
       child:
         age: 5
         is_tax_unit_dependent: true
@@ -224,134 +222,12 @@
       spm_unit:
         members: [parent, child]
         is_tanf_enrolled: true
+        oh_owf_verified_private_child_care: 60
     households:
       household:
         members: [parent, child]
         state_code: OH
   output:
-    # ($1,272 - $250) x 50% = $511. $521 - $511 = $10.
-    oh_owf_countable_income: 511
-    oh_owf: 10
-
-- name: Wages of 1,282.99 count as 1,282 and leave a withheld grant.
-  period: 2026-01
-  input:
-    people:
-      parent:
-        age: 35
-        tanf_gross_earned_income: 1_282.99
-      child:
-        age: 5
-        is_tax_unit_dependent: true
-    spm_units:
-      spm_unit:
-        members: [parent, child]
-        is_tanf_enrolled: true
-    households:
-      household:
-        members: [parent, child]
-        state_code: OH
-  output:
-    # ($1,282 - $250) x 50% = $516. $521 - $516 = $5, which Ohio withholds.
-    oh_owf_countable_income: 516
-    oh_owf: 0
-
-- name: Unearned income of 511.99 counts as 511.
-  period: 2026-01
-  input:
-    people:
-      parent:
-        age: 35
-        tanf_gross_unearned_income: 511.99
-      child:
-        age: 5
-        is_tax_unit_dependent: true
-    spm_units:
-      spm_unit:
-        members: [parent, child]
-        is_tanf_enrolled: true
-    households:
-      household:
-        members: [parent, child]
-        state_code: OH
-  output:
-    # $521 - $511 = $10.
-    oh_owf_countable_income: 511
-    oh_owf: 10
-
-- name: Cents are dropped for each person and each kind of income.
-  period: 2026-01
-  input:
-    people:
-      parent1:
-        age: 35
-        tanf_gross_earned_income: 700.60
-        tanf_gross_unearned_income: 10.60
-      parent2:
-        age: 36
-        tanf_gross_earned_income: 700.60
-        tanf_gross_unearned_income: 10.60
-      child:
-        age: 5
-        is_tax_unit_dependent: true
-    spm_units:
-      spm_unit:
-        members: [parent1, parent2, child]
-        is_tanf_enrolled: true
-    households:
-      household:
-        members: [parent1, parent2, child]
-        state_code: OH
-  output:
-    # Each parent has $700 earned and $10 unearned, not $701.20 and $10.60.
-    # ($1,400 - $250) x 50% + $20 = $595. $640 - $595 = $45.
-    oh_owf_countable_income: 595
-    oh_owf: 45
-
-- name: A yearly wage a cent under 1,273 a month counts as 1,272.
-  period: 2026-01
-  input:
-    people:
-      parent:
-        age: 35
-        employment_income_before_lsr: 15_275.99
-      child:
-        age: 5
-        is_tax_unit_dependent: true
-    spm_units:
-      spm_unit:
-        members: [parent, child]
-        is_tanf_enrolled: true
-    households:
-      household:
-        members: [parent, child]
-        state_code: OH
-  output:
-    # $15,275.99 / 12 = $1,272.9992, which counts as $1,272.
-    # ($1,272 - $250) x 50% = $511. $521 - $511 = $10, which is payable.
-    oh_owf_countable_income: 511
-    oh_owf: 10
-
-- name: Yearly unearned income a cent under 512 a month counts as 511.
-  period: 2026-01
-  input:
-    people:
-      parent:
-        age: 35
-        social_security_retirement: 6_143.99
-      child:
-        age: 5
-        is_tax_unit_dependent: true
-    spm_units:
-      spm_unit:
-        members: [parent, child]
-        is_tanf_enrolled: true
-    households:
-      household:
-        members: [parent, child]
-        state_code: OH
-  output:
-    # $6,143.99 / 12 = $511.9992, which counts as $511.
-    # $521 - $511 = $10, which is payable.
+    # ($16,704 / 12 - $250) x 50% - $60 = $511. $521 - $511 = $10.
     oh_owf_countable_income: 511
     oh_owf: 10

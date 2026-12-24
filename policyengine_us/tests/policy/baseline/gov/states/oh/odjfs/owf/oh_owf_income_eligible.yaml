@@ -157,33 +157,6 @@
     oh_owf_income_eligible: false
     oh_owf: 0
 
-- name: Dropping cents from wages leaves a fifteen-cent grant.
-  period: 2026-01
-  input:
-    people:
-      parent:
-        age: 35
-        tanf_gross_earned_income: 1_250.30
-        tanf_gross_unearned_income: 61
-      child:
-        age: 5
-        is_tax_unit_dependent: true
-    spm_units:
-      spm_unit:
-        members: [parent, child]
-        is_tanf_enrolled: true
-        oh_owf_verified_private_child_care: 40.15
-    households:
-      household:
-        members: [parent, child]
-        state_code: OH
-  output:
-    # $1,250.30 counts as $1,250. ($1,250 - $250) x 50% - $40.15 + $61 = $520.85.
-    # $521 - $520.85 = $0.15.
-    oh_owf_countable_income: 520.85
-    oh_owf_income_eligible: true
-    oh_owf: 0.15
-
 - name: Float error just below the payment standard does not make a family eligible.
   period: 2026-01
   input:
@@ -215,7 +188,7 @@
         members: [parent, child]
         state_code: OH
   output:
-    # $1,291.81 + $0.19 = $1,292, stored as 1,291.99988. It counts as $1,292.
+    # $1,291.81 + $0.19 = $1,292, stored as 1,291.99988.
     # ($1,292 - $250) x 50% = $521, which equals the standard.
     oh_owf_countable_income: 521
     oh_owf_income_eligible: false
@@ -241,19 +214,20 @@
         members: [parent, child]
         state_code: OH
   output:
-    # $520.90 + $0.10 = $521, stored as 520.99994. It counts as $521, the standard.
+    # $520.90 + $0.10 = $521, stored as 520.99994. In whole cents it equals the standard.
     oh_owf_countable_income: 521
     oh_owf_income_eligible: false
     oh_owf: 0
 
-- name: Two sources of very high earnings with care reach the payment standard exactly.
+- name: Three sources of earnings with care that reach the payment standard exactly are not eligible.
   period: 2026-01
   input:
     people:
       parent:
         age: 35
-        employment_income_before_lsr: 791_999.40
-        self_employment_income_before_lsr: 0.60
+        employment_income_before_lsr: 33_392.08
+        self_employment_income_before_lsr: 1_895.19
+        sstb_self_employment_income_before_lsr: 712.73
       child:
         age: 5
         is_tax_unit_dependent: true
@@ -261,14 +235,42 @@
       spm_unit:
         members: [parent, child]
         is_tanf_enrolled: true
-        oh_owf_verified_private_child_care: 32_354
+        oh_owf_verified_private_child_care: 854
     households:
       household:
         members: [parent, child]
         state_code: OH
   output:
-    # $65,999.95 + $0.05 = $66,000, stored as 65,999.99219.
-    # ($66,000 - $250) x 50% - $32,354 = $521, which equals the standard.
+    # $33,392.08 + $1,895.19 + $712.73 = $36,000, or $3,000 a month.
+    # ($3,000 - $250) x 50% - $854 = $521, which equals the standard.
     oh_owf_countable_income: 521
     oh_owf_income_eligible: false
     oh_owf: 0
+
+- name: Three sources of earnings with ten dollars more care leave a ten-dollar grant.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 33_392.08
+        self_employment_income_before_lsr: 1_895.19
+        sstb_self_employment_income_before_lsr: 712.73
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        oh_owf_verified_private_child_care: 864
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # $33,392.08 + $1,895.19 + $712.73 = $36,000, or $3,000 a month.
+    # ($3,000 - $250) x 50% - $864 = $511. $521 - $511 = $10.
+    oh_owf_countable_income: 511
+    oh_owf_income_eligible: true
+    oh_owf: 10

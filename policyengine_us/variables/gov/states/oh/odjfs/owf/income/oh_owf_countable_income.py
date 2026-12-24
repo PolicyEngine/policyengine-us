@@ -11,7 +11,8 @@ class oh_owf_countable_income(Variable):
     reference = ("https://codes.ohio.gov/ohio-administrative-code/rule-5101:1-23-20",)
 
     def formula(spm_unit, period, parameters):
-        gross_earned = add(spm_unit, period, ["oh_owf_gross_earned_income"])
+        # Get gross earned income from federal TANF variable
+        gross_earned = add(spm_unit, period, ["tanf_gross_earned_income"])
 
         # Apply earned income disregard: $250 + 50% of remainder
         # ORC 5107.10(D)(3) specifies "the two hundred-fifty dollar and
@@ -29,7 +30,8 @@ class oh_owf_countable_income(Variable):
         # Countable earned income = gross - flat disregard - percent of remainder
         countable_earned = max_(remainder - percent_disregarded, 0)
 
-        gross_unearned = add(spm_unit, period, ["oh_owf_gross_unearned_income"])
+        # Get gross unearned income from federal variable
+        gross_unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
         dependent_care = max_(spm_unit("oh_owf_dependent_care_deduction", period), 0)
 
         # ORC 5107.10(D)(3) protects all gross unearned income.

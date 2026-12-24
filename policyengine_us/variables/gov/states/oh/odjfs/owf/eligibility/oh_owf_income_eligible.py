@@ -20,7 +20,7 @@ class oh_owf_income_eligible(Variable):
         countable_income = spm_unit("oh_owf_countable_income", period)
         payment_standard = spm_unit("oh_owf_payment_standard", period)
         # Compare whole cents in double precision, because float error at equality
-        # could leave a family eligible. drop_cents gives the range of incomes.
+        # could leave a family eligible.
         ongoing_eligible = np.round(countable_income.astype(np.float64), 2) < np.round(
             payment_standard.astype(np.float64), 2
         )
