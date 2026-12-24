@@ -50,8 +50,10 @@ def ui_wages_left_fit(
 
     A real pair passes, as entered or grown, unless incomes fell and quarters
     that disappeared held only a cent or a few each. In exchange, a pair that is
-    a cent off can pass where the full total is $16,384 or more. Larger amounts
-    can be further off.
+    a cent off can pass where the full total is about $16,384 or more. If the
+    amounts grew, it can pass from about $8,192 when one quarter outside the
+    named ones disappears, and at any size when two do. Larger amounts can be
+    further off.
     """
     fits = nearest_cents(total_left) <= nearest_cents(total)
     amounts = {"total": total, "total_left": total_left}
