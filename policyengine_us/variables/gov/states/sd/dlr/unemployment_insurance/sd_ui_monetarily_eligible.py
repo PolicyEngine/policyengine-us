@@ -37,10 +37,11 @@ class sd_ui_monetarily_eligible(Variable):
       the total can't be larger than the full record's, and the total must fall
       by at least as much as the highest quarter.
     - No real record is refused, as entered or after all four amounts grow into
-      a later year. The checks allow only for the rounding of each amount as it
-      is stored. So some records pass that could not happen: by a cent from a
-      full total of $16,384, by up to 6 cents at $100,000 and by about a dollar
-      at $2 million.
+      a later year. The checks compare sums and multiples as stored, allowing
+      only for the rounding of storing each amount, and one amount against
+      another to the nearest cent. So some records pass that could not happen:
+      by a cent from a full total of $16,384, by up to 6 cents at $100,000 and
+      by about a dollar at $2 million.
     These are not statutory tests, and they do not catch every record that
     could not happen.
 
@@ -82,7 +83,8 @@ class sd_ui_monetarily_eligible(Variable):
             # Totals above $131,072 have already lost some cents in storage.
             (whole_cents(base_period_wages) - whole_cents(high_quarter_wages)) / 100,
         )
-        # These checks compare the amounts as stored, not to the nearest cent.
+        # These checks compare sums and multiples as stored, and one amount against
+        # another to the nearest cent.
         high_quarter_left = person("sd_ui_high_quarter_wages_after_removal", period)
         total_left = person("sd_ui_base_period_wages_after_removal", period)
         wages_left_are_possible = ui_wage_record_fits(
