@@ -20,6 +20,11 @@ class wv_works_resources_eligible(Variable):
         cash_assets = max_(spm_unit("spm_unit_cash_assets", year), 0)
         other = max_(spm_unit.household("household_other_real_estate_equity", year), 0)
         rental = max_(spm_unit.household("household_rental_property_equity", year), 0)
-        countable_resources = cash_assets + other + rental
+        # Estimate equal shares only when the unit's accessible equity
+        # after exclusions is unknown. Count one member per SPM unit.
+        units = spm_unit.household.sum(spm_unit.members_position == 0)
+        reported = spm_unit("wv_works_countable_real_estate_equity", year)
+        equity = where(reported >= 0, reported, (other + rental) / units)
+        countable_resources = cash_assets + equity
         # Compare the total in whole cents because inputs are stored as float32.
         return round_(countable_resources.astype(np.float64), 2) <= p.limit
