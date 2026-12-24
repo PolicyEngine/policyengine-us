@@ -338,3 +338,38 @@
   output:
     # Zero standard less zero excess income = $0.
     hi_oss: 0
+
+- name: A stored income immediately below the ceiling passes eligibility
+  period: 2026-01
+  input:
+    state_code: HI
+    age: 70
+    hi_oss_care_facility_type: COMMUNITY_CARE
+    ssi_countable_income_monthly: 1822.9998779296875
+  # Stored $1,822.9998779296875 < $994 + $829, even one step below.
+  output:
+    hi_oss_eligible: true
+
+- name: One mill remains after subtracting countable income
+  period: 2026-01
+  input: {state_code: HI, age: 70, hi_oss_care_facility_type: COMMUNITY_CARE, ssi_countable_income_monthly: 1822.999}
+  # $994 + $829 - $1,822.999 = $0.001, raised to $1.
+  output: {hi_oss: 1}
+
+- name: Community care eligibility and payment a cent either side of the ceiling
+  period: 2026-01
+  input:
+    person:
+      age: 70
+      hi_oss_care_facility_type: COMMUNITY_CARE
+    household: {members: [person], state_code: HI}
+    axes:
+      - - name: ssi_countable_income_monthly
+          period: 2026-01
+          min: 1822.99
+          max: 1823.01
+          count: 3
+  output:
+    # $994 + $829 = $1,823. Only the $0.01 remainder gets the minimum.
+    hi_oss_eligible: [true, false, false]
+    hi_oss: [1, 0, 0]

@@ -36,5 +36,13 @@ class hi_oss(Variable):
         own_payment = person("hi_oss_payment_amount", period) + min_(own_balance, 0)
         deeming = person("is_ssi_spousal_deeming_applies_monthly", period)
         payment = where(deeming, min_(payment, own_payment), payment)
+        # SI 02001.010 A discards digits after mills. Restore a mill
+        # only within the storage error of a float32 income or rate,
+        # e.g. $1,822.999 stored as $1,822.9990234375.
+        error = np.spacing(max_(income, standard).astype(np.float32)) / 2
+        mills = np.round(payment.astype(float), 3)
+        payment = where(
+            np.abs(payment - mills) <= error, np.nextafter(mills, np.inf), payment
+        )
         take_up = person("takes_up_ssi_if_eligible", period.this_year)
         return take_up * federal_supplement_payment(payment, parameters, period)
