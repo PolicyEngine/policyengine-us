@@ -229,3 +229,139 @@
   output:
     # The greater limit is 45,000, but the maximum is 35,000.
     pr_mortgage_deduction: 35_000
+
+# Spouses on separate returns. The instructions say "the taxpayer or his/her
+# spouse" and do not ask for a joint return.
+- name: A spouse aged 65 lifts the limits on the other spouse's separate return
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      taxpayer:
+        age: 64
+        is_tax_unit_head: true
+        deductible_mortgage_interest: 40_000
+      spouse:
+        age: 65
+        is_tax_unit_head: true
+        deductible_mortgage_interest: 40_000
+    tax_units:
+      taxpayer_return:
+        members: [taxpayer]
+        filing_status: SEPARATE
+        pr_agi: 100_000
+      spouse_return:
+        members: [spouse]
+        filing_status: SEPARATE
+        pr_agi: 100_000
+    marital_units:
+      couple:
+        members: [taxpayer, spouse]
+    households:
+      household:
+        members: [taxpayer, spouse]
+        state_code: PR
+  output:
+    # Either spouse's age lifts both limits on each return: all 40,000.
+    pr_mortgage_deduction: [40_000, 40_000]
+
+- name: A taxpayer aged 65 lifts the limits on the spouse's separate return
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      taxpayer:
+        age: 65
+        is_tax_unit_head: true
+        deductible_mortgage_interest: 40_000
+      spouse:
+        age: 64
+        is_tax_unit_head: true
+        deductible_mortgage_interest: 40_000
+    tax_units:
+      taxpayer_return:
+        members: [taxpayer]
+        filing_status: SEPARATE
+        pr_agi: 100_000
+      spouse_return:
+        members: [spouse]
+        filing_status: SEPARATE
+        pr_agi: 100_000
+    marital_units:
+      couple:
+        members: [taxpayer, spouse]
+    households:
+      household:
+        members: [taxpayer, spouse]
+        state_code: PR
+  output:
+    # Either spouse's age lifts both limits on each return: all 40,000.
+    pr_mortgage_deduction: [40_000, 40_000]
+
+- name: Spouses aged 64 on separate returns keep the limits
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      taxpayer:
+        age: 64
+        is_tax_unit_head: true
+        deductible_mortgage_interest: 40_000
+      spouse:
+        age: 64
+        is_tax_unit_head: true
+        deductible_mortgage_interest: 40_000
+    tax_units:
+      taxpayer_return:
+        members: [taxpayer]
+        filing_status: SEPARATE
+        pr_agi: 100_000
+      spouse_return:
+        members: [spouse]
+        filing_status: SEPARATE
+        pr_agi: 100_000
+    marital_units:
+      couple:
+        members: [taxpayer, spouse]
+    households:
+      household:
+        members: [taxpayer, spouse]
+        state_code: PR
+  output:
+    # 30% of 100,000 = 30,000 binds on each return.
+    pr_mortgage_deduction: [30_000, 30_000]
+
+- name: A separated spouse aged 65 in the same marital unit still counts
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      taxpayer:
+        age: 64
+        is_tax_unit_head: true
+        is_separated: true
+        deductible_mortgage_interest: 40_000
+      spouse:
+        age: 65
+        is_tax_unit_head: true
+        is_separated: true
+        deductible_mortgage_interest: 40_000
+    tax_units:
+      taxpayer_return:
+        members: [taxpayer]
+        filing_status: SEPARATE
+        pr_agi: 100_000
+      spouse_return:
+        members: [spouse]
+        filing_status: SEPARATE
+        pr_agi: 100_000
+    marital_units:
+      couple:
+        members: [taxpayer, spouse]
+    households:
+      household:
+        members: [taxpayer, spouse]
+        state_code: PR
+  output:
+    # As in pr_low_income_credit_eligible, separation is not tested.
+    pr_mortgage_deduction: [40_000, 40_000]

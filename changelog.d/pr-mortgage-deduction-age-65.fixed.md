@@ -1,1 +1,1 @@
-Remove every limit on Puerto Rico's home mortgage interest deduction when the filer or spouse is 65 or older, and add optional inputs for exempt income and the highest limit of the three earlier years.
+Remove every limit on Puerto Rico's home mortgage interest deduction when either spouse is 65 or older, on joint and separate returns, and add optional inputs for exempt income and the highest limit of the three earlier years.
