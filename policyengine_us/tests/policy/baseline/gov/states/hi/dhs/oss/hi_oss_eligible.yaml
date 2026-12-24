@@ -19,3 +19,62 @@
   output:
     hi_oss_eligible: [true, false]
     hi_oss: [0, 0]
+
+- name: Individual Medicaid facility eligibility one cent below, at and above the limit
+  # SI 02005.001 D: annual / 12 - $20 = $994 + $45 plus or minus $0.01.
+  period: 2026-01
+  input:
+    person: {age: 70, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+    household: {members: [person], state_code: HI}
+    axes:
+      - - name: social_security
+          period: 2026
+          min: 12707.88
+          max: 12708.12
+          count: 3
+  output:
+    hi_oss_eligible: [true, false, false]
+
+- name: Joint Medicaid facility eligibility one cent below, at and above the limit
+  # SI 02005.001 D: annual / 12 - $20 = $1,491 + $90 plus or minus $0.01.
+  period: 2026-01
+  input:
+    people:
+      first: {age: 70, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+      second: {age: 68, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+    marital_units:
+      pair: {members: [first, second]}
+    tax_units:
+      pair: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: HI}
+    axes:
+      - - name: social_security
+          period: 2026
+          min: 19211.88
+          max: 19212.12
+          count: 3
+  output:
+    hi_oss_eligible: [true, true, false, false, false, false]
+
+- name: Joint community care eligibility one cent below, at and above the limit
+  # SI 02005.001 D: annual / 12 - $20 = $1,491 + $1,995 plus or minus $0.01.
+  period: 2026-01
+  input:
+    people:
+      first: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      second: {age: 68, hi_oss_care_facility_type: COMMUNITY_CARE}
+    marital_units:
+      pair: {members: [first, second]}
+    tax_units:
+      pair: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: HI}
+    axes:
+      - - name: social_security
+          period: 2026
+          min: 42071.88
+          max: 42072.12
+          count: 3
+  output:
+    hi_oss_eligible: [true, true, false, false, false, false]

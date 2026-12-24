@@ -422,3 +422,80 @@
   output:
     # SI 01415.058 E.1 code Y waives the entire $523.
     hi_oss: 0
+
+- name: Domiciliary II joint rate before the October increase
+  period: 2025-09
+  input: &domiciliary_couple
+    people:
+      claimant: {age: {2025: 70}, hi_oss_care_facility_type: DOMICILIARY_CARE_II}
+      spouse: {age: {2025: 68}, hi_oss_care_facility_type: DOMICILIARY_CARE_II}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: {2025: HI}}
+  # $2,121 / 2 = $1,060.50 each.
+  output:
+    hi_oss: [1060.50, 1060.50]
+
+- name: Domiciliary II joint rate after the October increase
+  period: 2025-10
+  input: *domiciliary_couple
+  # $2,211 / 2 = $1,105.50 each.
+  output:
+    hi_oss: [1105.50, 1105.50]
+
+- name: Medicaid facility individual resource limit is inclusive
+  period: 2026-01
+  input:
+    person:
+      age: 70
+      ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY
+    household: {members: [person], state_code: HI}
+    axes:
+      - - {name: bank_account_assets, period: 2026, min: 2000, max: 2001, count: 2}
+  # $2,000 is allowed, $2,001 is over. $45 - $0 excess = $45.
+  output:
+    hi_oss_eligible: [true, false]
+    hi_oss: [45, 0]
+
+- name: Scheduled Hawaii rate in 2024-09 with no excess income
+  period: 2024-09
+  input:
+    state_code: {2024: HI}
+    age: {2024: 70}
+    hi_oss_care_facility_type: COMMUNITY_CARE
+  output:
+    # SI 01415.056 and .057 E: $651.9 - $0 excess.
+    hi_oss: 651.9
+
+- name: Scheduled Hawaii rate in 2024-10 with no excess income
+  period: 2024-10
+  input:
+    state_code: {2024: HI}
+    age: {2024: 70}
+    hi_oss_care_facility_type: COMMUNITY_CARE
+  output:
+    # SI 01415.056 and .057 E: $784 - $0 excess.
+    hi_oss: 784
+
+- name: Scheduled Hawaii rate in 2024-12 with no excess income
+  period: 2024-12
+  input:
+    state_code: {2024: HI}
+    age: {2024: 70}
+    ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY
+  output:
+    # SI 01415.056 and .057 E: $20 - $0 excess.
+    hi_oss: 20
+
+- name: Scheduled Hawaii rate in 2025-01 with no excess income
+  period: 2025-01
+  input:
+    state_code: {2025: HI}
+    age: {2025: 70}
+    ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY
+  output:
+    # SI 01415.056 and .057 E: $45 - $0 excess.
+    hi_oss: 45
