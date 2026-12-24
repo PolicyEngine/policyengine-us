@@ -98,8 +98,7 @@ class de_ui(Variable):
       it, because so much pay is far past every limit in the law: at most
       $4,500 for the 10-times test, $20,700 in two quarters for the highest
       weekly benefit amount and $23,400 in all for the highest maximum benefit.
-      Only the check for typing errors compares such amounts to the cent, and
-      it allows for the difference.
+      The check for typing errors allows for the difference.
     - If the regular base period held too few wages, the earlier claim rested
       on the four latest completed quarters instead (§ 3302(3)). That base
       period ended with the last quarter completed before its year began, so
@@ -251,10 +250,10 @@ class de_ui(Variable):
       They grow with incomes when carried over, which can raise the weekly
       benefit amount and with it the 10-times test. A claimant who met the test
       can then fall short, and is paid only on the wages left, or nothing if
-      those are blank. If only some are entered again, the wages left can grow
-      past the full ones, and the model then refuses the claim. Each amount
-      that grows is also rounded on its own, so a total can come out a cent
-      away from the sum of its quarters. The model refuses that too.
+      those are blank. If only some are entered again, the six can stop fitting
+      together. For example, the wages left can grow past the full ones, and
+      the model then refuses a claimant who falls short. That does not touch
+      one who meets the test, whose claim does not use the wages left.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and de_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
@@ -330,10 +329,10 @@ class de_ui(Variable):
       amounts fixed when a benefit year begins, and weeks or benefits already
       used before January 1.
 
-    Microsimulation limitation: wage, weekly-earnings, weeks-unemployed and
-    claim-history inputs default to 0 or false and are not imputed, so this
-    program is inert in dataset runs unless calculator users supply those
-    inputs.
+    Microsimulation limitation: wage, weekly-earnings and claim-history inputs
+    default to 0 or false and are not imputed, so this program is inert in
+    dataset runs unless calculator users supply those inputs. A dataset can
+    impute weeks_unemployed, but weeks without wages pay nothing.
     """
 
     value_type = float

@@ -43,13 +43,10 @@ class de_ui_monetarily_eligible(Variable):
     each meet those conditions, and the two are compared to catch typing
     errors. The highest quarter, the second-highest and the total left can't be
     larger than the full record's. Neither can what is left in the other two
-    quarters, except by rounding:
-    - A dollar is allowed for amounts that grew when they carried over into a
-      later year. The formula can't tell those from other amounts, so the
-      dollar applies to every claim.
-    - An amount above $131,072 is not stored to the cent. Three times the most
-      that this can put each amount off is allowed too: once for the amount as
-      it is, and up to twice for the one entered, if it then grew.
+    quarters, beyond what rounding in storage can explain. In a full record of
+    less than $16,384 that explains nothing, and a cent too much is refused. In
+    a larger one, wages left that are a cent too high can pass, and the larger
+    the amounts, the further off they can be.
 
     These are input-consistency checks, not statutory tests. They do not catch
     every record that could not happen, and they know no dates. Two records can
