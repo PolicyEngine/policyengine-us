@@ -747,3 +747,40 @@ def test_whole_cents_reads_a_fraction_of_a_cent_as_the_nearest_cent():
         1_570_78,
         1_047_19,
     ]
+
+
+@pytest.mark.parametrize("years", [1, 2, 4])
+@pytest.mark.parametrize("count", [2, 3, 4])
+def test_equal_quarters_fit_after_growing_into_a_later_year(count, years):
+    # The model grows each stored amount by the same factor and stores it again.
+    rng = np.random.default_rng(count * 10 + years)
+    # Totals stay below $30,000 after growth. Above that, some grown records are
+    # stored just as a record in whole cents that misses by a cent.
+    quarter = rng.integers(1_000_00, 22_000_00 // count, 20_000)
+    amounts = [stored(count * quarter), stored(quarter), stored(quarter)]
+    for factor in 1 + rng.uniform(-0.02, 0.08, years):
+        amounts = [amount * np.float32(factor) for amount in amounts]
+    total, high, second = amounts
+    quarters = np.full(len(quarter), count)
+    # The highest two consecutive quarters are twice one, whichever they are.
+    pair = 2 * high
+    assert ui_wage_record_fits(total, high).all()
+    assert ui_wage_record_fits(total, high, quarters_with_wages=quarters).all()
+    assert ui_wage_record_fits(total, high, second, pair, quarters).all()
+
+
+@pytest.mark.parametrize("years", [1, 4])
+def test_real_records_fit_after_growing_into_a_later_year(years):
+    b, h, s, c, q = REAL[REAL[:, 0] < 22_000_00].T
+    amounts = [stored(x) for x in (b, h, s, c)]
+    for factor in 1 + np.random.default_rng(years).uniform(0, 0.08, years):
+        amounts = [amount * np.float32(factor) for amount in amounts]
+    assert ui_wage_record_fits(*amounts, q).all()
+
+
+def test_a_grown_total_that_no_record_gives_fails():
+    # Four quarters of $5,150.1339 give $20,600.5356. A total a cent and a half
+    # above that is too much, though both amounts have a fraction of a cent.
+    high = np.float32([5_150.1339, 5_150.1339])
+    total = np.float32([20_600.5356, 20_600.5506])
+    assert ui_wage_record_fits(total, high).tolist() == [True, False]

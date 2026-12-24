@@ -408,3 +408,40 @@
     # consistency alone rejects the record.
     ks_ui_monetarily_eligible: false
     ks_ui: 0
+
+- name: four equal quarters whose amounts grew into a later year
+  period: 2026
+  input:
+    people:
+      person:
+        ks_ui_high_quarter_wages: 9_383.6621
+        ks_ui_base_period_wages: 37_534.6484
+        ks_ui_quarters_with_wages: 4
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    # $9,100 a quarter and $36,400 in all grow to about these amounts. They read
+    # as $9,383.66 and $37,534.65, a cent above 4 x $9,383.66 = $37,534.64, but
+    # the stored amounts are four equal quarters. WBA = $9,383.66 x 4.25% =
+    # $398.81, or $398 in whole dollars. One of the ten weeks is the waiting
+    # week: 9 x $398 = $3,582.
+    ks_ui_monetarily_eligible: true
+    ks_ui: 3_582
+
+- name: four equal quarters of 2026 carried into 2027
+  period: 2027
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: {2026: 9_100}
+        ks_ui_base_period_wages: {2026: 36_400}
+        ks_ui_quarters_with_wages: {2026: 4}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: KS, 2027: KS}
+  output:
+    ks_ui_monetarily_eligible: [true]

@@ -81,6 +81,21 @@ amounts under $2 trillion, which reach float32 through float64; far above
 that, float64's own rounding can add a cent. The arithmetic uses Python integers,
 so it cannot overflow.
 
+When a later year has no wages of its own, the model grows the last ones with
+incomes, which leaves fractions of a cent. Reading each amount as whole cents
+can then break an identity with a sum or a multiple by a cent or two: four
+quarters of $5,000.13 and their total of $20,000.52 grow by 3% to $5,150.1339
+and $20,600.5356, which read as $5,150.13 and $20,600.54, two cents more than
+four times $5,150.13. So a record that can't be in whole cents also fits such an
+identity if its stored amounts do, give or take the rounding of each: when it
+was entered, and in each of up to four years of growth. It can't be in whole
+cents if one of its amounts is not stored as any whole number of cents, or if it
+misses the identity by less than a whole-cent record would, which is a cent less
+the storage rounding. A record in whole cents gets no such allowance. When the
+total is above about $30,000, some grown records are stored just as a record in
+whole cents that misses by a cent would be. Those still fail: about one in 200
+with three equal quarters of up to $30,000.
+
 The paragraphs above describe ui_wage_record_fits. The module also has two
 helpers for a state's own benefit formulas, whole_cents and reaches_multiple. They use
 float64 and allow for no reading error: each amount counts as its nearest whole
@@ -90,6 +105,9 @@ means above $131,072 and for amounts with a fraction of a cent.
 
 import numpy as np
 
+# How many times a stored amount can have been rounded: when it was entered and in
+# each of four years of growth.
+_GROWTH_ROUNDINGS = 5
 _to_int = np.frompyfunc(int, 1, 1)
 # The float32 gap at its largest finite value, which np.spacing reports as
 # infinite because the next value up is infinity.
@@ -144,6 +162,21 @@ def _read(amount):
         return nearest_cents(stored), reading_error_cents(stored), valid
 
 
+def _stored_cents(amount):
+    """(stored cents, most cents storage can move them, whether a fraction).
+
+    The last says that no whole number of cents is stored as this amount.
+    """
+    with np.errstate(all="ignore"):
+        stored = np.asarray(amount, dtype=np.float32)
+        finite = np.where(np.isfinite(stored), stored, np.float32(0))
+        cents = finite.astype(np.float64) * 100
+        rounding = 50 * np.minimum(np.spacing(np.abs(finite)), _TOP_SPACING).astype(
+            np.float64
+        )
+        return cents, rounding, np.abs(cents - np.round(cents)) > rounding
+
+
 def whole_cents(amount):
     """Read stored float32 dollar amounts as float64 whole cents.
 
@@ -181,6 +214,37 @@ def reaches_multiple(wage_cents, multiple, other_wage_cents):
     must refuse infinite wages itself.
     """
     return wage_cents >= np.round(multiple * other_wage_cents, 6)
+
+
+def _sum_test(amounts):
+    """A test of whether some cents plus a sum of coefficient x amount is at most 0.
+
+    It is on the read cents, allowing for their reading errors, or, for a record
+    that can't be in whole cents, on the stored amounts, allowing for how often
+    each can have been rounded. amounts maps names to dollars.
+    """
+    read = {k: (nearest_cents(v), reading_error_cents(v)) for k, v in amounts.items()}
+    stored = {k: _stored_cents(v) for k, v in amounts.items()}
+    grown = False
+    for _, _, has_fraction in stored.values():
+        grown = grown | has_fraction
+
+    def at_most_zero(cents=0, **coefficients):
+        exact = np.asarray(cents, dtype=np.float64)
+        error, rounding = 0, 0.0
+        for name, k in coefficients.items():
+            size = np.abs(k)
+            cents = cents + k * read[name][0]
+            error = error + size * read[name][1]
+            weight = np.asarray(k, dtype=np.float64)
+            exact = exact + weight * stored[name][0]
+            rounding = rounding + np.abs(weight) * stored[name][1]
+        not_whole_cents = grown | (exact < 1 - rounding)
+        return (cents <= error) | (
+            not_whole_cents & (exact <= _GROWTH_ROUNDINGS * rounding)
+        )
+
+    return at_most_zero
 
 
 def ui_wage_record_fits(
@@ -227,39 +291,42 @@ def ui_wage_record_fits(
     # A non-finite or negative H reads as at most zero cents, so H >= 1 cent
     # rejects it. B takes its validity flag, since a B that can fall short
     # has no lower bound to reject it.
-    b, b_error, b_valid = _read(base_period_wages)
-    h, h_error, _ = _read(high_quarter_wages)
-    fits = (
-        b_valid & (h >= 1) & (short | (h <= b)) & (b - n * h <= b_error + n * h_error)
-    )
+    b, _, b_valid = _read(base_period_wages)
+    h, _, _ = _read(high_quarter_wages)
+    amounts = {"b": base_period_wages, "h": high_quarter_wages}
+    if second_high_quarter_wages is not None:
+        amounts["s"] = second_high_quarter_wages
+    if highest_two_consecutive_quarter_wages is not None:
+        amounts["c"] = highest_two_consecutive_quarter_wages
+    at_most_zero = _sum_test(amounts)
+    fits = b_valid & (h >= 1) & (short | (h <= b)) & at_most_zero(b=1, h=-n)
     if n == 1:
         # One quarter holds every wage, so B <= H exactly on the read cents,
         # as for S = 0 or Q = 1; with H <= B, that makes B = H.
         fits = fits & (b <= h)
-    # The two highest quarters, for C <= H + S, or C <= 2H without S.
-    top_two, top_two_error = 2 * h, 2 * h_error
 
     if second_high_quarter_wages is not None:
-        s, s_error, s_valid = _read(second_high_quarter_wages)
+        s, _, s_valid = _read(second_high_quarter_wages)
         fits = (
             fits
             & s_valid
             & (s <= h)
-            & (short | (h + s - b <= h_error + s_error + b_error))
-            & (b - h - 3 * s <= b_error + h_error + 3 * s_error)
+            & (short | at_most_zero(h=1, s=1, b=-1))
+            & at_most_zero(b=1, h=-1, s=-3)
             & ((s != 0) | (b <= h))
         )
-        top_two, top_two_error = h + s, h_error + s_error
 
     if highest_two_consecutive_quarter_wages is not None:
-        c, c_error, c_valid = _read(highest_two_consecutive_quarter_wages)
+        c, _, c_valid = _read(highest_two_consecutive_quarter_wages)
+        # C <= H + S, or C <= 2H without S.
+        top_two = {"h": -2} if second_high_quarter_wages is None else {"h": -1, "s": -1}
         fits = (
             fits
             & c_valid
             & (h <= c)
-            & (c - top_two <= c_error + top_two_error)
+            & at_most_zero(c=1, **top_two)
             & (short | (c <= b))
-            & (b - 2 * c <= b_error + 2 * c_error)
+            & at_most_zero(b=1, c=-2)
         )
         if second_high_quarter_wages is not None:
             # Wages in one quarter make that quarter the highest pair, so
@@ -275,9 +342,9 @@ def ui_wage_record_fits(
         fits = (
             fits
             & whole
-            & (b - q * h <= b_error + q * h_error)
+            & at_most_zero(b=1, h=-q)
             & ((q != 1) | (b <= h))
-            & (short | (h + q - 1 - b <= h_error + b_error))
+            & (short | at_most_zero(q - 1, h=1, b=-1))
         )
         if second_high_quarter_wages is not None:
             # S > 0 is a second quarter with wages. A count of quarters that
