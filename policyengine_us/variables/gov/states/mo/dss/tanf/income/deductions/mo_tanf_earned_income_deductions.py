@@ -28,7 +28,11 @@ class mo_tanf_earned_income_deductions(Variable):
         # side alone) breaks that cancellation.
         person = spm_unit.members
         member = person("mo_tanf_is_assistance_unit_member", period)
+        disregard = person("mo_tanf_new_spouse_income_and_assets_disregarded", period)
         exempt = person("is_mo_tanf_earned_income_exempt", period)
         person_deductions = person("mo_tanf_earned_income_deductions_person", period)
         child_care = spm_unit("mo_tanf_child_care_deduction", period)
-        return spm_unit.sum(person_deductions * member * ~exempt) + child_care
+        return (
+            spm_unit.sum(person_deductions * member * ~(exempt | disregard))
+            + child_care
+        )
