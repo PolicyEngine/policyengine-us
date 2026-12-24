@@ -338,3 +338,65 @@
     aca_fpg: 26650
     aca_magi: 39975
     marketplace_csr_category: AV_94
+
+- name: Fractional 150% cutoff requires float64 multiplication
+  period: 2026
+  input:
+    pays_aca_premium: true
+    is_aca_ptc_eligible: true
+    aca_magi: 60000.08
+    aca_fpg: 40000.05
+    selected_marketplace_plan_category: SILVER
+  output:
+    # $40,000.05 × 1.50 = $60,000.075 < $60,000.08. Float32 would tie.
+    marketplace_csr_category: AV_87
+
+- name: Separate households straddle all four inclusive dollar boundaries
+  period: 2026
+  input:
+    people:
+      a: &insured {pays_aca_premium: true, is_aca_ptc_eligible: true}
+      b: *insured
+      c: *insured
+      d: *insured
+      e: *insured
+      f: *insured
+      g: *insured
+      h: *insured
+      i: *insured
+      j: *insured
+      k: *insured
+      l: *insured
+      m: *insured
+    tax_units:
+      a1: &silver
+        members: [a]
+        aca_fpg: 15_650
+        aca_magi: 15_649.99
+        selected_marketplace_plan_category: SILVER
+      b1: {<<: *silver, members: [b], aca_magi: 15_650}
+      c1: {<<: *silver, members: [c], aca_magi: 15_650.01}
+      d1: {<<: *silver, members: [d], aca_magi: 23_474.99}
+      e1: {<<: *silver, members: [e], aca_magi: 23_475}
+      f1: {<<: *silver, members: [f], aca_magi: 23_475.01}
+      g1: {<<: *silver, members: [g], aca_magi: 31_299.99}
+      h1: {<<: *silver, members: [h], aca_magi: 31_300}
+      i1: {<<: *silver, members: [i], aca_magi: 31_300.01}
+      j1: {<<: *silver, members: [j], aca_magi: 39_124.99}
+      k1: {<<: *silver, members: [k], aca_magi: 39_125}
+      l1: {<<: *silver, members: [l], aca_magi: 39_125.01}
+      m1: {<<: *silver, members: [m], aca_magi: 39_125.004}
+    households:
+      first: {members: [a, b, c, d, e, f], state_code: TX}
+      second: {members: [g, h, i, j, k, l, m], state_code: TX}
+  output:
+    # 45 CFR 155.305(g)(2). $15,650 × (1, 1.5, 2, 2.5) gives
+    # $15,650, $23,475, $31,300 and $39,125. Test each ±1 cent.
+    # The final caller-supplied amount exceeds the ceiling by $0.004.
+    marketplace_csr_category: [
+      NONE, AV_94, AV_94,
+      AV_94, AV_94, AV_87,
+      AV_87, AV_87, AV_73,
+      AV_73, AV_73, NONE,
+      NONE,
+    ]

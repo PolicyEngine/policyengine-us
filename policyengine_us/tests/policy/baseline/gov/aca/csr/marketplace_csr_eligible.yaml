@@ -466,6 +466,19 @@
     marketplace_csr_eligible: {2013: false, 2014: true}
     marketplace_csr_category: {2013: NONE, 2014: AV_94}
 
+- name: Fractional 250% cutoff requires float64 multiplication
+  period: 2026
+  input:
+    pays_aca_premium: true
+    is_aca_ptc_eligible: true
+    aca_magi: 50000.33
+    aca_fpg: 20000.13
+    selected_marketplace_plan_category: SILVER
+  output:
+    # $20,000.13 × 2.50 = $50,000.325 < $50,000.33. Float32 would tie.
+    marketplace_csr_eligible: false
+    marketplace_csr_category: NONE
+
 - name: The advance payment exception remains available after the immigration repeal
   period: 2026
   input:
