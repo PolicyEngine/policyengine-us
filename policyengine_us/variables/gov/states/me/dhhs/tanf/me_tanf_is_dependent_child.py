@@ -1,16 +1,19 @@
 from policyengine_us.model_api import *
 
 
+def _is_for_year(key, year):
+    return to_period(str(key)).start.year == year.start.year
+
+
 def _gave_input(record, name, year, default_period):
     """Whether one person's record gives the input for the year."""
     value = record.get(name) if isinstance(record, dict) else None
-    if not isinstance(value, dict):
-        value = {default_period: value}
-    return any(
-        entry is not None and to_period(str(key)).start.year == year.start.year
-        for key, entry in value.items()
-        if key is not None
-    )
+    if isinstance(value, dict):
+        return any(
+            entry is not None and _is_for_year(key, year)
+            for key, entry in value.items()
+        )
+    return value is not None and _is_for_year(default_period, year)
 
 
 def _entered(person, name, year):
@@ -42,7 +45,8 @@ def _entered(person, name, year):
     # An axis enters the input for one person in each copy of the household.
     for axis_group in situation.get("axes") or ():
         for axis in axis_group:
-            if axis.get("name") == name:
+            axis_period = axis.get("period") or default_period
+            if axis.get("name") == name and _is_for_year(axis_period, year):
                 entered[axis.get("index") or 0] = True
     return np.tile(entered, person.count // len(records))
 
