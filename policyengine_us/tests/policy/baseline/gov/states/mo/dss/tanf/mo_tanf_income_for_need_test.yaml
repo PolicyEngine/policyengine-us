@@ -32,7 +32,8 @@
   input:
     state_code: MO
     is_tanf_enrolled: true
-    mo_tanf_gross_earned_income: 900
+    mo_tanf_is_assistance_unit_member: true
+    tanf_gross_earned_income: 900
   output:
     # (9)(D) is not suspended by (11), and DSS Manual 0210.015.30.20
     # determines eligibility with the two-thirds disregard:
@@ -115,3 +116,51 @@
   output:
     # The business contributes $0 and $300 of wages less $200 leaves $100.
     mo_tanf_income_for_need_test: 100
+
+- name: Losses are added back when earnings are built from their sources
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MO
+    mo_tanf_is_assistance_unit_member: true
+    is_tanf_enrolled: true
+    employment_income_before_lsr: 3_600
+    self_employment_income_before_lsr: -4_320
+  output:
+    # $300 of wages and a $360 business loss. The loss counts as $0, so
+    # $300 - $200 = $100.
+    mo_tanf_gross_earned_income: 300
+    mo_tanf_income_for_need_test: 100
+
+- name: With no earlier paid month, enrollment decides who gets the disregard
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MO
+    mo_tanf_is_assistance_unit_member: {2026-01: true, 2026-02: true}
+    tanf_gross_earned_income: {2026-01: 600, 2026-02: 600}
+    is_tanf_enrolled: {2026-01: false, 2026-02: true}
+    mo_tanf_months_since_two_thirds_disregard_with_grant: {2026-01: 0, 2026-02: 0}
+  output:
+    # $600 in full, then $600 - $400 = $200.
+    mo_tanf_qualifies_for_two_thirds_disregard: {2026-01: false, 2026-02: true}
+    mo_tanf_income_for_need_test: {2026-01: 600, 2026-02: 200}
+
+- name: An excluded parent does not get the two-thirds disregard for an enrolled child
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 360}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: MO}
+  output:
+    # The $360 counts in full, below the one-person need of $393. The grant
+    # test deducts $90 + $30 + $240 / 3 = $200 and counts $160, above $136.
+    mo_tanf_income_for_need_test: 360
+    mo_tanf_standard_of_need_test: true
+    mo_tanf_countable_income: 160
+    mo_tanf: 0

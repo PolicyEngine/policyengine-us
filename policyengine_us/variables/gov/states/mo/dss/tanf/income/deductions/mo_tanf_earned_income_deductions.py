@@ -8,6 +8,7 @@ class mo_tanf_earned_income_deductions(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
+        "https://www.law.cornell.edu/regulations/missouri/13-CSR-40-2-310",
         "https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-015-30/",
         "https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-015-30-10/",
         "https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-015-30-20/",
@@ -21,10 +22,7 @@ class mo_tanf_earned_income_deductions(Variable):
         # the $30 plus 1/3 disregard amount from each person's income").
         # The membership and exemption masks must stay identical to
         # mo_tanf_gross_earned_income so deductions attach only to
-        # earnings that are counted: a loss earner's negative deduction
-        # then cancels exactly against their negative gross in
-        # mo_tanf_countable_income. Diverging the masks (or flooring one
-        # side alone) breaks that cancellation.
+        # earnings that are counted.
         person = spm_unit.members
         member = person("mo_tanf_is_income_budget_member", period)
         exempt = person("is_mo_tanf_earned_income_exempt", period)

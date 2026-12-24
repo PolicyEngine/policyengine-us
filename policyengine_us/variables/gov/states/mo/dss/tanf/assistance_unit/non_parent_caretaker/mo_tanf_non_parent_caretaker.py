@@ -49,7 +49,9 @@ class mo_tanf_non_parent_caretaker(Variable):
         # The check covers the tax unit only, so a parent who files a
         # separate return is not seen.
         is_ssi_recipient = (person("ssi", period) > 0) | person("receives_ssi", period)
-        cash_eligible_child = dependent_child & ~is_ssi_recipient
+        # A child who fails the immigration rules is not cash-eligible either.
+        status_eligible = person("mo_tanf_immigration_status_eligible", period)
+        cash_eligible_child = dependent_child & ~is_ssi_recipient & status_eligible
         parent = person("mo_tanf_is_parent_of_dependent_child", period.this_year)
         other_parent = parent & ~cash_eligible_child
         unknown_child = dependent_child & ~has_parent_ids(person, period.this_year)
@@ -62,7 +64,15 @@ class mo_tanf_non_parent_caretaker(Variable):
         # DSS Manual 0210.005.35: an NPCR who receives SSI, SSI-SP or SP
         # cannot have their needs and income included. SP receipt is not
         # observable (see mo_tanf_is_assistance_unit_member).
-        candidate = caretaker & non_parent & ~parent_in_home & ~is_ssi_recipient
+        # A caretaker who fails the citizenship and immigration rules cannot be
+        # included either, so an eligible spouse is considered instead.
+        candidate = (
+            caretaker
+            & non_parent
+            & ~parent_in_home
+            & ~is_ssi_recipient
+            & status_eligible
+        )
         # One caretaker relative per married couple. This is an
         # interpretation: no Missouri source addresses two spouses who are
         # both relatives of the child. DSS Manual 0210.005.35 budgets "the

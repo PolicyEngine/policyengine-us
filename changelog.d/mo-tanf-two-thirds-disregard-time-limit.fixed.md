@@ -1,1 +1,1 @@
-Corrected Missouri Temporary Assistance's grant and standard-of-need calculations for the per-earner two-thirds earnings disregard, including its 12-month limit, employment and reinstatement rules, and the need test's treatment of business losses.
+Applied Missouri Temporary Assistance's time limits on its earnings deductions (12 months of the two-thirds disregard, and 4 months of $30 plus one-third followed by 8 months of $30), stopped a business loss from offsetting other earnings, and applied the citizenship and immigration rules to eligibility and grant size.

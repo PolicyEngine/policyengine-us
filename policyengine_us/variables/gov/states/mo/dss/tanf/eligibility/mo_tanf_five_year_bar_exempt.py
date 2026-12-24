@@ -7,11 +7,14 @@ class mo_tanf_five_year_bar_exempt(Variable):
     label = "Exempt from Missouri Temporary Assistance's five-year waiting period"
     definition_period = MONTH
     documentation = (
-        "Set for a qualified noncitizen with an entry or service exception "
-        "that the model cannot infer. This includes presence in the United "
-        "States before August 22, 1996, and the manual's exceptions for "
-        "active duty members, veterans, qualifying spouses or unmarried "
-        "dependent children, unmarried surviving spouses, and US-born children."
+        "Set for a qualified immigrant with an exception that the model cannot "
+        "infer: presence in the United States before August 22, 1996, active "
+        "duty or veteran status (including a qualifying spouse, surviving "
+        "spouse or dependent child), Amerasian immigrant status, a lawful "
+        "permanent resident who first held a status without a wait, or an "
+        "American Indian born in Canada with at least one-half American "
+        "Indian blood. Enter immigration_status as LEGAL_PERMANENT_RESIDENT "
+        "for the last three."
     )
     reference = (
         "https://dssmanuals.mo.gov/temporary-assistance-case-management/0205-040-05-10/",

@@ -238,3 +238,81 @@
     mo_tanf_income_for_need_test: {2026-01: 390, 2026-02: 390}
     mo_tanf_countable_income: {2026-01: 180, 2026-02: 180}
     mo_tanf: {2026-01: 54, 2026-02: 54}
+
+- name: Approval after the four-month window does not bring back the two-thirds disregard
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        tanf_gross_earned_income: {2026-02: 390, 2026-03: 390}
+        mo_tanf_two_thirds_disregard_months_used: {2026-02: 2, 2026-03: 2}
+        mo_tanf_months_since_two_thirds_disregard_with_grant: {2026-02: 5, 2026-03: 6}
+      child: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      family:
+        members: &late_family [parent, child]
+        is_tanf_enrolled: {2026-02: false, 2026-03: true}
+    tax_units:
+      family: {members: *late_family}
+    households:
+      family: {members: *late_family, state_code: MO}
+  output:
+    # $90 + $30 + $270 / 3 = $210 in both months. $234 - $180 = $54.
+    mo_tanf_earned_income_deductions_person: {2026-02: [210, 0], 2026-03: [210, 0]}
+    mo_tanf_countable_income: {2026-02: 180, 2026-03: 180}
+    mo_tanf: {2026-02: 54, 2026-03: 54}
+
+- name: The $30 plus one-third deduction shrinks after four months and ends after twelve
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30, 2027: 31}
+        tanf_gross_earned_income: {2026-04: 390, 2026-05: 390, 2026-12: 390, 2027-01: 390}
+        mo_tanf_employment_started_off_assistance: {2026-04: true, 2026-05: true, 2026-12: true, 2027-01: true}
+        mo_tanf_months_since_thirty_plus_one_third_began: {2026-04: 3, 2026-05: 4, 2026-12: 11, 2027-01: 12}
+      child: {age: {2026: 5, 2027: 6}, is_tax_unit_dependent: {2026: true, 2027: true}}
+    spm_units:
+      family:
+        members: &working_family [parent, child]
+        is_tanf_enrolled: {2026-04: true, 2026-05: true, 2026-12: true, 2027-01: true}
+    tax_units:
+      family: {members: *working_family}
+    households:
+      family: {members: *working_family, state_code: {2026: MO, 2027: MO}}
+  output:
+    # Month 4: $90 + $30 + $270 / 3 = $210. Months 5 to 12: $90 + $30 = $120.
+    # Month 13: $90. Countable income of $270 or $300 is above $234.
+    mo_tanf_earned_income_deductions_person:
+      2026-04: [210, 0]
+      2026-05: [120, 0]
+      2026-12: [120, 0]
+      2027-01: [90, 0]
+    mo_tanf_countable_income: {2026-04: 180, 2026-05: 270, 2026-12: 270, 2027-01: 300}
+    mo_tanf: {2026-04: 54, 2026-05: 0, 2026-12: 0, 2027-01: 0}
+
+- name: A business loss does not reduce the same earner's wages in the grant
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 7_200
+        self_employment_income_before_lsr: -720
+      child: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: &loss_grant_family [parent, child], is_tanf_enrolled: true}
+    tax_units:
+      family: {members: *loss_grant_family}
+    households:
+      family: {members: *loss_grant_family, state_code: MO}
+  output:
+    # The $60 loss counts as $0. $600 - $400 = $200 for the need test.
+    # $600 - $400 - $90 = $110 for the grant. $234 - $110 = $124.
+    mo_tanf_income_for_need_test: 200
+    mo_tanf_countable_income: 110
+    mo_tanf: 124
