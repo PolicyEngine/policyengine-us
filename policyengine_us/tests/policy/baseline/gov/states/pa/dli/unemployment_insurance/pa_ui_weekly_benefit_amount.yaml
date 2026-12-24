@@ -572,3 +572,18 @@
       claimant:
         pa_ui_weekly_benefit_amount: 68
         pa_ui_monetarily_eligible: true
+
+# The top line pays $605 and needs at least 37% of base-year wages outside the highest
+# quarter (§ 401(a)(2)), so the highest quarter is at most 63% of them. $41,303.53 is
+# $41,304 to the nearest dollar. 63% of $65,561.91 = $41,304.0033, which reaches it; 63%
+# of $65,561.90 = $41,303.997, which does not. The rate is the maximum, so § 404(a)(3)
+# does not apply. Cents worked out in single precision refused the first claimant.
+- name: Base-year wages with cents exactly at the 37 percent test and one cent less
+  period: 2026
+  input:
+    state_code: [PA, PA]
+    pa_ui_high_quarter_wages: [41_303.53, 41_303.53]
+    pa_ui_base_period_wages: [65_561.91, 65_561.90]
+    pa_ui_credit_weeks: [26, 26]
+  output:
+    pa_ui_weekly_benefit_amount: [605, 0]

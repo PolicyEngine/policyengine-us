@@ -27,3 +27,28 @@
   period: 2026
   input: {state_code: AK, ak_ui_base_period_wages: 7000, ak_ui_high_quarter_wages: 2000, ak_ui_quarters_with_wages: 4}
   output: {ak_ui_max_weeks: 26}
+
+# Wages with cents exactly at each ratio, then one cent less. A ratio worked out in
+# single precision fell below 1.5, 2.5, 3 and 3.5.
+- name: Earnings ratios with cents, exactly at each threshold
+  period: 2026
+  input:
+    state_code: [AK, AK, AK, AK, AK]
+    ak_ui_high_quarter_wages: [1_874.78, 1_874.78, 2_905.32, 2_936.56, 2_880.10]
+    ak_ui_base_period_wages: [2_812.17, 3_749.56, 7_263.30, 8_809.68, 10_080.35]
+    ak_ui_quarters_with_wages: [2, 2, 3, 3, 4]
+  output:
+    # 1.5 x 1,874.78 = 2,812.17; 2 x 1,874.78 = 3,749.56; 2.5 x 2,905.32 = 7,263.30;
+    # 3 x 2,936.56 = 8,809.68; 3.5 x 2,880.10 = 10,080.35.
+    ak_ui_max_weeks: [18, 20, 22, 24, 26]
+
+- name: Earnings ratios with cents, one cent below each threshold
+  period: 2026
+  input:
+    state_code: [AK, AK, AK, AK, AK]
+    ak_ui_high_quarter_wages: [1_874.78, 1_874.78, 2_905.32, 2_936.56, 2_880.10]
+    ak_ui_base_period_wages: [2_812.16, 3_749.55, 7_263.29, 8_809.67, 10_080.34]
+    ak_ui_quarters_with_wages: [2, 2, 3, 3, 4]
+  output:
+    # Each ratio is below its threshold, so each claimant gets the row before.
+    ak_ui_max_weeks: [16, 18, 20, 22, 24]

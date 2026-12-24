@@ -70,3 +70,29 @@
     state_code: CA
   output:
     ca_ui_monetarily_eligible: false
+
+# $900.28 is below $1,300, so only the alternative test can be met: 1.25 x $900.28 =
+# $1,125.35. $1,125.34 is one cent short. Dollars stored in single precision refused the
+# first claimant.
+- name: Base-period wages with cents, exactly 1.25 times high-quarter wages and one cent less
+  period: 2026
+  input:
+    state_code: [CA, CA]
+    ca_ui_high_quarter_wages: [900.28, 900.28]
+    ca_ui_base_period_wages: [1_125.35, 1_125.34]
+  output:
+    ca_ui_monetarily_eligible: [true, false]
+
+# Wages carried to a later year grow with incomes and can hold a fraction of a cent.
+# They count as their nearest cent: $899.996 as $900.00 and $899.994 as $899.99. The
+# weekly benefit reads the same cent, so an eligible claimant gets the table's first
+# amount, $40. Base-period wages of $2,000 exceed 1.25 x $900.
+- name: High-quarter wages with a fraction of a cent at the $900 minimum
+  period: 2026
+  input:
+    state_code: [CA, CA]
+    ca_ui_high_quarter_wages: [899.996, 899.994]
+    ca_ui_base_period_wages: [2_000, 2_000]
+  output:
+    ca_ui_monetarily_eligible: [true, false]
+    ca_ui_weekly_benefit_amount: [40, 0]

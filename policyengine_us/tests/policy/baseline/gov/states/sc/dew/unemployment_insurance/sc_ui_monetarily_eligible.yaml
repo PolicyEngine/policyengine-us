@@ -64,3 +64,26 @@
     sc_ui_base_period_wages: 6_000
   output:
     sc_ui_monetarily_eligible: true
+
+# Both dollar minimums met. 1.5 * $2,970.02 = $4,455.03, so $4,455.02 is one cent short.
+# Dollars stored in single precision refused the first claimant.
+- name: Base period wages with cents exactly at 1.5 times high quarter wages and one cent less
+  period: 2026
+  input:
+    state_code: [SC, SC]
+    sc_ui_high_quarter_wages: [2_970.02, 2_970.02]
+    sc_ui_base_period_wages: [4_455.03, 4_455.02]
+  output:
+    sc_ui_monetarily_eligible: [true, false]
+
+# Wages carried to a later year can hold a fraction of a cent. They count as their
+# nearest cent: $4,454.996 as $4,455.00 and $4,454.994 as $4,454.99; $1,091.996 as
+# $1,092.00 and $1,091.994 as $1,091.99. The last two are synthetic inputs, as above.
+- name: Wages with a fraction of a cent at the two dollar minimums
+  period: 2026
+  input:
+    state_code: [SC, SC, SC, SC]
+    sc_ui_high_quarter_wages: [2_000, 2_000, 1_091.996, 1_091.994]
+    sc_ui_base_period_wages: [4_454.996, 4_454.994, 4_455, 4_455]
+  output:
+    sc_ui_monetarily_eligible: [true, false, true, false]

@@ -131,3 +131,15 @@
     ca_ui_base_period_wages: 26_000
   output:
     ca_ui_weekly_benefit_amount: 450
+
+# $10,452 × 0.5 / 13 = $402 exactly. An amount with a fraction of a cent counts as its
+# nearest cent: $10,452.002 as $10,452.00, and $10,452.008 as $10,452.01, which gives
+# $402.0004, rounded up to $403.
+- name: High-quarter wages with a fraction of a cent at a whole-dollar benefit
+  period: 2026
+  input:
+    state_code: [CA, CA]
+    ca_ui_high_quarter_wages: [10_452.002, 10_452.008]
+    ca_ui_base_period_wages: [20_000, 20_000]
+  output:
+    ca_ui_weekly_benefit_amount: [402, 403]

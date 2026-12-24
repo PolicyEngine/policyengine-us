@@ -165,3 +165,19 @@
     people:
       claimant:
         pa_ui_weekly_compensation: 0
+
+# Earnings with a fraction of a cent, as when they are carried to a later year and grow
+# with incomes, count as their nearest cent. $183.005 is stored just above that value
+# and reads as $183.01, rounded up to $184. The rate is $295 and the PBC 30% x $295 =
+# $88.50, rounded up to $89: $295 - ($184 - $89) = $200. $183.004 reads as $183.00:
+# $295 - ($183 - $89) = $201.
+- name: Earnings with a fraction of a cent just above a whole dollar
+  period: 2026
+  input:
+    state_code: [PA, PA]
+    pa_ui_high_quarter_wages: [7_500, 7_500]
+    pa_ui_base_period_wages: [12_000, 12_000]
+    pa_ui_credit_weeks: [26, 26]
+    pa_ui_gross_weekly_earnings: [183.005, 183.004]
+  output:
+    pa_ui_weekly_compensation: [200, 201]

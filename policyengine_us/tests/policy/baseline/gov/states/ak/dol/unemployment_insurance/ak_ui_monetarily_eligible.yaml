@@ -288,3 +288,31 @@
     ak_ui_weekly_benefit_amount: 370
     # B / H is about 4, allowing 26 weeks. min(26 - 1, 26) x $370 = $9,250.
     ak_ui: 9_250
+
+- name: Concentrated wages with cents, exactly $250.00 outside the high quarter and one cent less
+  period: 2026
+  input:
+    state_code: [AK, AK]
+    ak_ui_base_period_wages: [4_096.01, 4_096.00]
+    ak_ui_high_quarter_wages: [3_846.01, 3_846.01]
+    ak_ui_quarters_with_wages: [2, 2]
+  output:
+    # 3,846.01 is above 90% of wages (3,686.41 and 3,686.40).
+    # 4,096.01 - 3,846.01 = 250.00, x 10 = 2,500, which meets the minimum.
+    # 4,096.00 - 3,846.01 = 249.99, x 10 = 2,499.90, which does not.
+    ak_ui_monetarily_eligible: [true, false]
+    ak_ui_weekly_benefit_amount: [56, 0]
+
+# Wages carried to a later year grow with incomes and can hold a fraction of a cent.
+# They count as their nearest cent.
+- name: Base-period wages with a fraction of a cent at the $2,500 minimum
+  period: 2026
+  input:
+    state_code: [AK, AK]
+    ak_ui_base_period_wages: [2_499.996, 2_499.994]
+    ak_ui_high_quarter_wages: [1_250, 1_250]
+    ak_ui_quarters_with_wages: [2, 2]
+  output:
+    # 2,499.996 reads as 2,500.00 and 2,499.994 as 2,499.99.
+    ak_ui_monetarily_eligible: [true, false]
+    ak_ui_weekly_benefit_amount: [56, 0]

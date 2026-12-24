@@ -57,3 +57,17 @@
   output:
     # 5,499.99 < 5,500 (and < 11,895), so not monetarily eligible.
     ut_ui_weekly_payable: 0
+
+- name: Earnings with a fraction of a cent just above a whole dollar
+  period: 2026
+  input:
+    state_code: [UT, UT]
+    ut_ui_high_quarter_wages: [7_930, 7_930]
+    ut_ui_base_period_wages: [12_000, 12_000]
+    ut_ui_quarters_with_wages: [2, 2]
+    ut_ui_gross_weekly_earnings: [183.005, 183.004]
+  output:
+    # Earnings carried to a later year can hold a fraction of a cent. They count as their
+    # nearest cent. 183.005 is stored just above that value and reads as 183.01:
+    # 300 - (183.01 - 90) = 206.99 -> 206. 183.004 reads as 183.00: 300 - 93 = 207.
+    ut_ui_weekly_payable: [206, 207]

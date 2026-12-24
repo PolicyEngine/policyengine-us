@@ -72,3 +72,33 @@
     ga_ui_quarters_with_wages: 2
   output:
     ga_ui_weekly_benefit_amount: 365
+
+# 1.5 × $5,328.18 = $7,992.27, so the first claimant uses the standard amount:
+# floor(($5,328.18 + $2,664.09) / 42) = floor($190.29) = $190. The second is one cent
+# short and uses the alternate amount: floor($5,328.18 / 21) = floor($253.72) = $253,
+# which needs 40 × $253 = $10,120 of wages. Dollars stored in single precision sent the
+# first claimant to the alternate amount too.
+- name: Wages with cents, exactly 1.5 times highest-quarter wages and one cent less
+  period: 2026
+  input:
+    state_code: [GA, GA]
+    ga_ui_high_quarter_wages: [5_328.18, 5_328.18]
+    ga_ui_second_high_quarter_wages: [2_664.09, 2_664.08]
+    ga_ui_base_period_wages: [7_992.27, 7_992.26]
+    ga_ui_quarters_with_wages: [2, 2]
+  output:
+    ga_ui_weekly_benefit_amount: [190, 0]
+
+# Each amount with a fraction of a cent counts as its nearest cent: $3,641.74 +
+# $3,204.26 = $6,846, / 42 = $163 exactly. $10,925.22 is above 1.5 × $3,641.74 =
+# $5,462.61.
+- name: Two highest quarters with fractions of a cent at a whole-dollar benefit
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 3_641.7393
+    ga_ui_second_high_quarter_wages: 3_204.2561
+    ga_ui_base_period_wages: 10_925.22
+    ga_ui_quarters_with_wages: 4
+  output:
+    ga_ui_weekly_benefit_amount: 163

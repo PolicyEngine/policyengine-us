@@ -101,3 +101,40 @@
     ny_ui_base_period_wages: 50_000
   output:
     ny_ui_weekly_benefit_amount: 869
+# Wages carried to a later year grow with incomes and can hold a fraction of a cent.
+# Each amount counts as its nearest cent.
+- name: Two highest quarters with fractions of a cent at a whole-dollar rate
+  # $4,940.23 and $4,641.10 of 2026 wages grow to these amounts in 2027. They read as
+  # $5,094.23 and $4,785.77. ($5,094.23 + $4,785.77) / 2 / 26 = $9,880 / 52 = $190.
+  period: 2026
+  input:
+    <<: *eligible
+    ny_ui_high_quarter_wages: 5_094.2251
+    ny_ui_second_high_quarter_wages: 4_785.771
+    ny_ui_base_period_wages: 9_880
+  output:
+    ny_ui_weekly_benefit_amount: 190
+- name: High quarter with a fraction of a cent just below the $3,575 threshold
+  # $3,574.9949 reads as $3,574.99, so the low divisor applies without the $143 floor:
+  # floor($3,574.99 / 25) = floor($142.9996) = $142.
+  period: 2026
+  input:
+    <<: *eligible
+    ny_ui_high_quarter_wages: 3_574.9949
+    ny_ui_base_period_wages: 7_000
+    ny_ui_quarters_with_wages: 4
+  output:
+    ny_ui_weekly_benefit_amount: 142
+- name: High quarter with a fraction of a cent at the $4,000 threshold
+  # $4,000.0024 reads as $4,000.00, which is not above $4,000, so the high quarter alone
+  # counts: floor($4,000 / 26) = floor($153.85) = $153. $4,000.0076 reads as $4,000.01,
+  # so both quarters count: floor(($4,000.01 + $3,600) / 52) = floor($146.15) = $146.
+  period: 2026
+  input:
+    state_code: [NY, NY]
+    ny_ui_high_quarter_wages: [4_000.0024, 4_000.0076]
+    ny_ui_second_high_quarter_wages: [3_600, 3_600]
+    ny_ui_base_period_wages: [7_601, 7_601]
+    ny_ui_quarters_with_wages: [3, 3]
+  output:
+    ny_ui_weekly_benefit_amount: [153, 146]

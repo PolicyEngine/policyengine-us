@@ -135,3 +135,31 @@
     people:
       person1:
         az_ui_monetarily_eligible: false
+
+# 1.5 × $5,908.54 = $8,862.81, above the $5,908.50 high-quarter minimum. $8,862.80 is
+# one cent short. The rounded weekly benefit is $236, below the $320 the alternate test
+# requires. Dollars stored in single precision refused the first claimant.
+- name: Base-period wages with cents, exactly 1.5 times highest-quarter wages and one cent less
+  period: 2026
+  input:
+    state_code: [AZ, AZ]
+    az_ui_high_quarter_wages: [5_908.54, 5_908.54]
+    az_ui_base_period_wages: [8_862.81, 8_862.80]
+    az_ui_quarters_with_wages: [2, 2]
+  output:
+    az_ui_monetarily_eligible: [true, false]
+
+# Wages carried to a later year grow with incomes and can hold a fraction of a cent.
+# They count as their nearest cent: $5,908.496 as $5,908.50, the minimum, and $5,908.494
+# as $5,908.49. $9,000 is above 1.5 × $5,908.50 = $8,862.75, and the weekly benefit is
+# $236. In the last two, $7,990 / 25 = $319.60 rounds to $320, and $8,000.00 meets the
+# alternate test where $7,999.99 does not; 1.5 × $7,990 = $11,985 is out of reach.
+- name: Wages with a fraction of a cent at the two dollar minimums
+  period: 2026
+  input:
+    state_code: [AZ, AZ, AZ, AZ]
+    az_ui_high_quarter_wages: [5_908.496, 5_908.494, 7_990, 7_990]
+    az_ui_base_period_wages: [9_000, 9_000, 7_999.996, 7_999.994]
+    az_ui_quarters_with_wages: [2, 2, 2, 2]
+  output:
+    az_ui_monetarily_eligible: [true, false, true, false]

@@ -1,0 +1,34 @@
+# Base-period wages of at least $1,200 (R.S. 23:1592(A)) and at least 1.5 times
+# high-quarter wages (R.S. 23:1600(5)).
+
+- name: Base wages with cents, exactly 1.5 times the high quarter and one cent less
+  period: 2026
+  input:
+    state_code: [LA, LA]
+    la_ui_high_quarter_wages: [800.38, 800.38]
+    la_ui_base_period_wages: [1_200.57, 1_200.56]
+  output:
+    # 1.5 x $800.38 = $1,200.57, above $1,200. Dollars stored in single precision
+    # refused the first claimant.
+    la_ui_meets_base_period_test: [true, false]
+
+- name: Base wages with cents at the $1,200 minimum and one cent less
+  period: 2026
+  input:
+    state_code: [LA, LA]
+    la_ui_high_quarter_wages: [600.25, 600.25]
+    la_ui_base_period_wages: [1_200, 1_199.99]
+  output:
+    # 1.5 x $600.25 = $900.38, so only the $1,200 minimum decides.
+    la_ui_meets_base_period_test: [true, false]
+
+- name: Base wages with a fraction of a cent at the $1,200 minimum
+  period: 2026
+  input:
+    state_code: [LA, LA]
+    la_ui_high_quarter_wages: [600, 600]
+    la_ui_base_period_wages: [1_199.996, 1_199.994]
+  output:
+    # Wages carried to a later year can hold a fraction of a cent. They count as their
+    # nearest cent: $1,199.996 as $1,200.00 and $1,199.994 as $1,199.99.
+    la_ui_meets_base_period_test: [true, false]
