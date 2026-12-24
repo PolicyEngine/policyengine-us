@@ -45,8 +45,9 @@ values:
     # Nontaxable combat pay - not available.
     - workers_compensation
     # Nontaxable part of social security and railroad retirement benefits:
-    # state_sales_tax_income_bracket adds the taxpayer's nontaxable Social
-    # Security. Railroad retirement benefits are not included.
+    # state_sales_tax_income_bracket adds the nontaxable Social Security of
+    # the same people it counts these sources for. Railroad retirement
+    # benefits are not included.
     # Nontaxable IRA, pension, or annuity distributions (excluding rollovers).
     - tax_exempt_pension_income
     - tax_exempt_retirement_distributions

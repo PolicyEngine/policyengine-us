@@ -23,6 +23,14 @@ def _table_income(tax_unit, period, sources, members, separate_spouse):
     return income
 
 
+def _untaxed_social_security(benefits, taxable):
+    # Hold the benefits, and the part left out of AGI, in the single
+    # precision tax_unit_social_security and tax_exempt_social_security are
+    # stored in, so whole and fractional amounts land in the same row as main
+    # when the same people count.
+    return (benefits.astype(np.float32) - taxable).astype(np.float32)
+
+
 class state_sales_tax_income_bracket(Variable):
     value_type = int
     entity = TaxUnit
@@ -68,15 +76,12 @@ class state_sales_tax_income_bracket(Variable):
             return_filer,
             separate_spouse,
         )
-        # Start from the unit's untaxed Social Security, so that an amount
-        # entered for the unit, as tax_unit_social_security or as
-        # tax_exempt_social_security, counts. Then take out the untaxed
-        # benefits of the members who don't count, as
-        # tax_unit_social_security_for_taxability does for dependents.
-        # Section 86 taxes none of a dependent's benefits on this return. A
-        # separate spouse's taxable part is the share taxable_social_security
-        # gives them, figured here in double precision because rounding it
-        # can miss a row's threshold.
+        # The untaxed Social Security of the people counted above: their
+        # benefits less the part section 86 taxes on this return. Section 86
+        # taxes none of a dependent's benefits here. A separate spouse's
+        # taxable part is the share taxable_social_security gives them,
+        # figured in double precision because rounding it can miss a row's
+        # threshold.
         benefits = person("social_security", period)
         unit_benefits = tax_unit.project(
             tax_unit("tax_unit_social_security_for_taxability", period)
@@ -86,20 +91,23 @@ class state_sales_tax_income_bracket(Variable):
         share[has_benefits] = (
             benefits[has_benefits].astype(np.float64) / unit_benefits[has_benefits]
         )
-        taxable_social_security = min_(1, max_(0, share)) * tax_unit.project(
-            tax_unit("tax_unit_taxable_social_security", period)
+        taxable = tax_unit("tax_unit_taxable_social_security", period)
+        uncounted_taxable = taxable * tax_unit.sum(
+            where(counted | dependent, 0, min_(1, max_(0, share)))
         )
-        untaxed_social_security = benefits - where(
-            dependent, 0, taxable_social_security
+        untaxed = _untaxed_social_security(
+            tax_unit.sum(where(counted, benefits, 0)), taxable - uncounted_taxable
         )
-        uncounted_social_security = tax_unit.sum(
-            where(counted, 0, untaxed_social_security)
-        )
-        social_security = (
-            tax_unit("tax_exempt_social_security", period) - uncounted_social_security
-        )
-        # Hold the result in the single precision main stores
-        # tax_exempt_social_security in, so the row matches main's wherever
-        # this formula counts the same people.
-        income = income + max_(0, social_security.astype(np.float32))
+        # An amount entered for the unit, as tax_unit_social_security or as
+        # tax_exempt_social_security, can differ from the total of the
+        # person-level benefits. Add the difference, so that the row takes
+        # an entered amount to include any dependents' benefits, as
+        # tax_unit_social_security_for_taxability does. It can't show a split
+        # between spouses, so all of the difference is the filer's. It is
+        # zero when neither amount is entered.
+        entered = tax_unit(
+            "tax_exempt_social_security", period
+        ) - _untaxed_social_security(tax_unit.sum(benefits), taxable)
+        # A net repayment counts as zero, where main subtracts it.
+        income = income + max_(0, untaxed + entered)
         return p.income_bracket.calc(income)

@@ -1087,3 +1087,37 @@
     # The dependent's benefits would put all three in row 11.
     adjusted_gross_income: [118_499, 118_500, 118_501]
     state_sales_tax_income_bracket: [10, 11, 11]
+
+- name: A dependent's benefits leave cents above a row's threshold in place, 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 200_000
+        social_security: 47314.60
+        veterans_benefits: 1459.72
+      dependent:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        social_security: 4589.40
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+        adjusted_gross_income: 216443.10
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: TX
+  output:
+    # Section 86 taxes 85% of the filer's $47,314.60, or $40,217.41, and
+    # leaves $7,097.19 untaxed. $216,443.10 + $1,459.72 + $7,097.19 =
+    # $225,000.01, a cent into row 16. Adding the dependent's $4,589.40 and
+    # taking it out again in single precision would round this into row 15.
+    tax_unit_taxable_social_security: 40_217.41
+    state_sales_tax_income_bracket: 16
