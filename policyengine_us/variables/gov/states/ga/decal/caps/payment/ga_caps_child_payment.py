@@ -31,11 +31,19 @@ class ga_caps_child_payment(Variable):
         # cover for immigration status still takes one. A part-time child with no
         # days reported has a zero rate and takes no share while a sibling has a
         # rate. Where no child has a rate, the total splits evenly.
+        # A child with an entered charge takes no share, including a charge of
+        # 0 for free care: an omitted entry reads as -0.0 and an entered zero
+        # as 0 (see shares_childcare_bill).
         expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-        has_rate = spm_unit.sum(max_weekly) > 0
-        weight = where(
-            has_rate, max_weekly, person("ga_caps_age_eligible_child", period)
+        has_person_input = has_input_for_period(
+            person.simulation, "pre_subsidy_childcare_expenses", period.this_year
         )
+        own_charge = person("pre_subsidy_childcare_expenses", period)
+        reports_charge = has_person_input & ~np.signbit(own_charge)
+        shares_bill = person("ga_caps_age_eligible_child", period) & ~reports_charge
+        sharer_rate = max_weekly * shares_bill
+        has_rate = spm_unit.sum(sharer_rate) > 0
+        weight = where(has_rate, sharer_rate, shares_bill)
         total_weight = spm_unit.sum(weight)
         share = np.divide(
             weight,
@@ -48,10 +56,7 @@ class ga_caps_child_payment(Variable):
         # applies to the whole simulation, so every other family reads zero
         # child by child. A family itemizes when one of its members has a
         # charge above zero; any other family's total is split.
-        if has_input_for_period(
-            person.simulation, "pre_subsidy_childcare_expenses", period.this_year
-        ):
-            own_charge = person("pre_subsidy_childcare_expenses", period)
+        if has_person_input:
             itemizes = spm_unit.any(own_charge > 0)
             charge = where(itemizes, own_charge, split_charge)
         else:

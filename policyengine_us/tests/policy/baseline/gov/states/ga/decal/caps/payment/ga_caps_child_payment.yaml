@@ -249,3 +249,42 @@
       hb: {members: [parent_b, child_b], state_code: GA, county_str: FULTON_COUNTY_GA}
   output:
     ga_caps_child_payment: [0, 500]
+
+- name: A child entered at $0 for free care takes no share of the pooled bill, and CAPS doesn't cover the 14-year-old.
+  # The four-year-old's care is free, so the $6,000 bill isn't theirs. The
+  # only other child is 14, past CAPS age, so nothing is paid.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, immigration_status: CITIZEN}
+      child_free: {age: 4, immigration_status: CITIZEN, ga_caps_provider_type: CENTER, ga_caps_care_type: FULL_TIME, ga_caps_quality_rating: NONE, pre_subsidy_childcare_expenses: 0}
+      teen: {age: 14, immigration_status: CITIZEN}
+    tax_units:
+      tax_unit: {members: [parent, child_free, teen]}
+    spm_units:
+      spm_unit: {members: [parent, child_free, teen], ga_caps_family_eligible: true, ga_caps_family_fee: 0, spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households:
+      household: {members: [parent, child_free, teen], state_code: GA, county_str: FULTON_COUNTY_GA}
+  output:
+    ga_caps_child_payment: [0, 0, 0]
+
+- name: With one child in free care, the pooled bill goes to the sibling and stops at that child's maximum.
+  # The $18,000 bill, $1,500 a month, is the two-year-old's. CAPS pays the
+  # lesser of the charge and the maximum rate (manual 9.6.1): $248 a week,
+  # or 248 x 52 / 12 = $1,074.67.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, immigration_status: CITIZEN}
+      child_free: {age: 4, immigration_status: CITIZEN, ga_caps_provider_type: CENTER, ga_caps_care_type: FULL_TIME, ga_caps_quality_rating: NONE, pre_subsidy_childcare_expenses: 0}
+      toddler: {age: 2, immigration_status: CITIZEN, ga_caps_provider_type: CENTER, ga_caps_care_type: FULL_TIME, ga_caps_quality_rating: NONE}
+    tax_units:
+      tax_unit: {members: [parent, child_free, toddler]}
+    spm_units:
+      spm_unit: {members: [parent, child_free, toddler], ga_caps_family_eligible: true, ga_caps_family_fee: 0, spm_unit_pre_subsidy_childcare_expenses: 18_000}
+    households:
+      household: {members: [parent, child_free, toddler], state_code: GA, county_str: FULTON_COUNTY_GA}
+  output:
+    ga_caps_child_payment: [0, 0, 1_074.67]
