@@ -21,3 +21,24 @@
     is_ssi_aged_blind_disabled: false
   output:
     is_ssi_eligible: false
+
+- name: Outside the United States for the full month
+  # 42 U.S.C. 1382(f)(1); 20 CFR 416.1327(a).
+  period: 2025
+  input:
+    meets_ssi_resource_test: true
+    is_ssi_aged_blind_disabled: true
+    ssi_outside_us_full_month: true
+  output:
+    is_ssi_eligible: false
+
+- name: Absence exception keeps eligibility
+  # 42 U.S.C. 1382(f)(2) and 1382c(a)(1)(B)(ii).
+  period: 2025
+  input:
+    meets_ssi_resource_test: true
+    is_ssi_aged_blind_disabled: true
+    ssi_outside_us_full_month: true
+    ssi_absence_from_us_exception_applies: true
+  output:
+    is_ssi_eligible: true
