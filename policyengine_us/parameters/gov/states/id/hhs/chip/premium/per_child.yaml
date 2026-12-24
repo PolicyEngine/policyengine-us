@@ -1,4 +1,4 @@
-description: Idaho charges this CHIP monthly premium per CHIP-eligible child, based on the tax unit's modified adjusted gross income as a fraction of the federal poverty line. Each band starts strictly above its threshold. No family cap applies.
+description: Idaho charges this CHIP monthly premium per CHIP-eligible child, based on the tax unit's modified adjusted gross income as a fraction of the federal poverty line. From 2021, each band starts strictly above its threshold. No family cap applies.
 metadata:
   type: single_amount
   threshold_unit: /1
@@ -12,16 +12,21 @@ metadata:
       href: https://publicdocuments.dhw.idaho.gov/WebLink/ElectronicFile.aspx?docid=19934&dbid=0&repo=PUBLIC-DOCUMENTS#page=1
     - title: Idaho CHIP Title XXI State Plan fact sheet (CMS), 2006 schedule
       href: https://www.medicaid.gov/CHIP/Downloads/ID/IDCurrentFactsheet.pdf#page=3
+# The model carries a parameter's first value back to 2015. The sources above
+# support the 2021 thresholds. No source for 2015 through 2020 has been found, so
+# those years keep the thresholds that the model already used, 1.34 and 1.51.
 brackets:
   - threshold:
-      2021-01-01: -.inf
+      2015-01-01: -.inf
     amount:
-      2021-01-01: 0
+      2015-01-01: 0
   - threshold:
+      2015-01-01: 1.34
       2021-01-01: 1.33
     amount:
-      2021-01-01: 10
+      2015-01-01: 10
   - threshold:
+      2015-01-01: 1.51
       2021-01-01: 1.5
     amount:
-      2021-01-01: 15
+      2015-01-01: 15

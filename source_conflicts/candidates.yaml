@@ -6383,12 +6383,14 @@ candidates:
     - policyengine_us/variables/gov/states/id/hhs/chip/id_chip_premium.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12156
-  state: ruled
+  state: open
   note: >-
-    The regulation governed until HB 345 section 10 voided it on July 1, 2025. Since then no statute or rule
-    specifies the bands, so the administering agency's published schedule breaks the tie. State Plan section
-    8.2.3 (PDF page 115) says, "The Department complies with the requirements of 42CFR 447.57 by posting a
-    public schedule on its website at healthandwelfare.idaho.gov."
+    PolicyEngine has recorded no ruling. The proposed reading, which the model follows from 2021, is the regulation
+    and then the DHW schedule. The regulation governed until HB 345 section 10 voided it on July 1, 2025. Since then
+    no statute or rule specifies the bands, so the administering agency's published schedule would break the tie.
+    State Plan section 8.2.3 (PDF page 115) says, "The Department complies with the requirements of 42CFR 447.57 by
+    posting a public schedule on its website at healthandwelfare.idaho.gov." No source for 2015 through 2020 has been
+    found, so those years keep the bands that the model already used, which start at 134% and 151%.
 - id: us-ia:ui-requalifying-other-state-work
   program: unemployment-insurance
   years:

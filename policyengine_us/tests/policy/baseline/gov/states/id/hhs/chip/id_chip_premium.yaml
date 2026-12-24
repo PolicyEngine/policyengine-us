@@ -181,3 +181,75 @@
         state_code: ID
   output:
     id_chip_premium: 1_440 # $15 * 8 * 12
+
+# The corrected bands start in 2021. No source was found for 2015 through 2020,
+# so those years keep the earlier bands: $10 from 134% and $15 from 151%.
+- name: Case 11, A 2020 family at 150.5% of FPG keeps the earlier bands.
+  period: 2020
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 25_951.60
+      child:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ID
+  output:
+    is_chip_eligible_child: [false, true]
+    tax_unit_medicaid_income_level: 1.5053
+    id_chip_premium: 120 # $10 * 12; $25,951.60 / $17,240 = 150.53%
+
+- name: Case 12, A 2021 family at the same 150.5% of FPG pays the corrected premium.
+  period: 2021
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 26_222.56
+      child:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ID
+  output:
+    is_chip_eligible_child: [false, true]
+    tax_unit_medicaid_income_level: 1.5053
+    id_chip_premium: 180 # $15 * 12; $26,222.56 / $17,420 = 150.53%
+
+- name: Case 13, Children at 133.5% and exactly 134% of FPG in 2020.
+  period: 2020
+  input:
+    people:
+      below_child:
+        is_chip_eligible_child: true
+      exact_child:
+        is_chip_eligible_child: true
+    tax_units:
+      below:
+        members: [below_child]
+        tax_unit_medicaid_income_level: 1.335
+      exact:
+        members: [exact_child]
+        tax_unit_medicaid_income_level: 1.34
+    households:
+      below:
+        members: [below_child]
+        state_code: ID
+      exact:
+        members: [exact_child]
+        state_code: ID
+  output:
+    # $0 * 12 and $10 * 12. The earlier $10 band includes 134%.
+    id_chip_premium: [0, 120]
