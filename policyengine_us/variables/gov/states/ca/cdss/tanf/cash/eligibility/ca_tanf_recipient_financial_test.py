@@ -29,4 +29,7 @@ class ca_tanf_recipient_financial_test(Variable):
         threshold = maximum_payment + where(
             current_recipient, pregnancy_special_need, 0
         )
-        return countable_income < threshold
+        # The 50% disregard can leave half a cent, so restore the stored income to
+        # the half cent before comparing. The limits are whole dollars.
+        half_cents = np.round(countable_income.astype(np.float64) * 200)
+        return half_cents < np.round(threshold.astype(np.float64) * 200)

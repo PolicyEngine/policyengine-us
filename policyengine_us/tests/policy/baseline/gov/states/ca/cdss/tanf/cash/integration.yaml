@@ -681,3 +681,49 @@
     ca_tanf_recipient_financial_test: [true, true, false, false, false]
     ca_tanf_financial_eligible: [true, true, false, false, false]
     ca_tanf: [600, 600, 0, 0, 0]
+
+- name: Case 17, 2023 Los Angeles applicants with wages and dividends at and just below the MAP.
+  period: 2023
+  absolute_error_margin: 0.01
+  # The MAP for two is 12 x $895 = $10,740 and the recipient disregard is 12 x $600, then 50%.
+  # ($12,306.32 - $7,200) / 2 + $8,186.84 = $10,740.00, which fails.
+  # ($12,761.28 - $7,200) / 2 + $7,959.36 = $10,740.00, which fails.
+  # ($12,306.33 - $7,200) / 2 + $8,186.83 = $10,739.995, which passes.
+  # ($12,306.32 - $7,200) / 2 + $8,186.83 = $10,739.99, which passes.
+  # Cash for the last two is $10,740 + $1,200 pregnancy special need less that income.
+  input:
+    people:
+      at_a_parent: {age: 30, is_pregnant: true, employment_income: 12_306.32, dividend_income: 8_186.84, immigration_status: CITIZEN}
+      at_a_child: {age: 5, immigration_status: CITIZEN}
+      at_b_parent: {age: 30, is_pregnant: true, employment_income: 12_761.28, dividend_income: 7_959.36, immigration_status: CITIZEN}
+      at_b_child: {age: 5, immigration_status: CITIZEN}
+      half_cent_parent: {age: 30, is_pregnant: true, employment_income: 12_306.33, dividend_income: 8_186.83, immigration_status: CITIZEN}
+      half_cent_child: {age: 5, immigration_status: CITIZEN}
+      cent_parent: {age: 30, is_pregnant: true, employment_income: 12_306.32, dividend_income: 8_186.83, immigration_status: CITIZEN}
+      cent_child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      at_a_unit:
+        members: [at_a_parent, at_a_child]
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+      at_b_unit:
+        members: [at_b_parent, at_b_child]
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+      half_cent_unit:
+        members: [half_cent_parent, half_cent_child]
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+      cent_unit:
+        members: [cent_parent, cent_child]
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+    households:
+      at_a_home: {members: [at_a_parent, at_a_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      at_b_home: {members: [at_b_parent, at_b_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      half_cent_home: {members: [half_cent_parent, half_cent_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      cent_home: {members: [cent_parent, cent_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_applicant_financial_test: [true, true, true, true]
+    ca_tanf_recipient_financial_test: [false, false, true, true]
+    ca_tanf: [0, 0, 1_200.005, 1_200.01]

@@ -14,7 +14,8 @@ class ca_tanf_countable_income_applicant(Variable):
         months = period.get_subperiods(MONTH)
         # Amounts are stored in single precision. A month's countable earnings
         # times 12 is a whole number of cents, so this restores the exact amount,
-        # including any fraction of a cent, for each worker.
+        # including any fraction of a cent, for each worker whose pay is under about
+        # $98,000 a year, well above every income limit.
         monthly_countable_by_person = [
             np.round(
                 spm_unit.members(
