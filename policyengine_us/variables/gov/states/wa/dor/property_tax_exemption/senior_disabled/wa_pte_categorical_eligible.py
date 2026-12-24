@@ -1,19 +1,27 @@
 from policyengine_us.model_api import *
 
 
-def qualifies_by_disability(person, period, veteran_rules):
+def collection_year_fact(person, name, period):
+    return person(name, period)
+
+
+def qualifies_by_disability(person, period, veteran_rules, read=collection_year_fact):
+    # `read` returns a person's fact for the collection year `period`. The
+    # reported tier passes its own, which infers facts from the assessment year.
     # RCW 84.36.381(3)(a)(i) requires retirement from regular gainful
     # employment due to disability at filing, not generic disability.
-    retired_due_to_disability = person("wa_pte_retired_due_to_disability", period)
+    retired_due_to_disability = read(person, "wa_pte_retired_due_to_disability", period)
     # RCW 84.36.381(3)(a)(ii): a veteran entitled to and receiving VA
     # compensation at a combined service-connected evaluation rating of at
     # least the threshold, or at a total disability rating for a
     # service-connected disability. A 100 percent evaluation is a total
     # rating (38 CFR 3.340(a)(2)).
-    veteran = person("is_veteran", period)
-    compensated = person("wa_pte_receives_va_disability_compensation", period)
-    rating = person("wa_pte_va_service_connected_rating", period)
-    total_rating = person("wa_pte_va_total_disability_rating", period) | (rating >= 1)
+    veteran = read(person, "is_veteran", period)
+    compensated = read(person, "wa_pte_receives_va_disability_compensation", period)
+    rating = read(person, "wa_pte_va_service_connected_rating", period)
+    total_rating = read(person, "wa_pte_va_total_disability_rating", period) | (
+        rating >= 1
+    )
     qualifying_rating = total_rating | (
         rating >= veteran_rules.combined_rating_threshold
     )
@@ -21,7 +29,7 @@ def qualifies_by_disability(person, period, veteran_rules):
     # Before collection year 2016 the veteran pathway was a disability
     # wholly service-connected and meeting 42 U.S.C. 423(d)(1)(A); see
     # wa_pte_wholly_service_connected_disability for its default.
-    earlier_veteran = person("wa_pte_wholly_service_connected_disability", period)
+    earlier_veteran = read(person, "wa_pte_wholly_service_connected_disability", period)
     veteran_pathway = veteran & where(
         veteran_rules.rating_requirement_in_effect, rated_veteran, earlier_veteran
     )

@@ -1,10 +1,8 @@
-from functools import lru_cache
-
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.geography.county_helpers import (
-    load_county_fips_dataset,
-    map_county_string_to_enum,
+    county_has_state_suffix,
+    county_str_by_fips,
 )
 from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_disabled.income.wa_pte_tier import (
     property_tax_exemption_tier,
@@ -15,23 +13,24 @@ from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_d
 from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_disabled.wa_pte_eligible import (
     qualifying_filer,
 )
-from policyengine_us.variables.household.demographic.geographic.county.county_enum import (
-    County,
-)
+
+# Facts the model infers, and the annual source of each. Former RCW
+# 84.36.381(3)(a) tests them when the claim is filed, in the assessment year.
+INFERRED_FROM = {
+    "wa_pte_retired_due_to_disability": "social_security_disability",
+    "wa_pte_receives_va_disability_compensation": "is_fully_disabled_service_connected_veteran",
+    "wa_pte_va_total_disability_rating": "is_fully_disabled_service_connected_veteran",
+    "is_veteran": "is_veteran",
+}
 
 
-@lru_cache(maxsize=1)
-def washington_counties_by_fips():
-    counties = load_county_fips_dataset()
-    washington_counties = counties.loc[counties["state"] == "WA"]
-    indices = map_county_string_to_enum(
-        washington_counties["county_name"],
-        washington_counties["state"],
-    )
-    return pd.Series(
-        np.asarray(County._member_names_)[indices.to_numpy()],
-        index=washington_counties["county_fips"],
-    )
+def assessment_year_fact(person, name, period):
+    """A fact as entered for the collection year, or else as the assessment
+    year's benefits and ratings imply."""
+    source = INFERRED_FROM.get(name)
+    if source is None or has_input_for_period(person.simulation, name, period):
+        return person(name, period)
+    return person(source, period.last_year) > 0
 
 
 class wa_pte_reported_tier(Variable):
@@ -41,7 +40,11 @@ class wa_pte_reported_tier(Variable):
     documentation = (
         "Enter the preceding assessment year's facts under the collection year. "
         "Report the Washington county as household county_fips or as an explicit "
-        "household county enum when county_fips is blank."
+        "household county enum when county_fips is blank. Disability and veteran "
+        "facts entered under the collection year are used as entered. A fact that "
+        "is not entered for anyone is inferred from Social Security disability "
+        "benefits, veterans benefits or a full VA disability rating in the "
+        "assessment year, so report those under the year they apply to."
     )
     definition_period = YEAR
     defined_for = StateCode.WA
@@ -59,11 +62,20 @@ class wa_pte_reported_tier(Variable):
         age = person("wa_pte_assessment_year_age", period)
         # The shared age parameter is expressed at the end of the collection year.
         senior = np.isfinite(age) & (age >= p.age_threshold - 1)
-        categorical = senior | qualifies_by_disability(person, period, p.veteran)
-        # A sole member is the reported claimant regardless of federal role.
-        # In larger tax units, use the bill estimate's head or joint spouse rule.
+        categorical = senior | qualifies_by_disability(
+            person, period, p.veteran, read=assessment_year_fact
+        )
+        # Former RCW 84.36.381(2) asks who owns the residence, not who heads the
+        # tax return, so an entered claimant replaces the default. By default a
+        # sole member is the claimant regardless of federal role, and larger tax
+        # units use the bill estimate's head or joint spouse rule.
         sole_member = person.tax_unit("tax_unit_size", period) == 1
-        claimant = sole_member | qualifying_filer(person, period)
+        entered_claimant = person("wa_pte_claimant", period)
+        claimant = where(
+            person.tax_unit.any(entered_claimant),
+            entered_claimant,
+            sole_member | qualifying_filer(person, period),
+        )
         has_qualifying_claimant = tax_unit.any(categorical & claimant)
         owner_occupant = tax_unit("wa_pte_owner_occupant", period)
         assessed_value = tax_unit("wa_pte_assessor_approved_value", period)
@@ -74,17 +86,18 @@ class wa_pte_reported_tier(Variable):
         )
 
         fips = tax_unit.household("county_fips", period).astype(str)
-        counties_by_fips = washington_counties_by_fips()
-        reported_county = counties_by_fips.reindex(fips)
+        reported_county = (
+            county_str_by_fips().reindex(fips, fill_value="UNKNOWN").to_numpy()
+        )
         # Require a supplied enum because county can fall back to the first
         # county in the household's state.
         if has_input_for_period(tax_unit.simulation, "county", period):
             county_enum = tax_unit.household("county", period).decode_to_str()
-            reported_county = reported_county.where(fips != "", county_enum)
-        county_known = reported_county.isin(counties_by_fips).to_numpy()
+            reported_county = where(fips != "", reported_county, county_enum)
+        county_known = county_has_state_suffix(reported_county, "WA")
         in_wa = tax_unit.household("state_code_str", period) == "WA"
         tier = property_tax_exemption_tier(
-            income, reported_county.to_numpy(), p.income.thresholds, in_wa
+            income, reported_county, p.income.thresholds, in_wa
         )
         has_approved_value = np.isfinite(assessed_value) & (assessed_value >= 0)
         valid_claim = (

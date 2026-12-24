@@ -389,3 +389,318 @@
     # Age 60 on December 31, 2024 yields $0. At age 61, $200,000 × 60% = $120,000.
     wa_pte_reported_tier: [0, 1]
     wa_pte_additional_regular_tax_exempt_assessed_value: [0, 120_000]
+
+# Former RCW 84.36.381(2): "The person claiming the exemption must have owned,
+# at the time of filing, in fee, as a life estate, or by contract purchase, the
+# residence on which the property taxes have been imposed".
+- name: An owner whose adult child claims them as a dependent qualifies when entered as the claimant.
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    people:
+      child:
+        age: 41
+        is_tax_unit_head: true
+        wa_pte_assessment_year_age: 40
+      parent:
+        age: 71
+        is_tax_unit_dependent: true
+        wa_pte_assessment_year_age: 70
+        wa_pte_claimant: true
+    tax_units:
+      tax_unit:
+        members: [child, parent]
+        wa_pte_owner_occupant: true
+        wa_pte_reported_combined_disposable_income: 0
+        wa_pte_assessor_approved_value: 200_000
+    households:
+      household:
+        members: [child, parent]
+        state_code: WA
+        county_fips: "53033"
+  output:
+    wa_pte_reported_tier: 1
+    wa_pte_additional_regular_tax_exempt_assessed_value: 120_000  # $200,000 × 60%
+
+- name: A dependent aged 71 brings an exemption only as the owner who claims it.
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    people:
+      child1:
+        is_tax_unit_head: true
+        wa_pte_assessment_year_age: 40
+        wa_pte_claimant: true
+      parent1:
+        is_tax_unit_dependent: true
+        wa_pte_assessment_year_age: 70
+      child2:
+        is_tax_unit_head: true
+        wa_pte_assessment_year_age: 40
+      parent2:
+        is_tax_unit_dependent: true
+        wa_pte_assessment_year_age: 70
+        wa_pte_claimant: true
+      child3:
+        is_tax_unit_head: true
+        wa_pte_assessment_year_age: 40
+      parent3:
+        is_tax_unit_dependent: true
+        wa_pte_assessment_year_age: 70
+      child4:
+        is_tax_unit_head: true
+        wa_pte_assessment_year_age: 40
+      parent4:
+        is_tax_unit_dependent: true
+        wa_pte_assessment_year_age: 70
+        wa_pte_claimant: true
+    tax_units:
+      child_owns_and_claims:
+        members: [child1, parent1]
+        wa_pte_owner_occupant: true
+        wa_pte_reported_combined_disposable_income: 0
+        wa_pte_assessor_approved_value: 200_000
+      parent_claims_without_owning:
+        members: [child2, parent2]
+        wa_pte_owner_occupant: false
+        wa_pte_reported_combined_disposable_income: 0
+        wa_pte_assessor_approved_value: 200_000
+      no_claimant_entered:
+        members: [child3, parent3]
+        wa_pte_owner_occupant: true
+        wa_pte_reported_combined_disposable_income: 0
+        wa_pte_assessor_approved_value: 200_000
+      parent_owns_and_claims:
+        members: [child4, parent4]
+        wa_pte_owner_occupant: true
+        wa_pte_reported_combined_disposable_income: 0
+        wa_pte_assessor_approved_value: 200_000
+    households:
+      household1:
+        members: [child1, parent1]
+        state_code: WA
+        county_fips: "53033"
+      household2:
+        members: [child2, parent2]
+        state_code: WA
+        county_fips: "53033"
+      household3:
+        members: [child3, parent3]
+        state_code: WA
+        county_fips: "53033"
+      household4:
+        members: [child4, parent4]
+        state_code: WA
+        county_fips: "53033"
+  output:
+    # The owner is 40, the 70-year-old claimant doesn't own the home, and with
+    # no claimant entered the head, aged 40, is the claimant.
+    # Only the fourth parent both owns the home and claims.
+    wa_pte_reported_tier: [0, 0, 0, 1]
+    wa_pte_additional_regular_tax_exempt_assessed_value: [0, 0, 0, 120_000]
+
+- name: Only the entered claimant's age, disability and veteran status are tested, one tax unit at a time.
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant1:
+        is_tax_unit_head: true
+        wa_pte_assessment_year_age: 50
+        wa_pte_claimant: true
+      spouse1:
+        is_tax_unit_spouse: true
+        wa_pte_assessment_year_age: 61
+      head2:
+        is_tax_unit_head: true
+        wa_pte_assessment_year_age: 50
+      spouse2:
+        is_tax_unit_spouse: true
+        wa_pte_assessment_year_age: 61
+      head3:
+        is_tax_unit_head: true
+        wa_pte_assessment_year_age: 50
+      claimant3:
+        is_tax_unit_dependent: true
+        wa_pte_assessment_year_age: 50
+        wa_pte_retired_due_to_disability: true
+        wa_pte_claimant: true
+      head4:
+        is_tax_unit_head: true
+        wa_pte_assessment_year_age: 50
+        wa_pte_retired_due_to_disability: true
+      claimant4:
+        is_tax_unit_dependent: true
+        wa_pte_assessment_year_age: 50
+        is_veteran: true
+        wa_pte_receives_va_disability_compensation: true
+        wa_pte_va_service_connected_rating: 0.79
+        wa_pte_claimant: true
+    tax_units:
+      younger_spouse_claims:
+        members: [claimant1, spouse1]
+        filing_status: JOINT
+        wa_pte_owner_occupant: true
+        wa_pte_reported_combined_disposable_income: 60_000
+        wa_pte_assessor_approved_value: 200_000
+      no_claimant_entered:
+        members: [head2, spouse2]
+        filing_status: JOINT
+        wa_pte_owner_occupant: true
+        wa_pte_reported_combined_disposable_income: 60_000
+        wa_pte_assessor_approved_value: 200_000
+      disabled_dependent_claims:
+        members: [head3, claimant3]
+        filing_status: SINGLE
+        wa_pte_owner_occupant: true
+        wa_pte_reported_combined_disposable_income: 60_000
+        wa_pte_assessor_approved_value: 200_000
+      veteran_below_threshold_claims:
+        members: [head4, claimant4]
+        filing_status: SINGLE
+        wa_pte_owner_occupant: true
+        wa_pte_reported_combined_disposable_income: 60_000
+        wa_pte_assessor_approved_value: 200_000
+    households:
+      household1:
+        members: [claimant1, spouse1]
+        state_code: WA
+        county_fips: "53033"
+      household2:
+        members: [head2, spouse2]
+        state_code: WA
+        county_fips: "53033"
+      household3:
+        members: [head3, claimant3]
+        state_code: WA
+        county_fips: "53033"
+      household4:
+        members: [head4, claimant4]
+        state_code: WA
+        county_fips: "53033"
+  output:
+    # A 50-year-old claimant doesn't use the other spouse's age. The couple with
+    # no claimant entered does. A 79% rating is below the 80% threshold, and the
+    # head's disability doesn't count for the claimant.
+    wa_pte_reported_tier: [0, 1, 1, 0]
+    wa_pte_additional_regular_tax_exempt_assessed_value: [0, 120_000, 120_000, 0]
+
+# Former RCW 84.36.381(3)(a)(i): the claimant "must have been, at the time of
+# filing, retired from regular gainful employment by reason of disability". The
+# claim for 2025 collection is filed in 2024.
+- name: Disability benefits count for 2025 collections when received in 2024, not when they begin in 2025.
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    people:
+      begins_in_2025:
+        age: 50
+        social_security_disability:
+          2024: 0
+          2025: 12_000
+      received_in_2024:
+        age: 50
+        social_security_disability:
+          2024: 12_000
+          2025: 0
+    tax_units:
+      tax_unit1:
+        members: [begins_in_2025]
+        wa_pte_owner_occupant: true
+        wa_pte_reported_combined_disposable_income: 60_000
+        wa_pte_assessor_approved_value: 200_000
+      tax_unit2:
+        members: [received_in_2024]
+        wa_pte_owner_occupant: true
+        wa_pte_reported_combined_disposable_income: 60_000
+        wa_pte_assessor_approved_value: 200_000
+    households:
+      household1:
+        members: [begins_in_2025]
+        state_code: WA
+        county_fips: "53033"
+      household2:
+        members: [received_in_2024]
+        state_code: WA
+        county_fips: "53033"
+  output:
+    wa_pte_reported_tier: [0, 1]
+    wa_pte_additional_regular_tax_exempt_assessed_value: [0, 120_000]
+    # The bill estimate keeps reading the collection year's benefits.
+    wa_pte_categorical_eligible: [true, false]
+
+- name: An entered disability retirement is used as entered and the veteran facts are still inferred.
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    state_code: [WA, WA, WA]
+    county_fips: ["53033", "53033", "53033"]
+    age: [50, 50, 50]
+    social_security_disability:
+      2024: [0, 12_000, 0]
+      2025: [0, 12_000, 0]
+    wa_pte_retired_due_to_disability: [true, false, false]
+    veterans_benefits:
+      2024: [0, 0, 40_000]
+      2025: [0, 0, 0]
+    is_fully_disabled_service_connected_veteran:
+      2024: [false, false, true]
+      2025: [false, false, false]
+    wa_pte_owner_occupant: [true, true, true]
+    wa_pte_reported_combined_disposable_income: [60_000, 60_000, 60_000]
+    wa_pte_assessor_approved_value: [200_000, 200_000, 200_000]
+  output:
+    # The first two rows follow the entry, not the benefits. The third owner
+    # qualifies through the VA rating and benefits of 2024.
+    wa_pte_reported_tier: [1, 0, 1]
+    wa_pte_additional_regular_tax_exempt_assessed_value: [120_000, 0, 120_000]
+
+- name: A full VA rating and veterans benefits count for 2025 collections from 2024, not from 2025.
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    state_code: [WA, WA, WA]
+    county_fips: ["53033", "53033", "53033"]
+    age: [50, 50, 50]
+    veterans_benefits:
+      2024: [0, 40_000, 0]
+      2025: [40_000, 0, 40_000]
+    is_fully_disabled_service_connected_veteran:
+      2024: [false, true, true]
+      2025: [true, false, true]
+    wa_pte_owner_occupant: [true, true, true]
+    wa_pte_reported_combined_disposable_income: [60_000, 60_000, 60_000]
+    wa_pte_assessor_approved_value: [200_000, 200_000, 200_000]
+  output:
+    # The third owner has a rating for 2024 but no 2024 benefits, so the model
+    # doesn't infer that they were a veteran receiving compensation at filing.
+    wa_pte_reported_tier: [0, 1, 0]
+    wa_pte_additional_regular_tax_exempt_assessed_value: [0, 120_000, 0]
+    # The bill estimate keeps reading the collection year's facts.
+    wa_pte_categorical_eligible: [true, false, true]
+
+- name: Entered veteran facts are used as entered and disability retirement is still inferred.
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    state_code: [WA, WA, WA, WA, WA]
+    county_fips: ["53033", "53033", "53033", "53033", "53033"]
+    age: [50, 50, 50, 50, 50]
+    is_fully_disabled_service_connected_veteran:
+      2024: [false, true, true, true, false]
+      2025: [false, true, true, true, false]
+    is_veteran: [true, false, true, true, false]
+    wa_pte_receives_va_disability_compensation: [true, true, false, true, false]
+    wa_pte_va_total_disability_rating: [true, true, true, false, false]
+    social_security_disability:
+      2024: [0, 0, 0, 0, 12_000]
+      2025: [0, 0, 0, 0, 0]
+    wa_pte_owner_occupant: [true, true, true, true, true]
+    wa_pte_reported_combined_disposable_income: [60_000, 60_000, 60_000, 60_000, 60_000]
+    wa_pte_assessor_approved_value: [200_000, 200_000, 200_000, 200_000, 200_000]
+  output:
+    # Rows 2 to 4 are entered as not a veteran, uncompensated, and without a
+    # total rating (their evaluation rating is 0). Row 5 isn't a veteran and
+    # qualifies through 2024 disability benefits.
+    wa_pte_reported_tier: [1, 0, 0, 0, 1]
+    wa_pte_additional_regular_tax_exempt_assessed_value: [120_000, 0, 0, 0, 120_000]

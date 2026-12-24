@@ -731,7 +731,7 @@
     # Unknown levies retain the current model's 30% estimate.
     wa_senior_disabled_property_tax_exemption: [0, 1_800, 6_000, 0, 0]
 
-- name: Case 24, a 2025 caller using the original inputs keeps the legacy bill estimate.
+- name: Case 27, a 2025 caller using the original inputs keeps the legacy bill estimate.
   period: 2025
   absolute_error_margin: 0.01
   input:
