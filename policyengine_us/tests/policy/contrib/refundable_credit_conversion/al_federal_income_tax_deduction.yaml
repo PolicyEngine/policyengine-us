@@ -21,5 +21,7 @@
     income_tax_before_refundable_credits: 16_712
     income_tax: 11_712
     al_federal_income_tax_deduction: 11_712
-    # 5% x 5,000 = 250 more than the 3,666.90 without the credit.
+    # Alabama taxable income: 100,000 - 11,712 federal tax - 7,650 itemized
+    # (7.65% payroll tax, above the standard deduction) - 1,500 exemption
+    # = 79,138. Tax: 2% x 500 + 4% x 2,500 + 5% x 76,138 = 3,916.90.
     al_income_tax: 3_916.90

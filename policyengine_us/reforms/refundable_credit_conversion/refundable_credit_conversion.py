@@ -27,9 +27,9 @@ def create_refundable_credit_conversion() -> Reform:
       * it leaves out taxable dependent care benefits, disability
         pensions and strike benefits, which the EITC counts, and it
         keeps excluded Medicaid waiver payments
-
-    A loss from one source nets against the same person's other earnings,
-    and each person's total stops at zero.
+      * a loss nets against the same person's other earnings and each
+        person's total stops at zero, so unlike the EITC, one spouse's
+        loss does not reduce the other's earnings
 
     Each component has a boolean switch that gates whether it fires
     (e.g., `use_taxpayer_credit`); when false, that component
