@@ -24,7 +24,8 @@ class aca_magi(Variable):
         "required to file. Use medicaid_magi unless a dependent falls outside "
         "the tax family or someone has taxable Alaska energy relief. Exclude "
         "that dependent, and count that relief, before flooring the total at "
-        "zero."
+        "zero. In those units a supplied medicaid_magi doesn't carry over, so "
+        "supply aca_magi itself."
     )
 
     def formula(tax_unit, period, parameters):
@@ -34,7 +35,8 @@ class aca_magi(Variable):
         # medicaid_magi counts every dependent who must file and leaves out
         # Alaska's one-time energy relief, which is in the year's modified AGI.
         differs = tax_unit.any(
-            (dependent & ~family) | (one_time_energy_relief(person, period) > 0)
+            (dependent & ~family)
+            | (one_time_energy_relief(person, period, parameters) > 0)
         )
         medicaid_magi = tax_unit("medicaid_magi", period)
         if not differs.any():

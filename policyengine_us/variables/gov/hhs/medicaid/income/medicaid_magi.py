@@ -27,7 +27,7 @@ def magi_household_income(
     dependent = magi_dependents(person, period)
     additions = parameters(period).gov.hhs.medicaid.income.modification
     total = tax_unit("adjusted_gross_income", period) + add(tax_unit, period, additions)
-    relief = one_time_energy_relief(person, period)
+    relief = one_time_energy_relief(person, period, parameters)
     if not count_energy_relief:
         # irs_gross_income counts sources for everyone but dependents.
         total = total - tax_unit.sum(~person("is_tax_unit_dependent", period) * relief)

@@ -21,7 +21,7 @@ def magi_dependents(person, period):
     return dependent & ~person.tax_unit.any(mismatch)
 
 
-def one_time_energy_relief(person, period):
+def one_time_energy_relief(person, period, parameters):
     """Alaska's energy relief in gross income, which Medicaid income leaves out.
 
     42 CFR 435.603(e)(1): "An amount received as a lump sum is counted as
@@ -31,8 +31,12 @@ def one_time_energy_relief(person, period):
     qualify in those months. The regular dividend recurs every year and stays
     averaged over twelve months.
     """
+    source = "taxable_ak_energy_relief"
+    if source not in parameters(period).gov.irs.gross_income.sources:
+        # A reform took the relief out of gross income, so none is left to remove.
+        return np.zeros(person.count)
     # As in gross income, count positive amounts only.
-    return max_(0, person("taxable_ak_energy_relief", period))
+    return max_(0, person(source, period))
 
 
 class medicaid_irs_gross_income(Variable):

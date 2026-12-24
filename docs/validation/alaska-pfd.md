@@ -248,13 +248,21 @@ someone assessed in the month of receipt, the model therefore understates
 income.
 
 The regular dividend recurs every year, and the model still counts one twelfth
-of it each month.
+of it each month. That follows Alaska's own practice: in Medicaid hearing
+decisions from 2017 to 2022 (OAH 17-0517-MDE, 17-0907-MDE, 18-0781-MDE and
+22-0286-MDE), the year's dividend counts as one twelfth in each month assessed.
+Those decisions don't cover a one-time relief payment.
 
 For example, an Alaskan adult with \$24,400 of wages in 2024 has \$26,102 of
 federal gross income: the wages, a \$1,403.83 dividend and \$298.17 of relief.
 Their Medicaid income is \$25,803.83, under the \$25,968 limit.
 
-The relief still counts in two related tests. A dependent's gross income decides
-whether they must file a federal return, and so whether their income counts for
-the household. The premium tax credit uses the year's modified AGI
-(`aca_magi`).
+The relief still counts in federal amounts that Medicaid and the premium tax
+credit use:
+
+- A dependent's gross income decides whether they must file a federal return, and
+  so whether their income counts for the household.
+- Federal income limits can reduce a deduction, such as the one for student loan
+  interest. Medicaid income uses the deduction the person gets, so it can be
+  slightly higher.
+- The premium tax credit uses the year's modified AGI (`aca_magi`).

@@ -34,7 +34,7 @@ class medicaid_adjusted_gross_income_person(Variable):
         # 42 CFR 435.603(e)(1) counts a lump sum only in the month received.
         gross_income = person(
             "medicaid_irs_gross_income", period
-        ) - one_time_energy_relief(person, period)
+        ) - one_time_energy_relief(person, period, parameters)
         deductions = person("above_the_line_deductions_person", period)
         agi = gross_income - deductions
 
