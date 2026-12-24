@@ -2,9 +2,6 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.snap.income.deductions.shelter.snap_excess_shelter_expense_deduction import (
     excess_shelter_expense_deduction,
 )
-from policyengine_us.variables.gov.usda.snap.income.deductions.snap_countable_child_support_expense import (
-    counted_child_support_expense,
-)
 from policyengine_us.variables.gov.usda.snap.income.deductions.snap_dependent_care_deduction import (
     dependent_care_deduction,
 )
@@ -14,18 +11,15 @@ from policyengine_us.variables.gov.usda.snap.income.deductions.snap_earned_incom
 from policyengine_us.variables.gov.usda.snap.income.deductions.snap_excess_medical_expense_deduction import (
     excess_medical_expense_deduction,
 )
-from policyengine_us.variables.gov.usda.snap.income.snap_earned_income import (
-    counted_earned_income,
+from policyengine_us.variables.gov.usda.snap.income.gross.snap_gross_income_helpers import (
+    recounted_gross_income,
 )
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
-    is_calculated,
     keep_cents,
     round_net_income,
     rounds_any_step,
     snap_rounding,
-)
-from policyengine_us.variables.gov.usda.snap.income.snap_unearned_income import (
-    counted_unearned_income,
+    unless_entered,
 )
 
 
@@ -51,57 +45,89 @@ class snap_net_test_income(Variable):
         rounds = rounds_any_step(rounding)
         if not np.any(rounds):
             return net_income
-        share = spm_unit.members("snap_income_counted_share", period)
-        standard_deduction = spm_unit("snap_standard_deduction", period)
-
-        excludes_child_support = parameters(
-            period
-        ).gov.usda.snap.income.deductions.child_support[
-            spm_unit.household("state_code_str", period)
-        ]
-
-        def budget(rounding):
-            """Gross income, total deductions and net income before it rounds."""
-            earned = counted_earned_income(spm_unit, period, share, rounding)
-            unearned = counted_unearned_income(
-                spm_unit, period, parameters, share, rounding
-            )
-            child_support = counted_child_support_expense(
-                spm_unit, period, share, rounding
-            )
-            gross = earned + unearned - excludes_child_support * child_support
-            deductions = (
-                earned_income_deduction(earned, period, parameters, rounding)
-                + standard_deduction
-                + dependent_care_deduction(spm_unit, period, parameters, rounding)
-                + (1 - excludes_child_support) * child_support
-                + excess_medical_expense_deduction(
-                    spm_unit, period, parameters, rounding
-                )
-            )
-            pre_shelter = max_(gross - deductions, 0)
-            shelter = excess_shelter_expense_deduction(
-                spm_unit, period, parameters, pre_shelter, rounding
-            )
-            return gross, deductions + shelter, max_(pre_shelter - shelter, 0)
-
-        stored_gross = spm_unit("snap_gross_income", period)
-        stored_deductions = spm_unit("snap_deductions", period)
-        gross, deductions, _ = budget(rounding)
-        # Income that was entered directly isn't what the underlying amounts add
-        # up to, so their rounding isn't part of it.
-        calculated = is_calculated(stored_gross, gross) & is_calculated(
-            net_income,
-            round_net_income(max_(stored_gross - stored_deductions, 0), rounding),
-        )
         # 7 USC 2014(c) bars a household whose income exceeds the limit. One
         # whose actual income is at the limit doesn't, though rounding its
-        # amounts can add a dollar or two. Deductions that were entered, or that
-        # a reform changed, count as they are.
-        actual_gross, _, actual_net = budget(keep_cents(rounding))
-        actual = where(
-            is_calculated(stored_deductions, deductions),
-            actual_net,
-            max_(actual_gross - stored_deductions, 0),
+        # amounts can add a dollar or two. So work out net income again with
+        # its cents, leaving each amount that was entered as it is.
+        with_cents = keep_cents(rounding)
+        gross = recounted_gross_income(
+            spm_unit,
+            period,
+            parameters,
+            spm_unit.members("snap_income_counted_share", period),
+            with_cents,
         )
-        return where(rounds & calculated, min_(net_income, actual), net_income)
+
+        def stored(variable):
+            return spm_unit(variable, period)
+
+        actual = {
+            "snap_earned_income_deduction": unless_entered(
+                stored("snap_earned_income_deduction"),
+                earned_income_deduction(
+                    stored("snap_earned_income"), period, parameters, rounding
+                ),
+                earned_income_deduction(gross.earned, period, parameters, with_cents),
+            ),
+            "snap_dependent_care_deduction": unless_entered(
+                stored("snap_dependent_care_deduction"),
+                dependent_care_deduction(spm_unit, period, parameters, rounding),
+                dependent_care_deduction(spm_unit, period, parameters, with_cents),
+            ),
+            "snap_child_support_deduction": unless_entered(
+                stored("snap_child_support_deduction"),
+                max_(
+                    stored("snap_countable_child_support_expense")
+                    - stored("snap_child_support_gross_income_deduction"),
+                    0,
+                ),
+                max_(gross.child_support - gross.excluded_child_support, 0),
+            ),
+            "snap_excess_medical_expense_deduction": unless_entered(
+                stored("snap_excess_medical_expense_deduction"),
+                excess_medical_expense_deduction(
+                    spm_unit, period, parameters, rounding
+                ),
+                excess_medical_expense_deduction(
+                    spm_unit, period, parameters, with_cents
+                ),
+            ),
+        }
+        # A reform can change which deductions count.
+        shelter = "snap_excess_shelter_expense_deduction"
+        allowed = parameters(period).gov.usda.snap.income.deductions.allowed
+        others = [name for name in allowed if name != shelter]
+        stored_others = sum(stored(name) for name in others)
+        actual_others = sum(
+            actual[name] if name in actual else stored(name) for name in others
+        )
+        stored_pre_shelter = stored("snap_net_income_pre_shelter")
+        pre_shelter = unless_entered(
+            stored_pre_shelter,
+            max_(stored("snap_gross_income") - stored_others, 0),
+            max_(gross.total - actual_others, 0),
+        )
+        actual_shelter = unless_entered(
+            stored(shelter),
+            excess_shelter_expense_deduction(
+                spm_unit, period, parameters, stored_pre_shelter, rounding
+            ),
+            excess_shelter_expense_deduction(
+                spm_unit, period, parameters, pre_shelter, with_cents
+            ),
+        )
+        counts_shelter = shelter in allowed
+        deductions = unless_entered(
+            stored("snap_deductions"),
+            stored_others + counts_shelter * stored(shelter),
+            actual_others + counts_shelter * actual_shelter,
+        )
+        actual_net = unless_entered(
+            net_income,
+            round_net_income(
+                max_(stored("snap_gross_income") - stored("snap_deductions"), 0),
+                rounding,
+            ),
+            max_(gross.total - deductions, 0),
+        )
+        return where(rounds, min_(net_income, actual_net), net_income)

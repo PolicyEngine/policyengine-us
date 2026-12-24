@@ -35590,13 +35590,14 @@ candidates:
   pe_us:
     follows: statute
     code:
+    - policyengine_us/variables/gov/usda/snap/income/gross/snap_gross_income_helpers.py
     - policyengine_us/variables/gov/usda/snap/income/gross/snap_gross_test_income.py
     - policyengine_us/variables/gov/usda/snap/income/snap_net_test_income.py
     - policyengine_us/variables/gov/usda/snap/income/snap_income_standard_helpers.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12825
   state: ruled
-  note: In states that round, the gross and net income tests use the lower of rounded and actual income. Rounding down still helps a household whose income is a few cents over, as the state rules intend. The benefit is computed from rounded net income. Income that is entered directly, rather than worked out by the model, is tested as entered. A deduction that is entered counts as entered, and the rounding of the income is still corrected. An excess under half a cent counts as none, because adding several people's yearly amounts divided by 12 can leave a fraction of a cent. Actual net income still uses the state's own test of who gets a standard medical deduction, so a household with a few cents over $35 of medical costs can lose that deduction and fail the net test.
+  note: In states that round, the gross and net income tests use the lower of rounded and actual income. Rounding down still helps a household whose income is a few cents over, as the state rules intend. The benefit is computed from rounded net income. The correction is made amount by amount. Income or a deduction that is entered directly, rather than worked out by the model, counts as entered, and the other amounts are still corrected. An excess under half a cent counts as none, because adding several people's yearly amounts divided by 12 can leave a fraction of a cent. Actual net income still uses the state's own test of who gets a standard medical deduction, so a household with a few cents over $35 of medical costs can lose that deduction and fail the net test.
 - id: us-fl:snap-social-security-cents
   program: snap
   years:

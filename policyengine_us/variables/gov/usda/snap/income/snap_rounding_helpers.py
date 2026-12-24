@@ -105,13 +105,13 @@ def round_snap_amount(amount, method):
     )
 
 
-def is_calculated(stored, calculated):
-    """Whether each stored amount is what the model calculates for it.
+def unless_entered(stored, calculated, corrected):
+    """`corrected` where the stored amount is the model's own calculation.
 
-    An amount that was entered directly stays as entered: a rounding
-    correction worked out from the underlying amounts isn't part of it.
+    An amount that was entered directly, or that a reform changed, isn't what the
+    model calculates from the amounts underneath, so it stays as stored.
     """
-    return np.abs(stored - calculated) < HALF_A_CENT
+    return where(np.abs(stored - calculated) < HALF_A_CENT, corrected, stored)
 
 
 def round_net_income(net_income, rounding):

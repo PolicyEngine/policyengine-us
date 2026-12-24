@@ -249,3 +249,63 @@
     meets_snap_net_income_test: true
     # 30% of 2,222 is 666.60. 785 - 667.
     snap: 118
+
+- name: A Tennessee family at the limit with an entered earned income keeps its benefit
+  # Only the alimony rounds up, from 1,630 to 1,631. The entry has no cents.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 40, alimony_income: {2026: 9_786}, weekly_hours_worked_before_lsr: 40} # 815.50 a month
+      second: {age: 40, alimony_income: {2026: 9_774}, weekly_hours_worked_before_lsr: 40} # 814.50 a month
+      child: {age: 9, is_tax_unit_dependent: true}
+    spm_units:
+      spm_unit:
+        members: [first, second, child]
+        snap_earned_income: 1_000
+        housing_cost: 0
+        snap_utility_allowance: 0
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [first, second, child]
+    households:
+      household:
+        members: [first, second, child]
+        state_code: TN
+  output:
+    # 1,000 + 816 + 815 - 200 - 209
+    snap_net_income: 2_222
+    # 1,000 + 815.50 + 814.50 - 200 - 209
+    snap_net_test_income: 2_221
+    snap: 118
+
+- name: A Tennessee family at the limit keeps the cents of its calculated deductions beside an entered one
+  # Wages of 500.50 twice round to 1,002, and the 20 percent deduction to 200.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 40, employment_income: {2026: 6_006}, weekly_hours_worked_before_lsr: 40} # 500.50 a month
+      second: {age: 40, employment_income: {2026: 6_006}, weekly_hours_worked_before_lsr: 40}
+      third: {age: 40, alimony_income: {2026: 20_750.40}, weekly_hours_worked_before_lsr: 40} # 1,729.20 a month
+    spm_units:
+      spm_unit:
+        members: [first, second, third]
+        snap_dependent_care_deduction: 100
+        housing_cost: 0
+        snap_utility_allowance: 0
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [first, second, third]
+    households:
+      household:
+        members: [first, second, third]
+        state_code: TN
+  output:
+    # 1,002 + 1,729 - 200 - 209 - 100
+    snap_net_income: 2_222
+    # 1,001 + 1,729.20 - 200.20 - 209 - 100
+    snap_net_test_income: 2_221
+    snap: 118
