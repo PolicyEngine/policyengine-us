@@ -110,3 +110,16 @@
   output:
     id_ui_monetarily_eligible: [true, false, true, true]
     id_ui_max_weeks: [10, 0, 11, 10]
+- name: Wages less than a cent either side of two table rows
+  # 1.6001 * $20,340.01 = $32,546.050001, so $32,546.05 is just short of the 11-week row:
+  # 10 weeks. Rounding the ratio, even to ten decimals, would give 11. $32,546.06 gets 11.
+  # 1.25 * $65,536.27 = $81,920.3375, which $81,920.34 reaches: 10 weeks. $81,920.33 does
+  # not. In single precision, 100 times $65,536.27 is a cent more, which refuses both.
+  period: 2026
+  input:
+    state_code: [ID, ID, ID, ID]
+    id_ui_high_quarter_wages: [20_340.01, 20_340.01, 65_536.27, 65_536.27]
+    id_ui_base_period_wages: [32_546.05, 32_546.06, 81_920.34, 81_920.33]
+    id_ui_forecasted_unemployment_rate: [0.085, 0.085, 0.085, 0.085]
+  output:
+    id_ui_max_weeks: [10, 11, 10, 0]

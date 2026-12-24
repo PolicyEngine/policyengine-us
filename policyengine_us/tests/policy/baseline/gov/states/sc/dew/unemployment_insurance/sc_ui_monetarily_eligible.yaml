@@ -97,3 +97,15 @@
     sc_ui_base_period_wages: [65_536.05, 65_536.04]
   output:
     sc_ui_monetarily_eligible: [true, false]
+
+# 1.5 * $65,537.23 = $98,305.845: $98,305.84 is half a cent short, though not if the line
+# is rounded to a cent, and $98,305.85 reaches it. 1.5 * $83,886.33 = $125,829.495, so
+# $125,829.49 is short too. The ratio of the two is exactly 1.5 in single precision.
+- name: Base period wages half a cent either side of 1.5 times high quarter wages
+  period: 2026
+  input:
+    state_code: [SC, SC, SC]
+    sc_ui_high_quarter_wages: [65_537.23, 65_537.23, 83_886.33]
+    sc_ui_base_period_wages: [98_305.84, 98_305.85, 125_829.49]
+  output:
+    sc_ui_monetarily_eligible: [false, true, false]

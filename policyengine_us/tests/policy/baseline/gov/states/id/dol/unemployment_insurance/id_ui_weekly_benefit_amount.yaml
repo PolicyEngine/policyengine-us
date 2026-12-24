@@ -31,3 +31,12 @@
     id_ui_high_quarter_wages: [3041.9976, 3041.994]
   output:
     id_ui_weekly_benefit_amount: [117, 116]
+- name: High-quarter wages with a fraction of a cent that single precision rounds up
+  # $2027.994995 counts as $2027.99, / 26 = $77.9996, rounded down to $77. In single
+  # precision, 100 times it is 202,799.5, which rounds up to $2028.00, / 26 = $78.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 2027.994995
+  output:
+    id_ui_weekly_benefit_amount: 77

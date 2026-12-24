@@ -63,3 +63,17 @@
   output:
     # 1.5 x 43,690.70 = 65,536.05. In single precision, 100 times that is 6,553,604.
     ak_ui_max_weeks: [18, 16]
+
+- name: Wages half a cent either side of a ratio of 2.5 and of 1.5
+  period: 2026
+  input:
+    state_code: [AK, AK, AK, AK]
+    ak_ui_high_quarter_wages: [50_003.47, 50_003.47, 65_536.09, 65_536.09]
+    ak_ui_base_period_wages: [125_008.67, 125_008.68, 98_304.14, 98_304.13]
+    ak_ui_quarters_with_wages: [3, 3, 2, 2]
+  output:
+    # 2.5 x 50,003.47 = 125,008.675: 125,008.67 is short of it, though its ratio is
+    # exactly 2.5 in single precision, and 125,008.68 reaches it.
+    # 1.5 x 65,536.09 = 98,304.135: 98,304.14 reaches it and 98,304.13 does not. In single
+    # precision, 100 times 65,536.09 is a cent more, which would refuse both.
+    ak_ui_max_weeks: [20, 22, 18, 16]

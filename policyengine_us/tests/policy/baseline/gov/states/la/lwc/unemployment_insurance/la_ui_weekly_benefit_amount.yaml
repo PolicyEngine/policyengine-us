@@ -80,3 +80,14 @@
     # $8,099.9976 counts as $8,100.00, / 100 = $81. $8,099.994 counts as $8,099.99,
     # which gives $80.9999, rounded down to $80.
     la_ui_weekly_benefit_amount: [81, 80]
+
+- name: Base wages with a fraction of a cent that single precision rounds up
+  period: 2026
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 6_800
+    la_ui_base_period_wages: 21_199.994
+  output:
+    # $21,199.994 counts as $21,199.99, / 100 = $211.9999, rounded down to $211. In single
+    # precision, 100 times it is 2,119,999.5, which rounds up to $21,200.00, / 100 = $212.
+    la_ui_weekly_benefit_amount: 211

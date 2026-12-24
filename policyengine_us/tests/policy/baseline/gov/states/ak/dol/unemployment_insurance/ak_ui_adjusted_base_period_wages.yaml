@@ -42,3 +42,50 @@
     # 0.9 x 72,818.06 = 65,536.254, so the high quarter reaches 90%.
     # 10 x (72,818.06 - 65,536.26) = 10 x 7,281.80 = 72,818.
     ak_ui_adjusted_base_period_wages: 72_818
+
+- name: High quarter a tenth of a cent below 90 percent of wages, and one cent more
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [AK, AK]
+    ak_ui_high_quarter_wages: [16_874.99, 16_875.00]
+    ak_ui_base_period_wages: [18_749.99, 18_749.99]
+    ak_ui_quarters_with_wages: [2, 2]
+  output:
+    # 0.9 x 18,749.99 = 16,874.991. The first high quarter is below it, so all wages
+    # count. Rounding the line down or to a cent, or working it out in single precision,
+    # would give 10 x 1,875.00 = 18,750 and $186.
+    # The second is above it: 10 x (18,749.99 - 16,875.00) = 18,749.90.
+    ak_ui_adjusted_base_period_wages: [18_749.99, 18_749.90]
+    # $56 + floor((18,749.99 - 2,500) / 250) x $2 = $56 + 64 x $2 = $184 for both.
+    ak_ui_weekly_benefit_amount: [184, 184]
+
+- name: 2027 high quarter a tenth of a cent below 90 percent of wages, and one cent more
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [AK, AK]
+    ak_ui_high_quarter_wages: [26_999.99, 27_000.00]
+    ak_ui_base_period_wages: [29_999.99, 29_999.99]
+    ak_ui_quarters_with_wages: [2, 2]
+  output:
+    # 0.9 x 29,999.99 = 26,999.991. All wages count for the first claimant, and
+    # 10 x (29,999.99 - 27,000.00) = 29,999.90 for the second.
+    ak_ui_adjusted_base_period_wages: [29_999.99, 29_999.90]
+    # The 2027 table gives $288 from $29,750 and $291 from $30,000.
+    ak_ui_weekly_benefit_amount: [288, 288]
+
+- name: Concentrated wages that single precision turns into a cent less or a cent more
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [AK, AK, AK, AK]
+    ak_ui_high_quarter_wages: [64_186.05, 64_186.05, 65_538.59, 65_538.59]
+    ak_ui_base_period_wages: [65_536.05, 65_536.04, 65_788.59, 65_788.58]
+    ak_ui_quarters_with_wages: [2, 2, 2, 2]
+  output:
+    # 100 times 65,536.05 is 6,553,604 in single precision, and 100 times 65,538.59 is
+    # 6,553,860. Outside the high quarter: 1,350.00, 1,349.99, 250.00 and 249.99.
+    ak_ui_adjusted_base_period_wages: [13_500, 13_499.90, 2_500, 2_499.90]
+    # $56 + 44 x $2 = $144; $56 + 43 x $2 = $142; $56 at the $2,500 minimum; below it, $0.
+    ak_ui_weekly_benefit_amount: [144, 142, 56, 0]

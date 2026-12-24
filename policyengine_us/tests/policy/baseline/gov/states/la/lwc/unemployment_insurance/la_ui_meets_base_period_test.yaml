@@ -44,3 +44,18 @@
   output:
     # 1.5 x $43,690.70 = $65,536.05. In single precision, 100 times that is 6,553,604.
     la_ui_meets_base_period_test: [true, false]
+
+- name: Base wages half a cent short of 1.5 times the high quarter, exactly at it and a cent less
+  period: 2026
+  input:
+    state_code: [LA, LA, LA, LA, LA]
+    la_ui_high_quarter_wages: [65_537.23, 65_537.23, 65_536.02, 65_536.02, 83_886.33]
+    la_ui_base_period_wages: [98_305.84, 98_305.85, 98_304.03, 98_304.02, 125_829.49]
+  output:
+    # 1.5 x $65,537.23 = $98,305.845: $98,305.84 is short of it, though not if the line is
+    # rounded to a cent, and $98,305.85 reaches it.
+    # 1.5 x $65,536.02 = $98,304.03 exactly. The high quarter is stored as 65,536.0234,
+    # which rounded up to a cent would refuse the first of these two.
+    # 1.5 x $83,886.33 = $125,829.495, so $125,829.49 is short. The ratio of the two is
+    # exactly 1.5 in single precision.
+    la_ui_meets_base_period_test: [false, true, true, false, false]

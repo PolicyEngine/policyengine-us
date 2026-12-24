@@ -54,3 +54,16 @@
   output:
     sc_ui_monetarily_eligible: [true, false]
     sc_ui_maximum_benefit_amount: [1_485, 1_484]
+
+# $20,981.994 counts as $20,981.99, / 3 = $6,993.997, rounded down to $6,993. In single
+# precision, 100 times it is 2,098,199.5, which rounds up to $20,982.00, / 3 = $6,994.
+# 20 * $350 = $7,000.
+- name: Base period wages with a fraction of a cent that single precision rounds up
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 13_000
+    sc_ui_base_period_wages: 20_981.994
+  output:
+    sc_ui_monetarily_eligible: true
+    sc_ui_maximum_benefit_amount: 6_993
