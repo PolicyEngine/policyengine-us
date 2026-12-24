@@ -181,7 +181,7 @@
     # 500_000 + 40_000 + 60_000 = 600_000; no child support paid
     nv_ccdp_countable_income: 600_000
 
-- name: Nevada exempts a railroad lump sum of $5,000.
+- name: Case 9, Nevada exempts a railroad lump sum of $5,000.
   period: 2026
   input:
     state_code: NV
@@ -190,12 +190,51 @@
   output:
     nv_ccdp_countable_income: 12_000
 
-- name: Nevada leaves out a railroad lump sum above $5,000.
-  # MS 306.24 spreads the excess from the month of receipt, which is not modeled.
+- name: Case 10, Nevada counts the part of a railroad lump sum above $5,000.
+  # MS 306.24: "Count as income any portion which is in excess of $5,000."
   period: 2026
   input:
     state_code: NV
     railroad_benefits: 20_000
     railroad_benefits_retroactive_lump_sum: 8_000
   output:
-    nv_ccdp_countable_income: 12_000
+    # 12,000 recurring + (8,000 - 5,000) = 15,000.
+    nv_ccdp_countable_income: 15_000
+
+- name: Case 11, Nevada counts one dollar of a railroad lump sum one dollar above $5,000.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {age: 40, railroad_benefits: 16_999, railroad_benefits_retroactive_lump_sum: 4_999}
+      above: {age: 40, railroad_benefits: 17_001, railroad_benefits_retroactive_lump_sum: 5_001}
+    spm_units:
+      below_unit: {members: [below]}
+      above_unit: {members: [above]}
+    households:
+      below_home: {members: [below], state_code: NV}
+      above_home: {members: [above], state_code: NV}
+  output:
+    # 12,000 + 0 and 12,000 + (5,001 - 5,000).
+    nv_ccdp_countable_income: [12_000, 12_001]
+
+- name: Case 12, Nevada exempts $5,000 of each railroad lump sum.
+  period: 2026
+  input:
+    state_code: NV
+    railroad_benefits: 22_000
+    railroad_benefits_retroactive_lump_sum: 4_000
+    railroad_benefits_nonretroactive_lump_sum: 6_000
+  output:
+    # The 4,000 award is exempt. 12,000 + (6,000 - 5,000) = 13,000.
+    nv_ccdp_countable_income: 13_000
+
+- name: Case 13, Nevada counts no more railroad lump sum than the gross benefits hold.
+  period: 2026
+  input:
+    state_code: NV
+    railroad_benefits: 6_000
+    railroad_benefits_retroactive_lump_sum: 20_000
+  output:
+    # The award is at most the 6,000 gross: 6,000 - 5,000 = 1,000.
+    nv_ccdp_countable_income: 1_000

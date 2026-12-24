@@ -168,3 +168,53 @@
     dc_ccsp_nonrecurrent_railroad_benefits: 12_000
   output:
     dc_ccsp_countable_income: 1_000
+
+- name: Case 15, DC CCSP deducts carried-forward disability benefits from newly entered gross benefits.
+  # Manual 2.5.3 excludes permanent disability payments. The model carries the
+  # 6,000 for 2025 forward as 6,282.25 in 2026.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      annuitant:
+        age: 60
+        railroad_benefits: {2025: 12_000, 2026: 15_000}
+        railroad_disability_benefits: {2025: 6_000}
+      annuitant_with_award:
+        age: 60
+        railroad_benefits: {2025: 12_000, 2026: 18_000}
+        railroad_disability_benefits: {2025: 6_000}
+        railroad_benefits_retroactive_lump_sum: {2026: 3_000}
+    spm_units:
+      unit_1: {members: [annuitant]}
+      unit_2: {members: [annuitant_with_award]}
+    households:
+      home_1: {members: [annuitant], state_code: {2025: DC, 2026: DC}}
+      home_2: {members: [annuitant_with_award], state_code: {2025: DC, 2026: DC}}
+  output:
+    # (15,000 - 6,282.25) / 12 = 726.48, and
+    # (18,000 - 3,000 - 6,282.25) / 12 = 726.48.
+    dc_ccsp_countable_income: [726.48, 726.48]
+
+- name: Case 16, DC CCSP gives the same income when the carried-forward disability amount is entered.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: DC, 2026: DC}
+    age: 60
+    railroad_benefits: {2025: 12_000, 2026: 15_000}
+    railroad_disability_benefits: {2025: 6_000, 2026: 6_282.25}
+  output:
+    # (15,000 - 6,282.25) / 12 = 726.48.
+    dc_ccsp_countable_income: 726.48
+
+- name: Case 17, DC CCSP deducts carried-forward disability benefits from newly entered parts of the gross.
+  reforms: policyengine_us.tests.policy.baseline.gov.states.ca.cdss.tanf.cash.income.split_railroad_income.split_railroad_income
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: DC, 2026: DC}
+    test_railroad_annuity_part: {2025: 12_000, 2026: 15_000}
+    railroad_disability_benefits: {2025: 6_000}
+  output:
+    dc_ccsp_countable_income: 726.48

@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.railroad_benefits import (
     railroad_benefits_after_one_time_exclusions,
+    railroad_benefits_entered,
 )
 
 
@@ -45,10 +46,15 @@ class dc_ccsp_countable_railroad_benefits(Variable):
 
         regular = countable()
         after_disability = countable(("railroad_disability_benefits",))
-        simulation = person.simulation
-        holder = simulation.get_holder("railroad_disability_benefits")
-        if period not in holder.get_input_periods(simulation.branch_name):
+        if not (
+            has_input_for_period(
+                person.simulation, "railroad_disability_benefits", period
+            )
+            or railroad_benefits_entered(person, period)
+        ):
             return after_disability
+        # When only the gross amount is entered for this year, this is the
+        # disability amount carried forward from an earlier year.
         disability = max_(person("railroad_disability_benefits", period), 0)
-        # Use the larger of the projected and currently reported disability shares.
+        # Deduct the larger of this amount and the share projected with the gross.
         return min_(after_disability, max_(regular - disability, 0))

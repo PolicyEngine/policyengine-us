@@ -37,7 +37,7 @@ Invariants:
   one. The scope and list must each leave out railroad income. For example,
   irs_gross_income adds taxable_social_security through the gross income list.
   Each source that state or county code outside the tax code reads must appear
-  in FEDERAL_GAPS,
+  in FEDERAL_GAPS, or in NOT_A_GAP when it carries no Social Security amount,
   and the test fails on an entry once its source counts railroad benefits or no
   such code reads it. A new reader of a source already in FEDERAL_GAPS passes.
   A third step would reach further eligibility tests and amounts, such as
@@ -51,9 +51,10 @@ Invariants:
   The scan covers static attributes through the first call in a chain and
   literal path strings. Function arguments, dynamic lookups, other assignment
   forms and loop-carried bindings fall outside alias resolution.
-- R6: a lump sum reported without a receipt month adds nothing to the income of any
-  program in PROGRAMS. Annual amounts can't show whether a lump sum arrived before,
-  during or after the months a program assesses.
+- R6: a lump sum reported without a receipt month adds to a program's income only
+  the part that COUNTED_LUMP_SUM gives, which is zero for every program outside
+  that table. Annual amounts can't show whether a lump sum arrived before, during
+  or after the months a program assesses.
 
 For a new Social Security reader, add the applicable railroad income or
 document the reason for its exclusion in NO_RAILROAD_INCOME. Record new gaps
@@ -269,14 +270,32 @@ def test_railroad_benefits_without_lump_sums_match_entered_and_uprated_gross():
         assert simulation.calculate(WITHOUT_LUMP_SUMS, year)[0] == pytest.approx(gross)
 
 
+# The part of one lump sum that a program's quoted rule counts. The YAML cases test
+# each side of each threshold.
+COUNTED_LUMP_SUM = {
+    # Manual 4080-3 C(2)(f): "The amount over $500.00 is pro-rated".
+    "ak_ccap_countable_unearned_income": lambda award: max(award - 500, 0),
+    # 17b-749-05(b)(2)(I) exempts lump sums "totaling less than six hundred dollars
+    # per calendar year".
+    "ct_c4k_countable_income": lambda award: award if award >= 600 else 0,
+    # MS 306.24: "Count as income any portion which is in excess of $5,000."
+    "nv_ccdp_countable_income": lambda award: max(award - 5_000, 0),
+}
+
+
 @pytest.mark.parametrize(
     "state, variable, rule", PROGRAMS, ids=[r[1] for r in PROGRAMS]
 )
 @given(AMOUNTS, AMOUNTS)
 @settings(max_examples=3, deadline=None)
-def test_an_undated_lump_sum_adds_no_income(state, variable, rule, recurring, award):
-    """R6. Count the recurring annuity and leave out each reported lump sum."""
-    expected = income(state, variable, {"railroad_benefits": recurring})
+def test_an_undated_lump_sum_adds_only_its_counted_part(
+    state, variable, rule, recurring, award
+):
+    """R6. Count the recurring annuity and the part of a lump sum the rule counts."""
+    counted = COUNTED_LUMP_SUM.get(variable, lambda award: 0)(award)
+    expected = income(state, variable, {"railroad_benefits": recurring}) + received(
+        variable, counted
+    )
     for lump_sum in (RETROACTIVE, NONRETROACTIVE):
         inputs = {"railroad_benefits": recurring + award, lump_sum: award}
         assert income(state, variable, inputs) == pytest.approx(expected, abs=0.05)
@@ -336,9 +355,13 @@ NONRETROACTIVE = "railroad_benefits_nonretroactive_lump_sum"
 DC_NONRECURRENT = "dc_ccsp_nonrecurrent_railroad_benefits"
 RECEIPT_MONTH_LUMP_SUM = "railroad_benefits_lump_sum_received"
 WITHOUT_LUMP_SUMS = "railroad_benefits_excluding_lump_sums"
+STATE_LUMP_SUMS = {
+    "ak_ccap_countable_railroad_lump_sums",
+    "ct_c4k_countable_railroad_lump_sums",
+    "nv_ccdp_countable_railroad_lump_sums",
+}
 RAILROAD_DOLLARS = {
     "railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
-    "tx_ccs_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "wi_shares_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "dc_ccsp_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     DC_NONRECURRENT: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
@@ -352,6 +375,7 @@ RAILROAD_DOLLARS = {
     NONRETROACTIVE: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     RECEIPT_MONTH_LUMP_SUM: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     WITHOUT_LUMP_SUMS: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
+    **{name: TIER_1 | {REST_TAXABLE, REST_TAX_FREE} for name in STATE_LUMP_SUMS},
     "railroad_benefits_excluding_minors": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "ca_cvrp_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "railroad_social_security_equivalent_benefits": TIER_1,
@@ -374,6 +398,7 @@ RAILROAD_INCOME = set(RAILROAD_DOLLARS) - {
     NONRETROACTIVE,
     DC_NONRECURRENT,
     RECEIPT_MONTH_LUMP_SUM,
+    *STATE_LUMP_SUMS,
     "railroad_benefits_overpayment_withheld",
     "railroad_benefits_medicare_premium_withheld",
 }
@@ -387,10 +412,10 @@ RAILROAD_PAYMENT_KINDS = {
     "ca_cvrp_countable_railroad_benefits": {"recurring"},
     "mi_ccap_countable_railroad_benefits": {"recurring"},
     "nc_tanf_countable_railroad_benefits": {"recurring"},
-    "tx_ccs_countable_railroad_benefits": {"recurring"},
     RETROACTIVE: {"retroactive"},
     NONRETROACTIVE: {"nonretroactive"},
     RECEIPT_MONTH_LUMP_SUM: {"retroactive", "nonretroactive"},
+    **{name: {"retroactive", "nonretroactive"} for name in STATE_LUMP_SUMS},
 }
 
 SIGNAL = (
@@ -762,6 +787,8 @@ FEDERAL_GAPS = {
     # Under BEM 503, Michigan's MDHHS counts for FIP, its TANF program, the
     # "gross benefit amount" that the Railroad Retirement Board pays.
     "tanf_gross_unearned_income": "TANF baseline list: 64 TANF variables in 37 states",
+    # Florida reads the list itself to round each source's monthly average.
+    "gov.hhs.tanf.cash.income.sources.unearned": "TANF baseline list: Florida TCA",
     "gov.usda.snap.income.sources.unearned": "SNAP unearned list: Nebraska LIHEAP",
     # Under IRC 86(d)(1)(B) and (d)(4), taxpayers treat the Social Security-equivalent
     # share of tier 1 as a Social Security benefit and include its taxable part in
@@ -796,7 +823,6 @@ FEDERAL_GAPS = {
     # coverage that rules out the credit.
     "gov.aca.ineligible_coverage": "ACA coverage list: NM Puente Health",
     "aca_ptc_slcsp": "ACA benchmark premium: premium help in nine states",
-    "files_return_for_aca_ptc": "ACA filing test: CA, CT, MD, NM and RI premium help",
     "is_aca_coverage_family_member": "ACA coverage family: NM and RI premium help",
     "is_aca_marketplace_enrollee": "Marketplace enrollment: WA Cascade Care",
     "pays_aca_premium": "ACA premium payer: CT and NJ premium help",
@@ -823,6 +849,13 @@ FEDERAL_GAPS = {
     # The list holds medicare_enrolled.
     "gov.hhs.chip.disqualifying_health_coverage": "CHIP coverage list: RI",
     "has_chip_disqualifying_health_coverage": "CHIP coverage test: CA CCHIP",
+}
+# Names R5 finds that carry no railroad gap, and why.
+NOT_A_GAP = {
+    # The deduction's parts read gov.irs.gross_income.sources only to see whether
+    # capital gains are on it, and il_scretd_household_income names loss_ald only
+    # to see whether a reform repealed it. No Social Security amount enters either.
+    "loss_ald": "Loss deduction: IL SCRETD checks whether a reform repealed it",
 }
 # Mississippi's waiver reads the annual Medicaid income wrapper. The shared
 # monthly formula reads the Part B premium two steps from Medicare eligibility.
@@ -1047,13 +1080,14 @@ def inherited_federal_sources():
 def test_state_programs_that_read_a_federal_list_without_railroad_are_known():
     """R5. A program that reads a federal total, list or test takes its sources."""
     inherited = inherited_federal_sources()
-    unknown = sorted(inherited - set(FEDERAL_GAPS))
+    known = set(FEDERAL_GAPS) | set(NOT_A_GAP)
+    unknown = sorted(inherited - known)
     assert not unknown, (
         "State or county code reads these federal sources, which count Social "
         "Security and leave out railroad benefits. Read the program's rule, then "
         f"count railroad benefits or add the source to FEDERAL_GAPS: {unknown}"
     )
-    stale = sorted(set(FEDERAL_GAPS) - inherited)
+    stale = sorted(known - inherited)
     assert not stale, (
         "No state or county code reads these as sources without railroad "
         f"benefits; remove them: {stale}"

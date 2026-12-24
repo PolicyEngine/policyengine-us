@@ -2,7 +2,14 @@ from policyengine_core.model_api import MONTH, YEAR, max_, min_, where
 from policyengine_core.parameters import get_parameter
 
 from policyengine_us.tools.default_uprating import DEFAULT_DOLLAR_INPUT_UPRATING
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.per_capita_uprating import per_capita_path
+from policyengine_us.tools.period_branch import get_override_branch
+
+RAILROAD_LUMP_SUMS = (
+    "railroad_benefits_retroactive_lump_sum",
+    "railroad_benefits_nonretroactive_lump_sum",
+)
 
 
 def _source_period(holder, period, branch):
@@ -28,6 +35,16 @@ def _source_period(holder, period, branch):
 
 def _recurring_share(gross, excluded):
     return max_(gross - excluded, 0) / where(gross > 0, gross, 1)
+
+
+def railroad_benefits_entered(person, period):
+    """Whether the gross benefits, or a part they add up, are entered for this period."""
+    simulation = person.simulation
+    parts = simulation.get_holder("railroad_benefits").variable.adds or ()
+    return any(
+        has_input_for_period(simulation, name, period)
+        for name in ("railroad_benefits", *parts)
+    )
 
 
 def railroad_benefits_after_one_time_exclusions(
@@ -83,6 +100,40 @@ def railroad_benefits_after_one_time_exclusions(
     source_gross = holder.get_array(source, branch)
     share = _recurring_share(source_gross, excluded(source.this_year))
     return max_(gross * share, 0)
+
+
+def railroad_lump_sums(person, period):
+    """The year's retroactive and other lump sums, together at most the gross benefits."""
+    gross = max_(person("railroad_benefits", period), 0)
+    retroactive, other = (max_(person(name, period), 0) for name in RAILROAD_LUMP_SUMS)
+    retroactive = min_(retroactive, gross)
+    return retroactive, min_(other, gross - retroactive)
+
+
+def without_railroad_lump_sums(population, period):
+    """The people, or their units, as they would be without the year's railroad lump sums.
+
+    SSI counts a railroad lump sum over the whole year, so an award can end a
+    person's SSI in months before it arrives. A program that leaves out SSI
+    recipients' income tests receipt here, so an award doesn't bring a recipient's
+    other income into its budget. When no one has an award, this is the population
+    passed in.
+    """
+    person = getattr(population, "members", population)
+    if not any((person(name, period) > 0).any() for name in RAILROAD_LUMP_SUMS):
+        return population
+    branch = get_override_branch(
+        person.simulation,
+        "without_railroad_lump_sums",
+        period,
+        {
+            "railroad_benefits": person(
+                "railroad_benefits_excluding_lump_sums", period
+            ),
+            **{name: person.filled_array(0.0) for name in RAILROAD_LUMP_SUMS},
+        },
+    )
+    return branch.populations[population.entity.key]
 
 
 def railroad_benefits_by_receipt_month(person, period):

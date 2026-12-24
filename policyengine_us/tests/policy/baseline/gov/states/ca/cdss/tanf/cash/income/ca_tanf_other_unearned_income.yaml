@@ -159,3 +159,40 @@
     # ACL 24-55: Region 1 nonexempt MAP is $1,175/month for three people.
     # Under the annual model, $1,175 × 12 − $2,400 = $11,700.
     ca_tanf: 11_700
+
+- name: Case 9, a railroad award does not bring an SSI recipient's annuity into CalWORKs income.
+  # MPP 82-832.1(d) leaves an SSI recipient out of the assistance unit, and
+  # 44-101 treats a nonrecurring lump sum as property. The second parent's
+  # 24,000 award ends their SSI for the year in the model.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, meets_ssi_disability_criteria: true, ssi_countable_resources: 0, railroad_benefits: 3_000}
+      child: {age: 8}
+      parent_with_award:
+        age: 35
+        meets_ssi_disability_criteria: true
+        ssi_countable_resources: 0
+        railroad_benefits: 27_000
+        railroad_benefits_retroactive_lump_sum: 24_000
+      other_child: {age: 8}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+      other_tax_unit: {members: [parent_with_award, other_child]}
+    marital_units:
+      parent_unit: {members: [parent]}
+      child_unit: {members: [child]}
+      award_unit: {members: [parent_with_award]}
+      other_child_unit: {members: [other_child]}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+      other_spm_unit: {members: [parent_with_award, other_child]}
+    households:
+      household: {members: [parent, child], state_code: CA}
+      other_household: {members: [parent_with_award, other_child], state_code: CA}
+  output:
+    ca_tanf_is_assistance_unit_member: [false, true, false, true]
+    ca_tanf_other_unearned_income: [0, 0]
+    # Both units keep the exempt maximum aid payment for one person.
+    ca_tanf_exempt: [true, true]

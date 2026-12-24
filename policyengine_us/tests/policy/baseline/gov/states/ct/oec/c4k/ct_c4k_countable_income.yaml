@@ -320,3 +320,33 @@
   output:
     # (12,255 - 255) / 12 = 1,000.
     ct_c4k_countable_income: 1_000
+
+- name: Case 15, Connecticut counts railroad lump sums that total $600 or more.
+  # 17b-749-05(b)(2)(I) exempts lump sums "totaling less than six hundred
+  # dollars per calendar year". The model spreads larger ones over that year.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {age: 40, railroad_benefits: 12_599, railroad_benefits_retroactive_lump_sum: 599}
+      at_threshold: {age: 40, railroad_benefits: 12_600, railroad_benefits_retroactive_lump_sum: 600}
+      above: {age: 40, railroad_benefits: 12_612, railroad_benefits_retroactive_lump_sum: 612}
+      two_payments:
+        age: 40
+        railroad_benefits: 12_600
+        railroad_benefits_retroactive_lump_sum: 345
+        railroad_benefits_nonretroactive_lump_sum: 255
+    spm_units:
+      unit_1: {members: [below]}
+      unit_2: {members: [at_threshold]}
+      unit_3: {members: [above]}
+      unit_4: {members: [two_payments]}
+    households:
+      home_1: {members: [below], state_code: CT}
+      home_2: {members: [at_threshold], state_code: CT}
+      home_3: {members: [above], state_code: CT}
+      home_4: {members: [two_payments], state_code: CT}
+  output:
+    # 12,000 / 12 = 1,000, plus 0, 600 / 12 = 50, 612 / 12 = 51 and
+    # (345 + 255) / 12 = 50.
+    ct_c4k_countable_income: [1_000, 1_050, 1_051, 1_050]

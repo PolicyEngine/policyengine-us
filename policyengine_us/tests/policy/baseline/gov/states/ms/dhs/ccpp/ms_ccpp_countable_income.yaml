@@ -217,7 +217,7 @@
     # Rule 5.4 counts income of parents and responsible adults.
     ms_ccpp_countable_income: 2_000
 
-- name: Railroad retirement benefits count before and after the December 2025 list.
+- name: Case 5, railroad retirement benefits count before and after the December 2025 list.
   period: 2026-01
   absolute_error_margin: 0.01
   input:

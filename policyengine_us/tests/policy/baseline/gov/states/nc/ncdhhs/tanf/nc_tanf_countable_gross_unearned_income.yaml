@@ -412,3 +412,50 @@
   output:
     # WF-114 section I does not count a non-parent caretaker's income.
     nc_tanf_countable_gross_unearned_income: 0
+
+- name: Case 21, a December railroad award does not change January's Work First grant.
+  # WF-114 excludes "Recipients of Supplemental Security Income (parent or
+  # child)" from the budget unit, and section XVI makes an ongoing case's lump
+  # sum a resource after the month it arrives. The second parent's award arrives
+  # in December and ends their SSI for the year in the model.
+  period: 2026-01
+  absolute_error_margin: 0.5
+  input:
+    people:
+      parent:
+        age: 35
+        meets_ssi_disability_criteria: true
+        is_parent: true
+        ssi_countable_resources: 0
+        railroad_benefits: 3_000
+      child: {age: 8}
+      parent_with_award:
+        age: 35
+        meets_ssi_disability_criteria: true
+        is_parent: true
+        ssi_countable_resources: 0
+        railroad_benefits: 27_000
+        railroad_benefits_retroactive_lump_sum: 24_000
+      other_child: {age: 8}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+      other_tax_unit: {members: [parent_with_award, other_child]}
+    marital_units:
+      parent_unit: {members: [parent]}
+      child_unit: {members: [child]}
+      award_unit: {members: [parent_with_award]}
+      other_child_unit: {members: [other_child]}
+    spm_units:
+      spm_unit: {members: [parent, child], spm_unit_cash_assets: 0}
+      other_spm_unit: {members: [parent_with_award, other_child], spm_unit_cash_assets: 0}
+    households:
+      household: {members: [parent, child], state_code: NC}
+      other_household: {members: [parent_with_award, other_child], state_code: NC}
+  output:
+    # SSI itself still counts the award: 994 - (250 - 20) = 764 without it.
+    ssi: [764, 0, 0, 0]
+    nc_tanf_ssi_recipient: {2026: [true, false, true, false]}
+    nc_tanf_household_size: {2026: [1, 1]}
+    nc_tanf_countable_gross_unearned_income: {2026: [0, 0]}
+    # A one-person unit's $362 need standard x 50% = 181.
+    nc_tanf: [181, 181]
