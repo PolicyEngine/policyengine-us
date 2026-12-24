@@ -592,3 +592,28 @@
     # Colorado: 60_000 * 4.4%, with no state tax to add back because none was
     # deducted.
     state_income_tax: [2_635.90, 2_245.50, 2_640]
+
+- name: With only the charitable deduction left to itemize, a filer can still itemize it
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    gov.irs.deductions.deductions_if_itemizing:
+      - qualified_business_income_deduction
+      - charitable_deduction
+      - tip_income_deduction
+      - overtime_income_deduction
+      - additional_senior_deduction
+      - auto_loan_interest_deduction
+    age: 45
+    employment_income: 900_000
+    long_term_capital_gains: 500_000
+    charitable_cash_donations: 200_000
+    state_code: TX
+  output:
+    tax_unit_itemizes: true
+    # 200_000 - 0.5% * 1_400_000 = 193_000 of gifts, against 17_100 for a filer
+    # who doesn't itemize
+    taxable_income: 1_207_000
+    # 192_979.25 on the first 640_600 of 707_000, 37% of the other 66_400,
+    # 20% of 500_000 of gains, and net investment income tax of 19_000
+    income_tax: 336_547.25

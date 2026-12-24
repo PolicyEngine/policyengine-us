@@ -17,15 +17,14 @@ class tax_unit_itemizes(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.irs
-        if (
-            "itemized_taxable_income_deductions"
-            not in p.deductions.deductions_if_itemizing
+        if set(p.deductions.deductions_if_itemizing) <= set(
+            p.deductions.deductions_if_not_itemizing
         ):
-            # Under a reform that removes itemized deductions from the
-            # deductions an itemizer takes, there is nothing to elect.
-            # 26 U.S.C. 63(b) then gives everyone the standard deduction.
-            # A reform that lists a component, such as charitable_deduction, in
-            # place of the aggregate counts as removing it too.
+            # A reform has removed itemized deductions, so an itemizer would
+            # take nothing that other filers don't also take. There is nothing
+            # to elect, and 26 U.S.C. 63(b) gives everyone the standard
+            # deduction. A reform that keeps one itemized deduction, such as
+            # charitable_deduction, still leaves a choice.
             return np.zeros(tax_unit.count, dtype=bool)
         limitation = p.deductions.itemized.limitation
         if "charitable_contributions_ald" in p.ald.deductions:
