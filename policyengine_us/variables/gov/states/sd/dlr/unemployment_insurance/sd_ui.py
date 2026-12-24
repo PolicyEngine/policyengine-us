@@ -105,6 +105,10 @@ class sd_ui(Variable):
       wages since the earlier claim.
     - Then enter the highest quarter and the total that are left. The highest
       quarter may be a different one.
+    - Large amounts: when a total is above $131,072, single precision does not
+      hold every cent. A claimant within a few cents of a limit can then land
+      on either side of it: a cent or two just above $131,072, and about 12
+      cents at $2 million. The same is true of the full record.
     - Example: a claim filed Monday, March 24, 2025 has a benefit year that
       began on Sunday, March 23, and a base period of October 2023 to September
       2024. For the next claim, take out pay for work from October 1, 2024 to
@@ -258,7 +262,7 @@ class sd_ui(Variable):
       began for work done before it does not count, and neither do back pay,
       vacation pay, separation pay and disability pay. If a claimant who was
       paid in the earlier year has only such pay since, enter zero in both wage
-      inputs.
+      inputs. The model then pays nothing, which is its choice.
 
     Claims that continue past January 1, and later claims. Each calendar year
     is worked out on its own. The model charges a new waiting week and gives a

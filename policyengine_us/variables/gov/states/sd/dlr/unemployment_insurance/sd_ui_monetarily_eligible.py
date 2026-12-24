@@ -35,17 +35,26 @@ class sd_ui_monetarily_eligible(Variable):
       total from one to four times that quarter.
     - They must be able to come from the full record. The highest quarter and
       the total can't be larger than the full record's, and the total must fall
-      by at least as much as the highest quarter, less a dollar.
-    - The dollar covers rounding: amounts that carry over into a later year, or
-      are above $131,072, are not exact to the cent. The formula can't tell
-      those from other amounts, so the dollar applies to every claim.
+      by at least as much as the highest quarter, less an allowance for
+      rounding.
+    - The allowance is a dollar, because amounts that carry over into a later
+      year are not exact to the cent. The formula can't tell those from other
+      amounts, so it applies to every claim. For amounts above $131,072 the
+      allowance is larger, by twice the most that storing each amount in single
+      precision can put it off.
     These are not statutory tests, and they do not catch every record that
     could not happen.
 
-    A limit of the model: with all the wages in, the 20-times test compares
-    amounts as they are stored, in single precision. A claim with exactly 20
-    times the weekly benefit amount outside the highest quarter can be refused
-    if the wages have cents. Wages left are compared in whole cents.
+    Limits of the model:
+    - With all the wages in, the 20-times test compares amounts as they are
+      stored, in single precision. A claim with exactly 20 times the weekly
+      benefit amount outside the highest quarter can be refused if the wages
+      have cents. Wages left are compared in whole cents.
+    - When a total is above $131,072, single precision does not hold every
+      cent, with all the wages in or on the wages left. A claimant within a few
+      cents of 20 times the weekly benefit amount can then land on either side
+      of it: a cent or two just above $131,072, and about 12 cents at $2
+      million.
     """
 
     value_type = bool
@@ -71,6 +80,7 @@ class sd_ui_monetarily_eligible(Variable):
             meets_test,
             max_(base_period_wages - high_quarter_wages, 0),
             # Subtract whole cents, so that wages left exactly at the limit meet it.
+            # Totals above $131,072 have already lost some cents in storage.
             (whole_cents(base_period_wages) - whole_cents(high_quarter_wages)) / 100,
         )
         # For a claimant who falls short, the wages used are the wages left.

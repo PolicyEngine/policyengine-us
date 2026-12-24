@@ -10,7 +10,8 @@ class sd_ui_high_quarter_wages_after_removal(Variable):
 
     Used only for a claimant who falls short of sd_ui_meets_requalifying_test.
     Left at zero, that claimant gets nothing. If the law takes nothing away,
-    enter the amount in sd_ui_high_quarter_wages here too.
+    enter the amount in sd_ui_high_quarter_wages here too. The model does not
+    hold every cent of an amount above $131,072, as sd_ui explains.
 
     For a claim that continues past January 1, enter the same amount again for
     the new year. Left out, it grows with incomes, and so can the weekly
