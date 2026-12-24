@@ -210,3 +210,93 @@
       2026-07: 4_000
       # August: strike pay is earnings under 5180:6-1-03(C)(1)(h), so (F)(8) drops the SSI recipient's 6,000 / 12 = 500.
       2026-08: 3_500
+
+- name: Case 10, child support above income leaves zero countable income.
+  period: 2026-11
+  input:
+    state_code:
+      2026: OH
+    age:
+      2026: 30
+    employment_income:
+      2026: 1_200
+    child_support_expense:
+      2026: 2_400
+  output:
+    # (1,200 - 2,400) / 12 = -100, floored at zero.
+    oh_ccap_countable_income: 0
+
+- name: Case 11, the former rule excludes child support paid.
+  period: 2026-01
+  input:
+    state_code:
+      2026: OH
+    age:
+      2026: 30
+    employment_income:
+      2026: 24_000
+    child_support_expense:
+      2026: 1_200
+  output:
+    # OAC 5180:2-16-03(F)(2) excludes (1,200 / 12) from 2,000 a month.
+    oh_ccap_countable_income: 1_900
+
+- name: Case 12, both rules exclude spousal support paid.
+  period: 2026
+  input:
+    state_code:
+      2026: OH
+    age:
+      2026: 30
+    employment_income:
+      2026: 32_400
+    alimony_expense:
+      2026: 2_400
+  output:
+    # (32,400 - 2,400) / 12 = 2,500 before and after the rule change.
+    oh_ccap_countable_income:
+      2026-07: 2_500
+      2026-10: 2_500
+
+- name: Case 13, both payments together leave one dollar a month.
+  period: 2026-10
+  input:
+    state_code:
+      2026: OH
+    age:
+      2026: 30
+    employment_income:
+      2026: 3_612
+    child_support_expense:
+      2026: 2_400
+    alimony_expense:
+      2026: 1_200
+  output:
+    # (3,612 - 2,400 - 1,200) / 12 = 1.
+    oh_ccap_countable_income: 1
+
+- name: Case 14, income stays above the intake limit without support payments.
+  period: 2026-10
+  input:
+    people:
+      person1:
+        age:
+          2026: 30
+        employment_income:
+          2026: 32_400
+      person2:
+        age:
+          2026: 2
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        oh_ccap_enrolled: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2026: OH
+  output:
+    # 32,400 / 12 = 2,700, above the 2,615 limit for two.
+    oh_ccap_countable_income: 2_700
+    oh_ccap_income_eligible: false
