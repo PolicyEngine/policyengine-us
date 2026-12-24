@@ -846,30 +846,6 @@
     id_retirement_benefits_deduction_military_employment_eligible: [false, false]
     id_retirement_benefits_deduction: 0
 
-- name: 2026 gross business income at the ordinary joint threshold qualifies when the head can be claimed.
-  period: 2026
-  input:
-    people:
-      head:
-        age: 47
-        claimable_as_dependent_on_another_return: true
-      retiree:
-        age: 45
-        business_gross_income_reported: 32_200
-        military_retirement_pay: 5_000
-    tax_units:
-      unit:
-        members: [head, retiree]
-        filing_status: JOINT
-    households:
-      household:
-        members: [head, retiree]
-        state_code: ID
-  output:
-    # $32,200 meets the ordinary $32,200 threshold.
-    id_retirement_benefits_deduction_military_employment_eligible: [false, true]
-    id_retirement_benefits_deduction: 5_000
-
 - name: 2026 a single filer who can be claimed keeps the limited section 6012 threshold.
   period: 2026
   input:

@@ -6840,7 +6840,7 @@ candidates:
   state: open
   note: The Idaho model uses the income-only reading. The Idaho employment test asks whether the recipient's earnings
     alone meet the threshold for that filing status. The federal model separately tests whether the exception applies.
-    The threshold is the ordinary joint one, also in 2025 ($31,500): when someone can claim the head or spouse,
+    The threshold is the ordinary joint one, also in 2025 ($31,500). When someone can claim the head or spouse,
     section_6012_gross_income_thresholds gives Idaho the full joint standard deduction, not the section 63(c)(5)
     limited one the federal test uses. An unmarried recipient someone can claim keeps the limited amount.
 - id: us-id:military-retirement-employment-self-employment-tax-return
