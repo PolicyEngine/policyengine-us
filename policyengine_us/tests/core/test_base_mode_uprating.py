@@ -71,6 +71,15 @@ BASE_MODE_PARAMETERS = _base_mode_parameters()
 BASE_MODE_IDS = [parameter.name for parameter in BASE_MODE_PARAMETERS]
 
 NYC_THRESHOLDS = "gov.local.ny.nyc.tax.income.credits.income_tax_elimination"
+ROTH_IRA_START = (
+    "gov.irs.gross_income.retirement_contributions.roth_ira.phase_out.start"
+)
+ROTH_IRA_BASES = {
+    "SINGLE": 95_000,
+    "HEAD_OF_HOUSEHOLD": 95_000,
+    "JOINT": 150_000,
+    "SURVIVING_SPOUSE": 150_000,
+}
 ME_STFC_START = "gov.states.me.tax.income.credits.fairness.sales_tax.reduction.start"
 UT_TAXPAYER = "gov.states.ut.tax.income.credits.taxpayer"
 UT_THRESHOLD = f"{UT_TAXPAYER}.phase_out.threshold"
@@ -103,6 +112,7 @@ def test_base_mode_covers_the_statutory_amounts():
         "gov.irs.ald.educator_expense.cap",
         "gov.irs.gross_income.health_savings_account_contributions.limit.self_only",
         "gov.irs.gross_income.health_savings_account_contributions.limit.family",
+        *(f"{ROTH_IRA_START}.{status}" for status in ROTH_IRA_BASES),
         "gov.states.or.tax.income.credits.ctc.amount",
         "gov.states.or.tax.income.credits.ctc.reduction.start",
         "gov.states.az.tax.income.deductions.standard.amount.SINGLE",
@@ -370,6 +380,21 @@ STATUTE = {
         "nearest",
         50,
     ),
+    # 408A(c)(3)(B)(ii) $95,000 and $150,000; (D) base year 2005, nearest
+    # $1,000. The IRS gives heads of household the lower range and surviving
+    # spouses the joint one.
+    **{
+        f"{ROTH_IRA_START}.{status}": Statute(
+            "26 U.S.C. 408A(c)(3)(B)(ii), (D)",
+            IRS_C_CPI_U,
+            base,
+            2006,
+            True,
+            "nearest",
+            1_000,
+        )
+        for status, base in ROTH_IRA_BASES.items()
+    },
     # 223(b)(2) $2,250 and $4,500; 223(g)(1) base year 1997 on 12 months
     # ending March 31; 223(g)(2) nearest $50.
     "gov.irs.gross_income.health_savings_account_contributions.limit.self_only": (
