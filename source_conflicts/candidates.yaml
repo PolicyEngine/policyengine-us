@@ -18152,6 +18152,74 @@ candidates:
   note: 'PE-US follows the statute: a household below 110% of the poverty guideline is income-eligible even above
     the 60% SMI limit, which the comment finds below that floor from household size 17 in 2025 to 2027 (oh_liheap_eligible.py,
     gov/hhs/liheap/fpg_floor.yaml). Verify the applicable fiscal-year tables and large-household calculations.'
+- id: us-oh:owf-initial-dependent-care-deduction
+  program: ohio-works-first
+  years:
+    from: 2015
+    type: calendar
+  question: Does verified private dependent care reduce income for the initial Ohio Works First gross-income test?
+  sources:
+  - kind: statute
+    citation: Ohio Revised Code 5107.10(A)(1), (A)(3) and (D)(1)(a)-(b), PDF pages 1 and 3
+    url: https://codes.ohio.gov/assets/laws/revised-code/authenticated/51/5107/5107.10/10-3-2023/5107.10-10-3-2023.pdf#page=3
+  - kind: regulation
+    citation: Ohio Administrative Code 5101:1-23-20(A)(1) and (H)(1)(a)-(d), PDF pages 1 and 10
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-20_20220707.pdf#page=10
+  - kind: regulation
+    citation: May 2017 Ohio Administrative Code 5101:1-23-20(H)(1), PDF pages 10-11
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-20_20170501.pdf#page=10
+  - kind: regulation
+    citation: Ohio Administrative Code 5101:1-23-20(H)(1), filed May 4, 2010, PDF page 9
+    url: https://www.registerofohio.state.oh.us/pdfs/5101/1/23/5101$1-23-20_PH_OF_N_RU_20100504_1130.pdf#page=9
+  - kind: regulation
+    citation: Ohio Administrative Code 5101:1-23-20(A)(1)(a), the version the May 2010 filing replaced, PDF page 1
+    url: https://www.registerofohio.state.oh.us/pdfs/5101/1/23/5101$1-23-20_PH_OF_R_RU_20100504_1130.pdf#page=1
+  - kind: plan
+    citation: Ohio 2024 TANF State Plan, Initial Income Test and Continued Eligibility, PDF page 4
+    url: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/OWF/tanf/2024%20TANF%20State%20Plan%20Combined.pdf#page=4
+  readings:
+    statute: The initial test allows only disregards required by federal statutes or regulations or by the two listed Ohio statutes. None of them requires a disregard for privately paid dependent care.
+    other: The administrative rule subtracts verified private dependent care before adding unearned income and comparing income with the initial limit.
+  example: In January 2026 a two-person applicant has $950 in gross monthly earnings and pays $100 for care. The statute compares $950 with the $881.25 limit, so the family gets nothing. The rule compares $850, so the family gets $271 ($521 minus $250 in countable income).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/oh/odjfs/owf/eligibility/oh_owf_initial_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11535
+  state: open
+  note: PE-US follows the statute until PolicyEngine rules. For the statute, the list of disregards for this test is closed and leaves out care costs. Read that way, the rule contradicts it, and CONTRIBUTING.md sends the question to the project lead. Nothing in Title IV-A (42 U.S.C. 601-619) or 45 CFR parts 260-265 requires a dependent care disregard. ORC 5101.17 covers Economic Opportunity Act payments, and ORC 5117.10 covers energy credits. Ohio's TANF plan describes this test as gross income and deducts care only when it computes the benefit. It likens the test to the former AFDC gross income test, which also applied without the care disregard (45 CFR 233.20(a)(3)(xiii) and (a)(11)(i)(D)). For the rule, ORC 5107.10(A)(1) gives gross earned income the meaning "established in rules", and (A)(3) builds gross income from it. The version replaced in 2010 used that power. For this test it said gross earned income "shall be defined to exclude the actual verified dependent care costs of the assistance group". If the deduction is part of that definition, nothing conflicts, the rule is law, and the family in the example gets $271. Against that, paragraph (A)(1) of the current rule defines gross earned income as wages "before taxes or deductions" and deducts care in a separate step, (H)(1)(b). The choice does not affect current recipients. By law, families that reapply within four months also skip the initial test (ORC 5107.10(D)(4)), but the model looks only at current enrollment, so it applies the test to them.
+- id: us-oh:owf-dependent-care-unearned-income
+  program: ohio-works-first
+  years:
+    from: 2015
+    type: calendar
+  question: Can verified private dependent care exceeding remaining earned income reduce gross unearned income in the Ohio Works First countable-income test?
+  sources:
+  - kind: statute
+    citation: Ohio Revised Code 5107.10(A)(1) and (D)(3), PDF pages 1 and 3
+    url: https://codes.ohio.gov/assets/laws/revised-code/authenticated/51/5107/5107.10/10-3-2023/5107.10-10-3-2023.pdf#page=3
+  - kind: regulation
+    citation: Ohio Administrative Code 5101:1-23-20(H)(2)(a)-(f) and (I)(1), PDF page 11
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-20_20220707.pdf#page=11
+  - kind: regulation
+    citation: May 2017 Ohio Administrative Code 5101:1-23-20(H)(2) and (I)(1), PDF page 11
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/1/23/5101$1-23-20_20170501.pdf#page=11
+  - kind: regulation
+    citation: Ohio Administrative Code 5101:1-23-20(H)(2), filed May 4, 2010, PDF page 9
+    url: https://www.registerofohio.state.oh.us/pdfs/5101/1/23/5101$1-23-20_PH_OF_N_RU_20100504_1130.pdf#page=9
+  readings:
+    statute: Limit the care deduction to the earned income remaining after the earned-income disregards. Add gross unearned income in full.
+    other: Subtract verified private care from remaining earned income, then add gross unearned income. The rule gives no explicit floor for the remainder.
+  example: With $521 in gross unearned income, no earned income and $100 in verified private care, countable income is $521 under the statutory reading and $421 under the rule arithmetic. In January 2026 the two-person standard is $521, so the grant is $0 or $100.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/oh/odjfs/owf/income/oh_owf_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11535
+  state: open
+  note: PE-US follows the statute until PolicyEngine rules. ORC 5107.10(A)(1) leaves the meaning of countable income to the rules, so the care deduction itself is authorized. The rule sets no floor on earned income after care, and (D)(3) allows no disregard from gross unearned income, so PE-US stops the deduction once net earned income reaches zero.
 - id: us-oh:rss-couple-income-standard
   program: ssi-state-supplement
   years:
