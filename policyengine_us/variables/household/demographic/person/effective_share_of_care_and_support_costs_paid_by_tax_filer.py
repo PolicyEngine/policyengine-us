@@ -8,7 +8,9 @@ class effective_share_of_care_and_support_costs_paid_by_tax_filer(Variable):
     unit = "/1"
     label = "Share of this person's care and support costs paid by the tax filer, from the figures entered"
     documentation = """
-    The share that every support test reads. For each person it is:
+    The share read by the qualifying relative support test, Arizona's parents
+    and grandparents exemption, and Idaho's aged or disabled credit and
+    deduction. For each person it is:
 
     1. share_of_care_and_support_costs_paid_by_tax_filer, if above zero;
     2. otherwise care_and_support_payments_from_tax_filer divided by

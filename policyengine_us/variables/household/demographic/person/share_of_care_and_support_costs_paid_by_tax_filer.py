@@ -11,7 +11,8 @@ class share_of_care_and_support_costs_paid_by_tax_filer(Variable):
     care_and_support_costs. If a person has both, a share above zero wins. A
     share of zero reads as not entered. If the filer pays nothing, enter the
     costs without a payment. A share counts only for the year it is entered
-    for. Dollar amounts carry into later years.
+    for. Dollar amounts carry into later years, unless someone else in the
+    simulation has the same amount entered for a later year.
 
     Formulas should read
     effective_share_of_care_and_support_costs_paid_by_tax_filer instead. When
