@@ -451,6 +451,9 @@
 
 - name: Ordinary silver variations begin with 2014 coverage
   input:
+    # Isolate CSR from the missing 2014 Medicaid immigration parameters.
+    aca_ptc_below_fpl_exception: {2013: false, 2014: false}
+    is_aca_ptc_eligible_before_premium: {2013: true, 2014: true}
     pays_aca_premium: {2013: true, 2014: true}
     is_aca_ptc_eligible: {2013: true, 2014: true}
     person_receives_aca: {2013: true, 2014: true}
@@ -462,3 +465,18 @@
     # $10,000 / $10,000 = 100%, the inclusive floor from 2014.
     marketplace_csr_eligible: {2013: false, 2014: true}
     marketplace_csr_category: {2013: NONE, 2014: AV_94}
+
+- name: The advance payment exception remains available after the immigration repeal
+  period: 2026
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 7_825
+    aca_advance_ptc_paid_on_eligible_estimate: true
+    selected_marketplace_plan_category: SILVER
+  output:
+    # $7,825 / $15,650 = 50%. The eligible Exchange estimate preserves
+    # the applicable taxpayer exception under 26 CFR 1.36B-2(b)(6).
+    aca_ptc_below_fpl_immigration_exception: false
+    aca_ptc_below_fpl_advance_payment_exception: true
+    marketplace_csr_category: AV_94

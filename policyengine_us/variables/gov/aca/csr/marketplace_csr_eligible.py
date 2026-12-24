@@ -41,7 +41,7 @@ class marketplace_csr_eligible(Variable):
         # 45 CFR 155.305(g)(2)(i), (4). A supplied PTC worksheet
         # fraction can pass the upstream gates even below poverty.
         meets_floor = (magi >= guideline) | tax_unit(
-            "aca_ptc_below_fpl_immigration_exception", period
+            "aca_ptc_below_fpl_exception", period
         )
         income_eligible = (guideline > 0) & meets_floor & (magi <= guideline * maximum)
         return (
