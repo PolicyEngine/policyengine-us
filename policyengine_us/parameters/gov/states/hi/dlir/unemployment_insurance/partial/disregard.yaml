@@ -1,0 +1,17 @@
+description: Hawaii disregards this amount of weekly wages before reducing the weekly benefit under the Unemployment Insurance program.
+
+values:
+  # HRS §383-23: $50 for weeks beginning January 5, 1992, and $150 for weeks
+  # beginning January 1, 2008, and thereafter.
+  1992-01-05: 50
+  2008-01-01: 150
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Hawaii UI partial benefit earnings disregard
+  reference:
+    - title: HRS §383-23
+      href: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0023.htm
+    - title: Hawaii DLIR Unemployment Insurance FAQs
+      href: https://labor.hawaii.gov/ui/faq/

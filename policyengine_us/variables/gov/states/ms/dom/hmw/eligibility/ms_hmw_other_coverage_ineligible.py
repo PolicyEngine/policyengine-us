@@ -36,7 +36,7 @@ class ms_hmw_other_coverage_ineligible(Variable):
             (age < p.max_age)
             & (income_limit > 0)
             & immigration_eligible
-            & (person("medicaid_income_level", period) <= income_limit)
+            & (person("chip_income_level", period) <= income_limit)
             & ~person("has_esi", period)
         )
         return (add(person, period, other_coverage_categories) == 0) & (

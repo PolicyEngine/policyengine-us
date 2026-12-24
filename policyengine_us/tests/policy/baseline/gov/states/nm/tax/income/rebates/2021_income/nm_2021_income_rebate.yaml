@@ -134,7 +134,7 @@
 # Supplemental: HB2 (2022 special), section 1, PDF pp1-2, NMSA 7-2-7.5(A),(D).
 # https://www.nmlegis.gov/Sessions/22%20Special/final/HB0002.pdf#page=1
 # Additional: HB547 (2023), section 11, PDF pp31-32, NMSA 7-2-7.7(A)-(B).
-# https://www.nmlegis.gov/Sessions/23%20Regular/final/HB0547.pdf#page=31
+# https://www.nmlegis.gov/Sessions/23%20Regular/final/HB0547.PDF#page=31
 # Each rebate is expressly tied to the 2021 return/liability, so the 2020
 # amounts are $0 + $0 + $0; tax is $1,000 - $0 = $1,000.
 - name: New Mexico three 2021 rebates do not reduce 2020 tax
@@ -163,7 +163,7 @@
 - name: New Mexico rebates are zero in 2015 for every filing status
   period: 2015
   absolute_error_margin: 0
-  input:
+  input: &all_filing_statuses
     people:
       single: {}
       joint: {}
@@ -211,3 +211,36 @@
     nm_2021_income_rebate: [0, 0, 0, 0, 0]
     nm_additional_2021_income_rebate: [0, 0, 0, 0, 0]
     nm_supplemental_2021_income_rebate: [0, 0, 0, 0, 0]
+
+# NMSA 7-2-7.5(A), 7-2-7.6(B), and 7-2-7.7(A) tie each rebate to tax year 2021.
+- name: New Mexico rebates are zero in 2022 for every filing status
+  period: 2022
+  absolute_error_margin: 0
+  input: *all_filing_statuses
+  output:
+    nm_2021_income_rebate: [0, 0, 0, 0, 0]
+    nm_additional_2021_income_rebate: [0, 0, 0, 0, 0]
+    nm_supplemental_2021_income_rebate: [0, 0, 0, 0, 0]
+
+- name: New Mexico single filer receives none of the 2021 rebates in 2026
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    adjusted_gross_income: 50_000
+    claimed_as_dependent_on_another_return: false
+    claimable_as_dependent_on_another_return: false
+    nm_income_tax_before_refundable_credits: 1_000
+    nm_cdcc: 0
+    nm_ctc: 0
+    nm_medical_expense_credit: 0
+    nm_eitc: 0
+    nm_low_income_comprehensive_tax_rebate: 0
+    nm_property_tax_rebate: 0
+  output:
+    nm_2021_income_rebate: 0
+    nm_additional_2021_income_rebate: 0
+    nm_supplemental_2021_income_rebate: 0
+    nm_refundable_credits: 0
+    nm_income_tax: 1_000

@@ -17,6 +17,8 @@ class mt_ssp(Variable):
         "https://secure.ssa.gov/poms.nsf/lnx/0501415010DEN",
         "https://secure.ssa.gov/poms.nsf/lnx/0501320430#d",
         "https://www.ssa.gov/OP_Home/cfr20/416/416-2025.htm",
+        "https://www.law.cornell.edu/cfr/text/20/416.261",
+        "https://secure.ssa.gov/poms.nsf/lnx/0502302010#b",
     )
 
     def formula(person, period, parameters):
@@ -35,12 +37,18 @@ class mt_ssp(Variable):
         # outside Montana while keeping legal custody. PolicyEngine assigns
         # state supplements by the household's state, and the host state's
         # supplement would also apply, so this exception is not modeled.
-        # NOTE: SI DEN01415.010 B.1 excludes section 1619(a) recipients and
-        # section 1619 eligibles institutionalized throughout a month in a
-        # medical facility. is_ssi_disabled already makes a disabled person
-        # whose earnings exceed SGA SSI-ineligible, so the 1619(a) group
-        # receives nothing here; a Title XIX facility resident falls under the
-        # code D rule above, and other medical facilities are not modeled.
+        # SI DEN01415.010 B.1: "Montana does not supplement 1619(a)
+        # benefits." 20 CFR 416.261 makes this supplement a State option, and
+        # POMS SI 02302.010 B.2.b lists Montana among the States that do not
+        # supplement section 1619(a) payments. A person who is SSI disabled
+        # only through section 1619(a) receives no Montana supplement.
+        section_1619a_only = person(
+            "is_ssi_disabled_only_under_section_1619a", period.this_year
+        )
+        # NOTE: SI DEN01415.010 B.1 also excludes section 1619 eligibles
+        # institutionalized throughout a month in a medical facility. A Title
+        # XIX facility resident falls under the code D rule above, and other
+        # medical facilities are not modeled.
         # NOTE: The shared helper averages the spouses' couple rates, so a
         # joint couple with one spouse outside a certified setting splits half
         # the couple rate equally. SSA treats spouses who stop living together
@@ -56,4 +64,7 @@ class mt_ssp(Variable):
         # NOTE: The microdata do not record Montana's placement certification,
         # so this payment appears only in household calculations that set
         # mt_ssp_payment_category.
-        return ssi_state_supplement(person, period, parameters, individual, couple)
+        supplement = ssi_state_supplement(
+            person, period, parameters, individual, couple
+        )
+        return where(section_1619a_only, 0, supplement)

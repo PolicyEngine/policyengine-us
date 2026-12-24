@@ -1,0 +1,12 @@
+description: Multiple of the individual SSI federal benefit rate used as the Idaho AABD long-term care facility resident monthly income limit.
+values:
+  2026-01-01: 3
+metadata:
+  unit: /1
+  period: month
+  label: Idaho Medicaid LTSS special income limit rate
+  reference:
+    - title: IDAPA 16.03.05.720.02, Medicaid Income Limit of Long-Term Care Resident Thirty Days or More
+      href: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=47
+    - title: 42 CFR 435.1005, Institutionalized Individuals Special Income Level
+      href: https://www.law.cornell.edu/cfr/text/42/435.1005

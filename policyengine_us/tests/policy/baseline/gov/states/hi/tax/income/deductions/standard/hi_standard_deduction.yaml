@@ -142,6 +142,7 @@
     state_code: HI
     filing_status: SEPARATE
     hi_required_to_itemize: true
+    hi_agi: 1_000
     hi_itemized_deductions: 0
     charitable_cash_donations: 100
   output:
@@ -211,11 +212,13 @@
   input:
     state_code: HI
     filing_status: SINGLE
+    adjusted_gross_income: 1_000
+    hi_agi: 2_000
     hi_itemized_deductions: 9_000
     charitable_cash_donations: 1_500
     hi_tip_income_deduction: 500
   output:
-    # $9,000 > $8,000, but $8,000 + min($1,500, $1,000) ties.
+    # Hawaii's 60% limit is $1,200, so the $1,000 cap makes the two paths tie.
     # The standard path adds $500 for tips once, for $9,500.
     hi_standard_deduction: 8_000
     hi_itemized_deductions_eligible: true
