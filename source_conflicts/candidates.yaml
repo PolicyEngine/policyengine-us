@@ -6806,10 +6806,11 @@ candidates:
 - id: us-id:military-retirement-employment-joint-filing-exception
   program: income-tax
   years:
-    from: 2026
+    from: 2025
     type: tax
-  question: Does the Idaho employment test use the joint income threshold when the other spouse can be claimed
-    or does it also apply the loss of the joint-return exception under 26 U.S.C. 6012(a)(1)(A)(iv)?
+  question: When another taxpayer can claim the head or spouse of a joint return, does the Idaho employment test keep
+    the ordinary joint threshold, or does it also apply the section 63(c)(5) limit on the couple's standard deduction
+    and, from 2026, the loss of the joint-return exception under 26 U.S.C. 6012(a)(1)(A)(iv)?
   sources:
   - kind: statute
     citation: Idaho Code 63-3022A(1)(b)(iii)
@@ -6974,12 +6975,46 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10715
   state: open
   note: The model uses the published maximum pending a ruling on whether claimant earnings adjust it.
+- id: us-id:retirement-benefits-deduction-railroad-disability-offset
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Do Railroad Retirement disability and survivor annuities reduce Idaho's retirement deduction cap, or only
+    Railroad retirement annuities?
+  sources:
+  - kind: statute
+    citation: Idaho Code 63-3022A(3)
+    url: https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3022a/
+  - kind: instructions
+    citation: 2025 Form 39R instructions, line 8b, PDF page 45
+    url: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=45
+  readings:
+    statute: Section 63-3022A(3) names "federal railroad retirement act and federal social security act retirement
+      benefits". If "retirement benefits" limits both acts, as the SSDI reading takes it for Social Security, a
+      Railroad disability or survivor annuity doesn't reduce the cap.
+    other: Form 39R line 8b takes the Railroad amounts on Forms RRB-1099 and RRB-1099-R and "Any railroad retirement
+      disability benefit included as wages", so every Railroad benefit reduces the cap.
+  example: A 2025 single filer aged 50 classified as disabled, with $30,000 of Railroad disability benefits and $40,000
+    of military retired pay, deducts $48,216 - $30,000 = $18,216 on the form or $40,000 if only retirement annuities
+    count.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/retirement_benefits/id_retirement_benefits_deduction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10715
+  state: open
+  note: The model follows the form because railroad_benefits is one amount for retirement, disability, spouse and survivor
+    annuities. That differs from us-id:retirement-benefits-deduction-ssdi-offset, which leaves Social Security
+    disability out, so a ruling should settle the two together.
 - id: us-id:retirement-benefits-deduction-ssdi-offset
   program: income-tax
   years:
     from: 2021
     type: tax
-  question: Does Idaho reduce the retirement deduction cap by SSDI reported on SSA-1099?
+  question: Does Idaho reduce the retirement deduction cap by the disability, survivor and dependent benefits reported on
+    Form SSA-1099, or by Social Security retirement benefits alone?
   sources:
   - kind: statute
     citation: Idaho Code 63-3022A(3)
@@ -6991,10 +7026,14 @@ candidates:
     citation: IRS Publication 915 (2025), PDF pages 2 and 5
     url: https://www.irs.gov/pub/irs-prior/p915--2025.pdf#page=2
   readings:
-    statute: Section 63-3022A(3) says federal Social Security Act retirement benefits, which excludes SSDI.
-    other: Form 39R line 8c directs taxpayers to SSA-1099 Box 5. Box 5 can include SSDI.
+    statute: Section 63-3022A(3) says federal Social Security Act retirement benefits, which excludes SSDI. The model
+      also leaves out survivor and dependent benefits.
+    other: Form 39R line 8c directs taxpayers to SSA-1099 Box 5. Box 5 can include SSDI, survivor and
+      dependent benefits.
   example: A 2025 single filer aged 50 with $30,000 of SSDI and $40,000 of military retired pay deducts $40,000
-    under the statute or $48,216 - $30,000 = $18,216 under the Box 5 reading.
+    under the statute or $48,216 - $30,000 = $18,216 under the Box 5 reading. A 2025 single filer
+    aged 66 with $20,000 of survivor and dependent benefits and $60,000 of military retired pay deducts $48,216 under
+    the statute or $28,216 under the Box 5 reading.
   pe_us:
     follows: statute
     code:
