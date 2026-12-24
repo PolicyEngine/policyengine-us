@@ -113,3 +113,19 @@
     il_pi_risk_eligible: [false, false, true, false]
     il_pi_eligible: [false, false, true, false]
     il_pi_has_developmental_delay: [true, true]
+
+- name: Developmental delay does not propagate to another household.
+  period: 2026
+  input:
+    people:
+      child: {age: 1}
+      neighbor: {age: 66, has_developmental_delay: true}
+    households:
+      applicants: {members: [child], state_code: IL}
+      other: {members: [neighbor], state_code: IL}
+    spm_units:
+      a: {members: [child]}
+      b: {members: [neighbor]}
+  output:
+    # Only the second household has a qualifying member.
+    il_pi_has_developmental_delay: [false, true]
