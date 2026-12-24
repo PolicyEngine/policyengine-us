@@ -102,8 +102,8 @@ def filer_taxable_social_security(person, period, parameters, roth_magi_before_s
     ).astype(np.float64)
 
     def taxable_benefits(deduction):
-        combined = max_(0, before_ira - deduction) + (
-            rates.combined_income_ss_fraction * gross_ss
+        combined = (
+            before_ira - deduction + (rates.combined_income_ss_fraction * gross_ss)
         )
         return taxable_social_security_amount(
             gross_ss, combined, base, adjusted_base, rates

@@ -1,0 +1,15 @@
+- name: Negative other income offsets half of gross Social Security
+  period: 2026
+  input:
+    age: 40
+    filing_status: SEPARATE
+    cohabitating_spouses: true
+    employment_income: 4000
+    self_employment_income: -5000
+    social_security: 8000
+    roth_ira_contributions_desired: 4000
+  # Pub. 915 W1: .85 x (4000 - 5000 + 4000) = 2550. MAGI = 1550.
+  # Pub. 590-A W2-2: 4000 x (10000 - 1550) / 10000 = 3380.
+  output:
+    roth_ira_magi: 1550
+    roth_ira_contributions: 3380

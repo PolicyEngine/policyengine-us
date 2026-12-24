@@ -1,9 +1,7 @@
 from policyengine_us.model_api import *
 
 
-def taxable_ss_magi_amount(
-    tax_unit, period, parameters, include_ira_deduction=True
-):
+def taxable_ss_magi_amount(tax_unit, period, parameters, include_ira_deduction=True):
     irs = parameters(period).gov.irs
     gross_income_sources = irs.gross_income.sources
     ss_magi = irs.social_security.taxability.income
