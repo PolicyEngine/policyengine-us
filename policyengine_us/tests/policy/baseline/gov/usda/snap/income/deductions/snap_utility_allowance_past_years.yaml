@@ -15,3 +15,27 @@
       2026-04: 775
       2026-09: 775
       2026-10: 802
+
+- name: North Dakota's heating allowance is $751 in fiscal year 2025, first months
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: SUA
+    snap_utility_region_str: ND
+  output:
+    # Amended Manual Letter 3858, page 17, changes $735 to $751.
+    snap_utility_allowance:
+      2024-09: 735
+      2024-10: 751
+
+- name: North Dakota's heating allowance is $751 in fiscal year 2025, last months
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: SUA
+    snap_utility_region_str: ND
+  output:
+    # Amended Manual Letter 3858, page 17.
+    snap_utility_allowance:
+      2025-09: 751
+      2025-10: 772

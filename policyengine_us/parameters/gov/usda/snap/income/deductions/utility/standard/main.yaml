@@ -438,7 +438,7 @@ ND:
   2021-10-01: 645
   2022-10-01: 711
   2023-10-01: 735
-  2024-10-01: 765
+  2024-10-01: 751
   2025-10-01: 772
   2026-04-01: 775
   2026-10-01: 802
@@ -885,6 +885,8 @@ metadata:
     href: https://dfs.wyo.gov/about/policy-manuals/snap-and-power-policy-manual/table-i-snap-income-limits
   - title: North Dakota SNAP release effective April 1, 2026 (standard utility allowance $775)
     href: https://www.nd.gov/dhs/policymanuals/SNAP/Content/Policy%20Update%20Documentation/2026/SNAP%20Release%2026.3%20Effective%204.1.2026.pdf#page=1
+  - title: North Dakota Amended Manual Letter 3858 (corrected standard utility allowance, effective October 1, 2024)
+    href: https://www.nd.gov/dhs/policymanuals/43005/Content/MLs/2024/Amended%20SNAP%20ML%203858%20Effective%20October.1.2024.pdf#page=17
   breakdown:
   - snap_utility_region
   label: SNAP standard utility allowance
