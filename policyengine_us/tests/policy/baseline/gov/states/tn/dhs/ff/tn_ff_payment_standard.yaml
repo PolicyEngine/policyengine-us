@@ -251,3 +251,27 @@
     tn_ff_payment_standard:
       2018-11: 264  # The prior size-five standard was $264.
       2018-12: 401  # $1,335 x (22% + 4 x 2%) = $400.50, rounded to $401.
+
+- name: The identified younger parent takes precedence over another older adult
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      relative: {age: 70, person_id: 3}
+    households:
+      home: {members: [parent, child, relative], state_code: TN}
+  output:
+    tn_ff_payment_standard: 387  # $387 + $0 for a caretaker under 65.
+
+- name: A caller can identify an included older non-parent caretaker
+  period: 2026-01
+  input:
+    people:
+      caretaker: {age: 70, tn_ff_is_included_caretaker: true}
+      child: {age: 8, tn_ff_is_included_caretaker: false}
+      relative: {age: 40, tn_ff_is_included_caretaker: false}
+    households:
+      home: {members: [caretaker, child, relative], state_code: TN}
+  output:
+    tn_ff_payment_standard: 487  # $387 + $100 for the named caretaker.

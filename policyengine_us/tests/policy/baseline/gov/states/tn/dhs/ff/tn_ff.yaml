@@ -215,3 +215,113 @@
       2018-12: 327  # $277 + $50 = $327.
       2021-06: 327  # $277 + $50 = $327.
       2021-07: 487  # $387 + $100 = $487.
+
+- name: Only an included caretaker qualifies for the age differential
+  period: 2026-01
+  input:
+    people:
+      excluded: {age: 70, immigration_status: UNDOCUMENTED}
+      first: {age: 5, immigration_status: CITIZEN}
+      second: {age: 7, immigration_status: CITIZEN}
+      parent: {age: 70, person_id: 4, immigration_status: CITIZEN}
+      student: {age: 18, person_id: 5, parent_1_id: 4, is_in_secondary_school: true, immigration_status: CITIZEN}
+    spm_units:
+      a: {members: [excluded, first, second]}
+      b: {members: [parent, student]}
+    households:
+      a: {members: [excluded, first, second], state_code: TN}
+      b: {members: [parent, student], state_code: TN}
+  output:
+    # DHS 23.18 ¶3(a) and 23.03 p. 2: $387 + $0 and $343 + $100.
+    tn_ff_eligible: [true, true]
+    tn_ff: [387, 443]
+    tn_ff_payment_standard: [387, 443]
+
+- name: A secondary student does not block a caretaker exactly age 65
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 65}
+      student: {age: 18, is_in_secondary_school: true}
+    households:
+      home: {members: [parent, student], state_code: TN}
+  output:
+    tn_ff: 443  # $343 + $100
+
+- name: Differential grant with countable income of $1061.99
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: TN
+    age: 66
+    spm_unit_size: 3
+    tn_ff_eligible: true
+    tn_ff_countable_income: 1061.99
+  output:
+    # $1,549 - $1061.99 = $487.01, capped at $487 and payable from $10.
+    tn_ff: 487
+
+- name: Differential grant with countable income of $1062.00
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: TN
+    age: 66
+    spm_unit_size: 3
+    tn_ff_eligible: true
+    tn_ff_countable_income: 1062.00
+  output:
+    # $1,549 - $1062.00 = $487.00, capped at $487 and payable from $10.
+    tn_ff: 487
+
+- name: Differential grant with countable income of $1062.01
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: TN
+    age: 66
+    spm_unit_size: 3
+    tn_ff_eligible: true
+    tn_ff_countable_income: 1062.01
+  output:
+    # $1,549 - $1062.01 = $486.99, capped at $487 and payable from $10.
+    tn_ff: 486.99
+
+- name: Differential grant with countable income of $1538.99
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: TN
+    age: 66
+    spm_unit_size: 3
+    tn_ff_eligible: true
+    tn_ff_countable_income: 1538.99
+  output:
+    # $1,549 - $1538.99 = $10.01, capped at $487 and payable from $10.
+    tn_ff: 10.01
+
+- name: Differential grant with countable income of $1539.00
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: TN
+    age: 66
+    spm_unit_size: 3
+    tn_ff_eligible: true
+    tn_ff_countable_income: 1539.00
+  output:
+    # $1,549 - $1539.00 = $10.00, capped at $487 and payable from $10.
+    tn_ff: 10
+
+- name: Differential grant with countable income of $1539.01
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: TN
+    age: 66
+    spm_unit_size: 3
+    tn_ff_eligible: true
+    tn_ff_countable_income: 1539.01
+  output:
+    # $1,549 - $1539.01 = $9.99, capped at $487 and payable from $10.
+    tn_ff: 0

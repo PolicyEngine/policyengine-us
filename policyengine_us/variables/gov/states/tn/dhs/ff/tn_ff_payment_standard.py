@@ -20,9 +20,8 @@ class tn_ff_payment_standard(Variable):
         standard = p.standard_payment_amount[capped_size]
 
         age = spm_unit.members("age", period.this_year)
-        adult = spm_unit.members("is_adult", period.this_year)
+        caretaker = spm_unit.members("tn_ff_is_included_caretaker", period)
         meets_age = age >= p.dgpa.age_threshold
-        # Adults in the SPM unit are potential caretakers.
-        qualifies = spm_unit.any(meets_age) & ~spm_unit.any(adult & ~meets_age)
+        qualifies = spm_unit.any(caretaker) & ~spm_unit.any(caretaker & ~meets_age)
         supplement = p.dgpa.amount.calc(unit_size)
         return standard + where(qualifies, supplement, 0)
