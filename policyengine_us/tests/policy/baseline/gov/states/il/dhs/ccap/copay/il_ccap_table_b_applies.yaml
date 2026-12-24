@@ -194,3 +194,91 @@
       2026-09: false
       2026-10: false
       2026-12: false
+
+- name: Case 9, spring uses each child's September input or falls back to current age.
+  period: 2026
+  input:
+    people:
+      younger:
+        age: 5
+        monthly_age: {2025-09: 4.99, 2026-05: 5.66}
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        childcare_hours_per_day: 4.99
+      at_cutoff:
+        age: 5
+        monthly_age: {2025-09: 5, 2026-05: 5.67}
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        childcare_hours_per_day: 4.99
+      older:
+        age: 5
+        monthly_age: {2025-09: 5.01, 2026-05: 5.68}
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        childcare_hours_per_day: 4.99
+      missing_september:
+        age: 5
+        monthly_age: {2026-01: 4.92, 2026-05: 5.25}
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        childcare_hours_per_day: 4.99
+    spm_units:
+      a: {members: [younger]}
+      b: {members: [at_cutoff]}
+      c: {members: [older]}
+      d: {members: [missing_september]}
+    households:
+      a: {members: [younger], state_code: IL}
+      b: {members: [at_cutoff], state_code: IL}
+      c: {members: [older], state_code: IL}
+      d: {members: [missing_september], state_code: IL}
+  output:
+    # IDHS 04.02.01 I.F includes 5 and 5.01 but excludes 4.99.
+    # Only the last child uses January and May ages. June ends Table B.
+    il_ccap_table_b_applies:
+      2026-01: [false, true, true, false]
+      2026-05: [false, true, true, true]
+      2026-06: [false, false, false, false]
+
+- name: Case 10, a sibling receiving exactly five hours prevents Table B.
+  period: 2026
+  input:
+    people:
+      child_a:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        childcare_hours_per_day: 4
+      child_b:
+        age: 9
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        childcare_hours_per_day: 5
+    spm_units:
+      family: {members: [child_a, child_b]}
+    households:
+      family: {members: [child_a, child_b], state_code: IL}
+  output:
+    # Both must have less than five hours. Only one does.
+    il_ccap_table_b_applies:
+      2026-10: false
+
+- name: Case 11, September determines the minimum but the service month retains the upper limit.
+  period: 2026
+  input:
+    state_code: [IL, IL, IL, IL]
+    age: [13, 13, 13, 8]
+    is_disabled: [true, true, true, false]
+    is_tax_unit_dependent: [true, true, true, true]
+    is_in_k12_school: [true, true, true, true]
+    childcare_hours_per_day: [4, 4, 4, 5.01]
+    monthly_age:
+      2026-09: [12.91, 12.92, 12.93, 8]
+      2026-10: [12.99, 13, 13.01, 8.08]
+  output:
+    # The existing ceiling includes 13 but excludes 13.01. The fourth
+    # child exceeds the part-day limit by 0.01 hour in both months.
+    il_ccap_table_b_applies:
+      2026-09: [true, true, true, false]
+      2026-10: [true, true, false, false]

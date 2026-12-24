@@ -11,10 +11,9 @@ class il_ccap_table_b_applies(Variable):
     label = "Illinois CCAP Table B copayment applies"
     documentation = (
         "Table B applies from September through May when every child in care "
-        "is school age and approved for part-day care. From September through "
-        "December, the school-age test uses September age. From January through "
-        "May, it uses age in the service month because prior-year age data may "
-        "be unavailable."
+        "is school age and approved for part-day care. The minimum age "
+        "uses September of that school year. From January through May, "
+        "a child without a reported September age uses service-month age."
     )
     defined_for = StateCode.IL
     reference = (
@@ -32,12 +31,21 @@ class il_ccap_table_b_applies(Variable):
         eligible_child = person("il_ccap_eligible_child", period)
         duration = person("il_ccap_care_duration", period)
         in_care = eligible_child & (duration != ILCCAPCareDuration.NONE)
-        age_period = period.offset(int(min_(p.start_month - month, 0)), MONTH)
-        age = person("age_in_month", age_period)
+        service_age = person("age_in_month", period)
+        # IDHS 04.02.01 I.F anchors the minimum age to September.
+        months_since_september = (month - int(p.start_month)) % MONTHS_IN_YEAR
+        september = period.offset(-months_since_september, MONTH)
+        # A one-year situation may lack last September for some children.
+        reported = person("medicaid_ltss_monthly_age_explicit_marker", september)
+        cutoff_age = where(
+            (month >= p.start_month) | reported,
+            person("age_in_month", september),
+            service_age,
+        )
         enrolled_in_school = person("is_in_k12_school", period.this_year)
         school_age = (
-            (age >= p.school_age.minimum)
-            & (age <= p.school_age.maximum)
+            (cutoff_age >= p.school_age.minimum)
+            & (service_age <= p.school_age.maximum)
             & enrolled_in_school
         )
         part_day = duration == ILCCAPCareDuration.PART_DAY
