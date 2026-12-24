@@ -147,7 +147,7 @@
     # Max is $375/month, actual is $250/month, so deduction is $250
     mo_tanf_child_care_deduction: 250
 
-- name: Child age 18 does not qualify for deduction
+- name: An 18-year-old dependent out of school does not qualify for the deduction
   period: 2024-01
   input:
     people:
@@ -155,6 +155,8 @@
         age: 40
       person2:
         age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: false
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -165,7 +167,7 @@
         members: [person1, person2]
         state_code: MO
   output:
-    # Max is $0 (age 18+), so no deduction even with expenses
+    # At 18, a nonstudent is no longer a TANF dependent child.
     mo_tanf_child_care_deduction: 0
 
 - name: No children results in zero deduction
@@ -255,3 +257,26 @@
     # Person2 is neither a dependent nor incapacitated, so the cap is $0:
     # min(100, 0) = 0.
     mo_tanf_child_care_deduction: 0
+
+- name: Case 13, An eligible 18-year-old secondary student keeps the $175 cap.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 40
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        # Assume full-time attendance and expected completion before age 19.
+        is_in_secondary_school: true
+    spm_units:
+      spm_unit:
+        members: [parent, student]
+        childcare_expenses: 2_400
+    households:
+      household:
+        members: [parent, student]
+        state_code: MO
+  output:
+    # DSS 0210.015.30.25, ages 2 and over: min($2,400 / 12, $175) = $175.
+    mo_tanf_child_care_deduction: 175

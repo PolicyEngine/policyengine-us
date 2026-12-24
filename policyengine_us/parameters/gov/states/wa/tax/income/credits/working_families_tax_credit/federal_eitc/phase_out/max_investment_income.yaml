@@ -1,0 +1,47 @@
+# A copy of gov.irs.credits.eitc.phase_out.max_investment_income, so that a
+# federal reform does not move Washington's limit. Update both when the IRS
+# publishes a new year's amounts.
+# Years before 2022, when the credit began, hold the federal values of the time.
+description: Washington limits the Working Families Tax Credit to filers with investment income at or below this federal earned income credit limit, under the Internal Revenue Code as of June 9, 2022.
+metadata:
+  unit: currency-USD
+  period: year
+  label: Washington WFTC maximum investment income
+  uprating: gov.irs.uprating
+  reference:
+    - title: RCW 82.08.0206(2)(d) - Internal Revenue Code as of June 9, 2022
+      href: https://app.leg.wa.gov/RCW/default.aspx?cite=82.08.0206
+    - title: 2027 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-26-35.pdf#page=10
+    - title: 2026 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-25-32.pdf#page=15
+    - title: 2025 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-24-40.pdf#page=9
+    - title: 2024 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-23-34.pdf#page=9
+    - title: 2023 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-22-38.pdf#page=10
+    - title: 2022 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-21-45.pdf#page=10
+    - title: 2021 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-20-45.pdf#page=10
+    - title: 26 U.S. Code § 32 - Earned income (i)(1)
+      href: https://uscode.house.gov/us/usc/t26/s32/#i-1
+    - title: 2020 IRS data release
+      href: https://www.irs.gov/pub/irs-drop/rp-19-44.pdf#page=10
+values:
+  2013-01-01: 3_300
+  2014-01-01: 3_350
+  2015-01-01: 3_400
+  2017-01-01: 3_450
+  2018-01-01: 3_500
+  2019-01-01: 3_600
+  2020-01-01: 3_650
+  # IRS data release said $3,650 in 2021, but ARPA changed to $10,000.
+  2021-01-01: 10_000
+  2022-01-01: 10_300
+  2023-01-01: 11_000
+  2024-01-01: 11_600
+  2025-01-01: 11_950
+  2026-01-01: 12_200
+  2027-01-01: 12_600
