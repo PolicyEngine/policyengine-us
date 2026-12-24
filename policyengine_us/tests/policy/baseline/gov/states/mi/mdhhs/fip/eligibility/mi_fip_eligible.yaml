@@ -74,3 +74,88 @@
     mi_fip_resources_eligible: true
   output:
     mi_fip_eligible: 0
+
+- name: SSI leaves a pregnant applicant with an empty certified group
+  period: 2026-01
+  input:
+    age: 28
+    ssi: 800
+    is_pregnant: true
+    state_code: MI
+  output:
+    # BEM 210 p. 16: One applicant minus one SSI recipient leaves nobody
+    # in the certified group, so pregnancy does not confer FIP eligibility.
+    mi_fip_eligible: false
+    mi_fip_payment_standard: 0
+    mi_fip: 0
+
+- name: An SSI pregnancy cannot qualify a childless married group
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 28, ssi: 800, is_pregnant: true}
+      spouse: {age: 30, ssi: 0}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    spm_units:
+      family: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: MI}
+  output:
+    # BEM 210 p. 16: 2 - 1 = 1 certified member, with no certified pregnancy.
+    mi_fip_certified_group_size: 1
+    mi_fip_eligible: false
+    mi_fip: 0
+
+- name: An SSI parent cannot qualify an undocumented child for FIP
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 67, ssi: 800}
+      child: {age: 5, immigration_status: UNDOCUMENTED}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MI}
+  output:
+    # BEM 210 pp. 8 and 16: 2 - 1 SSI recipient - 1 disqualified child = 0.
+    mi_fip_certified_group_size: 0
+    mi_fip_eligible: false
+    mi_fip: 0
+
+- name: A grown sibling cannot certify an otherwise empty group
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, age: 67, ssi: 800}
+      minor: {person_id: 2, parent_1_id: 1, age: 17, ssi: 800}
+      sibling: {person_id: 3, parent_1_id: 1, age: 19}
+    spm_units:
+      family: {members: [mother, minor, sibling]}
+    households:
+      home: {members: [mother, minor, sibling], state_code: MI}
+  output:
+    # BEM 210 pp. 5-8: 3 - 2 SSI recipients - 1 person outside the group = 0.
+    mi_fip_certified_group_size: 0
+    mi_fip_payment_standard: 0
+    mi_fip_eligible: false
+    mi_fip: 0
+
+- name: At 18, only full-time high school attendance qualifies
+  period: 2026-01
+  input:
+    people:
+      parent_a: {age: 67, ssi: 800}
+      child_a: {age: 18, is_in_secondary_school: true, is_full_time_student: false}
+      parent_b: {age: 67, ssi: 800}
+      child_b: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+    spm_units:
+      part_time: {members: [parent_a, child_a]}
+      full_time: {members: [parent_b, child_b]}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: MI}
+      home_b: {members: [parent_b, child_b], state_code: MI}
+  output:
+    # BEM 210 p. 2.
+    mi_fip_eligible: [false, true]
+    mi_fip: [0, 187]

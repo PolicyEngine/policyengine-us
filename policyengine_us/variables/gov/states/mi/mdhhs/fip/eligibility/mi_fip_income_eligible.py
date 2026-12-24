@@ -22,10 +22,14 @@ class mi_fip_income_eligible(Variable):
 
         # New applicants: Use Qualifying Deficit Test (BEM 520 Section C)
         # - Uses 20% deduction rate
+        # - BEM 518: the deficit must be at least $1
         countable_income_for_eligibility = spm_unit(
             "mi_fip_countable_income_for_eligibility", period
         )
-        qualifying_deficit = payment_standard - countable_income_for_eligibility
+        # Round to cents: amounts are stored in single precision.
+        qualifying_deficit = np.round(
+            payment_standard - countable_income_for_eligibility, 2
+        )
         passes_qualifying_test = (qualifying_deficit > 0) & (
             qualifying_deficit >= p.minimum_qualifying_deficit
         )
@@ -36,7 +40,7 @@ class mi_fip_income_eligible(Variable):
         countable_income_for_benefit = spm_unit(
             "mi_fip_countable_income_for_benefit", period
         )
-        issuance_deficit = payment_standard - countable_income_for_benefit
+        issuance_deficit = np.round(payment_standard - countable_income_for_benefit, 2)
         passes_issuance_test = issuance_deficit >= p.minimum_payment
 
         # Applicants must pass both tests; enrolled recipients only the

@@ -596,7 +596,6 @@
       child:
         age: {2026: 16}
         is_in_k12_school: {2026: true}
-        mi_fip_lives_with_caregiver: {2026-09: true, 2026-11: true}
         employment_income_before_lsr: {2026: 7_200}
     tax_units:
       tax_unit:
@@ -777,7 +776,6 @@
         age: {2026: 18}
         social_security_birth_month: {2026: 11}
         is_in_k12_school: {2026: true}
-        mi_fip_lives_with_caregiver: {2026-11: true, 2026-12: true}
         employment_income_before_lsr: {2026: 7_200}
     spm_units:
       unit: {members: [parent, student]}
@@ -817,8 +815,8 @@
       student:
         age: {2026: 17}
         is_in_k12_school: {2026: false}
-        mi_fip_attends_qualifying_school: {2026-11: true}
-        mi_fip_lives_with_caregiver: true
+        mi_fip_reported_qualifying_school_attendance: {2026-11: true, 2026-12: false}
+        mi_fip_reported_caregiver: true
         employment_income_before_lsr: {2026: 7_200}
       caregiver: {age: {2026: 17}}
     spm_units:
@@ -826,18 +824,24 @@
     households:
       household: {members: [student, caregiver], state_code: {2026: MI}}
   output:
-    # November excludes $600. In December attendance is unreported, so
+    # November excludes $600. In December the student has left, so
     # $600 - $200 = $400; applying 20% and 50% leaves $320 and $200.
     mi_fip_countable_income_for_eligibility: {2026-11: 0, 2026-12: 320}
     mi_fip_countable_income_for_benefit: {2026-11: 0, 2026-12: 200}
 
-- name: An imputed school flag does not qualify a minor for the earnings exclusion
+- name: Wages of a minor who left school are countable
   period: 2026-11
   input:
-    age: {2026: 16}
-    state_code: {2026: MI}
-    mi_fip_lives_with_caregiver: true
-    employment_income_before_lsr: {2026: 7_200}
+    people:
+      parent: {age: {2026: 35}}
+      child:
+        age: {2026: 16}
+        is_in_k12_school: {2026: false}
+        employment_income_before_lsr: {2026: 7_200}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: {2026: MI}}
   output:
     # $600 - $200 = $400. The 20% and 50% deductions leave $320 and $200.
     mi_fip_countable_income_for_eligibility: 320
@@ -942,8 +946,8 @@
   input:
     age: {2017: 16}
     state_code: {2017: MI}
-    mi_fip_attends_qualifying_school: true
-    mi_fip_lives_with_caregiver: true
+    mi_fip_reported_qualifying_school_attendance: true
+    mi_fip_reported_caregiver: true
     employment_income_before_lsr: {2017: 7_200}
   output:
     # The January 2017 state plan excludes all $7,200 / 12 = $600.
@@ -965,3 +969,192 @@
     # Drop both percentage deductions ($0.20 and $0.50) to $0.
     mi_fip_countable_income_for_eligibility: 1
     mi_fip_countable_income_for_benefit: 1
+
+- name: Yearly and monthly attendance reports both exempt students in one unit
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 35}}
+      first:
+        age: {2026: 16}
+        is_in_k12_school: {2026: true}
+        employment_income_before_lsr: {2026: 7_200}
+      second:
+        age: {2026: 17}
+        is_in_k12_school: {2026: false}
+        mi_fip_reported_qualifying_school_attendance: true
+        employment_income_before_lsr: {2026: 7_200}
+    spm_units:
+      unit: {members: [parent, first, second]}
+    households:
+      household: {members: [parent, first, second], state_code: {2026: MI}}
+  output:
+    # Both students' $600 is excluded.
+    mi_fip_countable_income_for_eligibility: 0
+    mi_fip_countable_income_for_benefit: 0
+
+- name: Prorated interest leaves exactly ten dollars of issuance deficit
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 35}, interest_income: {2026: 5_627.95}}
+      child: {age: {2026: 5}}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      household: {members: [parent, child], state_code: {2026: MI}}
+  output:
+    # $5,627.95 / 12 = $468.9958, entered as $468. $478 - $468 = $10.
+    mi_fip_countable_income_for_eligibility: 468
+    mi_fip_countable_income_for_benefit: 468
+    mi_fip_income_eligible: true
+    mi_fip: 10
+
+- name: Prorated wages are summed before dropping cents
+  period: 2026-11
+  input:
+    people:
+      first: {employment_income_before_lsr: {2026: 2_405.95}}
+      second: {employment_income_before_lsr: {2026: 2_405.95}}
+    spm_units:
+      unit: {members: [first, second]}
+    households:
+      household: {members: [first, second], state_code: {2026: MI}}
+  output:
+    # $200.4958 x 2 = $400.99, entered as $400. Less 2 x $200 = $0.
+    mi_fip_countable_income_for_eligibility: 0
+    mi_fip_countable_income_for_benefit: 0
+
+- name: RX Kids payments are excluded by July 2025
+  period: 2025-07
+  input:
+    state_code: {2025: MI}
+    gi_cash_assistance: {2025: 6_000}
+  output:
+    # The state plan revised on July 1, 2025 excludes $6,000 / 12 = $500.
+    # June still uses the federal baseline list, which counts it.
+    mi_fip_countable_unearned_income: {2025-06: 500, 2025-07: 0}
+
+- name: A client participation payment is excluded
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 35}}
+      child:
+        age: {2026: 5}
+        child_support_received: {2026: 1_200}
+        mi_fip_excluded_unearned_income: 100
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      household: {members: [parent, child], state_code: {2026: MI}}
+  output:
+    # BEM 503 excludes the whole $1,200 / 12 = $100, so the grant is $478.
+    mi_fip_countable_income_for_eligibility: 0
+    mi_fip_countable_income_for_benefit: 0
+    mi_fip: 478
+
+- name: Workers compensation restricted to a specified use is excluded
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        workers_compensation: {2026: 1_200}
+        mi_fip_excluded_unearned_income: 100
+      child: {age: {2026: 5}}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      household: {members: [parent, child], state_code: {2026: MI}}
+  output:
+    # BEM 503 p. 45: $100 - $100 = $0, so the grant is $478.
+    mi_fip_countable_income_for_eligibility: 0
+    mi_fip_countable_income_for_benefit: 0
+    mi_fip: 478
+
+- name: Voluntary support received in one month only
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 35}}
+      child:
+        age: {2026: 5}
+        child_support_received: {2026: 500}
+        mi_fip_child_support: {2026-10: 0, 2026-11: 500}
+        mi_fip_voluntary_child_support: {2026-11: 500}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      household: {members: [parent, child], state_code: {2026: MI}}
+  output:
+    # November: $500 - $50 = $450, and $478 - $450 = $28. October: $0.
+    mi_fip_countable_income_for_eligibility: {2026-10: 0, 2026-11: 450}
+    mi_fip_countable_income_for_benefit: {2026-10: 0, 2026-11: 450}
+    mi_fip: 28
+
+- name: Two children share a single voluntary support disregard
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 35}}
+      first:
+        age: {2026: 5}
+        child_support_received: {2026: 480}
+        mi_fip_voluntary_child_support: 40
+      second:
+        age: {2026: 7}
+        child_support_received: {2026: 480}
+        mi_fip_voluntary_child_support: 40
+    spm_units:
+      unit: {members: [parent, first, second]}
+    households:
+      household: {members: [parent, first, second], state_code: {2026: MI}}
+  output:
+    # $40 + $40 - $50 = $30.
+    mi_fip_countable_income_for_eligibility: 30
+    mi_fip_countable_income_for_benefit: 30
+
+- name: A negative gross amount does not offset another earner
+  period: 2026-11
+  input:
+    people:
+      first: {tanf_gross_earned_income: -100}
+      second: {tanf_gross_earned_income: 500}
+    spm_units:
+      unit: {members: [first, second]}
+    households:
+      household: {members: [first, second], state_code: {2026: MI}}
+  output:
+    # $500 - $200 = $300, less $60 or $150.
+    mi_fip_countable_income_for_eligibility: 240
+    mi_fip_countable_income_for_benefit: 150
+
+- name: The flat disregard is capped at each earner's own earnings
+  period: 2026-11
+  input:
+    people:
+      first: {tanf_gross_earned_income: 500}
+      second: {tanf_gross_earned_income: 50}
+    spm_units:
+      unit: {members: [first, second]}
+    households:
+      household: {members: [first, second], state_code: {2026: MI}}
+  output:
+    # $550 - $200 - $50 = $300, less $60 or $150 (BEM 518 p. 5).
+    mi_fip_countable_income_for_eligibility: 240
+    mi_fip_countable_income_for_benefit: 150
+
+- name: Excluded income cannot offset other income
+  period: 2026-11
+  input:
+    people:
+      first: {interest_income: {2026: 1_200}}
+      second: {child_support_received: {2026: 600}, mi_fip_excluded_unearned_income: 90}
+    spm_units:
+      unit: {members: [first, second]}
+    households:
+      household: {members: [first, second], state_code: {2026: MI}}
+  output:
+    # $100 of interest. The second person's $50 can only fall to $0.
+    mi_fip_countable_unearned_income: 100
