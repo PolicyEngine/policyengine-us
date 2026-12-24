@@ -52,3 +52,52 @@
         state_code: NJ
   output:
     nj_potential_property_tax_deduction: 0
+
+# N.J.S.A. 54A:3A-16 and 54A:3A-18(a)–(b): take half of the capped 18% of rent.
+- name: Separate filer renting a distinct NJ home reaches the statutory half cap
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter:
+        rent: 100_000
+        employment_income: 180_000
+    tax_units:
+      tax_unit:
+        members: [renter]
+        filing_status: SEPARATE
+        cohabitating_spouses: false
+    households:
+      home:
+        members: [renter]
+        state_code: NJ
+  output:
+    nj_potential_property_tax_deduction: 7_500
+    nj_property_tax_deduction: 7_500
+
+- name: Separate filer renting a distinct NJ home takes half of 18% below the cap
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    rent: 12_000
+    state_code: NJ
+    filing_status: SEPARATE
+    cohabitating_spouses: false
+    nj_property_tax_deduction_eligible: true
+  output:
+    nj_potential_property_tax_deduction: 1_080
+
+# N.J.S.A. 54A:3A-19(a) combines the ownership and rental amounts and applies
+# the separate-filer renter rule to the rental amount.
+- name: Separate filer living apart adds the capped rental share to property taxes
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    rent: 100_000
+    real_estate_taxes: 6_000
+    state_code: NJ
+    filing_status: SEPARATE
+    cohabitating_spouses: false
+    nj_property_tax_deduction_eligible: true
+  output:
+    nj_potential_property_tax_deduction: 13_500

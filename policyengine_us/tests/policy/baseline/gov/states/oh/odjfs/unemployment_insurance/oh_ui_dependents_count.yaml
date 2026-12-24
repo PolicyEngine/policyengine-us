@@ -207,3 +207,30 @@
         oh_ui_dependents_count: 1
       second:
         oh_ui_dependents_count: 0
+
+- name: Only the disabled adult child counts when an Ohio claimant also supports a disabled parent.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 50
+      child:
+        age: 30
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+      parent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      unit:
+        members: [claimant, child, parent]
+    households:
+      household:
+        members: [claimant, child, parent]
+        state_code: OH
+  output:
+    people:
+      claimant:
+        oh_ui_dependents_count: 1
