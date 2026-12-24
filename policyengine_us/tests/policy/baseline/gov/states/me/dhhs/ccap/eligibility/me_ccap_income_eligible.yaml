@@ -569,27 +569,38 @@
     spm_units:
       eleven:
         members: [a]
-        spm_unit_size: {2026: 11}
+        spm_unit_size: {2026: 11, 2027: 11}
         # FY 2027 SMI and 45 CFR 96.85(b).
         # $122,022 * (1.32 + 5 * 0.03) * 1.25 / 12 = $18,684.61875.
-        me_ccap_countable_income: {2026-10: 18684.61875, 2026-11: 18684.62, 2026-12: 18684.61}
+        me_ccap_countable_income:
+          2026-10: 18684.61875
+          2026-11: 18684.62
+          2026-12: 18684.61
+          # Same FY 2027 table, exactly one cent below and above.
+          2027-01: 18684.60875
+          2027-02: 18684.62875
       thirteen:
         members: [b]
         spm_unit_size: {2026: 13}
         # FY 2026: $118,065 * (1.32 + 7 * 0.03) * 1.25 / 12 = $18,816.609375.
-        me_ccap_countable_income: {2026-01: 18816.609375, 2026-02: 18816.61, 2026-03: 18816.60}
+        me_ccap_countable_income:
+          2026-01: 18816.609375
+          2026-02: 18816.61
+          2026-03: 18816.60
+          2026-04: 18816.599375
+          2026-05: 18816.619375
     tax_units:
       first: {members: [a]}
       second: {members: [b]}
     households:
-      first: {members: [a], state_code: {2026: ME}}
-      second: {members: [b], state_code: {2026: ME}}
+      first: {members: [a], state_code: {2026: ME, 2027: ME}}
+      second: {members: [b], state_code: {2026: ME, 2027: ME}}
   output:
     spm_units:
       eleven:
-        me_ccap_income_eligible: {2026-10: true, 2026-11: false, 2026-12: true}
+        me_ccap_income_eligible: {2026-10: true, 2026-11: false, 2026-12: true, 2027-01: true, 2027-02: false}
       thirteen:
-        me_ccap_income_eligible: {2026-01: true, 2026-02: false, 2026-03: true}
+        me_ccap_income_eligible: {2026-01: true, 2026-02: false, 2026-03: true, 2026-04: true, 2026-05: false}
 
 - name: Annual wages just below the size eleven cutoff
   period: 2026-10
@@ -618,7 +629,17 @@
     spm_unit_size: {2026: 10}
     # Calculated SMI = $122,022 * 1.44 / 12 = $14,642.64.
     # Supplied SMI * 1.25 = $18,303.299560546875, just below $18,303.30.
-    me_ccap_smi: {2026-10: 14642.6396484375, 2026-11: 14642.64}
-    me_ccap_countable_income: {2026-10: 18303.30, 2026-11: 18303.30}
+    me_ccap_smi:
+      2026-10: 14642.6396484375
+      2026-11: 14642.64
+      2026-07: 14642.6396484375
+      2026-08: 14642.6396484375
+      2026-09: 14642.6396484375
+    me_ccap_countable_income:
+      2026-07: 18303.289560546875
+      2026-08: 18303.299560546875
+      2026-09: 18303.309560546875
+      2026-10: 18303.30
+      2026-11: 18303.30
   output:
-    me_ccap_income_eligible: {2026-10: false, 2026-11: true}
+    me_ccap_income_eligible: {2026-07: true, 2026-08: true, 2026-09: false, 2026-10: false, 2026-11: true}
