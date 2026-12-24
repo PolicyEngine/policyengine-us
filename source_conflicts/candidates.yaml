@@ -35299,7 +35299,7 @@ candidates:
     - policyengine_us/variables/gov/states/ri/dlt/unemployment_insurance/ri_ui_meets_requalifying_test.py
     - policyengine_us/variables/gov/states/ri/dlt/unemployment_insurance/ri_ui.py
     prs:
-    - [PR_URL]
+    - https://github.com/PolicyEngine/policyengine-us/pull/12966
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The FAQ and the handbook may only be summarizing the rule. The FAQ also says "paid taxable wages" where the statute says "earned wages"; ri_ui tells users to follow the statute there too. No decision on § 28-44-11(b)(2) was found; the Board of Review's own decisions were not searched.
 - id: us-nj:cdcc-statutory-income-ceilings
