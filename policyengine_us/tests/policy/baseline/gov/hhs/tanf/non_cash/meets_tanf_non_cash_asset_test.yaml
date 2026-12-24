@@ -344,6 +344,77 @@
   output:
     meets_tanf_non_cash_asset_test: true
 
+- name: Nebraska passes a household total that adds up two members' uneven amounts.
+  # $25,000 + $41,000.24 + $10,000.03 = $76,000.27. Adding the stored 32-bit
+  # amounts first gives $76,000.265, which would look like a cent of cash.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 60, bank_account_assets: 25_000, stock_assets: 41_000.24, ssi: 0}
+      person2: {age: 60, stock_assets: 10_000.03, ssi: 0}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        snap_assets: 76_000.27
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NE
+  output:
+    meets_tanf_non_cash_asset_test: true
+
+- name: Nebraska counts one cent of cash beside deposits and stocks.
+  period: 2026-01
+  input:
+    people:
+      # One cent more than $25,000 + $41,000.
+      person1: {age: 60, bank_account_assets: 25_000, stock_assets: 41_000, ssi: 0}
+      # One cent more than $25,000 + $106,070.99, just under $131,072.
+      person2: {age: 60, bank_account_assets: 25_000, stock_assets: 106_070.99, ssi: 0}
+      # One cent more than $25,000 + $106,072.99, just over $131,072.
+      person3: {age: 60, bank_account_assets: 25_000, stock_assets: 106_072.99, ssi: 0}
+      # No more than $25,000 + $106,073.
+      person4: {age: 60, bank_account_assets: 25_000, stock_assets: 106_073, ssi: 0}
+    spm_units:
+      spm_unit1:
+        members: [person1]
+        snap_assets: 66_000.01
+      spm_unit2:
+        members: [person2]
+        snap_assets: 131_071
+      spm_unit3:
+        members: [person3]
+        snap_assets: 131_073
+      spm_unit4:
+        members: [person4]
+        snap_assets: 131_073
+    households:
+      household1: {members: [person1], state_code: NE}
+      household2: {members: [person2], state_code: NE}
+      household3: {members: [person3], state_code: NE}
+      household4: {members: [person4], state_code: NE}
+  output:
+    meets_tanf_non_cash_asset_test: [false, false, false, true]
+
+- name: Nebraska allows for cents that a member's own large balance has lost.
+  # $25,000 + $200,000.13 + $200,000.13 = $425,000.26. Neither the balances nor
+  # the total can be stored to the cent.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 60, bank_account_assets: 25_000, stock_assets: 200_000.13, ssi: 0}
+      person2: {age: 60, bond_assets: 200_000.13, ssi: 0}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        snap_assets: 425_000.26
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NE
+  output:
+    meets_tanf_non_cash_asset_test: true
+
 - name: One Nebraska household's total doesn't hide another's deposits.
   period: 2026-01
   input:

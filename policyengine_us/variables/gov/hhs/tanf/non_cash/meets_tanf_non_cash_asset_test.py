@@ -1,6 +1,19 @@
 from policyengine_us.model_api import *
 
 
+def storage_error(amount):
+    """How far a stored amount can be from the one entered. A 32-bit number holds
+    every cent up to $131,072. Above that it is off by up to half a step."""
+    step = np.spacing(np.abs(amount).astype(np.float32)).astype(np.float64)
+    return np.where(step < 0.01, 0, step / 2)
+
+
+def exact_amount(amount):
+    """The amount to the cent, or the stored number where cents are lost."""
+    stored = amount.astype(np.float64)
+    return np.where(storage_error(amount) == 0, np.round(stored, 2), stored)
+
+
 class meets_tanf_non_cash_asset_test(Variable):
     value_type = bool
     entity = SPMUnit
@@ -31,27 +44,30 @@ class meets_tanf_non_cash_asset_test(Variable):
         assets = assets + where(state == "TX", tx_vehicle_value, 0)
         # Nebraska's limit covers cash and deposit accounts only. Adding those up
         # keeps the cents that subtracting stocks from the total would lose.
-        # Balances are stored as 32-bit numbers, so add them in 64 bits and round
-        # the sum to the cent.
         person = spm_unit.members
         excluded = person("is_snap_resource_excluded_person", period)
-        counted = add(person, period.this_year, limits.ne.countable_resources)
-        ne_assets = spm_unit.sum(where(excluded, 0, counted.astype(np.float64)))
+
+        def amounts(sources):
+            return [person(source, period.this_year) for source in sources]
+
+        counted = sum(exact_amount(x) for x in amounts(limits.ne.countable_resources))
+        ne_assets = spm_unit.sum(where(excluded, 0, counted))
         if has_input_for_period(spm_unit.simulation, "snap_assets", period.this_year):
             # A household total entered directly can't be split by type, so any
             # part that the members' own assets don't explain counts in full.
             # Core gives households without an entry a zero, so zero is a blank.
             total = spm_unit("snap_assets", period.this_year)
-            sources = parameters(period).gov.usda.snap.asset_test.sources
-            explained = spm_unit.sum(
-                add(person, period.this_year, sources).astype(np.float64)
+            owned = amounts(parameters(period).gov.usda.snap.asset_test.sources)
+            explained = spm_unit.sum(sum(exact_amount(x) for x in owned))
+            # The members explain the whole total if storing their sum would give
+            # the number that is stored for the total. A member's amount above
+            # $131,072 can itself be off by half a step, so allow for that.
+            slack = spm_unit.sum(sum(storage_error(x) for x in owned))
+            matches = (np.round(explained - slack, 7).astype(np.float32) <= total) & (
+                total <= np.round(explained + slack, 7).astype(np.float32)
             )
-            unexplained = total.astype(np.float64) - explained
-            # Storage blurs a large total by up to one step of a 32-bit number,
-            # which passes a cent above $131,072.
-            storage_step = max_(np.spacing(np.abs(total).astype(np.float32)), 0.005)
-            is_noise = np.abs(unexplained) <= storage_step
-            ne_assets = ne_assets + where((total == 0) | is_noise, 0, unexplained)
+            unexplained = exact_amount(total) - explained
+            ne_assets = ne_assets + where((total == 0) | matches, 0, unexplained)
         ne_assets = np.round(max_(ne_assets, 0), 2)
         ne_assets = where(spm_unit.all(excluded), 0, ne_assets)
         assets = where(state == "NE", ne_assets, assets)
