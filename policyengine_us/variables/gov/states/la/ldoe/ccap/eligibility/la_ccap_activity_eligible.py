@@ -47,10 +47,9 @@ class la_ccap_activity_eligible(Variable):
         self_employment = max_(add(person, year, self_employment_sources), 0)
         annual_earnings = wages.astype(float) + self_employment
         minimum_annual_earnings = hours.astype(float) * weeks * gov.dol.minimum_wage
-        # Compare dollar amounts at cent precision to include exact-floor pay.
-        meets_wage_floor = np.round(annual_earnings, 2) >= np.round(
-            minimum_annual_earnings, 2
-        )
+        # Rounding each amount separately can put equal pay on opposite
+        # sides of a half-cent boundary after a labor supply adjustment.
+        meets_wage_floor = np.round(annual_earnings - minimum_annual_earnings, 2) >= 0
         estimated_hours = where(meets_wage_floor, hours, 0)
         countable_hours = where(verified_hours >= 0, verified_hours, estimated_hours)
         meets_work_requirement = countable_hours >= spm_unit.project(required_hours)
