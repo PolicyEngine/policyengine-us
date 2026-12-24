@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_disabled._claim_year_report import (
+    claim_year_report,
+)
 from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_disabled.wa_senior_disabled_property_tax_exemption import (
     regular_exempt_assessed_value,
 )
@@ -44,7 +47,9 @@ class wa_pte_additional_regular_tax_exempt_assessed_value(Variable):
         if not p.reported_regular_exemption_in_effect:
             return 0
 
-        assessed_value = tax_unit("wa_pte_assessor_approved_value", period)
+        assessed_value = claim_year_report(
+            tax_unit, "wa_pte_assessor_approved_value", period
+        )
         has_approved_value = np.isfinite(assessed_value) & (assessed_value >= 0)
         assessed_value = where(has_approved_value, assessed_value, 0)
         tier = tax_unit("wa_pte_reported_tier", period)

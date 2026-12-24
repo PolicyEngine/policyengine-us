@@ -9,7 +9,9 @@ class wa_pte_assessor_approved_value(Variable):
     documentation = (
         "Enter the frozen valuation under former RCW 84.36.381(6), including "
         "subsequent improvements and capped at the residence's true and fair "
-        "value on January 1 of the assessment year. The exemption applies to this amount."
+        "value on January 1 of the assessment year. The exemption applies to this amount. "
+        "Enter it for every collection year, even when it has not changed. The "
+        "model never raises it, and a year without an entry gets no exemption."
     )
     quantity_type = STOCK
     definition_period = YEAR

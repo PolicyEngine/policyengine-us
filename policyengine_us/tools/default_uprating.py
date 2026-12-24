@@ -135,13 +135,20 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     "unemployment_insurance_insured_wages_since_prior_benefit_year",
     "unemployment_insurance_prior_weekly_benefit_amount",
     "unemployment_insurance_wages_since_prior_benefit_year",
+    # Former RCW 84.36.381(6): the assessor's frozen valuation of a residence.
+    # Only an improvement or a new valuation changes it.
+    "wa_pte_assessor_approved_value",
 }
 
 
-# Data-year amounts are flows stated for one past year. The data-year
-# projection reads each as paid in its stated year, so no index may move it
-# when a file is extended or a later year is calculated.
-DATA_YEAR_AMOUNTS = {"social_security_retirement_data_year_reported"}
+# Data-year amounts are flows stated for one past year, so no index may move
+# them when a file is extended or a later year is calculated.
+DATA_YEAR_AMOUNTS = {
+    # The data-year projection reads this as paid in its stated year.
+    "social_security_retirement_data_year_reported",
+    # The income reported for one Washington property tax assessment year.
+    "wa_pte_reported_combined_disposable_income",
+}
 
 
 def _is_float_dollar_input(variable) -> bool:

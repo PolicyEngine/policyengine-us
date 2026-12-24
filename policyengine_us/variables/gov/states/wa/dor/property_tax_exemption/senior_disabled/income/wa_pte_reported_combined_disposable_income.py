@@ -10,7 +10,9 @@ class wa_pte_reported_combined_disposable_income(Variable):
     documentation = (
         "Enter the assessment year's combined disposable income for the claimant, "
         "spouse or domestic partner and occupying co-owners after deductions. "
-        "Enter 0 for zero income. The model reserves negative zero for missing reports."
+        "Enter 0 for zero income. The model reserves negative zero for missing reports. "
+        "Enter it for every collection year. An amount entered for an earlier "
+        "year is not a report for a later one, and the model never raises it."
     )
     default_value = -0.0
     defined_for = StateCode.WA

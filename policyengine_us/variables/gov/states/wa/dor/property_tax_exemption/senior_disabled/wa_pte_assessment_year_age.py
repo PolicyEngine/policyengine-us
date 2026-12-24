@@ -6,6 +6,10 @@ class wa_pte_assessment_year_age(Variable):
     entity = Person
     unit = "year"
     label = "Age attained at the end of the preceding Washington property tax assessment year"
+    documentation = (
+        "Enter it for every collection year. An age entered for an earlier year "
+        "carries into later years unchanged."
+    )
     quantity_type = STOCK
     definition_period = YEAR
     default_value = -1

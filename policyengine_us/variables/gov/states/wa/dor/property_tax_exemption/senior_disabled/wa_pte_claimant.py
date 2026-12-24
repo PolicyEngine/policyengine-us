@@ -13,7 +13,8 @@ class wa_pte_claimant(Variable):
         "disability and veteran status, and wa_pte_owner_occupant describes that "
         "person's ownership and occupancy. If no one in the tax unit is entered, "
         "the claimant is the sole member, the head or a joint spouse. The bill "
-        "estimate does not read this input."
+        "estimate does not read this input. An answer carries into later years "
+        "until another is entered."
     )
     definition_period = YEAR
     defined_for = StateCode.WA

@@ -44,6 +44,12 @@ _EXACT_YEAR_COLA_OVERRIDES = (
 _EXACT_YEAR_DERIVED_COLUMNS = ("medicaid_slcsp_relative_cost_index",)
 # Household inputs that hold only for the year whose file sets them.
 _EXACT_YEAR_HOUSEHOLD_INPUTS = ("projected_year_reweighted",)
+# Tax unit inputs reported for one claim year. A copy in a generated year
+# would read as a new report.
+_EXACT_YEAR_TAX_UNIT_INPUTS = (
+    "wa_pte_assessor_approved_value",
+    "wa_pte_reported_combined_disposable_income",
+)
 
 # Core's population columns also have to survive taking a single year or
 # partitioning the dataset by household.
@@ -157,7 +163,9 @@ def extend_single_year_dataset(
     population-aggregate columns such as ``medicaid_slcsp_relative_cost_index``
     (which are dropped in generated years so they are recomputed rather than
     carried forward stale). ``projected_year_reweighted`` is also dropped in
-    generated years: their weights are extended, not reweighted.
+    generated years: their weights are extended, not reweighted. So are the
+    income and frozen valuation reported for one Washington property tax claim
+    year, because a copied figure would read as a new report.
     """
     if system is None:
         from policyengine_us.system import system as _system
@@ -193,6 +201,9 @@ def extend_single_year_dataset(
         for name in _EXACT_YEAR_HOUSEHOLD_INPUTS:
             if name in next_year.household:
                 del next_year.household[name]
+        for name in _EXACT_YEAR_TAX_UNIT_INPUTS:
+            if name in next_year.tax_unit:
+                del next_year.tax_unit[name]
         datasets.append(next_year)
 
     multi_year_dataset = USMultiYearDataset(datasets=datasets)

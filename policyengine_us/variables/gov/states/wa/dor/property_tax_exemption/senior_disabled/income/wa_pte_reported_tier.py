@@ -4,6 +4,9 @@ from policyengine_us.tools.geography.county_helpers import (
     county_has_state_suffix,
     county_str_by_fips,
 )
+from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_disabled._claim_year_report import (
+    claim_year_report,
+)
 from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_disabled.income.wa_pte_tier import (
     property_tax_exemption_tier,
 )
@@ -53,8 +56,11 @@ class wa_pte_reported_tier(Variable):
     label = "Washington senior and disabled property tax exemption tier using reported assessment facts"
     documentation = (
         "Enter the preceding assessment year's facts under the collection year. "
+        "Enter the reported income and the frozen valuation for every collection "
+        "year: without both for that year, the tier is 0. "
         "Report the Washington county as household county_fips or as an explicit "
-        "household county enum when county_fips is blank. Enter "
+        "household county enum, entered for that collection year, when "
+        "county_fips is blank. Enter "
         "wa_pte_retired_due_to_disability, is_veteran, "
         "wa_pte_receives_va_disability_compensation and "
         "wa_pte_va_total_disability_rating under the collection year to have them "
@@ -95,8 +101,12 @@ class wa_pte_reported_tier(Variable):
         )
         has_qualifying_claimant = tax_unit.any(categorical & claimant)
         owner_occupant = tax_unit("wa_pte_owner_occupant", period)
-        assessed_value = tax_unit("wa_pte_assessor_approved_value", period)
-        income = tax_unit("wa_pte_reported_combined_disposable_income", period)
+        assessed_value = claim_year_report(
+            tax_unit, "wa_pte_assessor_approved_value", period
+        )
+        income = claim_year_report(
+            tax_unit, "wa_pte_reported_combined_disposable_income", period
+        )
         # Only negative zero marks an omitted report. A loss or ordinary zero counts.
         has_reported_income = np.isfinite(income) & (
             (income != 0) | ~np.signbit(income)

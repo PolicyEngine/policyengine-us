@@ -7,7 +7,8 @@ class wa_pte_owner_occupant(Variable):
     label = "Claimant owns and occupies the qualifying Washington principal residence"
     documentation = (
         "Include joint ownership by spouses, domestic partners or cotenants. "
-        "Report the exemption once for the qualifying residence."
+        "Report the exemption once for the qualifying residence. "
+        "An answer carries into later years until another is entered."
     )
     definition_period = YEAR
     defined_for = StateCode.WA
