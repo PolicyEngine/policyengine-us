@@ -13,6 +13,6 @@ class hi_ccap_asset_eligible(Variable):
         return spm_unit("is_ccdf_asset_eligible", period.this_year)
 
     def formula_2021_08_06(spm_unit, period, parameters):
-        assets = spm_unit("spm_unit_assets", period.this_year)
+        assets = spm_unit.household("hi_ccap_countable_assets", period.this_year)
         limit = parameters(period).gov.states.hi.bessd.ccap.asset_limit
         return assets < limit
