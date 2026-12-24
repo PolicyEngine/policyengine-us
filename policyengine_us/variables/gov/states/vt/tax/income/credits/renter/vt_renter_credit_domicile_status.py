@@ -24,3 +24,9 @@ class vt_renter_credit_domicile_status(Variable):
         "https://legislature.vermont.gov/statutes/section/32/154/06066",
         "https://tax.vermont.gov/sites/tax/files/documents/RCC-146-2025.pdf#page=1",
     )
+
+    def formula(tax_unit, period, parameters):
+        # A formula prevents an earlier year's input from carrying forward.
+        return VTRenterCreditDomicileStatus.encode(
+            np.full(tax_unit.count, "UNREPORTED")
+        )

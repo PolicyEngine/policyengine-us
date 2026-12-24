@@ -57,8 +57,9 @@ class vt_renter_credit(Variable):
             proration_numerator = where(prorate, months_rented, 1)
             proration_denominator = where(prorate, MONTHS_IN_YEAR, 1)
             # 6066(b)(1) says the credit itself may not exceed the maximum, so
-            # the months and the income phase-out apply to HUD's rent and the
-            # cap comes last. fair_market_rent holds Chittenden's three- and
+            # the months and the income phase-out apply to HUD's rent before the
+            # cap. The shared-home reduction below still follows the cap, as it
+            # does for claims that don't report the months. fair_market_rent holds Chittenden's three- and
             # four-bedroom rents at the amount where 10% reaches the cap, so
             # use HUD's own. The lookup uses four bedrooms for larger tax units.
             chittenden_fmr = reported_period.chittenden_fair_market_rent[

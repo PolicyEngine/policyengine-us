@@ -102,7 +102,7 @@
     vt_renter_credit_eligible: false
     vt_renter_credit: 0
 
-- name: Case 2, six nonconsecutive reported months meet the eligibility minimum.
+- name: Case 2, six reported months meet the eligibility minimum.
   period: 2025
   input:
     state_code: VT

@@ -1202,7 +1202,8 @@
     vt_renter_credit_domicile_status: FULL_YEAR
   output:
     # 32 V.S.A. 6066(b)(1)(D) and (E) give 10% of qualified rent actually
-    # paid over the subsidized occupancy. No month fraction applies.
+    # paid over the subsidized occupancy. The model applies no month fraction
+    # to it, as on main.
     vt_renter_credit: 600
 
 - name: Case 7, Burlington four-bedroom fair market rent is prorated before the cap.
@@ -1299,3 +1300,72 @@
   output:
     # $1,324 x 9/12, then the full $1,324.
     vt_renter_credit: [993, 1_324]
+
+- name: Case 10, three exemptions use the three-bedroom Burlington rent.
+  period: 2025
+  input:
+    state_code: VT
+    county: CHITTENDEN_COUNTY_VT
+    tax_unit_size: 4
+    exemptions_count: 3
+    vt_renter_credit_income: 20_000
+    rent: 12_000
+    housing_assistance: 0
+    rent_is_shared_with_another_tax_unit: false
+    vt_renter_credit_months_rented: 6
+    vt_renter_credit_domicile_status: FULL_YEAR
+  output:
+    # 10% x 12 x $2,491 = $2,989, x 6/12 = $1,494.50, rounded half up.
+    vt_renter_credit: 1_495
+
+- name: Case 11, the maximum still limits a claim that reports ten months.
+  period: 2025
+  input:
+    state_code: VT
+    county: CHITTENDEN_COUNTY_VT
+    tax_unit_size: 4
+    exemptions_count: 4
+    vt_renter_credit_income: 20_000
+    rent: 12_000
+    housing_assistance: 0
+    rent_is_shared_with_another_tax_unit: false
+    vt_renter_credit_months_rented: 10
+    vt_renter_credit_domicile_status: FULL_YEAR
+  output:
+    # $3,080 x 10/12 = $2,566.67, above the $2,500 maximum.
+    vt_renter_credit: 2_500
+
+- name: Case 12, a shared home halves the prorated credit.
+  period: 2025
+  input:
+    state_code: VT
+    county: CHITTENDEN_COUNTY_VT
+    tax_unit_size: 4
+    exemptions_count: 4
+    vt_renter_credit_income: 20_000
+    rent: 12_000
+    housing_assistance: 0
+    rent_is_shared_with_another_tax_unit: true
+    vt_renter_credit_months_rented: 6
+    vt_renter_credit_domicile_status: FULL_YEAR
+  output:
+    # $3,080 x 6/12 = $1,540, then half.
+    vt_renter_credit: 770
+
+- name: Case 13, months and domicile reported only for 2024 don't carry into 2025.
+  period: 2025
+  input:
+    state_code: VT
+    county: ADDISON_COUNTY_VT
+    age: 30
+    rent: 6_000
+    housing_assistance: 0
+    rent_is_shared_with_another_tax_unit: false
+    vt_renter_credit_months_rented:
+      2024: 5
+    vt_renter_credit_domicile_status:
+      2024: NOT_FULL_YEAR
+  output:
+    vt_renter_credit_months_rented: -1
+    vt_renter_credit_domicile_status: UNREPORTED
+    vt_renter_credit: 1_324
