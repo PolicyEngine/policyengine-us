@@ -6,26 +6,29 @@ metadata:
   period: month
   label: Indiana Hoosier Healthwise Package C monthly premium (two or more children)
   reference:
+    - title: Indiana CHIP State Plan Amendment IN-23-0016, Section 8.2.1
+      href: https://www.medicaid.gov/CHIP/Downloads/IN-23-0016.pdf#page=121
     - title: Indiana Medicaid Hoosier Healthwise Package C Premium Information
       href: https://www.in.gov/medicaid/members/member-programs/hhw-package-c-medworks-premium/
+# The CHIP state plan specifies exclusive lower bounds for the premium tiers.
 brackets:
   - threshold:
       2021-01-01: -.inf
     amount:
       2021-01-01: 0
   - threshold:
-      2021-01-01: 1.51
+      2021-01-01: 1.5
     amount:
       2021-01-01: 33
   - threshold:
-      2021-01-01: 1.76
+      2021-01-01: 1.75
     amount:
       2021-01-01: 50
   - threshold:
-      2021-01-01: 2.01
+      2021-01-01: 2
     amount:
       2021-01-01: 53
   - threshold:
-      2021-01-01: 2.26
+      2021-01-01: 2.25
     amount:
       2021-01-01: 70
