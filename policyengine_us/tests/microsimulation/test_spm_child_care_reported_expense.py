@@ -48,7 +48,7 @@ def test_baseline_expense_is_the_reported_amount_over_the_whole_population():
 
     # The identity would hold trivially if nobody reported paying.
     assert (reported > 0).sum() > 1_000
-    assert (expense == np.minimum(work + reported, cap)).all()
+    assert (expense == work + np.minimum(reported, cap)).all()
 
 
 def test_reform_moves_the_reported_expense_by_the_change_in_subsidy():
@@ -84,15 +84,14 @@ def test_reform_moves_the_reported_expense_by_the_change_in_subsidy():
     reported = baseline["spm_unit_pre_subsidy_childcare_expenses"]
     assert (reformed["child_care_subsidies"] == FLAT_SUBSIDY).all()
     # Include units with both a reported payment and a modeled subsidy.
-    # The previous SPM rule added the full reported payment to work expenses
-    # before applying the earnings cap.
+    # At baseline the full reported payment counts, up to the child care cap.
     paid = (baseline["child_care_subsidies"] > 0) & (reported > 0)
     assert paid.any()
     np.testing.assert_allclose(
         baseline["spm_unit_capped_work_childcare_expenses"][paid],
-        np.minimum(
-            baseline["spm_unit_work_expenses"] + reported,
-            baseline["spm_unit_head_spouse_earned_cap"],
+        (
+            baseline["spm_unit_work_expenses"]
+            + np.minimum(reported, baseline["spm_unit_head_spouse_earned_cap"])
         )[paid],
         atol=TOLERANCE,
     )
@@ -101,8 +100,8 @@ def test_reform_moves_the_reported_expense_by_the_change_in_subsidy():
     assert (reported > FLAT_SUBSIDY).any()
 
     change = FLAT_SUBSIDY - baseline["child_care_subsidies"]
-    expected = np.minimum(
-        reformed["spm_unit_work_expenses"] + np.maximum(reported - change, 0),
+    expected = reformed["spm_unit_work_expenses"] + np.minimum(
+        np.maximum(reported - change, 0),
         reformed["spm_unit_head_spouse_earned_cap"],
     )
     np.testing.assert_allclose(
