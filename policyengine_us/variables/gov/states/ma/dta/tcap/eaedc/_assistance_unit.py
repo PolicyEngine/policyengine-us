@@ -1,0 +1,95 @@
+"""Shared steps for choosing the people in a Massachusetts EAEDC assistance unit.
+
+A spouse, a caretaker and a carer each live in the same SPM unit as the
+person they are matched with. No step depends on the order of the people:
+an ID only separates people whose amounts are equal.
+"""
+
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_spouse_index,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    group_member_indices,
+)
+
+
+def spouse_in_unit(person, period):
+    """The row of each person's spouse in the same SPM unit, or -1."""
+    spouse = _ssi_spouse_index(person, period.this_year)
+    unit_id = person.spm_unit.reference_entity.members_entity_id
+    return where(unit_id[max_(spouse, 0)] == unit_id, spouse, -1)
+
+
+def ward_siblings(person, period, ward):
+    """Identify siblings and half-siblings with a shared reported parent."""
+    first = person("parent_1_id", period.this_year)
+    second = person("parent_2_id", period.this_year)
+    sibling = np.zeros(person.count, dtype=bool)
+    if np.any(ward & ((first != 0) | (second != 0))):
+        for row in group_member_indices(person.spm_unit):
+            for parent in (first, second):
+                sibling |= (
+                    (row >= 0)
+                    & ward[row]
+                    & (parent[row] != 0)
+                    & ((first == parent[row]) | (second == parent[row]))
+                )
+    return sibling
+
+
+def adults_who_care_for(person, period, parameters, cared_for):
+    """Adult heads and spouses of the tax unit of someone they care for."""
+    p = parameters(period).gov.states.ma.dta.tcap.eaedc.age_threshold
+    adult = person("age_in_month", period) >= p.caretaker
+    head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    cares = np.zeros(person.count, dtype=bool)
+    for row in group_member_indices(person.spm_unit):
+        cares |= (row >= 0) & cared_for[row] & (tax_unit[row] == tax_unit)
+    return adult & head_or_spouse & cares
+
+
+def earned_income_parts(person, period, parameters):
+    """Each person's countable earnings, the part that dependent care can
+    reduce, and their dependent care deduction."""
+    earnings = person("ma_eaedc_earned_income_after_disregard_person", period)
+    # Per 106 CMR 704.275(B)(3), the dependent care deduction is not
+    # applied to income from a renter, roomer, or boarder. It reduces only
+    # each member's other earned income after the work-related expense
+    # deduction and the disregards. The work-related expense deduction and
+    # the flat disregard come off the other earned income first, so the
+    # part of the member's income after disregard that comes from roomers
+    # and boarders is that income after the percentage disregard (applied
+    # in the same months as in ma_eaedc_earned_income_after_disregard_person),
+    # up to the member's total.
+    p = parameters(period).gov.states.ma.dta.tcap.eaedc.deductions.income_disregard
+    roomer_and_boarder_income = person("ma_tcap_roomer_and_boarder_income", period)
+    if period.start.month <= p.percentage.months:
+        roomer_and_boarder_income = roomer_and_boarder_income * (1 - p.percentage.rate)
+    deductible_earnings = earnings - min_(earnings, roomer_and_boarder_income)
+    care = person("ma_eaedc_dependent_care_deduction_person", period)
+    return earnings, deductible_earnings, care
+
+
+def countable_income_with(person, period, parameters, others):
+    """Own countable income of a unit made up of each person and ``others``."""
+    unit = person.spm_unit
+
+    def total(amount):
+        return amount + unit.sum(where(others, amount, 0))
+
+    earnings, deductible_earnings, care = earned_income_parts(
+        person, period, parameters
+    )
+    earned = total(earnings) - min_(total(care), total(deductible_earnings))
+    return earned + total(person("ma_tcap_gross_unearned_income", period))
+
+
+def lowest_in_unit(person, candidate, amount):
+    """The candidate with the lowest whole-cent amount in each SPM unit."""
+    unit = person.spm_unit
+    cents = where(candidate, np.rint(amount * 100), np.inf)
+    lowest = candidate & (cents == unit.min(cents))
+    # The ID decides only between equal amounts.
+    return person.get_rank(unit, np.asarray(person.ids), lowest) == 0

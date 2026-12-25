@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc._assistance_unit import (
+    adults_who_care_for,
+)
 
 
 class ma_eaedc_eligible_caretaker_family(Variable):
@@ -13,11 +16,9 @@ class ma_eaedc_eligible_caretaker_family(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         member = person("ma_eaedc_assistance_unit_member", period)
-        p = parameters(period).gov.states.ma.dta.tcap.eaedc.age_threshold
         ward = person("ma_eaedc_eligible_dependent", period)
         custody = person("ma_eaedc_caretaker_custody_eligible", period)
-        adult = person("age_in_month", period) >= p.caretaker
-        caretaker = adult & person("is_tax_unit_head_or_spouse", period.this_year)
+        caretaker = adults_who_care_for(person, period, parameters, ward)
         # A missing verification closes the case even if that ward is excluded.
         return (
             spm_unit.any(member & ward)

@@ -1,27 +1,11 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_spouse_index,
+from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc._assistance_unit import (
+    adults_who_care_for,
+    countable_income_with,
+    lowest_in_unit,
+    spouse_in_unit,
+    ward_siblings,
 )
-from policyengine_us.variables.household.demographic.person._parent_links import (
-    group_member_indices,
-)
-
-
-def _ward_siblings(person, period, ward):
-    """Identify siblings and half-siblings with a shared reported parent."""
-    first = person("parent_1_id", period.this_year)
-    second = person("parent_2_id", period.this_year)
-    sibling = np.zeros(person.count, dtype=bool)
-    if np.any(ward & ((first != 0) | (second != 0))):
-        for row in group_member_indices(person.spm_unit):
-            for parent in (first, second):
-                sibling |= (
-                    (row >= 0)
-                    & ward[row]
-                    & (parent[row] != 0)
-                    & ((first == parent[row]) | (second == parent[row]))
-                )
-    return sibling
 
 
 class ma_eaedc_assistance_unit_member(Variable):
@@ -31,10 +15,12 @@ class ma_eaedc_assistance_unit_member(Variable):
     definition_period = MONTH
     defined_for = StateCode.MA
     documentation = (
-        "Reported membership overrides inference. Use a stable person ID "
-        "to break ties for a single applicant or caregiver. Treat two "
+        "Reported membership overrides inference. Treat two "
         "qualifying spouses as one unit. Include one caretaker, "
         "unrelated dependent children and siblings identified by parent IDs. "
+        "A caretaker or a carer is an adult head or spouse of the tax unit of "
+        "the person they care for. When there are several, take the one who "
+        "gives the unit the lowest countable income. "
         "When a child qualifies for TAFDC, the model pays one program for "
         "the household and omits a possible separate EAEDC grant for wards. "
         "Without an identifiable category, keep the SPM unit for the income test."
@@ -59,17 +45,10 @@ class ma_eaedc_assistance_unit_member(Variable):
         applicant = person.get_rank(unit, order, individual) == 0
         # Pending clarification of 704.310(A), keep jointly qualifying
         # spouses in one unit. The income formula counts each member once.
-        spouse = _ssi_spouse_index(person, period.this_year)
-        spouse_row = max_(spouse, 0)
-        unit_id = unit.reference_entity.members_entity_id
+        spouse = spouse_in_unit(person, period)
         applicant = applicant | (
-            individual
-            & (spouse >= 0)
-            & (unit_id == unit_id[spouse_row])
-            & applicant[spouse_row]
+            individual & (spouse >= 0) & applicant[max_(spouse, 0)]
         )
-        caretaker = candidate & head & (age >= p.caretaker) & ~ssi
-        caregiver = person.get_rank(unit, order, caretaker) == 0
 
         ward = person("ma_eaedc_eligible_dependent", period)
         custody = person("ma_eaedc_caretaker_custody_eligible", period)
@@ -78,17 +57,33 @@ class ma_eaedc_assistance_unit_member(Variable):
         # An explicit EAEDC dependent input identifies an unrelated child
         # even when the relationship input is left at its default.
         tafdc_child = ~ward & person("ma_tafdc_eligible_dependent", period.this_year)
-        children = ward | _ward_siblings(person, period, ward)
-        caretaker_applies = caregiver & ~unit.any(tafdc_child)
-        family = (children | caretaker_applies) & ~ssi & ~tafdc_child
+        children = (ward | ward_siblings(person, period, ward)) & ~ssi & ~tafdc_child
+
+        def lowest_income_adult(adult, others):
+            # Any one of them may apply. A spouse who does not deems income.
+            income = countable_income_with(person, period, parameters, others)
+            deemed = person("ma_eaedc_deemed_spouse_income", period)
+            return lowest_in_unit(person, adult & candidate & ~ssi, income + deemed)
+
+        # 703.700(A)(3), the caretaker lives with the child and has custody.
+        caretaker = adults_who_care_for(person, period, parameters, ward)
+        caretaker_applies = lowest_income_adult(caretaker, children) & ~unit.any(
+            tafdc_child
+        )
+        # 703.620, the carer looks after the disabled person in the home.
+        disabled_dependent = person("ma_eaedc_eligible_disabled_dependent", period)
+        carer = lowest_income_adult(
+            adults_who_care_for(person, period, parameters, disabled_dependent),
+            np.zeros(person.count, dtype=bool),
+        )
         # Determine the category before applying individual membership reports.
         inferred = np.select(
             [
-                verified & unit.any(head & (age >= p.caretaker)),
+                verified & unit.any(caretaker),
                 unit.any(individual),
-                unit("ma_eaedc_eligible_disabled_dependent_present", period),
+                unit.any(disabled_dependent),
             ],
-            [family, applicant, caregiver],
+            [children | caretaker_applies, applicant, carer],
             default=True,
         )
         return where(

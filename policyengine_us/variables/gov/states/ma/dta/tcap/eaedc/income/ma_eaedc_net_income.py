@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_spouse_index,
+from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc._assistance_unit import (
+    spouse_in_unit,
 )
 
 
@@ -20,27 +20,11 @@ class ma_eaedc_net_income(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         member = person("ma_eaedc_assistance_unit_member", period)
-        spouse = _ssi_spouse_index(person, period.this_year)
-        spouse_row = max_(spouse, 0)
-        unit_id = spm_unit.members_entity_id
-        cash_assistance_only = person("ma_eaedc_only_dta_cash_assistance", period)
-        deem_from_spouse = (
-            ~member
-            & (spouse >= 0)
-            & member[spouse_row]
-            & (unit_id == unit_id[spouse_row])
-            & ~cash_assistance_only
-        )
-
+        spouse = spouse_in_unit(person, period)
+        spouse_applies = (spouse >= 0) & member[max_(spouse, 0)]
         unearned = person("ma_tcap_gross_unearned_income", period)
-        gross_earnings = person("ma_tcap_gross_earned_income", period)
-        work_expenses = person("ma_tafdc_work_related_expense_deduction", period)
-        p = parameters(period).gov.states.ma.dta.tcap.eaedc.standard_assistance.amount
-        already_counted = person(
-            "ma_eaedc_income_counted_for_dta_cash_assistance", period
+        deemed = where(
+            spouse_applies, 0, person("ma_eaedc_deemed_spouse_income", period)
         )
-        spouse_income = max_(gross_earnings - work_expenses, 0) + unearned
-        deemed = max_(spouse_income - max_(already_counted, 0) - p.base.H, 0)
-        countable_unearned = where(member, unearned, where(deem_from_spouse, deemed, 0))
         earned = spm_unit("ma_eaedc_countable_earned_income", period)
-        return earned + spm_unit.sum(countable_unearned)
+        return earned + spm_unit.sum(where(member, unearned + deemed, 0))
