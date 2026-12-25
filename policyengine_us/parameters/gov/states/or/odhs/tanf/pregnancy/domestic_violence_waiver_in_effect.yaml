@@ -2,12 +2,17 @@ description: Oregon waives the late pregnancy requirement for applicants at risk
 
 values:
   2014-07-21: false
-  2023-04-01: true
+  # The earliest documented waiver predates its repetition in OAR 461-135-0070.
+  2018-01-01: true
 
 metadata:
   unit: bool
   period: month
   label: Oregon TANF late pregnancy waiver in effect
   reference:
+    - title: OAR 461-135-1200(4), January 1, 2018 edition
+      href: https://ch461rules.odhs.oregon.gov/historical/461-135-1200_history.pdf#page=17
+    - title: Oregon Department of Human Services SS-PT-23-001, late pregnancy waiver
+      href: https://www.oregon.gov/odhs/transmittals/ssptransmittals/pt23001.pdf#page=3
     - title: "OAR 461-135-0070 rule history, April 1, 2023 edition #page 1-2"
       href: https://ch461rules.odhs.oregon.gov/historical/461-135-0070_history.pdf#page=1

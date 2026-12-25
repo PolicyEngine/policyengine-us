@@ -438,9 +438,42 @@
     or_tanf_payment_standard: 0
     or_tanf_eligible: false
 
-- name: Oregon applied due-month timing before September 2023 and the waiver from April 2023
-  # The due month is October 2023, so September is the first month without a
-  # waiver. The waiver counts in April but not in March.
+- name: December 2017 precedes the first documented Oregon late pregnancy waiver
+  # Earlier coverage is unknown. June is the first qualifying month without a waiver.
+  period: 2017-12
+  input:
+    state_code: OR
+    age: 30
+    or_tanf_pregnancy_due_date: "2018-07-20"
+    or_tanf_late_pregnancy_waiver: true
+  output:
+    or_tanf_late_pregnancy: false
+    or_tanf_eligible: false
+    or_tanf: 0
+
+- name: January 2018 waives late pregnancy only for the applicant with the waiver
+  # OAR 461-135-1200(4) waives timing for the first household only.
+  # OAR 461-155-0030(5)(a), one adult: $339 - $0 adjusted income = $339.
+  period: 2018-01
+  input:
+    people:
+      waived: {age: 30, or_tanf_pregnancy_due_date: "2018-07-20", or_tanf_late_pregnancy_waiver: true}
+      ordinary: {age: 30, or_tanf_pregnancy_due_date: "2018-07-20", or_tanf_late_pregnancy_waiver: false}
+    spm_units:
+      first: {members: [waived]}
+      second: {members: [ordinary]}
+    households:
+      first: {members: [waived], state_code: OR}
+      second: {members: [ordinary], state_code: OR}
+  output:
+    or_tanf_late_pregnancy: [true, false]
+    or_tanf_eligible: [true, false]
+    or_tanf: [339, 0]
+
+- name: Oregon waived late pregnancy before the April 2023 restatement
+  # March and April both qualify under OAR 461-135-1200. Without the waiver,
+  # September is the first month for an October due date.
+  # OAR 461-155-0030(5)(a), one adult: $339 - $0 adjusted income = $339.
   period: 2023-01
   input:
     state_code: OR
@@ -455,8 +488,8 @@
       2023-09: "2023-10-20"
     or_tanf_late_pregnancy_waiver: {2023-03: true, 2023-04: true}
   output:
-    or_tanf_eligible: {2023-03: false, 2023-04: true, 2023-05: false, 2023-08: false, 2023-09: true}
-    or_tanf: {2023-03: 0, 2023-04: 339, 2023-05: 0, 2023-08: 0, 2023-09: 339}
+    or_tanf_eligible: {2023-03: true, 2023-04: true, 2023-05: false, 2023-08: false, 2023-09: true}
+    or_tanf: {2023-03: 339, 2023-04: 339, 2023-05: 0, 2023-08: 0, 2023-09: 339}
 
 - name: A nonstudent stops being a dependent child after turning 18
   # The parent is too early for the pregnancy route. The child is 17 in May

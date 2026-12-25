@@ -9,11 +9,12 @@ class or_tanf_late_pregnancy_waiver(Variable):
         "Whether the late pregnancy requirement is waived this month for "
         "the pregnant person because an applicant is at risk of further "
         "or future domestic violence. Entering it also says that the person "
-        "is pregnant this month. It has effect from April 2023."
+        "is pregnant this month. The model applies the waiver from January 2018."
     )
     definition_period = MONTH
     reference = (
-        "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-135-0070"
+        "https://ch461rules.odhs.oregon.gov/historical/461-135-1200_history.pdf#page=17",
+        "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-135-0070",
     )
 
     def formula(person, period, parameters):
