@@ -11,6 +11,7 @@ class mi_ssp_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.MI
     reference = (
+        "https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/660.pdf#page=1",
         "https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/660.pdf#page=4",
         "https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/660.pdf#page=2",
     )
@@ -36,9 +37,7 @@ class mi_ssp_eligible(Variable):
         is_strict_category = (category == MISSPLivingArrangement.INDEPENDENT_LIVING) | (
             category == MISSPLivingArrangement.HOUSEHOLD_OF_ANOTHER
         )
-        receives_ssi = (person("ssi_before_combined_limit", period) > 0) | person(
-            "receives_ssi", period
-        )
+        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         is_ssi_eligible = person("is_ssi_eligible", period)
         arrangement_gate = where(
             is_strict_category,

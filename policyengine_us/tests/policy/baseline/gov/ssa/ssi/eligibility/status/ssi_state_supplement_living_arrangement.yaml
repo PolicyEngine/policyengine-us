@@ -208,6 +208,59 @@
     ssi: 30
     mi_ssp: 14
 
+- name: Michigan independent living requires a federal payment
+  period: 2026-03
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      child_0:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+        social_security_survivors: {2026: 599.88}
+      child_1:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+        social_security_survivors: {2026: 600}
+      child_2:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+        social_security_survivors: {2026: 600.12}
+      child_3:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+        social_security_survivors: {2026: 1200}
+    marital_units:
+      child_0: {members: [child_0]}
+      child_1: {members: [child_1]}
+      child_2: {members: [child_2]}
+      child_3: {members: [child_3]}
+    tax_units:
+      child_0: {members: [child_0]}
+      child_1: {members: [child_1]}
+      child_2: {members: [child_2]}
+      child_3: {members: [child_3]}
+    spm_units:
+      child_0: {members: [child_0]}
+      child_1: {members: [child_1]}
+      child_2: {members: [child_2]}
+      child_3: {members: [child_3]}
+    households:
+      child_0: {members: [child_0], state_code: {2026: MI}}
+      child_1: {members: [child_1], state_code: {2026: MI}}
+      child_2: {members: [child_2], state_code: {2026: MI}}
+      child_3: {members: [child_3], state_code: {2026: MI}}
+  output:
+    # Survivors / 12 - $20 gives $29.99, $30 $30.01 and $80. Only the first leaves SSI.
+    mi_ssp: [14, 0, 0, 0]
+
 - name: New York pays no personal needs allowance
   period: 2026-03
   absolute_error_margin: 0.01
@@ -525,7 +578,7 @@
     ssi: [0, 30]
     ca_state_supplement: 0
 
-- name: Own income above $30 does not end Wisconsin's institutional continuation
+- name: Wisconsin continuation requires federal payment
   period: 2026-03
   absolute_error_margin: 0.01
   input:
@@ -542,9 +595,55 @@
     households:
       home: {members: [child], state_code: {2026: WI}}
   output:
-    # $80 countable is below $994, so the $83.78 supplement continues.
+    # $1,200 / 12 - $20 = $80, exhausting $30 SSI and ending the supplement.
     ssi: 0
-    wi_ssp: 83.78
+    wi_ssp: 0
+
+- name: Wisconsin continuation at the federal payment boundary
+  period: 2026-03
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      child_0:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+        social_security_survivors: {2026: 599.88}
+        wi_ssp_institutional_continuation: true
+      child_1:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+        social_security_survivors: {2026: 600}
+        wi_ssp_institutional_continuation: true
+      child_2:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+        social_security_survivors: {2026: 600.12}
+        wi_ssp_institutional_continuation: true
+    marital_units:
+      child_0: {members: [child_0]}
+      child_1: {members: [child_1]}
+      child_2: {members: [child_2]}
+    tax_units:
+      child_0: {members: [child_0]}
+      child_1: {members: [child_1]}
+      child_2: {members: [child_2]}
+    spm_units:
+      child_0: {members: [child_0]}
+      child_1: {members: [child_1]}
+      child_2: {members: [child_2]}
+    households:
+      child_0: {members: [child_0], state_code: {2026: WI}}
+      child_1: {members: [child_1], state_code: {2026: WI}}
+      child_2: {members: [child_2], state_code: {2026: WI}}
+  output:
+    # Survivors / 12 - $20 gives $29.99, $30 and $30.01. Only the first leaves SSI.
+    wi_ssp: [83.78, 0, 0]
 
 - name: A child in Utah who does not take up SSI gets no Workforce Services supplement
   period: 2026-03
