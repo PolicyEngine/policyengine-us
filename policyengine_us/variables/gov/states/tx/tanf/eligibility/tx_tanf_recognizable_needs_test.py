@@ -36,12 +36,13 @@ class tx_tanf_recognizable_needs_test(Variable):
             chart.amount[caretaker_type][listed_size]
             + additional_people * p.additional_person
         )
-        # Compare in the income array's precision so an exact cent passes
-        # without rounding a smaller gap up to a cent (A-1341).
+        # Adding separately stored income components can put an exact
+        # one-cent gap one storage step over the A-1341 income limit.
         limit = (recognizable_needs - chart.minimum_unmet_need).astype(
             countable_income.dtype
         )
-        recipient_passes = countable_income <= limit
+        tolerance = min_(np.spacing(limit), chart.minimum_unmet_need / 2)
+        recipient_passes = countable_income <= limit.astype(float) + tolerance
 
         budgetary_needs = spm_unit("tx_tanf_budgetary_needs", period)
         applicant_passes = countable_income < budgetary_needs * p.rate

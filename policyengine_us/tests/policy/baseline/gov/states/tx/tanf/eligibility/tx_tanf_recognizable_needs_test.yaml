@@ -262,3 +262,33 @@
   output:
     # Before the October chart, 925 * 0.25 = 231.25 > 231.
     tx_tanf_recognizable_needs_test: true
+
+- name: Mixed income leaves exactly one cent of need or just less after a cent of extra annual rent.
+  period: 2026-10
+  input:
+    people:
+      earner: &mixed_income
+        age: {2026: 30}
+        is_tax_unit_head_or_spouse: {2026: true}
+        employment_income: {2026: 3_641}
+        interest_income: {2026: 851}
+        rental_income: {2026: 1_700.78}
+      parent: &parent {age: {2026: 28}, is_tax_unit_head_or_spouse: {2026: true}}
+      child1: &older {age: {2026: 10}}
+      child2: &younger {age: {2026: 8}}
+      earner_extra: {<<: *mixed_income, rental_income: {2026: 1_700.79}}
+      parent_extra: *parent
+      child3: *older
+      child4: *younger
+    spm_units:
+      exact: {members: &exact [earner, parent, child1, child2], receives_tanf: true}
+      extra: {members: &extra [earner_extra, parent_extra, child3, child4], receives_tanf: true}
+    households:
+      exact: {members: *exact, state_code: {2026: TX}}
+      extra: {members: *extra, state_code: {2026: TX}}
+  output:
+    # A-1425.3: (3,641 / 12 - 120) * 0.10 + (851 + 1,700.78) / 12 = 230.99.
+    # C-111 and A-1341: 231 - 230.99 = 0.01. Another 0.01 / 12 leaves less.
+    # The model retains cents in the grant: 477 - 230.99 = 246.01.
+    tx_tanf_recognizable_needs_test: [true, false]
+    tx_regular_tanf: [246.01, 0]
