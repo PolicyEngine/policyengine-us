@@ -131,3 +131,87 @@
   output:
     ky_ktap_benefit_group_size: 2
     ky_ktap: 293
+
+- name: Stepparent surplus of $500 reduces the grant
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 7}
+      step: {age: 36, ky_ktap_stepparent_without_common_child: true, employment_income_before_lsr: {2026: 13872}}
+    spm_units: {family: {members: [parent, child, step], ky_ktap_attributed_income: 500}}
+    households: {home: {members: [parent, child, step], state_code: KY}}
+  # 1156 - 175 - 481 = 500. (552 - 500) x 55% = 28.6.
+  output:
+    ky_ktap_income_eligible: true
+    ky_ktap_countable_income: 500
+    ky_ktap_eligible: true
+    ky_ktap: 28.6
+
+- name: Stepparent surplus of $551 reduces the grant
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 7}
+      step: {age: 36, ky_ktap_stepparent_without_common_child: true, employment_income_before_lsr: {2026: 14484}}
+    spm_units: {family: {members: [parent, child, step], ky_ktap_attributed_income: 551}}
+    households: {home: {members: [parent, child, step], state_code: KY}}
+  # 1207 - 175 - 481 = 551. (552 - 551) x 55% = 0.55.
+  output:
+    ky_ktap_income_eligible: true
+    ky_ktap_countable_income: 551
+    ky_ktap_eligible: true
+    ky_ktap: 0.55
+
+- name: Stepparent surplus of $552 equals the standard of need
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 7}
+      step: {age: 36, ky_ktap_stepparent_without_common_child: true, employment_income_before_lsr: {2026: 14496}}
+    spm_units: {family: {members: [parent, child, step], ky_ktap_attributed_income: 552}}
+    households: {home: {members: [parent, child, step], state_code: KY}}
+  # 1208 - 175 - 481 = 552. (552 - 552) x 55% = 0.
+  output:
+    ky_ktap_income_eligible: true
+    ky_ktap_countable_income: 552
+    ky_ktap_eligible: false
+    ky_ktap: 0
+
+- name: Section 7 surplus rounds independently at the two-person need boundary
+  period: 2026-01
+  input:
+    people:
+      parent0: {age: 35}
+      child0: {age: 7}
+      parent1: {age: 35}
+      child1: {age: 7}
+      parent2: {age: 35}
+      child2: {age: 7}
+      parent3: {age: 35}
+      child3: {age: 7}
+      parent4: {age: 35}
+      child4: {age: 7}
+      parent5: {age: 35}
+      child5: {age: 7}
+    spm_units:
+      unit0: {members: [parent0, child0], ky_ktap_attributed_income: 551.49}
+      unit1: {members: [parent1, child1], ky_ktap_attributed_income: 551.5}
+      unit2: {members: [parent2, child2], ky_ktap_attributed_income: 551.51}
+      unit3: {members: [parent3, child3], ky_ktap_attributed_income: 551.99}
+      unit4: {members: [parent4, child4], ky_ktap_attributed_income: 552}
+      unit5: {members: [parent5, child5], ky_ktap_attributed_income: 552.01}
+    households:
+      home0: {members: [parent0, child0], state_code: KY}
+      home1: {members: [parent1, child1], state_code: KY}
+      home2: {members: [parent2, child2], state_code: KY}
+      home3: {members: [parent3, child3], state_code: KY}
+      home4: {members: [parent4, child4], state_code: KY}
+      home5: {members: [parent5, child5], state_code: KY}
+  output:
+    # Section 10 rounds half up. Only 551.49 leaves (552 - 551) x 55% = 0.55.
+    ky_ktap_countable_income: [551, 552, 552, 552, 552, 552]
+    ky_ktap_eligible: [true, false, false, false, false, false]
+    ky_ktap: [0.55, 0, 0, 0, 0, 0]

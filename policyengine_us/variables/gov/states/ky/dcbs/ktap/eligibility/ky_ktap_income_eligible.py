@@ -19,7 +19,8 @@ class ky_ktap_income_eligible(Variable):
         gross_earned = add(spm_unit, period, ["ky_ktap_gross_earned_income"])
         gross_unearned = spm_unit("ky_ktap_gross_unearned_income", period)
         gross_income = gross_earned + np.floor(gross_unearned + 0.5)
-        # Section 4 also counts income attributed from outside the payment group.
+        # Section 4 counts the Section 7 surplus here. The grant also counts
+        # it as unearned income under MS 2810.
         gross_income += np.floor(spm_unit("ky_ktap_attributed_income", period) + 0.5)
         unit_size = spm_unit("ky_ktap_benefit_group_size", period)
         capped_size = np.clip(unit_size, 1, p.benefit.max_unit_size)
