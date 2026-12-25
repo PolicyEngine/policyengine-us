@@ -650,3 +650,23 @@
   output:
     ca_la_infant_supplement: [932, 1_864]  # ACL 26-44: 1 × $932 and 2 × $932.
     ca_la_infant_supplement_eligible_person: [true, false, true]
+
+- name: A future birth year establishes ineligibility with an unknown month
+  period: 2026-07
+  input:
+    people:
+      parent:
+        person_id: {2026: 11}
+        age: {2026: 19}
+        is_in_foster_care: true
+        own_children_in_household: {2026: 1}
+      child:
+        parent_1_id: {2026: 11}
+        birth_year: {2026: 2027}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: CA}
+  output:
+    ca_la_infant_supplement: 0  # 0 born children × $932 (MPP §45-200.2).
+    ca_la_infant_supplement_eligible_person: [false, false]
