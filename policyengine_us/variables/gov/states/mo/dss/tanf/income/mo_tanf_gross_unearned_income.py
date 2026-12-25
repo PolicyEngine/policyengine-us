@@ -15,11 +15,10 @@ class mo_tanf_gross_unearned_income(Variable):
     defined_for = StateCode.MO
 
     def formula(spm_unit, period, parameters):
-        # Only assistance unit members' income counts; excluded household
-        # members (DSS Manual 0210.005.10) contribute neither needs nor
-        # income.
+        # Assistance unit members' income counts, and so does that of a parent
+        # excluded for immigration status (DSS Manual 0210.005.10).
         person = spm_unit.members
-        member = person("mo_tanf_is_assistance_unit_member", period)
+        member = person("mo_tanf_is_income_budget_member", period)
         p = parameters(period).gov.states.mo.dss.tanf.income.sources
         unearned = add(person, period, p.unearned)
         return spm_unit.sum(unearned * member)
