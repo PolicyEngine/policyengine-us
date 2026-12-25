@@ -1,0 +1,13 @@
+description: Hawaii applies the higher earned income disregard through this employed benefit month.
+
+# Both rates were 36% before January 13, 2010, so the month made no difference.
+values:
+  2007-07-01: 24
+
+metadata:
+  unit: month
+  period: month
+  label: Hawaii TANF higher earned income disregard months
+  reference:
+    - title: HAR § 17-676-54.1(d)(3)
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2019/03/HAR-17-676-INCOME.pdf#page=37

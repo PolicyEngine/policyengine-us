@@ -8,14 +8,14 @@ class hi_tanf(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
+        "https://humanservices.hawaii.gov/wp-content/uploads/2018/09/680.pdf#page=5",
         "https://humanservices.hawaii.gov/wp-content/uploads/2024/12/Hawaii_TANF_State_Plan_Signed_Certified-Eff_20231001.pdf#page=22",
     )
     defined_for = "hi_tanf_eligible"
 
     def formula(spm_unit, period, parameters):
-        maximum_benefit = spm_unit("hi_tanf_maximum_benefit", period)
+        p = parameters(period).gov.states.hi.dhs.tanf
+        standard = spm_unit("hi_tanf_payment_standard", period)
         countable_income = spm_unit("hi_tanf_countable_income", period)
-
-        # Benefit = SOA - countable income, floored at 0
-        benefit = max_(maximum_benefit - countable_income, 0)
-        return min_(benefit, maximum_benefit)
+        payment = np.floor(min_(standard - countable_income, standard))
+        return where(payment >= p.minimum_payment, payment, 0)

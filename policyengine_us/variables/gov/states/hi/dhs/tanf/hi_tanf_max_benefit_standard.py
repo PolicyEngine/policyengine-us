@@ -16,9 +16,7 @@ class hi_tanf_max_benefit_standard(Variable):
     Returns the steady-state mandatory-work-required Standard of Assistance,
     matching the CBPP and Welfare Rules Database convention for cross-state
     comparison. This is the post-initial-period rate (SOA × 0.80 per HI TANF
-    State Plan 11.1 footnote 4) — the same value returned by
-    hi_tanf_maximum_benefit, exposed here under the cross-state naming
-    convention.
+    State Plan 11.1 footnote 4) — rounded down to whole dollars.
     """
 
     adds = ["hi_tanf_maximum_benefit"]

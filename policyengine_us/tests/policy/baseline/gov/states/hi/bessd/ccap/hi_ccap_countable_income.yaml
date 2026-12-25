@@ -262,6 +262,7 @@
     spm_units:
       unit:
         members: [parent, child]
+        is_tanf_enrolled: true
     tax_units:
       tax_unit:
         members: [parent, child]
@@ -271,11 +272,11 @@
         state_code: HI
   output:
     # Hawaii TANF: countable earnings (1,500 x 0.8 - 200) x 0.45 = 450, with
-    # no incapacitated adult care deduction; 485.76 - 450 = 35.76. The grant
+    # no incapacitated adult care deduction; floor(1,265 x .48 x .80) - 450 = 35. The grant
     # reaches CCAP income without a circular dependency.
     hi_tanf_dependent_care_deduction: 0
-    hi_tanf: 35.76
-    hi_ccap_countable_income: 1_535.76
+    hi_tanf: 35
+    hi_ccap_countable_income: 1_535
 
 - name: Case 13, August 2021 income includes Hawaii TANF.
   period: 2021-08

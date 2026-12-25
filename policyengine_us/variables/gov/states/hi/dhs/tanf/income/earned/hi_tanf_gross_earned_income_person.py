@@ -1,0 +1,45 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.dhs.tanf._income import (
+    whole_dollar_income,
+)
+
+
+class hi_tanf_gross_earned_income_person(Variable):
+    value_type = float
+    entity = Person
+    label = "Hawaii TANF gross earned income per person"
+    unit = USD
+    definition_period = MONTH
+    reference = (
+        # HAR 17-676-2, 17-676-50 and 17-676-80(1), PDF pages 6-7, 31, 57-58
+        "https://humanservices.hawaii.gov/wp-content/uploads/2019/03/HAR-17-676-INCOME.pdf#page=6",
+        "https://humanservices.hawaii.gov/wp-content/uploads/2024/12/Hawaii_TANF_State_Plan_Signed_Certified-Eff_20231001.pdf#page=19",
+    )
+    defined_for = StateCode.HI
+    documentation = (
+        "Leaves out the earnings of a child who studies full time, or part time "
+        "while not employed full time. A parent who heads the unit isn't a child."
+    )
+
+    def formula(person, period, parameters):
+        p = parameters(period).gov.states.hi.dhs.tanf.eligibility
+        year = period.this_year
+        age = person("age_in_month", period)
+        part_time_college = person("is_part_time_college_student", year)
+        full_time = person("is_full_time_student", year) & ~part_time_college
+        secondary = person("is_in_secondary_school", year)
+        in_school = person("is_in_k12_school", year) | secondary | part_time_college
+        minor = (age < 18) & ~person("hi_tanf_independent_minor_parent", period)
+        dependent_at_18 = (
+            (age >= 18) & (age < 19) & person("hi_tanf_lives_with_relative", period)
+        )
+        student = (minor & (full_time | in_school)) | (dependent_at_18 & secondary)
+        works_full_time = (
+            person("weekly_hours_worked_before_lsr", year) >= p.full_time_weekly_hours
+        ) | (person("monthly_hours_worked", year) >= p.full_time_monthly_hours)
+        exempt = student & (full_time | ~works_full_time)
+        counted = person("hi_tanf_unit_member", period) | person(
+            "hi_tanf_deeming_spouse", period
+        )
+        earned = whole_dollar_income(person, period, parameters, "earned")
+        return where(counted & ~exempt, earned, 0)
