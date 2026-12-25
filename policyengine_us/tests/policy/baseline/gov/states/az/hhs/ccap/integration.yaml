@@ -62,6 +62,7 @@
         weekly_hours_worked_before_lsr: 40
         employment_income: 44_000
       person2:
+        pre_subsidy_childcare_expenses: 20_000
         age: 4
         childcare_attending_days_per_month: 20
         az_ccap_provider_type: CENTER
@@ -80,6 +81,7 @@
     az_ccap_income_eligible: true
     az_ccap_fee_level: 7
     az_ccap_eligible: true
+    # Only the attending child incurs charges.
     # min($20,000 / 12, $42 * 20) - ($2.50 * 20) = $790.
     az_ccap: 790
 
