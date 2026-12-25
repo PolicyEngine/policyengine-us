@@ -45,7 +45,9 @@ class in_ssp_rcap_eligible(Variable):
         year = period.this_year
 
         excess = person("in_ssp_rcap_excess_income", period)
-        income_eligible = excess == 0
+        continuing = person("in_ssp_rcap_continuing", period)
+        pays_excess = person("in_ssp_rcap_pays_excess", period)
+        income_eligible = (excess == 0) | (continuing & pays_excess)
 
         spouse = _ssi_spouse_index(person, year)
         lives_with_spouse = spouse >= 0

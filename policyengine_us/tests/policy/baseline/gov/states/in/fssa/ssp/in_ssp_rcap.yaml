@@ -181,3 +181,39 @@
     ssi: 473.50
     in_ssp_rcap_eligible: false
     in_ssp_rcap: 0
+
+- name: Indiana RCAP reduces payment only for a continuing resident who pays the excess.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      paying:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 0}
+        pension_income: {2026: 18024}
+        in_ssp_rcap_continuing: {2026-01: true}
+        in_ssp_rcap_pays_excess: {2026-01: true}
+      declining:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 0}
+        pension_income: {2026: 18024}
+        in_ssp_rcap_continuing: {2026-01: true}
+      applying:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 0}
+        pension_income: {2026: 18024}
+        in_ssp_rcap_pays_excess: {2026-01: true}
+    households:
+      home_paying: {members: [paying], state_code: IN}
+      home_declining: {members: [declining], state_code: IN}
+      home_applying: {members: [applying], state_code: IN}
+  output:
+    # Excess = $1,502 - $1,501.06 = $0.94. Payment = $1,501.06 - $1,482 - $0.94.
+    in_ssp_rcap_eligible: [true, false, false]
+    in_ssp_rcap: [18.12, 0, 0]
