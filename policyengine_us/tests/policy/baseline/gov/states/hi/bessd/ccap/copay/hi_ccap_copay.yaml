@@ -59,7 +59,7 @@
         members: [person1, person2]
         state_code: HI
   output:
-    # Monthly gross income = 40,800 / 12 = 3,400; copay tier 5%
+    # Monthly gross income = 40,800 / 12 = 3,400; copay tier 8%
     # copay = 3,400 x 0.08 = 272.00 (the provider rate does not enter)
     hi_ccap_copay: 272
 
