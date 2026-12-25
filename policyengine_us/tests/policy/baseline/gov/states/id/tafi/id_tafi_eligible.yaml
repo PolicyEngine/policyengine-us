@@ -393,7 +393,7 @@
   period: 2026-06
   input:
     people:
-      parent: {age: {2026: 40}}
+      parent: {age: {2026: 40}, monthly_age: {2026-06: 40, 2026-07: 40}}
       child:
         age: {2026: 18}
         monthly_age: {2026-06: 17, 2026-07: 17}
@@ -489,3 +489,13 @@
     spm_units: {unit: {members: [parent, student]}}
     households: {home: {members: [parent, student], state_code: {2022: ID}}}
   output: {id_tafi: 0}  # 18 is not below 18, leaving zero eligible children.
+
+- name: AABD cash blocks July TAFI for the same family
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 40}, id_aabd: 53}
+      child: {age: {2026: 10}, id_tafi_caretaker_status: PRESENT}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2026: ID}}}
+  output: {id_tafi: 0}  # $53 > $0, so the one-payment rule bars the $309 grant.
