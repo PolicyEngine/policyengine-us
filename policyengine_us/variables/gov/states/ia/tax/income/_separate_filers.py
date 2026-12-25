@@ -55,15 +55,16 @@ def separate_filer_carries_loss(tax_unit, period):
 
 
 def separate_filer_spouse_income(tax_unit, period, spouse):
-    """Return the spouse's modified income, infinite when nobody reported it.
+    """Return additional spouse income, infinite when unreported.
 
-    A linked separate return gives it. Otherwise it is the amount entered for
-    a spouse with no return in the model.
+    A spouse in this tax unit already contributes to its modified income.
+    Adding zero leaves the unit with the full share of alternate tax.
     """
+    reported = tax_unit("ia_nonfiling_spouse_modified_income", period)
     return np.where(
         spouse != np.arange(tax_unit.count),
         tax_unit("ia_modified_income", period)[spouse],
-        tax_unit("ia_nonfiling_spouse_modified_income", period),
+        np.where(tax_unit("tax_unit_married", period), 0, reported),
     )
 
 
@@ -83,4 +84,8 @@ def separate_filer_income_limits(tax_unit, period, parameters, spouse):
     couple_qualifies = (
         income + spouse_income <= combined_limit
     ) & ~separate_filer_carries_loss(tax_unit, period)
-    return income, individual_limit, couple_qualifies
+    # Iowa Code 422.5(2)-(3): test the whole unit against the couple's limit.
+    unit_limit = np.where(
+        tax_unit("tax_unit_married", period), combined_limit, individual_limit
+    )
+    return income, unit_limit, couple_qualifies
