@@ -6,9 +6,9 @@ metadata:
   period: week
   label: Colorado Works full-time employment hours proxy
   reference:
-    - title: 9 CCR 2503-6, September 2012 edition — Student earnings (PDF pages 52–53)
+    - title: "9 CCR 2503-6, September 2012 edition — Student earnings #page 52-53"
       href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=4805#page=52
-    - title: 9 CCR 2503-6, Section 3.605.4.A.24.b — Student earned income disregard
+    - title: 9 CCR 2503-6, Section 3.605.4.B.24.b — Student earned income disregard
       href: https://www.coloradosos.gov/CCR/GenerateRulePdf.do?ruleVersionId=12030&fileName=9%20CCR%202503-6#page=49
     - title: U.S. Bureau of Labor Statistics Current Population Survey — Usual full time and usual part time
       href: https://www.bls.gov/cps/definitions.htm#fullparttime

@@ -51,6 +51,11 @@ class co_tanf_countable_gross_earned_income(Variable):
         # Zero is the default for missing hours and cannot establish
         # part-time employment for a student reporting earnings.
         hours = person("weekly_hours_worked", period)
-        part_time_worker = (hours > 0) & (hours < p.full_time_employment_hours)
-        exempt = dependent_child & in_school & (full_time_student | part_time_worker)
+        employment = person("co_tanf_student_employment", period)
+        work = employment.possible_values
+        inferred = (hours > 0) & (hours < p.full_time_employment_hours)
+        not_full_time = (employment == work.NOT_FULL_TIME) | (
+            (employment == work.UNKNOWN) & inferred
+        )
+        exempt = dependent_child & in_school & (full_time_student | not_full_time)
         return spm_unit.sum(where(exempt, 0, earnings))

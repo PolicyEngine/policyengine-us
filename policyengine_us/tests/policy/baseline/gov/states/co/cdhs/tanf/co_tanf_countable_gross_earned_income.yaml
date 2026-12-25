@@ -67,3 +67,38 @@
     # 9 CCR 2503-6 pp. 26, 49. Count $100 x 12 for the independent parent.
     # The dependent parent's $1,200 is fully disregarded.
     co_tanf_countable_gross_earned_income: [1_200, 0]
+
+- name: Confirmed unemployment for delayed wages differs from missing work information.
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 35}
+      delayed: {age: 16, is_in_secondary_school: true, is_full_time_student: false, weekly_hours_worked: 0, co_tanf_student_employment: NOT_FULL_TIME, employment_income: 1_200}
+      parent_b: {age: 35}
+      missing: {age: 16, is_in_secondary_school: true, is_full_time_student: false, employment_income: 1_200}
+    spm_units:
+      a: {members: [parent_a, delayed]}
+      b: {members: [parent_b, missing]}
+    households:
+      a: {members: [parent_a, delayed], state_code: CO}
+      b: {members: [parent_b, missing], state_code: CO}
+  output:
+    # July 2025 pp. 42, 49. Exempt $100 x 12 paid in A. Count $100 x 12 in B.
+    co_tanf_countable_gross_earned_income: [0, 1_200]
+
+- name: The 35-hour proxy applies only when employment status is unknown.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      below: {age: 16, is_in_secondary_school: true, is_full_time_student: false, weekly_hours_worked: 34.99, employment_income: 100}
+      at: {age: 16, is_in_secondary_school: true, is_full_time_student: false, weekly_hours_worked: 35, employment_income: 200}
+      above: {age: 16, is_in_secondary_school: true, is_full_time_student: false, weekly_hours_worked: 35.01, employment_income: 400}
+      reported: {age: 16, is_in_secondary_school: true, is_full_time_student: false, weekly_hours_worked: 34, co_tanf_student_employment: FULL_TIME, employment_income: 800}
+    spm_units:
+      family: {members: [parent, below, at, above, reported]}
+    households:
+      home: {members: [parent, below, at, above, reported], state_code: CO}
+  output:
+    # BLS proxy includes 35. Count $200 + $400 plus the reported full-time $800.
+    co_tanf_countable_gross_earned_income: 1_400
