@@ -8,7 +8,9 @@ class nd_tanf_is_full_time_student(Variable):
     documentation = (
         "Supply monthly status when attendance is known. Otherwise the model "
         "takes ages 5 to 17 as in school full-time unless is_in_k12_school or "
-        "is_full_time_student says otherwise."
+        "is_full_time_student says otherwise. This covers only the earnings rule: "
+        "whether an 18-year-old counts as a child still depends on "
+        "is_in_secondary_school."
     )
     definition_period = MONTH
     defined_for = StateCode.ND
