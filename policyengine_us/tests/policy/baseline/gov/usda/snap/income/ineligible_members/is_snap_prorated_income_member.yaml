@@ -221,3 +221,355 @@
     is_snap_prorated_income_member:
       2026-06: true
       2026-07: true
+
+# Louisiana Act 745 of 2026 took effect on August 1, 2026.
+- name: Louisiana stops prorating an undocumented member's income in August 2026.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: LA
+  output:
+    is_snap_prorated_income_member:
+      2026-07: true
+      2026-08: false
+      2026-12: false
+
+- name: Louisiana still prorates a refugee's income, one of the two methods federal rules allow.
+  period: 2026
+  input:
+    immigration_status: REFUGEE
+    meets_snap_work_requirements_person: true
+    state_code: LA
+  output:
+    is_snap_prorated_income_member:
+      2026-12: true
+
+- name: Louisiana still prorates the income of a permanent resident in the five-year wait.
+  period: 2026
+  input:
+    age: 40
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    years_since_us_entry: 2
+    meets_snap_work_requirements_person: true
+    state_code: LA
+  output:
+    is_snap_immigration_status_eligible:
+      2026-12: false
+    is_snap_prorated_income_member:
+      2026-12: true
+
+- name: Iowa still counts all of an undocumented member's income after August 2026.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: IA
+  output:
+    is_snap_prorated_income_member:
+      2026-12: false
+
+# 7 CFR 273.11(c)(3)(i)(A)-(G) names neither battered noncitizens nor trafficking
+# survivors, so a state may count all of their income.
+- name: Louisiana stops prorating a battered noncitizen's income in August 2026.
+  period: 2026
+  input:
+    immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+    meets_snap_work_requirements_person: true
+    state_code: LA
+  output:
+    is_snap_prorated_income_member:
+      2026-07: true
+      2026-08: false
+
+- name: Louisiana stops prorating a trafficking survivor's income in August 2026.
+  period: 2026
+  input:
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    meets_snap_work_requirements_person: true
+    state_code: LA
+  output:
+    is_snap_prorated_income_member:
+      2026-07: true
+      2026-08: false
+
+- name: Louisiana leaves an ineligible student who is a trafficking survivor out of proration.
+  period: 2026
+  input:
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    meets_snap_work_requirements_person: true
+    is_snap_ineligible_student: true
+    state_code: LA
+  output:
+    is_snap_prorated_income_member:
+      2026-12: false
+
+# Indiana's manual counted an ineligible noncitizen's income in full under the
+# gross income test only until April 2026, and under both tests since.
+- name: Indiana prorates an undocumented member's income in 2024, apart from the gross income test.
+  period: 2024
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: IN
+  output:
+    is_snap_prorated_income_member:
+      2024-01: true
+
+- name: Indiana stops prorating an undocumented member's income in April 2026.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: IN
+  output:
+    is_snap_prorated_income_member:
+      2026-03: true
+      2026-04: false
+      2026-12: false
+
+- name: Indiana stops prorating a battered noncitizen's income in April 2026.
+  period: 2026
+  input:
+    immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+    meets_snap_work_requirements_person: true
+    state_code: IN
+  output:
+    is_snap_prorated_income_member:
+      2026-03: true
+      2026-04: false
+      2026-12: false
+
+- name: Indiana stops prorating a trafficking survivor's income in April 2026.
+  period: 2026
+  input:
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    meets_snap_work_requirements_person: true
+    state_code: IN
+  output:
+    is_snap_prorated_income_member:
+      2026-03: true
+      2026-04: false
+      2026-12: false
+
+- name: Indiana still prorates a refugee's income, one of the two methods federal rules allow.
+  period: 2026
+  input:
+    immigration_status: REFUGEE
+    meets_snap_work_requirements_person: true
+    state_code: IN
+  output:
+    is_snap_prorated_income_member:
+      2026-12: true
+
+# Maine's rule changed on April 5, 2026. Monthly formulas read the first day of the
+# month, so the model's change comes in May.
+- name: Maine counts all of an undocumented member's income in 2024.
+  period: 2024
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: ME
+  output:
+    is_snap_prorated_income_member:
+      2024-01: false
+
+- name: Maine starts prorating an undocumented member's income in May 2026.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: ME
+  output:
+    is_snap_prorated_income_member:
+      2026-04: false
+      2026-05: true
+      2026-12: true
+
+- name: Maine starts prorating the income of a member with Temporary Protected Status in May 2026.
+  period: 2026
+  input:
+    immigration_status: TPS
+    meets_snap_work_requirements_person: true
+    state_code: ME
+  output:
+    is_snap_prorated_income_member:
+      2026-04: false
+      2026-05: true
+      2026-12: true
+
+# Utah Admin. Code R986-900-902(1)(o) and the eligibility manual's SNAP list agree
+# from February 1, 2026.
+- name: Utah stops prorating a battered noncitizen's income in February 2026.
+  period: 2026
+  input:
+    immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+    meets_snap_work_requirements_person: true
+    state_code: UT
+  output:
+    is_snap_prorated_income_member:
+      2026-01: true
+      2026-02: false
+      2026-12: false
+
+- name: Utah stops prorating a trafficking survivor's income in February 2026.
+  period: 2026
+  input:
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    meets_snap_work_requirements_person: true
+    state_code: UT
+  output:
+    is_snap_prorated_income_member:
+      2026-01: true
+      2026-02: false
+      2026-12: false
+
+- name: Utah counts all of an undocumented member's income throughout 2026.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: UT
+  output:
+    is_snap_prorated_income_member:
+      2026-01: false
+      2026-12: false
+
+- name: Utah still prorates a refugee's income, as its rule does.
+  period: 2026
+  input:
+    immigration_status: REFUGEE
+    meets_snap_work_requirements_person: true
+    state_code: UT
+  output:
+    is_snap_prorated_income_member:
+      2026-12: true
+
+# Tenn. Comp. R. & Regs. 1240-01-02-.02(6)(c)1(ii) prorates for every ineligible
+# noncitizen.
+- name: Tennessee prorates an undocumented member's income in 2024.
+  period: 2024
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: TN
+  output:
+    is_snap_prorated_income_member:
+      2024-01: true
+
+- name: Tennessee still prorates an undocumented member's income in 2026.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: TN
+  output:
+    is_snap_prorated_income_member:
+      2026-12: true
+
+- name: Tennessee prorates the income of a member with Temporary Protected Status in 2024.
+  period: 2024
+  input:
+    immigration_status: TPS
+    meets_snap_work_requirements_person: true
+    state_code: TN
+  output:
+    is_snap_prorated_income_member:
+      2024-01: true
+
+- name: Tennessee still prorates the income of a member with Temporary Protected Status in 2026.
+  period: 2026
+  input:
+    immigration_status: TPS
+    meets_snap_work_requirements_person: true
+    state_code: TN
+  output:
+    is_snap_prorated_income_member:
+      2026-12: true
+
+# Kentucky prorates under both tests: 921 KAR 3:035, Section 5(4)(b).
+- name: Kentucky prorates the income of an undocumented member in 2024.
+  period: 2024
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: KY
+  output:
+    is_snap_prorated_income_member:
+      2024-01: true
+
+- name: Kentucky still prorates the income of an undocumented member in 2026.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: KY
+  output:
+    is_snap_prorated_income_member:
+      2026-12: true
+
+- name: Kentucky prorates the income of a member with Temporary Protected Status in 2024.
+  period: 2024
+  input:
+    immigration_status: TPS
+    meets_snap_work_requirements_person: true
+    state_code: KY
+  output:
+    is_snap_prorated_income_member:
+      2024-01: true
+
+- name: Kentucky still prorates the income of a member with Temporary Protected Status in 2026.
+  period: 2026
+  input:
+    immigration_status: TPS
+    meets_snap_work_requirements_person: true
+    state_code: KY
+  output:
+    is_snap_prorated_income_member:
+      2026-12: true
+
+# Idaho Code 56-211(7) took effect on July 1, 2026.
+- name: Idaho stops prorating a battered noncitizen's income in July 2026.
+  period: 2026
+  input:
+    immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+    meets_snap_work_requirements_person: true
+    state_code: ID
+  output:
+    is_snap_prorated_income_member:
+      2026-06: true
+      2026-07: false
+      2026-12: false
+
+- name: Idaho stops prorating a trafficking survivor's income in July 2026.
+  period: 2026
+  input:
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    meets_snap_work_requirements_person: true
+    state_code: ID
+  output:
+    is_snap_prorated_income_member:
+      2026-06: true
+      2026-07: false
+      2026-12: false
+
+- name: Idaho counts all of an undocumented member's income throughout 2026.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: ID
+  output:
+    is_snap_prorated_income_member:
+      2026-01: false
+      2026-12: false
+
+- name: Idaho still prorates a refugee's income, one of the two methods federal rules allow.
+  period: 2026
+  input:
+    immigration_status: REFUGEE
+    meets_snap_work_requirements_person: true
+    state_code: ID
+  output:
+    is_snap_prorated_income_member:
+      2026-12: true
