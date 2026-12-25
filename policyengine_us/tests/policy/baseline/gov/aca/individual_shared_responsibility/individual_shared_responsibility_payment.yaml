@@ -1,0 +1,901 @@
+- name: Single filer in 2015
+  # 0.02 * (50000 - 10300)
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 50000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 794
+
+- name: Bronze limit in 2015
+  # 207 * 12
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 300000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 2484
+
+- name: Flat amount in 2015
+  # Adult amount exceeds percentage on less than 2000
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 12000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 325
+
+- name: No entry in 2015
+  # No liable months.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 50000
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: Single filer in 2016
+  # 0.025 * (50000 - 10350)
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 50000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 991.25
+
+- name: Bronze limit in 2016
+  # 223 * 12
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 300000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 2676
+
+- name: Flat amount in 2016
+  # Adult amount exceeds percentage on less than 2000
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 12000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 695
+
+- name: No entry in 2016
+  # No liable months.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 50000
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: Single filer in 2017
+  # 0.025 * (50000 - 10400)
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 50000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 990
+
+- name: Bronze limit in 2017
+  # 272 * 12
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 300000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 3264
+
+- name: Flat amount in 2017
+  # Adult amount exceeds percentage on less than 2000
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 12000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 695
+
+- name: No entry in 2017
+  # No liable months.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 50000
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: Single filer in 2018
+  # 0.025 * (50000 - 12000)
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 50000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 950
+
+- name: No entry in 2018
+  # No liable months.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 50000
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: Single filer in 2019
+  # Both rates are zero
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 50000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: No entry in 2019
+  # No liable months.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 50000
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: Single filer in 2026
+  # Both rates remain zero
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 50000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: No entry in 2026
+  # No liable months.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 50000
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: Single filer earning $11999.99
+  # Income below 12000
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 11999.99
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: Single filer earning $12000
+  # Equality leaves the flat amount due
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 12000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 695
+
+- name: Single filer earning $12000.01
+  # Flat amount exceeds 0.025 * 0.01
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 12000.01
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 695
+
+- name: Single filer earning $13599.99
+  # Below 12000 + 1600
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 66
+    employment_income_before_lsr: 13599.99
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: Single filer earning $13600
+  # At 12000 + 1600 the flat amount applies
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 66
+    employment_income_before_lsr: 13600
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 695
+
+- name: Single filer earning $13600.01
+  # Above 13600 by one cent
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 66
+    employment_income_before_lsr: 13600.01
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 695
+
+- name: Single filer earning $39799.6
+  # max(695, (wages - 12000) * 0.025) to cents
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 39799.6
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 695
+
+- name: Single filer earning $39799.99
+  # max(695, (wages - 12000) * 0.025) to cents
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 39799.99
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 695
+
+- name: Single filer earning $39800
+  # max(695, (wages - 12000) * 0.025) to cents
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 39800
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 695
+
+- name: Single filer earning $39800.01
+  # max(695, (wages - 12000) * 0.025) to cents
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 39800.01
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 695
+
+- name: Single filer earning $39800.4
+  # max(695, (wages - 12000) * 0.025) to cents
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 39800.4
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 695.01
+
+- name: Single filer earning $147839.6
+  # min(283 * 12, (wages - 12000) * 0.025) to cents
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 147839.6
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 3395.99
+
+- name: Single filer earning $147839.99
+  # min(283 * 12, (wages - 12000) * 0.025) to cents
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 147839.99
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 3396
+
+- name: Single filer earning $147840
+  # min(283 * 12, (wages - 12000) * 0.025) to cents
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 147840
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 3396
+
+- name: Single filer earning $147840.01
+  # min(283 * 12, (wages - 12000) * 0.025) to cents
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 147840.01
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 3396
+
+- name: Single filer earning $147840.4
+  # min(283 * 12, (wages - 12000) * 0.025) to cents
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 147840.4
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 3396
+
+- name: Separate filer earning $0 in 2017
+  # Zero without income or below 4050, else max(695, 0.025 * (wages - 4050)).
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 0
+    lacks_required_health_coverage: true
+    filing_status: SEPARATE
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: Separate filer earning $4049.99 in 2017
+  # Zero without income or below 4050, else max(695, 0.025 * (wages - 4050)).
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 4049.99
+    lacks_required_health_coverage: true
+    filing_status: SEPARATE
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: Separate filer earning $4050 in 2017
+  # Zero without income or below 4050, else max(695, 0.025 * (wages - 4050)).
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 4050
+    lacks_required_health_coverage: true
+    filing_status: SEPARATE
+  output:
+    individual_shared_responsibility_payment: 695
+
+- name: Separate filer earning $4050.01 in 2017
+  # Zero without income or below 4050, else max(695, 0.025 * (wages - 4050)).
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 4050.01
+    lacks_required_health_coverage: true
+    filing_status: SEPARATE
+  output:
+    individual_shared_responsibility_payment: 695
+
+- name: Separate filer earning $50000 in 2017
+  # Zero without income or below 4050, else max(695, 0.025 * (wages - 4050)).
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 50000
+    lacks_required_health_coverage: true
+    filing_status: SEPARATE
+  output:
+    individual_shared_responsibility_payment: 1148.75
+
+- name: Separate filer earning $0 in 2018
+  # Zero without income or below 0, else max(695, 0.025 * (wages - 0)).
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 0
+    lacks_required_health_coverage: true
+    filing_status: SEPARATE
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: Separate filer earning $0.01 in 2018
+  # Zero without income or below 0, else max(695, 0.025 * (wages - 0)).
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 0.01
+    lacks_required_health_coverage: true
+    filing_status: SEPARATE
+  output:
+    individual_shared_responsibility_payment: 695
+
+- name: Separate filer earning $100 in 2018
+  # Zero without income or below 0, else max(695, 0.025 * (wages - 0)).
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 100
+    lacks_required_health_coverage: true
+    filing_status: SEPARATE
+  output:
+    individual_shared_responsibility_payment: 695
+
+- name: Separate filer earning $50000 in 2018
+  # Zero without income or below 0, else max(695, 0.025 * (wages - 0)).
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 50000
+    lacks_required_health_coverage: true
+    filing_status: SEPARATE
+  output:
+    individual_shared_responsibility_payment: 1250
+
+- name: Head claimed elsewhere
+  # No liable members.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 50000
+    lacks_required_health_coverage: true
+    head_is_dependent_elsewhere: true
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: Restored payment in 2026
+  # max(695, 0.025 * (50000 - 16100))
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 50000
+    lacks_required_health_coverage: true
+    gov.aca.individual_shared_responsibility.applicable_dollar_amount: 695
+    gov.aca.individual_shared_responsibility.income_rate: 0.025
+  output:
+    individual_shared_responsibility_payment: 847.5
+
+- name: Three households with different gaps
+  # min(3 * 695, 2 * 695 + 2 * 347.50) beats 1400. Singles owe 0 and 38000 * 0.025.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income_before_lsr: 80000
+        lacks_required_health_coverage: true
+      spouse:
+        age: 40
+        lacks_required_health_coverage: true
+      child:
+        age: 10
+        lacks_required_health_coverage: true
+      second:
+        age: 8
+        lacks_required_health_coverage: true
+      covered:
+        age: 40
+        employment_income_before_lsr: 50000
+      uncovered:
+        age: 40
+        employment_income_before_lsr: 50000
+        lacks_required_health_coverage: true
+    tax_units:
+      family:
+        members: [head, spouse, child, second]
+      covered_unit:
+        members: [covered]
+      uncovered_unit:
+        members: [uncovered]
+    households:
+      home:
+        members: [head, spouse, child, second]
+      covered_home:
+        members: [covered]
+      uncovered_home:
+        members: [uncovered]
+  output:
+    individual_shared_responsibility_payment: [2085, 0, 950]
+
+- name: Joint filers with two children
+  # 0.025 * (150000 - 24000) exceeds 2085.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income_before_lsr: 150000
+        lacks_required_health_coverage: true
+      spouse:
+        age: 40
+        lacks_required_health_coverage: true
+      child:
+        age: 10
+        lacks_required_health_coverage: true
+      second:
+        age: 8
+        lacks_required_health_coverage: true
+    tax_units:
+      family:
+        members: [head, spouse, child, second]
+    households:
+      home:
+        members: [head, spouse, child, second]
+  output:
+    individual_shared_responsibility_payment: 3150
+
+- name: Only June through December
+  # 2085 * 7 / 12
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income_before_lsr: 80000
+        lacks_required_health_coverage: {2018-06: true, 2018-07: true, 2018-08: true, 2018-09: true, 2018-10: true, 2018-11: true, 2018-12: true}
+      spouse:
+        age: 40
+        lacks_required_health_coverage: {2018-06: true, 2018-07: true, 2018-08: true, 2018-09: true, 2018-10: true, 2018-11: true, 2018-12: true}
+      child:
+        age: 10
+        lacks_required_health_coverage: {2018-06: true, 2018-07: true, 2018-08: true, 2018-09: true, 2018-10: true, 2018-11: true, 2018-12: true}
+      second:
+        age: 8
+        lacks_required_health_coverage: {2018-06: true, 2018-07: true, 2018-08: true, 2018-09: true, 2018-10: true, 2018-11: true, 2018-12: true}
+    tax_units:
+      family:
+        members: [head, spouse, child, second]
+    households:
+      home:
+        members: [head, spouse, child, second]
+  output:
+    individual_shared_responsibility_payment: 1216.25
+
+- name: Overlapping gaps
+  # (9 * 1000 + 3 * 1390) / 12
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income_before_lsr: 64000
+        lacks_required_health_coverage: {2018-01: true, 2018-02: true, 2018-03: true, 2018-04: true, 2018-05: true, 2018-06: true}
+      spouse:
+        age: 40
+        lacks_required_health_coverage: {2018-04: true, 2018-05: true, 2018-06: true, 2018-07: true, 2018-08: true, 2018-09: true, 2018-10: true, 2018-11: true, 2018-12: true}
+    tax_units:
+      family:
+        members: [head, spouse]
+    households:
+      home:
+        members: [head, spouse]
+  output:
+    individual_shared_responsibility_payment: 1097.5
+
+- name: Spouse claimed elsewhere
+  # Only the head owes 695.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income_before_lsr: 30000
+        lacks_required_health_coverage: true
+      spouse:
+        age: 40
+        lacks_required_health_coverage: true
+    tax_units:
+      family:
+        members: [head, spouse]
+        spouse_is_dependent_elsewhere: true
+    households:
+      home:
+        members: [head, spouse]
+  output:
+    individual_shared_responsibility_payment: 695
+
+- name: Age at the beginning of each month
+  # One month at half rate and eleven at full rate, plus two adults.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income_before_lsr: 30000
+        lacks_required_health_coverage: true
+      spouse:
+        age: 40
+        lacks_required_health_coverage: true
+      child:
+        age: 18
+        lacks_required_health_coverage: true
+        monthly_age: {2018-01: 17}
+    tax_units:
+      family:
+        members: [head, spouse, child]
+    households:
+      home:
+        members: [head, spouse, child]
+  output:
+    individual_shared_responsibility_payment: 2056.0416666666665
+
+- name: 4 members with high income
+  # min(4, 5) * 283 * 12
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income_before_lsr: 800000
+        lacks_required_health_coverage: true
+      spouse:
+        age: 40
+        lacks_required_health_coverage: true
+      child:
+        age: 10
+        lacks_required_health_coverage: true
+      second:
+        age: 8
+        lacks_required_health_coverage: true
+    tax_units:
+      family:
+        members: [head, spouse, child, second]
+    households:
+      home:
+        members: [head, spouse, child, second]
+  output:
+    individual_shared_responsibility_payment: 13584
+
+- name: 5 members with high income
+  # min(5, 5) * 283 * 12
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income_before_lsr: 800000
+        lacks_required_health_coverage: true
+      spouse:
+        age: 40
+        lacks_required_health_coverage: true
+      child:
+        age: 10
+        lacks_required_health_coverage: true
+      second:
+        age: 8
+        lacks_required_health_coverage: true
+      third:
+        age: 6
+        lacks_required_health_coverage: true
+    tax_units:
+      family:
+        members: [head, spouse, child, second, third]
+    households:
+      home:
+        members: [head, spouse, child, second, third]
+  output:
+    individual_shared_responsibility_payment: 16980
+
+- name: 6 members with high income
+  # min(6, 5) * 283 * 12
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income_before_lsr: 800000
+        lacks_required_health_coverage: true
+      spouse:
+        age: 40
+        lacks_required_health_coverage: true
+      child:
+        age: 10
+        lacks_required_health_coverage: true
+      second:
+        age: 8
+        lacks_required_health_coverage: true
+      third:
+        age: 6
+        lacks_required_health_coverage: true
+      fourth:
+        age: 4
+        lacks_required_health_coverage: true
+    tax_units:
+      family:
+        members: [head, spouse, child, second, third, fourth]
+    households:
+      home:
+        members: [head, spouse, child, second, third, fourth]
+  output:
+    individual_shared_responsibility_payment: 16980
+
+- name: 7 members with high income
+  # min(7, 5) * 283 * 12
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income_before_lsr: 800000
+        lacks_required_health_coverage: true
+      spouse:
+        age: 40
+        lacks_required_health_coverage: true
+      child:
+        age: 10
+        lacks_required_health_coverage: true
+      second:
+        age: 8
+        lacks_required_health_coverage: true
+      third:
+        age: 6
+        lacks_required_health_coverage: true
+      fourth:
+        age: 4
+        lacks_required_health_coverage: true
+      fifth:
+        age: 2
+        lacks_required_health_coverage: true
+    tax_units:
+      family:
+        members: [head, spouse, child, second, third, fourth, fifth]
+    households:
+      home:
+        members: [head, spouse, child, second, third, fourth, fifth]
+  output:
+    individual_shared_responsibility_payment: 16980
+
+- name: Family flat amount capped
+  # 2 adults and 3 children exceed 3 * 695.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income_before_lsr: 30000
+        lacks_required_health_coverage: true
+      spouse:
+        age: 40
+        lacks_required_health_coverage: true
+      child:
+        age: 10
+        lacks_required_health_coverage: true
+      second:
+        age: 8
+        lacks_required_health_coverage: true
+      third:
+        age: 6
+        lacks_required_health_coverage: true
+    tax_units:
+      family:
+        members: [head, spouse, child, second, third]
+    households:
+      home:
+        members: [head, spouse, child, second, third]
+  output:
+    individual_shared_responsibility_payment: 2085
+
+- name: Annual bronze cap spans unequal monthly counts
+  # Percentage 4800 beats flat. Annual cap 18 * 283 = 5094 allows all 4800.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income_before_lsr: 216000
+        lacks_required_health_coverage: {2018-01: true, 2018-02: true, 2018-03: true, 2018-04: true, 2018-05: true, 2018-06: true, 2018-07: true, 2018-08: true, 2018-09: true, 2018-10: true, 2018-11: true, 2018-12: true}
+      spouse:
+        age: 40
+        lacks_required_health_coverage: {2018-01: true, 2018-02: true, 2018-03: true, 2018-04: true, 2018-05: true, 2018-06: true}
+    tax_units:
+      family:
+        members: [head, spouse]
+    households:
+      home:
+        members: [head, spouse]
+  output:
+    individual_shared_responsibility_payment: 4800
+
+- name: Before the first modeled year
+  # Historical parameters start in 2014, but US calculations start in 2015.
+  period: 2014
+  input:
+    age: 40
+    employment_income_before_lsr: 50000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: The payment reduces household net income dollar for dollar
+  # With no other household flows, 80000 - 3 * 695 = 77915.
+  period: 2018
+  input:
+    people:
+      head:
+        age: 40
+        employment_income_before_lsr: 80000
+        lacks_required_health_coverage: true
+      spouse:
+        age: 40
+        lacks_required_health_coverage: true
+      child:
+        age: 10
+        lacks_required_health_coverage: true
+      second:
+        age: 8
+        lacks_required_health_coverage: true
+    tax_units:
+      family:
+        members: [head, spouse, child, second]
+        income_tax_before_refundable_credits: 0
+        employee_payroll_tax: 0
+        local_occupational_tax: 0
+        local_income_tax_before_refundable_credits: 0
+        flat_tax: 0
+    households:
+      home:
+        members: [head, spouse, child, second]
+        household_market_income: 80000
+        household_benefits: 0
+        household_refundable_tax_credits: 0
+        household_health_costs: 0
+        household_state_tax_before_refundable_credits: 0
+  output:
+    individual_shared_responsibility_payment: 2085
+    household_net_income: 77915

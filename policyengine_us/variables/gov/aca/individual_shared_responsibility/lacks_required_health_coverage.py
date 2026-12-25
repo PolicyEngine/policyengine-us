@@ -1,0 +1,20 @@
+from policyengine_us.model_api import *
+
+
+class lacks_required_health_coverage(Variable):
+    value_type = bool
+    default_value = False
+    entity = Person
+    definition_period = MONTH
+    label = "Lacks minimum essential coverage and an exemption"
+    reference = "https://www.govinfo.gov/content/pkg/USCODE-2016-title26/html/USCODE-2016-title26-subtitleD-chap48-sec5000A.htm"
+    documentation = (
+        "The person had neither minimum essential coverage nor an exemption "
+        "from the coverage requirement in the month. Without an entry, the "
+        "model assumes coverage or an exemption; it does not infer a gap from "
+        "other coverage inputs. Leave out months covered by an exemption: "
+        "affordability, a gap under three months, hardship, religious conscience, "
+        "a health care sharing ministry, an Indian tribe, incarceration, or not "
+        "being lawfully present. The model applies the exemption for income "
+        "below the filing threshold itself."
+    )

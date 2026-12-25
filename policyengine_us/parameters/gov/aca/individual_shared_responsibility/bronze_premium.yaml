@@ -1,0 +1,24 @@
+description: >-
+  The IRS uses this monthly national average bronze plan premium per liable
+  person to cap the payment. No later amount was published after 2018.
+values:
+  2014-01-01: 204
+  2015-01-01: 207
+  2016-01-01: 223
+  2017-01-01: 272
+  2018-01-01: 283
+metadata:
+  unit: currency-USD
+  period: month
+  label: National average monthly bronze premium per person
+  reference:
+    - title: Rev. Proc. 2014-46, national average bronze plan premium
+      href: https://www.irs.gov/pub/irs-drop/rp-14-46.pdf
+    - title: Rev. Proc. 2015-15, national average bronze plan premium
+      href: https://www.irs.gov/pub/irs-drop/rp-15-15.pdf
+    - title: Rev. Proc. 2016-43, national average bronze plan premium
+      href: https://www.irs.gov/pub/irs-drop/rp-16-43.pdf
+    - title: Rev. Proc. 2017-48, national average bronze plan premium
+      href: https://www.irs.gov/pub/irs-drop/rp-17-48.pdf
+    - title: Rev. Proc. 2018-43, national average bronze plan premium
+      href: https://www.irs.gov/pub/irs-drop/rp-18-43.pdf

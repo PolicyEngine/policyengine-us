@@ -38302,3 +38302,53 @@ candidates:
     prs: []
   state: unreviewed
   note: No statute is supplied. The federal words describe what the allowance covers and don't say how many bills a household must have. PolicyEngine follows the five states' texts, each from the date of an older text that has the rule, so the rule can be older still. Iowa dropped its text from the administrative code on August 1, 2025 and keeps the rule in its manual. Everywhere else it still asks for two bills. Louisiana's manual gives its basic allowance to "households that incur utility expenses which do not include heating or cooling costs" and its chart gives the telephone standard only to a household without another bill. That may mean that one other bill is enough, but the manual gives no number, so Louisiana keeps the two-bill rule.
+
+- id: us:individual-shared-responsibility-threshold-equality
+  program: aca
+  years:
+    from: 2014
+    to: 2018
+    type: tax
+  question: Does income equal to the filing threshold exempt the household from the payment?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 5000A(e)(2) (2016)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2016-title26/html/USCODE-2016-title26-subtitleD-chap48-sec5000A.htm
+  - kind: instructions
+    citation: 2018 Instructions for Form 8965, Step 4, line 6
+    url: https://www.irs.gov/pub/irs-prior/i8965--2018.pdf#page=16
+  readings:
+    statute: The exemption applies when household income is less than the threshold.
+    other: The worksheet also exempts income equal to the threshold.
+  example: A single 40-year-old with $12,000 of wages and no coverage or other exemption in 2018 owes $695 at equality.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/aca/individual_shared_responsibility/individual_shared_responsibility_payment.py
+    prs: []
+  state: unreviewed
+
+- id: us:individual-shared-responsibility-separate-minimum
+  program: aca
+  years:
+    from: 2018
+    to: 2018
+    type: tax
+  question: Is a separate filer with positive income below $5 exempt from the payment?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 6012(f) (2018)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2018-title26/html/USCODE-2018-title26-subtitleF-chap61-subchapA-partII-subpartB-sec6012.htm
+  - kind: instructions
+    citation: 2018 Form 1040 instructions, filing requirements chart for separate filers
+    url: https://www.irs.gov/pub/irs-prior/i1040gi--2018.pdf
+  readings:
+    statute: A separate filer with gross income must file even when income is below $5.
+    other: The chart starts the filing requirement at $5.
+  example: A separate filer with one cent of wages and no coverage or other exemption owes the flat payment.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/aca/individual_shared_responsibility/individual_shared_responsibility_payment.py
+    prs: []
+  state: unreviewed
