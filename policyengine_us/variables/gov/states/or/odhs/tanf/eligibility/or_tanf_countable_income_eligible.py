@@ -28,8 +28,8 @@ class or_tanf_countable_income_eligible(Variable):
             spm_unit("spm_unit_size", period.this_year),
         )
         max_size = p.maximum_need_group_size
-        # The group size is 0 when nobody is left in the group, and for units
-        # in other states. The table starts at one person.
+        # The group size is 0 for units in other states in the same run. The
+        # table starts at one person.
         size_capped = np.clip(size, 1, max_size)
         additional_people = max_(size - max_size, 0)
 
