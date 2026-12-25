@@ -13469,14 +13469,26 @@ candidates:
   - kind: manual
     citation: Missouri LIHEAP Policy and Procedure Manual (October 2025), Renter Household Payment
     url: https://dss.mo.gov/sites/mydss/files/media/pdf/2025/10/liheap-policy-procedure-manual.pdf#page=63
+  - kind: manual
+    citation: Missouri LIHEAP Policy and Procedure Manual (September 2026), Renter Household Payment
+    url: https://dss.mo.gov/sites/mydss/files/media/pdf/2026/09/liheap-policy-procedure-manual.pdf#page=87
+  - kind: plan
+    citation: Missouri FFY2022 LIHEAP State Plan, section 2.3 (8%)
+    url: https://liheapch.acf.gov/sites/default/files/webfiles/docs/MO_Plan_2022.pdf#page=8
+  - kind: plan
+    citation: Missouri FFY2023 LIHEAP State Plan, section 2.3 (16%)
+    url: https://liheapch.acf.gov/docs/2023/state-plans/MO_Plan_2023.pdf#page=8
   - kind: plan
     citation: Missouri FFY2026 LIHEAP State Plan, section 2.3
     url: https://liheapch.acf.gov/docs/2026/state-plans/MO_Plan_2026.pdf#page=8
+  - kind: plan
+    citation: Missouri FFY2027 LIHEAP State Plan (accepted), section 2.3
+    url: https://liheapch.acf.gov/docs/2027/state-plans/MO_Plan_2027.pdf#page=8
   readings:
     statute: The rule pays no more than 8% of annual rent, not to exceed the maximum Energy Assistance payment;
       RSMo 660.115.2 limits Utilicare renter payments to the lesser of 8% of annual rent or $100.
-    other: The manual and the FFY2024-FFY2027 plans pay 16% of annual rent, up to the Energy Assistance amount for
-      the household's size, income and energy source.
+    other: The manual and the FFY2023-FFY2027 plans pay 16% of annual rent, up to the Energy Assistance amount for
+      the household's size, income and energy source. The FFY2017-FFY2022 plans pay 8%.
   example: In FFY2026, a renter household paying $500 a month ($6,000 a year) with propane heat in the rent
     receives $480 (8%) under the rule, $495 (16% is $960, capped at propane) under the manual and $100 under the
     Utilicare limit.
@@ -13489,8 +13501,11 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10438
   state: ruled
   note: 'Ruled 2026-10-21: apply the rule''s 8% of annual rent, capped at the amount for the household''s fuel (the
-    manual''s reading of the maximum Energy Assistance payment). RSMo 660.115.2 is read as limited to payments
-    from the Utilicare stabilization fund (660.115.1); Energy Assistance is paid from federal LIHEAP funds.'
+    manual''s reading of the maximum Energy Assistance payment). Reviewed 2026-12-25 with the
+    FFY2023-FFY2027 plans and the September 2026 manual, and kept: section (13) sets the ceiling itself and has not
+    been amended, while section (14) leaves the income ranges and amounts to the division. RSMo 660.115.2 is read
+    as limited to payments from the Utilicare stabilization fund (660.115.1); Energy Assistance is paid from federal
+    LIHEAP funds.'
 - id: us-mo:liheap-rule-income-ranges-and-payments
   program: liheap
   years:
