@@ -18,7 +18,7 @@ class ga_tanf_resources_eligible(Variable):
         cash_assets = spm_unit("spm_unit_cash_assets", period.this_year).astype(
             np.float64
         )
-        vehicle_equity = spm_unit("ga_tanf_vehicle_equity", period).astype(np.float64)
+        vehicle_equity = spm_unit("ga_tanf_vehicle_equity", period)
         exempt_equity = max_(spm_unit("ga_tanf_exempt_vehicle_equity", period), 0)
         ordinary_equity = max_(
             spm_unit("ga_tanf_largest_ordinary_vehicle_equity", period), 0

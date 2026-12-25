@@ -18,3 +18,8 @@ class ga_tanf_largest_ordinary_vehicle_equity(Variable):
         "https://pamms.dhs.ga.gov/dfcs/tanf/1515/#chart-1515-1-treatment-of-vehicles"
     )
     defined_for = StateCode.GA
+
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Preserve cents before subtracting large exempt balances.
+        self.dtype = np.float64

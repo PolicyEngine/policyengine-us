@@ -16,3 +16,8 @@ class ga_tanf_largest_work_vehicle_equity(Variable):
     definition_period = MONTH
     reference = "https://pamms.dhs.ga.gov/dfcs/tanf/1515/#exclusions"
     defined_for = StateCode.GA
+
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Preserve cents before subtracting large exempt balances.
+        self.dtype = np.float64
