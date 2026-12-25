@@ -24208,17 +24208,16 @@ candidates:
   example: In January 2026, a parent in Arlington whose 18-year-old attends secondary school full-time and earns
     $1,000 a month gets $489 under the manual and $0 under the regulation.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/parameters/gov/states/va/dss/tanf/income/student_earnings_age_limit.yaml
     - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_earned_income_before_deductions.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11493
   state: open
-  note: Before July 2019, the statute covered an 18-year-old student who was expected to finish school before 19.
-    The 2019 act replaced that test with full-time attendance. The regulation predates that act and
-    hasn't been updated for it, so PolicyEngine follows the manual, the agency's reading, from July 2019. It has
-    recorded no ruling.
+  note: The US + core session decided on December 25, 2026 to count wages at 18 under 22VAC40-295-50(D).
+    Chapter 376 changed child eligibility only. The regulation already recognized some 18-year-olds as
+    children in 22VAC40-295-10 and expressly limited the earnings disregard to students under 18.
 - id: us-va:tanf-student-earnings-without-relative
   program: tanf
   years:

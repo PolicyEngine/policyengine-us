@@ -961,6 +961,7 @@
         state_code: {2026: VA}
         county_str: {2026: ARLINGTON_COUNTY_VA}
   output:
+    va_tanf_is_qualifying_student: [false, true]
     # $12,000 / 12 = $1,000 gross. ($1,000 - $209) * 0.8 = $632.80
     # countable, above the $489 grant standard.
     va_tanf_gross_income: 1_000
@@ -990,7 +991,7 @@
     va_tanf_countable_earned_income: 0
     va_tanf: 489
 
-- name: Arlington counts an 18-year-old student's wages without a co-resident parent or relative
+- name: Arlington counts an 18-year-old student's wages despite full-time secondary attendance
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -1001,30 +1002,16 @@
         age: 18
         is_in_secondary_school: true
         is_full_time_student: true
-        va_tanf_lives_with_parent_or_relative: false
         employment_income_before_lsr: 12_000
   output:
-    # At 18 the student must be an eligible child, who lives with a relative.
+    # 22VAC40-295-50(D) ends the disregard at 18.
     # Gross is $12,000 / 12 = $1,000.
     # Countable earnings are ($1,000 - $209) * 0.8 = $632.80.
     va_tanf_gross_income: 1_000
     va_tanf_countable_earned_income: 632.80
-
-- name: Arlington disregards a 16-year-old student's wages when the adult is not a relative
-  period: 2026-01
-  input:
-    <<: *student_family
-    people:
-      parent: {age: 39, is_household_head: true}
-      student:
-        age: 16
-        is_in_secondary_school: true
-        va_tanf_lives_with_parent_or_relative: false
-        employment_income_before_lsr: 12_000
-  output:
-    # 22VAC40-295-50(D) leaves out only a student who is the head of household.
-    va_tanf_gross_income: 0
-    va_tanf_countable_earned_income: 0
+    # Gross exceeds $974 and net exceeds $489, so no grant is due.
+    va_tanf_income_eligibility: false
+    va_tanf: 0
 
 - name: Arlington counts support paid directly in addition to DCSE collections
   period: 2026-01
