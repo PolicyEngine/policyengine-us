@@ -372,18 +372,20 @@
   input:
     people:
       parent:
-        age: 35
-        person_id: 1
+        age: {"2026": 35}
+        person_id: {"2026": 1}
         tanf_gross_earned_income: {"2026-07": 700, "2026-08": 700}
       student:
-        age: 17
-        parent_1_id: 1
-        is_in_secondary_school: true
-        is_full_time_college_student: true
+        age: {"2026": 17}
+        parent_1_id: {"2026": 1}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_college_student: {"2026": true}
         tanf_gross_earned_income: {"2026-07": 600, "2026-08": 600}
         wy_power_full_time_high_school: {"2026-08": true}
+    spm_units:
+      unit: {members: [parent, student]}
     households:
-      home: {members: [parent, student], state_code: WY}
+      home: {members: [parent, student], state_code: {"2026": WY}}
   output:
     # §9(a)(vii)(B)(I): July $700 + $600 - $600 = $700.
     # In August full-time high school is confirmed, leaving $700 - $600 = $100.
@@ -393,16 +395,18 @@
   period: 2026-07
   input:
     people:
-      parent: {age: 35, person_id: 1, tanf_gross_earned_income: 700}
+      parent: {age: {"2026": 35}, person_id: {"2026": 1}, tanf_gross_earned_income: 700}
       student:
-        age: 17
-        parent_1_id: 1
-        is_in_secondary_school: true
-        is_full_time_student: true
+        age: {"2026": 17}
+        parent_1_id: {"2026": 1}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_student: {"2026": true}
         wy_power_student_earnings_exempt: false
         tanf_gross_earned_income: 600
+    spm_units:
+      unit: {members: [parent, student]}
     households:
-      home: {members: [parent, student], state_code: WY}
+      home: {members: [parent, student], state_code: {"2026": WY}}
   output:
     # No caretaker under §42-2-104(b). $700 + $600 - $600 = $700.
     wy_power_countable_earned_income: 700

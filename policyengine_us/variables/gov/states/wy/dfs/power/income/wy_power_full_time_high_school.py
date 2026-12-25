@@ -11,8 +11,7 @@ class wy_power_full_time_high_school(Variable):
         "Under Ch. 1 §§6 and 9, attendance must be full time at high "
         "school. Infer this from secondary enrollment and full-time status "
         "only when college is not the source of that status. Supply actual "
-        "attendance for dual "
-        "enrollment."
+        "attendance for dual enrollment."
     )
     defined_for = StateCode.WY
 

@@ -184,3 +184,49 @@
     wy_power_earned_income_disregard: 1200
     wy_power_countable_earned_income: 400
     wy_power_income_eligible: true
+
+- name: Separately filing spouses share the limit and fail the income test at equality.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: &filers
+      a:
+        age: 40
+        person_id: 1
+        tanf_gross_earned_income: {"2026-01": 2101.99, "2026-02": 2102, "2026-03": 2102.01}
+      b: {age: 39, person_id: 2}
+      child:
+        age: 10
+        parent_1_id: 1
+        parent_2_id: 2
+        wy_power_both_parents_natural_or_adoptive: {"2026-01": true, "2026-02": true, "2026-03": true}
+    marital_units: &marriage
+      spouses: {members: [a, b]}
+      child: {members: [child]}
+    tax_units: &returns
+      first: {members: [a, child], filing_status: SEPARATE}
+      second: {members: [b], filing_status: SEPARATE}
+    spm_units:
+      unit: {members: [a, b, child], wy_power_shelter_qualified: true}
+    households: &home
+      home: {members: [a, b, child], state_code: {"2026": WY}}
+  output:
+    # §906.B.2 and §1101: $2,102 - $1,200 = $902. Only income below $902 passes.
+    wy_power_countable_income: {"2026-01": 901.99, "2026-02": 902, "2026-03": 902.01}
+    wy_power_income_eligible: {"2026-01": true, "2026-02": false, "2026-03": false}
+
+- name: Spouses in different assistance units cannot share the disregard.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: *filers
+    marital_units: *marriage
+    tax_units: *returns
+    spm_units:
+      first: {members: [a, child]}
+      second: {members: [b]}
+    households: *home
+  output:
+    # §906.B.1: $2,101.99 - $600 = $1,501.99. The second unit has no wages.
+    wy_power_has_qualifying_married_couple: [false, false]
+    wy_power_countable_earned_income: [1501.99, 0]

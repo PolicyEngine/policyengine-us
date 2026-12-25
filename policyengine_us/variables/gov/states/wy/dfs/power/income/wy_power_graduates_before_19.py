@@ -10,7 +10,6 @@ class wy_power_graduates_before_19(Variable):
     documentation = (
         "Supply the expected graduation determination for an 18-year-old "
         "under POWER Ch. 1 §6(a). Attendance alone does not establish "
-        "timely "
-        "graduation."
+        "timely graduation."
     )
     defined_for = StateCode.WY
