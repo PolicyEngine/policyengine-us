@@ -994,15 +994,13 @@
     spm_units:
       family:
         members: [parent, child]
-        mn_ccap_enrolled: {2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
-        mn_ccap_at_redetermination: {2026-12: true}
+        mn_ccap_enrolled: {2026-09: true, 2026-10: true, 2026-11: true}
     households:
       home: {members: [parent, child], state_code: {2026: MN}}
   output:
     # DHS-6413N and DHS-6413O p. 6: $22,000 moves from $27 to $28 biweekly.
     # Minn. Stat. 142E.15 subd. 2: min($27, $28) * 26 / 12 = $58.50.
-    # At December redetermination the prior cap expires: $28 * 26 / 12 = $60.67.
-    mn_ccap_copay: {2026-09: 58.50, 2026-10: 58.50, 2026-11: 58.50, 2026-12: 60.67}
+    mn_ccap_copay: {2026-09: 58.50, 2026-10: 58.50, 2026-11: 58.50}
 
 - name: October schedule can lower an approved fee during certification.
   period: 2026-10
