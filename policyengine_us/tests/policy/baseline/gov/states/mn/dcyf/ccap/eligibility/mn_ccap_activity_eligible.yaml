@@ -418,3 +418,40 @@
   output:
     # Rule 3400.0175: June 1 + three months = September 1, exclusive.
     mn_ccap_activity_eligible: {2026-08: true, 2026-09: false}
+
+- name: Job search outside an employment plan ends without an extension.
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 30}, weekly_hours_worked_before_lsr: {2026: 0}}
+      child: {age: {2026: 1}}
+    spm_units:
+      family: {members: [parent, child], mn_ccap_enrolled: true, mn_ccap_job_search_ended: true, mn_ccap_activity_end_date: "2026-06-01"}
+    households:
+      home: {members: [parent, child], state_code: {2026: MN}}
+  output:
+    # Rule 3400.0040 subp. 8(E): no three months after search, 0 < 20.
+    mn_ccap_activity_eligible: false
+
+- name: At completion of job search outside a plan the work minimum applies again.
+  period: 2026-07
+  input:
+    people:
+      a: {age: {2026: 30}, weekly_hours_worked_before_lsr: {2026: 19.99}}
+      b: {age: {2026: 30}, weekly_hours_worked_before_lsr: {2026: 20}}
+      c: {age: {2026: 30}, weekly_hours_worked_before_lsr: {2026: 20.01}}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [c]}
+    spm_units:
+      below: {members: [a], mn_ccap_enrolled: true, mn_ccap_job_search_ended: true}
+      exact: {members: [b], mn_ccap_enrolled: true, mn_ccap_job_search_ended: true}
+      above: {members: [c], mn_ccap_enrolled: true, mn_ccap_job_search_ended: true}
+    households:
+      one: {members: [a], state_code: {2026: MN}}
+      two: {members: [b], state_code: {2026: MN}}
+      three: {members: [c], state_code: {2026: MN}}
+  output:
+    # Rule 3400.0040 subp. 8(E): 19.99 < 20 <= 20.01 hours.
+    mn_ccap_activity_eligible: [false, true, true]

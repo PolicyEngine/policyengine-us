@@ -67,7 +67,13 @@ class mn_ccap_activity_eligible(Variable):
         )
         month = np.datetime64(period.start.date, "M")
         ended = activity_end.astype("datetime64[M]") <= month
-        continuing = enrolled & ~at_redetermination & (month < first_uncovered_month)
+        search_ended = spm_unit("mn_ccap_job_search_ended", period)
+        continuing = (
+            enrolled
+            & ~search_ended
+            & ~at_redetermination
+            & (month < first_uncovered_month)
+        )
         # A reported end of ALL activity supersedes annual work and study
         # information and the presumption of participation in an MFIP plan.
         active = (

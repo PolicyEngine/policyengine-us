@@ -9,6 +9,8 @@ class mn_ccap_activity_end_date(Variable):
     label = "Date a Minnesota CCAP caretaker permanently ended all authorized activity"
     documentation = (
         "Supply the date in each month the permanent end remains in effect. "
+        "For completed job search outside an employment plan, also set "
+        "mn_ccap_job_search_ended to exclude the extension. "
         "Leave unset once the caretaker resumes authorized activity."
     )
     defined_for = StateCode.MN
