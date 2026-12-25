@@ -114,9 +114,26 @@
     dc_power_eligible: true
     dc_power: 629
 
-- name: An SSI-receiving child cannot be the only qualifying child for POWER.
-  # Excluding the child leaves 2 - 1 = 1 parent and no qualifying child.
-  # The parent receives $0 regardless of the one-person standard.
+- name: An unrelated SSI child cannot establish TANF family eligibility for POWER
+  # GAC excludes the unrelated child once. No qualifying relative means $0.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      child: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}, receives_ssi: true, ssi: 0}
+    spm_units:
+      unit: {members: [parent, child], dc_tanf: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      unit: {members: [parent, child], state_code: {2026: DC}}
+  output:
+    dc_tanf_assistance_unit_size: 1
+    dc_power_eligible: false
+    dc_power: 0
+
+- name: A related only child on SSI establishes POWER eligibility
+  # The child establishes the family. One paid parent gets $504 - $0 = $504.
   period: 2026-04
   input:
     people:
@@ -130,8 +147,9 @@
       unit: {members: [parent, child], state_code: {2026: DC}}
   output:
     dc_tanf_assistance_unit_size: 1
-    dc_power_eligible: false
-    dc_power: 0
+    dc_power_head_or_spouse_eligible: [true, false]
+    dc_power_eligible: true
+    dc_power: 504
 
 - name: A sole SSI recipient leaves an empty assistance unit.
   # Exclusion leaves 1 - 1 = 0 members, with a $0 standard and $0 POWER.
@@ -141,6 +159,7 @@
     age: {2026: 65}
     ssi: 100
   output:
+    dc_power_head_or_spouse_eligible: false
     dc_tanf_assistance_unit_size: 0
     dc_tanf_standard_payment: 0
     dc_power_has_disqualifying_benefits: true

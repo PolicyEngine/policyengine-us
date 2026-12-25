@@ -23,10 +23,7 @@ class dc_power_head_or_spouse_eligible(Variable):
         has_incapable_of_self_care = spm_unit.any(
             person("is_incapable_of_self_care", period)
         )
-        has_minor_child = spm_unit.any(
-            person("dc_pap_eligible_child", period)
-            & ~person("dc_tanf_receives_ssi", period)
-        )
+        has_minor_child = spm_unit.any(person("dc_pap_eligible_child", period))
         parent_with_incapacitated = (
             is_parent & has_minor_child & has_incapable_of_self_care
         )
@@ -44,4 +41,6 @@ class dc_power_head_or_spouse_eligible(Variable):
         # The other modeled routes use the tax-unit head or spouse.
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         other_route = parent_with_incapacitated | (age >= p.older)
-        return teen_parent | (head_or_spouse & other_route)
+        return (teen_parent | (head_or_spouse & other_route)) & ~person(
+            "dc_tanf_receives_ssi", period
+        )
