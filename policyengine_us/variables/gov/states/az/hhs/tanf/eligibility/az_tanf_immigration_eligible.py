@@ -15,6 +15,19 @@ class az_tanf_qualified_entry_date(Variable):
     default_value = date.max
 
 
+class az_tanf_continuous_residence_start(Variable):
+    value_type = date
+    entity = Person
+    label = "Start of continuous physical presence for Arizona TANF"
+    documentation = (
+        "Supply the date of physical entry with continuous presence through "
+        "qualification. This can precede the date qualified status began."
+    )
+    definition_period = YEAR
+    default_value = date.max
+    reference = "https://www.govinfo.gov/content/pkg/FR-1997-11-17/html/97-29851.htm"
+
+
 class az_tanf_immigration_bar_exception(Variable):
     value_type = bool
     entity = Person
@@ -71,6 +84,14 @@ class az_tanf_immigration_eligible(Variable):
         past_bar = where(
             entry == np.datetime64(date.max), past_bar_from_years, past_bar_from_date
         )
+        # DOJ interim guidance, Part IV.B. Physical entry governs the
+        # cutoff, while qualified entry starts the five-year wait.
+        residence = person("az_tanf_continuous_residence_start", year)
+        grandfathered = (residence < cutoff) & (
+            (entry == np.datetime64(date.max))
+            | (entry.astype("datetime64[M]") <= month)
+        )
+        past_bar |= grandfathered
         qualified = person("is_citizen_or_legal_immigrant", year)
         return (status == statuses.CITIZEN) | (qualified & (exempt | past_bar))
 
