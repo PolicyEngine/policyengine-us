@@ -1,0 +1,33 @@
+- name: An older sibling leaves the payment group on turning 19
+  period: 2024
+  input:
+    people:
+      parent: {age: 40, monthly_age: {2024-07: 40}}
+      younger: {age: 5, monthly_age: {2024-07: 5}}
+      older: {age: 18, is_in_secondary_school: true, monthly_age: {2024-07: 19}}
+    spm_units: {family: {members: [parent, younger, older]}}
+    households: {home: {members: [parent, younger, older], state_code: KY}}
+  # Zero income pays the maximum for 3 in June ($524), then 2 in July ($450).
+  output:
+    ky_ktap_benefit_group_size: {2024-06: 3, 2024-07: 2}
+    ky_ktap_eligible: {2024-06: true, 2024-07: true}
+    ky_ktap: {2024-06: 524, 2024-07: 450}
+
+- name: Payment exclusions and attributed gross income are separate
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 36}
+      child: {age: 7}
+      step: {age: 35, ky_ktap_stepparent_without_common_child: true}
+      relative: {age: 70, ky_ktap_receives_state_supplementation: true}
+    spm_units:
+      family:
+        members: [parent, child, step, relative]
+        ky_ktap_attributed_income: 1022
+    households:
+      home: {members: [parent, child, step, relative], state_code: KY}
+  output:
+    # Two payment members. Attributed income of $1,022 exceeds $1,021 by $1.
+    ky_ktap_benefit_group_member: [true, true, false, false]
+    ky_ktap_income_eligible: false

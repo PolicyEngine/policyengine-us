@@ -7,13 +7,26 @@ class ky_ktap_benefit_group_member(Variable):
     label = "Included in the Kentucky K-TAP benefit group"
     definition_period = MONTH
     reference = (
+        "https://apps.legislature.ky.gov/law/kar/downloads/docs/13744/document.engrossed.pdf#page=3",
+        "https://apps.legislature.ky.gov/law/kar/downloads/docs/10142/document.engrossed.pdf#page=3",
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/13743/document.engrossed.pdf#page=5",
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/10140/document.engrossed.pdf#page=11",
     )
     defined_for = StateCode.KY
 
     def formula(person, period, parameters):
-        # The SPM unit supplies the prospective group. An SSI recipient
-        # is excluded from payment but may still meet the child requirement.
-        receives_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
-        return ~receives_ssi
+        # Parent links take precedence. In their absence, use adult SPM
+        # members as prospective caregivers, keeping school children in
+        # their child role when their monthly age changes.
+        year = period.this_year
+        adult = person("is_adult", year)
+        secondary = person("is_in_secondary_school", year)
+        caregiver = person("is_parent", year) | (adult & ~secondary)
+        child = person("ky_ktap_is_child", period)
+        excluded = (
+            person("receives_ssi", period)
+            | (person("ssi", period) > 0)
+            | person("ky_ktap_receives_state_supplementation", period)
+            | person("ky_ktap_stepparent_without_common_child", period)
+        )
+        return (child | caregiver) & ~excluded
