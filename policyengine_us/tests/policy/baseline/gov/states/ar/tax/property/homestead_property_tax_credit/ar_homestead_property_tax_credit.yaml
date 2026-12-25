@@ -159,3 +159,21 @@
     ar_homestead_property_tax_credit: 450
     ar_homestead_property_tax_credit_qualified_tax_after_credit: 0
     ar_homestead_property_tax_credit_bill_after_credit: 80
+
+# Act 174 of 2026, sections 1-2. Each household has a distinct parcel.
+# Each credit = min($675, $675) = $675, leaving $675 - $675 = $0.
+- name: The Arkansas parcel credit is independent of federal filing status
+  period: 2026
+  input:
+    state_code: [AR, AR, AR, AR, AR]
+    filing_status: [SINGLE, SEPARATE, SURVIVING_SPOUSE, HEAD_OF_HOUSEHOLD, JOINT]
+    ar_homestead_property_tax_credit_facts_available: [true, true, true, true, true]
+    ar_homestead_property_tax_credit_property_in_arkansas: [true, true, true, true, true]
+    ar_homestead_property_tax_credit_homestead_qualified: [true, true, true, true, true]
+    ar_homestead_property_tax_credit_registered: [true, true, true, true, true]
+    ar_homestead_property_tax_credit_claimant: [true, true, true, true, true]
+    ar_homestead_property_tax_credit_claims_disabled_veteran_exemption: [false, false, false, false, false]
+    ar_homestead_property_tax_credit_qualified_property_taxes: [675, 675, 675, 675, 675]
+  output:
+    ar_homestead_property_tax_credit: [675, 675, 675, 675, 675]
+    ar_homestead_property_tax_credit_qualified_tax_after_credit: [0, 0, 0, 0, 0]

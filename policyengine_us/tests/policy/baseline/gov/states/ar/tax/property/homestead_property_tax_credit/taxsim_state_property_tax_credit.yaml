@@ -129,3 +129,34 @@
     taxsim_state_property_tax_credit: [600, 0]
     state_property_tax_refunds: [0, 0]
     household_refundable_state_tax_credits: 0
+
+# Acts 1268 of 2005, p. 2, and 330 of 2025, sections 1-2.
+# One parcel gives min($1,200, $600) = $600, leaving $1,280 - $600 = $680.
+- name: Three people in a joint tax unit receive one Arkansas parcel credit
+  period: 2025
+  input:
+    people:
+      owner: {is_tax_unit_head: true}
+      spouse: {is_tax_unit_spouse: true}
+      child: {age: 10}
+    tax_units:
+      joint:
+        members: [owner, spouse, child]
+        filing_status: JOINT
+        ar_homestead_property_tax_credit_facts_available: true
+        ar_homestead_property_tax_credit_property_in_arkansas: true
+        ar_homestead_property_tax_credit_homestead_qualified: true
+        ar_homestead_property_tax_credit_registered: true
+        ar_homestead_property_tax_credit_claimant: true
+        ar_homestead_property_tax_credit_claims_disabled_veteran_exemption: false
+        ar_homestead_property_tax_credit_qualified_property_taxes: 1200
+        ar_homestead_property_tax_credit_bill_before_credit: 1280
+    households:
+      home:
+        members: [owner, spouse, child]
+        state_code: AR
+  output:
+    ar_homestead_property_tax_credit: 600
+    taxsim_state_property_tax_credit: 600
+    state_property_tax_credit: 600
+    ar_homestead_property_tax_credit_bill_after_credit: 680
