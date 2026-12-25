@@ -152,8 +152,7 @@
     snap_utility_region_str: [NC, NC, NC, NC, NC, NC]
     spm_unit_size: [1, 2, 3, 4, 5, 10]
   output:
-    # FNS 360, Change 04-2026, page 1. Without these amounts the model would
-    # keep the fiscal 2026 ones, because this file doesn't grow.
+    # FNS 360, Change 04-2026, page 1. The projections are the same.
     snap_utility_allowance:
       2026-09: [392, 431, 474, 518, 564, 564]
       2026-10: [406, 446, 491, 536, 584, 584]
