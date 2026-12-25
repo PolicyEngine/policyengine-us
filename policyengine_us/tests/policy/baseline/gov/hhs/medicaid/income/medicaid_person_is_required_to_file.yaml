@@ -631,3 +631,184 @@
   output:
     # 3,997.41 + 286.77 + 163.22 = 4,447.40.
     medicaid_person_is_required_to_file: [true, false]
+
+# Both Texas parents earn $40,000. Only the first parent's spouse itemizes.
+# In 2025, $1,000 + $0 < min($31,500, $1,000 + $450). Neither child files.
+- name: A parent's itemizing spouse does not affect married dependents in 2025.
+  period: 2025
+  input: &texas_couples
+    people:
+      parent1: &tx_parent {age: 45, employment_income: 40_000, tax_unit_role_input: HEAD}
+      pat1: &worker {age: 18, employment_income: 1_000, tax_unit_role_input: DEPENDENT}
+      sam1: &student {age: 18, tax_unit_role_input: DEPENDENT}
+      parent2: *tx_parent
+      pat2: *worker
+      sam2: *student
+    tax_units:
+      first: {members: [parent1, pat1, sam1], filing_status: SEPARATE, separate_filer_itemizes: true}
+      second: {members: [parent2, pat2, sam2], filing_status: SEPARATE, separate_filer_itemizes: false}
+    marital_units:
+      first_parent: {members: [parent1]}
+      first_pair: {members: [pat1, sam1]}
+      second_parent: {members: [parent2]}
+      second_pair: {members: [pat2, sam2]}
+    households:
+      first_home: {members: [parent1, pat1, sam1], state_name: TX}
+      second_home: {members: [parent2, pat2, sam2], state_name: TX}
+  output:
+    medicaid_person_is_required_to_file: [true, false, false, true, false, false]
+    medicaid_magi: [40_000, 40_000]
+
+- name: Both spouses are claimed in 2026 regardless of either parent's itemizing flag.
+  # Section 6012(a)(1)(A) removes clause (iv), so $40,000 + $1,000 = $41,000.
+  period: 2026
+  input: *texas_couples
+  output:
+    medicaid_person_is_required_to_file: [true, true, true, true, true, true]
+    medicaid_magi: [41_000, 41_000]
+
+- name: The joint exception starts in 2018 for two claimed spouses.
+  # The same couple must file in 2017 above. In 2018, $1,000 < $1,000 + $350.
+  period: 2018
+  input: *two_dependents
+  output: *parents_only
+
+# Sections 6012(f)(2)(A) and (a)(1)(A)(iv). Both spouses earn wages,
+# so combined earnings + $450 exceeds the joint cap in each example.
+# Sam heads a different unit, is unclaimed and does not file separately.
+- name: Combined wages one cent below the 2025 joint cap.
+  # $1,000 + $30499.99 < $31500. Equality does not require filing.
+  period: 2025
+  input: &joint_test
+    <<: *separate_spouse
+    people:
+      parent: *tx_parent
+      pat: *worker
+      sam: {age: 18, employment_income: 30499.99, tax_unit_role_input: HEAD}
+    tax_units:
+      parent_unit: {members: [parent, pat], filing_status: HEAD_OF_HOUSEHOLD}
+      sam_unit: {members: [sam], filing_status: SINGLE}
+  output:
+    people:
+      pat: {medicaid_person_is_required_to_file: false}
+
+- name: Combined wages at the 2025 joint cap.
+  # $1,000 + $30500.00 = $31500. Equality does not require filing.
+  period: 2025
+  input:
+    <<: *joint_test
+    people:
+      parent: *tx_parent
+      pat: *worker
+      sam: {age: 18, employment_income: 30500.00, tax_unit_role_input: HEAD}
+  output:
+    people:
+      pat: {medicaid_person_is_required_to_file: false}
+
+- name: Combined wages one cent above the 2025 joint cap.
+  # $1,000 + $30500.01 > $31500. Equality does not require filing.
+  period: 2025
+  input:
+    <<: *joint_test
+    people:
+      parent: *tx_parent
+      pat: *worker
+      sam: {age: 18, employment_income: 30500.01, tax_unit_role_input: HEAD}
+  output:
+    people:
+      pat: {medicaid_person_is_required_to_file: true}
+
+- name: Combined wages one cent below the 2026 joint cap.
+  # $1,000 + $31199.99 < $32200. Equality requires filing.
+  period: 2026
+  input:
+    <<: *joint_test
+    people:
+      parent: *tx_parent
+      pat: *worker
+      sam: {age: 18, employment_income: 31199.99, tax_unit_role_input: HEAD}
+  output:
+    people:
+      pat: {medicaid_person_is_required_to_file: false}
+
+- name: Combined wages at the 2026 joint cap.
+  # $1,000 + $31200.00 = $32200. Equality requires filing.
+  period: 2026
+  input:
+    <<: *joint_test
+    people:
+      parent: *tx_parent
+      pat: *worker
+      sam: {age: 18, employment_income: 31200.00, tax_unit_role_input: HEAD}
+  output:
+    people:
+      pat: {medicaid_person_is_required_to_file: true}
+
+- name: Combined wages one cent above the 2026 joint cap.
+  # $1,000 + $31200.01 > $32200. Equality requires filing.
+  period: 2026
+  input:
+    <<: *joint_test
+    people:
+      parent: *tx_parent
+      pat: *worker
+      sam: {age: 18, employment_income: 31200.01, tax_unit_role_input: HEAD}
+  output:
+    people:
+      pat: {medicaid_person_is_required_to_file: true}
+
+- name: Living apart eliminates the 2025 joint exception.
+  # Same wages as the first couple below the cap, but Pat has $1,000 > $0.
+  period: 2025
+  input: &apart
+    <<: *joint_test
+    households:
+      home: {members: [parent, pat]}
+      other: {members: [sam]}
+  output:
+    people:
+      pat: {medicaid_person_is_required_to_file: true}
+
+- name: Living apart eliminates the 2026 joint exception even below the cap.
+  # $31,499.99 < $32,200, but Pat meets the $0 exemption amount.
+  period: 2026
+  input: *apart
+  output:
+    people:
+      pat: {medicaid_person_is_required_to_file: true}
+
+# Section 6012(f)(2)(D) uses $1,350 even for a blind dependent.
+# Sam's blindness raises the joint deduction to $1,000 + $450 + $1,600
+# = $3,050, above even $1,000 + $1,350.01. Only (D) can require Pat to file.
+- name: A claimed spouse has interest one cent below the 2025 unearned limit.
+  period: 2025
+  input:
+    <<: *one_parent
+    people:
+      parent: *tx_parent
+      pat: *worker
+      sam: {age: 18, is_blind: true, taxable_interest_income: 1349.99, tax_unit_role_input: DEPENDENT}
+  output:
+    medicaid_person_is_required_to_file: [true, false, false]
+
+- name: A claimed spouse has interest at the 2025 unearned limit.
+  period: 2025
+  input:
+    <<: *one_parent
+    people:
+      parent: *tx_parent
+      pat: *worker
+      sam: {age: 18, is_blind: true, taxable_interest_income: 1350.00, tax_unit_role_input: DEPENDENT}
+  output:
+    medicaid_person_is_required_to_file: [true, false, false]
+
+- name: A claimed spouse has interest one cent above the 2025 unearned limit.
+  period: 2025
+  input:
+    <<: *one_parent
+    people:
+      parent: *tx_parent
+      pat: *worker
+      sam: {age: 18, is_blind: true, taxable_interest_income: 1350.01, tax_unit_role_input: DEPENDENT}
+  output:
+    medicaid_person_is_required_to_file: [true, true, true]
