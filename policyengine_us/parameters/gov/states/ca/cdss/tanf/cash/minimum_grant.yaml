@@ -1,7 +1,8 @@
 description: California does not issue a monthly CalWORKs grant below this amount.
 
 values:
-  # The manual page was reissued on this date. Earlier years were not checked.
+  # The manual page was reissued on this date. The model also applies this value
+  # to 2015 through 2020, which were not checked.
   2021-01-01: 10
 
 metadata:

@@ -5,8 +5,9 @@ def drop_cents(annual_amount):
     """Monthly share of an annual amount, rounded down to a whole dollar.
 
     Income is worked out in single precision, so allow a cent a year, and four
-    storage steps for large amounts. Income in whole cents, half of it counted,
-    can't fall short of a whole monthly dollar by less than six cents a year.
+    storage steps for large amounts. Monthly income in whole cents, half of it
+    counted, can't fall short of a whole dollar by less than six cents a year.
+    A yearly amount within a cent of a whole monthly dollar counts as that dollar.
     """
     steps = 4 * np.spacing(np.abs(annual_amount).astype(np.float32))
     tolerance = np.maximum(steps, 0.01)
