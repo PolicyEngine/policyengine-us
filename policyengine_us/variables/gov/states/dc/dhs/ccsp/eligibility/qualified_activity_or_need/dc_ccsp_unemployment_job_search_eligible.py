@@ -13,6 +13,6 @@ class dc_ccsp_unemployment_job_search_eligible(Variable):
         p = parameters(period).gov.states.dc.dhs.ccsp.eligibility
         return (
             p.unemployment_compensation_qualifies
-            & person("is_tax_unit_head_or_spouse", period)
+            & person("dc_ccsp_caregiver", period)
             & person("dc_ccsp_receives_unemployment_insurance", period)
         )

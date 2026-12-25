@@ -404,3 +404,41 @@
     # Job search waives the 10 x $3.30 copay. The benefit is 10 x $98.65.
     dc_ccsp_copay: 0
     dc_ccsp: 986.50
+
+- name: A custodial parent receiving DC UI can be a tax dependent
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother:
+        age: {2026: 50}
+        person_id: {2026: 1}
+        is_tax_unit_head_or_spouse: {2026: true}
+        employment_income: {2026: 10000}
+      mother:
+        age: {2026: 22}
+        person_id: {2026: 2}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: true}
+        interest_income: {2026: 40000}
+        dc_ccsp_receives_unemployment_insurance: true
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+    spm_units:
+      family:
+        members: [grandmother, mother, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+    tax_units:
+      family: {members: [grandmother, mother, toddler]}
+    households:
+      home: {members: [grandmother, mother, toddler], state_code: {2026: DC}}
+  output:
+    # Manual p. 28 waives the caregiver's fee. 10 × $98.65 - $0 = $986.50.
+    dc_ccsp_unemployment_job_search_eligible: [false, true, false]
+    dc_ccsp_copay: 0
+    dc_ccsp: 986.50

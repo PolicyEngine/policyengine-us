@@ -13,7 +13,7 @@ class dc_ccsp_qualified_activity_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        caregiver = person("dc_ccsp_caregiver", period)
         is_working = (
             add(
                 person,
@@ -30,7 +30,7 @@ class dc_ccsp_qualified_activity_eligible(Variable):
         qualified_job_search = person(
             "dc_ccsp_unemployment_job_search_eligible", period
         )
-        ineligible_parent = head_or_spouse & ~(
+        ineligible_parent = caregiver & ~(
             is_working | is_full_time_student | qualified_job_search
         )
         return spm_unit.sum(ineligible_parent) == 0
