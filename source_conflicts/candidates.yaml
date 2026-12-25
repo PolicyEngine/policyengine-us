@@ -36464,3 +36464,56 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
   note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+- id: us-ms:medicaid-parent-additional-person-limit
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Above eight people, does Mississippi's monthly Medicaid income limit for parents and caretaker relatives rise
+    by $78 for each additional person, as the note under the state's income chart reads literally, or by $78 plus the
+    growth of the five-point disregard, as the approved state plan and 42 CFR 435.603(d)(4) read together?
+  sources:
+  - kind: statute
+    citation: 42 USC 1396a(e)(14)(I), Treatment of portion of modified adjusted gross income
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#e_14_I
+  - kind: regulation
+    citation: 42 CFR 435.603(d)(4), Application of modified adjusted gross income (MAGI)
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-603.pdf#page=2
+  - kind: plan
+    citation: 'Mississippi approved Medicaid state plan pages S14-1, AFDC Income Standards (TN 13-0019-MM1, approved 12/31/2013),
+      and S10-1, MAGI-Based Income Methodologies (TN 13-0021-MM3, approved 01/10/2014), effective 01/01/2014 #page 3,39'
+    url: https://www.medicaid.ms.gov/sites/dom/files/State%20Plan/Section-8-MAGI-updated-12.14.23.pdf#page=3
+  - kind: manual
+    citation: 'Mississippi DOM Eligibility Policy and Procedures Manual Appendix A-3, MAGI Income Limits, 2026 and 2019
+      tables #page 1,8'
+    url: https://www.medicaid.ms.gov/sites/dom/files/Eligibility%20Manual/Appendix%20A-3%20MAGI%20Income%20Limits.%202014%20to%20present.pdf#page=1
+  - kind: guidance
+    citation: Mississippi DOM Income Limits for Medicaid & CHIP Programs, effective March 1, 2026
+    url: https://www.medicaid.ms.gov/sites/dom/files/Eligibility/MAGI%20Income%20Limits%202026.website%20version.pdf#page=1
+  readings:
+    statute: By $78 plus the growth of the disregard, about $102 a person in 2026. Section 1396a(e)(14)(I) takes the dollar
+      equivalent of 5 percentage points of the poverty line off income, and 42 CFR 435.603(d)(4) takes "5 percentage points
+      of the Federal poverty level for the applicable family size", as state plan page S10-1 does, so the disregard grows
+      with the household. State plan page S14-1 sets the standard before the disregard at $775 for eight people, with
+      an additional incremental amount of $78.
+    other: By $78 only. The chart says the disregard "is reflected in the amounts shown below". Its row for parents ends
+      at $1,007 for eight people, and the note under it says "For more than 8 members, add $78 for each additional person."
+      Added to $1,007, the $78 leaves the disregard at the amount for eight people.
+  example: In 2026 a single parent with 20 dependent children has a limit of $2,329 a month under the state plan and the
+    regulation ($775 + 13 x $78 + $540) and $2,021 under the chart's note ($1,007 + 13 x $78). At $2,200 a month the parent
+    is under the first limit and over the second.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ms/dom/medicaid/parent/ms_medicaid_parent_income_limit.py
+    - policyengine_us/parameters/gov/states/ms/dom/medicaid/parent/income_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12151
+  state: unreviewed
+  note: 'The state''s own manual reads the $78 as PolicyEngine does. For 2026, Appendix A-3 prints limits with the disregard
+    of $1,109, $1,211, $1,312 and $1,414 for sizes 9 to 12, where the chart''s note gives $1,085, $1,163, $1,241 and $1,319.
+    It lists the disregard to use for sizes 13 to 20, and its 2019 page adds the $78 "to the State Set Income Limit", the
+    column before the disregard. The chart''s own row rises by $101 or $102 a person through size eight. The amounts to
+    add under the chart''s five other tables leave out the five points too. Appendix A-3 prints no disregard above size
+    20, so PolicyEngine takes it from the poverty guideline there. The size-21 cases of ms_medicaid_parent_income_limit.yaml
+    pin this reading. The state''s charts for earlier years were not read.'
