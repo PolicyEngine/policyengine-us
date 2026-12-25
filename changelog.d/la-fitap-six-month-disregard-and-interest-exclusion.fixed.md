@@ -1,0 +1,1 @@
+Louisiana FITAP screens applicants before the $900 earnings deduction and uses caller-supplied monthly history to enforce the six-month limit per person. It excludes savings interest and counts separately identified loan interest.

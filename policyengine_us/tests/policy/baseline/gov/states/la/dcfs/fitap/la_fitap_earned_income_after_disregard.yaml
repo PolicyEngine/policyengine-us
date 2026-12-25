@@ -46,3 +46,114 @@
     # Person 2: $1,500 → max(1500-120, 0)=1380 → max(1380-900, 0) = $480
     # Person 3: $3,000 → max(3000-120, 0)=2880 → max(2880-900, 0) = $1,980
     # Person 4: $800 → max(800-120, 0)=680 → max(680-900, 0) = $0
+
+- name: The FITAP earnings disregard ends after six months of use
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age:
+          2026: 28
+        employment_income_before_lsr:
+          2026: 14_400
+        la_fitap_earned_income_disregard_months_used:
+          2026-06: 5
+          2026-07: 6
+      child:
+        age:
+          2026: 5
+    spm_units:
+      spm_unit:
+        is_tanf_enrolled: {2026: true}
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: LA
+  output:
+    # June: $14,400 / 12 - $120 - $900 = $180. Grant: $376 - $180 = $196.
+    # July: $14,400 / 12 - $120 = $1,080. That exceeds the $376 limit.
+    la_fitap_earned_income_after_disregard:
+      2026-06: [180, 0]
+      2026-07: [1_080, 0]
+    la_fitap_countable_income:
+      2026-06: 180
+      2026-07: 1_080
+    la_fitap_income_eligible:
+      2026-06: true
+      2026-07: false
+    la_fitap:
+      2026-06: 196
+      2026-07: 0
+
+- name: Annual FITAP with five eligible uses before January and six thereafter
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 28
+        employment_income_before_lsr: 14_400
+        la_fitap_earned_income_disregard_months_used:
+          2026-01: 5
+          2026-02: 6
+          2026-03: 6
+          2026-04: 6
+          2026-05: 6
+          2026-06: 6
+          2026-07: 6
+          2026-08: 6
+          2026-09: 6
+          2026-10: 6
+          2026-11: 6
+          2026-12: 6
+      child:
+        age: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: LA
+  output:
+    # B-651-3. January uses month six. $376 - ($14,400 / 12 - $120 - $900) = $196.
+    # February through December each have $1,080 > $376. Annual total $196 + 11 x $0.
+    tanf_if_takes_up: 196
+
+- name: Continuing recipient starts work after a different member used six months
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: 30
+        la_fitap_earned_income_disregard_months_used: 6
+      second:
+        age: 28
+        tanf_gross_earned_income: 1_200
+        la_fitap_earned_income_disregard_months_used: 0
+      child:
+        age: 5
+    spm_units:
+      unit:
+        members: [first, second, child]
+        is_tanf_enrolled: true
+    tax_units:
+      family:
+        members: [first, second, child]
+    households:
+      home:
+        members: [first, second, child]
+        state_code: LA
+  output:
+    # Section 1229(C)(2) individual reading gives $484 - ($1,200 - $120 - $900) = $304.
+    # Under a single household limit, $1,200 - $120 = $1,080 exceeds $484, paying $0.
+    la_fitap_earned_income_after_disregard: [0, 180, 0]
+    la_fitap: 304
