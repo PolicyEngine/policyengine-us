@@ -19,11 +19,6 @@ class me_ccap_income_eligible(Variable):
         "https://legislature.maine.gov/doc/11515#page=126",
     )
 
-    def formula_2024_01_01(spm_unit, period, parameters):
-        # Maine used the federal CCDF ceiling until the July expansion.
-        rate = parameters(period).gov.hhs.ccdf.income_limit_smi
-        return _within_income_limit(spm_unit, period, rate)
-
-    def formula_2024_07_01(spm_unit, period, parameters):
+    def formula(spm_unit, period, parameters):
         rate = parameters(period).gov.states.me.dhhs.ccap.income.smi_limit
         return _within_income_limit(spm_unit, period, rate)

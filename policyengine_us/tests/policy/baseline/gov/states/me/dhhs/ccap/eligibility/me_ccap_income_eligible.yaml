@@ -643,3 +643,36 @@
       2026-11: 18303.30
   output:
     me_ccap_income_eligible: {2026-07: true, 2026-08: true, 2026-09: false, 2026-10: false, 2026-11: true}
+
+- name: Maine CCAP covers a working parent before the 2024 expansion
+  period: 2023-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2023: 32}
+        employment_income: {2023: 30_000}
+        weekly_hours_worked_before_lsr: {2023: 40}
+      child:
+        age: {2023: 4}
+        is_tax_unit_dependent: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        childcare_hours_per_day: {2023: 8}
+        childcare_days_per_week: {2023: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2023: 15_000}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      family:
+        members: [parent, child]
+        state_code: {2023: ME}
+        county_str: {2023: CUMBERLAND_COUNTY_ME}
+  output:
+    # $30,000 < $98,914 * 0.68 * 0.85, also below October's higher limit.
+    me_ccap_income_eligible: {2023-01: true, 2023-12: true}
+    # Cumberland preschool rate less floor($30,000 / 52 * 3%) per week.
+    # ($263.08 - $17) * 52 = $12,796.16.
+    me_ccap: {2023: 12_796.16}
