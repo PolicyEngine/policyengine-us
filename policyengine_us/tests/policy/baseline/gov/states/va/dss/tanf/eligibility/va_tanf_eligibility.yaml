@@ -355,3 +355,67 @@
   output:
     # No qualifying child. The grant is $0.
     va_tanf: 0
+
+- name: A service member's identified only child leaves no unlinked child
+  period: 2026-01
+  input:
+    people:
+      aunt: {age: 30, person_id: 1, own_children_in_household: 1, is_military: true, immigration_status: LEGAL_PERMANENT_RESIDENT}
+      cousin: {age: 10, person_id: 2, parent_1_id: 1, immigration_status: UNDOCUMENTED}
+      niece: {age: 8, person_id: 3, immigration_status: TPS}
+    spm_units:
+      family: {members: [aunt, cousin, niece]}
+    households:
+      home: {members: [aunt, cousin, niece], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # One reported child minus one linked child leaves zero presumed dependents.
+    va_tanf: 0
+
+- name: A military dependent keeps the exception during the linked parent's deployment
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, age: 30}
+      child:
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 3
+        age: 8
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+      father:
+        person_id: 3
+        age: 30
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_military: true
+    spm_units:
+      family: {members: [mother, child], va_tanf_income_eligibility: true}
+      deployment: {members: [father]}
+    households:
+      home: {members: [mother, child], state_code: VA}
+      deployment: {members: [father], state_code: VA}
+  # One of two linked parents serves, waiving the remaining three years.
+  output:
+    people:
+      child: {va_tanf_child_immigration_eligible: true}
+
+- name: TPS child cannot use the military exception through a nonqualified parent
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30, is_mother: true, is_military: true, immigration_status: TPS}
+      child: {age: 8, immigration_status: TPS}
+  # Zero qualified service members means a $0 grant.
+  output: {va_tanf_eligibility: false, va_tanf: 0}
+
+- name: A married dependent living apart cannot use parental service
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30, is_mother: true, is_military: true, immigration_status: LEGAL_PERMANENT_RESIDENT}
+      child: {age: 17, immigration_status: TPS, is_ssi_married: true}
+  output:
+    # No qualifying child. The grant is $0.
+    va_tanf: 0

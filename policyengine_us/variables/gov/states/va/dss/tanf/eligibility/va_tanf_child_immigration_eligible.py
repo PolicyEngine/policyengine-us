@@ -2,6 +2,8 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
+    linked_child_count,
+    unlinked_parent,
 )
 
 
@@ -46,19 +48,26 @@ class va_tanf_child_immigration_eligible(Variable):
         waiting_period = parameters(period).gov.hhs.tanf.five_year_bar_years
 
         served = qualified & person("va_tanf_qualifying_military_service", period)
-        parent_1, parent_2 = co_resident_parent_indices(person, year)
-        linked_parent_served = ((parent_1 >= 0) & served[parent_1]) | (
-            (parent_2 >= 0) & served[parent_2]
+        linked_parent_served = _parent_served(person, year, served)
+        # An explicit mother/father input need not set is_parent.
+        reported_parent = person("is_mother", year) | person("is_father", year)
+        available = unlinked_parent(person, year) | (
+            reported_parent & (linked_child_count(person, year) == 0)
         )
-        parent = person("is_mother", year) | person("is_father", year)
         parent_served = where(
             has_parent_ids(person, year),
             linked_parent_served,
-            person.spm_unit.any(served & parent),
+            person.spm_unit.sum(served & available) > (served & available),
         )
-        marital_unit_size = person.marital_unit.nb_persons()
-        spouse_served = (marital_unit_size == 2) & person.marital_unit.any(served)
-        unmarried_child_of_service_member = (marital_unit_size == 1) & parent_served
+        # The SSI person-level marriage test also recognizes spouses living
+        # apart and distinguishes a default marital unit from a real couple.
+        married = person("is_ssi_married", year)
+        spouse_served = (
+            married
+            & (person.marital_unit.nb_persons() == 2)
+            & person.marital_unit.any(served & married)
+        )
+        unmarried_child_of_service_member = ~married & parent_served
         # TPS is a lawful status for this proxy. It qualifies only through the
         # military-family exception.
         lawfully_residing = qualified | (status == statuses.TPS)
@@ -81,3 +90,22 @@ def _exempt_status(status):
         | (status == statuses.DEPORTATION_WITHHELD)
         | (status == statuses.CUBAN_HAITIAN_ENTRANT)
     )
+
+
+def _parent_served(person, year, served):
+    # Deployment can separate households. Prefer a co-resident match and
+    # accept a remote ID only when it is unique across the simulation.
+    linked = has_parent_ids(person, year)
+    if not np.any(linked) or not np.any(served):
+        return np.zeros(person.count, dtype=bool)
+    ids = person("person_id", year)
+    unique, rows, counts = np.unique(ids, return_index=True, return_counts=True)
+    military_ids = unique[(counts == 1) & served[rows] & (unique != 0)]
+    result = np.zeros(person.count, dtype=bool)
+    for name, local in zip(
+        ("parent_1_id", "parent_2_id"), co_resident_parent_indices(person, year)
+    ):
+        parent = person(name, year)
+        remote = (parent != ids) & np.isin(parent, military_ids)
+        result |= where(local >= 0, served[local], remote)
+    return result
