@@ -31,6 +31,24 @@ values:
     - MA
     - TN
     - UT
+  # Louisiana Act 745 of 2026 (R.S. 46:233.4(F)) counts the entire income of
+  # members ineligible under 7 U.S.C. 2015(f) from August 1, 2026. For the
+  # statuses in 7 CFR 273.11(c)(3)(i)(A)-(G), (c)(3)(ii) doesn't allow a full
+  # count: a state counts all but a pro rata share, or counts none and caps the
+  # benefit. The model keeps the first for Louisiana, as LAC 67:III.1980(A)(15)
+  # does. The agency's practice after August 1, 2026 is not verified.
+  2026-08-01:
+    - AZ
+    - GU
+    - IA
+    - ID
+    - IN
+    - KS
+    - LA
+    - ME
+    - MA
+    - TN
+    - UT
 metadata:
   label: SNAP ineligible member full income counting states
   period: year
@@ -48,3 +66,7 @@ metadata:
       href: https://hhs.iowa.gov/media/19570/download#page=45
     - title: Iowa HHS Employees' Manual 7-I, General Letter 7-I-54, proration before the change (February 13, 2026)
       href: https://hhs.iowa.gov/media/18190/download#page=57
+    - title: Louisiana Act 745 of 2026 (SB 194), amending R.S. 46:233.4, Subsection F (effective August 1, 2026)
+      href: https://legis.la.gov/legis/ViewDocument.aspx?d=1480470#page=3
+    - title: LAC 67:III.1980(A)(15), proration before the change
+      href: https://www.doa.la.gov/media/oq1j3hys/67.docx
