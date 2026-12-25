@@ -132,6 +132,133 @@
     ky_ktap_benefit_group_size: 2
     ky_ktap: 293
 
+- name: A wife in high school counts with her husband and their baby
+  period: 2026-01
+  input:
+    people:
+      husband: {age: 22}
+      wife: {age: 19, is_in_secondary_school: true}
+      baby: {age: 1}
+    spm_units: {family: {members: [husband, wife, baby]}}
+    marital_units:
+      couple: {members: [husband, wife]}
+      single: {members: [baby]}
+    households: {home: {members: [husband, wife, baby], state_code: KY}}
+  # 921 KAR 2:016 §2(4) includes the second parent. No income pays the
+  # maximum for three, $341.
+  output:
+    ky_ktap_benefit_group_size: 3
+    ky_ktap: 341
+
+- name: The husband's wages are compared with the amounts for three people
+  period: 2026-01
+  input:
+    people:
+      husband: {age: 22, employment_income_before_lsr: {2026: 13200}}
+      wife: {age: 19, is_in_secondary_school: true}
+      baby: {age: 1}
+    spm_units: {family: {members: [husband, wife, baby]}}
+    marital_units:
+      couple: {members: [husband, wife]}
+      single: {members: [baby]}
+    households: {home: {members: [husband, wife, baby], state_code: KY}}
+  # 13,200 / 12 = 1,100 <= 1,169. (1,100 - 175) x 50% = 462.5.
+  # (631 - 462.5) x 55% = 92.675.
+  output:
+    ky_ktap_benefit_group_size: 3
+    ky_ktap: 92.675
+
+- name: A wife in high school stays in the payment group on turning 19
+  period: 2026
+  input:
+    people:
+      husband: {age: 22}
+      wife: {age: 18, is_in_secondary_school: true, monthly_age: {2026-06: 18, 2026-07: 19}}
+      baby: {age: 1}
+    spm_units: {family: {members: [husband, wife, baby]}}
+    marital_units:
+      couple: {members: [husband, wife]}
+      single: {members: [baby]}
+    households: {home: {members: [husband, wife, baby], state_code: KY}}
+  # At 18 in school she is under 19 and counts as a child. At 19 she counts as
+  # the second parent. No income pays the maximum for three in both months.
+  output:
+    ky_ktap_benefit_group_size: {2026-06: 3, 2026-07: 3}
+    ky_ktap: {2026-06: 341, 2026-07: 341}
+
+- name: A wife in high school and the baby count when the husband receives SSI
+  period: 2026-01
+  input:
+    people:
+      husband: {age: 30, receives_ssi: true}
+      wife: {age: 19, is_in_secondary_school: true}
+      baby: {age: 1}
+    spm_units: {family: {members: [husband, wife, baby]}}
+    marital_units:
+      couple: {members: [husband, wife]}
+      single: {members: [baby]}
+    households: {home: {members: [husband, wife, baby], state_code: KY}}
+  # 921 KAR 2:006 §8(1) leaves out the husband on SSI. Two members without
+  # income get the maximum for two, $293.
+  output:
+    ky_ktap_benefit_group_size: 2
+    ky_ktap: 293
+
+- name: A wife in high school and the baby count when the husband is a stepparent
+  period: 2026-01
+  input:
+    people:
+      husband: {age: 25, ky_ktap_stepparent_without_common_child: true}
+      wife: {age: 19, is_in_secondary_school: true}
+      baby: {age: 1}
+    spm_units: {family: {members: [husband, wife, baby]}}
+    marital_units:
+      couple: {members: [husband, wife]}
+      single: {members: [baby]}
+    households: {home: {members: [husband, wife, baby], state_code: KY}}
+  # 921 KAR 2:006 §2(3): a stepparent is not an eligible parent. Two members
+  # without income get the maximum for two, $293.
+  output:
+    ky_ktap_benefit_group_size: 2
+    ky_ktap: 293
+
+- name: A minor wife outside school counts with her husband under the former rules
+  period: 2023-01
+  input:
+    people:
+      husband: {age: 22}
+      wife: {age: 17, is_in_secondary_school: false}
+      baby: {age: 1}
+    spm_units: {family: {members: [husband, wife, baby]}}
+    marital_units:
+      couple: {members: [husband, wife]}
+      single: {members: [baby]}
+    households: {home: {members: [husband, wife, baby], state_code: KY}}
+  # The former §1(5) of 921 KAR 2:006 counts a 17-year-old as a child only in
+  # school or as a graduate. The former §2(4) of 921 KAR 2:016 includes an
+  # unemployed second parent. No income pays the former maximum for three, $262.
+  output:
+    ky_ktap_benefit_group_size: 3
+    ky_ktap: 262
+
+- name: An older student stays out when everybody has a marital unit of their own
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 45}
+      student: {age: 19, is_in_secondary_school: true}
+      baby: {age: 1}
+    spm_units: {family: {members: [grandmother, student, baby]}}
+    marital_units:
+      first: {members: [grandmother]}
+      second: {members: [student]}
+      third: {members: [baby]}
+    households: {home: {members: [grandmother, student, baby], state_code: KY}}
+  # The grandmother and the baby are two members. The maximum for two is $293.
+  output:
+    ky_ktap_benefit_group_size: 2
+    ky_ktap: 293
+
 - name: Stepparent surplus of $500 reduces the grant
   period: 2026-01
   input:
