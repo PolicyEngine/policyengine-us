@@ -16,7 +16,7 @@ class ia_chip_premium(Variable):
     definition_period = YEAR
     defined_for = StateCode.IA
     reference = (
-        "https://www.legis.iowa.gov/docs/iac/rule/02-05-2025.441.86.8.pdf",
+        "https://www.legis.iowa.gov/docs/iac/rule/441.86.8.pdf",
         "https://hhs.iowa.gov/media/10189/download?inline=",
     )
 
