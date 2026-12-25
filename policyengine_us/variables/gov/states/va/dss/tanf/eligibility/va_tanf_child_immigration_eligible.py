@@ -27,6 +27,9 @@ class va_tanf_child_immigration_eligible(Variable):
         citizen = status == statuses.CITIZEN
         qualified = person("is_citizen_or_legal_immigrant", year) & ~citizen
         exempt_status = _exempt_status(status)
+        exempt_status |= (status == statuses.PAROLED_ONE_YEAR) & person(
+            "va_tanf_refugee_equivalent_parole", period
+        )
         # VDSS 201.7(A)(2)(c): adjustment to permanent residence retains
         # the original exemption. Only inspect earlier supplied statuses.
         resident = status == statuses.LEGAL_PERMANENT_RESIDENT

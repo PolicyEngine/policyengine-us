@@ -333,3 +333,25 @@
   output:
     # One qualifying child. Arlington pays $489 - $0 = $489.
     va_tanf: 489
+
+- name: Ukrainian parolee covered by section 401 during parole
+  period: 2023-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30}
+      child: {age: 8, immigration_status: PAROLED_ONE_YEAR, years_since_us_entry: 0.1, va_tanf_refugee_equivalent_parole: true}
+  output:
+    # One qualifying child. Arlington pays $489 - $0 = $489.
+    va_tanf: 489
+
+- name: Ordinary parole at the same duration does not waive five years
+  period: 2023-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30}
+      child: {age: 8, immigration_status: PAROLED_ONE_YEAR, years_since_us_entry: 0.1}
+  output:
+    # No qualifying child. The grant is $0.
+    va_tanf: 0
