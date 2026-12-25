@@ -25,6 +25,7 @@ class ss_wep_reduction(Variable):
         "https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap7-subchapII-sec415.htm",
         "https://secure.ssa.gov/poms.nsf/lnx/0300605360",
         "https://secure.ssa.gov/poms.nsf/lnx/0300605362",
+        "https://secure.ssa.gov/poms.nsf/lnx/0300605370",
     )
 
     def formula(person, period, parameters):
@@ -52,7 +53,13 @@ class ss_wep_reduction(Variable):
                 (factors[0] - first_factor) * min_(aime, bend_points[0]),
                 factor_reduction,
             )
-        monthly_pension = person("noncovered_pension", period) / MONTHS_IN_YEAR
-        pension_limit = p.wep.pension_limit_rate * monthly_pension
+        # RS 00605.370 drops partial dimes from the guarantee. Allow one
+        # storage step in the annual input, always less than a real cent.
+        pension = person("noncovered_pension", period)
+        tolerance = np.minimum(np.spacing(pension), 0.005)
+        annual = pension.astype(float) + tolerance
+        pension_limit = (
+            np.floor(annual * p.wep.pension_limit_rate * 10 / MONTHS_IN_YEAR) / 10
+        )
         applies = eligibility_year >= p.wep.first_eligibility_year
         return where(applies, min_(factor_reduction, pension_limit), 0)
