@@ -1,0 +1,106 @@
+# SSA Table 5.A1 gives $1,905.31 for December 2023 and $1,975.34 for
+# December 2024. CBO projects $2,161 for December 2026 and $2,313 for
+# December 2028. Each record starts with $20,000 in its data year.
+- name: Retirement grows for records mixed only in the scoring year or outside the age limits
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      survivor:
+        age: 70
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+        social_security_survivors_reported: 5_000
+      dependent:
+        age: 70
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+        social_security_dependents_reported: 3_000
+      disability:
+        age: 64
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+        social_security_disability_reported: 4_000
+      under_62_in_data_year:
+        age: 66
+        social_security_retirement_data_year_age: 61
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      under_62_in_both_years:
+        age: 61
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      eligible_before_1983_in_data_year:
+        # Eligibility moves from 1982 to 1987 at a fixed age of 104.
+        age: 104
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      eligible_before_1983_in_both_years:
+        age: 109
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+  output:
+    social_security_retirement_projected_from_data_year: [false, false, false, false, false, false, false]
+    social_security_retirement_grown_from_data_year: [true, true, true, true, true, true, true]
+    # 20,000 x 2,313 / 1,905.31
+    social_security_retirement_grown: [24_279.51, 24_279.51, 24_279.51, 24_279.51, 24_279.51, 24_279.51, 24_279.51]
+    social_security_retirement: [24_279.51, 24_279.51, 24_279.51, 24_279.51, 24_279.51, 24_279.51, 24_279.51]
+    social_security_survivors: [5_000, 0, 0, 0, 0, 0, 0]
+
+- name: Growth uses the December before each data year even with a public amount
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      both_forms:
+        age: 61
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+        social_security_retirement_reported: {2024: 20_000, 2029: 26_390.27}
+      from_2025:
+        age: 61
+        social_security_retirement_data_year: 2025
+        social_security_retirement_data_year_reported: 20_000
+      from_2027:
+        age: 61
+        social_security_retirement_data_year: 2027
+        social_security_retirement_data_year_reported: 20_000
+      same_year:
+        age: 61
+        social_security_retirement_data_year: 2029
+        social_security_retirement_data_year_reported: 20_000
+  output:
+    social_security_retirement_grown_from_data_year: [true, true, true, true]
+    # 20,000 times 2,313 divided by 1,905.31, 1,975.34 and 2,161, then 20,000.
+    social_security_retirement: [24_279.51, 23_418.75, 21_406.76, 20_000]
+
+- name: A sibling amount in the data year keeps the public benefit
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      mixed_in_2024:
+        age: 70
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+        social_security_retirement_reported: {2024: 20_000, 2029: 26_000}
+        social_security_survivors_reported: {2024: 5_000, 2029: 0}
+      mixed_in_same_year:
+        age: 70
+        social_security_retirement_data_year: 2029
+        social_security_retirement_data_year_reported: 20_000
+        social_security_retirement_reported: 20_000
+        social_security_dependents_reported: 3_000
+      projected:
+        age: 70
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+  output:
+    social_security_retirement_projected_from_data_year: [false, false, true]
+    social_security_retirement_grown_from_data_year: [false, false, false]
+    social_security_retirement_grown: [0, 0, 0]
+    # The projected amount is the fixed-age case in social_security_retirement_projected.yaml.
+    social_security_retirement: [26_000, 20_000, 24_613.62]

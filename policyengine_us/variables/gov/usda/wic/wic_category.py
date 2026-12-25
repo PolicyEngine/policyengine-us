@@ -13,7 +13,7 @@ class WICCategory(Enum):
 class wic_category(Variable):
     value_type = Enum
     entity = Person
-    definition_period = YEAR
+    definition_period = MONTH
     possible_values = WICCategory
     default_value = WICCategory.NONE
     documentation = "Demographic category for the Special Supplemental Nutrition Program for Women, Infants and Children (WIC)"
@@ -21,21 +21,37 @@ class wic_category(Variable):
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1786#b",
         "https://www.ecfr.gov/current/title-7/part-246/section-246.2",
+        # WIC Policy Memorandum 96-1: states may certify a woman who
+        # breastfeeds an infant she did not give birth to.
+        "https://www.fna.usda.gov/wic/non-birth-mothers-certified-breastfeeding-women",
+        # Oregon's definition includes foster parents.
+        "https://www.oregon.gov/oha/PH/HEALTHYPEOPLEFAMILIES/WIC/Documents/ppm/710.pdf#page=2",
     )
 
     def formula(person, period, parameters):
-        pregnant = person("is_pregnant", period)
-        mother = person("is_mother", period)
-        breastfeeding = person("is_breastfeeding", period)
-        age = person("age", period)
+        p = parameters(period).gov.usda.wic
+        year = period.this_year
+        pregnant = person("is_pregnant", year)
+        mother = person("is_mother", year)
+        breastfeeding = person("is_breastfeeding", year)
+        age = person("age", year)
         tax_unit = person.tax_unit
         family = person.family
         # 7 CFR 246.2 defines postpartum and breastfeeding women by the time
         # since their own pregnancy (up to six months and one year), so an
         # infant makes only its mother postpartum or breastfeeding. Without
         # parent-child links, match each infant to at most one woman.
-        infant = age < 1
-        young_infant = age < 0.5
+        infant = age < p.age_limit.infant
+        # A foster infant does not show that the caregiver was recently
+        # pregnant, so leave foster infants out of the postpartum match. Keep
+        # them when a mother in the family is herself in foster care; as the
+        # youngest mother, she is matched first. A foster infant still counts
+        # for a woman who breastfeeds.
+        foster_child = person("is_in_foster_care", period)
+        foster_mother = family.any(foster_child & mother)
+        young_infant = (age < p.postpartum_period / MONTHS_IN_YEAR) & (
+            ~foster_child | foster_mother
+        )
         in_motherless_tax_unit = ~tax_unit.any(mother)
 
         # 1. A woman reported as breastfeeding is feeding an infant, so match
@@ -84,8 +100,8 @@ class wic_category(Variable):
                 pregnant,
                 breastfeeding_woman,
                 postpartum,
-                age < 1,
-                age < 5,
+                infant,
+                age < p.age_limit.child,
             ],
             [
                 WICCategory.PREGNANT,

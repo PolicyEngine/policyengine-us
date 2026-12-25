@@ -1,0 +1,6 @@
+Source: https://www.govinfo.gov/content/pkg/FR-2015-01-22/pdf/2015-01120.pdf#page=2
+Extraction: pdftotext, PDF page 2, excerpt below the contiguous-state table.
+
+For families/households with more than 8
+persons, add $4,160 for each additional
+person.

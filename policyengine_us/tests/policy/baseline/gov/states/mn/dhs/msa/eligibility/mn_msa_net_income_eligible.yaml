@@ -265,3 +265,42 @@
     # Countable $1,063 > $1,055 basic standard, but <= $1,112 standard
     # after the $57 representative-payee allowance.
     mn_msa_net_income_eligible: true
+
+- name: Case 9, interest on savings does not make a person net-income ineligible.
+  # Minn. Stat. 256D.435 subd. 4a uses the income exclusions of Supplemental
+  # Security Income, and 42 U.S.C. 1382a(b)(23) excludes interest from
+  # countable resources.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        is_blind: false
+        is_disabled: false
+        immigration_status: CITIZEN
+        ssi: 0
+        social_security_retirement: 12_840  # $1,070/mo
+        # $5,000 of savings at 4% pays $200 a year.
+        bank_account_assets: 5_000
+        taxable_interest_income: 200
+    marital_units:
+      marital_unit:
+        members: [person1]
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    # Countable $1,070 - $20 general = $1,050 <= $1,055 standard -> eligible.
+    # Counting the $16.67 a month of interest would give $1,066.67 and make
+    # the person ineligible.
+    mn_msa_net_income_eligible: true
+    # Standard $1,055 - $1,050 countable = $5.
+    mn_msa_person: 5
