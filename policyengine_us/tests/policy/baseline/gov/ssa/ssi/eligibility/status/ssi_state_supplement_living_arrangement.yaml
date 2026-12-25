@@ -466,7 +466,7 @@
     ssi: 0
     ca_state_supplement: 324.32
 
-- name: Own income above $30 does not end the Pennsylvania supplement
+- name: Pennsylvania counts income against the reduced federal rate plus supplement
   period: 2026-03
   absolute_error_margin: 0.01
   input:
@@ -483,9 +483,52 @@
     households:
       home: {members: [child], state_code: {2026: PA}}
   output:
-    # $80 countable is below $994, so the full supplement applies.
+    # $1,200 / 12 - $20 = $80 exceeds $30 + $22.10 = $52.10.
     ssi: 0
-    pa_ssp: 22.1
+    pa_ssp: 0
+
+- name: Pennsylvania pays only the balance below the combined limit
+  period: 2026-03
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      child_0:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+        social_security_survivors: {2026: 865.08}
+      child_1:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+        social_security_survivors: {2026: 865.2}
+      child_2:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+        social_security_survivors: {2026: 865.32}
+    marital_units:
+      child_0: {members: [child_0]}
+      child_1: {members: [child_1]}
+      child_2: {members: [child_2]}
+    tax_units:
+      child_0: {members: [child_0]}
+      child_1: {members: [child_1]}
+      child_2: {members: [child_2]}
+    spm_units:
+      child_0: {members: [child_0]}
+      child_1: {members: [child_1]}
+      child_2: {members: [child_2]}
+    households:
+      child_0: {members: [child_0], state_code: {2026: PA}}
+      child_1: {members: [child_1], state_code: {2026: PA}}
+      child_2: {members: [child_2], state_code: {2026: PA}}
+  output:
+    # $30 + $22.10 minus (survivors / 12 - $20) = $0.01, $0, -$0.01, floored at zero.
+    pa_ssp: [0.01, 0, 0]
 
 - name: Own income above $30 does not end the Maine supplement
   period: 2026-03
