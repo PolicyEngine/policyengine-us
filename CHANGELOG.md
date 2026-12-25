@@ -1,3 +1,10 @@
+## [2.276.11] - 2026-12-25
+
+### Fixed
+
+- Corrected Mississippi TANF partial grants, assistance-unit income, the student earnings disregard, and eligibility at exact income limits.
+
+
 ## [2.276.10] - 2026-12-25
 
 ### Fixed
