@@ -389,3 +389,54 @@
     ga_tanf_childcare_deduction: 149.99  # $100.16 + $49.83
     ga_tanf_countable_income: 200.51  # $600.50 - $250 - $149.99
     ga_tanf: 223  # $424 - $201
+
+- name: The higher limit lasts through the second birthday month.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 7_800}
+      child:
+        age: 2
+        monthly_age: {"2026-02": 1, "2026-03": 2, "2026-04": 2}
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, child]
+        childcare_expenses: 2_400
+        is_tanf_enrolled: {"2026-03": true, "2026-04": true}
+    households:
+      home: {members: [parent, child], state_code: GA}
+  output:
+    # PAMMS 1615 and Appendix A: 356 - (650 - 250 - 200) = 156.
+    # In April the limit falls to 175, reducing the grant by 25.
+    ga_tanf: {"2026-03": 156, "2026-04": 131}
+    ga_tanf_childcare_deduction: {"2026-03": 200, "2026-04": 175}
+
+- name: Monthly birthdays and annual ages use separate limits across New Year.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      child1:
+        age: 2
+        monthly_age: {"2025-12": 1, "2026-01": 2}
+        is_tax_unit_dependent: true
+      child2:
+        age: 2
+        monthly_age: {"2025-12": 1, "2026-01": 2}
+        is_tax_unit_dependent: true
+      child3:
+        age: {"2025": 1, "2026": 2}
+        is_tax_unit_dependent: true
+    spm_units:
+      below: {members: [child1], childcare_expenses: 2_399.88}
+      above: {members: [child2], childcare_expenses: 2_400.12}
+      annual: {members: [child3], childcare_expenses: 2_400}
+    households:
+      home1: {members: [child1], state_code: GA}
+      home2: {members: [child2], state_code: GA}
+      home3: {members: [child3], state_code: GA}
+  output:
+    # PAMMS 1615: min(199.99, 200), min(200.01, 200).
+    # Yearly age alone gives no birthday month: min(200, 175).
+    ga_tanf_childcare_deduction: [199.99, 200, 175]

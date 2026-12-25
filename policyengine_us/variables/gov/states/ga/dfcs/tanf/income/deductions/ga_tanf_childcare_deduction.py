@@ -27,6 +27,11 @@ class ga_tanf_childcare_deduction(Variable):
             "is_incapable_of_self_care", period.this_year
         )
         age = person("age_in_month", period)
+        # PAMMS 1615 lowers the limit the month after the second birthday.
+        # A change in yearly age alone does not establish a January birthday.
+        previous = period.offset(-1)
+        reported = person("medicaid_ltss_monthly_age_explicit_marker", previous)
+        limit_age = where(reported, person("age_in_month", previous), age)
         childcare_expenses = truncate_monthly_amount(
             spm_unit("childcare_expenses", period)
         )
@@ -40,7 +45,7 @@ class ga_tanf_childcare_deduction(Variable):
         # in order after work expense
         # Calculate max deduction per care recipient based on age
         care_recipient = dependent | incapacitated_adult
-        care_deduction_person = p.childcare.calc(age) * care_recipient
+        care_deduction_person = p.childcare.calc(limit_age) * care_recipient
         total_care_deduction = spm_unit.sum(care_deduction_person)
 
         return min_(childcare_expenses + adult_care_expenses, total_care_deduction)
