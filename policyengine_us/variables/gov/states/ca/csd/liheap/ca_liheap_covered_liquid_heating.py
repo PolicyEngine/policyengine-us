@@ -11,6 +11,8 @@ class ca_liheap_covered_liquid_heating(Variable):
     )
     defined_for = "ca_liheap_liquid_heating_covered"
     reference = (
+        # PDF pages 10,198-201,221
+        "https://www.csd.ca.gov/Shared%20Documents/2027-Final-LIHEAP-State-Plan.pdf#page=10",
         # PDF pages 10,185-188,364
         "https://www.csd.ca.gov/Shared%20Documents/2026-Final-LIHEAP-State-Plan.pdf#page=10",
         # PDF pages 191,233-234
@@ -31,10 +33,12 @@ class ca_liheap_covered_liquid_heating(Variable):
         base = p.payment.liquid_base_amount[safe_county][income_group]
         size = spm_unit("ca_liheap_household_size", period)
         extra_people = clip(size - 1, 0, p.payment.maximum_payment_household_size - 1)
+        # Vulnerable populations: a child under six, an elderly person aged 60
+        # or older, or a disabled person (Program Guide 1.8).
         age = spm_unit.members("age", period)
         vulnerable = (
-            (p.local.madera.child_points.calc(spm_unit.min(age)) > 0)
-            | (p.local.madera.elderly_points.calc(spm_unit.max(age)) > 0)
+            (spm_unit.min(age) < p.payment.vulnerable_child_age_limit)
+            | (spm_unit.max(age) >= p.payment.vulnerable_elderly_min_age)
             | (add(spm_unit, period, ["is_disabled"]) > 0)
         )
         amount = (
@@ -47,13 +51,15 @@ class ca_liheap_covered_liquid_heating(Variable):
         own_fuel_cost = (spm_unit("heating_expense", period) > 0) | spm_unit(
             "heat_expense_included_in_rent", period
         )
+        # Only the Madera priority plan, with its minimum points, was recovered.
+        meets_priority = ~spm_unit("ca_liheap_madera_plan_applies", period) | (
+            spm_unit("ca_liheap_madera_priority_points", period)
+            >= p.local.madera.minimum_points
+        )
         eligible = (
             spm_unit("ca_liheap_basic_eligible", period)
             & own_fuel_cost
-            & (
-                spm_unit("ca_liheap_madera_priority_points", period)
-                >= p.local.madera.minimum_points
-            )
+            & meets_priority
         )
         # Ordinary schedule only: no discretionary vendor-service supplement.
         # A zero with coverage=False is unsupported, not an entitlement denial.

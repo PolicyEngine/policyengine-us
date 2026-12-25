@@ -104,3 +104,69 @@
     self_employed_pension_contribution_ald_person: 0
   output:
     qualified_business_income: 99_000
+
+- name: SE tax follows earnings before qualification
+  period: 2026
+  input:
+    self_employment_income: [30_000, 5_000, 0, 0]
+    self_employment_income_would_be_qualified: [true, false, true, true]
+    sstb_self_employment_income: [70_000, 0, 60_000, 0]
+    s_corp_income: [50_000, 4_000, 0, 4_000]
+    partnership_income: [0, 0, 50_000, 0]
+    partnership_self_employment_net_earnings: [0, 0, 40_000, 0]
+    self_employment_tax_ald_person: [1_000, 500, 1_000, 500]
+    self_employed_health_insurance_ald_person: [0, 0, 0, 0]
+    self_employed_pension_contribution_ald_person: [0, 0, 0, 0]
+  output:
+    # Split 300/700 on 30/70 and 400/600 on 40/60. Neither the
+    # unqualified business's 500 nor an unsupported 500 reduces S corp QBI.
+    qualified_business_income: [79_700, 4_000, 49_600, 4_000]
+    sstb_qualified_business_income: [69_300, 0, 59_400, 0]
+
+- name: Pension and Schedule C health deductions skip losses
+  period: 2026
+  input:
+    self_employment_income: [0, -50_000, 100_000]
+    sstb_self_employment_income: [60_000, 100_000, -50_000]
+    farm_operations_income: [40_000, 0, 0]
+    self_employment_tax_ald_person: [0, 0, 0]
+    self_employed_pension_contribution_ald_person: [10_000, 1_000, 0]
+    self_employed_health_insurance_ald_person: [0, 0, 1_000]
+  output:
+    # Only positive Schedule C income bears 60,000 - 10,000 or 100,000 - 1,000.
+    qualified_business_income: [40_000, -50_000, 99_000]
+    sstb_qualified_business_income: [50_000, 99_000, -50_000]
+
+- name: Health insurance follows the named business or largest earned income
+  period: 2026
+  input:
+    sstb_self_employment_income: [10_000, 10_000, 10_000, 0]
+    s_corp_income: [20_000, 20_000, 0, 4_000]
+    s_corp_shareholder_medicare_wages: [30_000, 30_000, 0, 0]
+    farm_operations_income: [0, 0, 40_000, 0]
+    self_employed_health_insurance_plan_business: [S_CORPORATION, SCHEDULE_C, UNSPECIFIED, UNSPECIFIED]
+    self_employment_tax_ald_person: [0, 0, 0, 0]
+    self_employed_pension_contribution_ald_person: [0, 0, 0, 0]
+    self_employed_health_insurance_ald_person: [3_000, 3_000, 3_000, 3_000]
+  output:
+    # Subtract 3,000 from 20,000, 10,000, 40,000 (farm wins), or nothing.
+    qualified_business_income: [17_000, 20_000, 37_000, 4_000]
+    sstb_qualified_business_income: [10_000, 7_000, 10_000, 0]
+
+- name: Passive general partner shares deductions in proportion to passive earnings
+  period: 2026
+  input:
+    taxable_income_less_qbid: [0, 0, 0]
+    partnership_income: [50_000, 50_000, 50_000]
+    partnership_self_employment_net_earnings: [50_000, 50_000, 50_000]
+    passive_partnership_s_corp_income: [50_000, 25_000, 25_000]
+    eitc_passive_income_also_in_earned_income: [50_000, 25_000, 25_000]
+    self_employment_tax_ald_person: [1_000, 1_000, 0]
+    self_employed_pension_contribution_ald_person: [0, 0, 0]
+    self_employed_health_insurance_ald_person: [0, 0, 1_000]
+  output:
+    # 50,000 - 1,000 is all or half passive. With a zero taxable income
+    # cap, only the two with 24,500 active qualify for the minimum.
+    qualified_business_income: [49_000, 49_000, 49_000]
+    passive_qualified_business_income: [49_000, 24_500, 24_500]
+    qualified_business_income_deduction: [0, 400, 400]

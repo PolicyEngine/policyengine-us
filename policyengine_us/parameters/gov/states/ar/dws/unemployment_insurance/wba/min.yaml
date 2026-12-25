@@ -1,0 +1,12 @@
+description: Arkansas limits the minimum weekly benefit amount to this amount under the Unemployment Insurance program.
+values:
+  2012-07-01: 81
+metadata:
+  unit: currency-USD
+  period: week
+  label: Arkansas UI minimum weekly benefit amount
+  reference:
+    - title: Ark. Code § 11-10-502(b)
+      href: https://getpocketlaw.com/law/state_arkansas/section-11-10-502-weekly-benefit-amount_4cb668e40770
+    - title: Arkansas Division of Reemployment Individual FAQs
+      href: https://reemployment.arkansas.gov/individual-faqs/
