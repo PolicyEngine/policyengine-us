@@ -4169,6 +4169,45 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows the state rule; verify report periods from 2022-10-01 through 2024-09-30.
+- id: us-de:tanf-need-standard-rounding
+  program: tanf
+  years:
+    from: 2027
+    to: 2027
+    type: federal-fiscal
+  question: Is Delaware's TANF standard of need exactly 75% of the federal poverty guideline, or the whole-dollar amount
+    in the DHSS web table, from October 2026 through September 2027?
+  sources:
+  - kind: regulation
+    citation: 16 Del. Admin. Code 4000, sections 4007.2 and 4008, PDF pages 10-11
+    url: https://regulations.delaware.gov/api/AdminCode/title16/4000/e3ad16a9-edc5-4935-a97b-fb9e2ca33b12#page=10
+  - kind: plan
+    citation: Delaware TANF State Plan effective October 1, 2026 through September 30, 2029, PDF page 12 (printed page
+      10)
+    url: https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/10/TANF-State-Plan-2026-2029.pdf#page=12
+  - kind: guidance
+    citation: DHSS TANF web page, Income Limits and Payment Amounts, effective October 1, 2026 through September 30, 2027
+    url: https://dhss.delaware.gov/dss/division-of-social-services/temporary-assistance-for-needy-families-tanf/
+  readings:
+    statute: No statute sets the amount. The State Plan says that the standard of need is 75% of the federal poverty
+      level and that the gross income test uses 185% of it. For four people that is $2,062.50 and $3,815.63.
+    other: The web table lists $2,063 and $3,817 for four people. Its need amounts are $0.50 to $1.50 above the exact
+      percentage, for one to ten people. Section 4008 refers readers to the most recent COLA administrative notice for the current
+      income standards.
+  example: A family of four with $3,816 of monthly gross income passes the table's limit and fails the exact percentage.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/de/dhss/tanf/income/standard_of_need_amount.yaml
+    - policyengine_us/parameters/gov/states/de/dhss/tanf/income/gross_limit_amount.yaml
+    - policyengine_us/variables/gov/states/de/dhss/tanf/de_tanf_standard_of_need.py
+    - policyengine_us/variables/gov/states/de/dhss/tanf/eligibility/de_tanf_gross_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13029
+  state: open
+  note: The model uses the table, which states the amounts that the agency applies, for its sizes and months. It uses the
+    percentages for other months and for more than ten people. The October 2026 COLA administrative notice was not found
+    and may settle the question. An excerpt of the table is in source_conflicts/sources/us-de/.
 - id: us-de:tanf-ten-person-payment-standard
   program: tanf
   years:
@@ -5965,6 +6004,41 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12123
   state: ruled
   note: The readings give the same amount for a totally unemployed claimant, whose 26 full payments reach the cap. The same FAQ also says "you can be paid for only 26 weeks of total unemployment during the one-year period that your claim is effective", which fits the dollar cap, and DLIR's claimant handbook (Rev. 1.26), page 24, defines the maximum benefit amount as "The highest total benefit you can receive in a benefit year." hi_ui.yaml Case 6 and integration.yaml Case 3 pay a partial claimant for more than 26 weeks.
+- id: us-ia:fip-returning-applicant-resource-limit
+  program: tanf
+  years:
+    from: 1997
+    type: calendar
+    note: The rule text appears in the chapter 441-41 edition of December 31, 1997. Its effective date is unverified. The code applies it from January 1998.
+  question: Which resource limit does Iowa's Family Investment Program apply to a family that applies again when a member was an Iowa recipient in the month before the month of application, the $2,000 applicant limit or the $5,000 participant limit?
+  sources:
+  - kind: statute
+    citation: Iowa Code 239B.7(7)(a) and (b), resource limitations
+    url: https://www.legis.iowa.gov/docs/ico/chapter/239B.pdf#page=7
+  - kind: statute
+    citation: Iowa Code 239B.1(1) and (11), "applicant" and "participant"
+    url: https://www.legis.iowa.gov/docs/ico/chapter/239B.pdf#page=1
+  - kind: statute
+    citation: Iowa Code 239B.2(2), income and resources the department considers
+    url: https://www.legis.iowa.gov/docs/ico/chapter/239B.pdf#page=2
+  - kind: regulation
+    citation: Iowa Administrative Code 441-41.26(1)"e" (ARC 9277C, effective July 1, 2025)
+    url: https://www.legis.iowa.gov/docs/iac/rule/441.41.26.pdf#page=1
+  - kind: manual
+    citation: Iowa HHS Employees' Manual 4-D, revised May 29, 2026, printed pages 1 and 2 (PDF pages 4 and 5)
+    url: https://hhs.iowa.gov/sites/default/files/4-D.pdf#page=4
+  readings:
+    statute: Section 239B.2(2) has the department consider the family's resources "unless specifically exempted as provided in section 239B.7 or by rule". Rule 441-41.26(1)"e" is such a rule. It says "Applicant assistance units with at least one member who was a recipient in Iowa in the month prior to the month of application are subject to the $5,000 limit." Employees' Manual 4-D applies the same limit.
+    other: Section 239B.7(7) sets $2,000 for "an applicant family" and $5,000 for "a participant family", and section 239B.1 defines a participant as a person "who is receiving" assistance. Read alone, those sections give a family that applies again the $2,000 limit.
+  example: An Iowa parent and child with no income and $3,000 in the bank received FIP for December 2025, lost it, and reapply in January 2026. Under the rule they pass the resource test and the full monthly grant for two is $361. With a $2,000 limit they get $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/dhs/fip/eligibility/ia_fip_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11399
+  state: ruled
+  note: Follows the regulation under "Regulations are law" in CONTRIBUTING.md, as us-ks:tanf-resource-limit-equality does. The regulation does not flatly contradict the statute, because section 239B.2(2) lets the department exempt resources by rule and section 239B.8(4)(b) calls a family that reapplies after a month or less without cash assistance a "participant family". The case "A December Iowa FIP recipient reapplies in January" in ia_fip_resources_eligible_real_estate_and_prior_month.yaml pins the reading. The sources' text is not captured under source_conflicts/sources yet.
 - id: us-ia:medicaid-infant-income-standard
   program: medicaid
   years:
@@ -9864,6 +9938,36 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. B-640-SNAP denies BBCE households of three or more over the net limit and gives one- and two-person households over it the minimum allotment. E-281-SNAP-PR, for a BBCE household that reports gross income above 130% but below 200% of the guideline, compares its gross monthly income with the net limit and ends eligibility for a household of three or more above it. Both bind households already BBCE. LAC 67:III.1957.C (effective November 1, 2019) denies eligible households of three or more entitled to no benefits outside the initial month, and the 1987.E.6 note (July 2022) says the same for BBCE households: they are denied only when income exceeds the level at which benefits are issued, that is, when the calculated allotment is zero. PolicyEngine applies that denial to BBCE households through its list of states that deny zero-allotment households of three or more. PolicyEngine applies no net test from April 2020."
+- id: us-la:snap-ineligible-noncitizen-income
+  program: snap
+  years:
+    from: 2026
+    type: federal-fiscal
+    note: from August 1, 2026
+  question: From August 1, 2026, does Louisiana count all of the income of a member who is ineligible for SNAP because of immigration status, as Act 745 of 2026 says, or all but a pro rata share, as LAC 67:III.1980(A)(15) says?
+  sources:
+  - kind: statute
+    citation: "La. R.S. 46:233.4(F), as amended by Act 745 of 2026 (SB 194), effective August 1, 2026 #page 3"
+    url: https://legis.la.gov/legis/ViewDocument.aspx?d=1480470#page=3
+  - kind: regulation
+    citation: LAC 67:III.1980(A)(15)
+    url: https://www.doa.la.gov/media/oq1j3hys/67.docx
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(3)
+    url: https://www.law.cornell.edu/cfr/text/7/273.11#c_3
+  readings:
+    statute: 'R.S. 46:233.4(F): "The entire income and financial resources of any individual rendered ineligible for participation in SNAP under 7 U.S.C. 2015(f) and Subsections A and B of this Section shall be considered available to the household".'
+    regulation: 'LAC 67:III.1980(A)(15) excludes from countable income "the prorated portion of the income for persons disqualified for SSNs, for ineligible aliens, or for persons who failed to attest to citizenship/alien status".'
+  example: In August 2026 a Louisiana household has one undocumented member who earns $2,000 a month and two citizens. SNAP counts $2,000 of the earnings under the statute and $1,333.33 under the regulation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_battered_and_trafficking_income_states.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12906
+  state: open
+  note: The regulation's text predates the act. 7 CFR 273.11(c)(3)(i) lets a state choose either method, except for the statuses in (c)(3)(i)(A) to (G), such as permanent residents, asylees, refugees and parolees; for those, (c)(3)(ii) doesn't allow a full count, so PolicyEngine keeps prorating them. No Louisiana manual page dated after August 1, 2026 was found, so the agency's practice is not verified. The act names only income and financial resources. PolicyEngine also counts all of the member's deductible expenses, because (c)(3)(i) sets one method for "income and deductible expenses". So SNAP can rise when the member has costs but little or no income. Captures of the texts are source_conflicts/sources/us-la/act-745-2026-p1-3.txt and source_conflicts/sources/us-la/lac-67-iii-1980.txt.
 - id: us-la:snap-child-support-exclusion
   program: snap
   years:
@@ -18040,6 +18144,159 @@ candidates:
     federal ceiling (eligibility/maximum_fpg_household_size.yaml, eligibility/fpg_rate.yaml, oh_liheap_income_limit.py).
     The statute-first rule requires capping these seasons at the federal ceiling; verify the ceiling amounts for
     each season.
+- id: us-md:eitc-federal-claim
+  program: income-tax
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: May an otherwise eligible unmarried Maryland resident with a work SSN claim the state and county EITCs
+    without filing a federal return?
+  sources:
+  - kind: statute
+    citation: Md. Code, Tax-General 10-704(a)(3), (b), (c)(1)-(3) and (d)(1)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-704&enactments=false
+  - kind: instructions
+    citation: Comptroller of Maryland, 2025 Maryland Resident Tax Booklet, Instructions 18 and 19
+    url: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=22
+  readings:
+    statute: The claimant files a Maryland return. Both credits use the federal credit allowable under IRC 32,
+      so an unmarried resident may compute that amount even without claiming it on a federal return.
+    other: Instruction 18 gives the credit to a filer who "claimed an earned income credit on your federal return" or
+      would have been eligible but for an ITIN, and worksheet 19B takes the federal credit "from your federal return".
+      Read literally, a work SSN holder who files no federal return gets no state or county credit.
+  example: In 2025 a single Baltimore City resident aged 30 with a work SSN, no children, $17,000 of wages and no
+    federal return receives $160.93 from the state and $51.50 from the city under the statute, or $0 from both
+    under the federal claim reading.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/tools/state_eitc_helpers.py
+    - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/md_federal_eitc_without_ssn_requirement.py
+    - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/federal_eitc_without_age_minimum.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10527
+  state: ruled
+  note: The comparison covers the 2025 booklet. IRC 32(d)(1) allows the federal credit to a married person "only if a
+    joint return is filed", so a married couple needs one under either reading. A separated spouse who passes IRC
+    32(d)(2)(B) is not treated as married.
+- id: us-md:eitc-itin-qualifying-children
+  program: income-tax
+  years:
+    from: 2020
+    type: tax
+  question: Does a qualifying child identified by an ITIN count for the Maryland EITC when the filer and spouse have valid
+    SSNs, given that Instruction 18 speaks only of a filer or spouse without one?
+  sources:
+  - kind: statute
+    citation: Md. Code, Tax-General 10-704(c)(1)(i), (c)(2)(iii), (d)(1)(i) and (e)(2)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-704&enactments=false
+  - kind: instructions
+    citation: Comptroller of Maryland, 2025 Maryland Resident Tax Booklet, Instruction 18
+    url: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=22
+  readings:
+    statute: The state credit, the refund and the county credit start from the federal credit allowable "or that would
+      have been allowable but for the limitation under 32(m)". Section 32(m) defines the number that sections 32(c)(1)(E)
+      and 32(c)(3)(D) require, so a qualifying child with an ITIN or any Social Security number counts.
+    other: Instruction 18 lets a filer calculate the federal credit "disregarding the SSN requirement" when "you or your
+      spouse do not possess a valid SSN", so a filer and spouse with valid SSNs compute the federal credit as written,
+      and a child without a valid SSN drops out.
+  example: In 2025 an unmarried citizen parent with $10,000 of wages, no state tax and an only child who has an ITIN gets
+    a $1,530 refund (45% of the one-child federal amount, $3,400) under the statute, which PE-US follows, and $292.05
+    (45% of the zero-child federal amount, $649) under Instruction 18.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/tools/state_eitc_helpers.py
+    - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/md_federal_eitc_without_ssn_requirement.py
+    - policyengine_us/variables/gov/states/md/tax/income/local/credits/md_local_eitc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10527
+  state: ruled
+  note: From 2020 PE-US counts a child with an ITIN or any Social Security number (federal_eitc_tax_unit in
+    state_eitc_helpers.py) and takes that federal credit as the basis for the state credit, the refund and the county
+    credit (md_federal_eitc_without_ssn_requirement.py, md_local_eitc.py). Page 11 of the same booklet requires "A valid SSN or
+    ITIN" for any dependent claim. Recheck if the Comptroller revises Instruction 18.
+- id: us-me:eitc-itin-qualifying-children
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does a qualifying child identified by an ITIN count for the Maine EITC, when the worksheet changes the federal
+    identification answer only for the filer and spouse?
+  sources:
+  - kind: statute
+    citation: 36 M.R.S. 5219-S(7)
+    url: https://legislature.maine.gov/statutes/36/title36sec5219-S.html
+  - kind: worksheet
+    citation: Maine Revenue Services, Earned Income Tax Credit Worksheet for Tax Year 2024, instructions
+    url: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_earned_income_cred_ff_0.pdf
+  readings:
+    statute: For an individual who files a federal income tax return, notwithstanding section 32(m), the number that
+      sections 32(c)(1)(E) and 32(c)(3)(D) require means an ITIN or a Social Security number issued by the federal
+      return due date, so a child with an ITIN is a qualifying child.
+    other: The worksheet has the filer answer "Yes" to the federal Step 1, question 2 when "you (or your spouse, if
+      married)" filed with an SSN or ITIN, and complete the other federal steps as written, so a child without a valid
+      SSN adds nothing to the amount.
+  example: In 2025 a parent who files a federal return, with $10,000 of wages and an only child who has an ITIN, gets
+    $850 (25% of the one-child federal amount, $3,400) under the statute, which PE-US follows, and $162.25 (25% of the
+    zero-child amount, $649) under the worksheet.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/tools/state_eitc_helpers.py
+    - policyengine_us/variables/gov/states/me/tax/income/credits/eitc/me_federal_eitc_without_ssn_requirement.py
+    - policyengine_us/variables/gov/states/me/tax/income/credits/me_eitc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10527
+  state: ruled
+  note: 'Subsection 7 names 32(c)(3)(D), the qualifying child''s number, so from 2021 PE-US counts a child with an ITIN
+    or an SSN, either one issued by the federal return due date (state_eitc_helpers.py), and takes that federal credit
+    as the basis (me_federal_eitc_without_ssn_requirement.py). Both readings apply only to a filer who files a federal
+    return (me_eitc_ssn_limitation_waived.py); the worksheet asks whether "you (or your spouse, if married)" filed one.
+    Recheck if Maine Revenue Services revises the worksheet.'
+- id: us-me:eitc-number-issued-by-due-date
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does the return due date in 36 M.R.S. 5219-S(7) limit only a Social Security number, or an ITIN as well?
+  sources:
+  - kind: statute
+    citation: 36 M.R.S. 5219-S(7) ("a federal individual taxpayer identification number issued to an individual by the
+      Internal Revenue Service or a social security number issued to an individual by the Social Security Administration
+      on or before the due date for filing the return for the taxable year")
+    url: https://legislature.maine.gov/statutes/36/title36sec5219-S.html
+  - kind: worksheet
+    citation: Maine Revenue Services, Earned Income Tax Credit Worksheet for Tax Year 2024, special instructions for
+      line 1 ("using either a SSN or an ITIN issued by the IRS on or before the due date of the return")
+    url: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_earned_income_cred_ff_0.pdf
+  - kind: instructions
+    citation: 2025 Form 1040ME instructions, Schedule A line 4, refundable earned income tax credit ("using an ITIN
+      assigned by the IRS on or before the due date for filing the return")
+    url: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf#page=10
+  readings:
+    statute: The words allow either reading. Under the last-antecedent rule the date modifies only the Social Security
+      number, so an ITIN counts whenever the IRS issued it. Read as closing two parallel phrases ("issued to an
+      individual by"), it modifies both numbers.
+    other: Maine Revenue Services applies the date to both. The worksheet asks for an SSN or an ITIN issued by the due
+      date, and the instructions ask for an ITIN assigned by it.
+  example: In 2025 a filer aged 35 with no children and $10,000 of wages, whose ITIN was issued after the due date, gets
+    $324.50 (50% of $649) if the date limits only a Social Security number. If it limits both, as PE-US has it, the
+    filer gets $0.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/tools/state_eitc_helpers.py
+    - policyengine_us/variables/gov/states/me/tax/income/credits/eitc/me_eitc_tin_issued_by_due_date.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10527
+  state: ruled
+  note: The statute's words and the canons leave a tie, and the agency breaks true ties. The input
+    me_eitc_tin_issued_by_due_date is true if the person had either number in time, and defaults to true. Both agency
+    pages describe the filer's and spouse's numbers. PE-US applies the date to a child's number too, because subsection
+    7 sets one rule for 32(c)(1)(E) and 32(c)(3)(D). Cases in me_eitc_itin.yaml pin a late ITIN for a filer and for a
+    child. Captures of both pages are in source_conflicts/sources/us-me/. Worksheets for 2021 to 2023 are unchecked.
 - id: us-oh:heap-fy2027-smi-household-size-cutoff
   program: liheap
   years:
@@ -35002,6 +35259,40 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12308
   state: open
+- id: us-ia:snap-ineligible-noncitizen-income
+  program: snap
+  years:
+    from: 2026
+    type: federal-fiscal
+    note: from June 2, 2026
+  question: From June 2, 2026, does Iowa count all of the income of a refugee, asylee, parolee or person with withheld removal who is ineligible for SNAP, as 2026 Iowa Acts, ch. 1160, Sec. 4 says, or all but a pro rata share, as 7 CFR 273.11(c)(3) and Iowa's manual say?
+  sources:
+  - kind: statute
+    citation: "Iowa Code 239.2(1)(b), as amended by 2026 Iowa Acts, ch. 1160 (SF 2422), Sec. 4, effective June 2, 2026 (Sec. 18) #page 1"
+    url: https://www.legis.iowa.gov/docs/publications/iactc/91.2/CH1160.pdf#page=1
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(3)
+    url: https://www.law.cornell.edu/cfr/text/7/273.11#c_3
+  - kind: manual
+    citation: "Iowa HHS Employees' Manual 7-I, pages 57-60, income and deductions of ineligible members (revised November 20, 2026) #page 2-4"
+    url: https://hhs.iowa.gov/media/19831/download#page=2
+  - kind: manual
+    citation: "Iowa HHS Employees' Manual 7-I, General Letter 7-I-55, definition of Specified and Non-Specified Ineligible Aliens (October 9, 2026) #page 2"
+    url: https://hhs.iowa.gov/media/19570/download#page=2
+  readings:
+    statute: 'Iowa Code 239.2(1)(b), on household members "determined to be ineligible to participate in SNAP under this section or pursuant to 7 U.S.C. §2015(f)": "Notwithstanding 7 C.F.R. §273.11(c)(3), the individual’s income, deductible expenses, and resources shall be counted, and none shall be prorated."'
+    federal-rule-and-manual: '7 CFR 273.11(c)(3)(i) lets a state count all of an ineligible alien''s income, but "does not apply" to the statuses in (A) to (G). For those, (c)(3)(ii) lets a state count all but a pro rata share, or count none and cap the benefit. The manual says to "Count a prorated share" of the income of "Specified Ineligible Aliens", its name for permanent residents, asylees, refugees, parolees and people with withheld removal.'
+  example: In August 2026 an Iowa household has one refugee who earns $2,000 a month and is ineligible for SNAP, and two citizens. SNAP counts $2,000 of the earnings under the statute and $1,333.33 under the federal rule and the manual.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/pre_prwora_statuses.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_battered_and_trafficking_income_states.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12902
+  state: open
+  note: PolicyEngine follows the federal rule and the manual for these statuses, against the words of the state statute. For the other ineligible immigration statuses (the manual's Non-Specified Ineligible Aliens, such as undocumented people, battered noncitizens and trafficking survivors) the statute and the manual count all of the income, and PolicyEngine follows them. 7 CFR 273.11(c)(3)(i) lets a state choose that or proration, and its exceptions name neither battered noncitizens nor trafficking survivors. Another reading would prorate those two groups. 22 U.S.C. 7105(b)(1)(A) gives trafficking survivors benefits to the same extent as refugees, whom the federal rule excepts, and North Carolina's manual (FNS 227) prorates both groups. No federal text found applies that parity to counting income. A member with one of these other statuses who also fails the time limit for adults without dependents has all of their income counted. That is a judgment, because the statute makes no exception for them, but the manual counts all of the income of Non-Specified Ineligible Aliens and prorates that of people who fail the time limit (page 57), without saying which applies to someone in both. Refugees, asylees, parolees, people with withheld removal and permanent residents who are ineligible because of immigration status are prorated whether or not they fail the time limit. Permanent residents in the five-year wait may fall outside the statute, because it lists permanent residence among the criteria that allow SNAP, and the wait comes from 8 U.S.C. 1612. Captures of the texts are source_conflicts/sources/us-ia/acts-2026-ch1160.txt, manual-7-i-2026-10-ineligible-alien-groups.txt and manual-7-i-2026-11-p57-60.txt in the same folder.
 - id: us-ca:ui-requalifying-unused-earlier-wages
   program: unemployment-insurance
   years:
@@ -36365,6 +36656,39 @@ candidates:
     prs: []
   state: unreviewed
   note: The code follows Montana's list, because the statute doesn't say which federal taxes count. The 2018 and 2019 lists start from Form 1040 lines 11 and 12b, which already take in Schedule 2, but they also list the alternative minimum tax from Schedule 2, so the code reads those lines as the tax before Schedule 2 is added; otherwise that tax would count twice. The 2017 instructions have no list. The code treats 2017 the same way because the statute's words are the same.
+- id: us-il:ccap-renewal-income-limits
+  program: ccap
+  years:
+    from: 2025
+    type: calendar
+  question: Do copay chart renewal bands extend Illinois CCAP eligibility or renewal duration beyond the income guidelines?
+  sources:
+  - kind: statute
+    citation: Pub. L. 113-186, section 10, 128 Stat. 2000 (PDF page 30)
+    url: https://www.govinfo.gov/content/pkg/PLAW-113publ186/pdf/PLAW-113publ186.pdf#page=30
+  - kind: manual
+    citation: IDHS 01.02.01, July 2025, sizes eight and nine
+    url: https://www.dhs.state.il.us/page.aspx?item=173299
+  - kind: form
+    citation: IDHS July 2025 parent copayment chart, Table A, page 4
+    url: https://www.dhs.state.il.us/OneNetLibrary/27897/documents/Forms/443455B%20CCAP%20Income%20and%20Copay%20Chart%20Eff%207.1.25.pdf#page=4
+  - kind: manual
+    citation: IDHS 01.02.01, July 2026, size ten
+    url: https://www.dhs.state.il.us/page.aspx?item=178315
+  - kind: form
+    citation: IDEC July 2026 parent copayment chart, Table A page 4 and Table B page 7
+    url: https://idec.illinois.gov/content/dam/soi/en/web/idec/documents/pages/ccap-for-providers/IL444-3455B%20DEC%20-%20Important%20Parent%20Co-Payment%20Information%207.1.26.pdf#page=7
+  readings:
+    statute: The federal ceiling is 85% of size-adjusted SMI. The July 2026 manual and Table A list $13,070 for ten. The July 2025 manual limits twelve-month renewals to $11,733 for eight and $11,930 for nine.
+    other: July 2026 Table B labels income through $13,343 for ten as eligible for twelve months. July 2025 Table A gives twelve months through $11,939 for eight and $12,198 for nine.
+  example: At $13,071 in September 2026 the monthly screen follows the manual and rejects a family of ten even though Table B lists a $469.50 copay. The model does not determine renewal duration.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/il/dhs/ccap/eligibility/il_ccap_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11598
+  state: unreviewed
 - id: us-vt:renter-credit-2025-proration-and-cap
   program: renter-credit
   years:
