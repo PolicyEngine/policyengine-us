@@ -1,0 +1,18 @@
+description: The IRS counts a person as a filer's qualifying relative only if the filer provides more than this share of the person's support for the year.
+metadata:
+  unit: /1
+  period: year
+  label: IRS qualifying relative support share
+  reference:
+    - title: 26 U.S. Code § 152(d)(1)(C) - Dependent defined
+      href: https://www.law.cornell.edu/uscode/text/26/152#d_1_C
+    - title: 26 CFR § 1.152-1(a)(1) - General definition of a dependent
+      href: https://www.law.cornell.edu/cfr/text/26/1.152-1#a_1
+    # Pub. L. 108-311 rewrote the section in 2004. Before that, the same
+    # share was in subsection (a).
+    - title: 26 U.S. Code § 152(a) (2000 edition)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2000-title26/html/USCODE-2000-title26-subtitleA-chap1-subchapB-partV-sec152.htm
+    - title: 26 U.S. Code § 7851(a)(1)(A) - Applicability of revenue laws
+      href: https://www.law.cornell.edu/uscode/text/26/7851#a_1_A
+values:
+  1954-01-01: 0.5

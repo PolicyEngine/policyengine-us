@@ -1,4 +1,4 @@
-- name: Minnesota 2018, its 1.16% new-employer rate at the statewide average on the $32,000 wage base.
+- name: Minnesota 2018, its lowest new-employer rate, 1.10%, on the $32,000 wage base.
   period: 2018
   absolute_error_margin: 0.01
   input:
@@ -6,11 +6,11 @@
     employment_income: 100_000
   output:
     taxable_earnings_for_state_unemployment_tax: 32_000
-    employer_state_unemployment_tax_default_rate: 0.0116
-    mn_employer_state_unemployment_tax: 371.20
-    employer_state_unemployment_tax: 371.20
+    employer_state_unemployment_tax_default_rate: 0.011
+    mn_employer_state_unemployment_tax: 352
+    employer_state_unemployment_tax: 352
 
-- name: Minnesota 2019, its 1.11% new-employer rate at the statewide average on the $34,000 wage base.
+- name: Minnesota 2019, its lowest new-employer rate, 1.10%, on the $34,000 wage base.
   period: 2019
   absolute_error_margin: 0.01
   input:
@@ -18,11 +18,11 @@
     employment_income: 100_000
   output:
     taxable_earnings_for_state_unemployment_tax: 34_000
-    employer_state_unemployment_tax_default_rate: 0.0111
-    mn_employer_state_unemployment_tax: 377.40
-    employer_state_unemployment_tax: 377.40
+    employer_state_unemployment_tax_default_rate: 0.011
+    mn_employer_state_unemployment_tax: 374
+    employer_state_unemployment_tax: 374
 
-- name: Minnesota 2020, its 1.07% new-employer rate at the statewide average on the $35,000 wage base.
+- name: Minnesota 2020, its lowest new-employer rate, 1.10%, on the $35,000 wage base.
   period: 2020
   absolute_error_margin: 0.01
   input:
@@ -30,11 +30,11 @@
     employment_income: 100_000
   output:
     taxable_earnings_for_state_unemployment_tax: 35_000
-    employer_state_unemployment_tax_default_rate: 0.0107
-    mn_employer_state_unemployment_tax: 374.50
-    employer_state_unemployment_tax: 374.50
+    employer_state_unemployment_tax_default_rate: 0.011
+    mn_employer_state_unemployment_tax: 385
+    employer_state_unemployment_tax: 385
 
-- name: Minnesota 2021, its 1.09% new-employer rate at the statewide average on the $35,000 wage base.
+- name: Minnesota 2021, its lowest new-employer rate before the 4% special assessment, 1.10%, on the $35,000 wage base.
   period: 2021
   absolute_error_margin: 0.01
   input:
@@ -42,11 +42,11 @@
     employment_income: 100_000
   output:
     taxable_earnings_for_state_unemployment_tax: 35_000
-    employer_state_unemployment_tax_default_rate: 0.0109
-    mn_employer_state_unemployment_tax: 381.50
-    employer_state_unemployment_tax: 381.50
+    employer_state_unemployment_tax_default_rate: 0.011
+    mn_employer_state_unemployment_tax: 385
+    employer_state_unemployment_tax: 385
 
-- name: Minnesota 2022, its 1% new-employer rate at the statewide average on the $38,000 wage base.
+- name: Minnesota 2022, its lowest new-employer rate, 1.10%, on the $38,000 wage base.
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -54,11 +54,11 @@
     employment_income: 100_000
   output:
     taxable_earnings_for_state_unemployment_tax: 38_000
-    employer_state_unemployment_tax_default_rate: 0.01
-    mn_employer_state_unemployment_tax: 380
-    employer_state_unemployment_tax: 380
+    employer_state_unemployment_tax_default_rate: 0.011
+    mn_employer_state_unemployment_tax: 418
+    employer_state_unemployment_tax: 418
 
-- name: Minnesota 2023, its 1% new-employer rate at the statewide average on the $40,000 wage base.
+- name: Minnesota 2023, its lowest new-employer rate, 1.10%, on the $40,000 wage base.
   period: 2023
   absolute_error_margin: 0.01
   input:
@@ -66,11 +66,11 @@
     employment_income: 100_000
   output:
     taxable_earnings_for_state_unemployment_tax: 40_000
-    employer_state_unemployment_tax_default_rate: 0.01
-    mn_employer_state_unemployment_tax: 400
-    employer_state_unemployment_tax: 400
+    employer_state_unemployment_tax_default_rate: 0.011
+    mn_employer_state_unemployment_tax: 440
+    employer_state_unemployment_tax: 440
 
-- name: Minnesota 2024, its 1% new-employer rate at the statewide average on the $42,000 wage base.
+- name: Minnesota 2024, its lowest new-employer rate, 1.10%, on the $42,000 wage base.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -78,34 +78,35 @@
     employment_income: 100_000
   output:
     taxable_earnings_for_state_unemployment_tax: 42_000
-    employer_state_unemployment_tax_default_rate: 0.01
-    mn_employer_state_unemployment_tax: 420
-    employer_state_unemployment_tax: 420
+    employer_state_unemployment_tax_default_rate: 0.011
+    mn_employer_state_unemployment_tax: 462
+    employer_state_unemployment_tax: 462
 
-- name: Minnesota 2025 applies its 1.05% rate to the first taxable wages.
+- name: Minnesota 2025, its lowest new-employer rate, 1.47%, on the $43,000 wage base.
   period: 2025
   absolute_error_margin: 0.01
   input:
     state_code: MN
     employment_income: 100_000
   output:
-    # 43,000 × 1.05% = 451.50 to the cent.
+    # $43,000 × (1.00% + 0.40%) × 1.05 = $632.10.
     taxable_earnings_for_state_unemployment_tax: 43_000
-    employer_state_unemployment_tax_default_rate: 0.0105
-    mn_employer_state_unemployment_tax: 451.5
-    employer_state_unemployment_tax: 451.5
+    employer_state_unemployment_tax_default_rate: 0.0147
+    mn_employer_state_unemployment_tax: 632.10
+    employer_state_unemployment_tax: 632.10
 
-- name: Minnesota 2026, its 1.53% new-employer rate at the statewide average on the $44,000 wage base.
+- name: Minnesota 2026, its lowest new-employer rate, 1.596%, on the $44,000 wage base.
   period: 2026
   absolute_error_margin: 0.01
   input:
     state_code: MN
     employment_income: 100_000
   output:
+    # $44,000 × (1.00% + 0.40%) × 1.14 = $702.24.
     taxable_earnings_for_state_unemployment_tax: 44_000
-    employer_state_unemployment_tax_default_rate: 0.0153
-    mn_employer_state_unemployment_tax: 673.20
-    employer_state_unemployment_tax: 673.20
+    employer_state_unemployment_tax_default_rate: 0.01596
+    mn_employer_state_unemployment_tax: 702.24
+    employer_state_unemployment_tax: 702.24
 
 - name: Minnesota 2018 taxes every dollar of wages below the wage base.
   period: 2018
@@ -115,7 +116,7 @@
     employment_income: 5_000
   output:
     taxable_earnings_for_state_unemployment_tax: 5_000
-    employer_state_unemployment_tax: 58
+    employer_state_unemployment_tax: 55
 
 - name: Minnesota charges no employer unemployment tax on a worker in another state.
   period: 2024
@@ -132,16 +133,59 @@
     employment_income: 40_000
     employer_total_taxable_earnings_for_state_unemployment_tax: 40_000
   output:
-    # Four quarters each owe $10,000 × 1% × (1 + 5%) = $105.
-    employer_state_unemployment_tax: 420
-    employer_total_state_unemployment_tax: 420
+    # Four quarters each owe $10,000 × (1.00% + 0.40%) × (1 + 5%) = $147.
+    employer_state_unemployment_tax: 588
+    employer_total_state_unemployment_tax: 588
 
-- name: Minnesota retains the model's 2014 UI rate and wage base.
+- name: Minnesota 2014, the 2.23% rate it assigned to new employers on the $29,000 wage base.
   period: 2014
+  absolute_error_margin: 0.01
   input:
     state_code: MN
     employment_income: 100_000
   output:
-    # $29,000 × 0.9% = $261 under the legacy model.
     taxable_earnings_for_state_unemployment_tax: 29_000
-    employer_state_unemployment_tax: 261
+    employer_state_unemployment_tax: 646.70
+
+- name: Minnesota 2015, the 1.86% rate it assigned to new employers on the $30,000 wage base.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    employment_income: 100_000
+  output:
+    taxable_earnings_for_state_unemployment_tax: 30_000
+    employer_state_unemployment_tax: 558
+
+- name: Minnesota 2016, the 1.4% rate it assigned to new employers on the $31,000 wage base.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    employment_income: 100_000
+  output:
+    taxable_earnings_for_state_unemployment_tax: 31_000
+    employer_state_unemployment_tax: 434
+
+- name: Minnesota 2017, the 1.64% rate it assigned to new employers on the $32,000 wage base.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    employment_income: 100_000
+  output:
+    taxable_earnings_for_state_unemployment_tax: 32_000
+    employer_state_unemployment_tax: 524.80
+
+- name: Minnesota 2027, its lowest new-employer rate, 1.596%, on the $46,000 wage base.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    employment_income: 100_000
+  output:
+    # $46,000 × (1.00% + 0.40%) × 1.14 = $734.16.
+    taxable_earnings_for_state_unemployment_tax: 46_000
+    employer_state_unemployment_tax_default_rate: 0.01596
+    mn_employer_state_unemployment_tax: 734.16
+    employer_state_unemployment_tax: 734.16

@@ -1,0 +1,13 @@
+description: Massachusetts multiplies average weekly wages by this rate to determine the weekly benefit amount above the low-wage threshold under the Unemployment Insurance program.
+
+values:
+  2026-01-01: 0.5
+
+metadata:
+  unit: /1
+  label: Massachusetts UI weekly wage replacement rate
+  reference:
+    - title: "M.G.L. c. 151A, § 29(a)"
+      href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151a/Section29
+    - title: "Massachusetts DUA Guide to Benefits and Employment Services"
+      href: https://www.mass.gov/doc/a-guide-to-benefits-and-employment-services/download#page=5

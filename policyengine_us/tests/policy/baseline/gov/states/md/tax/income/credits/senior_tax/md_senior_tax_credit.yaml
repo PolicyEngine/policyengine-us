@@ -1,13 +1,23 @@
-- name: Single ineligible by income.
+- name: Single one dollar above the income limit.
   period: 2023
   input:
     filing_status: SINGLE
-    adjusted_gross_income: 100000
+    adjusted_gross_income: 100_001
     state_code: MD
     age_head: 65
     md_income_tax_before_credits: 1000000
   output:
     md_senior_tax_credit: 0
+- name: Single senior receives the credit at the income limit.
+  period: 2026
+  input:
+    filing_status: SINGLE
+    adjusted_gross_income: 100_000
+    state_code: MD
+    age_head: 65
+    md_income_tax_before_credits: 4_000
+  output:
+    md_senior_tax_credit: 1_000
 - name: Single ineligible by age.
   period: 2023
   input:
@@ -18,17 +28,28 @@
     md_income_tax_before_credits: 1000000
   output:
     md_senior_tax_credit: 0
-- name: Joint ineligible by income.
+- name: Joint one dollar above the income limit.
   period: 2023
   input:
     filing_status: JOINT
-    adjusted_gross_income: 150000
+    adjusted_gross_income: 150_001
     state_code: MD
     age_head: 65
     age_spouse: 65
     md_income_tax_before_credits: 1000000
   output:
     md_senior_tax_credit: 0
+- name: Joint filers with two seniors receive the credit at the income limit.
+  period: 2025
+  input:
+    filing_status: JOINT
+    adjusted_gross_income: 150_000
+    state_code: MD
+    age_head: 65
+    age_spouse: 65
+    md_income_tax_before_credits: 6_000
+  output:
+    md_senior_tax_credit: 1_750
 - name: Joint ineligible by age.
   period: 2023
   input:
