@@ -433,3 +433,40 @@
     # $80,439 exceeds the annualized limit, so the monthly benefit is $0.
     va_ccsp: 0
     va_ccsp_income_eligible: false
+
+- name: A child aged 13.5 during certification still adds to the payment cap.
+  period: 2024-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2024: 30}
+        weekly_hours_worked_before_lsr: {2024: 40}
+        immigration_status: {2024: CITIZEN}
+      child:
+        age: {2024: 6}
+        is_tax_unit_dependent: {2024: true}
+        childcare_attending_days_per_month: {2024: 10}
+        immigration_status: {2024: CITIZEN}
+      sibling:
+        age: {2024: 13.5}
+        va_ccsp_child_age_at_determination: 12
+        is_tax_unit_dependent: {2024: true}
+        childcare_attending_days_per_month: {2024: 20}
+        immigration_status: {2024: CITIZEN}
+    tax_units:
+      tax_unit:
+        members: [parent, child, sibling]
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: {2024: 12_000}
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: {2024: VA}
+        county: {2024: ACCOMACK_COUNTY_VA}
+  output:
+    # Both children qualify. (20 + 10) × $30 = $900, below the $1,000 bill.
+    va_ccsp: 900
+    va_ccsp_child_eligible: [false, true, true]
