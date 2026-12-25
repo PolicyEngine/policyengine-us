@@ -8,7 +8,10 @@ class la_fitap_countable_income(Variable):
     label = "Louisiana FITAP countable income"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.doa.la.gov/media/oq1j3hys/67.docx"
+    reference = (
+        "https://www.doa.la.gov/media/oq1j3hys/67.docx",
+        "https://public.powerdms.com/LADCFS/documents/398911#page=2",
+    )
     defined_for = StateCode.LA
 
     def formula(spm_unit, period, parameters):
@@ -36,4 +39,10 @@ class la_fitap_countable_income(Variable):
                 + spm_unit.sum(np.clip(loan, 0, max_(interest, 0))) / MONTHS_IN_YEAR
             )
         earned = add(spm_unit, period, ["la_fitap_earned_income_after_disregard"])
-        return earned + unearned
+        # B-651-4 screens applicants before the time-limited deduction.
+        standard = p.states.la.dcfs.fitap.income.deductions.standard
+        wages = spm_unit.members("tanf_gross_earned_income", period)
+        initial_income = spm_unit.sum(max_(wages - standard, 0)) + unearned
+        enrolled = spm_unit("is_tanf_enrolled", period)
+        passes_screen = initial_income < spm_unit("la_fitap_flat_grant", period)
+        return where(enrolled | passes_screen, earned + unearned, initial_income)

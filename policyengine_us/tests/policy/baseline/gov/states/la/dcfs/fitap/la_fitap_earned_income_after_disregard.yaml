@@ -64,6 +64,7 @@
           2026: 5
     spm_units:
       spm_unit:
+        is_tanf_enrolled: {2026: true}
         members: [parent, child]
     tax_units:
       tax_unit:

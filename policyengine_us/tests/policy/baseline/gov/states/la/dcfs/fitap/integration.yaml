@@ -44,6 +44,7 @@
         age: 8
     spm_units:
       spm_unit:
+        is_tanf_enrolled: true
         members: [person1, person2]
     tax_units:
       tax_unit:
@@ -83,6 +84,7 @@
         age: 6
     spm_units:
       spm_unit:
+        is_tanf_enrolled: true
         members: [person1, person2, person3]
     tax_units:
       tax_unit:
@@ -118,6 +120,7 @@
         age: 7
     spm_units:
       spm_unit:
+        is_tanf_enrolled: true
         members: [person1, person2]
     tax_units:
       tax_unit:
@@ -191,6 +194,7 @@
         age: 10
     spm_units:
       spm_unit:
+        is_tanf_enrolled: true
         members: [person1, person2, person3]
     tax_units:
       tax_unit:
@@ -234,6 +238,7 @@
         age: 5
     spm_units:
       spm_unit:
+        is_tanf_enrolled: true
         members: [person1, person2, person3]
     tax_units:
       tax_unit:
@@ -271,6 +276,7 @@
         age: 5
     spm_units:
       spm_unit:
+        is_tanf_enrolled: true
         members: [person1, person2]
     tax_units:
       tax_unit:
@@ -310,6 +316,7 @@
         age: 8
     spm_units:
       spm_unit:
+        is_tanf_enrolled: true
         members: [person1, person2, person3]
     tax_units:
       tax_unit:
