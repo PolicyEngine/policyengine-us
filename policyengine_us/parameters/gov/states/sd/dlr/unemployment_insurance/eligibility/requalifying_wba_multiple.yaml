@@ -1,0 +1,11 @@
+description: South Dakota lets a claimant with an earlier benefit year keep the wages earned with base period employers between the end of the earlier base period and the filing of the earlier claim only after earning at least this multiple of the new weekly benefit amount in insured work since that year began, under the Unemployment Insurance program.
+
+values:
+  2025-07-06: 4
+
+metadata:
+  unit: /1
+  label: South Dakota UI requalifying wage multiple of the new weekly benefit amount
+  reference:
+    - title: SDCL § 61-6-36
+      href: https://sdlegislature.gov/api/Statutes/61-6-36.html

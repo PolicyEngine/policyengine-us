@@ -32220,6 +32220,105 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11760
   state: ruled
   note: Federal statute-first rule applies. The 2026 CPI-indexed federal maximum MMMNA ($4,066.50) governs from January 1, 2026.
+- id: us-sd:ui-requalifying-removes-earlier-wages
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: 'When a claimant with an earlier South Dakota unemployment benefit year has not earned four times the new weekly benefit amount since that year began, does the new claim fail outright, or does it only lose the wages earned with base period employers between the end of the earlier base period and the earlier filing?'
+  sources:
+  - kind: statute
+    citation: 'SDCL § 61-6-36'
+    url: https://sdlegislature.gov/api/Statutes/61-6-36.html
+  - kind: statute
+    citation: 'SDCL § 61-6-58(1), who has exhausted regular benefits, for extended benefits'
+    url: https://sdlegislature.gov/api/Statutes/61-6-58.html
+  - kind: statute
+    citation: 'SDCL §§ 61-6-2, 61-6-4 and 61-6-8, weekly benefit amount, minimum wages and maximum benefit'
+    url: https://sdlegislature.gov/api/Statutes/61-6-4.html
+  - kind: guidance
+    citation: 'U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-4, printed page 3-9 (chapter PDF page 9), South Dakota row'
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=9
+  - kind: manual
+    citation: 'South Dakota Department of Labor and Regulation, Reemployment Assistance Claimant Handbook, revised January 2026, glossary (PDF page 22)'
+    url: https://dlr.sd.gov/ra/publications/ra-claimant-handbook.pdf#page=22
+  readings:
+    statute: 'The claim only loses those wages. They "are not available for benefit purposes in a subsequent benefit year unless, in addition thereto, the individual has earned wages in insured employment, since the establishment of the individual''s previous benefit year, in an amount equivalent to at least four times the individual''s current weekly benefit amount". Wages earned after the earlier filing stay. If the wages left meet the $728 and 20-times tests with the lower weekly benefit amount they give, the claimant still has a claim, paid on those wages. A claimant who was paid in the earlier year must also have worked since it began, as the model reads federal law (us-sd:ui-requalifying-work-since-paid-year).'
+    other: 'The claim fails outright. No South Dakota source we opened says so of every claimant who falls short. The section on extended benefits speaks of a claimant this way: "having established a new benefit year that includes the week, the individual is precluded from receiving regular benefits by reason of the provision in § 61-6-36", which can describe one whose wages left do not qualify. The federal table lists 4 for South Dakota under "WAGES NEEDED TO ESTABLISH NEW BENEFIT YEAR" and is silent on what happens to a claimant who falls short.'
+  example: 'A claimant filed a South Dakota claim on Monday, March 24, 2025 that set up a benefit year, which began on Sunday, March 23, with a base period of October 2023 to September 2024. All work is covered South Dakota work, paid in the quarter in which it is done, for one employer, who also paid the claimant in that base period: $10,400 in October to December 2024, $9,600 from January 1 to March 24, 2025, $780 in April to June 2025, $620 in July to September 2025, and nothing after. The claimant files again on Monday, March 23, 2026. The new base period is October 2024 to September 2025. High-quarter wages of $10,400 give a weekly benefit amount of $400. The claimant has earned $1,400 since the earlier filing, below 4 × $400 = $1,600. The claimant is then out of work for 20 weeks with no earnings, one of them the unpaid waiting week. Under the statute the $20,000 is taken away. The $780 left as the highest quarter is at least $728 and gives $30 a week, and the $620 beside it is at least 20 × $30 = $600. So 19 × $30 = $570 stops at the maximum of $1,400 / 3, rounded down to $466. If the claim fails outright, the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui_maximum_benefit_amount.py
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13003
+  state: ruled
+  note: 'The statute-first rule settles this: the words name the wages that are lost, and no source we opened says that every claimant who falls short is refused. "Ruled" covers only that question. The code works out the weekly benefit amount, the $728 and 20-times tests and the maximum benefit from the wages left, which users enter. The statute does not settle a second question, whether the "current weekly benefit amount" is the amount before or after the wages come out. The code tests against the amount with all wages in and pays the amount without the lost ones. If the wages come out first, the test in the example is 4 × $30 = $120, the claimant meets it, keeps all the wages and gets $400 a week, up to $7,133. The handbook says: "After a Benefit Year ends, you are eligible to file a new claim." If page 22 is read as the whole rule, no wages are lost and the example also pays $7,133. We found no page of the department that states the rule and no decision that applies it. The second claimant of Case 3 of sd_ui_meets_requalifying_test.yaml is the example.'
+- id: us-sd:ui-requalifying-base-period-employers
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: 'Section 61-6-36 takes wages earned "with base period employers" away from a South Dakota claimant who falls short in a later unemployment benefit year. Are those the employers in the earlier claim''s base period or in the new claim''s?'
+  sources:
+  - kind: statute
+    citation: 'SDCL § 61-6-36'
+    url: https://sdlegislature.gov/api/Statutes/61-6-36.html
+  - kind: regulation
+    citation: 'ARSD 47:06:04:05, which uses "base period employer" for the claim being filed'
+    url: https://sdlegislature.gov/api/Rules/47:06:04:05.html
+  readings:
+    statute: 'The earlier claim''s, as the model reads it. "The base period" later in the same sentence is the earlier one, because its end begins the time in which wages are lost, and that time ends when the earlier claim was filed. If the new claim''s employers were meant, the words would leave nobody out: any employer whose pay from that time is in the new base period is by that fact one of the new claim''s base period employers. The section does not say which it means.'
+    other: 'The new claim''s, so wages from any employer in that time are lost. The section''s last sentence says that its purpose is "to prevent any individual from receiving benefits in more than one benefit year as the result of one separation from work". On the first reading, a claimant hired after the earlier base period ended can use the job whose loss led to the first claim for a second one. A state rule on concurrent employment uses "base period employer" for employers in the base period of the claim being filed.'
+  example: 'A claimant filed a South Dakota claim on Monday, March 24, 2025 that set up a benefit year, which began on Sunday, March 23, with a base period of October 2023 to September 2024. Employer A paid the claimant in that base period and employer B did not. All work is covered South Dakota work, paid in the quarter in which it is done: A paid $10,400 and B $800 in October to December 2024, A paid $7,000 and B $2,600 from January 1 to March 24, 2025, and the claimant earned $780 in April to June 2025, $620 in July to September 2025 and nothing after. The claimant files again on Monday, March 23, 2026. The new base period is October 2024 to September 2025. High-quarter wages of $11,200 give a weekly benefit amount of $430, and $1,400 earned since the earlier filing is below 4 × $430 = $1,720. The claimant is then out of work for 11 weeks with no earnings, one of them the unpaid waiting week. If only A''s $17,400 is lost, $800, $2,600, $780 and $620 are left. $2,600 gives $100 a week, the other $2,200 is at least 20 × $100 = $2,000, and the claimant gets 10 × $100 = $1,000, below the $1,600 maximum. If B''s $3,400 is lost too, $780 and $620 are left. $780 gives $30, $620 is at least $600, and the claimant gets 10 × $30 = $300, below the $466 maximum.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui.py
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui_monetarily_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13003
+  state: unreviewed
+  note: 'Not settled. The wages left are an input, and the notes on sd_ui tell users to take out only pay from employers who also paid the claimant in the earlier claim''s base period. They also say what to enter on the other reading. We found no decision and no page of the department on the point. The second claimant of Case 11 of sd_ui_meets_requalifying_test.yaml is the example.'
+- id: us-sd:ui-requalifying-work-since-paid-year
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: 'Can a claimant who was paid in an earlier South Dakota unemployment benefit year, has done no work since that year began, and still has enough base-period wages that § 61-6-36 does not take away, be paid in a new benefit year?'
+  sources:
+  - kind: statute
+    citation: 'SDCL § 61-6-36'
+    url: https://sdlegislature.gov/api/Statutes/61-6-36.html
+  - kind: statute
+    citation: 'SDCL § 61-6-58(1), which says that § 61-6-36 meets the requirement of 26 U.S.C. 3304(a)(7)'
+    url: https://sdlegislature.gov/api/Statutes/61-6-58.html
+  - kind: statute
+    citation: '26 U.S.C. 3304(a)(7) and (c), approval of state laws (2024 edition, PDF pages 2 and 3)'
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleC-chap23-sec3304.pdf#page=2
+  - kind: guidance
+    citation: 'U.S. Department of Labor, Unemployment Insurance Program Letter 18-92, March 4, 1992, Interpretive Position, In General'
+    url: https://www.dol.gov/sites/dolgov/files/ETA/advisories/UIPL/1992/uipl_1892.html
+  - kind: guidance
+    citation: 'U.S. Department of Labor, Conformity Requirements for State UC Laws, Double Dip, questions 1 to 3'
+    url: https://oui.doleta.gov/unemploy/pdf/uilaws_doubledip.pdf
+  readings:
+    statute: 'The operative words do not say. They take away only wages earned with base period employers up to the earlier filing, and do not say whether a paid claimant whose claim rests on other wages must have worked since. But the section''s last sentence says that its purpose is "to prevent any individual from receiving benefits in more than one benefit year as the result of one separation from work", and § 61-6-58(1) says that the section "meets the requirement of section 3304 (a)(7) of the Federal Unemployment Tax Act". That section makes approval of the state''s law depend on its requiring that "an individual who has received compensation during his benefit year is required to have had work since the beginning of such year in order to qualify for compensation in his next benefit year". It tells the state what its law must ask, and does not itself refuse a claimant.'
+    other: 'No. The U.S. Department of Labor says of a claimant who was paid in the earlier year: "Such an individual must perform services for remuneration after the beginning of the first benefit year as a condition of receiving compensation in a second benefit year." So nothing is paid.'
+  example: 'A worker was laid off by employer A in September 2024 and hired by employer B on October 1, 2024. B paid $10,400 in October to December 2024 and $9,600 from January 1 to March 21, 2025, all for covered South Dakota work paid in the quarter in which it was done, and laid the worker off on Friday, March 21, the last day of any work. The worker filed a South Dakota claim on Monday, March 24, 2025 that set up a benefit year, which began on Sunday, March 23, and was paid benefits in it. Its base period, October 2023 to September 2024, holds wages from A and none from B. The worker has done no work of any kind from that Sunday on, the day of the earlier filing included, and files again on Monday, March 23, 2026. The new base period is October 2024 to September 2025. High-quarter wages of $10,400 give a weekly benefit amount of $400. The worker has earned nothing since the earlier filing, below 4 × $400 = $1,600, so wages earned from the earlier claim''s base period employers up to that filing are lost, but there are none. The $9,600 outside the highest quarter is at least 20 × $400 = $8,000. The worker is then out of work for 11 weeks with no earnings, one of them the unpaid waiting week. If the section''s operative words are read alone, the worker gets 10 × $400 = $4,000, below the $6,666 maximum. If work since the earlier year began is required, the worker gets nothing.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13003
+  state: unreviewed
+  note: 'The code asks for the work, and pays nothing in the example. A cent of pay for any work is enough, insured or not, from the Sunday that began the earlier year to the day of the new filing. A claimant whose earlier year paid nothing is not asked. Federal law leaves the amount of work, and whether it must be covered, to state law. South Dakota sets them only in the four-times clause, which decides whether the earlier wages are lost. For a claimant whose wages left do not depend on that clause, the model asks only for some paid work of any kind. That is the model''s choice. No section we found asks for the work outright or says that the whole title must be read to conform to federal law; § 61-6-64 says so for extended benefits only. The example rests on reading "base period employers" as the earlier claim''s (us-sd:ui-requalifying-base-period-employers). On the other reading B''s wages are lost too, and the worker gets nothing either way. The program letter gives an expiration date of March 31, 1994. The Department''s page on this rule still cites it. The ninth and seventeenth claimants of Case 13 of sd_ui_meets_requalifying_test.yaml are the example. The first has the same wages and an earlier year that paid nothing, and gets $4,000.'
 - id: us-ms:medicaid-ltss-onset-month-csra-cap
   program: medicaid-ltss
   years:

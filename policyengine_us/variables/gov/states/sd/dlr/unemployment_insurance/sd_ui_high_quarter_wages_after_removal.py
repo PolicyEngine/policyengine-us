@@ -1,0 +1,36 @@
+from policyengine_us.model_api import *
+
+
+class sd_ui_high_quarter_wages_after_removal(Variable):
+    documentation = """
+    Highest total wages in one base-period quarter, counting only the wages
+    left after SDCL § 61-6-36 takes some away. This can be a different quarter
+    from the one in sd_ui_high_quarter_wages. The "Wages left" part of sd_ui
+    says which wages to take out.
+
+    Used only for a claimant who falls short of sd_ui_meets_requalifying_test.
+    Left at zero, that claimant gets nothing. If the law takes nothing away,
+    enter the amount in sd_ui_high_quarter_wages here too. The model does not
+    hold every cent of an amount above $131,072, as sd_ui explains.
+
+    For a claim that continues past January 1, enter the same amount again for
+    the new year. Left out, it grows with incomes, and so can the weekly
+    benefit amount.
+
+    Direct input; annual data cannot derive South Dakota base-period quarters.
+    """
+
+    value_type = float
+    entity = Person
+    label = (
+        "South Dakota UI highest quarter of the wages left after the law removes some"
+    )
+    unit = USD
+    definition_period = YEAR
+    default_value = 0
+    defined_for = StateCode.SD
+    reference = (
+        "https://sdlegislature.gov/api/Statutes/61-6-36.html",
+        "https://sdlegislature.gov/api/Statutes/61-6-2.html",
+        "https://sdlegislature.gov/api/Statutes/61-6-4.html",
+    )
