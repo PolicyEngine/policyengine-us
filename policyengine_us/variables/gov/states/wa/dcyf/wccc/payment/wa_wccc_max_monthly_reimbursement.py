@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wa.dcyf.wccc.payment.wa_wccc_center_age_group import (
+    WAWCCCCenterAgeGroup,
+)
 from policyengine_us.variables.gov.states.wa.dcyf.wccc.payment.wa_wccc_day_type import (
     WAWCCCDayType,
 )
@@ -48,10 +51,18 @@ class wa_wccc_max_monthly_reimbursement(Variable):
         center_age = person("wa_wccc_center_age_group", period)
         center_days = where(is_full_day, units.center_full_days, units.center_half_days)
         center_rates = rates.center[center_region][center_age]
+        summer = period.start.month in units.summer_months
+        summer_center = (
+            summer & is_full_day & (center_age == WAWCCCCenterAgeGroup.SCHOOL_AGE)
+        )
         center_monthly = where(
             scheduled,
             schedule_amount(center_rates),
-            center_rates[day_type] * center_days,
+            where(
+                summer_center,
+                center_rates.HALF_DAY * units.center_summer_half_days,
+                center_rates[day_type] * center_days,
+            ),
         )
 
         family_home_region = person.household("wa_wccc_region", period)
@@ -63,11 +74,17 @@ class wa_wccc_max_monthly_reimbursement(Variable):
         is_full_time_partial_day = (day_type == WAWCCCDayType.PARTIAL_DAY) & (
             family_home_age == WAWCCCFamilyHomeAgeGroup.SCHOOL_AGE
         )
+        # WAC 110-15-0205(4)-(5): full days replace the school-year mix.
+        partial_package = (
+            family_home_rates.FULL_DAY * units.family_home_full_days
+            if summer
+            else family_home_rates.PARTIAL_DAY * units.family_home_partial_days
+            + family_home_rates.FULL_DAY
+            * units.family_home_full_days_in_partial_day_unit
+        )
         family_home_monthly = where(
             is_full_time_partial_day,
-            family_home_rates.PARTIAL_DAY * units.family_home_partial_days
-            + family_home_rates.FULL_DAY
-            * units.family_home_full_days_in_partial_day_unit,
+            partial_package,
             family_home_rates[day_type] * units.family_home_full_days,
         )
 
