@@ -573,3 +573,128 @@
   output:
     is_snap_prorated_income_member:
       2026-12: true
+
+# Kansas counts all of the income of members who can't document a status (K.S.A.
+# 39-709(c)(1)(D)) and prorates that of other ineligible noncitizens (KEESM 4212.2).
+- name: Kansas counts all of an undocumented member's income in 2024.
+  period: 2024
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: KS
+  output:
+    is_snap_prorated_income_member:
+      2024-01: false
+
+- name: Kansas still counts all of an undocumented member's income in 2026.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: KS
+  output:
+    is_snap_prorated_income_member:
+      2026-01: false
+      2026-12: false
+
+# No Kansas text found names DACA recipients. They have immigration documents, so
+# the model reads KEESM 4212.2 as covering them.
+- name: Kansas prorates the income of a DACA recipient in 2024.
+  period: 2024
+  input:
+    immigration_status: DACA
+    meets_snap_work_requirements_person: true
+    state_code: KS
+  output:
+    is_snap_prorated_income_member:
+      2024-01: true
+
+- name: Kansas still prorates the income of a DACA recipient in 2026.
+  period: 2026
+  input:
+    immigration_status: DACA
+    meets_snap_work_requirements_person: true
+    state_code: KS
+  output:
+    is_snap_prorated_income_member:
+      2026-01: true
+      2026-12: true
+
+- name: Kansas prorates the income of a member with Temporary Protected Status in 2024.
+  period: 2024
+  input:
+    immigration_status: TPS
+    meets_snap_work_requirements_person: true
+    state_code: KS
+  output:
+    is_snap_prorated_income_member:
+      2024-01: true
+
+- name: Kansas still prorates the income of a member with Temporary Protected Status in 2026.
+  period: 2026
+  input:
+    immigration_status: TPS
+    meets_snap_work_requirements_person: true
+    state_code: KS
+  output:
+    is_snap_prorated_income_member:
+      2026-01: true
+      2026-12: true
+
+- name: Kansas prorates a conditional entrant's income.
+  period: 2026
+  input:
+    immigration_status: CONDITIONAL_ENTRANT
+    meets_snap_work_requirements_person: true
+    state_code: KS
+  output:
+    is_snap_prorated_income_member:
+      2026-12: true
+
+- name: Kansas prorates the income of a permanent resident in the five-year wait.
+  period: 2026
+  input:
+    age: 40
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    years_since_us_entry: 2
+    meets_snap_work_requirements_person: true
+    state_code: KS
+  output:
+    is_snap_immigration_status_eligible:
+      2026-12: false
+    is_snap_prorated_income_member:
+      2026-12: true
+
+- name: Kansas leaves an undocumented ineligible student out of proration and counts none of the income.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    is_snap_ineligible_student: true
+    state_code: KS
+  output:
+    is_snap_prorated_income_member:
+      2026-12: false
+    snap_income_counted_share:
+      2026-12: 0
+
+- name: Massachusetts still counts all of the income of a member with Temporary Protected Status.
+  period: 2026
+  input:
+    immigration_status: TPS
+    meets_snap_work_requirements_person: true
+    state_code: MA
+  output:
+    is_snap_prorated_income_member:
+      2026-01: false
+      2026-12: false
+
+- name: Kansas counts all of the income of an undocumented member who also fails the ABAWD time limit.
+  period: 2026-01
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_general_work_requirements: true
+    meets_snap_work_requirements_person: false
+    state_code: KS
+  output:
+    is_snap_prorated_income_member: false
