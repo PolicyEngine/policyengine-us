@@ -25403,6 +25403,37 @@ candidates:
   note: 'PE-US keeps WV out of requires_income_below_limit, so income equal to the SSI rate qualifies. This assumes
     the group is the 42 CFR 435.210 group of section 1902(a)(10)(A)(ii)(I); West Virginia''s state plan page for the
     group was not checked. The archived 2013 manual pairs the same two wordings (§ 16.7.H and § 10.23.C).'
+- id: us-wv:senior-modification-529-contribution
+  program: income-tax
+  years:
+    from: 2014
+    type: tax
+  question: Does a deductible 529 contribution reduce the income available for the senior or disability deduction?
+  sources:
+  - kind: statute
+    citation: W. Va. Code 11-21-12(c)(9)
+    url: https://code.wvlegislature.gov/11-21-12/
+  - kind: statute
+    citation: W. Va. Code 11-21-12a
+    url: https://code.wvlegislature.gov/11-21-12a/
+  - kind: form
+    citation: 2025 Schedule M, line 39 and line 47 box (c), PDF pp. 5-6
+    url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=5
+  readings:
+    statute: Section 11-21-12(c)(9) reduces the cap only for subdivisions (1), (2) and (5) through (8).
+      Section 11-21-12a expressly allows college savings payments in addition to subsection (c) deductions.
+    other: Subtracting every amount on lines 35 through 46 would remove the line 39 payment from box (c).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wv/tax/income/subtractions/senior_citizen_disability/wv_senior_citizen_disability_deduction_person.py
+    - policyengine_us/parameters/gov/states/wv/tax/income/subtractions/senior_citizen_disability_deduction/excluded_income_sources.yaml
+    prs: []
+  state: ruled
+  note: The statute controls. The form is consistent with it because box (c) asks for income and line 39
+    records a payment. The model deducts contributions in the payment year without an optional carryforward.
+    The line 39 excerpt is in it140-schedule-m-2025-p5.txt
+    (SHA256 5eab4e4a20194f3ff0ada9171a50e955f9ec55268ac53dfa2036bb7f9901fae2).
 - id: us-wv:senior-modification-excluded-line-range
   program: income-tax
   years:
@@ -25411,6 +25442,12 @@ candidates:
     type: tax
   question: Does the senior-modification income base exclude Schedule M lines 35-46 or lines 35-48?
   sources:
+  - kind: statute
+    citation: W. Va. Code 11-21-12(c)(9)
+    url: https://code.wvlegislature.gov/11-21-12/
+  - kind: statute
+    citation: W. Va. Code 11-21-12a
+    url: https://code.wvlegislature.gov/11-21-12a/
   - kind: form
     citation: 2025 Schedule M (form)
     url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=6
@@ -25418,19 +25455,21 @@ candidates:
     citation: 2025 IT-140 instructions, PDF p. 29
     url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=29
   readings:
-    statute: No statutory reading supplied; the form excludes lines 35-46.
+    statute: Section 11-21-12a preserves the separate line 39 deduction. The form uses lines 35-46 for income.
     other: The instructions retain lines 35-48, while their worked example uses 35-46.
   pe_us:
-    follows: unknown
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/wv/tax/income/subtractions/senior_citizen_disability/wv_senior_citizen_disability_deduction_person.py
     - policyengine_us/parameters/gov/states/wv/tax/income/subtractions/senior_citizen_disability_deduction/excluded_income_sources.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10082
-  state: unreviewed
-  note: 'PE-US follows the form and worked example: box (c) excludes the person''s own amounts on 2025 Schedule
-    M lines 35-46, and the list holds lines 36, 38 and 39 (wv_senior_citizen_disability_deduction_person.py, excluded_income_sources.yaml).
-    Verify the stale range and resulting amount difference.'
+  state: ruled
+  note: The model follows the form and worked example for the line range. It removes military pay (36)
+    and state tax refunds (38) before the cap. Section 11-21-12(c)(9) names neither. Below $8,000 this
+    avoids counting the same income twice. Between $8,000 and $8,000 plus those receipts, the form can
+    give a smaller deduction than the statutory list alone. For line 39 the model follows section
+    11-21-12a and deducts the contribution separately.
 - id: us-wv:zero-exemption-return-500-allowance
   program: income-tax
   years:
