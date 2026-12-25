@@ -1,0 +1,11 @@
+description: Kansas limits total benefits to this multiple of the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  2021-09-05: 26
+
+metadata:
+  unit: /1
+  label: Kansas UI maximum benefit WBA multiple
+  reference:
+    - title: Kansas Statutes Annotated 44-704
+      href: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0004.html

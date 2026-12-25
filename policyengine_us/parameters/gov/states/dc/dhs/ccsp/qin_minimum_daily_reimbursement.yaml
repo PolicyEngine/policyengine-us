@@ -1,0 +1,20 @@
+description: The District of Columbia pays at least this daily rate for infants and toddlers at facilities in the Quality Improvement Network.
+metadata:
+  propagate_metadata_to_children: true
+  period: day
+  unit: currency-USD
+  label: DC CCSP Quality Improvement Network minimum daily reimbursement
+  breakdown:
+    - dc_ccsp_childcare_provider_category
+  reference:
+    - title: "OSSE Subsidy Reimbursement Rates (FY27) #page 3"
+      href: https://osse.dc.gov/sites/default/files/dc/sites/osse/documents/FY27%20Subsidy%20Reimbursement%20Rates%20English_10.1.2026.pdf#page=3
+    - title: "OSSE Subsidy Reimbursement Rates (FY24) #page 4"
+      href: https://osse.dc.gov/sites/default/files/dc/sites/osse/publication/attachments/FY24%20Subsidy%20Reimbursement%20Rates%20English.pdf#page=4
+
+CHILD_CENTER:
+  2023-10-01: 100.66
+CHILD_HOME_AND_EXPANDED_HOME:
+  2023-10-01: 86.00
+IN_HOME_CHILD_CARE:
+  2023-10-01: 0

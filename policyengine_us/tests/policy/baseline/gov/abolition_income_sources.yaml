@@ -1,0 +1,74 @@
+- name: Case 1, LTSS averages the six months of wages before abolition.
+  period: 2026-07
+  reforms: &monthly_sources policyengine_us.tests.core.abolition_income_sources.MonthlyIncomeSources
+  input: &income
+    state_code: {2026: TX}
+    employment_income_before_lsr: {2026: 36_000}
+    taxable_private_pension_income: {2026: 36_000}
+  output:
+    # Six months at $3,000 divided over the year.
+    medicaid_ltss_gross_earned_income: 1_500
+
+- name: Case 2, LTSS averages the six months of pension income before abolition.
+  period: 2026-07
+  reforms: *monthly_sources
+  input: *income
+  output:
+    # Rebuilding the pension from its taxable component would count all 12 months.
+    medicaid_ltss_gross_unearned_income: 1_500
+
+- name: Case 3, Texas combines the two annual averages in the couple budget.
+  period: 2026-07
+  reforms: *monthly_sources
+  input: &mixed
+    people:
+      worker:
+        employment_income_before_lsr: {2026: 36_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+      spouse:
+        taxable_private_pension_income: {2026: 36_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+      depositor:
+        employment_income_before_lsr: {2026: 36_000}
+        taxable_private_pension_income: {2026: 36_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_earned_income_deposited_to_qit: 1_500
+        medicaid_ltss_unearned_income_deposited_to_qit: 1_500
+    marital_units:
+      couple: {members: [worker, spouse]}
+      individual: {members: [depositor]}
+    households:
+      texas: {members: [worker, spouse], state_code: {2026: TX}}
+      oklahoma: {members: [depositor], state_code: {2026: OK}}
+  output:
+    # Each spouse contributes $1,500. The depositor puts the full $3,000 in trust.
+    medicaid_ltss_couple_countable_income: [3_000, 3_000, 0]
+
+- name: Case 4, Texas keeps the couple budget when Oklahoma is in the same simulation.
+  period: 2026-07
+  reforms: *monthly_sources
+  input: *mixed
+  output:
+    # The separate calculation for mixed states must also use $3,000.
+    # The unreduced $6,000 would exceed the couple limit of 2 * 3 * $994.
+    medicaid_ltss_assistance_unit_size: [2, 2, 1]
+
+- name: Case 5, Oklahoma compares deposits with income after abolition.
+  period: 2026-07
+  reforms: *monthly_sources
+  input: *mixed
+  output:
+    # $3,000 covers all income and falls between $2,982 and $7,637.
+    ok_medicaid_ltss_income_trust_invalid: [false, false, false]
+
+- name: Case 6, Iowa checks the trust ceiling after abolition.
+  period: 2026-07
+  reforms: *monthly_sources
+  input:
+    state_code: {2026: IA}
+    employment_income_before_lsr: {2026: 18_200}
+    taxable_private_pension_income: {2026: 125_830}
+  output:
+    # ($18,200 + $125,830) / 12 equals the $12,002.50 ceiling.
+    # Six active months halve it to $6,001.25.
+    ia_medicaid_ltss_mait_invalid: false
