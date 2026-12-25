@@ -38143,3 +38143,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/13037
   state: unreviewed
   note: The statute doesn't say whether a person who needn't file is a "taxpayer" here, so the model follows the IRS's reading. It applies the exception only when dependent_claimant_filing_exception is entered as true. Only the 2025 edition of Publication 596 was read for this entry. The editions for 2015 to 2024 were not, and the model applies the exception in those years too. PolicyEngine has recorded no ruling.
+- id: us-ia:snap-self-employment-cost-condition
+  program: snap
+  years:
+    from: 2012
+    type: calendar
+  question: Must an Iowa household report an allowable business expense to deduct 40% of gross self-employment income for SNAP?
+  sources:
+  - kind: regulation
+    citation: 441 IAC 65.29(1), rulemaking ARC 0148C
+    url: https://www.legis.iowa.gov/docs/aco/arc/0148C.pdf
+  - kind: manual
+    citation: Iowa Employees' Manual 7-I, page 59, July 27, 2012
+    url: https://web.archive.org/web/20150907190625/http://dhs.iowa.gov/sites/default/files/7-I.pdf#page=62
+  - kind: manual
+    citation: Iowa Employees' Manual 7-I, page 68, October 9, 2026
+    url: https://hhs.iowa.gov/media/4001/download#page=72
+  readings:
+    statute: 441 IAC 65.29(1) provides a 40% deduction without addressing households with no business expenses.
+    other: The manual requires the client to state that there are allowable business expenses.
+  example: With $24,000 in gross income and no costs, the manual allows $0 instead of $9,600.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/deductions/self_employment/standard_deduction_requires_cost.yaml
+    prs: []
+  state: unreviewed
+  note: PolicyEngine follows the manual where the rule is silent. The condition accompanied the 40% deduction from August 1, 2012.

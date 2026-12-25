@@ -1,6 +1,7 @@
-description: States allow the simplified self-employment deduction for SNAP only to households that establish at least one allowable cost of doing business, under this policy. Only Georgia's rule has been checked; other states are false until checked.
+description: Alaska, Delaware, Georgia, Iowa, Nebraska, Oklahoma, Oregon, South Carolina, South Dakota, and Wyoming require at least one allowable business cost for the simplified SNAP self-employment deduction. Other states default to false where no such condition is recorded.
 AK:
-  2015-10-01: false
+  # The manual clarified that a business must have expenses but need not prove them.
+  2011-01-03: true
 AL:
   2015-10-01: false
 AR:
@@ -16,7 +17,8 @@ CT:
 DC:
   2015-10-01: false
 DE:
-  2015-10-01: false
+  # The household must claim or verify costs of producing income.
+  2005-10-10: true
 FL:
   2015-10-01: false
 GA:
@@ -27,7 +29,8 @@ GU:
 HI:
   2015-10-01: false
 IA:
-  2015-10-01: false
+  # Employees’ Manual 7-I requires the client to report an allowable business expense.
+  2012-08-01: true
 ID:
   2015-10-01: false
 IL:
@@ -62,6 +65,9 @@ ND:
   2015-10-01: false
 NE:
   2015-10-01: false
+  # The household must report an allowable expense for each source.
+  # The model applies one cost flag to the entire SPM unit.
+  2016-05-21: true
 NH:
   2015-10-01: false
 NJ:
@@ -75,17 +81,23 @@ NY:
 OH:
   2015-10-01: false
 OK:
-  2015-10-01: false
+  # The household must declare business expenses.
+  2007-07-01: true
 OR:
-  2015-10-01: false
+  # The business must have excludable costs.
+  1999-04-01: true
 PA:
   2015-10-01: false
 RI:
   2015-10-01: false
 SC:
-  2015-10-01: false
+  # The household must incur allowable costs. The oldest manual found
+  # gives only March 2009, so the rule may be older.
+  2009-03-01: true
 SD:
-  2015-10-01: false
+  # The business must report an allowable expense. The oldest revision
+  # found gives only April 2007.
+  2007-04-01: true
 TN:
   2015-10-01: false
 TX:
@@ -106,6 +118,9 @@ WV:
   2015-10-01: false
 WY:
   2015-10-01: false
+  # One relevant expense must be verified. The oldest capture found
+  # dates from December 29, 2015, so the rule may be older.
+  2015-12-29: true
 metadata:
   propagate_metadata_to_children: true
   unit: bool
@@ -119,3 +134,41 @@ metadata:
       href: https://pamms.dhs.ga.gov/dfcs/snap/3425/
     - title: 7 CFR 273.11(b)(3), Self-employment income, cost of doing business
       href: https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(b)(3)
+    - title: Alaska Food Stamp Manual 605-2 D(3), example on lack of business expenses
+      href: http://dpaweb.hss.state.ak.us/manuals/fs/605/rlt7164.htm
+    - title: Alaska Food Stamp Manual 605-2 D(3)(c), January 2026
+      href: http://dpaweb.hss.state.ak.us/manuals/fs/605/605-2_d.htm
+    - title: Delaware 9 DE Reg. 564, DSSM 9074.2, October 2005
+      href: https://archive.regulations.delaware.gov/register/october2005/final/9%20DE%20Reg%20564%2010-01-05.htm
+    - title: Delaware DSSM 9074.2, PDF page 76
+      href: https://regulations.delaware.gov/api/AdminCode/title16/9000/35bc7e34-2cc2-40d0-a90a-cb238e3b496c
+    - title: Iowa Employees' Manual 7-I, page 59, July 27, 2012
+      href: https://web.archive.org/web/20150907190625/http://dhs.iowa.gov/sites/default/files/7-I.pdf#page=62
+    - title: Iowa Employees' Manual 7-I, page 68, October 9, 2026
+      href: https://hhs.iowa.gov/media/4001/download#page=72
+    - title: Nebraska 475 NAC 3-002.04B1, May 21, 2016
+      href: https://web.archive.org/web/20170207031304/http://www.sos.ne.gov/rules-and-regs/regsearch/Rules/Health_and_Human_Services_System/Title-475/Chapter-3.pdf#page=45
+    - title: Nebraska 475 NAC 3-002.04(B)(iii), July 28, 2026
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=37
+    - title: Oklahoma OAC 340:50-7-30, redline showing the July 2007 rule
+      href: https://web.archive.org/web/20211022060920/https://oklahoma.gov/okdhs/library/policy/proposed/wf07-27.html
+    - title: Oklahoma OAC 340:50-7-30(8)(B)(ii), June 1, 2009
+      href: https://web.archive.org/web/20090704002925/http://www.okdhs.org:80/library/policy/oac340/050/07/0030000.htm
+    - title: Oklahoma OAC 340:50-7-30(b)(7), September 14, 2024
+      href: https://www.law.cornell.edu/regulations/oklahoma/OAC-340-50-7-30
+    - title: Oregon OAR 461-145-0930, April 1, 1999
+      href: https://web.archive.org/web/20101105235753/http://apps.state.or.us:80/caf/arm/OldRules/461-145-0930.htm
+    - title: Oregon OAR 461-145-0930(4), July 1, 2023
+      href: https://ch461rules.odhs.oregon.gov/rules/461-145-0930.pdf
+    - title: South Carolina SNAP Policy Manual Volume 1, 11.4(2)(B), March 2009, PDF page 127
+      href: https://web.archive.org/web/20090330191707/http://dss.sc.gov/content/library/manuals/snap.pdf
+    - title: South Carolina SNAP Policy Manual Volume 73, 11.4(2)(B), October 2026
+      href: https://dss.sc.gov/media/llodk0kb/snap-manual-volume-73.pdf#page=139
+    - title: South Dakota SNAP Manual 4412, April 2007, PDF page 51
+      href: https://web.archive.org/web/20150301190107/http://dss.sd.gov/docs/economicassistance/snap/manual/Chapter4Income.pdf
+    - title: South Dakota SNAP Manual 8701.5, December 2026
+      href: https://dss.sd.gov/docs/economicassistance/snap/snapmanual.pdf#page=160
+    - title: Wyoming SNAP and POWER Policy Manual 903(A)(15) and (17), December 29, 2015 capture
+      href: https://web.archive.org/web/20151229083355/https://sites.google.com/a/wyo.gov/dfssnap/policy/903---treatment-of-self-employment-income
+    - title: Wyoming SNAP and POWER Policy Manual 903(A)(15)-(17)
+      href: https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/
