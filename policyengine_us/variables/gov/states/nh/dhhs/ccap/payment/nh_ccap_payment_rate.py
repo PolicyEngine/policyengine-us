@@ -47,32 +47,82 @@ class nh_ccap_payment_rate(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.nh.dhhs.ccap.payment
-        provider_type = person("nh_ccap_provider_type", period)
-        age_category = _opening_age_category(person, period, parameters)
-        service_level = person("nh_ccap_service_level", period)
+        category = _opening_age_category(person, period, parameters)
+        return _rate_for_category(person, period, parameters, category)
 
-        licensed_center_rate = p.rates.licensed_center[age_category][service_level]
-        licensed_family_rate = p.rates.licensed_family[age_category][service_level]
-        exempt_in_home_rate = licensed_family_rate * p.exempt_in_home_rate
-        # Form 2533: exempt center uses school-age center rate as base
-        school_age_center_rate = p.rates.licensed_center.SCHOOL_AGE[service_level]
-        exempt_center_rate = where(
-            person("nh_ccap_underage_for_exempt_center", period),
-            0,
-            school_age_center_rate * p.exempt_center_rate,
-        )
 
-        return select(
-            [
-                provider_type == NHCCAPProviderType.LICENSED_CENTER,
-                provider_type == NHCCAPProviderType.LICENSED_FAMILY,
-                provider_type == NHCCAPProviderType.LICENSE_EXEMPT_IN_HOME,
-            ],
-            [
-                licensed_center_rate,
-                licensed_family_rate,
-                exempt_in_home_rate,
-            ],
-            default=exempt_center_rate,
-        )
+def _rate_for_category(person, period, parameters, age_category):
+    p = parameters(period).gov.states.nh.dhhs.ccap.payment
+    provider_type = person("nh_ccap_provider_type", period)
+    service_level = person("nh_ccap_service_level", period)
+
+    licensed_center_rate = p.rates.licensed_center[age_category][service_level]
+    licensed_family_rate = p.rates.licensed_family[age_category][service_level]
+    exempt_in_home_rate = licensed_family_rate * p.exempt_in_home_rate
+    # Form 2533: exempt center uses school-age center rate as base
+    school_age_center_rate = p.rates.licensed_center.SCHOOL_AGE[service_level]
+    exempt_center_rate = where(
+        person("nh_ccap_underage_for_exempt_center", period),
+        0,
+        school_age_center_rate * p.exempt_center_rate,
+    )
+
+    return select(
+        [
+            provider_type == NHCCAPProviderType.LICENSED_CENTER,
+            provider_type == NHCCAPProviderType.LICENSED_FAMILY,
+            provider_type == NHCCAPProviderType.LICENSE_EXEMPT_IN_HOME,
+        ],
+        [
+            licensed_center_rate,
+            licensed_family_rate,
+            exempt_in_home_rate,
+        ],
+        default=exempt_center_rate,
+    )
+
+
+def _later_rate(person, period, parameters):
+    # He-C 6910.17(i). A supplied weekly rate or category applies throughout
+    # its input month. Annual age alone cannot locate a change within a month.
+    p = parameters(period).gov.states.nh.dhhs.ccap.age_category
+    if (
+        not p.use_current_age
+        or _supplied(person, "nh_ccap_payment_rate", period)
+        or _supplied(person, "nh_ccap_child_age_category", period)
+    ):
+        return None
+    entered = person("medicaid_ltss_monthly_age_explicit_marker", period)
+    if not entered.any():
+        return None
+
+    # The bands are more than a month apart. Only the next boundary after
+    # the opening category can affect this month, including a pending Monday
+    # after a birthday late last month.
+    opening = _opening_age_category(person, period, parameters)
+    boundary = select(
+        [
+            opening == NHCCAPChildAgeCategory.INFANT,
+            opening == NHCCAPChildAgeCategory.TODDLER,
+        ],
+        [p.infant_max_months, p.toddler_max_months],
+        default=p.preschool_max_months,
+    )
+    months = boundary - _age_in_months(person, period, parameters)
+    days = period.size_in_days
+    month_length = where(months < 0, period.last_month.size_in_days, days)
+    birthday = np.rint(months * month_length)
+    # Offset zero is the first day. A Monday birthday waits a full week.
+    weekday = period.start.date.weekday()
+    monday = birthday + 7 - (weekday + birthday) % 7
+    changes = (
+        entered
+        & (opening != NHCCAPChildAgeCategory.SCHOOL_AGE)
+        & (monday > 0)
+        & (monday < days)
+    )
+    if not changes.any():
+        return None
+    category = NHCCAPChildAgeCategory.encode(_age_category_index(boundary, p))
+    rate = _rate_for_category(person, period, parameters, category)
+    return rate, where(changes, (days - monday) / days, 0)

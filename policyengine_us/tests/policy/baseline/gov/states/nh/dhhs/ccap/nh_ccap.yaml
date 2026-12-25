@@ -675,3 +675,90 @@
   output:
     # April pays $100 * 52 / 12 on a $0 base. He-C 6910.07(r) bars both in May.
     nh_ccap: {2024-04: 433.33, 2024-05: 0}
+
+- name: October payment changes on the fifth after a Thursday birthday
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: NH}
+    age: {2026: 2}
+    monthly_age: {2026-10: 3}
+    nh_ccap_eligible_child: true
+    nh_ccap_provider_type: LICENSED_CENTER
+    nh_ccap_service_level: FULL_TIME
+    nh_ccap_eligible: true
+    nh_ccap_cost_share: 0
+    pre_subsidy_childcare_expenses: {2026: 20800}
+  output:
+    # ($317.26 * 4 + $280 * 27) / 31 * 52 / 12 = $1,234.17.
+    nh_ccap: 1234.17
+
+- name: An entered October rate applies throughout the month
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: NH}
+    age: {2026: 2}
+    monthly_age: {2026-10: 3}
+    nh_ccap_eligible_child: true
+    nh_ccap_provider_type: LICENSED_CENTER
+    nh_ccap_service_level: FULL_TIME
+    nh_ccap_eligible: true
+    nh_ccap_cost_share: 0
+    pre_subsidy_childcare_expenses: {2026: 20800}
+    nh_ccap_payment_rate: 317.26
+  output:
+    # Even when equal to the computed opening rate, $317.26 * 52 / 12.
+    nh_ccap: 1374.79
+
+- name: Cap each part of October at the weekly charge before weighting
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2026: [NH, NH, NH, NH, NH, NH]}
+    age: {2026: [3, 3, 3, 3, 3, 3]}
+    monthly_age: [3, 3, 3, 3, 3, 3]
+    nh_ccap_eligible_child: [true, true, true, true, true, true]
+    nh_ccap_eligible: [true, true, true, true, true, true]
+    nh_ccap_service_level: [FULL_TIME, FULL_TIME, FULL_TIME, FULL_TIME, FULL_TIME, FULL_TIME]
+    nh_ccap_cost_share: [0, 0, 0, 0, 0, 0]
+    # Annualize charges one cent below, at and above each weekly cap.
+    pre_subsidy_childcare_expenses:
+      2026: [14559.48, 14560, 14560.52, 16497, 16497.52, 16498.04]
+  output:
+    # For weekly charge C, (4 * min(C,317.26) + 27 * min(C,280)) * 52 / (31 * 12).
+    nh_ccap: [1213.29, 1213.3333, 1213.3389, 1234.1613, 1234.1669, 1234.1669]
+
+- name: Sunday and Monday birthdays in separate households change on different Mondays
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: [NH, NH]}
+    age: {2026: [2, 2]}
+    # October 11 and 12 are 10 and 11 days away. (36 - days / 31) / 12.
+    monthly_age: [2.97311828, 2.97043011]
+    nh_ccap_eligible_child: [true, true]
+    nh_ccap_eligible: [true, true]
+    nh_ccap_service_level: [FULL_TIME, FULL_TIME]
+    nh_ccap_cost_share: [0, 0]
+    pre_subsidy_childcare_expenses: {2026: [20800, 20800]}
+  output:
+    # D = 11 or 18 days before October 12 or 19.
+    # (317.26 * D + 280 * (31 - D)) * 52 / (31 * 12).
+    nh_ccap: [1270.63, 1307.08]
+
+- name: The weekly share can exhaust only the later rate
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: NH}
+    age: {2026: 3}
+    monthly_age: 3
+    nh_ccap_eligible_child: true
+    nh_ccap_service_level: FULL_TIME
+    nh_ccap_eligible: true
+    nh_ccap_cost_share: 300
+    pre_subsidy_childcare_expenses: {2026: 20800}
+  output:
+    # Four days at $317.26 - $300, then $0. $17.26 * 4 / 31 * 52 / 12.
+    nh_ccap: 9.65

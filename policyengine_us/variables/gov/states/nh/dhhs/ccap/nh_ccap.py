@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.payment.nh_ccap_payment_rate import (
+    _later_rate,
+)
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_enrollment_status import (
     NHCCAPEnrollmentStatus,
 )
@@ -55,6 +58,16 @@ class nh_ccap(Variable):
         # He-C 6910.17(g): disability supplement adds to the standard rates, outside
         # the min. Those rates pay for care, so a child with no charge draws none.
         base_payment = max_(capped_rate - per_child_cost_share_broadcast, 0)
+        # Apply the cap and cost share separately for each rate, then
+        # weight the weekly amounts by calendar days at each rate.
+        change = _later_rate(person, period, parameters)
+        if change is not None:
+            later_rate, fraction = change
+            later_base = max_(
+                min_(weekly_expense, later_rate) - per_child_cost_share_broadcast, 0
+            )
+            base_payment = base_payment + fraction * (later_base - base_payment)
+
         per_child_weekly_payment = base_payment + disability_supplement * (
             annual_expense > 0
         )
