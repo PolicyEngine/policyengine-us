@@ -1,5 +1,19 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.nj.njdhs.ccap.nj_ccap_countable_income import (
+    annual_income_cents,
+    cents,
+)
+from policyengine_us.variables.gov.states.nj.njdhs.ccap.nj_ccap_smi import (
+    annual_exit_limit,
+)
+
+
+def supplied(spm_unit, name, period):
+    simulation = spm_unit.simulation
+    return period in simulation.get_holder(name).get_input_periods(
+        simulation.branch_name
+    )
 
 
 class nj_ccap_income_eligible(Variable):
@@ -18,22 +32,38 @@ class nj_ccap_income_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nj.njdhs.ccap.income
-        countable_income = spm_unit("nj_ccap_representative_income", period)
+        year = period.this_year
         if period.start.month < p.entry_schedule_start_month:
-            year = period.this_year
             size = spm_unit("spm_unit_size", year)
             state_group = spm_unit.household("state_group_str", year)
-            previous_guideline = fpg(size, state_group, year, parameters, year_lag=1)
-            # Match the precision of monthly countable income at the limit.
-            monthly_fpg = previous_guideline.astype(np.float32) / MONTHS_IN_YEAR
+            guideline = fpg(size, state_group, year, parameters, year_lag=1)
         else:
-            monthly_fpg = spm_unit("spm_unit_fpg", period)
-        initial_limit = monthly_fpg * p.fpl_rate.initial_eligibility
+            guideline = spm_unit("spm_unit_fpg", year)
+        initial_limit = guideline.astype(np.float64) * p.fpl_rate.initial_eligibility
         enrolled = spm_unit("nj_ccap_enrolled", period)
-        exit_limit = spm_unit("nj_ccap_smi", period)
+        if supplied(spm_unit, "nj_ccap_smi", period):
+            exit_limit = cents(spm_unit("nj_ccap_smi", period)) * MONTHS_IN_YEAR / 100
+        else:
+            exit_limit = annual_exit_limit(spm_unit, period, parameters)
         # The federal ceiling also binds applicants. Without a state table the
         # exit limit is an estimate, which can fall below the entry limit.
         if p.exit_limit.amount.thresholds:
             initial_limit = min_(initial_limit, exit_limit)
         income_limit = where(enrolled, exit_limit, initial_limit)
-        return countable_income <= income_limit
+        # Truncate fractional cents on the ceiling. Annualizing monthly
+        # cents is equivalent to comparing them to the floored monthly limit.
+        limit_cents = np.floor(np.round(income_limit * 100, 8))
+        representative = spm_unit("nj_ccap_representative_income", period)
+        monthly = cents(representative) * MONTHS_IN_YEAR
+        if supplied(spm_unit, "nj_ccap_representative_income", period) or supplied(
+            spm_unit, "nj_ccap_countable_income", period
+        ):
+            return monthly <= limit_cents
+
+        # Reports and isolated spikes use a representative monthly amount.
+        # Ordinary earnings must never pass through a float32 monthly total.
+        reported = spm_unit("nj_ccap_reported_representative_income", period)
+        countable = spm_unit("nj_ccap_countable_income", period)
+        use_monthly = (reported >= 0) | (representative != countable)
+        annual = annual_income_cents(spm_unit, period, parameters)
+        return where(use_monthly, monthly, annual) <= limit_cents
