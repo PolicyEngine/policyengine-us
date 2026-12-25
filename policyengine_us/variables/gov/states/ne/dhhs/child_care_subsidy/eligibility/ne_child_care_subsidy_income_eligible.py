@@ -22,7 +22,8 @@ class ne_child_care_subsidy_income_eligible(Variable):
             "ne_child_care_subsidy_at_redetermination", period
         )
         initial_limit = np.ceil(fpg * p.fpg_fraction.initial_eligibility)
-        redetermination_limit = np.ceil(fpg * p.fpg_fraction.redetermination)
+        # Section 68-1206(2)(b)(i) requires income below the percentage itself.
+        redetermination_limit = fpg * p.fpg_fraction.redetermination
         current_period_smi = smi * p.smi_fraction.current_period_exit
         # The October 2026 SMI standard rounds up to whole dollars.
         # Round to cents first to remove floating-point noise.

@@ -396,3 +396,117 @@
   output:
     # 2 * ($15,960 + 3 * $5,680) / 12 = $5,500. The statute requires less.
     ne_child_care_subsidy_income_eligible: [true, false]
+
+- name: Fractional redetermination cutoff.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 30}}
+    households:
+      home: {members: [parent], state_code: {2026: NE}}
+    spm_units:
+      family:
+        members: [parent]
+        ne_child_care_subsidy_at_redetermination: true
+        ne_child_care_subsidy_fpg: 1803.333333
+        ne_child_care_subsidy_smi: 6904.49
+    axes:
+      - - name: ne_child_care_subsidy_countable_income
+          min: 3606.66
+          max: 3606.67
+          count: 2
+          period: 2026-10
+  output:
+    # 2 * $21,640 / 12 = $3,606.666..., between adjacent cents.
+    ne_child_care_subsidy_income_eligible: [true, false]
+
+- name: Strict integral redetermination cutoff.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 30}}
+    households:
+      home: {members: [parent], state_code: {2026: NE}}
+    spm_units:
+      family:
+        members: [parent]
+        ne_child_care_subsidy_at_redetermination: true
+        ne_child_care_subsidy_fpg: 2750
+        ne_child_care_subsidy_smi: 10153.67
+    axes:
+      - - name: ne_child_care_subsidy_countable_income
+          min: 5499.99
+          max: 5500.01
+          count: 3
+          period: 2026-10
+  output:
+    # 2 * $33,000 / 12 = $5,500, excluded by section 68-1206.
+    ne_child_care_subsidy_income_eligible: [true, false, false]
+
+- name: Inclusive redetermination SMI limit.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 30}}
+    households:
+      home: {members: [parent], state_code: {2026: NE}}
+    spm_units:
+      family:
+        members: [parent]
+        ne_child_care_subsidy_at_redetermination: true
+        ne_child_care_subsidy_fpg: 6536.666667
+        ne_child_care_subsidy_smi: 15230.5
+    axes:
+      - - name: ne_child_care_subsidy_countable_income
+          min: 12945.99
+          max: 12946.01
+          count: 3
+          period: 2026-10
+  output:
+    # ceil(0.85 * $15,230.50) = $12,946, below 2 * $6,536.67.
+    ne_child_care_subsidy_income_eligible: [true, true, false]
+
+- name: Inclusive initial limit.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 30}}
+    households:
+      home: {members: [parent], state_code: {2026: NE}}
+    spm_units:
+      family:
+        members: [parent]
+        ne_child_care_subsidy_fpg: 1803.333333
+        ne_child_care_subsidy_smi: 6904.49
+    axes:
+      - - name: ne_child_care_subsidy_countable_income
+          min: 3336.99
+          max: 3337.01
+          count: 3
+          period: 2026-10
+  output:
+    # ceil(1.85 * $21,640 / 12) = $3,337.
+    ne_child_care_subsidy_income_eligible: [true, true, false]
+
+- name: September rounds to nearest dollar.
+  period: 2026-09
+  input:
+    people:
+      parent: {age: {2026: 30}}
+    households:
+      home: {members: [parent], state_code: {2026: NE}}
+    spm_units:
+      family:
+        members: [parent]
+        ne_child_care_subsidy_enrolled: true
+        ne_child_care_subsidy_fpg: 1803.333333
+        ne_child_care_subsidy_smi: 10000.25
+    axes:
+      - - name: ne_child_care_subsidy_countable_income
+          min: 8499.99
+          max: 8500.01
+          count: 3
+          period: 2026-09
+  output:
+    # 0.85 * $10,000.25 = $8,500.2125, nearest dollar $8,500.
+    ne_child_care_subsidy_income_eligible: [true, true, false]
