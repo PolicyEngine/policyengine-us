@@ -123,10 +123,12 @@
   input:
     people:
       grandmother: {age: 45}
-      student: {age: 19, is_in_secondary_school: true}
+      student: {age: 19, is_in_secondary_school: true, is_in_k12_school: true}
       baby: {age: 1}
     spm_units: {family: {members: [grandmother, student, baby]}}
     households: {home: {members: [grandmother, student, baby], state_code: KY}}
+  # K-12 school keeps the model from pairing the student with the grandmother
+  # by age.
   # Two members at zero income get min(552 x 55%, 293) = 293.
   output:
     ky_ktap_benefit_group_size: 2
