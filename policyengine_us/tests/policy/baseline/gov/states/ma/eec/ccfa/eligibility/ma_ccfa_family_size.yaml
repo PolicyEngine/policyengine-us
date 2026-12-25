@@ -88,8 +88,8 @@
       2026-11: [true, true]
       2026-12: [false, false]
 
-- name: The family count applies from the first published table in October 2021.
-  # September HHS SMI for 3 = $125,335 x 0.84 x 0.85 / 12 > $6,322.01.
+- name: The same family count applies before and after the first published table.
+  # September HHS SMI for 2 = $125,335 x 0.68 x 0.85 / 12 < $6,322.01.
   # FFY 2022 CCDF plan pp. 85-86, 85% for 1 parent + 1 child = $6,322.
   period: 2021
   input:
@@ -112,7 +112,7 @@
     households:
       home: {members: [parent, child, roommate], state_code: MA}
   output:
-    ma_ccfa_income_eligible: {2021-09: true, 2021-10: false, 2021-11: true, 2021-12: true}
+    ma_ccfa_income_eligible: {2021-09: false, 2021-10: false, 2021-11: true, 2021-12: true}
 
 - name: Only the working parent must meet the activity test with a roommate.
   # EEC 2026 pp. 19, 22, 34. Only the parent's 40 hours count.
@@ -263,3 +263,39 @@
       home: {members: [parent, child, roommate], state_code: MA}
   output:
     ma_ccfa_copay_level: {2026-10: 2, 2026-11: 2, 2026-12: 3}
+
+- name: A roommate is excluded on both sides of the October 2021 table change.
+  # 606 CMR 10.02. September for two = $125,335 x .68 x .85 / 12
+  # = $6,036.969... < $6,100. October published limit = $6,322.
+  # An entered $84,000 x .85 / 12 = $5,950 in either month.
+  period: 2021
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 3}
+      roommate: {age: 40}
+      caregiver: {age: 35}
+      dependent: {age: 3}
+    tax_units:
+      applicant: {members: [parent, child]}
+      other: {members: [roommate]}
+      alone: {members: [caregiver, dependent]}
+    spm_units:
+      shared:
+        members: [parent, child, roommate]
+        ma_ccfa_enrolled: true
+        ma_ccfa_countable_income: {2021-07: 6_036.96, 2021-08: 6_036.97, 2021-09: 6_100, 2021-10: 6_100}
+      alone:
+        members: [caregiver, dependent]
+        ma_ccfa_enrolled: true
+        hhs_smi: 84_000
+        ma_ccfa_countable_income: {2021-07: 5_949.99, 2021-08: 5_950, 2021-09: 5_950.01, 2021-10: 5_950}
+    households:
+      first: {members: [parent, child, roommate], state_code: MA}
+      second: {members: [caregiver, dependent], state_code: MA}
+  output:
+    ma_ccfa_income_eligible:
+      2021-07: [true, true]
+      2021-08: [false, true]
+      2021-09: [false, false]
+      2021-10: [true, true]
