@@ -16,8 +16,8 @@ class pr_refundable_ctc_social_security_tax(Variable):
     definition_period = YEAR
     reference = (
         "https://www.irs.gov/pub/irs-pdf/f1040s8.pdf",
-        "https://www.law.cornell.edu/uscode/text/26/24#h_4_A",
-        "https://www.law.cornell.edu/uscode/text/26/24#d_2",
+        "https://uscode.house.gov/us/usc/t26/s24/#h-4-A",
+        "https://uscode.house.gov/us/usc/t26/s24/#d-2",
     )
 
     # line 23

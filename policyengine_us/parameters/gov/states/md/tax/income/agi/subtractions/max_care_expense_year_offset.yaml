@@ -1,4 +1,4 @@
-description: Decoupled year offset for maximum CDCC expense cap
+description: Maryland shifts the year of the federal Child and Dependent Care Credit maximum expense cap by this many years in its dependent care subtraction, because Maryland generally does not adopt federal tax amendments in the year they are enacted.
 values:
   2019-01-01: 0   # use current year federal CDCC maximum expense cap
   2020-01-01: -1  # use 2019 federal CDCC maximum expense cap 
@@ -12,9 +12,15 @@ metadata:
       href: https://interactive.marylandtaxes.gov/Individuals/iFile_ChooseForm/PriorYearForms/Resident_Booklet_2021.pdf
     - title: 2023 State & Local Tax Forms & Instructions Maryland
       href: https://www.marylandtaxes.gov/forms/23_forms/Resident-Booklet.pdf#page=14
-    # The legal code has been ammendet and does not reflect pre-2023 rules
+    # The legal code has been amended and does not reflect pre-2023 rules
     - title: Md. Code, Tax-Gen. § 10-207 (r)
       href: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-207&enactments=false
+    # Section 10-108(a) withholds Internal Revenue Code amendments from
+    # Maryland taxable income for the taxable year in which they are enacted.
+    # The 2021 Maryland instructions keep the $3,000 ($6,000) limit after the
+    # 2021 American Rescue Plan Act raised the federal expense cap.
+    - title: Md. Code, Tax-Gen. § 10-108(a)
+      href: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-108&enactments=false
   unit: int
   period: year
   label: Decoupled year offset for maximum CDCC expense cap

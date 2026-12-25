@@ -1,0 +1,140 @@
+- name: Arkansas joint cash ceiling uses Arkansas AGI
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        ar_agi_joint: 120_000
+        charitable_cash_donations: 120_000
+      person2:
+        is_tax_unit_head: false
+        ar_agi_joint: 96_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        adjusted_gross_income: 200_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AR
+  output:
+    # min($120,000, 50% × ($120,000 + $96,000)) = $108,000.
+    ar_itemized_deductions_joint: [108_000, 0]
+
+- name: Arkansas prorates contributions after applying its ceiling without a cash add-back
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        ar_agi_indiv: 129_600
+        charitable_cash_donations_50_pct_orgs: 105_000
+        charitable_cash_donations_non_50_pct_orgs: 20_000
+      person2:
+        is_tax_unit_head: false
+        ar_agi_indiv: 86_400
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        adjusted_gross_income: 200_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AR
+  output:
+    # $105,000 to public charities leaves $3,000 below 50% × $216,000.
+    # The spouses get 60% and 40% of $108,000, respectively.
+    ar_itemized_deductions_indiv: [64_800, 43_200]
+
+- name: Arkansas offsets one spouse's negative AGI before the separate-filer ceiling
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_head: true
+        ar_agi_indiv: 100_000
+        charitable_cash_donations_50_pct_orgs: 50_000
+      person2:
+        age: 45
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+        ar_gross_income_indiv: 1_000
+        ar_exemptions: 3_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        adjusted_gross_income: 98_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AR
+  output:
+    # Form AR3 adds $100,000 and -$2,000 ($1,000 - $3,000):
+    # min($50,000, 50% x $98,000) = $49,000.
+    ar_charitable_deduction_indiv: 49_000
+
+- name: Arkansas keeps a supplied negative spouse AGI before the separate-filer ceiling
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_head: true
+        ar_agi_indiv: 100_000
+        charitable_cash_donations_50_pct_orgs: 50_000
+      person2:
+        age: 45
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+        ar_agi_indiv: -2_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        adjusted_gross_income: 98_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AR
+  output:
+    # Form AR3 adds $100,000 and the supplied -$2,000:
+    # min($50,000, 50% x $98,000) = $49,000.
+    ar_charitable_deduction_indiv: 49_000
+
+- name: Arkansas joint cash gift below the ceiling
+  period: 2026
+  input:
+    state_code: AR
+    adjusted_gross_income: 200_000
+    ar_agi_joint: 216_000
+    charitable_cash_donations: 90_000
+  output:
+    # $90,000 < 50% × $216,000.
+    ar_itemized_deductions_joint: 90_000
+
+- name: Arkansas retains the 2025 cash ceiling
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: AR
+    adjusted_gross_income: 200_000
+    ar_agi_joint: 200_000
+    ar_agi_indiv: 200_000
+    charitable_cash_donations: 130_000
+  output:
+    # min($130,000, 60% × $200,000) = $120,000.
+    ar_itemized_deductions_joint: 120_000
+    ar_itemized_deductions_indiv: 120_000
+
+- name: Arkansas gives no charitable deduction on a net loss without gifts
+  period: 2026
+  input:
+    state_code: AR
+    adjusted_gross_income: -10_000
+    ar_agi_joint: -10_000
+  output:
+    # The contribution base floors at $0, so no gifts give $0, not a
+    # negative deduction.
+    ar_charitable_deduction_joint: 0

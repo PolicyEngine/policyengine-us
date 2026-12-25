@@ -8,4 +8,4 @@ class fuel_cell_property_capacity(Variable):
     documentation = "Kilowatts of capacity of qualified fuel cell properties purchased."
     unit = "kW"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/25D#b_1"
+    reference = "https://uscode.house.gov/us/usc/t26/s25D/#b-1"

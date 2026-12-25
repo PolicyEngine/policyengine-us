@@ -53,3 +53,25 @@
   output:
     is_citizen_or_legal_immigrant: true
     # Qualified noncitizen → eligible
+
+- name: Federal qualified noncitizen categories under 8 U.S.C. 1641(b)(8) and (c).
+  period: 2025
+  input:
+    people:
+      cofa_resident:
+        immigration_status_str: COFA_RESIDENT
+      qualifying_t_applicant:
+        immigration_status_str: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+      qualified_battered_noncitizen:
+        immigration_status_str: QUALIFIED_BATTERED_NONCITIZEN
+      tps_holder:
+        immigration_status_str: TPS
+  output:
+    is_citizen_or_legal_immigrant: [true, true, true, false]
+
+- name: COFA residence qualified under 8 U.S.C. 1641(b)(8) only for Medicaid in 2023.
+  period: 2023
+  input:
+    immigration_status: COFA_RESIDENT
+  output:
+    is_citizen_or_legal_immigrant: false
