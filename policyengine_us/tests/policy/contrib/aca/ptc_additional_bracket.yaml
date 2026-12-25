@@ -481,3 +481,72 @@
         state_code: TX
   output:
     is_aca_ptc_eligible: [true, false]
+
+- name: Reform keeps the credit of a citizen child younger than three children with T status (2027)
+  # Each child's premium is $9,600, and only the citizen's counts.
+  # 4% of $96,700 is $3,868. $9,600 - $3,868.
+  absolute_error_margin: 0.01
+  period: 2027
+  reforms: policyengine_us.reforms.aca.aca_ptc_additional_bracket.aca_ptc_additional_bracket
+  input:
+    gov.contrib.aca.ptc_additional_bracket.in_effect: true
+    people:
+      parent1:
+        age: 40
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_head: true
+        is_aca_marketplace_enrollee: false
+      child1_1:
+        age: 13
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child1_2:
+        age: 12
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child1_3:
+        age: 11
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child1_4:
+        age: 10
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+    tax_units:
+      tax_unit:
+        members: [parent1, child1_1, child1_2, child1_3, child1_4]
+        aca_magi: 96_700
+        tax_unit_is_filer: true
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent1, child1_1, child1_2, child1_3, child1_4]
+        state_code: TX
+        slcsp_age_0: 9_600
+  output:
+    aca_ptc_slcsp: 9_600
+    aca_ptc: 5_732

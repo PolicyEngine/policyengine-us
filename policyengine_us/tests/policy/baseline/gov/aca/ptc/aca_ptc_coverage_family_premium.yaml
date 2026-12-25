@@ -904,3 +904,71 @@
     aca_ptc: 3_333.82
     aca_ptc_coverage_family_premium: 2_000
     used_aca_ptc: 2_000
+
+- name: Texas shared policy splits by the model's own prices when only the coverage-family benchmark is supplied
+  # 26 CFR 1.36B-3(h)(1) and 26 U.S.C. 36B(e)(1)(A). Couple 1, both 40: equal
+  # prices, so half of $4,000. Couple 2, 40 and 60: Texas uses the federal age
+  # curve, 1.278 at 40 and 2.714 at 60, so 4,000 x 1.278 / 3.992 = 1,280.56.
+  # The supplied $8,018.88 is the first spouse's benchmark in both.
+  period: 2027
+  absolute_error_margin: 0.05
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+      person2:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+      person3:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+      person4:
+        age: 60
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+        aca_magi: 54_100
+        tax_unit_is_filer: true
+        filing_status: JOINT
+        aca_ptc_slcsp: 8_018.88
+        selected_marketplace_plan_premium_proxy: 4_000
+      tax_unit2:
+        members: [person3, person4]
+        aca_magi: 54_100
+        tax_unit_is_filer: true
+        filing_status: JOINT
+        aca_ptc_slcsp: 8_018.88
+        selected_marketplace_plan_premium_proxy: 4_000
+    households:
+      household1:
+        members: [person1, person2]
+        state_code: TX
+      household2:
+        members: [person3, person4]
+        state_code: TX
+  output:
+    aca_ptc: [3_333.82, 3_333.82]
+    aca_ptc_coverage_family_premium: [2_000, 1_280.56]
+    used_aca_ptc: [2_000, 1_280.56]

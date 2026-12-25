@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
+from policyengine_us.variables.gov.aca.eligibility.is_aca_coverage_family_member import (
+    pays_premium_in_ptc_coverage_family,
+)
 
 
 def create_aca_ptc_additional_bracket() -> Reform:
@@ -75,7 +78,7 @@ def create_aca_ptc_additional_bracket() -> Reform:
             )
 
             return (
-                person("pays_aca_premium", period)
+                pays_premium_in_ptc_coverage_family(person, period, parameters)
                 & tax_family_member
                 & immigration_eligible
                 & ~separate

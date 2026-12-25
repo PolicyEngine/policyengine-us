@@ -1300,3 +1300,184 @@
   output:
     is_aca_ptc_eligible: [true, true, true, true]
     marketplace_csr_eligible: [true, true, true, true]
+
+- name: In 2027, a child counts toward the credit by its place among the coverage family's children
+  # A plan charges its three oldest children (45 CFR 147.102(c)(1)). The
+  # benchmark ranks the coverage family's children alone (26 CFR 1.36B-3(f)).
+  # Family 1: three children with T status, then a citizen, who counts.
+  # Family 2: a child with T status, then four citizens; the three oldest
+  # citizens count. Family 3: four citizens; the youngest doesn't count.
+  period: 2027
+  input:
+    people:
+      parent1:
+        age: 40
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_head: true
+        is_aca_marketplace_enrollee: false
+      child1_1:
+        age: 13
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child1_2:
+        age: 12
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child1_3:
+        age: 11
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child1_4:
+        age: 10
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      parent2:
+        age: 40
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_head: true
+        is_aca_marketplace_enrollee: false
+      child2_1:
+        age: 14
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child2_2:
+        age: 13
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child2_3:
+        age: 12
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child2_4:
+        age: 11
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child2_5:
+        age: 10
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      parent3:
+        age: 40
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_head: true
+        is_aca_marketplace_enrollee: false
+      child3_1:
+        age: 13
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child3_2:
+        age: 12
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child3_3:
+        age: 11
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child3_4:
+        age: 10
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+    tax_units:
+      tax_unit1:
+        members: [parent1, child1_1, child1_2, child1_3, child1_4]
+        aca_magi_fraction: 2.5
+        filing_status: HEAD_OF_HOUSEHOLD
+      tax_unit2:
+        members: [parent2, child2_1, child2_2, child2_3, child2_4, child2_5]
+        aca_magi_fraction: 2.5
+        filing_status: HEAD_OF_HOUSEHOLD
+      tax_unit3:
+        members: [parent3, child3_1, child3_2, child3_3, child3_4]
+        aca_magi_fraction: 2.5
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household1:
+        members: [parent1, child1_1, child1_2, child1_3, child1_4]
+        state_code: TX
+      household2:
+        members: [parent2, child2_1, child2_2, child2_3, child2_4, child2_5]
+        state_code: TX
+      household3:
+        members: [parent3, child3_1, child3_2, child3_3, child3_4]
+        state_code: TX
+  output:
+    # parent and four children, parent and five children, parent and four
+    pays_aca_premium: [false, true, true, true, false, false, true, true, true, false, false, false, true, true, true, false]
+    is_aca_ptc_eligible: [false, false, false, false, true, false, false, true, true, true, false, false, true, true, true, false]

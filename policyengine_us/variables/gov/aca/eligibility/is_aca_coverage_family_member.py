@@ -19,6 +19,30 @@ def in_ptc_coverage_family(person, year):
     return member
 
 
+def pays_premium_in_ptc_coverage_family(person, year, parameters):
+    """Whether the benchmark for the premium tax credit charges a premium for
+    this person: everyone who pays one on the policy (pays_aca_premium), and a
+    child whose place older children outside the coverage family take.
+
+    A policy charges its three oldest children (45 CFR 147.102(c)(1)). The
+    benchmark ranks the coverage family's children among themselves (26 CFR
+    1.36B-3(f)), so it can charge a child for whom the policy doesn't.
+    """
+    pays = person("pays_aca_premium", year)
+    p = parameters(year).gov.aca
+    age = person("age", year)
+    family_child = (
+        in_ptc_coverage_family(person, year)
+        & person("is_aca_marketplace_enrollee", year)
+        & (age <= p.slcsp.max_child_age)
+    )
+    over_limit = family_child & (person("aca_child_index", year) > p.max_child_count)
+    if not over_limit.any():
+        return pays
+    family_rank = person.get_rank(person.tax_unit, -age, condition=family_child)
+    return pays | (over_limit & (family_rank < p.max_child_count))
+
+
 class is_aca_coverage_family_member(Variable):
     value_type = bool
     entity = Person
