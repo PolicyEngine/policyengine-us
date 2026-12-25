@@ -1,8 +1,8 @@
 # Final 2021 workbook (also used for 2022) and final 2023 workbook: page 1 factors,
 # page 8 counties, pages 9-11 formula/tables, pages 16 and 20 terminal 150+ rows.
-# 2024-2025 use coefficients estimated from draft covers; 2026 uses coefficients
-# fitted to the FY2026 matrix range ($31-$546) in the accepted FY2027 plan, carried
-# to 2027. Cases without oh_pipp_plus_enrolled are non-PIPP awards. Every case gives
+# 2024-2025 use coefficients estimated from draft covers; 2026 uses the full FY2026
+# matrix workbook (OH_BenefitMatrix_2027.xlsx on the LIHEAP Clearinghouse), carried
+# to 2027 until Ohio issues a final FY2027 matrix. Cases without oh_pipp_plus_enrolled are non-PIPP awards. Every case gives
 # heating_type. Case 11 uses the explicit .5523 gas factor: printed amounts are
 # 334 and 579 instead.
 - name: Case 1, published ordinary fuel amounts are not capped at a small reported heating bill.
@@ -189,10 +189,11 @@
     heating_expense: [1, 1, 1, 1, 1]
   output:
     oh_liheap: [665, 665, 664, 599, 532]
-# 2026 estimate: 306.375 - 0.2375 x poverty percent, 2025 FPG 15,650. The historical
-# 150+ payment cap also carries forward: eligible income at or above 150% gives
-# 306.375 - 35.625 = 270.75 -> 271; 27,388 is above the 27,387 income limit and gives 0.
-- name: Case 5, estimated later awards carry forward the historical payment cap while ordinary eligibility applies.
+# FY2026 workbook: 32% - 0.02% x poverty percent of the $950 propane winter cost, or
+# 304 - 0.19 x poverty percent, 2025 FPG 15,650. The top row is 150+: eligible income at or
+# above 150% gives 304 - 28.5 = 275.5, shown as $276 (sheet PAYMENTS, D108); 27,388 is above
+# the 27,387 income limit and gives 0.
+- name: Case 5, the 2026 awards stop falling at 150 percent of poverty while ordinary eligibility applies.
   period: 2026
   input:
     state_code: [OH, OH, OH, OH, OH]
@@ -206,9 +207,9 @@
     heating_expense: [1, 1, 1, 1, 1]
   output:
     oh_liheap_eligible: [true, true, true, true, false]
-    oh_liheap: [271, 271, 271, 271, 0]
-# 15,650 / 2025 FPG 15,650 = 100%: 306.375 - 23.75 = 282.625 -> 283.
-- name: Case 6, the 2026 estimate uses the lagged 2025 poverty guideline.
+    oh_liheap: [276, 276, 276, 276, 0]
+# 15,650 / 2025 FPG 15,650 = 100%: 304 - 19 = 285 (sheet PAYMENTS, D58).
+- name: Case 6, the 2026 payment uses the lagged 2025 poverty guideline.
   period: 2026
   input:
     state_code: [OH]
@@ -221,10 +222,10 @@
     heating_type: [PROPANE]
     heating_expense: [1]
   output:
-    oh_liheap: [283]
-# 15,960 / 2026 FPG 15,960 = 100%: 306.375 - 23.75 = 282.625 -> 283. The FY2027 plan
-# estimates FY2027 at the FY2026 range.
-- name: Case 7, the 2027 estimate carries the 2026 coefficients forward with the lagged 2026 poverty guideline.
+    oh_liheap: [285]
+# 15,960 / 2026 FPG 15,960 = 100%: 304 - 19 = 285. The FY2027 plan uses the FY2026
+# matrix until a final FY2027 one is issued.
+- name: Case 7, the 2027 payment carries the 2026 coefficients forward with the lagged 2026 poverty guideline.
   period: 2027
   input:
     state_code: [OH]
@@ -237,10 +238,10 @@
     heating_type: [PROPANE]
     heating_expense: [1]
   output:
-    oh_liheap: [283]
-# $0 income uses the 50% floor: 306.375 - 11.875 = 294.5. Fuel oil in northern Ashtabula
-# (avoids the exact 294.5 central tie): 294.5 x 1.06 = 312.17 -> 312. Subsidized gas
-# tenant with an electric bill: 294.5 x 0.724 = 213.22 -> 213.
+    oh_liheap: [285]
+# $0 income uses the 50% floor: 304 - 9.5 = 294.5. Fuel oil in northern Ashtabula:
+# 294.5 x 1.06 = 312.17 -> 312. Subsidized gas tenant with an electric bill:
+# 294.5 x 0.6693565 = 197.13 -> 197 (sheet PAYMENTS, B8).
 # UNSPECIFIED with heat in unsubsidized rent is eligible but has no fuel column ($0;
 # see #9754); NONE is ineligible.
 - name: Case 8, eligible heat-in-rent households use their reported primary fuel and existing liability
@@ -262,7 +263,7 @@
     electricity_expense: [0, 1200, 0, 0, 0]
   output:
     oh_liheap_eligible: [true, true, false, true, false]
-    oh_liheap: [312, 213, 0, 0, 0]
+    oh_liheap: [312, 197, 0, 0, 0]
 # Eligible with a $0 estimate: no workbook column for SOLAR, OTHER or UNSPECIFIED (#9754),
 # and no region for UNKNOWN or non-Ohio counties; Pennsylvania is outside Ohio.
 - name: Case 9, unpriced fuels and unknown or foreign counties have unsupported zero estimates.
@@ -459,7 +460,8 @@
 
 # A 70-year-old with $28,000 of Social Security and the 2026 standard Part B premium
 # ($202.90 x 12 = $2,434.80) counts 25,565.20, within the 27,387 limit. 25,565.20 / 15,650
-# = 163.36%, capped at 150% for the estimated payment: 270.75 x 1.75 = 473.81 -> 474.
+# = 163.36%, capped at 150% for the payment: 275.5 x 1.75 = 482.13 -> 482 (sheet
+# PAYMENTS, E108).
 # Without a premium, 28,000 is over the limit and the payment is 0.
 - name: Case 18, the Medicare Part B premium deduction makes an elderly Social Security recipient eligible.
   period: 2026
@@ -477,11 +479,11 @@
     heating_expense: [1_200, 1_200]
   output:
     oh_liheap_eligible: [true, false]
-    oh_liheap: [474, 0]
+    oh_liheap: [482, 0]
 
 # With no county or county_fips input, county falls back to the state's alphabetically
 # first county, Adams (southern, -6%): propane 294.5 x 0.94 = 276.83 -> 277; gas
-# 294.5 x 0.724 x 0.94 = 200.42 -> 200. This documents the fallback; it is not a policy rule.
+# 294.5 x 0.6693565 x 0.94 = 185.30 -> 185 (sheet Minus6%, D9 and B9). This documents the fallback; it is not a policy rule.
 - name: Case 19, an omitted county uses the documented Adams County fallback.
   period: 2026
   input:
@@ -495,7 +497,7 @@
     heating_expense: [1_200, 1_200]
   output:
     county: [ADAMS_COUNTY_OH, ADAMS_COUNTY_OH]
-    oh_liheap: [277, 200]
+    oh_liheap: [277, 185]
 
 # An explicit UNKNOWN county matches no regional list, so the regional factor is 0.
 - name: Case 20, an explicit unknown county returns an unsupported zero estimate.
@@ -515,7 +517,7 @@
 
 # Undocumented adult is excluded from size but not income: size 2, income 18,000 + 12,000
 # = 30,000 <= 37,012. Poverty uses the size-2 2025 FPG 21,150: 141.84%;
-# 306.375 - 33.69 = 272.69 -> 273 (SPM size 3 would give 280; size 1, 271). Not targeted.
+# 304 - 26.95 = 277.05 -> 277 (SPM size 3 would give 283; size 1, 276). Not targeted.
 - name: Case 21, a mixed status family payment uses qualified household size with counted income.
   period: 2026
   input:
@@ -552,11 +554,11 @@
     oh_liheap_countable_income: 30_000
     oh_liheap_income_limit: 37_012
     oh_liheap_eligible: true
-    oh_liheap: 273
+    oh_liheap: 277
 
-# Row 1: a business loss floors to 0, so the 50% floor applies: 294.5 x 0.724 = 213.22
-# -> 213. Row 2: wages 15,650 with rental and capital losses still count 15,650 (100%):
-# 282.625 x 0.724 = 204.62 -> 205; letting the losses offset would give 213.
+# Row 1: a business loss floors to 0, so the 50% floor applies: 294.5 x 0.6693565 = 197.13
+# -> 197. Row 2: wages 15,650 with rental and capital losses still count 15,650 (100%):
+# 285 x 0.6693565 = 190.77 -> 191; letting the losses offset would give 197.
 - name: Case 22, losses do not raise the payment or offset other income.
   period: 2026
   input:
@@ -573,7 +575,7 @@
     heating_type: [NATURAL_GAS, NATURAL_GAS]
     heating_expense: [1_200, 1_200]
   output:
-    oh_liheap: [213, 205]
+    oh_liheap: [197, 191]
 
 # Final 2021 workbook, Tables 2B and 2C, physical pages 16 and 20: the last
 # row is explicitly 150+, including the displayed weighted awards. Test actual
@@ -618,7 +620,7 @@
 # floor(floor(0.6 x 114,593) x 1.74) = floor(68,755 x 1.74) = 119,633, below the 2025
 # guideline 15,650 + 19 x 5,500 = 120,150. Income at 100% of the guideline exceeds the
 # printed limit but is below 1.1 x 120,150 = 132,165, so the household stays eligible:
-# 306.375 - 0.2375 x 100 = 282.625 -> 283. Income of exactly 132,165 is not below 110%
+# 304 - 0.19 x 100 = 285. Income of exactly 132,165 is not below 110%
 # and fails.
 - name: Case 25, the federal 110 percent poverty floor keeps a large household eligible above the state median income limit.
   period: 2026
@@ -636,13 +638,13 @@
   output:
     oh_liheap_income_limit: [119_633, 119_633]
     oh_liheap_eligible: [true, false]
-    oh_liheap: [283, 0]
+    oh_liheap: [285, 0]
 
 # Threshold edge: 42 U.S.C. 8624(b)(2)(B) protects income "less than 110 percent" of the
 # guideline. Size 17 (set directly) in 2026: limit floor(68,755 x 1.65) = floor(113,445.75)
 # = 113,445; lagged 2025 guideline 15,650 + 16 x 5,500 = 103,650; floor
 # round(1.1 x 103,650, 2) = 114,015 (the unrounded float product is 114,015.00000000001).
-# 114,014.99 is 109.99999% of the guideline: 306.375 - 0.2375 x 109.99999 = 280.25 -> 280
+# 114,014.99 is 109.99999% of the guideline: 304 - 0.19 x 109.99999 = 283.10 -> 283
 # propane. Exactly 114,015 is not below the floor and fails; it would pass against the
 # unlagged 2026 guideline's floor, 1.1 x (15,960 + 16 x 5,680) = 117,524.
 - name: Case 26, threshold edge one cent below and at the federal 110 percent floor for a seventeen member household in 2026.
@@ -661,14 +663,14 @@
   output:
     oh_liheap_income_limit: [113_445, 113_445]
     oh_liheap_eligible: [true, false]
-    oh_liheap: [280, 0]
+    oh_liheap: [283, 0]
 
 # Countable Case 18's worker earns 22,880 (Ohio's 2026 $11.00 minimum wage x 2,080 hours)
 # and heats with gas in Franklin County; lagged 2025 guideline 15,650. No deduction:
-# 146.1981%, 306.375 - 0.2375 x 146.1981 = 271.6530 x 0.724 = 196.68 -> 197. The 1,440 KFF
-# average single-coverage premium withheld before tax counts 21,440, 136.9968%: 273.8383 x
-# 0.724 = 198.26 -> 198. Countable Case 20's 1,700 HSA deferral counts 21,180, 135.3355%:
-# 274.2328 x 0.724 = 198.54 -> 199.
+# 146.1981%, 304 - 0.19 x 146.1981 = 276.2224 x 0.6693565 = 184.89 -> 185. The 1,440 KFF
+# average single-coverage premium withheld before tax counts 21,440, 136.9968%: 277.9706 x
+# 0.6693565 = 186.06 -> 186. Countable Case 20's 1,700 HSA deferral counts 21,180, 135.3355%:
+# 278.2863 x 0.6693565 = 186.27 -> 186.
 - name: Case 27, a pretax health premium and a health savings account deferral lower the poverty percentage and raise the award.
   period: 2026
   input:
@@ -685,12 +687,12 @@
     heating_expense: [1_200, 1_200, 1_200]
   output:
     oh_liheap_countable_income: [22_880, 21_440, 21_180]
-    oh_liheap: [197, 198, 199]
+    oh_liheap: [185, 186, 186]
 
 # The accepted FY2027 plan (items 2.5-2.6, page 10) prints the FY2026 matrix maximum, $546:
 # a northern Ashtabula household with a member 60 or older and no income is at the 50%
-# floor: (306.375 - 0.2375 x 50) x 1 propane x 1.06 x 1.75 = 294.5 x 1.855 = 546.30 -> 546.
-- name: Case 28, the 2026 estimate reproduces the 546 dollar maximum that the FY2027 plan prints.
+# floor: (304 - 0.19 x 50) x 1 propane x 1.06 x 1.75 = 294.5 x 1.855 = 546.30 -> 546.
+- name: Case 28, the 2026 payment reaches the 546 dollar maximum that the FY2027 plan prints.
   period: 2026
   input:
     state_code: [OH]
@@ -706,11 +708,11 @@
     oh_liheap: [546]
 # PIPP Plus reduction (workbook Tables 2A-2C, pages 12-14, 17-18 and 21-22): the
 # award minus 75% of the central, non-targeted award. 2026 coefficients carry to
-# 2027. $0 income uses the 50% floor: 306.375 - 0.2375 x 50 = 294.5.
-# Central gas: 294.5 x 0.724 = 213.218. Non-PIPP: 213.218 -> 213.
-# PIPP: 213.218 - 0.75 x 213.218 = 53.30 -> 53.
-# Central targeted gas (age 60): 213.218 x 1.75 = 373.13; PIPP: 373.13 - 159.91 =
-# 213.22 -> 213.
+# 2027. $0 income uses the 50% floor: 304 - 0.19 x 50 = 294.5.
+# Central gas: 294.5 x 0.6693565 = 197.125. Non-PIPP: 197.125 -> 197.
+# PIPP: 197.125 - 0.75 x 197.125 = 49.28 -> 49 (sheet PAYMENTS with Discount, B8).
+# Central targeted gas (age 60): 197.125 x 1.75 = 344.97; PIPP: 344.97 - 147.84 =
+# 197.13 -> 197 (C8).
 # Northern (Ashtabula) targeted propane: 294.5 x 1.06 x 1.75 = 546.30 (the $546
 # plan maximum); PIPP: 546.30 - 0.75 x 294.5 = 325.42 -> 325.
 # An explicit UNKNOWN county has no regional factor: the award stays $0, not negative.
@@ -728,12 +730,12 @@
     heating_expense: [1, 1, 1, 1, 1]
     oh_pipp_plus_enrolled: [false, true, true, true, true]
   output:
-    oh_liheap: [213, 53, 213, 325, 0]
+    oh_liheap: [197, 49, 197, 325, 0]
 # Boundary: the plan's $31 minimum (FY2027 plan item 2.6, page 10). Income of
 # 25,536 is 160% of the 15,960 guideline (above the 150% payment cap, below the
-# 175% limit): 306.375 - 0.2375 x 150 = 270.75. Southern (Adams) coal:
-# 270.75 x 0.6 = 162.45. Non-PIPP: 162.45 x 0.94 = 152.70 -> 153.
-# PIPP: 152.70 - 0.75 x 162.45 = 30.87 -> 31.
+# 175% limit): 304 - 0.19 x 150 = 275.5. Southern (Adams) coal:
+# 275.5 x 0.6 = 165.3. Non-PIPP: 165.3 x 0.94 = 155.38 -> 155.
+# PIPP: 155.38 - 0.75 x 165.3 = 31.41 -> 31 (sheet Minus6% With Discount, H109).
 - name: Case 30, the southern coal PIPP Plus award at the payment cap is the plan minimum.
   period: 2027
   input:
@@ -748,4 +750,58 @@
     heating_expense: [1, 1]
     oh_pipp_plus_enrolled: [false, true]
   output:
-    oh_liheap: [153, 31]
+    oh_liheap: [155, 31]
+
+# FY2026 matrix workbook, printed whole-dollar cells, 2025 FPG 15,650 for one person:
+# income 0 is the 50% row, 11,737.50 is 75%, 15,650 is 100%, 19,562.50 is 125% and 23,475
+# is 150+. In order: sheet PAYMENTS D8 (294.50, shown $295), B58, C58 and H33; sheet Plus6%
+# C58 and D83; sheet Minus6% B59 and G109; then PIPP households on sheets PAYMENTS with
+# Discount B58, Plus6% With Discount C58 and Minus6% With Discount H84.
+- name: Case 31, the 2026 payments match cells across the published FY2026 matrix.
+  period: 2026
+  input:
+    state_code: [OH, OH, OH, OH, OH, OH, OH, OH, OH, OH, OH]
+    county: [FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH, ASHTABULA_COUNTY_OH,
+      ASHTABULA_COUNTY_OH, ADAMS_COUNTY_OH, ADAMS_COUNTY_OH, FRANKLIN_COUNTY_OH, ASHTABULA_COUNTY_OH, ADAMS_COUNTY_OH]
+    age: [40, 40, 60, 40, 60, 40, 40, 60, 40, 60, 40]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN]
+    is_tax_unit_dependent: [false, false, false, false, false, false, false, false, false, false, false]
+    ssi: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    employment_income: [0, 15_650, 15_650, 11_737.5, 15_650, 19_562.5, 15_650, 23_475, 15_650, 15_650, 19_562.5]
+    heating_type: [PROPANE, NATURAL_GAS, ELECTRICITY, WOOD, NATURAL_GAS, PROPANE, NATURAL_GAS, KEROSENE, NATURAL_GAS, NATURAL_GAS, COAL]
+    heating_expense: [1_200, 1_200, 1_200, 1_200, 1_200, 1_200, 1_200, 1_200, 1_200, 1_200, 1_200]
+    oh_pipp_plus_enrolled: [false, false, false, false, false, false, false, false, true, true, true]
+  output:
+    oh_liheap: [295, 191, 334, 174, 354, 297, 179, 453, 48, 211, 32]
+
+# FY2026 matrix workbook, sheet PAYMENTS C8: a central gas household at 50% of poverty with
+# a member five or under is targeted. Size 2, 2025 FPG 21,150; 10,575 is 50%: $344.97 -> 345.
+- name: Case 32, a 2026 gas household at half of poverty with a five year old child gets the targeted award.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 33
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: false
+        ssi: 0
+        employment_income: 10_575
+      person2:
+        age: 5
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        heating_type: NATURAL_GAS
+        heating_expense: 1_200
+    households:
+      household:
+        members: [person1, person2]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output:
+    oh_liheap_household_size: 2
+    oh_liheap_eligible: true
+    oh_liheap: 345

@@ -6,11 +6,16 @@ description: Ohio uses this fuel cost ratio for natural gas and electricity unde
 # precision is not inferred. The 2024 and 2025 draft workbooks do not print the
 # ratio: any ratio from 0.7236 to 0.7247 reproduces their gas/electric maximums
 # ($587 and $319) against the propane maximums ($811 and $441), so the shortest
-# value in that range is used and carried forward.
+# value in that range is used. The 2026 value divides two cells of the FY2026
+# matrix workbook, sheet PAYMENTS: gas and electricity 0.6180063 (B5) over
+# propane 0.9232843 (D5) = 0.6693565. Seven decimals reproduce every printed
+# whole-dollar gas and electricity cell; four do not. It carries into 2027 until
+# Ohio issues a final FY2027 matrix.
 values:
   2021-01-01: 0.5882
   2023-01-01: 0.5523
   2024-01-01: 0.724
+  2026-01-01: 0.6693565
 metadata:
   unit: /1
   period: year
@@ -24,3 +29,5 @@ metadata:
       href: https://liheapch.acf.gov/docs/2025/benefits-matricies/OH_BenefitMatrix_2025.pdf#page=1
     - title: Ohio 2025 DRAFT LIHEAP Benefit Matrix
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/OH_BenefitMatrix_2026.pdf#page=1
+    - title: Ohio FY2026 LIHEAP Benefit Matrix workbook (draft, October 22, 2025), sheet PAYMENTS (B5 and D5)
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/OH_BenefitMatrix_2027.xlsx

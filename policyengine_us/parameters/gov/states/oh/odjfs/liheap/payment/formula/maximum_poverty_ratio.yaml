@@ -1,6 +1,6 @@
 description: Ohio uses no more than this federal poverty ratio when calculating payments under the Home Energy Assistance Program.
-# The final 2021 and 2023 regional payment tables label their terminal row
-# 150+. Later-year payment schedules remain unverified carryforward estimates.
+# The final 2021 and 2023 regional payment tables and the FY2026 workbook's
+# label their terminal row 150+. The 2024 and 2025 schedules are not published.
 values:
   2021-01-01: 1.5
 metadata:
@@ -12,3 +12,5 @@ metadata:
       href: https://liheapch.acf.gov/sites/default/files/webfiles/docs/OH_BenefitMatrix_2022.pdf#page=16
     - title: "Ohio 2023 FINAL LIHEAP Benefit Matrix, regional payment tables #page 16,20"
       href: https://liheapch.acf.gov/docs/2024/benefits-matricies/OH_BenefitMatrix_2024.pdf#page=16
+    - title: Ohio FY2026 LIHEAP Benefit Matrix workbook (draft, October 22, 2025), sheets Plus6% (row 108) and Minus6% (row 109)
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/OH_BenefitMatrix_2027.xlsx

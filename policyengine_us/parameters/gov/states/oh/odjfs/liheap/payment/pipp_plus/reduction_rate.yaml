@@ -6,6 +6,8 @@ description: Ohio reduces the payment by this share of the central-region, non-t
 # non-targeted and targeted gas/electric and propane columns of Table 2A within
 # $1. The central targeted oil/kerosene and coal/wood columns of Table 2A print
 # 25% of the targeted award instead; they are not followed.
+# The FY2026 workbook repeats the rate, the regional tables' method and the
+# Table 2A exception for central targeted oil/kerosene and coal/wood.
 # The 2021 Table 2A PIPP headers read "PIPP Discount 50%", but their cells use 75%.
 values:
   2021-01-01: 0.75
@@ -22,3 +24,5 @@ metadata:
       href: https://wofb.org/wp-content/uploads/2025/01/ATTACHMENT-2025-5-HEAP-FAQ-for-Customers.pdf#page=1
     - title: Ohio FY2027 LIHEAP State Plan, item 2.5
       href: https://liheapch.acf.gov/docs/2027/state-plans/OH_Plan_2027.pdf#page=10
+    - title: Ohio FY2026 LIHEAP Benefit Matrix workbook (draft, October 22, 2025), sheets Master (B11) and PAYMENTS with Discount
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/OH_BenefitMatrix_2027.xlsx

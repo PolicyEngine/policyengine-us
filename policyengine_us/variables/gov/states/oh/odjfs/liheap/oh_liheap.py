@@ -21,6 +21,8 @@ class oh_liheap(Variable):
         "https://liheapch.acf.gov/docs/2026/benefits-matricies/OH_BenefitMatrix_2026.pdf#page=1",
         # January 2025 customer FAQ, question 2: 75% PIPP reduction.
         "https://wofb.org/wp-content/uploads/2025/01/ATTACHMENT-2025-5-HEAP-FAQ-for-Customers.pdf#page=1",
+        # Full FY2026 matrix workbook (draft, October 22, 2025).
+        "https://liheapch.acf.gov/docs/2027/benefits-matrices/OH_BenefitMatrix_2027.xlsx",
         # FY2027 plan, revision 1, items 2.5-2.6: decreased PIPP Plus
         # amounts and the FY2026 matrix range.
         "https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/Energy%20and%20Community%20Assistance/DETAILED_MODEL_PLAN_LIHEAP__10_01_2026.pdf#page=10",
@@ -46,11 +48,14 @@ class oh_liheap(Variable):
             payment.formula.minimum_poverty_ratio,
             payment.formula.maximum_poverty_ratio,
         )
-        # Final 2021 and 2023 regional tables label their terminal row 150+;
-        # eligibility can extend to 175%, but payments stop decreasing at 150%.
-        # Later coefficients are estimates: 2024-2025 from the draft covers and
-        # 2026 from the FY2026 matrix range in the accepted FY2027 plan; the
-        # 2026 estimate carries into 2027 and later without verification.
+        # The final 2021 and 2023 and the FY2026 regional tables label their
+        # terminal row 150+; eligibility can extend to 175%, but payments stop
+        # decreasing at 150%. The 2024-2025 coefficients are estimates from the
+        # draft covers. The 2026 coefficients are from the full FY2026 matrix
+        # and carry into 2027 until Ohio issues a final FY2027 matrix.
+        # The FY2026 workbook's income tables (3A and 3B) list households of
+        # eight or more by percent of state median income; the formula uses
+        # percent of poverty for every size.
         # Annual income approximates the favorable 30-day/12-month comparison.
         # Guidelines still follow the requested year and state lag.
         base = max_(
@@ -97,7 +102,7 @@ class oh_liheap(Variable):
         multiplier = where(targeted, targeting.multiplier, 1)
         central_award = base * fuel_ratio
         award = central_award * regional_factor * multiplier
-        # The workbook PIPP tables (2021 and 2023, Tables 2A-2C) subtract 75%
+        # The workbook PIPP tables (2021, 2023 and FY2026, Tables 2A-2C) subtract 75%
         # of the central, non-targeted award for the same fuel and poverty
         # level from the regional and targeted award. A central non-targeted
         # PIPP household therefore keeps 25%; northern and targeted PIPP
@@ -120,8 +125,8 @@ class oh_liheap(Variable):
         # slope and fuel ratios, 36 of the 2,424 printed 2021 non-PIPP cells,
         # spread across every fuel group, differ by $1; with the printed 2023
         # gas ratio, 19 of the 2,424 printed 2023 non-PIPP cells, all gas and
-        # electricity, do. Final half-up rounding matches the other printed
-        # fuel calculations; do not round a component before the regional and
-        # targeted adjustments or the PIPP reduction. An unsupported zero award
-        # stays zero for PIPP households.
+        # electricity, do. All 2,424 FY2026 non-PIPP cells match. Final half-up
+        # rounding matches the other printed fuel calculations; do not round a
+        # component before the regional and targeted adjustments or the PIPP
+        # reduction. An unsupported zero award stays zero for PIPP households.
         return np.floor(max_(award - pipp_reduction, 0) + 0.5)

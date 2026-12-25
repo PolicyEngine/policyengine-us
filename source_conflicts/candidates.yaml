@@ -19106,8 +19106,9 @@ candidates:
     from: 2027
     to: 2027
     type: federal-fiscal
-  question: Are Ohio's July 2026-May 2027 HEAP limits for households of 9 and 10 the Consumers' Counsel sheet's
-    $96,946 and $99,010, or the HHS FFY2026 60%-of-SMI amounts of $96,944 and $99,007?
+  question: Are Ohio's July 2026-May 2027 HEAP limits for households of eight or more the 2026-2027 Guidelines' 60%
+    of the FFY2027 SMI ($97,546 for size 8), or the Consumers' Counsel sheet's amounts based on the FFY2026 SMI
+    ($94,881 for size 8)?
   sources:
   - kind: statute
     citation: 42 U.S.C. 8624(b)(2)(B)
@@ -19118,15 +19119,20 @@ candidates:
   - kind: guidance
     citation: HHS Attachment 4, SMI for optional use in FY26 and mandatory use in FY27, Ohio row
     url: https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_Att4SMITable_States_FY2027.pdf#page=5
+  - kind: manual
+    citation: Ohio 2026-2027 Energy Assistance Programs Guidelines (July 1, 2026), section E-2.2
+    url: https://liheapch.acf.gov/docs/2027/manuals/OH_PolicyManual_2027.pdf#page=8
   - kind: guidance
     citation: Office of the Ohio Consumers' Counsel, Home Energy Assistance Program fact sheet (August 2026)
     url: https://occ.ohio.gov/sites/default/files/2026-08/OCC-Home-Energy-Assistance-Program-HEAP_0.pdf#page=1
   readings:
     statute: No statute supplied; both sets are within 60% of the FFY2027 SMI ($99,667 and $101,787), which HHS
-      makes optional for FY2026 and mandatory for FY2027. The HHS FFY2026 table gives $96,944 and $99,007.
-    other: The Consumers' Counsel sheet prints $96,946 and $99,010, $2 and $3 above the FFY2026 table.
+      makes optional for FY2026 and mandatory for FY2027. The Guidelines print the FFY2027 amounts, $97,546 to
+      $106,029 for sizes 8 to 12.
+    other: The Consumers' Counsel sheet prints the HHS FFY2026 amounts for sizes 8, 11 and 12, and $96,946 and $99,010
+      for sizes 9 and 10, $2 and $3 above the FFY2026 table.
   pe_us:
-    follows: unknown
+    follows: gap-fill
     code:
     - policyengine_us/variables/gov/states/oh/odjfs/liheap/eligibility/oh_liheap_income_limit.py
     - policyengine_us/parameters/gov/states/oh/odjfs/liheap/eligibility/smi_year_lag.yaml
@@ -19134,10 +19140,8 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9975
   state: unreviewed
-  note: PE-US uses the HHS FFY2026 amounts, reusing the FFY2026 SMI for the 2026-27 season (a one-year lag the parameter
-    calls inferred), and the comment records that the sheet's figures for sizes 9 and 10 exceed even unrounded 60%
-    of the FFY2026 SMI (oh_liheap_income_limit.py, eligibility/smi_year_lag.yaml, liheap_smi_limit in gov/hhs/hhs_smi.py).
-    Verify the sheet and which figures the agency applies.
+  note: PE-US follows the Guidelines, issued by the department that runs the program, and uses the FFY2027 SMI for the
+    2026-27 season (oh_liheap_income_limit.py, eligibility/smi_year_lag.yaml, liheap_smi_limit in gov/hhs/hhs_smi.py).
 - id: us-oh:heap-awards-above-150-percent-poverty
   program: liheap
   years:

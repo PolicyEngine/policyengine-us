@@ -400,8 +400,8 @@
     oh_liheap_eligible: true
 
 # Threshold edge: in 2027 the floor uses the lagged 2026 guideline (LIHEAP IM 2026-01).
-# Size 17 (set directly): limit floor(68,755 x 1.65) = 113,445 (FFY2026 SMI, one-year
-# lag); guideline 15,960 + 16 x 5,680 = 106,840; floor round(1.1 x 106,840, 2) = 117,524
+# Size 17 (set directly): limit floor(floor(0.6 x 117,810) x 1.65) = floor(70,686 x 1.65)
+# = 116,631 (FFY2027 SMI); guideline 15,960 + 16 x 5,680 = 106,840; floor round(1.1 x 106,840, 2) = 117,524
 # (the unrounded float product is 117,524.00000000001). 117,523.99 passes; exactly
 # 117,524 fails. Without the lag the model would read its CPI-projected 2027 guideline
 # (gov.hhs.fpg_uprating, 331.359 / 321.943), whose floor is about 120,961, and 117,524 would pass.
@@ -418,7 +418,7 @@
     heating_type: [NATURAL_GAS, NATURAL_GAS]
     gas_expense: [1_200, 1_200]
   output:
-    oh_liheap_income_limit: [113_445, 113_445]
+    oh_liheap_income_limit: [116_631, 116_631]
     oh_liheap_eligible: [true, false]
 
 # Threshold edge with a household built from its members: two working parents and fifteen
@@ -460,4 +460,34 @@
     oh_liheap_household_size: 17
     oh_liheap_countable_income: 113_446
     oh_liheap_income_limit: 113_445
+    oh_liheap_eligible: true
+
+# 2026-2027 Guidelines (July 1, 2026), p8: the size 8 limit is $97,546. Two parents earning
+# 48,000 each count 96,000, which is within it but above the prior season's 60% SMI amount
+# for size 8 ($94,881) and above the 110% floor, 1.1 x (15,960 + 7 x 5,680) = 61,292.
+- name: Case 17, an eight member family qualifies under the 2026-2027 Guidelines limit.
+  period: 2027
+  input:
+    people:
+      person1: {age: 41, immigration_status: CITIZEN, is_tax_unit_dependent: false, ssi: 0, employment_income: 48_000}
+      person2: {age: 40, immigration_status: CITIZEN, is_tax_unit_dependent: false, ssi: 0, employment_income: 48_000}
+      person3: {age: 17, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      person4: {age: 16, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      person5: {age: 15, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      person6: {age: 14, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      person7: {age: 13, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+      person8: {age: 12, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_800
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+        state_code: OH
+  output:
+    oh_liheap_household_size: 8
+    oh_liheap_countable_income: 96_000
+    oh_liheap_income_limit: 97_546
     oh_liheap_eligible: true
