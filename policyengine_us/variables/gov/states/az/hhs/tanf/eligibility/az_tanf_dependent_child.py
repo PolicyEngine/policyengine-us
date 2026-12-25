@@ -25,7 +25,9 @@ class az_tanf_child_lives_with_caretaker(Variable):
         caretaker_in_unit = adult & (
             person("is_parent", year) | person("is_tax_unit_head", year)
         )
-        presumed_caretaker = person.spm_unit.any(caretaker_in_unit) & (
+        # An adult student cannot be their own caretaker (A.R.S. § 46-101(8)).
+        other_caretakers = person.spm_unit.sum(caretaker_in_unit) - caretaker_in_unit
+        presumed_caretaker = (other_caretakers > 0) & (
             person.spm_unit.min(tax_unit) == person.spm_unit.max(tax_unit)
         )
         return where(

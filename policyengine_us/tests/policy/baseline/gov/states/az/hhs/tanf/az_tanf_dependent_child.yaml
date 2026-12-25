@@ -1,0 +1,18 @@
+
+- name: A lone 18-year-old tax-unit head cannot be their own caretaker
+  period: 2026-10
+  input:
+    people:
+      student:
+        age: {2026: 18}
+        is_tax_unit_head: {2026: true}
+        pre_subsidy_rent: {2026: 7200}
+        az_tanf_student_meets_requirements: {"2026-10": true}
+    households:
+      home: {members: [student], state_code: {2026: AZ}}
+  # One adult head minus the student leaves zero caretakers and no grant.
+  output:
+    az_tanf_child_lives_with_caretaker: false
+    az_tanf_dependent_child: false
+    az_tanf_eligible: false
+    az_tanf: 0
