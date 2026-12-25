@@ -38,8 +38,10 @@ HI:
   2010-01-01: false
 IA:
   2010-01-01: false
-  # 441 IAC 65.8(5) allows "some utility service" other than heating, air
-  # conditioning or telephone. The January 1, 2014 chapter is the oldest found.
+  # 441 IAC 65.8(5) allowed "some utility service" other than heating, air
+  # conditioning or telephone, and was in the chapter of January 1, 2014. A new
+  # chapter without it took effect on August 1, 2025. Employees' Manual 7-E, p. 57
+  # keeps the rule.
   2014-01-01: true
 ID:
   2010-01-01: false
@@ -88,18 +90,18 @@ NV:
 NY_NAS:
   2010-01-01: false
   # 18 NYCRR 387.12(f)(3)(v)(b) allows one or more non-phone utilities.
-  # The oldest notice found with these words took effect on October 1, 2022.
-  2022-10-01: true
+  # A notice with these words took effect on October 1, 2016.
+  2016-10-01: true
 NY_NYC:
   2010-01-01: false
   # 18 NYCRR 387.12(f)(3)(v)(b) allows one or more non-phone utilities.
-  # The oldest notice found with these words took effect on October 1, 2022.
-  2022-10-01: true
+  # A notice with these words took effect on October 1, 2016.
+  2016-10-01: true
 NY_ONY:
   2010-01-01: false
   # 18 NYCRR 387.12(f)(3)(v)(b) allows one or more non-phone utilities.
-  # The oldest notice found with these words took effect on October 1, 2022.
-  2022-10-01: true
+  # A notice with these words took effect on October 1, 2016.
+  2016-10-01: true
 OH:
   2010-01-01: false
 OK:
@@ -119,12 +121,12 @@ TN:
 TX:
   2010-01-01: false
   # Texas Works Handbook A-1429.3.2 allows any non-phone utility. Revision 15-4
-  # is the oldest found.
+  # took effect on this date.
   2015-10-01: true
 UT:
   2010-01-01: false
-  # Eligibility Manual 442-6 allows the WOHA for a non-phone utility. The page for
-  # March to September 2020 is the oldest found.
+  # Eligibility Manual 442-6 allows the WOHA for a non-phone utility. It was in
+  # force by March 1, 2020.
   2020-03-01: true
 VA:
   2010-01-01: false
@@ -159,8 +161,8 @@ metadata:
     href: https://hhs.iowa.gov/media/3997/download#page=62
   - title: Massachusetts 106 CMR 364.400(G)(2)(b) and (c), Rev. 1/2017
     href: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/olg%20docs/regulations/fs/364.pdf#page=14
-  - title: 18 NYCRR 387.12(f)(3)(v)(b), New York State Register, September 28, 2022
-    href: https://dos.ny.gov/system/files/documents/2022/09/092822.pdf#page=80
+  - title: 18 NYCRR 387.12(f)(3)(v)(b), New York State Register, September 28, 2016
+    href: https://dos.ny.gov/system/files/documents/2019/11/092816.pdf#page=90
   - title: 18 NYCRR 387.12(f)(3)(v)(b), New York State Register, October 21, 2026
     href: https://dos.ny.gov/system/files/documents/2026/10/102126.pdf#page=26
   - title: Texas Works Handbook A-1429.3.2, Revision 15-4, effective October 1, 2015

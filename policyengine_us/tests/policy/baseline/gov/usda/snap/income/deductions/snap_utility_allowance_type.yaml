@@ -498,7 +498,7 @@
     snap_limited_utility_allowance:
       2016-12: 0
 
-- name: New York deems heating for phone alone before the one-bill rule
+- name: New York deems heating for phone alone
   period: 2022
   input:
     age: 40

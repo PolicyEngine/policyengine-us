@@ -576,10 +576,10 @@
         age: 40
         employment_income: 15_135
         pre_subsidy_rent: 6_000
-        water_expense: 480
     spm_units:
       spm_unit:
         members: [worker]
+        water_expense: 480
         takes_up_snap_if_eligible: true
     households:
       household:
