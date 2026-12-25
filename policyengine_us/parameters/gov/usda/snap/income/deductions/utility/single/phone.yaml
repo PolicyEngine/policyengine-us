@@ -19,6 +19,8 @@ metadata:
   reference:
   - title: 7 CFR 273.9(d)(6)(iii)(B), annual review of utility standards, rounded to the nearest dollar
     href: https://www.ecfr.gov/current/title-7/part-273/section-273.9#p-273.9(d)(6)(iii)(B)
+  - title: USDA | Simplified Process for Fiscal Year 2027 Standard Utility Allowance Values
+    href: https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-sua2027.pdf#page=1
   - title: USDA utility allowances by state spreadsheet (FY2019)
     href: https://docs.google.com/spreadsheets/d/1JWtEF0wRlQqM3ajMFnUYs_lGwEzSXGit/edit?usp=sharing&ouid=116242521439357911562&rtpof=true&sd=true
   - title: USDA utility allowances by state spreadsheet. Extracted by build_utility_allowances (FY2024)
