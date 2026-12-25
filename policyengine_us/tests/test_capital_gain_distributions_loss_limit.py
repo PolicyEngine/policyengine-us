@@ -283,15 +283,16 @@ def test_netting_follows_the_gross_income_sources(
     assert simulation.calculate("dependent_taxable_ss_magi", YEAR)[1] == dependent_magi
 
 
-def test_the_two_loss_limit_parameters_agree():
-    """limited_capital_loss and dependent_taxable_ss_magi read
-    gov.irs.ald.loss.capital.max; loss_limited_net_capital_gains and
-    filer_loss_limited_net_capital_gains read gov.irs.capital_gains.loss_limit.
-    AGI's capital amount equals Form 1040 line 7a only while they agree."""
+def test_one_parameter_holds_the_loss_limit():
+    """limited_capital_loss, dependent_taxable_ss_magi,
+    loss_limited_net_capital_gains and filer_loss_limited_net_capital_gains
+    all read gov.irs.ald.loss.capital.max, so AGI's capital amount equals Form
+    1040 line 7a under any limit. It covers every year and filing status, and
+    no second copy exists for a reform to miss."""
     from policyengine_us import CountryTaxBenefitSystem
 
     parameters = CountryTaxBenefitSystem().parameters
-    for year in range(2013, 2036):
+    for year in range(2010, 2036):
         irs = parameters(f"{year}-01-01").gov.irs
         for status in [
             "SINGLE",
@@ -300,9 +301,9 @@ def test_the_two_loss_limit_parameters_agree():
             "HEAD_OF_HOUSEHOLD",
             "SURVIVING_SPOUSE",
         ]:
-            assert (
-                irs.ald.loss.capital.max[status] == irs.capital_gains.loss_limit[status]
-            ), (year, status)
+            expected = 1_500 if status == "SEPARATE" else 3_000
+            assert irs.ald.loss.capital.max[status] == expected, (year, status)
+    assert "loss_limit" not in parameters.gov.irs.capital_gains.children
 
 
 # ---------------------------------------------------------------------------

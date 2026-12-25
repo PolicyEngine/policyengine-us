@@ -5,3 +5,13 @@
       spm_unit_fpg: 2
   output:
       school_meal_fpg_ratio: 0.5
+
+# The territories divide by the 48-state guideline, $15,960 for one person in
+# 2026 (91 FR 17934), rather than by their $0 spm_unit_fpg.
+- name: Territories divide countable income by the 48-state guideline in 2026.
+  period: 2026
+  input:
+    state_code: [GU, PR, VI]
+    school_meal_countable_income: [0, 7_980, 15_960]
+  output:
+    school_meal_fpg_ratio: [0, 0.5, 1]

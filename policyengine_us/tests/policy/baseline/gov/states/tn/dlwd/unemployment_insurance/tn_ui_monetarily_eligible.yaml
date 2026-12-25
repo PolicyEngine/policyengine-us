@@ -1,0 +1,107 @@
+# Tenn. Code Ann. § 50-7-301(b) and (d)(3)(B)-(C).
+# Average of the two highest quarters >= $780.01, base period wages >= 40
+# times WBA, and wages outside the highest quarter >= min(6 * WBA, $900).
+
+# Average = ($800 + $760.00) / 2 = $780.00 < $780.01: no WBA.
+- name: Two-highest-quarter average one cent below the minimum
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 800
+    tn_ui_second_high_quarter_wages: 760
+    tn_ui_base_period_wages: 2_200
+  output:
+    tn_ui_weekly_benefit_amount: 0
+    tn_ui_monetarily_eligible: false
+
+# Average = ($800 + $760.02) / 2 = $780.01: WBA $55.
+# $2,200 = 40 * $55; outside $1,400 >= min(6 * $55, $900) = $330.
+- name: Two-highest-quarter average exactly at the statutory minimum
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 800
+    tn_ui_second_high_quarter_wages: 760.02
+    tn_ui_base_period_wages: 2_200
+  output:
+    tn_ui_weekly_benefit_amount: 55
+    tn_ui_monetarily_eligible: true
+
+# Average = ($800 + $780) / 2 = $790: WBA $55.
+# $2,199 < 40 * $55 = $2,200; outside $1,399 >= $330.
+- name: Base period earnings one dollar below forty times WBA
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 800
+    tn_ui_second_high_quarter_wages: 780
+    tn_ui_base_period_wages: 2_199
+  output:
+    tn_ui_monetarily_eligible: false
+
+# Average $790: WBA $55. $2,200 = 40 * $55; outside $1,400 >= $330.
+- name: Base period earnings equal to forty times WBA
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 800
+    tn_ui_second_high_quarter_wages: 780
+    tn_ui_base_period_wages: 2_200
+  output:
+    tn_ui_monetarily_eligible: true
+
+# Average = ($3,762 + $659) / 2 = $2,210.50: WBA $110.
+# $4,421 >= 40 * $110 = $4,400; outside $659 < min(6 * $110, $900) = $660.
+- name: Outside high quarter earnings one dollar below six times WBA
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 3_762
+    tn_ui_second_high_quarter_wages: 659
+    tn_ui_base_period_wages: 4_421
+  output:
+    tn_ui_monetarily_eligible: false
+
+# Average = ($3,762 + $660) / 2 = $2,211: WBA $110.
+# $4,422 >= 40 * $110 = $4,400; outside $660 = min($660, $900).
+- name: Outside high quarter earnings equal to six times WBA
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 3_762
+    tn_ui_second_high_quarter_wages: 660
+    tn_ui_base_period_wages: 4_422
+  output:
+    tn_ui_monetarily_eligible: true
+
+# Average = ($7,918 + $899) / 2 = $4,408.50: WBA $194.
+# $8,817 >= 40 * $194 = $7,760; outside $899 < min($1,164, $900).
+- name: Outside high quarter earnings one dollar below the capped requirement
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 7_918
+    tn_ui_second_high_quarter_wages: 899
+    tn_ui_base_period_wages: 8_817
+  output:
+    tn_ui_monetarily_eligible: false
+
+# Average = ($7,918 + $900) / 2 = $4,409: WBA $194.
+# $8,818 >= $7,760; outside $900 = min($1,164, $900).
+- name: Outside high quarter earnings equal to the capped requirement
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_high_quarter_wages: 7_918
+    tn_ui_second_high_quarter_wages: 900
+    tn_ui_base_period_wages: 8_818
+  output:
+    tn_ui_monetarily_eligible: true
+
+# With zero wages the benefit table has no WBA, so default inputs are ineligible.
+- name: No base period wages
+  period: 2026
+  input:
+    state_code: TN
+  output:
+    tn_ui_monetarily_eligible: false

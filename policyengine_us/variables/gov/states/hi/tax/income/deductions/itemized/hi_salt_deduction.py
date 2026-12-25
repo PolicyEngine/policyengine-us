@@ -22,7 +22,7 @@ class hi_salt_deduction(Variable):
         deductible_tax = eligible * income_or_sales_tax
         if not p.salt_income_limit_applies_to_sales_tax:
             # Before 2019, sales taxes remain deductible above the income limit.
-            sales_tax = add(tax_unit, period, ["state_sales_tax", "local_sales_tax"])
+            sales_tax = tax_unit("state_and_local_sales_tax", period)
             deductible_tax = max_(deductible_tax, sales_tax)
         # The income limit does not apply to real estate taxes.
         real_estate_tax = add(tax_unit, period, ["real_estate_taxes"])

@@ -1,0 +1,20 @@
+description: Florida requires an unpaid waiting period of this many weeks under the Unemployment Insurance program.
+
+values:
+  # The preexisting statutory one-week condition resumed after the temporary
+  # pandemic waiver expired for weeks beginning June 27, 2021.
+  2021-06-27: 1
+
+metadata:
+  unit: week
+  period: year
+  label: Florida UI waiting weeks
+  reference:
+    - title: Florida Statutes § 443.091(1)(f)
+      href: https://www.flsenate.gov/Laws/Statutes/2026/443.091
+    - title: FloridaCommerce Reemployment Assistance Benefit Rights Information Handbook (August 21, 2026)
+      href: https://floridajobs.org/docs/reemployment-assistance-center/unemployment/bri/bri_english.pdf#page=19
+    - title: Florida Department of Economic Opportunity Order No. 21-015 ¶ 5
+      href: https://flrules.org/Faw/FAWDocuments/FAWVOLUMEFOLDERS2021/4782/4782doc.pdf#page=18
+    - title: "Laws of Florida ch. 2011-235 § 4 #page 4-6"
+      href: https://laws.flrules.org/2011/235#page=4

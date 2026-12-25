@@ -16,6 +16,8 @@ class mn_casualty_loss_deduction(Variable):
         "https://www.revenue.state.mn.us/sites/default/files/2024-12/m1sa-24.pdf#page=1",
         # 2024 Schedule M1CAT, lines 10-20
         "https://www.revenue.state.mn.us/sites/default/files/2024-12/m1cat-24.pdf#page=1",
+        # 2026 Schedule M1CAT, lines 10-20
+        "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1cat-26.pdf#page=1",
         # 2018 Schedule M1CAT, lines 10-20
         "https://www.revenue.state.mn.us/sites/default/files/2018-11/m1cat_18.pdf#page=1",
         # 2020 Schedule M1SA instructions, line 19, qualified disaster loss

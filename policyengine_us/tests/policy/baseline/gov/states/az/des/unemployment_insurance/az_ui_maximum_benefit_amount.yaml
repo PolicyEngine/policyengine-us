@@ -1,0 +1,60 @@
+# min(24 × $320, $9,001.50 ÷ 3) = min($7,680, $3,000.50) = $3,000.50.
+- name: One-third cap keeps its fractional dollar
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 8000
+        az_ui_base_period_wages: 9001.5
+        az_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_maximum_benefit_amount: 3000.5
+
+# min(24 × $320, $24,000 ÷ 3) = min($7,680, $8,000) = $7,680.
+- name: Maximum award reaches 24 weekly benefits
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 12000
+        az_ui_base_period_wages: 24000
+        az_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_maximum_benefit_amount: 7680
+
+# Arizona Auditor General Report 25-101, PDF page 68, replayed under 2026 rules.
+# https://www.azauditor.gov/sites/default/files/2025-06/25-101_Report.pdf#page=68
+# $3,406 + $6,269 + $7,296 = $16,971; $7,296 ÷ 25 = $291.84 → $292.
+# min(24 × $292, $16,971 ÷ 3) = min($7,008, $5,657) = $5,657.
+- name: Auditor General worked award example
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 7296
+        az_ui_base_period_wages: 16971
+        az_ui_quarters_with_wages: 3
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_maximum_benefit_amount: 5657
