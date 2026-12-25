@@ -72,6 +72,7 @@ from .tools.ltss_inputs import (
 )
 from .tools.part_d_lis_payment_inputs import (
     install_part_d_lis_payment_allocation_tracking,
+    name_msp_months,
 )
 from .tools.unemployment_compensation_inputs import install_start_month_validation
 from .tools.ltss_mn_inputs import (
@@ -1397,6 +1398,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         import math
         import numpy as np
 
+        situation = name_msp_months(situation)
         situation = put_everyone_in_only_household(situation)
         situation = infer_missing_marital_units(situation, default_period, self)
         people = situation.get("people")
@@ -3313,12 +3315,14 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             )
             if reform is None:
                 reform = ()
-            reform = (reform, structural_reform)
+            if structural_reform is not None:
+                reform = (reform, structural_reform)
 
             for parameter in self.parameters.get_descendants():
                 parameter.modified = False
 
-            self.apply_reform_set(reform)
+            if reform:
+                self.apply_reform_set(reform)
         finally:
             self.__dict__.pop("_refreshing_series_in_construction", None)
 

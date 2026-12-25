@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple,
     ui_wage_record_fits,
+    whole_cents,
 )
 
 
@@ -41,8 +43,10 @@ class fl_ui_meets_base_period_test(Variable):
         quarters_with_wages = person("fl_ui_quarters_with_wages", period)
         meets_quarters_test = quarters_with_wages >= p.min_quarters_with_wages
         meets_wages_minimum = base_period_wages >= p.min_base_period_wages
-        meets_multiplier = (
-            base_period_wages >= high_quarter_wages * p.min_base_period_wages_multiplier
+        meets_multiplier = reaches_multiple(
+            whole_cents(base_period_wages),
+            p.min_base_period_wages_multiplier,
+            whole_cents(high_quarter_wages),
         )
         wage_record_fits = ui_wage_record_fits(
             base_period_wages,
