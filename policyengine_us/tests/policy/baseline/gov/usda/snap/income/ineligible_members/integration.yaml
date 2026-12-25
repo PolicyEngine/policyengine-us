@@ -989,6 +989,35 @@
       2026-09: 1_333.33
       2026-10: 2_000
 
+- name: Kentucky counts all but a pro rata share of an undocumented worker's earnings under both income tests.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 33
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    snap_unit_size: 2
+    # $2,000 x 2/3, under both income tests.
+    snap_earned_income: 1_333.33
+    snap_gross_test_income: 1_333.33
+
 - name: Tennessee counts all but a pro rata share of an undocumented worker's earnings.
   period: 2026-01
   absolute_error_margin: 0.1

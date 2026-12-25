@@ -52,6 +52,43 @@
       2026-04: false
       2026-12: false
 
+# Kentucky prorates under both tests: 921 KAR 3:035, Section 5(4)(b).
+- name: Kentucky has no separate gross test rule for an undocumented member in 2024.
+  period: 2024
+  input:
+    immigration_status: UNDOCUMENTED
+    state_code: KY
+  output:
+    is_snap_gross_test_full_income_count_alien:
+      2024-01: false
+
+- name: Kentucky has no separate gross test rule for an undocumented member in 2026.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    state_code: KY
+  output:
+    is_snap_gross_test_full_income_count_alien:
+      2026-12: false
+
+- name: Kentucky has no separate gross test rule for a member with Temporary Protected Status in 2024.
+  period: 2024
+  input:
+    immigration_status: TPS
+    state_code: KY
+  output:
+    is_snap_gross_test_full_income_count_alien:
+      2024-01: false
+
+- name: Kentucky has no separate gross test rule for a member with Temporary Protected Status in 2026.
+  period: 2026
+  input:
+    immigration_status: TPS
+    state_code: KY
+  output:
+    is_snap_gross_test_full_income_count_alien:
+      2026-12: false
+
 - name: Tennessee has no separate gross test rule for an undocumented member in 2024.
   period: 2024
   input:

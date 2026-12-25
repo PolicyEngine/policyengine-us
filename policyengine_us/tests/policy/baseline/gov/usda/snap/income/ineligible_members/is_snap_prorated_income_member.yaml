@@ -487,6 +487,47 @@
     is_snap_prorated_income_member:
       2026-12: true
 
+# Kentucky prorates under both tests: 921 KAR 3:035, Section 5(4)(b).
+- name: Kentucky prorates the income of an undocumented member in 2024.
+  period: 2024
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: KY
+  output:
+    is_snap_prorated_income_member:
+      2024-01: true
+
+- name: Kentucky still prorates the income of an undocumented member in 2026.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: KY
+  output:
+    is_snap_prorated_income_member:
+      2026-12: true
+
+- name: Kentucky prorates the income of a member with Temporary Protected Status in 2024.
+  period: 2024
+  input:
+    immigration_status: TPS
+    meets_snap_work_requirements_person: true
+    state_code: KY
+  output:
+    is_snap_prorated_income_member:
+      2024-01: true
+
+- name: Kentucky still prorates the income of a member with Temporary Protected Status in 2026.
+  period: 2026
+  input:
+    immigration_status: TPS
+    meets_snap_work_requirements_person: true
+    state_code: KY
+  output:
+    is_snap_prorated_income_member:
+      2026-12: true
+
 # Idaho Code 56-211(7) took effect on July 1, 2026.
 - name: Idaho stops prorating a battered noncitizen's income in July 2026.
   period: 2026
