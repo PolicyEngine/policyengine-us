@@ -27,8 +27,8 @@ class is_subject_to_snap_abawd(Variable):
         "ABAWD)."
     )
     reference = (
-        "https://www.law.cornell.edu/cfr/text/7/273.24",
-        "https://www.law.cornell.edu/uscode/text/7/2015#o",
+        "https://www.ecfr.gov/current/title-7/section-273.24",
+        "https://uscode.house.gov/us/usc/t7/s2015/#o",
     )
 
     def formula(person, period, parameters):
