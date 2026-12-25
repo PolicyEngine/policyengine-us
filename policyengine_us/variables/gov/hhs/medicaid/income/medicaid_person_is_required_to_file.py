@@ -88,7 +88,10 @@ class medicaid_person_is_required_to_file(Variable):
             ),
         )
         dependent_standard_deduction = limited_basic + additional_deduction
-        spouse_itemizes = married & person.tax_unit("separate_filer_itemizes", period)
+        # The flag describes the taxpayer’s spouse in the claiming unit.
+        spouse_itemizes = (
+            ~dependent & married & person.tax_unit("separate_filer_itemizes", period)
+        )
 
         # Each income less its limit, to the cent: a stored total can be a
         # fraction of a cent off.
