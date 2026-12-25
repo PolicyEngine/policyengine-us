@@ -165,3 +165,37 @@
     dc_power_has_disqualifying_benefits: true
     dc_power_eligible: false
     dc_power: 0
+
+- name: A spouse's unemployment receipt does not disqualify the nonrecipient POWER head
+  # The spouse receives $1,200 / 12 = $100. The parent and child remain eligible.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 38}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, dc_power_is_assistance_unit_head: true}
+      spouse: {age: {2026: 32}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 1200}, dc_power_receives_unemployment_compensation: true}
+      child: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent, spouse, child], dc_tanf: 0}
+    tax_units:
+      unit: {members: [parent, spouse, child]}
+    households:
+      unit: {members: [parent, spouse, child], state_code: {2026: DC}}
+  output:
+    dc_power_eligible: true
+
+- name: The only qualifying parent receives unemployment
+  # The eligible head receives $100. The other adult has no qualifying route.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 38}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, dc_power_is_assistance_unit_head: true, unemployment_compensation: {2026: 1200}, dc_power_receives_unemployment_compensation: true}
+      spouse: {age: {2026: 32}, is_tax_unit_spouse: {2026: true}}
+      child: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent, spouse, child], dc_tanf: 0}
+    tax_units:
+      unit: {members: [parent, spouse, child]}
+    households:
+      unit: {members: [parent, spouse, child], state_code: {2026: DC}}
+  output:
+    dc_power_eligible: false

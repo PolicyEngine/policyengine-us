@@ -34,16 +34,16 @@ class dc_power_has_disqualifying_benefits(Variable):
             )
 
         person = spm_unit.members
-        receives_unemployment = spm_unit.any(
-            person("dc_power_receives_unemployment_compensation", period)
+        receives_unemployment = person(
+            "dc_power_receives_unemployment_compensation", period
         )
         receives_ssi = person("dc_tanf_receives_ssi", period)
-        # SSI excludes the individual. A remaining head or spouse can qualify.
+        # The same head must be free of both individual exclusions.
         head_or_spouse = person("is_tax_unit_head_or_spouse", period) | person(
             "dc_power_is_assistance_unit_head", period
         )
-        ssi_disqualifies_unit = spm_unit.any(receives_ssi) & ~spm_unit.any(
-            head_or_spouse & ~receives_ssi
+        excluded = receives_ssi | receives_unemployment
+        no_remaining_head = spm_unit.any(excluded) & ~spm_unit.any(
+            head_or_spouse & ~excluded
         )
-
-        return receives_tanf | receives_unemployment | ssi_disqualifies_unit
+        return receives_tanf | no_remaining_head

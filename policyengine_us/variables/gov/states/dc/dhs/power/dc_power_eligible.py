@@ -14,19 +14,30 @@ class dc_power_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        has_eligible_head_or_spouse = spm_unit.any(
+        eligible = person("dc_power_head_or_spouse_eligible", period) & ~person(
+            "dc_tanf_receives_ssi", period
+        )
+        return _unit_eligible(spm_unit, period, eligible)
+
+    def formula_1999_04_01(spm_unit, period, parameters):
+        person = spm_unit.members
+        eligible = (
             person("dc_power_head_or_spouse_eligible", period)
             & ~person("dc_tanf_receives_ssi", period)
+            & ~person("dc_power_receives_unemployment_compensation", period)
         )
-        meets_basic_eligibility_requirements = spm_unit(
-            "dc_tanf_basic_eligibility_requirements", period
-        )
-        has_disqualifying_benefits = spm_unit(
-            "dc_power_has_disqualifying_benefits", period
-        )
+        return _unit_eligible(spm_unit, period, eligible)
 
-        return (
-            has_eligible_head_or_spouse
-            & meets_basic_eligibility_requirements
-            & ~has_disqualifying_benefits
-        )
+
+def _unit_eligible(spm_unit, period, eligible):
+    has_eligible_head_or_spouse = spm_unit.any(eligible)
+    meets_basic_eligibility_requirements = spm_unit(
+        "dc_tanf_basic_eligibility_requirements", period
+    )
+    has_disqualifying_benefits = spm_unit("dc_power_has_disqualifying_benefits", period)
+
+    return (
+        has_eligible_head_or_spouse
+        & meets_basic_eligibility_requirements
+        & ~has_disqualifying_benefits
+    )
