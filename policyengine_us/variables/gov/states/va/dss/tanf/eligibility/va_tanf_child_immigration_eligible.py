@@ -56,7 +56,7 @@ class va_tanf_child_immigration_eligible(Variable):
             served | spouse_served | unmarried_child_of_service_member
         )
         return (
-            citizen
+            (citizen & person("is_citizen_or_legal_immigrant", year))
             | exempt_status
             | (qualified & (years_in_us >= waiting_period))
             | military_exception

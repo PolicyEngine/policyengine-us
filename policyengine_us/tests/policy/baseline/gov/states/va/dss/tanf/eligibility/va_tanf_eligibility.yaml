@@ -287,3 +287,14 @@
   output:
     # 8 < 18. With a caretaker and the income screen supplied, one child qualifies.
     va_tanf_eligibility: true
+
+- name: Explicit negative immigration inputs override default citizenship
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30, is_citizen_or_legal_immigrant: false}
+      child: {age: 5, is_citizen_or_legal_immigrant: false}
+  output:
+    # No qualifying child. The grant is $0.
+    va_tanf: 0
