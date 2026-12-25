@@ -12040,6 +12040,30 @@ candidates:
   state: unreviewed
   note: Identify the instructions and years, then determine whether the gloss fills a silence or impermissibly narrows
     eligibility.
+- id: us-me:529-subtraction-income-limit
+  program: income-tax
+  years:
+    from: 2023
+    type: tax
+  question: Can a filer with federal AGI of exactly the limit take the subtraction?
+  sources:
+  - kind: statute
+    citation: 36 M.R.S. § 5122(2)(YY)
+    url: https://legislature.maine.gov/statutes/36/title36sec5122.html
+  - kind: guidance
+    citation: NextGen 529 Maine State Tax Deduction
+    url: https://www.nextgenforme.com/maine-state-tax-deduction/
+  readings:
+    statute: The subtraction is denied only when federal AGI exceeds the limit, so a filer at exactly
+      $100,000 ($200,000 joint or head of household) qualifies.
+    other: The plan page requires earnings below those amounts, so the same filer does not qualify.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/me/tax/income/adjusted_gross_income/me_529_plan_subtraction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13113
+  state: unreviewed
 - id: us-me:childless-eitc-age-cap
   program: income-tax
   years:
