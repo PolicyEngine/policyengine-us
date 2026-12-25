@@ -749,6 +749,33 @@
     has_cooling_expense: true
   output:
     snap_utility_allowance_type: IUA
+    # Cooling means an electricity bill: 193 + 37.
+    snap_individual_utility_allowance:
+      2026-01: 230
+
+- name: HI one person with gas, cooling in FY2026
+  period: 2026
+  input:
+    state_code: HI
+    spm_unit_size: 1
+    gas_expense: 120
+    has_cooling_expense: true
+  output:
+    snap_utility_allowance_type: IUA
+    # One allowance covers electricity and gas.
+    snap_individual_utility_allowance:
+      2026-01: 299
+
+- name: GU one person with gas heating in FY2026
+  period: 2026
+  input:
+    state_code: GU
+    spm_unit_size: 1
+    gas_expense: 120
+    has_heating_expense: true
+  output:
+    snap_utility_allowance_type: IUA
+    # The gas bill is the heating cost, so no electricity bill is assumed.
     snap_individual_utility_allowance:
       2026-01: 37
 

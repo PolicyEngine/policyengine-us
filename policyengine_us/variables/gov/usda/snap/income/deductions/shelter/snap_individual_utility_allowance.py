@@ -19,9 +19,9 @@ class snap_individual_utility_allowance(Variable):
     unit = USD
     documentation = (
         "The individual utility allowance deduction for SNAP. Where there is no "
-        "heating and cooling allowance, we assume a heating or cooling cost "
-        "without an electricity or gas and fuel bill uses electricity, because "
-        "homes in these regions typically cool with electricity."
+        "heating and cooling allowance, the model assumes that a cooling cost "
+        "means an electricity bill, and so does a heating or cooling cost "
+        "without a gas or fuel bill."
     )
     definition_period = MONTH
     reference = (
@@ -59,8 +59,13 @@ class snap_individual_utility_allowance(Variable):
             if util_name == "electricity":
                 incurs_expense = incurs_expense | (
                     ~utility.standard.active[region].astype(bool)
-                    & spm_unit("has_heating_cooling_expense", period)
-                    & ~spm_unit("has_gas_and_fuel_expense", period)
+                    & (
+                        spm_unit("has_cooling_expense", period)
+                        | (
+                            spm_unit("has_heating_cooling_expense", period)
+                            & ~spm_unit("has_gas_and_fuel_expense", period)
+                        )
+                    )
                 )
             flat_val = utility.single[util_name][region]
             if util_name in hh_size_utilities:
