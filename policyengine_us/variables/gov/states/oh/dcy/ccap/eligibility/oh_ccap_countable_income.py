@@ -47,5 +47,8 @@ class oh_ccap_countable_income(Variable):
             tolerance = min_(2 * np.spacing(magnitude.astype(np.float32)), 0.005)
             dollars = np.sign(amount) * np.floor(magnitude + tolerance)
             monthly = monthly + (spm_unit.sum(dollars) if per_person else dollars)
+        # Our reading of (M)(2)(b) keeps exact twelfths of annual business
+        # and farm profit. Whether (J)(2) also applies remains open.
+        # See candidate us-oh:pfcc-annual-profit-monthly-cents.
         profits = [max_(person(source, period), 0) for source in businesses]
         return monthly + spm_unit.sum(where(exclude_earnings, 0, sum(profits)))
