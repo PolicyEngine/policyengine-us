@@ -1,0 +1,88 @@
+- name: Maine covers full-time secondary students through age 21.
+  period: 2026-01
+  input:
+    people:
+      p18: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+      p19: {age: 19, is_in_secondary_school: true, is_full_time_student: true}
+      p21: {age: 21, is_in_secondary_school: true, is_full_time_student: true}
+      p22: {age: 22, is_in_secondary_school: true, is_full_time_student: true}
+      p18n: {age: 18, is_in_secondary_school: false}
+      p21p: {age: 21, is_in_secondary_school: true, is_full_time_student: false}
+    spm_units:
+      u18: {members: [p18]}
+      u19: {members: [p19]}
+      u21: {members: [p21]}
+      u22: {members: [p22]}
+      u18n: {members: [p18n]}
+      u21p: {members: [p21p]}
+    households:
+      h18: {members: [p18], state_code: ME}
+      h19: {members: [p19], state_code: ME}
+      h21: {members: [p21], state_code: ME}
+      h22: {members: [p22], state_code: ME}
+      h18n: {members: [p18n], state_code: ME}
+      h21p: {members: [p21p], state_code: ME}
+  output:
+    # 18, 19, and 21 are below 22. The last two must be below 18.
+    me_tanf_demographic_eligible: [true, true, true, false, false, false]
+
+- name: The benefit receipt date sets the 90-day window.
+  period: 2026-01
+  input:
+    people:
+      reported:
+        age: 30
+        is_pregnant: true
+        current_pregnancy_month: 6
+        me_tanf_expected_delivery_date: "2026-04-02"
+      default_receipt:
+        age: 30
+        is_pregnant: true
+        me_tanf_expected_delivery_date: "2026-04-01"
+    spm_units:
+      reported:
+        members: [reported]
+        me_tanf_benefit_receipt_date: "2026-01-02"
+      default_receipt: {members: [default_receipt]}
+    households:
+      reported: {members: [reported], state_code: ME}
+      default_receipt: {members: [default_receipt], state_code: ME}
+  output:
+    # April 2 minus January 2 and April 1 minus January 1 are each 90 days.
+    me_tanf_demographic_eligible: [true, true]
+
+- name: An impossible pregnancy month cannot establish eligibility.
+  period: 2026-01
+  input:
+    state_code: ME
+    age: 30
+    is_pregnant: true
+    current_pregnancy_month: 99
+  output:
+    # There is no date to establish a gap of 0 to 90 days.
+    me_tanf_demographic_eligible: false
+
+- name: A past due date falls outside the window.
+  period: 2026-01
+  input:
+    state_code: ME
+    age: 30
+    is_pregnant: true
+    me_tanf_expected_delivery_date: "2025-12-31"
+  output:
+    # December 31 minus January 1 is -1 day.
+    me_tanf_demographic_eligible: false
+
+- name: Maine TANF pregnancy eligibility was in effect in July 1997.
+  period: 1997-07
+  input:
+    state_code: {1997: ME}
+    age: {1997: 30}
+    is_pregnant: {1997: true}
+    me_tanf_expected_delivery_date: "1997-09-29"
+    me_tanf_income_eligible: true
+    me_tanf_resources_eligible: true
+  output:
+    # September 29 minus July 1 is 90 days. Both financial tests pass.
+    me_tanf_demographic_eligible: true
+    me_tanf_eligible: true
