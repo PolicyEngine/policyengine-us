@@ -789,6 +789,8 @@
         social_security_dependents: 3_600
         # Child support: $200/month = $2,400/year (excluded)
         child_support_received: 2_400
+        # The state keeps it: it is assigned to the Child Support Division.
+        nd_tanf_excluded_child_support: 200
       person2:
         age: 6
       person3:
@@ -823,6 +825,8 @@
         age: 25
         # Only child support: $400/month = $4,800/year (fully excluded)
         child_support_received: 4_800
+        # The state keeps it: it is assigned to the Child Support Division.
+        nd_tanf_excluded_child_support: 400
       person2:
         age: 3
     spm_units:

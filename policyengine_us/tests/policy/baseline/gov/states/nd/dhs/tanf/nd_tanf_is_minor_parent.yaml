@@ -8,7 +8,9 @@
       home: {members: [ages_only, baby_1], state_code: {2026: ND}}
   output:
     nd_tanf_is_minor_parent: [true, false]
-    # ($1,000 - $270) * 50% = $365. Main pays the same: $536 - $365 = $171.
+    # ($1,000 - $270) * 50% = $365. Ages alone don't say that she is the mother,
+    # so the standard is $536 for two children, as in a child-only case:
+    # $536 - $365 = $171. The next case enters her as the mother.
     nd_tanf_countable_earned_income_person: [365, 0]
     nd_tanf: 171
 
@@ -22,7 +24,10 @@
       home: {members: [mother, baby], state_code: {2026: ND}}
   output:
     nd_tanf_countable_earned_income_person: [365, 0]
-    nd_tanf: 171
+    # A minor who lives with her child and no parent of her own is the caretaker
+    # (N.D.A.C. 75-02-01.2-31(1)(b) and (7)), so the standard is $739 for one
+    # caretaker and one child, not $536 for two children. $739 - $365 = $374.
+    nd_tanf: 374
 
 - name: A minor mother in a home with three generations is a minor parent.
   period: 2026-04

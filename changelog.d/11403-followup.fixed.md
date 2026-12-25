@@ -1,0 +1,1 @@
+Deduct child and spousal support that a North Dakota TANF household member pays from the income used for the grant, count support paid directly to the family before April 2026 too, count child support as the income of the child it is for, and treat a minor parent who lives without an adult as the caretaker.
