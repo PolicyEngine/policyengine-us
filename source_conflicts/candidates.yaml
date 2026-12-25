@@ -39234,3 +39234,26 @@ candidates:
   note: PE-US applies 100% for 2025, 85% for 2026 to 2028 and 100% from 2029. The Attorney General concluded that
     H.J.Res. 142 did not repeal the temporary act, and OTR's FAQ and the 2025 D-40 booklet both use 100% for 2025.
     A later FY2027 Budget Support Act could change 2026 onward.
+
+- id: us-mo:snc-allowance-zero-rounded-grant
+  program: supplemental-nursing-care
+  question: Does an eligible resident receive the allowance when rounding leaves no base grant?
+  sources:
+  - kind: statute
+    citation: RSMo § 208.030(5), eligibility for personal needs allowance
+    url: https://revisor.mo.gov/main/OneSection.aspx?section=208.030
+  - kind: manual
+    citation: Missouri DSS SNC Manual § 0615.010.00, personal needs allowance
+    url: https://dssmanuals.mo.gov/supplemental-nursing-care/0615-000-00/0615-010-00/
+  readings:
+    statute: Eligibility for nursing care assistance qualifies the resident for the allowance.
+    other: Requiring receipt of a nursing home cash payment could exclude a zero rounded grant.
+  example: In July 2026 a $500.49 charge and $500 income leave $0 after rounding. Eligibility gives $50 total,
+    while requiring a positive base payment gives $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mo/dss/ssp/mo_ssp_personal_needs_allowance.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11538
+  state: unreviewed
