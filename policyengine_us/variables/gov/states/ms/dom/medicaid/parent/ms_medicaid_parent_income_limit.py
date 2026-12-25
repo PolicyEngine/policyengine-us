@@ -31,7 +31,7 @@ class ms_medicaid_parent_income_limit(Variable):
         # The state plan (S14-1) specifies a fixed base increment for each
         # additional person. Extend the combined table by that increment
         # and by the change in the rounded five-percent MAGI disregard.
-        # Appendix A-3 adds the same two parts for sizes 9 to 20.
+        # Appendix A-3 for 2026 adds the same two parts for sizes 9 to 20.
         disregard_rate = parameters(
             period
         ).gov.hhs.medicaid.eligibility.categories.parent.fpl_disregard

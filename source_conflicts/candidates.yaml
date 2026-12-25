@@ -36516,4 +36516,6 @@ candidates:
     column before the disregard. The chart''s own row rises by $101 or $102 a person through size eight. The amounts to
     add under the chart''s five other tables leave out the five points too. Appendix A-3 prints no disregard above size
     20, so PolicyEngine takes it from the poverty guideline there. The size-21 cases of ms_medicaid_parent_income_limit.yaml
-    pin this reading. The state''s charts for earlier years were not read.'
+    pin this reading. The state''s charts for earlier
+    years were not read, but PolicyEngine applies this reading from 2017. Whether the Axiom corpus holds these texts was
+    not checked, and no captures were added, because the state''s site could not be reached.'
