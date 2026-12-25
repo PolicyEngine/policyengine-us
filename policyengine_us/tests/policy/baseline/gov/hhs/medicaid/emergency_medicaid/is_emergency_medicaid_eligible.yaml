@@ -374,3 +374,154 @@
     is_medicaid_immigration_status_eligible: true
   output:
     is_emergency_medicaid_eligible: false
+
+# 42 USC 1396a(xx). California extended the requirement to state-funded
+# Medi-Cal in Chapter 27 of 2026 (SB 164), as described in LAO report 5210.
+# LAO report 5146 covers the January proposal and discusses emergency care.
+# At $0 income and 0 < 80 monthly hours, an enrolled adult loses
+# full coverage in 2028 but can still qualify for emergency care.
+# California and Oregon plan to end no coverage over the work rules
+# through June 30, 2027, so these cases use 2028.
+- name: California enrollee before the work requirement starts.
+  period: 2026
+  input: &ca_enrollee
+    state_code: CA
+    age: 30
+    immigration_status: UNDOCUMENTED
+    receives_medicaid: true
+    has_emergency_medical_condition: true
+  output: &full_coverage
+    is_medicaid_eligible: true
+    is_medicaid_ineligible_due_to_work_requirement: false
+    is_emergency_medicaid_eligible: false
+
+- name: California undocumented enrollee with no qualifying activity.
+  period: 2028
+  input: *ca_enrollee
+  output: &emergency_only
+    is_medicaid_eligible: false
+    is_medicaid_ineligible_due_to_work_requirement: true
+    is_emergency_medicaid_eligible: true
+
+- name: California DACA recipient with no qualifying activity.
+  period: 2028
+  input:
+    <<: *ca_enrollee
+    immigration_status: DACA
+  output: *emergency_only
+
+- name: California TPS holder with no qualifying activity.
+  period: 2028
+  input:
+    <<: *ca_enrollee
+    immigration_status: TPS
+  output: *emergency_only
+
+- name: California enrollee without an emergency condition.
+  period: 2028
+  input:
+    <<: *ca_enrollee
+    has_emergency_medical_condition: false
+  output: &no_coverage
+    is_medicaid_eligible: false
+    is_medicaid_ineligible_due_to_work_requirement: true
+    is_emergency_medicaid_eligible: false
+
+- name: California citizen failing the work requirement passes the federal immigration test.
+  period: 2028
+  input:
+    <<: *ca_enrollee
+    immigration_status: CITIZEN
+    medicaid_work_requirement_eligible: false
+  output: *no_coverage
+
+- name: New York undocumented adult still qualifies through the ordinary immigration exclusion.
+  period: 2028
+  input:
+    <<: *ca_enrollee
+    state_code: NY
+  output:
+    is_medicaid_eligible: false
+    is_medicaid_ineligible_due_to_work_requirement: false
+    is_emergency_medicaid_eligible: true
+
+# 79 < 80, while 80 and 81 both meet the monthly minimum.
+- name: California enrollees one hour short and exactly at the minimum in separate households.
+  period: 2028
+  input:
+    people:
+      below:
+        age: 30
+        immigration_status: UNDOCUMENTED
+        receives_medicaid: true
+        has_emergency_medical_condition: true
+        medicaid_community_engagement_activity_hours: 79
+      at:
+        age: 30
+        immigration_status: UNDOCUMENTED
+        receives_medicaid: true
+        has_emergency_medical_condition: true
+        medicaid_community_engagement_activity_hours: 80
+    households:
+      first:
+        members: [below]
+        state_code: CA
+      second:
+        members: [at]
+        state_code: CA
+    tax_units:
+      first:
+        members: [below]
+      second:
+        members: [at]
+    spm_units:
+      first:
+        members: [below]
+      second:
+        members: [at]
+  output:
+    is_medicaid_eligible: [false, true]
+    is_medicaid_ineligible_due_to_work_requirement: [true, false]
+    is_emergency_medicaid_eligible: [true, false]
+
+- name: California enrollee one hour above the minimum.
+  period: 2028
+  input:
+    <<: *ca_enrollee
+    medicaid_community_engagement_activity_hours: 81
+  output: *full_coverage
+
+# $7.25 x 80 = $580 per month, or $6,960 per year. With no hours,
+# income alone restores full coverage at and above this amount.
+- name: California enrollee one cent below the annual income threshold.
+  period: 2028
+  input:
+    <<: *ca_enrollee
+    medicaid_household_income: 6_959.99
+  output: *emergency_only
+
+- name: California enrollee at the annual income threshold.
+  period: 2028
+  input:
+    <<: *ca_enrollee
+    medicaid_household_income: 6_960
+  output: *full_coverage
+
+- name: California enrollee one cent above the annual income threshold.
+  period: 2028
+  input:
+    <<: *ca_enrollee
+    medicaid_household_income: 6_960.01
+  output: *full_coverage
+
+# 42 CFR 435.139 has no state limit. Oregon applies the work rules to
+# Healthier Oregon members aged 19 to 64
+# (https://www.oregon.gov/oha/HSD/OHP/Documents/HR1-Mythbusters.pdf).
+# With 0 < 80 hours and $0 < $7.25 x 80 x 12 = $6,960, only emergency
+# coverage remains.
+- name: Oregon state-funded enrollee failing the work requirement can still get emergency care.
+  period: 2028
+  input:
+    <<: *ca_enrollee
+    state_code: OR
+  output: *emergency_only
