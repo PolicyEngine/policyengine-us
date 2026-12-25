@@ -9,7 +9,8 @@ class mn_k12_education_credit_income(Variable):
         "Adjusted gross income from 2023. For 2021 and 2022, Schedule M1ED "
         "tests household income, which adds Social Security and other items. "
         "The model adds the untaxed Social Security of the head and spouse "
-        "and not the other items."
+        "and not the other items. Years before 2021 follow the 2021 rule, as "
+        "the credit's other parameters do, and are unverified."
     )
     unit = USD
     definition_period = YEAR
