@@ -720,3 +720,41 @@
       parent: {age: 30, is_mother: true}
       child: {age: 8, immigration_status: COFA_RESIDENT, years_since_us_entry: 2}
   output: {va_tanf: 489}
+
+# 8 USC § 1613(b)(2)(C) waives 5 - 2 = 3 years for the qualified
+# dependent. Group III pays $489 - $0 = $489. TPS alone does not
+# qualify under that section, and the citizen is outside VDSS 201.7 A.2.d.
+
+- name: Resident child of a citizen on active duty
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30, is_mother: true, is_military: true}
+      child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+  output: {va_tanf: 489}
+
+- name: TPS child of a citizen on active duty
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30, is_mother: true, is_military: true}
+      child: {age: 8, immigration_status: TPS}
+  output: {va_tanf: 0}
+
+- name: Linked citizen father on active duty in another household
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, age: 30}
+      child: {person_id: 2, parent_1_id: 1, parent_2_id: 3, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      father: {person_id: 3, age: 30, is_military: true}
+    spm_units:
+      family: {members: [mother, child]}
+      deployment: {members: [father]}
+    households:
+      home: {members: [mother, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      deployment: {members: [father], state_code: VA}
+  # Two members receive $489, the father alone has no dependent child.
+  output: {va_tanf: [489, 0]}

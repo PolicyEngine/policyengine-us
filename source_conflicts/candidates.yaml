@@ -38327,3 +38327,28 @@ candidates:
     prs: []
   state: unreviewed
   note: No statute is supplied. The federal words describe what the allowance covers and don't say how many bills a household must have. PolicyEngine follows the five states' texts, each from the date of an older text that has the rule, so the rule can be older still. Iowa dropped its text from the administrative code on August 1, 2025 and keeps the rule in its manual. Everywhere else it still asks for two bills. Louisiana's manual gives its basic allowance to "households that incur utility expenses which do not include heating or cooling costs" and its chart gives the telephone standard only to a household without another bill. That may mean that one other bill is enough, but the manual gives no number, so Louisiana keeps the two-bill rule.
+- id: us-va:tanf-service-member-citizenship
+  program: tanf
+  years:
+    from: 2004
+    type: calendar
+  question: Can a citizen service member exempt a qualified child from the Virginia TANF five-year wait?
+  sources:
+  - kind: statute
+    citation: 8 U.S.C. § 1613(b)(2)(C)
+    url: https://uscode.house.gov/us/usc/t8/s1613/#b-2
+  - kind: manual
+    citation: VDSS TANF Manual Chapter 200, 201.7 A.2.d and Appendix II, page 9
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-200---Categorical-Eligibility-Requirements.pdf#page=65
+  readings:
+    statute: A qualified unmarried dependent child can qualify through a parent on active duty regardless of the parent's citizenship.
+    other: The manual requires a qualified alien service member.
+  example: In January 2026 an eight-year-old permanent resident in Arlington two years after entry lives with a citizen parent on active duty. With no income the statute yields $489 and the manual yields $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/va/dss/tanf/eligibility/va_tanf_child_immigration_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11546
+  state: unreviewed
+  note: The manual also covers lawfully residing relatives of qualified alien service members.

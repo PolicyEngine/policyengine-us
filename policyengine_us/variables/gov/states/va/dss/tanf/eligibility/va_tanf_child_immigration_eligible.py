@@ -61,33 +61,14 @@ class va_tanf_child_immigration_eligible(Variable):
         years_in_us = person("years_since_us_entry", year)
         waiting_period = federal.five_year_bar_years
 
-        served = qualified & person("va_tanf_qualifying_military_service", period)
-        linked_parent_served = _parent_served(person, year, served)
-        # An explicit mother/father input need not set is_parent.
-        reported_parent = person("is_mother", year) | person("is_father", year)
-        available = unlinked_parent(person, year) | (
-            reported_parent & (linked_child_count(person, year) == 0)
-        )
-        parent_served = where(
-            has_parent_ids(person, year),
-            linked_parent_served,
-            person.spm_unit.sum(served & available) > (served & available),
-        )
-        # The SSI person-level marriage test also recognizes spouses living
-        # apart and distinguishes a default marital unit from a real couple.
-        married = person("is_ssi_married", year)
-        spouse_served = (
-            married
-            & (person.marital_unit.nb_persons() == 2)
-            & person.marital_unit.any(served & married)
-        )
-        unmarried_child_of_service_member = ~married & parent_served
-        # TPS is a lawful status for this proxy. It qualifies only through the
-        # military-family exception.
+        service = person("va_tanf_qualifying_military_service", period)
         lawfully_residing = qualified | (status == statuses.TPS)
-        military_exception = lawfully_residing & (
-            served | spouse_served | unmarried_child_of_service_member
-        )
+        # VDSS 201.7 A.2.d covers lawful residents related to qualified aliens.
+        # 8 USC 1613(b)(2)(C) covers qualified aliens regardless of the
+        # service member's citizenship (us-va:tanf-service-member-citizenship).
+        military_exception = (
+            lawfully_residing & _service_connection(person, year, qualified & service)
+        ) | (qualified & _service_connection(person, year, service))
         return (
             (citizen & person("is_citizen_or_legal_immigrant", year))
             | exempt_status
@@ -105,6 +86,30 @@ def _exempt_status(status):
         | (status == statuses.CUBAN_HAITIAN_ENTRANT)
         | (status == statuses.T_STATUS_OR_PRIMA_FACIE_APPLICATION)
     )
+
+
+def _service_connection(person, year, served):
+    linked_parent_served = _parent_served(person, year, served)
+    # An explicit mother/father input need not set is_parent.
+    reported_parent = person("is_mother", year) | person("is_father", year)
+    available = unlinked_parent(person, year) | (
+        reported_parent & (linked_child_count(person, year) == 0)
+    )
+    parent_served = where(
+        has_parent_ids(person, year),
+        linked_parent_served,
+        person.spm_unit.sum(served & available) > (served & available),
+    )
+    # The SSI person-level marriage test also recognizes spouses living
+    # apart and distinguishes a default marital unit from a real couple.
+    married = person("is_ssi_married", year)
+    spouse_served = (
+        married
+        & (person.marital_unit.nb_persons() == 2)
+        & person.marital_unit.any(served & married)
+    )
+    unmarried_child_of_service_member = ~married & parent_served
+    return served | spouse_served | unmarried_child_of_service_member
 
 
 def _parent_served(person, year, served):
