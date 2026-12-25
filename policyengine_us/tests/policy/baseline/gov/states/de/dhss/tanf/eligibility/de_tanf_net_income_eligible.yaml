@@ -291,3 +291,28 @@
     # Applicant: $500 - $90 = $410, above $270.
     de_tanf_net_income_eligible: {2026-01: true, 2026-02: false}
     de_tanf: {2026-01: 270, 2026-02: 0}
+
+- name: Case 14, another family's enrollment entry leaves reported receipt in place.
+  period: 2026-01
+  input:
+    people:
+      parent_a: {age: 35, employment_income_before_lsr: 6_000}
+      child_a: {age: 10}
+      parent_b: {age: 35, employment_income_before_lsr: 6_000}
+      child_b: {age: 10}
+    spm_units:
+      unit_a:
+        members: [parent_a, child_a]
+        receives_tanf: {2025-12: true, 2026-01: false}
+        is_tanf_enrolled: {2026-01: false}
+      unit_b:
+        members: [parent_b, child_b]
+        is_tanf_enrolled: {2025-12: true, 2026-01: false}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: DE}
+      home_b: {members: [parent_b, child_b], state_code: DE}
+  output:
+    # Both had TANF in December. ($500 - $90 - $30) * 2/3 = $253.33, below $1,352.50.
+    # The applicant test would fail: $500 - $90 = $410, above $270.
+    de_tanf_net_income_eligible: [true, true]
+    de_tanf: [270, 270]

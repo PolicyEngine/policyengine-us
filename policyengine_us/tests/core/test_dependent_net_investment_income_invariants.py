@@ -281,7 +281,7 @@ def _unit_sum(runs, person_values):
 
 
 def _loss_limit(runs):
-    return runs["irs"].capital_gains.loss_limit[runs["with"]["filing_status"]]
+    return runs["irs"].ald.loss.capital.max[runs["with"]["filing_status"]]
 
 
 # The drawn inputs that section 461(l) aggregates as business items.

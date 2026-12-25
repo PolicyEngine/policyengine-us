@@ -28,8 +28,21 @@ class is_snap_prorated_income_member(Variable):
         state = person.household("state_code_str", period)
         discretion_alien = person("is_snap_state_discretion_ineligible_alien", period)
         counts_all = np.isin(state, p.count_all_income_states)
-        full_count_alien = discretion_alien & counts_all
         student = person("is_snap_ineligible_student", period)
+        # Fewer states' full counts reach battered noncitizens and
+        # trafficking survivors, so they have their own state list.
+        status = person("immigration_status", period.this_year).decode_to_str()
+        battered_or_trafficking_alien = (
+            immigration_ineligible
+            & ~student
+            & np.isin(status, p.battered_and_trafficking_statuses)
+        )
+        counts_all_battered_or_trafficking = np.isin(
+            state, p.count_all_battered_and_trafficking_income_states
+        )
+        full_count_alien = (discretion_alien & counts_all) | (
+            battered_or_trafficking_alien & counts_all_battered_or_trafficking
+        )
         prorated_alien = immigration_ineligible & ~student & ~full_count_alien
         # ABAWD time-limit ineligible members are prorated under
         # 273.11(c)(2); members sanctioned for noncompliance with the

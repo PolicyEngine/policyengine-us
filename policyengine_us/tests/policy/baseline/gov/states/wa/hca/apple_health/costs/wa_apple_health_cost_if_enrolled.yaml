@@ -1,21 +1,28 @@
-- name: Eligible child - Apple Health for Kids
+- name: Apple Health for Kids and Expansion in one household
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     households:
       household:
         state_code: WA
-        members: [child]
+        members: [child, adult]
     people:
       child:
         age: 10
         medicaid_income_level: 2.0  # 200% FPL - below 317% threshold
+      adult:
+        age: 35
+        # Expansion started in June. Price a full year conditional on eligibility.
+        wa_apple_health_expansion_eligible: true
+        immigration_status: UNDOCUMENTED
+        medicaid_income_level: 1.2  # 120% FPL - below 138% threshold
+        is_pregnant: false
   output:
-    wa_apple_health_cost_if_enrolled: 3_705.75  # MACPAC FY2024: 3,287,000,000 / 887,000
+    wa_apple_health_cost_if_enrolled: [4_233.79, 8_623.01]
 
 - name: Eligible expansion adult - undocumented
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     households:
       household:
@@ -28,7 +35,7 @@
         medicaid_income_level: 1.2  # 120% FPL - below 138% threshold
         is_pregnant: false
   output:
-    wa_apple_health_cost_if_enrolled: 6_753.22  # MACPAC FY2024: 5,774,000,000 / 855,000
+    wa_apple_health_cost_if_enrolled: 9_186.96  # 8,623.01 x 16,486 / 15,474
 
 - name: Ineligible - adult citizen (not expansion eligible)
   period: 2024
@@ -63,7 +70,7 @@
 
 - name: Eligible child in 2023 - the fiscal 2023 tables still apply
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     households:
       household:
@@ -74,4 +81,31 @@
         age: 10
         medicaid_income_level: 2.0
   output:
-    wa_apple_health_cost_if_enrolled: 5_299.45  # MACPAC FY2023: 4,796,000,000 / 905,000
+    wa_apple_health_cost_if_enrolled: 5_870.45
+
+- name: Eligible expansion adult - undocumented in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    households:
+      household:
+        state_code: WA
+        members: [adult]
+    people:
+      adult:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        medicaid_income_level: 1.2  # 120% FPL - below 138% threshold
+        is_pregnant: false
+  output:
+    wa_apple_health_cost_if_enrolled: 9_659.52  # 8,623.01 x 1.120203
+
+- name: Child in 2022 uses the 2023 full-year price scaled by health spending
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 10
+    medicaid_income_level: 2.0
+  output:
+    wa_apple_health_cost_if_enrolled: 5_511.70  # 5,870.45 x 13,689 / 14,580
