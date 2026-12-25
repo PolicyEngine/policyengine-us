@@ -14,6 +14,7 @@ class mn_msa_net_income_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.MN
     reference = (
+        "https://www.revisor.mn.gov/statutes/cite/256D.425#stat.256D.425.1",
         "https://www.revisor.mn.gov/statutes/cite/256D.435",
         "https://www.revisor.mn.gov/statutes/cite/256D.44",
         "https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-073585.pdf#page=2",
@@ -36,9 +37,7 @@ class mn_msa_net_income_eligible(Variable):
         # collapses to FBR + unearned vs PNA.
         arrangement = person("mn_msa_payment_category", period)
         LA = arrangement.possible_values
-        is_couple = (arrangement == LA.COUPLE_LIVING_ALONE) | (
-            arrangement == LA.COUPLE_LIVING_WITH_OTHERS
-        )
+        is_couple = LA.is_couple(arrangement)
         is_medicaid_facility = arrangement == LA.MEDICAID_FACILITY
         ssi = person("ssi", period)
         receives_ssi = ssi > 0
@@ -63,11 +62,15 @@ class mn_msa_net_income_eligible(Variable):
             ],
         )
 
-        # SSI track: count FBR as unearned, apply $20 once at AU level for
-        # couples (matches mn_msa_person.py SSI track formula).
+        # § 256D.435 subds. 1 and 5. For grandfathered community couples
+        # the FBR replaces actual income, even when housing changes the rate.
+        grandfathered = LA.is_grandfathered(person("mn_msa_living_arrangement", period))
+        couple_unearned = where(
+            grandfathered, 0, _ssi_couple_total(person, period.this_year, raw_unearned)
+        )
         couple_ssi_countable = max_(
             _ssi_couple_total(person, period.this_year, ssi_fbr)
-            + _ssi_couple_total(person, period.this_year, raw_unearned)
+            + couple_unearned
             - disregard,
             0,
         )
@@ -118,4 +121,7 @@ class mn_msa_net_income_eligible(Variable):
             _ssi_couple_total(person, period.this_year, special_needs),
             special_needs,
         )
-        return countable <= need_standard
+        # Section 256D.425 subd. 1 requires income below the standard.
+        return where(
+            grandfathered, countable < need_standard, countable <= need_standard
+        )
