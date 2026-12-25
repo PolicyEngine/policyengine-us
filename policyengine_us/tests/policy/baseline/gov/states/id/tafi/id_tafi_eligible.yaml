@@ -404,3 +404,24 @@
   output:
     # June 17 < 18 pays $309 - $0. July's reported 18 fails the cutoff.
     id_tafi: {2026-06: 309, 2026-07: 0}
+
+- name: An absent parent does not rule out care by a resident relative
+  period: 2025-01
+  input:
+    people:
+      aunt: {age: 40}
+      child: {age: 10, parent_1_id: 99}
+      uncle: {age: 40}
+      niece: {age: 10, id_tafi_caretaker_status: ABSENT}
+    families:
+      first: {members: [aunt, child]}
+      second: {members: [uncle, niece]}
+    spm_units:
+      first: {members: [aunt, child]}
+      second: {members: [uncle, niece]}
+    households:
+      first: {members: [aunt, child], state_code: ID}
+      second: {members: [uncle, niece], state_code: ID}
+  output:
+    # The aunt counts by default ($309 - $0). Reported lack of care bars the second grant.
+    id_tafi: [309, 0]

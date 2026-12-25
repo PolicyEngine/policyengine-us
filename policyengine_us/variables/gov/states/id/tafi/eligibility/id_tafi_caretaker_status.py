@@ -1,7 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
-    has_parent_ids,
 )
 
 
@@ -20,7 +19,7 @@ class id_tafi_caretaker_status(Variable):
     documentation = (
         "Whether a co-resident parent or caretaker relative exercises care "
         "and control of this child. When unknown, use a co-resident parent "
-        "link or, if no parent IDs are supplied, an adult in the same family "
+        "link or an adult in the same family "
         "other than the child's spouse."
     )
     definition_period = MONTH
@@ -38,7 +37,7 @@ def has_tafi_caretaker(person, period, ages, adult_age):
     adult_spouse = (person.marital_unit.nb_persons() == 2) & (
         person.marital_unit.sum(ages) - ages >= adult_age
     )
-    inferred = linked | (~has_parent_ids(person, year) & (adults > adult_spouse))
+    inferred = linked | (adults > adult_spouse)
     status = person("id_tafi_caretaker_status", period)
     return where(
         status == CaretakerStatus.UNKNOWN, inferred, status == CaretakerStatus.PRESENT
