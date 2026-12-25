@@ -1,5 +1,9 @@
 description: Rhode Island assigns new employers this unemployment insurance contribution rate, which excludes the Job Development Fund assessment and adjustment.
 values:
+  2015-01-01: 0.0274
+  # The Rhode Island Division of Taxation published 2.27% for 2016.
+  2016-01-01: 0.0227
+  2017-01-01: 0.0183
   2018-01-01: 0.015
   2019-01-01: 0.0117
   2020-01-01: 0.0106
@@ -15,6 +19,10 @@ metadata:
   unit: /1
   label: Rhode Island default unemployment tax rate
   reference:
+    - title: Rhode Island Division of Taxation, 2016 First Quarter Newsletter
+      href: https://tax.ri.gov/sites/g/files/xkgbur541/files/Tax-Website/TAX/newsletter/Rhode-Island-Division-of-Taxation-Newsletter----First-Quarter-2016.pdf#page=5
+    - title: Rhode Island Division of Taxation, 2017 First Quarter Newsletter
+      href: https://tax.ri.gov/sites/g/files/xkgbur541/files/newsletter/Rhode-Island-Division-of-Taxation-Newsletter----First-Quarter-2017.pdf#page=7
     - title: Rhode Island Department of Labor and Training, Employer Tax Unit, 2018 rates (archived March 30, 2018)
       href: https://web.archive.org/web/20180330013757/http://www.uitax.ri.gov/
     - title: Rhode Island Department of Labor and Training, Employer Tax Unit, 2019 rates (archived March 3, 2019)
@@ -24,14 +32,16 @@ metadata:
     - title: Rhode Island Department of Labor and Training, Employer Tax Unit, 2021 rates (archived March 31, 2021)
       href: https://web.archive.org/web/20210331032224/http://www.uitax.ri.gov/
     - title: Rhode Island Department of Labor and Training, 2022 UI and TDI quick reference
-      href: https://dlt.ri.gov/sites/g/files/xkgbur571/files/2021-12/quickref.pdf
+      href: https://dlt.ri.gov/sites/g/files/xkgbur571/files/2021-12/quickref.pdf#page=1
     - title: Rhode Island Department of Labor and Training, 2023 UI and TDI quick reference
-      href: https://dlt.ri.gov/sites/g/files/xkgbur571/files/2021-12/quickref_0.pdf
+      href: https://dlt.ri.gov/sites/g/files/xkgbur571/files/2021-12/quickref_0.pdf#page=1
     - title: Rhode Island Department of Labor and Training, UI and TDI quick reference effective January 1, 2024
-      href: https://dlt.ri.gov/sites/g/files/xkgbur571/files/2023-06/quickref.pdf
+      href: https://dlt.ri.gov/sites/g/files/xkgbur571/files/2023-06/quickref.pdf#page=1
     - title: Rhode Island Department of Labor and Training, 2025 tax rates for unemployment insurance and temporary disability insurance (archived January 4, 2025)
       href: https://web.archive.org/web/20250104134049/https://dlt.ri.gov/press-releases/2025-tax-rates-unemployment-insurance-and-temporary-disability-insurance
     - title: Rhode Island Department of Labor and Training, 2026 tax rates for unemployment insurance and temporary disability insurance (archived December 21, 2025)
       href: https://web.archive.org/web/20251221073715/https://dlt.ri.gov/press-releases/2026-tax-rates-unemployment-insurance-and-temporary-disability-insurance
+    - title: Rhode Island General Laws Section 28-43-8.3, rate where no experience
+      href: https://webserver.rilegislature.gov/Statutes/TITLE28/28-43/28-43-8.3.htm
     - title: Rhode Island General Laws Section 28-43-8.5, rates reduced by the job development assessment
       href: https://webserver.rilegislature.gov/Statutes/TITLE28/28-43/28-43-8.5.htm

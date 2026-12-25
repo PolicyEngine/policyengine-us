@@ -150,3 +150,31 @@
         state_code: IN
   output:
     in_ssp_sapn_eligible: true
+
+- name: Indiana SAPN begins in July 2002.
+  period: 2002-06
+  input:
+    people:
+      resident:
+        age: {2002: 70}
+        medicaid_enrolled_for_ssi_state_supplement: {2002: true}
+        ssi_lives_in_medical_treatment_facility: {2002: true}
+        ssi_medicaid_pays_majority_of_care: {2002: true}
+        ssi:
+          2002-06: 30
+          2002-07: 30
+    households:
+      household:
+        members: [resident]
+        state_code: {2002: IN}
+  output:
+    # The program pays $0 before July. In July the supplement is $52 - $30 = $22.
+    in_ssp_sapn_eligible:
+      2002-06: false
+      2002-07: true
+    in_ssp_sapn:
+      2002-06: 0
+      2002-07: 22
+    in_ssp:
+      2002-06: 0
+      2002-07: 22

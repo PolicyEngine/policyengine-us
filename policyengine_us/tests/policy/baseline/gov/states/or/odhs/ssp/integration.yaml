@@ -158,3 +158,107 @@
     # No care liability, so all 1,014 is available for room and board.
     # 773 room and board standard - 1,014 < 0, so no payment.
     or_ssp: 0
+
+- name: One-time approved room and board is excluded from HUD and school meal income.
+  period: 2026-10
+  input:
+    age: 65
+    state_code:
+      2026: OR
+    or_ssp_category: INITIAL_ROOM_BOARD
+    or_ssp_approved_initial_room_board: 500
+  output:
+    # OAR 461-155-0630(2)(a) and OEP-PT-25-045, p. 7:
+    # min($500 approved, $773 standard) = $500.
+    or_ssp: 500
+    # School meal income excludes the full initial payment: $500 - $500 = $0.
+    or_ssp_countable_for_school_meals: 0
+    # 24 CFR 5.609(b)(24): $500 - $500 nonrecurring income = $0.
+    or_ssp_countable_for_hud: 0
+
+- name: A June 2025 initial placement payment adds nothing to annual HUD family income.
+  period: 2025
+  input:
+    age: 45
+    state_code: OR
+    ssi: 0
+    tanf: 0
+    or_ssp_category:
+      2025-06: INITIAL_ROOM_BOARD
+    or_ssp:
+      2025-01: 0
+      2025-02: 0
+      2025-03: 0
+      2025-04: 0
+      2025-05: 0
+      2025-06: 500
+      2025-07: 0
+      2025-08: 0
+      2025-09: 0
+      2025-10: 0
+      2025-11: 0
+      2025-12: 0
+  output:
+    # 24 CFR 5.609(b)(24): $500 - $500 nonrecurring income = $0 in June.
+    # June's $0 + eleven months at $0 = $0 in annual HUD family income.
+    hud_annual_income: 0
+    or_ssp_countable_for_hud:
+      2025-06: 0
+
+- name: HUD excluded a nonrecurring initial placement payment under its prior rule.
+  period: 2017-07
+  input:
+    state_code:
+      2017: OR
+    or_ssp_category: INITIAL_ROOM_BOARD
+    or_ssp: 500
+  output:
+    # Prior 24 CFR 5.609(c)(9): $500 - $500 nonrecurring income = $0.
+    or_ssp_countable_for_hud: 0
+
+- name: An approved July 2025 initial placement payment is paid and excluded from HUD income.
+  period: 2025-07
+  input:
+    age: 65
+    state_code:
+      2025: OR
+    or_ssp_category: INITIAL_ROOM_BOARD
+    or_ssp_approved_initial_room_board: 500
+  output:
+    # OAR 461-155-0270: min($500 approved, $752 standard) = $500.
+    or_ssp: 500
+    # 24 CFR 5.609(b)(24): $500 - $500 nonrecurring income = $0.
+    or_ssp_countable_for_hud: 0
+
+- name: HUD counts community care in a family with three Oregon SSP categories.
+  period: 2026
+  input:
+    people:
+      initial:
+        age: 45
+        ssi: 0
+        or_ssp_category: {2026-10: INITIAL_ROOM_BOARD}
+        or_ssp: {2026-10: 500}
+      recurring:
+        age: 45
+        ssi: 0
+        or_ssp_category: {2026-10: COMMUNITY_CARE}
+        or_ssp: {2026-10: 125}
+      home:
+        age: 45
+        ssi: 0
+        or_ssp_category: {2026-10: IN_HOME}
+        or_ssp: {2026-10: 22}
+    households:
+      hh:
+        members: [initial, recurring, home]
+        state_code: OR
+    spm_units:
+      family:
+        members: [initial, recurring, home]
+        tanf: 0
+  output:
+    # $500 - $500 = $0, $125 counts, and $22 - $22 = $0.
+    hud_unearned_income: [0, 125, 0]
+    # $0 + $125 + $0 = $125 in annual HUD family income.
+    hud_annual_income: 125

@@ -1,0 +1,179 @@
+# C.R.S. § 8-73-104(1): each quarter's wage credits are limited to
+# 26 times the current maximum WBA. MBA is the lesser of 26 times
+# the claimant's WBA and one-third of total wage credits.
+
+# WBA $400; the weeks-based limit is 26 * $400 = $10,400.
+# No quarter exceeds 26 * $844 = $21,944.
+# BPW $30,000 -> 1/3 = $10,000 (share binds);
+# BPW $31,200 -> 1/3 = $10,400 (equal limits);
+# BPW $34,000 -> 1/3 = $11,333.33 (weeks-based limit binds).
+- name: Lesser of wage-credit share and twenty-six times WBA
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      share:
+        age: 35
+        co_ui_base_period_wages: 30_000
+        co_ui_weekly_benefit_amount: 400
+      equal:
+        age: 35
+        co_ui_base_period_wages: 31_200
+        co_ui_weekly_benefit_amount: 400
+      weeks:
+        age: 35
+        co_ui_base_period_wages: 34_000
+        co_ui_weekly_benefit_amount: 400
+    households:
+      share_household:
+        members: [share]
+        state_code: CO
+      equal_household:
+        members: [equal]
+        state_code: CO
+      weeks_household:
+        members: [weeks]
+        state_code: CO
+  output:
+    people:
+      share:
+        co_ui_maximum_benefit_amount: 10_000
+      equal:
+        co_ui_maximum_benefit_amount: 10_400
+      weeks:
+        co_ui_maximum_benefit_amount: 10_400
+
+# The quarter wage-credit cap is 26 * $844 = $21,944.
+# Q1 $21,943 and Q2 $2 -> $21,945 credits, 1/3 = $7,315.
+# Q1 $21,944 and Q2 $1 -> same credits at the cap, $7,315.
+# Q1 $40,000 and Q2 $1 -> $21,944 + $1 credits, again $7,315.
+# For Q1 $40,000, Q2 $30,000, Q3 $2, Q4 $0 -> two capped quarters,
+# $21,944 + $21,944 + $2 = $43,890 credits, 1/3 = $14,630.
+# WBA $506 in the first two cases (26 * $506 = $13,156);
+# WBA $767 in the last two (26 * $767 = $19,942), so credit share binds.
+- name: Quarterly wage-credit cap below at and above maximum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below:
+        age: 35
+        co_ui_base_period_wages: 21_945
+        co_ui_highest_consecutive_two_quarter_wages: 21_945
+        co_ui_high_quarter_wages: 21_943
+        co_ui_second_high_quarter_wages: 2
+      at:
+        age: 35
+        co_ui_base_period_wages: 21_945
+        co_ui_highest_consecutive_two_quarter_wages: 21_945
+        co_ui_high_quarter_wages: 21_944
+        co_ui_second_high_quarter_wages: 1
+      above:
+        age: 35
+        co_ui_base_period_wages: 40_001
+        co_ui_highest_consecutive_two_quarter_wages: 40_001
+        co_ui_high_quarter_wages: 40_000
+        co_ui_second_high_quarter_wages: 1
+      both:
+        age: 35
+        co_ui_base_period_wages: 70_002
+        co_ui_highest_consecutive_two_quarter_wages: 70_000
+        co_ui_high_quarter_wages: 40_000
+        co_ui_second_high_quarter_wages: 30_000
+    households:
+      below_household:
+        members: [below]
+        state_code: CO
+      at_household:
+        members: [at]
+        state_code: CO
+      above_household:
+        members: [above]
+        state_code: CO
+      both_household:
+        members: [both]
+        state_code: CO
+  output:
+    people:
+      below:
+        co_ui_maximum_benefit_amount: 7_315
+      at:
+        co_ui_maximum_benefit_amount: 7_315
+      above:
+        co_ui_maximum_benefit_amount: 7_315
+      both:
+        co_ui_maximum_benefit_amount: 14_630
+
+# For $40,000 in one quarter, the first formula is capped at $767 in
+# June and $804 in July; floor($40,000 / 104) = $384 is lower.
+# June wage credit cap = 26 * $844 = $21,944; MBA = $21,944 / 3
+# = $7,314.6667 (below 26 * $767).
+# July wage credit cap = 26 * $884 = $22,984; MBA = $22,984 / 3
+# = $7,661.3333 (below 26 * $804).
+- name: Credit cap changes with the maximum WBA on July 1
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      june:
+        age: 35
+        co_ui_claim_start_month: 6
+        co_ui_base_period_wages: 40_000
+        co_ui_highest_consecutive_two_quarter_wages: 40_000
+        co_ui_high_quarter_wages: 40_000
+      july:
+        age: 35
+        co_ui_claim_start_month: 7
+        co_ui_base_period_wages: 40_000
+        co_ui_highest_consecutive_two_quarter_wages: 40_000
+        co_ui_high_quarter_wages: 40_000
+    households:
+      june_household:
+        members: [june]
+        state_code: CO
+      july_household:
+        members: [july]
+        state_code: CO
+  output:
+    people:
+      june:
+        co_ui_maximum_benefit_amount: 7_314.6667
+      july:
+        co_ui_maximum_benefit_amount: 7_661.3333
+
+# A June 2025 claim uses the maxima in force since July 1, 2024. For
+# $40,000 in one quarter the first formula floors to $923 and is capped
+# at $735; floor($40,000 / 104) = $384 is lower. Wage credit cap
+# = 26 * $809 = $21,034; MBA = $21,034 / 3 = $7,011.3333 (below
+# 26 * $735 = $19,110). A July 2025 claim uses the $844 maximum:
+# 26 * $844 = $21,944; MBA = $21,944 / 3 = $7,314.6667.
+- name: Credit cap before and after July 1 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      june:
+        age: 35
+        co_ui_claim_start_month: 6
+        co_ui_base_period_wages: 40_000
+        co_ui_highest_consecutive_two_quarter_wages: 40_000
+        co_ui_high_quarter_wages: 40_000
+      july:
+        age: 35
+        co_ui_claim_start_month: 7
+        co_ui_base_period_wages: 40_000
+        co_ui_highest_consecutive_two_quarter_wages: 40_000
+        co_ui_high_quarter_wages: 40_000
+    households:
+      june_household:
+        members: [june]
+        state_code: CO
+      july_household:
+        members: [july]
+        state_code: CO
+  output:
+    people:
+      june:
+        co_ui_maximum_benefit_amount: 7_011.3333
+      july:
+        co_ui_maximum_benefit_amount: 7_314.6667

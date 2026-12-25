@@ -1,0 +1,13 @@
+description: Rhode Island increases the unemployment insurance taxable wage base by this amount for employers with a reserve account percentage of negative 24 percent or less.
+values:
+  2012-01-01: 1_500
+
+metadata:
+  period: year
+  unit: currency-USD
+  label: Rhode Island unemployment taxable wage base increase for the highest experience bracket
+  reference:
+    - title: Rhode Island General Laws Section 28-43-7(c)
+      href: https://webserver.rilegislature.gov/Statutes/TITLE28/28-43/28-43-7.htm
+    - title: Rhode Island Division of Taxation, 2017 First Quarter Newsletter
+      href: https://tax.ri.gov/sites/g/files/xkgbur541/files/newsletter/Rhode-Island-Division-of-Taxation-Newsletter----First-Quarter-2017.pdf#page=7

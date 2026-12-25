@@ -45,3 +45,33 @@
     state_code: NJ
   output:
     nj_property_tax_deduction_eligible: true
+
+- name: 5 Ineligible when incomes with cents add to exactly the threshold.
+  period: 2025
+  input:
+    state_code: NJ
+    age: 40
+    filing_status: SINGLE
+    employment_income: 9_666.44
+    taxable_interest_income: 319.40
+    dividend_income: 14.16
+    real_estate_taxes: 100
+    rents: false
+  output:
+    # 9,666.44 + 319.40 + 14.16 = 10,000.00. The threshold is $10,000.
+    nj_property_tax_deduction_eligible: false
+
+- name: 6 Eligible when incomes with cents add to a cent above the threshold.
+  period: 2025
+  input:
+    state_code: NJ
+    age: 40
+    filing_status: SINGLE
+    employment_income: 9_666.44
+    taxable_interest_income: 319.40
+    dividend_income: 14.17
+    real_estate_taxes: 100
+    rents: false
+  output:
+    # 9,666.44 + 319.40 + 14.17 = 10,000.01. The threshold is $10,000.
+    nj_property_tax_deduction_eligible: true
