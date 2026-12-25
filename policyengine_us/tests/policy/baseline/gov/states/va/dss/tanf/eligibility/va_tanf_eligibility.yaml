@@ -659,3 +659,64 @@
     va_tanf_eligibility: [true, true]
     # VDSS § 304 Appendix 2, Group III: two people, $489 - $0 income = $489 each.
     va_tanf: [489, 489]
+
+# VDSS § 304 Appendix 2, Group III, two people. Each exemption
+# waives the remaining wait (1 or 2 < 5 years), so $489 - $0 = $489.
+# 22 USC § 7105(b)(1)(A) gives refugee treatment, retained on adjustment.
+
+- name: T status after one year
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30, is_mother: true}
+      child: {age: 8, immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION, years_since_us_entry: 1}
+  output: {va_tanf: 489}
+
+- name: T status retained after adjustment
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30, is_mother: true}
+      child: {age: 8, immigration_status: {2025: T_STATUS_OR_PRIMA_FACIE_APPLICATION, 2026: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: 2}
+  output: {va_tanf: 489}
+
+# 8 USC § 1613(b)(3), PL 118-42 § 209(f)(2). March 1 precedes
+# March 9, 2024 ($0), April 1 is the first covered month ($489).
+
+- name: Compact resident before the federal change
+  period: 2024-03
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30, is_mother: true}
+      child: {age: 8, immigration_status: COFA_RESIDENT, years_since_us_entry: 2}
+  output: {va_tanf: 0}
+
+- name: Compact resident in the first covered month
+  period: 2024-04
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30, is_mother: true}
+      child: {age: 8, immigration_status: COFA_RESIDENT, years_since_us_entry: 2}
+  output: {va_tanf: 489}
+
+- name: Compact resident in June 2024
+  period: 2024-06
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30, is_mother: true}
+      child: {age: 8, immigration_status: COFA_RESIDENT, years_since_us_entry: 2}
+  output: {va_tanf: 489}
+
+- name: Compact resident after two years
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30, is_mother: true}
+      child: {age: 8, immigration_status: COFA_RESIDENT, years_since_us_entry: 2}
+  output: {va_tanf: 489}

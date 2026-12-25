@@ -21,7 +21,11 @@ class va_tanf_child_immigration_eligible(Variable):
         "the simulation for the month, including other assistance units."
     )
     # PDF pages 28-30
-    reference = "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-200---Categorical-Eligibility-Requirements.pdf#page=28"
+    reference = (
+        "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-200---Categorical-Eligibility-Requirements.pdf#page=28",
+        "https://uscode.house.gov/us/usc/t22/s7105/",
+        "https://uscode.house.gov/us/usc/t8/s1613/",
+    )
 
     def formula(person, period, parameters):
         year = period.this_year
@@ -37,6 +41,11 @@ class va_tanf_child_immigration_eligible(Variable):
             exempt_status |= (status == statuses.PAROLED_ONE_YEAR) & person(
                 "va_tanf_refugee_equivalent_parole", period
             )
+        federal_statuses = (
+            parameters(period).gov.dhs.immigration.qualified_noncitizen_status
+        )
+        if "COFA_RESIDENT" in federal_statuses:
+            exempt_status |= status == statuses.COFA_RESIDENT
         # VDSS 201.7(A)(2)(c): adjustment to permanent residence retains
         # the original exemption. Only inspect earlier supplied statuses.
         resident = status == statuses.LEGAL_PERMANENT_RESIDENT
@@ -94,6 +103,7 @@ def _exempt_status(status):
         | (status == statuses.ASYLEE)
         | (status == statuses.DEPORTATION_WITHHELD)
         | (status == statuses.CUBAN_HAITIAN_ENTRANT)
+        | (status == statuses.T_STATUS_OR_PRIMA_FACIE_APPLICATION)
     )
 
 
