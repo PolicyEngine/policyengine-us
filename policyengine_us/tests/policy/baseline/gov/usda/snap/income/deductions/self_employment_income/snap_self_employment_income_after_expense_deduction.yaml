@@ -14,3 +14,80 @@
     snap_self_employment_expense_deduction: 300
   output:
     snap_self_employment_income_after_expense_deduction: 200
+
+- name: OR SNAP self-employment deduction in 2026 with $15,000 in costs
+  period: 2026
+  input:
+    state_code: OR
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_income_expense: 15_000
+  output:
+    # 50% of $24,000 is $12,000 even with $15,000 in costs.
+    snap_self_employment_expense_deduction: 12_000
+    snap_self_employment_income_after_expense_deduction: 12_000  # 24,000 - 12,000
+
+- name: OR SNAP self-employment deduction in 2026 with $5,000 in costs
+  period: 2026
+  input:
+    state_code: OR
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_income_expense: 5_000
+  output:
+    # 50% of $24,000 is $12,000 even with only $5,000 in costs.
+    snap_self_employment_expense_deduction: 12_000
+    snap_self_employment_income_after_expense_deduction: 12_000  # 24,000 - 12,000
+
+- name: NE SNAP self-employment deduction in 2018 with $15,000 in costs
+  period: 2018
+  input:
+    state_code: NE
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_income_expense: 15_000
+  output:
+    # On January 1, only 49% of $24,000 ($11,760) applies.
+    snap_self_employment_expense_deduction: 11_760
+    snap_self_employment_income_after_expense_deduction: 12_240  # 24,000 - 11,760
+
+- name: NE SNAP self-employment deduction in 2020 with $15,000 in costs
+  period: 2020
+  input:
+    state_code: NE
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_income_expense: 15_000
+  output:
+    # On January 1, only 49% of $24,000 ($11,760) applies.
+    snap_self_employment_expense_deduction: 11_760
+    snap_self_employment_income_after_expense_deduction: 12_240  # 24,000 - 11,760
+
+- name: NE SNAP self-employment deduction in 2021 with $15,000 in costs
+  period: 2021
+  input:
+    state_code: NE
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_income_expense: 15_000
+  output:
+    # Costs of $15,000 exceed 49% of $24,000 ($11,760).
+    snap_self_employment_expense_deduction: 15_000
+    snap_self_employment_income_after_expense_deduction: 9_000  # 24,000 - 15,000
+
+- name: NE SNAP self-employment deduction in 2026 with $15,000 in costs
+  period: 2026
+  input:
+    state_code: NE
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_income_expense: 15_000
+  output:
+    # Costs of $15,000 exceed 49% of $24,000 ($11,760).
+    snap_self_employment_expense_deduction: 15_000
+    snap_self_employment_income_after_expense_deduction: 9_000  # 24,000 - 15,000
+
+- name: IA SNAP self-employment deduction in 2026 with $15,000 in costs
+  period: 2026
+  input:
+    state_code: IA
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_income_expense: 15_000
+  output:
+    # Actual costs of $15,000 exceed 40% of $24,000 ($9,600).
+    snap_self_employment_expense_deduction: 15_000
+    snap_self_employment_income_after_expense_deduction: 9_000  # 24,000 - 15,000
