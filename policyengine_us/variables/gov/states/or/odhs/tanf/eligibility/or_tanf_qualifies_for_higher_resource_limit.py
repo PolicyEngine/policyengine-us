@@ -9,7 +9,7 @@ class or_tanf_qualifies_for_higher_resource_limit(Variable):
     documentation = (
         "From October 2017 through December 2022, set this monthly input to true "
         "for a continuing need group with a parent or caretaker relative receiving "
-        "TANF and no member serving a current JOBS disqualification. Through "
+        "TANF and no JOBS participant serving a current disqualification. Through "
         "December 2017, also exclude groups with a JOBS participant receiving "
         "TANF who is not progressing in an activity of an open JOBS case plan. "
         "The input defaults to false for new applicants and groups with unknown status."
