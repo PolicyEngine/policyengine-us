@@ -14,6 +14,8 @@ class va_tanf_is_dependent_child(Variable):
         "Use linked parents across SPM units in the same household. Otherwise "
         "related adults in the same SPM unit approximate caretaker relatives. "
         "Supply va_tanf_authorized_placement for other known arrangements. "
+        "From age 18, enter is_full_time_student as well: the model assumes "
+        "full-time attendance only up to age 17. "
         "Supply dependent-child overrides for every person "
         "in the simulation for the month."
     )
