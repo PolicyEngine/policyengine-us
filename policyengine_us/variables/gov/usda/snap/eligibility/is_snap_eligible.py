@@ -34,6 +34,9 @@ class is_snap_eligible(Variable):
         ca_allotment_requirement = spm_unit(
             "ca_snap_meets_allotment_requirement", period
         )
+        tx_allotment_requirement = spm_unit(
+            "tx_snap_meets_allotment_requirement", period
+        )
         state_allotment_requirement = spm_unit(
             "snap_meets_state_allotment_requirement", period
         )
@@ -41,5 +44,6 @@ class is_snap_eligible(Variable):
             (normal_eligibility | categorical_eligibility)
             & eligible_member_present
             & ca_allotment_requirement
+            & tx_allotment_requirement
             & state_allotment_requirement
         )

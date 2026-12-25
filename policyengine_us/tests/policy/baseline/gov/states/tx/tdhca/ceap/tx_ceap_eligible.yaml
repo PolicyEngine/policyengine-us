@@ -167,3 +167,162 @@
     is_medicaid_eligible: false
     receives_ssi:
       2025-12: false
+
+# $50,000 exceeds 150% of the 2025 three-person guideline ($26,650),
+# or $39,975. December SNAP pays max($785 - ceil(0.30 x $2,900), $0)
+# = $0. Reported December SNAP receipt still qualifies the household.
+- name: Texas household with reported December SNAP receipt qualifies for CEAP
+  period: 2025
+  input:
+    people: &ceap_receipt_people
+      adult: {age: 35}
+      child1: {age: 7}
+      child2: {age: 9}
+    households: &ceap_receipt_households
+      household: {members: [adult, child1, child2], state_code: TX}
+    spm_units:
+      unit:
+        <<: &ceap_receipt_unit
+          members: [adult, child1, child2]
+          tx_ceap_countable_income: 50_000
+          meets_snap_categorical_eligibility: {2025-12: true}
+          snap_net_income: {2025-12: 2_900}
+          takes_up_snap_if_eligible: false
+        receives_snap: {2025-12: true}
+  output:
+    snap_allotment_before_eligibility: {2025-12: 0}
+    is_snap_eligible: {2025-12: false}
+    tx_ceap_eligible: true
+
+# The same $50,000 exceeds $39,975 and the same December allotment is $0.
+# Without reported receipt, neither the income nor the SNAP route qualifies.
+- name: Texas household without SNAP receipt fails CEAP at the same income
+  period: 2025
+  input:
+    people: *ceap_receipt_people
+    households: *ceap_receipt_households
+    spm_units:
+      unit: *ceap_receipt_unit
+  output:
+    snap_allotment_before_eligibility: {2025-12: 0}
+    is_snap_eligible: {2025-12: false}
+    tx_ceap_eligible: false
+
+# $50,000 exceeds $26,650 x 1.50 = $39,975. December SNAP is $0
+# because $785 - ceil(0.30 x $2,900) is negative. Reported June receipt
+# qualifies the household for the annual estimate. A child aged five
+# makes the household vulnerable (10 TAC 6.2(69), 6.309(i)(1)(B)), so
+# all twelve bills count and CEAP pays min($1,200, $600) = $600.
+- name: Texas annual CEAP counts reported June SNAP receipt
+  period: 2025
+  input:
+    people:
+      <<: *ceap_receipt_people
+      child1: {age: 5}
+    households: *ceap_receipt_households
+    spm_units:
+      unit:
+        <<: *ceap_receipt_unit
+        receives_snap: {2025-06: true, 2025-12: false}
+        electricity_expense: 600
+  output:
+    snap: {2025-12: 0}
+    tx_ceap_eligible: true
+    tx_ceap: 600
+    liheap: 600
+
+# $50,000 exceeds $26,650 x 1.50 = $39,975. With no take-up, modeled
+# SNAP pays $0 even though the household is SNAP-eligible in December.
+- name: Texas SNAP eligibility without receipt does not confer CEAP
+  period: 2025
+  input:
+    people: *ceap_receipt_people
+    households: *ceap_receipt_households
+    spm_units:
+      unit:
+        members: [adult, child1, child2]
+        tx_ceap_countable_income: 50_000
+        is_snap_eligible: {2025-12: true}
+        receives_snap: false
+        takes_up_snap_if_eligible: false
+  output:
+    snap: 0
+    tx_ceap_eligible: false
+
+# $50,000 exceeds $39,975. November pays $785 - ceil(0.30 x $2,613)
+# = $1. In every other month ceil(0.30 x $2,900) = $870 exceeds
+# both the $768 and $785 maximums. Annual SNAP = 11 x $0 + $1 = $1.
+- name: Exactly one dollar of modeled November SNAP qualifies the household for CEAP
+  period: 2025
+  input:
+    people: *ceap_receipt_people
+    households: *ceap_receipt_households
+    spm_units:
+      unit:
+        <<: *ceap_receipt_unit
+        takes_up_snap_if_eligible: true
+        meets_snap_categorical_eligibility: {2025-11: true, 2025-12: true}
+        snap_net_income:
+          2025-01: 2_900
+          2025-02: 2_900
+          2025-03: 2_900
+          2025-04: 2_900
+          2025-05: 2_900
+          2025-06: 2_900
+          2025-07: 2_900
+          2025-08: 2_900
+          2025-09: 2_900
+          2025-10: 2_900
+          2025-11: 2_613
+          2025-12: 2_900
+  output:
+    snap: {2025: 1, 2025-11: 1, 2025-12: 0}
+    tx_ceap_eligible: true
+
+# The annual proxy cannot decide eligibility as of June. A first report
+# in November counts for the year even though it would not establish June
+# receipt. Both units exceed $26,650 x 150% = $39,975. Only the first
+# reports SNAP. With no vulnerable member, 10 TAC 6.309(i)(1)(C) limits
+# payment to min($1,200, $600 x 6/12) = $300. The other gets $0.
+- name: November SNAP receipt counts only for the reporting household in annual CEAP
+  period: 2025
+  input:
+    people:
+      <<: *ceap_receipt_people
+      adult2: {age: 35}
+      child3: {age: 7}
+      child4: {age: 9}
+    households:
+      <<: *ceap_receipt_households
+      other: {members: [adult2, child3, child4], state_code: TX}
+    spm_units:
+      unit:
+        <<: *ceap_receipt_unit
+        electricity_expense: 600
+        receives_snap: {2025-06: false, 2025-11: true, 2025-12: false}
+      other:
+        <<: *ceap_receipt_unit
+        members: [adult2, child3, child4]
+        electricity_expense: 600
+        receives_snap: {2025-06: false, 2025-11: false, 2025-12: false}
+  output:
+    snap: [0, 0]
+    tx_ceap_eligible: [true, false]
+    tx_ceap: [300, 0]
+    liheap: [300, 0]
+
+# 2025 HHS poverty guidelines, 90 FR 5917, and Texas LIHEAP plan § 2.1:
+# $26,650 x 150% = $39,975 inclusive. Neither SNAP route applies.
+- name: Texas CEAP income limit includes the last cent without SNAP
+  period: 2025
+  input:
+    people: *ceap_receipt_people
+    households: *ceap_receipt_households
+    spm_units:
+      unit:
+        <<: *ceap_receipt_unit
+        receives_snap: false
+    axes:
+      - - {name: tx_ceap_countable_income, min: 39974.99, max: 39975.01, count: 3, period: 2025}
+  output:
+    tx_ceap_eligible: [true, true, false]
