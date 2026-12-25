@@ -5654,6 +5654,39 @@ candidates:
   note: The model follows the membership categories in Section 1205. Section 1740 addresses removal of
     the SSI recipient and does not address the unborn child. Case 5 in ga_tanf_unborn_children_in_unit.yaml
     compares SSI alone with SSI and a separate citizenship exclusion.
+- id: us-gu:snap-ineligible-noncitizen-income
+  program: snap
+  years:
+    from: 2018
+    type: federal-fiscal
+  question: Does Guam count all of the income of a member who is ineligible for SNAP because of immigration status, as USDA's State Options Reports list, or all but a pro rata share, as 26 GAR 1803(m)(3) says?
+  sources:
+  - kind: regulation
+    citation: "26 GAR, Division 1, Chapter 1, Section 1803(m)(3) (compiled April 18, 2022) #page 168-169"
+    url: https://col.guamcourts.gov/sites/default/files/26GAR001-01.pdf#page=168
+  - kind: guidance
+    citation: "USDA SNAP State Options Report, 14th Edition (as of October 1, 2017) #page 22"
+    url: https://fns-prod.azureedge.us/sites/default/files/snap/14-State-Options.pdf#page=22
+  - kind: guidance
+    citation: "USDA SNAP State Options Report, 15th Edition (policy options in effect as of October 1, 2022) #page 15"
+    url: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-15th-state-options-report-october23.pdf#page=15
+  - kind: guidance
+    citation: "USDA SNAP State Options Report, 16th Edition (as of October 1, 2023) #page 15"
+    url: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-16th-state-options-report-june24.pdf#page=15
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(3)
+    url: https://www.law.cornell.edu/cfr/text/7/273.11#c_3
+  readings:
+    guam-code: '1803(m)(3), on a member who "fails to provide acceptable verification of alien status": "The INCOME of that member is PRO-RATED and his share of his income excluded but the remaining amount is counted as the household’s income." Its example counts $400 of $500 for a household of five.'
+    usda-report: 'The 16th Edition lists Guam under "Count all" for the income and deductions of ineligible noncitizens who would have been ineligible before PRWORA. The 14th and 15th Editions list it under the same option.'
+  example: In January 2026 a Guam household has one undocumented member who earns $2,000 a month and two citizens. SNAP counts $1,333.33 of the earnings under Guam's code and $2,000 under USDA's reports.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_income_states.yaml
+    prs: []
+  state: unreviewed
+  note: No statute is supplied. 7 CFR 273.11(c)(3)(i) lets a state choose either method for these statuses. PolicyEngine follows the federal reports over Guam's code. The code's text is old, since it names the Immigration and Naturalization Service, and its filing date was not found. It doesn't mention expenses or a separate gross income test rule, and it doesn't name DACA recipients, people with Temporary Protected Status or conditional entrants. Three reports in a row list the full count. Guam's SNAP certification manual was not found, so the agency's practice is not verified. The 17th Edition does not cover this option. Captures of the texts are source_conflicts/sources/us-gu/26-gar-1803-m-3-2022-p168-169.txt, source_conflicts/sources/us/snap-state-options-15th-edition-p15.txt and source_conflicts/sources/us/snap-state-options-16th-edition-p15.txt.
 - id: us-hi:abd-spouse-income-household-size
   program: medicaid
   years:
@@ -6100,6 +6133,43 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows state rules; verify their effective text throughout the historical periods.
+- id: us-hi:snap-ineligible-noncitizen-income
+  program: snap
+  years:
+    from: 2026
+    type: federal-fiscal
+    note: from the agency's statements of October 2025
+  question: For the net income test and the benefit, does Hawaii count all but a pro rata share of the income of a member who is ineligible for SNAP because of immigration status, as HAR 17-663-82.2 says, or all of it, as its agency wrote in October 2025?
+  sources:
+  - kind: regulation
+    citation: "HAR 17-663-82.2, Ineligible aliens (last amended effective October 7, 2010) #page 46-48"
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2018/09/663.pdf#page=47
+  - kind: regulation
+    citation: "HAR 17-663-82.2, the same words in the chapter's amendment of September 2024 #page 54-55"
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2024/11/HAR-17-663-SNAP-Special-Households-RAMSEYER-sn093024-aao-rev-10-01-24.pdf#page=54
+  - kind: guidance
+    citation: Hawaii Department of Human Services, Changes to Able-Bodied Adult Work Requirements for SNAP - FAQs (posted October 9, 2025)
+    url: https://humanservices.hawaii.gov/changes-to-able-bodied-adult-work-requirements-for-snap-faqs/
+  - kind: guidance
+    citation: "Hawaii Department of Human Services, Informational Briefing on Federal Shutdown Effects on SNAP (October 28, 2025) #page 9"
+    url: https://data.capitol.hawaii.gov/sessions/session2025/testimony/INFO_TESTIMONY_HHS_10-28-25_DHS.pdf#page=9
+  - kind: guidance
+    citation: "USDA SNAP State Options Report, 16th Edition (as of October 1, 2023) #page 15"
+    url: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-16th-state-options-report-june24.pdf#page=15
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(3)
+    url: https://www.law.cornell.edu/cfr/text/7/273.11#c_3
+  readings:
+    state-rule: '17-663-82.2(a)(1): "All of the ineligible aliens’ income shall be counted for purposes of applying the gross income test to determine eligibility for the remaining eligible household members." (a)(3): "A pro rata share of the income of the ineligible aliens shall be counted as income to the remaining eligible household members."'
+    agency-statements: 'FAQs: "The income of the ineligible non-citizen will be counted in full towards the household’s total income without any exclusions. The income will be treated as if it belongs to the eligible members when calculating the household’s eligibility and benefit amount." Briefing: "Income of the ineligible non-citizen will be counted in full towards a household’s total income without any exclusions."'
+  example: In January 2026 a Hawaii household has one undocumented member who earns $2,000 a month and two citizens. The gross income test counts $2,000 of the earnings under both sources. The net income test and the benefit count $1,333.33 under the rule and $2,000 under the agency's statements.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/gross_test_full_count_states.yaml
+    prs: []
+  state: unreviewed
+  note: No statute is supplied. 7 CFR 273.11(c)(3)(i) lets a state choose either method for these statuses, and PolicyEngine follows the state's rule over the agency's statements. No amendment to this section after October 7, 2010 was found. No worker instructions were found, so the agency's practice is not verified. The 16th Edition lists Hawaii under "Count all for gross income test, then count all but a prorated share for net income test", as the rule says. The 14th and 15th Editions list it as prorating. The rule covers every ineligible alien, so it also counts all of the income of battered noncitizens and trafficking survivors under the gross income test. PolicyEngine prorates that income under both tests. Captures of the texts are source_conflicts/sources/us-hi/har-17-663-82-2-2018-p46-48.txt, source_conflicts/sources/us-hi/dhs-snap-faqs-2025-10.txt, source_conflicts/sources/us-hi/dhs-snap-briefing-2025-10-p9.txt, source_conflicts/sources/us/snap-state-options-15th-edition-p15.txt and source_conflicts/sources/us/snap-state-options-16th-edition-p15.txt.
 - id: us-hi:tdi-wage-base-rounded-average
   program: hi-tdi
   years:
@@ -7060,6 +7130,36 @@ candidates:
   note: The two readings give the same result when the filer's limit isn't phased down. The excerpts are in
     source_conflicts/sources/us-id/idaho-code-63-3022-j-2.txt and
     source_conflicts/sources/us-id/form40-instructions-2025-p8-line14.txt.
+- id: us-id:snap-ineligible-noncitizen-income
+  program: snap
+  years:
+    from: 2026
+    type: federal-fiscal
+    note: from July 1, 2026
+  question: From July 1, 2026, does Idaho count all of the income of a refugee, asylee, parolee or person with withheld removal who is ineligible for SNAP, as Idaho Code 56-211(7) says, or all but a pro rata share, as 7 CFR 273.11(c)(3), to which the agency's rule refers, allows?
+  sources:
+  - kind: statute
+    citation: Idaho Code 56-211(7), as amended by 2026 Idaho Sess. Laws ch. 294, Sec. 2 (effective July 1, 2026)
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title56/T56CH2/SECT56-211/
+  - kind: regulation
+    citation: IDAPA 16.03.04.218 (effective July 1, 2024)
+    url: https://www.law.cornell.edu/regulations/idaho/IDAPA-16.03.04.218
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(3)
+    url: https://www.law.cornell.edu/cfr/text/7/273.11#c_3
+  readings:
+    statute: '56-211(7)(a), on "any individual rendered ineligible for participation in SNAP pursuant to 7 U.S.C. 2015(f) and subsection (3) of this section": "Consider the entire income and financial resources". 56-211(7)(b): "Notwithstanding any options provided pursuant to 7 CFR 273.11(c)(3), not prorate or exclude the income or financial resources of ineligible aliens pursuant to 7 U.S.C. 2015(f) and subsection (3) of this section."'
+    federal-rule: '7 CFR 273.11(c)(3)(i) lets a state count all of an ineligible alien''s income, but "does not apply" to the statuses in (A) to (G). For those, (c)(3)(ii) lets a state count all but a pro rata share, or count none and cap the benefit. IDAPA 16.03.04.218: "Treatment of disqualified household members is described under 7 CFR 273.11(c)."'
+  example: In August 2026 an Idaho household has one refugee who earns $2,000 a month and is ineligible for SNAP, and two citizens. SNAP counts $2,000 of the earnings under the statute and $1,333.33 under the federal rule.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/pre_prwora_statuses.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_battered_and_trafficking_income_states.yaml
+    prs: []
+  state: unreviewed
+  note: PolicyEngine follows the federal rule for these statuses, against the words of the state statute. For the other ineligible immigration statuses, such as undocumented people, battered noncitizens and trafficking survivors, it follows the statute and counts all of the income, which 7 CFR 273.11(c)(3)(i) allows. IDAPA 16.03.04.218 names no choice between the federal methods. No agency text that carries out the statute was found, so the agency's practice is not verified. The statute names only income and financial resources. PolicyEngine also counts all of the member's deductible expenses where it counts all of the income, because (c)(3)(i) sets one method for "income and deductible expenses". Permanent residents in the five-year wait may fall outside the statute, because subsection (3) lists permanent residence among the criteria that allow SNAP, and the wait comes from 8 U.S.C. 1612. Captures of the texts are source_conflicts/sources/us-id/idaho-code-56-211-2026.txt and source_conflicts/sources/us-id/idapa-16-03-04-218-2024.txt.
 - id: us-id:ui-base-period-wage-ratio
   program: unemployment-insurance
   years:
@@ -8031,6 +8131,75 @@ candidates:
     Provider Guide (rcap/per_diem/unlicensed.yaml, in_ssp_rcap.py). That code came from #7887; #9709, which this
     entry named before, changed only California''s standards. The guide prints no per diem; its $1,125.41 county-home
     income limit is $37 times 365/12 truncated. Establish which rate applies in 2026.'
+- id: us-in:snap-ineligible-noncitizen-income
+  program: snap
+  years:
+    from: 2018
+    to: 2026
+    type: federal-fiscal
+    note: until April 2026
+  question: Until April 2026, did Indiana count all of the income of a member who is ineligible for SNAP because of immigration status under the gross income test only, as its manual says, or under both income tests, as USDA's 16th State Options Report lists?
+  sources:
+  - kind: manual
+    citation: "Indiana SNAP/TANF Program Policy Manual 3445.20.00 and 3445.50.00 (archived December 11, 2023) #page 31,34-35"
+    url: https://web.archive.org/web/20231211055920/https://www.in.gov/fssa/dfr/files/3400.pdf#page=31
+  - kind: manual
+    citation: "Indiana SNAP/TANF Program Policy Manual 3445.20.00 and 3445.50.00 (archived October 30, 2025) #page 31"
+    url: https://web.archive.org/web/20251030231145/https://www.in.gov/fssa/dfr/files/3400.pdf#page=31
+  - kind: guidance
+    citation: "USDA SNAP State Options Report, 14th Edition (as of October 1, 2017) #page 22"
+    url: https://fns-prod.azureedge.us/sites/default/files/snap/14-State-Options.pdf#page=22
+  - kind: guidance
+    citation: "USDA SNAP State Options Report, 15th Edition (policy options in effect as of October 1, 2022) #page 15"
+    url: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-15th-state-options-report-october23.pdf#page=15
+  - kind: guidance
+    citation: "USDA SNAP State Options Report, 16th Edition (as of October 1, 2023) #page 15"
+    url: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-16th-state-options-report-june24.pdf#page=15
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(3)
+    url: https://www.law.cornell.edu/cfr/text/7/273.11#c_3
+  readings:
+    state-manual: '3445.20.00: "The total gross income of all AG members and disqualified members is the gross income." 3445.50.00: "A prorated share of the income and expenses of the SSN ineligible member, ineligible alien disqualified member, or ABAWD non-compliance member is counted as income to the remaining members."'
+    usda-report: 'The 16th Edition lists Indiana under "Count all" for the income and deductions of ineligible noncitizens who would have been ineligible before PRWORA. The 15th Edition lists it under "Count all for gross income test, then count all but a prorated share for net income test". The 14th Edition lists it under the same option as the 15th.'
+  example: In January 2026 an Indiana household has one undocumented member who earns $2,000 a month and two citizens. The gross income test counts $2,000 of the earnings under both sources. The net income test counts $1,333.33 under the state's manual and $2,000 under USDA's 16th report.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/gross_test_full_count_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_income_states.yaml
+    prs: []
+  state: unreviewed
+  note: No statute is supplied for these dates. 7 CFR 273.11(c)(3)(i) lets a state choose either method for these statuses, and PolicyEngine follows the state's manual over the 16th Edition. The manual copy archived December 11, 2023, ten weeks after the report's date, has the gross income test rule, and so does the copy archived October 30, 2025. The manual counts all of the income under both tests from April 2026 and PolicyEngine does too, so the question ends there. The 17th Edition does not cover this option. Captures of the texts are source_conflicts/sources/us-in/snap-tanf-manual-3400-2023-12-p31-p34-p35.txt, source_conflicts/sources/us/snap-state-options-15th-edition-p15.txt and source_conflicts/sources/us/snap-state-options-16th-edition-p15.txt.
+- id: us-in:snap-ineligible-refugee-income
+  program: snap
+  years:
+    from: 2026
+    type: federal-fiscal
+    note: from April 2026
+  question: From April 2026, does Indiana count all of the income of a refugee, asylee, parolee or person with withheld removal who is ineligible for SNAP, as its manual and IC 12-14-30-9(e) say, or all but a pro rata share, as 7 CFR 273.11(c)(3) allows?
+  sources:
+  - kind: statute
+    citation: "IC 12-14-30-9(e), as added by SEA 1 of 2026, Sec. 6 (effective July 1, 2026) #page 5"
+    url: https://iga.in.gov/pdf-documents/124/2026/senate/bills/SB0001/SB0001.05.ENRH.pdf#page=5
+  - kind: manual
+    citation: "Indiana SNAP/TANF Program Policy Manual 3445.50.00 (changed April 2026) #page 35"
+    url: https://www.in.gov/fssa/dfr/files/3400.pdf#page=35
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(3)
+    url: https://www.law.cornell.edu/cfr/text/7/273.11#c_3
+  readings:
+    statute-and-manual: 'IC 12-14-30-9(e), "Notwithstanding any option set forth in 7 CFR 273.11(c)(3)": the division "shall consider the entire income and financial resources of any individual determined to be ineligible to participate in SNAP under subsection (a) or 7 U.S.C. 2015(f)" and "may not prorate or exclude the income or financial resources of the ineligible individual." Manual 3445.50.00: "The entire amount of income and expenses of an AG member disqualified for IPV, Work Registration, IMPACT, fleeing felon, parole/probation violation, ineligible alien, or felony drug conviction is considered in the eligibility and benefit calculation."'
+    federal-rule: '7 CFR 273.11(c)(3)(i) lets a state count all of an ineligible alien''s income, but "does not apply" to the statuses in (A) to (G). For those, (c)(3)(ii) lets a state count all but a pro rata share, or count none and cap the benefit.'
+  example: In August 2026 an Indiana household has one refugee who earns $2,000 a month and is ineligible for SNAP, and two citizens. SNAP counts $2,000 of the earnings under the statute and the manual and $1,333.33 under the federal rule.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/pre_prwora_statuses.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_battered_and_trafficking_income_states.yaml
+    prs: []
+  state: unreviewed
+  note: PolicyEngine follows the federal rule for these statuses, against the words of the state statute and the manual. For the other ineligible immigration statuses, such as undocumented people, battered noncitizens and trafficking survivors, it counts all of the income from April 2026, which 7 CFR 273.11(c)(3)(i) allows. Permanent residents in the five-year wait may fall outside the statute, because subsection (a) lists permanent residence among the criteria that allow SNAP, and the wait comes from 8 U.S.C. 1612. The manual names no exception for them. Manual 3440.95.00 still counts "A pro-rata share of dependent care expenses" paid by or billed to an ineligible alien, while 3445.50.00 counts all of the member's expenses; PolicyEngine follows 3445.50.00 where it counts all of the income. Captures of the texts are source_conflicts/sources/us-in/sea-1-2026-p4-5.txt and source_conflicts/sources/us-in/snap-tanf-manual-3400-2026-12-p30-p31-p35.txt.
 - id: us-ks:2021-2023-exemptions-dependent-filer
   program: income-tax
   years:
@@ -10010,6 +10179,48 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. 921 KAR 3:030 Section 6(6) confers ECE through the information sheet with no income condition of its own, and the TANF State Plan limits the sheet by gross income only. The Volume II net sentences (MS 3160, MS 3175, MS 5200 and MS 5800) are manual text on households the regulation has already made ECE, so PolicyEngine applies no net test at any date."
+- id: us-ky:snap-ineligible-noncitizen-income
+  program: snap
+  years:
+    from: 2018
+    type: federal-fiscal
+  question: Does Kentucky count all but a pro rata share of the income of a member who is ineligible for SNAP because of immigration status under both income tests, as its regulation and manual say, or all of it under the gross income test, as USDA's State Options Reports list?
+  sources:
+  - kind: regulation
+    citation: 921 KAR 3:035, Section 5(4) (last amended effective July 21, 2021)
+    url: https://apps.legislature.ky.gov/law/kar/titles/921/003/035/
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, MS 2920, MS 2930 and MS 2940 (revised June 30, 2026; archived December 9, 2026) #page 86-88"
+    url: https://web.archive.org/web/20261209003309/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=86
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, MS 2920 (revised April 1, 2021; archived July 13, 2023) #page 84"
+    url: https://web.archive.org/web/20230713063722/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=84
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, MS 2920 (revised March 1, 2016; archived July 1, 2018) #page 80"
+    url: https://web.archive.org/web/20180701200909/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=80
+  - kind: guidance
+    citation: "USDA SNAP State Options Report, 14th Edition (as of October 1, 2017) #page 22"
+    url: https://fns-prod.azureedge.us/sites/default/files/snap/14-State-Options.pdf#page=22
+  - kind: guidance
+    citation: "USDA SNAP State Options Report, 15th Edition (policy options in effect as of October 1, 2022) #page 15"
+    url: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-15th-state-options-report-october23.pdf#page=15
+  - kind: guidance
+    citation: "USDA SNAP State Options Report, 16th Edition (as of October 1, 2023) #page 15"
+    url: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-16th-state-options-report-june24.pdf#page=15
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(3)
+    url: https://www.law.cornell.edu/cfr/text/7/273.11#c_3
+  readings:
+    state-rule: '921 KAR 3:035, Section 5(4)(b): "A pro rata share, as established in 7 C.F.R. 273.11(c)(2)(ii), of the ineligible member''s income shall be attributed to remaining household members." MS 2920 B: "A pro rata share of the income of the ineligible alien member is counted as income to the remaining members." MS 2930 C, on comparing gross monthly income with the limits, only leaves the member out of the household size.'
+    usda-report: 'The 15th Edition lists Kentucky under "Count all for gross income test, then count all but a prorated share for net income test". The 14th and 16th Editions list it under the same option.'
+  example: In January 2026 a Kentucky household has one undocumented member who earns $2,000 a month and two citizens. The gross income test counts $1,333.33 of the earnings under the state's rule and $2,000 under USDA's reports. The net income test counts $1,333.33 under both.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/gross_test_full_count_states.yaml
+    prs: []
+  state: unreviewed
+  note: No statute is supplied. 7 CFR 273.11(c)(3)(i) lets a state choose either method for these statuses, and PolicyEngine follows the state's regulation and manual over the federal reports. The manual editions revised March 1, 2016, April 1, 2021 and June 30, 2026 all prorate, and none has a separate gross income test rule. Three reports in a row list the other method, so the state's system may apply it; no state text confirms that. MS 2920 C treats a member who is both an ineligible alien and an ineligible student as "an ineligible alien first, and an ineligible student second", so the income is prorated. PolicyEngine applies the student rule first in every state and counts none of it. The 17th Edition does not cover this option. Captures of the texts are source_conflicts/sources/us-ky/921-kar-3-035-2026-sec5-4.txt, source_conflicts/sources/us-ky/om-vol2-2026-12-p86-88.txt, source_conflicts/sources/us/snap-state-options-15th-edition-p15.txt and source_conflicts/sources/us/snap-state-options-16th-edition-p15.txt.
 - id: us-la:blind-deaf-disabled-additional-exemption
   program: income-tax
   years:
@@ -22488,6 +22699,42 @@ candidates:
     through gov.states.tn.tax.property.elderly_property_tax_relief.nontaxable_income.sources. PolicyEngine has
     recorded no ruling. The rule text was read on Cornell LII; the Secretary of State''s copy refused automated
     access.'
+- id: us-tn:snap-ineligible-noncitizen-income
+  program: snap
+  years:
+    from: 2018
+    type: federal-fiscal
+  question: Does Tennessee count all but a pro rata share of the income of a member who is ineligible for SNAP because of immigration status, as its rule and SNAP Policy 24.09 say, or all of it, as USDA's 15th and 16th State Options Reports list?
+  sources:
+  - kind: regulation
+    citation: Tenn. Comp. R. & Regs. 1240-01-02-.02(6)(c)1 (last amended effective April 7, 2011)
+    url: https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1240-01-02-.02
+  - kind: manual
+    citation: "Tennessee DHS SNAP Policy 24.09, SNAP Citizenship Requirement (effective August 1, 2020; archived September 2, 2025) #page 2"
+    url: https://web.archive.org/web/20250902164125/https://www.tn.gov/content/dam/tn/human-services/documents/24.09%20SNAP%20Citizenship%20Requirement.pdf#page=2
+  - kind: guidance
+    citation: "USDA SNAP State Options Report, 15th Edition (policy options in effect as of October 1, 2022) #page 15"
+    url: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-15th-state-options-report-october23.pdf#page=15
+  - kind: guidance
+    citation: "USDA SNAP State Options Report, 16th Edition (as of October 1, 2023) #page 15"
+    url: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-16th-state-options-report-june24.pdf#page=15
+  - kind: guidance
+    citation: "USDA SNAP State Options Report, 14th Edition (as of October 1, 2017) #page 22"
+    url: https://fns-prod.azureedge.us/sites/default/files/snap/14-State-Options.pdf#page=22
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(3)
+    url: https://www.law.cornell.edu/cfr/text/7/273.11#c_3
+  readings:
+    state-rule: 'Rule 1240-01-02-.02(6)(c)1(ii), under "Ineligible Aliens/Questionable Citizenship/Enumeration Disqualification": "All but the excluded member(s)'' share is counted as income for the remaining household members." Policy 24.09, on people who are not citizens or qualified aliens: "The income of the excluded household member must be prorated evenly among the remaining household members."'
+    usda-report: 'The 15th and 16th Editions list Tennessee under "Count all" for the income and deductions of ineligible noncitizens who would have been ineligible before PRWORA. The 14th Edition lists it under "Count all but a prorated share".'
+  example: In January 2026 a Tennessee household has one undocumented member who earns $2,000 a month and two citizens. SNAP counts $1,333.33 of the earnings under the state's rule and $2,000 under USDA's 15th and 16th reports.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_income_states.yaml
+    prs: []
+  state: unreviewed
+  note: No statute is supplied. 7 CFR 273.11(c)(3)(i) lets a state choose either method for these statuses, and PolicyEngine follows the state's rule and manual over the federal reports. No Tennessee text with a full count was found at any date. Policy 24.09 cites a document on the income of excluded household members that is marked "Internal Use Only" and could hold a later choice. Even on the reports, a full count would start after October 1, 2017. The 17th Edition does not cover this option. Captures of the texts are source_conflicts/sources/us-tn/rule-1240-01-02-02-6-c-1.txt, source_conflicts/sources/us-tn/snap-policy-24-09-2020-p2.txt, source_conflicts/sources/us/snap-state-options-15th-edition-p15.txt and source_conflicts/sources/us/snap-state-options-16th-edition-p15.txt.
 - id: us-tn:ui-base-period-forty-times-equality
   program: unemployment-insurance
   years:
@@ -23395,6 +23642,50 @@ candidates:
     Utah state supplement (ut_ssp, which adds ut_dws_ssp, a Department of Workforce Services payment, and ut_dhhs_ssp,
     another agency payment that section 405 excludes in the same item). R982-403 is a current rule with its next
     five-year review due June 17, 2027, so decide whether it governs over the manual and plan.
+- id: us-ut:snap-ineligible-noncitizen-income
+  program: snap
+  years:
+    from: 2024
+    to: 2026
+    type: federal-fiscal
+    note: until February 1, 2026; manual 215-2B was not checked before its August 1, 2024 edition
+  question: Until February 1, 2026, did Utah count all of the income of a battered noncitizen who is ineligible for SNAP, as Utah Admin. Code R986-900-902(1)(o) says, or all but a pro rata share, as its eligibility manual said?
+  sources:
+  - kind: regulation
+    citation: Utah Admin. Code R986-900-902(1)(o) (last amended effective October 1, 2015)
+    url: https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R986-900-902
+  - kind: manual
+    citation: Utah DWS Eligibility Manual 402-2, Income of Ineligible Household Members - SNAP (May 1, 2016 to September 30, 2026)
+    url: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_400/O400/402-2_(5_1_16_to_9_30_26)_Income_of_Ineligible_Household_Members_-_SNAP.htm
+  - kind: manual
+    citation: Utah DWS Eligibility Manual 215-2B, Eligible Non-Citizen Status (August 1, 2024 to January 31, 2026)
+    url: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_200/O215/215-2B_(8_1_24_to_1_31_26)_Eligible_Non-Citizen_Status_-_SNAP,_TANF_Non-FEP,_and_TANF_Needy_Family.htm
+  - kind: manual
+    citation: Utah DWS Eligibility Manual 215-2D, Eligible Non-citizens Status - SNAP (February 1, 2026 to February 28, 2026)
+    url: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_200/O215/215-2D_(2_1_26_to_2_28_26)_Eligible_Non-citizens_Status_-_SNAP.htm
+  - kind: manual
+    citation: Utah DWS Eligibility Manual 215-2D, Eligible Non-citizens Status - SNAP (March 1, 2026 to September 30, 2026)
+    url: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_200/O215/215-2D_(3_1_26_to_9_30_26)_Eligible_Non-citizens_Status_-_SNAP.htm
+  - kind: manual
+    citation: Utah DWS Eligibility Manual 215-2B, Eligible Non-Citizen Status - GA, TANF Non-FEP, and TANF Needy Family (February 1, 2026 to September 30, 2026)
+    url: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_200/O215/215-2B_(2_1_26_to_9_30_26)_Eligible_Non-Citizen_Status_-_GA,_TANF,_Non-FEP,_and_TANF_Needy_Family.htm
+  - kind: manual
+    citation: Utah DWS Eligibility Manual 215-2B, Qualified Non-Citizen Status - SNAP and GA (effective October 1, 2026)
+    url: https://jobs.utah.gov/infosource/eligibilitymanual/200_Program_Eligibility_Requirements/215-2B_Eligible_Non-Citizen_Status_-_SNAP_TANF_Non-FEP_and_TANF_Needy_Family.htm
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(3)
+    url: https://www.law.cornell.edu/cfr/text/7/273.11#c_3
+  readings:
+    regulation: 'R986-900-902(1)(o): "Effective July 1, 2010, the Department will count the full income of an ineligible alien household member for both the gross and net income tests and for determining the level of benefits." Battered noncitizens are not among the exceptions in (i) to (vi).'
+    manual: '402-2 said to "Prorate any income of the ineligible person" for "Ineligible Non-Citizens who are “Qualified”, but do not meet the definition of “Eligible” as defined in policy 215-2B." 215-2B listed among qualified noncitizens, "For SNAP Only", "A battered spouse, battered child, or parent or child of a battered person" with a pending petition.'
+  example: In January 2026 a Utah household has one battered noncitizen who earns $2,000 a month and is ineligible for SNAP, and two citizens. SNAP counts $2,000 of the earnings under the regulation and $1,333.33 under the manual.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_battered_and_trafficking_income_states.yaml
+    prs: []
+  state: unreviewed
+  note: No statute is supplied. 7 CFR 273.11(c)(3)(i) lets a state choose either method for battered noncitizens. PolicyEngine follows the manual through January 2026 and counts all of the income from February 1, 2026. The SNAP list was then on 215-2D, where permanent residents are the only noncitizens in the qualified group, and it names battered noncitizens only as people since approved as permanent residents. That agrees with the regulation. 402-2 kept pointing to 215-2B until September 30, 2026, by then a page for General Assistance and TANF that said a battered noncitizen "qualifies as long as they do NOT have a dependent child". PolicyEngine follows the SNAP page, so prorating the income of a battered noncitizen without a dependent child from February to September 2026 is arguable. From October 1, 2026 215-2B lists only Cuban and Haitian entrants, citizens of the Freely Associated States and permanent residents as qualified, and 402-2 counts "the full amount of income" of an ineligible noncitizen who isn't qualified. PolicyEngine gives trafficking survivors the same date. The manual listed them as eligible through January 2026, and 215-2D lists them only once they are permanent residents. The manual also listed conditional entrants as qualified through January 2026, but PolicyEngine counts all of their income in every year, as the regulation says. Captures of the texts are source_conflicts/sources/us-ut/r986-900-902-1-o-2015.txt, dws-manual-402-2-2016-05.txt, dws-manual-215-2b-2024-08.txt, dws-manual-215-2d-2026-02.txt, dws-manual-215-2d-2026-03.txt, dws-manual-215-2b-2026-02.txt, dws-manual-215-2b-2026-10.txt and dws-manual-402-2-2026-12.txt in the same folder.
 - id: us-ut:taxpayer-credit-income-tax-paid-and-reported
   program: income-tax
   years:

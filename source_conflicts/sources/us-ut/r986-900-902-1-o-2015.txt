@@ -1,0 +1,33 @@
+Source: https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R986-900-902
+Subsection (1)(o) and the history note, fetched 2026-12-24, text extracted with pandoc -f html -t plain --wrap=none.
+HTML SHA256: bdfb712cf7bb4877123c6c94c006eaf95f14c0e5b27a979bc6c70256de40ab2b
+
+Utah Admin. Code R986-900-902 - Options and Waivers
+
+(o) Effective July 1, 2010, the Department will count the full income of an ineligible alien household member for both the gross and net income tests and for determining the level of benefits. The deductible expenses of the ineligible alien household member will no longer be prorated and the full value of all assets will continue to be counted. This also applies to ineligible aliens who are unable or unwilling to provide documentation of their alien status. This does not apply to the following ineligible aliens:
+
+(i) An alien who is lawfully admitted as a permanent resident.
+
+(ii) An alien who is granted asylum under Section 208 of the INA.
+
+(iii) An alien who is admitted as a refugee under Section 207 of the INA.
+
+(iv) An alien who is paroled in accordance with Section 212(d)(5) of the INA.
+
+(v) An alien whose deportation or removal has been withheld in accordance with Section 243 of the INA.
+
+(vi) An alien who is aged, blind or disabled and is admitted for temporary or permanent residency under Section 245A(b)(1) of the INA.
+
+(vi) An alien who is a special agricultural worker admitted for temporary residence under Section 210 (a) of the INA.
+
+For an ineligible alien listed in this subparagraphs (i) through (vi), a prorated share of the ineligible alien's income and expenses will be counted for purposes of applying the gross and net income tests and to determine the level of benefits. The full amount of the ineligible alien's assets will count.
+
+Notes
+
+Utah Admin. Code R986-900-902
+
+Amended by Utah State Bulletin Number 2014-20, effective 10/1/2014
+
+Amended by Utah State Bulletin Number 2014-23, effective 11/6/2014
+
+Amended by Utah State Bulletin Number 2015-20, effective 10/1/2015
