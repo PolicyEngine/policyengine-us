@@ -1,10 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
+from policyengine_us.variables.gov.states.ok.dhs.ccs.eligibility._determination import (
+    income_test_waived,
+    meets_nonincome_tests,
+)
 from policyengine_us.variables.gov.states.ok.dhs.ccs.eligibility.ok_ccs_certified_assets import (
     certifications,
-)
-from policyengine_us.variables.gov.states.ok.dhs.ccs.eligibility.ok_ccs_financial_exemption import (
-    income_and_asset_exempt,
 )
 
 
@@ -13,16 +14,15 @@ def _chart_limit(spm_unit, period, parameters):
     return limit.calc(spm_unit("spm_unit_size", period.this_year))
 
 
-def _determination_limit(spm_unit, period, parameters):
-    """Return the limit for a family that applies or renews in this month."""
+def _determination_limit(spm_unit, period, parameters, renews):
+    """Return the limit to renew, or to enter for a family that does not renew."""
     p = parameters(period).gov.states.ok.dhs.ccs.income
     if not p.smi_rate.in_effect:
         return _chart_limit(spm_unit, period, parameters)
     # The notice sets one share of the state median income to enter and another
     # to renew. Appendix C-4 rounds to the nearest dollar and stops at its
     # largest family size.
-    enrolled = spm_unit("ok_ccs_enrolled", period)
-    rate = where(enrolled, p.smi_rate.renewal, p.smi_rate.entry)
+    rate = where(renews, p.smi_rate.renewal, p.smi_rate.entry)
     size = min_(spm_unit("spm_unit_size", period.this_year), p.limit.thresholds[-1])
     state = spm_unit.household("state_code_str", period.this_year)
     monthly_smi = smi(size, state, period, parameters) / MONTHS_IN_YEAR
@@ -30,12 +30,16 @@ def _determination_limit(spm_unit, period, parameters):
 
 
 def _approved(spm_unit, month, parameters):
-    """Return whether a family that applied or renewed this month qualified."""
-    income = spm_unit("ok_ccs_countable_income", month)
-    return (
-        (income <= _determination_limit(spm_unit, month, parameters))
-        | spm_unit("ok_ccs_predetermined_eligible", month)
-        | income_and_asset_exempt(spm_unit, month)
+    """Return whether a family that applied or renewed this month was approved.
+
+    These are the tests in ok_ccs_eligible. Reading that variable for an earlier
+    month would make ok_ccs_income_eligible depend on itself.
+    """
+    renews = spm_unit("ok_ccs_enrolled", month)
+    limit = _determination_limit(spm_unit, month, parameters, renews)
+    meets_income_test = spm_unit("ok_ccs_countable_income", month) <= limit
+    return meets_nonincome_tests(spm_unit, month, parameters) & (
+        meets_income_test | income_test_waived(spm_unit, month)
     )
 
 
@@ -66,15 +70,22 @@ class ok_ccs_income_eligible(Variable):
         # renews, and in a month with no approval in the last twelve.
         # 45 CFR 98.21(a)(1): between determinations, a family stays eligible
         # while its income is at most 85% of the state median income, which is
-        # the chart limit. The latest certification counts as an approval only
-        # if the family met that month's own limit or needed no income test.
+        # the chart limit. The latest certification before this month counts as
+        # an approval only if the family passed that month's tests. If it did
+        # not, the family is a new applicant, even if it was enrolled before.
         in_approval_period = np.zeros(spm_unit.count, dtype=bool)
+        refused = np.zeros(spm_unit.count, dtype=bool)
         for month, assets in certifications(spm_unit, period):
-            approved = month.start != period.start and _approved(
-                spm_unit, month, parameters
-            )
-            in_approval_period = where(assets >= 0, approved, in_approval_period)
-        determination_limit = _determination_limit(spm_unit, period, parameters)
+            certified = assets >= 0
+            if month.start == period.start:
+                in_approval_period = in_approval_period & ~certified
+                refused = refused & ~certified
+            else:
+                approved = _approved(spm_unit, month, parameters)
+                in_approval_period = where(certified, approved, in_approval_period)
+                refused = where(certified, ~approved, refused)
+        renews = spm_unit("ok_ccs_enrolled", period) & ~refused
+        determination_limit = _determination_limit(spm_unit, period, parameters, renews)
         return countable_income <= where(
             in_approval_period, chart_limit, determination_limit
         )

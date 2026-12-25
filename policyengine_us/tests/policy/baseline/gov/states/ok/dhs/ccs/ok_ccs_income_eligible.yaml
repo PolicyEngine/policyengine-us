@@ -258,11 +258,13 @@
         ok_ccs_enrolled: {2027-10: true}
         # Approved in October 2026, renews in October 2027.
         ok_ccs_certified_assets: {2026-10: 0, 2027-10: 0}
+        ok_ccs_activity_eligible: {2026-10: true, 2027-10: true}
         ok_ccs_countable_income: {2027-02: 4_649, 2027-09: 4_649, 2027-10: 4_649}
       above_limit:
         members: [parent_2, child_2]
         ok_ccs_enrolled: {2027-10: true}
         ok_ccs_certified_assets: {2026-10: 0, 2027-10: 0}
+        ok_ccs_activity_eligible: {2026-10: true, 2027-10: true}
         ok_ccs_countable_income: {2027-02: 4_650, 2027-09: 4_650, 2027-10: 3_829}
     households:
       household_1: {members: [parent_1, child_1], state_code: {2026: OK, 2027: OK}}
@@ -284,6 +286,7 @@
       family:
         members: [parent, child]
         ok_ccs_certified_assets: {2027-01: 0}
+        ok_ccs_activity_eligible: {2027-01: true}
         ok_ccs_countable_income: {2027-12: 4_649, 2028-01: 4_649}
     households:
       household: {members: [parent, child], state_code: {2027: OK, 2028: OK}}
@@ -305,10 +308,12 @@
       at_limit:
         members: [parent_1, child_1]
         ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_activity_eligible: {2027-02: true}
         ok_ccs_countable_income: {2027-02: 2_900, 2027-05: 4_649, 2028-01: 4_649, 2028-02: 4_649}
       above_limit:
         members: [parent_2, child_2]
         ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_activity_eligible: {2027-02: true}
         ok_ccs_countable_income: {2027-02: 2_900, 2027-05: 4_650, 2028-01: 4_650, 2028-02: 3_008}
       no_approval:
         members: [parent_3, child_3]
@@ -341,11 +346,13 @@
       refused:
         members: [parent_1, child_1]
         ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_activity_eligible: {2027-02: true}
         ok_ccs_countable_income: {2027-02: 4_000, 2027-03: 4_000, 2027-10: 4_000, 2027-11: 3_008}
       failed_renewal:
         members: [parent_2, child_2]
         ok_ccs_enrolled: {2027-10: true}
         ok_ccs_certified_assets: {2026-10: 0, 2027-10: 0}
+        ok_ccs_activity_eligible: {2026-10: true, 2027-10: true}
         ok_ccs_countable_income: {2026-10: 4_000, 2027-02: 4_000, 2027-03: 4_000, 2027-10: 4_000, 2027-11: 4_000}
     households:
       household_1: {members: [parent_1, child_1], state_code: {2027: OK}}
@@ -374,10 +381,12 @@
         members: [parent_1, child_1]
         is_tanf_enrolled: {2027-02: true, 2027-05: false}
         ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_activity_eligible: {2027-02: true}
         ok_ccs_countable_income: {2027-02: 4_000, 2027-05: 4_000}
       caretaker:
         members: [parent_2, child_2]
         ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_activity_eligible: {2027-02: true}
         ok_ccs_countable_income: {2027-02: 4_000, 2027-05: 4_000}
     households:
       household_1: {members: [parent_1, child_1], state_code: {2027: OK}}

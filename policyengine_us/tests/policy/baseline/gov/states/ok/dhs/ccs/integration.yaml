@@ -527,3 +527,104 @@
     # $55,200 / 12 = $4,600 is over the $3,008 to enter, so no approval starts.
     # The $4,649 limit within an approval would have paid $378 - $223 = $155.
     ok_ccs: {2027-02: 0, 2027-03: 0}
+
+- name: Case 19, a family refused at renewal must meet the entry limit afterwards.
+  period: 2027-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      refused_parent: *parent_2027
+      refused_child: &child_feb_march
+        <<: *child_2027
+        ok_ccs_star_level: {2027-02: STAR_3, 2027-03: STAR_3}
+      renewed_parent: *parent_2027
+      renewed_child: *child_feb_march
+    spm_units:
+      refused:
+        members: [refused_parent, refused_child]
+        ok_ccs_enrolled: {2027-02: true}
+        ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_countable_income: {2027-02: 4_000, 2027-03: 3_500}
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+      renewed:
+        members: [renewed_parent, renewed_child]
+        ok_ccs_enrolled: {2027-02: true}
+        ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_countable_income: {2027-02: 3_800, 2027-03: 3_500}
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+    households:
+      refused: {members: [refused_parent, refused_child], state_code: {2027: OK}}
+      renewed: {members: [renewed_parent, renewed_child], state_code: {2027: OK}}
+  output:
+    # $4,000 is over the $3,829 to renew. The family is then a new applicant,
+    # and $3,500 is over the $3,008 to enter. The other family renews at
+    # $3,800 <= $3,829 and stays eligible: 12 * $31.50 - $223 = $155.
+    ok_ccs: {2027-02: [0, 155], 2027-03: [0, 155]}
+
+- name: Case 20, an application that fails a test other than income starts no approval.
+  period: 2027-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2027: 30}}
+      child: *child_feb_march
+      other_parent: {age: {2027: 30}}
+      other_child: *child_feb_march
+      asset_parent: {age: {2027: 30}}
+      asset_child: *child_feb_march
+    spm_units:
+      no_activity:
+        members: [parent, child]
+        ok_ccs_activity_eligible: {2027-02: false, 2027-03: true}
+        ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_countable_income: {2027-02: 1_000, 2027-03: 4_000}
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+      approved:
+        members: [other_parent, other_child]
+        ok_ccs_activity_eligible: {2027-02: true, 2027-03: true}
+        ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_countable_income: {2027-02: 1_000, 2027-03: 4_000}
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+      over_assets:
+        members: [asset_parent, asset_child]
+        ok_ccs_activity_eligible: {2027-02: true, 2027-03: true}
+        ok_ccs_certified_assets: {2027-02: 1_000_001}
+        ok_ccs_countable_income: {2027-02: 1_000, 2027-03: 4_000}
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+    households:
+      no_activity: {members: [parent, child], state_code: {2027: OK}}
+      approved: {members: [other_parent, other_child], state_code: {2027: OK}}
+      over_assets: {members: [asset_parent, asset_child], state_code: {2027: OK}}
+  output:
+    # The first family fails the activity test in February, so $4,000 in March
+    # is tested against the $3,008 to enter. The second is approved: $1,000 has
+    # no copayment, and it keeps 12 * $31.50 = $378 at $4,000 <= $4,649. The
+    # third has assets over $1,000,000.
+    ok_ccs_income_eligible: {2027-03: [false, true, false]}
+    ok_ccs: {2027-02: [0, 378, 0], 2027-03: [0, 378, 0]}
+
+- name: Case 21, a parent out of work when applying gets nothing after starting work.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30, 2027: 31}
+        weekly_hours_worked_before_lsr: {2026: 0, 2027: 40}
+        employment_income: {2026: 0, 2027: 48_000}
+      child:
+        <<: *child_2027
+        age: {2026: 3, 2027: 3}
+        ok_ccs_star_level: {2027-02: STAR_3}
+    spm_units:
+      family:
+        members: [parent, child]
+        ok_ccs_certified_assets: {2026-12: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+    households:
+      family: {members: [parent, child], state_code: {2026: OK, 2027: OK}}
+  output:
+    # The December application fails the activity test. In February,
+    # $48,000 / 12 = $4,000 is over the $3,008 to enter.
+    ok_ccs_activity_eligible: {2026-12: false, 2027-02: true}
+    ok_ccs: {2027-02: 0}
