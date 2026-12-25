@@ -544,7 +544,11 @@
         ma_eaedc_living_arrangement: A
         ma_eaedc_reported_assistance_unit_size: 1
   output:
-    <<: *deemed
+    # The spouse gets SSI, so 704.250(A)(1) makes the $500 noncountable and
+    # 704.335(B)(1) deems none of it. $441.10 - $0 = $441.10.
+    ma_eaedc_standard_assistance: 441.10
+    ma_eaedc_net_income: 0
+    ma_eaedc_if_claimed: 441.10
     ma_eaedc_assistance_unit_member: [true, false]
 
 - name: DTA already counts the spouse's pension for cash assistance
@@ -711,10 +715,11 @@
       inferred: {members: *pair, filing_status: {2026: JOINT}}
       reported: {members: *reported, filing_status: {2026: JOINT}}
   output:
-    # The first unit gets $441.10 - ($500 - $294.10). Both spouses apply in the second.
-    ma_eaedc_if_claimed: [235.20, 573.90]
+    # The first spouse gets SSI, so 704.250(A)(1) makes the $500 noncountable.
+    # $441.10 - $0 = $441.10. Both spouses apply in the second unit.
+    ma_eaedc_if_claimed: [441.10, 573.90]
     ma_eaedc_assistance_unit_member: [true, false, true, true]
-    ma_eaedc_net_income: [205.90, 0]
+    ma_eaedc_net_income: [0, 0]
     ma_eaedc_standard_assistance: [441.10, 573.90]
 
 - name: No EAEDC applicants means no standard or grant

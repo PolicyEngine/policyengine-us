@@ -1,5 +1,6 @@
 # May 2026, arrangement A. One carer gets $441.10. 106 CMR 704.340: the disabled
-# person's income "must not exceed $1500 monthly".
+# person's income "must not exceed $1500 monthly". 704.250(A)(1) and (2) count
+# none of it when they get SSI or the State Supplement.
 
 - name: A carer's adult son who files alone cannot be the carer
   period: 2026-05
@@ -12,6 +13,7 @@
         age: {2026: 30}
         is_disabled: {2026: true}
         is_tax_unit_dependent: {2026: true}
+        is_ssi_eligible: false
       d_son: *son
       e_carer: *carer
       f_brother: *brother
@@ -127,3 +129,70 @@
     # would count $800 - $200 - $30 = $570. $441.10 - $305.90 = $135.20.
     ma_eaedc_assistance_unit_member: [false, true, false, true, false, false]
     ma_eaedc: [135.20, 135.20]
+
+- name: A disabled brother on SSI who earns $1,600 a month
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_carer: *carer
+      b_brother: &on_ssi {<<: *brother, is_ssi_eligible: true, employment_income_before_lsr: {2026: 19_200}}
+      c_brother: *on_ssi
+      d_carer: *carer
+      e_carer: *carer
+      f_brother: {<<: *on_ssi, is_ssi_eligible: false}
+    tax_units:
+      one: {members: &one_4 [a_carer, b_brother]}
+      two: {members: &two_4 [c_brother, d_carer]}
+      no_ssi: {members: &no_ssi [e_carer, f_brother]}
+    marital_units:
+      a: {members: [a_carer]}
+      b: {members: [b_brother]}
+      c: {members: [c_brother]}
+      d: {members: [d_carer]}
+      e: {members: [e_carer]}
+      f: {members: [f_brother]}
+    spm_units:
+      one: {members: *one_4, ma_eaedc_living_arrangement: A}
+      two: {members: *two_4, ma_eaedc_living_arrangement: A}
+      no_ssi: {members: *no_ssi, ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one_4, state_code: {2026: MA}}
+      two: {members: *two_4, state_code: {2026: MA}}
+      no_ssi: {members: *no_ssi, state_code: {2026: MA}}
+  output:
+    # The SSI is above zero: $994 - ($1,600 - $85) / 2 = $236.50. None of the
+    # wages count, so the carer gets $441.10 - $0. Without SSI, $1,600 is over
+    # the $1,500 limit.
+    ma_eaedc_eligible_disabled_dependent_present: [true, true, false]
+    ma_eaedc: [441.10, 441.10, 0]
+
+- name: A brother with the State Supplement only, and a brother reported to get SSI
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      carer1: *carer
+      supplement: {<<: *on_ssi, is_blind: {2026: true}, employment_income_before_lsr: {2026: 26_400}}
+      carer2: *carer
+      reported: {<<: *brother, ma_tcap_gross_unearned_income: 1_600, receives_ssi: true}
+    tax_units:
+      one: {members: &one_5 [carer1, supplement]}
+      two: {members: &two_5 [carer2, reported]}
+    marital_units:
+      a: {members: [carer1]}
+      b: {members: [supplement]}
+      c: {members: [carer2]}
+      d: {members: [reported]}
+    spm_units:
+      one: {members: *one_5, ma_eaedc_living_arrangement: A}
+      two: {members: *two_5, ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one_5, state_code: {2026: MA}}
+      two: {members: *two_5, state_code: {2026: MA}}
+  output:
+    # Wages of $26,400 / 12 = $2,200 count for SSI as ($2,200 - $85) / 2 =
+    # $1,057.50, above $994, so there is no SSI. The supplement for a blind
+    # person is $149.74 - $63.50 = $86.24. Either payment leaves $0 to count.
+    ma_eaedc_eligible_disabled_dependent_present: [true, true]
+    ma_eaedc: [441.10, 441.10]

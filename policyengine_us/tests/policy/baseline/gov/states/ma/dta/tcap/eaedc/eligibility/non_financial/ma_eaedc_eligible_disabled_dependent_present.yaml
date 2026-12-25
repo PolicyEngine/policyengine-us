@@ -32,6 +32,8 @@
       person2:
         is_disabled: true
         is_tax_unit_dependent: true
+        # Without this the model pays SSI, and 704.250(A)(1) then counts nothing.
+        is_ssi_eligible: false
         ma_tcap_gross_earned_income: 1_600
     spm_units:
       spm_unit:
@@ -80,6 +82,7 @@
       person2:
         is_disabled: {2022: true}
         is_tax_unit_dependent: {2022: true}
+        is_ssi_eligible: false
         ma_tcap_gross_earned_income: 600
         ma_tcap_gross_unearned_income: 900
     spm_units:
@@ -107,6 +110,7 @@
       person2:
         is_disabled: {2022: true}
         is_tax_unit_dependent: {2022: true}
+        is_ssi_eligible: false
         ma_tcap_gross_unearned_income: 1_500.01
   output:
     # $0 + $1,500.01 exceeds $1,500.

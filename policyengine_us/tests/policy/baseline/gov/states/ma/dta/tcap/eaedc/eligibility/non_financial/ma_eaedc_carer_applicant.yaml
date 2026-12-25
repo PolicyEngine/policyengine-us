@@ -1,0 +1,57 @@
+# Someone who cares for a disabled dependent applies as a carer only when they
+# are not an elderly or disabled applicant themselves.
+
+- name: Who applies as the carer of a disabled brother
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      carer1: &carer {age: {2026: 45}, is_ssi_eligible: false}
+      brother1: &brother
+        age: {2026: 30}
+        is_disabled: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        is_ssi_eligible: false
+      elder2: &elder {age: {2026: 70}, is_ssi_eligible: false}
+      brother2: *brother
+      elder3: *elder
+      carer3: *carer
+      brother3: *brother
+      reported_out4: {<<: *carer, ma_eaedc_reported_assistance_unit_membership: EXCLUDED}
+      brother4: *brother
+      undocumented5: {<<: *carer, immigration_status: {2026: UNDOCUMENTED}}
+      brother5: *brother
+    tax_units:
+      one: {members: &one [carer1, brother1]}
+      two: {members: &two [elder2, brother2]}
+      three: {members: &three [elder3, carer3, brother3], filing_status: {2026: JOINT}}
+      four: {members: &four [reported_out4, brother4]}
+      five: {members: &five [undocumented5, brother5]}
+    marital_units:
+      carer1: {members: [carer1]}
+      brother1: {members: [brother1]}
+      elder2: {members: [elder2]}
+      brother2: {members: [brother2]}
+      three: {members: [elder3, carer3]}
+      brother3: {members: [brother3]}
+      reported_out4: {members: [reported_out4]}
+      brother4: {members: [brother4]}
+      undocumented5: {members: [undocumented5]}
+      brother5: {members: [brother5]}
+    spm_units:
+      one: {members: *one, ma_eaedc_living_arrangement: A}
+      two: {members: *two, ma_eaedc_living_arrangement: A}
+      three: {members: *three, ma_eaedc_living_arrangement: A}
+      four: {members: *four, ma_eaedc_living_arrangement: A}
+      five: {members: *five, ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one, state_code: {2026: MA}}
+      two: {members: *two, state_code: {2026: MA}}
+      three: {members: *three, state_code: {2026: MA}}
+      four: {members: *four, state_code: {2026: MA}}
+      five: {members: *five, state_code: {2026: MA}}
+  output:
+    # The second home's elder applies as an elderly person. In the third home
+    # both spouses apply, in arrangement H: $294.10 + $294.10 = $588.20.
+    ma_eaedc_carer_applicant: [true, false, false, false, false, true, false, false, false, false, false]
+    ma_eaedc: [441.10, 441.10, 588.20, 0, 0]
