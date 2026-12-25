@@ -374,3 +374,87 @@
   output:
     # 29.98% < 30% => 0% fee bracket.
     me_ccap_parent_fee: 0
+
+- name: Equal annual wages give the same weekly Maine fee with one or two earners
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {employment_income: {2026: 62_400}}
+      second: {employment_income: {2026: 52_000}}
+      single: {employment_income: {2026: 114_400}}
+    spm_units:
+      split: {members: [first, second], spm_unit_size: {2026: 4}}
+      combined: {members: [single], spm_unit_size: {2026: 4}}
+    tax_units:
+      split: {members: [first, second], filing_status: {2026: JOINT}}
+      combined: {members: [single]}
+    households:
+      split: {members: [first, second], state_code: {2026: ME}}
+      combined: {members: [single], state_code: {2026: ME}}
+  output:
+    # ($62,400 + $52,000) / $118,065 is in the 90%-100% SMI band.
+    # $114,400 / 52 * 8% = $176 weekly, or $176 * 52 / 12 monthly.
+    spm_units:
+      split: {me_ccap_parent_fee: 762.6667}
+      combined: {me_ccap_parent_fee: 762.6667}
+
+- name: Wages and monthly SSI at the weekly fee step
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, employment_income: {2026: 45_272}}
+      child: {age: 4, ssi: {2026-01: 994}}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      family: {members: [parent, child], state_code: {2026: ME}}
+  output:
+    # $45,272 + 12 * $994 = $57,200, in the 65%-75% band of $80,284.20.
+    # $57,200 / 52 * 6% = $66 weekly. $66 * 52 / 12 = $286.
+    me_ccap_parent_fee: 286
+
+- name: Two-person families one cent below, at and above the 40% fee band
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {employment_income: {2026: 32_113.67}}
+      b: {employment_income: {2026: 32_113.68}}
+      c: {employment_income: {2026: 32_113.69}}
+    spm_units:
+      below: {members: [a], spm_unit_size: {2026: 2}}
+      at: {members: [b], spm_unit_size: {2026: 2}}
+      above: {members: [c], spm_unit_size: {2026: 2}}
+    tax_units:
+      below: {members: [a]}
+      at: {members: [b]}
+      above: {members: [c]}
+    households:
+      below: {members: [a], state_code: {2026: ME}}
+      at: {members: [b], state_code: {2026: ME}}
+      above: {members: [c], state_code: {2026: ME}}
+  output:
+    # $118,065 * 0.68 = $80,284.20. $80,284.20 * 40% = $32,113.68.
+    # Below, floor($32,113.67 / 52 * 2%) = $12. $12 * 52 / 12 = $52.
+    # At and above, floor($32,113.68 / 52 * 3%) = $18. $18 * 52 / 12 = $78.
+    spm_units:
+      below: {me_ccap_parent_fee: 52}
+      at: {me_ccap_parent_fee: 78}
+      above: {me_ccap_parent_fee: 78}
+
+- name: A whole-dollar wage above $262,144 retains its full value before a business loss
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    spm_unit_size: {2026: 4}
+    employment_income: {2026: 300_000}
+    self_employment_income: {2026: -185_600}
+  output:
+    # $300,000 - $185,600 = $114,400, in the 90%-100% band of $118,065.
+    # $114,400 / 52 * 8% = $176 weekly. $176 * 52 / 12 = $762.67.
+    me_ccap_parent_fee: 762.67
