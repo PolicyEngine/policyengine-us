@@ -247,12 +247,18 @@
 - name: September still uses the earlier recognizable needs formula.
   period: 2026-09
   input:
-    state_code: TX
-    is_tanf_enrolled: true
-    tx_tanf_assistance_unit_size: 4
-    tx_tanf_caretaker_type: CARETAKER_WITH_SECOND_PARENT
-    tx_tanf_budgetary_needs: 925
-    tx_tanf_countable_income: 231
+    people:
+      worker: {}
+    spm_units:
+      unit:
+        members: [worker]
+        is_tanf_enrolled: true
+        tx_tanf_assistance_unit_size: 4
+        tx_tanf_caretaker_type: CARETAKER_WITH_SECOND_PARENT
+        tx_tanf_budgetary_needs: 925
+        tx_tanf_countable_income: 231
+    households:
+      household: {members: [worker], state_code: {2026: TX}}
   output:
     # Before the October chart, 925 * 0.25 = 231.25 > 231.
     tx_tanf_recognizable_needs_test: true
