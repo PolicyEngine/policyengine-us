@@ -1,0 +1,202 @@
+# OAR 414-175-0015(2)-(3): the sibling has no child in the group.
+# $20,400 / 12 = $1,700 for two. In February 2025 this is below
+# $3,407 and $1,704. In February 2026 it is below $3,525 and $1,763.
+# Each month pays $12,000 / 12 - $0 = $1,000.
+- name: A sibling's wages cannot disqualify the parent or raise the copay.
+  period: 2025-02
+  input:
+    people:
+      parent:
+        age: {2025: 32, 2026: 32}
+        employment_income: {2025: 20_400, 2026: 20_400}
+        weekly_hours_worked_before_lsr: {2025: 21, 2026: 21}
+      child:
+        age: {2025: 4, 2026: 4}
+        childcare_hours_per_week: {2025: 35, 2026: 35}
+        or_erdc_provider_area: {2025: AREA_A, 2026: AREA_A}
+        or_erdc_provider_type: {2025: CERTIFIED_CENTER, 2026: CERTIFIED_CENTER}
+        pre_subsidy_childcare_expenses: {2025: 12_000, 2026: 12_000}
+      sibling:
+        age: {2025: 30, 2026: 30}
+        employment_income: {2025: 31_248, 2026: 19_584}
+        weekly_hours_worked_before_lsr: {2025: 21, 2026: 21}
+    tax_units:
+      applicant: {members: [parent, child]}
+      other: {members: [sibling]}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [child]}
+      third: {members: [sibling]}
+    families:
+      family: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: {2025: OR, 2026: OR}}
+  output:
+    or_erdc: {2025-02: 1_000, 2025-03: 1_000, 2026-02: 1_000, 2026-03: 1_000}
+    or_erdc_countable_income: {2025-02: 1_700, 2026-02: 1_700}
+    or_erdc_copay: {2025-02: 0, 2026-02: 0}
+    or_child_care_subsidies: {2025: 12_000, 2026: 12_000}
+
+- name: An unrelated adult's pension and wages do not put a parent in the ten dollar band.
+  # ($20,400 + $12,000 + $7,584) / 12 = $3,332 if pooled.
+  # Only $1,700 counts, below $1,763 for two, so $1,000 - $0 = $1,000.
+  period: 2026-02
+  input:
+    people:
+      parent: {age: {2026: 32}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 21}}
+      child: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+      roommate: {age: {2026: 60}, pension_income: {2026: 12_000}, employment_income: {2026: 7_584}}
+    tax_units:
+      applicant: {members: [parent, child]}
+      other: {members: [roommate]}
+    spm_units:
+      unit: {members: [parent, child, roommate]}
+    households:
+      home: {members: [parent, child, roommate], state_code: {2026: OR}}
+  output:
+    or_erdc_copay: 0
+    or_erdc_countable_income: 1_700
+    or_erdc: 1_000
+
+- name: Two applications are assessed separately and a different household can override membership.
+  # First home: $20,400 / 12 = $1,700, so $1,000 - $0 = $1,000.
+  # Second applicant earns $60,000 / 12 = $5,000 >= $3,407 and gets $0.
+  # Other home: exclude a nonapplicant sharing a return, leaving the
+  # same $1,700 for two. Both get the full $1,000.
+  period: 2025-02
+  input:
+    people:
+      a: {age: {2025: 32}, employment_income: {2025: 20_400}, weekly_hours_worked_before_lsr: {2025: 21}}
+      b: {age: {2025: 4}, pre_subsidy_childcare_expenses: {2025: 12_000}, or_erdc_provider_area: {2025: AREA_A}}
+      c: {age: {2025: 30}, employment_income: {2025: 60_000}, weekly_hours_worked_before_lsr: {2025: 21}}
+      d: {age: {2025: 4}, pre_subsidy_childcare_expenses: {2025: 12_000}, or_erdc_provider_area: {2025: AREA_A}}
+      e: {age: {2025: 32}, employment_income: {2025: 20_400}, weekly_hours_worked_before_lsr: {2025: 21}}
+      f: {age: {2025: 4}, pre_subsidy_childcare_expenses: {2025: 12_000}, or_erdc_provider_area: {2025: AREA_A}}
+      g: {age: {2025: 30}, or_erdc_filing_group_override: 0}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+      three: {members: [e, f, g]}
+    spm_units:
+      first: {members: [a, b, c, d]}
+      other: {members: [e, f, g]}
+    households:
+      first: {members: [a, b, c, d], state_code: {2025: OR}}
+      other: {members: [e, f, g], state_code: {2025: OR}}
+  output:
+    or_erdc_filing_group_id: [1, 1, 2, 2, 1, 1, 0]
+    or_erdc_filing_group_size: [2, 2]
+    or_erdc: [1_000, 1_000]
+
+- name: Both eligible applications receive their own payment.
+  # $20,400 / 12 = $1,700 below $1,704. $24,000 / 12 = $2,000
+  # in the $5 band. $1,000 + ($1,000 - $5) = $1,995.
+  period: 2025-02
+  input:
+    people:
+      a: {age: {2025: 32}, employment_income: {2025: 20_400}, weekly_hours_worked_before_lsr: {2025: 21}, or_erdc_filing_group_override: 1}
+      b: {age: {2025: 4}, pre_subsidy_childcare_expenses: {2025: 12_000}, or_erdc_provider_area: {2025: AREA_A}, or_erdc_filing_group_override: 1}
+      c: {age: {2025: 30}, employment_income: {2025: 24_000}, weekly_hours_worked_before_lsr: {2025: 21}, or_erdc_filing_group_override: 2}
+      d: {age: {2025: 4}, pre_subsidy_childcare_expenses: {2025: 12_000}, or_erdc_provider_area: {2025: AREA_A}, or_erdc_filing_group_override: 2}
+    spm_units:
+      unit: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: {2025: OR}}
+  output:
+    or_erdc: 1_995
+
+- name: Linked parents and a separately filing spouse bring their other children into the group.
+  # Two parents plus a spouse, the child needing care, a 17-year-old,
+  # and an 18-year-old secondary student = 6. Neither the other
+  # 18-year-old nor the 19-year-old student counts.
+  period: 2026-02
+  input:
+    people:
+      parent: {person_id: {2026: 1}, age: {2026: 42}}
+      coparent: {person_id: {2026: 2}, age: {2026: 41}}
+      spouse: {person_id: {2026: 3}, age: {2026: 38}}
+      child: {person_id: {2026: 4}, age: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      minor: {person_id: {2026: 5}, age: {2026: 17}, parent_1_id: {2026: 3}}
+      student: {person_id: {2026: 6}, age: {2026: 18}, parent_1_id: {2026: 1}, is_in_secondary_school: {2026: true}}
+      adult: {person_id: {2026: 7}, age: {2026: 18}, parent_1_id: {2026: 1}}
+      older: {person_id: {2026: 8}, age: {2026: 19}, parent_1_id: {2026: 1}, is_in_secondary_school: {2026: true}}
+    tax_units:
+      one: {members: [parent, child, student, adult, older]}
+      two: {members: [coparent]}
+      three: {members: [spouse, minor]}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      second: {members: [coparent]}
+      third: {members: [child]}
+      fourth: {members: [minor]}
+      fifth: {members: [student]}
+      sixth: {members: [adult]}
+      seventh: {members: [older]}
+    spm_units:
+      unit: {members: [parent, coparent, spouse, child, minor, student, adult, older]}
+    households:
+      home: {members: [parent, coparent, spouse, child, minor, student, adult, older], state_code: {2026: OR}}
+  output:
+    or_erdc_filing_group_member: [true, true, true, true, true, true, false, false]
+    or_erdc_filing_group_size: 6
+
+- name: A cent on either side of the three-person limits cannot change a two-person award.
+  # $1,700 plus $2,603.99 or $2,604.01 straddles $4,304 in February 2025.
+  # $1,700 plus $1,631.99 or $1,632.01 straddles $3,332 in February 2026.
+  # The parent alone is below both first paid bands, before and after March.
+  period: 2025-02
+  input:
+    people:
+      a:
+        age: {2025: 32, 2026: 32}
+        employment_income: {2025: 20_400, 2026: 20_400}
+      b: {age: {2025: 4, 2026: 4}}
+      c:
+        age: {2025: 30, 2026: 30}
+        employment_income: {2025: 31_247.88, 2026: 19_583.88}
+      d:
+        age: {2025: 32, 2026: 32}
+        employment_income: {2025: 20_400, 2026: 20_400}
+      e: {age: {2025: 4, 2026: 4}}
+      f:
+        age: {2025: 30, 2026: 30}
+        employment_income: {2025: 31_248.12, 2026: 19_584.12}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c]}
+      three: {members: [d, e]}
+      four: {members: [f]}
+    spm_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+    households:
+      first: {members: [a, b, c], state_code: {2025: OR, 2026: OR}}
+      second: {members: [d, e, f], state_code: {2025: OR, 2026: OR}}
+  output:
+    or_erdc_income_eligible: {2025-02: [true, true], 2025-03: [true, true]}
+    or_erdc_countable_income: {2025-02: [1_700, 1_700], 2026-02: [1_700, 1_700]}
+    or_erdc_copay: {2026-02: [0, 0], 2026-03: [0, 0]}
+
+- name: The second group can qualify even when the first earns too much.
+  # In February $3,407 is ineligible for two. The second parent's
+  # $1,704 is the first paid band, so $1,000 - $5 = $995.
+  # In March $3,407 < $3,525, so the first gets $1,000 - $10.
+  # $1,704 < $1,763, so the second gets $1,000. Total $1,990.
+  period: 2025-02
+  input:
+    people:
+      a: {age: {2025: 32}, employment_income: {2025: 40_884}, weekly_hours_worked_before_lsr: {2025: 21}}
+      b: {age: {2025: 4}, pre_subsidy_childcare_expenses: {2025: 12_000}, or_erdc_provider_area: {2025: AREA_A}}
+      c: {age: {2025: 30}, employment_income: {2025: 20_448}, weekly_hours_worked_before_lsr: {2025: 21}}
+      d: {age: {2025: 4}, pre_subsidy_childcare_expenses: {2025: 12_000}, or_erdc_provider_area: {2025: AREA_A}}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+    spm_units:
+      unit: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: {2025: OR}}
+  output:
+    or_erdc: {2025-02: 995, 2025-03: 1_990}

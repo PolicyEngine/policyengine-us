@@ -12,7 +12,11 @@ class or_erdc_eligible(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        has_eligible_child = add(spm_unit, period, ["or_erdc_eligible_child"]) > 0
+        person = spm_unit.members
+        has_eligible_child = spm_unit.any(
+            person("or_erdc_eligible_child", period)
+            & person("or_erdc_filing_group_member", period)
+        )
         activity_eligible = spm_unit("or_erdc_activity_eligible", period)
         income_eligible = spm_unit("or_erdc_income_eligible", period)
         resource_eligible = spm_unit("is_ccdf_asset_eligible", period.this_year)

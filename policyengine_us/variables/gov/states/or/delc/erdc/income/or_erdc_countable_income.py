@@ -11,4 +11,9 @@ class or_erdc_countable_income(Variable):
     reference = (
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0035"
     )
-    adds = "gov.states.or.delc.erdc.income.countable_income.sources"
+
+    def formula(spm_unit, period, parameters):
+        person = spm_unit.members
+        p = parameters(period).gov.states["or"].delc.erdc.income.countable_income
+        member = person("or_erdc_filing_group_member", period)
+        return spm_unit.sum(member * add(person, period, p.sources))
