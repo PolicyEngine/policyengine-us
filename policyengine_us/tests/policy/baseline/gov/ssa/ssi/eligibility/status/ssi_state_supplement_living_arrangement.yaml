@@ -258,7 +258,7 @@
       child_2: {members: [child_2], state_code: {2026: MI}}
       child_3: {members: [child_3], state_code: {2026: MI}}
   output:
-    # Survivors / 12 - $20 gives $29.99, $30 $30.01 and $80. Only the first leaves SSI.
+    # Survivors / 12 - $20 gives $29.99, $30, $30.01 and $80. Only the first leaves SSI.
     mi_ssp: [14, 0, 0, 0]
 
 - name: New York pays no personal needs allowance
@@ -402,6 +402,49 @@
     # WAC 388-478-0055(2)(c): $108.74 institutional allowance - $30 = $78.74.
     ssi: 30
     wa_ssp: 78.74
+
+- name: Washington institutional allowance requires SSI receipt
+  period: 2026-03
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      child_0:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+        social_security_survivors: {2026: 599.88}
+      child_1:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+        social_security_survivors: {2026: 600}
+      child_2:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+        social_security_survivors: {2026: 600.12}
+    marital_units:
+      child_0: {members: [child_0]}
+      child_1: {members: [child_1]}
+      child_2: {members: [child_2]}
+    tax_units:
+      child_0: {members: [child_0]}
+      child_1: {members: [child_1]}
+      child_2: {members: [child_2]}
+    spm_units:
+      child_0: {members: [child_0]}
+      child_1: {members: [child_1]}
+      child_2: {members: [child_2]}
+    households:
+      child_0: {members: [child_0], state_code: {2026: WA}}
+      child_1: {members: [child_1], state_code: {2026: WA}}
+      child_2: {members: [child_2], state_code: {2026: WA}}
+  output:
+    # $29.99, $30 and $30.01 after the $20 exclusion. Only the first gets $108.74 - $30.
+    wa_ssp: [78.74, 0, 0]
 
 - name: Colorado does not fill the gap that the $30 limit leaves
   period: 2026-03
@@ -823,6 +866,49 @@
     # W.S. 42-2-103(d) gives the child the full $20.
     ssi: [0, 30]
     wy_ssp: [0, 20]
+
+- name: Wyoming verifies no positive income besides SSI
+  period: 2026-03
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      child_0:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+        self_employment_income: {2026: -0.12}
+      child_1:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+        self_employment_income: {2026: 0}
+      child_2:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+        self_employment_income: {2026: 0.12}
+    marital_units:
+      child_0: {members: [child_0]}
+      child_1: {members: [child_1]}
+      child_2: {members: [child_2]}
+    tax_units:
+      child_0: {members: [child_0]}
+      child_1: {members: [child_1]}
+      child_2: {members: [child_2]}
+    spm_units:
+      child_0: {members: [child_0]}
+      child_1: {members: [child_1]}
+      child_2: {members: [child_2]}
+    households:
+      child_0: {members: [child_0], state_code: {2026: WY}}
+      child_1: {members: [child_1], state_code: {2026: WY}}
+      child_2: {members: [child_2], state_code: {2026: WY}}
+  output:
+    # Annual earnings / 12 = -$0.01, $0 and $0.01. Only positive income disqualifies.
+    wy_ssp: [20, 20, 0]
 
 - name: Colorado counts the same shelter support as the SSI it assumes
   period: 2026-03
