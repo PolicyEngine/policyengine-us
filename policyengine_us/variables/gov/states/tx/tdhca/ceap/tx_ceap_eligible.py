@@ -5,6 +5,12 @@ class tx_ceap_eligible(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Eligible for Texas Comprehensive Energy Assistance Program (CEAP)"
+    documentation = (
+        "The annual estimate uses any reported SNAP receipt or modeled SNAP "
+        "payment in the year as a proxy for current receipt. No determination "
+        "month is supplied, so later receipt can count and this estimate "
+        "cannot establish eligibility at a particular application date."
+    )
     definition_period = YEAR
     defined_for = StateCode.TX
     reference = (
