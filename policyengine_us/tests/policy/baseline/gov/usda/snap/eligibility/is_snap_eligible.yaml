@@ -946,10 +946,10 @@
 # $616 - ceil(0.30 x $3,000) = -$284, floored at $0 in both months.
 # USDA FNS emergency allotment Q&A, May 20, 2021, questions 18-20 (p. 5):
 # https://web.archive.org/web/20251117084029/https://fns-prod.azureedge.us/sites/default/files/resource-files/EA%20QAs_5_20_2021_FINAL.pdf#page=5
-# No regular payment means no emergency payment, even when eligible in June.
-# Total SNAP = $0 regular + $0 emergency = $0 in each month. Texas denies
-# eligibility from July under Texas Works Handbook A-1341.
-- name: Texas zero regular allotment across the July 2021 start
+# No regular payment means no emergency payment. Total SNAP = $0 regular +
+# $0 emergency = $0 in each month. Texas denies eligibility in both months
+# (Texas Works Handbook A-1341, revision 20-1, effective January 1, 2020).
+- name: Texas zero regular allotment in June and July 2021
   period: 2021
   input:
     people: &tx_snap_three_people
@@ -965,9 +965,47 @@
         snap_net_income: {2021-06: 3_000, 2021-07: 3_000}
   output:
     snap_allotment_before_eligibility: {2021-06: 0, 2021-07: 0}
-    is_snap_eligible: {2021-06: true, 2021-07: false}
+    is_snap_eligible: {2021-06: false, 2021-07: false}
     snap_emergency_allotment: {2021-06: 0, 2021-07: 0}
     snap: {2021-06: 0, 2021-07: 0}
+
+# $2,500 a month: net $2,000 - $167 = $1,833. ceil(0.30 x $1,833) = $550,
+# above the $509 maximum. Texas Works Handbook A-1341, revision 20-1,
+# effective January 1, 2020, denies a zero allotment.
+- name: Texas family of three on 30_000 a year is denied at a zero allotment in January 2020
+  period: 2020-01
+  input:
+    people:
+      adult: {age: 35, employment_income_before_lsr: 30_000, weekly_hours_worked_before_lsr: 40}
+      child1: {age: 7}
+      child2: {age: 9}
+    households: *tx_snap_three_household
+    tax_units:
+      tax_unit: {members: [adult, child1, child2]}
+    spm_units:
+      unit: {members: [adult, child1, child2], housing_cost: 0}
+  output:
+    snap_net_income: 1_833
+    meets_snap_categorical_eligibility: true
+    snap_allotment_before_eligibility: 0
+    is_snap_eligible: false
+    snap: 0
+
+# ceil(0.30 x $1,701) = $511, the maximum for three. Texas Works Handbook
+# A-2322, revision 15-4, effective October 1, 2015, denies a zero allotment.
+- name: Texas three-person unit is denied at a zero allotment in October 2015
+  period: 2015
+  input:
+    people: *tx_snap_three_people
+    households: *tx_snap_three_household
+    spm_units:
+      unit:
+        members: [adult, child1, child2]
+        meets_snap_categorical_eligibility: {2015-10: true}
+        snap_net_income: {2015-10: 1_701}
+  output:
+    snap_allotment_before_eligibility: {2015-10: 0}
+    is_snap_eligible: {2015-10: false}
 
 # $298 - ceil(0.30 x $1,000) = -$2, so the federal minimum is
 # 8% x $298 = $23.84, rounded to $24.

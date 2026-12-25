@@ -13,13 +13,16 @@ class tx_snap_meets_allotment_requirement(Variable):
         "allotment is zero. Initial-month issuance rules are separate."
     )
     reference = (
+        # Texas Works Handbook A-2322, revision 06-4, effective October 1, 2006:
+        # the oldest copy found. The rule covers every year the model computes.
+        "https://web.archive.org/web/20071120142259/http://www.dads.state.tx.us/handbooks/TexasWorks/A/2300/2322.htm",
         # Texas Works Handbook A-1341, SNAP income limits and eligibility tests.
         "https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1340-income-limits#A1341",
         # 7 CFR 273.10(e)(2)(iii).
         "https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec273-10.pdf#page=8",
     )
 
-    def formula_2021_07_01(spm_unit, period, parameters):
+    def formula(spm_unit, period, parameters):
         p = parameters(period).gov.usda.snap
         size = spm_unit("snap_unit_size", period)
         allotment = spm_unit("snap_allotment_before_eligibility", period)
