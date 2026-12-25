@@ -762,3 +762,61 @@
   output:
     # Four days at $317.26 - $300, then $0. $17.26 * 4 / 31 * 52 / 12.
     nh_ccap: 9.65
+
+- name: A one-year-old at a license-exempt center has no base payment in 2022
+  period: 2022-07
+  input:
+    state_code: NH
+    age: 1
+    nh_ccap_eligible_child: true
+    nh_ccap_provider_type: LICENSE_EXEMPT_CENTER
+    nh_ccap_service_level: FULL_TIME
+    nh_ccap_eligible: true
+    nh_ccap_cost_share: 0
+    pre_subsidy_childcare_expenses: 15_460.21
+  output:
+    # He-C 6910.07(q) excludes 12 < 72 months. min(bill / 52, 0) * 52 / 12 = 0.
+    nh_ccap_payment_rate: 0
+    nh_ccap: 0
+
+- name: December 2023 exempt center payments distinguish children below and at six
+  period: 2023-12
+  absolute_error_margin: 0.001
+  input:
+    people:
+      toddler:
+        age: 1
+        nh_ccap_eligible_child: true
+        nh_ccap_provider_type: LICENSE_EXEMPT_CENTER
+        nh_ccap_service_level: FULL_TIME
+        pre_subsidy_childcare_expenses: 10_400
+      school_child:
+        age: 6
+        nh_ccap_eligible_child: true
+        nh_ccap_provider_type: LICENSE_EXEMPT_CENTER
+        nh_ccap_service_level: FULL_TIME
+        pre_subsidy_childcare_expenses: 10_400
+    spm_units:
+      first: {members: [toddler], nh_ccap_eligible: true, nh_ccap_cost_share: 0}
+      second: {members: [school_child], nh_ccap_eligible: true, nh_ccap_cost_share: 0}
+    households:
+      first: {members: [toddler], state_code: NH}
+      second: {members: [school_child], state_code: NH}
+  output:
+    # He-C 6910.07(q) bars only the toddler. The model carries Form 2533
+    # back to this period. At 72 months, $236.25 * 50% = $118.125/week.
+    nh_ccap_payment_rate: [0, 118.125]
+    # min($10,400 / 52, $118.125) * 52 / 12 = $511.875.
+    nh_ccap: [0, 511.875]
+
+- name: The exempt center bar continues through January 2024
+  period: 2024-01
+  input:
+    state_code: [NH, NH, NH]
+    age: [5, 6, 7]
+    nh_ccap_eligible_child: [true, true, true]
+    nh_ccap_provider_type: [LICENSE_EXEMPT_CENTER, LICENSE_EXEMPT_CENTER, LICENSE_EXEMPT_CENTER]
+    nh_ccap_service_level: [FULL_TIME, FULL_TIME, FULL_TIME]
+  output:
+    # He-C 6910.07(q) and Form 2533. From age six, $236.25 * 0.5 = $118.125.
+    nh_ccap_payment_rate: [0, 118.125, 118.125]
