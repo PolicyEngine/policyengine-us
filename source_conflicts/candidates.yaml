@@ -36464,3 +36464,36 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
   note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+- id: us-sc:ccap-fee-scale-size-12-free-band
+  program: child-care-assistance
+  years:
+    from: 2025
+    to: 2025
+    type: federal-fiscal
+  question: Does the free band for a family of 12 on South Carolina's October 2024 child care fee scale end at the printed $9,208 a month, or at $9,280, which is 150% of the 2024 poverty guideline?
+  sources:
+  - kind: manual
+    citation: South Carolina Child Care Scholarship Program Policy Manual, Volume 38 (January 13, 2025), Appendix 2, fee scale for October 1, 2024 to September 30, 2025, PDF page 182
+    url: https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=182
+  - kind: guidance
+    citation: SC Child Care Scholarship Program Child Development Fee Scale, October 1, 2024 to September 30, 2025, separate one-page copy
+    url: https://www.scchildcare.org/media/gtvb1pqk/fee-scale-2024-2025.pdf#page=1
+  - kind: manual
+    citation: South Carolina Child Care Scholarship Program Policy Manual, Volume 38 (January 13, 2025), sections 3.4.1 and 3.4.2, PDF pages 107 and 108
+    url: https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=107
+  - kind: guidance
+    citation: HHS, Annual Update of the HHS Poverty Guidelines, 89 FR 2961 (January 17, 2024), table for the 48 contiguous states, PDF page 2
+    url: https://www.govinfo.gov/content/pkg/FR-2024-01-17/pdf/2024-00796.pdf#page=2
+  readings:
+    statute: No statute is supplied. Sections 3.4.1 and 3.4.2 of the manual say that clients with "income at or below 150% of federal poverty level" will not be assessed a copay, and the note under the scale says "$0 client fee = Families at or below 150% of the Federal Poverty Level". The 2024 guideline for 12 people is $52,720 + 4 × $5,380 = $74,240, so 150% is $111,360 a year or $9,280 a month.
+    other: The scale prints "$0 - $9,208" at $0 and "$9,209 - $9,453" at $6 for a family of 12. The separate copy prints the same limits.
+  example: In October 2024 a family of 12 with one child in care and $9,250 a month pays $6 × 52 / 12 = $26 a month on the printed scale and nothing under the 150% rule.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/sc/dss/ccap/copay/income_limits.yaml
+    - policyengine_us/variables/gov/states/sc/dss/ccap/copay/sc_ccap_copay.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12976
+  state: unreviewed
+  note: PolicyEngine keeps the printed $9,208, because section 3.4.1 says the fee scale "is used to determine the weekly co-pay". The free bands for sizes 1 to 11, 13 and 14 equal 150% of the 2024 guideline divided by 12, rounded to the nearest dollar with halves up. Size 12 needs no rounding and is $72 lower, so 9,208 may be 9,280 with two digits swapped. No source found says so. The paid limits in the row follow from $9,208. They rise by $245, which is (10,431 − 9,208) / 5 = 244.6 rounded up. From $9,280 the step would be $231. The question affects only monthly incomes in the row for 12 people from October 2024 through September 2025.
