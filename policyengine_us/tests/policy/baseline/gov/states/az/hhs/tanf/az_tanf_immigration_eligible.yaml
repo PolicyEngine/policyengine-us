@@ -41,3 +41,14 @@
     immigration_status: {1997: CITIZEN}
   output:
     az_tanf_immigration_eligible: {"1997-07": false, "1997-08": true}
+
+- name: A verified Ukrainian refugee-equivalent parole exception applies during short parole
+  period: 2022-06
+  input:
+    state_code: {2022: AZ}
+    immigration_status: {2022: TPS}
+    years_since_us_entry: {2022: 0.25}
+    az_tanf_immigration_bar_exception: {"2022-06": true}
+  output:
+    # Three months < 60. Only June has verified refugee-equivalent coverage.
+    az_tanf_immigration_eligible: {"2022-05": false, "2022-06": true, "2022-07": false}

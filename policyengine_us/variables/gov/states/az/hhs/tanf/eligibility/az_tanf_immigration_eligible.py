@@ -33,12 +33,16 @@ class az_tanf_immigration_bar_exception(Variable):
     entity = Person
     label = "Meets an Arizona TANF five-year bar exception this month"
     documentation = (
-        "Supply true for a verified individual exception in effect this month, "
+        "Supply true only for verified TANF immigration eligibility this month, "
         "such as refugee-equivalent humanitarian parole or military connection. "
-        "Ordinary parole for at least a year does not establish an exception."
+        "For a person outside the qualified statuses, verify independent "
+        "refugee-equivalent eligibility. Neither TPS nor ordinary parole suffices."
     )
     definition_period = MONTH
-    reference = "https://dbmefaapolicy.azdes.gov/FAA3/CA_Qualified_Noncitizens.html"
+    reference = (
+        "https://dbmefaapolicy.azdes.gov/FAA3/CA_Qualified_Noncitizens.html",
+        "https://www.congress.gov/117/plaws/publ128/PLAW-117publ128.pdf#page=8",
+    )
 
     def formula(person, period, parameters):
         return person.filled_array(False)
@@ -62,10 +66,10 @@ class az_tanf_immigration_eligible(Variable):
         status = person("immigration_status", year)
         statuses = status.possible_values
         tanf = parameters(period).gov.hhs.tanf
-        exempt = (
-            np.isin(status.decode_to_str(), tanf.bar_exempt_immigration_statuses)
-            & (status != statuses.PAROLED_ONE_YEAR)
-        ) | person("az_tanf_immigration_bar_exception", period)
+        exempt = np.isin(
+            status.decode_to_str(), tanf.bar_exempt_immigration_statuses
+        ) & (status != statuses.PAROLED_ONE_YEAR)
+        verified = person("az_tanf_immigration_bar_exception", period)
 
         entry = person("az_tanf_qualified_entry_date", year)
         cutoff = np.datetime64("1996-08-22")
@@ -93,7 +97,9 @@ class az_tanf_immigration_eligible(Variable):
         )
         past_bar |= grandfathered
         qualified = person("is_citizen_or_legal_immigrant", year)
-        return (status == statuses.CITIZEN) | (qualified & (exempt | past_bar))
+        return (
+            (status == statuses.CITIZEN) | verified | (qualified & (exempt | past_bar))
+        )
 
 
 class az_tanf_immigration_excluded_members(Variable):
