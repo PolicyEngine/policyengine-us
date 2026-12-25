@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
+    unlinked_parent,
 )
 
 
@@ -44,8 +45,8 @@ class az_tanf_child_has_parental_deprivation(Variable):
     documentation = (
         "Supply the determination when known, including qualifying death, "
         "absence, incapacity, unemployment or underemployment. The default "
-        "uses fewer than two resident parents as an absence proxy. With no "
-        "parent links it uses the number of parents reported in the SPM unit."
+        "uses fewer than two resident parents as an absence proxy. Unknown "
+        "parent slots can be filled by unlinked parents in the SPM unit."
     )
     definition_period = MONTH
     reference = (
@@ -55,11 +56,18 @@ class az_tanf_child_has_parental_deprivation(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         first, second = co_resident_parent_indices(person, year)
-        return where(
-            has_parent_ids(person, year),
-            (first < 0) | (second < 0),
-            person.spm_unit.sum(person("is_parent", year)) < 2,
+        # A known nonresident parent is not an unknown parent.
+        unknown = (person("parent_1_id", year) == 0).astype(int) + (
+            person("parent_2_id", year) == 0
         )
+        linked = (first >= 0).astype(int) + (second >= 0)
+        candidates = unlinked_parent(person, year)
+        available = person.spm_unit.sum(candidates) - candidates
+        # A parent with additional unlinked children may already be counted.
+        unit = person.spm_unit.reference_entity.members_entity_id
+        for index in (first, second):
+            available -= (index >= 0) & candidates[index] & (unit[index] == unit)
+        return linked + min_(unknown, available) < 2
 
 
 class az_tanf_student_meets_requirements(Variable):
