@@ -326,3 +326,28 @@
     mt_income_tax: 0.009765625
     state_income_tax: 0.009765625
     household_state_income_tax: 0.009765625
+
+- name: Montana compares separate savings one cent below, at and one cent above the tie allowance
+  period: 2023
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      a: {is_tax_unit_head: true, mt_income_tax_before_refundable_credits_indiv: 50}
+      b: {is_tax_unit_spouse: true, mt_income_tax_before_refundable_credits_indiv: 50}
+      c: {is_tax_unit_head: true, mt_income_tax_before_refundable_credits_indiv: 50}
+      d: {is_tax_unit_spouse: true, mt_income_tax_before_refundable_credits_indiv: 49.99}
+      e: {is_tax_unit_head: true, mt_income_tax_before_refundable_credits_indiv: 50}
+      f: {is_tax_unit_spouse: true, mt_income_tax_before_refundable_credits_indiv: 49.98}
+    tax_units:
+      below: {members: [a, b], mt_income_tax_before_refundable_credits_joint: 100}
+      at: {members: [c, d], mt_income_tax_before_refundable_credits_joint: 100}
+      above: {members: [e, f], mt_income_tax_before_refundable_credits_joint: 100}
+    households:
+      first: {members: [a, b], state_code: MT}
+      second: {members: [c, d], state_code: MT}
+      third: {members: [e, f], state_code: MT}
+  output:
+    # Savings = 100 - (50 + spouse tax) = 0, 0.01, 0.02.
+    # Only 0.02 exceeds the model allowance of 0.01 + 100 x 2^-23.
+    mt_files_separately: [false, false, true]
+    mt_income_tax_before_refundable_credits_unit: [100, 100, 99.98]
