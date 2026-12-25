@@ -125,7 +125,7 @@
     # Countable: $1,785 - $250 - $175 = $1,360
     # Deficit: $1,370 - $1,360 = $10
     # Benefit: min($343, $10) = $10 >= $10 minimum
-    tn_ff: 10
+    tn_ff: 10.75
 
 - name: Case 6, benefit below minimum grant is zero.
   period: 2024-01
@@ -151,8 +151,9 @@
     # Benefit: $9 < $10 minimum → $0
     tn_ff: 0
 
-- name: A fractional deficit below the payment standard rounds down.
+- name: A deficit above the minimum keeps its fractional dollars.
   period: 2026-01
+  absolute_error_margin: 0.0002
   input:
     people:
       adult:
@@ -169,12 +170,13 @@
         state_code: {"2026": TN}
   output:
     # $16,311 / 12 = $1,359.25 of monthly countable income.
-    # $1,370 - $1,359.25 = $10.75, which rounds down to the $10 payment minimum.
+    # $1,370 - $1,359.25 = $10.75, above the $10 minimum.
     tn_ff_countable_income: 1_359.25
-    tn_ff: 10
+    tn_ff: 10.75
 
 - name: One cent on either side of the payment standard for two people.
   period: 2026-01
+  absolute_error_margin: 0.0002
   input:
     people:
       adult: {age: {"2026": 30}}
@@ -190,11 +192,12 @@
           max: 1027.01
           index: 0
   output:
-    # $1,370 minus income gives $343.01, $343 and $342.99 before the cap and rounding.
-    tn_ff: [343, 343, 342]
+    # $1,370 minus income gives $343.01, $343 and $342.99 before the cap.
+    tn_ff: [343, 343, 342.99]
 
 - name: One cent on either side of the minimum grant for two people.
   period: 2026-01
+  absolute_error_margin: 0.0002
   input:
     people:
       adult: {age: {"2026": 30}}
@@ -210,8 +213,8 @@
           max: 1360.01
           index: 0
   output:
-    # $1,370 minus income gives $10.01, $10 and $9.99 before rounding and the $10 minimum.
-    tn_ff: [10, 10, 0]
+    # $1,370 minus income gives $10.01, $10 and $9.99 before the $10 minimum.
+    tn_ff: [10.01, 10, 0]
 
 - name: Two 2020 wage earners share the household disregard under the existing calculation.
   period: 2020-01
@@ -229,3 +232,24 @@
     tn_ff_countable_income: 952
     tn_ff_income_eligible: false
     tn_ff: 0
+
+- name: Annual wages and pensions preserve both households' whole-dollar deficits.
+  period: 2026-01
+  absolute_error_margin: 0.0002
+  input:
+    people:
+      a: {age: {"2026": 30}, employment_income: {"2026": 6081.72}, pension_income: {"2026": 12458.28}}
+      b: {age: {"2026": 5}}
+      c: {age: {"2026": 30}, employment_income: {"2026": 5324.56}, pension_income: {"2026": 13899.44}}
+      d: {age: {"2026": 5}}
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      home1: {members: [a, b], state_code: {"2026": TN}}
+      home2: {members: [c, d], state_code: {"2026": TN}}
+  output:
+    # ($6,081.72 + $12,458.28) / 12 - $250 = $1,295. $1,370 - $1,295 = $75.
+    # ($5,324.56 + $13,899.44) / 12 - $250 = $1,352. $1,370 - $1,352 = $18.
+    tn_ff_countable_income: [1295, 1352]
+    tn_ff: [75, 18]
