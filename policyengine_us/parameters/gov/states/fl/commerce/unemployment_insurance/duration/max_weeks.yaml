@@ -1,0 +1,67 @@
+description: Florida limits benefits to this number of weeks based on the prior third-quarter average unemployment rate under the Unemployment Insurance program.
+
+brackets:
+  - threshold:
+      2012-01-01: 0
+    amount:
+      2012-01-01: 12
+  - threshold:
+      2012-01-01: 0.055
+    amount:
+      2012-01-01: 13
+  - threshold:
+      2012-01-01: 0.06
+    amount:
+      2012-01-01: 14
+  - threshold:
+      2012-01-01: 0.065
+    amount:
+      2012-01-01: 15
+  - threshold:
+      2012-01-01: 0.07
+    amount:
+      2012-01-01: 16
+  - threshold:
+      2012-01-01: 0.075
+    amount:
+      2012-01-01: 17
+  - threshold:
+      2012-01-01: 0.08
+    amount:
+      2012-01-01: 18
+  - threshold:
+      2012-01-01: 0.085
+    amount:
+      2012-01-01: 19
+  - threshold:
+      2012-01-01: 0.09
+    amount:
+      2012-01-01: 20
+  - threshold:
+      2012-01-01: 0.095
+    amount:
+      2012-01-01: 21
+  - threshold:
+      2012-01-01: 0.1
+    amount:
+      2012-01-01: 22
+  - threshold:
+      2012-01-01: 0.105
+    amount:
+      2012-01-01: 23
+
+metadata:
+  type: single_amount
+  threshold_unit: /1
+  amount_unit: week
+  period: year
+  label: Florida UI maximum benefit weeks by unemployment rate
+  reference:
+    - title: Florida Statutes § 443.111(5)(c)
+      href: https://www.flsenate.gov/Laws/Statutes/2026/443.111
+    - title: FloridaCommerce claimant FAQ (2025 and 2026 claim maximums)
+      href: https://floridajobs.org/workforce-resources/reemployment-assistance/claimants/claimant-faq
+    - title: Florida Department of Revenue Reemployment Assistance Benefits
+      href: https://floridarevenue.com/Forms_library/current/brochure/rt800001.pdf#page=2
+    - title: "Laws of Florida ch. 2011-235 § 7 #page 10-11"
+      href: https://laws.flrules.org/2011/235#page=10

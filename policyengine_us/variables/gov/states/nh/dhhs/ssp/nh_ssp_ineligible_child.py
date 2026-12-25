@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_is_married,
+)
+from policyengine_us.variables.gov.states.nh.dhhs.ssp._nh_anb_child import (
+    nh_anb_child,
+)
 
 
 class nh_ssp_ineligible_child(Variable):
@@ -9,7 +15,7 @@ class nh_ssp_ineligible_child(Variable):
     defined_for = StateCode.NH
     reference = "https://gc.nh.gov/rules/state_agencies/he-w600.html"
     documentation = (
-        "An SSI-ineligible child whom New Hampshire also counts when it "
+        "An unmarried sibling outside ANB whom New Hampshire counts when it "
         "allocates parental income: under 18, or under 20 while a full-time "
         "student in a secondary school or equivalent training. An older "
         "college student gets no allocation."
@@ -28,4 +34,4 @@ class nh_ssp_ineligible_child(Variable):
             & (age < p.secondary_student_age_limit)
         )
         in_scope = (age < p.age_limit) | secondary_student
-        return person("is_ssi_ineligible_child", period) & in_scope
+        return in_scope & ~_ssi_is_married(person, year) & ~nh_anb_child(person, year)

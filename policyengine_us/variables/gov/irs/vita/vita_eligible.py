@@ -10,7 +10,8 @@ class vita_eligible(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.irs.vita.eligibility
         income = person("irs_gross_income", period)
-        is_eligible_income = income <= p.income_limit
+        # Compared to the cent: a stored total can be a fraction of a cent off.
+        is_eligible_income = np.round(income - p.income_limit, 2) <= 0
         is_disabled = person("is_disabled", period)
         proficient_in_english = person("is_english_proficient", period)
         return is_eligible_income | is_disabled | ~proficient_in_english
