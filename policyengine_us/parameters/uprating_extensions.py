@@ -2613,8 +2613,8 @@ def extend_medicaid_per_enrollee(
 ) -> None:
     """Project MACPAC/MedPAC per-enrollee Medicaid benchmarks across ``start_year..end_year``.
 
-    Scales the FY 2023 MACPAC Exhibit 22 state and national full-benefit FYE
-    benchmarks, the non-LTSS Medicare dual wraparound parameters, and the
+    Scales the FY 2023 and FY 2024 MACPAC Exhibit 22 state and national
+    full-benefit FYE benchmarks, the non-LTSS Medicare dual wraparound parameters, and the
     institutional LTSS benchmark across every calendar year from ``start_year``
     through ``end_year`` using the same unwinding-bridged CMS NHE medical-cost
     path as :func:`extend_medicaid_totals`:
@@ -2631,7 +2631,8 @@ def extend_medicaid_per_enrollee(
     Dimensionless ratio parameters (``aged_non_institutional_factor``,
     ``disabled_non_institutional_factor``) are
     left unchanged. All existing authored entries (including future or mid-year
-    overrides) are preserved untouched, and all inputs and projected values are
+    overrides) are preserved untouched, so years after the FY 2024 entry grow
+    from it and years before 2023 from FY 2023; all inputs and projected values are
     validated before mutating any parameter. Callers must extend
     ``medicaid_spending_per_enrollee`` (and ``nhe_per_capita`` if bridging past
     2034) through ``max(end_year, earliest_authored_year)`` across all extended
@@ -3109,8 +3110,9 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     # same medical-cost path through 2100.
     extend_medicaid_totals(parameters, end_year=END_YEAR)
 
-    # State and national MACPAC FY 2023 per-enrollee Medicaid benchmarks and
-    # MedPAC-MACPAC non-LTSS dual wraparound / institutional LTSS anchors.
+    # State and national MACPAC FY 2023 and FY 2024 per-enrollee Medicaid
+    # benchmarks and MedPAC-MACPAC non-LTSS dual wraparound / institutional LTSS
+    # anchors.
     # Projected across 2013-2100 using the same unwinding-bridged CMS NHE
     # per-enrollee medical-cost path.
     extend_medicaid_per_enrollee(parameters, start_year=2013, end_year=END_YEAR)

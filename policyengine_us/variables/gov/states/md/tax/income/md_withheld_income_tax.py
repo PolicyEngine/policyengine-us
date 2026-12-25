@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.md._md_county_str import md_county_str
 
 
 class md_withheld_income_tax(Variable):
@@ -19,15 +20,12 @@ class md_withheld_income_tax(Variable):
         # Maryland employers withhold county income tax together with the
         # state tax (Form 502 line 41 reports combined Maryland and local
         # withholding), so the estimate includes the county component.
-        county = person.household("county_str", period)
+        county = md_county_str(person.household, period)
         # Guard against non-MD counties in microsimulation:
         # defined_for masks results but doesn't prevent formula execution.
         in_md = person.household("state_code_str", period) == "MD"
-        # Fall back to a default MD county when the county is unknown/unmapped
-        # (County.UNKNOWN is the default), since gov.local.md.flat_rate has no
-        # UNKNOWN key and would otherwise raise ParameterNotFoundError. The
-        # non-MD path already falls back to the same default county.
-        safe_county = where(in_md & (county != "UNKNOWN"), county, "ALLEGANY_COUNTY_MD")
+        # gov.local.md.flat_rate has keys for Maryland counties only.
+        safe_county = where(in_md, county, "ALLEGANY_COUNTY_MD")
         p_local = parameters(period).gov.local.md
         flat_rate_withheld = p_local.flat_rate[safe_county] * reduced_agi
         is_anne_arundel = county == "ANNE_ARUNDEL_COUNTY_MD"
@@ -39,9 +37,16 @@ class md_withheld_income_tax(Variable):
             p_local.frederick_county.tax.income.single.calc(reduced_agi, right=True)
             * reduced_agi
         )
+        # Montgomery County's graduated schedule replaces its flat rate once it
+        # has nonzero rates.
+        montgomery_rates = p_local.montgomery_county.tax.income.rates
+        is_graduated_montgomery = (county == "MONTGOMERY_COUNTY_MD") & any(
+            montgomery_rates.rates
+        )
+        montgomery_withheld = montgomery_rates.calc(reduced_agi)
         local_withheld = select(
-            [is_anne_arundel, is_frederick],
-            [anne_arundel_withheld, frederick_withheld],
+            [is_anne_arundel, is_frederick, is_graduated_montgomery],
+            [anne_arundel_withheld, frederick_withheld, montgomery_withheld],
             default=flat_rate_withheld,
         )
         return state_withheld + local_withheld * in_md

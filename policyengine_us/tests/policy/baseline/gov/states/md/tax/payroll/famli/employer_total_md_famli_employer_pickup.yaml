@@ -1,0 +1,62 @@
+# An employer may pay some or all of its employees' half of the 0.9% rate (Md.
+# Code, Lab. & Empl. s. 8.3-601(e)(2)(ii)), or 0.45% of wages in 2027.
+# employer_state_payroll_premium_deduction_share is the part it deducts instead.
+
+- name: Case 1, no contribution before 2027.
+  period: 2026
+  input:
+    employer_total_md_famli_taxable_wages: 1_000_000
+    employer_state_payroll_premium_deduction_share: 0
+    state_code: MD
+  output:
+    employer_total_md_famli_employer_pickup: 0
+
+- name: Case 2, an employer that deducts the whole employee share pays none of it.
+  period: 2027
+  input:
+    employer_total_md_famli_taxable_wages: 1_000_000
+    state_code: MD
+  output:
+    employer_total_md_famli_employer_pickup: 0
+
+- name: Case 3, an employer that deducts nothing pays 0.45% of wages.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    employer_total_md_famli_taxable_wages: 1_000_000
+    employer_state_payroll_premium_deduction_share: 0
+    state_code: MD
+  output:
+    # 1,000,000 * 0.9% * 50% = 4,500.
+    employer_total_md_famli_employer_pickup: 4_500
+
+- name: Case 4, an employer that deducts 70% of the employee share pays the other 30%.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    employer_total_md_famli_taxable_wages: 1_000_000
+    employer_state_payroll_premium_deduction_share: 0.7
+    # The employer's own share doesn't count here, at any size.
+    employer_headcount: 15
+    state_code: MD
+  output:
+    # 4,500 * 30% = 1,350.
+    employer_total_md_famli_employer_pickup: 1_350
+
+- name: Case 5, a negative wage base produces no payment.
+  period: 2027
+  input:
+    employer_total_md_famli_taxable_wages: -1_000
+    employer_state_payroll_premium_deduction_share: 0
+    state_code: MD
+  output:
+    employer_total_md_famli_employer_pickup: 0
+
+- name: Case 6, an employer outside Maryland pays nothing.
+  period: 2027
+  input:
+    employer_total_md_famli_taxable_wages: 1_000_000
+    employer_state_payroll_premium_deduction_share: 0
+    state_code: VA
+  output:
+    employer_total_md_famli_employer_pickup: 0
