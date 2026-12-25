@@ -1,0 +1,230 @@
+# Allowances that states published for fiscal year 2027 (October 1, 2026 to
+# September 30, 2027). Each case is a state whose published amount isn't the
+# projection from June CPI-U growth (333.952 / 322.561), rounded to the dollar.
+# Every household's allowance type is given, so these cases test amounts, not
+# which allowance a household gets.
+
+- name: Alaska publishes $1,101 for heating in the Southwest and its own single-utility amounts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, IUA, IUA, IUA]
+    snap_utility_region_str: [AK_SW, AK_C, AK_SE, AK_SC]
+    pre_subsidy_electricity_expense: [0, 600, 600, 0]
+    water_expense: [0, 0, 0, 600]
+  output:
+    # Alaska SNAP Manual, Addendum 4: http://dpaweb.hss.state.ak.us/manuals/fs/addenda/addendum_4.htm
+    # Projected: $1,102; electricity $138.73 and $74.54; water $43.48.
+    snap_utility_allowance:
+      2026-09: [1_064, 134, 72, 42]
+      2026-10: [1_101, 138, 74, 44]
+
+- name: Colorado publishes $616 for heating and $73 for one utility
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA, IUA, IUA]
+    snap_utility_region_str: [CO, CO, CO, CO]
+    pre_subsidy_electricity_expense: [0, 0, 0, 600]
+    phone_expense: [0, 0, 600, 0]
+  output:
+    # 10 CCR 2506-1, 4.407.31, PDF pages 181 and 182:
+    # https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12742&fileName=10%20CCR%202506-1#page=181
+    # Projected: $615, $390.31, $100.43 and $73.51.
+    snap_utility_allowance:
+      2026-09: [594, 377, 97, 71]
+      2026-10: [616, 390, 100, 73]
+
+- name: The District of Columbia publishes $397 for heating
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA]
+    snap_utility_region_str: [DC, DC]
+  output:
+    # ESA SNAP Policy Manual, Table 25.3.e, PDF page 376. Projected: $398.
+    snap_utility_allowance:
+      2026-09: [384, 348]
+      2026-10: [397, 360]
+
+- name: Illinois publishes $472 for the limited allowance and $80 for one utility
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA, IUA, IUA]
+    snap_utility_region_str: [IL, IL, IL, IL]
+    pre_subsidy_electricity_expense: [0, 0, 0, 600]
+    phone_expense: [0, 0, 600, 0]
+  output:
+    # IDHS MR #26.26: https://www.dhs.state.il.us/page.aspx?item=180098
+    # Projected: $565, $473.14, $69.37 and $80.75.
+    snap_utility_allowance:
+      2026-09: [546, 457, 67, 78]
+      2026-10: [565, 472, 69, 80]
+
+- name: Indiana publishes $504 for heating, $38 for a phone and $65 for one utility
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA, IUA, IUA]
+    snap_utility_region_str: [IN, IN, IN, IN]
+    pre_subsidy_electricity_expense: [0, 0, 0, 600]
+    phone_expense: [0, 0, 600, 0]
+  output:
+    # Program Policy Manual 3020.00.00: https://secure.in.gov/fssa/dfr/files/3000.pdf#page=6
+    # Projected: $503, $292.99, $37.27 and $64.19.
+    snap_utility_allowance:
+      2026-09: [486, 283, 36, 62]
+      2026-10: [504, 293, 38, 65]
+
+- name: Kansas publishes $485 for heating
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA]
+    snap_utility_region_str: [KS, KS]
+  output:
+    # KEESM Appendix F-2. Projected: $486.
+    snap_utility_allowance:
+      2026-09: [469, 345]
+      2026-10: [485, 357]
+
+- name: Louisiana publishes $478 for heating
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA]
+    snap_utility_region_str: [LA, LA]
+  output:
+    # B-654-1-SNAP and B-654-2-SNAP: https://public.powerdms.com/LADCFS/documents/398997#page=5
+    # Projected: $481 and $267.11.
+    snap_utility_allowance:
+      2026-09: [465, 258]
+      2026-10: [478, 267]
+
+- name: Massachusetts publishes $945 for heating and $575 for the limited allowance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA, IUA]
+    snap_utility_region_str: [MA, MA, MA]
+    phone_expense: [0, 0, 600]
+  output:
+    # DTA Helpful Charts and Figures, October 2026, page 1. Projected: $946,
+    # $575.63 and $66.26.
+    snap_utility_allowance:
+      2026-09: [914, 556, 64]
+      2026-10: [945, 575, 66]
+
+- name: Montana publishes $826 for heating and $121 for one utility
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA, IUA]
+    snap_utility_region_str: [MT, MT, MT]
+    pre_subsidy_electricity_expense: [0, 0, 600]
+  output:
+    # SNAP 602-4, pages 7 and 8: https://dphhs.mt.gov/assets/hcsd/snapmanual/SNAP602.4.pdf#page=7
+    # Projected: $827, $276.43 and $120.10.
+    snap_utility_allowance:
+      2026-09: [799, 267, 116]
+      2026-10: [826, 276, 121]
+
+- name: North Carolina publishes heating allowances by household size
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, SUA, SUA, SUA, SUA, SUA]
+    snap_utility_region_str: [NC, NC, NC, NC, NC, NC]
+    spm_unit_size: [1, 2, 3, 4, 5, 10]
+  output:
+    # FNS 360, Change 04-2026, page 1. Projected: $724 for two people and
+    # $867 for four.
+    snap_utility_allowance:
+      2026-09: [637, 699, 768, 837, 912, 912]
+      2026-10: [659, 723, 795, 866, 944, 944]
+
+- name: North Carolina publishes limited allowances by household size
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [LUA, LUA, LUA, LUA, LUA, LUA]
+    snap_utility_region_str: [NC, NC, NC, NC, NC, NC]
+    spm_unit_size: [1, 2, 3, 4, 5, 10]
+  output:
+    # FNS 360, Change 04-2026, page 1. The projections are the same.
+    snap_utility_allowance:
+      2026-09: [392, 431, 474, 518, 564, 564]
+      2026-10: [406, 446, 491, 536, 584, 584]
+
+- name: North Dakota publishes $802 for heating
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA, IUA]
+    snap_utility_region_str: [ND, ND, ND]
+    pre_subsidy_electricity_expense: [0, 0, 600]
+  output:
+    # SNAP Release 26.7, page 4. Projected from $772: $799, $296.10 and $130.45.
+    snap_utility_allowance:
+      2026-10: [802, 296, 130]
+
+- name: Oklahoma publishes $426 for heating and $366 for the limited allowance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA]
+    snap_utility_region_str: [OK, OK]
+  output:
+    # OKDHS Appendix C-3, page 2. Projected: $427 and $366.50.
+    snap_utility_allowance:
+      2026-09: [412, 354]
+      2026-10: [426, 366]
+
+- name: Pennsylvania publishes $132 for one utility
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [IUA, LUA]
+    snap_utility_region_str: [PA, PA]
+    pre_subsidy_electricity_expense: [600, 0]
+  output:
+    # SNAP Handbook 560, Appendix A, which calls this allowance limited and the
+    # one for two utilities non-heating. Projected: $132.52 and $505.23.
+    snap_utility_allowance:
+      2026-09: [128, 488]
+      2026-10: [132, 505]
+
+- name: Texas publishes $464 for heating and $417 for the limited allowance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA, IUA]
+    snap_utility_region_str: [TX, TX, TX]
+    phone_expense: [0, 0, 600]
+  output:
+    # Bulletin 26-16, page 5: https://fhb.hhs.texas.gov/sites/default/files/documents/mepd-and-twh-bulletin-26-16.pdf#page=5
+    # Projected: $461, $414.13 and $64.19.
+    snap_utility_allowance:
+      2026-09: [445, 400, 62]
+      2026-10: [464, 417, 64]
+
+- name: Wisconsin publishes a new amount for every allowance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA, IUA, IUA, IUA, IUA, IUA, IUA]
+    snap_utility_region_str: [WI, WI, WI, WI, WI, WI, WI, WI]
+    pre_subsidy_electricity_expense: [0, 0, 0, 600, 0, 0, 0, 0]
+    gas_expense: [0, 0, 0, 0, 600, 0, 0, 0]
+    water_expense: [0, 0, 0, 0, 0, 600, 0, 0]
+    sewage_expense: [0, 0, 0, 0, 0, 0, 600, 0]
+    trash_expense: [0, 0, 0, 0, 0, 0, 0, 600]
+    phone_expense: [0, 0, 600, 0, 0, 0, 0, 0]
+  output:
+    # DHS Operations Memo 26-32, page 3: https://www.dhs.wisconsin.gov/dms/memos/ops/dms-ops-2026-32.pdf#page=3
+    # Projected from May 2026: $901, $451.40, $109.74, $143.91, $35.20,
+    # $115.96, $115.96 and $48.66.
+    snap_utility_allowance:
+      2026-09: [870, 436, 106, 139, 34, 112, 112, 47]
+      2026-10: [930, 466, 113, 149, 36, 120, 120, 50]

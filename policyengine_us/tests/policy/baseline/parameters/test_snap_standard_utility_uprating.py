@@ -1,4 +1,4 @@
-"""SNAP standard utility allowances after each state's last published amount."""
+"""SNAP utility allowances after each state's last published amount."""
 
 from pathlib import Path
 
@@ -8,10 +8,13 @@ import yaml
 from policyengine_us.system import system
 
 FOLDER = Path(__file__).parents[4] / (
-    "parameters/gov/usda/snap/income/deductions/utility/standard"
+    "parameters/gov/usda/snap/income/deductions/utility"
 )
 SNAP = system.parameters.gov.usda.snap
-STANDARD = SNAP.income.deductions.utility.standard
+UTILITY = SNAP.income.deductions.utility
+STANDARD = UTILITY.standard
+LIMITED_BY_SIZE = UTILITY.limited.by_household_size.amount
+SINGLE_BY_SIZE = UTILITY.single.by_household_size
 
 
 def leaves(content, node, path=()):
@@ -32,8 +35,21 @@ def leaves(content, node, path=()):
 
 def allowances():
     for file, node in (
-        ("main.yaml", STANDARD.main),
-        ("by_household_size/amount.yaml", STANDARD.by_household_size.amount),
+        ("standard/main.yaml", STANDARD.main),
+        (
+            "standard/by_household_size/amount.yaml",
+            STANDARD.by_household_size.amount,
+        ),
+        ("limited/by_household_size/amount.yaml", LIMITED_BY_SIZE),
+        (
+            "single/by_household_size/electricity.yaml",
+            SINGLE_BY_SIZE.electricity,
+        ),
+        (
+            "single/by_household_size/gas_and_fuel.yaml",
+            SINGLE_BY_SIZE.gas_and_fuel,
+        ),
+        ("single/by_household_size/water.yaml", SINGLE_BY_SIZE.water),
     ):
         content = yaml.safe_load((FOLDER / file).read_text())
         for path, encoded, parameter in leaves(content, node):
@@ -70,6 +86,9 @@ def test_published_amounts_stay_and_later_years_grow(encoded, parameter):
         ("WI", "2026-04-30", 553),
         ("WI", "2026-05-01", 870),
         ("WI", "2026-09-30", 870),
+        # Wisconsin: DHS Operations Memo 26-32, page 3. Growing from $870
+        # would give $901.
+        ("WI", "2026-10-01", 930),
     ],
 )
 def test_amounts_that_change_off_the_usual_date(region, date, amount):
@@ -77,24 +96,36 @@ def test_amounts_that_change_off_the_usual_date(region, date, amount):
 
 
 @pytest.mark.parametrize(
-    "region, amount",
+    "region, before, after",
     [
+        # Maryland Action Transmittals 26-05, page 4, and 27-06, page 5.
+        ("MD", 572, 592),
         # Oregon Transmittal OEP-PT-26-033, page 3.
-        ("OR", 533),
+        ("OR", 515, 533),
         # Pennsylvania SNAP Handbook, chapter 560, Appendix A.
-        ("PA", 887),
+        ("PA", 857, 887),
     ],
 )
-def test_growth_matches_amounts_states_published_for_fy2027(region, amount):
-    assert STANDARD.main.children[region]("2026-10-01") == amount
-
-
-def test_growth_method_matches_maryland_amount_for_fy2027():
-    # Maryland Action Transmittals 26-05, page 4 ($572), and 27-06, page 5
-    # ($592). The file has both amounts, so this checks the method alone.
-    maryland = STANDARD.main.children["MD"]
+def test_growth_method_matches_amounts_states_published_for_fy2027(
+    region, before, after
+):
+    # The file has both amounts, so this checks the method alone.
+    parameter = STANDARD.main.children[region]
+    assert parameter("2025-10-01") == before
+    assert parameter("2026-10-01") == after
     growth = SNAP.uprating("2026-10-01") / SNAP.uprating("2025-10-01")
-    assert round(maryland("2025-10-01") * growth) == maryland("2026-10-01")
+    assert round(before * growth) == after
+
+
+def test_north_carolina_limited_allowance_agrees_across_both_files():
+    """limited/main.yaml repeats North Carolina's one-person amount."""
+    limited = SNAP.income.deductions.utility.limited
+    one = limited.by_household_size.amount.children["NC"].children["1"]
+    # limited/main.yaml has $331 for October 2022, where the by-size file has
+    # $339. The model reads only the by-size file for North Carolina.
+    for year in range(2023, 2027):
+        date = f"{year}-10-01"
+        assert limited.main.children["NC"](date) == one(date)
 
 
 def test_household_size_states_agree_across_both_files():
@@ -104,3 +135,82 @@ def test_household_size_states_agree_across_both_files():
         for year in range(2025, 2036):
             date = f"{year}-10-01"
             assert STANDARD.main.children[region](date) == one(date)
+
+
+# Amounts by household size, worked by hand from the June CPI-U index: 322.561
+# for fiscal 2026, 333.952 for fiscal 2027 and 342.578 for fiscal 2028.
+@pytest.mark.parametrize(
+    "node, region, size, fy2026, fy2027, fy2028",
+    [
+        # Arizona's $208 for fiscal 2027 is published and stored.
+        # 208 * 342.578 / 333.952 = 213.37.
+        (LIMITED_BY_SIZE, "AZ", 5, 201, 208, 213),
+        # 518 * 333.952 / 322.561 = 536.29; 518 * 342.578 / 322.561 = 550.15.
+        # From the published 536: 536 * 342.578 / 333.952 = 549.84.
+        (LIMITED_BY_SIZE, "NC", 4, 518, 536, 550),
+        # 162 * 333.952 / 322.561 = 167.72; 162 * 342.578 / 322.561 = 172.05.
+        (LIMITED_BY_SIZE, "TN", 4, 162, 168, 172),
+        # 376 * 333.952 / 322.561 = 389.28; 376 * 342.578 / 322.561 = 399.33.
+        (SINGLE_BY_SIZE.electricity, "HI", 3, 376, 389, 399),
+        (SINGLE_BY_SIZE.gas_and_fuel, "HI", 3, 376, 389, 399),
+        # 83 * 333.952 / 322.561 = 85.93; 83 * 342.578 / 322.561 = 88.15.
+        (SINGLE_BY_SIZE.water, "HI", 3, 83, 86, 88),
+        # 193 * 333.952 / 322.561 = 199.82; 193 * 342.578 / 322.561 = 204.98.
+        (SINGLE_BY_SIZE.electricity, "GU", 1, 193, 200, 205),
+        # 37 * 333.952 / 322.561 = 38.31; 37 * 342.578 / 322.561 = 39.30.
+        (SINGLE_BY_SIZE.gas_and_fuel, "GU", 1, 37, 38, 39),
+        # 39 * 333.952 / 322.561 = 40.38; 39 * 342.578 / 322.561 = 41.42.
+        (SINGLE_BY_SIZE.water, "GU", 1, 39, 40, 41),
+    ],
+)
+def test_amounts_by_household_size_grow(node, region, size, fy2026, fy2027, fy2028):
+    amount = node.children[region].children[str(size)]
+    assert amount("2026-09-30") == fy2026
+    assert amount("2026-10-01") == fy2027
+    assert amount("2027-09-30") == fy2027
+    assert amount("2027-10-01") == fy2028
+
+
+@pytest.mark.parametrize(
+    "size, before, after",
+    [
+        (1, 392, 406),
+        (2, 431, 446),
+        (3, 474, 491),
+        (4, 518, 536),
+        (5, 564, 584),
+        (10, 564, 584),
+    ],
+)
+def test_growth_method_matches_north_carolina_limited_amounts_for_fy2027(
+    size, before, after
+):
+    # North Carolina FNS 360, Change #04-2026, page 1. The growth is worked out
+    # here, so this checks the method whether or not the file has the amounts.
+    parameter = LIMITED_BY_SIZE.children["NC"].children[str(size)]
+    assert parameter("2025-10-01") == before
+    assert parameter("2026-10-01") == after
+    growth = SNAP.uprating("2026-10-01") / SNAP.uprating("2025-10-01")
+    assert round(before * growth) == after
+
+
+@pytest.mark.parametrize(
+    "date, amount",
+    [
+        ("2022-09-30", 77),
+        # Income Maintenance Manual, chapter 4, Appendix B, pages 243 and 244.
+        ("2022-10-01", 74),
+        ("2023-10-01", 79),
+        ("2024-10-01", 86),
+        ("2025-10-01", 88),
+        ("2026-09-30", 88),
+        ("2026-10-01", 91),
+    ],
+)
+def test_west_virginia_phone_amount_is_its_one_utility_standard(date, amount):
+    assert UTILITY.single.phone.children["WV"](date) == amount
+    # The other files hold the same standard. Their fiscal 2027 amounts are
+    # projections that aren't rounded: 88 * 333.952 / 322.561 = 91.11.
+    for utility in ("electricity", "gas_and_fuel", "water", "sewage", "trash"):
+        other = UTILITY.single.children[utility].children["WV"](date)
+        assert abs(other - amount) < 0.5
