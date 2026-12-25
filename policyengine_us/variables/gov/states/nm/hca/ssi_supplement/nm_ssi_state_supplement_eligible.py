@@ -21,7 +21,7 @@ class nm_ssi_state_supplement_eligible(Variable):
         receives_ssi = (person("ssi_before_combined_limit", period) > 0) | person(
             "receives_ssi", period
         )
-        age = person("age", period.this_year)
+        age = person("age_in_month", period)
         p = parameters(period).gov.states.nm.hca.ssi_supplement
         meets_age = age >= p.min_age
         in_residential_care = person("is_in_adult_residential_care", period)
