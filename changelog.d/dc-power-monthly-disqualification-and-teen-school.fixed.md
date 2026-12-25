@@ -1,1 +1,1 @@
-Corrected DC POWER's monthly benefit receipt and teen eligibility rules and applied the strict DC TANF net-income test.
+Corrected DC POWER monthly benefit receipt and teen eligibility and the strict DC TANF net-income test. Excluded SSI recipients from payments and work requirements while allowing an SSI child to establish family eligibility and counting only deemed income from excluded parents.
