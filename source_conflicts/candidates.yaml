@@ -1303,7 +1303,7 @@ candidates:
     usda-report: 'The 15th Edition lists Arkansas under "Count all for gross income test, then count all but a prorated share for net income test" for the income of ineligible noncitizens who would have been ineligible before PRWORA, with no split by documents. The 16th Edition lists it under the same option.'
   example: In January 2026 an Arkansas household has one member with Temporary Protected Status who earns $2,700 a month and two citizens. The gross income test counts $1,800 of the earnings under the state's manual and $2,700 under USDA's reports. The gross income limit for two is $2,292.
   pe_us:
-    follows: statute
+    follows: gap-fill
     code:
     - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/gross_test_full_count_undocumented_only_states.yaml
     - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/gross_test_full_count_states.yaml
