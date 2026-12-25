@@ -1,0 +1,36 @@
+Source: https://content.dcf.ks.gov/EES/KEESM/Implem_Memo/2025_12_23_KEESM_rev_123.html
+Date, subject, opening sentence and the paragraphs on ineligible statuses and their income, fetched 2026-12-24, text extracted with pandoc -f html -t plain --wrap=none, with table borders removed.
+HTML SHA256: 9024b576afcd122feec10ed1a3c810c806e2d09ea98fd997757f51e69e3fd03b
+
+DATE:           December 23, 2025
+SUBJECT:    Implementation Instructions - KEESM Revision 123
+This memo provides implementation instructions and information for the following January 1, 2026, policy changes in the Kansas Economic and Employment Services Manual (KEESM).
+
+Non-citizen statuses not eligible for Food Assistance, unless an eligible LPR, effective November 1, 2025, include:
+
+- Refugees other than CHE
+- Victims of severe forms of trafficking
+- Iraqi and Afghan Special Immigrants (SIV)
+- Asylees
+- Individuals whose deportation has been withheld
+- Parolees
+- Conditional Entrants
+- Individuals with a pending or approved Violence Against Women Act (VAWA) case
+- Individuals honorably discharged or on active duty in the US Armed Forces (includes their spouse and children)
+- American Indians born abroad
+- Hmong or Highland Laotian tribal members
+- Certain Afghan Nationals granted parole between July 31, 2021, and September 30, 2023
+- Certain Ukrainian Nationals granted parole between February 24, 2022, and September 30, 2024
+
+Additional non-citizen statuses that were not affected by this change and remain ineligible:
+
+- Individuals granted temporary protected status (TPS)
+- Foreign Students
+- Undocumented non-citizens
+- Visa holders
+
+On or after November 1, 2025, any application, review, interim report, or 12-month report form, or change processed must have immigration status verified through SAVE for any household member who is a non-citizen to determine their eligibility.
+
+Ineligible non-citizens shall be considered excluded household members per KEESM 4212.2. The resources of such excluded individuals shall be counted in their entirety for the remaining household members. A pro rata share of the income of such excluded persons shall be considered available to the remaining household members as specified in 6510 (2) (a) and 6520 (2) (a).
+
+Those unable or unwilling to provide immigration documentation shall be considered disqualified household members per KEESM 4212.3. The entire income and resources of a disqualified household member shall be considered available to the remaining household members as specified in 6510 (2) (b).
