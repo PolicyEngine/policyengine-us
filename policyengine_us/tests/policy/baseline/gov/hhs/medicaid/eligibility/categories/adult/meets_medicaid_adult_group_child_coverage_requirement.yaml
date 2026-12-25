@@ -1541,3 +1541,229 @@
     meets_medicaid_adult_group_child_coverage_requirement:
       [true, true, false, true, true, true]
     is_adult_for_medicaid: [true, true, false, false, true, false]
+
+# From 2027 the premium tax credit leaves out most lawfully present
+# noncitizens (Public Law 119-21, section 71301), but they may still buy a plan
+# at full price (CMS guidance for 2027, answer A1). A child on such a plan has
+# coverage, so the parent keeps Medicaid and no credit is paid. The parents earn
+# $24,000, which is 111% of the poverty line for two ($21,640). The permanent
+# resident's child gets the credit: $3,000 - 2.15% x $24,000 = $2,484.
+- name: Case 32, North Dakota parents whose children lost the credit but have full-price plans in 2027 meet the requirement.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      t_status_parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 24_000
+      t_status_child:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        years_since_us_entry: 2
+      battered_parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 24_000
+      battered_child:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+        years_since_us_entry: 2
+      refugee_parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 24_000
+      refugee_child:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: REFUGEE
+        years_since_us_entry: 2
+      permanent_resident_parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 24_000
+      permanent_resident_child:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+    tax_units:
+      t_status_tax_unit:
+        members: [t_status_parent, t_status_child]
+      battered_tax_unit:
+        members: [battered_parent, battered_child]
+      refugee_tax_unit:
+        members: [refugee_parent, refugee_child]
+      permanent_resident_tax_unit:
+        members: [permanent_resident_parent, permanent_resident_child]
+    households:
+      t_status_household:
+        members: [t_status_parent, t_status_child]
+        state_code: ND
+        slcsp_age_0: 3_000
+      battered_household:
+        members: [battered_parent, battered_child]
+        state_code: ND
+        slcsp_age_0: 3_000
+      refugee_household:
+        members: [refugee_parent, refugee_child]
+        state_code: ND
+        slcsp_age_0: 3_000
+      permanent_resident_household:
+        members: [permanent_resident_parent, permanent_resident_child]
+        state_code: ND
+        slcsp_age_0: 3_000
+  output:
+    # Each pair is a parent, then the child.
+    is_aca_ptc_immigration_status_eligible:
+      [true, false, true, false, true, false, true, true]
+    has_child_coverage_for_medicaid_adult_group:
+      [true, true, true, true, true, true, true, true]
+    meets_medicaid_adult_group_child_coverage_requirement:
+      [true, true, true, true, true, true, true, true]
+    is_adult_for_medicaid: [true, false, true, false, true, false, true, false]
+    aca_ptc: [0, 0, 0, 2_484]
+
+# The first family of Case 32, but it doesn't buy at full price. The child has
+# no coverage, so the parent can't have Medicaid and gets a credit for one adult
+# of 35: $3,000 x 1.5974 - 2.15% x $24,000 = $4,276.20.
+- name: Case 33, North Dakota parent whose child lost the credit and has no full-price plan in 2027 fails the requirement.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        years_since_us_entry: 2
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        takes_up_unsubsidized_aca_marketplace: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: ND
+        slcsp_age_0: 3_000
+  output:
+    has_child_coverage_for_medicaid_adult_group: [true, false]
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true]
+    is_adult_for_medicaid: [false, false]
+    aca_ptc: 4_276.20
+
+- name: Case 34, a North Dakota parent of an undocumented child, who can't buy a plan, fails the requirement in 2027.
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ND
+        slcsp_age_0: 3_000
+  output:
+    has_child_coverage_for_medicaid_adult_group: [true, false]
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true]
+    is_adult_for_medicaid: [false, false]
+
+# Two North Dakota families with $20,000 in wages, 92% of the poverty line for
+# two ($21,640). Nobody in them can get the credit. The model assumes that
+# nobody there buys a plan at full price, so neither child has coverage, and it
+# doesn't matter which of the two may get the credit at a higher income.
+
+- name: Case 35, North Dakota parents under the poverty line whose children have no coverage in 2027 fail the requirement.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      t_status_parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 20_000
+      t_status_child:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        years_since_us_entry: 2
+      permanent_resident_parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 20_000
+      permanent_resident_child:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+    tax_units:
+      t_status_tax_unit:
+        members: [t_status_parent, t_status_child]
+      permanent_resident_tax_unit:
+        members: [permanent_resident_parent, permanent_resident_child]
+    households:
+      t_status_household:
+        members: [t_status_parent, t_status_child]
+        state_code: ND
+        slcsp_age_0: 3_000
+      permanent_resident_household:
+        members: [permanent_resident_parent, permanent_resident_child]
+        state_code: ND
+        slcsp_age_0: 3_000
+  output:
+    # Each pair is a parent, then the child.
+    is_aca_ptc_immigration_status_eligible: [true, false, true, true]
+    has_child_coverage_for_medicaid_adult_group: [false, false, false, false]
+    meets_medicaid_adult_group_child_coverage_requirement:
+      [false, true, false, true]
+    is_adult_for_medicaid: [false, false, false, false]
+    aca_ptc: [0, 0]
+
+# The first family of Case 32, which says that only the parent has a plan. The
+# parent can't have Medicaid and gets the credit for one adult of 35, $4,276.20
+# as in Case 33.
+
+- name: Case 36, North Dakota parent who enters that the child has no Marketplace plan in 2027 fails the requirement.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 24_000
+        is_aca_marketplace_enrollee: true
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        years_since_us_entry: 2
+        is_aca_marketplace_enrollee: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ND
+        slcsp_age_0: 3_000
+  output:
+    has_child_coverage_for_medicaid_adult_group: [true, false]
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true]
+    is_adult_for_medicaid: [false, false]
+    aca_ptc: 4_276.20

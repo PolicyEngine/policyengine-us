@@ -12,6 +12,8 @@ class is_aca_ptc_immigration_status_eligible(Variable):
     )
     reference = (
         "https://www.govinfo.gov/content/pkg/FR-2025-06-25/pdf/2025-11606.pdf#page=120",
+        # Public Law 119-21, section 71301(a), (b) and (e), from 2027. PDF pages 251-252
+        "https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=251",
     )
 
     def formula(person, period, parameters):
