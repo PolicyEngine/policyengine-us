@@ -21,7 +21,7 @@ def receives_ssi(person, period):
 
 
 def under_age_limit(person, period, age_limit):
-    age = person("monthly_age", period)
+    age = person("age_in_month", period)
     return (age >= 0) & (age < age_limit)
 
 
@@ -42,7 +42,7 @@ def files_a_return(person, period, couple):
     of a filer's couple on the same return.
     """
     year = period.this_year
-    age = person("monthly_age", period)
+    age = person("age_in_month", period)
     other = ~person("is_tax_unit_spouse", year)
     oldest = other & (age == person.tax_unit.max(np.where(other, age, -np.inf)))
     files = person("is_tax_unit_head_or_spouse", year) | (
@@ -87,7 +87,7 @@ def adult_filer(person, period, age_limit):
     """Tax filers who are adults, or minors who are married or approved heads."""
     year = period.this_year
     filer = person("is_tax_unit_head_or_spouse", year)
-    adult = filer & (person("monthly_age", period) >= age_limit)
+    adult = filer & (person("age_in_month", period) >= age_limit)
     approved = person("ar_tea_minor_parent_is_head", period)
     minor_head = approved & (filer | without_head(person, year))
     return adult | minor_head | married_filer(person, period)
@@ -99,7 +99,7 @@ def minor_applicant(person, period):
     She is the oldest person entered in it.
     """
     applies = person("ar_tea_in_minor_parent_application", period)
-    age = person("monthly_age", period)
+    age = person("age_in_month", period)
     return applies & (age == person.spm_unit.max(np.where(applies, age, -np.inf)))
 
 
@@ -127,7 +127,7 @@ def has_child_not_shown(person, period):
     """
     year = period.this_year
     filer = person("is_tax_unit_head_or_spouse", year)
-    age = person("monthly_age", period)
+    age = person("age_in_month", period)
     youngest_filer_age = person.tax_unit.min(np.where(filer, age, np.inf))
     shown = (
         ~filer

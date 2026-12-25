@@ -404,3 +404,39 @@
       home: {members: [parent, child], state_code: AR}
   output:
     ar_tea: 81
+
+# Manual §§ 2361–2362. One parent + one child = 2 members.
+# With $0 < $1,026, the full two-person grant is $162.
+- name: A child's monthly age preserves the parent's yearly age
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 17, monthly_age: 17}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea: 162
+
+# Each family has 1 + 1 = 2 members and $0 income, so each gets $162.
+- name: A monthly age in one family preserves yearly ages in another
+  period: 2026-01
+  input:
+    people:
+      parent_a: {age: 35}
+      child_a: {age: 17, monthly_age: 17}
+      parent_b: {age: 35}
+      child_b: {age: 8}
+    tax_units:
+      tax_a: {members: [parent_a, child_a]}
+      tax_b: {members: [parent_b, child_b]}
+    spm_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: AR}
+      home_b: {members: [parent_b, child_b], state_code: AR}
+  output:
+    ar_tea: [162, 162]

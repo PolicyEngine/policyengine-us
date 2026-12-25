@@ -43,7 +43,7 @@ class ar_tea_unit_member(Variable):
         # Without a qualifying child nobody is eligible, so this only sets the
         # amounts shown for a household that fails.
         no_child = ~person.spm_unit.any(child)
-        other_adult = no_child & ~ssi & (person("monthly_age", period) >= age_limit)
+        other_adult = no_child & ~ssi & (person("age_in_month", period) >= age_limit)
         # 20 CAR § 502-402(f)(1): an application for a minor parent and her
         # child only leaves out her own parents.
         outside = outside_minor_parent_application(person, period)

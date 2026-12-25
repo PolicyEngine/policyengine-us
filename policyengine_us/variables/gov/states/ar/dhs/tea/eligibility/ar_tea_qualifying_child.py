@@ -31,7 +31,7 @@ class ar_tea_qualifying_child(Variable):
         p = parameters(period).gov.states.ar.dhs.tea.eligibility
         turns_age_limit = (
             person.spm_unit("is_tanf_enrolled", period)
-            & (person("monthly_age", period) >= p.child_age_limit)
+            & (person("age_in_month", period) >= p.child_age_limit)
             & under_age_limit(person, period.last_month, p.child_age_limit)
         )
         age_eligible = (
