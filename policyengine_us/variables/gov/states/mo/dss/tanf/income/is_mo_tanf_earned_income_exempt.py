@@ -40,7 +40,7 @@ class is_mo_tanf_earned_income_exempt(Variable):
             & ~non_parent
             & person.tax_unit.any(dependent_child)
         )
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
         teen_parent_student = parent & (age < p.student) & in_secondary_school
         return student_child | teen_parent_student

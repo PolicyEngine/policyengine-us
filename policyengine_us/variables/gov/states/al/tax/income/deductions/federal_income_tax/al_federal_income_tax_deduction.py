@@ -31,8 +31,10 @@ class al_federal_income_tax_deduction(Variable):
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.al.tax.income.deductions.federal_tax
         # Worksheet line 3 adds Form 8960 net investment income tax to
-        # Form 1040 line 22. Exclude the payroll and retirement taxes that
-        # Schedule 2 Part II carries to line 23 (r. 810-3-15-.20(1)(b)3 and 5).
+        # Form 1040 line 22. Schedule 2 Part II carries payroll tax on unreported
+        # tips (Form 4137) and wages (Form 8919), and the early-withdrawal tax, to
+        # line 23, so exclude them. Alabama's rule also names the tip and
+        # withdrawal taxes (r. 810-3-15-.20(1)(b)3 and 5).
         federal_tax = max_(
             tax_unit("income_tax_before_refundable_credits", period)
             - add(
@@ -47,7 +49,8 @@ class al_federal_income_tax_deduction(Variable):
         # PTC and section 1341 relief. Non-refundable credits already reduced
         # federal_tax, so the AOC entry includes only its refundable portion.
         # The regulation's current text (amended 2010) governs every modeled
-        # year, so the same list applies from 2015.
+        # year. From 2022 the list reads the federal total of refundable
+        # credits, so credits that reforms add count too.
         part_i = max_(federal_tax - add(tax_unit, period, p.credits), 0)
 
         # Part II (Act 2022-37) applies only to tax year 2021, the one year the

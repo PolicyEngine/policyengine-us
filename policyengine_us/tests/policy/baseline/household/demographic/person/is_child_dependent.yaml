@@ -118,3 +118,30 @@
   output:
     # Must still be a dependent to qualify
     is_child_dependent: false
+
+- name: A disabled adult child counts as a child dependent but low-income parents and grandparents do not.
+  period: 2024
+  input:
+    people:
+      filer:
+        age: 50
+      parent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+      grandparent:
+        age: 90
+        is_tax_unit_dependent: true
+        is_grandparent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+      child:
+        age: 30
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      unit:
+        members: [filer, parent, grandparent, child]
+  output:
+    is_child_dependent: [false, false, false, true]
+    tax_unit_child_dependents: 1

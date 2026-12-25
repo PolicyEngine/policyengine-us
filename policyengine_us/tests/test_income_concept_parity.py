@@ -189,6 +189,8 @@ CENSUS_EXCLUDED = {
     "cbo_excise_tax": FEDERAL_TAX,
     "dependent_income_tax": FEDERAL_TAX,
     "used_aca_ptc": "a tax credit paid to the insurer",
+    "repaid_advance_ptc_in_force": "advance payments of a tax credit, paid "
+    "to the insurer",
     "assigned_ca_premium_subsidy": HEALTH,
     "assigned_co_premium_assistance": HEALTH,
     "assigned_ct_temporary_premium_assistance": HEALTH,
@@ -197,13 +199,13 @@ CENSUS_EXCLUDED = {
     "assigned_ri_rimap": HEALTH,
     "basic_health_program": HEALTH,
     "co_omnisalud": HEALTH,
-    "ct_covered_connecticut": HEALTH,
-    "ma_connector_care": HEALTH,
-    "md_premium_assistance": HEALTH,
-    "nj_njhps": HEALTH,
+    "assigned_ct_covered_connecticut": HEALTH,
+    "assigned_ma_connector_care": HEALTH,
+    "assigned_md_premium_assistance": HEALTH,
+    "assigned_nj_njhps": HEALTH,
     "or_healthier_oregon_cost": HEALTH,
-    "vt_premium_assistance": HEALTH,
-    "wa_cascade_care_savings": HEALTH,
+    "assigned_vt_premium_assistance": HEALTH,
+    "assigned_wa_cascade_care_savings": HEALTH,
     # Food, housing, energy, child care and early education.
     "snap": NONCASH,
     "wic": NONCASH,
@@ -293,13 +295,13 @@ CBO_EXCLUDED = {
     "assigned_ri_rimap": OUTSIDE_CBO,
     "basic_health_program": OUTSIDE_CBO,
     "co_omnisalud": OUTSIDE_CBO,
-    "ct_covered_connecticut": OUTSIDE_CBO,
-    "ma_connector_care": OUTSIDE_CBO,
-    "md_premium_assistance": OUTSIDE_CBO,
-    "nj_njhps": OUTSIDE_CBO,
+    "assigned_ct_covered_connecticut": OUTSIDE_CBO,
+    "assigned_ma_connector_care": OUTSIDE_CBO,
+    "assigned_md_premium_assistance": OUTSIDE_CBO,
+    "assigned_nj_njhps": OUTSIDE_CBO,
     "or_healthier_oregon_cost": OUTSIDE_CBO,
-    "vt_premium_assistance": OUTSIDE_CBO,
-    "wa_cascade_care_savings": OUTSIDE_CBO,
+    "assigned_vt_premium_assistance": OUTSIDE_CBO,
+    "assigned_wa_cascade_care_savings": OUTSIDE_CBO,
 }
 
 # CBO's income totals, before and after transfers.
@@ -376,8 +378,8 @@ REMAINDER = (
 )
 SHARE = "takes the labor supply response in proportion to employment income"
 TOP_UP = (
-    "pays the maximum allotment minus the normal allotment, or a minimum where "
-    "that is more"
+    "pays the maximum allotment minus the federal part of the normal allotment, "
+    "or a minimum where that is more"
 )
 CAPITAL_GAINS = (
     "scales capital gains before the response by the change in their tax rate, "
@@ -387,6 +389,11 @@ CAPITAL_GAINS = (
 SCHOOL_MEAL_SHARE = (
     "allocates the net school meal subsidy by the value of breakfast and "
     "lunch at a single price tier, using separate free and reduced-price tiers"
+)
+REDUCED_PRICE_SCHOOL_MEAL_SHARE = (
+    f"{SCHOOL_MEAL_SHARE}; it reads free school meals only to calculate them "
+    "first and to test whether a caller supplied them, which keeps the "
+    "full-year tiers, and adds none of their value"
 )
 SOCIAL_SECURITY_LEVERS = (
     "applies the benefit levers to its own benefit type's base, reading that "
@@ -413,7 +420,9 @@ FORMULA_READS = {
     "employer_payroll_tax_fixed_employer_cost_change": (
         "uses pay before the adjustment to solve for the wage change that "
         "holds employer cost fixed, with employer tax names used to check "
-        "formulas and abolition switches"
+        "formulas and abolition switches. Where a Maryland employer pays the "
+        "worker's paid leave contribution, it measures taxable dependent care "
+        "benefits on a branch that keeps the Social Security inputs"
     ),
     "employment_income_behavioral_response": SHARE,
     "free_school_meals": SCHOOL_MEAL_SHARE,
@@ -438,7 +447,7 @@ FORMULA_READS = {
     "or_ssp": RECEIPT,
     "pa_ssp": RECEIPT,
     "pa_tanf": INCOME_TEST,
-    "reduced_price_school_meals": SCHOOL_MEAL_SHARE,
+    "reduced_price_school_meals": REDUCED_PRICE_SCHOOL_MEAL_SHARE,
     "ri_ssp": RECEIPT,
     "sc_ssi_state_supplement": OFFSET,
     "sd_ssp_care": OFFSET,
@@ -490,6 +499,10 @@ RULED_READS = {
         "employer_social_security_tax",
         "employment_income_before_lsr",
         "employment_income_behavioral_response",
+        "social_security_dependents",
+        "social_security_disability",
+        "social_security_retirement",
+        "social_security_survivors",
     },
     "employment_income_behavioral_response": {
         "employment_income_before_lsr",
@@ -507,11 +520,19 @@ RULED_READS = {
     "ny_ssp": {"ssi"},
     "or_ssp": {"ssi", "veterans_benefits"},
     "pa_ssp": {"ssi"},
+    # Reduced-price meals calculate free meals first, so that a branch that
+    # supplies them drops the value, and test whether a caller supplied them.
+    "reduced_price_school_meals": {"free_school_meals"},
     "ri_ssp": {"ssi"},
     "sc_ssi_state_supplement": {"ssi"},
     "sd_ssp_care": {"ssi"},
     "sd_ssp_independent": {"ssi"},
-    "snap_emergency_allotment": {"snap_normal_allotment"},
+    # The allotment before eligibility, less its federal part, is the state
+    # supplement, which the formula takes out of the normal allotment.
+    "snap_emergency_allotment": {
+        "snap_allotment_before_eligibility",
+        "snap_normal_allotment",
+    },
     "self_employment_income_behavioral_response": {
         "employment_income_behavioral_response",
         "self_employment_income_before_lsr",
@@ -536,11 +557,15 @@ RULED_READS = {
 # benefit_with_levers. Through government_pension_offsets, dependents and
 # survivors also read both of their benefits before the Government Pension
 # Offset and both types' _entitlement_year and _entitlement_month, to split the
-# offset, and each subtracts its own part. The scan cannot see which variables
-# these reads reach, so a formula that starts to read by a computed name needs
-# a reading first.
+# offset, and each subtracts its own part. For a Maryland pickup,
+# employer_payroll_tax_fixed_employer_cost_change opens a branch, whose helpers
+# check whether the simulation holds the two variables it sets there,
+# md_famli_employer_pickup and employment_income, and which Social Security
+# sources are inputs. The scan cannot see which variables these reads reach, so
+# a formula that starts to read by a computed name needs a reading first.
 READS_BY_COMPUTED_NAME = {
     "capital_gains_behavioral_response",
+    "employer_payroll_tax_fixed_employer_cost_change",
     "free_school_meals",
     "ia_ssa",
     "reduced_price_school_meals",
@@ -1170,6 +1195,17 @@ def test_census_classifies_every_source(year):
         "the Appendix A source that covers it, or document why money income "
         "leaves it out."
     )
+
+
+@pytest.mark.parametrize("year", YEARS)
+def test_dc_power_and_gac_count_as_public_assistance(year):
+    # The classification tests accept any source, so a move between lists
+    # passes them.
+    lists = census_lists(year)
+    for name in ("dc_power", "dc_gac"):
+        holders = [source for source in CENSUS_SOURCES if name in lists[source]]
+        assert holders == ["public_assistance"], name
+        assert name in cbo_lists(year)["means_tested_transfers"], name
 
 
 @pytest.mark.parametrize("year", YEARS)

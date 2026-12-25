@@ -50,7 +50,7 @@ class aca_ptc_slcsp(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/36B#b_3_B",
+        "https://uscode.house.gov/us/usc/t26/s36B/#b-3-B",
         "https://www.law.cornell.edu/cfr/text/26/1.36B-3#f",
     )
     documentation = (

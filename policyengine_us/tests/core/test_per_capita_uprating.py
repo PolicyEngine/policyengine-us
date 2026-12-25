@@ -1851,11 +1851,10 @@ def test_a_core_tree_replacement_keeps_the_series_a_supplied_input_reads():
 
 def test_construction_and_a_reform_after_it_scan_no_variables(monkeypatch):
     """A reform's inputs are pointed at the per-capita series as they load,
-    so no household construction (which re-applies the structural reform)
-    and no reform applied after it on the shared tree reads every variable's
-    uprating: that scan costs about as much as the construction. A supplied
-    system is scanned once, since its inputs may have loaded where no hook
-    or no series was."""
+    so neither household construction nor a reform applied after it on the
+    shared tree reads every variable's uprating: that scan costs about as much
+    as the construction. A supplied system is scanned once, since its inputs
+    may have loaded where no hook or no series was."""
     tools_module = importlib.import_module("policyengine_us.tools.per_capita_uprating")
     system_module = importlib.import_module("policyengine_us.system")
     real = tools_module.total_uprated_inputs

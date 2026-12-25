@@ -1,4 +1,6 @@
 # Tests for Mississippi UI monetary eligibility (Miss. Code Ann. § 71-5-511(e)).
+# These are first claims. ms_ui_meets_requalifying_test.yaml covers § 71-5-511(f),
+# the test for a claimant paid in an earlier benefit year.
 # Eligible when all three hold:
 #   base period wages >= 40 x WBA;
 #   wages in at least 2 base-period quarters;

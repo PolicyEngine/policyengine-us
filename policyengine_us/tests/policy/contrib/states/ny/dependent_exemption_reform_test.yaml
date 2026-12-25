@@ -111,3 +111,132 @@
     tax_units: {tax_unit: {members: [person_b, person_a, child1], filing_status: JOINT}}
     households: {household: {members: [person_b, person_a, child1], state_name: NY}}
   output: {ny_exemptions: 0}
+
+- name: Baseline New York exemptions cover qualifying relatives and adult children.
+  period: 2025
+  input: &ny_families
+    people:
+      first: {age: 50, is_tax_unit_head: true, employment_income: 50_000}
+      disabled_parent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+      second: {age: 50, is_tax_unit_head: true, employment_income: 50_000}
+      parent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+      third: {age: 50, is_tax_unit_head: true, employment_income: 50_000}
+      grandparent:
+        age: 90
+        is_tax_unit_dependent: true
+        is_grandparent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+      fourth: {age: 50, is_tax_unit_head: true, employment_income: 50_000}
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+      adult_child:
+        age: 30
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      one: {members: [first, disabled_parent]}
+      two: {members: [second, parent]}
+      three: {members: [third, grandparent]}
+      four: {members: [fourth, mother, adult_child]}
+    households:
+      one: {members: [first, disabled_parent], state_code: NY}
+      two: {members: [second, parent], state_code: NY}
+      three: {members: [third, grandparent], state_code: NY}
+      four: {members: [fourth, mother, adult_child], state_code: NY}
+  output:
+    ny_exemptions: [1_000, 1_000, 1_000, 2_000]
+
+- name: Activating the New York reform with defaults preserves all four exemption amounts.
+  period: 2025
+  reforms: policyengine_us.reforms.states.ny.dependent_exemption.ny_dependent_exemption_reform.ny_dependent_exemption_reform
+  input:
+    <<: *ny_families
+    gov.contrib.states.ny.dependent_exemption.in_effect: true
+  output:
+    ny_exemptions: [1_000, 1_000, 1_000, 2_000]
+
+- name: The New York reform applies its optional age limit to qualifying relatives too.
+  period: 2025
+  reforms: policyengine_us.reforms.states.ny.dependent_exemption.ny_dependent_exemption_reform.ny_dependent_exemption_reform
+  input:
+    <<: *ny_families
+    gov.contrib.states.ny.dependent_exemption.in_effect: true
+    gov.contrib.states.ny.dependent_exemption.age_limit.in_effect: true
+    gov.contrib.states.ny.dependent_exemption.age_limit.threshold: 71
+  output:
+    ny_exemptions: [1_000, 1_000, 0, 2_000]
+
+# As in the baseline, New York leaves out federal amendments made after March 1,
+# 2020 (Tax Law 607(a)), so the 2020 federal charitable deduction does not bring
+# a relative under the $4,300 gross income limit.
+- name: NY dependent exemption reform - 2020, a relative who meets only the federal income test has no exemption
+  period: 2020
+  reforms: policyengine_us.reforms.states.ny.dependent_exemption.ny_dependent_exemption_reform.ny_dependent_exemption_reform
+  input:
+    gov.contrib.states.ny.dependent_exemption.in_effect: true
+    people:
+      first: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      first_mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 30_000
+        taxable_interest_income: 4_000
+        tax_exempt_interest_income: 6_700
+        charitable_cash_donations_50_pct_orgs: 300
+      second: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      second_mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 30_000
+        taxable_interest_income: 4_000
+        tax_exempt_interest_income: 6_500
+        charitable_cash_donations_50_pct_orgs: 300
+    marital_units:
+      a: {members: [first]}
+      b: {members: [first_mother]}
+      c: {members: [second]}
+      d: {members: [second_mother]}
+    tax_units:
+      one: {members: [first, first_mother]}
+      two: {members: [second, second_mother]}
+    households:
+      one: {members: [first, first_mother], state_code: NY}
+      two: {members: [second, second_mother], state_code: NY}
+  output:
+    # Federal gross income: 4,000 + 0.5 x (4,000 - 300 + 6,700 + 15,000 -
+    # 25,000) = 4,200 and, with 6,500 of tax-exempt interest, 4,100.
+    is_qualifying_relative_dependent: [false, true, false, true]
+    # New York, without the $300: 4,350 and 4,250.
+    ny_exemptions: [0, 1_000]
+
+- name: NY dependent exemption reform - a mother who lives in New Jersey counts
+  period: 2024
+  reforms: policyengine_us.reforms.states.ny.dependent_exemption.ny_dependent_exemption_reform.ny_dependent_exemption_reform
+  input:
+    gov.contrib.states.ny.dependent_exemption.in_effect: true
+    people:
+      filer: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      mother: {age: 70, is_tax_unit_dependent: true, is_parent_of_filer_or_spouse: true}
+    marital_units:
+      a: {members: [filer]}
+      b: {members: [mother]}
+    tax_units:
+      unit: {members: [filer, mother]}
+    households:
+      filers_home: {members: [filer], state_code: NY}
+      mothers_home: {members: [mother], state_code: NJ}
+  output:
+    is_qualifying_relative_dependent: [false, true]
+    ny_exemptions: 1_000

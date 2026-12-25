@@ -27,4 +27,16 @@
     filing_status: SEPARATE
   output:
     amt_separate_addition: 0
-  
+
+- name: Separate filers' 2028 limit follows the exemption and its phase-out
+  # The 2028 exemption is 74,000 and its phase-out starts at 528,000 with a 50%
+  # rate, so it is used up at 528,000 + 74,000 / 0.5 = 676,000. The addition is
+  # 50% of the income above that: 0.5 x (680,000 - 676,000) = 2,000. It stops
+  # at the 74,000 exemption.
+  absolute_error_margin: 0.01
+  period: 2028
+  input:
+    amt_income_before_separate_addition: [676_000, 680_000, 824_000, 1_000_000]
+    filing_status: [SEPARATE, SEPARATE, SEPARATE, SEPARATE]
+  output:
+    amt_separate_addition: [0, 2_000, 74_000, 74_000]
