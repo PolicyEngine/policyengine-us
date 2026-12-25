@@ -1,1 +1,0 @@
-Correct state income tax calculations for the Minnesota K-12 education credit, Wisconsin 529 contributions, Oregon federal tax subtraction, North Carolina military retirement pay and Louisiana exempt income for affected years from 2021 through 2024. Where the model carries a 2021 amount back to earlier years, those years change too: Minnesota, Wisconsin and Louisiana.

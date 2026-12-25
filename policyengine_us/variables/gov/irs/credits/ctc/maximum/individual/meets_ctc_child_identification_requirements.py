@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 from policyengine_us.tools.ssn_card_types import has_accepted_ssn_card_type
 
 
@@ -19,4 +20,4 @@ class meets_ctc_child_identification_requirements(Variable):
             # Section 24(h)(7)(B)(i): a number issued to a US citizen, or to a
             # noncitizen the law allows to work.
             return has_accepted_ssn_card_type(person, period, p.eligible_ssn_card_type)
-        return person("has_tin", period)
+        return has_taxpayer_number(person, period)

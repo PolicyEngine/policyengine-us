@@ -63,6 +63,7 @@ class mn_ccap_copay(Variable):
     definition_period = MONTH
     defined_for = StateCode.MN
     reference = (
+        "https://edocs.dhs.state.mn.us/lfserver/Public/DHS-6413O-ENG#page=6",
         "https://edocs.dhs.state.mn.us/lfserver/Public/DHS-6413N-ENG#page=6",
         "https://www.revisor.mn.gov/statutes/2024/cite/142E.15#stat.142E.15.2",
         "https://www.dhs.state.mn.us/main/idcplg/?IdcService=GET_DYNAMIC_CONVERSION&RevisionSelectionMethod=LatestReleased&dDocName=CCAP_0621",
