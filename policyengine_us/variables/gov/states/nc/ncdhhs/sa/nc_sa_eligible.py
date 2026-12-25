@@ -25,7 +25,9 @@ class nc_sa_eligible(Variable):
         in_home = (setting == settings.IN_HOME) | (setting == settings.IN_HOME_ENHANCED)
         adult = age >= p.minimum_adult_age
         age_eligible = adult | (person("is_blind", period.this_year) & ~in_home)
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        receives_ssi = (person("ssi_before_combined_limit", period) > 0) | person(
+            "receives_ssi", period
+        )
         # "To be eligible for SA, an individual must be eligible for SSI, or
         # ineligible for SSI solely due to being over income for SSI" (SA-3100
         # I, II.A.6). An applicant whose income would qualify for SSI must apply
@@ -33,9 +35,9 @@ class nc_sa_eligible(Variable):
         # such as resources also denies SA (SA-3110 V.K). Income here is SSI
         # countable income, including deemed spousal income, so an applicant
         # denied SSI for spousal income qualifies (SA-5400 V).
-        over_income_for_ssi = person("ssi_amount_if_eligible", period) <= person(
-            "ssi_countable_income_monthly", period
-        )
+        over_income_for_ssi = person(
+            "ssi_amount_if_eligible_before_combined_limit", period
+        ) <= person("ssi_countable_income_monthly_before_combined_limit", period)
         # An SSI recipient automatically meets the categorical, financial and
         # resource requirements (SA-3100 II.B; SA-3200 I.A). An applicant over
         # income for SSI must meet SSI's other requirements "except for income"

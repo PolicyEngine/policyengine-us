@@ -412,7 +412,6 @@ FORMULA_READS = {
     "ca_state_supplement_person": OFFSET,
     "capital_gains_behavioral_response": CAPITAL_GAINS,
     "co_oap": OFFSET,
-    "co_state_supplement": OFFSET,
     "co_tanf": OFFSET,
     "ct_tfa": INCOME_TEST,
     "de_ssp": SPLITS,
@@ -426,7 +425,6 @@ FORMULA_READS = {
     "employment_income_behavioral_response": SHARE,
     "free_school_meals": SCHOOL_MEAL_SHARE,
     "ia_ssa_federal": INCOME_TEST,
-    "in_ssp_rcap": OFFSET,
     "in_ssp_sapn": OFFSET,
     "ks_tanf": INCOME_TEST,
     "la_oss": OFFSET,
@@ -435,7 +433,6 @@ FORMULA_READS = {
     "me_ssp": COUNTS,
     "mn_mfip": INCOME_TEST,
     "mn_msa_person": INCOME_TEST,
-    "mo_ssp": OFFSET,
     "mt_ssp": SPLITS,
     "ne_adc": OFFSET,
     "nh_ssp": SPLITS,
@@ -449,7 +446,6 @@ FORMULA_READS = {
     "pa_tanf": INCOME_TEST,
     "reduced_price_school_meals": REDUCED_PRICE_SCHOOL_MEAL_SHARE,
     "ri_ssp": RECEIPT,
-    "sc_ssi_state_supplement": OFFSET,
     "sd_ssp_care": OFFSET,
     "sd_ssp_independent": INCOME_TEST,
     "snap_emergency_allotment": TOP_UP,
@@ -492,7 +488,6 @@ RULED_READS = {
         "sstb_self_employment_income_behavioral_response",
     },
     "co_oap": {"ssi"},
-    "co_state_supplement": {"ssi"},
     "employer_payroll_tax_fixed_employer_cost_change": {
         "employer_federal_unemployment_tax",
         "employer_medicare_tax",
@@ -509,25 +504,17 @@ RULED_READS = {
         "self_employment_income_before_lsr",
         "sstb_self_employment_income_before_lsr",
     },
-    "ia_ssa": {"ssi", "ssi_if_takes_up"},
-    "ia_ssa_federal": {"ssi"},
-    "in_ssp_rcap": {"ssi"},
-    "in_ssp_sapn": {"ssi"},
+    "ia_ssa": {"ssi_if_takes_up"},
     "ks_tanf": {"child_support_received"},
     "la_oss": {"ssi"},
     "mn_mfip": {"child_support_received"},
-    "mn_msa_person": {"ssi"},
-    "mo_ssp": {"ssi"},
     "ny_ssp": {"ssi"},
-    "or_ssp": {"ssi", "veterans_benefits"},
+    "or_ssp": {"veterans_benefits"},
     "pa_ssp": {"ssi"},
     # Reduced-price meals calculate free meals first, so that a branch that
     # supplies them drops the value, and test whether a caller supplied them.
     "reduced_price_school_meals": {"free_school_meals"},
     "ri_ssp": {"ssi"},
-    "sc_ssi_state_supplement": {"ssi"},
-    "sd_ssp_care": {"ssi"},
-    "sd_ssp_independent": {"ssi"},
     # The allotment before eligibility, less its federal part, is the state
     # supplement, which the formula takes out of the normal allotment.
     "snap_emergency_allotment": {
@@ -545,7 +532,7 @@ RULED_READS = {
         "sstb_self_employment_income_before_lsr",
     },
     "vt_aabd_ep": {"ssi", "ssi_if_takes_up"},
-    "wi_cts": {"ssi", "wi_ssp_regular"},
+    "wi_cts": {"wi_ssp_regular"},
 }
 # Ruled formulas that read a variable by a name they compute, in their own text
 # or a helper's: capital_gains_behavioral_response reads the response

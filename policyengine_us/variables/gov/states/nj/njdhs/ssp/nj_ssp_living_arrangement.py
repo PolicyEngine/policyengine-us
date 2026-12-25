@@ -40,7 +40,7 @@ class nj_ssp_living_arrangement(Variable):
 
     def formula(person, period, parameters):
         care = person("nj_ssp_care_setting", period)
-        federal = person("ssi_federal_living_arrangement", period)
+        federal = person("ssi_state_supplement_living_arrangement", period)
         medical = federal == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
         other_medical = (
             person("ssi_lives_in_medical_treatment_facility", period) & ~medical

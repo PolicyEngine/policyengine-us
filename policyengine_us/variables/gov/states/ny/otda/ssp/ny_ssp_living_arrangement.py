@@ -48,7 +48,7 @@ class ny_ssp_living_arrangement(Variable):
     def formula(person, period, parameters):
         la = NYSSPLivingArrangement
         care = person("ny_ssp_care_setting", period)
-        federal = person("ssi_federal_living_arrangement", period)
+        federal = person("ssi_state_supplement_living_arrangement", period)
         medical = federal == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
         in_facility = person("ssi_lives_in_medical_treatment_facility", period)
         designated = care == NYSSPCareSetting.DEVELOPMENTAL_OR_MENTAL_HEALTH_FACILITY

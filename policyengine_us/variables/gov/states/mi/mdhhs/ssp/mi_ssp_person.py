@@ -30,6 +30,6 @@ class mi_ssp_person(Variable):
         # to deduct from the SSP. uncapped_ssi has definition_period=YEAR
         # but unit=USD, so the framework auto-divides by 12 when accessed
         # from this MONTH formula via period.
-        uncapped_ssi = person("uncapped_ssi", period)
+        uncapped_ssi = person("uncapped_ssi_before_combined_limit", period)
         reduction = max_(0, -uncapped_ssi)
         return max_(0, base_amount - reduction)

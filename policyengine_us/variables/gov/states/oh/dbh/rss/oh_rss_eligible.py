@@ -31,7 +31,7 @@ class oh_rss_eligible(Variable):
         # income standard in cash, so a candidate who meets SSI's other
         # criteria but whose income is too high for SSI meets the condition.
         state_supplement_only = person("is_ssi_eligible", period) & (
-            person("uncapped_ssi", period) <= 0
+            person("uncapped_ssi_before_combined_limit", period) <= 0
         )
         # Rule 5160:1-5-01 counts SSI as income ((E)(4)(a)) and does not
         # require or bar its receipt, and a section 1619(a) recipient is

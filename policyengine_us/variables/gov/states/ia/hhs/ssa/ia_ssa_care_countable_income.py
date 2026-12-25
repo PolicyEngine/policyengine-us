@@ -75,7 +75,10 @@ class ia_ssa_care_countable_income(Variable):
         deemed = where(
             home,
             person("ia_ssa_income_deemed_from_parents", period),
-            person("ssi_unearned_income_deemed_from_ineligible_parent_monthly", period),
+            person(
+                "ssi_unearned_income_deemed_from_ineligible_parent_monthly_before_combined_limit",
+                period,
+            ),
         )
         unearned = unearned + ~adult * deemed
         # NOTE: 6-B pp.60-61 treats spouses "as individuals beginning the month
@@ -103,7 +106,9 @@ class ia_ssa_care_countable_income(Variable):
             & state_is_married(person, period.this_year)
             & ~person("ia_ssa_care_initial_partial_month", period)
         )
-        benefit = where(separated, individual_ssi, person("ssi", period))
+        benefit = where(
+            separated, individual_ssi, person("ssi_before_combined_limit", period)
+        )
         # RCF's prior-SSI entry budget retains the marriage across facilities;
         # other care paths pool only with the spouse living in the home.
         earned = where(

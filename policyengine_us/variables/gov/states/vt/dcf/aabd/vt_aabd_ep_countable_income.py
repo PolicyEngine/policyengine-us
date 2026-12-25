@@ -76,6 +76,12 @@ class vt_aabd_ep_countable_income(Variable):
             person("ssi_if_takes_up", period),
             ssi,
         )
+        # For combined coverage, count the payment without the federal limit.
+        received_ssi = where(
+            person("ssi_medical_facility_rate_due_to_combined_coverage", period),
+            person("ssi_before_combined_limit", period),
+            received_ssi,
+        )
         needs_based = _ssi_couple_total(
             person,
             period.this_year,

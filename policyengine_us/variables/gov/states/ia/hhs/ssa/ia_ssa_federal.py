@@ -44,9 +44,9 @@ class ia_ssa_federal(Variable):
             max_(dependent, ia_ssa_spouse_value(person, period, dependent)),
             dependent,
         )
-        recipient_income = person("ssi_countable_income_monthly", period) + person(
-            "ssi", period
-        )
+        recipient_income = person(
+            "ssi_countable_income_monthly_before_combined_limit", period
+        ) + person("ssi_before_combined_limit", period)
         group_income = (
             where(
                 joint,
@@ -91,7 +91,7 @@ class ia_ssa_federal(Variable):
         )
         family_life_individual = p.family_life_supplement - general
         family_life_couple = 2 * family_life_need - ssi.amount.couple - general
-        federal_la = person("ssi_federal_living_arrangement", period)
+        federal_la = person("ssi_state_supplement_living_arrangement", period)
         medical = federal_la == federal_la.possible_values.MEDICAL_TREATMENT_FACILITY
         # NOTE: 441 IAC 52.1(4) sets $22 as "The standard for a blind recipient
         # not receiving another type of state supplementary assistance". 6-B

@@ -92,7 +92,9 @@ class ia_ssa(Variable):
         # additional $20 payment is necessary". The $20 is SSI's general income
         # exclusion, so the federal parameter is used. Only positive amounts
         # count as other income, and the eligible couple shares one $20.
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        receives_ssi = (person("ssi_before_combined_limit", period) > 0) | person(
+            "receives_ssi", period
+        )
         sources = federal.income.sources
         # SSI's sources leave out interest and dividends (20 CFR
         # 416.1124(c)(22)), so they are not other income here (ia_ssa.yaml

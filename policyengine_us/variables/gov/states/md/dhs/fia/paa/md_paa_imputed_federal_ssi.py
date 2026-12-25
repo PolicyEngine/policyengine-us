@@ -20,7 +20,7 @@ class md_paa_imputed_federal_ssi(Variable):
     )
 
     def formula(person, period, parameters):
-        amount = person("ssi_amount_if_eligible", period)
+        amount = person("ssi_amount_if_eligible_before_combined_limit", period)
         countable_income = person("md_paa_countable_income", period)
         imputed_ssi = max_(amount - countable_income, 0)
         # SSA cannot pay SSI to people who fail its citizen or
@@ -41,7 +41,7 @@ class md_paa_imputed_federal_ssi(Variable):
         # the couple rate less own and deemed income (20 CFR 416.1163(d)-(e);
         # POMS SI 01320.430).
         p = parameters(period).gov.ssa.ssi.amount
-        arrangement = person("ssi_federal_living_arrangement", period)
+        arrangement = person("ssi_state_supplement_living_arrangement", period)
         arrangements = SSIFederalLivingArrangement
         in_medical_facility = arrangement == arrangements.MEDICAL_TREATMENT_FACILITY
         # The one-third reduction applies to the Federal benefit rate in use:

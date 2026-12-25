@@ -8,7 +8,8 @@ class ssi_temporary_institutionalization_applies(Variable):
     definition_period = MONTH
     documentation = """
     Set for a month in which SSI continues at the community rate under the
-    temporary institutionalization exception. Supply the federal cash payment
+    temporary institutionalization exception. This prevents the combined
+    insurance reduction. For the Medicaid-only route, supply the payment
     separately through ssi.
     """
     reference = (

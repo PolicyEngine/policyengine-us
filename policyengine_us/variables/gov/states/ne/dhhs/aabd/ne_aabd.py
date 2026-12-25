@@ -14,7 +14,7 @@ class ne_aabd(Variable):
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ne.pdf#page=1",
     )
 
-    def formula(person, period):
+    def formula(person, period, parameters):
         # Per 469 NAC 3-006.01A1, AABD-PMT fills the gap between the state
         # standard of need and the federal SSI benefit rate. NE's parameters
         # store the FULL standard of need (e.g., $1,236/mo for Assisted
@@ -28,5 +28,5 @@ class ne_aabd(Variable):
         # SSI's deeming formula. We don't track any of these at the moment,
         # so the budgetary-need offset is zero in the model.
         standard_of_need = person("ne_aabd_standard_of_need", period)
-        federal_ssi = person("ssi_amount_if_eligible", period)
+        federal_ssi = person("ssi_amount_if_eligible_before_combined_limit", period)
         return max_(0, standard_of_need - federal_ssi)

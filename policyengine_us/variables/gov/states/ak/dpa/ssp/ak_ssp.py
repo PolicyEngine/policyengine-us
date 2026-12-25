@@ -19,7 +19,7 @@ class ak_ssp(Variable):
     def formula(person, period):
         # uncapped_ssi can be negative when countable income exceeds the
         # federal SSI benefit. The negative portion reduces the state supplement.
-        uncapped_ssi = person("uncapped_ssi", period)
+        uncapped_ssi = person("uncapped_ssi_before_combined_limit", period)
         payment_standard = person("ak_ssp_payment_standard", period)
         claim_type = person("ak_ssp_claim_type", period)
         income_excess = max_(0, -uncapped_ssi)

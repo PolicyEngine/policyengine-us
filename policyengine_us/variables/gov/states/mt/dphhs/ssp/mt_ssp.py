@@ -27,7 +27,7 @@ class mt_ssp(Variable):
         # POMS SI 01415.058 H.2 pairs state codes G-K only with federal code A;
         # federal code D (a Title XIX facility) carries state code Z, so a
         # Medicaid-facility resident receives no supplement.
-        federal_la = person("ssi_federal_living_arrangement", period)
+        federal_la = person("ssi_state_supplement_living_arrangement", period)
         in_medicaid_facility = (
             federal_la == federal_la.possible_values.MEDICAL_TREATMENT_FACILITY
         )

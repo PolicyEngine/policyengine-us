@@ -40,7 +40,7 @@ class nc_sa_countable_income(Variable):
             )
             / MONTHS_IN_YEAR
         )
-        federal = person("ssi", period)
+        federal = person("ssi_before_combined_limit", period)
         setting = person("nc_sa_care_setting", period)
         settings = setting.possible_values
         facility = (setting == settings.ADULT_CARE_HOME) | (

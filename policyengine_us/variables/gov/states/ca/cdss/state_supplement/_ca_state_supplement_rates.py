@@ -12,7 +12,7 @@ def ca_in_title_xix_facility(person, period):
 
     Reads both the California input and SSI's living arrangement.
     """
-    arrangement = person("ssi_federal_living_arrangement", period)
+    arrangement = person("ssi_state_supplement_living_arrangement", period)
     return person("ca_in_medical_care_facility", period.this_year) | (
         arrangement == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
     )

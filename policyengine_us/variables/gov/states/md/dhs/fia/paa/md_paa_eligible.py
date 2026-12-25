@@ -32,7 +32,9 @@ class md_paa_eligible(Variable):
         # 02302.010 B.2.b lists Maryland among the States that do not
         # supplement 1619(a) payments; the model follows COMAR (candidate
         # us:ssi-state-supplement-section-1619a-recipients).
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        receives_ssi = (person("ssi_before_combined_limit", period) > 0) | person(
+            "receives_ssi", period
+        )
         ssdi = person("social_security_disability", period)
         receives_ssdi = ssdi > 0
         is_categorically_qualifying = person(
@@ -80,7 +82,7 @@ class md_paa_eligible(Variable):
         is_rehab = (
             living_arrangement == living_arrangement.possible_values.REHAB_RESIDENCE
         )
-        federal_la = person("ssi_federal_living_arrangement", period)
+        federal_la = person("ssi_state_supplement_living_arrangement", period)
         is_medical_facility = (
             federal_la == federal_la.possible_values.MEDICAL_TREATMENT_FACILITY
         )

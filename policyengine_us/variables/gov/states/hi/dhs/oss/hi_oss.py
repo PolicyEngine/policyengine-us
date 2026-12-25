@@ -19,6 +19,6 @@ class hi_oss(Variable):
         # exceeds the FBR, the excess reduces the supplement
         # dollar-for-dollar ("state supplement only" case).
         payment_standard = person("hi_oss_payment_amount", period)
-        uncapped_ssi = person("uncapped_ssi", period)
+        uncapped_ssi = person("uncapped_ssi_before_combined_limit", period)
         income_excess = max_(0, -uncapped_ssi)
         return max_(0, payment_standard - income_excess)

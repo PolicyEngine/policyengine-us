@@ -48,9 +48,9 @@ class mn_msa_person(Variable):
             person, period.this_year, special_needs
         )
         special_needs_share = special_needs / max_(couple_special_needs, 1)
-        ssi = person("ssi", period)
+        ssi = person("ssi_before_combined_limit", period)
         receives_ssi = ssi > 0
-        ssi_fbr = person("ssi_amount_if_eligible", period)
+        ssi_fbr = person("ssi_amount_if_eligible_before_combined_limit", period)
         p = parameters(period).gov.ssa.ssi.income.exclusions
         # Net income uses SSI's income exclusions (Minn. Stat. 256D.435 subd.
         # 4a), so interest and dividends stay out, as in
@@ -62,7 +62,7 @@ class mn_msa_person(Variable):
             [
                 "ssi_unearned_income",
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
-                "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
+                "ssi_unearned_income_deemed_from_ineligible_parent_monthly_before_combined_limit",
             ],
         )
         disregard = where(is_medicaid_facility, 0, p.general)
@@ -105,7 +105,7 @@ class mn_msa_person(Variable):
             [
                 "ssi_unearned_income",
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
-                "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
+                "ssi_unearned_income_deemed_from_ineligible_parent_monthly_before_combined_limit",
             ],
         )
         couple_earned = _ssi_couple_total(person, period.this_year, annual_earned)

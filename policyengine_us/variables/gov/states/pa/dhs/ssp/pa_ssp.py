@@ -33,9 +33,22 @@ class pa_ssp(Variable):
         # Handbook 387 Appendix A: $688.20 = 662.67 + 25.53).
         individual = p.amount.individual[arrangement]
         couple = p.amount.couple[arrangement]
+        # 55 Pa. Code § 299.36(a)(2)(iv) uses the applicable federal rate
+        # even when Medicaid alone does not pay most of the cost of care.
         payment = ssi_state_supplement(
-            person, period, parameters, individual, couple, federal_payment_rules=care
+            person,
+            period,
+            parameters,
+            individual,
+            couple,
+            federal_payment_rules=care,
+            use_actual_ssi=True,
         )
+        # At equality, float32 storage can leave a tiny positive balance.
+        combined = person("ssi_medical_facility_rate_due_to_combined_coverage", period)
+        limit = person("ssi_amount_if_eligible", period) + individual
+        tolerance = min_(2 * np.spacing(limit.astype(np.float32)), 0.005)
+        payment = where(combined & (payment <= tolerance), 0, payment)
         age = person("age", period.this_year)
         payment = where(care & (age < p.care_age_threshold), 0, payment)
         # LTC Handbook 450.243: SSI recipients in a Medicaid facility get the

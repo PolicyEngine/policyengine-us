@@ -28,7 +28,7 @@ class mn_msa_gross_income(Variable):
                 "ssi_gross_unearned_income",
                 "ssi_earned_income_deemed_from_ineligible_spouse_monthly",
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
-                "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
+                "ssi_unearned_income_deemed_from_ineligible_parent_monthly_before_combined_limit",
             ],
         )
         # MSA gross income is measured before deductions and disregards.
@@ -45,6 +45,6 @@ class mn_msa_gross_income(Variable):
             income += min_(wages, premiums) / MONTHS_IN_YEAR
 
         # CM 0017 substitutes the full FBR for an SSI recipient's payment.
-        ssi = person("ssi", period)
-        ssi_fbr = person("ssi_amount_if_eligible", period)
+        ssi = person("ssi_before_combined_limit", period)
+        ssi_fbr = person("ssi_amount_if_eligible_before_combined_limit", period)
         return income + where(ssi > 0, ssi_fbr, 0)

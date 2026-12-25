@@ -59,15 +59,17 @@ def _ssa_ism(person, period, parameters):
     # (3.520.79(B)(6), 3.520.71(E)), so read that month's
     # ssi_in_kind_support_and_maintenance. It dates food by the
     # 20 CFR 416.420(a) income month and shelter by the payment month.
-    pmv_ism = person("ssi_in_kind_support_and_maintenance_monthly", period)
+    pmv_ism = person(
+        "ssi_in_kind_support_and_maintenance_monthly_before_combined_limit", period
+    )
     couple_computation = person("ssi_couple_computation_applies", period)
     pmv_ism = where(couple_computation, pmv_ism / 2, pmv_ism)
-    arrangement = person("ssi_federal_living_arrangement", period)
+    arrangement = person("ssi_state_supplement_living_arrangement", period)
     one_third_reduction_applies = (
         arrangement == SSIFederalLivingArrangement.ANOTHER_PERSONS_HOUSEHOLD
     )
     rate = parameters(period).gov.ssa.ssi.amount.one_third_reduction_rate
-    reduced_rate = person("ssi_amount_if_eligible", period)
+    reduced_rate = person("ssi_amount_if_eligible_before_combined_limit", period)
     one_third = reduced_rate * rate / (1 - rate)
     return where(one_third_reduction_applies, one_third, pmv_ism)
 
@@ -109,7 +111,9 @@ class co_ssa_in_kind_support_and_maintenance(Variable):
         # value, so in these years AND-CS counts no ISM for a client in
         # another person's household and still offsets that reduction in
         # full.
-        ism = person("ssi_in_kind_support_and_maintenance_monthly", period)
+        ism = person(
+            "ssi_in_kind_support_and_maintenance_monthly_before_combined_limit", period
+        )
         couple_computation = person("ssi_couple_computation_applies", period)
         return where(couple_computation, ism / 2, ism)
 
@@ -154,5 +158,7 @@ class co_ssa_in_kind_support_and_maintenance(Variable):
         # follows 3.520.79(C), with no ISM during medical confinement.
         maximum = parameters(period).gov.states.co.ssa.ism.maximum
         colorado = _colorado_shelter_ism(person, period, maximum)
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        receives_ssi = (person("ssi_before_combined_limit", period) > 0) | person(
+            "receives_ssi", period
+        )
         return where(receives_ssi, _ssa_ism(person, period, parameters), colorado)

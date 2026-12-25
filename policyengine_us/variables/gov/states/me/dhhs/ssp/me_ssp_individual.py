@@ -28,7 +28,7 @@ class me_ssp_individual(Variable):
         # SS-only path: uncapped_ssi < 0 means income exceeds the federal
         # SSI standard. Apply Maine's state disregard ($55 for A/C/H,
         # $0 elsewhere) on top of federal exclusions per Part 7 §3.1.
-        federal_excess = max_(0, -person("uncapped_ssi", period))
+        federal_excess = max_(0, -person("uncapped_ssi_before_combined_limit", period))
         state_disregard = p.disregard.individual[category]
         adjusted_excess = max_(0, federal_excess - state_disregard)
         within_limit = adjusted_excess <= table_amount

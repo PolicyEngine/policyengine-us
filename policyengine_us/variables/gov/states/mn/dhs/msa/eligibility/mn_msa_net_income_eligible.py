@@ -39,9 +39,9 @@ class mn_msa_net_income_eligible(Variable):
         LA = arrangement.possible_values
         is_couple = LA.is_couple(arrangement)
         is_medicaid_facility = arrangement == LA.MEDICAID_FACILITY
-        ssi = person("ssi", period)
+        ssi = person("ssi_before_combined_limit", period)
         receives_ssi = ssi > 0
-        ssi_fbr = person("ssi_amount_if_eligible", period)
+        ssi_fbr = person("ssi_amount_if_eligible_before_combined_limit", period)
         p = parameters(period).gov.ssa.ssi.income.exclusions
         disregard = where(is_medicaid_facility, 0, p.general)
         # Minn. Stat. 256D.435 subd. 4a gives MSA the income exclusions "used
@@ -58,7 +58,7 @@ class mn_msa_net_income_eligible(Variable):
             [
                 "ssi_unearned_income",
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
-                "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
+                "ssi_unearned_income_deemed_from_ineligible_parent_monthly_before_combined_limit",
             ],
         )
 
@@ -94,7 +94,7 @@ class mn_msa_net_income_eligible(Variable):
             [
                 "ssi_unearned_income",
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
-                "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
+                "ssi_unearned_income_deemed_from_ineligible_parent_monthly_before_combined_limit",
             ],
         )
         couple_earned = _ssi_couple_total(person, period.this_year, annual_earned)

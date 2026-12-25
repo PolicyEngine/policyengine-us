@@ -60,7 +60,7 @@ class nh_ssp_countable_income(Variable):
         # and interest added to an account as a resource; the inputs do not
         # separate those, so all of it is counted.
         unearned = max_(person("ssi_gross_unearned_income", period), 0) + person(
-            "ssi", period
+            "ssi_before_combined_limit", period
         )
         # Blind children use the parental allocation in He-W 652.03(f)-(g),
         # with siblings limited to those He-W 652.03(h)(1) allows.

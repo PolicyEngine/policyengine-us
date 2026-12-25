@@ -21,9 +21,9 @@ class ks_sspp_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov
-        ssi = person("ssi", period)
+        ssi = person("ssi_before_combined_limit", period)
         receives_ssi = (ssi > 0) | person("receives_ssi", period)
-        federal_la = person("ssi_federal_living_arrangement", period)
+        federal_la = person("ssi_state_supplement_living_arrangement", period)
         in_medical_facility = (
             federal_la == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
         )

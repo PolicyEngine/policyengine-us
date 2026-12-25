@@ -28,8 +28,8 @@ class ct_ssp_gross_income(Variable):
         own_income = add(
             person,
             period,
-            ["ssi_earned_income", "ssi_gross_unearned_income", "ssi"],
-        )
+            ["ssi_earned_income", "ssi_gross_unearned_income"],
+        ) + person("ssi_before_combined_limit", period)
         deemed_income = add(
             person,
             period,

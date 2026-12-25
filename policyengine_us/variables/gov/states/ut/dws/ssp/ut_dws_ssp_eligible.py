@@ -28,7 +28,9 @@ class ut_dws_ssp_eligible(Variable):
     def formula(person, period, parameters):
         # 205-10: "Customers who are receiving Supplemental Security Income
         # (SSI) or who meet SSI criteria other than income are eligible".
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        receives_ssi = (person("ssi_before_combined_limit", period) > 0) | person(
+            "receives_ssi", period
+        )
         # is_ssi_eligible applies SSI's aged, blind or disabled, resource and
         # immigration criteria, so an SSI denial on other grounds also denies
         # the supplement ("Individuals who are denied or closed SSI for reasons
@@ -40,12 +42,12 @@ class ut_dws_ssp_eligible(Variable):
         # reaches every eligible non-recipient who does not live alone, though
         # 205-10 lets DWS reduce the amounts "to stay within budget".
         over_income_for_ssi = person("is_ssi_eligible", period) & (
-            person("uncapped_ssi", period) <= 0
+            person("uncapped_ssi_before_combined_limit", period) <= 0
         )
         # Not eligible: "Individuals who live in a public or private
         # institution where Medicaid pays more than 50 percent of their cost of
         # care" and "Individuals who are incarcerated".
-        arrangement = person("ssi_federal_living_arrangement", period)
+        arrangement = person("ssi_state_supplement_living_arrangement", period)
         medicaid_institution = (
             arrangement == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
         )
