@@ -13,6 +13,8 @@ metadata:
     - title: KEESM 7541 — The Family Share Deduction (on the keesm7540 page)
       href: https://content.dcf.ks.gov/ees/keesm/Current/keesm7540.htm
 
+# Before July 2021 these are inherited model estimates. DCF's July
+# change does not establish the earlier rates or .0001 ratio steps.
 brackets:
   - threshold:
       # Countable income can be negative (self-employment loss), so the first

@@ -68,6 +68,16 @@ class ks_ccap_family_share(Variable):
         # Use the guideline-based fee base to reproduce the published size-11 fees.
         fee_base = tier_floor_bound + where(uses_cent_boundaries, 0.01, 0)
         deduction = np.floor(rate * fee_base + 0.5)
+        # DCF's May 2016 note identifies the intended 2015 deduction.
+        correction = p.correction_2015
+        if correction.amount:
+            in_band = (
+                (size == correction.family_size)
+                & (income_cents >= correction.lower * 100)
+                & (income_cents <= correction.upper * 100)
+            )
+            deduction = where(in_band, correction.amount, deduction)
+
         share_cap = spm_unit("ks_ccap_family_share_cap", period)
         deduction = where(share_cap >= 0, min_(deduction, share_cap), deduction)
         # KEESM 7541 assesses the family share for income-eligible non-TANF clients.

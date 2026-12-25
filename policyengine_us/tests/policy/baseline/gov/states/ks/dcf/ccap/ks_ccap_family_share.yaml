@@ -820,3 +820,28 @@
   output:
     # 16020/12 = 1335. Above 1335 x 1.0001 the legacy estimate is round(3% x 1335) = 40.
     ks_ccap_family_share: {2016-05: 40}
+
+- name: DCF May 2016 correction identifies the intended four-person 2015 deduction
+  period: 2015
+  input:
+    state_code: KS
+    spm_unit_size: 4
+    ks_ccap_eligible: {2015-04: true, 2015-05: true, 2015-06: true, 2015-07: true, 2015-08: true, 2015-09: true, 2015-10: true, 2015-11: true, 2015-12: true}
+    is_tanf_enrolled: {2015-04: false, 2015-05: false, 2015-06: false, 2015-07: false, 2015-08: false, 2015-09: false, 2015-10: false, 2015-11: false, 2015-12: false}
+    ks_ccap_countable_income: {2015-04: 1430, 2015-05: 1430, 2015-06: 1415.99, 2015-07: 1416, 2015-08: 1416.01, 2015-09: 1450.99, 2015-10: 1451, 2015-11: 1451.01, 2015-12: 1430}
+    ks_ccap_family_share_cap: {2015-04: -1, 2015-05: -1, 2015-06: -1, 2015-07: -1, 2015-08: -1, 2015-09: -1, 2015-10: -1, 2015-11: -1, 2015-12: 20}
+  output:
+    # DCF specifies $27 from $1,416 through $1,451. Outside this range the legacy estimate is zero. December pays min(27, 20).
+    ks_ccap_family_share: {2015-04: 0, 2015-05: 27, 2015-06: 0, 2015-07: 27, 2015-08: 27, 2015-09: 27, 2015-10: 27, 2015-11: 0, 2015-12: 20}
+
+- name: April 2016 still uses the corrected 2015 band
+  period: 2016
+  input:
+    state_code: KS
+    spm_unit_size: 4
+    ks_ccap_eligible: {2016-04: true}
+    is_tanf_enrolled: {2016-04: false}
+    ks_ccap_countable_income: {2016-04: 1430}
+  output:
+    # 1416 <= 1430 <= 1451. DCF specifies $27 for this four-person band.
+    ks_ccap_family_share: {2016-04: 27}
