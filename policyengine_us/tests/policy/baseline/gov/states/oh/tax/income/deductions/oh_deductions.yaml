@@ -116,3 +116,35 @@
     oh_529_plan_deduction_person: [0, 0]
     oh_deductions: [0, 0]
     oh_agi: 60_000
+
+- name: Pell grants outside federal AGI do not reduce Ohio income
+  # IT 1040 line 38 permits only included grants. Each return keeps wages minus $0.
+  period: 2025
+  input:
+    people:
+      p1:
+        is_tax_unit_head: true
+        age: 22
+        is_full_time_college_student: true
+        employment_income: 40_000
+        pell_grant: 3_000
+      p2:
+        is_tax_unit_head: true
+        age: 30
+        employment_income: 50_000
+        pell_grant: 0
+    tax_units:
+      unit1:
+        members: [p1]
+      unit2:
+        members: [p2]
+    households:
+      unit1:
+        members: [p1]
+        state_code: OH
+      unit2:
+        members: [p2]
+        state_code: OH
+  output:
+    oh_deductions: [0, 0]
+    oh_agi: [40_000, 50_000]
