@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_storage_helpers import (
+    storage_error,
+)
 
 
 def ks_tanf_grant_before_minimum(spm_unit, period):
@@ -21,13 +24,17 @@ def ks_tanf_grant_before_minimum(spm_unit, period):
     assigned_child_support = spm_unit.sum(
         person("child_support_received", period) * is_member
     )
-    benefit_countable_income = countable_income - assigned_child_support
-    benefit = max_(maximum_benefit - benefit_countable_income, 0)
+    benefit_countable_income = (
+        countable_income.astype(np.float64) - assigned_child_support
+    )
+    benefit = max_(
+        maximum_benefit.astype(np.float64) - benefit_countable_income,
+        0,
+    )
     # KEESM 7402 and K.A.R. 30-4-140(a): "All money payments shall be
-    # rounded down to the next lowest dollar." Amounts are single
-    # precision, so first round off the error, which is far below a tenth
-    # of a cent. Rounding to cents would raise a $9.996 deficit to $10.
-    return np.floor(np.round(benefit.astype(np.float64), 3))
+    # rounded down to the next lowest dollar." Only the error of a stored
+    # amount counts as the next dollar, so a $9.999667 deficit is $9.
+    return np.floor(benefit + storage_error(maximum_benefit))
 
 
 class ks_tanf(Variable):

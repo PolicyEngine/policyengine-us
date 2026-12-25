@@ -499,7 +499,7 @@
     # Appendix F-5, sizes 5, 6, 7 and 8.
     ks_tanf_maximum_benefit: [517, 592, 653, 714]
 
-- name: The five-person shared-living standard applies from March 1997
+- name: The five-person shared-living standard in September 1999
   period: 1999-09
   absolute_error_margin: 0.001
   input:
@@ -509,6 +509,8 @@
     ks_tanf_monthly_assistance_unit_size: 5
   output:
     # K.A.R. 30-4-100 did not change between March 1997 and May 2019.
+    # The table starts in March 1997. The county group is yearly, so a county
+    # gives a standard from 1998, the first full year.
     ks_tanf_maximum_benefit: 487
 
 - name: The only person left out has the one-third SSI reduction, so Table I applies
@@ -614,3 +616,48 @@
   output:
     # Two people, Table I: 217 + 92 = 309.
     ks_tanf_maximum_benefit: 309
+
+- name: The one-third reduction exception holds when shared living is entered
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}}
+      grandparent: {age: {2026: 67}, ssi: {2026-02: 600}, ssi_federal_living_arrangement: {2026-02: ANOTHER_PERSONS_HOUSEHOLD}}
+    spm_units:
+      unit:
+        members: [parent, child, grandparent]
+    households:
+      home:
+        members: [parent, child, grandparent]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+        is_shared_living: {2026: true}
+  output:
+    # Two people, Table I (Appendix F-4, item 2): 217 + 92 = 309.
+    ks_tanf_maximum_benefit: 309
+
+- name: A roommate outside the unit ends the one-third reduction exception
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}}
+      grandparent: {age: {2026: 67}, ssi: {2026-02: 600}, ssi_federal_living_arrangement: {2026-02: ANOTHER_PERSONS_HOUSEHOLD}}
+      roommate: {age: {2026: 40}}
+    spm_units:
+      unit:
+        members: [parent, child, grandparent]
+      other_unit: {members: [roommate]}
+    households:
+      home:
+        members: [parent, child, grandparent, roommate]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+        is_shared_living: {2026: true}
+  output:
+    # The grandparent isn't the only one outside the plan. Two people, Table II:
+    # 217 + 50% of 92 = 263. One person, Table II, for the roommate: 168.
+    ks_tanf_maximum_benefit: [263, 168]

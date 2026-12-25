@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_storage_helpers import (
+    storage_error,
+)
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
@@ -34,8 +37,6 @@ class ks_tanf_gross_income_eligible(Variable):
         monthly_fpg = fpg(size, state_group, period, parameters) / MONTHS_IN_YEAR
         p = parameters(period).gov.states.ks.dcf.tanf.income
         limit = monthly_fpg * p.gross_income_limit
-        # Amounts are single precision. Round off the error, which is far
-        # below a tenth of a cent, before comparing at the limit.
-        return np.round(gross_income.astype(np.float64), 3) < np.round(
-            limit.astype(np.float64), 3
-        )
+        # Income equal to the limit fails, also when it is stored a little
+        # below it.
+        return limit.astype(np.float64) - gross_income > storage_error(limit)

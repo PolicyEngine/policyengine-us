@@ -109,3 +109,50 @@
     # 304.70 + (100.75 - 90) * 0.4 = 309, not below 309. Single precision
     # stores 308.99997.
     ks_tanf_income_eligible: false
+
+- name: Income a fraction of a cent below the standard passes
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}, pension_income: {2026: 3_707.99}, employment_income_before_lsr: {2026: 1_080.02}}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    # 3,707.99 / 12 + (1,080.02 / 12 - 90) * 0.4 = 308.999167 + 0.000667 =
+    # 308.999833, below 309.
+    ks_tanf_income_eligible: true
+
+- name: Income a fraction of a cent below a $714 standard passes
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}, pension_income: {2026: 8_567.99}, employment_income_before_lsr: {2026: 1_080.02}}
+      c1: {age: {2026: 4}}
+      c2: {age: {2026: 5}}
+      c3: {age: {2026: 6}}
+      c4: {age: {2026: 7}}
+      c5: {age: {2026: 8}}
+      c6: {age: {2026: 9}}
+      c7: {age: {2026: 10}}
+    spm_units:
+      unit:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7]
+    households:
+      home:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7]
+        state_code: {2026: KS}
+        county: {2026: JOHNSON_COUNTY_KS}
+        is_shared_living: {2026: true}
+  output:
+    # 8,567.99 / 12 + (1,080.02 / 12 - 90) * 0.4 = 713.999167 + 0.000667 =
+    # 713.999833, below 714.
+    ks_tanf_income_eligible: true
