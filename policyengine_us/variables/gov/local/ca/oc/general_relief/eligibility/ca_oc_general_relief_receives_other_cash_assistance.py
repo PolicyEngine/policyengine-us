@@ -27,7 +27,7 @@ class ca_oc_general_relief_receives_other_cash_assistance(Variable):
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         # A withheld grant still counts as aid. Reported receipt counts too.
         receives_calworks = receives_calworks_aid(
-            person.spm_unit, period, "tanf"
+            person.spm_unit, period, "tanf", parameters
         ) | person.spm_unit("receives_tanf", period)
         receives_capi = person.spm_unit("ca_capi", period) > 0
         return receives_ssi | receives_calworks | receives_capi

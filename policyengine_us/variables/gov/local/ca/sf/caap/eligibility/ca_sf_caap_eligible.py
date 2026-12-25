@@ -24,9 +24,9 @@ class ca_sf_caap_eligible(Variable):
         # per person in ca_sf_caap_eligible_person; RCA/ECA are also barred but
         # have no PolicyEngine variable at the moment.
         # A withheld grant still counts as aid. Reported receipt counts too.
-        on_calworks = receives_calworks_aid(spm_unit, period, "tanf") | spm_unit(
-            "receives_tanf", period
-        )
+        on_calworks = receives_calworks_aid(
+            spm_unit, period, "tanf", parameters
+        ) | spm_unit("receives_tanf", period)
         not_on_calworks = ~on_calworks
         return (
             age_eligible

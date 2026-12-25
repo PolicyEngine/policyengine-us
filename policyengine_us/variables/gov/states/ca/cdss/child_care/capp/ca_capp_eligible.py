@@ -17,7 +17,9 @@ class ca_capp_eligible(Variable):
         ever_received = spm_unit("was_calworks_recipient", period.this_year)
 
         # Not currently receiving CalWORKs cash aid
-        currently_receiving = receives_calworks_aid(spm_unit, period, "ca_tanf")
+        currently_receiving = receives_calworks_aid(
+            spm_unit, period, "ca_tanf", parameters
+        )
 
         not_calworks_recipient = ~ever_received & ~currently_receiving
 

@@ -15,5 +15,5 @@ class ca_liheap_categorically_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         # A withheld grant still counts as aid.
-        receives_calworks = receives_calworks_aid(spm_unit, period, "tanf")
+        receives_calworks = receives_calworks_aid(spm_unit, period, "tanf", parameters)
         return (spm_unit("snap", period) > 0) | receives_calworks

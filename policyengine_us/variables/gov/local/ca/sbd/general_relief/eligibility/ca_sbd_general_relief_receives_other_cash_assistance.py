@@ -36,6 +36,6 @@ class ca_sbd_general_relief_receives_other_cash_assistance(Variable):
         )
         # A withheld grant still counts as aid. Reported receipt counts too.
         receives_calworks = receives_calworks_aid(
-            person.spm_unit, period, "tanf"
+            person.spm_unit, period, "tanf", parameters
         ) | person.spm_unit("receives_tanf", period)
         return receives_ssi | receives_ssp | receives_capi | receives_calworks

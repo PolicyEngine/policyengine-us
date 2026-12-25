@@ -16,7 +16,7 @@ class ca_riv_general_relief_ineligible_person(Variable):
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         # A withheld grant still counts as aid. Reported receipt counts too.
         receives_tanf = receives_calworks_aid(
-            person.spm_unit, period, "tanf"
+            person.spm_unit, period, "tanf", parameters
         ) | person.spm_unit("receives_tanf", period)
         receives_ssi_or_tanf = receives_ssi | receives_tanf
         immigration_status_eligible = person(

@@ -19,7 +19,9 @@ class ca_calworks_stage_3_eligible(Variable):
         ever_received = spm_unit("was_calworks_recipient", period.this_year)
 
         # Not currently receiving CalWORKs cash aid
-        currently_receiving = receives_calworks_aid(spm_unit, period, "ca_tanf")
+        currently_receiving = receives_calworks_aid(
+            spm_unit, period, "ca_tanf", parameters
+        )
 
         # Must have exhausted Stage 2 (more than 24 months since leaving cash aid)
         months_since = spm_unit("months_since_calworks_exit", period)
