@@ -23,7 +23,7 @@ class or_tanf_eli_income_eligible(Variable):
         eli_limit = payment_standard * p.income.eli_multiplier
         return round_or_tanf_amount(countable_income) < eli_limit
 
-    def formula_2020_07_01(spm_unit, period, parameters):
+    def formula_2017_04_01(spm_unit, period, parameters):
         p = parameters(period).gov.states["or"].odhs.tanf
         person = spm_unit.members
         has_adult = spm_unit.any(

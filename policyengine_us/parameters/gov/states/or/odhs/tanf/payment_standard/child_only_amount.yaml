@@ -1,93 +1,93 @@
 description: Oregon sets this Temporary Assistance for Needy Families payment standard by benefit group and household size when the benefit group contains no adult.
 
-# The rule takes effect on July 6, 2020. The model is monthly, so July uses it.
+# The chart first appears in the edition effective April 1, 2016. The formulas use it from April 2017, when Oregon began to count a share of an ineligible noncitizen's income.
 # Zero marks a combination with no amount in the chart.
 1:
   2:
-    2020-07-01: 228
+    2016-04-01: 228
   3:
-    2020-07-01: 180
+    2016-04-01: 180
   4:
-    2020-07-01: 167
+    2016-04-01: 167
   5:
-    2020-07-01: 156
+    2016-04-01: 156
   6:
-    2020-07-01: 150
+    2016-04-01: 150
   7:
-    2020-07-01: 143
+    2016-04-01: 143
   8:
-    2020-07-01: 140
+    2016-04-01: 140
   9:
-    2020-07-01: 133
+    2016-04-01: 133
   10:
-    2020-07-01: 132
+    2016-04-01: 132
 2:
   2: &no_amount
-    2020-07-01: 0
+    2016-04-01: 0
   3:
-    2020-07-01: 348
+    2016-04-01: 348
   4:
-    2020-07-01: 322
+    2016-04-01: 322
   5:
-    2020-07-01: 300
+    2016-04-01: 300
   6:
-    2020-07-01: 288
+    2016-04-01: 288
   7:
-    2020-07-01: 274
+    2016-04-01: 274
   8:
-    2020-07-01: 268
+    2016-04-01: 268
   9:
-    2020-07-01: 254
+    2016-04-01: 254
   10:
-    2020-07-01: 252
+    2016-04-01: 252
 3:
   2: *no_amount
   3: *no_amount
   4:
-    2020-07-01: 477
+    2016-04-01: 477
   5:
-    2020-07-01: 444
+    2016-04-01: 444
   6:
-    2020-07-01: 426
+    2016-04-01: 426
   7:
-    2020-07-01: 405
+    2016-04-01: 405
   8:
-    2020-07-01: 396
+    2016-04-01: 396
   9:
-    2020-07-01: 375
+    2016-04-01: 375
   10:
-    2020-07-01: 372
+    2016-04-01: 372
 4:
   2: *no_amount
   3: *no_amount
   4: *no_amount
   5:
-    2020-07-01: 588
+    2016-04-01: 588
   6:
-    2020-07-01: 564
+    2016-04-01: 564
   7:
-    2020-07-01: 536
+    2016-04-01: 536
   8:
-    2020-07-01: 524
+    2016-04-01: 524
   9:
-    2020-07-01: 496
+    2016-04-01: 496
   10:
-    2020-07-01: 492
+    2016-04-01: 492
 5:
   2: *no_amount
   3: *no_amount
   4: *no_amount
   5: *no_amount
   6:
-    2020-07-01: 702
+    2016-04-01: 702
   7:
-    2020-07-01: 667
+    2016-04-01: 667
   8:
-    2020-07-01: 652
+    2016-04-01: 652
   9:
-    2020-07-01: 617
+    2016-04-01: 617
   10:
-    2020-07-01: 612
+    2016-04-01: 612
 6:
   2: *no_amount
   3: *no_amount
@@ -95,13 +95,13 @@ description: Oregon sets this Temporary Assistance for Needy Families payment st
   5: *no_amount
   6: *no_amount
   7:
-    2020-07-01: 798
+    2016-04-01: 798
   8:
-    2020-07-01: 780
+    2016-04-01: 780
   9:
-    2020-07-01: 738
+    2016-04-01: 738
   10:
-    2020-07-01: 732
+    2016-04-01: 732
 7:
   2: *no_amount
   3: *no_amount
@@ -110,11 +110,11 @@ description: Oregon sets this Temporary Assistance for Needy Families payment st
   6: *no_amount
   7: *no_amount
   8:
-    2020-07-01: 908
+    2016-04-01: 908
   9:
-    2020-07-01: 859
+    2016-04-01: 859
   10:
-    2020-07-01: 852
+    2016-04-01: 852
 8:
   2: *no_amount
   3: *no_amount
@@ -124,9 +124,9 @@ description: Oregon sets this Temporary Assistance for Needy Families payment st
   7: *no_amount
   8: *no_amount
   9:
-    2020-07-01: 980
+    2016-04-01: 980
   10:
-    2020-07-01: 972
+    2016-04-01: 972
 9:
   2: *no_amount
   3: *no_amount
@@ -137,7 +137,7 @@ description: Oregon sets this Temporary Assistance for Needy Families payment st
   8: *no_amount
   9: *no_amount
   10:
-    2020-07-01: 1_092
+    2016-04-01: 1_092
 
 metadata:
   propagate_metadata_to_children: true
@@ -151,6 +151,8 @@ metadata:
     - Benefit group size
     - Household size
   reference:
+    - title: OAR 461-155-0030, April 1, 2016 edition
+      href: https://ch461rules.odhs.oregon.gov/historical/461-155-0030_history.pdf#page=24
     - title: OAR 461-155-0030(5)(b) - Income and Payment Standards; REF, TANF
       href: https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=268185
     - title: "OAR 461-155-0030 attachment, Payment Standards for groups containing no adult #page 3-4"

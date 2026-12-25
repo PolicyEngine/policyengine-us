@@ -24,7 +24,7 @@ class or_tanf_payment_standard(Variable):
         additional_amount = additional_people * p.payment_standard.additional_person
         return base_amount + additional_amount
 
-    def formula_2020_07_01(spm_unit, period, parameters):
+    def formula_2017_04_01(spm_unit, period, parameters):
         p = parameters(period).gov.states["or"].odhs.tanf
         person = spm_unit.members
         has_adult = spm_unit.any(

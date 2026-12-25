@@ -170,8 +170,8 @@
       home: {members: [parent, child], state_code: OR}
   output: {or_tanf_payment_standard: 432}
 
-- name: July uses the child-only standard for a case subject to the July 6 rule
-  # One child in a 2-person household gives $228 under the July 6 rule.
+- name: July 2020 uses the child-only standard
+  # One child in a 2-person household gives $228.
   period: 2020-07
   input: &child_only_2020
     people:
@@ -189,11 +189,11 @@
   input: *child_only_2020
   output: {or_tanf_payment_standard: 228}
 
-- name: June uses the legacy payment standard
-  # Before the July change, the 2-person SPM unit gives $432.
+- name: June 2020 uses the child-only standard
+  # One child in a 2-person household gives $228.
   period: 2020-06
   input: *child_only_2020
-  output: {or_tanf_payment_standard: 432}
+  output: {or_tanf_payment_standard: 228}
 
 - name: Explicit false citizenship override excludes the parent
   # Only the citizen child qualifies. One child in a 2-person household gives $228.
@@ -253,3 +253,22 @@
     households:
       home: {members: [teen_parent, child], state_code: OR}
   output: {or_tanf_payment_standard: 432}
+
+- name: March 2017 still uses the two-person adult amount in the model
+  # The earlier grant method is unmodeled. Two people give $432 before proration begins.
+  period: 2017-03
+  input: &child_only_2017
+    people:
+      parent: {age: 30, immigration_status: UNDOCUMENTED}
+      child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output: {or_tanf_payment_standard: 432}
+
+- name: April 2017 uses the child-only amount when proration begins
+  # Two people minus one ineligible parent leaves one child in a home of two, $228.
+  period: 2017-04
+  input: *child_only_2017
+  output: {or_tanf_payment_standard: 228}

@@ -15,6 +15,8 @@ class or_tanf_calculated_grant(Variable):
     definition_period = MONTH
     reference = (
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-160-0100",
+        # PDF pages 1-3
+        "https://ch461rules.odhs.oregon.gov/historical/461-160-0100_history.pdf#page=1",
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-160-0060",
         "https://records.sos.state.or.us/ORSOSCMSearch/Search/DocumentStream.ashx?uri=4800567#page=26",
     )

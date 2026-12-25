@@ -9,8 +9,8 @@ class or_tanf_need_group_member(Variable):
     documentation = (
         "Whether the person's income and needs count for Oregon TANF. A person "
         "outside the financial group is left out: someone who receives SSI "
-        "cash, or a nonparent caretaker who chooses to stay out. Before July "
-        "2020 the model counts everyone in the unit."
+        "cash, or a nonparent caretaker who chooses to stay out. Before April "
+        "2017 the model counts everyone in the unit."
     )
     definition_period = MONTH
     reference = (
@@ -18,5 +18,5 @@ class or_tanf_need_group_member(Variable):
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-110-0630",
     )
 
-    def formula_2020_07_01(person, period, parameters):
+    def formula_2017_04_01(person, period, parameters):
         return ~person("or_tanf_excluded_from_financial_group", period)
