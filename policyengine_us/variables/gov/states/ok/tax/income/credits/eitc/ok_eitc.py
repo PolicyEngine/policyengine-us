@@ -27,13 +27,15 @@ class ok_eitc(Variable):
     documentation = """
     Oklahoma Earned Income Tax Credit (EITC).
 
-    Oklahoma provides a state EITC equal to 5% of the federal EITC amount,
-    but uses FROZEN 2020 federal EITC parameters rather than current year
-    parameters. This is a unique feature of Oklahoma's EITC.
+    Oklahoma provides a state EITC equal to 5% of the federal EITC amount.
+    From tax year 2022 it uses FROZEN 2020 federal EITC parameters rather
+    than current year parameters. This is a unique feature of Oklahoma's
+    EITC.
 
-    Per 68 O.S. Section 2357.43: The Oklahoma credit is calculated using
-    the federal EITC parameters that were in effect for tax year 2020,
-    regardless of the current tax year.
+    Per 68 O.S. Section 2357.43, as amended by HB 2962: from tax year 2022
+    the Oklahoma credit is calculated using the federal EITC parameters that
+    were in effect for tax year 2020. Through tax year 2021 it is 5% of the
+    federal credit allowed for that year.
 
     Refundability history:
     - 2002-2015: Refundable (original enactment, Laws 2001, c. 383)
