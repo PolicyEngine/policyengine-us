@@ -1,1 +1,0 @@
-Corrected West Virginia WORKS: dependent children's earnings no longer count before age 18, enrolled minor parents' earnings no longer count, net income must be below the payment standard, pregnancy alone no longer qualifies, adult SSI recipients leave the assistance group, and positive full-month grants are at least $35 from January 2025.
