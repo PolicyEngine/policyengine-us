@@ -131,3 +131,49 @@
     nh_fanf_eligible: [true, false]
     # The first grant is 0.01 before rounding and the second unit is ineligible.
     nh_fanf: [0, 0]
+
+- name: Supplied income strictly below the standard qualifies even within one float32 step
+  period: 2026-03
+  input:
+    people:
+      person: {age: {2026: 30}}
+    households:
+      home: {members: [person], state_code: {2026: NH}}
+    spm_units:
+      family:
+        members: [person]
+        nh_fanf_payment_standard: 1366
+    axes:
+      - - name: nh_fanf_countable_income_for_eligibility
+          count: 3
+          min: 1365.9998779296875
+          max: 1366
+  output:
+    # RSA 167:79 III(e). Both 1366 - 2^-13 and 1366 - 2^-14 are below 1366.
+    nh_fanf_income_eligible: [true, true, false]
+
+- name: Applicant earnings, care and unearned income at the strict limit
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        tanf_gross_earned_income: 1201.20
+      child: {age: {2026: 5}}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: false
+        nh_fanf_child_care_deduction: 100.16
+    households:
+      home: {members: [parent, child], state_code: {2026: NH}}
+    axes:
+      - - name: tanf_gross_unearned_income
+          count: 3
+          min: 221.19
+          max: 221.21
+  output:
+    # 1201.20 * 0.80 - 100.16 + 221.20 = 1082. Only 1081.99 qualifies.
+    nh_fanf_income_eligible: [true, false, false]
+    # 1082 - (1201.20 * 0.50 - 100.16 + 221.19) = 360.37.
+    nh_fanf: [360, 0, 0]
