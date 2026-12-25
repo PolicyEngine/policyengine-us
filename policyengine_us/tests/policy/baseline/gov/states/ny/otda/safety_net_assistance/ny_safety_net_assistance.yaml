@@ -1,0 +1,56 @@
+# NY Social Services Law §§ 157(1) and 159(1)(a) treat cash assistance
+# as support. Hold SNAP fixed to isolate the payment from its income test.
+- name: A childless New York adult receives the full payment in each total
+  period: 2026
+  input:
+    age: 30
+    state_code: NY
+    snap: 0
+    ny_safety_net_assistance: 2_400
+  output:
+    # $0 other benefits + 12 months * $200 = $2,400, with no taxes or costs.
+    household_benefits: 2_400
+    spm_unit_benefits: 2_400
+    household_net_income: 2_400
+    ny_tanf: 0
+    ny_ccap_family_share: 0
+
+- name: Only New York counts the payment and zero adds nothing
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 30
+      nonrecipient:
+        age: 30
+      texan:
+        age: 30
+    spm_units:
+      paid:
+        members: [recipient]
+        snap: 0
+        ny_safety_net_assistance: 2_400
+      unpaid:
+        members: [nonrecipient]
+        snap: 0
+        ny_safety_net_assistance: 0
+      outside:
+        members: [texan]
+        snap: 0
+        ny_safety_net_assistance: 2_400
+    households:
+      first:
+        members: [recipient]
+        state_code: NY
+      second:
+        members: [nonrecipient]
+        state_code: NY
+      third:
+        members: [texan]
+        state_code: TX
+  output:
+    # $0 baseline + ($2,400, $0, $0 outside NY), counted once per unit.
+    household_state_benefits: [2_400, 0, 0]
+    household_benefits: [2_400, 0, 0]
+    spm_unit_benefits: [2_400, 0, 0]
+    household_net_income: [2_400, 0, 0]
