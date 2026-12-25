@@ -1,0 +1,1 @@
+Correct New Jersey child care assistance at the entry, exit and federal income limits, including the $663.32 payment at the February 2026 limit and the $0 payment one cent above the April limit. Restore a $0 copayment and $1,000 benefit for a temporary increase from documented zero income on a $1,000 monthly bill.

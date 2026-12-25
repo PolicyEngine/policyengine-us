@@ -20,7 +20,8 @@ class nj_ccap_representative_income(Variable):
 
         # The plan excludes temporary increases without prescribing a window.
         # Infer an isolated spike only with a matching baseline on both sides
-        # during continuous enrollment. Zero can mean missing history.
+        # during continuous enrollment. Report representative income explicitly
+        # when the surrounding months cannot establish the baseline.
         before, after = period.offset(-1), period.offset(1)
         continuous = (
             (reported < 0)
@@ -32,7 +33,22 @@ class nj_ccap_representative_income(Variable):
             return income
         previous = spm_unit("nj_ccap_countable_income", before)
         following = spm_unit("nj_ccap_countable_income", after)
+        simulation = spm_unit.simulation
+        holder = simulation.get_holder("nj_ccap_countable_income")
+        inputs = holder.get_input_periods(simulation.branch_name)
+        # A calculated zero may just be missing history. For sparse inputs
+        # the builder fills omitted families with the signed default.
+        observed_zero = (
+            (before in inputs)
+            & (after in inputs)
+            & (previous == 0)
+            & ~np.signbit(previous)
+            & ~np.signbit(following)
+        )
         isolated = (
-            continuous & (previous > 0) & (previous == following) & (previous < income)
+            continuous
+            & ((previous > 0) | observed_zero)
+            & (previous == following)
+            & (previous < income)
         )
         return where(isolated, previous, income)

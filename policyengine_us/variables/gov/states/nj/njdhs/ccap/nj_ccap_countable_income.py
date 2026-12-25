@@ -3,6 +3,9 @@ from policyengine_us.model_api import *
 
 class nj_ccap_countable_income(Variable):
     value_type = float
+    # Sparse monthly input arrays need a missing value distinct from an
+    # entered zero. Signed zero preserves the numeric default for readers.
+    default_value = -0.0
     entity = SPMUnit
     label = "New Jersey CCAP countable income"
     definition_period = MONTH
