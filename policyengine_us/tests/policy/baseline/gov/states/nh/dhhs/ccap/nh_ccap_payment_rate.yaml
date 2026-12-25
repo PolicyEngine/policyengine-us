@@ -357,3 +357,46 @@
     nh_ccap_payment_rate:
       2026-10: [344.42, 317.26, 280, 344.42, 317.26]
       2026-11: [317.26, 280, 236.25, 317.26, 317.26]
+
+- name: Explicit October age equals annual age at the 36-month boundary
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: NH}
+    age: {2026: 3}
+    monthly_age: {2026-10: 3}
+    nh_ccap_eligible_child: true
+    nh_ccap_provider_type: LICENSED_CENTER
+    nh_ccap_service_level: FULL_TIME
+  output:
+    # October 1 precedes October 5, so use the toddler rate of $317.26.
+    nh_ccap_payment_rate: 317.26
+
+- name: A dated September age places the rate change before October
+  period: 2026-10
+  input:
+    state_code: {2026: NH}
+    age: {2026: 3}
+    monthly_age: {2026-09: 2.9791666667}
+    nh_ccap_eligible_child: true
+    nh_ccap_provider_type: LICENSED_CENTER
+    nh_ccap_service_level: FULL_TIME
+  output:
+    # 35.75 months on September 1 reaches 36 about September 9, so use $280.
+    nh_ccap_payment_rate: 280
+
+- name: Exactly six passes the center cutoff and gets half-time from May 2024
+  period: 2024-04
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2024: NH}
+    age: {2024: 6}
+    monthly_age: {2024-04: 6, 2024-05: 6}
+    nh_ccap_provider_type:
+      {2024-04: LICENSE_EXEMPT_CENTER, 2024-05: LICENSE_EXEMPT_CENTER}
+    nh_ccap_eligible_child: {2024-04: true, 2024-05: true}
+    nh_ccap_authorized_activity_hours: {2024-04: 40, 2024-05: 40}
+  output:
+    # Half the school-age rate, $236.25 / 2 then $182.90 / 2.
+    nh_ccap_service_level: {2024-04: FULL_TIME, 2024-05: HALF_TIME}
+    nh_ccap_payment_rate: {2024-04: 118.125, 2024-05: 91.45}

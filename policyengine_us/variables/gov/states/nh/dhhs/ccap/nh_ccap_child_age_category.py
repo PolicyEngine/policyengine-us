@@ -5,7 +5,7 @@ def _age_in_months(person, period, parameters):
     p = parameters(period).gov.states.nh.dhhs.ccap.age_category
     age = where(
         p.use_current_age,
-        person("monthly_age", period),
+        person("age_in_month", period),
         person("age", period.this_year),
     )
     return age * MONTHS_IN_YEAR

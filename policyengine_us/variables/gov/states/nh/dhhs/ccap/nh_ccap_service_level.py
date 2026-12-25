@@ -28,7 +28,7 @@ class nh_ccap_service_level(Variable):
     def formula_2024_04_30(person, period, parameters):
         p = parameters(period).gov.states.nh.dhhs.ccap.service_level
         activity_level = nh_ccap_service_level.formula(person, period, parameters)
-        is_school_age = person("monthly_age", period) >= p.school_age_minimum
+        is_school_age = person("age_in_month", period) >= p.school_age_minimum
         eligible_child = person("nh_ccap_eligible_child", period)
         # An authorized vacation override can be supplied as the service level.
         receives_half_time = (

@@ -9,34 +9,29 @@ from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_provider_type imp
 )
 
 
+def _supplied(person, variable, period):
+    holder = person.get_holder(variable)
+    return period in holder.get_input_periods(branch_name=person.simulation.branch_name)
+
+
 def _opening_age_category(person, period, parameters):
     p = parameters(period).gov.states.nh.dhhs.ccap.age_category
     category = person("nh_ccap_child_age_category", period)
+    if not p.use_current_age or _supplied(person, "nh_ccap_child_age_category", period):
+        return category
+
+    # Only an age entered for this month dates a birthday. An annual
+    # fallback, even after a dated observation last month, does not.
+    entered = person("medicaid_ltss_monthly_age_explicit_marker", period)
     age_months = _age_in_months(person, period, parameters)
     previous_month = period.last_month
-    previous_age = person("monthly_age", previous_month)
-    annual_age = person("age", period.this_year)
-    previous_annual_age = person("age", previous_month.this_year)
-    # An annual age carried into a month does not date an age-category change.
-    has_monthly_age = (age_months != annual_age * MONTHS_IN_YEAR) | (
-        (previous_age != previous_annual_age)
-        & (previous_age * MONTHS_IN_YEAR < age_months)
-    )
-
     # He-C 6910.17(i): only birthdays before the latest Monday change the
     # opening rate. Estimate elapsed days from the fractional month and round
     # to the nearest day when finding the age on the preceding Sunday.
     days_since_sunday = period.start.date.weekday() + 1
     age_on_sunday = age_months - (days_since_sunday - 0.5) / previous_month.size_in_days
-    current_category = _age_category_index(age_months, p)
     opening_category = _age_category_index(age_on_sunday, p)
-    return NHCCAPChildAgeCategory.encode(
-        where(
-            p.use_current_age & has_monthly_age & (category == current_category),
-            opening_category,
-            category,
-        )
-    )
+    return NHCCAPChildAgeCategory.encode(where(entered, opening_category, category))
 
 
 class nh_ccap_payment_rate(Variable):
