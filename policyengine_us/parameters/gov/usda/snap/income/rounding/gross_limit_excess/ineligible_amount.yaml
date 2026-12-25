@@ -1,0 +1,11 @@
+description: Some states deny a household whose gross income exceeds the limit by at least this amount, and ignore a smaller excess, under the Supplemental Nutrition Assistance Program.
+values:
+  # "ineligible if gross income exceeds the limit by one dollar or more"
+  2005-01-01: 1
+metadata:
+  unit: currency-USD
+  period: month
+  label: SNAP gross income excess that makes a household ineligible
+  reference:
+    - title: Louisiana Family Support policy manual, B-640-SNAP, Gross Income Eligibility Standard, October 1, 2026
+      href: https://public.powerdms.com/LADCFS/documents/399187#page=1
