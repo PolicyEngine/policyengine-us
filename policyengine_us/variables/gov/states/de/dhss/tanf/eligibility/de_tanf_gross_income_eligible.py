@@ -13,7 +13,8 @@ class de_tanf_gross_income_eligible(Variable):
     defined_for = StateCode.DE
 
     def formula(spm_unit, period, parameters):
-        # Per DSSM 4008: Gross income <= 185% of Standard of Need
+        # Per DSSM 4008: gross income must be below 185% of the Standard of Need
+        # Candidate: us-de:tanf-income-equal-to-limit
         standard_of_need = spm_unit("de_tanf_standard_of_need", period)
         p = parameters(period).gov.states.de.dhss.tanf.income
         # Use the published limit where there is one.
@@ -24,4 +25,6 @@ class de_tanf_gross_income_eligible(Variable):
 
         gross_income = spm_unit("de_tanf_gross_income", period)
 
-        return gross_income <= gross_income_limit
+        # Round the gap, because amounts are stored in single precision. Some
+        # limits end in half a cent, so keep three decimals.
+        return np.round(gross_income_limit - gross_income, 3) > 0
