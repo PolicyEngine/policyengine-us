@@ -382,5 +382,6 @@
     # $23,000 - $15,000 = $8,000, which exhausts the $7,500 credit base.
     or_retirement_credit: 0
     # SNAP counts only the pension: $22,000 / 12 = $1,833.33 in January.
+    # Oregon rounds SNAP income to the nearest dollar: $1,833.
     snap_unearned_income:
-      2025-01: 1_833.33
+      2025-01: 1_833
