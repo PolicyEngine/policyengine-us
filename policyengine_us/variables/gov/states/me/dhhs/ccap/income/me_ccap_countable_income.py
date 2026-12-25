@@ -19,7 +19,8 @@ class me_ccap_countable_income(Variable):
         sources = parameters(
             period
         ).gov.states.me.dhhs.ccap.income.countable_income.sources
-        total = np.zeros(spm_unit.members.count, dtype=np.float64)
+        annual_total = np.zeros(spm_unit.members.count, dtype=np.float64)
+        monthly_total = np.zeros_like(annual_total)
         for source in sources:
             annual = (
                 spm_unit.members.entity.get_variable(source).definition_period == YEAR
@@ -31,5 +32,9 @@ class me_ccap_countable_income(Variable):
                 # Keep fractional cents when no whole-cent value maps back.
                 cents = np.round(amounts, 2)
                 amounts = where(cents.astype(np.float32) == values, cents, amounts)
-            total += amounts / MONTHS_IN_YEAR if annual else amounts
-        return spm_unit.sum(total)
+            if annual:
+                annual_total += amounts
+            else:
+                monthly_total += amounts
+        # Divide once per family so splitting wages cannot lower a floored fee.
+        return spm_unit.sum(annual_total) / MONTHS_IN_YEAR + spm_unit.sum(monthly_total)

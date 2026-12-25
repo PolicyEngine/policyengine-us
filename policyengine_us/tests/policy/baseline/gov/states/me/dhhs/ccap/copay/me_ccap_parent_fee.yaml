@@ -374,3 +374,27 @@
   output:
     # 29.98% < 30% => 0% fee bracket.
     me_ccap_parent_fee: 0
+
+- name: Equal annual wages give the same weekly Maine fee with one or two earners
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {employment_income: {2026: 62_400}}
+      second: {employment_income: {2026: 52_000}}
+      single: {employment_income: {2026: 114_400}}
+    spm_units:
+      split: {members: [first, second], spm_unit_size: {2026: 4}}
+      combined: {members: [single], spm_unit_size: {2026: 4}}
+    tax_units:
+      split: {members: [first, second], filing_status: {2026: JOINT}}
+      combined: {members: [single]}
+    households:
+      split: {members: [first, second], state_code: {2026: ME}}
+      combined: {members: [single], state_code: {2026: ME}}
+  output:
+    # ($62,400 + $52,000) / $118,065 is in the 90%-100% SMI band.
+    # $114,400 / 52 * 8% = $176 weekly, or $176 * 52 / 12 monthly.
+    spm_units:
+      split: {me_ccap_parent_fee: 762.6667}
+      combined: {me_ccap_parent_fee: 762.6667}
