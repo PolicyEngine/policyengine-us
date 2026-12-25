@@ -30017,6 +30017,45 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11740
   state: ruled
   note: Statute-first rule applies. Apply the statutory initial calculation before any fair-hearing revision or court order; court and fair-hearing CSRA revisions remain unmodeled.
+- id: us-or:erdc-copay-band-endpoints
+  program: erdc
+  years:
+    from: 2024
+    type: calendar
+  question: Which ERDC copay applies where Oregon's printed income bands overlap or leave gaps?
+  sources:
+  - kind: regulation
+    citation: OAR 414-175-0050(3)(b)(A), March 2026
+    url: https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0050
+  - kind: rulemaking
+    citation: Oregon Early Learning Council meeting packet, February 25, 2026, PDF pages 85–86
+    url: https://www.oregon.gov/delc/Documents/Early%20Learning%20Council%20Meeting%20Packet%2002.25.26.pdf#page=85
+  - kind: regulation
+    citation: DELC 11-2024, OAR 414-175-0050(3)(b), PDF pages 25–26
+    url: https://secure.sos.state.or.us/oard/viewReceiptPDF.action?filingRsn=56628#page=25
+  readings:
+    regulation: The adopted size-two table ends the $40 band at $34,057.99 and starts the $100 band at $4,058. Literal endpoints place $4,058 in both bands and leave some earlier incomes unassigned.
+    other: The Council draft ends the $40 band at $4,057.99. Using each printed lower endpoint up to the next one assigns every income to one band.
+  example: In March 2026 a two-person group pays $40 at $4,057.99 and $100 at $4,058 under the lower-endpoint reading.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/or/delc/erdc/copay/size_2.yaml
+    - policyengine_us/parameters/gov/states/or/delc/erdc/copay/size_3.yaml
+    - policyengine_us/parameters/gov/states/or/delc/erdc/copay/size_4.yaml
+    - policyengine_us/parameters/gov/states/or/delc/erdc/copay/size_7.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11551
+  state: unreviewed
+  note: >-
+    The model uses size_2.yaml lines 40–49. It extends the preceding band through
+    the March 2024 gaps of $5,849.01–$5,849.99 (size_4.yaml line 52, $60)
+    and $3,944.01–$3,944.99 (size_7.yaml line 24, $0), and the March 2025
+    gaps of $4,967–$4,996.99 (size_3.yaml line 53, $50) and
+    $4,054.01–$4,054.99 (size_7.yaml line 25, $0).
+    The size-two threshold, size-four and size-three lower endpoint and
+    size-seven cents cases in or_erdc_copay.yaml exercise these choices.
+    The effect of the April 2024 correction remains unverified.
 - id: us-or:federal-tax-subtraction-ptc-repayment
   program: income-tax
   years:
