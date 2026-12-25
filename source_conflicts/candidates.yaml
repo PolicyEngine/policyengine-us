@@ -30215,6 +30215,162 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11003
   state: ruled
   note: The exact percentage is retained under the statute-first rule. Section 71.06(3) authorizes taxable-income tax tables before credits, not school-credit expense tables. Relevant official text and rows are captured in source_conflicts/sources/us-wi/school-property-credit-statute-2025.txt and school-property-credit-instructions-2025.txt. Source-derived cases are in the variable-named school-credit potential YAML file. Registration and markers follow the post-merge process in CONTRIBUTING.md; no unregistered marker is added here.
+- id: us-ia:separate-filer-senior-exemption
+  program: income-tax
+  years:
+    from: 2023
+    to: 2025
+    type: tax
+  question: Which low-income exemption limits apply to married separate filers when either spouse is 65?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.5(3)(a) and (c), p. 2
+    url: https://www.legis.iowa.gov/docs/code/2025/422.5.pdf#page=2
+  - kind: regulation
+    citation: Iowa Admin. Code r. 701-301.5(13)a(1), b and e, ch. 301 p. 8 (amended effective February 14, 2024)
+    url: https://www.legis.iowa.gov/docs/iac/chapter/701.301.pdf#page=8
+  - kind: instructions
+    citation: 2023 IA 1040 Expanded Instructions, p. 12
+    url: https://revenue.iowa.gov/media/2811/download?inline#page=12
+  - kind: instructions
+    citation: 2024 IA 1040 Expanded Instructions, p. 10
+    url: https://revenue.iowa.gov/media/4152/download?inline#page=10
+  - kind: instructions
+    citation: 2025 IA 1040 Expanded Instructions, p. 11 (exemption) and p. 5 (who must file)
+    url: https://revenue.iowa.gov/media/4435/download?inline#page=11
+  readings:
+    statute: If either spouse is 65 by year-end, each separate return has a $24,000 limit and the couple has a $32,000 combined limit. The rule names separate filers and gives them the same amounts. The exemption is unavailable when either spouse elects to carry a net operating loss.
+    other: The separate-filer exemption instructions list individual and combined limits of $9,000 and $13,500 without a senior exception.
+  example: In 2025, separate filers aged 64 and 65 with $24,000 and $8,000 of modified income both qualify under the statute.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/ia_is_tax_exempt.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11296
+  state: ruled
+  note: Ruled on December 24, 2026. The 2025 instructions' own filing line on p. 5 uses $24,000, so the instructions disagree with themselves. The 2025 separate-filer instructions excerpt is in source_conflicts/sources/us-ia/ia1040-2025-separate-filer-exemption.txt and the rule's text is in source_conflicts/sources/us-ia/iac-701-301-5.txt. The rule's separate-filer wording took effect on February 14, 2024, so for tax year 2023 the authority is the statute.
+
+- id: us-ia:separate-filer-income-tax-reduction
+  program: income-tax
+  years:
+    from: 2023
+    to: 2025
+    type: tax
+  question: Can a married separate filer use the statutory tax reduction when the spouses meet the combined income limit?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.5(2)(a)-(b) and (3)(a)-(b), pp. 1–2
+    url: https://www.legis.iowa.gov/docs/code/2025/422.5.pdf#page=1
+  - kind: regulation
+    citation: Iowa Admin. Code r. 701-301.5(11)b and c and (13)b, d and e, ch. 301 pp. 7–8 (amended effective February 14, 2024)
+    url: https://www.legis.iowa.gov/docs/iac/chapter/701.301.pdf#page=7
+  - kind: regulation
+    citation: Iowa Admin. Code r. 701-301.9 and 701-301.15(2), alternate tax
+    url: https://www.legis.iowa.gov/docs/iac/chapter/701.301.pdf
+  - kind: instructions
+    citation: 2023 IA 1040 Expanded Instructions, p. 19
+    url: https://revenue.iowa.gov/media/2811/download?inline#page=19
+  - kind: instructions
+    citation: 2024 IA 1040 Expanded Instructions, p. 18
+    url: https://revenue.iowa.gov/media/4152/download?inline#page=18
+  - kind: form
+    citation: 2025 Iowa Income Tax Reduction Worksheet (41-146), p. 1
+    url: https://revenue.iowa.gov/media/4387/download?inline#page=1
+  - kind: form
+    citation: 2025 Iowa Alternate Tax Worksheet (41-145)
+    url: https://revenue.iowa.gov/media/4386/download?inline
+  readings:
+    statute: The tax cannot reduce a separate filer's modified income below the individual amount when combined modified income meets the couple's limit and neither spouse elects to carry a net operating loss. Rule 701-301.5 names separate filers and gives them the same reduction. The alternate tax is available only when combined income exceeds the limit.
+    other: The department provides the reduction worksheet for filing status 1, Single, which leaves the first filer in the example owing $193.08. Rules 701-301.9 and 701-301.15(2) and the alternate-tax worksheet tax separate filers on combined income in excess of $13,500 or $32,000 without saying that income must exceed it, which taken literally leaves couples at or under the limit owing nothing.
+  example: In 2025, two 66-year-old separate filers with $24,010 and $3,000 of modified income have $27,010 combined. The first filer's tax is capped at $10 and the second owes $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/ia_reduced_tax.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11296
+  state: ruled
+  note: 'Ruled on December 24, 2026. The alternate-tax worksheet, read literally, multiplies $27,010 - $32,000 by 4.3% and gives a negative amount in the example. The statute offers the alternate tax only above the limit, and the reduction in rule 701-301.5(11)b and (13)d would do nothing for separate filers if every couple at or under the limit already owed $0. The statute has a backwards step: at $24,010 and $7,990 the first filer owes $10, and at $24,010 and $7,991 the alternate tax is $0.04 for the couple and credits cover it. The bar for couples who elect to carry a loss comes from 422.5(2)(a) and (3)(a); rule 701-301.5(11) does not state it. For tax year 2023 the authority is the statute, because the rule''s separate-filer wording took effect on February 14, 2024. The 2025 worksheet excerpt is in source_conflicts/sources/us-ia/ia1040-2025-tax-reduction.txt and the rule''s text is in source_conflicts/sources/us-ia/iac-701-301-5.txt.'
+
+- id: us-ia:separate-filer-senior-combined-limit-boundary
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Do separate filers whose combined modified income is exactly at the limit ($13,500, or $32,000 if either is 65) qualify for the exemption and tax reduction, and can both spouses claim the senior relief when only one is 65?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.5(2)(a), p. 1, and (3)(a) and (c), p. 2
+    url: https://www.legis.iowa.gov/docs/code/2025/422.5.pdf#page=1
+  - kind: regulation
+    citation: Iowa Admin. Code r. 701-301.5(11)c and (13)c and e, ch. 301 pp. 7–8
+    url: https://www.legis.iowa.gov/docs/iac/chapter/701.301.pdf#page=7
+  readings:
+    statute: Neither spouse gets the benefit if combined net income "exceeds thirty-two thousand dollars", so exactly $32,000 qualifies. The $13,500 limit of 422.5(2)(a) works the same way. The senior subsection covers both spouses when either is 65 or older.
+    other: The rule says combined net income "must be less than $32,000 for either of them to qualify", so exactly $32,000 does not. Rule 301.5(11)c has the same words at $13,500. Rule 301.5(13)c limits by age who may claim the senior exemption.
+  example: In 2025, two 66-year-old separate filers with $24,010 and $7,990 of modified income have exactly $32,000. The statute caps the first filer's tax at $10. Without the reduction the filer owes $193.08.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/_separate_filers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11296
+  state: unreviewed
+  note: The text of rule 301.5(13)e is in source_conflicts/sources/us-ia/iac-701-301-5.txt. The words of (11)c and (13)c are not captured there yet. They are described from the review of pull request 11296, so read them before ruling.
+
+- id: us-ia:low-income-claimant-senior-limit
+  program: income-tax
+  years:
+    from: 2023
+    type: tax
+  question: Which income limit bars a claimed dependent from the senior relief, the $24,000 or $32,000 of the senior subsection or a limit set by the claimant's own age?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.5(3)(a) and (c), p. 2
+    url: https://www.legis.iowa.gov/docs/code/2025/422.5.pdf#page=2
+  - kind: regulation
+    citation: Iowa Admin. Code r. 701-301.5(13), ch. 301 p. 8
+    url: https://www.legis.iowa.gov/docs/iac/chapter/701.301.pdf#page=8
+  readings:
+    statute: The senior subsection sets the claimant's limit at $24,000 or $32,000 whenever it covers the filer, because either spouse is 65.
+    other: The rule is narrower and looks at the claimant's age.
+  example: In 2025, a 23-year-old separate filer with $24,010 of wages is claimed by a single parent with $15,000 of net income and has a 65-year-old spouse with $3,000. Under the statute the parent is within the $24,000 limit and the filer owes $10. With a $9,000 limit for a parent under 65 the filer owes $273.88.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/ia_claimed_filer_income_disqualified.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11296
+  state: unreviewed
+  note: The rule's words on the claimant are not captured here. Read them before ruling.
+
+- id: us-ia:lump-sum-relief-exclusion
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: Does a Form 4972 distribution that is exempt from Iowa's lump-sum tax count toward low-income relief?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.5(7)(a) and (b) (2026), pp. 3–4
+    url: https://www.legis.iowa.gov/docs/code/2026/422.5.pdf#page=3
+  - kind: instructions
+    citation: 2025 IA 1040 Expanded Instructions, pp. 10 and 13
+    url: https://revenue.iowa.gov/media/4435/download?inline#page=10
+  readings:
+    statute: Separately taxed Form 4972 distributions count in modified income only to the extent Iowa taxes them, for tax years beginning in 2025 or later.
+    other: The line 4 add-backs list any lump-sum distribution separately taxed on Form 4972. The line 6 instructions describe the Iowa exemption.
+  example: In 2025, an 89-year-old single filer with $23,900 of wages and a $500 Iowa-exempt distribution has $23,900 of modified income and is exempt. Counting the $500 gives $24,400, over the $24,000 limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/ia_modified_income.py
+    - policyengine_us/variables/gov/states/ia/tax/income/ia_exempt_lump_sum_distributions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11296
+  state: unreviewed
+
 - id: us-mt:tanf-five-year-bar-calendar-anniversary
   program: tanf
   years:

@@ -11,7 +11,7 @@ class ia_subtractions_consolidated(Variable):
         "https://www.legis.iowa.gov/docs/code/422.7.pdf",
         "https://revenue.iowa.gov/taxes/tax-guidance/individual-income-tax/1040-expanded-instructions/ia-1040-schedule-1",
     )
-    defined_for = StateCode.IA
+    defined_for = "ia_income_tax_base_applies"
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.ia.tax.income.taxable_income

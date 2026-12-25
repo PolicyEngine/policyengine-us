@@ -1,0 +1,6 @@
+Source: https://revenue.iowa.gov/media/4387/download?inline#page=1
+Retrieved: 2026-11-30
+SHA-256 (source PDF): 491842f92c04692766703fee0a77538ad270c6852ca823abc6f6724f0be5db1a
+Extraction: pdftotext -layout, page 1, opening sentence fragment.
+
+Taxpayers using filing status 1, Single, and not claimed as a dependent on another person’s Iowa return
