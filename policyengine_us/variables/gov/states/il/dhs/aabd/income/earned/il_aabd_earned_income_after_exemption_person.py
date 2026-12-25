@@ -1,16 +1,6 @@
 from policyengine_us.model_api import *
 
 
-def earned_income_after_disregards(earnings, flat_disregard, blind, exemption):
-    income_after_flat_disregard = max_(earnings - flat_disregard, 0)
-    earned_disregard = where(
-        blind,
-        exemption.blind.calc(income_after_flat_disregard),
-        exemption.elderly_or_disabled.calc(income_after_flat_disregard),
-    )
-    return income_after_flat_disregard - earned_disregard
-
-
 def countable_earnings(person, period, flat_disregard, blind, exemption):
     earnings = person("il_aabd_gross_earned_income", period)
     expenses = person("il_aabd_expense_exemption_person", period)

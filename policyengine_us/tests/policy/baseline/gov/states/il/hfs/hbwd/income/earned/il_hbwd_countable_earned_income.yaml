@@ -379,3 +379,16 @@
   output:
     # Section 120.362(b)(1): 200 - 25 - 20 - 0.5 x 60 = 125.
     il_hbwd_countable_earned_income: 125
+
+- name: HBWD deducts ordinary job expenses after the earnings schedule
+  period: 2025-12
+  input:
+    state_code: {"2025": IL}
+    age: {"2025": 45}
+    is_disabled: {"2025": true}
+    ssi: 0
+    il_aabd_gross_earned_income: 85
+    il_aabd_expense_exemption_person: 10
+  output:
+    # 85 - 25 = 60. Subtract 20 + 40 / 2, then 10 of job expenses = 10.
+    il_hbwd_countable_earned_income: 10
