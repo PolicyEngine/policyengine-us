@@ -82,7 +82,8 @@ class co_eitc(Variable):
                 & homeless_or_foster
             )
         )
-        under_25_demographic_eligible = tax_unit.any(
+        # C.R.S. 39-22-123.5(2.7) applies from the 2022 income tax year.
+        under_25_demographic_eligible = p_u25.in_effect & tax_unit.any(
             is_head_or_spouse & under_25_age_eligible
         )
         under_25_eitc = calculate_eitc_like_amount(

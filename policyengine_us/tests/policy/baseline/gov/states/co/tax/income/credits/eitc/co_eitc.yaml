@@ -659,3 +659,73 @@
   output:
     # 50% of the federal childless phase-in: 7.65% x $5,000 = $382.50.
     co_eitc: [191.25, 0]
+
+- name: Colorado under-25 expansion does not apply in 2021
+  # C.R.S. 39-22-123.5(2.7) applies from the 2022 income tax year. The federal
+  # credit is $0: foster care at age 8 does not meet the 2021 former-foster-youth
+  # rule, so the 2021 Colorado credit, a share of the federal one, is $0 too.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 18
+        employment_income: 27_340
+        was_in_foster_care: true
+        is_eitc_qualified_youth: false
+      spouse:
+        age: 18
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: CO
+  output:
+    eitc: 0
+    co_eitc: 0
+
+- name: Colorado under-25 expansion admits a 19-year-old non-student in 2022
+  # From 2022, (2.7)(a) allows 20% of the credit IRC 32(n)(1) would give a
+  # non-student from age 19:
+  # 20% x ($560 - 7.65% x ($10,000 - $9,160)) = 20% x $495.74.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 19
+        employment_income: 10_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: CO
+  output:
+    eitc: 0
+    co_eitc: 99.15
+
+- name: Colorado gives a 22-year-old without children no credit in 2020
+  # Before 2022 the Colorado credit is only a share of the federal credit
+  # (C.R.S. 39-22-123.5(2)), and in 2020 IRC 32(c)(1)(A)(ii)(II) required a
+  # filer without a qualifying child to be at least 25.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 22
+        employment_income: 7_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: CO
+  output:
+    eitc: 0
+    co_eitc: 0
