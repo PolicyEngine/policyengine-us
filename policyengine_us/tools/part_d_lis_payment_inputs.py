@@ -1,5 +1,6 @@
 """Retain SSI and MSP payment dates for Extra Help carryover."""
 
+from contextvars import ContextVar
 from functools import wraps
 from numbers import Real
 
@@ -8,6 +9,8 @@ from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_core.holders import Holder
 from policyengine_core.holders.helpers import get_stored_input
 from policyengine_core.periods import DAY, MONTH, YEAR, period as to_period
+from policyengine_core.simulations import Simulation
+from policyengine_core.simulations.simulation_builder import SimulationBuilder
 from policyengine_core.tools import eval_expression
 
 
@@ -17,6 +20,11 @@ _PAYMENT_ALLOCATION_MARKERS = {
 # What each person entered, apart from the amounts Core stores for them.
 _DATED = "msp_dated_payment"
 _UNDATED = "msp_undated_payment"
+# Marks a month that a person's own entries leave with $0. A plain zero can
+# also be a blank.
+_SETTLED_AT_ZERO = -1
+# While stored inputs are loaded: the records among them, which stand as saved.
+_LOADED_RECORDS = ContextVar("loaded_msp_records", default=None)
 
 
 def payment_allocation(person, month, payment_name):
@@ -178,6 +186,28 @@ def name_msp_months(situation):
     return {**situation, "people": {**people, **renamed}} if renamed else situation
 
 
+def _record_key(record, month, branch_name):
+    return record, str(month), branch_name
+
+
+def _keeps_loaded_records(load):
+    """Let saved records stand while a function loads stored inputs.
+
+    A sample is rebuilt from the months Core stored and from these records, in
+    any order. A stored month alone would read as an entry for that month.
+    """
+
+    @wraps(load)
+    def load_inputs(*args, **kwargs):
+        token = _LOADED_RECORDS.set(set())
+        try:
+            return load(*args, **kwargs)
+        finally:
+            _LOADED_RECORDS.reset(token)
+
+    return load_inputs
+
+
 def _set_msp_input(set_input, holder, period, array, branch_name):
     """Store an msp entry, and record for whom and for which months it was made.
 
@@ -201,15 +231,6 @@ def _set_msp_input(set_input, holder, period, array, branch_name):
         amount = get_stored_input(record, month, branch_name)
         return record.default_array() if amount is None else amount
 
-    # A sample is rebuilt from the months Core stored and from these records,
-    # in either order. A record without its payment is one just restored.
-    restored = (
-        len(months) == 1
-        and get_stored_input(dated, period, branch_name) is not None
-        and not any(
-            stored.contains(period) for stored in holder.get_input_periods(branch_name)
-        )
-    )
     # As in Core, a month replaces what was there, and so does a run of months
     # entered again. Any other entry adds what the known months leave over.
     replaces = len(months) == 1 or (
@@ -217,8 +238,6 @@ def _set_msp_input(set_input, holder, period, array, branch_name):
         and get_stored_input(holder, period, branch_name) is not None
     )
     result = set_input(holder, period, array, branch_name)
-    if restored:
-        return result
 
     # Core has checked the entry, so read it as Core does.
     entry = holder._to_array(array, divide=True)
@@ -230,22 +249,38 @@ def _set_msp_input(set_input, holder, period, array, branch_name):
             month: (recorded(dated, month), recorded(undated, month))
             for month in months
         }
-    total = sum(
-        with_date + (0 if names_months else without_date)
+    # What each month already holds of this total, and whether it is still open.
+    counted = [
+        (
+            np.maximum(with_date, 0)
+            + (0 if names_months else np.maximum(without_date, 0))
+        )
         for with_date, without_date in known.values()
-    )
+    ]
+    is_open = [
+        (with_date == 0) & (names_months | (without_date == 0))
+        for with_date, without_date in known.values()
+    ]
     # Amounts are stored in single precision, so round to the cent.
-    share = np.maximum(np.round(entry - total, 2), 0) / len(months)
+    left = np.maximum(np.round(entry - sum(counted), 2), 0)
+    share = np.where(
+        left > 0,
+        left / np.maximum(sum(np.asarray(month, int) for month in is_open), 1),
+        np.where(entry > 0, _SETTLED_AT_ZERO, 0),
+    )
     # A zero beside somebody's amount can be a blank, so it leaves a yearly
     # total alone. A month set to zero for everyone clears it.
     clears = (entry > 0) | (replaces and not entry.any())
-    for month, (with_date, without_date) in known.items():
+    loaded = _LOADED_RECORDS.get() or ()
+    for (month, (with_date, without_date)), opens in zip(known.items(), is_open):
         if names_months:
-            with_date = with_date + share
+            with_date = np.where(opens, share, with_date)
             without_date = np.where(clears, 0, without_date)
         else:
-            without_date = without_date + share
+            without_date = np.where(opens, share, without_date)
         for record, amount in ((dated, with_date), (undated, without_date)):
+            if _record_key(record, month, branch_name) in loaded:
+                continue
             amount = np.broadcast_to(amount, entry.shape)
             set_input(record, month, amount, branch_name)
     return result
@@ -271,6 +306,9 @@ def install_part_d_lis_payment_allocation_tracking():
             return _set_msp_input(
                 set_input, holder, to_period(period), array, branch_name
             )
+        loaded = _LOADED_RECORDS.get()
+        if loaded is not None and holder.variable.name in (_DATED, _UNDATED):
+            loaded.add(_record_key(holder, to_period(period), branch_name))
         marker_name = _PAYMENT_ALLOCATION_MARKERS.get(holder.variable.name)
         if (
             marker_name is None
@@ -328,3 +366,7 @@ def install_part_d_lis_payment_allocation_tracking():
     set_payment_input._tracks_part_d_lis_payment_allocation = True
     Holder.set_input = set_payment_input
     Holder.delete_arrays = delete_payment_input
+    Simulation.build_from_dataset = _keeps_loaded_records(Simulation.build_from_dataset)
+    SimulationBuilder.build_from_variables = _keeps_loaded_records(
+        SimulationBuilder.build_from_variables
+    )

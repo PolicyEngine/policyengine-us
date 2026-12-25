@@ -1549,3 +1549,196 @@
     # June leaves $0 for July, so no month from 7 to 12 is paid.
     part_d_lis_automatic_enrollment: [true]
     part_d_lis_deemed_in_second_half: [false]
+
+- name: Overlapping runs of different lengths leave nothing for July.
+  period: 2026
+  input:
+    people:
+      three_payments:
+        age: {2025: 72, 2026: 73}
+        medicare_enrolled: {2025: true, 2026: true}
+        medicare_part_d_enrolled: true
+        medicaid_enrolled: {2025: false, 2026: false}
+        ssi: {2025: 0, 2026: 0}
+        msp_eligible: {2025: false, 2026: false}
+        msp: {2025-05: 185, "month:2025-05:2": 370, "month:2025-06:3": 185}
+        bank_account_assets: 50_000
+        takes_up_part_d_lis_if_eligible: {2025: false, 2026: false}
+    households:
+      household_1: {members: [three_payments], state_code: {2025: TX, 2026: TX}}
+  output:
+    # May takes $185 of the $370 for May and June, so June is $185. June takes
+    # all $185 for June through August, so July and August are $0. No month from
+    # 7 to 12 is paid, so 42 CFR 423.773(c)(2)(i) ends deeming with 2025.
+    part_d_lis_deemed_in_second_half: {2025: [false]}
+    part_d_lis: [0]
+
+- name: Overlapping runs of different lengths beside a yearly total leave nothing for July.
+  period: 2026
+  input:
+    people:
+      three_payments:
+        age: {2025: 72, 2026: 73}
+        medicare_enrolled: {2025: true, 2026: true}
+        medicare_part_d_enrolled: true
+        medicaid_enrolled: {2025: false, 2026: false}
+        ssi: {2025: 0, 2026: 0}
+        msp_eligible: {2025: false, 2026: false}
+        msp: {2025-05: 185, "month:2025-05:2": 370, "month:2025-06:3": 185}
+        bank_account_assets: 50_000
+        takes_up_part_d_lis_if_eligible: {2025: false, 2026: false}
+      yearly_total:
+        age: {2025: 72, 2026: 73}
+        medicare_enrolled: {2025: true, 2026: true}
+        medicare_part_d_enrolled: true
+        medicaid_enrolled: {2025: false, 2026: false}
+        ssi: {2025: 0, 2026: 0}
+        msp_eligible: {2025: false, 2026: false}
+        msp: {2025: 2_220}
+        bank_account_assets: 50_000
+        takes_up_part_d_lis_if_eligible: {2025: false, 2026: false}
+    households:
+      household_1: {members: [three_payments], state_code: {2025: TX, 2026: TX}}
+      household_2: {members: [yearly_total], state_code: {2025: TX, 2026: TX}}
+  output:
+    # May takes $185 of the $370 for May and June, so June is $185. June takes
+    # all $185 for June through August, so July and August are $0. No month from
+    # 7 to 12 is paid, so 42 CFR 423.773(c)(2)(i) ends deeming with 2025.
+    # The other person's total has no months, and nothing dates it.
+    part_d_lis_deemed_in_second_half: {2025: [false, false]}
+    part_d_lis: [0, 0]
+
+- name: The same overlapping payments in days leave nothing for July.
+  period: 2026
+  input:
+    people:
+      three_payments:
+        age: {2025: 72, 2026: 73}
+        medicare_enrolled: {2025: true, 2026: true}
+        medicare_part_d_enrolled: true
+        medicaid_enrolled: {2025: false, 2026: false}
+        ssi: {2025: 0, 2026: 0}
+        msp_eligible: {2025: false, 2026: false}
+        msp: {2025-05: 185, "day:2025-05-01:61": 370, "day:2025-06-01:92": 185}
+        bank_account_assets: 50_000
+        takes_up_part_d_lis_if_eligible: {2025: false, 2026: false}
+    households:
+      household_1: {members: [three_payments], state_code: {2025: TX, 2026: TX}}
+  output:
+    # May takes $185 of the $370 for May and June, so June is $185. June takes
+    # all $185 for June through August, so July and August are $0. No month from
+    # 7 to 12 is paid, so 42 CFR 423.773(c)(2)(i) ends deeming with 2025.
+    part_d_lis_deemed_in_second_half: {2025: [false]}
+    part_d_lis: [0]
+
+- name: A month that a run leaves with nothing takes no share of a longer run.
+  period: 2025
+  input:
+    people:
+      person:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false}
+        msp: {2025-06: 185, "month:2025-06:2": 185, "month:2025-01:7": 370}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [person], state_code: TX}
+  output:
+    # June takes all $185 for June and July, so July is settled at $0. The $185
+    # left of January through July's $370 goes to January through May.
+    part_d_lis_deemed_in_second_half: [false]
+
+- name: A month that a run leaves with nothing takes no share of a yearly total.
+  period: 2025
+  input:
+    people:
+      person:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: {2025: false, 2025-07: true, 2025-08: false}
+        msp: {2025-06: 185, "month:2025-06:2": 185, 2025: 2_220}
+        takes_up_part_d_lis_if_eligible: false
+    households:
+      household_1: {members: [person], state_code: TX}
+  output:
+    # June takes all $185 for June and July, so July is settled at $0. The
+    # yearly total's other $2,035 goes to the ten open months. The person is
+    # eligible only in July, so eligibility dates none of it.
+    part_d_lis_deemed_in_second_half: [false]
+
+- name: Supplied July 2009 MSP eligibility does not carry into 2010.
+  period: 2010
+  input:
+    state_code: {2009: TX, 2010: TX}
+    medicare_enrolled: {2009: true, 2010: true}
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: {2009: false, 2010: false}
+    ssi: {2009: 0, 2010: 0}
+    msp_eligible: {2009-07: true, 2010: false}
+    part_d_lis_income_eligible: false
+    part_d_lis_resource_eligible: false
+    takes_up_part_d_lis_if_eligible: {2009: true, 2010: false}
+  output:
+    # 42 CFR 423.773(c)(2)(ii) carries determinations made from June 7, 2010 (75
+    # FR 19825). Earlier eligibility alone carries nothing: 0 x $2,020.
+    part_d_lis_deemed_in_second_half: {2009: false}
+    part_d_lis: 0
+
+- name: Supplied December 2009 MSP eligibility does not date a 2009 total.
+  period: 2010
+  input:
+    state_code: {2009: TX, 2010: TX}
+    medicare_enrolled: {2009: true, 2010: true}
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: {2009: false, 2010: false}
+    ssi: {2009: 0, 2010: 0}
+    msp_eligible: {2009-12: true, 2010: false}
+    msp: {2009: 1_156.80}
+    part_d_lis_income_eligible: false
+    part_d_lis_resource_eligible: false
+    takes_up_part_d_lis_if_eligible: {2009: true, 2010: false}
+  output:
+    # The total has no months, and eligibility dates one only for
+    # determinations from June 7, 2010 (75 FR 19825).
+    part_d_lis_deemed_in_second_half: {2009: false}
+    part_d_lis: 0
+
+- name: A payment reported for July 2009 still carries into 2010.
+  period: 2010
+  input:
+    state_code: {2009: TX, 2010: TX}
+    medicare_enrolled: {2009: true, 2010: true}
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: {2009: false, 2010: false}
+    ssi: {2009: 0, 2010: 0}
+    msp_eligible: {2009: false, 2010: false}
+    msp: {2009-07: 96.40}
+    part_d_lis_income_eligible: false
+    part_d_lis_resource_eligible: false
+    takes_up_part_d_lis_if_eligible: {2009: false, 2010: false}
+  output:
+    # A reported payment already carried over before the 2010 amendment. 12/12 x
+    # the 2010 average of $2,020 (2016 Medicare Trustees, Table IV.B9).
+    part_d_lis_deemed_in_second_half: {2009: true}
+    part_d_lis: 2_020
+
+- name: Supplied July 2010 MSP eligibility carries into 2011.
+  period: 2011
+  input:
+    state_code: {2010: TX, 2011: TX}
+    medicare_enrolled: {2010: true, 2011: true}
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: {2010: false, 2011: false}
+    ssi: {2010: 0, 2011: 0}
+    msp_eligible: {2010-07: true, 2011: false}
+    part_d_lis_income_eligible: false
+    part_d_lis_resource_eligible: false
+    takes_up_part_d_lis_if_eligible: {2010: true, 2011: false}
+  output:
+    # July 2010 follows June 7, 2010, so 42 CFR 423.773(c)(2)(ii) carries it
+    # through December 2011. 12/12 x the 2011 average of $2,093 (2016 Medicare
+    # Trustees, Table IV.B9).
+    part_d_lis_deemed_in_second_half: {2010: true}
+    part_d_lis: 2_093

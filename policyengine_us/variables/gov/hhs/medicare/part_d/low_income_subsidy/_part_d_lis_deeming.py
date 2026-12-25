@@ -100,16 +100,18 @@ def reported_msp_participation(person, period):
     return participates
 
 
-def dated_msp_participation(person, period):
+def dated_msp_participation(person, period, *, use_eligibility):
     """Find MSP participation in these months of a year.
 
     A payment entered for a month counts in that month. A yearly total
     confirms participation without its months, so it counts in a month in
-    which the person is also eligible for the program.
+    which the person is also eligible for the program, if use_eligibility.
     """
     participates = person.filled_array(False)
     for month in period.get_subperiods(MONTH):
         participates |= msp_payment_entered(person, month, dated=True)
+        if not use_eligibility:
+            continue
         undated = msp_payment_entered(person, month, dated=False)
         if undated.any():
             participates |= undated & msp_eligible_in_month(person, month)

@@ -26815,8 +26815,10 @@ candidates:
   note: The two texts can be read together. Clause (ii) times a determination from an application, and clause (v) lets
     CMS treat Medicaid beneficiaries as eligible with no application. The 2010 preamble (75 FR 19716-19717) also describes
     a second deeming for the next calendar year, which would last 12 months. Under "Regulations are law" in CONTRIBUTING.md
-    the regulation binds unless it flatly contradicts the statute. The model applies the July rule from 2006, so for
-    deemings before June 7, 2010 it follows the manual over the regulation then in force.
+    the regulation binds unless it flatly contradicts the statute. For deemings before June 7, 2010 the model
+    still applies the July rule to Medicaid, SSI and reported savings program payments, which follows the manual over
+    the regulation then in force. Savings program eligibility without a dated payment carries over only for deemings
+    from that date.
 - id: us:recovery-rebate-joint-claimable-spouse
   program: recovery-rebate-credit
   years:

@@ -75,6 +75,7 @@ Security, more interest and more assets):
 """
 
 from importlib.metadata import version
+from itertools import permutations
 from types import SimpleNamespace
 
 import numpy as np
@@ -1038,17 +1039,26 @@ def test_msp_run_of_months_follows_later_writes(msp_carryover_simulation):
     assert _second_half_and_current_year(original) == (False, False)
 
 
+MSP_RECORDS = ("msp", "msp_dated_payment", "msp_undated_payment")
+
+
+@pytest.mark.parametrize("order", list(permutations(MSP_RECORDS)))
 @pytest.mark.parametrize(
-    "entry, amount, expected",
+    "entries, expected",
     [
-        ("2025-07", 185, (True, True)),
-        ("month:2025-07:3", 555, (True, True)),
-        ("2025", 2_220, (False, True)),
+        ({"2025-07": 185}, (True, True)),
+        ({"month:2025-07:3": 555}, (True, True)),
+        ({"2025": 2_220}, (False, True)),
+        # The run leaves July with $0, and the month is stored apart from it.
+        ({"2025-06": 185, "month:2025-06:2": 185}, (False, True)),
     ],
 )
-def test_sampling_keeps_the_months_of_msp_payments(entry, amount, expected):
+def test_sampling_keeps_the_months_of_msp_payments(
+    entries, expected, order, monkeypatch
+):
     # Core rebuilds a sample from monthly amounts, where a share of a yearly
-    # total looks like a payment entered for that month.
+    # total looks like a payment entered for that month. It restores variables
+    # in the order the system lists them, which depends on the file system.
     count = 4
     ids = np.arange(1, count + 1)
     data = {"person_id": ids, "household_id": ids, "person_household_id": ids}
@@ -1065,13 +1075,23 @@ def test_sampling_keeps_the_months_of_msp_payments(entry, amount, expected):
         "takes_up_part_d_lis_if_eligible": np.zeros(count, bool),
     }
     columns = {f"{name}__2025": values for name, values in data.items()}
-    columns[f"msp__{entry}"] = np.full(count, float(amount))
+    for entry, amount in entries.items():
+        columns[f"msp__{entry}"] = np.full(count, float(amount))
     simulation = Microsimulation(
         dataset=Dataset.from_dataframe(pd.DataFrame(columns), "2025")
     )
     assert _second_half_and_current_year(simulation) == expected
+    variables = simulation.tax_benefit_system.variables
+    others = {k: v for k, v in variables.items() if k not in MSP_RECORDS}
+    reordered = {**others, **{name: variables[name] for name in order}}
+    monkeypatch.setattr(simulation.tax_benefit_system, "variables", reordered)
     simulation.subsample(2)
     assert _second_half_and_current_year(simulation) == expected
+    # Entries made after sampling count as usual.
+    simulation.set_input("msp", "2025-08", np.full(simulation.persons.count, 185.0))
+    for name in ("part_d_lis_deemed_in_second_half", "part_d_lis_automatic_enrollment"):
+        simulation.delete_arrays(name)
+    assert _second_half_and_current_year(simulation) == (True, True)
 
 
 def _two_msp_households(first, second):
