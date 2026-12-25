@@ -27618,6 +27618,32 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10590
   state: open
   note: 'PE-US follows the statute: a married individual filing separately, claimable or not, must file with any positive gross income through 2025 and even with no gross income from 2026, since the separate threshold is the exemption amount, zero while it is suspended (tax_unit_is_required_to_file.py). Verify the married-dependent Chart B conditions and applicable years; the decision remains open.'
+- id: us:married-dependent-combined-gross-income
+  program: income-tax
+  years:
+    from: 2018
+    to: 2025
+    type: tax
+  question: Can a married dependent below Chart B's individual limits have to file because of the couple's combined income or separate homes?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 6012(f)(2)(A)-(B)
+    url: https://www.law.cornell.edu/uscode/text/26/6012#f_2
+  - kind: instructions
+    citation: 2025 Form 1040 instructions, Chart B, married dependents
+    url: https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=10
+  - kind: guidance
+    citation: IRS Publication 501 (2025), Table 2
+    url: https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=4
+  readings:
+    statute: A married dependent with positive gross income must file if combined gross income exceeds the joint deduction or the spouses do not share a home at year end.
+    other: Chart B and Table 2 test individual income and a separately filing spouse's itemization. They omit combined income and the shared home condition.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_person_is_required_to_file.py
+    prs: []
+  state: unreviewed
 - id: us:filing-claimable-spouse-unearned-income-additions
   program: income-tax
   years:
@@ -27643,6 +27669,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/irs/tax_unit_is_required_to_file.py
+    - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_person_is_required_to_file.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10135
     - https://github.com/PolicyEngine/policyengine-us/pull/10137

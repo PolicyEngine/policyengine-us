@@ -7,6 +7,13 @@ from policyengine_us.variables.household.demographic.tax_unit.filing_status impo
 )
 
 
+def income_excess(income, limit):
+    # Allow two float32 storage steps at the limit, at most half a cent.
+    difference = income - limit
+    tolerance = np.minimum(2 * np.spacing(np.float32(limit)), 0.005)
+    return where(abs(difference) <= tolerance, 0, difference)
+
+
 class medicaid_person_is_required_to_file(Variable):
     value_type = bool
     entity = Person
@@ -17,6 +24,8 @@ class medicaid_person_is_required_to_file(Variable):
         "Medicaid waiver payments from earned income and from the earned "
         "part of gross income. Under section 6012(a)(1), reaching the "
         "limited basic deduction plus the age addition requires filing. "
+        "From 2018, spouses sharing a home can use the joint deduction "
+        "on combined income. Equality requires filing from 2026. "
         "For 2018 to 2025, a married dependent whose spouse files a separate "
         "return must file with any gross income (section 6012(f)(2)(C)). "
         "Before 2018 and from 2026, a married dependent must file, even with "
@@ -33,8 +42,9 @@ class medicaid_person_is_required_to_file(Variable):
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.603#d_2",
-        # Section 6012(a)(1)(A)-(D) and (f)(2)(C).
+        # Section 6012(a)(1)(A)-(D) and (f)(2).
         "https://uscode.house.gov/us/usc/t26/s6012/",
+        "https://uscode.house.gov/us/usc/t26/s63/#c-5",
         "https://www.irs.gov/publications/p501",
         "https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=4",
         # Form 1040 instructions: line 1a is Form(s) W-2, box 1 (PDF page 23),
@@ -58,11 +68,11 @@ class medicaid_person_is_required_to_file(Variable):
         # deductible self-employment tax, and not below zero.
         dependent = magi_dependents(person, period)
         excluded = dependent * person("excluded_medicaid_waiver_payments", period)
-        earned_income = max_(
+        worksheet_income = (
             person("standard_deduction_worksheet_earned_income_person", period)
-            - excluded,
-            0,
+            - excluded
         )
+        earned_income = max_(worksheet_income, 0)
         # Unearned income is gross income other than earned income (IRS Pub.
         # 501, Table 2). Gross income counts each source's positive amount, so
         # subtract those sources' positive amounts: a business loss does not
@@ -93,17 +103,15 @@ class medicaid_person_is_required_to_file(Variable):
             ~dependent & married & person.tax_unit("separate_filer_itemizes", period)
         )
 
-        # Each income less its limit, to the cent: a stored total can be a
-        # fraction of a cent off.
-        unearned_excess = np.round(
-            unearned_income - (standard.dependent.amount + additional_deduction), 2
+        unearned_excess = income_excess(
+            unearned_income, standard.dependent.amount + additional_deduction
         )
-        gross_excess = np.round(gross_income - dependent_standard_deduction, 2)
-        earned_excess = np.round(
-            earned_income - (regular_standard_deduction + additional_deduction), 2
+        gross_excess = income_excess(gross_income, dependent_standard_deduction)
+        earned_excess = income_excess(
+            earned_income, regular_standard_deduction + additional_deduction
         )
-        itemizing_spouse_excess = np.round(
-            gross_income - filing_requirement.dependent.spouse_itemizes_threshold, 2
+        itemizing_spouse_excess = income_excess(
+            gross_income, filing_requirement.dependent.spouse_itemizes_threshold
         )
 
         # Section 6012(a)(1)(C)(i) retains both strict comparisons.
@@ -127,12 +135,6 @@ class medicaid_person_is_required_to_file(Variable):
         spouse_files_separately = in_other_tax_unit & (
             person.marital_unit.sum(separate) > separate
         )
-        if filing_requirement.standard_deduction_rule.applies:
-            # Section 6012(f)(2)(C) requires positive gross income.
-            return where(
-                dependent & spouse_files_separately, gross_income > 0, required
-            )
-
         # Section 6012(a)(1)(A) also ends the exception if "any other taxpayer
         # is entitled to an exemption for such spouse": the taxpayer whose
         # tax unit lists the spouse as a dependent, or one outside it.
@@ -142,11 +144,57 @@ class medicaid_person_is_required_to_file(Variable):
         )
         spouse_is_claimed = married & (person.marital_unit.sum(claimed) > claimed)
 
+        # Exclude the default pairing of a dependent with their own filer.
+        couple = dependent & (in_other_tax_unit | spouse_is_claimed)
+        temporary_rule = filing_requirement.standard_deduction_rule.applies
+        if filing_requirement.dependent.combined_income_test and couple.any():
+            unit = person.marital_unit
+            home = person.household.reference_entity.members_entity_id
+            apart = unit.sum(home) != 2 * home
+            # Section 63(c)(5): combine earnings before flooring losses.
+            joint_basic = min_(
+                standard.amount.JOINT,
+                max_(
+                    standard.dependent.amount,
+                    unit.sum(worksheet_income)
+                    + standard.dependent.additional_earned_income,
+                ),
+            )
+            additions = aged_or_blind_count if temporary_rule else aged
+            joint_limit = (
+                joint_basic + unit.sum(additions) * standard.aged_or_blind.amount.JOINT
+            )
+            combined_excess = income_excess(unit.sum(gross_income), joint_limit)
+            no_exception = apart | spouse_files_separately
+            if temporary_rule:
+                # Section 6012(f)(2)(D) tests each claimable spouse without
+                # any age or blindness addition. Only positive income counts.
+                unearned_over = (
+                    income_excess(unearned_income, standard.dependent.amount) > 0
+                )
+                must_file = (gross_income > 0) & (
+                    no_exception
+                    | (combined_excess > 0)
+                    | unit.any(claimed & unearned_over)
+                )
+                return where(couple, must_file, required)
+
+            # Section 6012(a)(1)(A)(iv) replaces the individual basic test.
+            # The separate strict tests in (C)(i) still apply to the dependent.
+            required = where(
+                couple,
+                no_exception | spouse_is_claimed | (combined_excess >= 0) | over_limit,
+                required,
+            )
+            dependent = dependent & ~couple
+        if temporary_rule:
+            return required
+
         # Under (a)(1)(A), (B) and (D)(ii) the exemption is zero and only
         # age raises the basic threshold. Without the joint-return exception,
         # a return is required even at zero gross income.
         basic_threshold = limited_basic + aged * addition
-        basic_excess = np.round(gross_income - basic_threshold, 2)
+        basic_excess = income_excess(gross_income, basic_threshold)
         return where(
             dependent,
             spouse_files_separately
