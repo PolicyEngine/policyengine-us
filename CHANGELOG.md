@@ -1,3 +1,10 @@
+## [2.276.28] - 2026-12-25
+
+### Fixed
+
+- Counted employment hours paid at or above the federal minimum wage toward Louisiana Child Care Assistance Program eligibility.
+
+
 ## [2.276.27] - 2026-12-25
 
 ### Fixed
