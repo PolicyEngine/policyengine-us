@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.eligibility.is_aca_marketplace_enrollee import (
+    in_medicaid_coverage_gap,
+)
 
 
 class has_child_coverage_for_medicaid_adult_group(Variable):
@@ -19,8 +22,9 @@ class has_child_coverage_for_medicaid_adult_group(Variable):
         "premium tax credit counts when the tax unit takes up Marketplace "
         "coverage and buys at full price "
         "(takes_up_unsubsidized_aca_marketplace), unless a source in "
-        "gov.aca.ineligible_coverage applies, as for every modeled "
-        "Marketplace enrollee. Reported coverage inputs count as listed."
+        "gov.aca.ineligible_coverage applies or the tax unit is in the "
+        "Medicaid coverage gap, as for every modeled Marketplace enrollee. "
+        "A supplied is_aca_marketplace_enrollee replaces that. Reported coverage inputs count as listed."
     )
     definition_period = YEAR
     reference = (
@@ -41,7 +45,10 @@ class has_child_coverage_for_medicaid_adult_group(Variable):
         full_price_only = person(
             "is_aca_marketplace_immigration_status_eligible", period
         ) & ~person("is_aca_ptc_immigration_status_eligible", period)
-        if (full_price_only & ~listed_coverage).any():
+        enrollment_supplied = has_input_for_period(
+            person.simulation, "is_aca_marketplace_enrollee", period
+        )
+        if not enrollment_supplied and (full_price_only & ~listed_coverage).any():
             p_aca = parameters(period).gov.aca
             has_barring_coverage = add(person, period, p_aca.ineligible_coverage) > 0
             # These territories have no Exchange (42 U.S.C. 18024(d)).
@@ -55,9 +62,11 @@ class has_child_coverage_for_medicaid_adult_group(Variable):
             buys_at_full_price = person.tax_unit(
                 "effective_takes_up_aca", period
             ) & person.tax_unit("takes_up_unsubsidized_aca_marketplace", period)
+            in_coverage_gap = in_medicaid_coverage_gap(person, period, parameters)
             listed_coverage = listed_coverage | (
                 full_price_only
                 & ~has_barring_coverage
+                & ~in_coverage_gap
                 & has_exchange
                 & buys_at_full_price
             )
