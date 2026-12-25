@@ -264,13 +264,14 @@
         medicaid_enrolled: {2026: true}
         in_resides_in_licensed_residential_facility: true
         ssi: {2026-01: 0}
-        pension_income: {2026: 48000}
-        self_pension_income: {2026: -42000}
+        employment_income: {2026: 48000}
+        self_employment_income: {2026: -42000}
     households:
       home_farmer: {members: [farmer], state_code: IN}
       home_worker: {members: [worker], state_code: IN}
   output:
-    # Both have $48,000 / 12 = $4,000 gross. The $42,000 loss counts as zero.
+    # $48,000 / 12 = $4,000. The loss counts as zero.
+    # $4,000 - ($4,000 - $16) / 2 = $2,008 > $1,501.06.
     in_ssp_rcap_eligible: [false, false]
     in_ssp_rcap: [0, 0]
 
@@ -503,3 +504,34 @@
   output:
     # $12,000 / 12 plus SSI puts income one cent below, at and above $1,125.41.
     in_ssp_rcap_eligible: {2026-01: true, 2026-02: true, 2026-03: false}
+
+- name: Indiana RCAP subtracts the earned allowance once before comparing cents.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    age: {2026: 70}
+    state_code: IN
+    medicaid_enrolled: {2026: true}
+    in_resides_in_licensed_residential_facility: true
+    employment_income: {2026: 18_024}
+    in_ssp_rcap_work_expenses: {2026-01: 150, 2026-02: 150}
+    pension_income: {2026: 4_578.72}
+    ssi: {2026-01: 285.50, 2026-02: 285.51}
+  output:
+    # ($1,502 - $16 - $150) / 2 = $668. Add $381.56 pension to $1,119.50.
+    in_ssp_rcap_excess_income: {2026-01: 0, 2026-02: 0.01}
+    in_ssp_rcap_eligible: {2026-01: true, 2026-02: false}
+
+- name: Indiana RCAP counts a debt-free nonexempt second residence without other assets.
+  period: 2026-01
+  input:
+    age: {2026: 70}
+    state_code: IN
+    medicaid_enrolled: {2026: true}
+    in_resides_in_licensed_residential_facility: true
+    second_residence_value: {2026: 5_000}
+    ssi: {2026-01: 0}
+  output:
+    # $5,000 - $0 debt = $5,000, above the $2,000 individual limit.
+    in_ssp_rcap_eligible: false
+    in_ssp_rcap: 0
