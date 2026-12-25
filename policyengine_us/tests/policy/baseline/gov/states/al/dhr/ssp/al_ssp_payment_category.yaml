@@ -13,6 +13,7 @@
     al_ssp_care_setting: PRIVATE_HOME_IHC
     al_level_b_care: true
     al_ssp_grandfathered: true
+    al_ssp_september_1986_recipient: true
     state_code: AL
   output:
     al_ssp_payment_category: IHC_LEVEL_B
@@ -91,3 +92,23 @@
     al_ssp_payment_category:
       2025-01: FCMP_NURSING_CARE
       2025-02: NURSING_CARE
+
+- name: Level B without continuing September membership in 1986-09
+  period: 1986-09
+  input:
+    state_code: AL
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_level_b_care: true
+    al_ssp_grandfathered: true
+  output:
+    al_ssp_payment_category: IHC_LEVEL_B
+
+- name: Level B without continuing September membership in 1986-10
+  period: 1986-10
+  input:
+    state_code: AL
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_level_b_care: true
+    al_ssp_grandfathered: true
+  output:
+    al_ssp_payment_category: IHC_LEVEL_A

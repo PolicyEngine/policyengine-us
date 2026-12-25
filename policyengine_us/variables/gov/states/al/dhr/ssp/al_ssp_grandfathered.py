@@ -14,7 +14,7 @@ class al_ssp_grandfathered(Variable):
     )
     documentation = (
         "Indicates continued membership in the March 1986 non-SSI home care "
-        "or June 1981 cerebral palsy cohort. For a legacy Level B case this "
-        "input also identifies continuing September 1986 home care. Enter "
-        "the actual December 1973 program separately for mandatory nursing care."
+        "or June 1981 cerebral palsy cohort. Clear this flag after a break in "
+        "continuing eligibility. Enter September 1986 membership separately and "
+        "supply the December 1973 program separately for mandatory nursing care."
     )

@@ -496,3 +496,28 @@
     al_ssp_countable_income: [1034, 1030]
     al_ssp_eligible: [true, true]
     al_ssp: [20, 24]
+
+- name: March membership alone cannot authorize SSI-linked Level B
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_living_arrangement: IHC_LEVEL_B
+    al_ssp_grandfathered: true
+    al_ssp_september_1986_recipient: false
+  output:
+    ssi: 994
+    al_ssp_eligible: false
+    al_ssp: 0
+
+- name: March-only derived home care still requires waiver and SNF on SSI
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 79
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_level_b_care: true
+    al_ssp_grandfathered: true
+  output:
+    al_ssp_payment_category: IHC_LEVEL_A
+    al_ssp: 0

@@ -78,9 +78,7 @@ def al_ssp_award(person, period, parameters, category, standard):
     )
     cerebral_palsy = category == values.CEREBRAL_PALSY
     grandfathered = person("al_ssp_grandfathered", period)
-    legacy_home_care = home_care & (
-        person("al_ssp_september_1986_recipient", period) | (grandfathered & level_b)
-    )
+    legacy_home_care = home_care & person("al_ssp_september_1986_recipient", period)
     specialized = (
         home_care
         & person("al_receives_elderly_disabled_medicaid_waiver", period)

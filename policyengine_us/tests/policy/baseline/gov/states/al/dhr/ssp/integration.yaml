@@ -502,6 +502,7 @@
         al_ssp_care_setting: PRIVATE_HOME_IHC
         al_level_b_care: true
         al_ssp_grandfathered: true
+        al_ssp_september_1986_recipient: true
     marital_units:
       specialized_marital_unit:
         members: [specialized]
