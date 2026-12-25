@@ -687,3 +687,39 @@
     # DES FFY 2026 page 1 sets an inclusive $9,716 limit.
     az_ccap_income_eligible: false
     az_ccap_assisted_child: [false, false, false, false, false, false, false, false, false, false, false]
+
+- name: Authorized charges a cent below, at and above the monthly rate ceiling.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *working_parent
+      b: *center_age_3
+      c: *working_parent
+      d: *center_age_3
+      e: *working_parent
+      f: *center_age_3
+    spm_units:
+      below:
+        members: [a, b]
+        spm_unit_pre_subsidy_childcare_expenses: 10_079.88
+        az_ccap_copay: 0
+      at:
+        members: [c, d]
+        spm_unit_pre_subsidy_childcare_expenses: 10_080
+        az_ccap_copay: 0
+      above:
+        members: [e, f]
+        spm_unit_pre_subsidy_childcare_expenses: 10_080.12
+        az_ccap_copay: 0
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+    households:
+      first: {members: [a, b], state_code: AZ}
+      second: {members: [c, d], state_code: AZ}
+      third: {members: [e, f], state_code: AZ}
+  output:
+    # $42 x 20 = $840. Annual bills divided by 12 give $839.99, $840 and $840.01.
+    az_ccap: [839.99, 840, 840]

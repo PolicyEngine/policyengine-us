@@ -609,6 +609,8 @@
       adult:
         age: 35
       protected_infant:
+        # Center care costs $18,000 / 12 = $1,500, above the $1,283 maximum.
+        pre_subsidy_childcare_expenses: 18_000
         age: 0
         receives_or_needs_protective_services: true
         childcare_attending_days_per_month: 20
