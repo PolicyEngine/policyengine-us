@@ -132,3 +132,26 @@
   output:
     # $943 / 3 + $20, a monthly amount.
     ssi_pmv_amount_monthly: 334.33
+
+- name: Case 10, food entered for one spouse counts for the couple before the exclusion.
+  period: 2024-08
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        ssi_receives_food_from_others: true
+      second:
+        age: 70
+    tax_units:
+      unit0:
+        members: [first, second]
+    marital_units:
+      unit0:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+  output:
+    # The 2024 couple rate: $1,415 / 3 + $20 = $491.67, held by each spouse.
+    ssi_in_kind_support_and_maintenance_monthly: [491.67, 491.67]

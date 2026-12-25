@@ -141,6 +141,20 @@ def _ssi_couple_income(person, period, variable):
     return income + where(couple_computation, income[spouse], 0)
 
 
+def _ssi_couple_larger(person, period, values):
+    """The larger of the two spouses' values in the couple computation.
+
+    In-kind support and maintenance has one value for an eligible couple
+    (20 CFR 416.1147(c)), so support entered for one spouse counts for both.
+    Other people keep their own value. ``period`` is the month.
+    """
+    couple_computation = person("ssi_couple_computation_applies", period)
+    if not np.any(values) or not np.any(couple_computation):
+        return values
+    spouse = np.maximum(_ssi_spouse_index(person, period.this_year), 0)
+    return where(couple_computation, np.maximum(values, values[spouse]), values)
+
+
 def _ssi_couple_budget_total(person, period, values):
     """A couple's total: both spouses' values plus their dependents'.
 
