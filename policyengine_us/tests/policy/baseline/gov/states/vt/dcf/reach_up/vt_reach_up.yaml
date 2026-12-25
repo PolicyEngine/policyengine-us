@@ -308,3 +308,34 @@
   output:
     # Rule 2242(b) exempts only March's recipient. $620 - $611 = $9 < $10.
     vt_reach_up: {2026-03: [9, 0], 2026-04: [0, 0]}
+
+- name: Pay the exact minimum before whole-dollar flooring
+  period: 2019-07
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: CITIZEN
+        taxable_pension_income: 4_463.04
+        pre_subsidy_rent: 1_080
+      child: {age: 13}
+    households:
+      home:
+        members: [parent, child]
+        state_code: VT
+        county: WASHINGTON_COUNTY_VT
+  output:
+    # Bulletin 19-04. ($680 + $90) x 0.496 - $371.92 = $10 exactly.
+    vt_reach_up: 10
+
+- name: Preserve cents either side of the pre-flooring minimum
+  period: 2019-07
+  absolute_error_margin: 0.00005
+  input:
+    state_code: VT
+    vt_reach_up_eligible: {2019-07: true, 2019-08: true, 2019-09: true}
+    vt_reach_up_payment_standard: {2019-07: 381.92, 2019-08: 381.92, 2019-09: 381.92}
+    vt_reach_up_countable_income: {2019-07: 371.93, 2019-08: 371.92, 2019-09: 371.91}
+  output:
+    # $381.92 less income gives $9.99, $10 and $10.01. Withhold only $9.99.
+    vt_reach_up: {2019-07: 0, 2019-08: 10, 2019-09: 10.01}

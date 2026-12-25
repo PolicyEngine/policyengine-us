@@ -1,6 +1,14 @@
 from policyengine_us.model_api import *
 
 
+def _grant_and_error(spm_unit, period):
+    standard = spm_unit("vt_reach_up_payment_standard", period)
+    income = max_(spm_unit("vt_reach_up_countable_income", period), 0)
+    # Each stored input can differ by half a float32 step.
+    error = (np.spacing(standard) + np.spacing(income)) / 2
+    return standard.astype(np.float64) - income, min_(error, 0.005)
+
+
 def _apply_minimum(spm_unit, period, benefit, minimum):
     # Rule 2242(b) exempts parent share recipients from withholding.
     parent_share = spm_unit("vt_reach_up_receives_parent_share", period)
@@ -30,16 +38,14 @@ class vt_reach_up(Variable):
 
     def formula_2019_06_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.vt.dcf.reach_up
-        benefit = vt_reach_up.formula(spm_unit, period, parameters)
+        benefit, error = _grant_and_error(spm_unit, period)
+        # Restore an exact minimum without rounding other awards.
+        at_minimum = abs(benefit - p.minimum_grant) <= error
+        benefit = where(at_minimum, p.minimum_grant, max_(benefit, 0))
         return _apply_minimum(spm_unit, period, benefit, p.minimum_grant)
 
     def formula_2020_02_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.vt.dcf.reach_up
-        standard = spm_unit("vt_reach_up_payment_standard", period)
-        income = spm_unit("vt_reach_up_countable_income", period)
-        # Subtract in float64. Each stored input can be off by half its
-        # float32 spacing, even when their true difference is integral.
-        benefit = standard.astype(np.float64) - max_(income, 0)
-        error = (np.spacing(standard) + np.spacing(max_(income, 0))) / 2
+        benefit, error = _grant_and_error(spm_unit, period)
         whole_dollars = max_(np.floor(benefit + error), 0)
         return _apply_minimum(spm_unit, period, whole_dollars, p.minimum_grant)
