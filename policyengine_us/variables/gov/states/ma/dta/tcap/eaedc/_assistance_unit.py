@@ -70,16 +70,38 @@ def children_in_home(person, period):
     return ward, ward | sibling, tafdc_child
 
 
-def adults_who_care_for(person, period, parameters, cared_for):
-    """Adult heads and spouses of the tax unit of someone they care for."""
-    p = parameters(period).gov.states.ma.dta.tcap.eaedc.age_threshold
-    adult = person("age_in_month", period) >= p.caretaker
+def heads_and_spouses_with(person, period, dependents):
+    """Heads and spouses of the tax unit of one of ``dependents``."""
     head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
     # People with the same number share both a tax unit and an SPM unit.
     unit = person.spm_unit.reference_entity
     tax_unit_id = person.tax_unit.reference_entity.members_entity_id
     home = tax_unit_id.astype(np.int64) * unit.count + unit.members_entity_id
-    return adult & head_or_spouse & np.isin(home, home[cared_for])
+    return head_or_spouse & np.isin(home, home[dependents])
+
+
+def adults_who_care_for(person, period, parameters, cared_for):
+    """Adult heads and spouses of the tax unit of someone they care for."""
+    p = parameters(period).gov.states.ma.dta.tcap.eaedc.age_threshold
+    adult = person("age_in_month", period) >= p.caretaker
+    return adult & heads_and_spouses_with(person, period, cared_for)
+
+
+def tafdc_comes_first(person, period):
+    """Whether a person is a parent whose family can get TAFDC.
+
+    Chapter 117A, section 3 says that a person "shall not be eligible for
+    assistance under the provisions of this chapter if said person is eligible
+    to receive assistance under" chapter 118, which is TAFDC. A person
+    reported as included in the EAEDC unit stays an applicant.
+    """
+    _, _, tafdc_child = children_in_home(person, period)
+    parent = heads_and_spouses_with(person, period, tafdc_child)
+    # Compare whole cents, as the grant does.
+    tafdc_cents = np.rint(person.spm_unit("ma_tafdc_if_claimed", period) * 100)
+    report = person("ma_eaedc_reported_assistance_unit_membership", period)
+    included = report == report.possible_values.INCLUDED
+    return parent & (tafdc_cents > 0) & ~included
 
 
 def one_person_applicants(person, period):

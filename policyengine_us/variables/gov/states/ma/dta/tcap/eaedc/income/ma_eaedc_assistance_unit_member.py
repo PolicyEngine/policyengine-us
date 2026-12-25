@@ -16,7 +16,7 @@ class ma_eaedc_assistance_unit_member(Variable):
     documentation = (
         "Reported membership overrides inference. A caretaker family is the "
         "unrelated dependent children, their siblings and one caretaker. "
-        "Each elderly or disabled head or spouse, and the carer of a disabled "
+        "Each elderly or disabled applicant, and the carer of a disabled "
         "dependent, is a unit of one. A household with both gets whichever "
         "pays more, and the members are the people whose grants are paid. "
         "A reported size above one, or two or more people reported as "

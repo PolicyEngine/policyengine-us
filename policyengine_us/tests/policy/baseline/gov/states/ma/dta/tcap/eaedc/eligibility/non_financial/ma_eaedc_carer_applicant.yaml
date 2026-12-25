@@ -55,3 +55,28 @@
     # both spouses apply, in arrangement H: $294.10 + $294.10 = $588.20.
     ma_eaedc_carer_applicant: [true, false, false, false, false, true, false, false, false, false, false]
     ma_eaedc: [441.10, 441.10, 588.20, 0, 0]
+
+- name: The parent of a disabled child with $400 a month, whose family can get TAFDC
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 40}, is_disabled: {2026: false}, is_ssi_eligible: false}
+      child: {age: {2026: 8}, is_disabled: {2026: true}, is_ssi_eligible: false, social_security_survivors: {2026: 4_800}}
+    tax_units:
+      home: {members: &parent_carer [parent, child]}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    spm_units:
+      home: {members: *parent_carer, ma_eaedc_living_arrangement: A}
+    households:
+      home: {members: *parent_carer, state_code: {2026: MA}}
+  output:
+    # Chapter 117A, section 3 rules out EAEDC for someone who "is eligible to
+    # receive assistance" under chapter 118, TAFDC. $753 - $400 = $353, although
+    # a carer alone would get $441.10.
+    ma_eaedc_eligible_disabled_dependent_present: true
+    ma_eaedc_carer_applicant: [false, false]
+    ma_tafdc: 353
+    ma_eaedc: 0

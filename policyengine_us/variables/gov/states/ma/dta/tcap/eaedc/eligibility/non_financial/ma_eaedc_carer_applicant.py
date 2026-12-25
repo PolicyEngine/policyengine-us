@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc._assistance_unit imp
     income_if_alone,
     lowest_in_unit,
     meets_status_rule,
+    tafdc_comes_first,
 )
 
 
@@ -18,11 +19,13 @@ class ma_eaedc_carer_applicant(Variable):
         "is not an elderly or disabled applicant, cannot get SSI, is not "
         "undocumented and is not reported as excluded from the assistance "
         "unit. When both spouses could be the carer, the one with the lower "
-        "own and deemed income."
+        "own and deemed income. A parent whose family can get TAFDC does not "
+        "apply, unless reported as included."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-310",  # (A)(4)
         "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-703-620",
+        "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter117A/Section3",
     )
 
     def formula(person, period, parameters):
@@ -34,6 +37,7 @@ class ma_eaedc_carer_applicant(Variable):
             & (report != report.possible_values.EXCLUDED)
             & ~person("is_ssi_eligible", period)
             & meets_status_rule(person, period)
+            & ~tafdc_comes_first(person, period)
         )
         income = income_if_alone(person, period, parameters)
         return lowest_in_unit(person, can_apply, income, person.tax_unit)
