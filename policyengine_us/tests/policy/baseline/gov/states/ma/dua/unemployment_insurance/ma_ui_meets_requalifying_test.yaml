@@ -1,0 +1,260 @@
+# M.G.L. c. 151A, § 31: a claimant paid in an earlier benefit year needs wages,
+# for work done since that year began, of at least 3 x its weekly benefit rate.
+# The base period is the last four completed quarters, so only its first quarter
+# can hold pay from before the earlier year began. In Cases 1 to 11 that
+# quarter's pay is $7,800, and all later pay counts toward the test. With pay in
+# two quarters, $7,800 gives an average weekly wage of $600 and a new rate of
+# $300.
+
+- name: Case 1, wages exactly 3 x the prior weekly benefit rate.
+  period: 2026
+  input:
+    people:
+      person1:
+        ma_ui_high_quarter_wages: 7_800
+        ma_ui_second_high_quarter_wages: 1_500
+        ma_ui_quarters_with_wages: 2
+        ma_ui_base_period_wages: 9_300
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    # 3 x 500 = 1,500.
+    ma_ui_meets_requalifying_test: true
+
+- name: Case 2, wages one cent below 3 x the prior weekly benefit rate.
+  period: 2026
+  input:
+    people:
+      person1:
+        ma_ui_high_quarter_wages: 7_800
+        ma_ui_second_high_quarter_wages: 1_499.99
+        ma_ui_quarters_with_wages: 2
+        ma_ui_base_period_wages: 9_299.99
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_499.99
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    # 1,499.99 < 3 x 500 = 1,500.
+    ma_ui_meets_requalifying_test: false
+
+- name: Case 3, a new weekly benefit rate below the prior one does not lower the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ma_ui_high_quarter_wages: 7_800
+        ma_ui_second_high_quarter_wages: 1_200
+        ma_ui_quarters_with_wages: 2
+        ma_ui_base_period_wages: 9_000
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    # 3 x the new 300 = 900 would pass; 3 x 500 = 1,500 does not.
+    ma_ui_meets_requalifying_test: false
+
+- name: Case 4, a new weekly benefit rate above the prior one does not raise the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ma_ui_high_quarter_wages: 7_800
+        ma_ui_second_high_quarter_wages: 150
+        ma_ui_quarters_with_wages: 3
+        ma_ui_base_period_wages: 8_100
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 300
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    # Two quarters of 150 followed the prior year's start. The new rate is half
+    # of (7,800 + 150) / 26, up to 306, or 153. 3 x 100 = 300, below 3 x 153 =
+    # 459.
+    ma_ui_meets_requalifying_test: true
+
+- name: Case 5, an earlier benefit year that paid nothing does not count.
+  period: 2026
+  input:
+    people:
+      person1:
+        ma_ui_high_quarter_wages: 7_800
+        ma_ui_second_high_quarter_wages: 1_200
+        ma_ui_quarters_with_wages: 2
+        ma_ui_base_period_wages: 9_000
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    # Section 31 looks to the previous benefit year "during which he received
+    # benefits". The wages would fail the test in Case 3.
+    ma_ui_meets_requalifying_test: true
+
+- name: Case 6, a prior rate entered without a paid benefit year.
+  period: 2026
+  input:
+    people:
+      person1:
+        ma_ui_high_quarter_wages: 7_800
+        ma_ui_second_high_quarter_wages: 1_500
+        ma_ui_quarters_with_wages: 2
+        ma_ui_base_period_wages: 9_300
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    # Only a claimant paid in an earlier benefit year is tested.
+    ma_ui_meets_requalifying_test: true
+
+- name: Case 7, paid in a prior benefit year with no prior rate entered.
+  period: 2026
+  input:
+    people:
+      person1:
+        ma_ui_high_quarter_wages: 7_800
+        ma_ui_second_high_quarter_wages: 1_500
+        ma_ui_quarters_with_wages: 2
+        ma_ui_base_period_wages: 9_300
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    # A paid benefit year has a weekly benefit rate. 3 x 0 = 0 must not pass
+    # every claimant.
+    ma_ui_meets_requalifying_test: false
+
+- name: Case 8, no wages since the prior benefit year began.
+  period: 2026
+  input:
+    people:
+      person1:
+        ma_ui_high_quarter_wages: 7_800
+        ma_ui_quarters_with_wages: 1
+        ma_ui_base_period_wages: 7_800
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    # 0 < 3 x 500 = 1,500.
+    ma_ui_meets_requalifying_test: false
+
+- name: Case 9, a first claim, with no history entered.
+  period: 2026
+  input:
+    people:
+      person1:
+        ma_ui_high_quarter_wages: 7_800
+        ma_ui_second_high_quarter_wages: 1_500
+        ma_ui_quarters_with_wages: 2
+        ma_ui_base_period_wages: 9_300
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    # The defaults describe a first claim.
+    ma_ui_meets_requalifying_test: true
+
+- name: Case 10, claim history entered for 2026 stays in the same dollars in 2028.
+  period: 2028
+  input:
+    people:
+      person1:
+        ma_ui_high_quarter_wages: {2026: 7_800}
+        ma_ui_second_high_quarter_wages: {2026: 1_499.99}
+        ma_ui_quarters_with_wages: {2026: 2}
+        ma_ui_base_period_wages: {2026: 9_299.99}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 500}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_499.99}
+      person2:
+        ma_ui_high_quarter_wages: {2026: 7_800}
+        ma_ui_second_high_quarter_wages: {2026: 1_500}
+        ma_ui_quarters_with_wages: {2026: 2}
+        ma_ui_base_period_wages: {2026: 9_300}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 500}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_500}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: MA, 2028: MA}
+  output:
+    # Neither amount grows with incomes as other dollar inputs do. This checks only
+    # how entered values carry over. It does not describe one continuing claim.
+    # 3 x 500 = 1,500, as in Cases 1 and 2.
+    unemployment_insurance_received_in_prior_benefit_year: [true, true]
+    unemployment_insurance_prior_weekly_benefit_amount: [500, 500]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [1_499.99, 1_500]
+    ma_ui_meets_requalifying_test: [false, true]
+
+- name: Case 11, history replaced with the defaults in a later year.
+  period: 2027
+  input:
+    people:
+      person1:
+        ma_ui_high_quarter_wages: {2026: 7_800}
+        ma_ui_second_high_quarter_wages: {2026: 1_499.99}
+        ma_ui_quarters_with_wages: {2026: 2}
+        ma_ui_base_period_wages: {2026: 9_299.99}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: false}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 500, 2027: 0}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_499.99, 2027: 0}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: MA, 2027: MA}
+  output:
+    # The 2027 values replace the 2026 ones, which fail the test. This checks only
+    # how entered values carry over: someone paid in an earlier year has no later
+    # first claim.
+    ma_ui_meets_requalifying_test: true
+
+- name: Case 12, wages since the prior year began above all base-period wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        ma_ui_high_quarter_wages: 1_200
+        ma_ui_quarters_with_wages: 1
+        ma_ui_base_period_wages: 1_200
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_600
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    # 1,200 in the last completed quarter and 400 in the current one, before the
+    # new claim. The base period does not limit the wages: 1,600 >= 3 x 500 =
+    # 1,500. The 1,200 is below the $6,300 base-period floor.
+    ma_ui_meets_requalifying_test: true
+    ma_ui_monetarily_eligible: false

@@ -1,3 +1,146 @@
+- name: Long-term collectible gains are taxed at 12% after the 50% deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 40
+    employment_income: 60_000
+    long_term_capital_gains: 4_000
+    long_term_capital_gains_on_collectibles: 4_000
+  output:
+    # M.G.L. c. 62, §§ 2(c)(3), 4(a)(1). Form 1 line 23b is $2,000
+    # and line 24 is zero. Tax is 5% x $53,600 + 12% x $2,000.
+    ma_part_a_taxable_collectible_gains: 2_000
+    ma_part_a_taxable_capital_gains_income: 0
+    ma_part_c_taxable_income: 0
+    ma_income_tax_before_credits: 2_920
+
+- name: A Part C loss offsets short-term gains and then collectible gains
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 40
+    employment_income: 60_000
+    short_term_capital_gains: 100
+    long_term_capital_gains: 600
+    collectibles_gain_or_loss: 1_000
+  output:
+    # Schedule D line 13 is a $400 ordinary long-term loss. Schedule B
+    # line 25 applies $100 to short-term gains and $300 to collectibles.
+    # Line 27 deducts half of $700. Tax is $2,680 on wages plus $42.
+    ma_long_term_collectibles_deduction: 350
+    ma_part_a_taxable_collectible_gains: 350
+    ma_part_a_taxable_capital_gains_income: 0
+    ma_part_c_taxable_income: 0
+    ma_income_tax_before_credits: 2_722
+
+- name: A federal net collectibles memo and its short-term loss are counted once
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 40
+    employment_income: 60_000
+    short_term_capital_gains: -300
+    long_term_capital_gains: 1_000
+    long_term_capital_gains_on_collectibles: 700
+  output:
+    # Federal Schedule D line 18 already reflects the $300 loss. For
+    # Massachusetts, $1,000 less $300 is $700 on Schedule B line 26.
+    # Lines 27 and 28 are $350 each. Tax is $2,680 on wages plus $42.
+    ma_long_term_collectibles_deduction: 350
+    ma_part_a_taxable_collectible_gains: 350
+    ma_part_c_taxable_income: 0
+    ma_income_tax_before_credits: 2_722
+
+- name: Only the Part A loss remaining after collectibles and dividends offsets Part C
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 40
+    employment_income: 60_000
+    qualified_dividend_income: 1_000
+    short_term_capital_gains: -7_000
+    long_term_capital_gains: 10_000
+    collectibles_gain_or_loss: 4_000
+  output:
+    # Schedule B lines 19c and 20 leave a $2,000 loss after the
+    # $4,000 collectible gain and $1,000 of dividends. Schedule D
+    # line 15 is $6,000 ordinary long-term gain less the $2,000 loss.
+    ma_short_term_loss_against_dividends: 1_000
+    ma_part_a_taxable_income: 0
+    ma_part_c_taxable_income: 4_000
+    ma_income_tax_before_credits: 2_880
+
+- name: Excess exemptions reduce the 12% portion before short-term capital gains
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 40
+    short_term_capital_gains: 5_000
+    long_term_capital_gains: 10_000
+    collectibles_gain_or_loss: 10_000
+  output:
+    # Schedule B line 39 worksheet assigns $5,000 - $4,400 to line 23b
+    # and $5,000 to line 23a. Tax is $72 + $425.
+    ma_part_a_taxable_collectible_gains: 600
+    ma_part_a_taxable_capital_gains_income: 5_000
+    ma_part_c_taxable_income: 0
+    ma_income_tax_before_credits: 497
+
+- name: Dividends and collectible gains are assigned to their own tax rates
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 40
+    qualified_dividend_income: 5_000
+    long_term_capital_gains: 20_000
+    collectibles_gain_or_loss: 20_000
+  output:
+    # Schedule B lines 35–39: $15,000 AGI less $4,400 exemption leaves
+    # $5,000 dividends and $5,600 gains. The worksheet assigns all $5,600
+    # to the 12% rate. Tax is $250 + $672.
+    ma_part_a_taxable_dividend_income: 5_000
+    ma_part_a_taxable_collectible_gains: 5_600
+    ma_part_a_taxable_capital_gains_income: 0
+    ma_income_tax_before_credits: 922
+
+- name: Separate filers cannot apply unused Part B exemptions to collectible gains
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    ma_filing_status: SEPARATE
+    age: 40
+    long_term_capital_gains: 20_000
+    collectibles_gain_or_loss: 20_000
+  output:
+    # M.G.L. c. 62, § 3(A)(b) disallows the Schedule B line 36 exemption.
+    # Form 1 line 23b taxes all $10,000 of post-deduction gain at 12%.
+    ma_part_b_excess_exemption: 0
+    ma_part_a_taxable_collectible_gains: 10_000
+    ma_income_tax_before_credits: 1_200
+
+- name: Taxable collectible gains count toward the Massachusetts surtax
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 40
+    employment_income: 1_114_150
+    long_term_capital_gains: 4_000
+    collectibles_gain_or_loss: 4_000
+  output:
+    # Part B fills the $1,107,750 surtax threshold. The $2,000 collectible
+    # base is taxed at 12% plus 4%. Tax is $55,387.50 + $240 + $80.
+    ma_part_b_taxable_income: 1_107_750
+    ma_part_a_taxable_collectible_gains: 2_000
+    ma_income_tax_before_credits: 55_707.50
+
 - name: 12% rate on capital gains.
   period: 2021
   input:

@@ -40,17 +40,21 @@ metadata:
       href: https://www.cms.gov/newsroom/fact-sheets/2025-medicare-parts-b-premiums-and-deductibles
     - title: 2026 Medicare Parts A & B Premiums and Deductibles
       href: https://www.cms.gov/newsroom/fact-sheets/2026-medicare-parts-b-premiums-deductibles
+    - title: Medicare Part B premium rates, deductible and income-related monthly adjustment amounts beginning January 1, 2027 (91 FR 74570)
+      href: https://www.govinfo.gov/content/pkg/FR-2026-11-19/pdf/2026-23601.pdf#page=11
 brackets:
   - threshold:
       2015-01-01: 0
       2024-01-01: 0
       2025-01-01: 0
       2026-01-01: 0
+      2027-01-01: 0
     amount:
       2015-01-01: 0
       2024-01-01: 0
       2025-01-01: 0
       2026-01-01: 0
+      2027-01-01: 0
   - threshold:
       2015-01-01: 170_001
       2016-01-01: 170_001
@@ -64,6 +68,7 @@ brackets:
       2024-01-01: 206_001
       2025-01-01: 212_001
       2026-01-01: 218_001
+      2027-01-01: 224_001
     amount:
       values:
         2015-01-01: 42.00
@@ -78,6 +83,7 @@ brackets:
         2024-01-01: 69.90
         2025-01-01: 74
         2026-01-01: 81.20
+        2027-01-01: 83.70
       metadata:
         uprating:
           parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
@@ -97,6 +103,7 @@ brackets:
       2024-01-01: 258_001
       2025-01-01: 266_001
       2026-01-01: 274_001
+      2027-01-01: 282_001
     amount:
       values:
         2015-01-01: 104.90
@@ -111,6 +118,7 @@ brackets:
         2024-01-01: 174.70
         2025-01-01: 185
         2026-01-01: 202.90
+        2027-01-01: 209.40
       metadata:
         uprating:
           parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
@@ -130,6 +138,7 @@ brackets:
       2024-01-01: 322_001
       2025-01-01: 334_001
       2026-01-01: 342_001
+      2027-01-01: 354_001
     amount:
       values:
         2015-01-01: 167.80
@@ -144,6 +153,7 @@ brackets:
         2024-01-01: 279.50
         2025-01-01: 295.9
         2026-01-01: 324.60
+        2027-01-01: 335.00
       metadata:
         uprating:
           parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
@@ -163,6 +173,7 @@ brackets:
       2024-01-01: 386_001
       2025-01-01: 400_001
       2026-01-01: 410_001
+      2027-01-01: 424_001
     amount:
       values:
         2015-01-01: 230.80
@@ -177,6 +188,7 @@ brackets:
         2024-01-01: 384.30
         2025-01-01: 406.9
         2026-01-01: 446.30
+        2027-01-01: 460.60
       metadata:
         uprating:
           parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
@@ -197,6 +209,7 @@ brackets:
       2024-01-01: 750_000
       2025-01-01: 750_000
       2026-01-01: 750_000
+      2027-01-01: 750_000
     amount:
       values:
         # Before 2019 the threshold is unreachable and the amount repeats the 80% tier.
@@ -212,6 +225,7 @@ brackets:
         2024-01-01: 419.30
         2025-01-01: 443.9
         2026-01-01: 487
+        2027-01-01: 502.40
       metadata:
         uprating:
           parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee

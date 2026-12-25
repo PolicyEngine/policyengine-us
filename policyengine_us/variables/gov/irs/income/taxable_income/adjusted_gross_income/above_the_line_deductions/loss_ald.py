@@ -11,9 +11,9 @@ class loss_ald(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/165",
-        "https://www.law.cornell.edu/uscode/text/26/461#l",
-        "https://www.law.cornell.edu/uscode/text/26/1211#b",
+        "https://uscode.house.gov/us/usc/t26/s165/",
+        "https://uscode.house.gov/us/usc/t26/s461/#l",
+        "https://uscode.house.gov/us/usc/t26/s1211/#b",
     )
 
     # Business losses allowed under section 461(l), plus capital losses

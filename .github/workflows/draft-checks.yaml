@@ -1,0 +1,49 @@
+name: Draft checks
+# The short set, for a draft: early feedback on two runners for a few minutes.
+# A ready pull request skips both jobs and runs the full set (pr.yaml), which
+# has the same two jobs. Both workflows take the steps from .github/actions.
+on:
+  pull_request:
+    branches: [main]
+    # On a ready pull request this workflow's run skips both jobs. Marking a
+    # draft ready still has to start one, to cancel a draft run that hasn't
+    # finished.
+    types: [opened, synchronize, reopened, ready_for_review]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+# No more than a pull request from a fork gets.
+permissions:
+  contents: read
+jobs:
+  # The two jobs start together: a draft without a changelog entry still gets
+  # its test results. Their names differ from the full set's, so nothing that
+  # reads checks by name can take a draft's result for a full one.
+  DraftValidation:
+    name: Draft validation (lock, guard tests, lint, changelog)
+    if: github.event.pull_request.draft == true
+    runs-on: ubuntu-latest
+    # Usually under a minute.
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      - name: Validate the pull request
+        uses: ./.github/actions/pr-validation
+  DraftQuickFeedback:
+    name: Draft Quick Feedback (Selective Tests + Coverage)
+    if: github.event.pull_request.draft == true
+    runs-on: ubuntu-latest
+    # Usually a few minutes. The longest to finish in December 2026 took 114.
+    timeout-minutes: 180
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 10
+      - name: Run the tests for changed files
+        uses: ./.github/actions/selective-tests
+        with:
+          codecov-token: ${{ secrets.CODECOV_TOKEN }}

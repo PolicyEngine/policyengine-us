@@ -1,0 +1,21 @@
+description: Montana requires a claimant paid in an earlier benefit year to earn at least this multiple of the new weekly benefit amount in covered work since the job loss behind that year's claim, or a set share of high-quarter wages if that is less, before receiving benefits in a later one under the Unemployment Insurance program.
+
+values:
+  # MCA 39-51-2107: "six times the individual's weekly benefit amount of that
+  # same year", the later benefit year. Sec. 29 of HB 726 (1991) set which work
+  # counts; the act "is effective July 1, 1991" (Sec. 33). A 1977 bill already
+  # prints this multiple, so the date marks today's form of the test and not the
+  # first use of the multiple.
+  1991-07-01: 6
+
+metadata:
+  unit: /1
+  period: year
+  label: Montana UI requalifying wage multiple of the new weekly benefit amount
+  reference:
+    - title: MCA 39-51-2107
+      href: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0070/0390-0510-0210-0070.html
+    - title: "Montana HB 726 (1991), Sec. 29 and Sec. 33 (effective date) #page 147-148"
+      href: https://courts.mt.gov/external/leg/bills/1991/house/HB726.pdf#page=147
+    - title: "Montana HB 239 (1977), reprinting the section #page 2"
+      href: https://courts.mt.gov/external/leg/bills/1977/house/HB239.pdf#page=2
