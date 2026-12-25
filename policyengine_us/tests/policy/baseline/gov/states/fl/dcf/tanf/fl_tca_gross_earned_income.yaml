@@ -73,12 +73,14 @@
         monthly_age: {2026-08: 19, 2026-09: 20}
         fl_tca_is_full_time_high_school_student: {2026-08: true, 2026-09: true}
         tanf_gross_earned_income: {2026-08: 600, 2026-09: 600}
+        fl_tca_is_payee: {2026-08: false, 2026-09: false}
       changes_attendance:
         age: {2026: 16}
         monthly_age: {2026-08: 16, 2026-09: 16}
         is_in_secondary_school: {2026: true}
         fl_tca_is_full_time_high_school_student: {2026-08: true, 2026-09: false}
         tanf_gross_earned_income: {2026-08: 600, 2026-09: 600}
+        fl_tca_is_payee: {2026-08: false, 2026-09: false}
     households:
       home: {members: [turns_twenty, changes_attendance], state_code: {2026: FL}}
   output:

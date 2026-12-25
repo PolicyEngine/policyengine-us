@@ -1,0 +1,69 @@
+- name: A student of 17 alone with a baby is the payee without a child count
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 17}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, tanf_gross_earned_income: 1_000, pre_subsidy_rent: {2026: 12_000}}
+      baby: {age: {2026: 0}}
+    households:
+      home: {members: [parent, baby], state_code: {2026: FL}}
+  output:
+    fl_tca_is_payee: [true, false]
+    # $1,000 - $90 = $910, above the $241 standard for two.
+    fl_tca_countable_income: 910
+    fl_tca: 0
+
+- name: A student of 17 entered as a mother is the payee
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 17}, is_mother: {2026: true}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, tanf_gross_earned_income: 1_000, pre_subsidy_rent: {2026: 12_000}}
+      baby: {age: {2026: 0}}
+    households:
+      home: {members: [parent, baby], state_code: {2026: FL}}
+  output:
+    fl_tca_is_payee: [true, false]
+    # $1,000 - $90 = $910, above the $241 standard for two.
+    fl_tca_countable_income: 910
+    fl_tca: 0
+
+- name: A student of 17 named by a parent ID is the payee
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 17}, person_id: {2026: 1}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, tanf_gross_earned_income: 1_000, pre_subsidy_rent: {2026: 12_000}}
+      baby: {age: {2026: 0}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+    households:
+      home: {members: [parent, baby], state_code: {2026: FL}}
+  output:
+    fl_tca_is_payee: [true, false]
+    # $1,000 - $90 = $910, above the $241 standard for two.
+    fl_tca_countable_income: 910
+    fl_tca: 0
+
+- name: A student parent of 19 is the payee
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 19}, person_id: {2026: 1}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, tanf_gross_earned_income: 1_000, pre_subsidy_rent: {2026: 12_000}}
+      baby: {age: {2026: 0}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+    households:
+      home: {members: [parent, baby], state_code: {2026: FL}}
+  output:
+    fl_tca_is_payee: [true, false]
+    # $1,000 - $90 = $910, above the $241 standard for two.
+    fl_tca_countable_income: 910
+    fl_tca: 0
+
+- name: A student of 18 who lives with a parent and a sister is not the payee
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 40}, pre_subsidy_rent: {2026: 12_000}}
+      student: {age: {2026: 18}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, tanf_gross_earned_income: 1_000}
+      sister: {age: {2026: 8}}
+    households:
+      home: {members: [parent, student, sister], state_code: {2026: FL}}
+  output:
+    fl_tca_is_payee: [true, false, false]
+    # The student's wages don't count, so three people get $303.
+    fl_tca: 303
