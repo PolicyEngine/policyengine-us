@@ -766,14 +766,14 @@
 - name: A one-year-old at a license-exempt center has no base payment in 2022
   period: 2022-07
   input:
-    state_code: NH
-    age: 1
+    state_code: {2022: NH}
+    age: {2022: 1}
     nh_ccap_eligible_child: true
     nh_ccap_provider_type: LICENSE_EXEMPT_CENTER
     nh_ccap_service_level: FULL_TIME
     nh_ccap_eligible: true
     nh_ccap_cost_share: 0
-    pre_subsidy_childcare_expenses: 15_460.21
+    pre_subsidy_childcare_expenses: {2022: 15_460.21}
   output:
     # He-C 6910.07(q) excludes 12 < 72 months. min(bill / 52, 0) * 52 / 12 = 0.
     nh_ccap_payment_rate: 0
@@ -785,23 +785,23 @@
   input:
     people:
       toddler:
-        age: 1
+        age: {2023: 1}
         nh_ccap_eligible_child: true
         nh_ccap_provider_type: LICENSE_EXEMPT_CENTER
         nh_ccap_service_level: FULL_TIME
-        pre_subsidy_childcare_expenses: 10_400
+        pre_subsidy_childcare_expenses: {2023: 10_400}
       school_child:
-        age: 6
+        age: {2023: 6}
         nh_ccap_eligible_child: true
         nh_ccap_provider_type: LICENSE_EXEMPT_CENTER
         nh_ccap_service_level: FULL_TIME
-        pre_subsidy_childcare_expenses: 10_400
+        pre_subsidy_childcare_expenses: {2023: 10_400}
     spm_units:
       first: {members: [toddler], nh_ccap_eligible: true, nh_ccap_cost_share: 0}
       second: {members: [school_child], nh_ccap_eligible: true, nh_ccap_cost_share: 0}
     households:
-      first: {members: [toddler], state_code: NH}
-      second: {members: [school_child], state_code: NH}
+      first: {members: [toddler], state_code: {2023: NH}}
+      second: {members: [school_child], state_code: {2023: NH}}
   output:
     # He-C 6910.07(q) bars only the toddler. The model carries Form 2533
     # back to this period. At 72 months, $236.25 * 50% = $118.125/week.
