@@ -1,0 +1,1 @@
+Deducted verified impairment-related work expenses from the earnings of North Carolina State-County Special Assistance applicants and beneficiaries without SSI, before the one-half exclusion, or after it for blind workers.

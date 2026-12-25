@@ -15872,6 +15872,77 @@ candidates:
   state: ruled
   note: PE-US applies the statutory schedule. The rates in the code for claims filed from January 2026, July 2026 and January
     2027 (3.7%, 3.7667% and 3.5%) all give 12 weeks, so the readings agree until the average rate exceeds 5.5%.
+- id: us-nc:special-assistance-work-expenses-at-65
+  program: ssi-state-supplement
+  years:
+    from: 2026
+    type: calendar
+  question: Can a North Carolina Special Assistance worker aged 65 or older who received Social Security disability but
+    no SSI in the month before turning 65 deduct impairment-related work expenses, although 10A NCAC 71P .0905 adopts
+    the SSI income rules of 42 U.S.C. 1382a, which ask for SSI in that month?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1382a(b)(4)(B)
+    url: https://www.law.cornell.edu/uscode/text/42/1382a#b_4
+  - kind: regulation
+    citation: 20 CFR 416.1112(c)(6)
+    url: https://www.law.cornell.edu/cfr/text/20/416.1112
+  - kind: regulation
+    citation: 10A NCAC 71P .0905
+    url: null
+  - kind: manual
+    citation: North Carolina Special Assistance Manual (revised June 2026), SA-3210 IV.B.4.b (PDF page 186)
+    url: https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=186
+  readings:
+    statute: 10A NCAC 71P .0905 determines eligibility "using the income rules governing the SSI Program found in
+      Title XVI of the Social Security Act as codified in 42 U.S.C. 1382a, which is hereby incorporated by reference
+      including all subsequent amendments and editions". From age 65, 42 U.S.C. 1382a(b)(4)(B) allows the exclusion to
+      a disabled worker who "received benefits under this subchapter (or aid under a State plan approved under section
+      1352 or 1382 of this title) for the month before the month in which he attained age 65". Subchapter XVI is SSI.
+      20 CFR 416.1112(c)(6) asks that the worker "received SSI as a disabled individual (or received disability payments
+      under a former State plan)" for that month.
+    other: SA-3210 IV.B.4.b(3) allows the exclusion to a worker "Age 65 or older" who "received SSI or RSDI as a disabled
+      person in the month prior to becoming age 65". RSDI includes Social Security disability benefits.
+  example: In October 2026 an adult care home resident aged 66 who isn't blind has $600 a month of wages, $920 of Social
+    Security and a verified $50 work expense. In the month before turning 65 the worker received Social Security
+    disability and no SSI. Under the statute countable income is 920 - 20 + (600 - 65) / 2 = $1,167.50 and the payment
+    is $300. Under the manual countable income is 920 - 20 + (600 - 65 - 50) / 2 = $1,142.50 and the payment is $325.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nc/ncdhhs/sa/nc_sa_countable_income.py
+    - policyengine_us/variables/gov/states/nc/ncdhhs/sa/nc_sa_irwe_age_65_continuation.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11511
+  state: unreviewed
+  note: The model can't tell which benefit a worker received before 65. It reads nc_sa_irwe_age_65_continuation, an input
+    whose documentation asks for SSI or aid under an earlier state plan. The North Carolina rule is served only over
+    http, at
+    http://reports.oah.state.nc.us/ncac/title%2010a%20-%20health%20and%20human%20services/chapter%2071%20-%20adult%20and%20family%20support/subchapter%20p/subchapter%20p%20rules.pdf#page=16.
+- id: us-nc:special-assistance-first-month-income-ceiling
+  program: ssi-state-supplement
+  years:
+    from: 2026
+    type: calendar
+  question: Can a resident whose countable income equals the published rate plus the personal needs allowance receive a prorated first payment?
+  sources:
+  - kind: statute
+    citation: North Carolina G.S. 108A-41(b)(2), page 1
+    url: https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_108A/GS_108A-41.pdf#page=1
+  - kind: manual
+    citation: North Carolina Special Assistance Manual (June 2026), SA-3220 II.E, III.C and IV (PDF pages 207, 209-211)
+    url: https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=207
+  readings:
+    statute: Countable income "shall not exceed" the published rate plus the allowance. Equality passes the income test.
+    other: The manual denies eligibility when the rounded full-month grant is zero, even when the first payment would be prorated without subtracting income.
+  example: In October 2026, $1,487 of Social Security less $20 equals $1,467, the $1,397 basic rate plus $70. The manual test pays zero. At the inclusive ceiling, 15 days at $45.06 plus $70 gives $745.90, rounded to $746.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/nc/ncdhhs/sa/nc_sa_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11511
+  state: unreviewed
 - id: us-nd:liheap-child-earnings-exclusion
   program: liheap
   years:
@@ -36475,6 +36546,51 @@ candidates:
   note: 'PolicyEngine follows S10: North Carolina''s value is 0 from 2014, and Case 18 of medicaid_household_pregnancies.yaml
     pins it. The plan page and the manual section written for pregnant women support the same choice. The example in MA-3306
     itself gives the parents of a pregnant daughter a household of 3 and the daughter 4.'
+- id: us-nc:special-assistance-blind-work-expenses
+  program: ssi-state-supplement
+  years:
+    from: 2026
+    type: calendar
+  question: Do a blind worker's expenses come off earned income after the one-half exclusion in North Carolina Special
+    Assistance, as in the SSI income rules of 42 U.S.C. 1382a that 10A NCAC 71P .0905 adopts, or before it?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1382a(b)(4)(A)
+    url: https://www.law.cornell.edu/uscode/text/42/1382a#b_4
+  - kind: regulation
+    citation: 20 CFR 416.1112(c)(7) and (8)
+    url: https://www.law.cornell.edu/cfr/text/20/416.1112
+  - kind: regulation
+    citation: 10A NCAC 71P .0905
+    url: null
+  - kind: manual
+    citation: North Carolina Special Assistance Manual (revised June 2026), SA-3210 IV.B.4, IV.B.5 and IV.C (PDF pages
+      186-189)
+    url: https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=186
+  readings:
+    statute: 10A NCAC 71P .0905 determines eligibility "using the income rules governing the SSI Program found in
+      Title XVI of the Social Security Act as codified in 42 U.S.C. 1382a, which is hereby incorporated by reference
+      including all subsequent amendments and editions". For a blind worker, 42 U.S.C. 1382a(b)(4)(A) excludes the flat
+      amount "plus one-half of the remainder thereof" in clause (i) and then, in clause (ii), "an amount equal to any
+      expenses reasonably attributable to the earning of any income". 20 CFR 416.1112(c) lists the one-half exclusion as
+      (7) and a blind worker's expenses as (8).
+    other: SA-3210 IV.B.4 deducts "Impairment Related Work Expenses (IRWE)" and the next step is "Subtract ½ of the
+      remaining earned income". The section has no separate step for blind workers.
+  example: In October 2026 a blind adult care home resident aged 55 has $600 a month of wages, $920 of Social Security and
+    a verified $50 work expense. Under the statute countable income is 920 - 20 + (600 - 65) / 2 - 50 = $1,117.50 and the
+    payment is $350. Under the manual countable income is 920 - 20 + (600 - 65 - 50) / 2 = $1,142.50 and the payment is
+    $325.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nc/ncdhhs/sa/nc_sa_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11511
+  state: unreviewed
+  note: The statute reaches any expense of earning income. The model's inputs hold only impairment-related expenses, up to
+    their basic cost, so a blind worker's other work expenses are not deducted. The North Carolina rule is served only
+    over http, at
+    http://reports.oah.state.nc.us/ncac/title%2010a%20-%20health%20and%20human%20services/chapter%2071%20-%20adult%20and%20family%20support/subchapter%20p/subchapter%20p%20rules.pdf#page=16.
 - id: us-nh:medicaid-pregnant-member-family-size
   program: medicaid
   years:
