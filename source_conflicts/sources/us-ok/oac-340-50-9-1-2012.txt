@@ -1,0 +1,183 @@
+Source: https://web.archive.org/web/20151029222023/http://www.okdhs.org/library/policy/oac340/050/09/0001000.htm
+Fetched 2026-12-08; page text extracted with pandoc (-f html -t plain --columns=1000), which drops scripts and markup; the page lays its text out in a table, so lines keep its cell borders.
+
+Skip to main content
+
+[Oklahoma Department of Human Services]
+
+[]
+
+Oklahoma Department of Human Services
+Sequoyah Memorial Office Building, 2400 N. Lincoln Blvd. • Oklahoma City, OK 73105
+(405) 521-3646 • Fax (405) 521-6684 • Internet: www.okdhs.org
+
+ 
+
+Services County Offices About UsOnline Services Library Careers Newsroom
+
+DHS Home > Library > Policy > OAC 340 > Chapter 50. Supplemental Nutrition Assistance Program > 9. Eligibility and Benefit Determination Procedures > 1. Determining the food benefit allotment
+
+ 
+
+[] DHS Hotlines
+
+Sign up for
+DHS Updates
+
+[Sign up for DHS Updates]
+
+[Visit DHS on You Tube]
+
+[Visit DHS on Facebook]
+
+[Visit DHS on Twitter]
+
++:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Library: Policy|
+||
+| +:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:+:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+|
+| | 340:50-9-1. Determining the food benefit allotment                                                                                                                                                                                                      | Back                                                                                                                                                                                                                                                    | |                                                                                                                                                                                                                                                       | Next                                                                                                                                                                                                                                                    ||
+| +---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+|
+||
+| Revised 7-1-12|
+||
+|  |
+||
+| (a) Cases with unverified deductible expenses.|
+||
+| - (1) Food benefits without deductions.  If a deductible expense that must be verified per OAC 340:50-7-31 cannot be verified before the 30-day processing standard for applications expires, the worker determines the household's benefit level without giving a deduction for the claimed, but unverified expense.  If the household:|
+||
+|   - (A) is eligible without allowing the expense, an allotment that does not reflect deduction of the expense is approved within 30 calendar days after the application is filed; or|
+||
+|   - (B) chooses to claim expenses for an unoccupied home, the worker verifies the household's utility expenses for the unoccupied home and uses the appropriate utility standard.|
+||
+| - (2) Benefits delayed.  If a deductible expense cannot be verified before the 30-day processing standard for applications expires and the household is ineligible unless the expense is allowed, the household application is held pending or denied.|
+||
+| (b) Determining household eligibility.  In calculating net monthly income, cents are used in determining each source of each person's monthly income and the household's monthly dependent care, shelter, legally binding child support payments, or medical expense.  When the monthly amount of each person's source of income or each of the household's expenses is established, and at all other steps of the net income computation, cents are rounded to the nearest dollar. The worker rounds one cent through 49 cents down and 50 cents through 99 cents up.  • 1  Due to changes in household composition or circumstances, households certified under gross income standards may become subject to net income standards during the certification period or vice versa.  The worker is required to change one income standard to the other when any change is made to adjust the household's eligibility, benefit level, or certification period, or at certification renewal, whichever is earlier.|
+||
+| - (1) Households without elderly or disabled members.  If the household does not have an elderly or disabled member, the household's total gross monthly income and household size are the first basis for determining eligibility.  The household is not eligible if the total gross income exceeds the Maximum Gross Income Standard for the appropriate household size as shown on Oklahoma Department of Human Services (OKDHS) Appendix C-3 (.pdf, 38 pp, 4.3 MB), Maximum Food Benefit Allotments and Standards for Income and Deductions.  After gross income and non-financial conditions of eligibility are established, the net food benefit monthly income is computed and compared to the Maximum Net Income Standard for the appropriate household size as shown on OKDHS Appendix C-3 (.pdf, 38 pp, 4.3 MB).  If the net food benefit income does not exceed this standard, the household is determined eligible.  The steps in (A) through (H) are used to determine the household's net food benefit monthly income.|
+||
+|   - (A) Add gross monthly income earned by all household members including any net self-employment income minus the earned income exclusions to determine the household's total gross earned income.|
+||
+|   - (B) Multiply the total gross earned income by the appropriate earned income deduction according to the OKDHS Appendix C-3 (.pdf, 38 pp, 4.3 MB) and subtract that amount to determine the net monthly income.  The earned income deduction is not allowed on any portion of income earned under a work supplementation or support program that is attributable to public assistance.|
+||
+|   - (C) Add the net monthly earned income and the total monthly unearned income of all household members, minus income exclusions.|
+||
+|   - (D) Subtract the standard deduction as shown in OKDHS Appendix C-3 (.pdf, 38 pp, 4.3 MB).|
+||
+|   - (E) Subtract monthly dependent care expenses.  A dependent care deduction cannot be allowed for dependent care expenses which are reimbursed or paid for under an employment and training (E&T) program or other source.|
+||
+|   - (F) Subtract verified legally-binding child support payments made to someone outside the food benefit household.|
+||
+|   - (G) Add the allowable shelter expenses to determine the total shelter costs.  Subtract from the total shelter costs 50% of the adjusted income, the household's monthly income after all of the deductions given in subparagraphs (A) through (F) of this paragraph have been subtracted.  The remaining amount, if any, is the excess shelter costs.  If there are no excess shelter costs, the net monthly income has been determined.  If there are excess shelter costs, proceed to the next step.|
+||
+|   - (H) To apply the excess shelter costs, subtract excess shelter costs from the adjusted income if the total of excess shelter costs does not exceed the maximum shown in OKDHS Appendix C-3 (.pdf, 38 pp, 4.3 MB).  If the total of the shelter costs exceeds the standard shown in OKDHS Appendix C-3 (.pdf, 38 pp, 4.3 MB), only the amount not exceeding the standard is deducted.|
+||
+| - (2) Households with an elderly or disabled member.  When a household that includes an elderly or disabled member meets the non-financial conditions of eligibility, the household's net food benefit, monthly income, and household size are the basis for determining eligibility.  The net food benefit monthly income is compared to the Maximum Net Income Standards for the appropriate household size as shown on OKDHS Appendix C-3 (.pdf, 38 pp, 4.3 MB).  If the net food benefit income does not exceed this standard, the household is determined eligible.  The steps listed in (A) through (I) of this paragraph are used to determine the household's net food benefit income if the household includes an elderly or disabled member.|
+||
+|   - (A) Add gross monthly income earned by all household members, including any net self-employment income minus the earned income exclusions, to determine the household's total gross earned income.|
+||
+|   - (B) Multiply the total gross earned income by the appropriate earned income deduction from OKDHS Appendix C-3 (.pdf, 38 pp, 4.3 MB) and subtract that amount to determine the net monthly income.  The earned income deduction is not allowed on any portion of income earned under a work supplementation or support program that is attributable to public assistance.|
+||
+|   - (C) Add the net monthly earned income and the total monthly unearned income of all household members, minus income exclusions.|
+||
+|   - (D) Subtract the standard deduction as shown in OKDHS Appendix C-3 (.pdf, 38 pp, 4.3 MB).|
+||
+|   - (E) Subtract medical expenses that exceed $35 for elderly or disabled household members only.  Thirty-five dollars is subtracted only once for the household rather than for each household member.|
+||
+|   - (F) Subtract monthly dependent care expenses.  A dependent care deduction cannot be allowed for dependent care expenses that are reimbursed or paid for under an E&T program or other source.|
+||
+|   - (G) Subtract verified legally-binding child support payments made to someone outside the food benefit household.|
+||
+|   - (H) Add the allowable shelter expenses to determine the total shelter costs.  Subtract from the total shelter costs 50% of the adjusted income, the household's monthly income after all of the deductions in (A) through (G) of this paragraph have been subtracted.  The remaining amount, if any, is the excess shelter costs.  If there are no excess shelter costs, the net monthly income has been determined.  If there are excess shelter costs, go to the next step.|
+||
+|   - (I) To apply the excess shelter costs, subtract excess shelter costs from the adjusted income.|
+||
+| (c) Food benefit allotment.|
+||
+| - (1) Initial month proration.|
+||
+|   - (A) Initial month means the first month the household is certified for food benefits following any period during which the household was not certified.  Food benefit allotments for an initial month are prorated from the date of application.|
+||
+|     - (i) Proration of benefits from the application date applies to the new case if one food benefit household separates into two or more food benefit households.|
+||
+|     - (ii) Migrant and seasonal farm worker's food benefits are not prorated when the household has received food benefits in the prior month.  • 2|
+||
+|     - (iii) For the initial month, the worker considers the household's circumstances for the entire month of application, even though the benefit is based on the day of the month the household applies for benefits.|
+||
+|     - (iv) Per OAC 340:65-3-5(4), Temporary Assistance for Needy Families (TANF) cash assistance payments are also prorated from the date of application.  When the worker certifies the household for TANF and food benefits for the same month, the worker uses OKDHS Appendix B, Prorated TANF and Food Benefits:  Proration Payment Form, or the formula: (31 minus the application date) x monthly benefit divided by 30 to determine TANF countable income for the initial month. |
+||
+|   - (B) The prorated benefit is rounded down to the lower dollar.  If the answer is less than $10, the household is denied for the month of application but certified for the next month.  If the household applies on the 31st day of the month, use the 30th for the application date for purposes of this provision.  Households that apply after the 15th of the month are issued the prorated benefits for the month of application and the benefits for the first full future month on the same day.|
+||
+|   - (C) When the worker certifies the household for the month following the month of initial application because the household failed to furnish necessary information, benefits are prorated from the date the household furnished the information.  The application date becomes the date information was furnished to OKDHS.|
+||
+| - (2) Monthly benefit.  The monthly benefit for all months except the initial month is the amount listed on OKDHS Appendix C-3 (.pdf, 38 pp, 4.3 MB) for the appropriate household size and net income.|
+||
+| (d) Certification periods.  Definite certification periods are established for each eligible household to receive benefits.  At the expiration of each certification period, entitlement to food benefits is established based upon a newly completed application, an interview, and required verification provided per OAC 340:50-3-2 and 340:50-3-3.  Under no circumstances are benefits continued beyond the end of a certification period without completion of a certification renewal.|
+||
+| - (1) Month of application.  The month of application is the first month in the certification period for initial applicants if eligibility is determined within the 30-day period.|
+||
+|   - (A) Because of anticipated changes, a household may be eligible for the application month, but ineligible for the subsequent month.  In this situation, the household is certified for the application month only.|
+||
+|   - (B) If a household is found to be ineligible and is denied benefits for the application month, but is eligible for subsequent months, a new application is not needed and the worker certifies food benefits effective the month following the application month.  • 3|
+||
+| - (2) Missed interview.  During the application process, a household who did not appear for their first scheduled interview may request a new interview date be scheduled through the 30th day following their application date.  Refer to OAC 340:50-9-4 for information regarding delayed applications to determine the proration date of the food benefit allotment.  • 4|
+||
+| - (3) Information furnished after the application is denied.  When the worker denies an application because the household did not provide the requested information and the applicant furnishes the required information to determine eligibility within the second 30‑day period, a new application is not required.  The worker certifies food benefits using the date the household provides required information or verification as the application, certification, and proration date.|
+||
+| (e) Length of certification periods.  The worker assigns the longest certification period possible based on the predictability of the household's circumstances.|
+||
+| - (1) One month.  The worker assigns a one-month certification to:|
+||
+|   - (A) households eligible only for the application month; and|
+||
+|   - (B) migrant farm worker households, in the work stream, who apply before the 16th of the month.|
+||
+| - (2) Two months.  The worker assigns a two-month certification to:|
+||
+|   - (A) households eligible only for the certification month and subsequent month; and|
+||
+|   - (B) migrant farm worker households, in the work stream, who apply after the 15th of the month.|
+||
+| - (3) Twelve months.|
+||
+|   - (A) The worker assigns a 12-month certification period to households at certification unless:|
+||
+|     - (i) the household includes an able-bodied adult without dependents (ABAWD) member who is not meeting the work requirement or is not otherwise exempt; or|
+||
+|     - (ii) all adult household members are elderly or disabled with no earned income.|
+||
+|   - (B) These households are required to complete a benefit renewal at six-month intervals.  They are known as semi-annual reporting households.  • 5|
+||
+| - (4) Twenty-four months.  The worker assigns a 24-month certification period to households when all adult members are elderly or disabled with no earned income.  These households are required to complete a benefit renewal at 12‑month intervals.  They are known as annual reporting households.  • 6|
+||
+| INSTRUCTIONS TO STAFF 340:50-9-1|
+||
+|  |
+||
+| Revised 7-1-12|
+||
+|  |
+||
+| 1.   For example a person's weekly earnings of $99.90 are multiplied by the number of checks that will be received in a month's time and the cents rounded to the nearest dollar, $99.90 x 4.3 = $429.57 rounded to $430.|
+||
+| 2.   In order to issue the correct food benefit allotment amount, the application date on the Family Assistance/Client Services (FACS) system must be coded as if the household had applied on the first day of the application month regardless of the actual date of application.|
+||
+| 3. The worker denies the application when the applicant is not eligible for the month of application or the following month.  A new application is required for subsequent months.|
+||
+| 4.   If a member of the food benefit household or the household's authorized representative fails to appear for the first scheduled interview, the worker puts the application in FDENY status using reason 59.  This will issue the Notice of Missed Interview (NOMI).|
+||
+| 5.   The worker gives or mails Form 08MP006E, Information for Benefit Renewal, to the household.|
+||
+| 6.   (a) The worker gives or mails Form 08MP006E, to the household.|
+||
+| (b) If the household receives a State Supplemental Payment (SSP) and food benefits, the worker completes a new food benefit application at the time of the SSP review.  The worker updates the SNAP tab in FACS to show a new food benefit application.  The new certification is then processed using a "1" action rather than a "c" change.|
+||
+| +---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:+:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:+:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+|
+| |                                                                                                                                                                                                                                                         | Back                                                                                                                                                                                                                                                    | |                                                                                                                                                                                                                                                       | Next                                                                                                                                                                                                                                                    ||
+| +---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+|
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+Website Policies | Feedback | Accessibility | Document Readers
+
+Last Updated:  9/4/2014

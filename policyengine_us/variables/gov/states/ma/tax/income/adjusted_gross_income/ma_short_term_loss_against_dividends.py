@@ -20,10 +20,10 @@ class ma_short_term_loss_against_dividends(Variable):
     defined_for = StateCode.MA
 
     def formula(tax_unit, period, parameters):
-        short_term_capital_gains = add(tax_unit, period, ["short_term_capital_gains"])
-        short_term_capital_loss = max_(0, -short_term_capital_gains)
+        part_a_net_gain = tax_unit("ma_part_a_net_capital_gains", period)
+        part_a_loss = max_(0, -part_a_net_gain)
         dividends = add(tax_unit, period, ["dividend_income"])
         cap = parameters(
             period
         ).gov.states.ma.tax.income.capital_gains.deductible_against_interest_dividends
-        return min_(cap, min_(dividends, short_term_capital_loss))
+        return min_(cap, min_(dividends, part_a_loss))

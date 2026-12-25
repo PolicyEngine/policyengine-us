@@ -1,0 +1,30 @@
+description: Mississippi requires this many unpaid waiting weeks before benefits are payable under the Unemployment Insurance program.
+
+values:
+  # Miss. Code Ann. § 71-5-511(d): "He has been unemployed for a waiting
+  # period of one (1) week"; § 71-5-505(1) restates the one-week waiting
+  # period for weeks beginning on or after July 1, 1991, with the $40
+  # disregard. MDES states the waiting week is not paid. January 1, 1985 is
+  # a chosen anchor: the Social Security Bulletin's table of state laws in
+  # effect on that date lists a one-week wait. DOL's waiting-period table
+  # BT-3 (revised August 1967, in its 1968 comparison of state laws) already
+  # lists one week for Mississippi. The enactment date is unverified. The
+  # § 71-5-505(2) waiver after a presidential major disaster declaration is
+  # not modeled.
+  1985-01-01: 1
+
+metadata:
+  unit: week
+  period: year
+  label: Mississippi UI waiting weeks
+  reference:
+    - title: "Miss. Code Ann. §§ 71-5-505(1) and 71-5-511(d), Mississippi Employment Security Law (MDES compilation) #page 85,88"
+      href: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=85
+    - title: Social Security Bulletin, October 1985, Unemployment Insurance, Then and Now, 1935-85, Table 1
+      href: https://www.ssa.gov/policy/docs/ssb/v48n10/v48n10p22.pdf#page=4
+    - title: US DOL, Comparison of State Unemployment Insurance Laws (1968), Benefits, Table BT-3, Waiting-period requirements (rev. August 1967)
+      href: https://oui.doleta.gov/unemploy/pdf/uilawcompar/1968/Aug/Benefits.pdf#page=34
+    - title: MDES Benefit Eligibility Requirements
+      href: https://mdes.ms.gov/unemployment-claims/benefit-information/benefit-eligibility-requirements/
+    - title: MDES Unemployment FAQs
+      href: https://mdes.ms.gov/unemployment-faqs/

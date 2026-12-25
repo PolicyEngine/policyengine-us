@@ -1,0 +1,19 @@
+description: Denver rounds the Property Tax Relief Program rebate to the nearest whole dollar if this is true.
+values:
+  # D.R.M.C. 53-497(b) and the program rules round the scaled amount to the
+  # nearest whole dollar. Council Bill 26-0096 struck that sentence from
+  # May 1, 2026, which covers tax year 2025, and the 2026 guidelines that
+  # now set the rebate do not mention rounding.
+  2023-01-01: true
+  2025-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Denver property tax relief program rounds to the whole dollar
+  reference:
+    - title: Denver property tax relief program year 2021 rules, Rule 1, Section 5(b)
+      href: https://web.archive.org/web/20240804043816/https://denvergov.org/files/content/public/v/37/government/agencies-departments-offices/agencies-departments-offices-directory/denver-human-services/be-supported/additional-assistance/property-tax-relief/denver-property-tax-relief-program-year-2021-rules.pdf#page=4
+    - title: Denver Council Bill 26-0096 (filed), D.R.M.C. 53-497(b) before its May 1, 2026 amendment
+      href: https://denver.legistar1.com/denver/attachments/eca89943-5405-4da4-b311-b8842c8829ef.pdf#page=7
+    - title: "Denver Department of Housing Stability, Property Tax Relief Program Guidelines (effective May 2026), Rebate Computation #page 5-6"
+      href: https://denvergov.org/files/assets/public/v/1/housing-stability/documents/property-tax-relief-program-guidelines-2026.pdf#page=5

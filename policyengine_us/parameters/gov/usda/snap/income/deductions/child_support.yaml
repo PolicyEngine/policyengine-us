@@ -440,9 +440,9 @@ metadata:
   - state_code
   reference:
     - title: 7 CFR 273.9(c)(17) - Child support exclusion option
-      href: https://www.law.cornell.edu/cfr/text/7/273.9#c_17
+      href: https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(c)(17)
     - title: 7 CFR 273.9(d)(5) - Child support deduction
-      href: https://www.law.cornell.edu/cfr/text/7/273.9#d_5
+      href: https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(5)
     - title: Food Stamp Program State Options Report, 6th Edition (October 2006), Child Support Expense Income Exclusion (page 12)
       href: https://fns-prod.azureedge.us/sites/default/files/snap/6-State_Options.pdf#page=16
     - title: Food Stamp Program State Options Report, 7th Edition (as of November 2007), Child Support Expense Income Exclusion (page 13)

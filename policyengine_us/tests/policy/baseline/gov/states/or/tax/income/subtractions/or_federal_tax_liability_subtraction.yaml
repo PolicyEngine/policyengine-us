@@ -368,3 +368,149 @@
     eitc: 0
     income_tax: 471.5
     or_federal_tax_liability_subtraction: 471.5
+
+- name: Credits denied by immigration status leave the subtraction unchanged
+  # The first filer's $1,455 child credit is more than the $706 of federal tax, so
+  # no liability is left. The second filer has only the EITC, which doesn't reduce
+  # the liability, so all $1,451 is subtracted.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: TPS
+      person2:
+        age: 40
+        immigration_status: TPS
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+        income_tax_before_refundable_credits: 706
+        eitc: 2_272
+        refundable_ctc: 1_455
+        refundable_american_opportunity_credit: 0
+        assigned_aca_ptc: 0
+      tax_unit2:
+        members: [person2]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+        income_tax_before_refundable_credits: 1_451
+        eitc: 2_272
+        refundable_ctc: 0
+        refundable_american_opportunity_credit: 0
+        assigned_aca_ptc: 0
+    households:
+      household1:
+        members: [person1]
+        state_code: OR
+      household2:
+        members: [person2]
+        state_code: OR
+  output:
+    refundable_credits_denied_by_immigration_status: [3_021, 821]
+    or_federal_tax_liability_subtraction: [0, 1_451]
+
+# Publication OR-17 (2025), federal tax worksheet, Part A: line 1 is Form 1040
+# line 22, line 2 the excess advance premium tax credit repayment, line 3 the
+# difference but not below zero, and line 4 the other taxes.
+- name: The repayment of excess advance premium tax credit comes out of the federal tax.
+  period: 2025
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    adjusted_gross_income: 40_000
+    income_tax_before_credits: 3_100
+    income_tax_capped_non_refundable_credits: 0
+    income_tax_before_refundable_credits: 3_100
+    excess_advance_ptc_repayment: 100
+    eitc: 0
+    assigned_aca_ptc: 0
+  output:
+    # 3,100 - 100, within the 8,500 cap.
+    or_federal_tax_liability_subtraction: 3_000
+
+- name: Only the repayment left after nonrefundable credits comes out.
+  period: 2025
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    adjusted_gross_income: 40_000
+    income_tax_before_credits: 100
+    income_tax_capped_non_refundable_credits: 60
+    # 100 - 60 + 1,140 of other taxes.
+    income_tax_before_refundable_credits: 1_180
+    excess_advance_ptc_repayment: 100
+    eitc: 0
+    assigned_aca_ptc: 0
+  output:
+    # Line 1: 100 - 60 = 40. Line 3: 40 - 100 is below zero, so 0. Line 5:
+    # 0 + 1,140.
+    or_federal_tax_liability_subtraction: 1_140
+
+- name: Credits that use up the repayment leave the other taxes whole.
+  period: 2025
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    adjusted_gross_income: 40_000
+    income_tax_before_credits: 100
+    income_tax_capped_non_refundable_credits: 100
+    income_tax_before_refundable_credits: 1_140
+    excess_advance_ptc_repayment: 100
+    eitc: 0
+    assigned_aca_ptc: 0
+  output:
+    # Line 1: 0. Line 3: 0. Line 5: 0 + 1,140.
+    or_federal_tax_liability_subtraction: 1_140
+
+- name: 2024 OR-40 Table 4 third bracket for single filers
+  period: 2024
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    adjusted_gross_income: 132_000
+    income_tax_before_refundable_credits: 20_000
+  output:
+    or_federal_tax_liability_subtraction: 4_950
+
+- name: 2024 OR-40 Table 4 third bracket for separate filers
+  period: 2024
+  input:
+    state_code: OR
+    filing_status: SEPARATE
+    adjusted_gross_income: 132_000
+    income_tax_before_refundable_credits: 20_000
+  output:
+    or_federal_tax_liability_subtraction: 2_475
+
+- name: 2024 OR-40 Table 4 third bracket for joint filers
+  period: 2024
+  input:
+    state_code: OR
+    filing_status: JOINT
+    adjusted_gross_income: 264_000
+    income_tax_before_refundable_credits: 20_000
+  output:
+    or_federal_tax_liability_subtraction: 4_950
+
+- name: 2024 OR-40 Table 4 third bracket for head of household filers
+  period: 2024
+  input:
+    state_code: OR
+    filing_status: HEAD_OF_HOUSEHOLD
+    adjusted_gross_income: 264_000
+    income_tax_before_refundable_credits: 20_000
+  output:
+    or_federal_tax_liability_subtraction: 4_950
+
+- name: 2024 OR-40 Table 4 third bracket for surviving spouse filers
+  period: 2024
+  input:
+    state_code: OR
+    filing_status: SURVIVING_SPOUSE
+    adjusted_gross_income: 264_000
+    income_tax_before_refundable_credits: 20_000
+  output:
+    or_federal_tax_liability_subtraction: 4_950
