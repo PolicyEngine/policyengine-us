@@ -73,7 +73,6 @@ class sd_ssp_care(Variable):
         # before the 67:46:06:09 partial-month rule, so the covered-days charge
         # is scaled to a full month. Multiply both sides by the covered
         # days so the rate does not introduce a fraction of a cent.
-        scaled_cost = cost * period.days
         # Care uses gross income, including SSI, before state-approved
         # deductions. Federal SSI's $20/$65 exclusions are not applied.
         own_income = (
@@ -100,5 +99,5 @@ class sd_ssp_care(Variable):
             "sd_ssp_care_died_or_transferred", period
         )
         contribution = where(income_not_applied, 0, net_income)
-        within_rate = at_most(net_income * days, scaled_cost)
+        within_rate = at_most(to_cents(net_income) * days, to_cents(cost) * period.days)
         return eligible * within_rate * max_(cost - contribution, 0)

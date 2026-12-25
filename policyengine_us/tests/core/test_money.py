@@ -64,22 +64,23 @@ def test_rounding(dtype):
     np.testing.assert_array_equal(values, original)
 
 
-def test_margin_includes_two_steps_at_larger_magnitude():
-    for limit in (150_000, 1_000_000):
-        step = float(np.spacing(np.float32(limit)))
-        for sign in (1, -1):
-            value = sign * limit
-            assert money.at_most(value + 2 * step, value)
-            assert money.at_least(value - 2 * step, value)
-            assert money.above(value + 3 * step, value)
-            assert money.below(value - 3 * step, value)
-    assert money.at_most(131_072, 131_071.97)
+def test_margin_is_less_than_one_step():
+    for limit in (33_100, 80_000, 139_244):
+        assert money.at_most(np.float32(limit), limit)
+        for cents in (1, 2, 3):
+            over = np.float32(limit + cents / 100)
+            under = np.float32(limit - cents / 100)
+            assert money.above(over, limit) and not money.at_most(over, limit)
+            assert money.below(under, limit) and not money.at_least(under, limit)
+    # $300,000.01 is stored as $300,000.
+    assert money.at_most(np.float32(300_000.01), 300_000)
+    assert money.above(np.float32(300_000.02), 300_000)
     assert money.at_least(-0.005, 0)
     assert not money.above(0.005, 0)
 
 
 def test_distinguishable_cents_at_high_asset_limit():
-    # The two-step margin exceeds one cent here, but a stored cent is visible.
+    # Both cents remain distinguishable after storage.
     assert money.to_cents(np.float32(130_000.01)) == 130_000.01
     assert money.to_cents(np.float32(130_000.02)) == 130_000.02
 

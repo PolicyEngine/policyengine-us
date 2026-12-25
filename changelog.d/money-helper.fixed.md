@@ -1,1 +1,1 @@
-Fixed income tests at exact dollar limits for Hawaii and Montana child care assistance and South Carolina TANF. Added shared helpers for comparing and rounding money.
+Fixed income tests at exact dollar limits for Hawaii and Montana child care assistance and South Carolina TANF. Fixed South Dakota supplemental care payments when income exceeds the prorated care rate. Added shared helpers for comparing and rounding money.

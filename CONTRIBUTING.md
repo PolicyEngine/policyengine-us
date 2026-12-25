@@ -105,11 +105,10 @@ when testing a dollar limit. Match the wording of the rule.
 
 - Use `at_most(amount, limit)` for “does not exceed” and `at_least` for “at least”.
 - Use `below` for “less than” and `above` for “more than”. Both exclude equality.
-- These tests treat amounts within half a cent or two float32 steps at the
-  larger magnitude, whichever is greater, as equal. The margin is $0.005
-  below $32,768, about $0.008 up to $65,536, $0.016 up to $131,072 and
-  $0.03 up to $262,144. It reaches $0.125 at $1 million and $2 at $10 million.
-  Even for exact inputs, `at_most(100000.01, 100000.00)` is true.
+- These tests treat amounts within half a cent or half a float32 step at
+  the larger magnitude, whichever is greater, as equal. The margin is
+  $0.005 below $131,072, about $0.008 up to $262,144 and $0.016 up to
+  $524,288. It reaches $0.03 at $1 million and $0.50 at $10 million.
   Comparisons with NaN fail.
 - Avoid all four comparisons when a limit includes a fraction of a cent.
   Compare annual amounts before dividing by 12, or compare cents directly.

@@ -1,10 +1,10 @@
 """Compare and round dollar amounts after float32 storage.
 
-The four comparisons treat differences within half a cent or two float32
-steps at the larger magnitude, whichever is greater, as ties. The margin
-is $0.005 below $32,768, about $0.008 up to $65,536, $0.016 up to $131,072
-and $0.03 up to $262,144. It reaches $0.125 at $1 million and $2 at
-$10 million. Even with exact inputs, at_most(100000.01, 100000.00) is true.
+The four comparisons treat differences within half a cent or half a
+float32 step at the larger magnitude, whichever is greater, as ties.
+The margin is $0.005 below $131,072, about $0.008 up to $262,144 and
+$0.016 up to $524,288. It reaches $0.03 at $1 million and $0.50 at
+$10 million.
 For limits with a fraction of a cent, compare annual amounts or compare
 cents directly. Comparisons with NaN are false. Rounding preserves NaN.
 
@@ -53,7 +53,10 @@ def _bounds(amount, limit):
     # frexp gives an exponent one above the leading bit. A float32 has
     # 24 significant bits. Keep infinite limits unchanged.
     exponent = np.frexp(magnitude)[1]
-    margin = np.maximum(0.005, np.ldexp(1.0, exponent - 23))
+    # A stored amount is at most half a float32 step from the amount entered.
+    # From $65,536 a cent over a whole-dollar limit is one step, so a margin
+    # of a whole step would hide it.
+    margin = np.maximum(0.005, np.ldexp(1.0, exponent - 25))
     return amount, limit - margin, limit + margin
 
 
