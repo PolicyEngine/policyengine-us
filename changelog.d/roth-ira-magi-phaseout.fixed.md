@@ -1,0 +1,1 @@
+Applied the Roth IRA contribution phaseout from 2026, with the 2027 income ranges and later years indexed by law, using filers’ and dependents’ own modified AGI and the compensation remaining after each spouse’s allowed contributions.
