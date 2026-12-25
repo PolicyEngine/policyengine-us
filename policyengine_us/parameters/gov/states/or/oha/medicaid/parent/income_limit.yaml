@@ -1,0 +1,75 @@
+description: Oregon limits Medicaid parent and caretaker relative income to this monthly dollar amount.
+metadata:
+  propagate_metadata_to_children: true
+amount:
+  description: Oregon limits Medicaid parent and caretaker relative income to this monthly dollar amount by household size, before any five-point MAGI disregard.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Oregon Medicaid parent income limit
+    breakdown:
+      - range(1, 11)
+    breakdown_label:
+      - Household size
+    reference:
+      - title: "OAR 410-200-0315, 2026 and 2025 Income Thresholds, Parent and Caretaker Relative standard #page 3-4"
+        href: https://www.oregon.gov/oha/HSD/OHP/Policies/200-0315-030126.pdf#page=3
+      - title: Oregon transmittal OEP-PT-24-007, MAGI income standards effective March 1, 2024
+        href: https://oregon.gov/odhs/transmittals/oeptransmittals/pt24007.pdf
+      - title: Oregon transmittal OEP-PT-26-005, MAGI income standards effective March 1, 2026
+        href: https://www.oregon.gov/odhs/transmittals/oeptransmittals/pt26005.pdf#page=5
+  # The March 2024 transmittal is the earliest table checked. It states that
+  # these standards do not change, so January 2024 has the same amounts. It
+  # lists sizes one to eight and $136 for each further person. Sizes nine and
+  # ten come from the rule's own 2025 and 2026 tables, which list less than
+  # that step gives.
+  1:
+    2024-01-01: 399
+  2:
+    2024-01-01: 515
+  3:
+    2024-01-01: 611
+  4:
+    2024-01-01: 747
+  5:
+    2024-01-01: 872
+  6:
+    2024-01-01: 998
+  7:
+    2024-01-01: 1_114
+  8:
+    2024-01-01: 1_230
+  9:
+    2024-01-01: 1_321
+  10:
+    2024-01-01: 1_456
+additional_person:
+  description: Oregon adds this monthly amount to the parent and caretaker relative income limit for each household member above the largest listed size.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Oregon Medicaid parent income limit additional person amount
+    reference:
+      - title: "OAR 410-200-0315, 2026 and 2025 Income Thresholds, Parent and Caretaker Relative standard #page 3-4"
+        href: https://www.oregon.gov/oha/HSD/OHP/Policies/200-0315-030126.pdf#page=3
+      - title: Oregon transmittal OEP-PT-24-007, MAGI income standards effective March 1, 2024
+        href: https://oregon.gov/odhs/transmittals/oeptransmittals/pt24007.pdf
+      - title: Oregon transmittal OEP-PT-26-005, MAGI income standards effective March 1, 2026
+        href: https://www.oregon.gov/odhs/transmittals/oeptransmittals/pt26005.pdf#page=5
+  values:
+    2024-01-01: 136
+max_household_size:
+  description: Oregon lists the parent and caretaker relative income limit through this household size.
+  metadata:
+    unit: person
+    period: year
+    label: Oregon Medicaid parent income limit maximum household size
+    reference:
+      - title: "OAR 410-200-0315, 2026 and 2025 Income Thresholds, Parent and Caretaker Relative standard #page 3-4"
+        href: https://www.oregon.gov/oha/HSD/OHP/Policies/200-0315-030126.pdf#page=3
+      - title: Oregon transmittal OEP-PT-24-007, MAGI income standards effective March 1, 2024
+        href: https://oregon.gov/odhs/transmittals/oeptransmittals/pt24007.pdf
+      - title: Oregon transmittal OEP-PT-26-005, MAGI income standards effective March 1, 2026
+        href: https://www.oregon.gov/odhs/transmittals/oeptransmittals/pt26005.pdf#page=5
+  values:
+    2024-01-01: 10

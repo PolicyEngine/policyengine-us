@@ -1,0 +1,69 @@
+description: West Virginia limits Medicaid parent and caretaker relative income to this monthly dollar amount.
+metadata:
+  propagate_metadata_to_children: true
+amount:
+  description: West Virginia limits Medicaid parent and caretaker relative income to this monthly dollar amount by household size, before any five-point MAGI disregard.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: West Virginia Medicaid parent income limit
+    breakdown:
+      - range(1, 9)
+    breakdown_label:
+      - Household size
+    reference:
+      - title: West Virginia Medicaid State Plan Amendment WV-13-0014-MM1, form S14 page 3, MAGI-equivalent AFDC payment standard (effective January 1, 2014)
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-13-0014-MM1.pdf#page=10
+      - title: "West Virginia Medicaid State Plan Amendment WV-15-0006, form S25 page 3, maximum income standard for parents and caretaker relatives (effective July 1, 2015)"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-15-0006.pdf#page=7
+      - title: West Virginia Income Maintenance Manual chapter 4, Appendix A, P/C Medicaid limit (November 2026)
+        href: https://bfa.wv.gov/media/40020/download?inline#page=398
+  # These are the approved plan's amounts. The manual lists $1 more at every
+  # size, and keeps the size-eight amount for sizes nine and ten. The plan
+  # marks no additional amount.
+  1:
+    2014-01-01: 186
+  2:
+    2014-01-01: 251
+  3:
+    2014-01-01: 316
+  4:
+    2014-01-01: 388
+  5:
+    2014-01-01: 449
+  6:
+    2014-01-01: 515
+  7:
+    2014-01-01: 577
+  8:
+    2014-01-01: 605
+additional_person:
+  description: West Virginia adds this monthly amount to the parent and caretaker relative income limit for each household member above the largest listed size.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: West Virginia Medicaid parent income limit additional person amount
+    reference:
+      - title: West Virginia Medicaid State Plan Amendment WV-13-0014-MM1, form S14 page 3, MAGI-equivalent AFDC payment standard (effective January 1, 2014)
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-13-0014-MM1.pdf#page=10
+      - title: "West Virginia Medicaid State Plan Amendment WV-15-0006, form S25 page 3, maximum income standard for parents and caretaker relatives (effective July 1, 2015)"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-15-0006.pdf#page=7
+      - title: West Virginia Income Maintenance Manual chapter 4, Appendix A, P/C Medicaid limit (November 2026)
+        href: https://bfa.wv.gov/media/40020/download?inline#page=398
+  values:
+    2014-01-01: 0
+max_household_size:
+  description: West Virginia lists the parent and caretaker relative income limit through this household size.
+  metadata:
+    unit: person
+    period: year
+    label: West Virginia Medicaid parent income limit maximum household size
+    reference:
+      - title: West Virginia Medicaid State Plan Amendment WV-13-0014-MM1, form S14 page 3, MAGI-equivalent AFDC payment standard (effective January 1, 2014)
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-13-0014-MM1.pdf#page=10
+      - title: "West Virginia Medicaid State Plan Amendment WV-15-0006, form S25 page 3, maximum income standard for parents and caretaker relatives (effective July 1, 2015)"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-15-0006.pdf#page=7
+      - title: West Virginia Income Maintenance Manual chapter 4, Appendix A, P/C Medicaid limit (November 2026)
+        href: https://bfa.wv.gov/media/40020/download?inline#page=398
+  values:
+    2014-01-01: 8

@@ -1,0 +1,13 @@
+description: Kentucky uses its household-size dollar standards for parent and caretaker relative Medicaid in these years.
+# The dollars have been in force since 2014. The route starts in 2018, the
+# first year of the national shares it replaces.
+values:
+  0000-01-01: false
+  2018-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Kentucky Medicaid parent dollar standards in effect
+  reference:
+    - title: "Kentucky Medicaid State Plan Amendment KY-13-0008-MM1 (effective January 1, 2014), pages S14-3 (MAGI-equivalent AFDC payment standard) and S25-3 (maximum income standard for parents and caretaker relatives) #page 10,16"
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-0008-MM1.pdf#page=10

@@ -1,0 +1,15 @@
+description: Oklahoma uses its household-size dollar standards for parent and caretaker relative Medicaid in these years.
+# The dollars have been in force since 2014. The route starts in 2018, the
+# first year of the national shares it replaces.
+values:
+  0000-01-01: false
+  2018-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Oklahoma Medicaid parent dollar standards in effect
+  reference:
+    - title: "Oklahoma Medicaid State Plan, TN 13-17, page S25 pages 2 and 3, maximum income standard (effective January 1, 2014) #page 103-104"
+      href: https://oklahoma.gov/content/dam/ok/en/okhca/docs/about/state-plan/State%20Plan%2004.05.2021.pdf#page=103
+    - title: SoonerCare and Insure Oklahoma Income Guidelines 2026, Adult Caretaker/Relative with Child
+      href: https://oklahoma.gov/ohca/individuals/mysoonercare/apply-for-soonercare-online/eligibility/income-guidelines.html

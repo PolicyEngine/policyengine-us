@@ -14,7 +14,8 @@
 # with $24,000 of employment income and a 10-year-old) in New Jersey for
 # 2026. $24,000 is 111% of the 2026 poverty guideline for two people
 # ($15,960 + $5,680 = $21,640), under the adult group's 138% limit and
-# above New Jersey's 34% parent group limit. The child is under New Jersey's
+# above New Jersey's parent group limit of $421 a month for two people, or
+# 23.3%. The child is under New Jersey's
 # 147% limit for children aged 6 to 18, so the child is Medicaid-eligible.
 - name: Case 1, New Jersey parent whose 10-year-old takes up Medicaid meets the requirement.
   period: 2026

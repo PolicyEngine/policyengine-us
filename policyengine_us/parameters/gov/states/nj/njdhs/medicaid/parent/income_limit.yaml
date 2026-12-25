@@ -1,0 +1,62 @@
+description: New Jersey limits Medicaid parent and caretaker relative income to this monthly dollar amount.
+metadata:
+  propagate_metadata_to_children: true
+amount:
+  description: New Jersey limits Medicaid parent and caretaker relative income to this monthly dollar amount by household size, before any five-point MAGI disregard.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: New Jersey Medicaid parent income limit
+    breakdown:
+      - range(1, 9)
+    breakdown_label:
+      - Household size
+    reference:
+      - title: "New Jersey Medicaid State Plan Amendment NJ-13-0011-MM1 (effective January 1, 2014), pages S25-3 (maximum income standard for parents and caretaker relatives) and S14-3 (MAGI-equivalent AFDC payment standard) #page 33,38"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NJ/NJ-13-0011-MM1.pdf#page=33
+      - title: New Jersey DMAHS Income Standards effective January 1, 2026, MAGI AFDC Medicaid column
+        href: https://www.nj.gov/humanservices/dmahs/documents/providers-stakeholders/resources/medicaid/2026/26-03_Income_Eligibility_Standards_Effective_January-1-2026.pdf#page=3
+  # The plan lists $223 for one person. Most of the state's yearly charts
+  # list $233.
+  1:
+    2014-01-01: 223
+  2:
+    2014-01-01: 421
+  3:
+    2014-01-01: 508
+  4:
+    2014-01-01: 585
+  5:
+    2014-01-01: 658
+  6:
+    2014-01-01: 729
+  7:
+    2014-01-01: 795
+  8:
+    2014-01-01: 859
+additional_person:
+  description: New Jersey adds this monthly amount to the parent and caretaker relative income limit for each household member above the largest listed size.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: New Jersey Medicaid parent income limit additional person amount
+    reference:
+      - title: "New Jersey Medicaid State Plan Amendment NJ-13-0011-MM1 (effective January 1, 2014), pages S25-3 (maximum income standard for parents and caretaker relatives) and S14-3 (MAGI-equivalent AFDC payment standard) #page 33,38"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NJ/NJ-13-0011-MM1.pdf#page=33
+      - title: New Jersey DMAHS Income Standards effective January 1, 2026, MAGI AFDC Medicaid column
+        href: https://www.nj.gov/humanservices/dmahs/documents/providers-stakeholders/resources/medicaid/2026/26-03_Income_Eligibility_Standards_Effective_January-1-2026.pdf#page=3
+  values:
+    2014-01-01: 63
+max_household_size:
+  description: New Jersey lists the parent and caretaker relative income limit through this household size.
+  metadata:
+    unit: person
+    period: year
+    label: New Jersey Medicaid parent income limit maximum household size
+    reference:
+      - title: "New Jersey Medicaid State Plan Amendment NJ-13-0011-MM1 (effective January 1, 2014), pages S25-3 (maximum income standard for parents and caretaker relatives) and S14-3 (MAGI-equivalent AFDC payment standard) #page 33,38"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NJ/NJ-13-0011-MM1.pdf#page=33
+      - title: New Jersey DMAHS Income Standards effective January 1, 2026, MAGI AFDC Medicaid column
+        href: https://www.nj.gov/humanservices/dmahs/documents/providers-stakeholders/resources/medicaid/2026/26-03_Income_Eligibility_Standards_Effective_January-1-2026.pdf#page=3
+  values:
+    2014-01-01: 8

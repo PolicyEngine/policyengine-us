@@ -1,0 +1,49 @@
+description: Oklahoma limits Medicaid parent and caretaker relative income to this monthly dollar amount.
+metadata:
+  propagate_metadata_to_children: true
+amount:
+  description: Oklahoma limits Medicaid parent and caretaker relative income to this monthly dollar amount by household size, before any five-point MAGI disregard.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Oklahoma Medicaid parent income limit
+    breakdown:
+      - range(1, 10)
+    breakdown_label:
+      - Household size
+    reference:
+      - title: "Oklahoma Medicaid State Plan, TN 13-17, page S25 pages 2 and 3, maximum income standard (effective January 1, 2014) #page 103-104"
+        href: https://oklahoma.gov/content/dam/ok/en/okhca/docs/about/state-plan/State%20Plan%2004.05.2021.pdf#page=103
+      - title: SoonerCare and Insure Oklahoma Income Guidelines 2026, Adult Caretaker/Relative with Child
+        href: https://oklahoma.gov/ohca/individuals/mysoonercare/apply-for-soonercare-online/eligibility/income-guidelines.html
+  1:
+    2014-01-01: 407
+  2:
+    2014-01-01: 521
+  3:
+    2014-01-01: 668
+  4:
+    2014-01-01: 820
+  5:
+    2014-01-01: 958
+  6:
+    2014-01-01: 1_098
+  7:
+    2014-01-01: 1_236
+  8:
+    2014-01-01: 1_364
+  9:
+    2014-01-01: 1_486
+max_household_size:
+  description: Oklahoma lists the parent and caretaker relative income limit through this household size.
+  metadata:
+    unit: person
+    period: year
+    label: Oklahoma Medicaid parent income limit maximum household size
+    reference:
+      - title: "Oklahoma Medicaid State Plan, TN 13-17, page S25 pages 2 and 3, maximum income standard (effective January 1, 2014) #page 103-104"
+        href: https://oklahoma.gov/content/dam/ok/en/okhca/docs/about/state-plan/State%20Plan%2004.05.2021.pdf#page=103
+      - title: SoonerCare and Insure Oklahoma Income Guidelines 2026, Adult Caretaker/Relative with Child
+        href: https://oklahoma.gov/ohca/individuals/mysoonercare/apply-for-soonercare-online/eligibility/income-guidelines.html
+  values:
+    2014-01-01: 9

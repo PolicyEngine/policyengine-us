@@ -1,0 +1,78 @@
+description: Vermont limits Medicaid parent and caretaker relative income to this monthly dollar amount.
+metadata:
+  propagate_metadata_to_children: true
+chittenden_county:
+  description: Vermont limits Medicaid parent and caretaker relative income in Chittenden County to this monthly dollar amount by household size, before any five-point MAGI disregard.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Vermont Medicaid parent income limit in Chittenden County
+    breakdown:
+      - range(1, 9)
+    breakdown_label:
+      - Household size
+    reference:
+      - title: "Vermont Medicaid State Plan Amendment VT-13-0002-MM1, pages S14-6 and S14-7, MAGI-equivalent TANF payment standard (effective January 1, 2014) #page 12-13"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/VT/VT-13-002.pdf#page=12
+      - title: Vermont Health Benefits Eligibility and Enrollment Rule section 7.03(a)(1), limit by family size inside or outside Chittenden County
+        href: https://www.law.cornell.edu/regulations/vermont/13-002-Code-Vt-R-13-001-002-X
+  1:
+    2014-01-01: 524
+  2:
+    2014-01-01: 649
+  3:
+    2014-01-01: 777
+  4:
+    2014-01-01: 885
+  5:
+    2014-01-01: 999
+  6:
+    2014-01-01: 1_084
+  7:
+    2014-01-01: 1_215
+  8:
+    2014-01-01: 1_327
+other_counties:
+  description: Vermont limits Medicaid parent and caretaker relative income in counties other than Chittenden County to this monthly dollar amount by household size, before any five-point MAGI disregard.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Vermont Medicaid parent income limit in counties other than Chittenden County
+    breakdown:
+      - range(1, 9)
+    breakdown_label:
+      - Household size
+    reference:
+      - title: "Vermont Medicaid State Plan Amendment VT-13-0002-MM1, pages S14-6 and S14-7, MAGI-equivalent TANF payment standard (effective January 1, 2014) #page 12-13"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/VT/VT-13-002.pdf#page=12
+      - title: Vermont Health Benefits Eligibility and Enrollment Rule section 7.03(a)(1), limit by family size inside or outside Chittenden County
+        href: https://www.law.cornell.edu/regulations/vermont/13-002-Code-Vt-R-13-001-002-X
+  1:
+    2014-01-01: 502
+  2:
+    2014-01-01: 626
+  3:
+    2014-01-01: 754
+  4:
+    2014-01-01: 863
+  5:
+    2014-01-01: 977
+  6:
+    2014-01-01: 1_062
+  7:
+    2014-01-01: 1_193
+  8:
+    2014-01-01: 1_306
+max_household_size:
+  description: Vermont lists the parent and caretaker relative income limit through this household size.
+  metadata:
+    unit: person
+    period: year
+    label: Vermont Medicaid parent income limit maximum household size
+    reference:
+      - title: "Vermont Medicaid State Plan Amendment VT-13-0002-MM1, pages S14-6 and S14-7, MAGI-equivalent TANF payment standard (effective January 1, 2014) #page 12-13"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/VT/VT-13-002.pdf#page=12
+      - title: Vermont Health Benefits Eligibility and Enrollment Rule section 7.03(a)(1), limit by family size inside or outside Chittenden County
+        href: https://www.law.cornell.edu/regulations/vermont/13-002-Code-Vt-R-13-001-002-X
+  values:
+    2014-01-01: 8

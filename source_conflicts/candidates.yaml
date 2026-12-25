@@ -16025,6 +16025,35 @@ candidates:
   note: PE-US follows the workbook, whose sizes 1 to 6 rise by $12,468 to $12,480 per step; $102,984 would be a
     $12,558 step. With the federal maximum applied (us-nd:liheap-table-above-federal-ceiling), both printed figures
     exceed the $102,888 cap, so the choice no longer changes results. Confirm the annual figure with the state.
+- id: us-nd:medicaid-parent-five-point-disregard
+  program: medicaid
+  years:
+    from: 2018
+    type: calendar
+  question: Who gets the five-point disregard at North Dakota's parent limit, and at which year's guideline?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.603(d)(4)
+    url: https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(d)(4)
+  - kind: regulation
+    citation: N.D. Admin. Code 75-02-02.1-39.1 (PDF page 89)
+    url: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=89
+  - kind: manual
+    citation: North Dakota Medicaid manual, Income Levels 510-03-85-40
+    url: https://www.nd.gov/dhs/policymanuals/51003/Content/510-03-85-40.htm
+  readings:
+    statute: The federal rule applies five points of the current guideline, only at the highest MAGI standard for the person.
+    other: The state rule gives the deduction to everyone under MAGI. The manual limits it to parents with Medicare, with SSI or over age 65, and its second table still uses the 2015 guideline.
+  example: In 2026 a parent on Medicare with one child has a limit of $694 plus 5% of $21,640 a year, or $785 a month. The manual's table lists $760.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/parent/_dollar_income_limit.py
+    - policyengine_us/variables/gov/states/nd/dhs/medicaid/parent/nd_medicaid_parent_income_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13046
+  state: unreviewed
+  note: The manual and the federal rule agree that most parents don't get the disregard at this limit.
 - id: us-nd:liheap-table-above-federal-ceiling
   program: liheap
   years:
@@ -17131,6 +17160,35 @@ candidates:
   note: Ruled 2026-11-18 by the project lead; the ruling record is https://github.com/PolicyEngine/policyengine-us/pull/11116#issuecomment-6990706668.
     Follow the handbooks and pay $300, as for us-nj:liheap-income-ceiling. The FY2026 value is applied back to FY2022,
     and those earlier years are unverified.
+- id: us-nj:medicaid-parent-income-limit-size-one
+  program: medicaid
+  years:
+    from: 2018
+    type: calendar
+  question: Is New Jersey's Medicaid parent limit for one person $223 or $233 a month?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.110(b), the standard established by the agency in the State plan
+    url: https://www.ecfr.gov/current/title-42/section-435.110
+  - kind: plan
+    citation: NJ-13-0011-MM1, page S14-3 (PDF page 38)
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NJ/NJ-13-0011-MM1.pdf#page=38
+  - kind: guidance
+    citation: New Jersey DMAHS Income Standards effective January 1, 2026 (PDF page 3)
+    url: https://www.nj.gov/humanservices/dmahs/documents/providers-stakeholders/resources/medicaid/2026/26-03_Income_Eligibility_Standards_Effective_January-1-2026.pdf#page=3
+  readings:
+    statute: The regulation uses the standard in the State plan, which lists $223 for one person.
+    other: The state's charts for 2014 to 2018 and 2020 to 2026 list $233 a month and $2,776 a year. Twelve times $233 is $2,796. The 2019 chart lists $223 and $2,676.
+  example: A parent counted as a household of one with $230 a month is over $223 and under $233.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/nj/njdhs/medicaid/parent/income_limit.yaml
+    - policyengine_us/variables/gov/states/nj/njdhs/medicaid/parent/nj_medicaid_parent_income_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13046
+  state: unreviewed
+  note: A parent who lives with the child normally counts as a household of two or more, where the sources agree.
 - id: us-nj:liheap-income-ceiling
   program: liheap
   years:
@@ -18000,6 +18058,31 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10047
   state: ruled
   note: PE-US counts each qualifying payer when all filers aged 65 or older report their own qualifying payments. For incomplete or aggregate-only reporting it retains the single-exemption calculation based on the return subtotal.
+- id: us-nm:medicaid-parent-income-at-the-limit
+  program: medicaid
+  years:
+    from: 2018
+    type: calendar
+  question: Does income equal to New Mexico's parent limit qualify?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.110(b), the standard established by the agency in the State plan
+    url: https://www.ecfr.gov/current/title-42/section-435.110
+  - kind: regulation
+    citation: 8.292.500.10(B) NMAC
+    url: https://www.hsd.state.nm.us/wp-content/uploads/8.292.500-NMAC-Final.pdf#page=2
+  readings:
+    statute: Household income at or below the standard qualifies.
+    other: The state rule says that income must be less than the standard.
+  example: A parent and one child with exactly $608 a month are in the parent group under the federal rule and in the adult group under the state rule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_income_level.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13046
+  state: unreviewed
+  note: The sources differ only for income exactly equal to the limit.
 - id: us-nm:medical-expense-exemption-28000-boundary
   program: income-tax
   years:
@@ -26224,6 +26307,38 @@ candidates:
   state: ruled
   note: 'Ruled 2026-10-06: follow the manual over the plan.'
 
+- id: us-wv:medicaid-parent-income-limit-one-dollar
+  program: medicaid
+  years:
+    from: 2018
+    type: calendar
+  question: Is West Virginia's Medicaid parent limit the plan's table or the manual's, which is $1 higher at every size?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.110(b), the standard established by the agency in the State plan
+    url: https://www.ecfr.gov/current/title-42/section-435.110
+  - kind: plan
+    citation: WV-13-0014-MM1, form S14 page 3 (PDF page 10)
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-13-0014-MM1.pdf#page=10
+  - kind: plan
+    citation: WV-15-0006, form S25 page 3 (PDF page 7), effective July 1, 2015, which picks the S14 standard
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-15-0006.pdf#page=7
+  - kind: manual
+    citation: West Virginia Income Maintenance Manual chapter 4, Appendix A, P/C Medicaid limit (PDF page 398)
+    url: https://bfa.wv.gov/media/40020/download?inline#page=398
+  readings:
+    statute: The regulation uses the standard in the State plan, which lists $186, $251, $316, $388, $449, $515, $577 and $605 for sizes one to eight.
+    other: The manual lists $187, $252, $317, $389, $450, $516, $578 and $606, and keeps $606 for sizes nine and ten.
+  example: A parent and one child with $252 a month are in the adult group under the plan and in the parent group under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/wv/dhhr/medicaid/parent/income_limit.yaml
+    - policyengine_us/variables/gov/states/wv/dhhr/medicaid/parent/wv_medicaid_parent_income_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13046
+  state: unreviewed
+  note: The plan marks no additional amount. The code keeps the size-eight amount for larger families, as the manual does.
 - id: us-wv:liheap-plan-income-and-benefit-items
   program: liheap
   years:
@@ -28912,6 +29027,37 @@ candidates:
   note: "Follows the POMS, which avoids a jump in deemed income where a parent's income passes the federal rate plus the
     supplement. Ruled by the project lead, 2026-11-12: https://github.com/PolicyEngine/policyengine-us/pull/10630#issuecomment-6840530008.
     2026 is the year checked; the POMS text is TN 49 (10/2024)."
+- id: us:medicaid-parent-five-point-disregard-work-requirement
+  program: medicaid
+  years:
+    from: 2027
+    type: calendar
+  question: Does a parent who doesn't meet the adult group's work requirement get the five-point disregard at the parent limit?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.603(d)(4)
+    url: https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(d)(4)
+  - kind: regulation
+    citation: 42 CFR 435.119(d)
+    url: https://www.ecfr.gov/current/title-42/section-435.119
+  - kind: regulation
+    citation: 42 CFR 435.558(d)(1), 91 FR 33477, June 3, 2026 (PDF page 130)
+    url: https://www.govinfo.gov/content/pkg/FR-2026-06-03/pdf/2026-11094.pdf#page=130
+  - kind: guidance
+    citation: CMS final rule preamble, 78 FR 42187, July 15, 2013 (PDF page 28)
+    url: https://www.govinfo.gov/content/pkg/FR-2013-07-15/pdf/2013-16271.pdf#page=28
+  readings:
+    statute: The regulation applies the disregard under the group with the highest income standard. For a parent who can be in the adult group, that is the adult group, whether or not the parent meets the work requirement.
+    other: CMS describes the disregard as going to people within five points of the highest standard for which they can obtain eligibility, and a State must consider all other bases of eligibility before it denies coverage for failing the work requirement. The parent limit would then be the highest standard for that parent.
+  example: In 2027 a New Jersey parent with one child aged 15, no work and $514 a month in unemployment benefits is over the $421 limit and isn't covered. With the disregard at the parent limit, the parent would be covered.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/parent/_dollar_income_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13046
+  state: unreviewed
+  note: It matters only for parents whose youngest child is 14 to 17, with income within five points of the parent limit and no exemption from the work requirement. No source names this parent. The work test reads SNAP, which can read Medicaid enrollment, so the other reading needs that loop broken first.
 - id: us:ssi-parental-child-allocation-order
   program: ssi
   years:
@@ -30555,6 +30701,38 @@ candidates:
     The size-two threshold, size-four and size-three lower endpoint and
     size-seven cents cases in or_erdc_copay.yaml exercise these choices.
     The effect of the April 2024 correction remains unverified.
+- id: us-or:medicaid-parent-five-point-disregard
+  program: medicaid
+  years:
+    from: 2024
+    type: calendar
+  question: Does the five-point disregard raise Oregon's parent limit for a parent who can be in the adult group?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(e)(14)(I)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a
+  - kind: regulation
+    citation: 42 CFR 435.603(d)(4)
+    url: https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(d)(4)
+  - kind: regulation
+    citation: OAR 410-200-0310(8)(b)
+    url: https://www.law.cornell.edu/regulations/oregon/Or-Admin-Code-SS-410-200-0310
+  - kind: regulation
+    citation: OAR 410-200-0315 table effective March 1, 2026, Standard + 5% FPL Disregard column (PDF page 3)
+    url: https://www.oregon.gov/oha/HSD/OHP/Policies/200-0315-030126.pdf#page=3
+  readings:
+    statute: The federal rule applies the disregard only at the highest MAGI standard for the person, and not to determine eligibility for a particular group. For a parent who can be in the adult group, that is the adult group's 133%.
+    other: Oregon's rule finds a person eligible for any program whose standard they meet after the reduction, and its table prints the parent standard with the five points added.
+  example: In 2026 a parent with two children and $700 a month is over $611 and under $725. The federal rule puts the parent in the adult group, where the model gives a 90% match, and Oregon's rule in the parent group, which has the regular match.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/parent/_dollar_income_limit.py
+    - policyengine_us/variables/gov/states/or/oha/medicaid/parent/or_medicaid_parent_income_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13046
+  state: unreviewed
+  note: Coverage is the same under both readings for a parent who can be in the adult group. The State plan's page for this group was not found.
 - id: us-or:federal-tax-subtraction-ptc-repayment
   program: income-tax
   years:
@@ -32591,6 +32769,38 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11766
   state: ruled
   note: Federal statute-first rule applies. Only qualifying medical reimbursements or restricted future medical payments under 20 C.F.R. section 416.1103(a)(5)(i)-(ii) and POMS SI 00815.050 may be excluded via medicaid_ltss_long_term_care_insurance_income; unrestricted cash indemnity remains countable.
+- id: us-ar:medicaid-parent-five-point-disregard
+  program: medicaid
+  years:
+    from: 2018
+    type: calendar
+  question: Does Arkansas give the five-point disregard at the parent limit to a parent who can't be in the adult group?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(e)(14)(I)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a
+  - kind: regulation
+    citation: 42 CFR 435.603(d)(4)
+    url: https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(d)(4)
+  - kind: plan
+    citation: Arkansas State Plan page S10, TN 13-14
+    url: https://humanservices.arkansas.gov/wp-content/uploads/ModifiedAdjustedGrossIncome-MAGI.pdf#page=1
+  - kind: manual
+    citation: Arkansas Medical Services Policy Manual section E-268 (PDF pages 136-137)
+    url: https://humanservices.arkansas.gov/wp-content/uploads/MS-Policy-4.26.pdf#page=136
+  readings:
+    statute: The disregard applies at the highest MAGI standard under which the person can be eligible, and the State plan deducts it in accordance with that regulation. For a parent on Medicare, that is the parent limit.
+    other: The manual says that the parent and caretaker relative category isn't eligible to receive the disregard.
+  example: In 2026 a parent on Medicare with one child has a limit of $220 plus 5% of the guideline, or $311 a month. Under the manual the limit is $220.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/parent/_dollar_income_limit.py
+    - policyengine_us/variables/gov/states/ar/dhs/medicaid/parent/ar_medicaid_parent_income_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13046
+  state: unreviewed
+  note: Nothing changes for a parent who can be in the adult group, because both sources leave the disregard out of that parent's limit.
 - id: us-ar:medicaid-ltss-life-insurance-dividends
   program: medicaid-ltss
   years:
@@ -32781,6 +32991,53 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11766
   state: ruled
   note: Federal statute-first rule applies. Countable interest, dividends, and gross income for applicants with a community spouse (without MS 3550's Medicaid-scale deduction) are tested against the 300% federal gross cap under 42 U.S.C. section 1396b(f)(4)(C).
+- id: us-ky:medicaid-parent-income-limit-table
+  program: medicaid
+  years:
+    from: 2018
+    type: calendar
+  question: Does Kentucky use the converted section 1931 standard ($338 for three) or the S14-3 payment standard ($324)?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.110(b) and (c)(2), maximum income standard
+    url: https://www.ecfr.gov/current/title-42/section-435.110
+  - kind: plan
+    citation: Kentucky Medicaid State Plan, S25-3, maximum income standard
+    url: https://www.chfs.ky.gov/agencies/dms/spa/1FrontEndDocumnets.pdf#page=76
+  - kind: plan
+    citation: Kentucky Medicaid State Plan, S14-3, converted 1996 payment standard
+    url: https://www.chfs.ky.gov/agencies/dms/spa/1FrontEndDocumnets.pdf#page=70
+  - kind: plan
+    citation: KY-13-027, Attachment A to Supplement 18 to Attachment 2.6-A, converted standards and add-on
+    url: https://www.chfs.ky.gov/agencies/dms/spa/1FrontEndDocumnets.pdf#page=211
+  - kind: regulation
+    citation: 907 KAR 20:020, Medicaid income scale effective September 30, 2013
+    url: https://apps.legislature.ky.gov/law/kar/registers/40Ky_R_2013-14/05_Nov.pdf#page=32
+  - kind: regulation
+    citation: 907 KAR 20:020, current Medicaid income scale
+    url: https://apps.legislature.ky.gov/law/kar/titles/907/020/020/
+  - kind: guidance
+    citation: Kentucky Medicaid eligibility manual, MS 2910 part F, April 13, 2026
+    url: https://chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVB.pdf#page=106
+  - kind: guidance
+    citation: Kentucky MAGI Medicaid fact sheet, November 24, 2025, page 2
+    url: https://khbe.ky.gov/About/Documents/MAGI-Medicaid-Fact-Sheet.pdf#page=2
+  - kind: guidance
+    citation: CMS Medicaid, CHIP and BHP eligibility levels as of December 1, 2023, Kentucky parents 19%
+    url: https://www.medicaid.gov/medicaid/national-medicaid-chip-program-information/medicaid-childrens-health-insurance-program-basic-health-program-eligibility-levels
+  readings:
+    statute: S25-3 selects the maximum. Under 42 CFR 435.110(c)(2) this is the higher of the converted December 2013 section 1931 level and the 1996 payment standard. The 2013 scale in 907 KAR 20:020 starts at $217, $267 and $308. KY-13-027 converts these to $235, $291 and $338. MS 2910 part F explicitly applies that scale to parents and caretaker relatives, as does the fact sheet.
+    other: S25-3 also points to the S14-3 payment standard of $223, $274, $324, $403, $470, $532 and $595. KY-13-027 answers "no" to "Same as converted eligibility standard?" for the match table.
+  example: In 2026 a parent with one child earning $280 a month qualifies under $291 and gets the regular 71.41% match. At a $274 limit the model would put the parent in the adult group and assign 90%.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ky/dcbs/medicaid/parent/income_limit.yaml
+    - policyengine_us/variables/gov/states/ky/dcbs/medicaid/parent/ky_medicaid_parent_income_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13046
+  state: unreviewed
+  note: The current 907 KAR 20:020 corroborates the amounts for other groups. MS 2910 part F lists $235, $291, $338, $419, $492, $556, $621 and $687 before the disregard. KY-13-027 adds $66 per additional person. With Medicare the two-person limit is $382 in 2026, so a parent earning $370 qualifies where the $365 alternative would exclude them.
 - id: us-ky:medicaid-ltss-student-age-18-to-20-deeming
   program: medicaid-ltss
   years:

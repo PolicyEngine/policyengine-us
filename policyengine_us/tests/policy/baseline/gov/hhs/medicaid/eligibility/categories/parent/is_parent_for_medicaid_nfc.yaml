@@ -9,8 +9,9 @@
 # with $3,600 of employment income caring for a child in foster care) in
 # New Jersey for 2026; the adult got the adult group, not the parent and
 # caretaker relative group. $3,600 / $21,640 (2026 poverty guideline for
-# two) = 16.6%, at or below New Jersey's 0.34 parent limit and 1.47
-# older-child limit, so the adult is PARENT and the 8-year-old OLDER_CHILD.
+# two) = 16.6%, at or below New Jersey's parent limit ($421 a month for two,
+# or 23.3%) and 1.47 older-child limit, so the adult is PARENT and the
+# 8-year-old OLDER_CHILD.
 - name: Case 1, New Jersey counts an unrelated adult caring for a foster child as a caretaker.
   period: 2026
   input:

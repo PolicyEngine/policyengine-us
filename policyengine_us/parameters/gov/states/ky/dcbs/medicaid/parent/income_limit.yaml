@@ -1,0 +1,68 @@
+description: Kentucky limits Medicaid parent and caretaker relative income to this monthly dollar amount.
+metadata:
+  propagate_metadata_to_children: true
+amount:
+  description: Kentucky limits Medicaid parent and caretaker relative income to this monthly dollar amount by household size, before any five-point MAGI disregard.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Kentucky Medicaid parent income limit
+    breakdown:
+      - range(1, 9)
+    breakdown_label:
+      - Household size
+    reference:
+      - title: "Kentucky Medicaid State Plan, S25-3, maximum income standard for parents and caretaker relatives"
+        href: https://www.chfs.ky.gov/agencies/dms/spa/1FrontEndDocumnets.pdf#page=76
+      - title: "Kentucky Medicaid State Plan, KY-13-027, Attachment A, converted standards and add-on"
+        href: https://www.chfs.ky.gov/agencies/dms/spa/1FrontEndDocumnets.pdf#page=211
+      - title: "Kentucky Medicaid eligibility manual, MS 2910 part F, MAGI MA scale"
+        href: https://chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVB.pdf#page=106
+      - title: "907 KAR 20:020, September 30, 2013, Medicaid income scale"
+        href: https://apps.legislature.ky.gov/law/kar/registers/40Ky_R_2013-14/05_Nov.pdf#page=32
+      - title: "907 KAR 20:020, current Medicaid income scale"
+        href: https://apps.legislature.ky.gov/law/kar/titles/907/020/020/
+      - title: "42 CFR 435.110(c)(2), maximum income standard"
+        href: https://www.ecfr.gov/current/title-42/section-435.110
+  # S25-3 selects the higher standard. MS 2910 F confirms the converted
+  # section 1931 scale ($338 for three) over the S14-3 payment scale ($324).
+  1:
+    2014-01-01: 235
+  2:
+    2014-01-01: 291
+  3:
+    2014-01-01: 338
+  4:
+    2014-01-01: 419
+  5:
+    2014-01-01: 492
+  6:
+    2014-01-01: 556
+  7:
+    2014-01-01: 621
+  8:
+    2014-01-01: 687
+additional_person:
+  description: Kentucky adds this monthly amount to the parent and caretaker relative income limit for each household member above the largest listed size.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Kentucky Medicaid parent income limit additional person amount
+    reference:
+      - title: "Kentucky Medicaid State Plan, KY-13-027, Attachment A, converted standards and add-on"
+        href: https://www.chfs.ky.gov/agencies/dms/spa/1FrontEndDocumnets.pdf#page=211
+  values:
+    2014-01-01: 66
+max_household_size:
+  description: Kentucky lists the parent and caretaker relative income limit through this household size.
+  metadata:
+    unit: person
+    period: year
+    label: Kentucky Medicaid parent income limit maximum household size
+    reference:
+      - title: "Kentucky Medicaid State Plan, KY-13-027, Attachment A, converted standards and add-on"
+        href: https://www.chfs.ky.gov/agencies/dms/spa/1FrontEndDocumnets.pdf#page=211
+      - title: "Kentucky Medicaid eligibility manual, MS 2910 part F, MAGI MA scale"
+        href: https://chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVB.pdf#page=106
+  values:
+    2014-01-01: 8

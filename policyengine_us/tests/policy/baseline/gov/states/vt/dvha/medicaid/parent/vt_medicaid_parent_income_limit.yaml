@@ -1,0 +1,259 @@
+# Sources: the state's table and dates are in
+# parameters/gov/states/vt/dvha/medicaid/parent. Shares divide twelve times
+# the monthly amount by the HHS guideline for the household size.
+# 2026 HHS guideline: $15,960 plus $5,680 a person; 2024: $15,060 plus $5,380.
+- name: Vermont lists the parent limit outside Chittenden County in 2026
+  period: 2026
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      person_1: {age: 30, medicaid_household_size: 1}
+      person_2: {age: 30, medicaid_household_size: 2}
+      person_3: {age: 30, medicaid_household_size: 3}
+      person_4: {age: 30, medicaid_household_size: 4}
+      person_5: {age: 30, medicaid_household_size: 5}
+      person_6: {age: 30, medicaid_household_size: 6}
+      person_7: {age: 30, medicaid_household_size: 7}
+      person_8: {age: 30, medicaid_household_size: 8}
+      person_9: {age: 30, medicaid_household_size: 9}
+      person_10: {age: 30, medicaid_household_size: 10}
+    households:
+      household:
+        members: [person_1, person_2, person_3, person_4, person_5, person_6, person_7, person_8, person_9, person_10]
+        state_code: VT
+        county_str: WASHINGTON_COUNTY_VT
+  output:
+    medicaid_parent_income_limit:
+      # $502 x 12 / $15,960
+      - 0.37744361
+      # $626 x 12 / $21,640
+      - 0.34713494
+      # $754 x 12 / $27,320
+      - 0.33118594
+      # $863 x 12 / $33,000
+      - 0.31381818
+      # $977 x 12 / $38,680
+      - 0.30310238
+      # $1,062 x 12 / $44,360
+      - 0.28728584
+      # $1,193 x 12 / $50,040
+      - 0.28609113
+      # $1,306 x 12 / $55,720
+      - 0.28126346
+      # The plan lists no amount for size 9: the national entry stays.
+      - 0.54
+      # The plan lists no amount for size 10: the national entry stays.
+      - 0.54
+
+- name: Vermont lists a higher parent limit in Chittenden County in 2026
+  period: 2026
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      person_1: {age: 30, medicaid_household_size: 1}
+      person_2: {age: 30, medicaid_household_size: 2}
+      person_3: {age: 30, medicaid_household_size: 3}
+      person_4: {age: 30, medicaid_household_size: 4}
+      person_5: {age: 30, medicaid_household_size: 5}
+      person_6: {age: 30, medicaid_household_size: 6}
+      person_7: {age: 30, medicaid_household_size: 7}
+      person_8: {age: 30, medicaid_household_size: 8}
+      person_9: {age: 30, medicaid_household_size: 9}
+      person_10: {age: 30, medicaid_household_size: 10}
+    households:
+      household:
+        members: [person_1, person_2, person_3, person_4, person_5, person_6, person_7, person_8, person_9, person_10]
+        state_code: VT
+        county_str: CHITTENDEN_COUNTY_VT
+  output:
+    medicaid_parent_income_limit:
+      # $524 x 12 / $15,960
+      - 0.39398496
+      # $649 x 12 / $21,640
+      - 0.35988909
+      # $777 x 12 / $27,320
+      - 0.34128843
+      # $885 x 12 / $33,000
+      - 0.32181818
+      # $999 x 12 / $38,680
+      - 0.30992761
+      # $1,084 x 12 / $44,360
+      - 0.29323715
+      # $1,215 x 12 / $50,040
+      - 0.29136691
+      # $1,327 x 12 / $55,720
+      - 0.28578607
+      # The plan lists no amount for size 9: the national entry stays.
+      - 0.54
+      # The plan lists no amount for size 10: the national entry stays.
+      - 0.54
+
+# Just under, at and just over the limit for two, and between it and the
+# share of the guideline stored before.
+- name: Vermont parent moves to the adult group a dollar a month over the limit in 2026
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent_1: {age: 35, is_tax_unit_head: true, employment_income: 7500}
+      child_1: {age: 6, is_tax_unit_dependent: true}
+      parent_2: {age: 35, is_tax_unit_head: true, employment_income: 7512}
+      child_2: {age: 6, is_tax_unit_dependent: true}
+      parent_3: {age: 35, is_tax_unit_head: true, employment_income: 7524}
+      child_3: {age: 6, is_tax_unit_dependent: true}
+      parent_4: {age: 35, is_tax_unit_head: true, employment_income: 9600}
+      child_4: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit_1: {members: [parent_1, child_1]}
+      tax_unit_2: {members: [parent_2, child_2]}
+      tax_unit_3: {members: [parent_3, child_3]}
+      tax_unit_4: {members: [parent_4, child_4]}
+    spm_units:
+      spm_unit_1: {members: [parent_1, child_1]}
+      spm_unit_2: {members: [parent_2, child_2]}
+      spm_unit_3: {members: [parent_3, child_3]}
+      spm_unit_4: {members: [parent_4, child_4]}
+    families:
+      familie_1: {members: [parent_1, child_1]}
+      familie_2: {members: [parent_2, child_2]}
+      familie_3: {members: [parent_3, child_3]}
+      familie_4: {members: [parent_4, child_4]}
+    marital_units:
+      adult_1: {members: [parent_1]}
+      minor_1: {members: [child_1]}
+      adult_2: {members: [parent_2]}
+      minor_2: {members: [child_2]}
+      adult_3: {members: [parent_3]}
+      minor_3: {members: [child_3]}
+      adult_4: {members: [parent_4]}
+      minor_4: {members: [child_4]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: VT}
+      household_2: {members: [parent_2, child_2], state_code: VT}
+      household_3: {members: [parent_3, child_3], state_code: VT}
+      household_4: {members: [parent_4, child_4], state_code: VT}
+  output:
+    # $626 x 12 = $7,512 a year is the limit for a parent and one child.
+    medicaid_category: [PARENT, OLDER_CHILD, PARENT, OLDER_CHILD, ADULT, OLDER_CHILD, ADULT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true, true, true, true, true, true, true]
+
+- name: Vermont uses the same dollars in 2024
+  period: 2024
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent_1: {age: 35, is_tax_unit_head: true, employment_income: 7512}
+      child_1: {age: 6, is_tax_unit_dependent: true}
+      parent_2: {age: 35, is_tax_unit_head: true, employment_income: 9276}
+      child_2: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit_1: {members: [parent_1, child_1]}
+      tax_unit_2: {members: [parent_2, child_2]}
+    spm_units:
+      spm_unit_1: {members: [parent_1, child_1]}
+      spm_unit_2: {members: [parent_2, child_2]}
+    families:
+      familie_1: {members: [parent_1, child_1]}
+      familie_2: {members: [parent_2, child_2]}
+    marital_units:
+      adult_1: {members: [parent_1]}
+      minor_1: {members: [child_1]}
+      adult_2: {members: [parent_2]}
+      minor_2: {members: [child_2]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: VT}
+      household_2: {members: [parent_2, child_2], state_code: VT}
+  output:
+    medicaid_category: [PARENT, OLDER_CHILD, ADULT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true, true, true]
+
+# 42 CFR 435.119(b)(3) bars a parent with Medicare from the adult group, so
+# the parent limit is the highest MAGI standard for that parent and 42 CFR
+# 435.603(d)(4) adds the five points there.
+- name: Vermont parent with Medicare gets the five points at the parent limit in 2026
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent_1: {age: 35, is_tax_unit_head: true, employment_income: 8604, is_medicare_eligible: true}
+      child_1: {age: 6, is_tax_unit_dependent: true}
+      parent_2: {age: 35, is_tax_unit_head: true, employment_income: 8616, is_medicare_eligible: true}
+      child_2: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit_1: {members: [parent_1, child_1]}
+      tax_unit_2: {members: [parent_2, child_2]}
+    spm_units:
+      spm_unit_1: {members: [parent_1, child_1]}
+      spm_unit_2: {members: [parent_2, child_2]}
+    families:
+      familie_1: {members: [parent_1, child_1]}
+      familie_2: {members: [parent_2, child_2]}
+    marital_units:
+      adult_1: {members: [parent_1]}
+      minor_1: {members: [child_1]}
+      adult_2: {members: [parent_2]}
+      minor_2: {members: [child_2]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: VT}
+      household_2: {members: [parent_2, child_2], state_code: VT}
+  output:
+    # $626 + 5% x $21,640 / 12 = $716.17, rounded up to $717.
+    is_parent_for_medicaid: [true, false, false, false]
+    is_adult_for_medicaid: [false, false, false, false]
+
+- name: Vermont parent limit is $23 higher in Chittenden County
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent_1: {age: 35, is_tax_unit_head: true, employment_income: 7788}
+      child_1: {age: 6, is_tax_unit_dependent: true}
+      parent_2: {age: 35, is_tax_unit_head: true, employment_income: 7800}
+      child_2: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit_1: {members: [parent_1, child_1]}
+      tax_unit_2: {members: [parent_2, child_2]}
+    spm_units:
+      spm_unit_1: {members: [parent_1, child_1]}
+      spm_unit_2: {members: [parent_2, child_2]}
+    families:
+      familie_1: {members: [parent_1, child_1]}
+      familie_2: {members: [parent_2, child_2]}
+    marital_units:
+      adult_1: {members: [parent_1]}
+      minor_1: {members: [child_1]}
+      adult_2: {members: [parent_2]}
+      minor_2: {members: [child_2]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: VT, county_str: CHITTENDEN_COUNTY_VT}
+      household_2: {members: [parent_2, child_2], state_code: VT, county_str: CHITTENDEN_COUNTY_VT}
+  output:
+    # $649 x 12 = $7,788.
+    medicaid_category: [PARENT, OLDER_CHILD, ADULT, OLDER_CHILD]
+
+# FIPS code 50007 is Chittenden County. A county name on one household must not
+# change which table another household gets.
+- name: Vermont reads a county from its FIPS code beside a household that names its county
+  period: 2026
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      person_1: {age: 30, medicaid_household_size: 2}
+      person_2: {age: 30, medicaid_household_size: 2}
+      person_3: {age: 30, medicaid_household_size: 2}
+      person_4: {age: 30, medicaid_household_size: 2}
+    households:
+      household_1: {members: [person_1], state_code: VT, county_fips: "50007"}
+      household_2: {members: [person_2], state_code: VT, county_str: WASHINGTON_COUNTY_VT}
+      household_3: {members: [person_3], state_code: VT, county_fips: "50007", county_str: UNKNOWN}
+      household_4: {members: [person_4], state_code: VT}
+  output:
+    medicaid_parent_income_limit:
+      # Chittenden County: $649 x 12 / $21,640
+      - 0.35988909
+      # Washington County: $626 x 12 / $21,640
+      - 0.34713494
+      # An unknown name with Chittenden County's code: $649 x 12 / $21,640
+      - 0.35988909
+      # No county at all: $626 x 12 / $21,640
+      - 0.34713494

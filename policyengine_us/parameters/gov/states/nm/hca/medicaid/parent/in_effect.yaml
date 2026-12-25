@@ -1,0 +1,17 @@
+description: New Mexico uses its household-size dollar standards for parent and caretaker relative Medicaid in these years.
+# The dollars have been in force since 2014. The route starts in 2018, the
+# first year of the national shares it replaces.
+values:
+  0000-01-01: false
+  2018-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: New Mexico Medicaid parent dollar standards in effect
+  reference:
+    - title: "New Mexico Medicaid State Plan Amendment 13-0022-MM1, form S14 pages 5 and 6, MAGI-equivalent TANF payment standard #page 11-12"
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NM/NM-13-0022-MM2.pdf#page=11
+    - title: 8.291.430.11 NMAC, Income standard for pregnant women and parent caretaker eligibility
+      href: https://www.law.cornell.edu/regulations/new-mexico/N-M-Admin-Code-SS-8.291.430.11
+    - title: New Mexico HCA MAD 222, effective April 1, 2026, Category 200 Parent Caretaker
+      href: https://www.hca.nm.gov/sites/default/files/wp/MAD-222-Final-2026.pdf

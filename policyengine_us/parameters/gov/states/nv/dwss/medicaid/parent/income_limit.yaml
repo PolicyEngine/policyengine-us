@@ -1,0 +1,66 @@
+description: Nevada limits Medicaid parent and caretaker relative income to this monthly dollar amount.
+metadata:
+  propagate_metadata_to_children: true
+amount:
+  description: Nevada limits Medicaid parent and caretaker relative income to this monthly dollar amount by household size, before any five-point MAGI disregard.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Nevada Medicaid parent income limit
+    breakdown:
+      - range(1, 9)
+    breakdown_label:
+      - Household size
+    reference:
+      - title: "Nevada Medicaid State Plan Amendment NV-13-0024-MM, pages S14-7 and S14-8, MAGI-equivalent TANF payment standard #page 27-28"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NV/NV-13-0024-MM.pdf#page=27
+      - title: Nevada Medicaid State Plan Amendment NV-15-0002-MM1, page S25-3, maximum income standard from January 1, 2015
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NV/NV-15-0002-MM1.pdf#page=6
+      - title: Nevada DSS Income Limit Charts, Family Medical Coverage, AM limit (2026)
+        href: https://dss.nv.gov/Home/Features/eligibility/Income_Limit_Charts/
+  1:
+    2015-01-01: 319
+  2:
+    2015-01-01: 407
+  3:
+    2015-01-01: 495
+  4:
+    2015-01-01: 582
+  5:
+    2015-01-01: 670
+  6:
+    2015-01-01: 758
+  7:
+    2015-01-01: 846
+  8:
+    2015-01-01: 934
+additional_person:
+  description: Nevada adds this monthly amount to the parent and caretaker relative income limit for each household member above the largest listed size.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Nevada Medicaid parent income limit additional person amount
+    reference:
+      - title: "Nevada Medicaid State Plan Amendment NV-13-0024-MM, pages S14-7 and S14-8, MAGI-equivalent TANF payment standard #page 27-28"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NV/NV-13-0024-MM.pdf#page=27
+      - title: Nevada Medicaid State Plan Amendment NV-15-0002-MM1, page S25-3, maximum income standard from January 1, 2015
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NV/NV-15-0002-MM1.pdf#page=6
+      - title: Nevada DSS Income Limit Charts, Family Medical Coverage, AM limit (2026)
+        href: https://dss.nv.gov/Home/Features/eligibility/Income_Limit_Charts/
+  values:
+    2015-01-01: 88
+max_household_size:
+  description: Nevada lists the parent and caretaker relative income limit through this household size.
+  metadata:
+    unit: person
+    period: year
+    label: Nevada Medicaid parent income limit maximum household size
+    reference:
+      - title: "Nevada Medicaid State Plan Amendment NV-13-0024-MM, pages S14-7 and S14-8, MAGI-equivalent TANF payment standard #page 27-28"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NV/NV-13-0024-MM.pdf#page=27
+      - title: Nevada Medicaid State Plan Amendment NV-15-0002-MM1, page S25-3, maximum income standard from January 1, 2015
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NV/NV-15-0002-MM1.pdf#page=6
+      - title: Nevada DSS Income Limit Charts, Family Medical Coverage, AM limit (2026)
+        href: https://dss.nv.gov/Home/Features/eligibility/Income_Limit_Charts/
+  values:
+    2015-01-01: 8

@@ -4289,3 +4289,37 @@
     - true
     - true
     - true
+
+# 2026 HHS guideline for two: $21,640, and $27,050 in Alaska.
+- name: Each state keeps its own parent limit when several states are in one run
+  period: 2026
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      person_1: {age: 30, medicaid_household_size: 2}
+      person_2: {age: 30, medicaid_household_size: 2}
+      person_3: {age: 30, medicaid_household_size: 2}
+      person_4: {age: 30, medicaid_household_size: 2}
+      person_5: {age: 30, medicaid_household_size: 2}
+      person_6: {age: 30, medicaid_household_size: 2}
+    households:
+      household_1: {members: [person_1], state_code: KY}
+      household_2: {members: [person_2], state_code: AL}
+      household_3: {members: [person_3], state_code: NC}
+      household_4: {members: [person_4], state_code: AK}
+      household_5: {members: [person_5], state_code: VT}
+      household_6: {members: [person_6], state_code: OR}
+  output:
+    medicaid_parent_income_limit:
+      # Kentucky: $291 x 12 / $21,640
+      - 0.16136784
+      # Alabama has no table here: the national entry.
+      - 0.18
+      # North Carolina: $569 x 12 / $21,640
+      - 0.31552680
+      # Alaska: $2,885 x 12 / $27,050
+      - 1.27985213
+      # Vermont outside Chittenden County: $626 x 12 / $21,640
+      - 0.34713494
+      # Oregon: $515 x 12 / $21,640
+      - 0.28558226

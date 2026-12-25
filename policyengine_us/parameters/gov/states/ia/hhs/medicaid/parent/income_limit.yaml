@@ -1,0 +1,70 @@
+description: Iowa limits Medicaid parent and caretaker relative income to this monthly dollar amount.
+metadata:
+  propagate_metadata_to_children: true
+amount:
+  description: Iowa limits Medicaid parent and caretaker relative income to this monthly dollar amount by household size, before any five-point MAGI disregard.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Iowa Medicaid parent income limit
+    breakdown:
+      - range(1, 11)
+    breakdown_label:
+      - Household size
+    reference:
+      - title: Iowa Administrative Code rule 441—75.74(249A), Income limits, FMAP
+        href: https://www.legis.iowa.gov/docs/iac/rule/11-26-2025.441.75.74.pdf
+      - title: "Iowa Administrative Code rule 441—75.71(249A), same limits effective January 1, 2014 #page 90-91"
+        href: https://www.legis.iowa.gov/docs/iac/chapter/04-30-2025.441.75.pdf#page=90
+      - title: "Iowa Medicaid State Plan Amendment IA-13-0026-MM1, page S14 #page 7-8"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IA/IA-13-0026-MM1.pdf#page=7
+  1:
+    2014-01-01: 447
+  2:
+    2014-01-01: 716
+  3:
+    2014-01-01: 872
+  4:
+    2014-01-01: 1_033
+  5:
+    2014-01-01: 1_177
+  6:
+    2014-01-01: 1_330
+  7:
+    2014-01-01: 1_481
+  8:
+    2014-01-01: 1_633
+  9:
+    2014-01-01: 1_784
+  10:
+    2014-01-01: 1_950
+additional_person:
+  description: Iowa adds this monthly amount to the parent and caretaker relative income limit for each household member above the largest listed size.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Iowa Medicaid parent income limit additional person amount
+    reference:
+      - title: Iowa Administrative Code rule 441—75.74(249A), Income limits, FMAP
+        href: https://www.legis.iowa.gov/docs/iac/rule/11-26-2025.441.75.74.pdf
+      - title: "Iowa Administrative Code rule 441—75.71(249A), same limits effective January 1, 2014 #page 90-91"
+        href: https://www.legis.iowa.gov/docs/iac/chapter/04-30-2025.441.75.pdf#page=90
+      - title: "Iowa Medicaid State Plan Amendment IA-13-0026-MM1, page S14 #page 7-8"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IA/IA-13-0026-MM1.pdf#page=7
+  values:
+    2014-01-01: 178
+max_household_size:
+  description: Iowa lists the parent and caretaker relative income limit through this household size.
+  metadata:
+    unit: person
+    period: year
+    label: Iowa Medicaid parent income limit maximum household size
+    reference:
+      - title: Iowa Administrative Code rule 441—75.74(249A), Income limits, FMAP
+        href: https://www.legis.iowa.gov/docs/iac/rule/11-26-2025.441.75.74.pdf
+      - title: "Iowa Administrative Code rule 441—75.71(249A), same limits effective January 1, 2014 #page 90-91"
+        href: https://www.legis.iowa.gov/docs/iac/chapter/04-30-2025.441.75.pdf#page=90
+      - title: "Iowa Medicaid State Plan Amendment IA-13-0026-MM1, page S14 #page 7-8"
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IA/IA-13-0026-MM1.pdf#page=7
+  values:
+    2014-01-01: 10

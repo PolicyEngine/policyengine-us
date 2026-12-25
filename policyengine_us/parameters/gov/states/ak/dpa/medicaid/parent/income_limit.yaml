@@ -1,0 +1,129 @@
+description: Alaska limits Medicaid parent and caretaker relative income to this monthly dollar amount.
+metadata:
+  propagate_metadata_to_children: true
+amount:
+  description: Alaska limits Medicaid parent and caretaker relative income to this monthly dollar amount by household size, before any five-point MAGI disregard.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Alaska Medicaid parent income limit
+    breakdown:
+      - range(1, 11)
+    breakdown_label:
+      - Household size
+    uprating:
+      parameter: gov.hhs.fpg_uprating
+      rounding:
+        type: nearest
+        interval: 1
+    reference:
+      - title: Alaska DPA Medicaid Income Eligibility Standards (revised April 2026), Parents / Caretaker Relatives and Under 21, 2023-2026
+        href: http://dpaweb.hss.state.ak.us/POLICY/PDF/Medicaid-Standards.pdf#page=1
+      - title: "Alaska MAGI Medicaid Manual Addendum 1, MAGI Medicaid Income Standards (MC #33, December 2026), January 2027 amounts"
+        href: http://dpaweb.hss.state.ak.us/manuals/MAGI2/addenda/addendum-1_magi_medicaid_income_standards.htm
+      - title: Alaska Medicaid State Plan Amendment AK-14-004-MM1, form S25 page 4, annual increase on January 1
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AK/AK-14-004-MM1.pdf#page=7
+  # Alaska publishes a new table each January 1. Years after the last
+  # published table follow the poverty guideline projection. That is an
+  # approximation: the plan's basis is the CPI-U plus an adjustment for the
+  # yearly dividend, and the state's table moves with the Social Security
+  # cost-of-living adjustment.
+  1:
+    2023-01-01: 1_715
+    2024-01-01: 1_767
+    2025-01-01: 1_808
+    2026-01-01: 1_854
+    2027-01-01: 1_916
+  2:
+    2023-01-01: 2_676
+    2024-01-01: 2_752
+    2025-01-01: 2_814
+    2026-01-01: 2_885
+    2027-01-01: 2_978
+  3:
+    2023-01-01: 3_203
+    2024-01-01: 3_292
+    2025-01-01: 3_364
+    2026-01-01: 3_446
+    2027-01-01: 3_554
+  4:
+    2023-01-01: 3_730
+    2024-01-01: 3_831
+    2025-01-01: 3_912
+    2026-01-01: 4_006
+    2027-01-01: 4_129
+  5:
+    2023-01-01: 4_255
+    2024-01-01: 4_368
+    2025-01-01: 4_459
+    2026-01-01: 4_564
+    2027-01-01: 4_703
+  6:
+    2023-01-01: 4_781
+    2024-01-01: 4_907
+    2025-01-01: 5_008
+    2026-01-01: 5_124
+    2027-01-01: 5_278
+  7:
+    2023-01-01: 5_306
+    2024-01-01: 5_444
+    2025-01-01: 5_555
+    2026-01-01: 5_683
+    2027-01-01: 5_851
+  8:
+    2023-01-01: 5_831
+    2024-01-01: 5_981
+    2025-01-01: 6_102
+    2026-01-01: 6_241
+    2027-01-01: 6_425
+  9:
+    2023-01-01: 6_361
+    2024-01-01: 6_524
+    2025-01-01: 6_654
+    2026-01-01: 6_805
+    2027-01-01: 7_003
+  10:
+    2023-01-01: 6_885
+    2024-01-01: 7_060
+    2025-01-01: 7_201
+    2026-01-01: 7_362
+    2027-01-01: 7_576
+additional_person:
+  description: Alaska adds this monthly amount to the parent and caretaker relative income limit for each household member above the largest listed size.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Alaska Medicaid parent income limit additional person amount
+    uprating:
+      parameter: gov.hhs.fpg_uprating
+      rounding:
+        type: nearest
+        interval: 1
+    reference:
+      - title: Alaska DPA Medicaid Income Eligibility Standards (revised April 2026), Parents / Caretaker Relatives and Under 21, 2023-2026
+        href: http://dpaweb.hss.state.ak.us/POLICY/PDF/Medicaid-Standards.pdf#page=1
+      - title: "Alaska MAGI Medicaid Manual Addendum 1, MAGI Medicaid Income Standards (MC #33, December 2026), January 2027 amounts"
+        href: http://dpaweb.hss.state.ak.us/manuals/MAGI2/addenda/addendum-1_magi_medicaid_income_standards.htm
+      - title: Alaska Medicaid State Plan Amendment AK-14-004-MM1, form S25 page 4, annual increase on January 1
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AK/AK-14-004-MM1.pdf#page=7
+  values:
+    2023-01-01: 496
+    2024-01-01: 508
+    2025-01-01: 517
+    2026-01-01: 527
+    2027-01-01: 541
+max_household_size:
+  description: Alaska lists the parent and caretaker relative income limit through this household size.
+  metadata:
+    unit: person
+    period: year
+    label: Alaska Medicaid parent income limit maximum household size
+    reference:
+      - title: Alaska DPA Medicaid Income Eligibility Standards (revised April 2026), Parents / Caretaker Relatives and Under 21, 2023-2026
+        href: http://dpaweb.hss.state.ak.us/POLICY/PDF/Medicaid-Standards.pdf#page=1
+      - title: "Alaska MAGI Medicaid Manual Addendum 1, MAGI Medicaid Income Standards (MC #33, December 2026), January 2027 amounts"
+        href: http://dpaweb.hss.state.ak.us/manuals/MAGI2/addenda/addendum-1_magi_medicaid_income_standards.htm
+      - title: Alaska Medicaid State Plan Amendment AK-14-004-MM1, form S25 page 4, annual increase on January 1
+        href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AK/AK-14-004-MM1.pdf#page=7
+  values:
+    2023-01-01: 10
