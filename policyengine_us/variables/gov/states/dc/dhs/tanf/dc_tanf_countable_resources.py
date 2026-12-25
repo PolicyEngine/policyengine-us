@@ -9,11 +9,25 @@ class dc_tanf_countable_resources(Variable):
     definition_period = MONTH
     quantity_type = STOCK
     reference = (
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.22#(b)(2)",
         "https://dhs.dc.gov/service/temporary-cash-assistance-needy-families-tanf",
         "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/service_content/attachments/DC%20TANF%20State%20Plan_Oct-2023.pdf#page=40",
     )
 
     def formula(spm_unit, period, parameters):
-        return spm_unit("spm_unit_cash_assets", period.this_year)
+        year = period.this_year
+        assets = spm_unit("spm_unit_cash_assets", year)
+        # Do not assign personal balances to an unitemized unit input.
+        simulation = spm_unit.simulation
+        if year in simulation.get_holder("spm_unit_cash_assets").get_input_periods(
+            simulation.branch_name
+        ):
+            return assets
+        person = spm_unit.members
+        excluded = person("dc_tanf_receives_ssi", period) & ~person("is_parent", period)
+        personal_assets = add(
+            person, year, ["bank_account_assets", "stock_assets", "bond_assets"]
+        )
+        return assets - spm_unit.sum(where(excluded, personal_assets, 0))
 
     defined_for = StateCode.DC

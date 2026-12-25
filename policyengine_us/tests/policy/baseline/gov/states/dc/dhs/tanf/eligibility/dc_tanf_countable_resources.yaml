@@ -18,3 +18,31 @@
     household_vehicles_value: 12_000
   output:
     dc_tanf_countable_resources: 500
+
+- name: A sibling on SSI keeps personal savings outside the payment unit
+  # $1,000 + $3,000 less the excluded sibling's $3,000 leaves $1,000.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}, bank_account_assets: {2026: 1000}}
+      child: {age: {2026: 3}}
+      sibling: {age: {2026: 8}, receives_ssi: true, stock_assets: {2026: 3000}}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      unit: {members: [parent, child, sibling], state_code: {2026: DC}}
+  output:
+    dc_tanf_countable_resources: 1000
+
+- name: Supplied unit assets are already aggregated
+  # The supplied $700 replaces the itemized sum.
+  period: 2026-04
+  input:
+    people:
+      adult: {receives_ssi: true, bank_account_assets: {2026: 100}}
+    spm_units:
+      unit: {members: [adult], spm_unit_cash_assets: {2026: 700}}
+    households:
+      unit: {members: [adult], state_code: {2026: DC}}
+  output:
+    dc_tanf_countable_resources: 700
