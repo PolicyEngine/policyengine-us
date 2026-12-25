@@ -1,4 +1,4 @@
-description: New Hampshire requires a payable provider rate for the entire scholarship payment, including any disability supplement, when this is true.
+description: New Hampshire bars the entire scholarship, including the disability supplement, for underage children at license-exempt centers when this is true.
 values:
   0000-01-01: false
   2024-04-30: true
@@ -6,7 +6,7 @@ values:
 metadata:
   unit: bool
   period: month
-  label: New Hampshire CCAP requires a payable provider rate
+  label: New Hampshire CCAP applies the exempt center age bar to supplements
   reference:
     - title: He-C 6910.07(r), Non-Financial Eligibility Requirements
       href: https://www.gc.nh.gov/rules/state_agencies/he-c6900.html

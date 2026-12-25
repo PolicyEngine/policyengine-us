@@ -58,13 +58,10 @@ class nh_ccap(Variable):
         per_child_weekly_payment = base_payment + disability_supplement * (
             annual_expense > 0
         )
-        has_payable_provider = ~exempt_center_bar & (
-            where(p.payment.requires_payable_rate, weekly_rate > 0, True)
-        )
         per_child_monthly_payment = (
             per_child_weekly_payment
             * weeks_per_month
             * can_share_cost
-            * has_payable_provider
+            * ~exempt_center_bar
         )
         return spm_unit.sum(per_child_monthly_payment)

@@ -592,3 +592,86 @@
     # A four-year-old is below the six-year cutoff. The $120 weekly charge
     # and $100 weekly disability supplement both pay $0.
     nh_ccap: 0
+
+- name: A linked licensed provider retains the separate disability supplement
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: NH}
+    age: {2026: 4}
+    is_disabled: {2026: true}
+    nh_ccap_eligible_child: true
+    nh_ccap_eligible: true
+    nh_ccap_enrollment_status: LINKED
+    nh_ccap_provider_type: LICENSED_CENTER
+    nh_ccap_service_level: FULL_TIME
+    nh_ccap_payment_rate: 0
+    nh_ccap_cost_share: 0
+    pre_subsidy_childcare_expenses: {2026: 6240}
+  output:
+    # ($0 base + $100 supplement) * 52 / 12 = $433.33.
+    nh_ccap: 433.33
+
+- name: An authorized July full-time override applies at age eight
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: NH}
+    age: {2026: 8}
+    is_disabled: {2026: true}
+    nh_ccap_eligible_child: true
+    nh_ccap_eligible: true
+    nh_ccap_enrollment_status: LINKED
+    nh_ccap_authorized_activity_hours: 40
+    nh_ccap_service_level: FULL_TIME
+    nh_ccap_cost_share: 0
+    pre_subsidy_childcare_expenses: {2026: 5200}
+  output:
+    # ($5,200 / 52 + $100) * 52 / 12 = $866.67.
+    nh_ccap_disability_supplement: 100
+    nh_ccap: 866.67
+
+- name: The provider-link divisor takes effect in November 2023
+  period: 2023-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      billed:
+        nh_ccap_eligible_child: {2023-10: true, 2023-11: true}
+        nh_ccap_payment_rate: {2023-10: 120, 2023-11: 120}
+        nh_ccap_disability_supplement: {2023-10: 0, 2023-11: 0}
+        pre_subsidy_childcare_expenses: {2023: 6240}
+      unlinked:
+        nh_ccap_eligible_child: {2023-10: true, 2023-11: true}
+        nh_ccap_payment_rate: {2023-10: 120, 2023-11: 120}
+        nh_ccap_disability_supplement: {2023-10: 0, 2023-11: 0}
+        nh_ccap_enrollment_status: {2023-10: UNLINKED, 2023-11: UNLINKED}
+    spm_units:
+      unit:
+        members: [billed, unlinked]
+        nh_ccap_eligible: {2023-10: true, 2023-11: true}
+        nh_ccap_cost_share: {2023-10: 10, 2023-11: 10}
+    households:
+      household: {members: [billed, unlinked], state_code: {2023: NH}}
+  output:
+    # ($120 - $10 / 2) * 52 / 12, then ($120 - $10) * 52 / 12.
+    nh_ccap: {2023-10: 498.33, 2023-11: 476.67}
+
+- name: The exempt center bar first reaches the supplement in May 2024
+  period: 2024-04
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2024: NH}
+    age: {2024: 4}
+    is_disabled: {2024: true}
+    pre_subsidy_childcare_expenses: {2024: 6240}
+    nh_ccap_provider_type:
+      2024-04: LICENSE_EXEMPT_CENTER
+      2024-05: LICENSE_EXEMPT_CENTER
+    nh_ccap_service_level: {2024-04: FULL_TIME, 2024-05: FULL_TIME}
+    nh_ccap_eligible_child: {2024-04: true, 2024-05: true}
+    nh_ccap_eligible: {2024-04: true, 2024-05: true}
+    nh_ccap_cost_share: {2024-04: 0, 2024-05: 0}
+  output:
+    # April pays $100 * 52 / 12 on a $0 base. He-C 6910.07(r) bars both in May.
+    nh_ccap: {2024-04: 433.33, 2024-05: 0}
