@@ -19,16 +19,18 @@ class de_tanf_net_income_eligible(Variable):
         # Recipients: $90 + childcare + $30+1/3, compare to Standard of Need
         # A family that received TANF in any of the four prior months takes the
         # recipient test. Read reported receipt too: when another family in the
-        # run enters is_tanf_enrolled for a month, this one's reads false.
+        # run enters is_tanf_enrolled for a month, this one's reads false. Once
+        # the family reports that receipt has ended, read only the months that
+        # it entered, not the entry carried into the months between.
         p = parameters(period).gov.states.de.dhss.tanf.income
         is_recipient = spm_unit("is_tanf_enrolled", period)
+        still_reported = spm_unit("receives_tanf", period)
         for months_ago in range(1, int(p.recipient_lookback_months) + 1):
             month = period.offset(-months_ago, MONTH)
-            is_recipient = (
-                is_recipient
-                | spm_unit("is_tanf_enrolled", month)
-                | spm_unit("receives_tanf", month)
-            )
+            reported = spm_unit("receives_tanf", month)
+            if not has_input_for_period(spm_unit.simulation, "receives_tanf", month):
+                reported = reported & still_reported
+            is_recipient = is_recipient | spm_unit("is_tanf_enrolled", month) | reported
 
         # Income must be below the limit. Round the gap, because amounts are
         # stored in single precision. Some limits end in half a cent, so keep

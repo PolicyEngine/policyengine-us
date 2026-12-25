@@ -820,3 +820,29 @@
     de_tanf_is_dependent_child: [false, false, false, false]
     de_tanf_net_income: [1_910, 1_910, 1_910]
     de_tanf: [0, 0, 0]
+
+- name: Case 23, a month of low earnings brings the one-third disregard back.
+  period: 2026-10
+  input:
+    people:
+      parent_a:
+        age: {2026: 38}
+        tanf_gross_earned_income: {2026-07: 1_500, 2026-08: 1_500, 2026-09: 75, 2026-10: 1_500}
+        de_tanf_earned_income_disregard_month: {2026-07: 2}
+      child_a: {age: {2026: 6}}
+      parent_b:
+        age: {2026: 38}
+        tanf_gross_earned_income: {2026-07: 1_500, 2026-08: 1_500, 2026-09: 1_500, 2026-10: 1_500}
+        de_tanf_earned_income_disregard_month: {2026-07: 2}
+      child_b: {age: {2026: 6}}
+    spm_units:
+      unit_a: {members: [parent_a, child_a], is_tanf_enrolled: true}
+      unit_b: {members: [parent_b, child_b], is_tanf_enrolled: true}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: {2026: DE}}
+      home_b: {members: [parent_b, child_b], state_code: {2026: DE}}
+  output:
+    # First family, month 1: ($1,500 - $90 - $30) * 2/3 = $920. ($1,353 - $920) / 2
+    # = $216.50, paid as $216.
+    # Second family, month 5: $1,500 - $90 - $30 = $1,380, above $1,353.
+    de_tanf: [216, 0]

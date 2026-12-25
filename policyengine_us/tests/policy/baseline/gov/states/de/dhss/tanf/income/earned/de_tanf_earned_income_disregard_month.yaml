@@ -46,3 +46,43 @@
   output:
     de_tanf_earned_income_disregard_month: [13, 0]
     de_tanf_countable_earned_income_person: [410, 253.33]
+
+- name: Case 4, a month with earnings of $90 or less starts the four months again.
+  absolute_error_margin: 0.01
+  period: 2026-10
+  input:
+    people:
+      low: {age: {2026: 38}, tanf_gross_earned_income: {2026-08: 1_500, 2026-09: 75, 2026-10: 1_500}, de_tanf_earned_income_disregard_month: {2026-08: 3}}
+      stopped: {age: {2026: 38}, tanf_gross_earned_income: {2026-08: 1_500, 2026-09: 0, 2026-10: 1_500}, de_tanf_earned_income_disregard_month: {2026-08: 3}}
+      at_limit: {age: {2026: 38}, tanf_gross_earned_income: {2026-08: 1_500, 2026-09: 90, 2026-10: 1_500}, de_tanf_earned_income_disregard_month: {2026-08: 3}}
+      above_limit: {age: {2026: 38}, tanf_gross_earned_income: {2026-08: 1_500, 2026-09: 90.01, 2026-10: 1_500}, de_tanf_earned_income_disregard_month: {2026-08: 3}}
+      later_months: {age: {2026: 38}, tanf_gross_earned_income: {2026-08: 1_500, 2026-09: 75, 2026-10: 1_500}, de_tanf_earned_income_disregard_month: {2026-08: 5}}
+    spm_units:
+      u1: {members: [low]}
+      u2: {members: [stopped]}
+      u3: {members: [at_limit]}
+      u4: {members: [above_limit]}
+      u5: {members: [later_months]}
+    households:
+      h1: {members: [low], state_code: {2026: DE}}
+      h2: {members: [stopped], state_code: {2026: DE}}
+      h3: {members: [at_limit], state_code: {2026: DE}}
+      h4: {members: [above_limit], state_code: {2026: DE}}
+      h5: {members: [later_months], state_code: {2026: DE}}
+  output:
+    # September is month 4 for the first four. DSSM 4004.2 doesn't count it at $90
+    # or less, so October is month 1. The 8 months of the $30 disregard run on.
+    # Month 1: ($1,500 - $90 - $30) * 2/3 = $920. Month 5 or 7: $1,380.
+    de_tanf_earned_income_disregard_month: [1, 1, 1, 5, 7]
+    de_tanf_countable_earned_income_person: [920, 920, 920, 1_380, 1_380]
+
+- name: Case 5, the manual's example of a $75 month.
+  period: 2026-08
+  input:
+    age: {2026: 35}
+    state_code: {2026: DE}
+    tanf_gross_earned_income: {2026-05: 800, 2026-06: 800, 2026-07: 75, 2026-08: 120}
+    de_tanf_earned_income_disregard_month: {2026-05: 1}
+  output:
+    # DSSM 4004.2: "August is the first month of the four (4) consecutive months".
+    de_tanf_earned_income_disregard_month: {2026-06: 2, 2026-07: 3, 2026-08: 1}
