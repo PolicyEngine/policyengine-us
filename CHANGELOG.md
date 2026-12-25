@@ -1,3 +1,10 @@
+## [2.276.25] - 2026-12-25
+
+### Fixed
+
+- Round countable income down to a whole dollar in CalWORKs grants, and withhold monthly grants below $10 while preserving recipient status for positive grants.
+
+
 ## [2.276.24] - 2026-12-25
 
 ### Fixed
