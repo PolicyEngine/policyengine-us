@@ -94,9 +94,8 @@ def _ssi_eligible_apart_from_means(person, period):
 def _ssi_resource_couple(person, period):
     """Whether 416.1205(b) combines a joint claim's resources.
 
-    A joint claim pairs two aged, blind or disabled spouses. When one of them
-    fails the citizenship condition, they are not an eligible couple
-    (416.1801(c)), so the other's resources are tested with the spouse's
+    A spouse who fails the citizenship condition prevents a joint claim
+    (416.1801(c)). Even with a supplied joint flag, their resources are
     deemed under 416.1202(a), with the ineligible-spouse exclusions.
     """
     eligible = _ssi_eligible_apart_from_means(person, period)

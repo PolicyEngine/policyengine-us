@@ -27,8 +27,8 @@ class is_ssi_spousal_resource_deeming_applies(Variable):
         # already combined. The spouse is identified as a parent's spouse is in parental
         # deeming. 416.1167 retains an absent person's household membership:
         # enter a temporarily absent spouse in the household they remain in.
-        # A joint claim whose other member fails the citizenship condition
-        # is not an eligible couple (416.1801(c)), so it deems too.
+        # When a spouse fails the citizenship condition, the claim is
+        # individual and the spouse’s resources are deemed (416.1801(c)).
         spouse = _ssi_spouse_index(person, period)
         return (
             person("is_ssi_aged_blind_disabled", period)

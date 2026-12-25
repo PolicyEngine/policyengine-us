@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.capi._ca_capi_ssi_ssp_standard import (
+    ca_capi_couple_computation,
+    ca_capi_income_budgets,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
     annual_input,
 )
@@ -49,6 +53,16 @@ class ca_capi_countable_income(Variable):
                 person, period, parameters, recipients=recipients
             )
 
-        return ssi_countable_income(
+        countable = ssi_countable_income(
             person, period, parameters, parent_deemed=parent_deemed
         )
+        # CAPI shares a single exclusion even when SSI has no joint claim.
+        joint = ca_capi_couple_computation(person, period)
+        _, combined = ca_capi_income_budgets(
+            person,
+            period,
+            parameters,
+            person("ssi_in_kind_support_and_maintenance_monthly", period)
+            + parent_deemed,
+        )
+        return where(joint, combined / 2, countable)

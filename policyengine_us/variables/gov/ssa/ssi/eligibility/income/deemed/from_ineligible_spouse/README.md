@@ -52,7 +52,7 @@ The implementation follows these steps according to the regulations:
 
 SSA deems income from a spouse who lives with the claimant and does not qualify for SSI under §416.1160(d). We find that spouse through the co-resident spouse test in `eligibility/resources/deemed/_ssi_spouses.py`. We also use that test for resource deeming and joint claims.
 
-NOTE: We still treat a spouse who meets SSI age, blindness, or disability criteria but fails citizenship or qualified-noncitizen conditions as part of a joint claim ([issue 10481](https://github.com/PolicyEngine/policyengine-us/issues/10481)). State supplements and Medicaid use that joint-claim flag for couple methodology. For resources, we treat that spouse as ineligible (`_ssi_resource_couple`).
+From January 1975, a joint claim requires both spouses to be aged, blind or disabled and to pass SSI's citizenship or qualified-noncitizen test. A spouse who fails the latter test is an ineligible spouse for income and resource deeming. In California, the monthly calculation excludes income used to determine CAPI eligibility under [20 CFR §416.1161(a)(2)–(3)](https://www.law.cornell.edu/cfr/text/20/416.1161) and [POMS SI 01320.141 A](https://secure.ssa.gov/apps10/poms.nsf/lnx/0501320141).
 
 ## Exclusions Applied
 

@@ -22,9 +22,10 @@
         state_code: CA
         living_arrangements_allow_for_food_preparation: true
   output:
-    # The couple's countable income is 420 - 20 general exclusion = 400 per
-    # month, split equally as SSI does for a couple: 200 per month each.
-    ssi_countable_income: [200, 200]
+    # SSI counts each person's own income (416.1160(d)). CAPI counts
+    # (420 - 20) / 2 = 200 each under MPP 49-055.4.
+    ssi_countable_income: [400, 0]
+    ca_capi_countable_income: [200, 200]
     # Couple standard 2,098.83 (no offset since June 2019, WIC 18941), less
     # the couple's countable income 400 = 1,698.83 (MPP 49-055.32); each
     # member receives one-half (MPP 49-055.4): 849.415.
@@ -190,8 +191,7 @@
         # is below the 497 deeming threshold (1,491 - 994), so the citizen
         # receives the individual rate with no countable income: SSI 994
         # plus state supplement 239.94 (POMS SI 01415.058). The case supplies
-        # these, since the model's split of the couple's SSI and income is
-        # being reworked separately.
+        # these values to isolate the CAPI mixed-couple formula.
         ssi: 994
         ssi_countable_income: {2026: 0}
         ca_state_supplement_person: 239.94
@@ -200,10 +200,7 @@
         immigration_status: LEGAL_PERMANENT_RESIDENT
         ssi_qualifying_quarters_earnings: 39
         # 420 per month foreign pension; her own countable income is
-        # 420 - 20 = 400 per month (4,800 per year). The model's SSI couple
-        # computation would split the couple's income, so the case supplies
-        # her own income, as it does the citizen's values, to isolate the
-        # CAPI mixed-couple formula.
+        # 420 - 20 = 400 per month (4,800 per year).
         pension_income: 5_040
         ssi_countable_income: {2026: 4_800}
     marital_units:
@@ -419,8 +416,8 @@
   output:
     # The child fails SSI's noncitizen test, so the state supplement leaves
     # out the child's standard and CAPI pays it: 994 + 97.27 = 1,091.27. The
-    # citizen gets 745.50 SSI and 1,233.94 - 745.50 = 488.44 supplement, so
-    # the CAPI spouse gets 2,098.83 - 745.50 - 488.44 = 864.89.
+    # citizen gets 994 SSI and 1,233.94 - 994 = 239.94 supplement, so
+    # the CAPI spouse gets 2,098.83 - 994 - 239.94 = 864.89.
     ca_capi_person: [0, 864.89, 1_091.27]
 
 - name: Case 13, one CAPI person with a spouse who is not aged, blind or disabled and earns below the deeming threshold.
@@ -679,8 +676,8 @@
         state_code: CA
         living_arrangements_allow_for_food_preparation: true
   output:
-    # Only the citizen spouse's 745.50 SSI and 488.44 supplement count:
-    # 2,098.83 - 745.50 - 488.44 = 864.89.
+    # Only the citizen spouse's 994 SSI and 239.94 supplement count:
+    # 2,098.83 - 994 - 239.94 = 864.89.
     ca_capi_person: [0, 864.89, 0]
 
 - name: Case 22, CAPI child with no marital units is not a second CAPI member of a mixed couple.
@@ -754,15 +751,12 @@
         state_code: CA
         living_arrangements_allow_for_food_preparation: false
   output:
-    # The marriage pairs the minor with person2. Countable income is
-    # (500 - 20) / 2 = 240 a month each, and the minor's SSI is
-    # 967 - 240 = 727 a month.
-    ssi: [8_724, 0, 0] # 727 * 12
-    # The minor's supplement: 967 + 97.27 - 727 - max(0, 480 - (2,315.57 -
-    # 1,064.27)) = 337.27 a month.
-    ca_state_supplement_person: [4_047.24, 0, 0] # 337.27 * 12
+    # SI 01320.141 A excludes the pension used for CAPI. The minor
+    # receives the individual 967 plus the disabled minor share of 97.27.
+    ssi: [11_604, 0, 0] # 967 * 12
+    ca_state_supplement_person: [1_167.24, 0, 0] # 97.27 * 12
     # person2's mixed-couple CAPI subtracts the minor's SSI and supplement:
-    # 2,315.57 - 480 - (727 + 337.27) = 771.30 a month.
+    # 2,315.57 - 480 - (967 + 97.27) = 771.30 a month.
     ca_capi_person: [0, 9_255.60, 0] # 771.30 * 12
 
 - name: CAPI mixed-couple income excludes an unrelated adult's SSI payment.
@@ -1033,3 +1027,63 @@
       second_child:
         ssi_unearned_income_deemed_from_ineligible_parent_monthly: 0
         ca_capi_person: 618.27
+
+- name: An aged spouse receiving neither SSI nor SSP contributes income through CAPI deeming.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      citizen:
+        age: 72
+        immigration_status: CITIZEN
+        social_security_retirement: 15_600
+      applicant:
+        age: 68
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+    marital_units:
+      couple:
+        members: [citizen, applicant]
+    households:
+      home:
+        members: [citizen, applicant]
+        state_code: CA
+        living_arrangements_allow_for_food_preparation: true
+  output:
+    # 1,300 - 20 = 1,280 exceeds the individual standard of 1,233.94.
+    ssi: [0, 0]
+    ca_state_supplement_person: [0, 0]
+    # MPP 49-005(i)(2), SI 01320.430 D:
+    # min(994, 1,491 - 1,280) + min(239.94, 607.83) = 450.94.
+    ca_capi_person: [0, 450.94]
+
+- name: CAPI switches from a paid SSP spouse to deeming at the individual standard.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 72, immigration_status: CITIZEN, social_security_retirement: 15047.16}
+      b: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39}
+      c: {age: 72, immigration_status: CITIZEN, social_security_retirement: 15047.28}
+      d: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39}
+      e: {age: 72, immigration_status: CITIZEN, social_security_retirement: 15047.40}
+      f: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39}
+    marital_units:
+      below: {members: [a, b]}
+      at: {members: [c, d]}
+      above: {members: [e, f]}
+    tax_units:
+      below: {members: [a, b]}
+      at: {members: [c, d]}
+      above: {members: [e, f]}
+    households:
+      below: {members: [a, b], state_code: CA}
+      at: {members: [c, d], state_code: CA}
+      above: {members: [e, f], state_code: CA}
+  output:
+    # Annual / 12 - 20 = 1,233.93, 1,233.94, 1,233.95. The cent of
+    # SSP below the standard pays the $1 minimum (SI 02001.005).
+    ssi: [0, 0, 0, 0, 0, 0]
+    ca_state_supplement_person: [1, 0, 0, 0, 0, 0]
+    # Mixed: 2,098.83 - 1,233.93 - 1. Deemed: 1,491 - income + 239.94.
+    ca_capi_person: [0, 863.90, 0, 497, 0, 496.99]
