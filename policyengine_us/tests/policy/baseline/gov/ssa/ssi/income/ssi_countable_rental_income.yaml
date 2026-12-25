@@ -1,0 +1,12 @@
+- name: A net rental loss counts as zero and a profit in full
+  period: 2026
+  input:
+    people:
+      loss:
+        rental_income: -1_200
+      none:
+        rental_income: 0
+      profit:
+        rental_income: 1_200
+  output:
+    ssi_countable_rental_income: [0, 0, 1_200]

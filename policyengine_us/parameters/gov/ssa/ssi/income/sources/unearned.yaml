@@ -29,8 +29,8 @@ values:
     # (c) Dividends, interest, and certain royalties.
     - dividend_income
     - interest_income
-    # (d) Rents.
-    - rental_income
+    # (d) Rents, net of expenses and never below zero.
+    - ssi_countable_rental_income
     # (e) Death benefits.
     # (f) Prizes and awards.
     # (g) Gifts and inheritances.
@@ -57,7 +57,7 @@ values:
     - alimony_income
     - child_support_received
     - financial_assistance
-    - rental_income
+    - ssi_countable_rental_income
 metadata:
   label: SSI unearned income sources
   reference:
