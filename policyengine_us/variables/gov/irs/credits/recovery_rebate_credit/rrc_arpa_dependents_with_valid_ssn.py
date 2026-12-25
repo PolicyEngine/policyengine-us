@@ -20,5 +20,7 @@ class rrc_arpa_dependents_with_valid_ssn(Variable):
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
         is_dependent = person("is_tax_unit_dependent", period) & ~dependent_filer
-        has_valid_ssn = person("meets_eitc_identification_requirements", period)
+        # IRC 6428B(e)(2)(D) takes any SSN. No input says who has one that is not
+        # valid for work, so those dependents are left out.
+        has_valid_ssn = person("has_ssn_valid_for_work", period)
         return tax_unit.sum(is_dependent & has_valid_ssn)
