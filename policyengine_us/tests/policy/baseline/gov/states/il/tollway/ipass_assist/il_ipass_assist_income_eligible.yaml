@@ -523,3 +523,146 @@
     # 35,341.14 + 483.85 + 625.02 = 36,450.01.
     # 250% FPL for 1 person: $14,580 * 2.5 = $36,450
     il_ipass_assist_income_eligible: false
+
+- name: Case 32, family of 4 whose incomes with cents add to exactly 250% FPL in 2025.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 66_000.09
+        taxable_interest_income: 8_499.99
+        dividend_income: 499.92
+      child_1:
+        age: 12
+      child_2:
+        age: 9
+      child_3:
+        age: 6
+    households:
+      household:
+        members: [parent, child_1, child_2, child_3]
+        state_code: IL
+  output:
+    # 66,000.09 + 8,499.99 + 499.92 = 75,000.00.
+    # 250% FPL for 4 people: $30,000 * 2.5 = $75,000
+    il_ipass_assist_income_eligible: true
+
+- name: Case 33, family of 4 whose incomes with cents add to a cent above 250% FPL in 2025.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 66_000.09
+        taxable_interest_income: 8_499.99
+        dividend_income: 499.93
+      child_1:
+        age: 12
+      child_2:
+        age: 9
+      child_3:
+        age: 6
+    households:
+      household:
+        members: [parent, child_1, child_2, child_3]
+        state_code: IL
+  output:
+    # 66,000.09 + 8,499.99 + 499.93 = 75,000.01.
+    # 250% FPL for 4 people: $30,000 * 2.5 = $75,000
+    il_ipass_assist_income_eligible: false
+
+- name: Case 34, family of 4 whose incomes with cents add to exactly 250% FPL in 2026.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 70_375.09
+        taxable_interest_income: 8_999.99
+        dividend_income: 999.92
+      child_1:
+        age: 12
+      child_2:
+        age: 9
+      child_3:
+        age: 6
+    households:
+      household:
+        members: [parent, child_1, child_2, child_3]
+        state_code: IL
+  output:
+    # 70,375.09 + 8,999.99 + 999.92 = 80,375.00.
+    # 250% FPL for 4 people: $32,150 * 2.5 = $80,375
+    il_ipass_assist_income_eligible: true
+
+- name: Case 35, family of 4 whose incomes with cents add to a cent above 250% FPL in 2026.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 70_375.09
+        taxable_interest_income: 8_999.99
+        dividend_income: 999.93
+      child_1:
+        age: 12
+      child_2:
+        age: 9
+      child_3:
+        age: 6
+    households:
+      household:
+        members: [parent, child_1, child_2, child_3]
+        state_code: IL
+  output:
+    # 70,375.09 + 8,999.99 + 999.93 = 80,375.01.
+    # 250% FPL for 4 people: $32,150 * 2.5 = $80,375
+    il_ipass_assist_income_eligible: false
+
+- name: Case 36, single person between the 2019 and 2020 guideline limits in 2020.
+  period: 2020
+  input:
+    state_code: IL
+    employment_income: 31_500
+  output:
+    # The Tollway tables found begin in 2021, so 2020 uses its own guideline.
+    # 250% FPL for 1 person: $12,760 * 2.5 = $31,900
+    il_ipass_assist_income_eligible: true
+
+- name: Case 37, gross income entered as a total is compared as entered.
+  period: 2025
+  input:
+    people:
+      at_limit: {age: 40, irs_gross_income: 36_450}
+      above_limit: {age: 40, irs_gross_income: 36_450.01}
+    spm_units:
+      unit_1: {members: [at_limit]}
+      unit_2: {members: [above_limit]}
+    households:
+      household_1: {members: [at_limit], state_code: IL}
+      household_2: {members: [above_limit], state_code: IL}
+  output:
+    # 250% FPL for 1 person: $14,580 * 2.5 = $36,450
+    il_ipass_assist_income_eligible: [true, false]
+
+- name: Case 38, two earners in a family of 8 whose incomes with cents add to exactly 250% FPL.
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 40, employment_income: 65_623.34, taxable_interest_income: 1_357.90}
+      parent_2: {age: 40, employment_income: 66_901.09, taxable_interest_income: 1_492.67}
+      child_1: {age: 12}
+      child_2: {age: 11}
+      child_3: {age: 9}
+      child_4: {age: 8}
+      child_5: {age: 6}
+      child_6: {age: 4}
+    households:
+      household:
+        members: [parent_1, parent_2, child_1, child_2, child_3, child_4, child_5, child_6]
+        state_code: IL
+  output:
+    # 65,623.34 + 1,357.90 + 66,901.09 + 1,492.67 = 135,375.00.
+    # 250% FPL for 8 people: ($15,650 + 7 * $5,500) * 2.5 = $135,375
+    il_ipass_assist_income_eligible: true

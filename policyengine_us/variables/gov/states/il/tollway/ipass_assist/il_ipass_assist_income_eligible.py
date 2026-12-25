@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
+    irs_gross_income,
+)
 
 
 class il_ipass_assist_income_eligible(Variable):
@@ -23,6 +26,15 @@ class il_ipass_assist_income_eligible(Variable):
             size, "CONTIGUOUS_US", period, parameters, year_lag=p.fpg_year_lag
         )
         # Income verified by Illinois Department of Revenue
-        gross_income = add(spm_unit, period, ["irs_gross_income"])
-        # Compared to the cent: a stored total can be a fraction of a cent off.
-        return np.round(gross_income - guideline * p.fpg_limit, 2) <= 0
+        person = spm_unit.members
+        stored = person("irs_gross_income", period)
+        # Each stored amount can be a fraction of a cent off, and stored gross
+        # income has rounded the sum of the sources again. Add the sources up
+        # in 64 bits instead, unless gross income doesn't come from them.
+        exact = irs_gross_income.formula(person, period, parameters)
+        from_sources = exact.astype(np.float32) == stored
+        # Round each person's sum to the cent, so that errors don't add up.
+        gross_income = spm_unit.sum(np.round(where(from_sources, exact, stored), 2))
+        # Income must not exceed the limit, compared in whole cents.
+        limit = guideline * p.fpg_limit
+        return np.round(gross_income * 100) <= np.round(limit * 100)

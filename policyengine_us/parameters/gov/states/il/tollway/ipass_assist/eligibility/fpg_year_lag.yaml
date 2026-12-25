@@ -3,8 +3,10 @@ description: Illinois I-PASS Assist uses federal poverty guidelines from this ma
 # the 2021 amounts it had carried since 2022. For 2026, use the May 21, 2026
 # fact sheet: the page showed the 2023 guidelines until then, and the fact
 # sheet's table covers most of the year. The one-year lag carries forward
-# until the Tollway publishes a newer table.
+# until the Tollway publishes a newer table. No table from before 2021 was
+# found, so earlier years use their own guidelines.
 values:
+  2020-01-01: 0
   2021-01-01: 1
   2025-01-01: 2
   2026-01-01: 1
