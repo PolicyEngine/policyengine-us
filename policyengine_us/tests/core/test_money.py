@@ -64,6 +64,20 @@ def test_rounding(dtype):
     np.testing.assert_array_equal(values, original)
 
 
+def test_round_down_to_cents():
+    assert money.round_down_to_cents(57_065.736) == 57_065.73
+    assert money.round_down_to_cents(50_541.99999999999) == 50_542
+    limits = np.array([1.001, -1.001, 50_542.00000000001])
+    np.testing.assert_array_equal(money.round_down_to_cents(limits), [1, -1.01, 50_542])
+
+
+def test_round_up_to_cents():
+    assert money.round_up_to_cents(57_065.736) == 57_065.74
+    assert money.round_up_to_cents(50_542.00000000001) == 50_542
+    limits = np.array([1.001, -1.001, 50_541.99999999999])
+    np.testing.assert_array_equal(money.round_up_to_cents(limits), [1.01, -1, 50_542])
+
+
 def test_margin_is_less_than_one_step():
     for limit in (33_100, 80_000, 139_244):
         assert money.at_most(np.float32(limit), limit)

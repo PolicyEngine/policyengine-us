@@ -123,6 +123,41 @@ when testing a dollar limit. Match the wording of the rule.
 - Follow any specific rounding instructions in the source. Test equality
   and a cent on either side when the stored amounts can distinguish them.
 
+#### Income tests at a yearly limit
+
+Take each person's stored amount of each source to the cent, add in float64,
+and compare with the yearly limit. Don't divide by 12 first, and don't store
+the total in a variable before the test.
+
+```python
+year = period.this_year
+person = spm_unit.members
+income = 0
+for source in p.sources:
+    income = income + spm_unit.sum(to_cents(person(source, year)))
+limit = smi(size, state, year, parameters) * p.rate
+return to_cents(income) <= round_down_to_cents(limit)
+```
+
+| The rule says | Test |
+| --- | --- |
+| does not exceed, at most | `to_cents(income) <= round_down_to_cents(limit)` |
+| below, less than | `to_cents(income) < round_up_to_cents(limit)` |
+| at least | `to_cents(income) >= round_up_to_cents(limit)` |
+| exceeds, more than | `to_cents(income) > round_down_to_cents(limit)` |
+
+- Work the limit out in the formula from parameters. A limit stored in a
+  variable is float32.
+- For a source defined on the SPM unit, use `to_cents(spm_unit(source, year))`.
+- For a source defined by month, use
+  `to_cents(person(source, period)) * MONTHS_IN_YEAR`.
+- A monthly comparison can't see a cent a year. Half a cent a month is six
+  cents a year.
+- This recovers whole cents while each stored amount is below $131,072 in
+  magnitude. Above that, float32 can't hold every cent.
+
+#### Optional inputs
+
 Give optional inputs a distinct “not reported” default such as `-1` when
 valid amounts are nonnegative. Check that value person by person.
 `has_input_for_period` answers for the whole array, so one household's

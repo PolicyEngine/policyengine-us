@@ -17,6 +17,8 @@ import numpy as np
 
 __all__ = [
     "to_cents",
+    "round_down_to_cents",
+    "round_up_to_cents",
     "at_most",
     "below",
     "at_least",
@@ -44,6 +46,21 @@ def to_cents(amount):
         midpoint = np.where(magnitude < 16_384, midpoint.astype(np.float32), midpoint)
     rounded = cents + (magnitude >= midpoint)
     return np.copysign(rounded / 100, raw)
+
+
+def round_down_to_cents(limit):
+    """Drop a float64 limit's fraction of a cent, for "at most" and "more than".
+
+    A millionth of a cent absorbs float64 noise, so 27,320 x 1.85 stays
+    $50,542.00. Work the limit out in the formula because a stored float32
+    limit can lose its fraction of a cent.
+    """
+    return np.floor(np.asarray(limit, dtype=np.float64) * 100 + 1e-6) / 100
+
+
+def round_up_to_cents(limit):
+    """Round a float64 limit up to a cent, for "less than" and "at least"."""
+    return np.ceil(np.asarray(limit, dtype=np.float64) * 100 - 1e-6) / 100
 
 
 def _bounds(amount, limit):
