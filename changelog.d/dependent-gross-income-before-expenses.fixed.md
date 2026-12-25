@@ -1,0 +1,1 @@
+Count reported business and rental expenses and remitted jury pay in the dependent gross income test while preserving net income for Social Security and Montana's elderly homeowner or renter credit. Clarify which receipts to leave out of income inputs.

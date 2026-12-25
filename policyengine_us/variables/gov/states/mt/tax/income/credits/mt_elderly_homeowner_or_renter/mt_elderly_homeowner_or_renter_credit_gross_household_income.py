@@ -60,8 +60,11 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         # remain with the filer under the existing convention.
         own_deductions = add(person, period, deduction_variables)
         is_dependent = person("is_tax_unit_dependent", period)
+        # Federal AGI uses net Schedule E income and deducts remitted jury pay.
         dependent_income = is_dependent * (
-            person("dependent_gross_income", period) - own_deductions
+            person("dependent_gross_income", period)
+            - person("dependent_gross_income_expense_add_back", period)
+            - own_deductions
         )
         # The income above counts only the taxable portion of Social
         # Security: a filer's in federal AGI (irs_gross_income counts people
