@@ -174,3 +174,29 @@
     # First: ($942 + $308) * 0.496 = $620.
     # Second: ($1,236 + $308) * 0.496 - $337.50 = $428.324.
     vt_reach_up: [620, 428.32]
+
+- name: A parent and a child with monthly ages only.
+  period: 2026
+  input:
+    people:
+      parent:
+        monthly_age: {2026-06: 41}
+        pre_subsidy_rent: 3_696
+      child:
+        monthly_age: {2026-06: 16}
+        is_in_k12_school: false
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      family: {members: [parent, child], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # 16 is under 41. Without yearly ages, both have the model's default yearly age.
+    vt_reach_up_lives_with_caretaker: {2026-06: [false, true]}
+    vt_reach_up_dependent_child: {2026-06: [false, true]}
+    # No income. ($942 + $308) * 0.496 = $620.
+    vt_reach_up: {2026-06: 620}

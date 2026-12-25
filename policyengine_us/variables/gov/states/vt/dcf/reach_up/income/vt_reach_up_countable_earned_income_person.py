@@ -19,7 +19,10 @@ class vt_reach_up_countable_earned_income_person(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.vt.dcf.reach_up.income.earned_disregard
         gross_earned = person("tanf_gross_earned_income", period)
-        student = person("vt_reach_up_student", period)
+        # Entered full-time attendance makes a student, whatever the student input says.
+        student = person("vt_reach_up_student", period) | person(
+            "vt_reach_up_full_time_secondary_student", period
+        )
         dependent_child = person("vt_reach_up_dependent_child", period)
         countable = where(dependent_child & student, 0, gross_earned)
         return max_(countable - p.flat, 0) * (1 - p.rate)

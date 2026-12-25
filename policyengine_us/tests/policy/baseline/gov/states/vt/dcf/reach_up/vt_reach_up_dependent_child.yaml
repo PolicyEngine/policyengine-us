@@ -333,3 +333,93 @@
     # First: ($942 + $308) * 0.496 = $620.
     # Second: ($1,236 + $308) * 0.496 - $337.50 = $428.324, as without the first family.
     vt_reach_up: [620, 428.32]
+
+- name: Monthly ages with fractions show the 18th birthday month.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      adult:
+        <<: *adult
+        age: 41
+      youth:
+        <<: *youth
+        age: 18
+        # 18.03 in June after 17.95 in May: the birthday is in June.
+        monthly_age: {2026-05: 17.95, 2026-06: 18.03, 2026-07: 18.12}
+        is_full_time_student: false
+        employment_income_before_lsr: 0
+  output:
+    # Rule 2221(b)(3) covers all of June. No income: ($942 + $308) * 0.496 = $620.
+    vt_reach_up: {2026-05: 620, 2026-06: 620, 2026-07: 0}
+
+- name: Monthly ages with fractions show the 22nd birthday month for a disability delay.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      adult:
+        <<: *adult
+        age: 41
+      youth:
+        <<: *youth
+        age: 22
+        monthly_age: {2026-05: 21.95, 2026-06: 22.03, 2026-07: 22.12}
+        employment_income_before_lsr: 9_000  # $750/month
+        vt_reach_up_expected_to_finish_on_time: {2026-05: false, 2026-06: false, 2026-07: false}
+        vt_reach_up_disability_delays_completion: {2026-05: true, 2026-06: true, 2026-07: true}
+  output:
+    # Rule 2221(c)(2) covers all of June. The student's $750 is excluded, leaving $620.
+    vt_reach_up: {2026-05: 620, 2026-06: 620, 2026-07: 0}
+
+- name: A withdrawal entered for the month ends a 20-year-old's eligibility.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      adult:
+        <<: *adult
+        age: 41
+      youth:
+        <<: *youth
+        age: 20
+        is_in_k12_school: false
+        employment_income_before_lsr: 9_000  # $750/month
+        vt_reach_up_student: {2026-06: false, 2026-07: false}
+        # In July the entry for full-time attendance comes first.
+        vt_reach_up_full_time_secondary_student: {2026-07: true}
+  output:
+    vt_reach_up_full_time_secondary_student:
+      2026-06: [false, false]
+      2026-07: [false, true]
+    vt_reach_up_dependent_child:
+      2026-06: [false, false]
+      2026-07: [false, true]
+    # June: ($750 - $350) * 0.75 = $300. July: a full-time student's $750 is excluded.
+    vt_reach_up_countable_earned_income_person:
+      2026-06: [0, 300]
+      2026-07: [0, 0]
+    # June: no qualifying child. July: $620 - $0.
+    vt_reach_up: {2026-06: 0, 2026-07: 620}
+
+- name: A child of 16 with the same withdrawal still qualifies by age.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      adult:
+        <<: *adult
+        age: 41
+      youth:
+        <<: *youth
+        age: 16
+        is_in_k12_school: false
+        employment_income_before_lsr: 9_000  # $750/month
+        vt_reach_up_student: {2026-06: false}
+  output:
+    vt_reach_up_full_time_secondary_student: {2026-06: [false, false]}
+    vt_reach_up_dependent_child: {2026-06: [false, true]}
+    # No student, so ($750 - $350) * 0.75 = $300 counts.
+    vt_reach_up_countable_earned_income_person: {2026-06: [0, 300]}
+    # $620 - $300 = $320.
+    vt_reach_up: {2026-06: 320}

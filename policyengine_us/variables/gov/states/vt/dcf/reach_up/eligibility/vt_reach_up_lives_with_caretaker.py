@@ -31,7 +31,7 @@ class vt_reach_up_lives_with_caretaker(Variable):
 
         # Without a co-resident parent, use the oldest unit member as caretaker,
         # including in a unit consisting of a minor parent and infant.
-        age = person("age", year)
+        age = person("age_in_month", period)
         younger = age < person.spm_unit.max(age)
         partner = person.marital_unit.nb_persons() == 2
         fallback = younger & ~partner & ~person("is_parent", year)
