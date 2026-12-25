@@ -45,3 +45,63 @@
     # 5,070 * 0.55 = 2,788.50
     tanf_fpg: 5_070
     ct_tfa_need_standard: 2_788.5
+
+- name: January 2026 uses the March 2025 standard for two
+  period: 2026-01
+  input:
+    state_code: CT
+    spm_unit_size: 2
+  output:
+    # Round $21,150 / 12 = $1,762.50 up to $1,763.
+    # Round $1,763 * 0.55 = $969.65 up to $970.
+    ct_tfa_need_standard: 970
+
+- name: March 2026 uses the new standard for two
+  period: 2026-03
+  input:
+    state_code: {2026: CT}
+    spm_unit_size: {2026: 2}
+  output:
+    # Round $21,640 / 12 up to $1,804.
+    # Round $1,804 * 0.55 = $992.20 up to $993.
+    ct_tfa_need_standard: 993
+
+- name: Round the monthly guideline before computing the need standard
+  period: 2026-01
+  input:
+    state_code: CT
+    spm_unit_size: 7
+  output:
+    # Round $48,650 / 12 up to $4,055. Round $4,055 * 0.55 up to $2,231.
+    ct_tfa_need_standard: 2_231
+
+- name: Whole-dollar need standard for four stays at $1,474
+  period: 2026-01
+  input:
+    state_code: CT
+    spm_unit_size: 4
+  output:
+    # Round $32,150 / 12 up to $2,680. $2,680 * 0.55 = exactly $1,474.
+    ct_tfa_need_standard: 1_474
+
+- name: June 2022 uses the Region A need standard for two
+  period: 2022-06
+  input:
+    state_code: {2022: CT}
+    ct_tfa_region: REGION_A
+    spm_unit_size: {2022: 2}
+    tanf_fpg: 1_500
+  output:
+    # UPM 8562.15 A.6 lists $725 for size two in Region A.
+    ct_tfa_need_standard: 725
+
+- name: July 2022 starts the statewide need standard
+  period: 2022-07
+  input:
+    state_code: {2022: CT}
+    ct_tfa_region: REGION_A
+    spm_unit_size: {2022: 2}
+    tanf_fpg: 1_500
+  output:
+    # The supplied $1,500 guideline times 55% is $825 statewide.
+    ct_tfa_need_standard: 825

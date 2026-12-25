@@ -1,0 +1,13 @@
+description: Connecticut requires applicants' countable income to be strictly below the standard of need under the Temporary Family Assistance program.
+
+values:
+  1997-01-01: false
+  2023-10-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Connecticut TFA strict applicant need test
+  reference:
+    - title: State of Connecticut TANF State Plan 2024-2026, Applicant Income Eligibility
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/state-plans-and-federal-reports/tanf-state-plan/ct-tanf-state-plan-2024---2026---41524-amendment.pdf#page=10
