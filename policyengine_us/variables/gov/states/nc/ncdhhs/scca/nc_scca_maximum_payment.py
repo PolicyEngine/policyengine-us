@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nc.ncdhhs.scca._payment import (
+    nc_scca_payment_after_fee,
+)
 
 
 class nc_scca_maximum_payment(Variable):
@@ -7,11 +10,9 @@ class nc_scca_maximum_payment(Variable):
     label = "North Carolina Subsidized Child Care Assistance Program maximum payment"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.publichealthlawcenter.org/sites/default/files/NC%20Chapter%2010%20Subsidized%20Child%20Care%20Rules.pdf#page=2"
+    reference = "https://policies.ncdhhs.gov/wp-content/uploads/Chapter-5-CN-25-3-Establishing-Need-and-Plan-of-Care.pdf#page=23"
     defined_for = "nc_scca_entry_eligible"
 
     def formula(spm_unit, period, parameters):
-        total_market_rate = add(spm_unit, period, ["nc_scca_market_rate"])
-
-        parent_fee = spm_unit("nc_scca_parent_fee", period)
-        return max_(total_market_rate - parent_fee, 0)
+        rate = spm_unit.members("nc_scca_market_rate", period)
+        return nc_scca_payment_after_fee(spm_unit, period, rate)

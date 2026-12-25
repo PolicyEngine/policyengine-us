@@ -1,0 +1,242 @@
+- name: A CPS voucher cannot pay another child's bill
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      referred: {age: 3, nc_scca_has_cps_referral: true}
+      sibling: {age: 3, pre_subsidy_childcare_expenses: 12_000}
+    spm_units:
+      family:
+        members: [parent, referred, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [parent, referred, sibling], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_entry_eligible: true
+    # min($0 bill, $1,256 rate) = $0. The sibling's $12,000 / 12 is outside the voucher.
+    nc_scca: 0
+
+- name: A developmental voucher cannot pay another child's bill
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      referred: {age: 3, nc_scca_has_documented_developmental_need: true}
+      sibling: {age: 3, pre_subsidy_childcare_expenses: 12_000}
+    spm_units:
+      family:
+        members: [parent, referred, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [parent, referred, sibling], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_entry_eligible: true
+    # min($0 bill, $1,256 rate) = $0. The sibling's $12,000 / 12 is outside the voucher.
+    nc_scca: 0
+
+- name: The ordinary fee cannot reduce a CPS voucher
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000}
+      referred: {age: 3, nc_scca_has_cps_referral: true, pre_subsidy_childcare_expenses: 12_000}
+      sibling: {age: 3, pre_subsidy_childcare_expenses: 1_200}
+    spm_units:
+      family:
+        members: [parent, referred, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: 13_200
+    households:
+      home: {members: [parent, referred, sibling], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # The ordinary fee is $30,000 / 12 x 10% = $250.
+    nc_scca_parent_fee: 250
+    # min($1,000, $1,256) + max(min($100, $1,256) - $250, $0) = $1,000.
+    nc_scca: 1_000
+
+- name: Each child's bill is limited to that child's voucher rate
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000}
+      preschooler: {age: 3, pre_subsidy_childcare_expenses: 24_000}
+      schoolchild: {age: 7, pre_subsidy_childcare_expenses: 1_200}
+    households:
+      home: {members: [parent, preschooler, schoolchild], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # min($2,000, $1,256) + min($100, $455) - $250 = $1,106.
+    nc_scca: 1_106
+
+- name: Care continues after CPS closure until certification ends
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {"2026": 30}}
+      child:
+        age: {"2026": 3}
+        nc_scca_has_cps_referral: {"2026-01": true, "2026-02": false}
+        nc_scca_cps_certification_continues: {"2026-02": true, "2026-03": false}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {"2026": NC}
+        county_str: {"2026": WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: {"2026-01": true, "2026-02": true, "2026-03": false}
+    nc_scca_entry_eligible: {"2026-01": true, "2026-02": true, "2026-03": false}
+    # Income was not collected at application. Both authorized months pay min($1,000, $1,256).
+    nc_scca_parent_fee: {"2026-01": 0, "2026-02": 0}
+    nc_scca: {"2026-01": 1_000, "2026-02": 1_000, "2026-03": 0}
+
+- name: The post-closure fee uses income verified at application
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {"2026": 30}, pension_income: {"2026": 60_000}}
+      child:
+        age: {"2026": 3}
+        nc_scca_has_cps_referral: {"2026-01": true, "2026-02": false}
+        nc_scca_cps_certification_continues: {"2026-02": true}
+        nc_scca_cps_fee_income: {"2026-01": 2_500, "2026-02": 2_500}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {"2026": NC}
+        county_str: {"2026": WAKE_COUNTY_NC}
+  output:
+    nc_scca_entry_eligible: {"2026-01": true, "2026-02": true}
+    # CPS waives the January fee. February uses $2,500 x 10% = $250, even with $5,000 current income.
+    nc_scca_parent_fee: {"2026-01": 0, "2026-02": 250}
+    # January pays $1,000. February pays min($1,000, $1,256) - $250 = $750.
+    nc_scca: {"2026-01": 1_000, "2026-02": 750}
+
+- name: An unlinked claiming parent still needs a qualifying activity
+  period: 2026-01
+  input:
+    people:
+      idle: {age: 30, person_id: 1, is_parent: true, own_children_in_household: 1}
+      worker: {age: 30, person_id: 2, employment_income: 30_000}
+      child: {age: 3, parent_2_id: 2}
+    tax_units:
+      claiming: {members: [idle, child]}
+      separate: {members: [worker]}
+    spm_units:
+      family: {members: [idle, worker, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [idle, worker, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # Only one of the two co-resident parents has a need, so the $1,000 bill receives $0.
+    nc_scca_need_eligible: false
+    nc_scca_entry_eligible: false
+    nc_scca: 0
+
+- name: A linked co-resident parent can live in a separate SPM unit
+  period: 2026-01
+  input:
+    people:
+      worker: {age: 30, person_id: 1, employment_income: 30_000}
+      idle: {age: 30, person_id: 2}
+      child: {age: 3, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      claiming: {members: [worker, child]}
+      separate: {members: [idle]}
+    spm_units:
+      family: {members: [worker, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      separate: {members: [idle]}
+    households:
+      home: {members: [worker, idle, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # One of the two co-resident parents is idle, so neither SPM unit receives a subsidy.
+    nc_scca_need_eligible: [false, false]
+    nc_scca_entry_eligible: [false, false]
+    nc_scca: [0, 0]
+
+- name: A different family's CPS-only child cannot block ordinary care
+  period: 2026-01
+  input:
+    people:
+      worker: {age: 30, person_id: 1, employment_income: 30_000}
+      preschooler: {age: 3, parent_1_id: 1}
+      idle: {age: 30, person_id: 2}
+      teen: {age: 17, parent_1_id: 2, nc_scca_has_cps_referral: true}
+    tax_units:
+      working_family: {members: [worker, preschooler]}
+      cps_family: {members: [idle, teen]}
+    spm_units:
+      family:
+        members: [worker, preschooler, idle, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 36_000
+    households:
+      home: {members: [worker, preschooler, idle, teen], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # Each child's $3,000 / 2 share exceeds its rate. $1,256 - $250 + $455 = $1,461.
+    nc_scca_parent_fee: 250
+    nc_scca_maximum_payment: 1_461
+    nc_scca: 1_461
+
+- name: A self-employment tax loss cannot make the parent fee negative
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, self_employment_income: -5_000, nc_scca_self_employment_gross_receipts: 500}
+      child: {age: 3}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: true
+    # The fee is max(-$5,000 / 12 x 10%, $0) = $0.
+    nc_scca_parent_fee: 0
+    nc_scca_maximum_payment: 1_256
+    # min($1,000, $1,256) - $0 = $1,000.
+    nc_scca: 1_000
+
+- name: A certified seasonal worker keeps care between regular seasons
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 30_000
+        nc_scca_is_working: false
+        nc_scca_activity_continuation_days_elapsed: 90
+        nc_scca_in_seasonal_work_break: true
+      child: {age: 3}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: true
+    nc_scca_entry_eligible: true
+    # The seasonal break is within certification even at 90 elapsed days.
+    # $1,000 - ($30,000 / 12 x 10%) = $750 with the reported income.
+    nc_scca: 750
+
+- name: A certified seasonal business keeps care in an ordinary zero-receipt month
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        self_employment_income: 15_000
+        nc_scca_self_employment_gross_receipts: 0
+        nc_scca_in_self_employment_seasonal_variation: true
+      child: {age: 3}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: true
+    nc_scca_entry_eligible: true
+    # The agency retains its income assessment. $1,000 - ($15,000 / 12 x 10%) = $875.
+    nc_scca: 875
