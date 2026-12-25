@@ -1,0 +1,9 @@
+description: Nevada TANF excludes earnings from the payment budget at intake for part-time dependent students working fewer than this many hours per week.
+values:
+  2020-12-31: 30
+metadata:
+  unit: hour
+  label: Nevada TANF part-time student work hours limit
+  reference:
+    - title: "Nevada Eligibility and Payments Manual, A-726 Children's Earned Income #page 16-17"
+      href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/eligibility--payments/chapter-a-700-income.pdf#page=16

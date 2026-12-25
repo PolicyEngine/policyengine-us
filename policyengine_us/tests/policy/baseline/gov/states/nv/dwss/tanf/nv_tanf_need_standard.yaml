@@ -33,3 +33,60 @@
   output:
     # $2,649 + 2 x $270 = $3,189
     nv_tanf_need_standard: 3_189
+
+- name: Size eight need standard changes in April 2026
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+      child1:
+        age:
+          2026: 5
+      child2:
+        age:
+          2026: 6
+      child3:
+        age:
+          2026: 7
+      child4:
+        age:
+          2026: 8
+      child5:
+        age:
+          2026: 9
+      child6:
+        age:
+          2026: 10
+      child7:
+        age:
+          2026: 11
+    spm_units:
+      unit:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7]
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7]
+        state_code:
+          2026: NV
+  output:
+    # C-140 size-eight need standards for the 2025 and 2026 guideline years.
+    nv_tanf_need_standard:
+      2026-01: 3_385
+      2026-04: 3_483
+    # $716 payment allowance minus $0 countable income in both months.
+    nv_tanf:
+      2026-01: 716
+      2026-04: 716
+
+- name: April 2026 need standard includes the additional person amount
+  period: 2026-04
+  input:
+    state_code:
+      2026: NV
+    spm_unit_size:
+      2026: 9
+  output:
+    # $3,483 for eight people + $355 for the ninth = $3,838.
+    nv_tanf_need_standard: 3_838
