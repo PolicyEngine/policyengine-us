@@ -1,3 +1,12 @@
+## [2.276.19] - 2026-12-25
+
+### Fixed
+
+- Correct Florida Temporary Cash Assistance: pregnancy alone qualifies only from the ninth month, or the seventh with a physician's order, and pays for one person; full-time high school students' earnings don't count; receipt in the past four months allows the larger earnings disregard; an 18-year-old must attend school full time; and the 2026 gross income limit starts in April.
+- Corrected who is in Iowa's Family Investment Program group and whose income counts, exempted full-time students' earnings, interest and dividends, applied the immigration waiting period, and gave stepparents and parents of barred children their deductions.
+- Rounded Iowa Family Investment Program monthly grants down to whole dollars and preserved exact whole-dollar grants at or above the $10 payment minimum.
+
+
 ## [2.276.18] - 2026-12-25
 
 ### Fixed
