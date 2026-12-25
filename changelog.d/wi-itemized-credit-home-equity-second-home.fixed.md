@@ -1,1 +1,1 @@
-Apply the home equity debt limit to Wisconsin's itemized deduction credit from 2026.
+Apply the home equity debt limit and exclude out-of-state second home interest from Wisconsin's itemized deduction credit from 2026.

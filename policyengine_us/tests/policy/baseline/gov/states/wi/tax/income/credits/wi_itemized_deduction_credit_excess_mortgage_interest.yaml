@@ -139,3 +139,65 @@
   output:
     # $5,000 x (50000 / 50000.01171875 - 1) using stored debt.
     wi_itemized_deduction_credit_excess_mortgage_interest: -0.0011718747
+
+- name: Wisconsin counts second home interest before 2026 regardless of location
+  period: 2025
+  input:
+    state_code: WI
+    adjusted_gross_income: 200_000
+    second_home_is_out_of_state: true
+    second_residence_mortgage_interest: 5_000
+  output:
+    # No adjustment before 2026, $5,000 x 5%.
+    wi_itemized_deduction_credit_potential: 250
+
+- name: Wisconsin excludes out-of-state second homes before applying the mortgage and section 68 limits
+  period: 2026
+  input:
+    people:
+      p1:
+        second_residence_mortgage_interest: 45_000
+      p2:
+        second_residence_mortgage_interest: 45_000
+    tax_units:
+      outside:
+        members: [p1]
+        second_home_is_out_of_state: true
+        second_home_mortgage_balance: 900_000
+        adjusted_gross_income: 4_000_000
+        salt: 0
+      inside:
+        members: [p2]
+        second_home_is_out_of_state: false
+        second_home_mortgage_balance: 900_000
+        adjusted_gross_income: 4_000_000
+        salt: 0
+    households:
+      h1:
+        members: [p1]
+        state_code: WI
+      h2:
+        members: [p2]
+        state_code: WI
+  output:
+    # Federal amount for both = $45,000 x 750/900. Wisconsin allows
+    # $0 or $45,000. Section 68 removes 80%, leaving 20% x 5%.
+    interest_deduction: [37_500, 37_500]
+    wi_itemized_deduction_credit_excess_mortgage_interest: [-37_500, 7_500]
+    wi_itemized_deduction_credit_section_68_reduction: [0, 36_000]
+    wi_itemized_deduction_credit_potential: [0, 450]
+
+- name: Out-of-state debt and points do not use up Wisconsin limits
+  period: 2026
+  input:
+    state_code: WI
+    adjusted_gross_income: 200_000
+    first_home_non_acquisition_debt: 100_000
+    home_mortgage_interest: 5_000
+    second_home_is_out_of_state: true
+    second_home_non_acquisition_debt: 200_000
+    second_residence_mortgage_interest: 8_000
+    second_residence_mortgage_points: 500
+  output:
+    # Only the first $5,000 remains, fully eligible at $100,000 x 5% interest.
+    wi_itemized_deduction_credit_potential: 250

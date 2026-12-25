@@ -14,12 +14,14 @@ class wi_itemized_deduction_credit_excess_mortgage_interest(Variable):
     documentation = (
         "Wisconsin mortgage interest and points less the federal deduction. "
         "From 2026, Wisconsin applies section 163(h)(3) without subparagraph "
-        "(F), including qualifying home equity debt."
+        "(F), including qualifying home equity debt and excluding interest "
+        "on second homes outside Wisconsin."
     )
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.WI
     reference = (
+        "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-inst.pdf#page=16",
         "https://www.revenue.wi.gov/Documents/2026-Fall-Tax-Update-Practitioners.pdf#page=7",
         "https://www.law.cornell.edu/uscode/text/26/163#h_3_C",
         # Item 7: section 163(h)(3), excluding subparagraph (F).
@@ -42,6 +44,7 @@ class wi_itemized_deduction_credit_excess_mortgage_interest(Variable):
         if not holder.is_derived(period, simulation.branch_name):
             adjustment = np.zeros_like(federal_interest)
 
+        outside = tax_unit("second_home_is_out_of_state", period)
         equity = [
             tax_unit("first_home_non_acquisition_debt", period).astype(float),
             tax_unit("second_home_non_acquisition_debt", period).astype(float),
@@ -50,6 +53,9 @@ class wi_itemized_deduction_credit_excess_mortgage_interest(Variable):
             tax_unit("first_home_mortgage_balance", period).astype(float),
             tax_unit("second_home_mortgage_balance", period).astype(float),
         ]
+        # Remove the second loan before sharing either limit between homes.
+        balances[1] = where(outside, 0, balances[1])
+        equity[1] = where(outside, 0, equity[1])
         years = [
             tax_unit("first_home_mortgage_origination_year", period),
             tax_unit("second_home_mortgage_origination_year", period),
@@ -76,7 +82,7 @@ class wi_itemized_deduction_credit_excess_mortgage_interest(Variable):
             equity,
             values,
             p.pre_tcja_cap[status],
-            limits.home_equity_debt_limit[status],
+            where(sum(equity) > 0, limits.home_equity_debt_limit[status], 0),
         )
         debt = sum(balances) + sum(equity)
         share = np.divide(qualified, debt, out=np.ones_like(debt), where=debt > 0)
@@ -89,4 +95,10 @@ class wi_itemized_deduction_credit_excess_mortgage_interest(Variable):
                 "second_residence_mortgage_points",
             ],
         )
-        return where(sum(equity) > 0, paid * share - federal_interest, adjustment)
+        primary = add(
+            tax_unit, period, ["home_mortgage_interest", "home_mortgage_points"]
+        )
+        eligible = where(outside, primary, paid) * share
+        return where(
+            outside | (sum(equity) > 0), eligible - federal_interest, adjustment
+        )
