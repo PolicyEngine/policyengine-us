@@ -112,3 +112,27 @@
   output:
     # At age 59, $3,000 passes and $3,000 + $1 fails.
     dc_tanf_resources_eligible: [true, false]
+
+- name: A unit with only a General Assistance for Children child has no TANF savings
+  period: 2026-10
+  input:
+    people:
+      child:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+        bank_account_assets: {2026: 9_000}
+    spm_units:
+      unit: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: DC}}
+  output:
+    # Nobody is left in the TANF unit, so $9,000 - $9,000 = $0 counts. Nobody
+    # can get TANF either.
+    dc_tanf_assistance_unit_size: 0
+    dc_tanf_countable_resources: 0
+    dc_tanf_resources_eligible: true
+    dc_tanf: 0
+    # The child's $9,000 is over GAC's $3,000 limit.
+    dc_gac_resources_eligible: false
+    dc_gac: 0

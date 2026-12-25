@@ -1,7 +1,8 @@
 from policyengine_us.model_api import *
 
 
-def meets_dc_tanf_resource_limit(spm_unit, period, parameters, members):
+def meets_dc_resource_limit(spm_unit, period, parameters, members, resources):
+    """Test an assistance unit's resources against SNAP's limit for its members."""
     usda = parameters(period).gov.usda
     limit = usda.snap.asset_test.limit
     person = spm_unit.members
@@ -13,9 +14,8 @@ def meets_dc_tanf_resource_limit(spm_unit, period, parameters, members):
         limit.elderly_disabled,
         limit.standard,
     )
-    countable_resources = spm_unit("dc_tanf_countable_resources", period)
     # Float32 sums can differ from the whole-cent total.
-    return np.round(countable_resources.astype(np.float64), 2) <= resource_limit
+    return np.round(resources.astype(np.float64), 2) <= resource_limit
 
 
 class dc_tanf_resources_eligible(Variable):
@@ -30,4 +30,8 @@ class dc_tanf_resources_eligible(Variable):
     defined_for = StateCode.DC
 
     def formula(spm_unit, period, parameters):
-        return meets_dc_tanf_resource_limit(spm_unit, period, parameters, True)
+        # Children who get only General Assistance for Children are not in the
+        # TANF unit.
+        members = ~spm_unit.members("dc_gac_eligible_child", period)
+        resources = spm_unit("dc_tanf_countable_resources", period)
+        return meets_dc_resource_limit(spm_unit, period, parameters, members, resources)

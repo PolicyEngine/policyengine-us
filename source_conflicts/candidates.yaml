@@ -3733,8 +3733,8 @@ candidates:
     citation: D.C. Code § 4-217.05(a)(2)
     url: https://code.dccouncil.gov/us/dc/council/code/sections/4-217.05#(a)(2)
   - kind: plan
-    citation: DC TANF State Plan effective October 1, 2026, PDF page 40
-    url: https://dhs.dc.gov/sites/default/files/2026-09/DC%20TANF%20State%20Plan_October%202026_Final.pdf#page=40
+    citation: DC TANF State Plan effective October 1, 2026, PDF page 39
+    url: https://dhs.dc.gov/sites/default/files/2026-09/DC%20TANF%20State%20Plan_October%202026_Final.pdf#page=39
   readings:
     statute: The Code permits the maximum SNAP resources for a household composed of the TANF unit members.
     other: The plan says "Less than the SNAP Resource Limit", which excludes the limit itself.
@@ -3743,8 +3743,9 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/dc/dhs/tanf/eligibility/dc_tanf_resources_eligible.py
-    - policyengine_us/variables/gov/states/dc/dhs/tanf/eligibility/dc_tanf_basic_eligibility_requirements.py
-    prs: []  # codex/dc-tanf-snap-asset-limits
+    - policyengine_us/variables/gov/states/dc/dhs/gac/eligibility/dc_gac_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12978
   state: ruled
   note: The Code controls at equality. The plan lists the FY 2026 figure of $4,500 and then says
     "These amounts are updated annually". That figure does not conflict with the Code or fix the FY 2027 amount.
