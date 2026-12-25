@@ -7770,7 +7770,7 @@ candidates:
     usda-report: 'The 16th Edition lists Indiana under "Count all" for the income and deductions of ineligible noncitizens who would have been ineligible before PRWORA. The 15th Edition lists it under "Count all for gross income test, then count all but a prorated share for net income test". The 14th Edition lists it under the same option as the 15th.'
   example: In January 2026 an Indiana household has one undocumented member who earns $2,000 a month and two citizens. The gross income test counts $2,000 of the earnings under both sources. The net income test counts $1,333.33 under the state's manual and $2,000 under USDA's 16th report.
   pe_us:
-    follows: statute
+    follows: gap-fill
     code:
     - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/gross_test_full_count_states.yaml
     - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_income_states.yaml
