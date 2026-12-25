@@ -24,6 +24,10 @@ class ssi_child_support_exclusion(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.ssa.ssi.income.exclusions
+        p_income = parameters(period).gov.ssa.ssi.income
+        # A reform that stops counting the support leaves nothing to exclude.
+        if "ssi_child_support_income" not in p_income.sources.unearned:
+            return 0
+        p = p_income.exclusions
         support = max_(person("ssi_child_support_income", period), 0)
         return _ssi_child(person, period, parameters) * support * p.child_support_share

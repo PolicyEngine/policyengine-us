@@ -23,77 +23,57 @@
   output:
     ssi_child_support_exclusion: [1_200, 0]
 
-- name: A disabled student aged 21 is still a child for SSI
+- name: A disabled student is still a child for SSI at 21, but not at 22 or as head of the household
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
-      person:
+      parent:
+        age: 50
+      student_21:
         age: 21
         is_full_time_student: true
-        is_household_head: false
         meets_ssi_disability_criteria: true
         child_support_received: 3_600
-    tax_units:
-      tax_unit:
-        members: [person]
-    marital_units:
-      unit0:
-        members: [person]
-    households:
-      household:
-        members: [person]
-  output:
-    # 42 U.S.C. 1382c(c): under 22 and a student
-    ssi_child_support_exclusion: [1_200]
-    # ($994 - ($300 - $100 - $20)) x 12
-    ssi: [9_768]
-
-- name: A student isn't a child for SSI at 22
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person:
+      student_22:
         age: 22
         is_full_time_student: true
-        is_household_head: false
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+      head_21:
+        age: 21
+        is_full_time_student: true
+        is_household_head: true
         meets_ssi_disability_criteria: true
         child_support_received: 3_600
     tax_units:
       tax_unit:
-        members: [person]
+        members: [parent, student_21, student_22, head_21]
     marital_units:
       unit0:
-        members: [person]
+        members: [parent]
+      unit1:
+        members: [student_21]
+      unit2:
+        members: [student_22]
+      unit3:
+        members: [head_21]
     households:
       household:
-        members: [person]
+        members: [parent, student_21, student_22, head_21]
   output:
-    ssi_child_support_exclusion: [0]
-    # ($994 - ($300 - $20)) x 12
-    ssi: [8_568]
+    # 42 U.S.C. 1382c(c): under 22, a student, unmarried and not a head
+    ssi_child_support_exclusion: [0, 1_200, 0, 0]
 
-- name: A disabled 19-year-old who isn't a student gets no exclusion
+- name: A disabled student aged 21 who lives alone gets no exclusion
   period: 2026
   absolute_error_margin: 0.01
   input:
-    people:
-      person:
-        age: 19
-        is_full_time_student: false
-        is_household_head: false
-        meets_ssi_disability_criteria: true
-        child_support_received: 3_600
-    tax_units:
-      tax_unit:
-        members: [person]
-    marital_units:
-      unit0:
-        members: [person]
-    households:
-      household:
-        members: [person]
+    age: 21
+    is_full_time_student: true
+    meets_ssi_disability_criteria: true
+    child_support_received: 3_600
   output:
-    ssi_child_support_exclusion: [0]
-    ssi: [8_568]
+    ssi_child_support_exclusion: 0
+    # ($994 - ($300 - $20)) x 12
+    ssi: 8_568

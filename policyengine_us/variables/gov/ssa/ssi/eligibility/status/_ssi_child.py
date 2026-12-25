@@ -8,13 +8,18 @@ def _ssi_child(person, period, parameters):
 
     A child is neither married nor the head of a household, and is under 18,
     or under 22 and a student. SSI's student earned income exclusion has the
-    same age limit, so this reads that parameter.
+    same age limit, so this reads that parameter. is_household_head is false
+    unless entered, so a student of 18 or over who is the oldest person in the
+    household is taken to head it.
     """
     student_age_limit = parameters(
         period
     ).gov.ssa.ssi.income.exclusions.blind_or_disabled_working_student.age_limit
-    young_student = (person("age", period) < student_age_limit) & person(
-        "is_full_time_student", period
+    age = person("age", period)
+    young_student = (
+        (age < student_age_limit)
+        & person("is_full_time_student", period)
+        & (age < person.household.max(age))
     )
     return (
         (person("is_child", period) | young_student)

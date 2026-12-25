@@ -188,3 +188,118 @@
     # Parent: ($3,000 - $347 - $20 - $65) / 2 - $994 = $290 is deemed
     # Child: $150 - $50 + $290 - $20 = $370. ($994 - $370) x 12
     ssi: [0, 7_488, 0]
+
+- name: A grown child's own support doesn't move to a younger sibling
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+      grown_child:
+        age: 19
+        is_full_time_student: false
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+      child:
+        age: 8
+        meets_ssi_disability_criteria: true
+    tax_units:
+      tax_unit:
+        members: [parent, grown_child, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [grown_child]
+      unit2:
+        members: [child]
+    households:
+      household:
+        members: [parent, grown_child, child]
+  output:
+    # No parent roles are entered. The support is the 19-year-old's income.
+    ssi_child_support_income: [0, 3_600, 0]
+    # ($994 - ($300 - $20)) x 12 for the 19-year-old, and $994 x 12
+    ssi: [0, 8_568, 11_928]
+
+- name: Support entered for the head's wife is the child's income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father:
+        age: 45
+      mother:
+        age: 43
+        child_support_received: 3_600
+      child:
+        age: 8
+        meets_ssi_disability_criteria: true
+    tax_units:
+      tax_unit:
+        members: [father, mother, child]
+    marital_units:
+      unit0:
+        members: [father, mother]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [father, mother, child]
+  output:
+    ssi_child_support_income: [0, 0, 3_600]
+
+- name: Support entered for a student parent is the child's income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 20
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+      child:
+        age: 2
+        meets_ssi_disability_criteria: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+  output:
+    # The oldest person at home heads the household, so isn't a child.
+    ssi_child_support_income: [0, 3_600]
+    ssi: [11_928, 9_768]
+
+- name: Support stays with an adult who lives only with other adults
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 70
+        child_support_received: 3_600
+      roommate:
+        age: 69
+    tax_units:
+      tax_unit:
+        members: [adult, roommate]
+    marital_units:
+      unit0:
+        members: [adult]
+      unit1:
+        members: [roommate]
+    households:
+      household:
+        members: [adult, roommate]
+  output:
+    # Nobody here is a child, so the support stays.
+    ssi_child_support_income: [3_600, 0]
