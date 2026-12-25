@@ -316,10 +316,10 @@
 
     # === Benefit ===
     # Expenses: 22_000 / 12 = 1_833.33/mo
-    # Max reimbursement: 391.32 * 52 / 12 = 1_695.72
-    # Capped expenses: min(1_833.33, 1_695.72) = 1_695.72
-    # Benefit = max(1_695.72 - 198, 0) = 1_497.72
-    nj_ccap: 1_497.72
+    # Max reimbursement: 1_694.41 a month (CC-230 (02/25), p. 1)
+    # Capped expenses: min(1_833.33, 1_694.41) = 1_694.41
+    # Benefit = max(1_694.41 - 198, 0) = 1_496.41
+    nj_ccap: 1_496.41
 
 - name: Case 6, enrolled family at 230% FPL continuing eligible.
   period: 2026-01
@@ -379,10 +379,10 @@
     nj_ccap_maximum_weekly_benefit: [0, 0, 391.32]
 
     # === Benefit ===
-    # max annual = 391.32 * 52 = 20_348.64; monthly max = 1_695.72
-    # Monthly expenses = 22_000 / 12 = 1_833.33 > monthly max -> capped at 1_695.72
-    # Benefit = max(1_695.72 - 157.09, 0) = 1_538.63
-    nj_ccap: 1_538.63
+    # Monthly max = 1_694.41 (CC-230 (02/25), p. 1)
+    # Monthly expenses = 22_000 / 12 = 1_833.33 > monthly max -> capped at 1_694.41
+    # Benefit = max(1_694.41 - 157.09, 0) = 1_537.32
+    nj_ccap: 1_537.32
 
 - name: Case 7, child exactly age 13 is ineligible unless special needs.
   period: 2026-01

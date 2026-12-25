@@ -19,12 +19,18 @@ class nj_wfnj_gross_income_eligible(Variable):
         max_allowable = np.round(payment_levels * p.income.limit)
         return gross_income <= max_allowable
 
-    def formula_2019_08_01(spm_unit, period, parameters):
+    def formula_2019_07_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.nj.njdhs.wfnj
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("nj_wfnj_eligible_unit_size", period)
         capped_size = min_(size, p.max_household_size)
         additional = size - capped_size
         limit = p.income.initial_limit
-        # N.J.A.C. 10:90-3.3(a), Schedule I sets the whole-dollar limits.
-        max_allowable = limit.amount[capped_size] + limit.additional_person * additional
-        return spm_unit("nj_wfnj_gross_income", period) <= max_allowable
+        # N.J.A.C. 10:90-3.3(a), Schedule I sets the whole-dollar limits. Without
+        # an eligible member there is no row, so nobody passes.
+        max_allowable = (
+            limit.amount[max_(capped_size, 1)] + limit.additional_person * additional
+        )
+        gross_income = spm_unit("nj_wfnj_gross_income", period)
+        # Income parts that add up to the limit can be stored a step above it.
+        storage_steps = 4 * np.spacing(max_allowable.astype(np.float32))
+        return (size > 0) & (gross_income - max_allowable <= storage_steps)
