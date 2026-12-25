@@ -38302,6 +38302,433 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12783
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The two readings differ only at exactly the level.
+- id: us-nj:snap-budget-rounding
+  program: snap
+  years:
+    from: 2019
+    type: calendar
+  question: Does New Jersey round each step of the SNAP budget to whole dollars, as N.J.A.C. 10:87-6.16(c) says, or keep the cents of later steps, as its final agency decisions do?
+  sources:
+  - kind: regulation
+    citation: N.J.A.C. 10:87-6.16(b) and (c), New Jersey SNAP manual (PDF pages 268-269)
+    url: https://nj.gov/humanservices/notices/documents/rules-and-regulations/SNAPManual_10.14.25.pdf#page=268
+  - kind: regulation
+    citation: 7 CFR 273.10(e)(1)(ii)
+    url: https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(1)(ii)
+  - kind: agency-practice
+    citation: R.J. v. Essex County Division of Welfare, OAL Dkt. No. HPW 01366-24, final agency decision, May 9, 2024 (PDF page 2)
+    url: https://www.nj.gov/humanservices/dfd/news/reports/2024_fads/rj-v-essex-cdw.pdf#page=2
+  - kind: agency-practice
+    citation: J.C. v. Hudson County Department of Family Services, OAL Dkt. No. HPW 08451-25, final agency decision, October 14, 2025 (PDF page 2)
+    url: https://nj.gov/humanservices/dfd/news/reports/pdf/FADs/2025/jc-v-hudson-cdfs.pdf#page=2
+  - kind: agency-practice
+    citation: M.Y. v. Essex County Division of Welfare, OAL Dkt. No. HPW 05899-19, final decision, 2019 (PDF page 3)
+    url: https://www.nj.gov/humanservices/dfd/news/reports/pdf/FADs/2019_fads/MYvESSEXCOUNTYDIVISIONOFWELFARE.pdf#page=3
+  readings:
+    statute: Subsection (c) has the agency round "those income and deduction amounts" to the nearest dollar "when calculating NJ SNAP gross income and benefit levels", and use the procedure "for both the work allowance and shelter cost deductions". Subsection (c)1 lists each kind of income, dependent care, child support, medical expenses and total shelter costs.
+    other: J.C. counts earnings of $1,099.09 as $1,099, and R.J. rounds medical expenses and total shelter costs, citing subsection (c)1. Both then keep the cents of the shelter deduction and net income, and J.C. those of 80 percent of earnings. M.Y. keeps the cents of every step until it takes 30 percent of net income.
+  example: "In J.C., earnings of $1,099 and other income of $1,864 leave net income of $1,480.80 and a benefit of $91 for two people. Rounded at each step, net income is $1,480 and the benefit is $92. In R.J. the shelter deduction is $1,456.50, or $1,457 rounded, and the household is over the net income limit either way. In M.Y. net income is $1,614.41, or $1,615 rounded, and the benefit is $429 either way."
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/method.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/each_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/half_of_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/shelter_costs/round_half_up_states.yaml
+    - policyengine_us/variables/gov/usda/snap/income/snap_rounding_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Follows the written rule over the decisions. Each decision says it "is not to be interpreted as establishing any new mandatory policy or procedure", none discusses rounding the deductions, and the outcome is the same either way in all three (New Jersey's $95 minimum benefit applied in J.C.). Half of income keeps its 50 cents, as in R.J., because subsection (c)1 doesn't list it.
+- id: us-or:snap-medical-costs-threshold-rounding
+  program: snap
+  years:
+    from: 2026
+    type: calendar
+  question: Does an Oregon household with $35.01 to $35.49 of monthly medical costs get the SNAP standard medical deduction?
+  sources:
+  - kind: manual
+    citation: Oregon Programs Eligibility Notebook, July 2026, SNAP medical costs (PDF pages 253, 255 and 256)
+    url: https://www.oregon.gov/odhs/benefits/open/open-2026-07.pdf#page=255
+  - kind: manual
+    citation: Oregon Programs Eligibility Notebook, July 2026, SNAP benefit calculation (PDF page 271)
+    url: https://www.oregon.gov/odhs/benefits/open/open-2026-07.pdf#page=271
+  - kind: regulation
+    citation: Oregon OAR 461-160-0430(1)(d) (PDF page 2)
+    url: https://ch461rules.odhs.oregon.gov/rules/461-160-0430.pdf#page=2
+  readings:
+    statute: The rule subtracts $35 from the total and gives a $170 deduction "For an amount greater than $0 but less than $170.01". The notebook's page 255 agrees, "Monthly expenses of at least $35.01 but not over $205 will result in the standard medical deduction".
+    other: Page 271 of the notebook says to "Add medical costs for all individuals before rounding and calculating the deduction." Costs of $35.39 would then count as $35 and earn nothing.
+  example: A 70-year-old with $35.39 of monthly medical costs gets the $170 deduction if the cents count, and none if the total rounds first.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/medical_costs/unrounded_test_states.yaml
+    - policyengine_us/variables/gov/usda/snap/income/snap_rounding_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Follows the rule, which counts cents, over the notebook's page on rounding.
+- id: us-il:snap-expense-totals-system-practice
+  program: snap
+  years:
+    from: 2026
+    type: calendar
+  question: Does Illinois drop the cents of a SNAP household's expense totals, as its manual says, when the manual also says that its eligibility system doesn't do it correctly?
+  sources:
+  - kind: manual
+    citation: Illinois IDHS WAG 13-02-00, Budgeting, Computing Gross and Net Monthly Income
+    url: https://www.dhs.state.il.us/page.aspx?item=16176
+  - kind: manual
+    citation: Illinois IDHS WAG 13-01-07, child support
+    url: https://www.dhs.state.il.us/page.aspx?item=16162
+  readings:
+    statute: The manual says to "drop cents from all figures before and after each calculation".
+    other: A note under it says "IES does not perform the calculation to drop cents from the total prior to deducting or excluding the expense from income correctly. A JIRA ticket has been created to fix this issue." IES is the state's eligibility system. The note doesn't say what it does instead.
+  example: Child care of $120.45 a month counts as $120 under the manual. The page doesn't give the system's figure.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/method.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Follows the manual's rule, which the state calls correct, over a fault it says it will fix.
+- id: us-ma:snap-budget-rounding
+  program: snap
+  years:
+    from: 2017
+    type: calendar
+  question: Does Massachusetts round each step of the SNAP net income calculation to whole dollars, as 106 CMR 364.500 says, or keep cents until the last steps, as 106 CMR 364.600 and the department's example and calculator do?
+  sources:
+  - kind: regulation
+    citation: 106 CMR 364.500 (PDF page 12)
+    url: https://www.mass.gov/doc/106-cmr-364-supplemental-nutrition-assistance-program-determining-household-eligibility-and-benefit-level/download#page=12
+  - kind: regulation
+    citation: 106 CMR 364.600(A) and (B)(3) (PDF page 13)
+    url: https://www.mass.gov/doc/106-cmr-364-supplemental-nutrition-assistance-program-determining-household-eligibility-and-benefit-level/download#page=13
+  - kind: guidance
+    citation: Massachusetts Department of Transitional Assistance, How to Calculate SNAP Benefits, sample client scenario
+    url: https://www.mass.gov/info-details/how-to-calculate-snap-benefits
+  - kind: calculator
+    citation: Massachusetts Department of Transitional Assistance, Optimal Proration Calculator, revision 10.2026, sheet Optimal Calculation Table, cells B14, B17 and B18
+    url: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/olg%20docs/resources/Optimal_Proration_Calculator.xlsm
+  readings:
+    statute: Section 364.500 sets out the steps to net monthly income and says to "Round down each income and allotment calculation that ends in .01 through .49 cents and round up each calculation that ends in .50 through .99 cents."
+    other: Section 364.600 finds the benefit from "monthly net income (using dollars and cents)". The department's example keeps a shelter deduction of $528.50 and net income of $1,504.50. Its calculator keeps the cents of income and the 20 percent deduction, then rounds the shelter deduction and net income to the nearest dollar.
+  example: "In the department's example, a household of three has $2,033 after its other deductions and $1,545 of shelter costs. Rounded, the shelter deduction is $529 and net income is $1,504. Both readings pay $356. A couple with $1,666.67 of wages and no shelter costs in October 2026 receives $226 with each step rounded, and $227 with cents kept until net income."
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/method.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/half_of_income_states.yaml
+    - policyengine_us/variables/gov/usda/snap/income/snap_rounding_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Section 364.500 is the specific rule for computing net income, so it controls. Once it applies, net income has no cents for section 364.600 to use. The rule doesn't say whether half of income rounds before it is subtracted from shelter costs. The department's calculator keeps its 50 cents and rounds the deduction, so the model does too.
+- id: us-tn:snap-budget-rounding
+  program: snap
+  years:
+    from: 2017
+    type: calendar
+  question: Does Tennessee round each step of the SNAP budget to the nearest dollar, as Rule 1240-01-04-.17(3) says, or drop the cents of income and of the final step, as its SNAP Policy Manual says?
+  sources:
+  - kind: regulation
+    citation: Tenn. Comp. R. & Regs. 1240-01-04-.17(3)
+    url: https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1240-01-04-.17
+  - kind: manual
+    citation: Tennessee SNAP Policy Manual, effective July 13, 2017, Rounding Truncating Procedures (PDF page 131) and the budget example (PDF page 164)
+    url: https://www.tn.gov/content/dam/tn/human-services/documents/SNAP%20Manual.pdf#page=131
+  readings:
+    statute: The rule says "figures will be rounded to the nearest dollar. Such rounding shall occur at all steps in calculating income and budgeting except for the computation of individual shelter and medical costs", which "will not be rounded until the monthly amount is determined".
+    other: The manual says "Cents for all types of income will be truncated in the budget calculations" and cents of expenses are "included in the budget calculations and then dropped in the final budget step".
+  example: "Wages of $1,000.60 count as $1,001 under the rule and $1,000 under the manual. The manual's example has $201 of income and $180 of shelter costs, and prints net income of $121. The rule gives $122: half of $201 rounds to $101, so the deduction is $79."
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/method.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/each_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/half_of_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/shelter_costs/round_half_up_states.yaml
+    - policyengine_us/variables/gov/usda/snap/income/snap_rounding_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Follows the promulgated rule over the manual. The rule excepts only individual shelter and medical costs, so half of income rounds, though the manual's example keeps its 50 cents. The model reads "the monthly amount" as the total of the costs, not each one's.
+- id: us:snap-income-limit-after-rounding
+  program: snap
+  years:
+    from: 2005
+    type: calendar
+  question: When rounding lifts a household's income above a SNAP income limit that its actual income only meets, is the household over the limit?
+  sources:
+  - kind: statute
+    citation: 7 USC 2014(c)
+    url: https://uscode.house.gov/us/usc/t7/s2014/#c
+  - kind: regulation
+    citation: 7 CFR 273.10(e)(1)(ii)
+    url: https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(1)(ii)
+  - kind: regulation
+    citation: N.J.A.C. 10:87-6.16(b) and (d), New Jersey SNAP manual (PDF pages 268-269)
+    url: https://nj.gov/humanservices/notices/documents/rules-and-regulations/SNAPManual_10.14.25.pdf#page=268
+  readings:
+    statute: Section 2014(c) makes a household ineligible only if its income "exceeds" the limit, so one whose actual income is at the limit passes.
+    other: The state rounding rules compare rounded amounts. New Jersey's subsection (b) adds each person's income "after rounding" and uses that total "to determine the household's eligibility".
+  example: "A New Jersey couple with wages of $1,145.50 and $1,146.50 a month in January 2026 has $2,292, exactly the federal gross income limit for two people. Rounded first, the wages add to $2,293, a dollar over."
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/usda/snap/income/gross/snap_gross_income_helpers.py
+    - policyengine_us/variables/gov/usda/snap/income/gross/snap_gross_test_income.py
+    - policyengine_us/variables/gov/usda/snap/income/snap_net_test_income.py
+    - policyengine_us/variables/gov/usda/snap/income/snap_income_standard_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: In states that round, the gross and net income tests use the lower of rounded and actual income. Rounding down still helps a household whose income is a few cents over, as the state rules intend. The benefit is computed from rounded net income. The correction is made amount by amount. Income or a deduction that is entered directly, rather than worked out by the model, counts as entered, and the other amounts are still corrected. An excess under half a cent counts as none, because adding several people's yearly amounts divided by 12 can leave a fraction of a cent. Actual net income still uses the state's own test of who gets a standard medical deduction, so a household with a few cents over $35 of medical costs can lose that deduction and fail the net test.
+- id: us-fl:snap-social-security-cents
+  program: snap
+  years:
+    from: 2021
+    type: calendar
+  question: Does Florida keep the cents of Social Security benefits in the SNAP budget, as its rule says for every step, or drop them, as its manual says the eligibility system does?
+  sources:
+  - kind: regulation
+    citation: Fla. Admin. Code R. 65A-1.603(1), version effective February 5, 2025
+    url: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-603
+  - kind: manual
+    citation: Florida DCF ESS Program Policy Manual, passage 1820.0904.01 (PDF page 45)
+    url: https://ffic.myflfamilies.com/manual/1810.pdf#page=45
+  - kind: agency-practice
+    citation: Florida DCF Office of Appeal Hearings, final order in Appeal No. 22F-06226, July 27, 2022 (PDF pages 3 and 4)
+    url: https://www.doah.state.fl.us/FLAID/CFS/2022/CFS_22F-06226_02242023_080912.pdf#page=3
+  readings:
+    statute: The rule retains cents "at each level", "With the exception of the benefit reduction". The manual's food stamp passage, 1810.0904.01, also budgets Social Security "in dollars and cents". Florida took the sentence on cents out of the rule on October 21, 2026, so for later months the manual's passage is the only written rule.
+    other: The manual's cash assistance passage says "The system automatically drops the cents when calculating the budget for food stamps". In Appeal No. 22F-06226, benefits of $999.10 and $2,699.10 were budgeted as $3,698.
+  example: A retired couple with benefits of $999.10 and $2,699.10 a month has $3,698.20 of income under the rule and $3,698 in the agency's budget.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/method.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Follows the rule over the system's practice, and from October 21, 2026 the manual's food stamp passage. The difference is under $1 of income for each benefit, so it seldom moves the allotment.
+- id: us-fl:snap-homeless-shelter-deduction-amount
+  program: snap
+  years:
+    from: 2026
+    type: federal-fiscal
+  question: From October 2026, is Florida's SNAP homeless shelter deduction the $199 that its rule still prints, or the federal amount in force rounded to a whole dollar?
+  sources:
+  - kind: statute
+    citation: 7 USC 2014(e)(6)(D)(i)
+    url: https://uscode.house.gov/us/usc/t7/s2014/#e-6-D-i
+  - kind: guidance
+    citation: SNAP FY2027 Cost-of-Living Adjustments memo (PDF page 6)
+    url: https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf#page=6
+  - kind: regulation
+    citation: Fla. Admin. Code R. 65A-1.603(4), effective October 21, 2026
+    url: https://flrules.org/gateway/ruleno.asp?id=65A-1.603
+  readings:
+    statute: The federal deduction for October 2026 on is $205.66, which rounds to $206.
+    other: Florida's rule, as amended on October 21, 2026, prints $199. That is the rounded federal amount of the year before, $198.99.
+  example: A homeless Florida household of three with $1,500 a month of wages in November 2026 gets $574 of SNAP with a $206 deduction, and $572 with $199.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/homeless_shelter/round_half_up_states.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Rounds the federal amount in force to $206, as Michigan and Wisconsin print it for the same months. Florida's figure is read as last year's amount that wasn't updated.
+- id: us:snap-income-equal-to-limit
+  program: snap
+  years:
+    from: 2019
+    type: calendar
+  question: Does a household whose income equals a SNAP income limit pass the test, as the federal statute says, or fail it, as Oregon's rule and Florida's manual say?
+  sources:
+  - kind: statute
+    citation: 7 USC 2014(c)
+    url: https://uscode.house.gov/us/usc/t7/s2014/#c
+  - kind: regulation
+    citation: Oregon OAR 461-160-0400(1) and (2), effective January 1, 2019
+    url: https://ch461rules.odhs.oregon.gov/rules/461-160-0400.pdf#page=1
+  - kind: manual
+    citation: Florida DCF ESS Program Policy Manual, passages 2610.0104.03 (PDF page 8) and 2610.0104.04 (PDF page 9)
+    url: https://ffic.myflfamilies.com/manual/2600.pdf#page=8
+  - kind: regulation
+    citation: Oregon OAR 461-135-0505(2)(a)(C)(ii), effective April 8, 2025
+    url: https://ch461rules.odhs.oregon.gov/rules/461-135-0505.pdf
+  - kind: calculator
+    citation: Wisconsin DHS, FoodShare Overpayment Calculator, F-16030A, lines 23 and 40
+    url: https://www.dhs.wisconsin.gov/forms/f1/f16030a.xlsx
+  readings:
+    statute: Section 2014(c) makes a household ineligible if its income "exceeds" the limit.
+    other: Oregon's rule makes the group ineligible "If the income equals or exceeds the limit", for both gross and net income. Florida's manual says "If the gross income is equal to or exceeds the gross income limit, the assistance group is ineligible", and says the same of net income. Wisconsin's overpayment calculator passes only income below each limit. Oregon's broad-based categorical eligibility needs countable income that "is less than 200 percent of the federal poverty level".
+  example: A couple in Oregon or Florida with exactly $2,292 of gross income in January 2026 meets the federal gross income test under the statute and fails it under the state's wording.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/usda/snap/eligibility/meets_snap_gross_income_test.py
+    - policyengine_us/variables/gov/usda/snap/eligibility/meets_snap_net_income_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Follows the federal statute in every state. The code already compared this way. It was found while checking the states' rounding rules. The statute doesn't cover Oregon's 200 percent limit, which is the state's own. The model lets income exactly at that limit pass too, so that one test applies in every state.
+- id: us-oh:snap-deduction-rounding
+  program: snap
+  years:
+    from: 2023
+    type: calendar
+  question: Ohio's SNAP rounding rule doesn't mention the 20 percent deduction or half of income. Do their cents drop, or only the cents of what is left after each is subtracted?
+  sources:
+  - kind: regulation
+    citation: Ohio Adm. Code 5101:4-4-31(S) and (T), effective April 1, 2026 (PDF pages 8-10)
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/4/5101$4-4-31_20260401.pdf#page=8
+  - kind: agency-practice
+    citation: Ohio Department of Job and Family Services, State Hearing Decision 4110163, December 18, 2026 (PDF pages 4-6)
+    url: https://www.odjfs.state.oh.us/hearingsappeals/doc/2026/12/Decisions/4110163_SH_Decision_20261218.pdf#page=4
+  - kind: agency-practice
+    citation: Ohio Department of Job and Family Services, State Hearing Decision 4031958, March 26, 2026 (PDF page 4)
+    url: https://www.odjfs.state.oh.us/hearingsappeals/doc/2026/3/Decisions/4031958_SH_Decision_20260326.pdf#page=4
+  readings:
+    statute: Paragraph (T) drops the cents of monthly income and of total costs. It doesn't mention the 20 percent deduction or half of income.
+    other: Decision 4110163 subtracts the 20 percent deduction with its cents and drops the cents of what is left. It subtracts half of income with its 50 cents and drops the cents of the shelter deduction, as decision 4097723 does. Decisions 4031958 and 3739493 drop the cents of the 20 percent deduction instead, and 4031958 those of half of income.
+  example: "In decision 4110163, wages of $1,803 less $360.60 count as $1,442, and $1,193 of shelter costs less $612.50 gives a $580 deduction. The benefit is $112. In decision 4031958, 20 percent of $1,489 is $297.80 and the deduction is $297."
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/remaining_earnings_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/half_of_income_states.yaml
+    - policyengine_us/variables/gov/usda/snap/income/snap_rounding_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: The rule is silent and the decisions differ, so the model follows the newest one, 4110163. It applies that method to every year. In decision 4031958 both methods give a benefit of $548.
+- id: us-oh:snap-total-shelter-costs-rounding
+  program: snap
+  years:
+    from: 2023
+    type: calendar
+  question: Does Ohio drop the cents of a SNAP household's total shelter costs before it subtracts half of income, as its rule says, or keep them until the deduction, as some hearing decisions do?
+  sources:
+  - kind: regulation
+    citation: Ohio Adm. Code 5101:4-4-31(T), effective April 1, 2026 (PDF pages 9-10)
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/4/5101$4-4-31_20260401.pdf#page=9
+  - kind: regulation
+    citation: Ohio Adm. Code 5101:4-4-31(T), effective October 1, 2024 (PDF page 12)
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/4/5101$4-4-31_20241001.pdf#page=12
+  - kind: agency-practice
+    citation: Ohio Department of Job and Family Services, State Hearing Decision 4097723, November 6, 2026 (PDF page 8)
+    url: https://www.odjfs.state.oh.us/hearingsappeals/doc/2026/11/Decisions/4097723_SH_Decision_20261106.pdf#page=8
+  - kind: agency-practice
+    citation: Ohio Department of Job and Family Services, State Hearing Decision 3739493, April 5, 2023 (PDF page 8)
+    url: https://www.odjfs.state.oh.us/hearingsappeals/doc/2023/4/Decisions/3739493_SH_Decision_20230405.pdf#page=8
+  readings:
+    statute: The rule says "The cents will be dropped from the total cost prior to determining the AG's net monthly income." Until March 2026 it said "from the total medical and shelter costs prior to determining the medical and shelter deductions". Decision 3739493 does so, counting $1,883.13 as $1,883.
+    other: Decision 4097723 subtracts half of income from $1,050.83 of shelter costs, then drops the cents of the deduction.
+  example: "In decision 4097723, $1,050.83 less $660.50 gives a $390 deduction. With the cents of the total dropped first it is $389. The benefit is $282 either way."
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/shelter_costs/drop_cents_states.yaml
+    - policyengine_us/variables/gov/usda/snap/income/snap_rounding_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Follows the written rule over the decisions that keep these cents. Half of income then keeps its 50 cents, and the cents of the deduction drop (us-oh:snap-deduction-rounding).
+- id: us-co:snap-income-rounding-before-september-2024
+  program: snap
+  years:
+    from: 2017
+    to: 2024
+    type: calendar
+  question: Before August 30, 2024, did Colorado round monthly income and the earned income deduction to the nearest dollar, as its rule said, or keep their cents, as the rulemaking that removed those words suggests?
+  sources:
+  - kind: regulation
+    citation: 10 CCR 2506-1, sections 4.402(A)(2), 4.407(A) and 4.407.2(A), version effective November 30, 2023 (PDF pages 83, 105 and 106)
+    url: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=11167&fileName=10%20CCR%202506-1#page=83
+  - kind: rulemaking
+    citation: Colorado eDocket 2024-00206, statement of basis and purpose, adopted July 12, 2024 and effective August 30, 2024 (PDF pages 4 and 19-22)
+    url: https://www.sos.state.co.us/CCR/Upload/AGORequest/BasisAndPurposeAttachment2024-00206.pdf#page=4
+  readings:
+    statute: The rule in force through August 29, 2024 says "Monthly income amounts shall be rounded to the nearest dollar amounts." It rounds total monthly income and the 20 percent deduction the same way. The version effective July 1, 2017 has the same words.
+    other: The 2024 rulemaking removes those sentences as "Incorrect language". It says its changes to the allotment calculation bring the rules "into alignment with federal regulations and CBMS system calculations of SNAP benefit allotments". CBMS is the state's eligibility system. The rulemaking doesn't say how the system treated the cents of income.
+  example: In January 2024, wages of $2,000.60 a month count as $2,001 under the rule then in force and $2,000.60 if cents are kept.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/method.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/each_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/half_of_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/medical_costs/unrounded_test_states.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Follows the written rule for months before September 2024 and keeps cents after it was removed. The old rule doesn't mention dependent care, child support, half of income, the shelter deduction or the homeless deduction, which it prints as $179.66. The model rounds those too, as 7 CFR 273.10(e)(1)(ii)(A) does. It tests medical costs against $35 with their cents, because 4.407.61 converts them "using exact dollars and cents". The versions effective September 7, 2018 and December 30, 2019 also said to round 30 percent of net income down. 7 CFR 273.10(e)(2)(ii)(A) has a state round it up or round the benefit down, which come to the same. The model rounds it up in every state.
+- id: us-la:snap-gross-income-excess-under-one-dollar
+  program: snap
+  years:
+    from: 2026
+    type: calendar
+  question: Does a Louisiana household fail the SNAP gross income test when its income is over the limit by less than a dollar?
+  sources:
+  - kind: statute
+    citation: 7 USC 2014(c)
+    url: https://uscode.house.gov/us/usc/t7/s2014/#c
+  - kind: regulation
+    citation: 7 CFR 273.10(e)(1)(ii)
+    url: https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(1)(ii)
+  - kind: manual
+    citation: Louisiana Family Support policy manual, B-640-SNAP, October 1, 2026 (PDF page 1)
+    url: https://public.powerdms.com/LADCFS/documents/399187#page=1
+  readings:
+    statute: Section 2014(c) makes a household ineligible if its income "exceeds" the limit. It doesn't say how cents count. The regulation lets a state round each income calculation or use its cash assistance procedure.
+    other: The manual says "A household subject to the gross income eligibility standard is ineligible if gross income exceeds the limit by one dollar or more." The same page calls the 200 percent limit for broad-based categorical eligibility a gross income eligibility standard. E-280-SNAP, effective November 15, 2026, says only that income "exceeds 200% of the FPL".
+  example: A couple with $2,292.99 of gross income in January 2026 is 99 cents over the $2,292 limit. It passes under the manual, and fails if the cents count.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/gross_limit_excess/states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/gross_limit_excess/ineligible_amount.yaml
+    - policyengine_us/variables/gov/usda/snap/income/snap_income_standard_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Federal law sets the limit and leaves the rounding of income to the state, so the manual's line is read as Louisiana's rounding for this test. The model keeps the cents of income and of the limit, and denies the household when the difference is a dollar or more. It applies this to every year, and to both the 130 and the 200 percent limit. Louisiana measures the dollar from its printed limit, such as $4,554 for three people from October 2026, and the model from the exact $4,553.33 (us:snap-bbce-income-chart-rounding). So the model denies income from $4,554.33, and the manual from $4,555. It differs from us:snap-income-equal-to-limit, where a state fails income that only equals the limit, which the statute doesn't allow.
+- id: us:snap-income-rounding-before-adding
+  program: snap
+  years:
+    from: 2005
+    type: calendar
+  question: In Massachusetts and Pennsylvania, does each person's monthly income round before it is added to the household's, or does the household's total round once?
+  sources:
+  - kind: regulation
+    citation: 106 CMR 364.500 (PDF page 12)
+    url: https://www.mass.gov/doc/106-cmr-364-supplemental-nutrition-assistance-program-determining-household-eligibility-and-benefit-level/download#page=12
+  - kind: regulation
+    citation: 55 Pa. Code 501.9(c)
+    url: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter501/s501.9.html
+  - kind: manual
+    citation: Pennsylvania SNAP Handbook 568.12
+    url: null
+  readings:
+    statute: Both rules round "each income and allotment calculation", and Pennsylvania's "will be applied to all calculations". Neither says whether one person's monthly income is such a calculation.
+    other: Pennsylvania's handbook rounds "each monthly income or deduction calculation", which could mean each person's income or the household's total.
+  example: A couple with wages of $1,000.60 and $500.60 a month has $1,501 of earned income if the total of $1,501.20 rounds once, and $1,502 if each wage rounds first.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/rounding/each_income_states.yaml
+    - policyengine_us/variables/gov/usda/snap/income/snap_earned_income.py
+    - policyengine_us/variables/gov/usda/snap/income/snap_unearned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: ruled
+  note: Where a rule doesn't say, the model adds first, then rounds total earned income and total unearned income once each. The rules of the other states that round say to round each amount, or their manuals do. Pennsylvania's handbook is served only over http, at http://services.dpw.state.pa.us/oimpolicymanuals/snap/568_Computing_Eligibility_and_Benefit_Amount/568_1_General_Policy.htm.
 - id: us-md:ui-requalifying-dependents-allowance
   program: unemployment-insurance
   years:
