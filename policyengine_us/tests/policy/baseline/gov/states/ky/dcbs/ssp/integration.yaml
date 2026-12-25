@@ -404,11 +404,11 @@
 
 # The RSDI-only budgets below assume no federal SSI receipt.
 - name: Case 13, OMVOLV MS 1200 §C example — Bob, PCH with $900 RSDI.
-  # Reproduces the Personal Needs Allowance illustration on OMVOLV page 5:
+  # Reproduces the Personal Needs Allowance illustration on OMVOLV PDF page 7:
   # "Bob resides in a PCH. He receives RSDI of $900 a month. The PCH standard
   # is $1,610. His State Supplementation payment is $710. Bob must pay the
   # PCH $1,500 and he will keep $60."
-  # https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=5
+  # https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=7
   #
   # Demonstrates §8(8): the $20 SSI general exclusion is NOT applied. Federal
   # SSI countable income = $900 − $20 = $880. The state budget uses gross
@@ -472,7 +472,7 @@
   # "Sue receives $1,000 per month in Retirement, Survivors, Disability
   # Insurance (RSDI) and lives in an apartment and receives CIS. Her State
   # Supplementation payment is $514 ($1,514 - $1,000)."
-  # https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=5
+  # https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=7
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -506,7 +506,7 @@
   # Caretaker Services. His spouse, Joan, is not aged, blind, or disabled
   # and has no income. His State Supplementation payment is $201
   # ($1,056 - $855)."
-  # https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=5
+  # https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=7
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -545,7 +545,7 @@
   # "Mark and Amy are disabled, and each receive RSDI in the amount of $600.
   # However, only Mark requires care and receives Caretaker Services. His
   # State Supplementation payment is $352 ($1,552 - $1,200 combined income)."
-  # https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=5
+  # https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=7
   # Assume neither spouse receives federal SSI this month.
   period: 2026-01
   absolute_error_margin: 0.01
@@ -591,7 +591,7 @@
   # care and each receive Caretaker Services. The State Supplementation
   # payment is $1,606 - $1,276 (combined income) = $330/2 (divided by 2 as
   # they both require care) = $165 each."
-  # https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=5
+  # https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=7
   period: 2026-01
   absolute_error_margin: 0.01
   input:

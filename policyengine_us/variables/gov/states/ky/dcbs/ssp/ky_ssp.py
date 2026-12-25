@@ -11,7 +11,7 @@ class ky_ssp(Variable):
     reference = (
         "https://apps.legislature.ky.gov/law/kar/titles/921/002/015/",
         "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=7671",
-        "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=5",
+        "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=6",
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ky.pdf#page=1",
     )
 
