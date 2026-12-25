@@ -417,33 +417,34 @@
     # $57,200 / 52 * 6% = $66 weekly. $66 * 52 / 12 = $286.
     me_ccap_parent_fee: 286
 
-- name: Four-person families one cent below, at and above the 40% fee band
-  period: 2024-08
+- name: Two-person families one cent below, at and above the 40% fee band
+  period: 2026-01
   absolute_error_margin: 0.01
   input:
     people:
-      a: {employment_income: {2024: 41_887.59}}
-      b: {employment_income: {2024: 41_887.60}}
-      c: {employment_income: {2024: 41_887.61}}
+      a: {employment_income: {2026: 32_113.67}}
+      b: {employment_income: {2026: 32_113.68}}
+      c: {employment_income: {2026: 32_113.69}}
     spm_units:
-      below: {members: [a], spm_unit_size: {2024: 4}}
-      at: {members: [b], spm_unit_size: {2024: 4}}
-      above: {members: [c], spm_unit_size: {2024: 4}}
+      below: {members: [a], spm_unit_size: {2026: 2}}
+      at: {members: [b], spm_unit_size: {2026: 2}}
+      above: {members: [c], spm_unit_size: {2026: 2}}
     tax_units:
       below: {members: [a]}
       at: {members: [b]}
       above: {members: [c]}
     households:
-      below: {members: [a], state_code: {2024: ME}}
-      at: {members: [b], state_code: {2024: ME}}
-      above: {members: [c], state_code: {2024: ME}}
+      below: {members: [a], state_code: {2026: ME}}
+      at: {members: [b], state_code: {2026: ME}}
+      above: {members: [c], state_code: {2026: ME}}
   output:
-    # $104,719 * 40% = $41,887.60. Below, floor($41,887.59 / 52 * 2%) = $16.
-    # At and above, floor($41,887.60 / 52 * 3%) = $24. Multiply by 52 / 12.
+    # $118,065 * 0.68 = $80,284.20. $80,284.20 * 40% = $32,113.68.
+    # Below, floor($32,113.67 / 52 * 2%) = $12. $12 * 52 / 12 = $52.
+    # At and above, floor($32,113.68 / 52 * 3%) = $18. $18 * 52 / 12 = $78.
     spm_units:
-      below: {me_ccap_parent_fee: 69.33}
-      at: {me_ccap_parent_fee: 104}
-      above: {me_ccap_parent_fee: 104}
+      below: {me_ccap_parent_fee: 52}
+      at: {me_ccap_parent_fee: 78}
+      above: {me_ccap_parent_fee: 78}
 
 - name: A whole-dollar wage above $262,144 retains its full value before a business loss
   period: 2026-01

@@ -1,6 +1,6 @@
 description: Maine limits family income to this share of the State Median Income under the Child Care Affordability Program.
 values:
-  2024-01-01: 0.85
+  2019-11-26: 0.85
   2024-07-01: 1.25
 
 metadata:
@@ -8,6 +8,8 @@ metadata:
   period: month
   label: Maine CCAP SMI income limit rate
   reference:
+    - title: "10-148 C.M.R. Chapter 6 §3.A.1, effective November 26, 2019 #page 14"
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCSP%20Rules%2011.26.19.pdf#page=14
     - title: "Maine DHHS rulemaking report, Child Care Affordability Program #page 125-126"
       href: https://legislature.maine.gov/doc/11515#page=125
     - title: 10-148 C.M.R. Chapter 6 §2.A.1

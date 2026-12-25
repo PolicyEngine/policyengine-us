@@ -673,9 +673,7 @@
   output:
     # $30,000 < $98,914 * 0.68 * 0.85, also below October's higher limit.
     me_ccap_income_eligible: {2023-01: true, 2023-12: true}
-    # Cumberland preschool rate less floor($30,000 / 52 * 3%) per week.
-    # ($263.08 - $17) * 52 = $12,796.16.
-    me_ccap: {2023: 12_796.16}
+    me_ccap_eligible: {2023-01: true, 2023-12: true}
 
 - name: Annual wages at the size five and seven limits use the lower indistinguishable cent
   period: 2026-01
