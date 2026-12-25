@@ -57,16 +57,16 @@
     # $1,600 + $200 - $967 SSI = $833 in both months.
     oh_rss: {2025-07: 833, 2025-08: 833}
 
-- name: December 2023 determination rule starts after the historical enrollment period
+- name: Declining Medicaid does not bar RSS under either rule in 2023
   period: 2023
   input:
     state_code: OH
     age: 65
-    oh_rss_certified: {2023-11: true, 2023-12: true}
+    oh_rss_certified: {2023-07: true, 2023-11: true, 2023-12: true}
     takes_up_medicaid_if_eligible: false
   output:
-    # December 2023 rule (C)(1)(a): $1,800 - $914 SSI = $886.
-    oh_rss: {2023-11: 0, 2023-12: 886}
+    # 5160:1-5-01(C)(1), both editions: $1,600 + $200 - $914 SSI = $886.
+    oh_rss: {2023-07: 886, 2023-11: 886, 2023-12: 886}
 
 - name: An RSS determination can change monthly without changing general Medicaid
   period: 2026
@@ -236,3 +236,31 @@
     uncapped_ssi: [0.01, 0, -0.01]
     oh_rss_eligible: [false, false, true]
     oh_rss: [0, 0, 805.99]
+
+- name: December 14 determination rule first applies to the January 2021 monthly period
+  period: 2021
+  input:
+    people:
+      approved:
+        age: {2020: 65, 2021: 65}
+        oh_rss_certified: {2020-12: true, 2021-01: true}
+        medicaid_enrolled: {2020: false, 2021: false}
+        oh_rss_medicaid_eligible: {2021-01: true}
+      denied:
+        age: {2020: 65, 2021: 65}
+        oh_rss_certified: {2020-12: true, 2021-01: true}
+        medicaid_enrolled: {2020: true, 2021: true}
+        oh_rss_medicaid_eligible: {2021-01: false}
+    marital_units:
+      first: {members: [approved]}
+      second: {members: [denied]}
+    tax_units:
+      first: {members: [approved]}
+      second: {members: [denied]}
+    households:
+      first: {members: [approved], state_code: {2020: OH, 2021: OH}}
+      second: {members: [denied], state_code: {2020: OH, 2021: OH}}
+  output:
+    # December 1 precedes the rule. Only the enrolled person gets $1,100 + $200 - $783.
+    # January 1 follows it. Only the approved person gets $1,100 + $200 - $794.
+    oh_rss: {2020-12: [0, 517], 2021-01: [506, 0]}
