@@ -3,11 +3,14 @@ values:
   2021-01-01:
     - form_4972_lumpsum_distributions
     - ga_other_additions
+    - ga_non_georgia_municipal_bond_interest
 
 metadata:
   unit: list
   label: Georgia adjusted gross income additions
   reference:
+    - title: "2025 IT-511 Individual Income Tax Booklet, Schedule 1, line 1 #page 20,47"
+      href: https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download#page=20
     - title: 2022 Form 500 Instructions
       href: https://apps.dor.ga.gov/FillableForms/PDFViewer/Index?form=2022GA500
     - title: 2021 Form 500 Instructions

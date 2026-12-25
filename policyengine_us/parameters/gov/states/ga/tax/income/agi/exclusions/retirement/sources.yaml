@@ -19,6 +19,7 @@ metadata:
 values:
   2021-01-01:
   - taxable_interest_income
+  - ga_non_georgia_municipal_bond_interest
   - dividend_income
   - rental_income # royalties included in the rental income
   - ga_retirement_exclusion_countable_capital_gains
