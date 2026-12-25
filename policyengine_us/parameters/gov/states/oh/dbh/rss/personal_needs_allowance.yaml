@@ -1,6 +1,5 @@
 description: Ohio provides this amount as the monthly personal needs allowance under the Residential State Supplement program.
 values:
-  2015-01-01: 50  # Adult group home: $927 income standard less $877 facility fee.
   2016-01-01: 200
 
 metadata:
@@ -10,8 +9,6 @@ metadata:
   reference:
     - title: Ohio Medicaid Eligibility Procedure Letter 102
       href: https://dam.assets.ohio.gov/image/upload/medicaid.ohio.gov/About%20Us/PoliciesGuidelines/MEPL/MEPL-ResidentialSupplementGuidelines.pdf#page=1
-    - title: Hinton Adult Care Facility v. Ohio Dept. of Mental Health & Addiction Servs., paragraph 24 and footnote 2
-      href: https://www.supremecourt.ohio.gov/rod/docs/PDF/4/2017/2017-Ohio-4113.pdf#page=11
     - title: Ohio Administrative Code 5122-36-05(D), effective January 1, 2016
       href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5122/0/36/5122-36-05_20160101.pdf#page=1
     - title: Ohio Administrative Code 5122-36-05(C)

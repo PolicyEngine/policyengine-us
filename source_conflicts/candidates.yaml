@@ -18298,8 +18298,8 @@ candidates:
     other: 5160:1-5-01(B)(2) defines a single RSS income standard, the allowable fee plus the personal needs allowance
       ($1,300 through June 2023 and $1,800 from July 2023), and the model applies it to each spouse.
       MEPL 102 gives a $2,600 couple standard from January 2016. MEPL 175 raises the individual standard
-      without specifying a couple amount. PR 11430 reports $2,600 in both plan amendments. Verify the plan
-      pages and whether this is an eligibility ceiling distinct from the grant calculation.
+      without specifying a couple amount. The approved plan amendment OH-23-0028 gives couples $2,600. The January
+      2016 edition of 5160:1-5-01 already pointed to the SSI couple rate while MEPL 102 printed $2,600.
   example: 'Integration Case 1: both spouses are approved and their only income is $1,491 of SSI. The SSI couple
     standard leaves them at the standard and ineligible; twice the RSS standard pays each (3,600 - 1,491) / 2 =
     1,054.50.'
@@ -18314,7 +18314,8 @@ candidates:
   state: unreviewed
   note: At $2,600 pooled monthly countable income, each spouse receives $1,300 - $1,300 = $0 in June 2023
     and $1,800 - $1,300 = $500 in July. Both a $2,600 ceiling and the $1,371 SSI couple rate exclude
-    that July payment. The model compares pooled countable income with twice the RSS income standard
+    that July payment, and a $2,600 standard pays each spouse half of $2,600 less the pooled income. PR 11430 leaves
+    couples from July 2023 as a named limit for a separate fix. The model compares pooled countable income with twice the RSS income standard
     (NOTE in oh_rss_countable_income.py);
     integration.yaml Cases 1 and 8 pin it. Read literally, (E)(2) makes a couple whose only income is SSI ineligible.
 - id: us-oh:rss-one-eligible-spouse-income-standard

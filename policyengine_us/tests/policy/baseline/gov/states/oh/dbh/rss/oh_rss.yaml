@@ -414,21 +414,126 @@
       # July: 1,600 facility fee + 200 personal needs allowance - 914 SSI.
       2023-07: 886
 
-- name: Ohio adult group home at the January 2016 fee transition
-  period: 2015
+- name: Ohio RSS from January 2016
+  period: 2016-01
   absolute_error_margin: 0.01
   input:
-    state_code: {2015: OH, 2016: OH}
-    age: {2015: 65, 2016: 66}
-    medicaid_enrolled: {2015: true, 2016: true}
-    oh_rss_certified: {2015-12: true, 2016-01: true}
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
   output:
-    ssi: {2015-12: 733, 2016-01: 733}
-    oh_rss:
-      # December: 877 facility fee + (927 income standard - 877 fee) - 733 SSI.
-      2015-12: 194
-      # January: 1,100 facility fee + 200 personal needs allowance - 733 SSI.
-      2016-01: 567
+    ssi: 733
+    # 1,100 facility fee + 200 personal needs allowance - 733 SSI = 567.
+    oh_rss: 567
+
+- name: Ohio RSS partial first month rounds the daily amount up to a dollar in January 2016
+  period: 2016-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
+    oh_rss_partial_month_days: 16
+  output:
+    # 567 / 31 days = 18.29, or 19 a day; 19 x 16 days = 304.
+    oh_rss: 304
+
+- name: Ohio RSS partial first month still rounds the daily amount to a dollar in May 2018
+  period: 2018-05
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2018: OH}
+    age: {2018: 65}
+    oh_rss_certified: true
+    medicaid_enrolled: {2018: true}
+    oh_rss_partial_month_days: 16
+  output:
+    # 750 SSI - 20 = 730; 1,300 - 730 = 570.
+    # 570 / 31 days = 18.39, or 19 a day; 19 x 16 days = 304.
+    oh_rss: 304
+
+- name: Ohio RSS partial first month rounds the daily amount to a cent in June 2018
+  period: 2018-06
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2018: OH}
+    age: {2018: 65}
+    oh_rss_certified: true
+    medicaid_enrolled: {2018: true}
+    oh_rss_partial_month_days: 16
+  output:
+    # 1,300 - 750 SSI = 550; 550 / 30 days = 18.34; 18.34 x 16 days = 293.44.
+    oh_rss: 293.44
+
+- name: Ohio RSS subtracts the $20 disregard from SSI in January 2017
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
+  output:
+    ssi: 735
+    # 735 SSI - 20 = 715; 1,300 - 715 = 585.
+    oh_rss_countable_income: 715
+    oh_rss: 585
+
+- name: Ohio RSS subtracts one $20 disregard from Social Security and SSI together
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
+    social_security_retirement: 3_600
+  output:
+    # 300 a month of Social Security - 20 = 280; SSI is 735 - 280 = 455.
+    ssi: 455
+    # 300 + 455 - 20 = 735, with the disregard used once; 1,300 - 735 = 565.
+    oh_rss_countable_income: 735
+    oh_rss: 565
+
+- name: Ohio RSS disregard starts to cover SSI in August 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    medicaid_enrolled: true
+    oh_rss_certified: {2016-07: true, 2016-08: true}
+  output:
+    # July: 1,300 - 733 = 567. August: 1,300 - (733 - 20) = 587.
+    oh_rss: {2016-07: 567, 2016-08: 587}
+
+- name: Ohio RSS disregard stops covering SSI in June 2018
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    medicaid_enrolled: true
+    oh_rss_certified: {2018-05: true, 2018-06: true}
+  output:
+    # May: 1,300 - (750 - 20) = 570. June: 1,300 - 750 = 550.
+    oh_rss: {2018-05: 570, 2018-06: 550}
+
+- name: Ohio RSS subtracts the $20 disregard from Social Security in June 2018
+  period: 2018-06
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2018: OH}
+    age: {2018: 65}
+    oh_rss_certified: true
+    medicaid_enrolled: {2018: true}
+    social_security_retirement: {2018: 12_000}
+  output:
+    # 1,000 - 20 = 980 > 750, so no SSI. 1,300 - 980 = 320.
+    ssi: 0
+    oh_rss: 320
 
 - name: Case 24, section 1619(a) recipient earning above SGA gets SSI and RSS.
   period: 2026-01
