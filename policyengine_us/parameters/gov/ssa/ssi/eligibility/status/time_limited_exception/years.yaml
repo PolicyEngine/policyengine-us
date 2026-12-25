@@ -2,11 +2,11 @@ description: The US provides Supplemental Security Income to refugees and noncit
 values:
   # Before the 1996 welfare law, SSI had no time limit.
   1975-01-01: .inf
-  # The 1996 law set five years, and the Balanced Budget Act of 1997 made it
-  # seven. The two extra years of October 2008 to September 2011, which came
-  # with conditions of their own (8 U.S.C. 1612(a)(2)(M)), aren't modeled.
-  1996-08-22: 5
-  1997-08-05: 7
+  # The Balanced Budget Act of 1997 (sections 5302 and 5308) made the 1996
+  # law's five years seven, as if the 1996 law had said so. The two extra years
+  # of October 2008 to September 2011, which came with conditions of their own
+  # (8 U.S.C. 1612(a)(2)(M)), aren't modeled.
+  1996-08-22: 7
 metadata:
   label: SSI refugee and asylee time limit
   period: year

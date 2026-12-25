@@ -1,1 +1,1 @@
-Apply SSI's seven-year limit to refugees, asylees and similar statuses, including those who are now permanent residents, and stop paying SSI to parolees and conditional entrants who meet no exception.
+Apply SSI's seven-year limit to refugees, asylees and similar statuses, including those who are now permanent residents (`is_ssi_lpr_in_time_limited_category`), stop paying SSI to parolees and conditional entrants who meet no exception, and apply SSI's exception for veterans, active-duty members and their families.

@@ -357,7 +357,7 @@
     # The model reads the rules of January 1, 1996.
     is_ssi_qualified_noncitizen: [true, true, true, true]
 
-- name: The 1996 law gave refugees five years
+- name: The seven years apply from 1997
   period: 1997
   input:
     people:
@@ -396,29 +396,43 @@
       unit3:
         members: [person3]
   output:
-    # The model reads the rules of January 1, 1997: five years.
-    is_ssi_qualified_noncitizen: [true, false, false, false]
+    # The model reads the rules of January 1, 1997: seven years.
+    is_ssi_qualified_noncitizen: [true, true, false, false]
 
-- name: The 1997 law made the five years seven
-  period: 1998
+- name: A veteran in any qualified status has an exception with no time limit
+  period: 2026
   input:
     people:
       person0:
         age: 70
-        immigration_status: REFUGEE
-        years_since_us_entry: 4
-      person1:
-        age: 70
-        immigration_status: REFUGEE
-        years_since_us_entry: 6
-      person2:
-        age: 70
+        is_veteran: true
         immigration_status: REFUGEE
         years_since_us_entry: 8
+        ssi_qualifying_quarters_earnings: 8
+      person1:
+        age: 70
+        is_veteran: true
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        ssi_qualifying_quarters_earnings: 8
+      person2:
+        age: 70
+        is_veteran: true
+        immigration_status: PAROLED_ONE_YEAR
+        years_since_us_entry: 1
+        ssi_qualifying_quarters_earnings: 0
       person3:
         age: 70
-        immigration_status: PAROLED_ONE_YEAR
-        years_since_us_entry: 4
+        is_veteran: true
+        immigration_status: CONDITIONAL_ENTRANT
+        years_since_us_entry: 20
+        ssi_qualifying_quarters_earnings: 0
+      person4:
+        age: 70
+        is_veteran: true
+        immigration_status: UNDOCUMENTED
+        years_since_us_entry: 8
+        ssi_qualifying_quarters_earnings: 0
     tax_units:
       unit0:
         members: [person0]
@@ -428,6 +442,8 @@
         members: [person2]
       unit3:
         members: [person3]
+      unit4:
+        members: [person4]
     marital_units:
       unit0:
         members: [person0]
@@ -437,6 +453,8 @@
         members: [person2]
       unit3:
         members: [person3]
+      unit4:
+        members: [person4]
   output:
-    # The model reads the rules of January 1, 1998: seven years.
-    is_ssi_qualified_noncitizen: [true, true, false, false]
+    # 8 U.S.C. 1612(a)(2)(C). The last person has no qualified status.
+    is_ssi_qualified_noncitizen: [true, true, true, true, false]

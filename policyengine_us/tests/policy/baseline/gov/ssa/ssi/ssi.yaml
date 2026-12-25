@@ -170,3 +170,16 @@
   output:
     # 8 U.S.C. 1612(a)(1): a qualified alien needs one of the exceptions.
     ssi: 0
+
+- name: A refugee veteran keeps SSI after the seven years
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    is_veteran: true
+    immigration_status: REFUGEE
+    years_since_us_entry: 8
+    ssi_qualifying_quarters_earnings: 8
+  output:
+    # 8 U.S.C. 1612(a)(2)(C) has no time limit. $994 x 12, with no income.
+    ssi: 11_928
