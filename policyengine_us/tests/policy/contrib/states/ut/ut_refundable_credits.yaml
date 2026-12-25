@@ -199,3 +199,27 @@
     ut_refundable_credits: 1_000
     ut_non_refundable_credits: 200
     ut_income_tax: 300
+
+- name: UT Dashboard EITC leaves the tax for later credits
+  period: 2026
+  reforms:
+    - policyengine_us.reforms.states.ut.child_poverty_eitc.ut_fully_refundable_eitc
+  input:
+    gov.contrib.states.ut.child_poverty_impact_dashboard.eitc.in_effect: true
+    state_code: UT
+    age: 30
+    employment_income: 30_000
+    eitc: 5_000
+    ut_income_tax_before_non_refundable_credits: 1_000
+    ut_ctc_potential: 100
+    ut_529_plan_credit: 100
+  output:
+    # 20% of $5,000 = $1,000, paid as a refund.
+    ut_eitc: 1_000
+    state_eitc: 1_000
+    ut_refundable_credits: 1_000
+    # The refund uses no tax, so both $100 credits apply.
+    ut_ctc: 100
+    ut_non_refundable_credits: 200
+    # $1,000 - $200 - $1,000 = -$200.
+    ut_income_tax: -200
