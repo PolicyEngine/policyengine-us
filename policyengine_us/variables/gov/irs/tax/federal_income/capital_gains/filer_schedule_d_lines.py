@@ -9,14 +9,12 @@ FilerScheduleDLines = namedtuple(
 
 def person_schedule_d_gains(person, period):
     """Net gains from sales, before adding capital gain distributions."""
-    total = person("capital_gains", period)
+    entered = person("uses_entered_capital_gains", period)
+    # Keep unrounded parts when summing filers.
     parts = person("short_term_capital_gains", period).astype(float) + person(
         "long_term_capital_gains", period
     )
-    # An input for anyone can leave everyone else's total at zero. Compare
-    # in storage precision, but keep unrounded parts when summing filers.
-    entered = (total != 0) & (total != parts.astype(total.dtype))
-    return where(entered, total, parts)
+    return where(entered, person("capital_gains", period), parts)
 
 
 def filer_schedule_d_lines(tax_unit, period):
