@@ -250,8 +250,9 @@
     tx_ceap_eligible: false
 
 # $50,000 exceeds $39,975. November pays $785 - ceil(0.30 x $2,613)
-# = $1. December pays $0. The November payment qualifies the household.
-- name: Texas household with a modeled SNAP payment before December qualifies for CEAP
+# = $1. In every other month ceil(0.30 x $2,900) = $870 exceeds
+# both the $768 and $785 maximums. Annual SNAP = 11 x $0 + $1 = $1.
+- name: Exactly one dollar of modeled November SNAP qualifies the household for CEAP
   period: 2025
   input:
     people: *ceap_receipt_people
@@ -261,9 +262,21 @@
         <<: *ceap_receipt_unit
         takes_up_snap_if_eligible: true
         meets_snap_categorical_eligibility: {2025-11: true, 2025-12: true}
-        snap_net_income: {2025-11: 2_613, 2025-12: 2_900}
+        snap_net_income:
+          2025-01: 2_900
+          2025-02: 2_900
+          2025-03: 2_900
+          2025-04: 2_900
+          2025-05: 2_900
+          2025-06: 2_900
+          2025-07: 2_900
+          2025-08: 2_900
+          2025-09: 2_900
+          2025-10: 2_900
+          2025-11: 2_613
+          2025-12: 2_900
   output:
-    snap: {2025-11: 1, 2025-12: 0}
+    snap: {2025: 1, 2025-11: 1, 2025-12: 0}
     tx_ceap_eligible: true
 
 # The annual proxy cannot decide eligibility as of June. A first report
