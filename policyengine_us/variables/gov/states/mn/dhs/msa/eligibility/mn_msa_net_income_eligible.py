@@ -14,6 +14,7 @@ class mn_msa_net_income_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.MN
     reference = (
+        "https://www.revisor.mn.gov/statutes/cite/256D.425#stat.256D.425.1",
         "https://www.revisor.mn.gov/statutes/cite/256D.435",
         "https://www.revisor.mn.gov/statutes/cite/256D.44",
         "https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-073585.pdf#page=2",
@@ -120,4 +121,7 @@ class mn_msa_net_income_eligible(Variable):
             _ssi_couple_total(person, period.this_year, special_needs),
             special_needs,
         )
-        return countable <= need_standard
+        # Section 256D.425 subd. 1 requires income below the standard.
+        return where(
+            grandfathered, countable < need_standard, countable <= need_standard
+        )
