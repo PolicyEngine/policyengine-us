@@ -231,8 +231,9 @@
   period: 2023
   absolute_error_margin: 0.01
   # ($21,287.96 - 12 x $450) / 12 = $1,323.9967 (approx.) < $1,324.
-  # Recipient income is ($21,287.96 - 12 x $600) / 2 = $7,043.98.
-  # Frozen-budget cash is 12 x $895 - $7,043.98 = $3,696.02.
+  # Recipient income is ($21,287.96 - 12 x $600) / 2 = $7,043.98, about $586.998 a month.
+  # Income rounds down to a whole dollar a month (EAS 44-315.34).
+  # Frozen-budget cash is 12 x ($895 - $586) = $3,708.
   input:
     people:
       parent: {age: 30, employment_income: 21_287.96, immigration_status: CITIZEN}
@@ -250,7 +251,7 @@
     ca_tanf_applicant_financial_test: true
     ca_tanf_recipient_financial_test: true
     ca_tanf_financial_eligible: true
-    ca_tanf: 3_696.02
+    ca_tanf: 3_708
 
 - name: Annual countable income override four cents below MBSAC passes
   period: 2023
@@ -266,7 +267,9 @@
   period: 2023
   absolute_error_margin: 0.01
   # ($34,186.56 - 12 x $450 + $1,201.32) / 12 = $2,498.99 < $2,499.
-  # Cash is 12 x $1,830 - (($34,186.56 - 12 x $600) / 2 + $1,201.32) = $7,265.40.
+  # Recipient income is ($34,186.56 - 12 x $600) / 2 + $1,201.32 = $14,694.60, or $1,224.55 a month.
+  # Income rounds down to a whole dollar a month (EAS 44-315.34).
+  # Cash is 12 x ($1,830 - $1,224) = $7,272.
   input:
     people: &six_people
       parent: {age: 30, employment_income: 34_186.56, immigration_status: CITIZEN}
@@ -288,7 +291,7 @@
     ca_tanf_applicant_financial_test: true
     ca_tanf_recipient_financial_test: true
     ca_tanf_financial_eligible: true
-    ca_tanf: 7_265.40
+    ca_tanf: 7_272
 
 - name: Six-person Los Angeles applicant exactly at MBSAC
   period: 2023
@@ -362,7 +365,9 @@
   period: 2023
   absolute_error_margin: 0.01
   # $34,186.56 - 12 x $450 + $1,201.43 = $29,987.99 < $29,988.
-  # Cash is 12 x $1,830 - (($34,186.56 - 12 x $600) / 2 + $1,201.43) = $7,265.29.
+  # Recipient income is ($34,186.56 - 12 x $600) / 2 + $1,201.43 = $14,694.71, about $1,224.56 a month.
+  # Income rounds down to a whole dollar a month (EAS 44-315.34).
+  # Cash is 12 x ($1,830 - $1,224) = $7,272.
   input:
     people: *six_people
     spm_units:
@@ -377,7 +382,7 @@
     ca_tanf_applicant_financial_test: true
     ca_tanf_recipient_financial_test: true
     ca_tanf_financial_eligible: true
-    ca_tanf: 7_265.29
+    ca_tanf: 7_272
 
 - name: Aggregate gross earnings override exactly at MBSAC fails
   period: 2023
@@ -425,7 +430,9 @@
   period: 2023
   absolute_error_margin: 0.01
   # $33,666.17 + $12,890.69 - 12 x $450 + $1,071.13 = $42,227.99 < $42,228.
-  # Cash is 12 x $2,767 - (($46,556.86 - 12 x $600) / 2 + $1,071.13) = $12,454.44.
+  # Recipient income is ($46,556.86 - 12 x $600) / 2 + $1,071.13 = $20,749.56, or $1,729.13 a month.
+  # Income rounds down to a whole dollar a month (EAS 44-315.34).
+  # Cash is 12 x ($2,767 - $1,729) = $12,456.
   input:
     people:
       parent: {age: 30, employment_income: 33_666.17, self_employment_income: 12_890.69, immigration_status: CITIZEN}
@@ -450,13 +457,15 @@
     ca_tanf_applicant_financial_test: true
     ca_tanf_recipient_financial_test: true
     ca_tanf_financial_eligible: true
-    ca_tanf: 12_454.44
+    ca_tanf: 12_456
 
 - name: Six-person Los Angeles applicant with two earners one monthly cent below MBSAC
   period: 2023
   absolute_error_margin: 0.01
   # $5,401.44 + $35,386.44 - 24 x $450 = $29,987.88 < $29,988.
-  # Cash is 12 x $1,830 - ($40,787.88 - 12 x $600) / 2 = $5,166.06.
+  # Recipient income is ($40,787.88 - 12 x $600) / 2 = $16,793.94, or $1,399.495 a month.
+  # Income rounds down to a whole dollar a month (EAS 44-315.34).
+  # Cash is 12 x ($1,830 - $1,399) = $5,172.
   input:
     people:
       parent1: {age: 30, employment_income: 5_401.44, immigration_status: CITIZEN}
@@ -479,7 +488,7 @@
     ca_tanf_applicant_financial_test: true
     ca_tanf_recipient_financial_test: true
     ca_tanf_financial_eligible: true
-    ca_tanf: 5_166.06
+    ca_tanf: 5_172
 
 - name: Three Los Angeles workers in 2022, both splits of the same pay exactly at MBSAC
   period: 2022
@@ -526,8 +535,9 @@
   period: 2022
   absolute_error_margin: 0.002
   # $24,231.96 - $3,240 + ($2,000.03 + $2,000.03) / 2 - $1,080 = $21,911.99 < $21,912.
-  # Recipient income is ($28,232.02 - 12 x $550) / 2 = $10,816.01.
-  # Cash is 12 x $1,116 - $10,816.01 = $2,575.99.
+  # Recipient income is ($28,232.02 - 12 x $550) / 2 = $10,816.01, about $901.33 a month.
+  # Income rounds down to a whole dollar a month (EAS 44-315.34).
+  # Cash is 12 x ($1,116 - $901) = $2,580.
   input:
     people:
       a_parent1: {age: 40, employment_income: 24_231.96, immigration_status: CITIZEN}
@@ -560,14 +570,16 @@
     ca_tanf_applicant_financial_test: [true, true]
     ca_tanf_recipient_financial_test: [true, true]
     ca_tanf_financial_eligible: [true, true]
-    ca_tanf: [2_575.99, 2_575.99]
+    ca_tanf: [2_580, 2_580]
 
 - name: Three Los Angeles workers in 2022, both splits of the same pay half a cent below
   period: 2022
   absolute_error_margin: 0.01
   # $24,231.99 - $3,240 + ($2,000.00 + $2,000.01) / 2 - $1,080 = $21,911.995 < $21,912.
   # $24,231.98 - $3,240 + ($2,000.01 + $2,000.02) / 2 - $1,080 = $21,911.995 < $21,912.
-  # Cash is 12 x $1,116 - ($28,232.00 - 12 x $550) / 2 = $2,576.
+  # Recipient income is ($28,232.00 - 12 x $550) / 2 = $10,816, about $901.33 a month.
+  # Income rounds down to a whole dollar a month (EAS 44-315.34).
+  # Cash is 12 x ($1,116 - $901) = $2,580.
   input:
     people:
       a_parent1: {age: 40, employment_income: 24_231.99, immigration_status: CITIZEN}
@@ -600,7 +612,7 @@
     ca_tanf_applicant_financial_test: [true, true]
     ca_tanf_recipient_financial_test: [true, true]
     ca_tanf_financial_eligible: [true, true]
-    ca_tanf: [2_576, 2_576]
+    ca_tanf: [2_580, 2_580]
 
 - name: Five Los Angeles workers in 2026, one annual cent below MBSAC and exactly at it
   period: 2026
@@ -608,7 +620,9 @@
   # Pay is $13,030.41 + $24,705.23 + $6,223.51 + $25,456.73 + $6,255.62 = $75,671.50.
   # $75,671.50 - 5 x 12 x $450 = $48,671.50. With $0.49 of unearned income the total is
   # $48,671.99 < 12 x $4,056 = $48,672. With $0.50 it equals the limit and fails.
-  # Cash is 12 x $2,876 - (($75,671.50 - 12 x $600) / 2 + $0.49) = $275.76.
+  # Recipient income is ($75,671.50 - 12 x $600) / 2 + $0.49 = $34,236.24, or $2,853.02 a month.
+  # Income rounds down to a whole dollar a month (EAS 44-315.34).
+  # Cash is 12 x ($2,876 - $2,853) = $276.
   input:
     people:
       below_worker1: {age: 40, employment_income: 13_030.41, immigration_status: CITIZEN}
@@ -653,4 +667,4 @@
     ca_tanf_applicant_financial_test: [true, false]
     ca_tanf_recipient_financial_test: [true, true]
     ca_tanf_financial_eligible: [true, false]
-    ca_tanf: [275.76, 0]
+    ca_tanf: [276, 0]
