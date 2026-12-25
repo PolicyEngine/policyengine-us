@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc._assistance_unit import (
+    spouse_in_unit,
+)
 
 DAYS_PER_WEEK = 7
 
@@ -33,19 +36,37 @@ def _add_rest_home_rate(unit, period, parameters, standard):
     return where(rest_home_rate_applies, rest_home_standard, standard)
 
 
-def one_person_standard(unit, period, parameters):
-    """The one-person standard of the unit's living arrangement."""
+def one_person_standards(person, period, parameters):
+    """Each person's one-person standard, alone and beside a spouse who applies.
+
+    106 CMR 704.435(A)(3)(a) puts someone who shares shelter costs and "Lives
+    with a spouse who is applying for or receiving EAEDC" in arrangement H.
+    When only one of two spouses who could apply does, H becomes A.
+    """
     p = parameters(period).gov.states.ma.dta.tcap.eaedc.standard_assistance.amount
-    living_arrangement = unit("ma_eaedc_living_arrangement", period)
-    return _add_rest_home_rate(unit, period, parameters, p.base[living_arrangement])
+    unit = person.spm_unit
+    arrangement = unit("ma_eaedc_living_arrangement", period)
+    arrangements = arrangement.possible_values
+    entered = _add_rest_home_rate(unit, period, parameters, p.base[arrangement])
+    could_apply = person("ma_eaedc_elderly_or_disabled_applicant", period)
+    spouse = spouse_in_unit(person, period)
+    spouse_could_apply = (spouse >= 0) & could_apply[max_(spouse, 0)]
+    alone = where(
+        spouse_could_apply & (arrangement == arrangements.H), p.base.A, entered
+    )
+    beside_spouse = where(arrangement == arrangements.A, p.base.H, entered)
+    return alone, beside_spouse
 
 
 def _separate_or_joint(spm_unit, period, parameters, joint_standard):
-    """Each separate applicant's one-person standard, or else the unit's own."""
-    separate = spm_unit.members("ma_eaedc_separate_applicant", period)
-    separate_standard = spm_unit.sum(separate) * one_person_standard(
-        spm_unit, period, parameters
-    )
+    """The sum of the separate applicants' standards, or else one unit's own."""
+    person = spm_unit.members
+    separate = person("ma_eaedc_separate_applicant", period)
+    alone, beside_spouse = one_person_standards(person, period, parameters)
+    spouse = spouse_in_unit(person, period)
+    spouse_applies = (spouse >= 0) & separate[max_(spouse, 0)]
+    standard = where(spouse_applies, beside_spouse, alone)
+    separate_standard = spm_unit.sum(where(separate, standard, 0))
     return where(spm_unit.any(separate), separate_standard, joint_standard)
 
 
@@ -57,6 +78,7 @@ class ma_eaedc_standard_assistance(Variable):
     definition_period = MONTH
     defined_for = StateCode.MA
     reference = (
+        "https://www.mass.gov/doc/chapter-704-financial-eligibility/download#page=58",
         "https://www.mass.gov/doc/chapter-704-financial-eligibility/download#page=59",
         "https://www.mass.gov/lists/emergency-aid-to-the-elderly-disabled-and-children-eaedc-grant-calculation",
     )
