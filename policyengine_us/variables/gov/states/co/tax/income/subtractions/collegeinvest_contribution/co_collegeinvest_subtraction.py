@@ -6,6 +6,11 @@ class co_collegeinvest_subtraction(Variable):
     entity = TaxUnit
     label = "Colorado collegeinvest subtraction"
     unit = USD
+    documentation = (
+        "The tax unit reports a total contribution and a beneficiary count, "
+        "which defaults to one. Applying the combined limit can overstate the "
+        "subtraction when an uneven split puts one beneficiary over the limit."
+    )
     definition_period = YEAR
     reference = (
         "https://tax.colorado.gov/sites/tax/files/documents/DR0104AD_2022.pdf#page=1",
@@ -20,5 +25,6 @@ class co_collegeinvest_subtraction(Variable):
         p = parameters(
             period
         ).gov.states.co.tax.income.subtractions.collegeinvest_contribution
-        cap = p.max_amount[tax_unit("filing_status", period)]
-        return min_(investment_amount, cap)
+        beneficiaries = add(tax_unit, period, ["count_529_contribution_beneficiaries"])
+        cap = p.max_amount[tax_unit("filing_status", period)] * max_(beneficiaries, 1)
+        return min_(max_(investment_amount, 0), cap)

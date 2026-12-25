@@ -1,0 +1,163 @@
+# C.R.S. 39-22-104(4)(i)(II)(A)-(C) and Colorado DOR's per-beneficiary table.
+- name: Two beneficiaries receive $20,000 each in Colorado only
+  period: 2026
+  input:
+    state_code: [CO, CA]
+    filing_status: [SINGLE, SINGLE]
+    count_529_contribution_beneficiaries: [2, 2]
+    investment_in_529_plan: [40_000, 40_000]
+  output:
+    # CO allows 2 * min(20,000, 26,200). CA gets no Colorado subtraction.
+    co_collegeinvest_subtraction: [40_000, 0]
+
+- name: Joint filers each report one distinct beneficiary
+  period: 2026
+  input:
+    people:
+      first:
+        count_529_contribution_beneficiaries: 1
+      second:
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      unit:
+        members: [first, second]
+        filing_status: JOINT
+        investment_in_529_plan: 80_000
+    households:
+      home:
+        members: [first, second]
+        state_code: CO
+  output:
+    # min(80,000, (1 + 1) * 39,200) = 78,400.
+    co_collegeinvest_subtraction: 78_400
+
+- name: Negative contributions cannot offset other Colorado subtractions
+  period: 2026
+  input:
+    state_code: [CO, CO, CO, CO]
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE]
+    investment_in_529_plan: [-1, -0.01, 0, 0.01]
+    co_other_subtractions: [100, 100, 100, 100]
+  output:
+    # No payment means no deduction. Add only positive payments to $100.
+    co_collegeinvest_subtraction: [0, 0, 0, 0.01]
+    co_subtractions: [100, 100, 100, 100.01]
+
+- name: No cap before 2022
+  period: 2021
+  input:
+    state_code: CO
+    filing_status: SINGLE
+    count_529_contribution_beneficiaries: 2
+    investment_in_529_plan: 50_000
+  output:
+    # All payments qualify, 2 * 25,000.
+    co_collegeinvest_subtraction: 50_000
+
+- name: Single cap with two beneficiaries in 2022
+  period: 2022
+  input:
+    state_code: [CO, CO, CO]
+    filing_status: [SINGLE, SINGLE, SINGLE]
+    count_529_contribution_beneficiaries: [2, 2, 2]
+    investment_in_529_plan: [39_999.99, 40_000, 40_000.01]
+  output:
+    # min(payment, 2 * 20,000) caps the subtraction at 40,000.
+    co_collegeinvest_subtraction: [39_999.99, 40_000, 40_000]
+
+- name: Joint cap with two beneficiaries in 2022
+  period: 2022
+  input:
+    state_code: [CO, CO, CO]
+    filing_status: [JOINT, JOINT, JOINT]
+    count_529_contribution_beneficiaries: [2, 2, 2]
+    investment_in_529_plan: [59_999.99, 60_000, 60_000.01]
+  output:
+    # min(payment, 2 * 30,000) caps the subtraction at 60,000.
+    co_collegeinvest_subtraction: [59_999.99, 60_000, 60_000]
+
+- name: Single cap with two beneficiaries in 2023
+  period: 2023
+  input:
+    state_code: [CO, CO, CO]
+    filing_status: [SINGLE, SINGLE, SINGLE]
+    count_529_contribution_beneficiaries: [2, 2, 2]
+    investment_in_529_plan: [41_399.99, 41_400, 41_400.01]
+  output:
+    # min(payment, 2 * 20,700) caps the subtraction at 41,400.
+    co_collegeinvest_subtraction: [41_399.99, 41_400, 41_400]
+
+- name: Joint cap with two beneficiaries in 2023
+  period: 2023
+  input:
+    state_code: [CO, CO, CO]
+    filing_status: [JOINT, JOINT, JOINT]
+    count_529_contribution_beneficiaries: [2, 2, 2]
+    investment_in_529_plan: [61_999.99, 62_000, 62_000.01]
+  output:
+    # min(payment, 2 * 31,000) caps the subtraction at 62,000.
+    co_collegeinvest_subtraction: [61_999.99, 62_000, 62_000]
+
+- name: Single cap with no reported beneficiary count in 2026
+  period: 2026
+  input:
+    state_code: [CO, CO, CO, CO, CO]
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE, SINGLE]
+    investment_in_529_plan: [26_199, 26_199.99, 26_200, 26_200.01, 26_201]
+  output:
+    # min(payment, 1 * 26,200) caps the subtraction at 26,200.
+    co_collegeinvest_subtraction: [26_199, 26_199.99, 26_200, 26_200, 26_200]
+
+- name: Single cap with one beneficiary in 2026
+  period: 2026
+  input:
+    state_code: [CO, CO, CO, CO, CO]
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE, SINGLE]
+    count_529_contribution_beneficiaries: [1, 1, 1, 1, 1]
+    investment_in_529_plan: [26_199, 26_199.99, 26_200, 26_200.01, 26_201]
+  output:
+    # min(payment, 1 * 26,200) caps the subtraction at 26,200.
+    co_collegeinvest_subtraction: [26_199, 26_199.99, 26_200, 26_200, 26_200]
+
+- name: Single cap with two beneficiaries in 2026
+  period: 2026
+  input:
+    state_code: [CO, CO, CO, CO, CO]
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE, SINGLE]
+    count_529_contribution_beneficiaries: [2, 2, 2, 2, 2]
+    investment_in_529_plan: [52_399, 52_399.99, 52_400, 52_400.01, 52_401]
+  output:
+    # min(payment, 2 * 26,200) caps the subtraction at 52,400.
+    co_collegeinvest_subtraction: [52_399, 52_399.99, 52_400, 52_400, 52_400]
+
+- name: Joint cap with no reported beneficiary count in 2026
+  period: 2026
+  input:
+    state_code: [CO, CO, CO]
+    filing_status: [JOINT, JOINT, JOINT]
+    investment_in_529_plan: [39_199.99, 39_200, 39_200.01]
+  output:
+    # min(payment, 1 * 39,200) caps the subtraction at 39,200.
+    co_collegeinvest_subtraction: [39_199.99, 39_200, 39_200]
+
+- name: Joint cap with one beneficiary in 2026
+  period: 2026
+  input:
+    state_code: [CO, CO, CO]
+    filing_status: [JOINT, JOINT, JOINT]
+    count_529_contribution_beneficiaries: [1, 1, 1]
+    investment_in_529_plan: [39_199.99, 39_200, 39_200.01]
+  output:
+    # min(payment, 1 * 39,200) caps the subtraction at 39,200.
+    co_collegeinvest_subtraction: [39_199.99, 39_200, 39_200]
+
+- name: Joint cap with two beneficiaries in 2026
+  period: 2026
+  input:
+    state_code: [CO, CO, CO]
+    filing_status: [JOINT, JOINT, JOINT]
+    count_529_contribution_beneficiaries: [2, 2, 2]
+    investment_in_529_plan: [78_399.99, 78_400, 78_400.01]
+  output:
+    # min(payment, 2 * 39,200) caps the subtraction at 78,400.
+    co_collegeinvest_subtraction: [78_399.99, 78_400, 78_400]
