@@ -58,3 +58,75 @@
   output:
     # Existing schedule before MS 1200 is zero. January pays $1,610 - $994.
     ky_ssp: {2025-12: 0, 2026-01: 616}
+
+- name: Same-home couples pool the first month and use individual budgets thereafter
+  period: 2026-02
+  input:
+    people:
+      p0:
+        age: {2026: 70}
+        ky_ssp_category: {2026-01: PCH, 2026-02: PCH}
+        ssi: {2026-01: 745.50, 2026-02: 745.50}
+      p1:
+        age: {2026: 70}
+        ky_ssp_category: {2026-01: PCH, 2026-02: PCH}
+        ssi: {2026-01: 745.50, 2026-02: 645.50}
+      p2:
+        age: {2026: 70}
+        ky_ssp_category: {2026-01: FCH, 2026-02: FCH}
+        ssi: {2026-01: 745.50, 2026-02: 745.50}
+      p3:
+        age: {2026: 70}
+        ky_ssp_category: {2026-01: FCH, 2026-02: FCH}
+        ssi: {2026-01: 745.50, 2026-02: 645.50}
+      p4:
+        age: {2026: 70}
+        ky_ssp_category: {2026-01: CIS, 2026-02: CIS}
+        ssi: {2026-01: 745.50, 2026-02: 745.50}
+      p5:
+        age: {2026: 70}
+        ky_ssp_category: {2026-01: CIS, 2026-02: CIS}
+        ssi: {2026-01: 745.50, 2026-02: 645.50}
+    tax_units:
+      t1: {members: [p0, p1]}
+      t2: {members: [p2, p3]}
+      t3: {members: [p4, p5]}
+    marital_units:
+      pair0: {members: [p0, p1]}
+      pair2: {members: [p2, p3]}
+      pair4: {members: [p4, p5]}
+    households:
+      home0: {members: [p0, p1], state_code: {2026: KY}}
+      home2: {members: [p2, p3], state_code: {2026: KY}}
+      home4: {members: [p4, p5], state_code: {2026: KY}}
+  output:
+    # MS 2400 C: deduct each SSI from $1,610, $1,166 or $1,514 respectively.
+    ky_ssp: [864.50, 964.50, 420.50, 520.50, 768.50, 868.50]
+
+- name: First month and ongoing fallback at the individual PCH limit
+  period: 2026-02
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      a:
+        age: {2026: 70}
+        ky_ssp_category: {2026-01: PCH, 2026-02: PCH, 2026-03: PCH, 2026-04: PCH}
+        ssi: {2026-01: 610, 2026-02: 610, 2026-03: 610, 2026-04: 610}
+        ky_ssp_countable_income: {2026-01: 900, 2026-02: 999.99, 2026-03: 1000, 2026-04: 1000.01}
+      b:
+        age: {2026: 70}
+        ky_ssp_category: {2026-01: PCH, 2026-02: PCH, 2026-03: PCH, 2026-04: PCH}
+        ssi: {2026-01: 610, 2026-02: 610, 2026-03: 610, 2026-04: 610}
+        ky_ssp_countable_income: {2026-01: 800, 2026-02: 800, 2026-03: 800, 2026-04: 800}
+    marital_units:
+      pair: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: {2026: KY}}
+  output:
+    # MS 2400 C: b has $1,610 - $610 - $800 = $200 left.
+    # Pool ($100 + $200)/2 initially and ($0 or -$0.01 + $200)/2 on fallback.
+    ky_ssp:
+      2026-01: [150, 150]
+      2026-02: [0.01, 200]
+      2026-03: [100, 100]
+      2026-04: [99.995, 99.995]
