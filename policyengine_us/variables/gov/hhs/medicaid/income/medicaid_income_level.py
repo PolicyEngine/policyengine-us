@@ -172,10 +172,6 @@ def medicaid_child_income_limit(person, period, category, income_limit):
     states, ``category.income_limit_with_other_coverage`` holds the ordinary
     standard, which applies to a child with other coverage. Elsewhere it is
     infinite.
-
-    The model has no deemed-newborn group. An infant whose mother had Medicaid
-    at the birth qualifies until age one at any income (42 CFR 435.117), but
-    here an insured infant must still meet the lower limit.
     """
     state = person.household("state_code_str", period)
     limit_with_other_coverage = category.income_limit_with_other_coverage[state]

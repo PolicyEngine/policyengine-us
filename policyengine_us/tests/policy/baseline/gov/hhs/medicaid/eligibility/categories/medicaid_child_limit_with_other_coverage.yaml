@@ -755,3 +755,21 @@
         state_code: OH
   output:
     is_older_child_for_medicaid: [true, false]
+
+# $49,176 is 180% of the 2026 guideline for three people, $27,320: above Ohio's 161%
+# limit for an insured infant and below 211% for an uninsured one. A deemed newborn
+# has no income or coverage test (42 CFR 435.117).
+- name: Ohio insured infant above the lower limit keeps Medicaid only as a deemed newborn
+  period: 2026
+  input:
+    people:
+      insured_deemed: {age: 0.5, medicaid_household_size: 3, medicaid_household_income: 49_176, has_esi: true, mother_had_medicaid_at_birth: true}
+      insured_not_deemed: {age: 0.5, medicaid_household_size: 3, medicaid_household_income: 49_176, has_esi: true}
+      uninsured_not_deemed: {age: 0.5, medicaid_household_size: 3, medicaid_household_income: 49_176}
+    households:
+      household:
+        members: [insured_deemed, insured_not_deemed, uninsured_not_deemed]
+        state_code: OH
+  output:
+    is_infant_for_medicaid: [false, false, true]
+    is_medicaid_eligible: [true, false, true]
