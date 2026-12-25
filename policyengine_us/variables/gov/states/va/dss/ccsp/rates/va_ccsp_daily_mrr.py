@@ -33,15 +33,12 @@ class va_ccsp_daily_mrr(Variable):
         year = period.this_year
         region, county = _provider_location(person, period, p.ready_region)
         is_center, age_group = _care_type(person, year)
-        full_day_rate = where(
-            is_center, p.center[region][age_group], p.family_day_home[region]
+        center_full_day_rate = _center_rate(
+            p.center[region][age_group], p.center_full_day_locality, county, age_group
         )
-        standard_center_rate = p.center_part_day[region][age_group]
-        locality_rate = _local_center_part_day_rate(
-            p.center_part_day_locality, county, age_group
-        )
-        center_part_day_rate = where(
-            locality_rate > 0, locality_rate, standard_center_rate
+        full_day_rate = where(is_center, center_full_day_rate, p.family_day_home[region])
+        center_part_day_rate = _center_rate(
+            p.center_part_day[region][age_group], p.center_part_day_locality, county, age_group
         )
         part_day_rate = where(
             is_center, center_part_day_rate, p.family_day_home_part_day[region]
@@ -70,9 +67,8 @@ def _provider_location(person, period, ready_regions):
     return region, county
 
 
-def _local_center_part_day_rate(rates, county, age_group):
-    # Zero marks cells that use the standard regional rate.
-    result = np.zeros(len(county))
+def _center_rate(standard, rates, county, age_group):
+    result = np.array(standard, copy=True)
     for locality in rates:
         in_locality = county == locality
         for age in rates[locality]:

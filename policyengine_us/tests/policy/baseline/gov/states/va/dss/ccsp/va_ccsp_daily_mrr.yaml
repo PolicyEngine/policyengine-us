@@ -289,3 +289,33 @@
   output:
     # Appendix F, Arlington preschool, one part day × $49.
     va_ccsp_daily_mrr: 49
+
+- name: Five hours uses the Arlington locality full-day preschool rate.
+  period: 2024-01
+  input:
+    age: 3
+    childcare_hours_per_day: 5
+    va_ccsp_provider_type: CENTER
+    va_ccsp_provider_county: ARLINGTON_COUNTY_VA
+    county: ACCOMACK_COUNTY_VA
+    state_code: VA
+  output:
+    # Five hours qualifies for one full day × $70 (Appendix F, p. 147).
+    va_ccsp_is_full_day: {2024: true}
+    va_ccsp_daily_mrr: 70
+
+- name: Arlington full-day locality rates start in July and respect the five-hour cutoff.
+  period: 2023
+  input:
+    people:
+      short: {age: 3, childcare_hours_per_day: 4.99}
+      full: {age: 3, childcare_hours_per_day: 5.01}
+    households:
+      first: {members: [short], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      second: {members: [full], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # June uses the historical $59 × 70% and $59. Appendix F gives $49 and $70.
+    va_ccsp_daily_mrr:
+      2023-06: [41.3, 59]
+      2023-07: [49, 70]
+      2023-08: [49, 70]

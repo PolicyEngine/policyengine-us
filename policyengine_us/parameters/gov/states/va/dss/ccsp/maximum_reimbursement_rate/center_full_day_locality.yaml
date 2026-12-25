@@ -1,0 +1,13 @@
+description: Virginia sets these locality-specific Level 1 child care center full-day maximum reimbursement rates.
+
+metadata:
+  propagate_metadata_to_children: true
+  period: day
+  unit: currency-USD
+  label: Virginia CCSP locality-specific center full-day rates
+  reference:
+    - title: VDOE Child Care Subsidy Program Guidance Manual, Appendix F, Arlington
+      href: https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=147
+
+ARLINGTON_COUNTY_VA:
+  PRESCHOOL: {2023-07-01: 70}
