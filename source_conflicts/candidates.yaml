@@ -35041,6 +35041,40 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12308
   state: open
+- id: us-ia:snap-ineligible-noncitizen-income
+  program: snap
+  years:
+    from: 2026
+    type: federal-fiscal
+    note: from June 2, 2026
+  question: From June 2, 2026, does Iowa count all of the income of a refugee, asylee, parolee or person with withheld removal who is ineligible for SNAP, as 2026 Iowa Acts, ch. 1160, Sec. 4 says, or all but a pro rata share, as 7 CFR 273.11(c)(3) and Iowa's manual say?
+  sources:
+  - kind: statute
+    citation: "Iowa Code 239.2(1)(b), as amended by 2026 Iowa Acts, ch. 1160 (SF 2422), Sec. 4, effective June 2, 2026 (Sec. 18) #page 1"
+    url: https://www.legis.iowa.gov/docs/publications/iactc/91.2/CH1160.pdf#page=1
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(3)
+    url: https://www.law.cornell.edu/cfr/text/7/273.11#c_3
+  - kind: manual
+    citation: "Iowa HHS Employees' Manual 7-I, pages 57-60, income and deductions of ineligible members (revised November 20, 2026) #page 2-4"
+    url: https://hhs.iowa.gov/media/19831/download#page=2
+  - kind: manual
+    citation: "Iowa HHS Employees' Manual 7-I, General Letter 7-I-55, definition of Specified and Non-Specified Ineligible Aliens (October 9, 2026) #page 2"
+    url: https://hhs.iowa.gov/media/19570/download#page=2
+  readings:
+    statute: 'Iowa Code 239.2(1)(b), on household members "determined to be ineligible to participate in SNAP under this section or pursuant to 7 U.S.C. §2015(f)": "Notwithstanding 7 C.F.R. §273.11(c)(3), the individual’s income, deductible expenses, and resources shall be counted, and none shall be prorated."'
+    federal-rule-and-manual: '7 CFR 273.11(c)(3)(i) lets a state count all of an ineligible alien''s income, but "does not apply" to the statuses in (A) to (G). For those, (c)(3)(ii) lets a state count all but a pro rata share, or count none and cap the benefit. The manual says to "Count a prorated share" of the income of "Specified Ineligible Aliens", its name for permanent residents, asylees, refugees, parolees and people with withheld removal.'
+  example: In August 2026 an Iowa household has one refugee who earns $2,000 a month and is ineligible for SNAP, and two citizens. SNAP counts $2,000 of the earnings under the statute and $1,333.33 under the federal rule and the manual.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/pre_prwora_statuses.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_battered_and_trafficking_income_states.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12902
+  state: open
+  note: PolicyEngine follows the federal rule and the manual for these statuses, against the words of the state statute. For the other ineligible immigration statuses (the manual's Non-Specified Ineligible Aliens, such as undocumented people, battered noncitizens and trafficking survivors) the statute and the manual count all of the income, and PolicyEngine follows them. 7 CFR 273.11(c)(3)(i) lets a state choose that or proration, and its exceptions name neither battered noncitizens nor trafficking survivors. Another reading would prorate those two groups. 22 U.S.C. 7105(b)(1)(A) gives trafficking survivors benefits to the same extent as refugees, whom the federal rule excepts, and North Carolina's manual (FNS 227) prorates both groups. No federal text found applies that parity to counting income. A member with one of these other statuses who also fails the time limit for adults without dependents has all of their income counted. That is a judgment, because the statute makes no exception for them, but the manual counts all of the income of Non-Specified Ineligible Aliens and prorates that of people who fail the time limit (page 57), without saying which applies to someone in both. Refugees, asylees, parolees, people with withheld removal and permanent residents who are ineligible because of immigration status are prorated whether or not they fail the time limit. Permanent residents in the five-year wait may fall outside the statute, because it lists permanent residence among the criteria that allow SNAP, and the wait comes from 8 U.S.C. 1612. Captures of the texts are source_conflicts/sources/us-ia/acts-2026-ch1160.txt, manual-7-i-2026-10-ineligible-alien-groups.txt and manual-7-i-2026-11-p57-60.txt in the same folder.
 - id: us-ca:ui-requalifying-unused-earlier-wages
   program: unemployment-insurance
   years:
