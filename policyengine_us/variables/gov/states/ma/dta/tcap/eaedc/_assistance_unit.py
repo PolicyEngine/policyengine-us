@@ -72,6 +72,14 @@ def earned_income_parts(person, period, parameters):
     return earnings, deductible_earnings, care
 
 
+def counted_people(person, period):
+    """People whose income and standard count: the separate applicants, or
+    else the members of one unit."""
+    separate = person("ma_eaedc_separate_applicant", period)
+    member = person("ma_eaedc_assistance_unit_member", period)
+    return where(person.spm_unit.any(separate), separate, member)
+
+
 def countable_income_with(person, period, parameters, others):
     """Own countable income of a unit made up of each person and ``others``."""
     unit = person.spm_unit

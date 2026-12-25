@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc._assistance_unit import (
+    counted_people,
+)
 
 
 class ma_eaedc_dependent_care_deduction(Variable):
@@ -14,6 +17,5 @@ class ma_eaedc_dependent_care_deduction(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        member = person("ma_eaedc_assistance_unit_member", period)
         deduction = person("ma_eaedc_dependent_care_deduction_person", period)
-        return spm_unit.sum(where(member, deduction, 0))
+        return spm_unit.sum(where(counted_people(person, period), deduction, 0))
