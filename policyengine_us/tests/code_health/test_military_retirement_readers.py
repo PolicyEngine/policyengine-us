@@ -64,7 +64,12 @@ ALLOWED_PYTHON_FILES = {
 # Illinois CCAP 01.02.03 item 27 exempts federal survivor benefits, so
 # 01.02.02 item 5 counts military_retirement_pay alone.
 IL_CCAP = "gov/states/il/dhs/ccap/income/countable_income/sources.yaml"
-PROGRAM_PENSION_SOURCES = {IL_CCAP: RAW}
+PROGRAM_PENSION_SOURCES = {
+    IL_CCAP: RAW,
+    "gov/states/ms/dhs/ccpp/income/countable_income/unearned_sources.yaml": (
+        "ms_ccpp_countable_military_retirement_income"
+    ),
+}
 
 # A list that names the raw input because a partner list in the same concept
 # holds the survivor annuities. Census money income sums 18 lists, and
@@ -101,11 +106,6 @@ PENSION_EXCEPTIONS = {
     ),
     # These programs count military retired pay, but their formulas sum the
     # whole SPM unit, so the total would also count income the rule excludes.
-    "gov/states/ms/dhs/ccpp/income/countable_income/unearned_sources.yaml": PensionException(
-        {"2021-11-01", "2025-12-01"},
-        "Mississippi CCPP Rule 5.4 counts parents' and responsible adults' receipts, "
-        "and the formula would count a child's own Survivor Benefit Plan annuity",
-    ),
     "gov/states/nh/dhhs/ccap/income/countable_income/sources.yaml": PensionException(
         {"2024-01-01"},
         "New Hampshire He-C 6910.06(c)(1) excludes grandparents' income in "
