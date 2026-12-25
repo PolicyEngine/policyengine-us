@@ -328,3 +328,138 @@
     il_ccap_copay:
       2026-06: 835
       2026-07: 896
+
+- name: Case 27, September ages below and at five select different October copays.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a:
+        age: 30
+        employment_income: 28_800
+        is_tax_unit_head_or_spouse: true
+      child_a:
+        age: 5
+        monthly_age:
+          2026-04: 4.5
+          2026-05: 4.58
+          2026-09: 4.92
+          2026-10: 5.0
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        childcare_provider_type_group: DCC_SACC
+        childcare_hours_per_day: 4
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 12_000
+      parent_b:
+        age: 30
+        employment_income: 28_800
+        is_tax_unit_head_or_spouse: true
+      child_b:
+        age: 5
+        monthly_age:
+          2026-04: 4.92
+          2026-05: 5.0
+          2026-09: 5.0
+          2026-10: 5.0
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        childcare_provider_type_group: DCC_SACC
+        childcare_hours_per_day: 4
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      family_a:
+        members: [parent_a, child_a]
+      family_b:
+        members: [parent_b, child_b]
+    tax_units:
+      family_a:
+        members: [parent_a, child_a]
+      family_b:
+        members: [parent_b, child_b]
+    households:
+      family_a:
+        members: [parent_a, child_a]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+      family_b:
+        members: [parent_b, child_b]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # $28,800 / 12 = $2,400 a month. Family size two pays $94 in Table A.
+    # September age 4.92 selects Table A. Age 5 selects Table B at $94 / 2 = $47.
+    # With service-month ages in spring, only child_b reaches 5 in May.
+    il_ccap_table_b_applies:
+      2026-04: [false, false]
+      2026-05: [false, true]
+      2026-10: [false, true]
+    il_ccap_copay:
+      2026-10: [94, 47]
+    # The $1,000 monthly bill exceeds the $23 * 20 = $460 cap.
+    # The subsidies are $460 - $94 = $366 and $460 - $47 = $413.
+    il_ccap:
+      2026-10: [366, 413]
+
+- name: Case 28, prior September age controls both January and May copays.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 28_800
+        is_tax_unit_head_or_spouse: true
+      child:
+        age: 5
+        monthly_age:
+          2025-09: 4.92
+          2026-01: 5.25
+          2026-05: 5.58
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        childcare_provider_type_group: DCC_SACC
+        childcare_hours_per_day: 4
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      family:
+        members: [parent, child]
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      family:
+        members: [parent, child]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # IDHS 04.02.01 I.F uses September age. 4.92 < 5 even though both
+    # service-month ages exceed 5. July 2025 chart, pp. 2 and 5:
+    # $28,800 / 12 = $2,400 for two people gives Table A $92 (B would be $46).
+    il_ccap_table_b_applies:
+      2026-01: false
+      2026-05: false
+    il_ccap_copay:
+      2026-01: 92
+      2026-05: 92
+    # Group 1A part-day center cap = $23 x 20 = $460 < $12,000 / 12.
+    # Subsidy = $460 - $92 = $368.
+    il_ccap:
+      2026-01: 368
+      2026-05: 368
+
+- name: Case 29, spring Table B halves the July 2025 chart across both income boundaries.
+  period: 2026-05
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: [IL, IL, IL, IL, IL, IL]}
+    spm_unit_size: {2026: [2, 2, 2, 2, 2, 2]}
+    il_ccap_eligible: [true, true, true, true, true, true]
+    il_ccap_table_b_applies: [true, true, true, true, true, true]
+    il_ccap_countable_income: [2291.99, 2292, 2292.01, 2468.99, 2469, 2469.01]
+  output:
+    # July 2025 chart pp. 2 and 5. $63 / 2 = $31.50 below $2,292,
+    # $92 / 2 = $46 until $2,469, then $123 / 2 = $61.50.
+    il_ccap_copay: [31.5, 46, 46, 46, 61.5, 61.5]
