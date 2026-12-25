@@ -43,5 +43,8 @@ class ia_income_tax_consolidated(Variable):
             & reported
             & (combined_alt_tax > 0)
             & (combined_alt_tax < combined_reg_tax)
+            # A spouse's loss can lift the filer's share above the couple's tax. No
+            # return in the model takes the rest, so compare the share too.
+            & (paired | (alt_tax < reg_tax))
         )
         return where(separate, where(use_alternate, alt_tax, reg_tax), tax)

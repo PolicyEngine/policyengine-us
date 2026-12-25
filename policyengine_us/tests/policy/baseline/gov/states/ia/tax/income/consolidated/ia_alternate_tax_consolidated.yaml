@@ -186,6 +186,22 @@
     ia_income_tax_consolidated: 43
     ia_income_tax_before_refundable_credits: 0
 
+- name: A spouse's loss doesn't lift a filer's tax above the regular tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 66
+    filing_status: SEPARATE
+    employment_income: 185_000
+    ia_nonfiling_spouse_modified_income: -5_000
+  output:
+    # The couple's alternate tax is ($180,000 - $32,000) × 4.3% = $6,364, but
+    # the filer's share, × 185 / 180, is $6,540.78. The regular tax is
+    # ($185,000 - $17,350) × 3.8% = $6,370.70, less $60 of credits.
+    ia_income_tax_consolidated: 6_370.70
+    ia_income_tax_before_refundable_credits: 6_310.70
+
 - name: Separate filers split the alternate tax by the unrounded income ratio
   period: 2025
   absolute_error_margin: 0.01
