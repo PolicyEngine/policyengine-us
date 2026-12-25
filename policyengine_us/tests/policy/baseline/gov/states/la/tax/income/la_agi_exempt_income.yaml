@@ -178,3 +178,13 @@
     la_retirement_exemption_person: [0, 0]
     la_agi_exempt_income: 0
     la_agi: 40_000
+
+- name: The 2021 reduction is $8,750 plus 40% of exempt income above $50,000
+  period: 2021
+  input:
+    state_code: LA
+    adjusted_gross_income: 100_000
+    la_retirement_exemption_person: 60_000
+    la_federal_tax_deduction: 0
+  output:
+    la_agi_exempt_income: 47_250

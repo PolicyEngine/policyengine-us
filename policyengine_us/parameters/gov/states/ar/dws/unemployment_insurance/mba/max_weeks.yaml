@@ -1,0 +1,12 @@
+description: Arkansas limits regular unemployment benefits to this multiple of the weekly benefit amount under the Unemployment Insurance program.
+values:
+  2024-01-01: 12
+metadata:
+  unit: week
+  period: year
+  label: Arkansas UI maximum benefit weeks
+  reference:
+    - title: Arkansas Act 196 of 2023, § 2, Ark. Code § 11-10-504(a)(2)
+      href: https://arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2023R%2FPublic%2FACT196.pdf#page=2
+    - title: Arkansas UI Claimant Handbook, January 2026
+      href: https://dws.arkansas.gov/wp-content/uploads/UI-Handbook-2026-Final.pdf#page=6

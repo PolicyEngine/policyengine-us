@@ -217,7 +217,7 @@ def test_unchanged_sources_keep_the_income_sum_from_main(people, tanf):
     tanf=amounts,
 )
 def test_ancillary_income_measures_keep_the_original_source_sum(people, tanf):
-    expected = (
+    legacy_sum = (
         sum(
             sum(person[source] for source in LEGACY_PERSON_SOURCES)
             + person["educational_assistance"]
@@ -225,11 +225,12 @@ def test_ancillary_income_measures_keep_the_original_source_sum(people, tanf):
         )
         + tanf
     )
+    alimony = sum(person["alimony_income"] for person in people)
     simulation = _simulation([{"people": people, "tanf": tanf}])
-    for variable in (
-        "csfp_countable_income",
-        "tx_dta_csfp_countable_income",
-        "ca_cvrp_countable_income",
+    for variable, expected in (
+        ("csfp_countable_income", legacy_sum),
+        ("tx_dta_csfp_countable_income", legacy_sum + alimony),
+        ("ca_cvrp_countable_income", legacy_sum),
     ):
         actual = np.asarray(simulation.calculate(variable, YEAR), dtype=float)
         np.testing.assert_allclose(actual, [expected], atol=0.01)

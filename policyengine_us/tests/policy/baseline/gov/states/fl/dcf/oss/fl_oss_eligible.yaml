@@ -132,3 +132,59 @@
         state_code: FL
   output:
     fl_oss_eligible: [true]
+
+- name: Case 8, section 1619(a) recipient earning above SGA is OSS eligible.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        fl_oss_community_care_type: ALF
+        fl_oss_program_track: REDESIGN
+        age: 40
+        is_blind: false
+        meets_ssi_disability_criteria: true
+        # $21,600 / 12 = $1,800 per month, above the 2025 non-blind SGA amount of $1,620.
+        employment_income: 21_600
+        ssi_section_1619a_continuing_recipient: true
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    is_ssi_disabled_only_under_section_1619a: [true]
+    # Countable earned income: ($1,800 - $20 - $65) / 2 = $857.50.
+    # SSI: $967 - $857.50 = $109.50.
+    ssi: [109.5]
+    # FAC 65A-2.033(1): the person receives an SSI check, and a section
+    # 1619(a) payment is an SSI payment (20 CFR 416.261).
+    fl_oss_eligible: [true]
+    # Redesign provider rate: $967 + $24.40 = $991.40.
+    # Total needs: $991.40 + $160 personal needs allowance = $1,151.40.
+    # $1,151.40 - $857.50 countable income = $293.90, capped at the $184.40
+    # Redesign maximum OSS payment.
+    fl_oss: [184.4]
+
+- name: Case 9, section 1619(a) continuing recipient earning below SGA is OSS eligible.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        fl_oss_community_care_type: ALF
+        fl_oss_program_track: REDESIGN
+        age: 40
+        is_blind: false
+        meets_ssi_disability_criteria: true
+        # $12,000 / 12 = $1,000 per month, below the 2025 non-blind SGA amount of $1,620.
+        employment_income: 12_000
+        ssi_section_1619a_continuing_recipient: true
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    is_ssi_disabled_only_under_section_1619a: [false]
+    # Countable earned income: ($1,000 - $20 - $65) / 2 = $457.50.
+    # SSI: $967 - $457.50 = $509.50.
+    ssi: [509.5]
+    fl_oss_eligible: [true]
