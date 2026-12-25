@@ -163,7 +163,7 @@
       2026-12: 987
     # 11 * 786 + 987 = 9,633.
     child_care_subsidies: 9_633
-    # min(0 + (14,000 - 9,633), 30,000) = 4,367.
+    # 0 + min(14,000 - 9,633, 30,000) = 4,367.
     # https://www2.census.gov/programs-surveys/supplemental-poverty-measure/datasets/spm/spm_techdoc.pdf#page=17
     spm_unit_capped_work_childcare_expenses: 4_367
 
@@ -548,5 +548,5 @@
     snap_dependent_care_deduction:
       2026-01: 0
     hud_adjusted_income: 24_000
-    # The SPM keeps min(0 + 5,000, 24,000) from the reported payment.
+    # The SPM keeps 0 + min(5,000, 24,000) from the reported payment.
     spm_unit_capped_work_childcare_expenses: 5_000

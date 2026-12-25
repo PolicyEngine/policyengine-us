@@ -1,3 +1,315 @@
+## [2.275.14] - 2026-12-25
+
+### Fixed
+
+- Count non-homestead real estate equity alongside cash assets in the West Virginia WORKS resource test.
+
+
+## [2.275.13] - 2026-12-25
+
+### Fixed
+
+- Cap only child care, not work expenses, in the Supplemental Poverty Measure's combined work and child care expense, as Census does: `spm_unit_capped_work_childcare_expenses` keeps every work expense and adds child care up to the smaller amount that the reference person and their spouse or partner have left of their pay after each one's own work expense, so a couple with one earner no longer loses the work expense. `spm_unit_head_spouse_earned_cap` now holds that child care cap, and it no longer takes the parents of a reference person who is their dependent for a spouse.
+
+
+## [2.275.12] - 2026-12-25
+
+### Fixed
+
+- Applied Maryland’s and Maine’s EITC rules for filers, spouses and children without a Social Security number valid for work, let unmarried Maryland filers claim the state and county credits without a federal return, extended Maryland’s county credit to filers under 25 without children, held Maine filers to the federal deadline for getting a number, carried federal EITC reforms through to both states’ credits, and paid Maine’s with-child rate to a parent whose only child has no taxpayer identification number.
+
+
+## [2.275.11] - 2026-12-25
+
+### Fixed
+
+- Treat a filer as a non-itemizer when a reform leaves nothing that only itemizers can deduct, and compare what each choice really deducts when a reform replaces the itemized total.
+- Count all of the income of undocumented and similar ineligible household members for SNAP in Louisiana from August 1, 2026, including battered noncitizens and trafficking survivors.
+
+
+## [2.275.10] - 2026-12-25
+
+### Fixed
+
+- Count each Iowa Family Investment Program unit member's available real estate equity after exemptions for the month. Apply the recipient resource limit when a current member qualified as an Iowa FIP recipient in the month before the month of application.
+- Apply the federal substantial gainful activity test to disability eligibility for New Hampshire adult cash assistance.
+
+
+## [2.275.9] - 2026-12-25
+
+### Fixed
+
+- Covered both reduced-price school meal copays statewide in Georgia from July 2024 through June 2027, as the state budget pays them.
+
+
+## [2.275.8] - 2026-12-25
+
+### Fixed
+
+- Count only entered 2013 and 2014 income in the Medicare IRMAA income for benefit years 2015 and 2016, whatever was calculated first.
+
+
+## [2.275.7] - 2026-12-25
+
+### Fixed
+
+- Count all of the income of undocumented and similar ineligible household members for SNAP in Iowa from June 2, 2026, including battered noncitizens and trafficking survivors.
+
+
+## [2.275.6] - 2026-12-24
+
+### Fixed
+
+- California's Medi-Cal immigration test now includes postpartum care from April 1, 2022 for people with qualifying Medi-Cal coverage during pregnancy, including retroactive eligibility.
+- Fix two District of Columbia disability exclusions: the $10,000 exclusion now tests the income of the whole household, is capped at the disabled person's own income and accepts Supplemental Security Income, Social Security Disability or a permanent and total disability; the Form D-2440 exclusion now requires a filer under 65 who retired on total disability and, for married filers, a joint return.
+- Count a household's real estate equity other than its home toward North Dakota's TANF asset limit when one unit makes up the household, and let each unit report its own yearly amount. Leave rental property out of `household_other_real_estate_equity`, because it has its own input, `household_rental_property_equity`.
+- Extend Ohio Publicly Funded Child Care age eligibility for enrolled children who turn 13, or 18 if they have special needs.
+- Correct state income tax calculations for the Minnesota K-12 education credit, Wisconsin 529 contributions, Oregon federal tax subtraction, North Carolina military retirement pay and Louisiana exempt income for affected years from 2021 through 2024. Where the model carries a 2021 amount back to earlier years, those years change too: Minnesota, Wisconsin and Louisiana.
+
+
+## [2.275.5] - 2026-12-24
+
+### Fixed
+
+- Remove every limit on Puerto Rico's home mortgage interest deduction when either spouse is 65 or older, on joint and separate returns, and add optional inputs for exempt income and the highest limit of the three earlier years.
+
+
+## [2.275.4] - 2026-12-24
+
+### Fixed
+
+- Cite the enacted draft (C.D. 2) of Act 24 of 2026 and the 2025 tax publications for Hawaii's income tax rates.
+
+
+## [2.275.3] - 2026-12-24
+
+### Fixed
+
+- Give a Nebraska separate filer no extra standard deduction for age or blindness when the spouse itemizes, and give the same filer no Iowa standard deduction in the separate-column calculation from 2023.
+
+
+## [2.275.2] - 2026-12-24
+
+### Fixed
+
+- Use Delaware's published TANF need standards and gross income limits for October 2026 through September 2027.
+
+
+## [2.275.1] - 2026-12-24
+
+### Fixed
+
+- Use the lowest marginal rate, not the first, for Maryland county credits, and treat a Maryland household with no county as it is treated alone when other households in the batch supply one.
+- Leave expenses already in the federal itemized medical deduction out of New Mexico's medical care expense deduction through 2024.
+
+
+## [2.275.0] - 2026-12-24
+
+### Added
+
+- Added the Metro Supportive Housing Services personal income tax for households that report living in the Portland area's Metro district.
+
+### Fixed
+
+- Use Illinois CCAP's inclusive, whole-dollar July income limits and apply the 85% state median income ceiling to applicants and enrolled families.
+
+
+## [2.274.4] - 2026-12-24
+
+### Fixed
+
+- Index federal amounts after 2027 as the statutes do, in place of old projections or no indexing: the EITC phase-out start and joint bonus and the alternative minimum tax 28% threshold grow from the 2027 IRS amounts; the additional standard deduction, the minimum business income deduction and its income test, and the EITC investment income limit (with Washington's copy) grow from their statutory base amounts. The separate filers' minimum tax limit is worked out from the exemption, which removes the parameter `gov.irs.income.amt.exemption.separate_limit`.
+
+
+## [2.274.3] - 2026-12-24
+
+### Fixed
+
+- Stop refusing the EITC, child tax credit, education credits, 2020 and 2021 recovery rebates, and tip, overtime and senior deductions to green card holders, refugees and others whose immigration status allows work because their Social Security card type is OTHER_NON_CITIZEN. The new has_ssn_valid_for_work variable says who has a number valid for work; nobody entered with has_tin (or has_itin) false does, whatever their card type. Require the filer's own valid number for the earned income credits of Oklahoma, Puerto Rico, Minnesota (through 2022) and California (through 2019), as their laws do. From 2020, require a Social Security number or an ITIN from California filers for CalEITC, the young child tax credit and the foster youth tax credit.
+
+
+## [2.274.2] - 2026-12-24
+
+### Fixed
+
+- Compare household income in dollars with 150%, 200% and 250% of the poverty line for ordinary Marketplace cost-sharing reductions, so income less than one percentage point above a limit is no longer treated as being at the limit. Round calculated income to the cent first, and give no reduction below 100% of the poverty line unless a modeled below-poverty exception applies.
+- Value Healthier Oregon and Washington Apple Health coverage using full-year, full-benefit Medicaid spending and project prices beyond 2024.
+- Accept a claimant's real wage record in twelve states' unemployment insurance rules when its amounts grew with incomes into a later year and no longer add up to the cent.
+- Cap New York's 529 subtraction at $5,000 ($10,000 for joint returns).
+  Exclude current 529 contributions from Rhode Island income additions.
+
+
+## [2.274.1] - 2026-12-24
+
+### Changed
+
+- Add tests of income limits, copays and price indexes for Medicaid costs, Maryland, Oklahoma and Texas child care, Oklahoma's state supplement and New Jersey income tax.
+- Tell users of North Carolina's unemployment benefits to enter no later wages for a claimant who was paid in an earlier benefit year and has not worked since it began, as federal law asks of state laws.
+
+
+## [2.274.0] - 2026-12-24
+
+### Added
+
+- Added Maryland Family and Medical Leave Insurance payroll contributions, employer elections, and their treatment in federal wages, employer cost and itemized deductions.
+
+### Changed
+
+- Add the Minnesota MFIP Transitional Standard cash and food amounts effective October 1, 2026.
+
+### Fixed
+
+- Read the capital loss limit from one parameter (`gov.irs.ald.loss.capital.max`), so a reform of it also reaches the net investment income tax and the state credits that use Form 1040 line 7a; keep Mississippi's and Wisconsin's own limits when the federal one changes.
+- Leave a dependent's capital gains and losses out of Wisconsin's 30% capital gain subtraction, its capital loss and the addition for a federal loss above it, and net capital gain distributions in that loss. This changes Wisconsin tax under current law for filers whose dependent has capital gains or losses: in 2026, an unmarried head of household with $160,000 of wages and a $5,000 capital loss, whose child has a $7,000 long-term gain, now has $157,000 of Wisconsin adjusted gross income instead of $159,400.
+- Apply the support test and an unrelated person's full-year residence test to qualifying relatives, and keep a dependent claimed under a multiple support agreement from making the filer a head of household. Read each person's support payments and costs from the latest year entered for that person, for the federal test, Arizona's parent exemption and Idaho's aged or disabled credit and deduction, so that nobody's figures change anybody else's result and the filer's share stays the same until new figures are entered. Keep the three state provisions for a person whose support is entered in dollars when someone else's is entered as a share. Grow a filer's payments for a person's support with the CPI-U, as the costs already do.
+- Leave stocks and bonds out of Nebraska's $25,000 asset limit for SNAP broad-based categorical eligibility.
+- Use reported 2025 Vermont rental months and domicile to determine eligibility and prorate the unsubsidized renter credit.
+
+### Removed
+
+- Remove the duplicate capital loss limit parameter `gov.irs.capital_gains.loss_limit`. Use `gov.irs.ald.loss.capital.max` instead.
+
+
+## [2.273.7] - 2026-12-24
+
+### Fixed
+
+- Maine's child care credit now uses the federal credit rates that apply from 2026, and its dependent exemption and fairness credits count dependents by who qualifies for the federal section 24 credits rather than by the federal dollar amounts.
+
+
+## [2.273.6] - 2026-12-24
+
+### Fixed
+
+- Counted participating children's unearned income in both Illinois TANF budget steps, except for a child who is a parent or an 18-year-old not marked as a full-time student; treated active farm profit as earned income; stopped farm and investment losses from offsetting other income; left foster children and their own children out of the assistance unit; counted a foster child or that child's own child in an excluded parent's diversion only when a parent link names that parent; and dropped cents from unearned income.
+- Corrected Massachusetts Child Care Financial Assistance eligibility to use the state's published monthly income limits, with their October start dates, from October 2021.
+- Count the non-home real estate equity that a unit reports toward Mississippi TANF's $2,000 resource limit from July 2019, and compare the total in whole cents.
+- Deducted verified, privately paid dependent care from Ohio Works First countable earned income in the month it was paid.
+- Undo the change in 2.273.3 that carried Extra Help into the next year for people the model finds eligible for a Medicare Savings Program (#12893). With the newest policyengine-core, two ways of entering a payment lost the subsidy. It returns once those are fixed.
+
+
+## [2.273.5] - 2026-12-24
+
+### Fixed
+
+- Correct Connecticut's Medicaid facility allowance history and count available income, including federal SSI, toward the supplement. Leave a spouse's income out of a facility resident's budget. Require facility residents to receive SSI or have too much income for it, protect up to $90 a month of the reduced VA pension, and stop paying facility residents the therapeutic-diet add-on. In every living arrangement, income equal to the need no longer qualifies. Eligibility tests compare whole cents, with half a cent going up.
+
+
+## [2.273.4] - 2026-12-24
+
+### Fixed
+
+- Count D.C. POWER cash assistance once in annual SPM unit and household benefit totals, Census money income, and CBO means-tested transfers under baseline policy and reforms, and, when an SPM unit spans families and no recipient is reported, attribute it in Census money income to a head or spouse who qualifies for it, or else to the oldest adult in a child's family.
+
+
+## [2.273.3] - 2026-12-24
+
+### Fixed
+
+- Carry the Part D low-income subsidy into the next year for people the model finds eligible for a Medicare Savings Program in July through December.
+
+
+## [2.273.2] - 2026-12-24
+
+### Fixed
+
+- Exclude unrelated dependents from New York's Empire State Child Credit for 2025 through 2027.
+- Count eligible 17-year-olds toward Idaho's $205 child tax credit for 2021.
+
+
+## [2.273.1] - 2026-12-24
+
+### Changed
+
+- Run a short set of checks on draft pull requests, and the full tests once a pull request is marked ready for review.
+- Update Maryland county income tax rates for 2027: Montgomery County's marginal rates of 2.70% up to $50,000 of Maryland taxable income, 3.00% to $150,000 and 3.30% above replace its 3.20% flat rate, and Cecil County's rate falls from 2.74% to 2.72%.
+
+
+## [2.273.0] - 2026-12-24
+
+### Added
+
+- Apply Kansas's wage test for a later unemployment insurance benefit year: a claimant who has not earned eight times the new weekly benefit amount since the earlier claim loses the wages the law names, and is paid on the wages left if they still qualify. The model also asks a claimant who was paid in the earlier year for some work since it began, because federal law requires a state's law to ask for it.
+
+
+## [2.272.0] - 2026-12-24
+
+### Added
+
+- Apply Montana's requalifying wage test for a later unemployment insurance benefit year.
+
+
+## [2.271.1] - 2026-12-24
+
+### Fixed
+
+- Keep the Washington Working Families Tax Credit's income and investment income limits when a reform changes the federal EITC, and drop Nebraska's additional standard deduction for age or blindness when a reform sets the federal additional amount to 0.
+
+
+## [2.271.0] - 2026-12-24
+
+### Added
+
+- Apply Mississippi's requalifying wage test for a later unemployment insurance benefit year.
+- Apply Rhode Island's requalifying wage test for a later unemployment insurance benefit year.
+
+### Fixed
+
+- Count farm and partnership self-employment earnings in the refundable credit conversion reform's earnings credit, and subtract every federal refundable credit, including those reforms add, from Alabama's federal income tax deduction from 2022.
+
+
+## [2.270.1] - 2026-12-24
+
+### Changed
+
+- Medicaid prices per enrollee use MACPAC's fiscal 2024 tables from 2024 on. Washington Apple Health and Healthier Oregon costs also use fiscal 2024 spending and enrollment.
+
+
+## [2.270.0] - 2026-12-24
+
+### Added
+
+- Apply Hawaii's requalifying wage test for a later unemployment insurance benefit year.
+- Apply West Virginia's requalifying wage test for a later unemployment insurance benefit year.
+
+
+## [2.269.0] - 2026-12-24
+
+### Added
+
+- Apply Utah's requalifying wage test for a later unemployment insurance benefit year.
+
+
+## [2.268.0] - 2026-12-24
+
+### Added
+
+- Apply Connecticut's requalifying wage test for a later unemployment insurance benefit year.
+- Apply Kentucky's requalifying wage test for a later unemployment insurance benefit year.
+
+### Fixed
+
+- Fixed Kentucky unemployment insurance weekly benefit amounts that came out $1 too high at a few base-period wage amounts.
+
+
+## [2.267.0] - 2026-12-24
+
+### Added
+
+- Apply Maine's requalifying pay test for a later unemployment insurance benefit year.
+
+### Fixed
+
+- Use the allowed self-employment tax deduction when calculating federal and California child care earnings, so that they rise when a reform repeals the deduction.
+- Count net Schedule C business profit before the federal self-employment tax deduction for New York’s expense-based child and dependent care credit.
+- Fixed one-dollar rounding errors at a few wage or earnings amounts in the unemployment insurance benefits of Arkansas, DC, Indiana, Michigan, New Mexico, North Dakota, Rhode Island, Vermont and Washington, and a half-week error in Michigan's number of weeks.
+- Start the 0.8 percentage point increase in Multnomah County's Preschool for All income tax in 2028, after the county delayed it from 2027.
+
+### Removed
+
+- Remove the parameter gov.irs.ald.misc.self_emp_tax_adj, which was always zero.
+
+
 ## [2.266.0] - 2026-12-24
 
 ### Added

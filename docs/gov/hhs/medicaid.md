@@ -1,6 +1,6 @@
 # Medicaid
 
-PolicyEngine determines Medicaid eligibility and enrollment for each person and assigns each enrollee an annual dollar value, `medicaid`. The valuation combines **policy-invariant trait cost groups** (`medicaid_cost_group`), **MACPAC FY 2023 state full-benefit per-enrollee anchors**, **institutional/HCBS LTSS and non-LTSS Medicare dual wraparound benchmarks**, **unwinding-bridged CMS NHE medical-cost uprating**, a **within-cell normalized SLCSP relative cost index** (`medicaid_slcsp_relative_cost_index`), and a **modeled Third-Party Liability (TPL) secondary-payer adjustment** (grounded in federal TPL rules) for enrollees who concurrently hold employer-sponsored insurance (`has_esi`).
+PolicyEngine determines Medicaid eligibility and enrollment for each person and assigns each enrollee an annual dollar value, `medicaid`. The valuation combines **policy-invariant trait cost groups** (`medicaid_cost_group`), **MACPAC FY 2023 and FY 2024 state full-benefit per-enrollee anchors**, **institutional/HCBS LTSS and non-LTSS Medicare dual wraparound benchmarks**, **unwinding-bridged CMS NHE medical-cost uprating**, a **within-cell normalized SLCSP relative cost index** (`medicaid_slcsp_relative_cost_index`), and a **modeled Third-Party Liability (TPL) secondary-payer adjustment** (grounded in federal TPL rules) for enrollees who concurrently hold employer-sponsored insurance (`has_esi`).
 
 ## Eligibility and enrollment
 
@@ -58,29 +58,30 @@ To prevent reforms that shift already-enrolled individuals between legal eligibi
 
 Parameters under `policyengine_us/parameters/calibration/gov/hhs/medicaid/per_enrollee/` anchor $B_{s, \text{cell}(i)}(t)$ to primary administrative data:
 
-- **MACPAC FY 2023 state and national full-benefit FYE tables** (`child.yaml`, `other_adult.yaml`, `new_adult.yaml`, `disabled.yaml`, `aged.yaml`, `total.yaml`, and `national/*.yaml`): transcribed from MACPAC MACStats (February 2026), Exhibit 22. Non-expansion states and suppressed cells store `0` and fall back to the state-price-adjusted national anchor `national_group * (state_total / national_total)`, preventing divide-by-zero errors on Medicaid expansion reforms.
+- **MACPAC FY 2023 and FY 2024 state and national full-benefit FYE tables** (`child.yaml`, `other_adult.yaml`, `new_adult.yaml`, `disabled.yaml`, `aged.yaml`, `total.yaml`, and `national/*.yaml`): transcribed from MACPAC MACStats (February 2026 and December 2026), Exhibit 22. Non-expansion states and suppressed cells store `0` and fall back to the state-price-adjusted national anchor `national_group * (state_total / national_total)`, preventing divide-by-zero errors on Medicaid expansion reforms.
 - **Non-institutional community adjustments** (`disabled_non_institutional_factor.yaml = 0.89`, `aged_non_institutional_factor.yaml = 0.52`): derived from the MedPAC–MACPAC Data Book (December 2025), Exhibits 16 and 17, removing institutional LTSS service shares (`11%` disabled, `48%` aged) while deliberately retaining community HCBS outlays in the mixed community anchor for the civilian non-institutionalized survey frame (which lacks LTSS receipt flags).
-- **Institutional and HCBS LTSS benchmarks** (`institutional_ltss.yaml = $61,030`, `hcbs_ltss.yaml = $53,526` in FY 2023 national dollars): derived from MACStats (February 2026), Exhibit 20, scaled to each state by `state_total / national_total`.
-- **Non-LTSS Medicare dual wraparound (`MEDICARE_DUAL_NON_LTSS`):** Under 42 U.S.C. 1396a(a)(25), Medicaid pays secondary to Medicare. For any non-LTSS enrollee with `medicare_enrolled == True` (regardless of `medicaid_cost_group`, including `AGED`, `DISABLED`, or an enrollee whose Medicare comes from end-stage renal disease and who has no disability trait), `medicaid_cost_if_enrolled` replaces the primary-payer anchor with the sum of national Medicare premium buy-in (`medicare_dual_non_ltss.medicare_premiums = $1,839` FY 2023, MACStats Exhibit 19) plus state-scaled non-LTSS acute wraparound and Medicare cost sharing (`medicare_dual_non_ltss.acute_wraparound = $4,459.26` CY 2022, MedPAC–MACPAC Data Book Exhibits 18 and 29).
+- **Institutional and HCBS LTSS benchmarks** (`institutional_ltss.yaml = $66,759`, `hcbs_ltss.yaml = $54,043` in FY 2024 national dollars; `$61,030` and `$53,526` in FY 2023): derived from MACStats (December 2026 and February 2026), Exhibit 20, scaled to each state by `state_total / national_total`.
+- **Non-LTSS Medicare dual wraparound (`MEDICARE_DUAL_NON_LTSS`):** Under 42 U.S.C. 1396a(a)(25), Medicaid pays secondary to Medicare. For any non-LTSS enrollee with `medicare_enrolled == True` (regardless of `medicaid_cost_group`, including `AGED`, `DISABLED`, or an enrollee whose Medicare comes from end-stage renal disease and who has no disability trait), `medicaid_cost_if_enrolled` replaces the primary-payer anchor with the sum of national Medicare premium buy-in (`medicare_dual_non_ltss.medicare_premiums = $1,895` FY 2024 and `$1,839` FY 2023, MACStats Exhibit 19) plus state-scaled non-LTSS acute wraparound and Medicare cost sharing (`medicare_dual_non_ltss.acute_wraparound = $4,459.26` CY 2022, MedPAC–MACPAC Data Book Exhibits 18 and 29).
 
 ### Unwinding-bridged CMS NHE medical-cost uprating
 
 `extend_medicaid_per_enrollee` (`policyengine_us/parameters/uprating_extensions.py`) projects all dollar anchors under `calibration.gov.hhs.medicaid.per_enrollee` across **2013–2100** using CMS National Health Expenditure Projections 2025–2034 (Tables 1 and 17):
 
-- **2013–2025 (unwinding bridge):** uses overall per-capita national health spending growth (`calibration.gov.hhs.cms.nhe_per_capita`, CMS NHE Table 1), avoiding double-counting the 2023–2025 post-PHE unwinding composition jump in aggregate Medicaid spending per enrollee.
+- **2023 and 2024:** hold the MACPAC FY 2023 and FY 2024 figures themselves (the dual acute wraparound, a CY 2022 figure, is projected in both).
+- **2013–2022 and 2025 (unwinding bridge):** uses overall per-capita national health spending growth (`calibration.gov.hhs.cms.nhe_per_capita`, CMS NHE Table 1), avoiding double-counting the 2023–2025 post-PHE unwinding composition jump in aggregate Medicaid spending per enrollee.
 - **2026–2034:** uses projected Medicaid spending per enrollee growth (`calibration.gov.hhs.cms.medicaid_spending_per_enrollee`, CMS NHE Table 17).
 - **2035–2100:** glides linearly to the 2026 Medicare Trustees' long-range per-capita health spending growth path (`4.3%` in 2050, `4.1%` in 2100).
 
-| Valuation cell | National FY 2023 | National 2024 | National 2026 | National 2031 |
+| Valuation cell | National FY 2023 | National FY 2024 | National 2026 | National 2031 |
 |---|---:|---:|---:|---:|
-| `CHILD` | $4,056.98 | $4,305.74 | $4,823.30 | $5,978.06 |
-| `ADULT_PARENT_OR_PREGNANT` | $6,816.81 | $7,234.80 | $8,104.44 | $10,044.75 |
-| `ADULT_OTHER` | $8,098.65 | $8,595.23 | $9,628.41 | $11,933.57 |
-| `MEDICARE_DUAL_NON_LTSS` | $6,588.51 | $6,992.49 | $7,833.01 | $9,708.34 |
-| `AGED` (non-Medicare) | $13,771.68 | $14,616.12 | $16,373.01 | $20,292.93 |
-| `DISABLED` (non-Medicare) | $27,087.73 | $28,748.66 | $32,204.33 | $39,914.47 |
-| `HCBS_LTSS` | $53,526.00 | $56,808.05 | $63,636.53 | $78,871.94 |
-| `LTSS` (institutional) | $61,030.00 | $64,772.17 | $72,557.96 | $89,929.28 |
+| `CHILD` | $4,056.98 | $4,701.62 | $5,266.77 | $6,527.70 |
+| `ADULT_PARENT_OR_PREGNANT` | $6,816.81 | $7,728.63 | $8,657.63 | $10,730.38 |
+| `ADULT_OTHER` | $8,098.65 | $8,713.97 | $9,761.41 | $12,098.42 |
+| `MEDICARE_DUAL_NON_LTSS` | $6,588.51 | $6,935.73 | $7,769.43 | $9,629.53 |
+| `AGED` (non-Medicare) | $13,771.68 | $15,180.85 | $17,005.63 | $21,077.00 |
+| `DISABLED` (non-Medicare) | $27,087.73 | $30,755.77 | $34,452.70 | $42,701.13 |
+| `HCBS_LTSS` | $53,526.00 | $54,043.00 | $60,539.12 | $75,032.97 |
+| `LTSS` (institutional) | $61,030.00 | $66,759.00 | $74,783.62 | $92,687.78 |
 
 *Values shown are household-mode anchors ($r_i = 1.0$, `has_esi = False`). `MEDICARE_DUAL_NON_LTSS` is a secondary-payer Medicare wraparound benchmark; all other rows are primary-payer Medicaid anchors.*
 
@@ -110,14 +111,14 @@ Because `has_esi` defaults to `False`, enrollees without employer coverage are u
 
 | 2026 household-mode value ($r_i = 1.0$) | California | New Jersey | New York | Texas |
 |---|---:|---:|---:|---:|
-| `CHILD`, `has_esi = False` | $4,395.45 | $4,996.99 | $5,229.33 | $5,110.69 |
-| `CHILD`, `has_esi = True` (`0.22x`) | $967.00 | $1,099.34 | $1,150.45 | $1,124.35 |
-| `ADULT_OTHER`, `has_esi = False` | $8,322.23 | $8,617.43 | $9,375.96 | $8,497.03 |
-| `ADULT_OTHER`, `has_esi = True` (`0.22x`) | $1,830.89 | $1,895.84 | $2,062.71 | $1,869.35 |
-| `DISABLED` (non-Medicare), `has_esi = False` | $37,979.46 | $40,936.15 | $44,206.83 | $31,694.66 |
-| `DISABLED` (non-Medicare), `has_esi = True` (`0.22x`) | $8,355.48 | $9,005.95 | $9,725.50 | $6,972.83 |
-| `MEDICARE_DUAL_NON_LTSS` (any `has_esi`) | $7,361.51 | $8,273.04 | $9,474.48 | $7,169.51 |
-| `LTSS` institutional (any `has_esi`) | $66,499.34 | $78,212.19 | $93,650.43 | $64,032.11 |
+| `CHILD`, `has_esi = False` | $5,657.88 | $4,638.15 | $5,240.17 | $5,482.59 |
+| `CHILD`, `has_esi = True` (`0.22x`) | $1,244.73 | $1,020.39 | $1,152.84 | $1,206.17 |
+| `ADULT_OTHER`, `has_esi = False` | $9,548.57 | $8,828.72 | $8,180.27 | $8,716.62 |
+| `ADULT_OTHER`, `has_esi = True` (`0.22x`) | $2,100.69 | $1,942.32 | $1,799.66 | $1,917.66 |
+| `DISABLED` (non-Medicare), `has_esi = False` | $42,000.30 | $46,520.68 | $42,793.31 | $33,207.81 |
+| `DISABLED` (non-Medicare), `has_esi = True` (`0.22x`) | $9,240.06 | $10,234.55 | $9,414.53 | $7,305.72 |
+| `MEDICARE_DUAL_NON_LTSS` (any `has_esi`) | $7,572.00 | $8,303.76 | $8,876.21 | $7,165.05 |
+| `LTSS` institutional (any `has_esi`) | $72,168.89 | $81,860.25 | $89,441.80 | $66,779.31 |
 
 ### Within-cell relative SLCSP cost index (`medicaid_slcsp_relative_cost_index`)
 
@@ -154,7 +155,7 @@ Because `has_esi` defaults to `False`, enrollees without employer coverage are u
 Several legacy variables and parameter files remain in the package for backward compatibility and state-specific programs, though `medicaid_cost_if_enrolled` no longer reads them:
 
 - `medicaid_slcsp_state_denominator`, `medicaid_slcsp_cost_index_filled`, `medicaid_slcsp_state_average_cost_index`, and `calibration.gov.hhs.medicaid.totals.{spending,enrollment}`: retained for backward compatibility and aggregate benchmarking. Under the historical $S_s \times c_i / D_s$ calculation, an unreformed one-person household with formula-computed inputs and positive state enrollment evaluated to $S_s / E_s$ (in multi-person households, other members' positive indices also entered `medicaid_slcsp_state_average_cost_index` even when only one person was enrolled), whereas reforms that retained the baseline denominator while changing the cost index scaled linearly with the reform index instead.
-- `medicaid_group` and the legacy FY 2022–2023 `spending/by_eligibility_group/` and `enrollment/` files: no federal Medicaid cost formula reads `medicaid_group`, while Oregon's `or_healthier_oregon_cost_if_enrolled` and Washington's `wa_apple_health_cost_if_enrolled` continue to read those state group files.
+- `medicaid_group` and the legacy FY 2022–2024 `spending/by_eligibility_group/` and `enrollment/` files: no federal Medicaid cost formula reads `medicaid_group`, and no variable reads the files. Oregon's `or_healthier_oregon_cost_if_enrolled` and Washington's `wa_apple_health_cost_if_enrolled` now take the `calibration.gov.hhs.medicaid.per_enrollee` prices, through `MedicaidPerEnrolleeCosts`.
 
 ## Known limits
 
@@ -166,7 +167,7 @@ Several legacy variables and parameter files remain in the package for backward 
 
 ## References
 
-1. MACPAC. [MACStats: Medicaid and CHIP Data Book (February 2026), Exhibits 14, 19, 20, 21, and 22](https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=64).
+1. MACPAC. [MACStats: Medicaid and CHIP Data Book (February 2026), Exhibits 14, 19, 20, 21, and 22](https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=64) and [(December 2026), the same exhibits](https://www.macpac.gov/wp-content/uploads/2026/12/MACSTATS_Dec2026_WEB-508.pdf#page=64).
 2. MedPAC and MACPAC. [Data Book: Beneficiaries Dually Eligible for Medicare and Medicaid (December 2025), Exhibits 16, 17, 18, 28, and 29](https://www.macpac.gov/wp-content/uploads/2026/10/Dec25_MedPAC_MACPAC_DualsDataBook-WEB508-FINAL.pdf#page=38).
 3. CMS. [National Health Expenditure Projections 2025–2034, Tables 1 and 17](https://www.cms.gov/files/zip/nhe-projections-tables.zip).
 4. 42 U.S.C. 1396a(a)(25). [State plans for medical assistance — third-party liability](https://www.law.cornell.edu/uscode/text/42/1396a#a_25).

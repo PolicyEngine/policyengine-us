@@ -88,3 +88,218 @@
     # removed from the SNAP unit (issue #8968 acceptance criterion).
     is_snap_prorated_income_member: false
     is_snap_excluded_member: true
+
+# 2026 Iowa Acts, ch. 1160 took effect on June 2, 2026. Monthly formulas read
+# the first day of the month, so the model's change comes in July.
+- name: Iowa stops prorating an undocumented member's income in July 2026.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: IA
+  output:
+    is_snap_prorated_income_member:
+      2026-06: true
+      2026-07: false
+      2026-12: false
+
+- name: Iowa still prorates a refugee's income, as federal rules and its manual do.
+  period: 2026
+  input:
+    immigration_status: REFUGEE
+    meets_snap_work_requirements_person: true
+    state_code: IA
+  output:
+    is_snap_prorated_income_member:
+      2026-12: true
+
+- name: Massachusetts still counts all of an undocumented member's income after June 2026.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: MA
+  output:
+    is_snap_prorated_income_member:
+      2026-12: false
+
+# 7 CFR 273.11(c)(3)(i)(A)-(G) names neither battered noncitizens nor trafficking
+# survivors, so a state may count all of their income.
+- name: Iowa stops prorating a battered noncitizen's income in July 2026.
+  period: 2026
+  input:
+    immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+    meets_snap_work_requirements_person: true
+    state_code: IA
+  output:
+    is_snap_prorated_income_member:
+      2026-06: true
+      2026-07: false
+      2026-08: false
+
+- name: Iowa stops prorating a trafficking survivor's income in July 2026.
+  period: 2026
+  input:
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    meets_snap_work_requirements_person: true
+    state_code: IA
+  output:
+    is_snap_prorated_income_member:
+      2026-06: true
+      2026-07: false
+      2026-08: false
+
+# Kansas counts all of an undocumented member's income but prorates these (KEESM
+# 4212.2).
+- name: Kansas still prorates a battered noncitizen's income.
+  period: 2026
+  input:
+    immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+    meets_snap_work_requirements_person: true
+    state_code: KS
+  output:
+    is_snap_prorated_income_member:
+      2026-12: true
+
+- name: Kansas still prorates a trafficking survivor's income.
+  period: 2026
+  input:
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    meets_snap_work_requirements_person: true
+    state_code: KS
+  output:
+    is_snap_prorated_income_member:
+      2026-12: true
+
+- name: Iowa leaves an ineligible student who is a trafficking survivor out of proration.
+  period: 2026
+  input:
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    meets_snap_work_requirements_person: true
+    is_snap_ineligible_student: true
+    state_code: IA
+  output:
+    is_snap_prorated_income_member:
+      2026-12: false
+
+# Iowa Code 239.2(1)(b) counts all of the income of a member who is ineligible
+# because of immigration status, with no exception for one who also fails the
+# ABAWD time limit. The manual lists the two groups under different methods and
+# doesn't say which applies to someone in both.
+- name: Iowa counts all of the income of an undocumented member who also fails the ABAWD time limit.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_general_work_requirements: true
+    meets_snap_work_requirements_person: false
+    state_code: IA
+  output:
+    is_snap_prorated_income_member:
+      2026-06: true
+      2026-07: false
+
+- name: Iowa counts all of the income of a trafficking survivor who also fails the ABAWD time limit.
+  period: 2026
+  input:
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    meets_snap_general_work_requirements: true
+    meets_snap_work_requirements_person: false
+    state_code: IA
+  output:
+    is_snap_prorated_income_member:
+      2026-06: true
+      2026-07: false
+
+- name: Iowa still prorates the income of a citizen who fails the ABAWD time limit.
+  period: 2026
+  input:
+    immigration_status: CITIZEN
+    meets_snap_general_work_requirements: true
+    meets_snap_work_requirements_person: false
+    state_code: IA
+  output:
+    is_snap_prorated_income_member:
+      2026-06: true
+      2026-07: true
+
+# Louisiana Act 745 of 2026 took effect on August 1, 2026.
+- name: Louisiana stops prorating an undocumented member's income in August 2026.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: LA
+  output:
+    is_snap_prorated_income_member:
+      2026-07: true
+      2026-08: false
+      2026-12: false
+
+- name: Louisiana still prorates a refugee's income, one of the two methods federal rules allow.
+  period: 2026
+  input:
+    immigration_status: REFUGEE
+    meets_snap_work_requirements_person: true
+    state_code: LA
+  output:
+    is_snap_prorated_income_member:
+      2026-12: true
+
+- name: Louisiana still prorates the income of a permanent resident in the five-year wait.
+  period: 2026
+  input:
+    age: 40
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    years_since_us_entry: 2
+    meets_snap_work_requirements_person: true
+    state_code: LA
+  output:
+    is_snap_immigration_status_eligible:
+      2026-12: false
+    is_snap_prorated_income_member:
+      2026-12: true
+
+- name: Iowa still counts all of an undocumented member's income after August 2026.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: IA
+  output:
+    is_snap_prorated_income_member:
+      2026-12: false
+
+# 7 CFR 273.11(c)(3)(i)(A)-(G) names neither battered noncitizens nor trafficking
+# survivors, so a state may count all of their income.
+- name: Louisiana stops prorating a battered noncitizen's income in August 2026.
+  period: 2026
+  input:
+    immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+    meets_snap_work_requirements_person: true
+    state_code: LA
+  output:
+    is_snap_prorated_income_member:
+      2026-07: true
+      2026-08: false
+
+- name: Louisiana stops prorating a trafficking survivor's income in August 2026.
+  period: 2026
+  input:
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    meets_snap_work_requirements_person: true
+    state_code: LA
+  output:
+    is_snap_prorated_income_member:
+      2026-07: true
+      2026-08: false
+
+- name: Louisiana leaves an ineligible student who is a trafficking survivor out of proration.
+  period: 2026
+  input:
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    meets_snap_work_requirements_person: true
+    is_snap_ineligible_student: true
+    state_code: LA
+  output:
+    is_snap_prorated_income_member:
+      2026-12: false

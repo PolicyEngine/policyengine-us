@@ -1,8 +1,7 @@
 description: Minnesota sets this base income limit for the K-12 Education Credit.
 values:
   2021-01-01: 37_500
-  2022-01-01: 38_660
-  2023-01-01: 41_400
+  2023-01-01: 76_000
   2024-01-01: 79_760
   2025-01-01: 81_820
   # 2026 phase-out threshold of $77,550 plus the $6,000 over which subd. 2(a)
@@ -16,6 +15,10 @@ metadata:
   unit: currency-USD
   label: Minnesota K-12 Education Credit income limit base
   reference:
+  - title: 2022 Schedule M1ED instructions, Line 6 income limits
+    href: https://www.revenue.state.mn.us/sites/default/files/2025-02/m1ed_22.pdf#page=3
+  - title: 2023 Schedule M1ED instructions, Line 1 income limits
+    href: https://www.revenue.state.mn.us/sites/default/files/2025-02/m1ed-23.pdf#page=2
   - title: 2025 Schedule M1ED Instructions
     href: https://www.revenue.state.mn.us/sites/default/files/2026-07/m1ed-25.pdf
   - title: Minnesota Statutes 290.0674, Subd. 2(a)

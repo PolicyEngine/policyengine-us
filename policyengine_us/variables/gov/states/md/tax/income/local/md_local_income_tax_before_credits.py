@@ -19,5 +19,6 @@ class md_local_income_tax_before_credits(Variable):
     adds = [
         "md_anne_arundel_county_tax",
         "md_frederick_county_tax",
+        "md_montgomery_county_tax",
         "md_flat_rate_county_tax",
     ]

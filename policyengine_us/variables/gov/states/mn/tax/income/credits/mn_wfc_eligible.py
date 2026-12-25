@@ -40,5 +40,16 @@ class mn_wfc_eligible(Variable):
             parameters,
             p.wfc.eligible.separated_spouse_exception,
         )
+        # Section 32(c)(1)(E) needs a social security number valid for the EITC
+        # from the filer and any spouse. Minnesota waives that from 2023, when
+        # it stopped applying section 32(m).
+        meets_identification_requirements = p.wfc.eligible.itin_eligible | tax_unit(
+            "filer_meets_eitc_identification_requirements", period
+        )
         # determine WFC eligibility
-        return demographic_eligible & invinc_eligible & filing_status_eligible
+        return (
+            demographic_eligible
+            & invinc_eligible
+            & filing_status_eligible
+            & meets_identification_requirements
+        )

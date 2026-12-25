@@ -51,9 +51,8 @@
   output:
     id_ctc: 0
 
-# 2021 Idaho Form 40 instructions, Line 25 Idaho Child Tax Credit Worksheet:
-# the child must "Be age 16 or under as of December 31, 2021". The federal
-# age-17 rule for 2021 is in IRC 24(i)(1), not 24(c).
+# Idaho's corrected 2021 Form 40 line 25 instructions include children
+# age 17 or younger on December 31, 2021.
 - name: Child aged 16 qualifies in 2021
   period: 2021
   input:
@@ -73,12 +72,13 @@
   output:
     id_ctc: 205
 
-- name: Child aged 17 does not qualify in 2021
+- name: Child aged 17 qualifies in 2021
   period: 2021
   input:
     people:
       parent:
-        age: 40
+        age: 43
+        employment_income: 50_000
       child1:
         age: 17
         is_tax_unit_dependent: true
@@ -90,7 +90,7 @@
         members: [parent, child1]
         state_code: ID
   output:
-    id_ctc: 0
+    id_ctc: 205
 
 - name: Six children with the oldest aged 17 in 2021
   period: 2021
@@ -124,8 +124,8 @@
         members: [parent, child1, child2, child3, child4, child5, child6]
         state_code: ID
   output:
-    # 5 children under 17 * $205
-    id_ctc: 1025
+    id_ctc_qualifying_children: 6
+    id_ctc: 1_230
 
 
 - name: 2025 single filer who can be claimed as a dependent, no Idaho child tax credit
