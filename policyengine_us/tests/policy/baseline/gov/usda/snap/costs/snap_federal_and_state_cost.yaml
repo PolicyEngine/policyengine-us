@@ -344,3 +344,60 @@
     snap_state_supplement: [0, 0, 0]
     snap_state_cost: [0, 0, 0]
     snap_federal_cost: [300, 300, 300]
+
+- name: Entered SNAP in New Jersey and Puerto Rico in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      nj: {is_medicaid_eligible: false, is_chip_eligible: false}
+      pr: {is_medicaid_eligible: false, is_chip_eligible: false}
+    spm_units:
+      nj_unit: {members: [nj], snap: 3_600}
+      pr_unit: {members: [pr], snap: 3_600}
+    households:
+      nj_home: {members: [nj], state_code: NJ}
+      pr_home: {members: [pr], state_code: PR}
+  output:
+    # Before FY 2030 both amounts are federal: $3,600 / 12 = $300.
+    snap_federal_cost:
+      2026-12: [300, 300]
+    snap_state_cost:
+      2026-12: [0, 0]
+    federal_benefit_cost: [3_600, 3_600]
+    state_benefit_cost: [0, 0]
+
+- name: Entered SNAP in New Jersey and Puerto Rico in 2030
+  period: 2030
+  absolute_error_margin: 0.001
+  input:
+    gov.usda.snap.cost_share.payment_error_rate.AL: 0.0599
+    gov.usda.snap.cost_share.payment_error_rate.AK: 0.06
+    gov.usda.snap.cost_share.payment_error_rate.AZ: 0.0799
+    gov.usda.snap.cost_share.payment_error_rate.AR: 0.08
+    gov.usda.snap.cost_share.payment_error_rate.CO: 0.0999
+    gov.usda.snap.cost_share.payment_error_rate.CT: 0.10
+    gov.usda.snap.cost_share.payment_error_rate.CA: 0.1093
+    gov.usda.snap.cost_share.payment_error_rate.TX: 0.0934
+    gov.usda.snap.cost_share.payment_error_rate.WA: 0.0698
+    gov.usda.snap.cost_share.payment_error_rate.ID: 0.0385
+    gov.usda.snap.cost_share.payment_error_rate.NJ: 0.0686
+    people:
+      nj: {is_medicaid_eligible: false, is_chip_eligible: false}
+      pr: {is_medicaid_eligible: false, is_chip_eligible: false}
+    spm_units:
+      nj_unit: {members: [nj], snap: 3_600}
+      pr_unit: {members: [pr], snap: 3_600}
+    households:
+      nj_home: {members: [nj], state_code: NJ}
+      pr_home: {members: [pr], state_code: PR}
+  output:
+    # NJ at 6.86% pays $300 x 5% = $15 monthly, or $180 annually.
+    # Federal cost is ($300 - $15) x 12 = $3,420. PR has no listed
+    # rate, so the full $300 x 12 = $3,600 stays federal.
+    snap_federal_cost:
+      2030-12: [285, 300]
+    snap_state_cost:
+      2030-12: [15, 0]
+    federal_benefit_cost: [3_420, 3_600]
+    state_benefit_cost: [180, 0]
