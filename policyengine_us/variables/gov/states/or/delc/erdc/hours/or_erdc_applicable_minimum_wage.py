@@ -18,6 +18,7 @@ class or_erdc_applicable_minimum_wage(Variable):
     defined_for = StateCode.OR
     reference = (
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0075",
-        "https://sharedsystems.dhsoha.state.or.us/DHSForms/Served/de2818.pdf#page=435",
+        # January 2027 edition, PDF page 437
+        "https://sharedsystems.dhsoha.state.or.us/DHSForms/Served/de2818.pdf#page=437",
         "https://www.oregon.gov/boli/workers/pages/minimum-wage.aspx",
     )

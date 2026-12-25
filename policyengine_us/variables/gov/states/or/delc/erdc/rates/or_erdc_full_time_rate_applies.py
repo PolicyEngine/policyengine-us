@@ -9,8 +9,8 @@ class or_erdc_full_time_rate_applies(Variable):
     defined_for = "or_erdc_eligible_child"
     reference = (
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0075",
-        # PDF pages 451-452
-        "https://sharedsystems.dhsoha.state.or.us/DHSForms/Served/de2818.pdf#page=451",
+        # January 2027 edition, PDF page 453
+        "https://sharedsystems.dhsoha.state.or.us/DHSForms/Served/de2818.pdf#page=453",
     )
 
     def formula(person, period, parameters):

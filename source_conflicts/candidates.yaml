@@ -20694,7 +20694,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11496
   state: unreviewed
-  note: The rule applies the payable-hours limit to authorized hours. The travel allowance under OAR 414-175-0023(5)(c) is part of the upstream calculation of authorized hours. The model applies the current rule's 125 percent from January 2024, when its provider rates start. The text of the rule as it stood before 2026 hasn't been read, and the DELC provider guide with the 2024 rates gives the 100 percent instruction.
+  note: The rule applies the payable-hours limit to authorized hours. The travel allowance under OAR 414-175-0023(5)(c) is part of the upstream calculation of authorized hours. The model applies the current rule's 125 percent from January 2024, when its provider rates start. The text of the rule as it stood before 2026 hasn't been read, and the DELC provider guide with the 2024 rates gives the 100 percent instruction. One point is open: page 434 of the worker guide (January 2027 edition) says that authorized hours already include 25 percent for travel, and nobody could open the rule to see whether its 125 percent is a second allowance. The model keeps 125 percent, because the rule comes before the guide.
 - id: us-or:federal-tax-subtraction-niit
   program: income-tax
   years:

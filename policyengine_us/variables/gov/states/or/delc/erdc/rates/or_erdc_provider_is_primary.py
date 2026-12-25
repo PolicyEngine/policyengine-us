@@ -11,5 +11,6 @@ class or_erdc_provider_is_primary(Variable):
     default_value = True
     defined_for = StateCode.OR
     reference = (
-        "https://sharedsystems.dhsoha.state.or.us/DHSForms/Served/de2818.pdf#page=451"
+        # January 2027 edition, PDF page 453
+        "https://sharedsystems.dhsoha.state.or.us/DHSForms/Served/de2818.pdf#page=453"
     )
