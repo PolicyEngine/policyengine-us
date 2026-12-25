@@ -24,14 +24,17 @@ class ma_eaedc_assistance_unit_member(Variable):
         "A caretaker or a carer is an adult head or spouse of the tax unit of "
         "the person they care for. When there are several, take the one who "
         "gives the unit the lowest countable income. "
-        "When a child qualifies for TAFDC, the model pays one program for "
-        "the household and omits a possible separate EAEDC grant for wards. "
+        "The model pays one program and one category for each household. "
+        "106 CMR 704.435(A)(1)(b) lets an EAEDC family live with a TAFDC unit "
+        "that owes it no support, so wards beside a TAFDC family could have "
+        "a grant of their own, which the model leaves out. "
         "Without an identifiable category, keep the SPM unit for the income "
         "test. An undocumented person is a member only when reported as one."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-310",
         "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-703-700",
+        "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-435",
     )
 
     def formula(person, period, parameters):

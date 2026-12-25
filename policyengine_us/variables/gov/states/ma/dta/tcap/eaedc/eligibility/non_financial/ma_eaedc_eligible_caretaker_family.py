@@ -27,7 +27,8 @@ class ma_eaedc_eligible_caretaker_family(Variable):
         child_test = spm_unit.any(member & ward) | (
             all_on_ssi & spm_unit.any(member & caretaker)
         )
-        # A missing verification closes the case even if that ward is excluded.
+        # A missing verification closes the case even when that ward gets SSI
+        # or lacks an eligible status and so stays out of the unit.
         return (
             child_test
             & ~spm_unit.any(ward & ~custody)
