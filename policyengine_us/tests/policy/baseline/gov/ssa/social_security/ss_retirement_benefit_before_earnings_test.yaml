@@ -1,0 +1,57 @@
+# Yearly benefit = basic amount x claiming factor x 12. The model doesn't cut
+# the monthly benefit to the dime or the dollar.
+
+- name: Claims at 62 in the year of turning 62
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 62
+    ss_aime: 4_000
+  output:
+    # Full retirement age 67, so 60 months early:
+    # 36 x 5/9% + 24 x 5/12% = 20% + 10% = 30%
+    ss_retirement_age_adjustment_factor: 0.7
+    ss_pia: 1_960.90
+    # $1,960.90 x 70% x 12
+    ss_retirement_benefit_before_earnings_test: 16_471.56
+
+- name: Claims 36 months early
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 64
+    ss_aime: 4_000
+  output:
+    # Turned 62 in 2024: $1,960.90. Then 2.5% $2,009.90, 2.8% $2,066.10
+    ss_retirement_age_adjustment_factor: 0.8
+    ss_pia: 2_066.10
+    # $2,066.10 x 80% x 12
+    ss_retirement_benefit_before_earnings_test: 19_834.56
+
+- name: Claimed at full retirement age
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 67
+    ss_claiming_age: 66.5
+    ss_aime: 1_449
+  output:
+    # Born 1957: full retirement age is 66 years and 6 months
+    ss_retirement_age_adjustment_factor: 1
+    ss_pia: 1_223.30
+    # $1,223.30 x 12
+    ss_retirement_benefit_before_earnings_test: 14_679.60
+
+- name: Claims at 70
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    ss_aime: 4_000
+  output:
+    # Born 1954: full retirement age 66, so 4 years x 8% = 32%
+    ss_retirement_age_adjustment_factor: 1.32
+    # 2016 formula and eight increases, worked out in ss_pia.yaml
+    ss_pia: 2_283.80
+    # $2,283.80 x 132% x 12
+    ss_retirement_benefit_before_earnings_test: 36_175.39

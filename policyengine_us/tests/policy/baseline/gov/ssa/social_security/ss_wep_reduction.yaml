@@ -1,6 +1,7 @@
 - name: Case 1, no noncovered pension means no reduction.
   period: 2023
   input:
+    age: 62
     ss_aime: 3_001
     years_of_substantial_earnings: 10
   output:
@@ -11,6 +12,7 @@
 - name: Case 2, 30 years of substantial earnings exempts the worker.
   period: 2023
   input:
+    age: 62
     ss_aime: 3_001
     years_of_substantial_earnings: 30
     noncovered_pension: 24_000
@@ -22,6 +24,7 @@
 - name: Case 3, AIME below the first bend point in 2021.
   period: 2021
   input:
+    age: 62
     ss_aime: 903
     years_of_substantial_earnings: 21
     noncovered_pension: 24_000
@@ -36,6 +39,7 @@
 - name: Case 4, 24 years of substantial earnings in 2022.
   period: 2022
   input:
+    age: 62
     ss_aime: 2_000
     years_of_substantial_earnings: 24
     noncovered_pension: 36_000
@@ -53,6 +57,7 @@
   period: 2023
   absolute_error_margin: 0.01
   input:
+    age: 62
     ss_aime: 3_001
     years_of_substantial_earnings: 20
     noncovered_government_pension: 2_400
@@ -70,3 +75,182 @@
     ss_wep_reduction: 350
     ss_pia: 1_257.00
     ss_gpo_amount: 1_600.80
+
+- name: Case 6, the reduction uses the year of eligibility and comes off before the increases.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 66
+    ss_aime: 3_001
+    years_of_substantial_earnings: 20
+    noncovered_pension: 24_000
+  output:
+    # Turned 62 in 2019: bend points $926 and $5,583
+    # Regular PIA: 90% x $926 + 32% x ($3,001 - $926) = $833.40 + $664.00
+    #   = $1,497.40
+    # Factor reduction (90% - 40%) x $926 = $463.00
+    # First PIA = $1,034.40. Then, each cut to the dime:
+    # 1.6% $1,050.90, 1.3% $1,064.50, 5.9% $1,127.30, 8.7% $1,225.30
+    ss_wep_reduction: 463
+    ss_pia: 1_225.30
+
+- name: Case 7, half of the pension limits the reduction before the increases.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 66
+    ss_aime: 3_001
+    years_of_substantial_earnings: 20
+    noncovered_pension: 6_000
+  output:
+    # Half of the $500 monthly pension = $250, below the $463.00 of Case 6
+    # First PIA = $1,497.40 - $250 = $1,247.40. Then, each cut to the dime:
+    # 1.6% $1,267.30, 1.3% $1,283.70, 5.9% $1,359.40, 8.7% $1,477.60
+    ss_wep_reduction: 250
+    ss_pia: 1_477.60
+
+- name: Case 8, a worker first eligible before 1986 keeps the full amount.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      turned_62_in_1985:
+        age: 100
+        ss_aime: 1_000
+        years_of_substantial_earnings: 20
+        noncovered_pension: 24_000
+      turned_62_in_1990:
+        age: 95
+        ss_aime: 1_000
+        years_of_substantial_earnings: 20
+        noncovered_pension: 24_000
+    households:
+      household:
+        members: [turned_62_in_1985, turned_62_in_1990]
+  output:
+    # 42 U.S.C. 415(a)(7)(A) covers workers who become eligible after 1985.
+    # 1990 first bend point $356: (90% - 40%) x $356 = $178.
+    ss_wep_reduction: [0, 178]
+
+- name: WEP uses the higher of the transitional and coverage factors
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    people:
+      eligible_1986:
+        age: 99
+        ss_aime: 1000
+        years_of_substantial_earnings: 20
+        noncovered_pension: 24000
+      eligible_1987:
+        age: 98
+        ss_aime: 1000
+        years_of_substantial_earnings: 20
+        noncovered_pension: 24000
+      eligible_1988:
+        age: 97
+        ss_aime: 1000
+        years_of_substantial_earnings: 20
+        noncovered_pension: 24000
+      eligible_1989:
+        age: 96
+        ss_aime: 1000
+        years_of_substantial_earnings: 20
+        noncovered_pension: 24000
+      long_coverage:
+        age: 99
+        ss_aime: 1000
+        years_of_substantial_earnings: 29
+        noncovered_pension: 24000
+    households:
+      home_eligible_1986:
+        members: [eligible_1986]
+      home_eligible_1987:
+        members: [eligible_1987]
+      home_eligible_1988:
+        members: [eligible_1988]
+      home_eligible_1989:
+        members: [eligible_1989]
+      home_long_coverage:
+        members: [long_coverage]
+  output:
+    # 42 USC 415(a)(7)(B)(ii), (D). With a $1,000 pension limit,
+    # subtract (90% - factor) x first bend point. Initial PIAs are
+    # 80% x 297 + 32% x 703 = 462.56, 70% x 310 + 32% x 690 = 437.80,
+    # 60% x 319 + 32% x 681 = 409.32, 50% x 339 + 32% x 661 = 381.02.
+    # Drop partial dimes initially and after each COLA through Dec 2022.
+    # For 29 years, 85% beats 80%, so 5% x 297 = 14.85.
+    # 85% x 297 + 32% x 703 = 477.41, then COLAs on 477.40.
+    ss_wep_reduction: [29.70, 62, 95.70, 135.60, 14.85]
+    ss_pia: [1255, 1172.80, 1052.60, 941.70, 1296.20]
+
+- name: The WEP guarantee drops partial dimes before comparison
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    people:
+      quarter:
+        age: 66
+        ss_aime: 3001
+        years_of_substantial_earnings: 20
+        noncovered_pension: 6000.6
+      half_dime:
+        age: 66
+        ss_aime: 3001
+        years_of_substantial_earnings: 20
+        noncovered_pension: 6001.2
+      below_dime:
+        age: 66
+        ss_aime: 3001
+        years_of_substantial_earnings: 20
+        noncovered_pension: 6002.39
+      at_dime:
+        age: 66
+        ss_aime: 3001
+        years_of_substantial_earnings: 20
+        noncovered_pension: 6002.4
+      above_dime:
+        age: 66
+        ss_aime: 3001
+        years_of_substantial_earnings: 20
+        noncovered_pension: 6002.41
+      below_cap:
+        age: 66
+        ss_aime: 3001
+        years_of_substantial_earnings: 20
+        noncovered_pension: 11111.99
+      at_cap:
+        age: 66
+        ss_aime: 3001
+        years_of_substantial_earnings: 20
+        noncovered_pension: 11112
+      above_cap:
+        age: 66
+        ss_aime: 3001
+        years_of_substantial_earnings: 20
+        noncovered_pension: 11112.01
+    households:
+      home_quarter:
+        members: [quarter]
+      home_half_dime:
+        members: [half_dime]
+      home_below_dime:
+        members: [below_dime]
+      home_at_dime:
+        members: [at_dime]
+      home_above_dime:
+        members: [above_dime]
+      home_below_cap:
+        members: [below_cap]
+      home_at_cap:
+        members: [at_cap]
+      home_above_cap:
+        members: [above_cap]
+  output:
+    # RS 00605.370. Annual pension / 24 cut down to dimes, capped at
+    # $463 (case 6). $6,002.40 / 24 = $250.10 and $11,112 / 24 = $463.
+    # From $1,497.40 less $250.10, apply 1.6%, 1.3%, 5.9%, 8.7%:
+    # 1,247.30 -> 1,267.20 -> 1,283.60 -> 1,359.30 -> 1,477.50.
+    # Less $462.90: 1,034.50 -> 1,051 -> 1,064.60 -> 1,127.40 -> 1,225.40.
+    ss_wep_reduction: [250, 250, 250, 250.10, 250.10, 462.90, 463, 463]
+    ss_pia: [1477.60, 1477.60, 1477.60, 1477.50, 1477.50, 1225.40, 1225.30, 1225.30]
