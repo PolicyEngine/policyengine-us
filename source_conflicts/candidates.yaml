@@ -23505,6 +23505,49 @@ candidates:
   state: open
   note: 'PE-US follows the regulation; resolve the pending conflict with the information letter. Code not yet on
     main: tx_ssi_state_supplement.'
+- id: us-tx:tanf-recognizable-needs-equality
+  program: tanf
+  years:
+    from: 2027
+    type: federal-fiscal
+  question: Does a Texas TANF recipient family whose countable income equals the recognizable needs amount pass the
+    recognizable needs test?
+  sources:
+  - kind: regulation
+    citation: 1 Tex. Admin. Code § 372.408(a)(2), effective September 1, 2009
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-408
+  - kind: regulation
+    citation: 1 Tex. Admin. Code § 372.402, effective September 1, 2009
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-402
+  - kind: manual
+    citation: Texas Works Handbook A-1341, revision 21-3, effective July 1, 2021
+    url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1340-income-limits
+  - kind: form
+    citation: Texas HHSC Form H1101, TANF Worksheet (January 2008), page 3, Step 4, line 15
+    url: https://fhb.hhs.texas.gov/sites/default/files/documents/laws-regulations/forms/H1101/H1101.pdf#page=3
+  readings:
+    statute: Section 372.408(a)(2) passes a household whose income after deductions "is equal to or less than the
+      recognizable needs amount." Section 372.402 likewise requires countable income "at or below" the limits in
+      section 372.408. Income equal to the amount passes.
+    other: The handbook finds the household eligible "if an unmet need of one cent or more remains", and line 15 of
+      the form asks whether the household has an unmet need of one cent or more. Income equal to the amount leaves no
+      unmet need and fails.
+  example: In October 2026, two parents and two children who receive TANF have $1,751 of monthly wages. Countable income
+    is $1,751 - $120 - $1,400 = $231, the recognizable needs amount. The family receives $477 - $231 = $246 under the
+    regulation and nothing under the handbook and the form.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/tx/tanf/eligibility/tx_tanf_recognizable_needs_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11337
+  state: ruled
+  note: 'Follows the regulation under "Regulations are law" in CONTRIBUTING.md, as us-ks:tanf-resource-limit-equality
+    does. The entry starts in federal fiscal year 2027 because the model applies the published chart to recipients from
+    October 1, 2026. New applicants keep the earlier comparison, which this entry does not cover. The case "Recipient
+    income may equal the recognizable needs amount but not exceed it by a cent" in tx_tanf_recognizable_needs_test.yaml
+    pins the reading. Chapter 31 of the Human Resources Code was not read for this entry, because its page did not load
+    as text. The sources'' text is not captured under source_conflicts/sources yet.'
 - id: us-ut:ccap-size-ten-special-needs-income-limit
   program: child-care-assistance
   years:
@@ -24112,6 +24155,140 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows Virginia's regulation; verify the federal-fiscal-2024 report against the contemporaneous rule.
+- id: us-va:tanf-child-support-disregard
+  program: tanf
+  years:
+    from: 2008
+    type: calendar
+  question: What monthly child support disregard applies to Virginia TANF eligibility and payment from October 2008?
+  sources:
+  - kind: statute
+    citation: 2008 Virginia Appropriation Act (HB 30, Chapter 879), Item 340(B)
+    url: https://budget.lis.virginia.gov/item/2008/1/HB30/Chapter/1/340/
+  - kind: statute
+    citation: 2025 Virginia Appropriation Act (HB 1600, Chapter 725), Item 327(B)
+    url: https://budget.lis.virginia.gov/item/2025/1/HB1600/Chapter/1/327/
+  - kind: regulation
+    citation: 22VAC40-295-50(B)(23)
+    url: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/
+  - kind: manual
+    citation: Virginia TANF Manual, Chapter 300, Section 305.4, PDF page 61
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=61
+  readings:
+    statute: Disregard up to $100 of monthly child support in determining cash assistance eligibility and amounts.
+      The act doesn't leave out arrears.
+    other: The regulation disregards the first $50 of monthly child or spousal support. The manual applies the $100
+      only to current support.
+  example: In January 2011, $150 of monthly child support contributes $50 of income under the appropriation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/va/dss/tanf/income/deductions/child_support.yaml
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_child_support_disregard.py
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_countable_unearned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11493
+  state: unreviewed
+  note: The Virginia DSS 2010–2012 Strategic Plan, PDF page 116, dates the increase to October 1, 2008.
+- id: us-va:tanf-spousal-support-disregard
+  program: tanf
+  years:
+    from: 2008
+    type: calendar
+    note: From October 2008, when the child support disregard rose to $100.
+  question: Does Virginia TANF disregard any spousal support that is not paid under the same order as child support?
+  sources:
+  - kind: regulation
+    citation: 22VAC40-295-50(B)(23)
+    url: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/
+  - kind: statute
+    citation: 2025 Virginia Appropriation Act (HB 1600, Chapter 725), Item 327(B)
+    url: https://budget.lis.virginia.gov/item/2025/1/HB1600/Chapter/1/327/
+  - kind: manual
+    citation: Virginia TANF Manual, Chapter 300, Section 305.4, PDF pages 61 and 73-74
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=61
+  readings:
+    statute: The regulation still disregards the first $50 of monthly child or spousal support. The act raises the
+      amount to $100 for child support and says nothing about spousal support. Each dollar counts once, so the
+      family gets the larger of the two disregards.
+    other: The manual counts separate spousal support in full. Spousal support paid with child support shares the
+      $100 disregard.
+  example: In January 2026, a parent and child in Arlington with $60 of monthly alimony and no other income get $479
+    under the regulation and $429 under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/va/dss/tanf/income/deductions/child_or_spousal_support.yaml
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_child_support_disregard.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11493
+  state: open
+  note: Neither the regulation nor the act says how the two amounts combine. PolicyEngine gives the larger, never the
+    sum. PolicyEngine has recorded no ruling.
+- id: us-va:tanf-student-earnings-at-18
+  program: tanf
+  years:
+    from: 2019
+    type: calendar
+    note: From July 2019, the date of the oldest manual page found with this rule.
+  question: Does Virginia TANF disregard the earnings of a full-time secondary student who is 18?
+  sources:
+  - kind: statute
+    citation: Va. Code § 63.2-602(A)(1), as amended by 2019 Virginia Acts of Assembly, Chapter 376
+    url: https://legacylis.virginia.gov/cgi-bin/legp604.exe?191+ful+CHAP0376
+  - kind: regulation
+    citation: 22VAC40-295-50(D) and the definition of "Child" in 22VAC40-295-10
+    url: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/
+  - kind: manual
+    citation: Virginia TANF Manual, Chapter 300, Sections 305.1 and 305.3, PDF pages 32-33 and 51
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=32
+  readings:
+    statute: The statute makes a full-time secondary student who is 18 an eligible child and says nothing about
+      the student's earnings. The regulation, from 2004, disregards a student's earnings only under 18, although
+      its definition of a child already reached some students who are 18.
+    other: The manual disregards the earnings of an eligible child who is a student, and from age 18 until 19 it
+      requires full-time attendance.
+  example: In January 2026, a parent in Arlington whose 18-year-old attends secondary school full-time and earns
+    $1,000 a month gets $489 under the manual and $0 under the regulation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/va/dss/tanf/income/student_earnings_age_limit.yaml
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_earned_income_before_deductions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11493
+  state: ruled
+  note: The US + core session decided on December 25, 2026 to count wages at 18 under 22VAC40-295-50(D).
+    Chapter 376 changed child eligibility only. The regulation already recognized some 18-year-olds as
+    children in 22VAC40-295-10 and expressly limited the earnings disregard to students under 18.
+- id: us-va:tanf-student-earnings-without-relative
+  program: tanf
+  years:
+    from: 2004
+    type: calendar
+  question: Does Virginia TANF disregard the earnings of a student under 18 who does not live with a parent or relative?
+  sources:
+  - kind: regulation
+    citation: 22VAC40-295-50(D)
+    url: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/
+  - kind: manual
+    citation: Virginia TANF Manual, Chapter 300, Section 305.3, PDF page 51
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=51
+  readings:
+    statute: No statute settles it. The regulation leaves out only a student who is the head of household. It does
+      not define that term.
+    other: The manual disregards the earnings of an eligible child who is a student, and an eligible child lives with
+      a parent or relative.
+  example: In January 2026, a 17-year-old student in Arlington with a 19-year-old spouse who heads the household, and
+    a baby, earns $600 a month. The wages do not count under the regulation and count under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_earned_income_before_deductions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11493
+  state: open
+  note: PolicyEngine reads the head of household as the head of the student's own SPM unit. It has recorded no ruling.
 - id: us-va:tanf-up-standards-below-tanf
   program: tanf
   years:
@@ -24146,6 +24323,34 @@ candidates:
   note: Transmittal 71 (July 1, 2021) removed Appendix 3, so the agency schedule applied only in state fiscal year
     2021 (July 2020 to June 2021). The 7/20 Chapter 900, Appendix II, Example 6 (a TANF-UP household of four in Group II) uses the $499 TANF
     standard. Before July 2020 and from July 2021 the manual has one schedule for all units.
+- id: us-vt:aabd-ep-2025-full-care-couple-maximum
+  program: aabd-ep
+  years:
+    from: 2025
+    to: 2025
+    type: calendar
+  question: What is Vermont's 2025 full Essential Person payment maximum for an independently living couple?
+  sources:
+  - kind: instructions
+    citation: Vermont DCF Bulletin 25-04, P-2740B, PDF page 3
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/B25-04.pdf#page=3
+  - kind: instructions
+    citation: Vermont DCF Bulletin 25-26, P-2740B, PDF page 12
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/B25-26.pdf#page=12
+  readings:
+    statute: 33 V.S.A. § 1307 leaves the amount to agency determination. AABD Rule 2784(C) provides for a couple increment.
+    other: Bulletin 25-04 lists $1,731.25 in its schedule effective January 2025. Bulletin 25-26 lists $1,739.64 in its retrospective 2025 column.
+  example: At $1,600 in monthly countable income, the 2025 schedule pays $65.50 per spouse. The retrospective column would pay $69.50 per spouse.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/vt/dcf/aabd/ep/couple_increment.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11515
+  state: unreviewed
+  note: The model uses the schedule effective January 2025. Its $175.45 increment also yields both published 2025 partial maxima.
+    The full-care rows are captured in source_conflicts/sources/us-vt/aabd-ep-bulletin-25-04-p3.txt and
+    source_conflicts/sources/us-vt/aabd-ep-bulletin-25-26-p12.txt.
 - id: us-va:ui-new-employer-rate-2018-pool-charge
   program: unemployment-insurance
   years:
@@ -38244,3 +38449,88 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/13037
   state: unreviewed
   note: The statute doesn't say whether a person who needn't file is a "taxpayer" here, so the model follows the IRS's reading. It applies the exception only when dependent_claimant_filing_exception is entered as true. Only the 2025 edition of Publication 596 was read for this entry. The editions for 2015 to 2024 were not, and the model applies the exception in those years too. PolicyEngine has recorded no ruling.
+- id: us:snap-limited-utility-allowance-one-bill
+  program: snap
+  years:
+    from: 2014
+    type: calendar
+  question: Must a household pay for two utilities to qualify for a limited allowance that covers at least two utilities?
+  sources:
+  - kind: regulation
+    citation: 7 CFR 273.9(d)(6)(iii)(A)(3)
+    url: https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(6)(iii)(A)(3)
+  - kind: regulation
+    citation: Iowa 441 IAC 65.8(5), chapter of January 1, 2014
+    url: https://www.legis.iowa.gov/docs/iac/chapter/01-01-2014.441.65.pdf#page=4
+  - kind: regulation
+    citation: Iowa 441 IAC 65.8(5), chapter of February 19, 2025
+    url: https://www.legis.iowa.gov/docs/iac/chapter/02-19-2025.441.65.pdf#page=3
+  - kind: manual
+    citation: Iowa Employees' Manual 7-E, page 48, revised October 13, 2023
+    url: https://hhs.iowa.gov/media/3635/download#page=13
+  - kind: manual
+    citation: Iowa Employees' Manual 7-E, page 57, revised February 13, 2026
+    url: https://hhs.iowa.gov/media/3997/download#page=62
+  - kind: regulation
+    citation: Massachusetts 106 CMR 364.400(G)(2)(b) and (c), Rev. 1/2017
+    url: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/olg%20docs/regulations/fs/364.pdf#page=14
+  - kind: regulation
+    citation: 18 NYCRR 387.12(f)(3)(v)(b), New York State Register, September 28, 2016
+    url: https://dos.ny.gov/system/files/documents/2019/11/092816.pdf#page=90
+  - kind: regulation
+    citation: 18 NYCRR 387.12(f)(3)(v)(b), New York State Register, October 21, 2026
+    url: https://dos.ny.gov/system/files/documents/2026/10/102126.pdf#page=26
+  - kind: manual
+    citation: Texas Works Handbook A-1429.3.2, Revision 15-4, effective October 1, 2015
+    url: https://web.archive.org/web/20220119202907/https://www.hhs.texas.gov/handbooks/texas-works-handbook/a-1420-types-deductions
+  - kind: manual
+    citation: Texas Works Handbook A-1429.3.2, Revision 24-4
+    url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1420-types-deductions
+  - kind: manual
+    citation: Utah Eligibility Manual 442-6, March 1 to September 30, 2020
+    url: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_400/O442/O442-6_%283_1_20_to_9_30_20%29_Shelter_Cost_Deduction_SNAP.htm
+  - kind: manual
+    citation: Utah Eligibility Manual 442-6, effective July 1, 2026
+    url: https://jobs.utah.gov/infosource/eligibilitymanual/400_Income_Standards/442-6_Shelter_Cost_Deduction_-_SNAP.htm
+  - kind: manual
+    citation: Louisiana manual B-650, sections B-654-2 to B-654-4, effective October 1, 2026, pages 6 and 7
+    url: https://public.powerdms.com/LADCFS/documents/398997#page=6
+  readings:
+    federal-regulation: The federal regulation says the allowance "must include expenses for at least two utilities". Reading this as a household eligibility test requires two bills.
+    states: Iowa, Massachusetts, New York, Texas and Utah apply the minimum to the costs covered by the standard. One non-phone utility qualifies a household without heating or cooling costs.
+  example: In October 2024 a Texas household paying only for water gets the $390 basic allowance under the handbook and a $0 individual allowance under a two-bill test.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/usda/snap/income/deductions/shelter/snap_utility_allowance_type.py
+    - policyengine_us/parameters/gov/usda/snap/income/deductions/utility/limited/one_bill.yaml
+    prs: []
+  state: unreviewed
+  note: No statute is supplied. The federal words describe what the allowance covers and don't say how many bills a household must have. PolicyEngine follows the five states' texts, each from the date of an older text that has the rule, so the rule can be older still. Iowa dropped its text from the administrative code on August 1, 2025 and keeps the rule in its manual. Everywhere else it still asks for two bills. Louisiana's manual gives its basic allowance to "households that incur utility expenses which do not include heating or cooling costs" and its chart gives the telephone standard only to a household without another bill. That may mean that one other bill is enough, but the manual gives no number, so Louisiana keeps the two-bill rule.
+- id: us-ks:ccap-size-11-may-2026-family-share
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+    note: Effective May 1, 2026.
+  question: Which family share applies at the printed start of the size-11 band above 180 percent of poverty?
+  sources:
+  - kind: instructions
+    citation: Kansas DCF May 2026 implementation memo, Child Care I
+    url: https://content.dcf.ks.gov/ees/KEESM/Implem_Memo/2026_05_01_ccfpl_increase.html
+  - kind: form
+    citation: Kansas KEESM Appendix F-1, May 2026, page 1, family size 11
+    url: https://content.dcf.ks.gov/ees/KEESM/Appendix/F-1MonthlyFamilyIncomeandFamilyShareDeductionSchedule.pdf#page=1
+  readings:
+    instructions: Applying the memo's 3 percent rate to the printed band start of $10,917.01 yields $327.5103, rounded to $328.
+    form: F-1 prints $309 through $10,917 and $327 from $10,917.01.
+  example: At $10,917.01 a family of eleven pays the printed $327. The calculated base of $10,914.01 times 3 percent gives $327.4203, rounded to $327.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ks/dcf/ccap/ks_ccap_family_share.py
+    - policyengine_us/parameters/gov/states/ks/dcf/ccap/family_share/size_11_180_bound.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11492
+  state: unreviewed
+  note: The model follows the printed fee and transition. Both readings come from agency publications.
