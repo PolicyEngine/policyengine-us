@@ -128,3 +128,73 @@
     # Monthly expense 10_000 / 12 = 833.33 > monthly max -> capped = 433.33
     # Benefit = max(433.33 - 80, 0) = 353.33
     sc_ccap: 353.33
+
+- name: An excluded sibling's bill cannot use a covered child's rate.
+  period: 2025-11
+  input: &mixed_sibling_bills
+    people:
+      parent:
+        age: {2025: 28}
+        employment_income: {2025: 24_000}
+        weekly_hours_worked: {2025: 25}
+      covered:
+        age: {2025: 3}
+        is_tax_unit_dependent: {2025: true}
+        childcare_hours_per_week: {2025: 30}
+        pre_subsidy_childcare_expenses: {2025: 1_200}
+      below:
+        age: {2025: 1}
+        is_tax_unit_dependent: {2025: true}
+        childcare_hours_per_week: {2025: 10}
+        pre_subsidy_childcare_expenses: {2025: 6_000}
+    tax_units:
+      family: {members: &siblings [parent, covered, below]}
+    spm_units:
+      family:
+        members: *siblings
+        tanf: {2025: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 7_200}
+    households:
+      home:
+        members: *siblings
+        state_code: {2025: SC}
+        sc_ccap_geography: {2025: URBAN}
+  output: &one_covered_bill
+    # min($1,200 / 12, $195 * 52 / 12) + min($6,000 / 12, $0) - $0 = $100.
+    sc_ccap_eligible: true
+    sc_ccap_maximum_weekly_benefit: [0, 195, 0]
+    sc_ccap_copay: 0
+    sc_ccap: 100
+
+- name: Child-level bills are sufficient when no family total is reported.
+  period: 2025-11
+  input:
+    <<: *mixed_sibling_bills
+    spm_units:
+      family:
+        members: *siblings
+        tanf: {2025: 0}
+  # The covered child's bill is $1,200 / 12 = $100, with no copay.
+  output: *one_covered_bill
+
+- name: Unitemized expenses use only the covered child's estimated share.
+  period: 2025-11
+  input:
+    <<: *mixed_sibling_bills
+    people:
+      parent:
+        age: {2025: 28}
+        employment_income: {2025: 24_000}
+        weekly_hours_worked: {2025: 25}
+      covered:
+        age: {2025: 3}
+        is_tax_unit_dependent: {2025: true}
+        childcare_hours_per_week: {2025: 30}
+      below:
+        age: {2025: 1}
+        is_tax_unit_dependent: {2025: true}
+        childcare_hours_per_week: {2025: 10}
+  output:
+    # Split $7,200 / 12 across two children with reported care.
+    # The covered child's $300 share is below the $195 * 52 / 12 cap.
+    sc_ccap: 300

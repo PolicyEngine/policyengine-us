@@ -831,3 +831,37 @@
     # Monthly income = 11,000 remains income-eligible but should not inherit
     # size-14 paid tiers.
     sc_ccap_copay: 0
+
+- name: A sibling below the care minimum adds no copay.
+  period: 2025-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2025: 28}
+        employment_income: {2025: 42_000}
+        weekly_hours_worked: {2025: 20}
+      older_child:
+        age: {2025: 3}
+        is_tax_unit_dependent: {2025: true}
+        childcare_hours_per_week: {2025: 30}
+      younger_child:
+        age: {2025: 1}
+        is_tax_unit_dependent: {2025: true}
+        childcare_hours_per_week: {2025: 10}
+    tax_units:
+      family:
+        members: [parent, older_child, younger_child]
+    spm_units:
+      family:
+        members: [parent, older_child, younger_child]
+        tanf: {2025: 0}
+    households:
+      family:
+        members: [parent, older_child, younger_child]
+        state_code: {2025: SC}
+  output:
+    # $42,000 / 12 = $3,500 puts a family of three in the $6 weekly tier.
+    # Only one child meets the 15-hour minimum: $6 * 52 / 12 = $26.
+    # The 2% monthly cap is $3,500 * 0.02 = $70, above $26.
+    sc_ccap_copay: 26
