@@ -1755,3 +1755,26 @@
     ne_child_care_subsidy_fpg: 2_151.67
     ne_child_care_subsidy_family_fee: 0
     ne_child_care_subsidy: 500
+
+- name: A grandparent's wages do not reduce the minor parent's subsidy.
+  period: 2024-11
+  input:
+    people:
+      grandparent: {age: {2024: 44}, person_id: {2024: 1}, employment_income: {2024: 12_000}}
+      parent:
+        age: {2024: 17}
+        person_id: {2024: 2}
+        parent_1_id: {2024: 1}
+        employment_income: {2024: 12_000}
+        is_tax_unit_head_or_spouse: {2024: true}
+      infant: {age: {2024: 0}, person_id: {2024: 3}, parent_1_id: {2024: 2}, immigration_status: {2024: CITIZEN}}
+    spm_units:
+      family:
+        members: [grandparent, parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: {2024: 6_000}
+    households:
+      home: {members: [grandparent, parent, infant], state_code: {2024: NE}}
+  output:
+    # $12,000 / 12 < ceil($20,440 / 12), so $6,000 / 12 - $0 = $500.
+    ne_child_care_subsidy_family_fee: 0
+    ne_child_care_subsidy: 500

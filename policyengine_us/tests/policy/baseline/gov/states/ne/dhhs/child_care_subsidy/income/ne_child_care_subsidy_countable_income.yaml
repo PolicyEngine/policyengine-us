@@ -40,3 +40,55 @@
     state_code: NE
   output:
     ne_child_care_subsidy_countable_income: 0
+
+- name: Only the linked minor parent's family contributes earned and unearned income.
+  period: 2026-10
+  input:
+    people:
+      grandparent:
+        age: {2026: 44}
+        person_id: {2026: 1}
+        employment_income: {2026: 36_000}
+        interest_income: {2026: 12_000}
+      parent:
+        age: {2026: 17}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        employment_income: {2026: 12_000}
+        is_tax_unit_head_or_spouse: {2026: true}
+      infant: {age: {2026: 0}, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      adult: {age: {2026: 30}, employment_income: {2026: 36_000}, child_support_received: {2026: 6_000}}
+      child: {age: {2026: 3}}
+    spm_units:
+      applicant: {members: [grandparent, parent, infant]}
+      other: {members: [adult, child]}
+    households:
+      home: {members: [grandparent, parent, infant], state_code: {2026: NE}}
+      other_home: {members: [adult, child], state_code: {2026: NE}}
+  output:
+    # 392 NAC 2-006 and 2-010 exclude the grandparent's wages and interest.
+    # $12,000 / 12 = $1,000 vs ($36,000 + $6,000) / 12 = $3,500.
+    # The two-person limit is ceil(1.85 * $21,640 / 12) = $3,337.
+    ne_child_care_subsidy_countable_income: [1_000, 3_500]
+    ne_child_care_subsidy_income_eligible: [true, false]
+
+- name: Family income changes when the parent turns 19.
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 44, person_id: 1, employment_income: 36_000}
+      parent:
+        age: 18
+        monthly_age: {2026-09: 18, 2026-10: 19}
+        person_id: 2
+        parent_1_id: 1
+        employment_income: 12_000
+        is_tax_unit_head_or_spouse: true
+      infant: {age: 0, person_id: 3, parent_1_id: 2}
+    spm_units:
+      family: {members: [grandparent, parent, infant]}
+    households:
+      home: {members: [grandparent, parent, infant], state_code: NE}
+  output:
+    # $12,000 / 12 before age 19, then ($12,000 + $36,000) / 12.
+    ne_child_care_subsidy_countable_income: {2026-09: 1_000, 2026-10: 4_000}
