@@ -538,3 +538,32 @@
   output:
     # 2026 - 1996.64 = 29.36 years or more, with federal qualified status.
     is_ssi_qualified_noncitizen: [false, true, true, false]
+
+- name: A veteran's dependent child under eighteen qualifies in 1997
+  period: 1997
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        is_veteran: true
+      younger:
+        age: 17
+        immigration_status: PAROLED_ONE_YEAR
+        is_tax_unit_dependent: true
+        is_full_time_student: false
+      older:
+        age: 18
+        immigration_status: PAROLED_ONE_YEAR
+        is_tax_unit_dependent: true
+        is_full_time_student: false
+    tax_units:
+      family: {members: [parent, younger, older]}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [younger]}
+      dependent: {members: [older]}
+  output:
+    # 8 USC 1612(a)(2)(C)(iii), SSA SI 00502.140. The parent is a
+    # citizen. Only 17 < 18 holds for the two nondisabled nonstudents.
+    is_ssi_qualified_noncitizen: [false, true, false]
