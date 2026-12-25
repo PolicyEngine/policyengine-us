@@ -1,7 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
-    has_parent_ids,
 )
 
 
@@ -25,13 +24,15 @@ class vt_reach_up_lives_with_caretaker(Variable):
         year = period.this_year
         unit = person.spm_unit.reference_entity.members_entity_id
         with_parent = np.zeros(person.count, dtype=bool)
+        parent_in_household = np.zeros(person.count, dtype=bool)
         for parent in co_resident_parent_indices(person, year):
+            parent_in_household |= parent >= 0
             with_parent |= (parent >= 0) & (unit[parent] == unit)
 
-        # Without parent links, use the oldest unit member as caretaker,
+        # Without a co-resident parent, use the oldest unit member as caretaker,
         # including in a unit consisting of a minor parent and infant.
         age = person("age", year)
         younger = age < person.spm_unit.max(age)
         partner = person.marital_unit.nb_persons() == 2
         fallback = younger & ~partner & ~person("is_parent", year)
-        return where(has_parent_ids(person, year), with_parent, fallback)
+        return where(parent_in_household, with_parent, fallback)
