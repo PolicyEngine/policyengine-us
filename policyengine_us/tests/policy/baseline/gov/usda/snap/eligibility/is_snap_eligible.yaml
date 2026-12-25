@@ -944,8 +944,11 @@
     snap: [1, 0, 0, 0, 0]
 
 # $616 - ceil(0.30 x $3,000) = -$284, floored at $0 in both months.
-# June emergency SNAP fills the $616 - $0 gap. Starting in July, the
-# zero allotment makes the unit ineligible for regular and emergency SNAP.
+# USDA FNS emergency allotment Q&A, May 20, 2021, questions 18-20 (p. 5):
+# https://web.archive.org/web/20251117084029/https://fns-prod.azureedge.us/sites/default/files/resource-files/EA%20QAs_5_20_2021_FINAL.pdf#page=5
+# No regular payment means no emergency payment, even when eligible in June.
+# Total SNAP = $0 regular + $0 emergency = $0 in each month. Texas denies
+# eligibility from July under Texas Works Handbook A-1341.
 - name: Texas zero regular allotment across the July 2021 start
   period: 2021
   input:
@@ -963,7 +966,8 @@
   output:
     snap_allotment_before_eligibility: {2021-06: 0, 2021-07: 0}
     is_snap_eligible: {2021-06: true, 2021-07: false}
-    snap_emergency_allotment: {2021-06: 616, 2021-07: 0}
+    snap_emergency_allotment: {2021-06: 0, 2021-07: 0}
+    snap: {2021-06: 0, 2021-07: 0}
 
 # $298 - ceil(0.30 x $1,000) = -$2, so the federal minimum is
 # 8% x $298 = $23.84, rounded to $24.
