@@ -1,6 +1,6 @@
 description: States deduct the following percentage of self-employment income for SNAP under the simplified self-employment deduction.
 AK:
-  1997-10-01: 0.5
+  2010-10-01: 0.5
 AL:
   2021-10-01: 0.4
 AR:
@@ -115,6 +115,8 @@ metadata:
   breakdown:
   - state_code
   reference:
+    - title: Alaska Food Stamp Manual Transmittal 2010-03, October 1, 2010
+      href: http://dpaweb.hss.state.ak.us/manuals/fs/transmittals/2010-03_(10_10).htm
     - title: SNAP Screener SNAP Self-Employment Simplified Deductions by State
       href: https://www.snapscreener.com/blog/self-employment
       # Reference for Alabama, Maryland, Nebraska, and South Carolina.
