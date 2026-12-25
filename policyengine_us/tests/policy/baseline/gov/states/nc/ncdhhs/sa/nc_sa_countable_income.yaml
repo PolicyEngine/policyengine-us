@@ -133,6 +133,45 @@
     # SA-3220 III: 1,397 + 70 - 1,142.50 = 324.50, rounded up to 325.
     nc_sa: 325
 
+- name: Case 9, the work-expense deduction applies in January 2026.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: NC}
+    age: {2026: 55}
+    meets_ssi_disability_criteria: {2026: true}
+    employment_income: {2026: 7_200}
+    social_security_disability: {2026: 11_040}
+    nc_sa_care_setting: ADULT_CARE_HOME
+    medicaid_ltss_irwe_monthly_payments: 50
+    nc_sa_irwe_monthly_basic_cost: 50
+    medicaid_ltss_irwe_working_when_paid: true
+  output:
+    # The "for January" example in SA-3210 IV.C, page 189:
+    # (920 - 20) + (600 - 65 - 50) / 2 = 1,142.50.
+    nc_sa_countable_income: 1_142.50
+    # 1,397 + 70 - 1,142.50 = 324.50, rounded up to 325.
+    nc_sa: 325
+
+- name: Case 10, a blind worker's expenses come off after the one-half exclusion.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: NC}
+    age: {2026: 55}
+    is_blind: {2026: true}
+    employment_income: {2026: 7_200}
+    social_security_disability: {2026: 11_040}
+    nc_sa_care_setting: ADULT_CARE_HOME
+    medicaid_ltss_irwe_monthly_payments: 50
+    nc_sa_irwe_monthly_basic_cost: 50
+    medicaid_ltss_irwe_working_when_paid: true
+  output:
+    # 42 U.S.C. 1382a(b)(4)(A): (920 - 20) + (600 - 65) / 2 - 50 = 1,117.50.
+    nc_sa_countable_income: 1_117.50
+    # 1,397 + 70 - 1,117.50 = 349.50, rounded up to 350.
+    nc_sa: 350
+
 - name: Keep the current SSA budget for an in-home SSI recipient.
   period: 2026-10
   absolute_error_margin: 0.01
@@ -203,9 +242,11 @@
   absolute_error_margin: 0.01
   input: &age_65
     <<: *high_charge
-    # The worker turned 65 in January 2026 and received SSDI in December 2025.
+    # The worker turned 65 in January 2026. In December 2025, without wages, the
+    # worker received SSI as a disabled person: 967 - (920 - 20) = 67.
     age: {2025: 64, 2026: 65}
     social_security_disability: {2025: 11_040, 2026: 11_040}
+    ssi: {"2025-12": 67}
     nc_sa_irwe_age_65_continuation: true
     medicaid_ltss_irwe_monthly_payments: 90
     nc_sa_irwe_monthly_basic_cost: 90
@@ -227,7 +268,11 @@
   absolute_error_margin: 0.01
   input:
     <<: *age_65
-    # This worker received SSDI earlier in 2025 and none in December.
+    # This worker had the same wages in 2025. In December 2025 countable income of
+    # (920 - 20) + (600 - 65) / 2 = 1,167.50 exceeded the $967 federal benefit rate,
+    # so the worker received SSDI and no SSI in the month before turning 65.
+    employment_income: {2025: 7_200, 2026: 7_200}
+    ssi: {"2025-12": 0}
     nc_sa_irwe_age_65_continuation: false
   output:
     # (920 - 20) + (600 - 65) / 2 = 1,167.50.
@@ -235,7 +280,7 @@
     # 1,467 - 1,167.50 = 299.50, rounded up to 300.
     nc_sa: 300
 
-- name: June start and no carryover of a one-time expense.
+- name: No carryover of a one-time expense.
   period: 2026-06
   absolute_error_margin: 0.01
   input:
@@ -249,11 +294,11 @@
     nc_sa_irwe_nonrecurring_basic_cost: {"2026-05": 50, "2026-06": 50}
     medicaid_ltss_irwe_working_when_paid: {"2026-05": true, "2026-06": true}
   output:
-    # May and July: (920 - 20) + (600 - 65) / 2 = 1,167.50.
-    # June: (920 - 20) + (600 - 65 - 50) / 2 = 1,142.50.
-    nc_sa_countable_income: {"2026-05": 1_167.50, "2026-06": 1_142.50, "2026-07": 1_167.50}
-    # 1,467 less countable income, with 299.50 and 324.50 rounded up.
-    nc_sa: {"2026-05": 300, "2026-06": 325, "2026-07": 300}
+    # May and June, each with a payment: (920 - 20) + (600 - 65 - 50) / 2 = 1,142.50.
+    # July, without one: (920 - 20) + (600 - 65) / 2 = 1,167.50.
+    nc_sa_countable_income: {"2026-05": 1_142.50, "2026-06": 1_142.50, "2026-07": 1_167.50}
+    # 1,467 less countable income, with 324.50 and 299.50 rounded up.
+    nc_sa: {"2026-05": 325, "2026-06": 325, "2026-07": 300}
 
 # A benefit of $1,636 a month, the amount in Case 2. A disabled worker's
 # benefit continues at the same amount as a retirement benefit from full
@@ -369,7 +414,10 @@
   absolute_error_margin: 0.001
   input:
     <<: *high_charge
-    age: {2026: 66}
+    # The worker turned 65 in May 2025. In April 2025, without other income, the
+    # worker received the full $967 of SSI as a disabled person.
+    age: {2025: 65, 2026: 66}
+    ssi: {"2025-04": 967}
     meets_ssi_disability_criteria: {2026: false}
     is_blind: {2026: false}
     social_security_disability: {2026: 0}
@@ -391,7 +439,7 @@
     # 900 + (535 - max(50 - reimbursement, 0)) / 2.
     nc_sa_countable_income: [1167.495, 1167.50, 1167.50]
 
-- name: The verified net total starts in June and applies only in the supplied month.
+- name: The verified net total applies only in the supplied months.
   period: 2026-06
   absolute_error_margin: 0.001
   input:
@@ -401,8 +449,8 @@
     medicaid_ltss_irwe_working_when_paid: {"2026-05": true, "2026-06": true, "2026-07": true}
     nc_sa_irwe_verified_net_cost: {"2026-05": 50, "2026-06": 50}
   output:
-    # 900 + 535 / 2 = 1167.50, reduced by 50 / 2 only in June.
-    nc_sa_countable_income: {"2026-05": 1167.50, "2026-06": 1142.50, "2026-07": 1167.50}
+    # 900 + 535 / 2 = 1167.50, reduced by 50 / 2 in May and June.
+    nc_sa_countable_income: {"2026-05": 1142.50, "2026-06": 1142.50, "2026-07": 1167.50}
 
 - name: One resident's October age preserves another resident's yearly age.
   period: 2026-10

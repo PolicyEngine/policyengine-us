@@ -15,6 +15,7 @@ class nc_sa_irwe_verified_net_cost(Variable):
         "payment and basic cost, subtract reimbursements and amounts deducted "
         "as business expenses for that item, and floor at zero before summing. "
         "This total replaces both transaction calculations, even when zero. "
+        "The total counts only when medicaid_ltss_irwe_working_when_paid is true. "
         "The default -1 uses the individual recurring and one-time inputs."
     )
     reference = "https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=187"

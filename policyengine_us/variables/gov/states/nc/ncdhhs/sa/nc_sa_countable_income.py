@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
-    _apply_ssi_exclusions,
+    _apply_ssi_exclusions_monthly,
 )
 
 
@@ -14,17 +14,30 @@ class nc_sa_countable_income(Variable):
     reference = (
         # 10A NCAC 71P .0905
         "http://reports.oah.state.nc.us/ncac/title%2010a%20-%20health%20and%20human%20services/chapter%2071%20-%20adult%20and%20family%20support/subchapter%20p/subchapter%20p%20rules.pdf#page=16",
-        # PDF pages 156, 168, 185-196, 204
-        "https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=156",
+        # PDF pages 168, 185-196, 204
+        "https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=168",
+        # Work expenses: subparagraph (A) for blind and (B) for other disabled workers
+        "https://www.law.cornell.edu/uscode/text/42/1382a#b_4",
     )
 
-    def formula_2026_06_01(person, period, parameters):
+    def formula(person, period, parameters):
+        # SA is always a one-person budget: no spousal or parental deeming.
+        # SA-3210 IV prints the $20, $65 and one-half exclusions as SA's own
+        # rules; they match SSI's, so the SSI exclusion helper applies them.
+        earned = max_(
+            person("ssi_earned_income", period)
+            - person("ssi_blind_or_disabled_working_student_exclusion", period),
+            0,
+        )
         # SA-3210 IV.B.4 allows qualifying impairment-related costs required for work.
+        # From age 65, 42 U.S.C. 1382a(b)(4) asks for SSI, or aid under an earlier
+        # state plan, in the month before the worker turned 65. SA-3210 IV.B.4.b(3)
+        # accepts RSDI as a disabled person too.
+        # Candidate: us-nc:special-assistance-work-expenses-at-65 until registered.
         aged_threshold = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
         under_age_limit = person("age_in_month", period) < aged_threshold
-        disabled = person("meets_ssi_disability_criteria", period.this_year) | person(
-            "is_blind", period.this_year
-        )
+        blind = person("is_blind", period.this_year)
+        disabled = person("meets_ssi_disability_criteria", period.this_year) | blind
         age_65_continuation = person("nc_sa_irwe_age_65_continuation", period)
         age_disability_eligible = where(under_age_limit, disabled, age_65_continuation)
         working = person("medicaid_ltss_irwe_working_when_paid", period)
@@ -51,64 +64,53 @@ class nc_sa_countable_income(Variable):
         )
         # Pooled offsets cannot identify which item was reimbursed.
         verified_net = person("nc_sa_irwe_verified_net_cost", period)
-        irwe = where(
-            age_disability_eligible & working,
+        # SA-3210 V.C has SSI recipients keep the wages SSA budgeted, which callers supply.
+        federal = person("ssi", period)
+        receives_ssi = (federal > 0) | person("receives_ssi", period)
+        work_expense = where(
+            age_disability_eligible & working & ~receives_ssi,
             where(
                 verified_net >= 0, verified_net, monthly_expenses + nonrecurring_expense
             ),
             0,
         )
-        return _countable_income(person, period, parameters, irwe)
-
-    def formula(person, period, parameters):
-        return _countable_income(person, period, parameters, 0)
-
-
-def _countable_income(person, period, parameters, irwe):
-    # SA is always a one-person budget: no spousal or parental deeming.
-    # SA-3210 IV sets the same flat and one-half exclusions as SSI.
-    # SA-3210 V.C requires callers to supply SSA-budgeted wages for SSI recipients.
-    federal = person("ssi", period)
-    receives_ssi = (federal > 0) | person("receives_ssi", period)
-    # The flat exclusions and IRWE reduce earnings before the one-half exclusion.
-    earned = max_(
-        person("ssi_earned_income", period)
-        - person("ssi_blind_or_disabled_working_student_exclusion", period)
-        - where(receives_ssi, 0, irwe),
-        0,
-    )
-    # 10A NCAC 71P .0905 determines eligibility "using the income rules
-    # governing the SSI Program found in ... 42 U.S.C. 1382a", so SSI's
-    # interest and dividend exclusion (42 U.S.C. 1382a(b)(23)) applies
-    # and ssi_unearned_income leaves them out. SA-3210 III.A lists them
-    # as countable unearned income for people not on SSI.
-    # Candidate: us-nc:special-assistance-interest-and-dividends until registered.
-    unearned = max_(person("ssi_unearned_income", period), 0)
-    other_income = (
-        _apply_ssi_exclusions(
-            earned * MONTHS_IN_YEAR, unearned * MONTHS_IN_YEAR, parameters, period
+        # 10A NCAC 71P .0905 determines eligibility "using the income rules
+        # governing the SSI Program found in ... 42 U.S.C. 1382a", so SSI's
+        # interest and dividend exclusion (42 U.S.C. 1382a(b)(23)) applies
+        # and ssi_unearned_income leaves them out. SA-3210 III.A lists them
+        # as countable unearned income for people not on SSI.
+        # Candidate: us-nc:special-assistance-interest-and-dividends until registered.
+        unearned = max_(person("ssi_unearned_income", period), 0)
+        # The expenses of blind workers come off after the one-half exclusion, under
+        # 42 U.S.C. 1382a(b)(4)(A). SA-3210 IV.B.4-5 takes every worker's off before it.
+        # Candidate: us-nc:special-assistance-blind-work-expenses until registered.
+        other_income = _apply_ssi_exclusions_monthly(
+            earned,
+            unearned,
+            parameters,
+            period,
+            impairment_work_expense=where(blind, 0, work_expense),
+            blind_work_expense=where(blind, work_expense, 0),
         )
-        / MONTHS_IN_YEAR
-    )
-    setting = person("nc_sa_care_setting", period)
-    settings = setting.possible_values
-    facility = (setting == settings.ADULT_CARE_HOME) | (
-        setting == settings.SPECIAL_CARE_UNIT
-    )
-    # Ongoing facility budgets assume the appropriate full federal rate
-    # while SSA restores a prior institutional or household reduction.
-    # SSA couple computations remain an express exception to this rule
-    # (SA-3210 V.D.1.e). A one-third-reduced SSI may be budgeted for at
-    # most two months after admission (SA-3210 V.B.1.b); those first two
-    # months are not modeled, so every facility month is an ongoing month.
-    # The joint-claim test follows the marital unit: spouses who no longer
-    # live together belong in separate marital units (see
-    # nc_sa_care_setting), which also gives each the individual SSI amount.
-    individual_claim = ~person("ssi_claim_is_joint", period.this_year)
-    individual_fbr = parameters(period).gov.ssa.ssi.amount.individual
-    federal = where(
-        facility & individual_claim,
-        max_(federal, max_(individual_fbr - other_income, 0)),
-        federal,
-    )
-    return other_income + federal
+        setting = person("nc_sa_care_setting", period)
+        settings = setting.possible_values
+        facility = (setting == settings.ADULT_CARE_HOME) | (
+            setting == settings.SPECIAL_CARE_UNIT
+        )
+        # Ongoing facility budgets assume the appropriate full federal rate
+        # while SSA restores a prior institutional or household reduction.
+        # SSA couple computations remain an express exception to this rule
+        # (SA-3210 V.D.1.e). A one-third-reduced SSI may be budgeted for at
+        # most two months after admission (SA-3210 V.B.1.b); those first two
+        # months are not modeled, so every facility month is an ongoing month.
+        # The joint-claim test follows the marital unit: spouses who no longer
+        # live together belong in separate marital units (see
+        # nc_sa_care_setting), which also gives each the individual SSI amount.
+        individual_claim = ~person("ssi_claim_is_joint", period.this_year)
+        individual_fbr = parameters(period).gov.ssa.ssi.amount.individual
+        federal = where(
+            facility & individual_claim,
+            max_(federal, max_(individual_fbr - other_income, 0)),
+            federal,
+        )
+        return other_income + federal

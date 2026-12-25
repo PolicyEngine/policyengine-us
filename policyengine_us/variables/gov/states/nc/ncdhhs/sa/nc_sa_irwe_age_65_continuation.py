@@ -8,12 +8,18 @@ class nc_sa_irwe_age_65_continuation(Variable):
     definition_period = MONTH
     defined_for = StateCode.NC
     documentation = (
-        "Whether the person is 65 or older in the modeled month and SSA records "
-        "show that they received SSI or RSDI as a disabled person in the month "
-        "immediately before turning 65. Report this fact for each modeled month "
-        "in which the person meets both conditions."
+        "Whether the person is 65 or older in the modeled month and received SSI, "
+        "or aid under an earlier state plan, as a disabled or blind person in the "
+        "month before turning 65. Receiving only Social Security disability "
+        "benefits in that month doesn't count. Report this fact for each modeled "
+        "month in which the person meets both conditions."
     )
-    reference = "https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=186"
+    reference = (
+        "https://www.law.cornell.edu/uscode/text/42/1382a#b_4",
+        # Paragraphs (c)(6) and (c)(8)
+        "https://www.law.cornell.edu/cfr/text/20/416.1112",
+        "https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=186",
+    )
 
     def formula(person, period, parameters):
         return person.empty_array()
