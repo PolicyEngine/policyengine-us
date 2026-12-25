@@ -1,6 +1,8 @@
 description: Florida uses the federal poverty guideline from this many years before the current year for the Temporary Cash Assistance gross income test.
 values:
   1992-01-01: 0
+  # Appendix A-5 dates only the 2026 update. The model doesn't assume an April
+  # start in other years.
   2026-01-01: 1
   2026-04-01: 0
 metadata:

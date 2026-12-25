@@ -14,7 +14,9 @@ class fl_tca_assistance_group_size(Variable):
     documentation = """
     Without a minor child, only the person who qualifies because of pregnancy
     is in the group. DCF leaves the other parent out of it. With a minor child,
-    the model counts everybody in the SPM unit.
+    the model counts everybody in the SPM unit. Income, assets and housing costs
+    still come from the whole unit in both cases, because the sources that were
+    read don't settle whose income is deemed to a pregnant applicant.
     """
     defined_for = StateCode.FL
 

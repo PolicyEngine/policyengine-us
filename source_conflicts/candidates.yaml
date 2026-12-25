@@ -4200,6 +4200,31 @@ candidates:
   state: open
   note: The age limit for the exclusion is separate from the age limits for a minor child in section 414.0252(8). An excerpt
     of the manual is in source_conflicts/sources/us-fl/.
+- id: us-fl:tca-disregard-recent-receipt
+  program: tanf
+  years:
+    from: 2022
+    type: calendar
+  question: Does receipt of Florida TCA in one of the past four months, without current enrollment, allow the $200 and one-half earned income disregard?
+  sources:
+  - kind: statute
+    citation: Florida Statutes section 414.095(11)(a)
+    url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0414/Sections/0414.095.html
+  - kind: manual
+    citation: Florida DCF ESS Program Policy Manual section 2420.0315, PDF page 28
+    url: https://ffic.myflfamilies.com/manual/2400.pdf#page=28
+  readings:
+    statute: The person must be a current participant in the program, or eligible to participate without the disregard.
+    other: DCF allows the disregard to a person who was eligible for and received TCA in one of the past four months.
+  example: A parent with one child, $350 in monthly wages and $1,000 in rent received TCA in December 2025 and isn't enrolled in April 2026. DCF's reading pays $166. Counting only current enrollment pays $0.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/fl/dcf/tanf/income/fl_tca_200_and_half_disregard_eligible_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11485
+  state: open
+  note: The statute doesn't say what makes a participant current, so PE-US follows the agency's reading. It matters only when fl_tca_received_cash_assistance is entered for an earlier month.
 - id: us-fl:tca-gross-income-limit-rounding-and-equality
   program: tanf
   years:

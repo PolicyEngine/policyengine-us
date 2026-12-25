@@ -132,3 +132,24 @@
     fl_tca_gross_earned_income: [0, 0, 100]
     # $100 - $90 = $10, below $303, so the whole $200 disregard applies.
     fl_tca: 303
+
+- name: A student parent who lives alone with a baby is the payee
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 18}
+        own_children_in_household: {2026: 1}
+        fl_tca_is_full_time_high_school_student: true
+        tanf_gross_earned_income: 350
+        pre_subsidy_rent: {2026: 12_000}
+      infant: {age: {2026: 0}}
+    spm_units:
+      family: {members: [parent, infant]}
+    households:
+      home: {members: [parent, infant], state_code: {2026: FL}}
+  output:
+    # Nobody else can be paid for them. $350 - $90 = $260 is above $241.
+    fl_tca_is_payee: [true, false]
+    fl_tca_gross_earned_income: [350, 0]
+    fl_tca: 0

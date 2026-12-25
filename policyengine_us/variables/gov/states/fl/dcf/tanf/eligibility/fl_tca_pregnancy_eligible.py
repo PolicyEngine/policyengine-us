@@ -11,6 +11,10 @@ class fl_tca_pregnancy_eligible(Variable):
         # PDF pages 62-63
         "https://ffic.myflfamilies.com/manual/1410.pdf#page=62",
     )
+    documentation = """
+    Enter current_pregnancy_month for every month. The model doesn't advance an
+    entered month: it carries the same number over to later months.
+    """
     defined_for = StateCode.FL
 
     def formula(person, period, parameters):

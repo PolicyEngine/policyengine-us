@@ -13,7 +13,10 @@ class fl_tca_is_full_time_high_school_student(Variable):
     documentation = """
     The school decides what full-time attendance is. By default, a person in
     secondary school who is a full-time student counts. Set this input to false
-    for a middle school student, whom the yearly inputs can't tell apart.
+    for a middle school student, whom the yearly inputs can't tell apart. From
+    age 18, enter full-time attendance: the model assumes it only up to age 17.
+    An entry for one person sets everybody without an entry to false, so enter
+    it for each person in the run.
     """
     defined_for = StateCode.FL
 

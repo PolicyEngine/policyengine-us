@@ -11,6 +11,8 @@ class fl_tca_is_enrolled(Variable):
     A current participant under section 414.095(11)(a)1. By default, a person
     who received Florida TCA this month, or whose family is enrolled in TANF
     this month. The family's report doesn't say who was in the assistance group.
+    An entry for one person sets everybody without an entry to false, so enter
+    it for each person in the run.
     """
     defined_for = StateCode.FL
 
