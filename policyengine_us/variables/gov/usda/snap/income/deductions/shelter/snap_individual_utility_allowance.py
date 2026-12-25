@@ -41,7 +41,7 @@ class snap_individual_utility_allowance(Variable):
 
         hh_size_utilities = {"electricity", "gas_and_fuel", "water"}
 
-        sum_of_individual_allowances = 0
+        amounts = {}
         for expense in expense_types:
             util_name = expense.replace("_expense", "")
             expense_variable = EXPENSE_VARIABLE_OVERRIDES.get(expense, expense)
@@ -59,10 +59,17 @@ class snap_individual_utility_allowance(Variable):
                 allowance = where(is_hh_size_state, hh_val, flat_val)
             else:
                 allowance = flat_val
-            sum_of_individual_allowances += incurs_expense * allowance
+            amounts[util_name] = incurs_expense * allowance
+
+        # Hawaii pays the larger incurred amount in each pair. Its trash
+        # amount was zero in FY 2019-21 even when sewer was positive.
+        shared = is_in(region, utility.single.shared_allowances)
+        overlap = min_(amounts["electricity"], amounts["gas_and_fuel"]) + min_(
+            amounts["sewage"], amounts["trash"]
+        )
 
         return where(
             allowance_type == allowance_types.IUA,
-            sum_of_individual_allowances,
+            sum(amounts.values()) - shared * overlap,
             0,
         )

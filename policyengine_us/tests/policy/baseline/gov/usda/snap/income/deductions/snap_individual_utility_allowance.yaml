@@ -89,7 +89,7 @@
     snap_individual_utility_allowance: 162
 
 # HI individual utility allowances vary by household size
-# HH1 FY2025: elec=291 + gas=291 + water=65 + sewage=97 + trash=97 + phone=42 = 883
+# HH1 FY2025: electricity/gas=291 + water=65 + sewer/trash=97 + phone=42 = 495
 - name: HI IUA HH size 1 with all utility expenses in FY2025
   period: 2025-01
   absolute_error_margin: 1
@@ -104,9 +104,9 @@
     phone_expense: 240
     trash_expense: 240
   output:
-    snap_individual_utility_allowance: 883
+    snap_individual_utility_allowance: 495
 
-# HH3 FY2025: elec=366 + gas=366 + water=81 + sewage=97 + trash=97 + phone=42 = 1049
+# HH3 FY2025: electricity/gas=366 + water=81 + sewer/trash=97 + phone=42 = 586
 - name: HI IUA HH size 3 with all utility expenses in FY2025
   period: 2025-01
   absolute_error_margin: 1
@@ -121,7 +121,7 @@
     phone_expense: 240
     trash_expense: 240
   output:
-    snap_individual_utility_allowance: 1_049
+    snap_individual_utility_allowance: 586
 
 - name: HI IUA HH size 3 with only electricity expenses in FY2025
   period: 2025-01
@@ -642,3 +642,41 @@
       - 0
       - 0
       - 0
+
+- name: HI one person with electricity, gas, sewage, trash in FY2026
+  period: 2026
+  input:
+    state_code: HI
+    spm_unit_size: 1
+    pre_subsidy_electricity_expense: 600
+    gas_expense: 120
+    sewage_expense: 120
+    trash_expense: 120
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance:
+      2026-01: 399
+
+- name: HI one person with sewage, trash in FY2020
+  period: 2020
+  input:
+    state_code: HI
+    spm_unit_size: 1
+    sewage_expense: 120
+    trash_expense: 120
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance:
+      2020-01: 91
+
+- name: GU one person with electricity, gas in FY2026
+  period: 2026
+  input:
+    state_code: GU
+    spm_unit_size: 1
+    pre_subsidy_electricity_expense: 600
+    gas_expense: 120
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance:
+      2026-01: 230
