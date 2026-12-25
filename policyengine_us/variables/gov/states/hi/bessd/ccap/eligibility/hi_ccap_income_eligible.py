@@ -22,7 +22,7 @@ class hi_ccap_income_eligible(Variable):
         # income when annualizing, then compare annual amounts in cents.
         annual_income = countable_income.astype(np.float64) * MONTHS_IN_YEAR
         annual_limit = annual_smi * p.smi_rate
-        income_eligible = to_cents(annual_income) <= to_cents(annual_limit)
+        income_eligible = to_cents(annual_income) <= round_down_to_cents(annual_limit)
         # The income test is waived for family units receiving child
         # protective services (HAR 17-798.2-9(b)(1)(B)). The foster-parent
         # waiver under (b)(1)(A) is not modeled because no licensed
