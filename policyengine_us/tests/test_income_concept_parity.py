@@ -189,6 +189,8 @@ CENSUS_EXCLUDED = {
     "cbo_excise_tax": FEDERAL_TAX,
     "dependent_income_tax": FEDERAL_TAX,
     "used_aca_ptc": "a tax credit paid to the insurer",
+    "repaid_advance_ptc_in_force": "advance payments of a tax credit, paid "
+    "to the insurer",
     "assigned_ca_premium_subsidy": HEALTH,
     "assigned_co_premium_assistance": HEALTH,
     "assigned_ct_temporary_premium_assistance": HEALTH,
@@ -408,7 +410,6 @@ FORMULA_READS = {
     "ca_capi_person": OFFSET,
     "ca_la_infant_supplement": COUNTS,
     "ca_state_supplement_person": OFFSET,
-    "ca_tanf": COUNTS,
     "capital_gains_behavioral_response": CAPITAL_GAINS,
     "co_oap": OFFSET,
     "co_state_supplement": OFFSET,
@@ -418,7 +419,9 @@ FORMULA_READS = {
     "employer_payroll_tax_fixed_employer_cost_change": (
         "uses pay before the adjustment to solve for the wage change that "
         "holds employer cost fixed, with employer tax names used to check "
-        "formulas and abolition switches"
+        "formulas and abolition switches. Where a Maryland employer pays the "
+        "worker's paid leave contribution, it measures taxable dependent care "
+        "benefits on a branch that keeps the Social Security inputs"
     ),
     "employment_income_behavioral_response": SHARE,
     "free_school_meals": SCHOOL_MEAL_SHARE,
@@ -430,6 +433,7 @@ FORMULA_READS = {
     "ma_state_supplement": SPLITS,
     "md_paa": OFFSET,
     "me_ssp": COUNTS,
+    "mn_mfip": INCOME_TEST,
     "mn_msa_person": INCOME_TEST,
     "mo_ssp": OFFSET,
     "mt_ssp": SPLITS,
@@ -495,6 +499,10 @@ RULED_READS = {
         "employer_social_security_tax",
         "employment_income_before_lsr",
         "employment_income_behavioral_response",
+        "social_security_dependents",
+        "social_security_disability",
+        "social_security_retirement",
+        "social_security_survivors",
     },
     "employment_income_behavioral_response": {
         "employment_income_before_lsr",
@@ -507,6 +515,7 @@ RULED_READS = {
     "in_ssp_sapn": {"ssi"},
     "ks_tanf": {"child_support_received"},
     "la_oss": {"ssi"},
+    "mn_mfip": {"child_support_received"},
     "mn_msa_person": {"ssi"},
     "mo_ssp": {"ssi"},
     "ny_ssp": {"ssi"},
@@ -549,11 +558,15 @@ RULED_READS = {
 # benefit_with_levers. Through government_pension_offsets, dependents and
 # survivors also read both of their benefits before the Government Pension
 # Offset and both types' _entitlement_year and _entitlement_month, to split the
-# offset, and each subtracts its own part. The scan cannot see which variables
-# these reads reach, so a formula that starts to read by a computed name needs
-# a reading first.
+# offset, and each subtracts its own part. For a Maryland pickup,
+# employer_payroll_tax_fixed_employer_cost_change opens a branch, whose helpers
+# check whether the simulation holds the two variables it sets there,
+# md_famli_employer_pickup and employment_income, and which Social Security
+# sources are inputs. The scan cannot see which variables these reads reach, so
+# a formula that starts to read by a computed name needs a reading first.
 READS_BY_COMPUTED_NAME = {
     "capital_gains_behavioral_response",
+    "employer_payroll_tax_fixed_employer_cost_change",
     "free_school_meals",
     "ia_ssa",
     "reduced_price_school_meals",
@@ -1183,6 +1196,17 @@ def test_census_classifies_every_source(year):
         "the Appendix A source that covers it, or document why money income "
         "leaves it out."
     )
+
+
+@pytest.mark.parametrize("year", YEARS)
+def test_dc_power_and_gac_count_as_public_assistance(year):
+    # The classification tests accept any source, so a move between lists
+    # passes them.
+    lists = census_lists(year)
+    for name in ("dc_power", "dc_gac"):
+        holders = [source for source in CENSUS_SOURCES if name in lists[source]]
+        assert holders == ["public_assistance"], name
+        assert name in cbo_lists(year)["means_tested_transfers"], name
 
 
 @pytest.mark.parametrize("year", YEARS)

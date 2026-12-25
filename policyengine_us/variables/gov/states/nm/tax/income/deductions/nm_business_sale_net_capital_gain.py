@@ -12,7 +12,8 @@ class nm_business_sale_net_capital_gain(Variable):
     documentation = (
         "Net capital gain from the sale of a business that is allocated or "
         "apportioned to New Mexico under NMSA 7-2-11. Enter the qualifying "
-        "gain for this tax unit only, before the deduction cap. Include it "
+        "gain of this tax unit's head and spouse only, leaving out any "
+        "dependent's gain, before the deduction cap. Include it "
         "in the reported capital gain amounts; it is not additional income. "
         "The deduction is limited by the total net capital gain on the "
         "return. Defaults to zero."

@@ -59,6 +59,27 @@
     people:
       person:
         ks_ui_weekly_benefit_amount: 637
+- name: an amount just below a whole dollar is cut, not rounded up
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        ks_ui_high_quarter_wages: 6_376.47
+      person2:
+        age: 35
+        ks_ui_high_quarter_wages: 6_376.48
+      person3:
+        age: 35
+        ks_ui_high_quarter_wages: 13_976.47
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    # 4.25% of 6,376.47 is 270.999975, of 6,376.48 is 271.0004, and of 13,976.47 is
+    # 593.999975.
+    ks_ui_weekly_benefit_amount: [270, 271, 593]
 # Period 2023 reads the SFY 2023 bounds in effect on Jan 1, 2023: $140-$560.
 - name: earlier-year minimum applies
   period: 2023

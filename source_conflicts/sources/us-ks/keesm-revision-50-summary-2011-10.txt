@@ -1,0 +1,13 @@
+Source: https://content.dcf.ks.gov/ees/KEESM/SOC_Rev_50_special.html
+Subject, the Food Assistance overview, item I.A.1 with its note, and the effective date, fetched 2026-12-24, text extracted with pandoc -f html -t plain --wrap=none, with table borders and padding removed.
+HTML SHA256: 7682ec251a273bbd03234560e75b1ab7d6c908ba1329d796223d2f9cd7135312
+
+Re: Summary of Changes for Kansas Economic and Employment Support Manual (KEESM) Revision No. 50 (Special Revision) effective October 1, 2011.
+
+Food Assistance - This revision implements a change in the treatment of income for non-citizen household members who are unable or unwilling to provide documentation of their immigrant status. Unable includes persons in the country illegally and unwilling includes persons who fail to comply with a request for immigrant documentation. If the non-citizen falls into either of these categories, their income and resources will be counted in full (SEPA code DF), instead of counting resources in full and only a pro rata share of their income to the remaining household members.
+
+1. Non-Citizens Unable or Unwilling to Provide Immigrant Documentation – A new item is being added to 2143, Qualified Non-Citizen Status for Food Assistance. This new item, 2143.4, provides that persons unable to provide documentation include those in the country illegally, and persons unwilling to provide immigrant documentation include those that fail to respond to a request for information regarding immigrant status or documentation. This section is needed as these persons are now to be considered excluded household members (SEPA code DF) and their income will be counted in full. This change is an option allowed in the Federal Regulations and is being adopted to insure that households with illegal non-citizens are not advantaged over a similarly situated citizen household. A cross reference to 4212.3 is included. Additional information will be provided in the Implementation Memo.
+
+Note: Persons who are in the country legally and have provided immigrant documentation but who do NOT meet any of the criteria of 2143 (example student VISA) will continue to be considered disqualified and have their income prorated with a SEPA code of DI. Additional information will be provided in the Implementation Memo.
+
+The policies in this revision are effective October 1, 2011.

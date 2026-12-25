@@ -19,6 +19,7 @@ class part_d_lis_countable_income(Variable):
         "the application month can be supplied separately. Interest and "
         "dividends are excluded, and in-kind support counts only before "
         "2010. Gambling winnings count without an offset for gambling losses. "
+        "One spouse's business loss does not reduce the other's earnings. "
         "The standard exclusions apply once to the combined income."
     )
     unit = USD
@@ -28,6 +29,7 @@ class part_d_lis_countable_income(Variable):
         "https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol3/pdf/CFR-2025-title42-vol3-part423-subpartP.pdf#page=2",
         # PDF pages 7-10
         "https://www.govinfo.gov/content/pkg/CFR-2025-title20-vol2/pdf/CFR-2025-title20-vol2-part418-subpartD.pdf#page=7",
+        "https://secure.ssa.gov/poms.nsf/lnx/0603020025",
         "https://secure.ssa.gov/poms.nsf/lnx/0603020050",
         "https://secure.ssa.gov/poms.nsf/lnx/0500830505",
         "https://secure.ssa.gov/poms.nsf/lnx/0500830525#b1",
@@ -61,7 +63,7 @@ class part_d_lis_countable_income(Variable):
         if period.start.year < 2010:
             unearned = unearned + max_(person("part_d_lis_in_kind_support", period), 0)
 
-        earned = person("ssi_earned_income", period)
+        earned = max_(person("ssi_earned_income", period), 0)
         impairment = max_(
             person("part_d_lis_impairment_work_expense_exclusion", period), 0
         )

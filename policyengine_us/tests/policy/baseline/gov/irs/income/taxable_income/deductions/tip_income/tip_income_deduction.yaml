@@ -1252,3 +1252,53 @@
   output:
     # 1,200 employee tips + min(1,000, 100) = 1,300.
     tip_income_deduction: 1_300
+
+# 26 U.S.C. 224(e): the person who received the tips needs a Social Security
+# number as section 24(h)(7) defines it: issued to a citizen or to a noncitizen
+# the law allows to work. Each filer is single with $10,000 of tips.
+- name: Noncitizens' tips are deductible when their status allows work.
+  period: 2025
+  input:
+    people:
+      permanent_resident:
+        age: 40
+        tip_income: 10_000
+        treasury_tipped_occupation_code: 102
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      refugee:
+        age: 40
+        tip_income: 10_000
+        treasury_tipped_occupation_code: 102
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: REFUGEE
+      # A T visa for a trafficking survivor's spouse doesn't allow work by
+      # itself: 8 CFR 274a.12(c)(25).
+      visa_without_work:
+        age: 40
+        tip_income: 10_000
+        treasury_tipped_occupation_code: 102
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+      status_not_given:
+        age: 40
+        tip_income: 10_000
+        treasury_tipped_occupation_code: 102
+        ssn_card_type: OTHER_NON_CITIZEN
+    tax_units:
+      permanent_resident_unit:
+        members: [permanent_resident]
+        adjusted_gross_income: 60_000
+      refugee_unit:
+        members: [refugee]
+        adjusted_gross_income: 60_000
+      visa_without_work_unit:
+        members: [visa_without_work]
+        adjusted_gross_income: 60_000
+      status_not_given_unit:
+        members: [status_not_given]
+        adjusted_gross_income: 60_000
+  output:
+    # All of the tips: under the $25,000 limit of 224(b)(1), with income below
+    # the $150,000 phase-out of 224(b)(2).
+    tip_income_deduction: [10_000, 10_000, 0, 0]
