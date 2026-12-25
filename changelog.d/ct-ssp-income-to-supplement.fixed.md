@@ -1,1 +1,1 @@
-Corrected Connecticut State Supplement eligibility to require an income source and recognize income offset by business losses or deemed from an eligible spouse.
+Corrected Connecticut State Supplement eligibility for community and boarding home residents who do not receive SSI even though their income leaves SSI payable.
