@@ -15,11 +15,17 @@ class mt_income_tax_before_refundable_credits_unit(Variable):
         # 2021 Montana Form 2, lines 15-20: deductions through tax after
         # nonrefundable credits.
         "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2021_Montana_Individual_Income_Tax_Return_Form_2.pdf#page=1",
+        # Federal filing status applies from 2024 (Form 2 instructions, p. 13).
+        "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=13",
     )
     defined_for = StateCode.MT
 
     def formula(tax_unit, period, parameters):
+        joint = tax_unit("mt_income_tax_before_refundable_credits_joint", period)
+        # A supplied election bypasses the cutoff in mt_files_separately.
+        p = parameters(period).gov.states.mt.tax.income
+        if not p.married_filing_separately_on_same_return_allowed:
+            return joint
         files_separately = tax_unit("mt_files_separately", period)
         indiv = add(tax_unit, period, ["mt_income_tax_before_refundable_credits_indiv"])
-        joint = tax_unit("mt_income_tax_before_refundable_credits_joint", period)
         return where(files_separately, indiv, joint)

@@ -41,9 +41,6 @@ class mt_income_tax_before_2021_rebate(Variable):
     # to its own cap base and create a cycle.
     def formula(person, period, parameters):
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        # Separately filed column: its own line 20, already floored at zero
-        # and limited to the head and spouse.
-        indiv = person("mt_income_tax_before_refundable_credits_indiv", period)
         # Jointly filed return: the return's line 20, shared evenly across the
         # head and spouse columns.
         joint = person.tax_unit("mt_income_tax_before_refundable_credits_joint", period)
@@ -54,5 +51,12 @@ class mt_income_tax_before_2021_rebate(Variable):
             out=np.zeros_like(joint),
             where=claimants > 0,
         )
+        # Supplied elections cannot restore repealed separate columns.
+        p = parameters(period).gov.states.mt.tax.income
+        if not p.married_filing_separately_on_same_return_allowed:
+            return head_or_spouse * joint_share
+        # Separately filed column: its own line 20, already floored at zero
+        # and limited to the head and spouse.
+        indiv = person("mt_income_tax_before_refundable_credits_indiv", period)
         files_separately = person.tax_unit("mt_files_separately", period)
         return head_or_spouse * where(files_separately, indiv, joint_share)
