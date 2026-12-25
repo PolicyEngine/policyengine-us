@@ -460,3 +460,81 @@
     # The $6,000 / 12 = $500 monthly loss and $0 SSI yield no income source.
     ct_ssp_eligible_person: false
     ct_ssp_person: 0
+
+- name: Declining payable SSI bars SSP, but a rental loss cannot erase Social Security.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      declined:
+        age: 70
+        immigration_status: CITIZEN
+        rent: 12_000
+        social_security_retirement: 3_600
+        takes_up_ssi_if_eligible: false
+      landlord:
+        age: 69
+        immigration_status: CITIZEN
+        rent: 12_000
+        social_security_retirement: 13_200
+        rental_income: -13_200
+        takes_up_ssi_if_eligible: false
+    marital_units:
+      a: {members: [declined]}
+      b: {members: [landlord]}
+    tax_units:
+      a: {members: [declined]}
+      b: {members: [landlord]}
+    spm_units:
+      a: {members: [declined]}
+      b: {members: [landlord]}
+    households:
+      a: {members: [declined], state_code: CT}
+      b: {members: [landlord], state_code: CT}
+  output:
+    # $994 - ($300 - $20) = $714. The landlord has $1,100 before exclusions.
+    uncapped_ssi: [714, -86]
+    ssi: [0, 0]
+    ct_ssp_gross_income: [300, 1_100]
+    ct_ssp_countable_income: [0, 538]
+    ct_ssp_eligible_person: [false, true]
+    ct_ssp_person: [0, 59.35]
+
+- name: Two earners on either side of the last payable cent of SSI per spouse.
+  period: 2026-01
+  input:
+    people:
+      a1: &earner
+        age: 70
+        immigration_status: CITIZEN
+        takes_up_ssi_if_eligible: false
+        rent: 12_000
+        taxable_pension_income: 7_200
+        employment_income: 4_096.01
+      a2: {<<: *earner, employment_income: 4_147.74}
+      b1: *earner
+      b2: {<<: *earner, employment_income: 4_147.75}
+      c1: *earner
+      c2: {<<: *earner, employment_income: 4_147.76}
+    marital_units:
+      a: {members: [a1, a2]}
+      b: {members: [b1, b2]}
+      c: {members: [c1, c2]}
+    tax_units:
+      a: {members: [a1, a2]}
+      b: {members: [b1, b2]}
+      c: {members: [c1, c2]}
+    spm_units:
+      a: {members: [a1, a2]}
+      b: {members: [b1, b2]}
+      c: {members: [c1, c2]}
+    households:
+      a: {members: [a1, a2], state_code: CT}
+      b: {members: [b1, b2], state_code: CT}
+      c: {members: [c1, c2], state_code: CT}
+  output:
+    # Annual couple SSI before rounding at $8,243.76 of wages:
+    # 12 * ($1,491 - $1,200 + $20) - ($8,243.76 - 12 * $65) / 2 = $0.12.
+    # Half a cent monthly per spouse rounds up. One more annual cent of
+    # earnings puts each spouse below half a cent.
+    ct_ssp_eligible_person: [false, false, false, false, true, true]

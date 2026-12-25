@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ct.dss.ssp.eligibility._ssi_payable import (
+    ssi_payable,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
@@ -63,10 +66,13 @@ class ct_ssp_eligible_person(Variable):
             categorically_eligible & resource_eligible & income_eligible
         )
 
-        # UPM 5020.70 C.2 and C.4 deem the applied income of an eligible
-        # spouse living at home after that spouse's disregards.
         spouse = _ssi_spouse_index(person, period.this_year)
         index = np.maximum(spouse, 0)
+        payable = ssi_payable(person, period, parameters, index, ~over_income_for_ssi)
+        over_income_for_ssi = where(in_facility, over_income_for_ssi, ~payable)
+
+        # UPM 5020.70 C.2 and C.4 deem the applied income of an eligible
+        # spouse living at home after that spouse’s disregards.
         has_deemed_income = (
             (spouse >= 0)
             & ~in_facility[index]
