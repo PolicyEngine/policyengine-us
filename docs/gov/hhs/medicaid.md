@@ -7,7 +7,7 @@ PolicyEngine determines Medicaid eligibility and enrollment for each person and 
 `medicaid_category` (`policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medicaid_category.py`) assigns each person the first coverage category they meet, in this order:
 
 1. SSI recipient
-2. Infant, young child or older child
+2. Infant, young child or older child. An infant whose mother was eligible for and received Medicaid services, or CHIP pregnancy services with income within the state's Medicaid limit for infants, for the date of birth (`mother_had_medicaid_at_birth`, an input that defaults to false) is in the infant category until age one at any income (42 CFR 435.117).
 3. Pregnant
 4. Parent or caretaker relative
 5. Young adult (ages 19-20)
@@ -53,6 +53,8 @@ To prevent reforms that shift already-enrolled individuals between legal eligibi
 5. `CHILD`: all other individuals under age 19.
 6. `ADULT_PARENT_OR_PREGNANT`: pregnant adults, parents (`is_parent`), or co-resident demographic adult caretakers of a minor under age 19 in the same tax unit and household who has no co-resident linked parent.
 7. `ADULT_OTHER`: all other adults ages 19 to 64.
+
+`medicaid_non_ltss_cost_group` holds groups 3 to 7: the group a person would have without LTSS. `medicaid_cost_group` puts groups 1 and 2 over it. Washington's Apple Health Expansion doesn't cover LTSS, so `wa_apple_health_cost_if_enrolled` prices its adults by `medicaid_non_ltss_cost_group`.
 
 ### State per-enrollee anchors, LTSS, and non-LTSS Medicare dual wraparound
 
@@ -155,7 +157,7 @@ Because `has_esi` defaults to `False`, enrollees without employer coverage are u
 Several legacy variables and parameter files remain in the package for backward compatibility and state-specific programs, though `medicaid_cost_if_enrolled` no longer reads them:
 
 - `medicaid_slcsp_state_denominator`, `medicaid_slcsp_cost_index_filled`, `medicaid_slcsp_state_average_cost_index`, and `calibration.gov.hhs.medicaid.totals.{spending,enrollment}`: retained for backward compatibility and aggregate benchmarking. Under the historical $S_s \times c_i / D_s$ calculation, an unreformed one-person household with formula-computed inputs and positive state enrollment evaluated to $S_s / E_s$ (in multi-person households, other members' positive indices also entered `medicaid_slcsp_state_average_cost_index` even when only one person was enrolled), whereas reforms that retained the baseline denominator while changing the cost index scaled linearly with the reform index instead.
-- `medicaid_group` and the legacy FY 2022–2024 `spending/by_eligibility_group/` and `enrollment/` files: no federal Medicaid cost formula reads `medicaid_group`, while Oregon's `or_healthier_oregon_cost_if_enrolled` and Washington's `wa_apple_health_cost_if_enrolled` continue to read those state group files.
+- `medicaid_group` and the legacy FY 2022–2024 `spending/by_eligibility_group/` and `enrollment/` files: no federal Medicaid cost formula reads `medicaid_group`, and no variable reads the files. Oregon's `or_healthier_oregon_cost_if_enrolled` and Washington's `wa_apple_health_cost_if_enrolled` now take the `calibration.gov.hhs.medicaid.per_enrollee` prices, through `MedicaidPerEnrolleeCosts`.
 
 ## Known limits
 

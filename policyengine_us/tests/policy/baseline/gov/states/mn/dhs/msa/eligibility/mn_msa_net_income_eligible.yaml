@@ -304,3 +304,112 @@
     mn_msa_net_income_eligible: true
     # Standard $1,055 - $1,050 countable = $5.
     mn_msa_person: 5
+
+- name: A pre-1994 couple living with others tests combined SSI against its shared standard.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 72
+        ssi_claim_is_joint: true
+        ssi: 745.50
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+      person2:
+        age: 70
+        ssi_claim_is_joint: true
+        ssi: 745.50
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    # Combined countable income is 2 × $745.50 - $20 = $1,471.
+    # The $1,321 shared standard is below $1,471.
+    mn_msa_net_income_eligible: [false, false]
+
+- name: Grandfathered couples must have net income strictly below the standard
+  period: 2026-01
+  input:
+    people:
+      shared_below_a:
+        age: 72
+        ssi: 0
+        ssi_unearned_income: 8046
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+      shared_below_b:
+        age: 72
+        ssi: 0
+        ssi_unearned_income: 8045.88
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+      shared_equal_a:
+        age: 72
+        ssi: 0
+        ssi_unearned_income: 8046
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+      shared_equal_b:
+        age: 72
+        ssi: 0
+        ssi_unearned_income: 8046
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+      shared_above_a:
+        age: 72
+        ssi: 0
+        ssi_unearned_income: 8046
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+      shared_above_b:
+        age: 72
+        ssi: 0
+        ssi_unearned_income: 8046.12
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+      alone_below_a:
+        age: 72
+        ssi: 0
+        ssi_unearned_income: 9702
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE_PRE_1994
+      alone_below_b:
+        age: 72
+        ssi: 0
+        ssi_unearned_income: 9701.88
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE_PRE_1994
+      alone_equal_a:
+        age: 72
+        ssi: 0
+        ssi_unearned_income: 9702
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE_PRE_1994
+      alone_equal_b:
+        age: 72
+        ssi: 0
+        ssi_unearned_income: 9702
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE_PRE_1994
+      alone_above_a:
+        age: 72
+        ssi: 0
+        ssi_unearned_income: 9702
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE_PRE_1994
+      alone_above_b:
+        age: 72
+        ssi: 0
+        ssi_unearned_income: 9702.12
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE_PRE_1994
+    marital_units:
+      shared_below: {members: [shared_below_a, shared_below_b]}
+      shared_equal: {members: [shared_equal_a, shared_equal_b]}
+      shared_above: {members: [shared_above_a, shared_above_b]}
+      alone_below: {members: [alone_below_a, alone_below_b]}
+      alone_equal: {members: [alone_equal_a, alone_equal_b]}
+      alone_above: {members: [alone_above_a, alone_above_b]}
+    households:
+      shared_below: {members: [shared_below_a, shared_below_b], state_code: MN}
+      shared_equal: {members: [shared_equal_a, shared_equal_b], state_code: MN}
+      shared_above: {members: [shared_above_a, shared_above_b], state_code: MN}
+      alone_below: {members: [alone_below_a, alone_below_b], state_code: MN}
+      alone_equal: {members: [alone_equal_a, alone_equal_b], state_code: MN}
+      alone_above: {members: [alone_above_a, alone_above_b], state_code: MN}
+  output:
+    # § 256D.425 subd. 1. $8,046 × 2 / 12 - $20 = $1,321 shared.
+    # $9,702 × 2 / 12 - $20 = $1,597 alone. Vary one annual input by 12 cents.
+    mn_msa_net_income_eligible: [true, true, false, false, false, false, true, true, false, false, false, false]

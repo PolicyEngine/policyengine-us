@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mo.dss.tanf.assistance_unit._mo_tanf_parent_links import (
+    established_parent_indices,
+)
 
 
 class mo_tanf_dependent_child(Variable):
@@ -9,6 +12,8 @@ class mo_tanf_dependent_child(Variable):
     reference = (
         "https://www.law.cornell.edu/regulations/missouri/13-CSR-40-2-325",
         "https://revisor.mo.gov/main/OneSection.aspx?section=208.040",
+        "https://dssmanuals.mo.gov/temporary-assistance-case-management/0205-015-00/",
+        "https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-005-05/",
     )
     defined_for = StateCode.MO
 
@@ -16,17 +21,34 @@ class mo_tanf_dependent_child(Variable):
         # Per 13 CSR 40-2.325(1)(A) and RSMo 208.040.1(1), a dependent child
         # is under age 18, or under age 19 and a full-time student in a
         # secondary school (or an equivalent level of vocational or technical
-        # training). This matches the federal minor-child definition in
-        # 45 CFR 260.30, so we reuse the federal age limits. Full-time
-        # enrollment is approximated by secondary-school attendance.
-        age = person("age_in_month", period)
-        student = person("is_in_secondary_school", period.this_year)
+        # training) who is expected to finish before age 19. The age limits
+        # match the federal minor-child definition in 45 CFR 260.30, so we
+        # reuse them. Attendance in secondary school counts as full time
+        # unless an input says otherwise.
+        # Candidate: us-mo:tanf-part-time-secondary-student
+        year = period.this_year
         p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        age_eligible = age < where(student, p.student, p.non_student)
-        # Count under-18s regardless of the tax-dependent flag so that
-        # child-only units (e.g., where the caretaker is an excluded SSI
-        # recipient) still qualify; the flag only distinguishes an
-        # 18-year-old student child from an 18-year-old caretaker.
-        is_dependent = person("is_tax_unit_dependent", period.this_year)
-        under_18 = person("is_child", period.this_year)
-        return age_eligible & (is_dependent | under_18)
+        age = person("age_in_month", period)
+        part_time = person("mo_tanf_attends_secondary_school_part_time", year)
+        student = (
+            person("is_in_secondary_school", year)
+            & person("mo_tanf_expected_to_complete_secondary_school_before_19", year)
+            & ~part_time
+        )
+        # An 18-year-old student is someone's child, not a caretaker, when
+        # they are claimed as a dependent or live with a parent, or share a
+        # tax unit with a marked non-parent caretaker.
+        first, second = established_parent_indices(person, period)
+        marked = person("mo_tanf_is_non_parent_caretaker", year)
+        lives_with_caretaker = (person.tax_unit.sum(marked) - marked) > 0
+        in_care = (
+            person("is_tax_unit_dependent", year)
+            | (first >= 0)
+            | (second >= 0)
+            | lives_with_caretaker
+        )
+        # DSS Manual 0210.005.05 requires a child who has never married. The
+        # model sees only a current spouse.
+        married = person.marital_unit.nb_persons() == 2
+        under_18 = age < p.non_student
+        return ~married & (under_18 | ((age < p.student) & student & in_care))
