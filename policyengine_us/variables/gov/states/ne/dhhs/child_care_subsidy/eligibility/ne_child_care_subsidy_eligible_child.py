@@ -20,11 +20,7 @@ class ne_child_care_subsidy_eligible_child(Variable):
         # on court supervision; do not treat that status as special needs.
         age = person("age", period.this_year)
         has_special_needs = person("ne_dhhs_has_special_needs", period.this_year)
-        enrolled = person.spm_unit("ne_child_care_subsidy_enrolled", period)
-        at_redetermination = person.spm_unit(
-            "ne_child_care_subsidy_at_redetermination", period
-        )
-        continuing = enrolled & ~at_redetermination
+        continuing = person("ne_child_care_subsidy_authorization_continues", period)
         age_eligible = (
             (age < p.base + 1)
             | (continuing & (age < p.enrolled + 1))

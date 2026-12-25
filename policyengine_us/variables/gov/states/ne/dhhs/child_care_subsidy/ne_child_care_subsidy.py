@@ -54,6 +54,16 @@ class ne_child_care_subsidy(Variable):
             | person("ne_dhhs_has_special_needs", period.this_year)
             | eligible_child
         )
+        # An expired age-13 authorization ends payment for that child. Keep
+        # their share of the annual bill instead of paying it to a sibling.
+        age = person("age", period.this_year)
+        at_extension_age = (age >= p.age_threshold.base + 1) & (
+            age < p.age_threshold.enrolled + 1
+        )
+        for month in period.this_year.get_subperiods(MONTH)[: period.start.month - 1]:
+            in_care_ages |= at_extension_age & person(
+                "ne_child_care_subsidy_eligible_child", month
+            )
         shares_bill = is_child & in_care_ages & in_care & ~charge_reported
         # The bill goes to a covered 18-year-old only when no covered child
         # under 18 can take it, since an 18-year-old may be the parent.
