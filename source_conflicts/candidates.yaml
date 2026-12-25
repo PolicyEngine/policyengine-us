@@ -36716,3 +36716,28 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
   note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+- id: us-va:tanf-secondary-school-completion
+  program: tanf
+  years:
+    from: 2019
+    type: calendar
+  question: Must an 18-year-old full-time secondary student expect to finish before age 19 to qualify for Virginia TANF?
+  sources:
+  - kind: statute
+    citation: Virginia Code § 63.2-602(A)(1), as amended by 2019 Acts chapter 376
+    url: https://law.lis.virginia.gov/vacode/title63.2/chapter6/section63.2-602/
+  - kind: regulation
+    citation: 22VAC40-295-10, definition of Child
+    url: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section10/
+  readings:
+    statute: A full-time secondary student younger than 19 meets the school test without a completion deadline.
+    other: The regulation requires expected completion before the nineteenth birthday.
+  example: An 18-year-old full-time student expecting to graduate at 19 meets the statutory test and fails the regulatory test.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/va/dss/tanf/eligibility/va_tanf_is_dependent_child.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11546
+  state: unreviewed
+  note: The current formula already uses the statute. A project lead determination is pending.
