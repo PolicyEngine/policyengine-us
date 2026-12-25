@@ -1,0 +1,16 @@
+description: Metro taxes resident income above the filing threshold at this rate for Supportive Housing Services.
+values:
+  2021-01-01: 0.01
+  # The tax ends after 2030 unless voters extend it.
+  2031-01-01: 0
+metadata:
+  label: Metro Supportive Housing Services income tax rate
+  unit: /1
+  period: year
+  reference:
+    - title: Portland Revenue Division, Metro Supportive Housing Services personal income tax
+      href: https://www.portland.gov/revenue/personal-tax
+    - title: "Metro, Supportive housing services funding: the taxes took effect in January 2021 and expire in 2030"
+      href: https://www.oregonmetro.gov/what-metro-does/housing-and-homelessness/supportive-housing-services/funding
+    - title: Multnomah County Elections, May 2020 Metro Measure 26-210, which requires voter approval to continue the tax after 2030
+      href: https://multco.us/info/may-2020-primary-metro-measure-26-210
