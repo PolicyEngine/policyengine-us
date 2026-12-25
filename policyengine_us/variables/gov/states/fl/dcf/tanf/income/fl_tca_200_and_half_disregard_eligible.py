@@ -53,15 +53,14 @@ class fl_tca_200_and_half_disregard_eligible(Variable):
         # months (414.095(11)(a)1: a current participant in the program).
         current_participant = spm_unit("is_tanf_enrolled", period)
         person = spm_unit.members
-        gross_earned = person("tanf_gross_earned_income", period).astype(np.float64)
+        gross_earned = person("fl_tca_monthly_earned_income", period).astype(np.float64)
         earned_after_standard = spm_unit.sum(
             max_(gross_earned - p.standard_disregard, 0)
         )
-        unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
+        unearned = add(spm_unit, period, ["fl_tca_monthly_unearned_income"])
         payment_standard = spm_unit("fl_tca_payment_standard", period)
         # DCF 2420.0315(2) requires income after the standard disregard to be
-        # strictly below the payment standard. Compare the gap to the nearest
-        # $0.001 to absorb float32 conversion noise at finer precision than
-        # one annual cent divided by 12.
+        # strictly below the payment standard. Each amount is in whole cents
+        # (DCF 2420.0600), so compare whole cents to clear float32 noise.
         income_gap = earned_after_standard + unearned - payment_standard
-        return current_participant | (np.round(income_gap, 3) < 0)
+        return current_participant | (np.round(income_gap, 2) < 0)
