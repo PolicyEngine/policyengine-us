@@ -33,5 +33,6 @@ class wy_power_student_earnings_exempt(Variable):
             (person("monthly_age", period) < 18)
             & full_time_high_school
             & ~person("is_parent", year)
+            & ~person("wy_power_emancipated", period)
             & lives_with_caretaker
         )

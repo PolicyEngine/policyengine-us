@@ -16,7 +16,7 @@ class wy_power_has_qualifying_married_couple(Variable):
     documentation = (
         "Both spouses and their common dependent child must be in the "
         "assistance unit. The default uses parent IDs and marital units and "
-        "uses school enrollment to infer dependency at age 18. Set this flag "
+        "requires full-time high school and expected graduation before 19 at age 18. Set this flag "
         "explicitly when the parent IDs are missing or include a stepparent "
         "who is not an adoptive parent."
     )
@@ -30,8 +30,16 @@ class wy_power_has_qualifying_married_couple(Variable):
         marriage = marital_unit.reference_entity.members_entity_id
         unit = spm_unit.members_entity_id
         age = person("monthly_age", period)
-        dependent_child = (age < 18) | (
-            (age < 19) & person("is_in_secondary_school", year)
+        # Ch. 1 §6(a)(iv)–(v), §9(a)(iii) and W.S. 42-2-104(b).
+        student = (
+            (age == 18)
+            & person("wy_power_full_time_high_school", period)
+            & person("wy_power_graduates_before_19", period)
+        )
+        dependent_child = (
+            ((age < 18) | student)
+            & ~person("is_parent", year)
+            & ~person("wy_power_emancipated", period)
         )
         child_in_common = (
             dependent_child
