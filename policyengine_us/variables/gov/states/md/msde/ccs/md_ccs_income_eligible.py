@@ -17,6 +17,8 @@ class md_ccs_income_eligible(Variable):
         "https://regs.maryland.gov/us/md/exec/comar/13A.14.06.03",
         # PDF pages 4, 20-21
         "https://mgaleg.maryland.gov/meeting_material/2026/w&m%20-%20134146885147130127%20-%20Briefing%20materials.pdf#page=4",
+        "https://mgaleg.maryland.gov/2022RS/Chapters_noln/CH_525_hb0995E.pdf#page=1",
+        "https://web.archive.org/web/20261009215322/https://earlychildhood.marylandpublicschools.org/child-care-providers/child-care-scholarship-program",
     )
 
     def formula(spm_unit, period, parameters):
@@ -24,16 +26,31 @@ class md_ccs_income_eligible(Variable):
         year = period.this_year
         size = spm_unit("spm_unit_size", year)
         state = spm_unit.household("state_code_str", year)
-        smi_period = f"{p.smi_frozen_year}-10-01" if p.smi_freeze_in_effect else year
-        annual_smi = smi(size, state, smi_period, parameters)
-        if not p.smi_freeze_in_effect and has_input_for_period(
-            spm_unit.simulation, "hhs_smi", year
-        ):
-            median, supplied = reported_amount(spm_unit, "hhs_smi", year)
-            annual_smi = where(supplied, median, annual_smi)
-        enrolled = spm_unit("md_ccs_enrolled", period)
-        rate = where(enrolled, p.smi_rate.continuation, p.smi_rate.initial)
+
+        # Maryland holds the SMI base year on its own schedule (MSDE Feb 4, 2026
+        # W&M briefing slide 21): FY2019-2022 used 2018 SMI and FY2023-2024 used
+        # 2021 SMI. The scales MSDE posts moved continuing families to the
+        # federal fiscal 2025 median on April 22, 2024 and new applicants on
+        # December 15, 2024, and MSDE still posts both scales in October 2026.
+        def annual_smi(freeze_in_effect, frozen_year):
+            if freeze_in_effect:
+                return smi(size, state, f"{frozen_year}-10-01", parameters)
+            median = smi(size, state, year, parameters)
+            if has_input_for_period(spm_unit.simulation, "hhs_smi", year):
+                reported, supplied = reported_amount(spm_unit, "hhs_smi", year)
+                median = where(supplied, reported, median)
+            return median
+
+        initial_smi = annual_smi(p.smi_freeze_in_effect, p.smi_frozen_year)
+        continuation_smi = annual_smi(
+            p.continuation_smi_freeze_in_effect, p.continuation_smi_frozen_year
+        )
+        annual_limit = where(
+            spm_unit("md_ccs_enrolled", period),
+            continuation_smi * p.smi_rate.continuation,
+            initial_smi * p.smi_rate.initial,
+        )
         annual_income = annual_assessment(spm_unit, period, parameters)
         # Compare annual ten-thousandths of a dollar. Both percentage factors
         # retain their full precision without binary noise at equality.
-        return np.rint(annual_income * 10_000) <= np.rint(annual_smi * rate * 10_000)
+        return np.rint(annual_income * 10_000) <= np.rint(annual_limit * 10_000)

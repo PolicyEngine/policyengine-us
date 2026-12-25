@@ -1,0 +1,1 @@
+Align child care income limits with state charts in Alabama, Idaho, Indiana, Maryland, Missouri, Montana, Nevada and West Virginia. Use the guideline and median income years each chart applies, including the limits for large families. Correct Missouri’s transitional eligibility and funding thresholds and Nevada’s historical copay schedules.
