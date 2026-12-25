@@ -11,7 +11,12 @@ class vt_reach_up_lives_with_caretaker(Variable):
     label = (
         "Vermont Reach Up child living with a parent or caretaker in the benefit unit"
     )
-    documentation = "Use the SPM unit for the Reach Up unit. Supply false for a minor parent receiving independent benefits and true for a child living with an eligible substitute caretaker."
+    documentation = (
+        "Use the SPM unit for the Reach Up unit. Supply false for a minor parent "
+        "receiving independent benefits and true for a child living with an eligible "
+        "substitute caretaker. For a teenage parent living with their own parent in "
+        "the unit, supply that parent’s ID or set this input to true."
+    )
     definition_period = MONTH
     defined_for = StateCode.VT
     reference = "https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/2200-Reach-Up.pdf#page=34"
@@ -28,4 +33,5 @@ class vt_reach_up_lives_with_caretaker(Variable):
         age = person("age", year)
         younger = age < person.spm_unit.max(age)
         partner = person.marital_unit.nb_persons() == 2
-        return where(has_parent_ids(person, year), with_parent, younger & ~partner)
+        fallback = younger & ~partner & ~person("is_parent", year)
+        return where(has_parent_ids(person, year), with_parent, fallback)
