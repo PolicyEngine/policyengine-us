@@ -318,3 +318,38 @@
     # Enrolled families test against 85% regardless of MFIP/DWP status.
     # 95,000 <= 102,814.57 -> eligible.
     mn_ccap_income_eligible: true
+
+- name: Redetermination uses the published three-person limit.
+  period: 2026-01
+  input:
+    state_code: MN
+    spm_unit_size: 3
+    mn_ccap_countable_income: 95_000
+    mn_ccap_enrolled: true
+    mn_ccap_at_redetermination: true
+  output:
+    # DHS-6413N p. 6: $95,000 > $81,042 (67% of $120,958.32).
+    mn_ccap_income_eligible: false
+
+
+- name: Only the renewing families face the 67 percent threshold.
+  period: 2026-01
+  input:
+    people:
+      a: {age: {2026: 30}}
+      b: {age: {2026: 30}}
+      c: {age: {2026: 30}}
+      d: {age: {2026: 30}}
+    spm_units:
+      below: {members: [a], spm_unit_size: {2026: 3}, mn_ccap_countable_income: {2026: 81041.99}, mn_ccap_enrolled: true, mn_ccap_at_redetermination: true}
+      exact: {members: [b], spm_unit_size: {2026: 3}, mn_ccap_countable_income: {2026: 81042}, mn_ccap_enrolled: true, mn_ccap_at_redetermination: true}
+      above: {members: [c], spm_unit_size: {2026: 3}, mn_ccap_countable_income: {2026: 81042.01}, mn_ccap_enrolled: true, mn_ccap_at_redetermination: true}
+      ongoing: {members: [d], spm_unit_size: {2026: 3}, mn_ccap_countable_income: {2026: 95000}, mn_ccap_enrolled: true, mn_ccap_at_redetermination: false}
+    households:
+      one: {members: [a], state_code: {2026: MN}}
+      two: {members: [b], state_code: {2026: MN}}
+      three: {members: [c], state_code: {2026: MN}}
+      four: {members: [d], state_code: {2026: MN}}
+  output:
+    # DHS-6413N p. 6: round(120958.32 * .67) = 81042, .85 * 120958.32 > 95000.
+    mn_ccap_income_eligible: [true, true, false, true]

@@ -11,14 +11,10 @@ class mn_ccap_income_eligible(Variable):
         # Minn. Stat. 142E.10, subd. 1 — financial eligibility (formerly
         # 119B.09); DHS-6413N entrance and exit limits.
         "https://www.revisor.mn.gov/statutes/cite/142E.10",
+        "https://edocs.dhs.state.mn.us/lfserver/Public/DHS-6413N-ENG#page=6",
     )
 
     def formula(spm_unit, period, parameters):
-        # Families enrolled during the 12-month eligibility period remain
-        # eligible until income exceeds 85% of SMI; we apply that limit to all
-        # enrolled families. The separate 67%-of-SMI limit tested at
-        # redetermination is not modeled, because we don't track
-        # redetermination events at the moment (a point-in-time limitation).
         p = parameters(period).gov.states.mn.dcyf.ccap.income.smi_rate
         countable_income = spm_unit("mn_ccap_countable_income", period.this_year)
         smi = spm_unit("hhs_smi", period.this_year)
@@ -31,5 +27,9 @@ class mn_ccap_income_eligible(Variable):
             p.entrance_mfip,
             p.entrance_other,
         )
-        smi_rate = where(enrolled, p.exit_during_period, entrance_rate)
-        return countable_income <= smi * smi_rate
+        # Section 142E.10 subd. 1 uses the MFIP entry percentage at
+        # redetermination. DHS-6413N publishes whole-dollar limits.
+        renewing = enrolled & spm_unit("mn_ccap_at_redetermination", period)
+        renewal_limit = np.round(smi * p.entrance_mfip)
+        ordinary_limit = smi * where(enrolled, p.exit_during_period, entrance_rate)
+        return countable_income <= where(renewing, renewal_limit, ordinary_limit)
