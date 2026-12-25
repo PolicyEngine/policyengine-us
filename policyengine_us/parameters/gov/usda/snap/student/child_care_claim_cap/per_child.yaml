@@ -7,14 +7,20 @@ metadata:
   breakdown:
     - state_code
   reference:
+    - title: California DSS All County Letter 20-08, February 12, 2020, CalFresh Student Eligibility Handbook, page 9
+      href: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2020/20-08.pdf#page=13
     - title: California DSS All County Letter 24-31, CalFresh Student Eligibility Handbook, page 13
       href: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2024/24-31.pdf#page=20
     - title: Iowa HHS Employees' Manual, Title 7, Chapter I, page 80
       href: https://hhs.iowa.gov/media/4001/download#page=84
-    - title: Kansas KEESM 2531, October 2021 edition
-      href: https://content.dcf.ks.gov/ees/keesm/Robo10-21/keesm2530.htm
+    - title: Kansas KEESM 2531, January 2020 edition
+      href: https://content.dcf.ks.gov/ees/keesm/Robo01-20/keesm2530.htm
     - title: Kansas KEESM 2531, current edition
       href: https://content.dcf.ks.gov/ees/KEESM/Current/keesm2530.htm
+    - title: Montana SNAP Policy Manual, SNAP 201-5, Student Status, effective July 20, 2022
+      href: https://dphhs.mt.gov/assets/hcsd/snapmanual/SNAP201.5.pdf#page=4
+    - title: Nevada Eligibility and Payments Manual, B-480.2, Student Eligibility Requirements, July 9, 2026
+      href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/eligibility--payments/chapter-b-400-special-households.pdf#page=37
     - title: North Carolina FNS 235, Student of Higher Education, section 235.04.E
       href: https://policies.ncdhhs.gov/wp-content/uploads/fss235-1.pdf#page=2
     - title: North Dakota SNAP Policy Manual, section 204, Student Status
@@ -35,6 +41,8 @@ metadata:
       href: https://www.ahsnet.ahs.state.vt.us/Public/3sVT/assets/BRM/900_Students.htm#Eligible_Student_Criteria
     - title: Washington DSHS EA-Z Manual, Student Status
       href: https://www.dshs.wa.gov/esa/eligibility-z-manual-ea-z/student-status
+    - title: Washington DSHS EA-Z Manual Revision 616, March 1 (2008)
+      href: https://www.dshs.wa.gov/sites/default/files/ESA/eaz-manual/rev616.pdf#page=4
     - title: Washington DSHS EA-Z Manual Revision 825, May 25, 2012
       href: https://www.dshs.wa.gov/sites/default/files/ESA/eaz-manual/rev825.pdf#page=5
     - title: Wisconsin FoodShare Handbook, Release 23-01, section 3.15.1.1
@@ -64,12 +72,13 @@ AZ:
   2005-01-01: false
 CA:
   2005-01-01: false
-  # All County Letter 24-31, May 3, 2024: "Only one parent can claim the
+  # All County Letter 20-08, February 12, 2020: "Only one parent can claim the
   # exemption as the primary person responsible for the care of a dependent
-  # child under the age of six." With more than one child under six, the
-  # county decides case by case whether each parent is responsible for a
-  # child. The model lets each parent claim a different child.
-  2024-05-03: true
+  # child under the age of six." All County Letter 24-31, May 3, 2024, has the
+  # same sentence and adds that with more than one child under six, the county
+  # decides case by case whether each parent is responsible for a child. The
+  # model lets each parent claim a different child.
+  2020-02-12: true
 CO:
   2005-01-01: false
 CT:
@@ -97,10 +106,10 @@ IN:
   2005-01-01: false
 KS:
   2005-01-01: false
-  # KEESM 2531, October 2021 edition: "only one person may claim this
+  # KEESM 2531, January 2020 edition: "only one person may claim this
   # eligibility criteria as the primary person responsible for the care of the
   # dependent child."
-  2021-10-01: true
+  2020-01-01: true
 KY:
   2005-01-01: false
 LA:
@@ -121,6 +130,10 @@ MS:
   2005-01-01: false
 MT:
   2005-01-01: false
+  # SNAP 201-5, effective July 20, 2022: "No more than one adult can claim a
+  # child." With three children under six and three adults, all three adults
+  # can be eligible students.
+  2022-07-20: true
 NC:
   2005-01-01: false
   # FNS 235, July 12, 2021: both parents can claim with two or more children
@@ -145,6 +158,9 @@ NM:
   2005-01-01: false
 NV:
   2005-01-01: false
+  # B-480.2, page dated July 9, 2026: "both cannot obtain student eligibility
+  # by caring for the same child."
+  2026-07-09: true
 NY:
   2005-01-01: false
 OH:
@@ -189,9 +205,12 @@ VT:
   2025-12-15: true
 WA:
   2005-01-01: false
-  # Manual revision 825, issued May 25, 2012: "one child cannot make more than
-  # one student eligible". Revision 616 has the same rule but gives no year.
-  2012-05-25: true
+  # Manual revision 616: "one child cannot make more than one student
+  # eligible". It was issued "March 1st" and gives no year, but it says that
+  # the federal minimum wage is $5.85 an hour. That was the wage from July 24,
+  # 2007 to July 23, 2008, so the date is March 1, 2008. Revision 825, issued
+  # May 25, 2012, has the same rule.
+  2008-03-01: true
 WI:
   2005-01-01: false
   # Section 3.15.1.1, Release 23-01, April 2023: "apply the exemption to only
@@ -203,5 +222,6 @@ WY:
   2005-01-01: false
   # Section 505, Example 2: both student parents of two children under six are
   # eligible, and two people cannot claim care of the same child. The section
-  # has no date, so the start is the day the page was read.
+  # has no date, so the start is the day the page was read. The example cites
+  # Policy Letter 90-04, so the limit is probably much older.
   2026-12-24: true

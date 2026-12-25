@@ -1245,9 +1245,9 @@
       2025-05: [false, false, false, false, false, false, false]
       2025-06: [false, true, false, false, false, false, false]
 
-# California's letter is dated May 3, 2024.
-- name: Case 66, California's limit applies from June 2024.
-  period: 2024
+# California's All County Letter 20-08 is dated February 12, 2020.
+- name: Case 66, California's limit applies from March 2020.
+  period: 2020
   input:
     people:
       person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
@@ -1261,11 +1261,11 @@
       household: {members: [person1, person2, person3], state_code: CA}
   output:
     meets_snap_parent_exception:
-      2024-05: [true, true, false]
-      2024-06: [true, false, false]
+      2020-02: [true, true, false]
+      2020-03: [true, false, false]
     is_snap_ineligible_student:
-      2024-05: [false, false, false]
-      2024-06: [false, true, false]
+      2020-02: [false, false, false]
+      2020-03: [false, true, false]
 
 # Kentucky's section is dated July 1, 2026.
 - name: Case 67, Kentucky's limit applies from July 2026.
@@ -1452,3 +1452,115 @@
       2025-06: 4
     snap:
       2025-06: 964
+
+# Montana's section took effect on July 20, 2022, and the model reads the value
+# on the first day of the month.
+- name: Case 74, Montana's limit applies from August 2022.
+  period: 2022
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 4, is_tax_unit_head_or_spouse: false}
+      person4: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person5: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person6: {age: 2, is_tax_unit_head_or_spouse: false}
+      person7: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3]}
+      tax_unit2: {members: [person4, person5, person6, person7]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3], tanf: 0}
+      spm_unit2: {members: [person4, person5, person6, person7], tanf: 0}
+    households:
+      household1: {members: [person1, person2, person3], state_code: MT}
+      household2: {members: [person4, person5, person6, person7], state_code: MT}
+  output:
+    meets_snap_parent_exception:
+      2022-07: [true, true, false, true, true, false, false]
+      2022-08: [true, false, false, true, true, false, false]
+    is_snap_ineligible_student:
+      2022-07: [false, false, false, false, false, false, false]
+      2022-08: [false, true, false, false, false, false, false]
+
+# Nevada's page is dated July 9, 2026.
+- name: Case 75, Nevada's limit applies from August 2026.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 4, is_tax_unit_head_or_spouse: false}
+      person4: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person5: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person6: {age: 2, is_tax_unit_head_or_spouse: false}
+      person7: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3]}
+      tax_unit2: {members: [person4, person5, person6, person7]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3], tanf: 0}
+      spm_unit2: {members: [person4, person5, person6, person7], tanf: 0}
+    households:
+      household1: {members: [person1, person2, person3], state_code: NV}
+      household2: {members: [person4, person5, person6, person7], state_code: NV}
+  output:
+    meets_snap_parent_exception:
+      2026-07: [true, true, false, true, true, false, false]
+      2026-08: [true, false, false, true, true, false, false]
+    is_snap_ineligible_student:
+      2026-07: [false, false, false, false, false, false, false]
+      2026-08: [false, true, false, false, false, false, false]
+
+# The older child is five for the year and turns six in June, the one month with
+# a monthly age. Two children under six give two claims in May. One gives one
+# claim in June.
+- name: Case 76, A Kansas child who turns six in June no longer adds a claim.
+  period: 2025
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 2, is_tax_unit_head_or_spouse: false}
+      person4:
+        age: 5
+        monthly_age:
+          2025-06: 6
+        is_tax_unit_head_or_spouse: false
+    tax_units:
+      tax_unit: {members: [person1, person2, person3, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KS}
+  output:
+    age_in_month:
+      2025-05: [30, 32, 2, 5]
+      2025-06: [30, 32, 2, 6]
+    meets_snap_parent_exception:
+      2025-05: [true, true, false, false]
+      2025-06: [true, false, false, false]
+    is_snap_ineligible_student:
+      2025-05: [false, false, false, false]
+      2025-06: [false, true, false, false]
+
+# The first adult isn't a head or spouse, which the model reads as not a parent,
+# so this adult gets no claim and takes none from the two parents.
+- name: Case 77, A Kansas adult student who isn't a parent takes no claim from two student parents.
+  period: 2025
+  input:
+    people:
+      person1: {age: 20, is_tax_unit_head_or_spouse: false, is_full_time_college_student: true}
+      person2: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person3: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      person4: {age: 2, is_tax_unit_head_or_spouse: false}
+      person5: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3, person4, person5]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4, person5], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4, person5], state_code: KS}
+  output:
+    meets_snap_parent_exception: [false, true, true, false, false]
+    is_snap_ineligible_student: [true, false, false, false, false]
