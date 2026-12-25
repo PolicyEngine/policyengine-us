@@ -383,9 +383,14 @@
       dependent: {age: {"2026": 10}}
       housemate: {age: {"2026": 40}}
     spm_units:
+      # The unrelated housemate files separately from the parent and child.
       sole: {members: [parent, child]}
       family: {members: [applicant, dependent]}
       other: {members: [housemate]}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [applicant, dependent]}
+      separate: {members: [housemate]}
     households:
       single:
         members: [parent, child]
