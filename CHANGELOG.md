@@ -1,3 +1,10 @@
+## [2.275.14] - 2026-12-25
+
+### Fixed
+
+- Count non-homestead real estate equity alongside cash assets in the West Virginia WORKS resource test.
+
+
 ## [2.275.13] - 2026-12-25
 
 ### Fixed
