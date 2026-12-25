@@ -846,3 +846,113 @@
     # 7,395 - 6,656 = 739 of remaining cost, below the 750 minimum.
     # The published schedule pays 767 here. Issue 12945 tracks its bands.
     pell_grant: 0
+
+- name: Case 58, Formula B counts a spouse in college.
+  period: 2022
+  input:
+    people:
+      person1: &couple_student
+        age: 30
+        is_full_time_college_student: true
+        cost_of_attending_college: 20_000
+        pell_grant_months_in_school: 9
+        pell_grant_simplified_formula_applies: false
+        pell_grant_head_allowances: 25_000
+      person2:
+        <<: *couple_student
+        age: 29
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        pell_grant_primary_income: 35_000
+        pell_grant_head_assets: 0
+  output:
+    # 20 USC 1087pp(a)(2): (35,000 - 25,000) x 50% = 5,000, halved.
+    # 6,895 - 2,500 = 4,395.
+    pell_grant_formula: [B, B]
+    people:
+      person1:
+        pell_grant_efc: 2_500
+        pell_grant: 4_395
+      person2:
+        pell_grant_efc: 2_500
+        pell_grant: 4_395
+
+- name: Case 59, Formula B counts only the student when the spouse is not in college.
+  period: 2022
+  input:
+    people:
+      person1:
+        <<: *couple_student
+      person2:
+        age: 29
+        is_full_time_college_student: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        pell_grant_primary_income: 35_000
+        pell_grant_head_assets: 0
+  output:
+    # (35,000 - 25,000) x 50% = 5,000. 6,895 - 5,000 = 1,895.
+    pell_grant_formula: [B, B]
+    people:
+      person1:
+        pell_grant_efc: 5_000
+        pell_grant: 1_895
+
+- name: Case 60, Formula C counts the student-parent and a spouse in college.
+  period: 2022
+  input:
+    people:
+      person1: &student_parent
+        age: 30
+        is_full_time_college_student: true
+        cost_of_attending_college: 20_000
+        pell_grant_months_in_school: 9
+        pell_grant_simplified_formula_applies: false
+        pell_grant_head_allowances: 50_000
+      person2:
+        <<: *student_parent
+        age: 29
+      person3: &young_child
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        pell_grant_primary_income: 70_000
+        pell_grant_head_assets: 0
+  output:
+    # 20 USC 1087qq(a)(3): 3,850 + 25% x (20,000 - 17,500) = 4,475.
+    # Half is 2,237.50, which rounds to 2,238. 6,895 - 2,238 = 4,657.
+    pell_grant_formula: [C, C, A]
+    people:
+      person1:
+        pell_grant_efc: 2_238
+        pell_grant: 4_657
+      person2:
+        pell_grant_efc: 2_238
+        pell_grant: 4_657
+
+- name: Case 61, Formula C counts only the student-parent when nobody else is in college.
+  period: 2022
+  input:
+    people:
+      person1:
+        <<: *student_parent
+      person2:
+        age: 29
+        is_full_time_college_student: false
+      person3:
+        <<: *young_child
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        pell_grant_primary_income: 70_000
+        pell_grant_head_assets: 0
+  output:
+    # 3,850 + 25% x (20,000 - 17,500) = 4,475. 6,895 - 4,475 = 2,420.
+    pell_grant_formula: [C, C, A]
+    people:
+      person1:
+        pell_grant_efc: 4_475
+        pell_grant: 2_420

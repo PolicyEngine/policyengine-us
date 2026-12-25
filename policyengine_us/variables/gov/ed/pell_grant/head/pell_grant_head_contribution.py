@@ -7,8 +7,14 @@ class pell_grant_head_contribution(Variable):
     unit = USD
     label = "Pell Grant head contribution"
     definition_period = YEAR
-    # PDF pages 7, 9
-    reference = "https://fsapartners.ed.gov/sites/default/files/2021-08/2223EFCFormulaGuide.pdf#page=7"
+    reference = (
+        # PDF pages 7, 9
+        "https://fsapartners.ed.gov/sites/default/files/2021-08/2223EFCFormulaGuide.pdf#page=7",
+        # Number in college: 1087oo(b)(3), 1087pp(a)(2) and 1087qq(a)(3).
+        "https://www.govinfo.gov/content/pkg/USCODE-2018-title20/html/USCODE-2018-title20-chap28-subchapIV-partF-sec1087oo.htm",
+        "https://www.govinfo.gov/content/pkg/USCODE-2018-title20/html/USCODE-2018-title20-chap28-subchapIV-partF-sec1087pp.htm",
+        "https://www.govinfo.gov/content/pkg/USCODE-2018-title20/html/USCODE-2018-title20-chap28-subchapIV-partF-sec1087qq.htm",
+    )
 
     def formula(person, period, parameters):
         adjusted_available_income = person(
@@ -46,6 +52,21 @@ class pell_grant_head_contribution(Variable):
             # them so that a floating-point 0.49999 still rounds up.
             total = np.floor(np.round(total, 2) + 0.5)
             dependents = person.tax_unit("pell_grant_dependents_in_college", period)
-            # The student being assessed is in college, so the number is at
-            # least one even when no dependent counts, as in Formula B.
-            return total / max_(dependents, 1)
+            # Formula A leaves the parents out of the number in college (20
+            # U.S.C. 1087oo(b)(3)). Formula B counts the student and a spouse
+            # in college (1087pp(a)(2)). Formula C also counts the dependents
+            # in college (1087qq(a)(3)). B and C count the student being
+            # assessed even without the college input.
+            in_college = person("is_tax_unit_head_or_spouse", period) & person(
+                "is_full_time_college_student", period
+            )
+            spouse = person.tax_unit.sum(in_college) - in_college
+            number_in_college = select(
+                [
+                    formula == formula.possible_values.A,
+                    formula == formula.possible_values.B,
+                ],
+                [max_(dependents, 1), 1 + spouse],
+                default=1 + spouse + dependents,
+            )
+            return total / number_in_college
