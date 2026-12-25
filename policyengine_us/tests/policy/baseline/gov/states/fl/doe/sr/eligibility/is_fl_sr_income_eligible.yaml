@@ -544,3 +544,34 @@
     # 9_000 * 0.5501 = 4_950.90. Below it, 4_950.89 * 4% = 198.0356.
     # At and above it, 4_950.90 and 4_950.91 * 6% = 297.054 and 297.0546.
     fl_sr_copay: [198.0356, 297.054, 297.0546]
+
+- name: Three-person entry during and after the 2025 rule overlap
+  period: 2025-10
+  input:
+    people:
+      parent: {age: {"2025": 35, "2026": 36}, employment_income: {"2025": 45_600, "2026": 45_600}}
+      child: {age: {"2025": 4, "2026": 5}, is_fl_sr_child_eligible: {"2025-09": true, "2025-10": true}}
+      sibling: {age: {"2025": 8, "2026": 9}}
+    spm_units:
+      family:
+        members: *three
+        is_fl_sr_activity_eligible: {"2025-09": true, "2025-10": true}
+        is_ccdf_asset_eligible: {"2025": true}
+    households:
+      home: {members: *three, state_code: {"2025": FL, "2026": FL}}
+  output:
+    # The model starts October 1. Under section 1002.81(6), 45_600 / 12
+    # = 3_800 <= 103_063 * 0.84 * 0.55 / 12 = 3_967.9255, but under the
+    # earlier rule 3_800 > 26_650 * 1.5 / 12 = 3_331.25. December 21
+    # falls inside a model month, so also check the next full month.
+    fl_sr_countable_income:
+      "2025-10": 3_800
+      "2026-01": 3_800
+    is_fl_sr_eligible:
+      "2025-09": false
+      "2025-10": true
+    is_fl_sr_income_eligible:
+      "2025-10": true
+      "2025-11": true
+      "2025-12": true
+      "2026-01": true
