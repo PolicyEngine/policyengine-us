@@ -73,6 +73,11 @@ def dependent_income_and_deductions(person, period, parameters):
             else:
                 income += max_(0, amount)
 
+    # Qualified Medicaid waiver payments are excluded from gross income, so
+    # from AGI too (IRS Notice 2014-7).
+    if "irs_employment_income" in sources:
+        income -= person("excluded_medicaid_waiver_payments", period)
+
     if deduct_losses:
         # IRC 461(l), as limited_business_loss applies it to the filers:
         # business losses are deductible up to business income plus the
@@ -121,12 +126,13 @@ class dependent_taxable_ss_magi(Variable):
     The modified adjusted gross income of IRC 86(b)(2), figured on a
     dependent's own return: adjusted gross income without taxable Social
     Security, without the exclusions and deductions of IRC 85(c), 135, 137,
-    221, 911, 931 and 933, plus tax-exempt interest. Unlike the qualifying
-    relative gross income test, losses and above-the-line deductions reduce
-    it. Above-the-line deductions the model records only for the tax unit
-    (health savings account contributions) are not attributed to
-    dependents. The IRC 461(l) excess business loss limit applies to the
-    dependent's own business income and losses.
+    221, 911, 931 and 933, plus tax-exempt interest. Qualified Medicaid
+    waiver payments are excluded from gross income, so they are left out.
+    Unlike the qualifying relative gross income test, losses and
+    above-the-line deductions reduce it. Above-the-line deductions the model
+    records only for the tax unit (health savings account contributions) are
+    not attributed to dependents. The IRC 461(l) excess business loss limit
+    applies to the dependent's own business income and losses.
     """
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
