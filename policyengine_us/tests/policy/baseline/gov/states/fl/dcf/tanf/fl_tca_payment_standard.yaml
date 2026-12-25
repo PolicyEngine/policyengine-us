@@ -331,3 +331,76 @@
   output:
     # $600.12 / 12 = $50.01. The -$0.01 is not a cost, so Tier I pays $241.
     fl_tca_payment_standard: {2026-04: 241}
+
+- name: A monthly tenant obligation or subsidy applies only in April.
+  period: "2026"
+  input:
+    people:
+      a: {pre_subsidy_rent: 1_200}
+      b: {pre_subsidy_rent: 1_200}
+      c: {pre_subsidy_rent: 1_200}
+    spm_units:
+      tenant:
+        members: [a]
+        spm_unit_size: 2
+        fl_tca_tenant_rent: {2026-04: 50}
+      subsidized:
+        members: [b]
+        spm_unit_size: 2
+        fl_tca_housing_subsidy: {2026-04: 100}
+      neither:
+        members: [c]
+        spm_unit_size: 2
+    households:
+      home_a: {members: [a], state_code: FL}
+      home_b: {members: [b], state_code: FL}
+      home_c: {members: [c], state_code: FL}
+  output:
+    # DCF 2420.0339 and 2420.0342. Gross rent = $1,200 / 12 = $100.
+    # April obligations are $50, $100 - $100 = $0 and $100.
+    # In May all owe $100. Appendix A-5, size 2.
+    fl_tca_payment_standard: {2026-04: [205, 158, 241], 2026-05: [241, 241, 241]}
+
+- name: Monthly reports override annual rent and preserve an explicit zero.
+  period: "2026"
+  input:
+    state_code: FL
+    spm_unit_size: 2
+    pre_subsidy_rent: 1_200
+    rent: 960
+    fl_tca_tenant_rent: {2026-04: 0, 2026-06: 0.01, 2026-07: 49.99, 2026-08: 50.01}
+    fl_tca_housing_subsidy: {2026-04: 25, 2026-05: 50}
+  output:
+    # Actual April rent $0 takes precedence. May = $100 - $50 = $50.
+    # $0.01 through $50 is Tier II, $50.01 and $960 / 12 = $80 are Tier I.
+    fl_tca_payment_standard:
+      2026-04: 158
+      2026-05: 205
+      2026-06: 205
+      2026-07: 205
+      2026-08: 241
+      2026-09: 241
+
+- name: Zero monthly rent leaves other families' gross rent and subsidy intact.
+  period: "2026"
+  input:
+    people:
+      a: {age: 30, pre_subsidy_rent: 1_200}
+      a_child: {age: 8}
+      b: {age: 30, pre_subsidy_rent: 1_200}
+      b_child: {age: 8}
+      c: {age: 30, pre_subsidy_rent: 1_200}
+      c_child: {age: 8}
+    spm_units:
+      a_unit: {members: [a, a_child], fl_tca_tenant_rent: {2026-04: 0}}
+      b_unit: {members: [b, b_child]}
+      c_unit: {members: [c, c_child], housing_assistance: 600}
+    households:
+      a_home: {members: [a, a_child], state_code: FL}
+      b_home: {members: [b, b_child], state_code: FL}
+      c_home: {members: [c, c_child], state_code: FL}
+  output:
+    # $0, $1,200 / 12 = $100 and ($1,200 - $600) / 12 = $50.
+    # Appendix A-5 size 2. With $0 income the grants equal the standards.
+    fl_tca_payment_standard: {2026-04: [158, 241, 205]}
+    fl_tca: {2026-04: [158, 241, 205]}

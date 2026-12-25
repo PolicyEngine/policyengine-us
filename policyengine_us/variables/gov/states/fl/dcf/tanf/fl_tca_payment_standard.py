@@ -27,6 +27,18 @@ class fl_tca_payment_standard(Variable):
             if has_input_for_period(simulation, "housing_assistance", year):
                 subsidy = spm_unit("housing_assistance", period, options=[DIVIDE])
                 tenant_rent = max_(tenant_rent - subsidy, 0)
+        # DCF 2420.0339 and 2420.0342: use the group's actual obligation
+        # for the benefit month. An explicit zero differs from no report.
+        if has_input_for_period(simulation, "fl_tca_housing_subsidy", period):
+            monthly_subsidy = spm_unit("fl_tca_housing_subsidy", period)
+            gross_rent = add(spm_unit, period, ["pre_subsidy_rent"])
+            tenant_rent = where(
+                monthly_subsidy >= 0, max_(gross_rent - monthly_subsidy, 0), tenant_rent
+            )
+        if has_input_for_period(simulation, "fl_tca_tenant_rent", period):
+            monthly_rent = spm_unit("fl_tca_tenant_rent", period)
+            tenant_rent = where(monthly_rent >= 0, monthly_rent, tenant_rent)
+
         # DCF 2420.0340 describes costs. Treat credits as zero cost
         # before combining obligations, including across members.
         mortgage = spm_unit("mortgage_payments", period, options=[DIVIDE])
