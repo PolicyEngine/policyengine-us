@@ -1,1 +1,1 @@
-Correct the source page for the Maryland Temporary Cash Assistance amount for units of more than 21 people, and note that the amount is inferred.
+Correct the source links for the Maryland Temporary Cash Assistance payment table, and note that the amount for each person above 21 is inferred from January 2025.
