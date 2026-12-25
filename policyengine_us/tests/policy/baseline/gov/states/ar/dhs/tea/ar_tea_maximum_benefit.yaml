@@ -179,3 +179,73 @@
   output:
     ar_tea_maximum_benefit: 457
     # Family sizes 9+ all receive $457
+
+- name: An 18-year-old sibling is excluded from grant size
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 38}
+      child: {age: 17}
+      sibling: {age: 18, is_in_secondary_school: true}
+    households:
+      h: {members: [parent, child, sibling], state_code: AR}
+    spm_units:
+      u: {members: [parent, child, sibling]}
+  output:
+    # 3 SPM members - 1 aged-out sibling = 2 TEA members. $0 gross yields $162.
+    ar_tea_eligible: true
+    ar_tea_maximum_benefit: 162
+    ar_tea: 162
+
+- name: A parent receiving SSI is excluded from the grant
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 38, ssi: 6000}
+      child: {age: 17}
+    households:
+      h: {members: [parent, child], state_code: AR}
+    spm_units:
+      u: {members: [parent, child]}
+  output:
+    # $6,000 / 12 = $500 SSI per month excludes the parent.
+    # 2 SPM members - 1 SSI recipient = 1 TEA member, with a full $81 grant.
+    ar_tea_eligible: true
+    ar_tea_maximum_benefit: 81
+    ar_tea: 81
+
+- name: An aged-out sibling files in a separate tax unit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42, person_id: 101}
+      child: {age: 15, parent_1_id: 101}
+      sibling: {age: 21, parent_1_id: 101}
+    households:
+      h: {members: [parent, child, sibling], state_code: AR}
+    spm_units:
+      u: {members: [parent, child, sibling]}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [sibling]}
+  output:
+    # 21 >= 18. Subtract the aged-out member from 3, so the grant is $162.
+    ar_tea_eligible: true
+    ar_tea_maximum_benefit: 162
+    ar_tea: 162
+
+- name: A minor parent is included with their own qualifying child
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, person_id: 101}
+      child: {age: 0, parent_1_id: 101}
+    households:
+      h: {members: [parent, child], state_code: AR}
+    spm_units:
+      u: {members: [parent, child]}
+  output:
+    # 1 minor parent + 1 qualifying child = 2 TEA members and a $162 grant.
+    ar_tea_eligible: true
+    ar_tea_maximum_benefit: 162
+    ar_tea: 162
