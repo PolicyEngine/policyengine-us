@@ -112,10 +112,17 @@ def cmc_applicants(person, period, parameters, placement, custodial, qualified):
     year = period.this_year
     age = person("age", year)
     infants = (age >= 0) & (age * WEEKS_IN_YEAR <= placement.cmc_infant_age_limit)
+    # Without IDs, the parent's own children must include an infant if
+    # every dependent in the unit is an infant.
+    children = dependent_children(person, period, parameters)
+    only_infants = person.spm_unit.any(infants) & ~person.spm_unit.any(
+        children & ~infants
+    )
     has_infant = where(
         household_has_parent_ids(person, year),
         has_linked_child(person, year, infants),
-        claims_co_resident_child(person, period, infants),
+        claims_co_resident_child(person, period, infants)
+        | (person("is_parent", year) & only_infants),
     )
     applicant = has_infant & custodial & qualified
     if not placement.cmc_excludes_other_group_adult:

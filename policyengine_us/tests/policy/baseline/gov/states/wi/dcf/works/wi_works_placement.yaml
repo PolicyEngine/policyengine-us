@@ -689,3 +689,19 @@
   output:
     # Married filing separately fails the unmarried test, leaving $0.
     wi_works: 0
+
+- name: A custodial parent can receive CMC when the grandparent claims the baby
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 46, tax_unit_role_input: HEAD, is_parent: false}
+      parent: {age: 19, tax_unit_role_input: DEPENDENT, is_parent: true, own_children_in_household: 1}
+      infant: {age: 0, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      family: {members: [grandparent, parent, infant]}
+    households:
+      home: {members: [grandparent, parent, infant], state_code: WI}
+  output:
+    # The only dependent is 0 weeks old. One infant grant pays $673.
+    wi_works_placement: CMC
+    wi_works: 673
