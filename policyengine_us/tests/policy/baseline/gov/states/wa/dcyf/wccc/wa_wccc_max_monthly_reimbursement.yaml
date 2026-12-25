@@ -465,3 +465,30 @@
     wa_wccc_max_monthly_reimbursement: [0, 1_320]
     # The $1,200 monthly bill is below the cap.
     wa_wccc: 1_200
+
+- name: Six-year-olds outside school retain preschool rates at both providers.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      center: {age: 6, is_in_k12_school: false, wa_wccc_eligible_child: true}
+      home: {age: 6, is_in_k12_school: false, wa_wccc_eligible_child: true, wa_wccc_provider_type: FAMILY_HOME}
+    households:
+      household: {members: [center, home], state_code: WA, county_str: ADAMS_COUNTY_WA}
+  output:
+    # WAC 110-15-0200(1) and -0205(2): 23 * $53.18 and 22 * $40.
+    wa_wccc_max_monthly_reimbursement: [1223.14, 880]
+
+- name: No evidence of kindergarten attendance at five in two households.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      center: {age: 5, wa_wccc_eligible_child: true}
+      home: {age: 5, wa_wccc_eligible_child: true, wa_wccc_provider_type: FAMILY_HOME}
+    households:
+      first: {members: [center], state_code: WA, county_str: {2026: ADAMS_COUNTY_WA}}
+      second: {members: [home], state_code: WA, county_str: {2026: ADAMS_COUNTY_WA}}
+  output:
+    # DCYF Region 1 preschool rates: 23 * $53.18 and 22 * $51.14.
+    wa_wccc_max_monthly_reimbursement: [1223.14, 1125.08]
