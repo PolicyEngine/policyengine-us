@@ -407,3 +407,30 @@
   output:
     # 38,680 * 3 = 116,040. Both months pay 2,400 - 9,670 * 7% = 1,723.10.
     de_poc: {2026-09: 1_723.10, 2026-10: 1_723.10}
+
+- name: An approved foster teenager outside the tax dependents receives full-time center care.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 33}, employment_income: {2026: 24_000}}
+      teen:
+        age: {2026: 14}
+        is_tax_unit_dependent: {2026: false}
+        is_in_foster_care: {2026-09: true, 2026-10: true}
+        de_poc_special_needs_approved: {2026-09: true, 2026-10: true}
+        childcare_hours_per_day: {2026: 8}
+    tax_units:
+      unit: {members: [parent, teen]}
+    spm_units:
+      family:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 14_400}
+    households:
+      home: {members: [parent, teen], state_code: {2026: DE}}
+  output:
+    # Approval extends eligibility in October. Fee waived at $2,000 monthly.
+    # min(1,200, 239.40 * 52 / 12) = 1,037.40.
+    de_poc_age_group: {2026-09: [NONE, NONE], 2026-10: [NONE, SCHOOL_AGE_FULL_TIME]}
+    de_poc_maximum_weekly_benefit: [0, 239.40]
+    de_poc: {2026-09: 0, 2026-10: 1_037.40}
