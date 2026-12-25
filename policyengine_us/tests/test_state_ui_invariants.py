@@ -126,6 +126,9 @@ OTHER_QUARTER_SUFFIXES = (
     # California: the highest quarter of an earlier benefit year, which the
     # fixtures' first claims leave at zero.
     "_high_quarter_wages_in_prior_benefit_year",
+    # Kansas: the highest quarter of the wages left to a claimant who falls short
+    # of its requalifying test, which the fixtures' first claims leave at zero.
+    "_high_quarter_wages_after_removal",
 )
 BASE_PERIOD_SUFFIXES = (
     "_base_period_wages",
@@ -357,7 +360,7 @@ def find_program(state, directory, benefit, eligibility, sources):
             for name in inputs
             if "quarter" in name
             and ("wage" in name or "earning" in name)
-            and not name.endswith("_quarters_with_wages")
+            and "_quarters_with_wages" not in name
             and name not in high_quarter + other_quarters
         ),
         base_period=every(BASE_PERIOD_SUFFIXES),

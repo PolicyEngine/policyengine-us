@@ -580,3 +580,17 @@
   output:
     # Remaining 11 months: ($8,800.05 + $428.95) / 11 = $9,229 / 11 = $839.00 exactly.
     wa_tanf_income_eligible: false
+
+- name: A business loss doesn't bring another person's wages below the gross limit.
+  period: 2026-01
+  input:
+    people:
+      employee: {age: 35, employment_income_before_lsr: 20_400}
+      self_employed: {age: 35, self_employment_income_before_lsr: -2_400}
+    spm_units:
+      unit: {members: [employee, self_employed], wa_tanf_countable_income: 500}
+    households:
+      household: {members: [employee, self_employed], state_code: WA}
+  output:
+    # $20,400 / 12 = $1,700, above the $1,640 limit for two people.
+    wa_tanf_income_eligible: false

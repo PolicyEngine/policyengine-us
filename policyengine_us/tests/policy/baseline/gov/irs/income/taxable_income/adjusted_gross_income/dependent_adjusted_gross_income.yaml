@@ -195,6 +195,39 @@
   output:
     dependent_adjusted_gross_income: [0, 17_000]
 
+- name: 2025, the dependent's own taxable dependent care benefits count
+  period: 2025
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 50_000
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+      dependent:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        # Box 1 wages of $6,000 plus $300 in box 10, of which $100 is
+        # forfeited.
+        employment_income: 6_300
+        dependent_care_employer_benefits: 300
+        dependent_care_employer_benefits_forfeited_or_carried_forward: 100
+    tax_units:
+      tax_unit:
+        members: [head, child, dependent]
+        dependent_care_assistance_qualified_expenses: 3_000
+        tax_unit_childcare_expenses: 3_000
+    households:
+      household:
+        members: [head, child, dependent]
+  output:
+    # The dependent's own Form 2441 has no qualifying person, so line 26 is
+    # line 15: 300 - 100 = 200, which goes on their Form 1040 line 1e. AGI is
+    # 6,000 of box 1 wages plus 200.
+    dependent_adjusted_gross_income: [0, 0, 6_200]
+
 - name: A dependent's Medicaid waiver payments are not in their own AGI.
   period: 2024
   input:
