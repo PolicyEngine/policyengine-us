@@ -6352,10 +6352,13 @@ candidates:
 - id: us-id:chip-premium-income-tiers
   program: chip
   years:
-    from: 2021
+    from: 2015
     type: calendar
   question: At what income levels do Idaho's $10 and $15 monthly CHIP premiums per child begin?
   sources:
+  - kind: regulation
+    citation: IDAPA 16.03.18.200.01 and .02, 2015 archive, page 4, which the rule's own note dates to March 29, 2010
+    url: https://adminrules.idaho.gov/rules/2015%20Archive/16/0318.pdf#page=4
   - kind: regulation
     citation: IDAPA 16.03.18.200.01 and .02, 2024 archive, page 3, through June 30, 2025
     url: https://files.dfm.idaho.gov/dfm-admin-website/rules/2024%20Archive/16/160318.pdf#page=3
@@ -6385,12 +6388,11 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12156
   state: open
   note: >-
-    PolicyEngine has recorded no ruling. The proposed reading, which the model follows from 2021, is the regulation
+    PolicyEngine has recorded no ruling. The proposed reading, which the model follows from 2015, is the regulation
     and then the DHW schedule. The regulation governed until HB 345 section 10 voided it on July 1, 2025. Since then
     no statute or rule specifies the bands, so the administering agency's published schedule would break the tie.
     State Plan section 8.2.3 (PDF page 115) says, "The Department complies with the requirements of 42CFR 447.57 by
-    posting a public schedule on its website at healthandwelfare.idaho.gov." No source for 2015 through 2020 has been
-    found, so those years keep the calculation that the model already used, with thresholds of 134% and 151%.
+    posting a public schedule on its website at healthandwelfare.idaho.gov."
 - id: us-ia:ui-requalifying-other-state-work
   program: unemployment-insurance
   years:

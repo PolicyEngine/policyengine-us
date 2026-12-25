@@ -1,4 +1,4 @@
-description: Idaho charges this CHIP monthly premium per CHIP-eligible child, based on the tax unit's modified adjusted gross income as a fraction of the federal poverty line. From 2021, each band starts strictly above its threshold. No family cap applies.
+description: Idaho charges this CHIP monthly premium per CHIP-eligible child, based on the tax unit's modified adjusted gross income as a fraction of the federal poverty line. Each band starts strictly above its threshold. No family cap applies.
 metadata:
   type: single_amount
   threshold_unit: /1
@@ -6,28 +6,28 @@ metadata:
   period: month
   label: Idaho CHIP monthly premium per child
   reference:
-    - title: IDAPA 16.03.18.200, Premiums for Participation Under SCHIP
+    - title: IDAPA 16.03.18.200, Premiums for Participation Under SCHIP, 2015 archive
+      href: https://adminrules.idaho.gov/rules/2015%20Archive/16/0318.pdf#page=4
+    - title: IDAPA 16.03.18.200, Premiums for Participation Under SCHIP, 2024 archive
       href: https://files.dfm.idaho.gov/dfm-admin-website/rules/2024%20Archive/16/160318.pdf#page=3
     - title: Idaho Medicaid and CHIP Public Schedule of Premiums and Cost-sharing Requirements
       href: https://publicdocuments.dhw.idaho.gov/WebLink/ElectronicFile.aspx?docid=19934&dbid=0&repo=PUBLIC-DOCUMENTS#page=1
     - title: Idaho CHIP Title XXI State Plan fact sheet (CMS), 2006 schedule
       href: https://www.medicaid.gov/CHIP/Downloads/ID/IDCurrentFactsheet.pdf#page=3
-# IDAPA 16.03.18.200 (2024 archive) and the public schedule support 1.33 and 1.5,
-# which apply from 2021, the first year the model dated this schedule. The model
-# carries a parameter's first value back to 2015. No source for 2015 through 2020
-# has been found, so those years keep the thresholds it already used, 1.34 and 1.51.
+# IDAPA 16.03.18.200 has the same bands in its 2015 and 2024 archives. The rule's
+# own note in the 2015 archive dates them to March 29, 2010. They start here on
+# January 1, 2015, the model's first year. The rule ended on July 1, 2025, and the
+# public schedule still lists the same bands.
 brackets:
   - threshold:
       2015-01-01: -.inf
     amount:
       2015-01-01: 0
   - threshold:
-      2015-01-01: 1.34
-      2021-01-01: 1.33
+      2015-01-01: 1.33
     amount:
       2015-01-01: 10
   - threshold:
-      2015-01-01: 1.51
-      2021-01-01: 1.5
+      2015-01-01: 1.5
     amount:
       2015-01-01: 15
