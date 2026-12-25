@@ -1,3 +1,63 @@
+## [2.276.14] - 2026-12-25
+
+### Fixed
+
+- Round Washington State Family Assistance grants down to whole dollars with a $10 minimum, accept temporary protected status and limit the 19-20 year old pathway to secondary students who are full-time or have a disability, leave student earnings out of Washington cash assistance income, exclude full-time college students and SSI recipients from Refugee Cash Assistance, and count Refugee Cash Assistance as SNAP income.
+
+
+## [2.276.13] - 2026-12-25
+
+### Fixed
+
+- Exclude student wages, SSI recipients and work-related child care costs from North Dakota TANF budgets, count child support paid directly to the family (modeled from April 2026, and assumed unless an exclusion is entered), and pay grants in whole dollars of at least $10.
+
+
+## [2.276.12] - 2026-12-25
+
+### Fixed
+
+- Applied the lower New Mexico child income tax credit tier above $75,000 in adjusted gross income and ended the credit after tax year 2031.
+  For spouses modeled on separate returns, combined their incomes with the joint capital loss limit and tested qualifying children against the older spouse’s age.
+
+
+## [2.276.11] - 2026-12-25
+
+### Fixed
+
+- Corrected Mississippi TANF partial grants, assistance-unit income, the student earnings disregard, and eligibility at exact income limits.
+
+
+## [2.276.10] - 2026-12-25
+
+### Fixed
+
+- Apply Minnesota Supplemental Aid's grandfathered assistance standards for couples who received benefits before 1994 and kept their eligibility.
+
+
+## [2.276.9] - 2026-12-25
+
+### Fixed
+
+- Excluded earnings of students who meet Florida School Readiness enrollment and school history requirements and applied the inclusive entry and redetermination income limits without rounding to cents.
+  Combined Florida School Readiness income sources before converting to monthly income so eligible families keep coverage and pay the applicable sliding fee.
+
+
+## [2.276.8] - 2026-12-25
+
+### Fixed
+
+- Applied Missouri Temporary Assistance's time limits on its earnings deductions (12 months of the two-thirds disregard, and 4 months of $30 plus one-third followed by 8 months of $30), stopped a business loss from offsetting other earnings, and applied the citizenship and immigration rules to eligibility and grant size.
+
+
+## [2.276.7] - 2026-12-25
+
+### Fixed
+
+- Pay New Jersey child care assistance up to the state's published monthly rates from March 2025, instead of 52/12 of the weekly rates.
+- Updated Delaware Purchase of Care for October 2026 with separate income limits for each eligibility stage and higher weekly rates for younger children and children with DSS-approved special needs.
+- Keep West Virginia's senior or disability deduction intact when a filer contributes to a qualifying 529 plan.
+
+
 ## [2.276.6] - 2026-12-25
 
 ### Fixed

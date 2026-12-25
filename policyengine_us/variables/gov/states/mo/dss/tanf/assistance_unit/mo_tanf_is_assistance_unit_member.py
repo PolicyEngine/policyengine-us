@@ -56,7 +56,13 @@ class mo_tanf_is_assistance_unit_member(Variable):
         # eligibility for the payee and/or second parent" — the SSI child
         # is excluded from the unit's needs but still establishes the case
         # for the caretaker.
-        has_dependent_child = person.tax_unit.any(dependent_child)
+        # A child who fails the citizenship and immigration rules does not
+        # establish it: the manual makes mandatory the parents "of one or
+        # more of the eligible children".
+        case_child = dependent_child & person(
+            "mo_tanf_immigration_status_eligible", period
+        )
+        has_dependent_child = person.tax_unit.any(case_child)
         caretaker = (
             head_or_spouse & ~is_dependent & ~is_ssi_recipient & has_dependent_child
         )
@@ -67,7 +73,7 @@ class mo_tanf_is_assistance_unit_member(Variable):
         # (13 CSR 40-2.300(5)(D); DSS Manual 0210.005.15 and 0210.005.35).
         non_parent = person("mo_tanf_is_non_parent_caretaker", period.this_year)
         parent = person("mo_tanf_is_parent_of_dependent_child", period.this_year)
-        unknown_child = dependent_child & ~has_parent_ids(person, period.this_year)
+        unknown_child = case_child & ~has_parent_ids(person, period.this_year)
         # Known parent ids take precedence over the legacy head/spouse proxy.
         # Preserve that proxy when a child's two parent ids are unknown.
         presumed_parent = parent | person.tax_unit.any(unknown_child)
