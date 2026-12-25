@@ -337,7 +337,7 @@
     wa_sfa: [570, 0]
 
 - name: An exact whole-dollar grant of a large family stays whole
-  period: 2026-10
+  period: 2026-01
   absolute_error_margin: 0
   input:
     state_code: WA

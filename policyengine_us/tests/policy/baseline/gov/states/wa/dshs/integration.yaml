@@ -504,7 +504,7 @@
     spm_unit_benefits: 3_600
 
 - name: Case 16, parent and child with temporary protected status receive SFA.
-  period: 2026-10
+  period: 2026-01
   absolute_error_margin: 0.01
   input:
     people:
@@ -531,7 +531,7 @@
     wa_rca: 0
 
 - name: Case 17, a citizen child with a TPS parent still receives TANF.
-  period: 2026-10
+  period: 2026-01
   absolute_error_margin: 0.01
   input:
     people:
@@ -557,7 +557,7 @@
     wa_sfa: 0
 
 - name: Case 18, a parent and a 19-year-old in a full-time technical college receive nothing.
-  period: 2026-10
+  period: 2026-01
   absolute_error_margin: 0.01
   input:
     people:
@@ -586,7 +586,7 @@
     wa_sfa: 0
 
 - name: Case 19, a 20-year-old in part-time secondary school with wages receives nothing.
-  period: 2026-10
+  period: 2026-01
   absolute_error_margin: 0.01
   input:
     people:

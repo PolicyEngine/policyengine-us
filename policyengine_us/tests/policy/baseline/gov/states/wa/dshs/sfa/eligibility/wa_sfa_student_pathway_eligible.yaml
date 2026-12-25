@@ -58,7 +58,7 @@
     wa_sfa_student_pathway_eligible: true
 
 - name: Case 7, age 20 part-time, disabled, postsecondary and out-of-school people.
-  period: 2026-10
+  period: 2026-01
   input:
     people:
       part_time:
