@@ -39149,3 +39149,28 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11492
   state: unreviewed
   note: The model follows the printed fee and transition. Both readings come from agency publications.
+- id: us-al:ssp-1995-couple-ceiling-captions
+  program: ssp
+  years:
+    from: 1995
+    to: 1995
+    type: calendar
+  question: Which January 1995 couple ceiling applies at the full federal rate?
+  sources:
+  - kind: regulation
+    citation: Alabama Administrative Code 660-2-4-.26a, January 1995 chart, page 26
+    url: https://admincode.legislature.state.al.us/api/chapter/660-2-4#page=26
+  - kind: manual
+    citation: Alabama DHR Public Assistance Payment Manual, Appendix I, January 2021 chart, page 24
+    url: https://dhr.alabama.gov/wp-content/uploads/2022/04/Appendix-N-Sec-4-Public-Assistance-Payment-Manual.pdf#page=24
+  readings:
+    statute: The attachment repeats the reduced-rate caption for both couple rows.
+    other: The federal rates and the distinct 2021 labels identify $2,748 as full and $1,832.04 as reduced in 1995.
+  example: A full-rate couple with $2,000 gross passes the $2,748 screen and fails the $1,832.04 screen.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/al/dhr/ssp/al_ssp_gross_income_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11509
+  state: unreviewed

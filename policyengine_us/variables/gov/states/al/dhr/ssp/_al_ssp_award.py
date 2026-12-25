@@ -8,11 +8,36 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 from policyengine_us.variables.gov.states.al.dhr.ssp.al_ssp_non_ssi import receives_ssi
 
 
-def _gross_income(person, period):
+def _annual_cents(amount):
+    return np.rint(np.asarray(amount, dtype=np.float64) * 100)
+
+
+def _gross_income_cents(person, period, parameters):
+    # Round each annual source before combining sources or spouses.
+    year = period.this_year
+    sources = parameters(year).gov.ssa.ssi.income.sources
+
+    def cents(name):
+        return _annual_cents(person(name, year))
+
+    if has_input_for_period(person.simulation, "ssi_earned_income", year):
+        earned = cents("ssi_earned_income")
+    else:
+        earned = sum(cents(name) for name in sources.earned)
+        if "employment_income" in sources.earned:
+            earned -= min_(
+                max_(cents("employment_income"), 0),
+                max_(cents("pre_tax_health_insurance_premiums"), 0),
+            )
+    if has_input_for_period(person.simulation, "ssi_unearned_income", year):
+        unearned = cents("ssi_unearned_income")
+    else:
+        unearned = sum(cents(name) for name in sources.unearned)
+    in_kind = person("ssi_in_kind_support_and_maintenance_monthly", period)
     return (
-        max_(person("ssi_unearned_income", period), 0)
-        + max_(person("ssi_earned_income", period), 0)
-        + person("ssi_in_kind_support_and_maintenance_monthly", period)
+        max_(earned, 0)
+        + max_(unearned, 0)
+        + _annual_cents(in_kind.astype(np.float64) * MONTHS_IN_YEAR)
     )
 
 
@@ -23,7 +48,9 @@ def _nursing_award(person, period, parameters):
     mandatory = where(
         ssi > 0,
         where(
-            _gross_income(person, period) + ssi < p.income_limit[program],
+            _gross_income_cents(person, period, parameters)
+            + _annual_cents(ssi.astype(np.float64) * MONTHS_IN_YEAR)
+            < np.ceil(p.income_limit[program] * MONTHS_IN_YEAR * 100),
             p.ssi_payment[program],
             0,
         ),
@@ -57,10 +84,12 @@ def _non_ssi_award(person, period, parameters, standard):
     odd_dollar = excess % 2 == 1
     couple_award = np.floor(couple_award + where(odd_dollar & ~round_up, 0, 0.5))
 
-    gross = _gross_income(person, period)
+    gross = _gross_income_cents(person, period, parameters)
     gross = gross + where(couple, gross[spouse], 0)
     limit = person("al_ssp_gross_income_limit", period)
-    within_limit = (limit == 0) | (gross <= limit)
+    # Restore the published monthly cents after storage as a float.
+    annual_limit = np.floor(_annual_cents(limit) * MONTHS_IN_YEAR)
+    within_limit = (limit == 0) | (gross <= annual_limit)
     return where(within_limit, max_(where(couple, couple_award, single_award), 0), 0)
 
 

@@ -521,3 +521,258 @@
   output:
     al_ssp_payment_category: IHC_LEVEL_A
     al_ssp: 0
+
+- name: January 2021 gross ceiling rejects an otherwise payable award
+  period: 2021-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 28596
+    al_ssp_countable_income: 834
+  output:
+    al_ssp_gross_income_limit: 2382
+    al_ssp_eligible: false
+    al_ssp: 0
+
+- name: Published individual ceiling in 1995-12
+  period: 1995-12
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 28584
+  output:
+    al_ssp_gross_income_limit: 1374
+
+- name: Published individual ceiling in 1996-01
+  period: 1996-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 28584
+  output:
+    al_ssp_gross_income_limit: 0
+
+- name: Published individual ceiling in 2020-12
+  period: 2020-12
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 28584
+  output:
+    al_ssp_gross_income_limit: 0
+
+- name: Published individual ceiling in 2021-12
+  period: 2021-12
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 28584
+  output:
+    al_ssp_gross_income_limit: 2382
+
+- name: Published individual ceiling in 2022-01
+  period: 2022-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 28584
+  output:
+    al_ssp_gross_income_limit: 0
+
+- name: 1995 full-rate couple uses the higher chart ceiling
+  period: 1995-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 24000
+        al_ssp_countable_income: 688
+      husband:
+        age: 81
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        al_ssp_countable_income: 688
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    al_ssp_gross_income_limit: [2748, 2748]
+    al_ssp: [60, 59]
+
+- name: 2021 reduced couple earnings one annual cent below the ceiling
+  period: 2021-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        employment_income: 19055.87
+        al_ssp_countable_income: 700
+      husband:
+        age: 81
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        employment_income: 19055.88
+        al_ssp_countable_income: 700
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    al_ssp_gross_income_limit: [3175.98, 3175.98]
+    al_ssp: [60, 60]
+
+- name: 2021 reduced couple earnings at the ceiling
+  period: 2021-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        employment_income: 19055.87
+        al_ssp_countable_income: 700
+      husband:
+        age: 81
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        employment_income: 19055.89
+        al_ssp_countable_income: 700
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    al_ssp_gross_income_limit: [3175.98, 3175.98]
+    al_ssp: [60, 60]
+
+- name: 2021 reduced couple earnings one annual cent above the ceiling
+  period: 2021-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        employment_income: 19055.87
+        al_ssp_countable_income: 700
+      husband:
+        age: 81
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        employment_income: 19055.90
+        al_ssp_countable_income: 700
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    al_ssp_gross_income_limit: [3175.98, 3175.98]
+    al_ssp: [0, 0]
+
+- name: 2021 full-rate couple at the gross ceiling
+  period: 2021-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        employment_income: 28584
+        al_ssp_countable_income: 1191
+      husband:
+        age: 81
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        employment_income: 28584
+        al_ssp_countable_income: 1191
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    al_ssp_gross_income_limit: [4764, 4764]
+    al_ssp: [60, 60]
+
+- name: OAP nursing income one annual cent below the strict limit
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: NURSING_FACILITY
+    al_ssp_1973_nursing_program: OAP
+    ssi: 30
+    social_security_retirement: 215.99
+  output:
+    al_ssp: 23
+
+- name: OAP nursing income at the strict limit
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: NURSING_FACILITY
+    al_ssp_1973_nursing_program: OAP
+    ssi: 30
+    social_security_retirement: 216.00
+  output:
+    al_ssp: 0
+
+- name: OAP nursing income one annual cent above the strict limit
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: NURSING_FACILITY
+    al_ssp_1973_nursing_program: OAP
+    ssi: 30
+    social_security_retirement: 216.01
+  output:
+    al_ssp: 0
