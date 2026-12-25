@@ -1,6 +1,7 @@
 description: Missouri limits couple resources to this amount under the Supplemental Aid to the Blind program.
 values:
   2011-01-01: 4_000
+  2018-07-01: 6_000
   2024-07-01: 11_818.45
   2025-07-01: 12_137.55
   2026-07-01: 12_441
@@ -9,6 +10,8 @@ metadata:
   period: year
   label: Missouri SAB couple resource limit
   reference:
+    - title: RSMo § 208.010(2)(7) — July 2018 resource limits
+      href: https://revisor.mo.gov/main/OneSection.aspx?section=208.010
     - title: SSA State Assistance Programs for SSI Recipients, January 2011 — Missouri
       href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/mo.html
     - title: MO DSS Supplemental Aid to the Blind Manual § 0405.050.00 — Real or Personal Property
