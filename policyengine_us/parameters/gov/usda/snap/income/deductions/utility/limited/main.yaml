@@ -83,6 +83,7 @@ AR:
   2023-10-01: 263
   2024-10-01: 267
   2025-10-01: 274
+  2026-10-01: 284
 AZ:
   2010-01-01: 0
   2017-10-01: 0
@@ -132,6 +133,7 @@ CO:
   2023-10-01: 356
   2024-10-01: 367
   2025-10-01: 377
+  2026-10-01: 390
 CT:
   2010-01-01: 0
   2017-10-01: 320
@@ -143,6 +145,7 @@ CT:
   2023-10-01: 402
   2024-10-01: 419
   2025-10-01: 430
+  2026-10-01: 445
 DC:
   2010-01-01: 0
   2017-10-01: 270
@@ -154,6 +157,7 @@ DC:
   2023-10-01: 323
   2024-10-01: 339
   2025-10-01: 348
+  2026-10-01: 360
 DE:
   2010-01-01: 0
   2017-10-01: 281
@@ -237,6 +241,7 @@ IL:
   2023-10-01: 386
   2024-10-01: 445
   2025-10-01: 457
+  2026-10-01: 472
 IN:
   # Indiana SUA is effective May 1, not the federal fiscal year.
   # Starting FY2026 (10/1/2025), Indiana aligned with the federal cycle.
@@ -247,8 +252,10 @@ IN:
   2020-03-01: 250
   2021-05-01: 259
   2022-05-01: 266
-  2023-05-01: 276
+  2023-05-01: 274
+  2024-05-01: 276
   2025-10-01: 283
+  2026-10-01: 293
 KS:
   2010-01-01: 0
   2017-10-01: 246
@@ -260,6 +267,7 @@ KS:
   2023-10-01: 327
   2024-10-01: 336
   2025-10-01: 345
+  2026-10-01: 357
 KY:
   2010-01-01: 0
   2017-10-01: 272
@@ -271,6 +279,7 @@ KY:
   2023-10-01: 395
   2024-10-01: 322
   2025-10-01: 331
+  2026-10-01: 343
 LA:
   2010-01-01: 0
   2017-10-01: 190
@@ -284,6 +293,7 @@ LA:
   # FY2025 value times the FNS simplified-process CPI factor (1.027);
   # see the note on Louisiana in limited/active.yaml.
   2025-10-01: 258
+  2026-10-01: 267
 MA:
   2010-01-01: 0
   2017-10-01: 392
@@ -296,6 +306,7 @@ MA:
   2023-10-01: 520
   2024-10-01: 542
   2025-10-01: 556
+  2026-10-01: 575
 MD:
   # Maryland's amounts changed on January 1 until 2025 (Action Transmittal
   # 25-05 revised) and have changed on October 1 since then (26-05 and 27-06).
@@ -377,6 +388,7 @@ MT:
   2023-10-01: 244
   2024-10-01: 260
   2025-10-01: 267
+  2026-10-01: 276
 NC:
   2010-01-01: 0
   2017-10-01: 276
@@ -387,6 +399,7 @@ NC:
   2023-10-01: 371
   2024-10-01: 382
   2025-10-01: 392
+  2026-10-01: 406
 ND:
   2010-01-01: 0
   2017-10-01: 230
@@ -398,6 +411,7 @@ ND:
   2023-10-01: 270
   2024-10-01: 279
   2025-10-01: 286
+  2026-10-01: 296
 NE:
   2010-01-01: 0
   2017-10-01: 245
@@ -405,10 +419,11 @@ NE:
   2019-10-01: 256
   2020-10-01: 257
   2021-10-01: 267
-  2022-10-01: 299
+  2022-10-01: 289
   2023-10-01: 303
   2024-10-01: 313
   2025-10-01: 321
+  2026-10-01: 332
 NH:
   2010-01-01: 0
   2017-10-01: 251
@@ -443,6 +458,7 @@ NM:
   2023-10-01: 215
   2024-10-01: 281
   2025-10-01: 289
+  2026-10-01: 299
 NV:
   2010-01-01: 0
   2017-10-01: 236
@@ -461,13 +477,14 @@ NY_NAS:
   2019-10-01: 292
   2020-10-01: 292
   2021-10-01: 311
-  2022-10-01: 336
+  2022-10-01: 366
   2023-10-01: 363
   2024-10-01: 378
   # OTDA GIS 25DC059: the FFY 2026 Level II (limited) allowance for
   # Nassau/Suffolk is $388; the FNS FY2026 table lists $419, which is
   # New York City's value.
   2025-10-01: 388
+  2026-10-01: 402
 NY_NYC:
   2010-01-01: 0
   2017-10-01: 313
@@ -479,6 +496,7 @@ NY_NYC:
   2023-10-01: 391
   2024-10-01: 408
   2025-10-01: 419
+  2026-10-01: 434
 NY_ONY:
   2010-01-01: 0
   2017-10-01: 265
@@ -493,6 +511,7 @@ NY_ONY:
   # rest of the state is $355; the FNS FY2026 table lists $388, which is
   # Nassau/Suffolk's value.
   2025-10-01: 355
+  2026-10-01: 368
 OH:
   2010-01-01: 0
   2016-10-01:
@@ -510,6 +529,7 @@ OH:
   2023-10-01: 453
   2024-10-01: 466
   2025-10-01: 479
+  2026-10-01: 496
 OK:
   2010-01-01: 0
   2017-10-01: 284
@@ -521,6 +541,7 @@ OK:
   2023-10-01: 334
   2024-10-01: 345
   2025-10-01: 354
+  2026-10-01: 366
 OR:
   2010-01-01: 0
   2017-10-01: 344
@@ -532,6 +553,7 @@ OR:
   2023-10-01: 370
   2024-10-01: 393
   2025-10-01: 404
+  2026-10-01: 418
 PA:
   2010-01-01: 0
   2017-10-01: 299
@@ -543,6 +565,7 @@ PA:
   2023-10-01: 401
   2024-10-01: 402
   2025-10-01: 488
+  2026-10-01: 505
 RI:
   2010-01-01: 0
   2017-10-01: 0
@@ -563,6 +586,7 @@ SC:
   2023-10-01: 247
   2024-10-01: 258
   2025-10-01: 265
+  2026-10-01: 274
 SD:
   2010-01-01: 0
   2017-10-01: 201
@@ -574,6 +598,7 @@ SD:
   2023-10-01: 250
   2024-10-01: 258
   2025-10-01: 265
+  2026-10-01: 274
 TN:
   2010-01-01: 0
   2017-10-01: 133
@@ -595,6 +620,7 @@ TX:
   2023-10-01: 391
   2024-10-01: 390
   2025-10-01: 400
+  2026-10-01: 417
 UT:
   2010-01-01: 0
   2017-10-01: 285
@@ -606,6 +632,7 @@ UT:
   2023-10-01: 382
   2024-10-01: 420
   2025-10-01: 431
+  2026-10-01: 446
 VA:
   2010-01-01: 0
   2017-10-01: 0
@@ -635,6 +662,7 @@ VT:
   2023-10-01: 291
   2024-10-01: 303
   2025-10-01: 311
+  2026-10-01: 322
 WA:
   2010-01-01: 0
   2016-10-01:
@@ -654,6 +682,7 @@ WA:
   2023-10-01: 383
   2024-10-01: 396
   2025-10-01: 406
+  2026-10-01: 420
 WI:
   2010-01-01: 0
   2017-10-01: 338
@@ -669,6 +698,7 @@ WI:
   # WI DHS Ops Memo 26-22: new FNS-approved SUA values; Ops Memo 26-30
   # sets the effective date to 2026-05-01.
   2026-05-01: 436
+  2026-10-01: 466
 WV:
   2010-01-01: 0
   2017-10-01: 287
@@ -680,6 +710,7 @@ WV:
   2023-10-01: 305
   2024-10-01: 321
   2025-10-01: 330
+  2026-10-01: 342
 WY:
   2010-01-01: 0
   2017-10-01: 262
@@ -691,6 +722,7 @@ WY:
   2023-10-01: 317
   2024-10-01: 330
   2025-10-01: 340
+  2026-10-01: 352
 metadata:
   unit: currency-USD
   period: month
@@ -730,6 +762,72 @@ metadata:
     href: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2027/27-%2006%20AT%20SNAP%20Mass%20Changes%20for%20October%202026.pdf#page=5
   - title: Maryland DHS Action Transmittal 25-05 revised (SNAP utility allowances effective January 1, 2025)
     href: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2025/25-05%20AT%20Revised%20SNAP%20Mass%20Changes%20for%20October%202024.pdf#page=4
+  - title: Arkansas DHS SNAP Appendices, Appendix D (current standards, effective October 1, 2026)
+    href: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Appendices-10.01.2026.pdf#page=42
+  - title: Code of Colorado Regulations, 10 CCR 2506-1, 4.407.31(B)(3) (effective October 1, 2026)
+    href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12742&fileName=10%20CCR%202506-1#page=181
+  - title: Connecticut DSS Program Standards Chart (as of October 1, 2026)
+    href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart-effective-100126.pdf#page=1
+  - title: DC DHS ESA SNAP Policy Manual, Table 25.3.e (effective October 1, 2026)
+    href: https://dhs.dc.gov/sites/default/files/2026-09/ESA%20SNAP%20Policy%20Manual_FY2026-9.24.26%20%281%29.pdf#page=376
+  - title: "Illinois DHS MR #26.26 (utility standards effective with October 2026 issuances)"
+    href: https://www.dhs.state.il.us/page.aspx?item=180098
+  - title: Indiana DFR SNAP/TANF Program Policy Manual, 3020.00.00 (utility standards as of October 1, 2026)
+    href: https://secure.in.gov/fssa/dfr/files/3000.pdf#page=6
+  - title: Kansas DCF KEESM Appendix F-2 (food assistance standards effective October 1, 2026)
+    href: https://content.dcf.ks.gov/EES/KEESM/Appendix/F-2%20FA%20Program%20Standards.pdf#page=1
+  - title: Kentucky DCBS Operation Manual Volume II, MS 5498 (effective October 1, 2026)
+    href: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=218
+  - title: Louisiana DCFS B-650-SNAP, B-654-2-SNAP (effective October 1, 2026)
+    href: https://public.powerdms.com/LADCFS/documents/398997#page=6
+  - title: Massachusetts DTA Helpful Charts and Figures, SNAP (current amounts, October 2026)
+    href: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/olg%20docs/guides/Helpful%20Charts%20and%20Figures.pdf#page=1
+  - title: Montana SNAP 602-4, Shelter Deductions (effective October 1, 2026)
+    href: https://dphhs.mt.gov/assets/hcsd/snapmanual/SNAP602.4.pdf#page=7
+  - title: North Carolina FNS 360, Change 04-2026 (effective October 1, 2026)
+    href: https://policies.ncdhhs.gov/wp-content/uploads/FNS-360-Determining-Benefit-Levels-9.30.2026.pdf#page=1
+  - title: North Dakota SNAP Release 26.7 (effective October 1, 2026)
+    href: https://www.nd.gov/dhs/policymanuals/SNAP/Content/Policy%20Update%20Documentation/2026/SNAP%20Release%2026.7%20Effective%2010.1.2026.pdf#page=4
+  - title: Nebraska DHHS SNAP Monthly Deductions (effective October 1, 2026)
+    href: https://dhhs.ne.gov/Guidance%20Docs/SNAP%20Monthly%20Deductions.pdf
+  - title: New Mexico HCA ISD 017 (SNAP deductions, October 1, 2026 to September 30, 2027)
+    href: https://www.hsd.state.nm.us/wp-content/uploads/ISD-017-FPG-Form-FY-2027-10.01.26-to-09.30.2027-SNAP-and-Cash.pdf#page=1
+  - title: New York State Register, October 21, 2026, 18 NYCRR 387.12(f)(3)(v)(b) (effective October 1, 2026)
+    href: https://dos.ny.gov/system/files/documents/2026/10/102126.pdf#page=26
+  - title: Ohio ODJFS Food Assistance Change Transmittal 112 (effective October 1, 2026)
+    href: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Change%20Letters/2026/FACT_112_October_1_2026_Mass_Change.pdf#page=2
+  - title: Oklahoma OKDHS Appendix C-3 (effective October 1, 2026)
+    href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-3.pdf#page=2
+  - title: Oregon ODHS Transmittal OEP-PT-26-033 (effective October 1, 2026)
+    href: https://www.oregon.gov/odhs/transmittals/oeptransmittals/pt26033.pdf#page=3
+  - title: Pennsylvania SNAP Handbook, Chapter 560, Appendix A (effective October 1, 2026)
+    href: http://services.dpw.state.pa.us/oimpolicymanuals/snap/560_Income_Deductions/560_Appendix_A.htm
+  - title: South Carolina DSS SNAP Policy Manual Volume 73, 12.1 (effective October 1, 2026)
+    href: https://dss.sc.gov/media/llodk0kb/snap-manual-volume-73.pdf#page=158
+  - title: South Dakota DSS SNAP Policy and Procedure Manual, 10410 (in the October 2026 and December 2026 editions)
+    href: https://dss.sd.gov/docs/economicassistance/snap/snapmanual.pdf#page=197
+  - title: Texas HHSC MEPD and TW Bulletin 26-16 (effective October 1, 2026)
+    href: https://fhb.hhs.texas.gov/sites/default/files/documents/mepd-and-twh-bulletin-26-16.pdf#page=5
+  - title: Utah DWS Eligibility Manual, Table 14 (effective October 1, 2026)
+    href: https://jobs.utah.gov/infosource/eligibilitymanual/Tables,_Appendicies,_and_Charts/Tables,_Appendicies,_and_Charts/Table_14_-_SNAP_Standard_Deduction,_Shelter,_and_Minimum_issuance_Tables.htm
+  - title: Vermont 3SquaresVT Program Manual, 3100.13, Release 26-3 (effective October 1, 2026)
+    href: https://www.ahsnet.ahs.state.vt.us/Public/3sVT/assets/BRM/3000_Tables.htm#Utility
+  - title: Washington WSR 26-20-060, WAC 388-450-0195(2) (effective October 1, 2026)
+    href: https://lawfilesext.leg.wa.gov/law/wsrpdf/2026/20/26-20-060.pdf#page=4
+  - title: Wisconsin DHS Operations Memo 26-32 (effective October 1, 2026)
+    href: https://www.dhs.wisconsin.gov/dms/memos/ops/dms-ops-2026-32.pdf#page=3
+  - title: West Virginia Income Maintenance Manual, Chapter 4, Appendix B (effective October 1, 2026)
+    href: https://bfa.wv.gov/media/40020/download?inline#page=403
+  - title: Wyoming DFS SNAP and POWER Policy Manual, Table I (October 1, 2026 to September 30, 2027)
+    href: https://dfs.wyo.gov/about/policy-manuals/snap-and-power-policy-manual/table-i-snap-income-limits
+  - title: New York State Register, December 7, 2022, 18 NYCRR 387.12(f)(3)(v)(b) ($366 for Nassau and Suffolk Counties)
+    href: https://dos.ny.gov/system/files/documents/2022/12/120722.pdf#page=47
+  - title: Indiana DFR SNAP/TANF Program Policy Manual, 3020.00.00 (utility standards from May 1, 2023, archived copy)
+    href: https://web.archive.org/web/20230516150543/https://www.in.gov/fssa/dfr/files/3000.pdf
+  - title: Indiana DFR SNAP/TANF Program Policy Manual, 3020.00.00 (utility standards from May 1, 2024, archived copy)
+    href: https://web.archive.org/web/20240612071755/https://www.in.gov/fssa/dfr/files/3000.pdf
+  - title: Indiana DFR SNAP/TANF Transmittal, 2025 (updated utility allowances effective October 1, 2025)
+    href: https://www.in.gov/fssa/dfr/files/SNAP-TANF-Transmittal2025.pdf
   breakdown:
   - snap_utility_region
   uprating: gov.usda.snap.uprating

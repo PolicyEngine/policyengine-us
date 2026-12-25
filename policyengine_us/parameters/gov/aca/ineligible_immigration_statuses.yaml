@@ -13,6 +13,9 @@ values:
     - DACA
     - UNDOCUMENTED
 
+  # Public Law 119-21, section 71301(b): from 2027 the only "eligible aliens"
+  # are permanent residents, Cuban and Haitian entrants and Compact of Free
+  # Association residents. Every other noncitizen status is listed here.
   2027-01-01:
     - DACA
     - UNDOCUMENTED
@@ -21,7 +24,9 @@ values:
     - ASYLEE
     - DEPORTATION_WITHHELD
     - PAROLED_ONE_YEAR
-
+    - CONDITIONAL_ENTRANT
+    - T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    - QUALIFIED_BATTERED_NONCITIZEN
 
 metadata:
   label: ACA Premium Tax Credit ineligible immigration statuses
@@ -36,5 +41,7 @@ metadata:
       href: https://www.federalregister.gov/documents/2024/05/08/2024-09661/clarifying-the-eligibility-of-deferred-action-for-childhood-arrivals-daca-recipients-and-certain
     - title: 90 FR 27220 - Marketplace Integrity and Affordability Final Rule (2025-08-25)
       href: https://www.federalregister.gov/documents/2025/06/25/2025-11606/patient-protection-and-affordable-care-act-marketplace-integrity-and-affordability
-    - title: H.R.1 - One Big Beautiful Bill Act, Section 71301 (2027-01-01)
-      href: https://www.congress.gov/bill/119th-congress/house-bill/1/text
+    - title: "Public Law 119-21, section 71301(a), (b) and (e) (2027-01-01) #page 251-252"
+      href: https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=251
+    - title: CMS guidance on noncitizen eligibility for plan year 2027
+      href: https://www.cms.gov/files/document/guidance-noncitizen-eligibility-aptc-csr-plan-year-2027.pdf#page=2

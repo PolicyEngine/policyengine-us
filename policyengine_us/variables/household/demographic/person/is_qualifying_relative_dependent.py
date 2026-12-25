@@ -7,9 +7,11 @@ class is_qualifying_relative_dependent(Variable):
     label = "Is a qualifying relative dependent"
     documentation = """
     A qualifying relative is a dependent under IRC 152(d). Requirements:
-    1. Relationship test (related to taxpayer or lives with them)
+    1. Relationship test (related to the taxpayer, or lives with them all
+       year as a member of the household)
     2. Gross income below the threshold
-    3. Support test (taxpayer provides over half of support - assumed)
+    3. Support test (the taxpayer provides over half of the person's support,
+       or claims them under a multiple support agreement)
     4. Not a qualifying child of anyone (per IRC 152(d)(1)(D))
     """
     definition_period = YEAR
@@ -23,6 +25,16 @@ class is_qualifying_relative_dependent(Variable):
         # Per IRC 152(d)(1)(D), cannot be a qualifying child of anyone.
         not_qualifying_child = ~person("is_irs_qualifying_child", period)
 
+        # IRC 152(d)(2)(A)-(G) lists relatives, who can live anywhere.
+        # Anyone else must share the filer's household for the whole year
+        # (IRC 152(d)(2)(H)), so for more than half of it too.
+        lived_with_filer_all_year = person(
+            "lived_with_tax_filer_all_year", period
+        ) & person("eitc_child_lived_with_taxpayer_more_than_half_year", period)
+        meets_relationship_test = (
+            person("is_related_to_head_or_spouse", period) | lived_with_filer_all_year
+        )
+
         # Gross income must be below the exemption amount per
         # IRC 152(d)(1)(B), which references IRC 151(d).
         gross_income = person("dependent_gross_income", period)
@@ -30,4 +42,16 @@ class is_qualifying_relative_dependent(Variable):
         # Compared to the cent: a stored total can be a fraction of a cent off.
         meets_income_test = np.round(gross_income - income_limit, 2) < 0
 
-        return is_dependent & not_qualifying_child & meets_income_test
+        # IRC 152(d)(1)(C), which a multiple support agreement satisfies
+        # under IRC 152(d)(3).
+        meets_support_test = person(
+            "tax_filer_provides_over_half_of_support", period
+        ) | person("is_claimed_under_multiple_support_agreement", period)
+
+        return (
+            is_dependent
+            & not_qualifying_child
+            & meets_relationship_test
+            & meets_income_test
+            & meets_support_test
+        )
