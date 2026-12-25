@@ -665,7 +665,7 @@
     vt_aabd_ep: [396, 0]
     vt_aabd: [396, 0]
 
-- name: State Essential Person grant requires SSI take-up below the SSI/AABD level
+- name: State Essential Person grant uses the application proxy below the SSI/AABD level
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -695,7 +695,7 @@
     vt_aabd_ep: [0, 0]
     vt_aabd: [0, 0]
 
-- name: State Essential Person grant requires SSI take-up at the SSI/AABD level
+- name: State Essential Person grant uses the application proxy at the SSI/AABD level
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -1008,4 +1008,112 @@
     # With no payment to count and no application, the grant is zero.
     ssi_if_takes_up: 0
     vt_aabd_ep_countable_income: 1_000
+    vt_aabd_ep: 0
+
+- name: Denied SSI application satisfies Rule 2780 at the individual level
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 70
+        social_security: 12_836.16
+        takes_up_ssi_if_eligible: false
+        vt_aabd_ep_applied_for_ssi: true
+        vt_aabd_ep_level: FULL
+        vt_aabd_ep_passes_state_resource_test: true
+      spouse: {age: 60}
+    marital_units: {couple: {members: [claimant, spouse]}}
+    households: {home: {members: [claimant, spouse], state_code: VT}}
+  output:
+    # Bulletin 25-26, p. 12. $12,836.16 / 12 - $20 = $1,049.68.
+    # With no federal entitlement, floor($1,596.80 - $1,049.68) = $547.
+    ssi_if_takes_up: [0, 0]
+    vt_aabd_ep_countable_income: [1_049.68, 1_049.68]
+    vt_aabd_ep: [547, 0]
+
+- name: Individual application waiver starts strictly above the combined level
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below:
+        age: 70
+        social_security: 12_836.04
+        takes_up_ssi_if_eligible: false
+        vt_aabd_ep_level: FULL
+        vt_aabd_ep_passes_state_resource_test: true
+      above:
+        age: 70
+        social_security: 12_836.28
+        takes_up_ssi_if_eligible: false
+        vt_aabd_ep_level: FULL
+        vt_aabd_ep_passes_state_resource_test: true
+    marital_units: {one: {members: [below]}, two: {members: [above]}}
+    households:
+      first: {members: [below], state_code: VT}
+      second: {members: [above], state_code: VT}
+  output:
+    # Rule 2780(B) and Bulletin 25-26, p. 12. Annual income / 12 - $20
+    # straddles $1,049.68. Only the second gets floor($1,596.80 - $1,049.69).
+    vt_aabd_ep_countable_income: [1_049.67, 1_049.69]
+    vt_aabd_ep: [0, 547]
+
+- name: Couple one cent below the SSI AABD level needs an application
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 70
+        social_security: 19_401.48
+        takes_up_ssi_if_eligible: false
+        vt_aabd_ep_level: FULL
+        vt_aabd_ep_nonspouse_essential_person: true
+        vt_aabd_ep_passes_state_resource_test: true
+      spouse: *ep_aged_spouse
+      helper: *ep_helper
+    marital_units: *ep_shared_units
+    households: *ep_shared_house
+  output:
+    # Rule 2780(B) and Bulletin 25-26, p. 12. $19,401.48 / 12 - $20
+    # = $1,596.79, which does not exceed $1,596.80. No waiver.
+    vt_aabd_ep_countable_income: [1_596.79, 1_596.79, 0]
+    vt_aabd_ep: [0, 0, 0]
+
+- name: Couple at the SSI AABD level needs an application
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 70
+        social_security: 19_401.60
+        takes_up_ssi_if_eligible: false
+        vt_aabd_ep_level: FULL
+        vt_aabd_ep_nonspouse_essential_person: true
+        vt_aabd_ep_passes_state_resource_test: true
+      spouse: *ep_aged_spouse
+      helper: *ep_helper
+    marital_units: *ep_shared_units
+    households: *ep_shared_house
+  output:
+    # Rule 2780(B) and Bulletin 25-26, p. 12. $19,401.60 / 12 - $20
+    # = $1,596.80, which does not exceed $1,596.80. No waiver.
+    vt_aabd_ep_countable_income: [1_596.80, 1_596.80, 0]
+    vt_aabd_ep: [0, 0, 0]
+
+- name: An application alone cannot replace receipt of payable SSI
+  period: 2026-01
+  input:
+    state_code: VT
+    age: 70
+    takes_up_ssi_if_eligible: false
+    vt_aabd_ep_applied_for_ssi: true
+    vt_aabd_ep_level: FULL
+    vt_aabd_ep_passes_state_resource_test: true
+  output:
+    # 33 V.S.A. § 1301(3). $994 - $0 = $994 payable, none received.
+    ssi_if_takes_up: 994
+    ssi: 0
     vt_aabd_ep: 0
