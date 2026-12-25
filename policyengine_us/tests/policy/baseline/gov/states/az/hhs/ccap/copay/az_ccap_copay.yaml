@@ -160,16 +160,16 @@
   input:
     people:
       foster:
-        age: 3
-        childcare_attending_days_per_month: 20
+        age: {2025: 3}
+        childcare_attending_days_per_month: {2025: 20}
         az_ccap_assisted_child: {2025-10: true}
         is_in_foster_care: true
       a: &attending
-        age: 3
-        childcare_attending_days_per_month: 20
+        age: {2025: 3}
+        childcare_attending_days_per_month: {2025: 20}
         az_ccap_assisted_child: {2025-10: true}
       b: *attending
-      c: {<<: *attending, childcare_attending_days_per_month: 10}
+      c: {<<: *attending, childcare_attending_days_per_month: {2025: 10}}
       d: *attending
       e: *attending
       f: *attending
@@ -187,8 +187,8 @@
         az_ccap_fee_level: {2025-10: 1}
         az_ccap_copay_exempt: false
     households:
-      first: {members: *tcc, state_code: AZ}
-      second: {members: *ordinary, state_code: AZ}
+      first: {members: *tcc, state_code: {2025: AZ}}
+      second: {members: *ordinary, state_code: {2025: AZ}}
   output:
     # Foster care is exempt. The first three remaining children pay
     # (20 + 20 + 10) x $0.50 = $25. Ordinary care costs 4 x 20 x $0.50.
