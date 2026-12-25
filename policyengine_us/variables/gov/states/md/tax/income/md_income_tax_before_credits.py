@@ -7,7 +7,12 @@ class md_income_tax_before_credits(Variable):
     label = "MD income tax before credits"
     unit = USD
     definition_period = YEAR
-    defined_for = StateCode.MD
+    defined_for = "md_must_file"
+    reference = (
+        # § 10-809(1): an individual not required to file "is not liable for
+        # income tax".
+        "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-809&enactments=false",
+    )
 
     def formula(tax_unit, period, parameters):
         filing_status = tax_unit("filing_status", period)
