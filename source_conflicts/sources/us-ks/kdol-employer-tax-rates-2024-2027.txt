@@ -1,0 +1,21 @@
+Source: https://www.dol.ks.gov/employers/employer-services
+The page's Employer Tax Rates section, read 2026-12-22 from the page's rendered text. The rest of the page is left out, including the weekly benefit table inside the section. Table cells are separated by " | ".
+
+EMPLOYER TAX RATES
+
+Rated Contributing Employers
+
+RATE YEAR | 2027 | 2026 | 2025 | 2024
+Schedule in Effect | HB 2570 Schedule C | HB 2570 Schedule C | HB 2570 Schedule B | HB2703 Schedule 11
+Minimum Rate (%) | 0% | 0% | 0% | 0.16%
+Maximum rate (%) | 6.95% | 6.95% | 6.65% | 6.00%
+Taxable Wage Base | $15,700 | $15,100 | $14,000 | $14,000
+New Employer Rate (%) | 1.75 | 1.75 | 1.75 | 2.70
+New Construction Industry Employer Rate (%) | 5.55 | 5.55 | 5.55 | 6.00
+
+Rated Governmental Employers
+
+CALENDAR YEAR | RATE (%)
+2027 | 0.10%
+2026 | 0.10%
+2025 | 0.10%

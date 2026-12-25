@@ -1,0 +1,16 @@
+description: Ohio requires a claimant with an earlier benefit year to earn at least this multiple of the average weekly wage set for that year, in covered employment since that year began, before a later one can start under the Unemployment Insurance program.
+
+values:
+  # The date of the current version of ORC 4141.01. Every version online, back
+  # to the one of September 15, 2014, has the same test.
+  2025-09-30: 3
+
+metadata:
+  unit: /1
+  period: year
+  label: Ohio UI requalifying wage multiple of the prior average weekly wage
+  reference:
+    - title: Ohio Revised Code 4141.01(R)(1)
+      href: https://codes.ohio.gov/ohio-revised-code/section-4141.01
+    - title: 'ODJFS, Valid Applications, effective June 16, 2026'
+      href: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/OUIO/Valid_Applications.pdf#page=2

@@ -33,3 +33,55 @@
     childcare_days_per_week: 5
   output:
     ccdf_duration_of_care: HOURLY
+
+- name: Case 5, exactly 30 hours a week over four days is weekly care.
+  period: 2022
+  input:
+    childcare_hours_per_day: 7.5
+    childcare_days_per_week: 4
+  output:
+    # 7.5 * 4 = 30 hours, at the 30-hour weekly minimum.
+    ccdf_duration_of_care: WEEKLY
+
+- name: Case 6, 29 hours a week at more than six hours a day is daily care.
+  period: 2022
+  input:
+    childcare_hours_per_day: 7.25
+    childcare_days_per_week: 4
+  output:
+    # 7.25 * 4 = 29 hours, below the weekly minimum; 7.25 hours a day is at least six.
+    ccdf_duration_of_care: DAILY
+
+- name: Case 7, exactly six hours a day is daily care.
+  period: 2022
+  input:
+    childcare_hours_per_day: 6
+    childcare_days_per_week: 4
+  output:
+    # 6 * 4 = 24 hours a week, below 30; six hours a day is at the daily minimum.
+    ccdf_duration_of_care: DAILY
+
+- name: Case 8, just under six hours a day is part-day care.
+  period: 2022
+  input:
+    childcare_hours_per_day: 5.5
+    childcare_days_per_week: 4
+  output:
+    ccdf_duration_of_care: PART_DAY
+
+- name: Case 9, exactly three hours a day is part-day care.
+  period: 2022
+  input:
+    childcare_hours_per_day: 3
+    childcare_days_per_week: 5
+  output:
+    # Three hours a day is at the part-day minimum.
+    ccdf_duration_of_care: PART_DAY
+
+- name: Case 10, just under three hours a day is hourly care.
+  period: 2022
+  input:
+    childcare_hours_per_day: 2.5
+    childcare_days_per_week: 5
+  output:
+    ccdf_duration_of_care: HOURLY

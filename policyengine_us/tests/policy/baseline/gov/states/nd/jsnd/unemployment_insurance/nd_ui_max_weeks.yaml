@@ -1,0 +1,24 @@
+- name: Each statutory duration boundary
+  period: 2026
+  input:
+    people:
+      p12: {nd_ui_high_quarter_wages: 2_000, nd_ui_second_high_quarter_wages: 1_000, nd_ui_base_period_wages: 3_000, nd_ui_quarters_with_wages: 2}
+      p14: {nd_ui_high_quarter_wages: 2_000, nd_ui_second_high_quarter_wages: 2_000, nd_ui_base_period_wages: 4_600, nd_ui_quarters_with_wages: 2}
+      p16: {nd_ui_high_quarter_wages: 2_000, nd_ui_second_high_quarter_wages: 2_000, nd_ui_base_period_wages: 4_900, nd_ui_quarters_with_wages: 2}
+      p18: {nd_ui_high_quarter_wages: 2_000, nd_ui_second_high_quarter_wages: 2_000, nd_ui_base_period_wages: 5_200, nd_ui_quarters_with_wages: 2}
+      p20: {nd_ui_high_quarter_wages: 2_000, nd_ui_second_high_quarter_wages: 2_000, nd_ui_base_period_wages: 5_500, nd_ui_quarters_with_wages: 2}
+      p22: {nd_ui_high_quarter_wages: 2_000, nd_ui_second_high_quarter_wages: 2_000, nd_ui_base_period_wages: 5_800, nd_ui_quarters_with_wages: 2}
+      p24: {nd_ui_high_quarter_wages: 2_000, nd_ui_second_high_quarter_wages: 2_000, nd_ui_base_period_wages: 6_100, nd_ui_quarters_with_wages: 2}
+      p26: {nd_ui_high_quarter_wages: 2_000, nd_ui_second_high_quarter_wages: 2_000, nd_ui_base_period_wages: 6_400, nd_ui_quarters_with_wages: 2}
+    households:
+      household: {members: [p12, p14, p16, p18, p20, p22, p24, p26], state_code: ND}
+  output:
+    people:
+      p12: {nd_ui_max_weeks: 12}
+      p14: {nd_ui_max_weeks: 14}
+      p16: {nd_ui_max_weeks: 16}
+      p18: {nd_ui_max_weeks: 18}
+      p20: {nd_ui_max_weeks: 20}
+      p22: {nd_ui_max_weeks: 22}
+      p24: {nd_ui_max_weeks: 24}
+      p26: {nd_ui_max_weeks: 26}
