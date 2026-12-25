@@ -6,9 +6,7 @@ class ut_fep_net_income_eligible(Variable):
     entity = SPMUnit
     label = "Eligible for Utah TANF under net income test"
     definition_period = MONTH
-    reference = (
-        "https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R986-200-239"
-    )
+    reference = "https://rules.utah.gov/wp-content/uploads/uac19_06.pdf#page=212"
     defined_for = StateCode.UT
 
     def formula(spm_unit, period, parameters):
@@ -18,5 +16,5 @@ class ut_fep_net_income_eligible(Variable):
         size = spm_unit("spm_unit_size", period)
         size_capped = min_(size, p.payment_standard.max_unit_size)
 
-        countable_income = spm_unit("ut_fep_countable_income", period)
+        countable_income = spm_unit("ut_fep_test_2_income", period)
         return countable_income < p.standard_needs_budget.amount[size_capped]
