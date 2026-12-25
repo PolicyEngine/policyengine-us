@@ -431,7 +431,7 @@
     is_usda_disabled: true
     is_snap_alien_waiting_period_exempt: true
 
-- name: Case 39, parolee age 67 receiving computed age-based SSI is exempt before OBBBA.
+- name: Case 39, parolee age 67 gets no computed SSI, so the waiting period applies before OBBBA.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -439,14 +439,12 @@
     age: 67
     years_since_us_entry: 2
   output:
-    # Computed SSI pays the full 2025 federal benefit rate of $967 a month on
-    # the basis of age, and that receipt lifts the waiting period. SSI's own
-    # rules would generally deny this parolee SSI (8 USC 1612(a)(1)); the
-    # exemption variable documents this SSI modeling gap.
+    # 8 USC 1612(a)(1) denies this parolee SSI, because parole isn't one of
+    # the exceptions in (a)(2). Without SSI, nothing lifts the waiting period.
     ssi_category: AGED
-    ssi: 967
-    is_usda_disabled: true
-    is_snap_alien_waiting_period_exempt: true
+    ssi: 0
+    is_usda_disabled: false
+    is_snap_alien_waiting_period_exempt: false
 
 # Cases 40 and 41 pin that blindness or an SSI disability without a benefit
 # does not exempt: 7 CFR 273.4(a)(6)(ii)(H) covers an individual "receiving
