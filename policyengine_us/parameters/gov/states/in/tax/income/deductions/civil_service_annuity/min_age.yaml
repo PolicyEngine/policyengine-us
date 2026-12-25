@@ -1,4 +1,4 @@
-description: Minimum age to qualify for Indiana civil service annuity deduction under IC 6-3-2-3.7.
+description: Indiana limits the civil service annuity deduction to annuitants at least this age, except a surviving spouse, under IC 6-3-2-3.7.
 values:
   2016-01-01: 62
 metadata:
@@ -6,7 +6,9 @@ metadata:
   unit: year
   label: Indiana civil service annuity deduction minimum age
   reference:
-    - title: IC 6-3-2-3.7
-      href: https://iga.in.gov/laws/2024/ic/titles/6#6-3-2-3.7
-    - title: 2023 Indiana IT-40 Booklet (Civil Service Annuity Deduction, code 601)
+    - title: IC 6-3-2-3.7(b)
+      href: https://iga.in.gov/laws/2026/ic/titles/6#6-3-2-3.7
+    - title: 2025 IT-40 Income Tax Form Instruction Booklet
       href: https://forms.in.gov/Download.aspx?id=16915#page=19
+    - title: 2026 IT-40 Income Tax Form Instruction Booklet
+      href: https://forms.in.gov/Download.aspx?id=17336#page=19

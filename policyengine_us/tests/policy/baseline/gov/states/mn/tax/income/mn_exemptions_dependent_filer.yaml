@@ -1,0 +1,38 @@
+# Minn. Stat. 290.0121, subd. 1 counts dependents as defined in IRC 151 and
+# 152; under IRC 152(b)(1) a filer whom another taxpayer can claim as a
+# dependent is treated as having no dependents. The 2026 Form M1 instructions,
+# page 14, Line 5: such a filer leaves line 5 blank.
+
+- name: 2026 filer claimable as a dependent claims no exemptions
+  period: 2026
+  input:
+    filing_status: SINGLE
+    tax_unit_dependents: 1
+    adjusted_gross_income: 20_000
+    head_or_spouse_is_dependent_elsewhere_without_filing_exception: true
+    state_code: MN
+  output:
+    mn_exemptions: 0
+
+- name: 2026 filer not claimable as a dependent claims exemptions
+  period: 2026
+  input:
+    filing_status: SINGLE
+    tax_unit_dependents: 1
+    adjusted_gross_income: 20_000
+    head_or_spouse_is_dependent_elsewhere_without_filing_exception: false
+    state_code: MN
+  output:
+    # 1 * 5,300; AGI below the $244,500 single threshold.
+    mn_exemptions: 5_300
+
+- name: 2023 filer claimable as a dependent claims no exemptions
+  period: 2023
+  input:
+    filing_status: SINGLE
+    tax_unit_dependents: 1
+    adjusted_gross_income: 20_000
+    head_or_spouse_is_dependent_elsewhere_without_filing_exception: true
+    state_code: MN
+  output:
+    mn_exemptions: 0

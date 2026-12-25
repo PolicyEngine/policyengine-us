@@ -10,7 +10,7 @@ class ssi_amount_if_eligible(Variable):
     label = "SSI amount if eligible"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/uscode/text/42/1382#b"
+    reference = "https://uscode.house.gov/us/usc/t42/s1382/#b"
 
     def formula(person, period, parameters):
         p = parameters(period).gov.ssa.ssi.amount

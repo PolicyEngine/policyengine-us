@@ -9,7 +9,8 @@ class pr_regular_tax_before_credits(Variable):
     definition_period = YEAR
     defined_for = StateCode.PR
     reference = (
-        "https://hacienda.pr.gov/sites/default/files/inst_individuals_2023.pdf#page=19"
+        "https://hacienda.pr.gov/sites/default/files/inst_individuals_2025.pdf#page=20",
+        "https://hacienda.pr.gov/sites/default/files/inst_individuals_2023.pdf#page=19",
     )
 
     def formula(tax_unit, period, parameters):
@@ -19,4 +20,11 @@ class pr_regular_tax_before_credits(Variable):
             tax_unit, period, ["pr_normal_tax", "pr_gradual_adjustment_amount"]
         )
 
-        return total_normal_tax * p.percentage.calc(gross_income)
+        # The lower bracket covers gross income at or below its upper
+        # threshold, including zero and losses.
+        percentage = where(
+            gross_income <= 0,
+            p.percentage.calc(0),
+            p.percentage.calc(gross_income, right=True),
+        )
+        return total_normal_tax * percentage
