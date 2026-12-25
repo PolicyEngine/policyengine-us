@@ -53,6 +53,10 @@ def ca_spouse_receives_capi(person, period, parameters):
     Reading CAPI payments here would recurse through SSI. Compare the
     couple budget with the SSI/SSP due on own income. This preliminary
     budget omits ISM because the presumed maximum depends on deeming.
+
+    The rules are circular when deeming itself leaves a positive CAPI
+    balance. SSI deems and CAPI pays the rest, so together with SSP the
+    couple receives its standard less its countable income.
     """
     # MPP 49-005(b) sets the earliest possible CAPI payment date.
     if period.start.date < date(1998, 12, 1):

@@ -1087,3 +1087,39 @@
     ca_state_supplement_person: [1, 0, 0, 0, 0, 0]
     # Mixed: 2,098.83 - 1,233.93 - 1. Deemed: 1,491 - income + 239.94.
     ca_capi_person: [0, 863.90, 0, 497, 0, 496.99]
+
+- name: Mixed CAPI couple at the point where the pension exhausts the preliminary CAPI balance.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 70, immigration_status: CITIZEN}
+      b: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, pension_income: 10618.56}
+      c: {age: 70, immigration_status: CITIZEN}
+      d: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, pension_income: 10618.68}
+      e: {age: 70, immigration_status: CITIZEN}
+      f: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, pension_income: 10618.8}
+      g: {age: 70, immigration_status: CITIZEN}
+      h: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, pension_income: 12000}
+    marital_units:
+      below: {members: [a, b]}
+      at: {members: [c, d]}
+      above: {members: [e, f]}
+      higher: {members: [g, h]}
+    tax_units:
+      below: {members: [a, b]}
+      at: {members: [c, d]}
+      above: {members: [e, f]}
+      higher: {members: [g, h]}
+    households:
+      below: {members: [a, b], state_code: CA}
+      at: {members: [c, d], state_code: CA}
+      above: {members: [e, f], state_code: CA}
+      higher: {members: [g, h], state_code: CA}
+  output:
+    # 2,098.83 - 1,233.94 + 20 = 884.89. At 884.88 CAPI has a cent left.
+    # At and above 884.89, SSI = 1,491 - (pension - 20), SSP = 239.94,
+    # and CAPI pays 2,098.83 - 1,491 - 239.94 = 367.89.
+    ssi: [994, 0, 626.11, 0, 626.10, 0, 511, 0]
+    ca_state_supplement_person: [239.94, 0, 239.94, 0, 239.94, 0, 239.94, 0]
+    ca_capi_person: [0, 0.01, 0, 367.89, 0, 367.89, 0, 367.89]
