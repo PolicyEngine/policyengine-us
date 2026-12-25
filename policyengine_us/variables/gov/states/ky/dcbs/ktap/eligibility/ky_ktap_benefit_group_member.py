@@ -27,8 +27,9 @@ class ky_ktap_benefit_group_member(Variable):
         caregiver = person("is_parent", year) | (adult & ~secondary & ~linked_child)
         child = person("ky_ktap_is_child", period)
         # A person in school counts when the group has no other caregiver, or
-        # when their husband or wife is one. Omitted marital units put
-        # everybody in one unit, so a couple is a unit of exactly two.
+        # when their husband or wife is one. A couple is a marital unit of
+        # two. When no marital units are entered, the model pairs adults by
+        # age, and it can pair a grandparent with a student of 19.
         no_caregiver = ~person.spm_unit.any(caregiver)
         couple = person.marital_unit.nb_persons() == 2
         spouse_is_caregiver = couple & person.marital_unit.any(caregiver)
