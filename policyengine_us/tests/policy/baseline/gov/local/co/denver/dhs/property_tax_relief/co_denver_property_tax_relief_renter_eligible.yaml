@@ -4,7 +4,7 @@
     spm_unit_size: 1 
     co_denver_property_tax_relief_income: 25_000
     rent: 5_000
-    has_co_denver_dhs_elderly_disabled: true
+    age: 70
     in_denver: true
     county_fips: "08031"
   output:
@@ -16,7 +16,7 @@
     spm_unit_size: 1 
     co_denver_property_tax_relief_income: 20_000
     rent: 1_000
-    has_co_denver_dhs_elderly_disabled: true
+    age: 70
     in_denver: true
     county_fips: "08031"
   output:
@@ -28,7 +28,7 @@
     spm_unit_size: 3 
     co_denver_property_tax_relief_income: 33_000
     rent: 1_000
-    has_co_denver_dhs_elderly_disabled: true 
+    age: 70
     in_denver: true
     county_fips: "08031"
   output:
@@ -38,9 +38,9 @@
   period: 2023
   input:
     spm_unit_size: 1 
-    co_denver_property_tax_relief_income: 20_0000
+    co_denver_property_tax_relief_income: 20_000
     rent: 1_000
-    has_co_denver_dhs_elderly_disabled: false
+    age: 50
     in_denver: true
     county_fips: "08031"
   output:
@@ -52,8 +52,171 @@
     spm_unit_size: 6 
     co_denver_property_tax_relief_income: 43_000
     rent: 1_000
-    has_co_denver_dhs_elderly_disabled: true 
+    age: 70
     in_denver: true
     county_fips: "08031"
+  output:
+    co_denver_property_tax_relief_renter_eligible: true
+
+- name: Case 6, 62-year-old renter at Denver's 2025 published income limit.
+  period: 2025
+  input:
+    age: 62
+    is_disabled: false
+    co_denver_property_tax_relief_income: 29_450
+    real_estate_taxes: 0
+    rent: 6_000
+    in_denver: true
+    county_fips: "08031"
+  output:
+    # At the published one-person 30% AMI limit, the rebate is the $372 base.
+    co_denver_property_tax_relief_renter_eligible: true
+    co_denver_property_tax_relief: 372
+
+- name: Case 7, otherwise eligible renter one dollar above the 2025 limit.
+  period: 2025
+  input:
+    age: 70
+    is_disabled: false
+    co_denver_property_tax_relief_income: 29_451
+    real_estate_taxes: 0
+    rent: 6_000
+    in_denver: true
+    county_fips: "08031"
+  output:
+    co_denver_property_tax_relief_renter_eligible: false
+    co_denver_property_tax_relief: 0
+
+- name: Case 8, a disabled Denver renter receiving Social Security qualifies without a county code.
+  period: 2025
+  input:
+    age: 61
+    is_disabled: true
+    social_security_disability: 12_000
+    employment_income: 29_450
+    state_code: CO
+    rent: 6_000
+    in_denver: true
+  output:
+    # At Denver's one-person 30% AMI limit, the rebate is the $372 base.
+    co_denver_property_tax_relief_renter_income_limit: 29_450
+    co_denver_property_tax_relief_renter_eligible: true
+    co_denver_property_tax_relief: 372
+
+- name: Case 9, a disabled renter without a qualifying payment gets no rebate.
+  period: 2025
+  input:
+    age: 61
+    is_disabled: true
+    employment_income: 29_450
+    state_code: CO
+    rent: 6_000
+    in_denver: true
+  output:
+    # Wages meet the $29,450 limit, but without a payment the renter loses the $372 base.
+    co_denver_property_tax_relief_income: 29_450
+    co_denver_property_tax_relief: 0
+
+- name: Case 10, renters can still claim relief in 2028.
+  period: 2028
+  input:
+    age: 62
+    in_denver: true
+    rent: 6_000
+    co_denver_property_tax_relief_income: 0
+  output:
+    # Zero income gives the maximum, min(1,000, 6,000) = 1,000.
+    co_denver_property_tax_relief: 1_000
+
+- name: Case 11, renters cannot claim relief in 2029.
+  period: 2029
+  input:
+    age: 62
+    in_denver: true
+    rent: 6_000
+    co_denver_property_tax_relief_income: 0
+  output:
+    # The sunset removes the full $1,000 rebate.
+    co_denver_property_tax_relief: 0
+
+- name: Case 12, an older parent who pays the rent qualifies as a dependent.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 50
+        tax_unit_role_input: HEAD
+      parent:
+        age: 80
+        tax_unit_role_input: DEPENDENT
+        rent: 6_000
+    tax_units:
+      tax_unit:
+        members: [child, parent]
+    spm_units:
+      spm_unit:
+        members: [child, parent]
+        co_denver_property_tax_relief_income: 20_000
+    households:
+      household:
+        members: [child, parent]
+        state_code: CO
+        in_denver: true
+  output:
+    co_denver_property_tax_relief_renter_income_limit: 33_650
+    # 372 + 628 x (33,650 - 20,000) / 33,650 = 626.75
+    co_denver_property_tax_relief: 626.75
+
+- name: Case 13, an older sibling who pays no rent does not qualify the renter.
+  period: 2025
+  input:
+    people:
+      renter:
+        age: 61
+        rent: 6_000
+      sibling:
+        age: 62
+    tax_units:
+      renter_return:
+        members: [renter]
+      sibling_return:
+        members: [sibling]
+    spm_units:
+      spm_unit:
+        members: [renter, sibling]
+        co_denver_property_tax_relief_income: 20_000
+    households:
+      household:
+        members: [renter, sibling]
+        state_code: CO
+        in_denver: true
+  output:
+    co_denver_property_tax_relief_renter_eligible: false
+    co_denver_property_tax_relief: 0
+
+- name: Case 14, a spouse of the rent payer qualifies through disability and SSI.
+  period: 2025
+  input:
+    people:
+      payer:
+        age: 50
+        rent: 6_000
+      spouse:
+        age: 50
+        is_disabled: true
+        ssi: 1_200
+    marital_units:
+      couple:
+        members: [payer, spouse]
+    spm_units:
+      spm_unit:
+        members: [payer, spouse]
+        co_denver_property_tax_relief_income: 20_000
+    households:
+      household:
+        members: [payer, spouse]
+        state_code: CO
+        in_denver: true
   output:
     co_denver_property_tax_relief_renter_eligible: true

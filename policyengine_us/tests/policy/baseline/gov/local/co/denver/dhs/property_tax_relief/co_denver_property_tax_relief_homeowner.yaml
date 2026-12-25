@@ -4,6 +4,7 @@
     co_denver_property_tax_relief_homeowner_eligible: true 
     co_denver_property_tax_relief_income: 0
     co_denver_property_tax_relief_homeowner_income_limit: 50_000
+    age: 70
     real_estate_taxes: 2_000
   output:
     co_denver_homeowner_property_tax_relief: 1_800
@@ -27,6 +28,7 @@
     co_denver_property_tax_relief_homeowner_eligible: true
     co_denver_property_tax_relief_income: 50_000
     co_denver_property_tax_relief_homeowner_income_limit: 50_000
+    age: 70
     real_estate_taxes: 2_000
   output:
     # Share below the limit = 0, so 372 + 1,428 x 0 = 372.
@@ -39,6 +41,7 @@
     co_denver_property_tax_relief_homeowner_eligible: true
     co_denver_property_tax_relief_income: 25_000
     co_denver_property_tax_relief_homeowner_income_limit: 50_000
+    age: 70
     real_estate_taxes: 2_000
   output:
     # 372 + 1,428 x 25,000 / 50,000 = 372 + 714 = 1,086.
@@ -51,6 +54,7 @@
     co_denver_property_tax_relief_homeowner_eligible: true
     co_denver_property_tax_relief_income: 12_500
     co_denver_property_tax_relief_homeowner_income_limit: 50_000
+    age: 70
     real_estate_taxes: 2_000
   output:
     # 372 + 1,428 x 37,500 / 50,000 = 372 + 1,071 = 1,443.
@@ -63,6 +67,7 @@
     co_denver_property_tax_relief_homeowner_eligible: true
     co_denver_property_tax_relief_income: 49_999
     co_denver_property_tax_relief_homeowner_income_limit: 50_000
+    age: 70
     real_estate_taxes: 2_000
   output:
     # 372 + 1,428 x 1 / 50,000 = 372.03, rounded to 372 through 2024.
@@ -75,6 +80,7 @@
     co_denver_property_tax_relief_homeowner_eligible: true
     co_denver_property_tax_relief_income: 0
     co_denver_property_tax_relief_homeowner_income_limit: 50_000
+    age: 70
     real_estate_taxes: 1_000
   output:
     # min(1,800, 1,000 taxes paid) = 1,000.
@@ -87,6 +93,7 @@
     co_denver_property_tax_relief_homeowner_eligible: true
     co_denver_property_tax_relief_income: 25_000
     co_denver_property_tax_relief_homeowner_income_limit: 50_000
+    age: 70
     real_estate_taxes: 1_100
   output:
     # min(1,086, 1,100) = 1,086.
@@ -99,6 +106,7 @@
     co_denver_property_tax_relief_homeowner_eligible: true
     co_denver_property_tax_relief_income: 25_000
     co_denver_property_tax_relief_homeowner_income_limit: 50_000
+    age: 70
     real_estate_taxes: 200
   output:
     # The base is lowered to the 200 paid, and the rebate cannot exceed it.
@@ -111,6 +119,7 @@
     co_denver_property_tax_relief_homeowner_eligible: true
     co_denver_property_tax_relief_income: -20_000
     co_denver_property_tax_relief_homeowner_income_limit: 50_000
+    age: 70
     real_estate_taxes: 2_000
   output:
     # Share 70,000 / 50,000 = 1.4, kept at 1, so 1,800.
@@ -123,6 +132,7 @@
     co_denver_property_tax_relief_homeowner_eligible: true
     co_denver_property_tax_relief_income: 49_999
     co_denver_property_tax_relief_homeowner_income_limit: 50_000
+    age: 70
     real_estate_taxes: 2_000
   output:
     # 372 + 1,428 x 1 / 50,000 = 372.02856; the rounding rule ends after 2024.

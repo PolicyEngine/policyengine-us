@@ -1,0 +1,98 @@
+- name: Case 1, a 65-year-old qualifies by age in 2023.
+  period: 2023
+  input:
+    age: 65
+    is_disabled: false
+  output:
+    is_co_denver_dhs_elderly_disabled: true
+
+- name: Case 2, a disabled 50-year-old qualifies in 2023 without a benefit payment.
+  period: 2023
+  input:
+    age: 50
+    is_disabled: true
+  output:
+    is_co_denver_dhs_elderly_disabled: true
+
+- name: Case 3, each person is tested alone.
+  period: 2023
+  input:
+    people:
+      p1:
+        age: 50
+        is_disabled: true
+      p2:
+        age: 50
+        is_disabled: false
+      p3:
+        age: 70
+        is_disabled: false
+    spm_units:
+      spm_unit:
+        members: [p1, p2, p3]
+  output:
+    is_co_denver_dhs_elderly_disabled: [true, false, true]
+
+# From 2025, disability counts only with a public benefit payment
+# (Denver Property Tax Relief Program Guidelines, May 2026, p. 2).
+- name: Case 4, a disabled 50-year-old without a benefit payment does not qualify in 2025.
+  period: 2025
+  input:
+    age: 50
+    is_disabled: true
+    ssi: 0
+    co_state_supplement: 0
+  output:
+    is_co_denver_dhs_elderly_disabled: false
+
+- name: Case 5, a disabled 50-year-old who receives SSI qualifies in 2025.
+  period: 2025
+  input:
+    age: 50
+    is_disabled: true
+    ssi: 1_200
+  output:
+    is_co_denver_dhs_elderly_disabled: true
+
+- name: Case 6, a disabled 50-year-old who receives the Colorado state supplement qualifies in 2025.
+  period: 2025
+  input:
+    age: 50
+    is_disabled: true
+    ssi: 0
+    co_state_supplement: 120
+  output:
+    is_co_denver_dhs_elderly_disabled: true
+
+- name: Case 7, a payment alone does not establish disability.
+  period: 2025
+  input:
+    age: 50
+    is_disabled: false
+    social_security_survivors: 1_200
+  output:
+    is_co_denver_dhs_elderly_disabled: false
+
+- name: Case 8, a positive part counts when the Social Security total is entered as zero.
+  period: 2025
+  input:
+    age: 50
+    is_disabled: true
+    social_security: 0
+    social_security_disability: 12_000
+    ssi: 0
+    co_state_supplement: 0
+  output:
+    is_co_denver_dhs_elderly_disabled: true
+
+- name: Case 9, a negative total does not hide a positive part.
+  period: 2025
+  input:
+    age: 50
+    is_disabled: true
+    social_security: -12_000
+    social_security_survivors: 1_200
+    ssi: 0
+    co_state_supplement: 0
+  output:
+    is_co_denver_dhs_elderly_disabled: true
