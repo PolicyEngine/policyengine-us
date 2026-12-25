@@ -7,7 +7,9 @@ class ky_ktap_support_for_ssi_children(Variable):
     label = "Child support paid to Kentucky K-TAP members for children receiving SSI"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIII.pdf#page=135"
+    reference = (
+        "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIII.pdf#page=135"
+    )
     defined_for = StateCode.KY
 
     def formula(spm_unit, period, parameters):
