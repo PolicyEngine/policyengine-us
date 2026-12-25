@@ -8,10 +8,13 @@ class mt_tanf_demographic_eligible_person(Variable):
     label = "Eligible person for Montana Temporary Assistance for Needy Families (TANF) based on demographics"
     documentation = (
         "Without current_pregnancy_month, the model takes a pregnant person "
-        "to be in the last trimester."
+        "to be in the last trimester. is_in_foster_care stands for a placement "
+        "that pays foster care and isn't a temporary absence; leave it false "
+        "for an unpaid or temporary placement."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.206",
+        "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.208",
         "https://dphhs.mt.gov/HCSD/tanf",
         # PDF pages 1-2, 4
         "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF201107012021.pdf#page=1",
@@ -34,21 +37,23 @@ class mt_tanf_demographic_eligible_person(Variable):
         due_soon = person("is_pregnant", period.this_year) & (
             ~month_entered | (month >= p.pregnancy_month)
         )
-        return _demographic_eligible(person, period, due_soon)
+        in_foster_care = person("is_in_foster_care", period)
+        return _demographic_eligible(person, period, due_soon, ~in_foster_care)
 
 
-def _demographic_eligible(person, period, due_soon):
+def _demographic_eligible(person, period, due_soon, child_counts=True):
     tanf_eligible_child = person("mt_tanf_eligible_child", period)
     related_to_head_or_spouse = person("is_related_to_head_or_spouse", period.this_year)
     immigration_status_eligible = person(
         "mt_tanf_immigration_status_eligible_person", period
     )
 
-    # TANF 201-1 counts even an only child on SSI for relatives'
+    # TANF 201-1 counts an otherwise eligible child on SSI for relatives'
     # eligibility, while excluding the child from the payment.
     receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
     return (due_soon & immigration_status_eligible) | (
         tanf_eligible_child
         & related_to_head_or_spouse
+        & child_counts
         & (immigration_status_eligible | receives_ssi)
     )

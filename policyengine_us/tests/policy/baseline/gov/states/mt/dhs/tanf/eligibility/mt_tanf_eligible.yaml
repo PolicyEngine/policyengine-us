@@ -214,3 +214,118 @@
     # 35% of the one-person 2023 guideline, $14,580 / 12 x 0.35.
     mt_tanf: 425
     mt_tanf_assistance_unit_size: 1
+
+- name: Only a child outside paid foster care qualifies the adult.
+  period: 2026-10
+  input:
+    people:
+      first:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_head_or_spouse: {2026: true}
+        weekly_hours_worked: {2026: 35}
+      foster: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_in_foster_care: true}
+      second:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_head_or_spouse: {2026: true}
+        weekly_hours_worked: {2026: 35}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_in_foster_care: false}
+    tax_units:
+      a: {members: [first, foster]}
+      b: {members: [second, child]}
+    spm_units:
+      a: {members: [first, foster]}
+      b: {members: [second, child]}
+    households:
+      a: {members: [first, foster], state_code: {2026: MT}}
+      b: {members: [second, child], state_code: {2026: MT}}
+  output:
+    # TANF 201-1 p. 2 excludes the foster child. TANF 001 p. 2 pays $575 for two.
+    mt_tanf: [0, 575]
+    mt_tanf_demographic_eligible_person: [false, false, false, true]
+    mt_tanf_eligible: [false, true]
+    mt_tanf_assistance_unit_size: [1, 2]
+
+- name: An only child returning from foster care qualifies the family in October.
+  period: 2026-10
+  input:
+    people:
+      adult:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_head_or_spouse: {2026: true}
+        weekly_hours_worked: {2026: 35}
+      child:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        is_in_foster_care: {2026-09: true, 2026-10: false}
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      family: {members: [adult, child]}
+    households:
+      family: {members: [adult, child], state_code: {2026: MT}}
+  output:
+    # No qualifying child in September. October pays $575 - $0 for two.
+    mt_tanf: {2026-09: 0, 2026-10: 575}
+
+- name: SSI qualifies a relative only when the child is outside paid foster care.
+  period: 2026-10
+  input:
+    people:
+      adult:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_head_or_spouse: {2026: true}
+        weekly_hours_worked: {2026: 35}
+      child:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        receives_ssi: {2026-09: true, 2026-10: true}
+        is_in_foster_care: {2026-09: true, 2026-10: false}
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      family: {members: [adult, child]}
+    households:
+      family: {members: [adult, child], state_code: {2026: MT}}
+  output:
+    # TANF 201-1 p. 2 excludes the SSI child from the grant. Only the adult gets $425.
+    mt_tanf_assistance_unit_size: {2026-09: 1, 2026-10: 1}
+    mt_tanf: {2026-09: 0, 2026-10: 425}
+
+- name: A sibling outside foster care still qualifies the family.
+  period: 2026-10
+  input:
+    people:
+      adult:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_head_or_spouse: {2026: true}
+        weekly_hours_worked: {2026: 35}
+      foster: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_in_foster_care: true}
+      child: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      family: {members: [adult, foster, child]}
+    spm_units:
+      family: {members: [adult, foster, child]}
+    households:
+      family: {members: [adult, foster, child], state_code: {2026: MT}}
+  output:
+    # One adult plus one eligible child gives the two-person standard.
+    mt_tanf_assistance_unit_size: 2
+    mt_tanf: 575
+
+- name: Foster placement stops qualifying relatives on the January 2015 model start date.
+  period: 2015-01
+  input:
+    state_code: {2014: MT, 2015: MT}
+    mt_tanf_eligible_child: {2014-12: true, 2015-01: true}
+    is_related_to_head_or_spouse: {2014: true, 2015: true}
+    is_in_foster_care: {2014-12: true, 2015-01: true}
+    mt_tanf_immigration_status_eligible_person: {2014-12: true, 2015-01: true}
+    ssi: {2014-12: 0, 2015-01: 0}
+  output:
+    # TANF 201-1 p. 2, item 2.a excludes the child even when related.
+    mt_tanf_demographic_eligible_person: {2014-12: true, 2015-01: false}
