@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc._assistance_unit import (
     countable_income_with,
     lowest_in_unit,
+    one_person_applicants,
     spouse_in_unit,
 )
 from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc.income.ma_eaedc_standard_assistance import (
@@ -16,8 +17,8 @@ class ma_eaedc_separate_applicant(Variable):
     definition_period = MONTH
     defined_for = StateCode.MA
     documentation = (
-        "An elderly or disabled person whose own one-person grant is part of "
-        "the household's EAEDC. When two spouses could each apply, both do or "
+        "An elderly or disabled person, or the carer of a disabled person, "
+        "whose own one-person grant is part of the household's EAEDC. When two spouses could each apply, both do or "
         "one does, whichever pays more. Both count only when each passes the "
         "income test. When nobody in the household passes, this is the person "
         "who comes closest. Nobody is a separate applicant when a report "
@@ -25,16 +26,16 @@ class ma_eaedc_separate_applicant(Variable):
         "one applicant."
     )
     reference = (
-        "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-310",  # (A)(1), (A)(2)
+        "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-310",  # (A)(1), (A)(2), (A)(4)
         "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-335",  # (B)(1)
         "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-435",  # (A)(3)(a)
     )
 
     def formula(person, period, parameters):
         unit = person.spm_unit
-        applicant = person(
-            "ma_eaedc_elderly_or_disabled_applicant", period
-        ) & ~unit.any(person("ma_eaedc_caretaker_family_member", period))
+        applicant = one_person_applicants(person, period) & ~unit.any(
+            person("ma_eaedc_caretaker_family_member", period)
+        )
         report = person("ma_eaedc_reported_assistance_unit_membership", period)
         included = report == report.possible_values.INCLUDED
         reported_size = unit("ma_eaedc_reported_assistance_unit_size", period)

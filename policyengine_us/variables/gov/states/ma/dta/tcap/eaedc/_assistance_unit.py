@@ -81,6 +81,25 @@ def adults_who_care_for(person, period, parameters, cared_for):
     return adult & head_or_spouse & np.isin(home, home[cared_for])
 
 
+def one_person_applicants(person, period):
+    """People who can each apply for a unit of one.
+
+    106 CMR 704.310(A)(1), (2) and (4) make a unit of each elderly person,
+    disabled person and "person caring for a disabled person". A carer is left
+    to the joint calculation when a report gives the size of the unit or
+    names two or more of its members.
+    """
+    unit = person.spm_unit
+    report = person("ma_eaedc_reported_assistance_unit_membership", period)
+    included = report == report.possible_values.INCLUDED
+    reported_size = unit("ma_eaedc_reported_assistance_unit_size", period)
+    unit_reported = (reported_size > 0) | (unit.sum(included) > 1)
+    carer = person("ma_eaedc_carer_applicant", period)
+    return person("ma_eaedc_elderly_or_disabled_applicant", period) | (
+        carer & ~unit_reported
+    )
+
+
 def earned_income_parts(person, period, parameters):
     """Each person's countable earnings, the part that dependent care can
     reduce, and their dependent care deduction."""

@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc._assistance_unit import (
+    one_person_applicants,
     spouse_in_unit,
 )
 
@@ -48,7 +49,7 @@ def one_person_standards(person, period, parameters):
     arrangement = unit("ma_eaedc_living_arrangement", period)
     arrangements = arrangement.possible_values
     entered = _add_rest_home_rate(unit, period, parameters, p.base[arrangement])
-    could_apply = person("ma_eaedc_elderly_or_disabled_applicant", period)
+    could_apply = one_person_applicants(person, period)
     spouse = spouse_in_unit(person, period)
     spouse_could_apply = (spouse >= 0) & could_apply[max_(spouse, 0)]
     alone = where(
