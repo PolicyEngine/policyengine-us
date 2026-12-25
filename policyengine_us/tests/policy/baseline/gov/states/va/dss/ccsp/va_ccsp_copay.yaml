@@ -305,3 +305,70 @@
     # $2,500 / $2,000 = 125% FPG. Only one vendor qualifies.
     # min(1 × $60, 5% × $2,500) = $60.
     va_ccsp_copay: 60
+
+- name: FY 2026 copay starts in July and respects income and payable days.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 6
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        va_ccsp_reimbursable_days: &payable_days
+          {2025-06: 1, 2025-07: 1, 2025-08: 1, 2025-09: 1, 2025-10: 0, 2025-11: -1}
+      sibling:
+        age: 8
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        va_ccsp_reimbursable_days: *payable_days
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling]
+        spm_unit_fpg: 24000
+        va_ccsp_countable_income:
+          {2025-06: 1200, 2025-07: 80, 2025-08: 1200, 2025-09: 2000, 2025-10: 1200, 2025-11: 1200}
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: VA
+  output:
+    # June uses the old $0 fee. July is min($5, 5% × $80) = $4.
+    # August charges one $5 fee. At 100% the existing scale gives 2 × $5.
+    # Neither zero nor negative days count.
+    va_ccsp_copay:
+      {2025-06: 0, 2025-07: 4, 2025-08: 5, 2025-09: 10, 2025-10: 0, 2025-11: 0}
+
+- name: The household fee follows the income cap and stops at exactly poverty.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      first: &child
+        va_ccsp_child_eligible: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true}
+        va_ccsp_reimbursable_days: {2026-01: 1, 2026-02: 1, 2026-03: 1, 2026-04: 1, 2026-05: 1, 2026-06: 1}
+      second: *child
+    households:
+      h: {members: [first, second], state_code: VA}
+    spm_units:
+      s:
+        members: [first, second]
+        spm_unit_fpg: 24000
+        va_ccsp_countable_income:
+          2026-01: 99.99
+          2026-02: 100
+          2026-03: 100.01
+          2026-04: 1999.99
+          2026-05: 2000
+          2026-06: 2000.01
+  output:
+    # Below $24,000 / 12 = $2,000, min($5, 0.05 × income).
+    # At and just above $2,000 the existing scale gives 2 × $5 until 1.0001 FPG.
+    va_ccsp_copay:
+      2026-01: 4.9995
+      2026-02: 5
+      2026-03: 5
+      2026-04: 5
+      2026-05: 10
+      2026-06: 10
