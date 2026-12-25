@@ -1,6 +1,6 @@
 # Tests for TN FF income eligibility
 # For 2021+:
-# - CNS size 2: $1,370, GIS: $2,534.50
+# - CNS size 2: $1,370, GIS: $2,535
 # - Earned income disregard: $250
 
 - name: Case 1, no income passes both tests.
@@ -38,7 +38,7 @@
         members: [person1, person2]
         state_code: TN
   output:
-    # Gross income ($3,000) > GIS ($2,534.50)
+    # Gross income ($3,000) > GIS ($2,535)
     tn_ff_income_eligible: false
 
 - name: Case 3, countable income below CNS.
@@ -60,7 +60,7 @@
         members: [person1, person2]
         state_code: TN
   output:
-    # Gross: $1,500 < GIS ($2,534.50) - passes
+    # Gross: $1,500 < GIS ($2,535) - passes
     # Countable after $250 disregard + $175 child care = $1,500 - $250 - $175 = $1,075
     # $1,075 < CNS ($1,370) - passes
     tn_ff_income_eligible: true
@@ -82,7 +82,7 @@
         members: [person1, person2]
         state_code: TN
   output:
-    # Gross: $500/month < GIS ($2,534.50)
+    # Gross: $500/month < GIS ($2,535)
     # Countable: $500 - $250 = $250 < CNS ($1,370)
     tn_ff_income_eligible: true
 
@@ -103,7 +103,7 @@
         members: [person1, person2]
         state_code: TN
   output:
-    # Gross: $1,000/month < GIS ($2,534.50)
+    # Gross: $1,000/month < GIS ($2,535)
     # Countable (no disregard for unearned): $1,000 < CNS ($1,370)
     tn_ff_income_eligible: true
 
@@ -124,11 +124,11 @@
         members: [person1, person2]
         state_code: TN
   output:
-    # Gross: $1,500/month < GIS ($2,534.50) - passes
+    # Gross: $1,500/month < GIS ($2,535) - passes
     # Countable: $1,500 >= CNS ($1,370) - fails
     tn_ff_income_eligible: false
 
-- name: Case 7, gross income exactly at GIS boundary passes.
+- name: Case 7, gross income below GIS passes the gross test.
   period: 2024-01
   input:
     people:
@@ -147,12 +147,12 @@
         members: [person1, person2, person3]
         state_code: TN
   output:
-    # Size 3: CNS = $1,549, GIS = $1,549 * 1.85 = $2,865.65
-    # Gross: $2,865 <= $2,865.65 - passes GIS test
+    # Size 3: CNS = $1,549, GIS = $2,866
+    # Gross: $2,865 <= $2,866 - passes GIS test
     # Countable: $2,865 - $250 = $2,615 >= $1,549 - fails CNS test
     tn_ff_income_eligible: false
 
-- name: Case 8, gross income one dollar above GIS fails.
+- name: Case 8, gross income at GIS passes the gross test.
   period: 2024-01
   input:
     people:
@@ -171,8 +171,8 @@
         members: [person1, person2, person3]
         state_code: TN
   output:
-    # Size 3: GIS = $2,865.65
-    # Gross: $2,866 > $2,865.65 - fails GIS test
+    # Gross: $2,866 equals the GIS - passes GIS test
+    # Countable: $2,866 - $250 = $2,616 - fails CNS test
     tn_ff_income_eligible: false
 
 - name: Case 9, countable income one dollar below CNS passes.
@@ -194,8 +194,8 @@
         members: [person1, person2, person3]
         state_code: TN
   output:
-    # Size 3: CNS = $1,549, GIS = $2,865.65
-    # Gross: $1,548 < $2,865.65 - passes
+    # Size 3: CNS = $1,549, GIS = $2,866
+    # Gross: $1,548 < $2,866 - passes
     # Countable (unearned, no disregard): $1,548 < $1,549 - passes
     tn_ff_income_eligible: true
 
@@ -219,6 +219,186 @@
         state_code: TN
   output:
     # Size 3: CNS = $1,549
-    # Gross: $1,549 < $2,865.65 - passes
-    # Countable: $1,549 >= $1,549 - fails (strict less than)
+    # Gross: $1,549 < $2,866 - passes
+    # Deficit: $1,549 - $1,549 = $0 - fails CNS test
     tn_ff_income_eligible: false
+
+- name: The published gross limit is inclusive for a family of two.
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: {"2026": 30}
+      child:
+        age: {"2026": 5}
+    spm_units:
+      family:
+        members: [adult, child]
+        tn_ff_countable_income: 1_000
+    households:
+      home:
+        members: [adult, child]
+        state_code: {"2026": TN}
+    axes:
+      - - name: tanf_gross_earned_income
+          count: 2
+          min: 2_535
+          max: 2_536
+          index: 0
+  output:
+    # $1,370 - $1,000 = $370 in both scenarios. $2,535 is at the
+    # published gross limit and $2,536 exceeds it by $1.
+    tn_ff_income_eligible: [true, false]
+
+- name: The historical published gross limit is inclusive for a family of two.
+  period: 2020-01
+  input:
+    people:
+      adult:
+        age: {"2020": 30}
+      child:
+        age: {"2020": 5}
+    spm_units:
+      family:
+        members: [adult, child]
+        tn_ff_countable_income: 500
+    households:
+      home:
+        members: [adult, child]
+        state_code: {"2020": TN}
+    axes:
+      - - name: tanf_gross_earned_income
+          count: 2
+          min: 1_658
+          max: 1_659
+          index: 0
+  output:
+    # $896 - $500 = $396 in both scenarios. $1,658 is at the
+    # published gross limit and $1,659 exceeds it by $1.
+    tn_ff_income_eligible: [true, false]
+
+- name: The same gross income exceeds the ten-person limit but passes for eleven.
+  period: 2026-07
+  input:
+    people:
+      a: {tanf_gross_earned_income: 4_390.04}
+      b: {tanf_gross_earned_income: 4_390.04}
+    spm_units:
+      ten:
+        members: [a]
+        spm_unit_size: {"2026": 10}
+        tn_ff_countable_income: 2_000
+      eleven:
+        members: [b]
+        spm_unit_size: {"2026": 11}
+        tn_ff_countable_income: 2_000
+    households:
+      first: {members: [a], state_code: {"2026": TN}}
+      second: {members: [b], state_code: {"2026": TN}}
+  output:
+    # DHS p. 1: $4,390 < $4,390.04 <= $4,695. Both deficits exceed $1.
+    tn_ff_income_eligible: [false, true]
+
+- name: Size eleven uses the June 2021 gross standard through the last cent.
+  period: 2021-06
+  input:
+    people:
+      adult: {age: {"2021": 30}}
+    spm_units:
+      family:
+        members: [adult]
+        spm_unit_size: {"2021": 11}
+        tn_ff_countable_income: 1_000
+    households:
+      home: {members: [adult], state_code: {"2021": TN}}
+    axes:
+      - - name: tanf_gross_earned_income
+          count: 3
+          min: 3_373.99
+          max: 3_374.01
+          index: 0
+  output:
+    # Rule .20, row 11: $3,374 minus gross = $0.01, $0, -$0.01.
+    tn_ff_income_eligible: [true, true, false]
+
+- name: Size eleven uses the revised gross standard starting in July 2021.
+  period: 2021-07
+  input:
+    people:
+      adult: {age: {"2021": 30}}
+    spm_units:
+      family:
+        members: [adult]
+        spm_unit_size: {"2021": 11}
+        tn_ff_countable_income: 2_000
+    households:
+      home: {members: [adult], state_code: {"2021": TN}}
+    axes:
+      - - name: tanf_gross_earned_income
+          count: 3
+          min: 4_694.99
+          max: 4_695.01
+          index: 0
+  output:
+    # DHS p. 1, row 11: $4,695 minus gross = $0.01, $0, -$0.01.
+    tn_ff_income_eligible: [true, true, false]
+
+- name: The last gross standard applies at size twenty and above.
+  period: 2026-07
+  input:
+    people:
+      a: {tanf_gross_earned_income: 5_649.99}
+      b: {tanf_gross_earned_income: 5_650}
+      c: {tanf_gross_earned_income: 5_650.01}
+    spm_units:
+      below: {members: [a], spm_unit_size: {"2026": 20}, tn_ff_countable_income: 2_000}
+      at: {members: [b], spm_unit_size: {"2026": 20}, tn_ff_countable_income: 2_000}
+      above: {members: [c], spm_unit_size: {"2026": 21}, tn_ff_countable_income: 2_000}
+    households:
+      first: {members: [a], state_code: {"2026": TN}}
+      second: {members: [b], state_code: {"2026": TN}}
+      third: {members: [c], state_code: {"2026": TN}}
+  output:
+    # Last published row: $5,650 minus gross = $0.01, $0, -$0.01.
+    tn_ff_income_eligible: [true, true, false]
+
+- name: Positive deficits below one dollar still pass the strict net income test.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: {"2026": 30}}
+      child: {age: {"2026": 5}}
+    spm_units:
+      family: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: {"2026": TN}}
+    axes:
+      - - name: tanf_gross_unearned_income
+          count: 3
+          min: 1368.99
+          max: 1369.01
+          index: 0
+  output:
+    # $1,370 minus income gives $1.01, $1 and $0.99, all positive but below $10.
+    tn_ff_income_eligible: [true, true, true]
+    tn_ff: [0, 0, 0]
+
+- name: Countable income must be strictly below the need standard.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: {"2026": 30}}
+      child: {age: {"2026": 5}}
+    spm_units:
+      family: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: {"2026": TN}}
+    axes:
+      - - name: tanf_gross_unearned_income
+          count: 3
+          min: 1369.99
+          max: 1370.01
+          index: 0
+  output:
+    # $1,370 minus income gives $0.01, $0 and -$0.01.
+    tn_ff_income_eligible: [true, false, false]

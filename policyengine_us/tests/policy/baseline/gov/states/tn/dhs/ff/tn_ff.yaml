@@ -150,3 +150,120 @@
     # Deficit: $1,370 - $1,361 = $9
     # Benefit: $9 < $10 minimum → $0
     tn_ff: 0
+
+- name: A deficit above the minimum keeps its fractional dollars.
+  period: 2026-01
+  absolute_error_margin: 0.0002
+  input:
+    people:
+      adult:
+        age: {"2026": 30}
+        pension_income: {"2026": 16_311}
+      child:
+        age: {"2026": 5}
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: {"2026": TN}
+  output:
+    # $16,311 / 12 = $1,359.25 of monthly countable income.
+    # $1,370 - $1,359.25 = $10.75, above the $10 minimum.
+    tn_ff_countable_income: 1_359.25
+    tn_ff: 10.75
+
+- name: One cent on either side of the payment standard for two people.
+  period: 2026-01
+  absolute_error_margin: 0.0002
+  input:
+    people:
+      adult: {age: {"2026": 30}}
+      child: {age: {"2026": 5}}
+    spm_units:
+      family: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: {"2026": TN}}
+    axes:
+      - - name: tanf_gross_unearned_income
+          count: 3
+          min: 1026.99
+          max: 1027.01
+          index: 0
+  output:
+    # $1,370 minus income gives $343.01, $343 and $342.99 before the cap.
+    tn_ff: [343, 343, 342.99]
+
+- name: One cent on either side of the minimum grant for two people.
+  period: 2026-01
+  absolute_error_margin: 0.0002
+  input:
+    people:
+      adult: {age: {"2026": 30}}
+      child: {age: {"2026": 5}}
+    spm_units:
+      family: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: {"2026": TN}}
+    axes:
+      - - name: tanf_gross_unearned_income
+          count: 3
+          min: 1359.99
+          max: 1360.01
+          index: 0
+  output:
+    # $1,370 minus income gives $10.01, $10 and $9.99 before the $10 minimum.
+    tn_ff: [10.01, 10, 0]
+
+- name: Two 2020 wage earners share the household disregard under the existing calculation.
+  period: 2020-01
+  absolute_error_margin: 0.0002
+  input:
+    people:
+      parent: {age: {"2020": 30}, tanf_gross_earned_income: 582.15, tanf_gross_unearned_income: 217.31}
+      teen: {age: {"2020": 15}, tanf_gross_earned_income: 302.54}
+    spm_units:
+      family: {members: [parent, teen]}
+    households:
+      home: {members: [parent, teen], state_code: {"2020": TN}}
+  output:
+    # $582.15 + $302.54 + $217.31 - $150 = $952, above the $896 need standard.
+    tn_ff_countable_income: 952
+    tn_ff_income_eligible: false
+    tn_ff: 0
+
+- name: Annual wages and pensions preserve both households' whole-dollar deficits.
+  period: 2026-01
+  absolute_error_margin: 0.0002
+  input:
+    people:
+      a: {age: {"2026": 30}, employment_income: {"2026": 6081.72}, pension_income: {"2026": 12458.28}}
+      b: {age: {"2026": 5}}
+      c: {age: {"2026": 30}, employment_income: {"2026": 5324.56}, pension_income: {"2026": 13899.44}}
+      d: {age: {"2026": 5}}
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      home1: {members: [a, b], state_code: {"2026": TN}}
+      home2: {members: [c, d], state_code: {"2026": TN}}
+  output:
+    # ($6,081.72 + $12,458.28) / 12 - $250 = $1,295. $1,370 - $1,295 = $75.
+    # ($5,324.56 + $13,899.44) / 12 - $250 = $1,352. $1,370 - $1,352 = $18.
+    tn_ff_countable_income: [1295, 1352]
+    tn_ff: [75, 18]
+
+- name: Storage error cannot disqualify a grant exactly at the minimum.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: {"2026": 30}, employment_income: {"2026": 5000.10}, pension_income: {"2026": 14319.90}}
+      child: {age: {"2026": 5}}
+    spm_units:
+      family: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: {"2026": TN}}
+  output:
+    # ($5,000.10 + $14,319.90) / 12 - $250 = $1,360. $1,370 - $1,360 = $10.
+    tn_ff: 10
