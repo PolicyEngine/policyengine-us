@@ -5,8 +5,10 @@ values:
     - taxable_social_security
     - oh_uniformed_services_retirement_income_deduction
     - oh_529_plan_deduction_person
-    # R.C. 5747.01(A)(27) requires inclusion in AGI. Federal gross income
-    # excludes pell_grant, so there is no room or board amount to deduct.
+    # R.C. 5747.01(A)(27) deducts only the room and board part of a grant that
+    # federal AGI includes. PolicyEngine's federal gross income leaves out
+    # pell_grant, so there is nothing to deduct here. A taxable part entered
+    # as miscellaneous_income is deducted through oh_other_subtractions.
     - oh_educator_expense_deduction_person
     - taxable_disability_benefits
     - oh_unreimbursed_medical_care_expense_deduction_person
