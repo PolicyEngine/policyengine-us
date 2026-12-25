@@ -211,3 +211,28 @@
     dc_tanf: {2026-01: 504, 2026-04: 504}
   output:
     dc_power_has_disqualifying_benefits: {2026-01: false, 2026-04: true}
+
+- name: One family's report of no TANF does not let another family draw TANF and POWER
+  # Neither family has income. The first parent works the 30 weekly hours that a
+  # child of 8 requires, so TANF pays $629 - $0 = $629 and POWER is $0.
+  # The second parent works 0 hours, so TANF is $0 and POWER is $629 - $0 = $629.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, weekly_hours_worked: {2026: 30}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      reporting_parent: {age: {2026: 30}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, weekly_hours_worked: {2026: 0}}
+      reporting_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false, takes_up_tanf_if_eligible: {2026: true}}
+      reporting_unit: {members: [reporting_parent, reporting_child], is_tanf_enrolled: false, takes_up_tanf_if_eligible: {2026: true}, receives_tanf: false}
+    tax_units:
+      unit: {members: [parent, child]}
+      reporting_unit: {members: [reporting_parent, reporting_child]}
+    households:
+      unit: {members: [parent, child], state_code: {2026: DC}}
+      reporting_unit: {members: [reporting_parent, reporting_child], state_code: {2026: DC}}
+  output:
+    dc_tanf: [629, 0]
+    dc_power_has_disqualifying_benefits: [true, false]
+    dc_power: [0, 629]

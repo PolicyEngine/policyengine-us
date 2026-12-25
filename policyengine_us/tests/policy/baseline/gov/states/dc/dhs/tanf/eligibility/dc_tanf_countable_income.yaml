@@ -91,3 +91,50 @@
   output:
     dc_tanf_countable_earned_income: [0, 100]
     dc_tanf_countable_income: [0, 100]
+
+- name: One person's report of no unemployment pay does not remove another family's unemployment income
+  # Both parents work the 30 weekly hours that a child of 8 requires.
+  # The first has no report: $1,200 / 12 = $100 a month and $629 - $100 = $529.
+  # The second reports 2 (not received) and gets $629 - $0 = $629.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}, is_parent: {2026: true}, unemployment_compensation: {2026: 1200}, weekly_hours_worked: {2026: 30}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      reporting_parent: {age: {2026: 30}, is_parent: {2026: true}, weekly_hours_worked: {2026: 30}, dc_power_receives_unemployment_compensation: 2}
+      reporting_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+      reporting_unit: {members: [reporting_parent, reporting_child], is_tanf_enrolled: false}
+    tax_units:
+      unit: {members: [parent, child]}
+      reporting_unit: {members: [reporting_parent, reporting_child]}
+    households:
+      unit: {members: [parent, child], state_code: {2026: DC}}
+      reporting_unit: {members: [reporting_parent, reporting_child], state_code: {2026: DC}}
+  output:
+    dc_tanf_countable_income: [100, 0]
+    dc_tanf: [529, 629]
+
+- name: An excluded SSI parent's earnings are deemed after $90 and an allowance that includes an excluded SSI child
+  # Earnings are $9,600 / 12 = $800 a month, less $90 = $710.
+  # The parent and the sibling, both outside the paid unit, get the
+  # two-person allowance of $629: $710 - $629 = $81 deemed.
+  # The child is the only paid member: $504 - $81 = $423.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}, is_parent: {2026: true}, receives_ssi: true, ssi: 0, employment_income: {2026: 9600}}
+      sibling: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, receives_ssi: true, ssi: 0}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, receives_ssi: false, ssi: 0}
+    spm_units:
+      unit: {members: [parent, sibling, child], is_tanf_enrolled: false}
+    tax_units:
+      unit: {members: [parent, sibling, child]}
+    households:
+      unit: {members: [parent, sibling, child], state_code: {2026: DC}}
+  output:
+    dc_tanf_assistance_unit_size: 1
+    dc_tanf_deemed_parent_income: [81, 0, 0]
+    dc_tanf_countable_income: 81
+    dc_tanf: 423
