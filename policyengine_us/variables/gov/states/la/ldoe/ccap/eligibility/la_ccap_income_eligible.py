@@ -6,7 +6,10 @@ class la_ccap_income_eligible(Variable):
     entity = SPMUnit
     definition_period = MONTH
     label = "Louisiana CCAP income eligible"
-    reference = "https://www.doa.la.gov/media/043btqeh/28v165.docx"
+    reference = (
+        "https://www.doa.la.gov/media/043btqeh/28v165.docx",
+        "https://www.ecfr.gov/current/title-45/section-98.20#p-98.20(a)(2)(i)",
+    )
     defined_for = StateCode.LA
 
     def formula(spm_unit, period, parameters):
