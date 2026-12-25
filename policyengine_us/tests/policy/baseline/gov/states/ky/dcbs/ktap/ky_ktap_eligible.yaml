@@ -45,3 +45,22 @@
     # One parent plus one qualifying child gives the two-person $293 maximum.
     ky_ktap_benefit_group_member: [true, true, false]
     ky_ktap: 293
+
+- name: A child's monthly age does not make an adult in another household eligible
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 6, monthly_age: {2026-01: 7}}
+      adult: {age: 30}
+    spm_units:
+      family: {members: [parent, child]}
+      single: {members: [adult]}
+    households:
+      family_home: {members: [parent, child], state_code: KY}
+      single_home: {members: [adult], state_code: KY}
+  output:
+    # 921 KAR 2:006 §§1 and 3. At zero income, 7 < 18 gives the family
+    # one qualifying child. The adult alone is 30 >= 18, so has none.
+    ky_ktap_eligible: [true, false]
+    ky_ktap_is_child: [false, true, false]

@@ -18,7 +18,7 @@ class ky_ktap_dependent_care_disregard(Variable):
         p = parameters(period).gov.states.ky.dcbs.ktap.income.deductions
         person = spm_unit.members
         member = person("ky_ktap_benefit_group_member", period)
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         # Children use their age-based rate per 921 KAR 2:016 Section
         # 5(3)(b)2; the older-age zero-out reflects children aging out of
         # care. Incapacitated adults are capped one by one in

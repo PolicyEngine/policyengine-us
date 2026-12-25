@@ -15,7 +15,7 @@ class ky_ktap_is_child(Variable):
     defined_for = StateCode.KY
 
     def formula(person, period, parameters):
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         student = person("ky_ktap_is_full_time_secondary_student", period)
         graduate = person("ky_ktap_has_high_school_diploma", period)
         p = parameters(period).gov.states.ky.dcbs.ktap.eligibility
@@ -28,7 +28,7 @@ class ky_ktap_is_child(Variable):
     # Monthly periods use the law at the first of the month. April is the
     # first modeled month, pending confirmation of DCBS treatment in March.
     def formula_2023_03_16(person, period, parameters):
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         student = person("ky_ktap_is_full_time_secondary_student", period)
         p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
         return age < where(student, p.student, p.non_student)

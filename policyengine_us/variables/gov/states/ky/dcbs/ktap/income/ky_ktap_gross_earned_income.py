@@ -17,7 +17,7 @@ class ky_ktap_gross_earned_income(Variable):
     defined_for = StateCode.KY
 
     def formula(person, period, parameters):
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         attends_school = person("ky_ktap_attends_school", period)
         graduate = person("ky_ktap_has_high_school_diploma", period)
         member = person("ky_ktap_benefit_group_member", period)
