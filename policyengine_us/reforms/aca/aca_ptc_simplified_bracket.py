@@ -69,9 +69,16 @@ def create_aca_ptc_simplified_bracket() -> Reform:
             # another taxpayer can claim is outside the tax family.
             tax_family_member = person("is_aca_tax_family_member", period)
 
+            # It also leaves 26 U.S.C. 36B(e) in place: a supplied
+            # pays_aca_premium does not lift the status test.
+            immigration_eligible = person(
+                "is_aca_ptc_immigration_status_eligible", period
+            )
+
             return (
                 person("pays_aca_premium", period)
                 & tax_family_member
+                & immigration_eligible
                 & ~separate
                 & is_income_eligible
             )

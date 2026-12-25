@@ -2221,3 +2221,68 @@
         slcsp_age_0: 4_800
   output:
     aca_ptc: 3_333.82
+
+- name: In 2027, entering that a T status spouse pays a premium doesn't bring it back into the benchmark
+  # The couple above, with both premiums entered as paid. The first couple's
+  # benchmark counts only the permanent resident: $8,018.88 - $4,685.06
+  # (26 U.S.C. 36B(e)(1)(A)). With a citizen spouse both count:
+  # 2 x $8,018.88 - $4,685.06.
+  absolute_error_margin: 0.01
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+      person2:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+      person3:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+      person4:
+        age: 40
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+        aca_magi: 54_100
+        tax_unit_is_filer: true
+        filing_status: JOINT
+      tax_unit2:
+        members: [person3, person4]
+        aca_magi: 54_100
+        tax_unit_is_filer: true
+        filing_status: JOINT
+    households:
+      household1:
+        members: [person1, person2]
+        state_code: TX
+        slcsp_age_0: 4_800
+      household2:
+        members: [person3, person4]
+        state_code: TX
+        slcsp_age_0: 4_800
+  output:
+    is_aca_ptc_eligible: [true, false, true, true]
+    aca_ptc: [3_333.82, 11_352.70]

@@ -450,3 +450,37 @@
     aca_ptc_below_fpl_advance_payment_exception: false
     pays_aca_premium: [true]
     is_aca_ptc_eligible: [true]
+
+- name: Reform keeps the credit's status test when a premium is entered (2027)
+  period: 2027
+  reforms: policyengine_us.reforms.aca.aca_ptc_simplified_bracket.aca_ptc_simplified_bracket
+  input:
+    gov.contrib.aca.ptc_simplified_bracket.in_effect: true
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+      person2:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        aca_magi_fraction: 2.5
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    is_aca_ptc_eligible: [true, false]
