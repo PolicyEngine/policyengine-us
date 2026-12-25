@@ -35,7 +35,9 @@ class ok_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
         "and no allocation for a child receiving public income maintenance. "
         "A positive Oklahoma TANF amount entered for a one-person SPM unit "
         "counts as receipt. In larger units, set "
-        "ssi_receives_public_income_maintenance for each recipient child."
+        "ssi_receives_public_income_maintenance for each recipient child. "
+        "Oklahoma rounds each monthly earned and unearned income source "
+        "before combining parents' income and applying exclusions."
     )
 
     def formula(person, period, parameters):
@@ -55,20 +57,41 @@ class ok_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
             base_amount=parameters(period).gov.states.ok.dhs.ssp.child_allocation,
         )
 
+        def rounded_income(month, name, sources, excluded=()):
+            supplied = monthly_input(person, month, name)
+            # Core stores a monthly entry for an annual SSI variable under
+            # the year starting that month. January shares the annual key.
+            input_period = month.start.period(YEAR)
+            if supplied is None and input_period != month.this_year:
+                supplied = monthly_input(person, input_period, name)
+            if supplied is not None:
+                return supplied
+            annual = annual_input(person, month, name)
+            if annual is not None:
+                return annual / MONTHS_IN_YEAR
+            # OAC 317:35-5-42(i): round monthly sources before pooling
+            # parents' income. Preserve losses when netting earnings.
+            total = 0
+            for source in sources:
+                if source not in excluded:
+                    amount = person(source, month)
+                    total = total + where(amount >= 0, np.floor(amount + 0.5), amount)
+            return total
+
         def earned_for_month(month):
-            monthly_supplied = monthly_input(person, month, "ssi_earned_income")
-            if monthly_supplied is not None:
-                return monthly_supplied
-            if annual_input(person, month, "ssi_earned_income") is not None:
-                return person("ssi_earned_income", month)
-            # OAC 317:35-5-42(b)(9)(A) and (i) round monthly gross wages
-            # before exclusions and before pooling earnings across parents.
-            wages = person("employment_income", month)
-            sources = parameters(month).gov.ssa.ssi.income.sources.earned
-            other_sources = [
-                source for source in sources if source != "employment_income"
-            ]
-            return np.floor(wages + 0.5) + add(person, month, other_sources)
+            return rounded_income(
+                month,
+                "ssi_earned_income",
+                parameters(month).gov.ssa.ssi.income.sources.earned,
+            )
+
+        gov = parameters(period).gov
+        unearned = rounded_income(
+            period,
+            "ssi_unearned_income",
+            gov.ssa.ssi.income.sources.unearned,
+            gov.states.ok.dhs.ssp.excluded_unearned_sources,
+        )
 
         return ssi_parental_deemed_income(
             person,
@@ -77,5 +100,6 @@ class ok_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
             allocations,
             # OAC 317:35-5-42(b)(9) deems parental income to blind/disabled applicants under 18.
             deeming_children=person("is_child", period.this_year),
+            unearned=unearned,
             earned_income=earned_for_month,
         )

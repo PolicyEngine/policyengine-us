@@ -1,0 +1,1 @@
+SSI and Oklahoma State Supplemental Payments now use the same reported child-only Oklahoma TANF grants for child allocations. Oklahoma also rounds each parent's monthly income sources separately before deeming income to a child.
