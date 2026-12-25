@@ -366,3 +366,33 @@
     # 20 CFR 416.414(b)(3) computes the two separately: $30 x 12, and
     # ($994 - $331.33) x 12 = $7,952
     ssi: [360, 7_952]
+
+- name: A spouse with the one-third reduction doesn't pass on in-kind support
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      reduced:
+        age: 70
+        social_security: 3_600
+        ssi_lives_in_another_persons_household: true
+        ssi_receives_shelter_from_others_in_household: true
+        ssi_others_pay_all_meals: true
+      other:
+        age: 68
+    tax_units:
+      tax_unit:
+        members: [reduced, other]
+    marital_units:
+      unit0:
+        members: [reduced, other]
+    households:
+      household:
+        members: [reduced, other]
+  output:
+    # The reduction already stands for the shelter (20 CFR 416.1131). Each
+    # spouse counts ($300 - $20) / 2 = $140. The inputs are entered for one
+    # spouse only, so only that one's rate falls by a third:
+    # $745.50 x 2/3 - $140 = $357, and $745.50 - $140 = $605.50
+    ssi_in_kind_support_and_maintenance: [0, 0]
+    ssi: [4_284, 7_266]

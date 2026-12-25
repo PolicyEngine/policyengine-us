@@ -53,8 +53,7 @@ class ssi_pmv_applies(Variable):
             )
             receives_counted_food = receives_counted_food & ~food_only_after_exclusion
         # 416.1147(c) sets one value for an eligible couple, so support that
-        # one spouse receives counts for both.
-        receives_support = _ssi_couple_larger(
-            person, period, receives_shelter | receives_counted_food
-        )
-        return is_own_household & receives_support
+        # one spouse receives counts for both. A spouse who already takes the
+        # one-third reduction has no support left to share.
+        receives_support = is_own_household & (receives_shelter | receives_counted_food)
+        return is_own_household & _ssi_couple_larger(person, period, receives_support)
