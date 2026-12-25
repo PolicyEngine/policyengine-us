@@ -9,6 +9,6 @@ class in_ccdf_gross_income(Variable):
     definition_period = MONTH
     defined_for = StateCode.IN
     reference = (
-        "https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=26"
+        "https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=29"
     )
     adds = "gov.states.in.fssa.ccdf.income.sources"

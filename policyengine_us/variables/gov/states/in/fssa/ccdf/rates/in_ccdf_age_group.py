@@ -19,18 +19,16 @@ class in_ccdf_age_group(Variable):
     defined_for = StateCode.IN
     label = "Indiana CCDF age group"
     reference = (
-        "https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=11"
+        "https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=15"
     )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states["in"].fssa.ccdf.age_group
         age_months = person("age", period.this_year) * MONTHS_IN_YEAR
-        # Kindergarten is "half-day kindergarten or a child six years of age,
-        # but has not started school", and school age splits into before/after
-        # and all other by care schedule, not age. We don't track half-day
-        # vs full-day kindergarten enrollment or care schedule at the moment,
-        # so we map age 6 to kindergarten, age 7+ to school age before/after,
-        # and never derive school age all other.
+        # Kindergarten covers six-year-olds who have yet to start school.
+        # The voucher switches to school age in August (Provider Manual p. 15).
+        # The model uses age alone: age 6 maps to kindergarten and age 7+
+        # maps to school age before/after.
         return select(
             [
                 age_months < p.infant_max_months,

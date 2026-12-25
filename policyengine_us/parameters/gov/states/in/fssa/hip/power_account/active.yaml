@@ -4,8 +4,10 @@ metadata:
   period: year
   label: Indiana HIP POWER Account contributions active
   reference:
-    - title: Indiana Primary Care Association announcement (HIP cost-sharing paused)
-      href: https://www.indianapca.org/cost-sharing-for-hip-program-to-remain-paused-at-this-time/
+    - title: Indiana FSSA, Draft 2025 Healthy Indiana Plan Annual Monitoring Report, Implementation Updates
+      href: https://www.in.gov/fssa/ompp/files/IN_HIP_MR_DY11.pdf#page=10
+    - title: Indiana Healthy Indiana Plan 3.0 Section 1115 Waiver Application
+      href: https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/in-hip-3-waiver-app-10092026.pdf#page=8
 values:
   2015-02-01: true
   2020-03-01: false
