@@ -67,6 +67,7 @@ class snap_utility_allowance_type(Variable):
         ):
             elderly_disabled = spm_unit("has_snap_elderly_disabled_member", period)
             deemed_sua = always_sua & elderly_disabled
+        sua_is_defined = p.standard.active[region].astype(bool)
         lua_is_defined = lua.active[region].astype(bool)
         # Under 7 CFR 273.9(d)(6)(iii)(A)(3), including telephone in the LUA
         # is a state option; where the state excludes it, a phone bill does
@@ -76,11 +77,14 @@ class snap_utility_allowance_type(Variable):
         lua_qualifying_bills = distinct_utility_bills - (
             has_phone & ~lua_includes_phone
         )
+        one_bill = lua.one_bill[region].astype(bool)
+        has_non_phone_bill = distinct_utility_bills > has_phone
+        meets_lua_count = (lua_qualifying_bills >= 2) | (one_bill & has_non_phone_bill)
         return select(
             [
-                has_heating_cooling | deemed_sua,
-                lua_is_defined & (lua_qualifying_bills >= 2),
-                distinct_utility_bills > 0,
+                sua_is_defined & (has_heating_cooling | deemed_sua),
+                lua_is_defined & meets_lua_count,
+                (distinct_utility_bills > 0) | has_heating_cooling,
             ],
             [
                 SNAPUtilityAllowanceType.SUA,

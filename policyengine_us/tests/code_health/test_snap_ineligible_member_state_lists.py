@@ -20,9 +20,12 @@ FOLDER = (
     / "parameters/gov/usda/snap/income/ineligible_members"
 )
 # Lists for the statuses in pre_prwora_statuses.yaml. A state is on at most one.
+# The undocumented-only lists cover one of those statuses, UNDOCUMENTED.
 EXCLUSIVE_LISTS = (
     "count_all_income_states",
     "gross_test_full_count_states",
+    "count_all_undocumented_only_income_states",
+    "gross_test_full_count_undocumented_only_states",
 )
 ALL_LISTS = (
     *EXCLUSIVE_LISTS,
@@ -74,6 +77,10 @@ def departures(name, blocks):
         for earlier, later in zip(dates, dates[1:])
         for state in set(blocks[earlier]) - set(blocks[later])
     }
+
+
+def test_every_state_list_in_the_folder_is_checked():
+    assert {path.stem for path in FOLDER.glob("*_states.yaml")} == set(ALL_LISTS)
 
 
 def test_no_state_is_on_two_lists_for_the_same_statuses():

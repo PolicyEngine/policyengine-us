@@ -1,12 +1,14 @@
 description: These states count all of the income of household members who are ineligible for the Supplemental Nutrition Assistance Program based on certain immigration statuses under the gross income test, while counting all but a prorated share under the net income test.
 values:
   # Elections in the State Options Report, 16th Edition (current as of October 1,
-  # 2023), except for Indiana and Kentucky, whose own text differs. Until April 2026
-  # Indiana's manual counted "all AG members and disqualified members" in gross
-  # income (3445.20.00) and prorated an ineligible alien's income in the benefit
-  # (3445.50.00). The 14th Edition (current as of October 1, 2017) and the 15th list
-  # Indiana here too. The 16th lists it as counting all of the income under both
-  # tests.
+  # 2023), except for Arkansas, Indiana and Kentucky, whose own text differs. Until
+  # April 2026 Indiana's manual counted "all AG members and disqualified members" in
+  # gross income (3445.20.00) and prorated an ineligible alien's income in the
+  # benefit (3445.50.00). The 14th Edition (current as of October 1, 2017) and the
+  # 15th list Indiana here too. The 16th lists it as counting all of the income
+  # under both tests.
+  # Arkansas counts all of the income of undocumented members only
+  # (gross_test_full_count_undocumented_only_states.yaml).
   # Kentucky prorates under both tests. 921 KAR 3:035, Section 5(4)(b), attributes
   # "A pro rata share" of the member's income to the household, as do the manual
   # editions of 2016, 2021 and 2026 (MS 2920), and none has a separate gross income
@@ -19,14 +21,12 @@ values:
   # reaches every ineligible alien, so it also covers battered noncitizens and
   # trafficking survivors, whose income the model prorates under both tests.
   2018-01-01:
-    - AR
     - HI
     - IN
     - NC
   # Indiana counts all of this income under both tests from April 2026
   # (count_all_income_states.yaml).
   2026-04-01:
-    - AR
     - HI
     - NC
 metadata:
