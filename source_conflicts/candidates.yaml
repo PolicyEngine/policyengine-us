@@ -100,8 +100,7 @@ candidates:
 - id: us-ak:apa-income-eligibility-and-payment-standards
   program: ak_ssp
   years:
-    from: 2026
-    to: 2026
+    from: 2020
     type: calendar
   question: Does Alaska test Adult Public Assistance income eligibility at the income standard under 7 AAC 40.310 or at the lower cash payment standard?
   sources:
@@ -111,12 +110,28 @@ candidates:
   - kind: guidance
     citation: Alaska Division of Public Assistance, Assistance Programs, January 12, 2026, page 4
     url: https://health.alaska.gov/media/lorb0pgw/dpa-program-descriptions-0126.pdf#page=4
+  - kind: guidance
+    citation: Alaska DPA APA Manual Change 57, December 2019, January 2020 alignment
+    url: http://dpaweb.hss.state.ak.us/manuals/apa/transmittals/previous_transmittals/memo_mc__57_(12_19).htm
+  - kind: guidance
+    citation: Alaska DPA APA Manual 451-1, Income eligibility
+    url: http://dpaweb.hss.state.ak.us/manuals/apa/451/451-1_income_eligibility.htm
+  - kind: guidance
+    citation: Alaska Medicaid Manual Addendum 1, Expanded Refused Cash Income Limits
+    url: http://dpaweb.hss.state.ak.us/manuals/adltc/addenda/addendum_1.htm
+  - kind: regulation
+    citation: 7 AAC 40.370(b) and 40.395(a), minimum payment and assisted living
+    url: https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=829
+  - kind: guidance
+    citation: Alaska DPA APA Manual 452-5 C–D, assisted living and personal needs
+    url: http://dpaweb.hss.state.ak.us/manuals/apa/452/452-5_computation_of_benefits.htm
   readings:
     statute: The regulation applies a separate, inclusive monthly income eligibility limit and increases that limit by the Social Security cost-of-living adjustment each January. The 2026 limits for independent applicants are $1,845 for an individual and $2,732 for a couple with both spouses eligible.
-    other: The program summary lists monthly income below $1,356 for an individual and $2,019 for a couple with both spouses eligible as eligibility criteria. It also lists those amounts as the maximum cash payment standards.
-  example: An independent individual with $1,845 in monthly countable income meets the regulatory income test and is above the cash standard listed in the program summary.
+    other: DPA aligned need and payment standards in January 2020 for independent living and the household of another, for individuals and couples with one or both eligible. The higher independent endpoints remain relevant to Medicaid. DPA uses separate assisted living standards, while 7 AAC 40.395 specifies $100 for an assisted living recipient of SSI.
+  example: In 2027 an individual in another household with $1,056 countable exceeds DPA's $1,054 cash limit but falls below $1,580 under the regulation. The alternatives pay $0 and the $1 minimum.
+  note: No ruling. Above both limits the applicant fails either test. Between them the model retains the prior eligibility flag and zero payment. Assisted living retains the prior calculation.
   pe_us:
-    follows: statute
+    follows: unknown
     code:
     - policyengine_us/variables/gov/states/ak/dpa/ssp/ak_ssp_eligible.py
     prs: []

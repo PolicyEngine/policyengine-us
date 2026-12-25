@@ -184,3 +184,64 @@
     # $18,552 / 12 - $20 = $1,526, above the $1,525 limit for this arrangement.
     ak_ssp_eligible: false
     ak_ssp_countable_income: 1_526
+
+- name: Medicaid facility personal needs test uses the federal and state facility amounts
+  period: 2026-01
+  input:
+    people:
+      below: {age: 69, pension_income: 2_628, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      at: {age: 70, pension_income: 2_640, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      above: {age: 71, pension_income: 2_652, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      high: {age: 70, pension_income: 3_840, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+    households:
+      first: {members: [below], state_code: AK}
+      second: {members: [at], state_code: AK}
+      third: {members: [above], state_code: AK}
+      fourth: {members: [high], state_code: AK}
+  output:
+    ak_ssp_countable_income: [199, 200, 201, 300]
+    ak_ssp_eligible: [true, true, false, false]
+    ak_ssp: [1, 0, 0, 0]
+
+- name: Joint 2019 income at the annual limit and the half dollar rounding boundary
+  period: 2019-01
+  input:
+    people:
+      a0: {age: 70, employment_income: 26_000}
+      b0: {age: 70, employment_income: 25923.99}
+      a1: {age: 70, employment_income: 26_000}
+      b1: {age: 70, employment_income: 25924}
+      a2: {age: 70, employment_income: 26_000}
+      b2: {age: 70, employment_income: 25924.01}
+      a3: {age: 70, employment_income: 26_000}
+      b3: {age: 70, employment_income: 25935.99}
+      a4: {age: 70, employment_income: 26_000}
+      b4: {age: 70, employment_income: 25936}
+      a5: {age: 70, employment_income: 26_000}
+      b5: {age: 70, employment_income: 25936.01}
+    marital_units:
+      couple0: {members: [a0, b0]}
+      couple1: {members: [a1, b1]}
+      couple2: {members: [a2, b2]}
+      couple3: {members: [a3, b3]}
+      couple4: {members: [a4, b4]}
+      couple5: {members: [a5, b5]}
+    tax_units:
+      couple0: {members: [a0, b0]}
+      couple1: {members: [a1, b1]}
+      couple2: {members: [a2, b2]}
+      couple3: {members: [a3, b3]}
+      couple4: {members: [a4, b4]}
+      couple5: {members: [a5, b5]}
+    households:
+      couple0: {members: [a0, b0], state_code: AK}
+      couple1: {members: [a1, b1], state_code: AK}
+      couple2: {members: [a2, b2], state_code: AK}
+      couple3: {members: [a3, b3], state_code: AK}
+      couple4: {members: [a4, b4], state_code: AK}
+      couple5: {members: [a5, b5], state_code: AK}
+  output:
+    # (51,924 / 12 - 85) / 2 = 2,121. At 51,936 it rounds to 2,122.
+    ak_ssp_countable_income: [1060.5, 1060.5, 1060.5, 1060.5, 1060.5, 1060.5, 1060.5, 1060.5, 1061, 1061, 1061, 1061]
+    ak_ssp_eligible: [true, true, true, true, true, true, true, true, false, false, false, false]
+    ak_ssp: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0, 0, 0, 0]

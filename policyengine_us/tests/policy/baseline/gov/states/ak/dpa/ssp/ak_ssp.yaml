@@ -259,3 +259,52 @@
     # $1,356 combined payment standard - $1,355 = $1.
     ak_ssp: 1
     ak_ssp_countable_income: 1_355
+
+- name: Eligible individual at the January 2019 payment standard gets the minimum
+  period: 2019-01
+  input:
+    state_code: AK
+    age: 70
+    pension_income: 13_836
+  output:
+    ak_ssp_countable_income: 1_133
+    ak_ssp_eligible: true
+    ak_ssp: 1
+
+- name: Separate historical standards begin in the model in January 2018
+  period: 2018
+  input:
+    state_code: {2017: AK, 2018: AK, 2019: AK, 2020: AK}
+    age: {2017: 68, 2018: 69, 2019: 70, 2020: 71}
+    pension_income: {2017: 13_980, 2018: 13_980, 2019: 13_980, 2020: 13_980}
+  output:
+    ak_ssp:
+      2017-12: 0
+      2018-01: 1
+      2019-12: 1
+      2020-01: 0
+
+- name: Whole dollar standard for an individual in another household
+  period: 2026-01
+  input:
+    state_code: AK
+    age: 70
+    pension_income: 11_040
+    ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+  output:
+    ak_ssp_countable_income: 900
+    ak_ssp: 131
+
+- name: Assisted living with SSI and a spouse above the federal deeming trigger
+  period: 2026-01
+  input:
+    people:
+      claimant: {age: 70, pension_income: 1_440, ak_resides_in_assisted_living_home: true}
+      spouse: {age: 45, pension_income: 7_200, ak_resides_in_assisted_living_home: true}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    ssi: [791, 0]
+    ak_ssp: [100, 0]
