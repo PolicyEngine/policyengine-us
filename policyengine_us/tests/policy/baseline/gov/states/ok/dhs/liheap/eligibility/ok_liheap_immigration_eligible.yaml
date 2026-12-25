@@ -101,4 +101,5 @@
     ok_liheap_immigration_eligible: true
     is_snap_immigration_status_eligible:
       2025-01: true
-      2025-07: false
+      # P.L. 119-21 took effect July 4, 2025, and monthly status is read at month start.
+      2025-07: true
