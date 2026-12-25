@@ -23,6 +23,9 @@ _UNDATED = "msp_undated_payment"
 # Marks a month that a person's own entries leave with $0. A plain zero can
 # also be a blank.
 _SETTLED_AT_ZERO = -1
+# The rule for July through December changed on June 7, 2010 (75 FR 19825). A run
+# of months from an earlier year still confirms only the year.
+_FIRST_YEAR_RUNS_NAME_MONTHS = 2010
 # While stored inputs are loaded: the records among them, which stand as saved.
 _LOADED_RECORDS = ContextVar("loaded_msp_records", default=None)
 
@@ -241,7 +244,9 @@ def _set_msp_input(set_input, holder, period, array, branch_name):
 
     # Core has checked the entry, so read it as Core does.
     entry = holder._to_array(array, divide=True)
-    names_months = len(months) < 12
+    names_months = len(months) == 1 or (
+        len(months) < 12 and period.start.year >= _FIRST_YEAR_RUNS_NAME_MONTHS
+    )
     if replaces:
         known = {month: (0, recorded(undated, month)) for month in months}
     else:

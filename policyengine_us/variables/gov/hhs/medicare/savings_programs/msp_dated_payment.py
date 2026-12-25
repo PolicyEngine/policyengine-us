@@ -13,7 +13,8 @@ class msp_dated_payment(Variable):
         "month, whole months given in days, or a run of fewer than twelve "
         "months, split equally among the months still open. An amount that Core copies into a month for "
         "somebody who didn't enter it isn't recorded here. A value of -1 "
-        "marks a month that the person's other entries leave with $0."
+        "marks a month that the person's other entries leave with $0. "
+        "Before 2010, runs of months are in msp_undated_payment instead."
     )
     reference = (
         "https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol3/pdf/CFR-2025-title42-vol3-part423-subpartP.pdf#page=3",

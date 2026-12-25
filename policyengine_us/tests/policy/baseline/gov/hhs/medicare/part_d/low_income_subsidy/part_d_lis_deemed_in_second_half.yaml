@@ -1742,3 +1742,41 @@
     # Trustees, Table IV.B9).
     part_d_lis_deemed_in_second_half: {2010: true}
     part_d_lis: 2_093
+
+- name: A run of months in 2009 does not carry into 2010.
+  period: 2010
+  input:
+    state_code: {2009: TX, 2010: TX}
+    medicare_enrolled: {2009: true, 2010: true}
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: {2009: false, 2010: false}
+    ssi: {2009: 0, 2010: 0}
+    msp_eligible: {2009: false, 2010: false}
+    msp: {"month:2009-07:3": 289.20}
+    part_d_lis_income_eligible: false
+    part_d_lis_resource_eligible: false
+    takes_up_part_d_lis_if_eligible: {2009: false, 2010: false}
+  output:
+    # Runs of months name their months from 2010, the year in which the rule
+    # changed (75 FR 19825): 0 x $2,020.
+    part_d_lis_deemed_in_second_half: {2009: false}
+    part_d_lis: 0
+
+- name: A run of months in 2010 carries into 2011.
+  period: 2011
+  input:
+    state_code: {2010: TX, 2011: TX}
+    medicare_enrolled: {2010: true, 2011: true}
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: {2010: false, 2011: false}
+    ssi: {2010: 0, 2011: 0}
+    msp_eligible: {2010: false, 2011: false}
+    msp: {"month:2010-07:3": 331.50}
+    part_d_lis_income_eligible: false
+    part_d_lis_resource_eligible: false
+    takes_up_part_d_lis_if_eligible: {2010: false, 2011: false}
+  output:
+    # July to September 2010 follow June 7, 2010. 12/12 x the 2011 average of
+    # $2,093 (2016 Medicare Trustees, Table IV.B9).
+    part_d_lis_deemed_in_second_half: {2010: true}
+    part_d_lis: 2_093
