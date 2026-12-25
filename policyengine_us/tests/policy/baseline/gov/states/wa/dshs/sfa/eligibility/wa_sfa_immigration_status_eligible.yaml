@@ -66,3 +66,28 @@
     immigration_status: DACA
   output:
     wa_sfa_immigration_status_eligible: false
+
+- name: Case 9, a person with temporary protected status is SFA-eligible.
+  period: 2026-01
+  input:
+    state_code: WA
+    immigration_status: TPS
+  output:
+    # WAC 388-424-0001(3)(b) and 388-424-0015(1)(b)
+    wa_sfa_immigration_status_eligible: true
+
+- name: Case 10, temporary protected status before the rule of August 29, 2011.
+  period: 2011-07
+  input:
+    state_code: {2011: WA}
+    immigration_status: {2011: TPS}
+  output:
+    wa_sfa_immigration_status_eligible: false
+
+- name: Case 11, temporary protected status from the first full month of the rule.
+  period: 2011-09
+  input:
+    state_code: {2011: WA}
+    immigration_status: {2011: TPS}
+  output:
+    wa_sfa_immigration_status_eligible: true
