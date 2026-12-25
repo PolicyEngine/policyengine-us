@@ -28376,8 +28376,8 @@ candidates:
   state: ruled
   note: 'PE-US follows the regulations for the Medicare Savings Programs: spouses are an eligible couple only if each
     is eligible for SSI, and any other spouse is an ineligible spouse, with income deemed above the rate difference.
-    The SSI variables (is_ssi_ineligible_spouse, ssi_couple_computation_applies) still classify by aged, blind or
-    disabled status. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10633'
+    From 1975, SSI spouse classification also requires citizenship or qualified noncitizen status for an
+    eligible spouse. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10633'
 - id: us:niit-excess-business-loss-addback
   program: income-tax
   years:
