@@ -1,0 +1,10 @@
+Source: https://www.legis.iowa.gov/docs/code/2024/422.5.pdf
+Pages 1 and 3, excerpts extracted with pdftotext; line breaks normalized.
+Retrieved: 2026-11-30
+SHA256 (source PDF): 41b61982c4a0c124a8e30591de35f689800142cdf08ec8bb617b5401a9b5831c
+
+Page 1
+retain a net income of thirteen thousand five hundred dollars or nine thousand dollars as applicable.
+
+Page 3
+This subsection applies even though one spouse has not attained the age of sixty-five
