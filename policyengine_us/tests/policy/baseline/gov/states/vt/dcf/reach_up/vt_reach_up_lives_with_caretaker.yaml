@@ -1,0 +1,176 @@
+# Standard: (basic needs + housing up to $400) * 0.496. Basic needs are $942 for
+# two people and $1,236 for three. Rent is $3,696 / 12 = $308 a month.
+# The teenage mother earns $9,600 / 12 = $800 a month.
+
+- name: A teenage parent with an older co-parent keeps the ordinary disregard.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: &teenage_mother
+        age: 17
+        person_id: 3
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 9_600
+      father: &older_father
+        age: 19
+        person_id: 4
+        pre_subsidy_rent: 3_696
+      infant: &infant
+        age: 1
+        person_id: 5
+        parent_1_id: 3
+        parent_2_id: 4
+    marital_units:
+      mother: {members: [mother]}
+      father: {members: [father]}
+      infant: {members: [infant]}
+    tax_units:
+      mother: {members: [mother]}
+      father: {members: [father, infant]}
+    spm_units:
+      family: {members: [mother, father, infant], spm_unit_cash_assets: 0}
+    households:
+      family: {members: [mother, father, infant], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # The infant's IDs make the mother a parent, and she has no parent IDs.
+    vt_reach_up_lives_with_caretaker: [false, false, true]
+    vt_reach_up_dependent_child: [false, false, true]
+    # ($800 - $350) * 0.75 = $337.50.
+    vt_reach_up_countable_earned_income_person: [337.50, 0, 0]
+    # ($1,236 + $308) * 0.496 = $765.824.
+    vt_reach_up_payment_standard: 765.82
+    # $765.824 - $337.50 = $428.324.
+    vt_reach_up: 428.32
+
+- name: A teenage parent with an older co-parent and no rent.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: *teenage_mother
+      father:
+        <<: *older_father
+        pre_subsidy_rent: 0
+      infant: *infant
+    marital_units:
+      mother: {members: [mother]}
+      father: {members: [father]}
+      infant: {members: [infant]}
+    tax_units:
+      mother: {members: [mother]}
+      father: {members: [father, infant]}
+    spm_units:
+      family: {members: [mother, father, infant], spm_unit_cash_assets: 0}
+    households:
+      family: {members: [mother, father, infant], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    vt_reach_up_lives_with_caretaker: [false, false, true]
+    # ($800 - $350) * 0.75 = $337.50.
+    vt_reach_up_countable_earned_income_person: [337.50, 0, 0]
+    # $1,236 * 0.496 = $613.056.
+    vt_reach_up_payment_standard: 613.06
+    # $613.056 - $337.50 = $275.556.
+    vt_reach_up: 275.56
+
+- name: A grandmother is the caretaker when the parent IDs name nobody in the household.
+  period: 2026-01
+  input:
+    people:
+      grandmother: &grandmother
+        age: 60
+        person_id: 1
+        pre_subsidy_rent: 3_696
+      child:
+        age: 8
+        person_id: 2
+        parent_1_id: 6
+        parent_2_id: 7
+    marital_units:
+      grandmother: {members: [grandmother]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, child]}
+    spm_units:
+      family: {members: [grandmother, child], spm_unit_cash_assets: 0}
+    households:
+      family: {members: [grandmother, child], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    vt_reach_up_lives_with_caretaker: [false, true]
+    vt_reach_up_dependent_child: [false, true]
+    # No income. ($942 + $308) * 0.496 = $620.
+    vt_reach_up: 620
+
+- name: A teenage parent's wages are left out when her own mother is in the unit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother:
+        age: 42
+        person_id: 8
+        pre_subsidy_rent: 3_696
+      mother:
+        <<: *teenage_mother
+        parent_1_id: 8
+      infant:
+        age: 1
+        person_id: 5
+        parent_1_id: 3
+    marital_units:
+      grandmother: {members: [grandmother]}
+      mother: {members: [mother]}
+      infant: {members: [infant]}
+    tax_units:
+      family: {members: [grandmother, mother, infant]}
+    spm_units:
+      family: {members: [grandmother, mother, infant], spm_unit_cash_assets: 0}
+    households:
+      family: {members: [grandmother, mother, infant], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    vt_reach_up_lives_with_caretaker: [false, true, true]
+    vt_reach_up_dependent_child: [false, true, true]
+    # All $800 excluded for a student child.
+    vt_reach_up_countable_earned_income_person: [0, 0, 0]
+    # ($1,236 + $308) * 0.496 - $0 = $765.824.
+    vt_reach_up: 765.82
+
+- name: An absent parent's ID that resolves in another household leaves both families unchanged.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # The father in the second household is also the first child's parent.
+      first_grandmother: *grandmother
+      first_child:
+        age: 2
+        person_id: 2
+        parent_1_id: 4
+      second_mother: *teenage_mother
+      second_father: *older_father
+      second_infant: *infant
+    marital_units:
+      first_grandmother: {members: [first_grandmother]}
+      first_child: {members: [first_child]}
+      second_mother: {members: [second_mother]}
+      second_father: {members: [second_father]}
+      second_infant: {members: [second_infant]}
+    tax_units:
+      first: {members: [first_grandmother, first_child]}
+      second_mother: {members: [second_mother]}
+      second_father: {members: [second_father, second_infant]}
+    spm_units:
+      first: {members: [first_grandmother, first_child], spm_unit_cash_assets: 0}
+      second: {members: [second_mother, second_father, second_infant], spm_unit_cash_assets: 0}
+    households:
+      first: {members: [first_grandmother, first_child], state_code: VT, county: WASHINGTON_COUNTY_VT}
+      second: {members: [second_mother, second_father, second_infant], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    vt_reach_up_lives_with_caretaker: [false, true, false, false, true]
+    vt_reach_up_dependent_child: [false, true, false, false, true]
+    # Only the teenage mother has wages: ($800 - $350) * 0.75 = $337.50.
+    vt_reach_up_countable_earned_income_person: [0, 0, 337.50, 0, 0]
+    # First: ($942 + $308) * 0.496 = $620.
+    # Second: ($1,236 + $308) * 0.496 - $337.50 = $428.324.
+    vt_reach_up: [620, 428.32]
