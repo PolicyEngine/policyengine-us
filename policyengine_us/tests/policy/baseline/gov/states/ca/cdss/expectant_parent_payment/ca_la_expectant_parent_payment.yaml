@@ -168,3 +168,16 @@
     current_pregnancy_month: 8
   output:
     ca_la_expectant_parent_payment: 900  # $900 * 1 month under ACL 21-123, p. 3.
+
+- name: Emergency caregiver placement overrides foster status while approval is pending
+  period: 2022-10
+  input:
+    state_code: {2022: CA}
+    age: {2022: 17}
+    is_in_foster_care: true
+    ca_foster_care_placement_type: EMERGENCY_CAREGIVER
+    current_pregnancy_month: 7
+    own_children_in_household: {2022: 1}
+  output:
+    ca_la_expectant_parent_payment: 0  # CFL 21/22-74, 0 eligible months * $900.
+    ca_la_infant_supplement: 0  # WIC 11465(a), 0 qualifying children * $900.

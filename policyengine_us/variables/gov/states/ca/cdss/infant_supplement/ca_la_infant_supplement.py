@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.ca_foster_care_placement_type import (
+    is_residential,
+)
 from policyengine_us.variables.gov.states.ca.cdss.infant_supplement._birth_month import (
     born_child_count,
     unborn_children,
@@ -23,7 +26,7 @@ class ca_la_infant_supplement(Variable):
     def formula(household, period, parameters):
         p = parameters(period).gov.states.ca.cdss.infant_supplement
         person = household.members
-        is_in_group_home = person("is_in_foster_care_group_home", period)
+        is_in_group_home = is_residential(person, period)
         amount = where(is_in_group_home, p.amount.group_home, p.amount.base)
 
         first, second = co_resident_parent_indices(person, period.this_year)
