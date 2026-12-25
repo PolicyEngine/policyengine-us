@@ -8,6 +8,7 @@ class is_emergency_medicaid_eligible(Variable):
     definition_period = YEAR
     reference = (
         "https://uscode.house.gov/us/usc/t42/s1396b/#v-2",
+        "https://www.law.cornell.edu/cfr/text/42/435.139",
         "https://www.law.cornell.edu/cfr/text/42/435.406",
         # 42 USC 1396a(xx), added by section 71119.
         "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm",
@@ -27,20 +28,18 @@ class is_emergency_medicaid_eligible(Variable):
             "is_medicaid_immigration_status_eligible", period
         )
 
-        # California retains restricted-scope emergency care when the work
-        # requirement costs a state-funded enrollee full-scope Medi-Cal.
-        ca_work_denial = False
+        # Under 42 CFR 435.139, states must cover emergency care for
+        # noncitizens who meet the other eligibility rules. Those who lose
+        # state-funded coverage under the work requirement can still qualify.
+        work_denial = False
         if parameters(period).gov.hhs.medicaid.eligibility.work_requirements.applies:
-            in_ca = person.household("state_code_str", period) == "CA"
-            ca_work_denial = (
-                in_ca
-                & ~person("is_federal_medicaid_immigration_status_eligible", period)
-                & person("is_medicaid_ineligible_due_to_work_requirement", period)
-            )
+            work_denial = ~person(
+                "is_federal_medicaid_immigration_status_eligible", period
+            ) & person("is_medicaid_ineligible_due_to_work_requirement", period)
 
         return (
             p.enabled
             & has_emergency_condition
             & meets_medicaid_requirements
-            & (~immigration_status_eligible | ca_work_denial)
+            & (~immigration_status_eligible | work_denial)
         )

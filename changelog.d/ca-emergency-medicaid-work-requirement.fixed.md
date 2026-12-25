@@ -1,1 +1,1 @@
-Allow Californians who lose state-funded Medi-Cal under the 2027 work requirement to qualify for emergency Medicaid when they have an emergency medical condition.
+Allow people in California, Oregon and the District of Columbia who lose state-funded Medicaid under the 2027 work requirement to qualify for emergency Medicaid when they have an emergency medical condition.

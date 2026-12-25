@@ -510,9 +510,18 @@
     medicaid_household_income: 6_960.01
   output: *full_coverage
 
-- name: Oregon state-funded enrollee failing the work requirement has no California fallback.
+# 42 CFR 435.139 applies in both jurisdictions. With 0 < 80 hours and
+# $0 < $7.25 x 80 x 12 = $6,960, only emergency coverage remains.
+- name: Oregon state-funded enrollee failing the work requirement can still get emergency care.
   period: 2027
   input:
     <<: *ca_enrollee
     state_code: OR
-  output: *no_coverage
+  output: *emergency_only
+
+- name: DC state-funded enrollee failing the work requirement can still get emergency care.
+  period: 2027
+  input:
+    <<: *ca_enrollee
+    state_code: DC
+  output: *emergency_only
