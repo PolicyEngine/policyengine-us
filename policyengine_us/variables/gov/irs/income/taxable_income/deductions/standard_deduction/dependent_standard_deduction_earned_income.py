@@ -14,7 +14,7 @@ class dependent_standard_deduction_earned_income(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/63#c_5",
+        "https://uscode.house.gov/us/usc/t26/s63/#c-5",
         # Standard Deduction Worksheet for Dependents, earned income note:
         # Form 1040 line 1z and Schedule 1 lines 3, 6, 8r, 8t and 8u, less
         # Schedule 1 line 15.

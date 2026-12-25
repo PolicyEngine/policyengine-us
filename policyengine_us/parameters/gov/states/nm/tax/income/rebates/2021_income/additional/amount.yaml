@@ -1,9 +1,6 @@
 description: >-
-  New Mexico provides the following additional 2021 income tax rebate amount, based on
-  filing status. PolicyEngine attributes this rebate to eligibility tax year 2021,
-  determined from the 2021 return. The value can persist in later standalone
-  calculations; inclusion in the dated refundable-credit total determines whether it
-  affects income tax.
+  New Mexico provides this additional income tax rebate for tax year 2021 only,
+  based on filing status.
 metadata:
   propagate_metadata_to_children: true
   unit: currency-USD
@@ -11,24 +8,30 @@ metadata:
   breakdown:
     - filing_status
   label: New Mexico additional 2021 income tax rebate amount
-  reference: 
+  reference:
     - title: New Mexico Statutes, Chapter 7 - Taxation, 7-2-7.7. Additional 2021 income tax rebates.
       href: https://nmonesource.com/nmos/nmsa/en/item/4340/index.do#!fragment/zoupio-_Toc140503710/BQCwhgziBcwMYgK4DsDWszIQewE4BUBTADwBdoAvbRABwEtsBaAfX2zgEYAWABgFYeAZgDsHHgEoANMmylCEAIqJCuAJ7QA5BskRCYXAiUr1WnXoMgAynlIAhdQCUAogBknANQCCAOQDCTyVIwACNoUnZxcSA
-    - title: New Mexico Session Laws, Laws 2023 - First Session, Fifty-Sixth Legislature, Chapter 211 Section 11 Laws 2023
-      href: https://nmonesource.com/nmos/nmsl/en/item/18775/index.do#!fragment/undefined/BQCwhgziBcwMYgK4DsDWsBGB7LqC2YATqgJIAm0cATAIw0R0CUANMlgC4CmEAiop4QCe0AOQjmETkQR8BwsRKmEEAZSyF2AIWEAlAKIAZPQDUAggDkAwnubswGaOyxxGjIA
+    - title: "2023 HB 547, Section 11(A)–(C), NMSA 7-2-7.7 #page 31-32"
+      href: https://www.nmlegis.gov/Sessions/23%20Regular/final/HB0547.PDF#page=31
 
+# NMSA 7-2-7.7(A) limits the rebate to returns for tax year 2021.
 JOINT:
   2020-01-01: 0
-  2021-01-01: 1_000 
+  2021-01-01: 1_000
+  2022-01-01: 0
 HEAD_OF_HOUSEHOLD:
   2020-01-01: 0
-  2021-01-01: 1_000 
+  2021-01-01: 1_000
+  2022-01-01: 0
 SURVIVING_SPOUSE:
   2020-01-01: 0
-  2021-01-01: 1_000 
+  2021-01-01: 1_000
+  2022-01-01: 0
 SINGLE:
   2020-01-01: 0
-  2021-01-01: 500 
+  2021-01-01: 500
+  2022-01-01: 0
 SEPARATE:
   2020-01-01: 0
-  2021-01-01: 500 
+  2021-01-01: 500
+  2022-01-01: 0
