@@ -11,6 +11,9 @@ class wy_power_earned_income_disregard(Variable):
         "https://wyoleg.gov/statutes/compress/title42.pdf#page=10",
         "https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/",
     )
+    documentation = (
+        "Monthly limit per eligible worker or jointly for a qualifying couple."
+    )
     defined_for = StateCode.WY
 
     def formula(spm_unit, period, parameters):

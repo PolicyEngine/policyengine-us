@@ -25499,19 +25499,20 @@ candidates:
     citation: Wyoming DFS SNAP and POWER Policy Manual §1101.A.2, E.3 and F.3
     url: https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-1100-extended-menu/
   readings:
-    statute: Read the statute's $600 as one disregard against the unmarried unit's total earnings.
-    other: Read the statute's $600 as a separate disregard against each eligible worker's own earnings.
+    other: Read the statute's $600 as one disregard against the unmarried unit's total earnings.
+    statute: Read the statute's $600 as a separate disregard against each eligible worker's own earnings.
   example: Two unmarried parents in one unit earn $1,000 and $500 per month. The unit-level reading leaves $900
     in countable earnings. The per-worker reading leaves $400.
   pe_us:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_earned_income_disregard.py
+    - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_countable_earned_income.py
+    - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_individual_disregard_eligible.py
     prs: []
   state: unreviewed
-  note: The statute refers to a recipient. The rule addresses eligible family members and deducts one amount
-    in its unit budget steps, as does §1101.E–F. §906.B.1 specifies each eligible worker, and §1101.A.2 uses
-    per-worker wording for disqualified persons. The unit budget reading is an interpretation of these sources.
+  note: The statute specifies an amount per recipient and §906.B.1 specifies each eligible worker.
+    The single budget subtraction in §1101.E–F can deduct the sum allowed across workers.
 - id: us-wy:power-married-couple-child-in-common
   program: tanf
   years:
