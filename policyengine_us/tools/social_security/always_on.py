@@ -74,7 +74,7 @@ def basic_amounts(parameters, aime, reduction, eligibility_year, year):
     result = np.zeros(len(aime))
     last_check = f"{year}-12"
     # Rounding clears single-precision noise from the stored reduction.
-    workers = np.column_stack((aime, np.round(reduction, 3)))
+    workers = np.column_stack((aime, np.round(reduction.astype(float), 3)))
     for cohort in np.unique(eligibility_year):
         cohort = int(cohort)
         bend_points, factors = cohort_formula(parameters, cohort)
