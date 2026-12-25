@@ -1,3 +1,12 @@
+## [2.276.30] - 2026-12-25
+
+### Fixed
+
+- Apply Hawaii's strict household asset limit below $1 million at Child Care Subsidy determinations from August 6, 2021.
+- Corrected New Jersey CCAP income eligibility using the applicable March entry dates, state exit thresholds, and an inclusive federal income ceiling.
+- Corrected Texas TANF recipient eligibility from October 2026 by applying the published chart to continuing and recent recipients, including caretakers of children who receive SSI. Countable income may equal the recognizable needs amount.
+
+
 ## [2.276.29] - 2026-12-25
 
 ### Fixed
