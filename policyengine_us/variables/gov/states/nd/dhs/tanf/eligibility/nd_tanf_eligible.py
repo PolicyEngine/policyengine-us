@@ -6,14 +6,33 @@ class nd_tanf_eligible(Variable):
     entity = SPMUnit
     label = "Eligible for North Dakota TANF"
     definition_period = MONTH
-    reference = "https://www.nd.gov/dhs/policymanuals/40019/400_19_110_15.htm"
+    reference = (
+        "https://www.nd.gov/dhs/policymanuals/40019/400_19_110_15.htm",
+        # N.D.A.C. 75-02-01.2-37, PDF pages 29-30
+        "https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=29",
+        "https://www.nd.gov/dhs/policymanuals/40019/400_19_110_10.htm",
+    )
     defined_for = StateCode.ND
 
     def formula(spm_unit, period, parameters):
         demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
-        immigration_eligible = (
-            add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
+        # SSI recipients may not be included, so somebody else must qualify.
+        # A caretaker still can when the only child, under 18, receives SSI.
+        person = spm_unit.members
+        ssi = person("nd_tanf_receives_ssi", period)
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
+        immigration_status = person("is_citizen_or_legal_immigrant", period.this_year)
+        qualifies = person("is_person_demographic_tanf_eligible", period)
+        is_child = qualifies & ~head_or_spouse
+        is_minor = person("age_in_month", period) < 18
+        sole_child_on_ssi = (spm_unit.sum(is_child) == 1) & spm_unit.any(
+            is_child & ssi & is_minor
         )
+        caretaker = spm_unit.any(head_or_spouse & ~ssi & immigration_status)
+        demographic_eligible = demographic_eligible & (
+            spm_unit.any(qualifies & ~ssi) | (sole_child_on_ssi & caretaker)
+        )
+        immigration_eligible = spm_unit.any(immigration_status & ~ssi)
         income_eligible = spm_unit("nd_tanf_income_eligible", period)
         resources_eligible = spm_unit("nd_tanf_resources_eligible", period)
         return (
