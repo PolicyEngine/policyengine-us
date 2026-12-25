@@ -1,0 +1,215 @@
+- name: Federal HSA deduction reduces Pennsylvania tax
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: PA
+    employment_income: 50_000
+    health_savings_account_ald: 4_000
+  output:
+    # PA-40 lines 10-12. (50,000 - 4,000) * 0.0307 = 1,412.20.
+    pa_other_subtractions: 4_000
+    pa_tax_deductions: 4_000
+    pa_income_tax: 1_412.20
+
+- name: PA ABLE exclusion applies independently across households
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      a: {employment_income: 50_000, able_contributions_person: 18_999.99}
+      b: {employment_income: 50_000, able_contributions_person: 19_000}
+      c: {employment_income: 50_000, able_contributions_person: 19_000.01}
+      d: {employment_income: 50_000, able_contributions_person: 19_001}
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    households:
+      a: {members: [a], state_code: PA}
+      b: {members: [b], state_code: PA}
+      c: {members: [c], state_code: PA}
+      d: {members: [d], state_code: PA}
+  output:
+    # Section 304.2(b). min(contribution, 19,000) per contributor.
+    pa_tax_deductions: [18_999.99, 19_000, 19_000, 19_000]
+
+- name: Spouse can deduct only wages left after expenses
+  period: 2025
+  input:
+    people:
+      head: {age: 41, employment_income: 50_000}
+      spouse:
+        age: 40
+        employment_income: 3_000
+        unreimbursed_business_employee_expenses: 2_000
+        health_savings_account_ald_person: 3_000
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, health_savings_account_ald: 3_000}
+    households:
+      home: {members: [head, spouse], state_code: PA}
+  output:
+    # Schedule O line 10. min(3,000, 3,000 - 2,000) = 1,000.
+    pa_tax_deductions: 1_000
+    pa_adjusted_taxable_income: 50_000
+
+- name: Reported subtractions replace the spouse's HSA
+  period: 2025
+  input:
+    people:
+      head: {age: 41, employment_income: 50_000}
+      spouse:
+        age: 40
+        employment_income: 3_000
+        unreimbursed_business_employee_expenses: 2_000
+        health_savings_account_ald_person: 3_000
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, health_savings_account_ald: 3_000, pa_other_subtractions: 2_000}
+    households:
+      home: {members: [head, spouse], state_code: PA}
+  output:
+    # The reported amount is pooled. min(2,000, 51,000) = 2,000.
+    pa_tax_deductions: 2_000
+
+- name: Combined deductions straddle the spouse's line 9 by one cent
+  period: 2025
+  absolute_error_margin: 0.00025
+  input:
+    people:
+      head0: {age: 41, employment_income: 10_000}
+      spouse0:
+        age: 40
+        employment_income: 1_000
+        health_savings_account_ald_person: 500
+        able_contributions_person: 499.99
+      head1: {age: 41, employment_income: 10_000}
+      spouse1:
+        age: 40
+        employment_income: 1_000
+        health_savings_account_ald_person: 500
+        able_contributions_person: 500
+      head2: {age: 41, employment_income: 10_000}
+      spouse2:
+        age: 40
+        employment_income: 1_000
+        health_savings_account_ald_person: 500
+        able_contributions_person: 500.01
+    tax_units:
+      unit0: {members: [head0, spouse0], filing_status: JOINT, health_savings_account_ald: 500}
+      unit1: {members: [head1, spouse1], filing_status: JOINT, health_savings_account_ald: 500}
+      unit2: {members: [head2, spouse2], filing_status: JOINT, health_savings_account_ald: 500}
+    households:
+      home0: {members: [head0, spouse0], state_code: PA}
+      home1: {members: [head1, spouse1], state_code: PA}
+      home2: {members: [head2, spouse2], state_code: PA}
+  output:
+    # Schedule O line 10. min(500 + ABLE, 1,000) for each spouse.
+    pa_tax_deductions: [999.99, 1_000, 1_000]
+
+- name: Return entry replaces both savings deductions and preserves the 529
+  period: 2025
+  input:
+    state_code: PA
+    employment_income: 50_000
+    health_savings_account_ald: 3_000
+    able_contributions_person: 500
+    pa_other_subtractions: 2_000
+    investment_in_529_plan_indv: 100
+    count_529_contribution_beneficiaries: 1
+  output:
+    # Reported 2,000 + 100 for tuition.
+    pa_tax_deductions: 2_100
+
+- name: Both contributors get the exclusion and the dependent gets neither deduction
+  period: 2025
+  input:
+    people:
+      head: {age: 41, employment_income: 50_000, able_contributions_person: 20_000}
+      spouse: {age: 40, employment_income: 50_000, able_contributions_person: 20_000}
+      child: {age: 10, is_tax_unit_dependent: true, able_contributions_person: 500, health_savings_account_ald_person: 100}
+    tax_units:
+      unit: {members: [head, spouse, child], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse, child], state_code: PA}
+  output:
+    # Two separate PA accounts. 2 * min(20,000, 19,000) = 38,000.
+    pa_tax_deductions: 38_000
+
+- name: Schedule O combines all deductions before allocating forgiveness
+  period: 2025
+  input:
+    people:
+      head:
+        age: 41
+        employment_income: 3_000
+        claimed_as_dependent_on_another_return: true
+        investment_in_529_plan_indv: 1_000
+        count_529_contribution_beneficiaries: 1
+        able_contributions_person: 2_000
+      spouse: {age: 40, employment_income: 3_000}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, health_savings_account_ald: 2_000}
+    households:
+      home: {members: [head, spouse], state_code: PA}
+  output:
+    # Split HSA 2,000 / 2. Head min(1,000 + 2,000 + 1,000, 3,000)
+    # plus spouse 1,000 = 4,000. Eligible spouse has all 2,000 left.
+    pa_tax_deductions: 4_000
+    pa_tax_forgiveness_eligible_share: 1
+
+- name: Line 10 cannot reduce income below zero
+  period: 2025
+  absolute_error_margin: 0.00025
+  input:
+    people:
+      a: {employment_income: 1_000}
+      b: {employment_income: 1_000}
+      c: {employment_income: 1_000}
+    tax_units:
+      a: {members: [a], health_savings_account_ald: 999.99}
+      b: {members: [b], health_savings_account_ald: 1_000}
+      c: {members: [c], health_savings_account_ald: 1_000.01}
+    households:
+      a: {members: [a], state_code: PA}
+      b: {members: [b], state_code: PA}
+      c: {members: [c], state_code: PA}
+  output:
+    # min(HSA, 1,000), leaving max(0, 1,000 - HSA).
+    pa_tax_deductions: [999.99, 1_000, 1_000]
+    pa_adjusted_taxable_income: [0.01, 0, 0]
+
+- name: Act 67 HSA prior year
+  period: 2005
+  input:
+    state_code: PA
+    health_savings_account_ald: 500
+  output:
+    # No contribution deduction yet.
+    pa_other_subtractions: 0
+
+- name: Act 67 HSA first year
+  period: 2006
+  input:
+    state_code: PA
+    health_savings_account_ald: 500
+  output:
+    # Federal deduction of 500.
+    pa_other_subtractions: 500
+
+- name: Act 43 ABLE prior year
+  period: 2016
+  input:
+    state_code: PA
+    able_contributions_person: 15_000
+  output:
+    # No PA ABLE deduction yet.
+    pa_other_subtractions: 0
+
+- name: Act 43 ABLE first year
+  period: 2017
+  input:
+    state_code: PA
+    able_contributions_person: 15_000
+  output:
+    # min(15,000, 14,000) = 14,000.
+    pa_other_subtractions: 14_000
