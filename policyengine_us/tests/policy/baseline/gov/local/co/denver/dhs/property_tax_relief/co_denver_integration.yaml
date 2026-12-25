@@ -1,5 +1,6 @@
-- name: Case 1, homeowner with income less than ami, eligible, get $1800. 
+- name: Case 1, homeowner with income just under the limit, eligible, gets a little above the base.
   period: 2023
+  absolute_error_margin: 0.01
   input:
     spm_unit_size: 1 
     co_denver_property_tax_relief_income: 52_000
@@ -11,11 +12,15 @@
     county_fips: "08031"
   output:
     co_denver_property_tax_relief_income: 52_000
+    # 125,500 AMI x 0.7 x 0.6 = 52,710.
+    co_denver_property_tax_relief_homeowner_income_limit: 52_710
     co_denver_property_tax_relief_homeowner_eligible: true
     co_denver_property_tax_relief_renter_eligible: false
-    co_denver_homeowner_property_tax_relief: 1_800
+    # 372 + (1,800 - 372) x (52,710 - 52,000) / 52,710 = 391.24, rounded to
+    # 391 through 2024, under the 1,000 of property taxes paid.
+    co_denver_homeowner_property_tax_relief: 391
     co_denver_renter_property_tax_relief: 0
-    co_denver_property_tax_relief: 1_800
+    co_denver_property_tax_relief: 391
 
 - name: Case 2, renter with income more than ami, ineligible. 
   period: 2023
@@ -38,6 +43,7 @@
 
 - name: Case 3, homeowner, has elderly, no disabled, no dependent, income less than ami. 
   period: 2023
+  absolute_error_margin: 0.01
   input:
     people:
       person1:
@@ -66,11 +72,15 @@
 
   output:
     co_denver_property_tax_relief_income: 50_000
+    # 125,500 AMI x 0.8 (two people) x 0.6 = 60,240.
+    co_denver_property_tax_relief_homeowner_income_limit: 60_240
     co_denver_property_tax_relief_homeowner_eligible: true
     co_denver_property_tax_relief_renter_eligible: false
-    co_denver_homeowner_property_tax_relief: 1_800
+    # 372 + 1,428 x (60,240 - 50,000) / 60,240 = 614.74, rounded to 615
+    # through 2024, under the 1,000 of property taxes paid.
+    co_denver_homeowner_property_tax_relief: 615
     co_denver_renter_property_tax_relief: 0
-    co_denver_property_tax_relief: 1_800
+    co_denver_property_tax_relief: 615
 
 # Cases 4 and 5: the 2025 renter limit for one person is the 4-person AMI
 # (140,100 for Denver County) x HUD moderate income factor for one person (0.7)
@@ -105,6 +115,7 @@
 
 - name: Case 5, renter whose IRA distributions leave income just under the limit, eligible.
   period: 2025
+  absolute_error_margin: 0.01
   input:
     people:
       person1:
@@ -128,4 +139,69 @@
     # Social Security is excluded.
     co_denver_property_tax_relief_income: 24_500
     co_denver_property_tax_relief_renter_eligible: true
-    co_denver_property_tax_relief: 1_000
+    # 372 + (1,000 - 372) x (24,517.50 - 24,500) / 24,517.50 = 372.45, not
+    # rounded from 2025.
+    co_denver_property_tax_relief: 372.45
+
+- name: Case 6, elderly homeowner whose property taxes cap the rebate.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        real_estate_taxes: 800
+        rent: 0
+        taxable_pension_income: 20_000
+        social_security_retirement: 12_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+        in_denver: true
+        county_fips: "08031"
+  output:
+    # Social Security is excluded.
+    co_denver_property_tax_relief_income: 20_000
+    # 2024 Denver County AMI: 130,400 x 0.7 x 0.6 = 54,768.
+    co_denver_property_tax_relief_homeowner_income_limit: 54_768
+    co_denver_property_tax_relief_homeowner_eligible: true
+    co_denver_property_tax_relief_renter_eligible: false
+    # 372 + 1,428 x (54,768 - 20,000) / 54,768 = 1,278.53, rounded to 1,279,
+    # then capped at the 800 of property taxes paid.
+    co_denver_homeowner_property_tax_relief: 800
+    co_denver_property_tax_relief: 800
+
+- name: Case 7, elderly renter with a pension gets a mid-scale rebate.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        rent: 6_000
+        real_estate_taxes: 0
+        taxable_pension_income: 10_000
+        social_security_retirement: 12_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+        in_denver: true
+        county_fips: "08031"
+  output:
+    # Social Security is excluded.
+    co_denver_property_tax_relief_income: 10_000
+    # 2024 Denver County AMI: 130,400 x 0.7 x 0.25 = 22,820.
+    co_denver_property_tax_relief_renter_income_limit: 22_820
+    co_denver_property_tax_relief_renter_eligible: true
+    # 372 + 628 x (22,820 - 10,000) / 22,820 = 724.80, rounded to 725, under
+    # the 6,000 of rent paid.
+    co_denver_renter_property_tax_relief: 725
+    co_denver_property_tax_relief: 725

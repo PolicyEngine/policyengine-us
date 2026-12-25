@@ -7,6 +7,6 @@ class recovery_rebate_credit(Variable):
     label = "Recovery Rebate Credit"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/6428"
+    reference = "https://uscode.house.gov/us/usc/t26/s6428/"
 
     adds = ["rrc_cares", "rrc_caa", "rrc_arpa"]

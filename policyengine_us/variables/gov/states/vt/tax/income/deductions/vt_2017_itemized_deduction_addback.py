@@ -39,7 +39,7 @@ class vt_2017_itemized_deduction_addback(Variable):
         income_taxes = add(
             tax_unit, period, ["state_withheld_income_tax", "local_income_tax"]
         )
-        sales_taxes = add(tax_unit, period, ["state_sales_tax", "local_sales_tax"])
+        sales_taxes = tax_unit("state_and_local_sales_tax", period)
         salt = tax_unit("salt_deduction", period)
         deducted_income_taxes = where(
             income_taxes >= sales_taxes, min_(income_taxes, salt), 0

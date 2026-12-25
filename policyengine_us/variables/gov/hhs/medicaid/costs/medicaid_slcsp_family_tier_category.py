@@ -13,7 +13,6 @@ class medicaid_slcsp_family_tier_category(Variable):
     label = "Medicaid SLCSP family tier category"
 
     def formula(tax_unit, period, parameters):
-        state = tax_unit.household("state_code_str", period)
         family_tier_applies = tax_unit("slcsp_family_tier_applies", period.first_month)
         person = tax_unit.members
         medicaid_enrolled = person("medicaid_enrolled", period)
@@ -26,11 +25,11 @@ class medicaid_slcsp_family_tier_category(Variable):
         two_plus_adults_no_children = (adult_count >= 2) & (child_count == 0)
         one_adult_with_children = (adult_count == 1) & (child_count > 0)
         two_plus_adults_with_children = (adult_count >= 2) & (child_count > 0)
-        ny_child_only = (state == "NY") & (adult_count == 0) & (child_count > 0)
+        child_only = family_tier_applies & (adult_count == 0) & (child_count > 0)
 
         return select(
             [
-                ny_child_only,
+                child_only,
                 family_tier_applies & one_adult_no_children,
                 family_tier_applies & two_plus_adults_no_children,
                 family_tier_applies & one_adult_with_children,

@@ -1,0 +1,64 @@
+Source: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/mam/f-100-long-term-care-services-ada-8.2025.pdf ; https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/F-500_-_Treatment_of_Trusts.pdf
+Extracted: Verbatim Nevada DWSS Medical Assistance Manual Sections F-110.1, F-115.4 (Aug. 2025), F-520.6, and F-530 on 2026-12-04
+
+=== NV MAM F-110.1 Gross Countable Income Test & Equal Division of Income ===
+If the gross countable income is less than or equal to the income limit, the customer is eligible as a state institutional case.
+If gross countable income exceeds the income limit and the customer is married, apply the equal division of income rules using column 1, item C. If one-half of the countable gross marital income exceeds the income limit, the customer is ineligible for Medicaid.
+
+=== NV MAM F-115.4 Resource Limits (Aug. 2025 Manual p. 10 — Unindexed $713,000 Home Equity Text) ===
+The value of all countable resources of the customer cannot be more than $2,000. When the resource limit is exceeded, the case is ineligible. Individuals with home equity interest exceeding $713,000 are ineligible for long-term care services.
+
+=== NV MAM F-520.6(a)(2) & F-530 Miller Type or Qualified Income Trusts - QITs ===
+2. The trust must be established from income of the recipient, composed only of the individual’s pensions, Social Security, and any other unearned income which the individual receives, from whatever source, including accumulated interest in the trust.
+F-530 INCOME
+Income deposited into a QIT is excluded in the financial eligibility determination.
+Any income not deposited into the QIT is counted in the financial eligibility determination.
+Any withdrawals from the QIT are counted in financial eligibility determination unless used for: PNA; or spousal and family allowance; or medical expenses not covered by Medicaid; or patient liability.
+
+=== NV MAM F-115.2.4 Community Spouse Resource Allowance (Preapplication Assessment Timing vs 42 USC 1396r-5(c)(2)(B)) ===
+Nevada automatically allows the community spouse the maximum federal spousal resource standard. This amount does not change from year to year; it is based upon the year the institutionalized spouse applies for Medicaid, or at the time a request is received by the Division, to determine the total value of a couple’s resources.
+The state Medicaid and spousal share maximums change annually. Use the annual amounts applicable to the year associated with the months of requested coverage.
+
+=== NRS 123.130 & NRS 123.220 (Separate Property vs. Community Property — https://www.leg.state.nv.us/NRS/NRS-123.html) ===
+NRS 123.130 Separate property of each spouse. All property of a spouse owned by him or her before marriage, and that was acquired by him or her afterwards by gift, bequest, devise, descent or by an award for personal injury damages, with the rents, issues and profits thereof, is his or her separate property.
+NRS 123.220 Community property defined. All property, other than that stated in NRS 123.130, acquired after marriage by either spouse or both spouses, is community property unless otherwise provided by: 1. An agreement in writing between the spouses. 2. A decree of separate maintenance issued by a court of competent jurisdiction. 3. NRS 123.190. 4. A decree issued or agreement in writing entered pursuant to NRS 123.259.
+
+=== NV MAM E-210.3 Dividing Income (Nov. 2024, p. 4 — https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/E-200_MAABD_Budget_Methodology_Nov_24_ADA.pdf#page=4) ===
+Divide the total income of spouses who are living separate and apart (due to institutionalization only) equally between them.
+Determine eligibility only using the applicant’s share.
+If a portion of the spouse's income is made available to the applicant, that portion would be counted as income to the customer in determining eligibility.
+Dividing income takes precedence over the joint bank account procedures; therefore, income deposited in a joint bank account held by both spouses will NOT be considered "being made available."
+
+=== Nevada Medicaid State Plan Attachment 2.6-A Supplement 14 (TN No. 91-13, Approved June 25, 1991, Effective April 1, 1991 — https://www.nevadamedicaid.nv.gov/uploadedFiles/dhcfpnvgov/content/Resources/AdminSupport/Manuals/MSP/Sec2/Section2-6AttachmentASupplement14.pdf) ===
+SUPPLEMENT 14 TO ATTACHMENT 2.6-A
+Page 1
+STATE PLAN UNDER TITLE XIX OF THE SOCIAL SECURITY ACT
+STATE: Nevada
+METHODOLOGIES FOR TREATMENT OF INCOME UNDER THE AUTHORITY OF WASHINGTON V. BOWEN NINTH CIRCUIT COURT RULING
+Splitting of Income Between Spouses
+(42 CFR Part 435.21, 435.231 & 435.217)
+In cases where it is in the institutionalized spouse’s best interest for financial eligibility, Nevada Welfare Division will consider one-half of the total community income of the couple when determining initial an ongoing Medicaid eligibility of the applicant/recipient. This policy applies to all months for which an application for assistance is requested.
+TN No.: 91-13 | Approval Date: June 25, 1991 | Effective Date: April 1, 1991
+
+=== 42 U.S.C. § 1396p(d)(4)(B) (Miller-Type / Qualified Income Trust — https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396p.htm) ===
+(B) A trust established in a State for the benefit of an individual if—
+(i) the trust is composed only of pension, Social Security, and other income to the individual (and accumulated income in the trust),
+(ii) the State will receive all amounts remaining in the trust upon the death of such individual up to an amount equal to the total medical assistance paid on behalf of the individual under a State plan under this subchapter; and
+(iii) the State makes medical assistance available to individuals described in section 1396a(a)(10)(A)(ii)(V) of this title, but does not make such assistance available to individuals for nursing facility services under section 1396a(a)(10)(C) of this title.
+
+=== CMS State Medicaid Manual, Transmittal 64, § 3259.7(C) (Nov. 1994, pp. 3-3-109.34 to 3-3-109.35 — https://www.cms.gov/regulations-and-guidance/guidance/manuals/downloads/p45_03.zip) ===
+C. Miller-Type or Qualifying Income Trusts (QIT).--This type of trust, established for the benefit of an individual, meets the following requirements:
+o The trust is composed only of pension, Social Security, and other income to the individual, including accumulated interest in the trust; and
+To qualify for this exception, the trust must be composed only of income to the individual, from whatever source. The trust may contain accumulated income, i.e., income that has not been paid out of the trust. However, no resources, as defined by SSI, may be used to establish or augment the trust. Inclusion of resources voids this exception.
+2. Income Placed In Miller Trust.-- Income placed in a trust that meets all of the requirements for exemption as a Miller trust meets the SSI definition of income but is not counted in determining the individual’s eligibility for Medicaid. Thus, any income, including Social Security benefits, VA pensions, private pensions, etc., can be placed directly into a Miller trust by the recipient of those funds, without those funds adversely affecting the individual's eligibility for Medicaid. Also, income generated by the trust which remains in the trust is not income to the individual.
+
+=== 42 U.S.C. § 1396a(r)(1)(B)(i)-(ii) (enacted by Pub. L. 105-33 § 4715, eff. Oct. 1, 1997) & 42 U.S.C. § 1396b(f)(4)(C) vs. NV MAM E-300 (PDF p. 44) — State Veterans Home VA Pension Exclusion ===
+42 U.S.C. § 1396a(r)(1)(B)(i)-(ii) (https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm; Balanced Budget Act of 1997, Pub. L. 105-33 § 4715, 111 Stat. 510, https://www.govinfo.gov/content/pkg/PLAW-105publ33/html/PLAW-105publ33.htm, verbatim):
+"(B)(i) In the case of a veteran who does not have a spouse or a child, if the veteran—
+(I) receives, after the veteran has been determined to be eligible for medical assistance under the State plan under this subchapter, a veteran's pension in excess of $90 per month, and
+(II) resides in a State veterans home with respect to which the Secretary of Veterans Affairs makes per diem payments for nursing home care pursuant to section 1741(a) of title 38,
+any such pension payment, including any payment made due to the need for aid and attendance, or for unreimbursed medical expenses, that is in excess of $90 per month shall be counted as income only for the purpose of applying such excess payment to the State veterans home's cost of providing nursing home care to the veteran.
+(ii) The provisions of clause (i) shall apply with respect to a surviving spouse of a veteran who does not have a child in the same manner as they apply to a veteran described in such clause."
+NV MAM E-300 (Types of Earned and Unearned Income, PDF p. 44, https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/E-300_Types_of_Earned_and_Unearned_Mar_17.pdf#page=44, verbatim):
+"Exception: Veterans residing in a State Veteran’s Home do not have their pension reduced to $90. However, their Veteran’s benefits are excluded from financial eligibility. Their pension is used for patient liability, including any portions designated as UME or Aid and Attendance."
+PolicyEngine US follows federal 42 U.S.C. § 1396a(r)(1)(B)(i)-(ii) & § 1396b(f)(4)(C): the exclusion applies only after a determination of eligibility for State-plan Medicaid (~is_initial or medicaid_ltss_has_prior_state_plan_medicaid_eligibility) for unmarried, childless State Veterans Home veterans or surviving spouses and excludes only the pension payment in excess of $90/month (leaving the first $90/month countable against the 300% cap, net of any overlapping VA A&A/UME).

@@ -1,0 +1,81 @@
+# $1,350 * .04 = $54; $1,890 = 35 * $54; $540 outside HQ > 4 * $54.
+# MBA = min(26 * $54, .40 * $1,890) = $756. After waiting, 14 * $54 = $756.
+- name: Minimum qualified claimant receives fourteen full payments
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        wi_ui_high_quarter_wages: 1_350
+        wi_ui_base_period_wages: 1_890
+        weeks_unemployed: 15
+    households:
+      household:
+        members: [claimant]
+        state_code: WI
+  output:
+    people:
+      claimant:
+        wi_ui_monetarily_eligible: true
+        wi_ui_weekly_benefit_amount: 54
+        wi_ui_max_weeks: 14
+        wi_ui_maximum_benefit_amount: 756
+        wi_ui: 756
+
+# WBR = min(.04 * $12,000, $370) = $370; MBA = min($9,620, $16,000).
+# 30 - 1 claimed weeks exceed 26 full payments, so the claimant gets $9,620.
+# The other adult supplies no qualifying wages and receives $0.
+- name: Maximum full benefit and an adult without UI inputs
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 39
+        wi_ui_high_quarter_wages: 12_000
+        wi_ui_base_period_wages: 40_000
+        weeks_unemployed: 30
+      other_adult:
+        age: 38
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [claimant, other_adult]
+        state_code: WI
+  output:
+    people:
+      claimant:
+        wi_ui_monetarily_eligible: true
+        wi_ui_weekly_benefit_amount: 370
+        wi_ui_max_weeks: 26
+        wi_ui_maximum_benefit_amount: 9_620
+        wi_ui: 9_620
+      other_adult:
+        wi_ui_monetarily_eligible: false
+        wi_ui: 0
+
+# DWD partial-benefit example: https://dwd.wisconsin.gov/ui/claimant/reductions
+# WBR = .04 * $5,000 = $200. Weekly amount = floor($200 - .67 * $220) = $52.
+# MBA = min(26 * $200, .40 * $20,000) = $5,200. 34 paid weeks yield $1,768.
+- name: A partial claim pays for more than twenty-six weeks
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 48
+        wi_ui_high_quarter_wages: 5_000
+        wi_ui_base_period_wages: 20_000
+        wi_ui_gross_weekly_earnings: 250
+        weeks_unemployed: 35
+    households:
+      household:
+        members: [claimant]
+        state_code: WI
+  output:
+    people:
+      claimant:
+        wi_ui_monetarily_eligible: true
+        wi_ui_weekly_benefit_amount: 200
+        wi_ui_weekly_payable: 52
+        wi_ui_max_weeks: 51
+        wi_ui_maximum_benefit_amount: 5_200
+        wi_ui: 1_768

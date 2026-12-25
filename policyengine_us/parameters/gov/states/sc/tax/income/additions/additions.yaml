@@ -1,4 +1,4 @@
-description: South Carolina adds these sources from federal taxable income to determine state taxable income. 
+description: South Carolina adds these amounts to the federal income base to determine state taxable income.
 values:
   2021-01-01:
     - sc_state_tax_addback
@@ -13,12 +13,20 @@ values:
     - qualified_business_income_deduction
     - sc_obbba_addback
     - sc_other_additions
+  2026-01-01:
+    # Under Act 110, the federal AGI starting point precedes the standard,
+    # itemized, qualified business income, and Schedule 1-A deductions.
+    - sc_other_additions
 
 metadata:
   unit: list
   period: year
-  label: South Carolina federal taxable income additions  
+  label: South Carolina income additions
   reference:
+    - title: South Carolina Act 110 of 2026, Sections 2, 3 and 8
+      href: https://www.scstatehouse.gov/sess126_2025-2026/bills/4216.htm
+    - title: South Carolina Department of Revenue Information Letter 26-20
+      href: https://dor.sc.gov/sites/dor/files/policies/IL26-20.pdf#page=3
     - title: SC 1040 tax form instructions (2025)
       href: https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf#page=5
     - title: SC 1040 tax form (2021)
