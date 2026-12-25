@@ -298,3 +298,52 @@
     ms_tanf_income_eligible:
       2026-01: false
       2026-02: false
+
+- name: Part of the income of a member left out for immigration status counts.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, ms_tanf_is_assistance_unit_member: true}
+      child: {age: 5, ms_tanf_is_assistance_unit_member: true}
+      sibling:
+        age: 17
+        immigration_status: UNDOCUMENTED
+        ms_tanf_is_assistance_unit_member: false
+        ms_tanf_attends_school_at_least_half_time: false
+        tanf_gross_earned_income: 3_000
+      other_parent: {age: 35, ms_tanf_is_assistance_unit_member: true}
+      other_child: {age: 5, ms_tanf_is_assistance_unit_member: true}
+      roommate:
+        age: 30
+        is_related_to_head_or_spouse: false
+        ms_tanf_is_assistance_unit_member: false
+        tanf_gross_earned_income: 3_000
+    spm_units:
+      left_out: {members: [parent, child, sibling], spm_unit_cash_assets: 0}
+      unrelated: {members: [other_parent, other_child, roommate], spm_unit_cash_assets: 0}
+    households:
+      a: {members: [parent, child, sibling], state_code: MS}
+      b: {members: [other_parent, other_child, roommate], state_code: MS}
+  output:
+    # The manual's three-person example: $3,000 * 2 / 3 = $2,000, above $851.
+    ms_tanf_gross_earned_income: [0, 0, 2_000, 0, 0, 0]
+    ms_tanf_need_standard: [460, 460]
+    ms_tanf_income_eligible: [false, true]
+    ms_tanf: [0, 236]
+
+- name: Income a fraction of a cent over the gross limit fails.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        tanf_gross_unearned_income: {2026-01: 0, 2026-02: 0}
+        tanf_gross_earned_income: {2026-01: 851, 2026-02: 851.004}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0, childcare_expenses: 6_000}
+    households:
+      home: {members: [parent, child], state_code: MS}
+  output:
+    # floor($460 * 1.85) = $851. Net is $851 - $90 - $500 = $261.
+    ms_tanf_income_eligible: {2026-01: true, 2026-02: false}

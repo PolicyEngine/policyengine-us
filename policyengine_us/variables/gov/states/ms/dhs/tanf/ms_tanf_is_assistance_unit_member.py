@@ -7,7 +7,9 @@ class ms_tanf_is_assistance_unit_member(Variable):
     label = "Mississippi TANF assistance unit member"
     documentation = (
         "Monthly case membership. When membership is unavailable, use "
-        "relationship to the household head or spouse within the SPM unit."
+        "relationship to the household head or spouse within the SPM unit. "
+        "An entry for one person sets everybody without an entry to false, "
+        "so enter it for each person in the run."
     )
     definition_period = MONTH
     defined_for = StateCode.MS

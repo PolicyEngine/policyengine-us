@@ -27,8 +27,17 @@ class ms_tanf_countable_earned_income(Variable):
         # individual who pays it. PolicyEngine does not record which earner
         # pays, so the unit's care costs come off the unit's earnings after
         # the per-earner $90.
-        childcare_expenses = spm_unit("childcare_expenses", period)
         in_case = person("ms_tanf_is_assistance_unit_member", period)
+        # Only care for people in the budget counts. Split what the household
+        # pays by each child's bill. If no bill names a child, all of it counts.
+        bill = person("pre_subsidy_childcare_expenses", period)
+        total_bill = spm_unit.sum(bill)
+        unit_share = where(
+            total_bill > 0,
+            spm_unit.sum(bill * in_case) / where(total_bill > 0, total_bill, 1),
+            1,
+        )
+        childcare_expenses = spm_unit("childcare_expenses", period) * unit_share
         adult_care_expenses = spm_unit.sum(
             where(in_case, person("care_expenses", period, options=[DIVIDE]), 0)
         )

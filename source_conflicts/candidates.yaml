@@ -34,7 +34,7 @@ candidates:
   readings:
     statute: SB 2759 raised the first person's monthly maximum from $110 to $200 and left grant calculation to MDHS rules. The manual sets the ordinary grant at 60% of the deficit, rounded down and capped at the legal maximum.
     other: MDHS announced $260 in April and May 2021 for a three-person family previously paid $170. That amount exceeds the $220 obtained by applying the deficit rule to the older $368 need standard with no countable income. The announcement gives no partial-payment calculation.
-  example: Two people in April 2021 with $110 net income and $293 need receive $109 under the published deficit rule. Three people with no countable income receive $220 under that rule with the older need table or $260 when paid the new maximum.
+  example: Two people in April 2021 with $110 net income and $293 need receive $109 under the published deficit rule. Three people with $50 net income had $190 under that rule, so they were paid the older $170 maximum in March 2021. They receive $190 in April under the deficit rule or $260 when paid the new maximum.
   pe_us:
     follows: unknown
     code:
@@ -42,7 +42,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11472
   state: open
-  note: PolicyEngine applies the ordinary rule to partial grants and assumes that cases with zero countable income received the new maximum from April 2021 through November 2024. The announcement substantiates the April and May full payments for three people. The rest of the transition rule is inferred.
+  note: From April 2021 through November 2024, PolicyEngine pays the new maximum to every case that the older maximum would have capped, and applies the ordinary rule to the others. The announcement substantiates the April and May 2021 payments for a three-person family that "received the maximum amount". The rest of the transition rule is inferred.
 - id: us-ca:expectant-parent-payment-residential-rate
   program: foster-care
   years:

@@ -1,6 +1,15 @@
-import numpy as np
-
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ms.dhs.tanf._storage_error import (
+    drop_cents,
+)
+
+
+def share_of_unmet_need(spm_unit, period, p):
+    """60% of the need standard less net income, in whole dollars."""
+    need = spm_unit("ms_tanf_need_standard", period).astype(np.float64)
+    countable_income = spm_unit("ms_tanf_countable_income", period)
+    unmet_need = max_(need - countable_income, 0)
+    return drop_cents(unmet_need * p.unmet_need_rate, need)
 
 
 class ms_tanf(Variable):
@@ -20,19 +29,24 @@ class ms_tanf(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ms.dhs.tanf
-        maximum_benefit = spm_unit("ms_tanf_maximum_benefit", period)
-        countable_income = spm_unit("ms_tanf_countable_income", period)
-        need = spm_unit("ms_tanf_need_standard", period)
-        unmet_need = max_(need - countable_income, 0)
-        benefit = min_(np.floor(unmet_need * p.unmet_need_rate), maximum_benefit)
+        benefit = min_(
+            share_of_unmet_need(spm_unit, period, p),
+            spm_unit("ms_tanf_maximum_benefit", period),
+        )
         return where(benefit >= p.minimum_payment, benefit, 0)
 
     def formula_2021_04_01(spm_unit, period, parameters):
-        deficit_benefit = ms_tanf.formula(spm_unit, period, parameters)
-        maximum_benefit = spm_unit("ms_tanf_maximum_benefit", period)
-        countable_income = spm_unit("ms_tanf_countable_income", period)
-        # The April increase raised full grants. Use the full grant for cases
-        # with no countable income until the revised need table takes effect.
-        return where(countable_income == 0, maximum_benefit, deficit_benefit)
+        # MDHS raised the grant of families "who received the maximum amount" of
+        # the older schedule to the new maximum. It gave no rule for other
+        # families, so they keep the ordinary calculation until the revised need
+        # table takes effect in December 2024.
+        p = parameters(period).gov.states.ms.dhs.tanf
+        maximum = spm_unit("ms_tanf_maximum_benefit", period)
+        older = parameters("2021-03-01").gov.states.ms.dhs.tanf.payment_standard
+        increase = p.payment_standard.first_person - older.first_person
+        benefit = share_of_unmet_need(spm_unit, period, p)
+        had_older_maximum = benefit >= maximum - increase
+        ordinary = where(benefit >= p.minimum_payment, benefit, 0)
+        return where(had_older_maximum, maximum, ordinary)
 
     formula_2024_12_01 = formula

@@ -7,7 +7,9 @@ class ms_tanf_gross_unearned_income(Variable):
     label = "Mississippi TANF gross unearned income"
     unit = USD
     definition_period = MONTH
-    defined_for = "ms_tanf_is_assistance_unit_member"
+    defined_for = StateCode.MS
     reference = "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=458"
 
-    adds = ["tanf_gross_unearned_income"]
+    def formula(person, period, parameters):
+        share = person("ms_tanf_income_share", period)
+        return person("tanf_gross_unearned_income", period) * share

@@ -294,3 +294,40 @@
     ms_tanf_income_eligible: false
     ms_tanf_eligible: false
     ms_tanf: 0
+
+- name: Child care for a child outside the assistance unit is not deducted.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, ms_tanf_is_assistance_unit_member: true, tanf_gross_earned_income: 700}
+      child: {age: 5, ms_tanf_is_assistance_unit_member: true}
+      roommate: {age: 30, ms_tanf_is_assistance_unit_member: false}
+      roommate_child:
+        age: 5
+        ms_tanf_is_assistance_unit_member: false
+        pre_subsidy_childcare_expenses: 3_600
+    spm_units:
+      unit:
+        members: [parent, child, roommate, roommate_child]
+        spm_unit_cash_assets: 0
+        child_care_subsidies: 0
+    households:
+      home: {members: [parent, child, roommate, roommate_child], state_code: MS}
+  output:
+    # $700 - $90 = $610, above the $460 need standard for two.
+    ms_tanf_countable_income: 610
+    ms_tanf_income_eligible: false
+    ms_tanf: 0
+
+- name: The student disregard ends in the month of the eighteenth birthday.
+  period: 2026
+  input:
+    state_code: MS
+    age: 17
+    monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 18}
+    ms_tanf_is_payee: false
+    ms_tanf_attends_school_at_least_half_time: {2026-01: true, 2026-02: false, 2026-03: true}
+    tanf_gross_earned_income: {2026-01: 500, 2026-02: 500, 2026-03: 500}
+  output:
+    # January: 17 and at least half time. February: below half time. March: 18.
+    ms_tanf_gross_earned_income: {2026-01: 0, 2026-02: 500, 2026-03: 500}

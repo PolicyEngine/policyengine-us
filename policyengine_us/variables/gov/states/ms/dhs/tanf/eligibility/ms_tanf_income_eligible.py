@@ -1,6 +1,8 @@
-import numpy as np
-
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ms.dhs.tanf._storage_error import (
+    drop_cents,
+    is_at_most,
+)
 
 
 class ms_tanf_income_eligible(Variable):
@@ -25,9 +27,9 @@ class ms_tanf_income_eligible(Variable):
         )
         net_income = spm_unit("ms_tanf_countable_income", period)
         need = spm_unit("ms_tanf_need_standard", period)
-        gross_limit = np.floor(need * p.income.gross_income_limit_rate)
+        gross_limit = drop_cents(need * p.income.gross_income_limit_rate, need)
         return (
             (need > 0)
-            & (np.round(gross_income, 2) <= gross_limit)
-            & (np.round(net_income, 2) <= need)
+            & is_at_most(gross_income, gross_limit)
+            & is_at_most(net_income, need)
         )

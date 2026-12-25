@@ -209,3 +209,42 @@
       2024-11: 110.50
     ms_tanf:
       2024-11: 109
+
+- name: The April 2021 increase reaches every family paid the older maximum.
+  period: 2021
+  input:
+    state_code: MS
+    spm_unit_size: 3
+    ms_tanf_eligible: true
+    ms_tanf_countable_income: {2021-03: 50, 2021-04: 50, 2021-05: 84, 2021-06: 85, 2021-07: -0.01}
+  output:
+    # March: floor(0.60 * ($368 - $50)) = $190, capped at $170. A family paid
+    # $170 gets $260 from April. In May 0.60 * $284 = $170.40 still reaches the
+    # older maximum. In June 0.60 * $283 = $169.80, so $169 is paid.
+    ms_tanf: {2021-03: 170, 2021-04: 260, 2021-05: 260, 2021-06: 169, 2021-07: 260}
+
+- name: A cent of net income crosses the $10 minimum.
+  period: 2026
+  input:
+    state_code: MS
+    spm_unit_size: 3
+    ms_tanf_eligible: true
+    ms_tanf_countable_income: {2026-01: 564.33, 2026-02: 564.34}
+  output:
+    # 0.60 * ($581 - $564.33) = $10.002 and 0.60 * $16.66 = $9.996.
+    ms_tanf: {2026-01: 10, 2026-02: 0}
+
+- name: Storage error does not take a dollar off an exact grant.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, tanf_gross_earned_income: 256.14, tanf_gross_unearned_income: 83.86}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: MS}
+  output:
+    # $256.14 - $90 + $83.86 = $250, and 0.60 * ($460 - $250) = $126 exactly.
+    ms_tanf_countable_income: 250
+    ms_tanf: 126
