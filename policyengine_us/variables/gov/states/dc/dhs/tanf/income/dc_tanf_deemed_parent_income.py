@@ -35,7 +35,8 @@ class dc_tanf_deemed_parent_income(Variable):
         size = 1 + _outside_dependents(person, period)
         size = min_(size, p.standard_payment.max_unit_size)
         allowance = p.standard_of_assistance.amount[size]
-        excess = max_(earnings + unearned - support - allowance, 0)
+        paid_support = add(person, period, ["child_support_expense", "alimony_expense"])
+        excess = max_(earnings + unearned - support - allowance - paid_support, 0)
         return where(excluded_parent, excess, 0)
 
 

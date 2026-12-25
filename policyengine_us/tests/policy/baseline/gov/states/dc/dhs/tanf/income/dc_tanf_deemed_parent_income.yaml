@@ -80,3 +80,26 @@
   output:
     dc_tanf_countable_income: 40
     dc_tanf: 365
+
+- name: Child support and alimony paid by excluded parents reduce deemed income
+  # For each parent, $700 - $504 - $1,200 / 12 = $96. The child gets $504 - $96 = $408.
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent0: {age: {2026: 30}, ssi: {2026-04: 0}, is_parent: {2026: true}, receives_ssi: {2026-04: true}, social_security: {2026: 8400}, child_support_expense: {2026: 1200}}
+      child0: {age: {2026: 8}, ssi: {2026-04: 0}, is_tax_unit_dependent: {2026: true}}
+      parent1: {age: {2026: 30}, ssi: {2026-04: 0}, is_parent: {2026: true}, receives_ssi: {2026-04: true}, social_security: {2026: 8400}, alimony_expense: {2026: 1200}}
+      child1: {age: {2026: 8}, ssi: {2026-04: 0}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      family0: {members: [parent0, child0], is_tanf_enrolled: {2026-04: false}}
+      family1: {members: [parent1, child1], is_tanf_enrolled: {2026-04: false}}
+    tax_units:
+      family0: {members: [parent0, child0]}
+      family1: {members: [parent1, child1]}
+    households:
+      family0: {members: [parent0, child0], state_code: {2026: DC}}
+      family1: {members: [parent1, child1], state_code: {2026: DC}}
+  output:
+    dc_tanf_countable_income: [96, 96]
+    dc_tanf: [408, 408]
