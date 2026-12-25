@@ -88,8 +88,9 @@
     hi_ccap_copay_rate: 0.09
     # copay = $4,000 x 0.09 = $360
     hi_ccap_copay: 360
-    # capped = min(1,000 expenses, 795 rate) = 795; subsidy = 795 - 360
-    hi_ccap: 435
+    # capped = min(1,000 expenses, 795 rate) = 795. HAR 17-798.3-16(b)
+    # waives $100, so $795 - ($360 - $100) = $535.
+    hi_ccap: 535
 
 - name: Case 3, protective-services child with income test waived.
   period: 2025-01
@@ -133,7 +134,8 @@
     # copay = 16,666.67 x 0.09 = 1,500.00 (scales with income, so the
     # high-income family owes more than the capped rate)
     hi_ccap_copay: 1_500
-    # capped = min(1,000, 980) = 980; subsidy = max(980 - 1,500, 0) = 0
+    # Capped charge = min(1,000, 980). Net copay = 1,500 - 100.
+    # Subsidy = max(980 - 1,400, 0) = 0.
     hi_ccap: 0
 
 - name: Case 4, disabled teenager in before-after-school care.
@@ -178,8 +180,9 @@
     hi_ccap_copay_rate: 0.04
     # copay = $2,500 x 0.04 = $100
     hi_ccap_copay: 100
-    # capped = min(250 expenses, 155 rate) = 155; subsidy = 155 - 100
-    hi_ccap: 55
+    # capped = min(250 expenses, 155 rate) = 155. The $100 waiver
+    # covers the entire $100 fee, leaving $155.
+    hi_ccap: 155
 
 - name: Case 5, two children at different provider types.
   period: 2025-01
@@ -229,8 +232,9 @@
     # copay = $3,000 x 0.04 = $120, assessed once per family unit
     # regardless of the number of children in care
     hi_ccap_copay: 120
-    # capped = min(750 expenses, 486 rates) = 486; subsidy = 486 - 120
-    hi_ccap: 366
+    # Split $750 equally. min(375, 400) + min(375, 86) = $461.
+    # One licensed provider waives $100. $461 - ($120 - $100) = $441.
+    hi_ccap: 441
 
 - name: Case 6, two-parent family with one idle parent is ineligible.
   period: 2025-01

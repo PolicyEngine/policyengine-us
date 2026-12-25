@@ -22,14 +22,11 @@ class amt_separate_addition(Variable):
         p = parameters(period).gov.irs.income.amt.exemption
         filing_status = tax_unit("filing_status", period)
         separate = filing_status == filing_status.possible_values.SEPARATE
-        reduced_amt_inc = max_(0, amt_inc - p.separate_limit)
-        return (
-            max_(
-                0,
-                min_(
-                    p.amount[filing_status],
-                    p.phase_out.rate * reduced_amt_inc,
-                ),
-            )
-            * separate
-        )
+        exemption = p.amount[filing_status]
+        # The addition is the phase-out rate times the income above the point
+        # where the phase-out uses up the exemption (the phase-out start plus
+        # the exemption over the rate), up to the exemption. That equals the
+        # phase-out beyond the exemption, which needs no division by the rate.
+        excess = max_(0, amt_inc - p.phase_out.start[filing_status])
+        phase_out = p.phase_out.rate * excess
+        return separate * min_(exemption, max_(0, phase_out - exemption))

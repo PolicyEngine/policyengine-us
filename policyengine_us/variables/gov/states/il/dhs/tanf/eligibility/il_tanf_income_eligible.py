@@ -7,7 +7,8 @@ class il_tanf_income_eligible(Variable):
     label = "Eligible for Illinois Temporary Assistance for Needy Families (TANF) due to income"
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.155",
+        "https://ftp.ilga.gov/JCAR/AdminCode/089/08900112sections.html",  # 89 Ill. Adm. Code 112.155
+        "https://www.dhs.state.il.us/page.aspx?item=15864",  # PM 10-02-02-c
         # IDHS PM 10-01-02 Minimum Payment (WAG 10-01-02):
         # "A family qualifies for TANF benefits, if nonexempt income is at
         #  least $1 less than the Payment Level for the unit's size."
@@ -18,14 +19,18 @@ class il_tanf_income_eligible(Variable):
     defined_for = StateCode.IL
 
     def formula(spm_unit, period, parameters):
-        countable_income = spm_unit(
+        initial_income = spm_unit(
             "il_tanf_countable_income_for_initial_eligibility", period
         )
-        payment_level = spm_unit(
+        initial_level = spm_unit(
             "il_tanf_payment_level_for_initial_eligibility", period
         )
-        # Nonexempt income must be at least the minimum payment ($1) below the
-        # payment level; income equal to or above the payment level is
-        # ineligible.
+        grant_income = spm_unit(
+            "il_tanf_countable_income_for_grant_calculation", period
+        )
+        grant_level = spm_unit("il_tanf_payment_level_for_grant_calculation", period)
+        # Both regular-roll tests must leave at least the minimum payment.
         minimum_payment = parameters(period).gov.states.il.dhs.tanf.minimum_payment
-        return (payment_level - countable_income) >= minimum_payment
+        return (initial_level - initial_income >= minimum_payment) & (
+            grant_level - grant_income >= minimum_payment
+        )
