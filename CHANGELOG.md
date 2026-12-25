@@ -1,3 +1,11 @@
+## [2.275.10] - 2026-12-25
+
+### Fixed
+
+- Count each Iowa Family Investment Program unit member's available real estate equity after exemptions for the month. Apply the recipient resource limit when a current member qualified as an Iowa FIP recipient in the month before the month of application.
+- Apply the federal substantial gainful activity test to disability eligibility for New Hampshire adult cash assistance.
+
+
 ## [2.275.9] - 2026-12-25
 
 ### Fixed
