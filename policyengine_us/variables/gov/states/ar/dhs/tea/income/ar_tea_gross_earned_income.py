@@ -1,5 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
+    parent_or_stepparent,
+    shown_as_married,
     under_age_limit,
 )
 
@@ -15,12 +17,15 @@ class ar_tea_gross_earned_income(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ar.dhs.tea
-        child = under_age_limit(person, period, p.eligibility.child_age_limit) | person(
+        age_limit = p.eligibility.child_age_limit
+        child = under_age_limit(person, period, age_limit) | person(
             "ar_tea_qualifying_child", period
         )
-        disregarded = (
-            p.income.disregards_child_earnings
-            & child
-            & ~person("ar_tea_minor_parent_is_head", period)
+        # A married minor parent keeps her earnings, even when the child shows
+        # only on her return.
+        minor_head = person("ar_tea_minor_parent_is_head", period) | (
+            shown_as_married(person, period)
+            & parent_or_stepparent(person, period, age_limit)
         )
+        disregarded = p.income.disregards_child_earnings & child & ~minor_head
         return where(disregarded, 0, person("tanf_gross_earned_income", period))

@@ -267,3 +267,288 @@
   output:
     ar_tea_unit_member: [true, true, false]
     ar_tea: 162
+
+# Two married minors and their baby are three members: $204.
+- name: Two married 17-year-olds share a return with their baby
+  period: 2026-01
+  input:
+    people:
+      father: {age: 17}
+      mother: {age: 17, is_tax_unit_spouse: true}
+      baby: {age: 1}
+    tax_units:
+      t1: {members: [father, mother, baby]}
+    marital_units:
+      m1: {members: [father, mother]}
+      m2: {members: [baby]}
+    spm_units:
+      unit: {members: [father, mother, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [father, mother, baby], state_code: AR}
+  output:
+    ar_tea_maximum_benefit: 204
+    ar_tea: 204
+
+# The same couple, entered as heads of their household.
+- name: Two married 17-year-olds are entered as minor parents who head a household
+  period: 2026-01
+  input:
+    people:
+      father: {age: 17, ar_tea_minor_parent_is_head: true}
+      mother: {age: 17, is_tax_unit_spouse: true, ar_tea_minor_parent_is_head: true}
+      baby: {age: 1}
+    tax_units:
+      t1: {members: [father, mother, baby]}
+    marital_units:
+      m1: {members: [father, mother]}
+      m2: {members: [baby]}
+    spm_units:
+      unit: {members: [father, mother, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [father, mother, baby], state_code: AR}
+  output:
+    ar_tea: 204
+
+# A separate return shows a marriage. $300 x 80% = $240, under $513: $162 for two.
+- name: A 17-year-old files separately with a baby
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, tanf_gross_earned_income: 300}
+      baby: {age: 1}
+    tax_units:
+      t1: {members: [parent, baby], filing_status: SEPARATE}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [baby]}
+    spm_units:
+      unit: {members: [parent, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, baby], state_code: AR}
+  output:
+    ar_tea_countable_income: 240
+    ar_tea: 162
+
+# $1,500 x 80% = $1,200, above $513. A married minor's own earnings count.
+- name: A married 17-year-old earns 1500 dollars
+  period: 2026-01
+  input:
+    people:
+      father: {age: 17, tanf_gross_earned_income: 1500}
+      mother: {age: 17, is_tax_unit_spouse: true}
+      baby: {age: 1}
+    tax_units:
+      t1: {members: [father, mother, baby]}
+    marital_units:
+      m1: {members: [father, mother]}
+      m2: {members: [baby]}
+    spm_units:
+      unit: {members: [father, mother, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [father, mother, baby], state_code: AR}
+  output:
+    ar_tea_countable_income: 1_200
+    ar_tea: 0
+
+# The father reports an own child in the home. $3,000 x 80% = $2,400, above $513.
+- name: An unmarried father off the child's return earns 3000 dollars
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 30}
+      father: {age: 30, own_children_in_household: 1, tanf_gross_earned_income: 3000}
+      child: {age: 8}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [father]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [father]}
+      m3: {members: [child]}
+    spm_units:
+      unit: {members: [mother, father, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [mother, father, child], state_code: AR}
+  output:
+    ar_tea_countable_income: 2_400
+    ar_tea: 0
+
+# $2,000 x 80% = $1,600, above $513, when the grandmother's income counts.
+- name: A minor parent's own mother is in the application
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 40, person_id: 1, tanf_gross_earned_income: 2000, bank_account_assets: 0}
+      daughter: {age: 16, person_id: 2, parent_1_id: 1}
+      baby: {age: 1, person_id: 3, parent_1_id: 2}
+    tax_units:
+      t1: {members: [grandmother, daughter, baby]}
+    marital_units:
+      m1: {members: [grandmother]}
+      m2: {members: [daughter]}
+      m3: {members: [baby]}
+    spm_units:
+      unit: {members: [grandmother, daughter, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [grandmother, daughter, baby], state_code: AR}
+  output:
+    ar_tea_countable_income: 1_600
+    ar_tea: 0
+
+# Only the daughter and her baby are in the unit, and the grandmother's income doesn't count: $162.
+- name: A minor parent applies for herself and her child only
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 40, person_id: 1, tanf_gross_earned_income: 2000, bank_account_assets: 0}
+      daughter: {age: 16, person_id: 2, parent_1_id: 1, ar_tea_in_minor_parent_application: true}
+      baby: {age: 1, person_id: 3, parent_1_id: 2, ar_tea_in_minor_parent_application: true}
+    tax_units:
+      t1: {members: [grandmother, daughter, baby]}
+    marital_units:
+      m1: {members: [grandmother]}
+      m2: {members: [daughter]}
+      m3: {members: [baby]}
+    spm_units:
+      unit: {members: [grandmother, daughter, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [grandmother, daughter, baby], state_code: AR}
+  output:
+    ar_tea_unit_member: [false, true, true]
+    ar_tea_countable_income: 0
+    ar_tea: 162
+
+# The daughter's younger brother stays out too.
+- name: A minor parent's sibling is outside her application
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 40, person_id: 1, tanf_gross_earned_income: 2000, bank_account_assets: 0}
+      daughter: {age: 16, person_id: 2, parent_1_id: 1, ar_tea_in_minor_parent_application: true}
+      baby: {age: 1, person_id: 3, parent_1_id: 2, ar_tea_in_minor_parent_application: true}
+      sibling: {age: 10, person_id: 4, parent_1_id: 1}
+    tax_units:
+      t1: {members: [grandmother, daughter, baby, sibling]}
+    marital_units:
+      m1: {members: [grandmother]}
+      m2: {members: [daughter]}
+      m3: {members: [baby]}
+      m4: {members: [sibling]}
+    spm_units:
+      unit: {members: [grandmother, daughter, baby, sibling], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [grandmother, daughter, baby, sibling], state_code: AR}
+  output:
+    ar_tea_unit_member: [false, true, true, false]
+    ar_tea: 162
+
+# Four years in qualified status, one short of five: nobody qualifies.
+- name: Permanent residents with 4 years in qualified status
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 4}
+      child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 4}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea: 0
+
+# Five years in qualified status end the wait: $162 for two.
+- name: Permanent residents with 5 years in qualified status
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 5}
+      child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 5}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea: 162
+
+# Refugees don't wait: $162 for two.
+- name: Refugees who came last year
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: REFUGEE, years_since_us_entry: 1}
+      child: {age: 8, immigration_status: REFUGEE, years_since_us_entry: 1}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea: 162
+
+# Only the citizen child is in the grant: $81 for one.
+- name: A permanent resident in the five-year wait has a citizen child
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      child: {age: 8, immigration_status: CITIZEN}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea_unit_member: [false, true]
+    ar_tea: 81
+
+# Without a child nobody qualifies.
+- name: Two married 17-year-olds have no child
+  period: 2026-01
+  input:
+    people:
+      husband: {age: 17}
+      wife: {age: 17, is_tax_unit_spouse: true}
+    tax_units:
+      t1: {members: [husband, wife]}
+    marital_units:
+      m1: {members: [husband, wife]}
+    spm_units:
+      unit: {members: [husband, wife], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [husband, wife], state_code: AR}
+  output:
+    ar_tea: 0
+
+# Nothing shows a marriage or DHS approval, and no child is counted or linked.
+- name: An unmarried 17-year-old lives alone with a baby
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17}
+      baby: {age: 1}
+    tax_units:
+      t1: {members: [parent, baby]}
+    spm_units:
+      unit: {members: [parent, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, baby], state_code: AR}
+  output:
+    ar_tea: 0

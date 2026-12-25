@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
     lives_with_parent_or_relative,
+    outside_minor_parent_application,
     receives_ssi,
     under_age_limit,
 )
@@ -39,6 +40,7 @@ class ar_tea_qualifying_child(Variable):
         return (
             age_eligible
             & lives_with_parent_or_relative(person, period, p.child_age_limit)
-            & person("is_citizen_or_legal_immigrant", period.this_year)
+            & person("ar_tea_immigration_status_eligible", period.this_year)
             & ~receives_ssi(person, period)
+            & ~outside_minor_parent_application(person, period)
         )
