@@ -1,0 +1,50 @@
+# Rule .17, 2024 plan p. 15 and 8 USC 1613(b)(3).
+- name: Neither default citizenship nor elapsed residence establishes qualified status.
+  period: 2026-07
+  input:
+    # The shared annual flag is supplied for the whole simulation.
+    people:
+      denied: {age: {"2026": 9}, is_citizen_or_legal_immigrant: {"2026": false}}
+      toddler: {is_citizen_or_legal_immigrant: {"2026": true}, age: {"2026": 2}, immigration_status: {"2026": LEGAL_PERMANENT_RESIDENT}}
+      recent:
+        is_citizen_or_legal_immigrant: {"2026": true}
+        age: {"2026": 9}
+        immigration_status: {"2026": LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {"2026": 6}
+      compact:
+        is_citizen_or_legal_immigrant: {"2026": true}
+        immigration_status: {"2026": COFA_RESIDENT}
+        years_since_us_entry: {"2026": 1}
+      certified:
+        is_citizen_or_legal_immigrant: {"2026": false}
+        immigration_status: {"2026": UNDOCUMENTED}
+        al_tanf_five_year_bar_exempt: {"2026-07": true}
+    households:
+      first: {members: [denied, toddler, recent], state_code: {"2026": AL}}
+      second: {members: [compact, certified], state_code: {"2026": AL}}
+  output:
+    # 2 < 5, and 6 years since entry establishes no qualified duration.
+    # Compact residents and verified refugee-equivalent cases need zero years.
+    al_tanf_immigration_status_eligible: [false, false, false, true, true]
+
+- name: Qualified years reach five in July even though entry was earlier.
+  period: 2026-07
+  input:
+    age: {"2026": 10}
+    state_code: {"2026": AL}
+    immigration_status: {"2026": LEGAL_PERMANENT_RESIDENT}
+    years_since_us_entry: {"2026": 6}
+    al_tanf_years_in_qualified_status: {"2026-06": 4, "2026-07": 5, "2026-08": 5}
+  output:
+    # 4 < 5 in June, then 5 >= 5 from July.
+    al_tanf_immigration_status_eligible: {"2026-06": false, "2026-07": true, "2026-08": true}
+
+- name: Compact residents qualify after the March 2024 federal expansion.
+  period: 2024-04
+  input:
+    state_code: {"2024": AL}
+    immigration_status: {"2024": COFA_RESIDENT}
+    years_since_us_entry: {"2024": 1}
+  output:
+    # Before March 9 no qualified status. Afterward 1 < 5 but exempt.
+    al_tanf_immigration_status_eligible: {"2024-02": false, "2024-04": true}

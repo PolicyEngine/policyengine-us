@@ -11,9 +11,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 0
       person2:
+        parent_1_id: 1
         age: 5
     spm_units:
       spm_unit:
@@ -33,9 +35,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 3_000  # $250/month
       person2:
+        parent_1_id: 1
         age: 5
     spm_units:
       spm_unit:
@@ -57,9 +61,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         child_support_received: 3_648  # $304/month unearned (no work deduction)
       person2:
+        parent_1_id: 1
         age: 5
     spm_units:
       spm_unit:
@@ -80,9 +86,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 6_000  # $500/month
       person2:
+        parent_1_id: 1
         age: 5
     spm_units:
       spm_unit:
@@ -104,11 +112,14 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 4_200  # $350/month
       person2:
+        parent_1_id: 1
         age: 5
       person3:
+        parent_1_id: 1
         age: 3
     spm_units:
       spm_unit:
@@ -130,13 +141,19 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 35
         employment_income_before_lsr: 6_000  # $500/month
       person2:
+        person_id: 2
         age: 32
       person3:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 5
       person4:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 3
     spm_units:
       spm_unit:
@@ -161,16 +178,24 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 35
         employment_income_before_lsr: 6_000  # $500/month
         child_support_received: 1_200  # $100/month
       person2:
+        person_id: 2
         age: 32
       person3:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 10
       person4:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 7
       person5:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 3
     spm_units:
       spm_unit:
@@ -221,9 +246,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         child_support_received: 3_660  # $305/month unearned (no work expense deduction)
       person2:
+        parent_1_id: 1
         age: 5
     spm_units:
       spm_unit:

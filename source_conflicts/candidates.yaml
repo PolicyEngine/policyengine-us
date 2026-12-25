@@ -36498,3 +36498,31 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
   note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+- id: us-al:family-assistance-qualified-status
+  program: tanf
+  question: Does Alabama measure the waiting period from entry or qualified status, and how does rule .17 incorporate later federal exceptions?
+  sources:
+  - kind: statute
+    citation: 8 USC 1613(a) and (b)
+    url: https://uscode.house.gov/us/usc/t8/s1613/
+  - kind: statute
+    citation: Pub. L. 105-33 section 5302(c)(1), PDF page 349
+    url: https://www.govinfo.gov/content/pkg/PLAW-105publ33/pdf/PLAW-105publ33.pdf#page=349
+  - kind: regulation
+    citation: Alabama Administrative Code rule 660-2-2-.17, PDF pages 14–15
+    url: https://admincode.legislature.state.al.us/api/chapter/660-2-2#page=14
+  - kind: plan
+    citation: Alabama 2024 TANF State Plan, PDF page 15
+    url: https://dhr.alabama.gov/wp-content/uploads/2024/09/2024-State-Plan-TANF.pdf#page=15
+  readings:
+    statute: The federal waiting period runs from entry with qualified status. Federal exceptions include Cuban and Haitian entrants.
+    other: Rule .17 refers to entry and omits the Cuban and Haitian exception. The state plan specifies five years in qualified status.
+  example: Six years of residence and one year in qualified status satisfy an entry-only test but leave four years under the plan.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/al/dhs/tanf/eligibility/al_tanf_immigration_status_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11495
+  state: unreviewed
+  note: The model uses the qualified-status clock and federal exceptions. The discrepancy remains unreviewed.

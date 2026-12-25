@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.al.dhs.tanf.income._deeming import (
+    income_for_unit,
+)
 
 
 class al_tanf_countable_earned_income(Variable):
@@ -7,7 +10,10 @@ class al_tanf_countable_earned_income(Variable):
     unit = USD
     label = "Alabama TANF countable earned income"
     definition_period = MONTH
-    reference = "https://admincode.legislature.state.al.us/api/chapter/660-2-2"
+    reference = (
+        "https://admincode.legislature.state.al.us/api/chapter/660-2-2#page=24",
+        "https://dhr.alabama.gov/wp-content/uploads/2022/04/Appendix-N-Sec-2-Public-Assistance-Payment-Manual.pdf#page=23",
+    )
     defined_for = StateCode.AL
 
     def formula(spm_unit, period, parameters):
@@ -23,14 +29,21 @@ class al_tanf_countable_earned_income(Variable):
         # employment, under which only the 30% work expense and care-cost
         # deductions in (b) and (c) apply.
         p = parameters(period).gov.states.al.dhs.tanf.income
-        gross_earned = add(spm_unit, period, ["tanf_gross_earned_income"])
-        work_expense = gross_earned * p.work_expense_rate
+        person = spm_unit.members
+        wages = person("tanf_gross_earned_income", period)
+        # § 3125-C denies the work deduction for a parent serving the bar.
+        barred = person("is_citizen_or_legal_immigrant", period.this_year) & ~person(
+            "al_tanf_immigration_status_eligible", period
+        )
+        after_work_expense = income_for_unit(
+            spm_unit, period, wages - where(barred, 0, wages * p.work_expense_rate)
+        )
         # Per r. 660-2-2-.30(2)(c), the cost (on an as-paid basis) of child
         # care or care for an incapacitated adult living in the same home
         # and receiving FA is deducted from earned income, with no cap.
         childcare_expenses = spm_unit("childcare_expenses", period)
         adult_care_expenses = add(spm_unit, period, ["care_expenses"])
         return max_(
-            gross_earned - work_expense - childcare_expenses - adult_care_expenses,
+            after_work_expense - childcare_expenses - adult_care_expenses,
             0,
         )

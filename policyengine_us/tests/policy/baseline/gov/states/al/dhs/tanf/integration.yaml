@@ -13,11 +13,14 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 0
       person2:
+        parent_1_id: 1
         age: 5
       person3:
+        parent_1_id: 1
         age: 3
     spm_units:
       spm_unit:
@@ -48,9 +51,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 28
         employment_income_before_lsr: 7_200  # $600/month
       person2:
+        parent_1_id: 1
         age: 4
     spm_units:
       spm_unit:
@@ -84,11 +89,14 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 32
         employment_income_before_lsr: 4_800  # $400/month
       person2:
+        parent_1_id: 1
         age: 7
       person3:
+        parent_1_id: 1
         age: 4
     spm_units:
       spm_unit:
@@ -122,13 +130,19 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 38
         self_employment_income_before_lsr: 4_800  # $400/month self-employment
       person2:
+        person_id: 2
         age: 35
       person3:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 12
       person4:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 8
     spm_units:
       spm_unit:
@@ -162,10 +176,12 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 29
         employment_income_before_lsr: 3_600  # $300/month earned
         child_support_received: 600  # $50/month unearned
       person2:
+        parent_1_id: 1
         age: 4
     spm_units:
       spm_unit:
@@ -200,15 +216,23 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 36
         employment_income_before_lsr: 7_200  # $600/month
       person2:
+        person_id: 2
         age: 34
       person3:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 10
       person4:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 6
       person5:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 2
     spm_units:
       spm_unit:
@@ -245,10 +269,12 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 28
         employment_income_before_lsr: 2_400  # $200/month
         immigration_status: REFUGEE
       person2:
+        parent_1_id: 1
         age: 6
         immigration_status: REFUGEE
     spm_units:
@@ -287,21 +313,35 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 42
         employment_income_before_lsr: 4_800  # $400/month
       person2:
+        person_id: 2
         age: 40
       person3:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 16
       person4:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 14
       person5:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 12
       person6:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 10
       person7:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 8
       person8:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 5
     spm_units:
       spm_unit:
@@ -335,9 +375,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 3_600  # $300/month
       person2:
+        parent_1_id: 1
         age: 3
     spm_units:
       spm_unit:

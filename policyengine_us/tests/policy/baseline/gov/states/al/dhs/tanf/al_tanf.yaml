@@ -11,9 +11,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 0
       person2:
+        parent_1_id: 1
         age: 5
     spm_units:
       spm_unit:
@@ -33,9 +35,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 2_400  # $200/month
       person2:
+        parent_1_id: 1
         age: 5
     spm_units:
       spm_unit:
@@ -57,9 +61,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 12_000  # $1,000/month
       person2:
+        parent_1_id: 1
         age: 5
     spm_units:
       spm_unit:
@@ -82,11 +88,14 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 3_000  # $250/month
       person2:
+        parent_1_id: 1
         age: 5
       person3:
+        parent_1_id: 1
         age: 3
     spm_units:
       spm_unit:
@@ -108,12 +117,18 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 35
       person2:
+        person_id: 2
         age: 32
       person3:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 10
       person4:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 7
     spm_units:
       spm_unit:
@@ -133,15 +148,23 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 35
         employment_income_before_lsr: 3_600  # $300/month
       person2:
+        person_id: 2
         age: 32
       person3:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 10
       person4:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 7
       person5:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 3
     spm_units:
       spm_unit:
@@ -163,9 +186,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         self_employment_income_before_lsr: 3_600  # $300/month
       person2:
+        parent_1_id: 1
         age: 5
     spm_units:
       spm_unit:
@@ -187,9 +212,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         child_support_received: 2_400  # $200/month
       person2:
+        parent_1_id: 1
         age: 5
     spm_units:
       spm_unit:
@@ -211,9 +238,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 6_000  # $500/month
       person2:
+        parent_1_id: 1
         age: 3
     spm_units:
       spm_unit:
@@ -233,7 +262,7 @@
     # Benefit: $304 - $50 = $254
     al_tanf: 254
 
-- name: Case 10, single pregnant person full benefit.
+- name: Case 10, single pregnant person without a child receives no benefit.
   period: 2024-01
   input:
     people:
@@ -248,10 +277,8 @@
         members: [person1]
         state_code: AL
   output:
-    # No income
-    # Payment standard (1 person): $264
-    # Benefit: $264
-    al_tanf: 264
+    # Countable income is $0. With no qualifying child, the grant is $0.
+    al_tanf: 0
 
 # ============================================================================
 # Edge Case Tests
@@ -262,9 +289,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 5_400  # $450/month
       person2:
+        parent_1_id: 1
         age: 3
     spm_units:
       spm_unit:
@@ -289,9 +318,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         child_support_received: 3_648  # $304/month unearned (no work deduction)
       person2:
+        parent_1_id: 1
         age: 5
     spm_units:
       spm_unit:
@@ -307,3 +338,42 @@
     # $304 <= $304, eligible (tests <= boundary)
     # Benefit: $304 - $304 = $0
     al_tanf: 0
+
+- name: Pregnancy alone does not qualify a unit for a grant.
+  period: 2026-07
+  input:
+    people:
+      pregnant_adult_alone:
+        age: {"2026": 30}
+        is_pregnant: {"2026": true}
+      pregnant_adult_with_others:
+        age: {"2026": 30}
+        is_pregnant: {"2026": true}
+      adult_1:
+        age: {"2026": 35}
+      adult_2:
+        age: {"2026": 35}
+      adult_3:
+        age: {"2026": 35}
+    spm_units:
+      one_adult:
+        members: [pregnant_adult_alone]
+      four_adults:
+        members: [pregnant_adult_with_others, adult_1, adult_2, adult_3]
+    households:
+      household_1:
+        members: [pregnant_adult_alone]
+        state_code: {"2026": AL}
+      household_2:
+        members: [pregnant_adult_with_others, adult_1, adult_2, adult_3]
+        state_code: {"2026": AL}
+  output:
+    spm_units:
+      one_adult:
+        # $0 countable income < $264 standard. No child means a $0 grant.
+        al_tanf: 0
+        al_tanf_eligible: false
+      four_adults:
+        # $0 countable income < $392 standard. No child means a $0 grant.
+        al_tanf: 0
+        al_tanf_eligible: false

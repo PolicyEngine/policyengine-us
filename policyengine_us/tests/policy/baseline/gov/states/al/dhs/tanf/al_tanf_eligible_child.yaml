@@ -1,0 +1,77 @@
+- name: Rule .20 distinguishes a roommate from an adult sibling with an absent parent.
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {"2026": 30}}
+      teen: {age: {"2026": 16}}
+      sibling: {age: {"2026": 30}, parent_1_id: {"2026": 80}}
+      minor: {age: {"2026": 16}, parent_2_id: {"2026": 80}}
+      grandmother: {age: {"2026": 55}}
+      grandchild:
+        age: {"2026": 5}
+        al_tanf_specified_relative_status: {"2026-07": LIVES_WITH_RELATIVE}
+    spm_units:
+      roommates: {members: [adult, teen]}
+      siblings: {members: [sibling, minor]}
+      relatives: {members: [grandmother, grandchild]}
+    households:
+      one: {members: [adult, teen], state_code: {"2026": AL}}
+      two: {members: [sibling, minor], state_code: {"2026": AL}}
+      three: {members: [grandmother, grandchild], state_code: {"2026": AL}}
+  output:
+    spm_units:
+      # No relative means no grant. Nonparent caretakers add $0 to $264.
+      roommates: {al_tanf_eligible: false, al_tanf: 0}
+      siblings: {al_tanf_eligible: true, al_tanf: 264}
+      relatives: {al_tanf_payment_standard: 264, al_tanf: 264}
+
+- name: Rule .36 excludes an adult sibling and counts children only through their eligible months.
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {"2026": 40}, person_id: {"2026": 9}}
+      child: {age: {"2026": 5}, parent_1_id: {"2026": 9}}
+      adult: {age: {"2026": 22}, parent_1_id: {"2026": 9}}
+      older: {age: {"2026": 18}, parent_1_id: {"2026": 9}, al_tanf_birth_month: {"2026": 7}}
+      baby: {age: {"2026": 0}, parent_1_id: {"2026": 9}, al_tanf_birth_month: {"2026": 9}}
+    spm_units:
+      family: {members: [parent, child, adult, older, baby]}
+    households:
+      home: {members: [parent, child, adult, older, baby], state_code: {"2026": AL}}
+  output:
+    # 3 members in July, 3 - 1 in August, 2 + 1 in September. No income.
+    al_tanf_payment_standard: {"2026-07": 344, "2026-08": 304, "2026-09": 344}
+    al_tanf: {"2026-07": 344, "2026-08": 304, "2026-09": 344}
+
+- name: Full-time monthly attendance overrides the annual estimate through the final school month.
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {"2026": 40}, person_id: {"2026": 11}}
+      child:
+        parent_1_id: {"2026": 11}
+        age: {"2026": 18}
+        is_in_secondary_school: {"2026": false}
+        al_tanf_secondary_school_status: {"2026-07": FULL_TIME, "2026-08": NOT_FULL_TIME}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {"2026": AL}}
+  output:
+    # 18 < 19 in July gives $304 - $0. No eligible child after July.
+    al_tanf: {"2026-07": 304, "2026-08": 0}
+
+- name: Alabama LIHEAP includes actual mixed-status TANF receipts.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 12, immigration_status: UNDOCUMENTED}
+      child: {age: 5, parent_1_id: 12}
+    spm_units:
+      unit: {members: [parent, child], takes_up_tanf_if_eligible: true}
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # One eligible child. 12 x $264 = $3,168 under LIHEAP manual § 5.5.1.
+    tanf: 3168
+    al_liheap_countable_income: 3168
