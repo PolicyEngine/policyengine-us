@@ -192,6 +192,7 @@
 - name: Case 6, adult group enrollee is ineligible when work requirements apply and are unmet.
   period: 2027
   input:
+    state_code: ID
     medicaid_category: ADULT
     immigration_status: CITIZEN
     medicaid_community_engagement_pass_through_eligible: false
@@ -294,6 +295,7 @@
 - name: Case 15, section 1115 MEC adult is ineligible when work requirements apply and are unmet.
   period: 2027
   input:
+    state_code: ID
     is_adult_for_medicaid: false
     is_medicaid_1115_mec_adult: true
     immigration_status: CITIZEN

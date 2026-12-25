@@ -1,6 +1,7 @@
 - name: Federal applicable adult is barred when work requirements apply and are unmet
   period: 2027
   input:
+    state_code: ID
     age: 40
     medicaid_category: ADULT
     immigration_status: CITIZEN

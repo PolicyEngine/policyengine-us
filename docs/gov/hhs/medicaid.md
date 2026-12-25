@@ -24,6 +24,23 @@ PolicyEngine determines Medicaid eligibility and enrollment for each person and 
 
 `medicaid_enrolled` marks an eligible person as enrolled when `takes_up_medicaid_if_eligible` is true, except for Rhode Island postpartum enrollees who take up CHIP postpartum coverage. `takes_up_medicaid_if_eligible` is a data-seeded input that defaults to true, so household calculations enroll every eligible person unless overridden; in population runs, the microdata supply it.
 
+### When the Medicaid work requirement can end coverage
+
+[Public Law 119-21, section 71119](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm) makes the requirement national on January 1, 2027. Under [CMS letter SMD 26-006](https://www.medicaid.gov/federal-policy-guidance/downloads/smd26006.pdf), states can continue assessing compliance while suspending denials and disenrollments through June 30. Other eligibility rules still apply. The model uses announced plans as of December 25, 2026, subject to CMS approval. Alaska has an implementation exemption through June. Arizona has an exemption through March and requested a further delay. Its modeled July start is provisional.
+
+In states with a delay, nobody loses coverage for this reason before July. A later review can end coverage only for the rest of the year. Without a reported review, the annual result represents the status the person has for most of the year, retaining coverage in a six-month tie. To model a particular decision, set `medicaid_community_engagement_review` for the person in the relevant month. For example, in Colorado, `{2027-06: APPLICATION}` protects an otherwise eligible applicant who falls short, while `{2027-07: APPLICATION}` makes the failure count in the annual result.
+
+Enter `APPLICATION` in the submission month and `RENEWAL` as shown below. In Illinois use the first month coverage could be denied or lost.
+
+| State | First application month enforced | First renewal month enforced | Renewal month to enter |
+| --- | --- | --- | --- |
+| AK, AZ, CO, CT, DC, GA, HI, KY, MA, MD, ME, MN, NH, NM, NV, NY, OH, OR, PA, VT, WA | July | July | Month the state starts the renewal |
+| CA, DE, MI, NC, RI | July | July | Due month |
+| LA, NJ, VA, WI, WV | July | September | Due month |
+| IL | October | October | First month of potential loss |
+
+In states without a delay the federal requirement applies all year to applicable adults, even without a reported review. The delays expire January 1, 2028. The model does not schedule renewals or simulate each state’s verification process.
+
 ## Value per enrollee
 
 Three variables carry the value:
