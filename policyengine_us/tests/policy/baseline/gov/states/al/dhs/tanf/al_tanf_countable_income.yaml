@@ -1,0 +1,43 @@
+# DHR Payment Manual § 3125-C and rule .30(2)(b).
+- name: Exclude sibling income and distinguish parental deeming across units.
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {"2026": 30}, person_id: {"2026": 1}}
+      child: {age: {"2026": 5}, parent_1_id: {"2026": 1}}
+      sibling:
+        age: {"2026": 12}
+        immigration_status: {"2026": UNDOCUMENTED}
+        interest_income: {"2026": 1200}
+        employment_income_before_lsr: {"2026": 1200}
+      excluded:
+        age: {"2026": 30}
+        person_id: {"2026": 2}
+        employment_income_before_lsr: {"2026": 2400}
+        immigration_status: {"2026": UNDOCUMENTED}
+      twins_1: {age: {"2026": 5}, parent_1_id: {"2026": 2}}
+      twins_2: {age: {"2026": 5}, parent_2_id: {"2026": 2}}
+      barred:
+        age: {"2026": 30}
+        person_id: {"2026": 3}
+        immigration_status: {"2026": LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {"2026": 4}
+        employment_income_before_lsr: {"2026": 2400}
+      youngest: {age: {"2026": 3}, parent_1_id: {"2026": 3}}
+    spm_units:
+      family: {members: [parent, child, sibling]}
+      separate: {members: [excluded]}
+      twins: {members: [twins_1, twins_2]}
+      waiting: {members: [barred, youngest]}
+    households:
+      one: {members: [parent, child, sibling], state_code: {"2026": AL}}
+      two: {members: [excluded, twins_1, twins_2], state_code: {"2026": AL}}
+      three: {members: [barred, youngest], state_code: {"2026": AL}}
+  output:
+    spm_units:
+      # Both $100 amounts excluded. $304 - $0 = $304.
+      family: {al_tanf_countable_income: 0, al_tanf: 304}
+      # Count parent once. $2400 / 12 x 70% = $140. $304 - $140 = $164.
+      twins: {al_tanf_countable_income: 140, al_tanf: 164}
+      # No work deduction. $264 - $2400 / 12 = $64.
+      waiting: {al_tanf_countable_income: 200, al_tanf: 64}

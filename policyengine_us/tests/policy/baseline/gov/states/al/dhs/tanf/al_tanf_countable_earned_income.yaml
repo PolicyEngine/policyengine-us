@@ -11,9 +11,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 0
       person2:
+        parent_1_id: 1
         age: 5
     spm_units:
       spm_unit:
@@ -30,9 +32,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 12_000  # $1,000/month
       person2:
+        parent_1_id: 1
         age: 5
     spm_units:
       spm_unit:
@@ -52,9 +56,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         self_employment_income_before_lsr: 12_000  # $1,000/month
       person2:
+        parent_1_id: 1
         age: 5
     spm_units:
       spm_unit:
@@ -74,10 +80,12 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 6_000  # $500/month
         self_employment_income_before_lsr: 6_000  # $500/month
       person2:
+        parent_1_id: 1
         age: 5
     spm_units:
       spm_unit:
@@ -97,9 +105,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 600  # $50/month
       person2:
+        parent_1_id: 1
         age: 5
     spm_units:
       spm_unit:
@@ -119,12 +129,16 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 35
         employment_income_before_lsr: 12_000  # $1,000/month
       person2:
+        person_id: 2
         age: 32
         employment_income_before_lsr: 6_000  # $500/month
       person3:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 5
     spm_units:
       spm_unit:
@@ -145,9 +159,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 6_000  # $500/month
       person2:
+        parent_1_id: 1
         age: 3
     spm_units:
       spm_unit:
@@ -170,9 +186,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 2_400  # $200/month
       person2:
+        parent_1_id: 1
         age: 3
     spm_units:
       spm_unit:
@@ -199,12 +217,16 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 35
         employment_income_before_lsr: 3_000  # $250/month
       person2:
+        person_id: 2
         age: 32
         employment_income_before_lsr: 2_400  # $200/month
       person3:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 3
     spm_units:
       spm_unit:
@@ -229,9 +251,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 12_000  # $1,000/month
       person2:
+        person_id: 2
         age: 35
         # Describes the legal scenario (r. 660-2-2-.30(2)(c) covers an
         # incapacitated adult); the formula pools care_expenses without an
@@ -239,6 +263,8 @@
         is_incapable_of_self_care: true
         care_expenses: 1_200  # $100/month
       person3:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 5
     spm_units:
       spm_unit:
