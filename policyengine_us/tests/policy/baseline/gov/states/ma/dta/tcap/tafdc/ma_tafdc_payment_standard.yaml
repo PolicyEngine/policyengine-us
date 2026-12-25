@@ -236,7 +236,7 @@
     # Three people, including the co-parent at the ordinary age limit.
     ma_tafdc_payment_standard: 901
 
-- name: An unrelated nonstudent at the ordinary age limit stays in the unit
+- name: The model still counts an unrelated 18-year-old, whom 704.305(A)(1) does not list
   period: 2025-05
   input:
     <<: *co_parents
@@ -245,7 +245,9 @@
       co_parent: {<<: *co_parent, age: {2025: 18}, own_children_in_household: {2025: 0}}
     tax_units: *joint_return
   output:
-    # At 18, this adult counts even without a child of their own.
+    # The model leaves out an unrelated nonstudent only below 18, so it uses the
+    # three-person rent row of $901. By 704.305(A)(1) the unit is the parent and
+    # the child, whose row is $753.
     ma_tafdc_assistance_unit_member: [true, true, true]
     ma_tafdc_payment_standard: 901
 

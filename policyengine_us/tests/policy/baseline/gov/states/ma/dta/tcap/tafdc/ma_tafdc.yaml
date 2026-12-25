@@ -169,7 +169,7 @@
     tax_units: *separate
   output: *two_people
 
-- name: An unrelated student at the upper age limit counts
+- name: The model still counts an unrelated 19-year-old, whom 704.305(A)(1) does not list
   period: 2025-05
   input:
     <<: *mixed
@@ -178,7 +178,9 @@
       ward: {<<: *student, age: {2025: 19}}
     tax_units: *separate
   output:
-    # At 19 the student is outside the child exclusion. Three people with rent.
+    # The model leaves out an unrelated student only below 19, so it uses the
+    # three-person rent row of $901. By 704.305(A)(1) the unit is the parent and
+    # the child, whose row is $753.
     ma_tafdc_payment_standard: 901
 
 - name: A ward's earnings and support deduction cannot change the parent's income
