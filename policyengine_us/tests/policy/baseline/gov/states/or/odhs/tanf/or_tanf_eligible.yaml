@@ -438,8 +438,21 @@
     or_tanf_payment_standard: 0
     or_tanf_eligible: false
 
-- name: December 2017 precedes the first documented Oregon late pregnancy waiver
-  # Earlier coverage is unknown. June is the first qualifying month without a waiver.
+- name: June 2016 waives late pregnancy
+  # OAR 461-135-1200(2) waives timing. One adult receives $339 - $0 = $339.
+  period: 2016-06
+  input:
+    state_code: OR
+    age: 30
+    or_tanf_pregnancy_due_date: "2016-12-20"
+    or_tanf_late_pregnancy_waiver: true
+  output:
+    or_tanf_late_pregnancy: true
+    or_tanf_eligible: true
+    or_tanf: 339
+
+- name: December 2017 waives late pregnancy
+  # OAR 461-135-1200(2) waives timing. One adult receives $339 - $0 = $339.
   period: 2017-12
   input:
     state_code: OR
@@ -447,9 +460,9 @@
     or_tanf_pregnancy_due_date: "2018-07-20"
     or_tanf_late_pregnancy_waiver: true
   output:
-    or_tanf_late_pregnancy: false
-    or_tanf_eligible: false
-    or_tanf: 0
+    or_tanf_late_pregnancy: true
+    or_tanf_eligible: true
+    or_tanf: 339
 
 - name: January 2018 waives late pregnancy only for the applicant with the waiver
   # OAR 461-135-1200(4) waives timing for the first household only.

@@ -1,15 +1,17 @@
 description: Oregon waives the late pregnancy requirement for applicants at risk of domestic violence, if this is true, under the Temporary Assistance for Needy Families program.
 
 values:
-  2014-07-21: false
-  # The earliest documented waiver predates its repetition in OAR 461-135-0070.
-  2018-01-01: true
+  2006-01-01: true
 
 metadata:
   unit: bool
   period: month
   label: Oregon TANF late pregnancy waiver in effect
   reference:
+    - title: OAR 461-135-1200(2), 2008 edition
+      href: https://records.sos.state.or.us/ORSOSWebDrawer/Record/8158273/File/document#page=70
+    - title: OAR 461-135-1200(2), 2014 edition
+      href: https://records.sos.state.or.us/ORSOSWebDrawer/Record/8179138/File/document#page=75
     - title: OAR 461-135-1200(4), January 1, 2018 edition
       href: https://ch461rules.odhs.oregon.gov/historical/461-135-1200_history.pdf#page=17
     - title: Oregon Department of Human Services SS-PT-23-001, late pregnancy waiver
