@@ -17,7 +17,11 @@ def _supplied(person, variable, period):
 def _opening_age_category(person, period, parameters):
     p = parameters(period).gov.states.nh.dhhs.ccap.age_category
     category = person("nh_ccap_child_age_category", period)
-    if not p.use_current_age or _supplied(person, "nh_ccap_child_age_category", period):
+    if (
+        not p.use_current_age
+        or not _supplied(person, "monthly_age", period)
+        or _supplied(person, "nh_ccap_child_age_category", period)
+    ):
         return category
 
     # Only an age entered for this month dates a birthday. An annual
@@ -88,6 +92,7 @@ def _later_rate(person, period, parameters):
     p = parameters(period).gov.states.nh.dhhs.ccap.age_category
     if (
         not p.use_current_age
+        or not _supplied(person, "monthly_age", period)
         or _supplied(person, "nh_ccap_payment_rate", period)
         or _supplied(person, "nh_ccap_child_age_category", period)
     ):
