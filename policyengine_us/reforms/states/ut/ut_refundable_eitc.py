@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
+from .child_poverty_eitc.ut_fully_refundable_eitc_reform import (
+    use_non_refundable_eitc_portion,
+)
 
 
 def create_ut_refundable_eitc() -> Reform:
@@ -78,7 +81,13 @@ def create_ut_refundable_eitc() -> Reform:
         definition_period = YEAR
         defined_for = StateCode.UT
 
-        adds = ["ut_refundable_eitc"]
+        adds = None
+
+        def formula(tax_unit, period, parameters):
+            credits = parameters(period).gov.states.ut.tax.income.credits.refundable
+            return add(tax_unit, period, credits) + tax_unit(
+                "ut_refundable_eitc", period
+            )
 
     class reform(Reform):
         def apply(self):
@@ -87,6 +96,7 @@ def create_ut_refundable_eitc() -> Reform:
             self.update_variable(ut_non_refundable_eitc)
             self.update_variable(ut_eitc)
             self.update_variable(ut_non_refundable_credits)
+            self.modify_parameters(use_non_refundable_eitc_portion)
             self.update_variable(ut_refundable_credits)
 
     return reform
