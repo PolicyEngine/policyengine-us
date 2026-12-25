@@ -388,3 +388,51 @@
     # §9(a)(vii)(B)(I): July $700 + $600 - $600 = $700.
     # In August full-time high school is confirmed, leaving $700 - $600 = $100.
     wy_power_countable_earned_income: {"2026-07": 700, "2026-08": 100}
+
+- name: A named parent provides no care and the caller denies the exemption.
+  period: 2026-07
+  input:
+    people:
+      parent: {age: 35, person_id: 1, tanf_gross_earned_income: 700}
+      student:
+        age: 17
+        parent_1_id: 1
+        is_in_secondary_school: true
+        is_full_time_student: true
+        wy_power_student_earnings_exempt: false
+        tanf_gross_earned_income: 600
+    households:
+      home: {members: [parent, student], state_code: WY}
+  output:
+    # No caretaker under §42-2-104(b). $700 + $600 - $600 = $700.
+    wy_power_countable_earned_income: 700
+
+- name: Individual and pooled limits apply independently to cents in two homes.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker:
+        age: 40
+        tanf_gross_earned_income: {"2026-01": 599.99, "2026-02": 600, "2026-03": 600.01}
+      spouse:
+        age: 35
+        tanf_gross_earned_income: {"2026-01": 1199.99, "2026-02": 1200, "2026-03": 1200.01}
+      partner: {age: 36}
+      child: {age: 5}
+    spm_units:
+      single:
+        members: [worker]
+        wy_power_has_qualifying_married_couple: {"2026-01": false, "2026-02": false, "2026-03": false}
+      couple:
+        members: [spouse, partner, child]
+        wy_power_has_qualifying_married_couple: {"2026-01": true, "2026-02": true, "2026-03": true}
+    households:
+      first: {members: [worker], state_code: WY}
+      second: {members: [spouse, partner, child], state_code: WY}
+  output:
+    # §906.B: max(wages - limit, 0) = 0, 0, then one cent in each home.
+    wy_power_countable_earned_income:
+      "2026-01": [0, 0]
+      "2026-02": [0, 0]
+      "2026-03": [0.01, 0.01]
