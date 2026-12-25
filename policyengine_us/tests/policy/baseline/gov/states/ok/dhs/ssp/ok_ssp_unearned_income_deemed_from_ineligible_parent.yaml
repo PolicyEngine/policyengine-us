@@ -119,12 +119,16 @@
     ok_ssp_unearned_income_deemed_from_ineligible_parent:
       2026-07: [0, 263.50, 0]
       2026-08: [0, 14.50, 0]
-    # The federal budget keeps the $497 allowance in both months.
+    # Only August deducts $497, so federal deeming falls by 497 / 2.
+    # July SSI = 994 - (263.50 - 20) = 750.50, leaving
+    # 1,034 - (243.50 + 750.50) = 40 for SSP.
+    ssi:
+      2026-07: [0, 750.50, 0]
     ssi_unearned_income_deemed_from_ineligible_parent_monthly:
-      2026-07: [0, 15, 0]
+      2026-07: [0, 263.50, 0]
       2026-08: [0, 15, 0]
     ok_ssp:
-      2026-07: [0, 0, 0]
+      2026-07: [0, 40, 0]
       2026-08: [0, 40, 0]
 
 - name: Use Oklahoma's sibling allowance unless the monthly amount is supplied
