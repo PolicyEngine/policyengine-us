@@ -7,8 +7,8 @@ class ct_tfa_highest_vehicle_equity(Variable):
     label = "Highest equity in one vehicle owned by the Connecticut TFA assistance unit"
     documentation = (
         "Report the largest nonnegative equity in any one vehicle owned by the "
-        "assistance unit when it owns multiple vehicles. A value of -1 treats "
-        "the unit's total equity as equity in one vehicle."
+        "assistance unit after omitting separately exempt self-support vehicles. "
+        "A value of -1 treats the remaining equity as equity in one vehicle."
     )
     definition_period = MONTH
     quantity_type = STOCK

@@ -48,3 +48,29 @@
     ct_tfa_resources_eligible:
       "2023-09": [false, false, false]
       "2023-10": [true, true, false]
+
+# $22,000 - $9,500 - $10,000 for the terrain-required business vehicle = $2,500.
+- name: Additional self-support vehicle is separately exempt
+  period: 2026-11
+  input:
+    state_code: {"2026": CT}
+    ct_tfa_vehicle_equity: 22_000
+    ct_tfa_highest_vehicle_equity: 12_000
+    ct_tfa_self_support_exempt_vehicle_equity: 10_000
+  output:
+    ct_tfa_countable_vehicle_equity: 2_500
+    ct_tfa_resources_eligible: true
+
+# $40,000 - $20,000 self-support - $13,000 transport = $7,000.
+# $40,000 - $26,000 self-support - $7,000 (largest remaining car) = $7,000.
+- name: Self-support exemption leaves one exclusion for the remaining vehicles
+  period: 2026-11
+  input:
+    state_code: {"2026": [CT, CT]}
+    ct_tfa_vehicle_equity: [40_000, 40_000]
+    ct_tfa_self_support_exempt_vehicle_equity: [20_000, 26_000]
+    ct_tfa_highest_vehicle_equity: [13_000, 7_000]
+    ct_tfa_highest_disability_transport_vehicle_equity: [13_000, 0]
+  output:
+    ct_tfa_countable_vehicle_equity: [7_000, 7_000]
+    ct_tfa_resources_eligible: [false, false]

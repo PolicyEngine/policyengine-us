@@ -21,6 +21,8 @@ class ct_tfa_countable_vehicle_equity(Variable):
         legacy_equity = where(single_unit_household, max_(household_equity, 0), 0)
         total_equity = where(reported_total >= 0, reported_total, legacy_equity)
 
+        # UPM § 8550.15(A)(14) exempts self-support vehicles separately.
+        self_support = spm_unit("ct_tfa_self_support_exempt_vehicle_equity", period)
         reported_highest = spm_unit("ct_tfa_highest_vehicle_equity", period)
         highest_equity = where(reported_highest >= 0, reported_highest, total_equity)
         transport_equity = spm_unit(
@@ -32,4 +34,5 @@ class ct_tfa_countable_vehicle_equity(Variable):
         # Recover whole cents from each float32 amount before subtraction.
         total_cents = np.rint(total_equity.astype(np.float64) * 100)
         exclusion_cents = np.rint(exclusion.astype(np.float64) * 100)
-        return max_(total_cents - exclusion_cents, 0) / 100
+        self_support_cents = np.rint(max_(self_support, 0).astype(np.float64) * 100)
+        return max_(total_cents - self_support_cents - exclusion_cents, 0) / 100

@@ -8,7 +8,8 @@ class ct_tfa_highest_disability_transport_vehicle_equity(Variable):
     documentation = (
         "Report the largest nonnegative equity in any vehicle owned by the "
         "assistance unit and needed to transport a disabled assistance unit "
-        "member. Use zero when no vehicle qualifies."
+        "member. Omit separately exempt self-support vehicles. Use zero "
+        "when no vehicle qualifies."
     )
     definition_period = MONTH
     quantity_type = STOCK
