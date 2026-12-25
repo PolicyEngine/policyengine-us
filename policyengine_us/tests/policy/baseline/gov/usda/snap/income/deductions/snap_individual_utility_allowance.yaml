@@ -643,6 +643,18 @@
       - 0
       - 0
 
+- name: HI one person with electricity, cooling in FY2026
+  period: 2026
+  input:
+    state_code: HI
+    spm_unit_size: 1
+    pre_subsidy_electricity_expense: 600
+    has_cooling_expense: true
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance:
+      2026-01: 299
+
 - name: HI one person with electricity, gas, sewage, trash in FY2026
   period: 2026
   input:
@@ -657,6 +669,40 @@
     snap_individual_utility_allowance:
       2026-01: 399
 
+- name: HI one person with cooling in FY2026
+  period: 2026
+  input:
+    state_code: HI
+    spm_unit_size: 1
+    has_cooling_expense: true
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance:
+      2026-01: 299
+
+- name: HI one person with phone, cooling in FY2026
+  period: 2026
+  input:
+    state_code: HI
+    spm_unit_size: 1
+    phone_expense: 120
+    has_cooling_expense: true
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance:
+      2026-01: 342
+
+- name: HI one person with water in FY2026
+  period: 2026
+  input:
+    state_code: HI
+    spm_unit_size: 1
+    water_expense: 120
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance:
+      2026-01: 67
+
 - name: HI one person with sewage, trash in FY2020
   period: 2020
   input:
@@ -669,6 +715,19 @@
     snap_individual_utility_allowance:
       2020-01: 91
 
+- name: GU one person with electricity, water, cooling in FY2026
+  period: 2026
+  input:
+    state_code: GU
+    spm_unit_size: 1
+    pre_subsidy_electricity_expense: 600
+    water_expense: 120
+    has_cooling_expense: true
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance:
+      2026-01: 232
+
 - name: GU one person with electricity, gas in FY2026
   period: 2026
   input:
@@ -680,3 +739,38 @@
     snap_utility_allowance_type: IUA
     snap_individual_utility_allowance:
       2026-01: 230
+
+- name: GU one person with gas, cooling in FY2026
+  period: 2026
+  input:
+    state_code: GU
+    spm_unit_size: 1
+    gas_expense: 120
+    has_cooling_expense: true
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance:
+      2026-01: 37
+
+- name: VI one person with phone, cooling in FY2026
+  period: 2026
+  input:
+    state_code: VI
+    spm_unit_size: 1
+    phone_expense: 120
+    has_cooling_expense: true
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance:
+      2026-01: 34
+
+- name: VI one person with cooling in FY2026
+  period: 2026
+  input:
+    state_code: VI
+    spm_unit_size: 1
+    has_cooling_expense: true
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance:
+      2026-01: 0

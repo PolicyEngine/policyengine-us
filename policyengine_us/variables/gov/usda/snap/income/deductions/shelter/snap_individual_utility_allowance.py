@@ -17,7 +17,12 @@ class snap_individual_utility_allowance(Variable):
     entity = SPMUnit
     label = "SNAP Individual Utility Allowance"
     unit = USD
-    documentation = "The individual utility allowance deduction for SNAP"
+    documentation = (
+        "The individual utility allowance deduction for SNAP. Where there is no "
+        "heating and cooling allowance, we assume a heating or cooling cost "
+        "without an electricity or gas and fuel bill uses electricity, because "
+        "homes in these regions typically cool with electricity."
+    )
     definition_period = MONTH
     reference = (
         "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(6)(iii)(A)"
@@ -51,6 +56,12 @@ class snap_individual_utility_allowance(Variable):
             # dollar amount is divided by 12 and a boolean is carried as is,
             # which leaves the > 0 test unchanged either way.
             incurs_expense = spm_unit(expense_variable, period) > 0
+            if util_name == "electricity":
+                incurs_expense = incurs_expense | (
+                    ~utility.standard.active[region].astype(bool)
+                    & spm_unit("has_heating_cooling_expense", period)
+                    & ~spm_unit("has_gas_and_fuel_expense", period)
+                )
             flat_val = utility.single[util_name][region]
             if util_name in hh_size_utilities:
                 hh_val = utility.single.by_household_size[util_name][safe_region][
