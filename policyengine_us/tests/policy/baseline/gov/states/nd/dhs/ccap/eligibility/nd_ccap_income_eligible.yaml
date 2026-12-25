@@ -502,3 +502,85 @@
     # $96,000 / 12 = $8,000, above the income limit that applies to both children.
     nd_ccap_income_eligible: false
     nd_ccap: 0
+
+- name: Reversing actual charges reverses the payable amount across families
+  period: 2026-10
+  input:
+    people:
+      parent: &earner {age: {2026: 32}, employment_income: {2026: 96_000}}
+      infant: {<<: *infant_in_care, pre_subsidy_childcare_expenses: {2026: 2_400}}
+      sibling: {<<: *ssi_infant_in_care, pre_subsidy_childcare_expenses: {2026: 9_600}}
+      other_parent: *earner
+      other_infant: {<<: *infant_in_care, pre_subsidy_childcare_expenses: {2026: 9_600}}
+      other_sibling: {<<: *ssi_infant_in_care, pre_subsidy_childcare_expenses: {2026: 2_400}}
+    spm_units:
+      family: &billed
+        <<: *diversion_family
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+      other_family:
+        <<: *billed
+        members: [other_parent, other_infant, other_sibling]
+    households:
+      home: {members: [parent, infant, sibling], state_code: {2026: ND}}
+      other_home: {members: [other_parent, other_infant, other_sibling], state_code: {2026: ND}}
+  output:
+    # Only the non-SSI charge counts. 2,400 / 12 = 200 and 9,600 / 12 = 800.
+    nd_ccap: [200, 800]
+
+- name: Caps each payable infant at that infant's rate before summing
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 32}, employment_income: {2026: 120_000}}
+      infant:
+        <<: *infant_in_care
+        pre_subsidy_childcare_expenses: {2026: 2_400}
+      second_infant:
+        <<: *infant_in_care
+        pre_subsidy_childcare_expenses: {2026: 21_600}
+      sibling:
+        <<: *ssi_infant_in_care
+        pre_subsidy_childcare_expenses: {2026: 12_000}
+    spm_units:
+      family:
+        <<: *diversion_family
+        members: [parent, infant, second_infant, sibling]
+    households:
+      home:
+        members: [parent, infant, second_infant, sibling]
+        state_code: {2026: ND}
+  output:
+    # min(200, 1,240) + min(1,800, 1,240) + 0 for SSI = 1,440.
+    nd_ccap_copay: 0
+    nd_ccap: 1_440
+
+- name: An ordinarily eligible family pays one copay for both infants in care
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    <<: *diversion_siblings
+    people:
+      <<: *siblings_in_care
+      parent: {age: {2026: 32}, employment_income: {2026: 60_000}}
+  output:
+    # 2 x 1,240 - one family co-payment of 196.43 = 2,283.57.
+    nd_ccap_diversion_waived_care_only: false
+    nd_ccap_copay: 196.43
+    nd_ccap: 2_283.57
+
+- name: Only the payable infant generates CCAP provider add-ons
+  period: 2026-10
+  input:
+    <<: *diversion_siblings
+    people:
+      <<: *siblings_in_care
+      infant:
+        <<: *infant_in_care
+        nd_ccap_provider_qris_step: STEP_3
+      sibling:
+        <<: *ssi_infant_in_care
+        nd_ccap_provider_qris_step: STEP_3
+  output:
+    # 1,240 + 5% x 1,240 + 200 = 1,502 for one payable infant.
+    nd_ccap_base_subsidy: 1_240
+    nd_ccap: 1_502
