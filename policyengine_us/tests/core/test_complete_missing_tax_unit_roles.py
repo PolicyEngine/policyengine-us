@@ -1,0 +1,98 @@
+"""Year, axis and caller isolation contracts for partial role inputs."""
+
+from copy import deepcopy
+
+import pytest
+
+from policyengine_us import Simulation
+from policyengine_us.tools.tax_unit_roles import complete_missing_tax_unit_roles
+
+
+def test_completion_is_local_to_each_year_and_preserves_the_caller():
+    situation = {
+        "people": {
+            "parent": {"age": {"2024": 40, "2025": 41}},
+            "sibling": {
+                "age": {"2024": 8, "2025": 9},
+                "is_tax_unit_dependent": {"2024": True, "2025": True},
+            },
+            "child": {"age": {"2024": 17, "2025": 18}},
+        },
+        "households": {
+            "home": {
+                "members": ["parent", "sibling", "child"],
+                "state_code": {"2024": "NV", "2025": "NV"},
+            }
+        },
+    }
+    original = deepcopy(situation)
+    sim = Simulation(situation=situation)
+    assert situation == original
+    assert sim.calculate("is_tax_unit_dependent", 2024).tolist() == [False, True, True]
+    assert sim.calculate("is_tax_unit_dependent", 2025).tolist() == [False, True, False]
+
+
+def test_income_axis_repeats_completed_null_and_age_axis_skips_completion():
+    axis = {
+        "name": "employment_income",
+        "period": "2025",
+        "index": 0,
+        "min": 20000,
+        "max": 60000,
+        "count": 3,
+    }
+    situation = {
+        "people": {
+            "parent": {"age": {"2025": 40}},
+            "older": {"age": {"2025": 8}, "is_tax_unit_dependent": {"2025": True}},
+            "younger": {"age": {"2025": 6}, "is_tax_unit_dependent": {"2025": None}},
+        },
+        "households": {
+            "home": {
+                "members": ["parent", "older", "younger"],
+                "state_code": {"2025": "NV"},
+            }
+        },
+        "axes": [[axis]],
+    }
+    original = deepcopy(situation)
+    sim = Simulation(situation=situation)
+    assert situation == original
+    assert sim.calculate("tax_unit_dependents", 2025).tolist() == [2, 2, 2]
+    axis.update(name="age", index=2, min=17, max=19)
+    assert complete_missing_tax_unit_roles(situation) is situation
+
+
+@pytest.mark.parametrize(
+    "last_month, expected", [(17, True), (18, False), (None, False)]
+)
+def test_monthly_age_requires_twelve_consistent_months(last_month, expected):
+    months = {f"2025-{month:02}": 17 for month in range(1, 12)}
+    months["2025-12"] = last_month
+    situation = {
+        "people": {
+            "parent": {"is_tax_unit_dependent": False},
+            "child": {"monthly_age": months},
+        }
+    }
+    result = complete_missing_tax_unit_roles(situation, "2025")
+    assert ("is_tax_unit_dependent" in result["people"]["child"]) is expected
+
+
+def test_unlisted_adult_preserves_scalar_in_other_year_and_supplied_roles():
+    situation = {
+        "people": {
+            "head": {"is_tax_unit_head": {"2025": True}},
+            "other": {"is_tax_unit_head": False},
+            "assigned": {"tax_unit_role_input": {"2024": "HEAD", "2025": "HEAD"}},
+        },
+        "tax_units": {"first": {"members": ["head"]}},
+    }
+    original = deepcopy(situation)
+    result = complete_missing_tax_unit_roles(situation, "2024")
+    assert situation == original
+    assert result["people"]["other"]["is_tax_unit_head"] == {
+        "2024": False,
+        "2025": True,
+    }
+    assert result["people"]["assigned"] == situation["people"]["assigned"]

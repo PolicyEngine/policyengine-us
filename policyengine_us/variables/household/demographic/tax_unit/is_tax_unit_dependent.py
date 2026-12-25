@@ -12,7 +12,12 @@ class is_tax_unit_dependent(Variable):
         "18 or older can be inferred as the spouse. Supplying filing_status alone, "
         "including SINGLE or HEAD_OF_HOUSEHOLD, does not prevent spouse inference. "
         "Supply is_tax_unit_dependent for the dependent, or provide complete "
-        "tax_unit_role_input roles for every tax-unit member."
+        "tax_unit_role_input roles for every tax-unit member. "
+        "When somebody in a situation has a value for this variable, a person "
+        "under 18 without one is still a dependent if their tax unit has "
+        "somebody who can file; enter false for a minor who files alone. "
+        "An adult without a value isn't a dependent then, so enter true for "
+        "each adult dependent."
     )
 
     def formula(person, period, parameters):

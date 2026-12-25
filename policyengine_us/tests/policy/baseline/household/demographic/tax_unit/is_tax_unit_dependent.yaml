@@ -135,3 +135,169 @@
   output:
     tax_unit_dependents: 1
     az_dependent_tax_credit_potential: 25
+
+# 26 USC 152(c). Assume the children live with their parents all year,
+# provide less than half their own support and do not file jointly.
+- name: A different filer's flags do not put a child's Social Security on the parent's return.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40000, is_tax_unit_head: true}
+      child: {age: 12, social_security: 12000}
+      teen: {age: 17, employment_income: 16000, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [teen]}
+    households:
+      home: {members: [parent, child, teen], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, true, false]
+    # Each return has only its filer's wages. The child's $12,000 is excluded.
+    tax_unit_taxable_social_security: [0, 0]
+    adjusted_gross_income: [40000, 16000]
+
+- name: Without the teen's flags the parent's return still excludes the child's benefits.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40000, is_tax_unit_head: true}
+      child: {age: 12, social_security: 12000}
+      teen: {age: 17, employment_income: 16000}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [teen]}
+    households:
+      home: {members: [parent, child, teen], state_code: NV}
+  output:
+    tax_units:
+      family:
+        tax_unit_taxable_social_security: 0
+        adjusted_gross_income: 40000
+
+- name: One child's flag preserves both siblings and the child in another household.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40000}
+      older: {age: 8, is_tax_unit_dependent: true}
+      younger: {age: 6}
+      other: {age: 40, employment_income: 40000}
+      child: {age: 6}
+    tax_units:
+      first: {members: [parent, older, younger]}
+      second: {members: [other, child]}
+    households:
+      a: {members: [parent, older, younger], state_code: NV}
+      b: {members: [other, child], state_code: NV}
+  output:
+    tax_unit_dependents: [2, 1]
+    ctc_qualifying_children: [2, 1]
+    # 26 USC 24. Two children x $2,200 and one x $2,200.
+    ctc: [4400, 2200]
+
+- name: The age 18 inference boundary leaves older dependents for callers to specify.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40000}
+      sibling: {age: 8, is_tax_unit_dependent: true}
+      below: {age: 17}
+      at: {age: 18}
+      above: {age: 19}
+      declined: {age: 6, is_tax_unit_dependent: false}
+      nonhead: {age: 6, is_tax_unit_head: false}
+    households:
+      home: {members: [parent, sibling, below, at, above, declined, nonhead], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, true, true, false, false, false, true]
+
+- name: An explicit child classification overrides age.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40000}
+      sibling: {age: 8, is_tax_unit_dependent: true}
+      adult: {age: 17, is_child: false}
+      child: {age: 18, is_child: true}
+    households:
+      home: {members: [parent, sibling, adult, child], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, true, false, true]
+
+- name: A minor alone keeps their wages while a minor parent can claim a baby.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, is_tax_unit_dependent: false}
+      alone: {age: 16, employment_income: 16000}
+      teen: {age: 17, is_tax_unit_head: true, is_tax_unit_dependent: false}
+      baby: {age: 1}
+    tax_units:
+      first: {members: [parent]}
+      second: {members: [alone]}
+      third: {members: [teen, baby]}
+    households:
+      home: {members: [parent, alone, teen, baby], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, false, false, true]
+    adjusted_gross_income: [0, 16000, 0]
+
+- name: A lone adult heads their return regardless of a dependency flag. Two adults remain unresolved.
+  period: 2025
+  input:
+    people:
+      first: {age: 40, is_tax_unit_head: true}
+      lone: {age: 35, employment_income: 40000}
+      independent: {age: 35, employment_income: 40000, is_tax_unit_dependent: false}
+      dependent: {age: 35, employment_income: 40000, is_tax_unit_dependent: true}
+      older: {age: 35, employment_income: 40000}
+      younger: {age: 33}
+    tax_units:
+      a: {members: [first]}
+      b: {members: [lone]}
+      c: {members: [independent]}
+      d: {members: [dependent]}
+      e: {members: [older, younger]}
+    households:
+      home: {members: [first, lone, independent, dependent, older, younger], state_code: NV}
+  output:
+    is_tax_unit_head: [true, true, true, true, false, false]
+    is_tax_unit_spouse: [false, false, false, false, true, false]
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE, JOINT]
+    tax_units:
+      b:
+        # 26 USC 63 and 1. $40,000 - $15,750 = $24,250.
+        # $11,925 x 10% + $12,325 x 12% = $1,192.50 + $1,479.
+        standard_deduction: 15750
+        taxable_income: 24250
+        income_tax_before_credits: 2671.50
+
+- name: An explicit false for one sibling stands while a null requests completion.
+  period: 2025
+  input:
+    people:
+      first: {age: 40, employment_income: 40000}
+      older: {age: 8, is_tax_unit_dependent: true}
+      younger: {age: 6, is_tax_unit_dependent: false}
+      second: {age: 40, employment_income: 40000}
+      sibling: {age: 8, is_tax_unit_dependent: true}
+      child: {age: 6, is_tax_unit_dependent: {'2025': null}}
+    tax_units:
+      one: {members: [first, older, younger]}
+      two: {members: [second, sibling, child]}
+    households:
+      home: {members: [first, older, younger, second, sibling, child], state_code: NV}
+  output:
+    tax_unit_dependents: [1, 2]
+
+- name: An inferred annual flag preserves the sibling's month-dated input.
+  period: 2025-01
+  input:
+    people:
+      parent: {age: 40}
+      older: {age: 8, is_tax_unit_dependent: true}
+      younger: {age: 6}
+    households:
+      home: {members: [parent, older, younger], state_code: NV}
+  output:
+    is_tax_unit_dependent: {2025: [false, true, true]}
