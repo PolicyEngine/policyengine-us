@@ -1,3 +1,13 @@
+## [2.277.6] - 2026-12-25
+
+### Fixed
+
+- Corrected Arkansas TEA: qualifying children must be under 18, and the grant and the income and resource tests follow the assistance unit instead of the whole SPM unit. Immigration status is tested person by person, with the five-year wait for qualified noncitizens. A minor parent can apply for herself and her child only, and a married minor can head the unit. Children's earnings and SSI recipients' income are left out, and assigned child support no longer counts toward the gross income trigger. Second vehicles count as resources, and halved grants round to the nearest dollar.
+- Counted available, non-exempt real estate equity alongside cash assets in the Nevada TANF resource test.
+- Required a qualifying child for Virginia TANF and applied the child's immigration waiting period and military-family exception.
+- Fixed Washington Working Connections Child Care income comparisons at the state median income limits, including the homeless grace period and school-parent exception. Applied the emergency rule dates and included families eligible for or receiving SNAP or state food assistance.
+
+
 ## [2.277.5] - 2026-12-25
 
 ### Changed
