@@ -38,7 +38,7 @@
     ma_eaedc_assistance_unit_member: [true, false, false, false, true, false]
     ma_eaedc: [441.10, 441.10]
 
-- name: The disabled brother's earned and unearned income around $1,500 a month
+- name: The disabled brother's wages and disability insurance around $1,500 a month
   period: 2026-05
   absolute_error_margin: 0.001
   input:
@@ -46,15 +46,15 @@
       carer1: *carer
       insured: {<<: *brother, social_security_disability: {2026: 24_000}}
       carer2: *carer
-      one_cent_over: {<<: *brother, ma_tcap_gross_unearned_income: 1_500.01}
+      one_cent_over: {<<: *brother, social_security_disability: {2026: 18_000.12}}
       carer3: *carer
-      at_the_limit: {<<: *brother, ma_tcap_gross_unearned_income: 1_500}
+      at_the_limit: {<<: *brother, social_security_disability: {2026: 18_000}}
       carer4: *carer
       earns_the_limit: {<<: *brother, employment_income_before_lsr: {2026: 18_000}}
       carer5: *carer
-      both_kinds: {<<: *brother, ma_tcap_gross_earned_income: 1_000.10, ma_tcap_gross_unearned_income: 499.90}
+      both_kinds: {<<: *brother, employment_income_before_lsr: {2026: 12_001.20}, social_security_disability: {2026: 5_998.80}}
       carer6: *carer
-      both_kinds_over: {<<: *brother, ma_tcap_gross_earned_income: 1_000.10, ma_tcap_gross_unearned_income: 499.91}
+      both_kinds_over: {<<: *brother, employment_income_before_lsr: {2026: 12_001.20}, social_security_disability: {2026: 5_998.92}}
     tax_units:
       one: {members: &one_2 [carer1, insured]}
       two: {members: &two_2 [carer2, one_cent_over]}
@@ -90,9 +90,10 @@
       five: {members: *five, state_code: {2026: MA}}
       six: {members: *six, state_code: {2026: MA}}
   output:
-    # $24,000 / 12 = $2,000 and $1,500.01 are over. $1,500 and
-    # $18,000 / 12 = $1,500 are not. $1,000.10 + $499.90 = $1,500.00 is not, and
-    # $1,000.10 + $499.91 = $1,500.01 is. The income never reduces the grant.
+    # Disability insurance of $24,000 / 12 = $2,000 and $18,000.12 / 12 =
+    # $1,500.01 is over the limit. $18,000 / 12 = $1,500 is not, as insurance or
+    # as wages. $1,000.10 of wages + $499.90 = $1,500.00 is not, and with
+    # $499.91 it is $1,500.01, which is over. None of it reduces the grant.
     ma_eaedc_eligible_disabled_dependent_present: [false, false, true, true, true, false]
     ma_eaedc: [0, 0, 441.10, 441.10, 441.10, 0]
 
