@@ -40,7 +40,11 @@ class mo_tanf_countable_resources(Variable):
         # when a parent in the home replaces them or they can't be paid. The
         # spouse can file separately.
         marked = person("mo_tanf_is_non_parent_caretaker", period.this_year)
-        marked_couple = person.marital_unit.any(marked)
+        # A parent's or stepparent's savings count, so a couple whose unmarked
+        # spouse is a parent is not a caretaker couple.
+        parent = person("mo_tanf_is_parent_of_dependent_child", period.this_year)
+        with_parent = person.marital_unit.any((parent | member) & ~marked)
+        marked_couple = person.marital_unit.any(marked) & ~with_parent
         # RSMo 208.026(7) disregards a new spouse's assets for six months.
         new_spouse = person("mo_tanf_new_spouse_income_and_assets_disregarded", period)
         excluded = (

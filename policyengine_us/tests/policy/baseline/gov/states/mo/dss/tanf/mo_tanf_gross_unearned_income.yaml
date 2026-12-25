@@ -1067,3 +1067,27 @@
     is_mo_tanf_earned_income_exempt: [false, false, false]
     mo_tanf_deemed_stepparent_income: 117
     mo_tanf: 117
+
+- name: An unclaimed student of the stepparent who files jointly with a spouse does not
+  period: 2026-01
+  input:
+    people:
+      <<: *unclaimed_people
+      student_spouse: {age: 21}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      minor: {members: [child]}
+      student: {members: [student, student_spouse]}
+    tax_units:
+      first: {members: [parent, child], filing_status: SEPARATE}
+      second: {members: [spouse], filing_status: SEPARATE}
+      student: {members: [student, student_spouse], filing_status: JOINT}
+    spm_units:
+      unit: {members: [parent, spouse, child, student, student_spouse]}
+    households:
+      home: {members: [parent, spouse, child, student, student_spouse], state_code: MO}
+  output:
+    # 26 U.S.C. 152(b)(2): a joint return rules the claim out.
+    # $900 - $90 - $393 = $417, above $234.
+    mo_tanf_deemed_stepparent_income: 417
+    mo_tanf: 0

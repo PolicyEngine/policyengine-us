@@ -73,7 +73,8 @@ class mo_tanf_deemed_stepparent_income(Variable):
         # if those people's needs are outside the unit. The model counts tax
         # dependents on the stepparent's own return, those who name the
         # stepparent as a parent, and a child of the stepparent whom nobody
-        # claims and who meets the age test of 26 U.S.C. 152(c)(3).
+        # claims and who meets the age test of 26 U.S.C. 152(c)(3). A
+        # child who files jointly with a spouse can't be claimed (152(b)(2)).
         tax_dependent = person("is_tax_unit_dependent", year)
         age_limit = parameters(year).gov.irs.dependent.ineligible_age
         meets_age_test = (
@@ -84,6 +85,10 @@ class mo_tanf_deemed_stepparent_income(Variable):
                 age_limit.non_student,
             )
         ) | person("is_permanently_and_totally_disabled", year)
+        files_jointly = person("is_tax_unit_head_or_spouse", year) & person.tax_unit(
+            "tax_unit_is_joint", year
+        )
+        could_be_claimed = meets_age_test & ~files_jointly
         files_return = person("is_tax_unit_head_or_spouse", year) & ~tax_dependent
         payable = member & status_eligible
         dependents = np.zeros(person.count, dtype=int)
@@ -92,7 +97,7 @@ class mo_tanf_deemed_stepparent_income(Variable):
             own_child = (named[0][other] == rows) | (named[1][other] == rows)
             on_return = files_return & (tax_unit_id[other] == tax_unit_id)
             claimable = (tax_dependent[other] & (on_return | own_child)) | (
-                own_child & meets_age_test[other]
+                own_child & could_be_claimed[other]
             )
             in_unit = payable[other] & (spm_id[other] == spouse_unit)
             dependents += (other >= 0) & (other != rows) & claimable & ~in_unit
