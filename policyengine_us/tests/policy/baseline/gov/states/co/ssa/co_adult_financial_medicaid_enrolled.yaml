@@ -32,3 +32,35 @@
     # 9 CCR 2503-5 3.534(C): nothing is deemed from a spouse on Medicaid, so
     # the client gets the full 1,032 grant standard.
     co_oap: {2026-08: [0, 1_032, 0]}
+
+- name: Case 2, the same couple when the spouse declines Medicaid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      nebraska_adult:
+        age: 40
+        employment_income: 5_000
+        is_snap_workfare_participant: true
+        medicaid_community_engagement_review: {2026-07: RENEWAL}
+      client:
+        age: 62
+      spouse:
+        age: 40
+        employment_income: 5_000
+        takes_up_medicaid_if_eligible: false
+    tax_units: &declined_units
+      first: {members: [nebraska_adult]}
+      second: {members: [client, spouse]}
+    spm_units: *declined_units
+    families: *declined_units
+    marital_units: *declined_units
+    households:
+      first: {members: [nebraska_adult], state_code: NE}
+      second: {members: [client, spouse], state_code: CO}
+  output:
+    is_medicaid_work_requirement_in_effect: [true, false, false]
+    co_adult_financial_medicaid_enrolled: [true, true, false]
+    # 9 CCR 2503-5 3.534(A): (416.67 - 65) / 2 = 175.83 is deemed from the
+    # spouse, and 1,032 - 175.83 = 856.17 is paid without its cents.
+    co_oap: {2026-08: [0, 856, 0]}

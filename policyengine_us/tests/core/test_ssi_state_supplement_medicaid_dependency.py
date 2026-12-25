@@ -500,36 +500,49 @@ EARLY_REVIEWS = [
 ]
 
 
-@pytest.mark.parametrize(
-    "benefit,household",
-    [
-        ("co_state_supplement", co_couple(2026, snap_input=False)),
-        ("co_oap", co_oap_couple(2026)),
-        ("in_ssp", situation(2026, "IN")),
-        ("ks_sspp", situation(2026, "KS")),
-        ("ut_dhhs_ssp", situation(2026, "UT")),
-        ("oh_rss", one_adult(2026, "OH", age=65, oh_rss_certified=True)),
-    ],
-)
-def test_early_work_requirement_keeps_other_households_as_they_are_alone(
-    benefit, household
-):
+def test_early_work_requirement_keeps_other_households_as_they_are_alone():
     """One application or renewal under the early rules makes Medicaid read
     SNAP for everyone in the simulation. Each household still gets what it gets
     alone, in either order. YAML cannot express either comparison."""
-    variables = (benefit, "snap", "medicaid_enrolled")
-    alone = [Simulation(situation=data) for data in (*EARLY_REVIEWS, household)]
+    # Without Medicaid, the spouse's income is deemed and lowers the grant.
+    declines = co_oap_couple(2026)
+    declines["people"]["spouse"]["takes_up_medicaid_if_eligible"] = {2026: False}
+    households = [
+        *EARLY_REVIEWS,
+        co_couple(2026, snap_input=False),
+        co_oap_couple(2026),
+        declines,
+        situation(2026, "IN"),
+        situation(2026, "KS"),
+        situation(2026, "UT"),
+        one_adult(2026, "OH", age=65, oh_rss_certified=True),
+    ]
+    benefits = (
+        "co_state_supplement",
+        "co_oap",
+        "in_ssp",
+        "ks_sspp",
+        "ut_dhhs_ssp",
+        "oh_rss",
+    )
+    variables = (*benefits, "snap", "medicaid_enrolled")
+    alone = [Simulation(situation=data) for data in households]
     expected = {
         name: np.concatenate([single.calculate(name, 2026) for single in alone])
         for name in variables
     }
-    assert expected[benefit].sum() > 0
+    for benefit in benefits:
+        assert expected[benefit].sum() > 0, benefit
+    enrolled, declined = (
+        single.calculate("co_oap", 2026)[0] for single in (alone[4], alone[5])
+    )
+    assert 0 < declined < enrolled
     for order in (variables, variables[::-1]):
-        together = Simulation(situation=side_by_side(*EARLY_REVIEWS, household))
+        together = Simulation(situation=side_by_side(*households))
         for name in order:
             np.testing.assert_allclose(
                 together.calculate(name, 2026), expected[name], atol=0.01
             )
         in_effect = together.calculate("is_medicaid_work_requirement_in_effect", 2026)
-        assert in_effect.tolist() == [True] * 3 + [False] * len(household["people"])
+        assert in_effect[:3].all() and not in_effect[3:].any()
         assert not any("_medicaid_" in name for name in together.branches)

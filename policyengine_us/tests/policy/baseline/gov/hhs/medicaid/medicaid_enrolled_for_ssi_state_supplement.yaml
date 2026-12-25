@@ -100,3 +100,26 @@
     medicaid_enrolled: [true, true]
     # 1,600 fee + 200 allowance - 994 SSI = 806.
     oh_rss: {2026-08: [0, 806]}
+
+- name: Case 5, an Indiana resident who declines Medicaid gets no SAPN beside a renewal.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      nebraska_adult:
+        <<: *nebraska_adult
+      resident:
+        <<: *resident
+        takes_up_medicaid_if_eligible: false
+    tax_units: *units
+    spm_units: *units
+    families: *units
+    marital_units: *units
+    households:
+      first: {members: [nebraska_adult], state_code: NE}
+      second: {members: [resident], state_code: IN}
+  output:
+    is_medicaid_work_requirement_in_effect: [true, false]
+    medicaid_enrolled: [true, false]
+    # SAPN requires Medicaid.
+    in_ssp: {2026-08: [0, 0]}
