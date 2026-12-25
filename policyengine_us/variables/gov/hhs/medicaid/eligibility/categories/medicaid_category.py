@@ -84,15 +84,16 @@ class medicaid_category(Variable):
             MedicaidCategory.HEALTHIER_MISSISSIPPI_WAIVER
         )
 
+        # Keyed by variable: two of them can lead to one category, as deemed
+        # newborns and infants do.
         eligible = {
-            category: person(variable, period)
-            for variable, category in variable_to_category.items()
+            variable: person(variable, period) for variable in variable_to_category
         }
         # Work requirements are normally applied after category selection.
         # Preserve optional coverage when the adult work test fails, without
         # moving adult-only applicants into another optional pathway.
-        adult = MedicaidCategory.ADULT
-        young = MedicaidCategory.YOUNG_ADULT
+        adult = "is_adult_for_medicaid"
+        young = "is_young_adult_for_medicaid"
         if adult in eligible and young in eligible:
             overlap = eligible[adult] & eligible[young]
             if overlap.any():
@@ -106,6 +107,6 @@ class medicaid_category(Variable):
 
         return select(
             list(eligible.values()),
-            list(eligible.keys()),
+            list(variable_to_category.values()),
             default=MedicaidCategory.NONE,
         )
