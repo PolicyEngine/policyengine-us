@@ -14,7 +14,9 @@ class nj_wfnj_countable_income(Variable):
         "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-90-3-1",
     )
 
-    adds = [
-        "nj_wfnj_countable_earned_income_person",
-        "nj_wfnj_countable_unearned_income",
-    ]
+    def formula(spm_unit, period, parameters):
+        person = spm_unit.members
+        in_unit = person("nj_wfnj_unit_member", period)
+        earned = person("nj_wfnj_countable_earned_income_person", period)
+        unearned = spm_unit("nj_wfnj_countable_unearned_income", period)
+        return spm_unit.sum(earned * in_unit) + unearned

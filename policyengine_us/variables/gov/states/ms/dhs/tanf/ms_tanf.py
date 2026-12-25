@@ -1,4 +1,15 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ms.dhs.tanf._storage_error import (
+    drop_cents,
+)
+
+
+def share_of_unmet_need(spm_unit, period, p):
+    """60% of the need standard less net income, in whole dollars."""
+    need = spm_unit("ms_tanf_need_standard", period).astype(np.float64)
+    countable_income = spm_unit("ms_tanf_countable_income", period)
+    unmet_need = max_(need - countable_income, 0)
+    return drop_cents(unmet_need * p.unmet_need_rate, need)
 
 
 class ms_tanf(Variable):
@@ -9,26 +20,33 @@ class ms_tanf(Variable):
     definition_period = MONTH
     defined_for = "ms_tanf_eligible"
     reference = (
-        "https://www.mdhs.ms.gov/wp-content/uploads/2018/02/MDHS_TANF-Eligibility-Flyer.pdf",
-        "https://www.law.cornell.edu/regulations/mississippi/Miss-Code-tit-18-pt-19",
         # PDF pages 459, 888
         "https://www.mdhs.ms.gov/wp-content/uploads/2019/07/TANF-Manual-Revised_7.19.pdf#page=459",
         # PDF pages 459, 970
         "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=459",
+        "https://www.mdhs.ms.gov/post/historic-tanf-increase-delivered-to-mississippi-tanf-recipients-beginning-today/",
     )
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ms.dhs.tanf
-        maximum_benefit = spm_unit("ms_tanf_maximum_benefit", period)
-        countable_income = spm_unit("ms_tanf_countable_income", period)
-        # This pays the maximum benefit less countable income. Title 18,
-        # Part 13, Chapter 6 (Computing Benefit) and Chapter 15, Table II
-        # pay 60% of the deficit (need standard less net income), up to the
-        # maximum benefit. PolicyEngine/policyengine-us#10269 tracks that
-        # change.
-        benefit = max_(maximum_benefit - countable_income, 0)
-        benefit = min_(benefit, maximum_benefit)
-        # MDHS TANF Policy Manual, Volume III, Chapter 6, Minimum Benefit,
-        # and Chapter 15, Table II: no benefit is issued when the monthly
-        # benefit is less than $10.
+        benefit = min_(
+            share_of_unmet_need(spm_unit, period, p),
+            spm_unit("ms_tanf_maximum_benefit", period),
+        )
         return where(benefit >= p.minimum_payment, benefit, 0)
+
+    def formula_2021_04_01(spm_unit, period, parameters):
+        # MDHS raised the grant of families "who received the maximum amount" of
+        # the older schedule to the new maximum. It gave no rule for other
+        # families, so they keep the ordinary calculation until the revised need
+        # table takes effect in December 2024.
+        p = parameters(period).gov.states.ms.dhs.tanf
+        maximum = spm_unit("ms_tanf_maximum_benefit", period)
+        older = parameters("2021-03-01").gov.states.ms.dhs.tanf.payment_standard
+        increase = p.payment_standard.first_person - older.first_person
+        benefit = share_of_unmet_need(spm_unit, period, p)
+        had_older_maximum = benefit >= maximum - increase
+        ordinary = where(benefit >= p.minimum_payment, benefit, 0)
+        return where(had_older_maximum, maximum, ordinary)
+
+    formula_2024_12_01 = formula
