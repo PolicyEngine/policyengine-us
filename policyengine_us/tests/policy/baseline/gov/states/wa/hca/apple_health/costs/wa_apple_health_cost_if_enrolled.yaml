@@ -9,16 +9,22 @@
     people:
       child:
         age: 10
+        medicare_enrolled: false
+        has_esi: false
         medicaid_income_level: 2.0  # 200% FPL - below 317% threshold
       adult:
         age: 35
+        medicare_enrolled: false
+        has_esi: false
         # Expansion started in June. Price a full year conditional on eligibility.
         wa_apple_health_expansion_eligible: true
         immigration_status: UNDOCUMENTED
         medicaid_income_level: 1.2  # 120% FPL - below 138% threshold
         is_pregnant: false
   output:
-    wa_apple_health_cost_if_enrolled: [4_233.79, 8_623.01]
+    # The child's caretaker gets the other adult price.
+    medicaid_cost_if_enrolled: [4_233.79, 8_921.76]
+    wa_apple_health_cost_if_enrolled: [4_233.79, 8_921.76]
 
 - name: Eligible expansion adult - undocumented
   period: 2025
@@ -35,6 +41,7 @@
         medicaid_income_level: 1.2  # 120% FPL - below 138% threshold
         is_pregnant: false
   output:
+    medicaid_cost_if_enrolled: 9_186.96
     wa_apple_health_cost_if_enrolled: 9_186.96  # 8,623.01 x 16,486 / 15,474
 
 - name: Ineligible - adult citizen (not expansion eligible)
@@ -108,4 +115,95 @@
     age: 10
     medicaid_income_level: 2.0
   output:
+    medicaid_cost_if_enrolled: 5_511.70
     wa_apple_health_cost_if_enrolled: 5_511.70  # 5,870.45 x 13,689 / 14,580
+
+- name: Childless adult
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 30
+    wa_apple_health_expansion_eligible: true
+    medicare_enrolled: false
+    has_esi: false
+  output:
+    # New adult price, no adjustment.
+    medicaid_cost_if_enrolled: 8_623.01
+    wa_apple_health_cost_if_enrolled: 8_623.01
+
+- name: Parent
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 35
+    wa_apple_health_expansion_eligible: true
+    medicare_enrolled: false
+    has_esi: false
+    is_parent: true
+  output:
+    # Other adult price, no adjustment.
+    medicaid_cost_if_enrolled: 8_921.76
+    wa_apple_health_cost_if_enrolled: 8_921.76
+
+- name: Pregnant adult, conditional on enrollment
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 28
+    wa_apple_health_expansion_eligible: true
+    medicare_enrolled: false
+    has_esi: false
+    is_pregnant: true
+  output:
+    # Other adult price, no adjustment.
+    medicaid_cost_if_enrolled: 8_921.76
+    wa_apple_health_cost_if_enrolled: 8_921.76
+
+- name: Disabled adult reporting SSI
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 40
+    wa_apple_health_expansion_eligible: true
+    medicare_enrolled: false
+    has_esi: false
+    receives_ssi: true
+  output:
+    # 42,127.92 x 0.89
+    medicaid_cost_if_enrolled: 37_493.85
+    wa_apple_health_cost_if_enrolled: 37_493.85
+
+- name: Disabled adult without SSI
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 40
+    wa_apple_health_expansion_eligible: true
+    medicare_enrolled: false
+    has_esi: false
+    meets_ssi_disability_criteria: true
+    receives_ssi: false
+    is_ssi_recipient_for_medicaid: false
+  output:
+    # 42,127.92 x 0.89
+    medicaid_cost_if_enrolled: 37_493.85
+    wa_apple_health_cost_if_enrolled: 37_493.85
+
+- name: Older adult without Medicare
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 70
+    wa_apple_health_expansion_eligible: true
+    medicare_enrolled: false
+    has_esi: false
+  output:
+    # 40,420.97 x 0.52
+    medicaid_cost_if_enrolled: 21_018.90
+    wa_apple_health_cost_if_enrolled: 21_018.90

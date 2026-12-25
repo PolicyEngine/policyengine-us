@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.medicaid.costs.medicaid_group import (
-    MedicaidGroup,
-)
 from policyengine_us.variables.gov.hhs.medicaid.costs.per_capita_cost_helpers import (
     MedicaidPerEnrolleeCosts,
 )
@@ -10,7 +7,7 @@ from policyengine_us.variables.gov.hhs.medicaid.costs.per_capita_cost_helpers im
 class wa_apple_health_cost_if_enrolled(Variable):
     value_type = float
     entity = Person
-    label = "Per-enrollee Washington Apple Health cost by eligibility group"
+    label = "Per-enrollee Washington Apple Health cost by Medicaid cost group"
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.WA
@@ -26,16 +23,17 @@ class wa_apple_health_cost_if_enrolled(Variable):
     equivalent enrollee with full benefits (MACStats Exhibit 22), projected
     with Medicaid's health spending index after 2024 and scaled back with
     national health spending before 2023.
-    Excludes individual adjustments for Medicare, employer coverage,
-    long-term care receipt and local insurance costs.
+    Uses Medicaid's primary cost for the person's medicaid_cost_group,
+    without Medicare, employer coverage or local insurance adjustments.
+    No household total includes this value. The model has no input for
+    enrollment in Washington Apple Health.
     """
 
     def formula(person, period, parameters):
-        group = person("wa_apple_health_group", period)
+        group = person("medicaid_cost_group", period)
         p = parameters(period).calibration.gov.hhs.medicaid.per_enrollee
         costs = MedicaidPerEnrolleeCosts(p, "WA")
-        return select(
-            [group == MedicaidGroup.CHILD, group == MedicaidGroup.EXPANSION_ADULT],
-            [costs.child, costs.new_adult],
-            default=0,
+        eligible = person("wa_apple_health_kids_eligible", period) | person(
+            "wa_apple_health_expansion_eligible", period
         )
+        return where(eligible, costs.primary_cost(group), 0)
