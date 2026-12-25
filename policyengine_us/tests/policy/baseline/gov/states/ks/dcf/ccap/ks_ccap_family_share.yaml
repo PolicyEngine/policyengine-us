@@ -1064,3 +1064,42 @@
     ks_ccap_family_share:
       2027-04: [0, 0, 54]
       2027-05: [0, 0, 56]
+
+- name: The printed size-eleven exception expires with the May 2026 schedule
+  period: 2027
+  input:
+    people:
+      a: {age: 35}
+      b: {age: 35}
+      c: {age: 35}
+    households:
+      ha: {members: [a], state_code: KS}
+      hb: {members: [b], state_code: KS}
+      hc: {members: [c], state_code: KS}
+    spm_units:
+      ua:
+        members: [a]
+        spm_unit_size: 11
+        is_tanf_enrolled: {2027-04: false, 2027-05: false}
+        ks_ccap_countable_income: {2027-04: 10916.99, 2027-05: 11232.99}
+        ks_ccap_eligible: {2027-04: true, 2027-05: true}
+      ub:
+        members: [b]
+        spm_unit_size: 11
+        is_tanf_enrolled: {2027-04: false, 2027-05: false}
+        ks_ccap_countable_income: {2027-04: 10917, 2027-05: 11233}
+        ks_ccap_eligible: {2027-04: true, 2027-05: true}
+      uc:
+        members: [c]
+        spm_unit_size: 11
+        is_tanf_enrolled: {2027-04: false, 2027-05: false}
+        ks_ccap_countable_income: {2027-04: 10917.01, 2027-05: 11233.01}
+        ks_ccap_eligible: {2027-04: true, 2027-05: true}
+  output:
+    # April F-1 prints $309 through $10,917, then $327.
+    # May projected FPG = (16,426.789 + 10 × 5,846.125) / 12 = $6,240.67.
+    # 170% and 180% round to $10,609 and $11,233. At 3% the two
+    # tier starts of $10,609.01 and $11,233.01 give $318 and $337.
+    ks_ccap_family_share:
+      2027-04: [309, 309, 327]
+      2027-05: [318, 318, 337]

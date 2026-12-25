@@ -2,6 +2,7 @@ description: Kansas uses this published monthly income upper bound for the 180 p
 values:
   2015-01-01: 0  # Use the calculated guideline bound.
   2026-05-01: 10_917
+  2027-05-01: 0  # Project the bound from the guideline again.
 
 metadata:
   unit: currency-USD
