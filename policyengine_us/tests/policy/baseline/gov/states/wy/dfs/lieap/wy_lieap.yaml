@@ -2478,3 +2478,226 @@
     wy_lieap_countable_income: 20_000
     wy_lieap_eligible: true
     wy_lieap: 627.8825
+
+# FY2027 matrix, 2026-2027 heating season (Cases 157-162). Expected values are the
+# "Adj. Benefit" column that each worksheet prints for the sixteen Table 1 rows. The
+# entitlement fractions and 10% holdback are those of FY2026. The electricity cells are
+# printed to the cent.
+# https://liheapch.acf.gov/docs/2027/benefits-matrices/WY_BenefitMatrix_2027.pdf
+- name: Case 157, FY2027 coal awards match every printed Table 1 row.
+  period: 2027
+  absolute_error_margin: 0.01
+  # Total fuel cost $700, PDF page 1
+  input:
+    state_code: [WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY]
+    wy_lieap_household_size: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    wy_lieap_income_limit: [100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000,
+      100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000]
+    heating_expense: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000,
+      5_000, 5_000, 5_000, 5_000, 5_000]
+    wy_lieap_countable_income: [0, 25_000, 30_000, 35_000, 40_000, 45_000, 50_000, 55_000, 60_000,
+      65_000, 70_000, 75_000, 80_000, 85_000, 95_000, 101_000]
+    heating_type: [COAL, COAL, COAL, COAL, COAL, COAL, COAL, COAL, COAL, COAL, COAL, COAL, COAL,
+      COAL, COAL, COAL]
+  output:
+    wy_lieap: [504, 472, 441, 409, 378, 346, 315, 283, 252, 220, 189, 157, 126, 94, 63, 0]
+
+- name: Case 158, FY2027 heating oil awards match every printed Table 1 row.
+  period: 2027
+  absolute_error_margin: 0.01
+  # Total fuel cost $3,128, PDF page 5
+  input:
+    state_code: [WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY]
+    wy_lieap_household_size: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    wy_lieap_income_limit: [100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000,
+      100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000]
+    heating_expense: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000,
+      5_000, 5_000, 5_000, 5_000, 5_000]
+    wy_lieap_countable_income: [0, 25_000, 30_000, 35_000, 40_000, 45_000, 50_000, 55_000, 60_000,
+      65_000, 70_000, 75_000, 80_000, 85_000, 95_000, 101_000]
+    heating_type: [FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL,
+      FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL]
+  output:
+    wy_lieap: [2_252.40, 2_111, 1_970.60, 1_830.20, 1_688.80, 1_548.40, 1_408, 1_266.60, 1_126.20,
+      985.80, 844.40, 704, 562.60, 422.20, 281.80, 0]
+
+- name: Case 159, FY2027 electricity awards match every printed Table 1 row.
+  period: 2027
+  absolute_error_margin: 0.01
+  # Total fuel cost $1,782.90, PDF page 7
+  input:
+    state_code: [WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY]
+    wy_lieap_household_size: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    wy_lieap_income_limit: [100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000,
+      100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000]
+    heating_expense: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000,
+      5_000, 5_000, 5_000, 5_000, 5_000]
+    wy_lieap_countable_income: [0, 25_000, 30_000, 35_000, 40_000, 45_000, 50_000, 55_000, 60_000,
+      65_000, 70_000, 75_000, 80_000, 85_000, 95_000, 101_000]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY,
+      ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY,
+      ELECTRICITY, ELECTRICITY, ELECTRICITY]
+  output:
+    wy_lieap: [1_283.32, 1_203.18, 1_123.03, 1_042.89, 962.74, 882.60, 802.45, 722.31, 642.16,
+      562.02, 481.87, 400.73, 320.58, 240.44, 160.29, 0]
+
+- name: Case 160, FY2027 natural gas awards match every printed Table 1 row.
+  period: 2027
+  absolute_error_margin: 0.01
+  # Total fuel cost $1,264, PDF page 15
+  input:
+    state_code: [WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY]
+    wy_lieap_household_size: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    wy_lieap_income_limit: [100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000,
+      100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000]
+    heating_expense: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000,
+      5_000, 5_000, 5_000, 5_000, 5_000]
+    wy_lieap_countable_income: [0, 25_000, 30_000, 35_000, 40_000, 45_000, 50_000, 55_000, 60_000,
+      65_000, 70_000, 75_000, 80_000, 85_000, 95_000, 101_000]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS,
+      NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS,
+      NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+  output:
+    wy_lieap: [910.20, 853, 796.80, 739.60, 682.40, 625.20, 569, 511.80, 454.60, 398.40, 341.20,
+      284, 227.80, 170.60, 113.40, 0]
+
+- name: Case 161, FY2027 propane awards match every printed Table 1 row.
+  period: 2027
+  absolute_error_margin: 0.01
+  # Total fuel cost $2,043, PDF page 91
+  input:
+    state_code: [WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY]
+    wy_lieap_household_size: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    wy_lieap_income_limit: [100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000,
+      100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000]
+    heating_expense: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000,
+      5_000, 5_000, 5_000, 5_000, 5_000]
+    wy_lieap_countable_income: [0, 25_000, 30_000, 35_000, 40_000, 45_000, 50_000, 55_000, 60_000,
+      65_000, 70_000, 75_000, 80_000, 85_000, 95_000, 101_000]
+    heating_type: [PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE,
+      PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE]
+  output:
+    wy_lieap: [1_471.40, 1_379.25, 1_287.10, 1_194.95, 1_102.80, 1_011.65, 919.50, 827.35, 735.20,
+      643.05, 551.90, 459.75, 367.60, 275.45, 184.30, 0]
+
+- name: Case 162, FY2027 wood awards match every printed Table 1 row.
+  period: 2027
+  absolute_error_margin: 0.01
+  # Total fuel cost $1,225, PDF page 148
+  input:
+    state_code: [WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY]
+    wy_lieap_household_size: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    wy_lieap_income_limit: [100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000,
+      100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000]
+    heating_expense: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000,
+      5_000, 5_000, 5_000, 5_000, 5_000]
+    wy_lieap_countable_income: [0, 25_000, 30_000, 35_000, 40_000, 45_000, 50_000, 55_000, 60_000,
+      65_000, 70_000, 75_000, 80_000, 85_000, 95_000, 101_000]
+    heating_type: [WOOD, WOOD, WOOD, WOOD, WOOD, WOOD, WOOD, WOOD, WOOD, WOOD, WOOD, WOOD, WOOD,
+      WOOD, WOOD, WOOD]
+  output:
+    wy_lieap: [882, 826.75, 771.50, 716.25, 661, 606.75, 551.50, 496.25, 441, 385.75, 330.50,
+      275.25, 220, 165.75, 110.50, 0]
+
+# No FY2027 worksheet names these fuels. Kerosene takes the oil row, 3,128 * .80 =
+# 2,502.40 less 250 = 2,252.40; solar the electricity row, 1,782.90 * .80 = 1,426.32 less
+# 143 = 1,283.32; other fuels the wood row, 1,225 * .80 = 980 less 98 = 882.
+- name: Case 163, FY2027 kerosene, solar and other fuels follow the oil, electricity and wood standards.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [WY, WY, WY]
+    wy_lieap_household_size: [1, 1, 1]
+    wy_lieap_income_limit: [100_000, 100_000, 100_000]
+    heating_expense: [5_000, 5_000, 5_000]
+    wy_lieap_countable_income: [0, 0, 0]
+    heating_type: [KEROSENE, SOLAR, OTHER]
+  output:
+    wy_lieap: [2_252.40, 1_283.32, 882]
+
+# FY2027 limit for four people: 68,959 (DFS About LIEAP handout, page 1). 40,000 / 68,959
+# = .580 is in the .56-.60 row, which pays .40. The propane worksheet prints 817.20 less 82
+# = 735.20, below the $2,000 bill.
+# https://dfs.wyo.gov/wp-content/uploads/2026/09/2026-0924-LIEAP-About-handout.pdf#page=1
+- name: Case 164, a working family of four heating with propane receives the FY2027 award.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 38, immigration_status: CITIZEN, employment_income: 40_000, ssi: 0}
+      person2: {age: 36, immigration_status: CITIZEN, ssi: 0}
+      person3: {age: 10, immigration_status: CITIZEN, ssi: 0}
+      person4: {age: 7, immigration_status: CITIZEN, ssi: 0}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        heating_type: PROPANE
+        bottled_gas_expense: 2_000
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: WY
+  output:
+    wy_lieap_household_size: 4
+    wy_lieap_countable_income: 40_000
+    wy_lieap_income_limit: 68_959
+    wy_lieap_eligible: true
+    wy_lieap: 735.20
+
+# FY2027 limit for one person: 35,858 (same handout). 20,000 / 35,858 = .5578 is below the
+# .56 row start (20,080.48), so the .51-.55 row pays .45. The natural gas worksheet prints
+# 568.80 less 57 = 511.80, which is below unit 1's $1,000 bill. Unit 2's $300 bill caps
+# the same award.
+- name: Case 165, a single worker heating with natural gas receives the FY2027 award up to the bill.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [WY, WY]
+    age: [40, 40]
+    immigration_status: [CITIZEN, CITIZEN]
+    employment_income: [20_000, 20_000]
+    ssi: [0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_000, 300]
+  output:
+    wy_lieap_countable_income: [20_000, 20_000]
+    wy_lieap_income_limit: [35_858, 35_858]
+    wy_lieap_eligible: [true, true]
+    wy_lieap: [511.80, 300]
+
+# FY2027 plan, section 1.9 (page 6), counts strike pay. 15,000 + 6,000 = 21,000;
+# 21,000 / 35,858 = .5856, the .56-.60 row, which pays .40: 817.20 less 82 = 735.20
+# on the propane worksheet. Unit 2 has no strike pay: 15,000 / 35,858 = .4183, the
+# .41-.45 row, which pays .55: 1,123.65 less 112 = 1,011.65.
+# https://liheapch.acf.gov/docs/2027/state-plans/WY_Plan_2027.pdf#page=6
+- name: Case 166, strike pay counts as income from October 2026.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [WY, WY]
+    age: [40, 40]
+    immigration_status: [CITIZEN, CITIZEN]
+    employment_income: [15_000, 15_000]
+    strike_benefits: [6_000, 0]
+    ssi: [0, 0]
+    heating_type: [PROPANE, PROPANE]
+    bottled_gas_expense: [3_000, 3_000]
+  output:
+    wy_lieap_countable_income: [21_000, 15_000]
+    wy_lieap: [735.20, 1_011.65]
+
+# The FY2026 plan did not tick strike pay.
+- name: Case 167, strike pay is not counted before October 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WY
+    age: 40
+    immigration_status: CITIZEN
+    employment_income: 15_000
+    strike_benefits: 6_000
+    ssi: 0
+    heating_type: PROPANE
+    bottled_gas_expense: 3_000
+  output:
+    wy_lieap_countable_income: 15_000

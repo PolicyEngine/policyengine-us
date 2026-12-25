@@ -80,6 +80,8 @@ metadata:
   period: year
   label: Wyoming LIEAP entitlement fraction
   reference:
+    - title: FY2027 Benefit Matrix, Table 1 on all six fuel worksheets, same fractions as FY2026
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/WY_BenefitMatrix_2027.pdf#page=1
     - title: FY2026 Benefit Matrix, visible Table 1 on all fuel worksheets
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/WY_BenefitMatrix_2026.xlsx
     - title: 049-1 Wyo. Code R. § 1-10(c)

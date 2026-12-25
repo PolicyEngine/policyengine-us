@@ -8,8 +8,9 @@ class wy_lieap(Variable):
     unit = USD
     label = "Wyoming Low Income Energy Assistance Program benefit"
     documentation = (
-        "Regular FY2026 heating assistance. SPM units approximate shared-heat "
-        "households and report their own eligible seasonal primary heating cost. "
+        "Regular FY2026 and FY2027 heating assistance. SPM units approximate "
+        "shared-heat households and report their own eligible seasonal primary "
+        "heating cost. "
         "Each printed Table 1 row starts at its listed ratio, so a ratio exactly "
         "at .21 takes the .21-.25 fraction and a ratio of 1.00 or more takes the "
         "1.00+ zero; a ratio between printed rows takes the earlier row, as if "
@@ -21,10 +22,12 @@ class wy_lieap(Variable):
         "fuel. Zero may indicate an unspecified fuel or missing heating "
         "responsibility. Federal-floor households take the fraction for their "
         "income relative to the raised limit, a modeling assumption; their exact "
-        "agency payment method is unverified. Years outside FY2026 are "
-        "unverified estimates, including backfilled years."
+        "agency payment method is unverified. Years outside FY2026 and FY2027 "
+        "are unverified estimates, including backfilled years."
     )
     reference = (
+        # Coal page 1, oil 5, electricity 7, natural gas 15, propane 91, wood 148.
+        "https://liheapch.acf.gov/docs/2027/benefits-matrices/WY_BenefitMatrix_2027.pdf#page=1",
         "https://liheapch.acf.gov/docs/2026/benefits-matricies/WY_BenefitMatrix_2026.xlsx",
         # Rules 3(cc) and 3(kk).
         "https://www.law.cornell.edu/regulations/wyoming/agency-049/subagency-0024/chapter-1/049-1-Wyo-Code-R-SSSS-1-3",
