@@ -32,6 +32,4 @@ class nj_ccap_income_eligible(Variable):
         enrolled = spm_unit("nj_ccap_enrolled", period)
         exit_limit = spm_unit("nj_ccap_smi", period)
         income_limit = where(enrolled, exit_limit, min_(initial_limit, exit_limit))
-        # Separately converted monthly income streams can sum one float32
-        # step above the same total converted as an income limit.
-        return countable_income <= np.nextafter(income_limit, np.float32(np.inf))
+        return countable_income <= income_limit
