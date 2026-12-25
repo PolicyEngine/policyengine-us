@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc._assistance_unit import (
     adults_who_care_for,
+    children_in_home,
 )
 
 
@@ -16,15 +17,20 @@ class ma_eaedc_eligible_caretaker_family(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         member = person("ma_eaedc_assistance_unit_member", period)
-        ward = person("ma_eaedc_eligible_dependent", period)
+        ward, children, tafdc_child = children_in_home(person, period)
         custody = person("ma_eaedc_caretaker_custody_eligible", period)
         caretaker = adults_who_care_for(person, period, parameters, ward)
+        # 703.700(C) needs a dependent child in the unit "unless all the
+        # dependent children and siblings or half-siblings living in the same
+        # home are eligible for and/or receiving SSI."
+        all_on_ssi = ~spm_unit.any(children & ~person("is_ssi_eligible", period))
+        child_test = spm_unit.any(member & ward) | (
+            all_on_ssi & spm_unit.any(member & caretaker)
+        )
         # A missing verification closes the case even if that ward is excluded.
         return (
-            spm_unit.any(member & ward)
+            child_test
             & ~spm_unit.any(ward & ~custody)
             & spm_unit.any(caretaker)
-            & ~spm_unit.any(
-                ~ward & person("ma_tafdc_eligible_dependent", period.this_year)
-            )
+            & ~spm_unit.any(tafdc_child)
         )

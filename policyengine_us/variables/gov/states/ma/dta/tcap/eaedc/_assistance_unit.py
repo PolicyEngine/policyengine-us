@@ -31,8 +31,13 @@ def meets_status_rule(person, period):
     return status != status.possible_values.UNDOCUMENTED
 
 
-def ward_siblings(person, period, ward):
-    """Identify siblings and half-siblings with a shared reported parent."""
+def children_in_home(person, period):
+    """Wards, wards with their siblings, and children who can get TAFDC.
+
+    A ward is an unrelated dependent child. A sibling or half-sibling shares a
+    reported parent with a ward.
+    """
+    ward = person("ma_eaedc_eligible_dependent", period)
     first = person("parent_1_id", period.this_year)
     second = person("parent_2_id", period.this_year)
     sibling = np.zeros(person.count, dtype=bool)
@@ -45,7 +50,10 @@ def ward_siblings(person, period, ward):
                     & (parent[row] != 0)
                     & ((first == parent[row]) | (second == parent[row]))
                 )
-    return sibling
+    # An explicit EAEDC dependent input identifies an unrelated child
+    # even when the relationship input is left at its default.
+    tafdc_child = ~ward & person("ma_tafdc_eligible_dependent", period.this_year)
+    return ward, ward | sibling, tafdc_child
 
 
 def adults_who_care_for(person, period, parameters, cared_for):

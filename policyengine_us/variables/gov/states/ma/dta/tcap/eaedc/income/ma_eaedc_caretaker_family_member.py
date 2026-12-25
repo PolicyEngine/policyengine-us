@@ -1,10 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc._assistance_unit import (
     adults_who_care_for,
+    children_in_home,
     countable_income_with,
     lowest_in_unit,
     meets_status_rule,
-    ward_siblings,
 )
 
 
@@ -15,8 +15,12 @@ class ma_eaedc_caretaker_family_member(Variable):
     definition_period = MONTH
     defined_for = StateCode.MA
     documentation = (
-        "The unrelated dependent children, their siblings and one caretaker. "
-        "Nobody is a member when the home has no caretaker family."
+        "The unrelated dependent children, their siblings and one caretaker, "
+        "when they qualify as a caretaker family. Nobody is a member when a "
+        "child in the home can get TAFDC, when a ward's custody is not shown "
+        "or when no ward can join. The caretaker can be the only member when "
+        "every ward and sibling gets SSI. A caretaker is counted unless "
+        "reported as excluded."
     )
     # PDF pages 114-115
     reference = (
@@ -26,28 +30,30 @@ class ma_eaedc_caretaker_family_member(Variable):
 
     def formula(person, period, parameters):
         unit = person.spm_unit
-        report = person("ma_eaedc_reported_assistance_unit_membership", period)
+        ward, children, tafdc_child = children_in_home(person, period)
         # 703.700(C) leaves out a person on SSI or without an eligible status.
-        can_join = ~person("is_ssi_eligible", period) & meets_status_rule(
-            person, period
-        )
-        ward = person("ma_eaedc_eligible_dependent", period)
-        custody = person("ma_eaedc_caretaker_custody_eligible", period)
-        # An explicit EAEDC dependent input identifies an unrelated child
-        # even when the relationship input is left at its default.
-        tafdc_child = ~ward & person("ma_tafdc_eligible_dependent", period.this_year)
-        children = (
-            (ward | ward_siblings(person, period, ward)) & can_join & ~tafdc_child
-        )
+        ssi = person("is_ssi_eligible", period)
+        can_join = ~ssi & meets_status_rule(person, period)
+        child_joins = children & can_join
+
         caretaker = adults_who_care_for(person, period, parameters, ward)
-        # Either spouse may be the caretaker. The other one deems income.
-        income = countable_income_with(person, period, parameters, children) + person(
-            "ma_eaedc_deemed_spouse_income", period
-        )
+        report = person("ma_eaedc_reported_assistance_unit_membership", period)
         can_apply = caretaker & can_join & (report != report.possible_values.EXCLUDED)
-        caretaker_applies = lowest_in_unit(person, can_apply, income) & ~unit.any(
-            tafdc_child
-        )
+        # Either spouse may be the caretaker. The other one deems income.
+        income = countable_income_with(
+            person, period, parameters, child_joins
+        ) + person("ma_eaedc_deemed_spouse_income", period)
+        caretaker_joins = lowest_in_unit(person, can_apply, income)
+
         # Every ward needs verified custody, even one who stays out of the unit.
-        eligible = unit.any(ward) & ~unit.any(ward & ~custody) & unit.any(caretaker)
-        return eligible & (children | caretaker_applies)
+        custody = person("ma_eaedc_caretaker_custody_eligible", period)
+        custody_shown = ~unit.any(ward & ~custody)
+        # 703.700(C): "There must be at least one dependent child in an
+        # assistance unit unless all the dependent children and siblings or
+        # half-siblings living in the same home are eligible for and/or
+        # receiving SSI."
+        child_test = unit.any(ward & can_join) | ~unit.any(children & ~ssi)
+        qualifies = (
+            unit.any(caretaker) & custody_shown & child_test & ~unit.any(tafdc_child)
+        )
+        return qualifies & (child_joins | caretaker_joins)
