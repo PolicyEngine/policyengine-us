@@ -161,9 +161,8 @@
       two: {members: *two_4, state_code: {2026: MA}}
       no_ssi: {members: *no_ssi, state_code: {2026: MA}}
   output:
-    # The SSI is above zero: $994 - ($1,600 - $85) / 2 = $236.50. None of the
-    # wages count, so the carer gets $441.10 - $0. Without SSI, $1,600 is over
-    # the $1,500 limit.
+    # The first two brothers get SSI, so none of their wages count and each
+    # carer gets $441.10 - $0. Without SSI, $1,600 is over the $1,500 limit.
     ma_eaedc_eligible_disabled_dependent_present: [true, true, false]
     ma_eaedc: [441.10, 441.10, 0]
 
