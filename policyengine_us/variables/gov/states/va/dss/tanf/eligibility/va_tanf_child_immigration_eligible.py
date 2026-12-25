@@ -41,9 +41,9 @@ class va_tanf_child_immigration_eligible(Variable):
             exempt_status |= (status == statuses.PAROLED_ONE_YEAR) & person(
                 "va_tanf_refugee_equivalent_parole", period
             )
-        federal_statuses = (
-            parameters(period).gov.dhs.immigration.qualified_noncitizen_status
-        )
+        federal_statuses = parameters(
+            period
+        ).gov.dhs.immigration.qualified_noncitizen_status
         if "COFA_RESIDENT" in federal_statuses:
             exempt_status |= status == statuses.COFA_RESIDENT
         # VDSS 201.7(A)(2)(c): adjustment to permanent residence retains
