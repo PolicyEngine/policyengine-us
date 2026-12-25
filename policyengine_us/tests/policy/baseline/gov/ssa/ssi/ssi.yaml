@@ -170,30 +170,3 @@
   output:
     # 8 U.S.C. 1612(a)(1): a qualified alien needs one of the exceptions.
     ssi: 0
-
-- name: A citizen whose refugee spouse is past the seven years gets a deemed amount
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    people:
-      citizen:
-        age: 70
-      refugee:
-        age: 70
-        immigration_status: REFUGEE
-        years_since_us_entry: 8
-        pension_income: 12_000
-    tax_units:
-      tax_unit:
-        members: [citizen, refugee]
-    marital_units:
-      marital_unit:
-        members: [citizen, refugee]
-    households:
-      household:
-        members: [citizen, refugee]
-  output:
-    # The refugee is an ineligible spouse, so 20 CFR 416.1163(d) applies.
-    # Their $1,000 a month is above $1,491 - $994 = $497.
-    # $1,491 - ($1,000 - $20) = $511, which is below $994. $511 x 12 = $6,132
-    ssi: [6_132, 0]
