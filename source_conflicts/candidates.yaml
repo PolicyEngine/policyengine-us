@@ -21124,27 +21124,43 @@ candidates:
 - id: us-pa:ssp-care-home-levels
   program: ssi-state-supplement
   years:
-    from: 2026
+    from: 2022
     type: calendar
-  question: Are Pennsylvania's domiciliary care and personal care home supplements the $434.30 and $439.30 printed
-    in 55 Pa. Code §299.37, or the $634.30 and $639.30 that SSA and DHS give for 2026?
+  question: Did Act 54 require higher Pennsylvania domiciliary and personal care home supplements in late 2022,
+    before SSA implemented them in January 2023, and how do the new levels relate to 55 Pa. Code §299.37?
   sources:
+  - kind: statute
+    citation: Pennsylvania Act 54 of 2022, §§16 (Fiscal Code §1601-T), 39 and 40
+    url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/2022/0/0054..HTM
   - kind: regulation
     citation: 55 Pa. Code §299.37
     url: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter299/s299.37.html
   - kind: manual
-    citation: SSA POMS SI 01415.058 K.2.a and K.2.b
-    url: https://secure.ssa.gov/poms.nsf/lnx/0501415058#k2a
+    citation: SSA POMS SI 01415.054 K.2.a and K.2.b (January 2022)
+    url: https://secure.ssa.gov/poms.nsf/lnx/0501415054#k2
   - kind: manual
-    citation: Pennsylvania Medical Assistance Eligibility Handbook 387 Appendix A
+    citation: SSA POMS SI 01415.055 K.2.a and K.2.b (January 2023)
+    url: https://secure.ssa.gov/poms.nsf/lnx/0501415055#k2
+  - kind: manual
+    citation: SSA POMS SI 01415.058 K.2.a and K.2.b (January 2026)
+    url: https://secure.ssa.gov/poms.nsf/lnx/0501415058#k2
+  - kind: manual
+    citation: Pennsylvania Medical Assistance Eligibility Handbook 387 Appendix A (2022–2026 tables and notes)
     url: null
+  - kind: agency-practice
+    citation: Pennsylvania DHS 2026–2027 Blue Book, page 91
+    url: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/budget-information/2026-2027-dhs-blue-book.pdf#page=91
   readings:
-    statute: No statute supplied; §299.37 (amended effective July 1, 2011) prints $434.30 and $439.30 for individuals
-      and $947.40 and $957.40 for couples.
-    other: POMS SI 01415.058 K.2 and Handbook 387 Appendix A give $634.30 and $639.30 for individuals and $1,347.40
-      and $1,357.40 for couples.
-  example: 'pa_ssp.yaml Case 3: a certified domiciliary care resident with no income receives 634.30, against 434.30
-    under §299.37.'
+    statute: Act 54 §16 sets domiciliary and personal care supplements of $634.30 and $639.30 for individuals
+      and $1,347.40 and $1,357.40 for couples “beginning in State fiscal year 2022-2023.” The act took effect
+      immediately upon approval on July 11, 2022 (§40). It does not specify the first payment month.
+    other: 55 Pa. Code §299.37 (effective July 1, 2011) lists $434.30 and $439.30 for individuals and $947.40
+      and $957.40 for couples, matching SSA's January 2022 tables. SSA's January 2023 tables show the higher
+      levels. DHS dates implementation to January 2023 and attributes the increase to Act 54. The 2023 and 2024
+      Handbook 387 Appendix A notes list the older levels, but the combined payments minus federal SSI yield
+      the higher levels. Both the tables and notes give the higher levels in 2025 and 2026.
+  example: A personal care resident with no countable income in December 2022 receives $439.30 under the SSA
+    schedule ($1,280.30 minus $841.00 federal SSI), versus $639.30 if the increase already applied.
   pe_us:
     follows: unknown
     code:
@@ -21152,10 +21168,11 @@ candidates:
     - policyengine_us/parameters/gov/states/pa/dhs/ssp/amount/couple.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10167
+    - https://github.com/PolicyEngine/policyengine-us/pull/11431
   state: unreviewed
-  note: The model follows POMS and the Handbook; YAML comments by the care rows record the §299.37 levels. SSA administers
-    the care-home supplements. pa_ssp.yaml Cases 3 and 4 and integration.yaml Case 4 pin it. The Handbook is served
-    over http only; the parameter references link it.
+  note: The model uses SSA's dated payments from January 2015. pa_ssp.yaml tests the December 2022 and January 2023
+    rates and the January 2026 domiciliary rate (Case 3). The individual and couple parameter references link
+    Handbook 387 Appendix A over HTTP.
 - id: us-pa:ssp-supplement-for-personal-needs
   program: ssi-state-supplement
   years:
