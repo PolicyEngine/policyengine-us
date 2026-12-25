@@ -14,6 +14,7 @@ class ks_liheap_dwelling_type(Variable):
     possible_values = KSLIEAPDwellingType
     default_value = KSLIEAPDwellingType.HOUSE_MODULAR_MOBILE
     definition_period = YEAR
+    defined_for = StateCode.KS
     label = "Kansas LIEAP dwelling type"
     documentation = "Dwelling type column of the Kansas LIEAP benefit matrix: house, modular home or mobile home; duplex; apartment; or trailer or other dwelling. Defaults to the house, modular or mobile home column."
     reference = "https://liheapch.acf.gov/docs/2026/benefits-matricies/KS_BenefitMatrix_2026.pdf#page=1"

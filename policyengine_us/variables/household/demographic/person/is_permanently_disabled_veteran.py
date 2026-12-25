@@ -22,5 +22,5 @@ class is_permanently_disabled_veteran(Variable):
     )
     reference = (
         "https://www.ecfr.gov/current/title-38/section-3.340#p-3.340(b)",
-        "https://www.law.cornell.edu/uscode/text/38/1521#a",
+        "https://uscode.house.gov/us/usc/t38/s1521/#a",
     )

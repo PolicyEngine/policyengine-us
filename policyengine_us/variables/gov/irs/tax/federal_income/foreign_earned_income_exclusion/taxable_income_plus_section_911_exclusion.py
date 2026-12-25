@@ -17,7 +17,7 @@ class taxable_income_plus_section_911_exclusion(Variable):
     reference = [
         dict(
             title="26 U.S. Code § 911(f)(1)(A)(i)",
-            href="https://www.law.cornell.edu/uscode/text/26/911#f_1_A_i",
+            href="https://uscode.house.gov/us/usc/t26/s911/#f-1-A-i",
         ),
         dict(
             title="2025 Form 1040 instructions, Foreign Earned Income Tax Worksheet—Line 16, line 3",

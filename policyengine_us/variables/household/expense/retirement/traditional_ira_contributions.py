@@ -15,7 +15,7 @@ class traditional_ira_contributions(Variable):
         "excluded at age 70.5 or older at the close of the tax year."
     )
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/219#b"
+    reference = "https://uscode.house.gov/us/usc/t26/s219/#b"
 
     def formula(person, period, parameters):
         desired = person("traditional_ira_contributions_desired", period)

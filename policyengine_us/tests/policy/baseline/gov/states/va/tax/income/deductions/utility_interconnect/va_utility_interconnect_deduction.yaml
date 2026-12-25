@@ -1,0 +1,17 @@
+# Va. Code § 58.1-322.03(19): from taxable year 2026, the amount paid or cost
+# incurred for a qualifying upgrade required to interconnect a triggering project.
+- name: 2026, upgrade expenses are deductible
+  period: 2026
+  input:
+    state_code: VA
+    va_utility_interconnect_upgrade_expenses: 8_000
+  output:
+    va_utility_interconnect_deduction: 8_000
+
+- name: 2025, before the deduction applies
+  period: 2025
+  input:
+    state_code: VA
+    va_utility_interconnect_upgrade_expenses: 8_000
+  output:
+    va_utility_interconnect_deduction: 0

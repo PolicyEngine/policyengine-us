@@ -1,0 +1,78 @@
+description: Texas uses this two-parent monthly income standard under Medicaid.
+metadata:
+  propagate_metadata_to_children: true
+amount:
+  description: Texas limits two-parent Medicaid income to this monthly dollar standard before the five-point MAGI disregard.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Texas Medicaid two-parent monthly income standard
+    breakdown:
+      - range(2, 16)
+    breakdown_label:
+      - Household size
+    reference:
+      - title: Texas Works Handbook C-131.2, two-parent column, Revision 15-4 effective October 1, 2015
+        href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-130-medical-programs
+  2:
+    2015-10-01: 161
+  3:
+    2015-10-01: 251
+  4:
+    2015-10-01: 285
+  5:
+    2015-10-01: 332
+  6:
+    2015-10-01: 367
+  7:
+    2015-10-01: 412
+  8:
+    2015-10-01: 447
+  9:
+    2015-10-01: 500
+  10:
+    2015-10-01: 535
+  11:
+    2015-10-01: 587
+  12:
+    2015-10-01: 622
+  13:
+    2015-10-01: 675
+  14:
+    2015-10-01: 710
+  15:
+    2015-10-01: 762
+additional_person:
+  description: Texas increases the two-parent Medicaid monthly standard by this amount for each person above the published table.
+  values:
+    2015-10-01: 52
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Texas Medicaid two-parent income standard additional person
+    reference:
+      - title: Texas Works Handbook C-131.2, two-parent additional member amount
+        href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-130-medical-programs
+min_household_size:
+  description: Texas publishes the two-parent Medicaid monthly standard from this household size.
+  # C-131.2 lists N/A for a family of one in the two-parent column.
+  values:
+    2015-10-01: 2
+  metadata:
+    unit: person
+    period: year
+    label: Texas Medicaid two-parent income standard minimum listed household size
+    reference:
+      - title: Texas Works Handbook C-131.2, family size column
+        href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-130-medical-programs
+max_household_size:
+  description: Texas publishes this maximum household size in the two-parent Medicaid monthly standard table.
+  values:
+    2015-10-01: 15
+  metadata:
+    unit: person
+    period: year
+    label: Texas Medicaid two-parent income standard maximum listed household size
+    reference:
+      - title: Texas Works Handbook C-131.2, family size column
+        href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-130-medical-programs

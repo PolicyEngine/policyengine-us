@@ -14,5 +14,5 @@ class total_disability_payments(Variable):
         "gross income. Enter only the taxable part; it is also counted in "
         "employment_income or taxable_disability_benefits."
     )
-    reference = "https://www.law.cornell.edu/uscode/text/26/22#c_2_B_iii"
+    reference = "https://uscode.house.gov/us/usc/t26/s22/#c-2-B-iii"
     definition_period = YEAR
