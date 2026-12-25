@@ -1,0 +1,171 @@
+- name: A rental loss counts as zero
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      loss:
+        age: 70
+        rental_income: -1_200
+      gain:
+        age: 70
+        rental_income: 600
+    tax_units:
+      tax_unit:
+        members: [loss, gain]
+    marital_units:
+      unit0:
+        members: [loss]
+      unit1:
+        members: [gain]
+    households:
+      household:
+        members: [loss, gain]
+  output:
+    # 20 CFR 416.1121(d) and 416.1124(a)
+    ssi_rental_income: [0, 600]
+    ssi_unearned_income: [0, 600]
+
+- name: A rental loss doesn't enlarge the exclusion on wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 70
+        employment_income: 12_000
+        rental_income: -1_200
+    tax_units:
+      tax_unit:
+        members: [person]
+    marital_units:
+      unit0:
+        members: [person]
+    households:
+      household:
+        members: [person]
+  output:
+    # 20 CFR 416.1124(c)(12): only the unused part of the $20 goes to wages.
+    # $994 - ($1,000 - $20 - $65) / 2 = $536.50. $536.50 x 12 = $6,438
+    ssi: [6_438]
+
+- name: A rental loss doesn't offset a pension
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 70
+        taxable_private_pension_income: 6_000
+        rental_income: -1_200
+    tax_units:
+      tax_unit:
+        members: [person]
+    marital_units:
+      unit0:
+        members: [person]
+    households:
+      household:
+        members: [person]
+  output:
+    # $994 - ($500 - $20) = $514. $514 x 12 = $6,168
+    ssi: [6_168]
+
+- name: A rental gain counts in full
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 70
+        employment_income: 12_000
+        rental_income: 600
+    tax_units:
+      tax_unit:
+        members: [person]
+    marital_units:
+      unit0:
+        members: [person]
+    households:
+      household:
+        members: [person]
+  output:
+    # $50 - $20 = $30 of rent counts, and ($1,000 - $65) / 2 = $467.50 of wages.
+    # $994 - $497.50 = $496.50. $496.50 x 12 = $5,958
+    ssi: [5_958]
+
+- name: One spouse's rental loss doesn't offset the other's pension
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        taxable_private_pension_income: 6_000
+      second:
+        age: 70
+        rental_income: -1_200
+    tax_units:
+      tax_unit:
+        members: [first, second]
+    marital_units:
+      unit0:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+  output:
+    # ($1,491 - ($500 - $20)) / 2 = $505.50 each. $505.50 x 12 = $6,066
+    ssi: [6_066, 6_066]
+
+- name: An ineligible spouse's rental loss doesn't lower the income deemed from wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+      spouse:
+        age: 45
+        employment_income: 24_000
+        rental_income: -1_200
+    tax_units:
+      tax_unit:
+        members: [applicant, spouse]
+    marital_units:
+      unit0:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+  output:
+    # 20 CFR 416.1163(d): ($2,000 - $20 - $65) / 2 = $957.50 counts.
+    # $1,491 - $957.50 = $533.50. $533.50 x 12 = $6,402
+    ssi: [6_402, 0]
+
+- name: A parent's rental loss doesn't lower the income deemed to a child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 36_000
+        rental_income: -1_200
+      child:
+        age: 10
+        meets_ssi_disability_criteria: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+  output:
+    # 20 CFR 416.1165: ($3,000 - $20 - $65) / 2 - $994 = $463.50 is deemed.
+    # $994 - ($463.50 - $20) = $550.50. $550.50 x 12 = $6,606
+    ssi: [0, 6_606]
