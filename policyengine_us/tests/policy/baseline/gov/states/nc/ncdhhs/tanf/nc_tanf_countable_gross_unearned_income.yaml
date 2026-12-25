@@ -489,3 +489,72 @@
     nc_tanf_countable_gross_unearned_income: {2026: 0}
     # A one-person unit's $362 need standard x 50% = 181.
     nc_tanf: 181
+
+- name: Case 23, a railroad award under a dollar does not change January's Work First grant.
+  # The award brings the year's gross to 12,168, and 12,168 / 12 - 20 = 994, the
+  # full SSI amount. Without it, SSI is 994 - (12,167.50 / 12 - 20) = 0.04.
+  period: 2026-01
+  absolute_error_margin: 0.5
+  input:
+    people:
+      parent:
+        age: 35
+        meets_ssi_disability_criteria: true
+        is_parent: true
+        ssi_countable_resources: 0
+        railroad_benefits: 12_168
+        railroad_benefits_retroactive_lump_sum: 0.5
+      child: {age: 8}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    marital_units:
+      parent_unit: {members: [parent]}
+      child_unit: {members: [child]}
+    spm_units:
+      spm_unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      household: {members: [parent, child], state_code: NC}
+  output:
+    nc_tanf_ssi_recipient: {2026: [true, false]}
+    nc_tanf_countable_gross_unearned_income: {2026: 0}
+    # A one-person unit's $362 need standard x 50% = 181.
+    nc_tanf: 181
+
+- name: Case 24, another household's railroad award does not change Work First.
+  # The first household is Case 23's.
+  period: 2026-01
+  absolute_error_margin: 0.5
+  input:
+    people:
+      parent:
+        age: 35
+        meets_ssi_disability_criteria: true
+        is_parent: true
+        ssi_countable_resources: 0
+        railroad_benefits: 12_168
+        railroad_benefits_retroactive_lump_sum: 0.5
+      child: {age: 8}
+      other_parent:
+        age: 35
+        meets_ssi_disability_criteria: true
+        is_parent: true
+        ssi_countable_resources: 0
+        railroad_benefits: 27_000
+        railroad_benefits_retroactive_lump_sum: 24_000
+      other_child: {age: 8}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+      other_tax_unit: {members: [other_parent, other_child]}
+    marital_units:
+      parent_unit: {members: [parent]}
+      child_unit: {members: [child]}
+      other_parent_unit: {members: [other_parent]}
+      other_child_unit: {members: [other_child]}
+    spm_units:
+      spm_unit: {members: [parent, child], spm_unit_cash_assets: 0}
+      other_spm_unit: {members: [other_parent, other_child], spm_unit_cash_assets: 0}
+    households:
+      household: {members: [parent, child], state_code: NC}
+      other_household: {members: [other_parent, other_child], state_code: NC}
+  output:
+    nc_tanf: [181, 181]

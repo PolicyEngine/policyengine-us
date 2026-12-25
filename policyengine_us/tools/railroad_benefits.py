@@ -119,12 +119,15 @@ def without_railroad_lump_sums(population, period):
     other income into its budget. A gross amount projected from an earlier year
     still holds that year's award, so compare amounts, not this year's lump-sum
     inputs. When no one's gross holds an award, this is the population passed in.
+    A person whose gross holds no award keeps the same amount either way, so one
+    person's award can't change another household's answer.
     """
     person = getattr(population, "members", population)
-    gross = max_(person("railroad_benefits", period), 0)
-    recurring = person("railroad_benefits_excluding_lump_sums", period)
-    # Allow a dollar for rounding.
-    if not (gross - recurring > 1).any():
+    gross = person("railroad_benefits", period)
+    # Without an award, the recurring amount is the gross amount exactly, so this
+    # comparison needs no rounding allowance.
+    recurring = min_(person("railroad_benefits_excluding_lump_sums", period), gross)
+    if not (gross > recurring).any():
         return population
     branch = get_override_branch(
         person.simulation,

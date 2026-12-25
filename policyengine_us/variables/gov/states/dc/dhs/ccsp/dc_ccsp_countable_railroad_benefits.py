@@ -46,15 +46,19 @@ class dc_ccsp_countable_railroad_benefits(Variable):
 
         regular = countable()
         after_disability = countable(("railroad_disability_benefits",))
-        if not (
-            has_input_for_period(
-                person.simulation, "railroad_disability_benefits", period
-            )
-            or railroad_benefits_entered(person, period)
-        ):
+        entered = has_input_for_period(
+            person.simulation, "railroad_disability_benefits", period
+        )
+        if not (entered or railroad_benefits_entered(person, period)):
             return after_disability
         # When only the gross amount is entered for this year, this is the
         # disability amount carried forward from an earlier year.
         disability = max_(person("railroad_disability_benefits", period), 0)
+        after_reported = max_(regular - disability, 0)
+        if entered:
+            # This year's amount replaces the share projected with the gross. Core
+            # stores a blank as $0 once anyone in the simulation enters an amount
+            # for the year, so $0 keeps the projected share.
+            return where(disability > 0, after_reported, after_disability)
         # Deduct the larger of this amount and the share projected with the gross.
-        return min_(after_disability, max_(regular - disability, 0))
+        return min_(after_disability, after_reported)

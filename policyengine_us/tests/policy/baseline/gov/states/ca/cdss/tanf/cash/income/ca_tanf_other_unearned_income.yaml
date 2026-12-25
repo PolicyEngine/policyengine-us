@@ -223,3 +223,32 @@
     ca_tanf_is_assistance_unit_member: [false, true]
     ca_tanf_other_unearned_income: 0
     ca_tanf_exempt: true
+
+- name: Case 11, a $1 railroad award does not end a CalWORKs unit's exempt status.
+  # The award brings the year's gross to 12,168, and 12,168 / 12 - 20 = 994, the
+  # full SSI amount. Without it, SSI is 994 - (12,167 / 12 - 20) = 0.08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        meets_ssi_disability_criteria: true
+        is_parent: true
+        ssi_countable_resources: 0
+        railroad_benefits: 12_168
+        railroad_benefits_retroactive_lump_sum: 1
+      child: {age: 8}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    marital_units:
+      parent_unit: {members: [parent]}
+      child_unit: {members: [child]}
+    spm_units:
+      spm_unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      household: {members: [parent, child], state_code: CA}
+  output:
+    ca_tanf_is_assistance_unit_member: [false, true]
+    ca_tanf_other_unearned_income: 0
+    ca_tanf_exempt: true

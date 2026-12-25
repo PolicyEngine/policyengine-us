@@ -218,3 +218,48 @@
     railroad_disability_benefits: {2025: 6_000}
   output:
     dc_ccsp_countable_income: 726.48
+
+- name: Case 18, DC CCSP deducts this year's disability amount when the gross amount is projected.
+  # The model projects the 2025 gross of 12,000 to 12,564.50 and the 2025
+  # disability amount of 6,000 to 6,282.25.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enters_less:
+        age: 60
+        railroad_benefits: {2025: 12_000}
+        railroad_disability_benefits: {2025: 6_000, 2026: 3_000}
+      enters_nothing:
+        age: 60
+        railroad_benefits: {2025: 12_000}
+        railroad_disability_benefits: {2025: 6_000}
+      enters_more:
+        age: 60
+        railroad_benefits: {2025: 12_000}
+        railroad_disability_benefits: {2025: 6_000, 2026: 8_000}
+    spm_units:
+      unit_1: {members: [enters_less]}
+      unit_2: {members: [enters_nothing]}
+      unit_3: {members: [enters_more]}
+    households:
+      home_1: {members: [enters_less], state_code: {2025: DC, 2026: DC}}
+      home_2: {members: [enters_nothing], state_code: {2025: DC, 2026: DC}}
+      home_3: {members: [enters_more], state_code: {2025: DC, 2026: DC}}
+  output:
+    # (12,564.50 - 3,000) / 12 = 797.04, (12,564.50 - 6,282.25) / 12 = 523.52
+    # and (12,564.50 - 8,000) / 12 = 380.38. The second annuitant gets the same
+    # income in Case 19, where no one else enters an amount for 2026.
+    dc_ccsp_countable_income: [797.04, 523.52, 380.38]
+
+- name: Case 19, DC CCSP projects the disability share when no one enters this year's amounts.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: DC, 2026: DC}
+    age: 60
+    railroad_benefits: {2025: 12_000}
+    railroad_disability_benefits: {2025: 6_000}
+  output:
+    # (12,564.50 - 6,282.25) / 12 = 523.52.
+    dc_ccsp_countable_income: 523.52
