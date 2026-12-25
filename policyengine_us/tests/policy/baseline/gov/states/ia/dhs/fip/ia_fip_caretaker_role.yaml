@@ -312,3 +312,111 @@
     ia_fip_caretaker_role: [PARENT, PARENT, NONE, PARENT, NONE, NONE, PARENT, NONE]
     ia_fip_eligible_group_size: [3, 2, 2]
     ia_fip: [0, 361, 361]
+
+- name: A mother is the parent when an absent father claims the children
+  # The children's tax unit has no adult in the home. No parent ids are entered.
+  # none: $426 for three people. some: $500 x 0.80 x 0.42 = $168, and
+  # $426 - $168 = $258. more: $5,000 is above 185% of the $849 standard of need.
+  period: 2026-01
+  input:
+    people:
+      mother1: {age: 35}
+      older1: {age: 12}
+      younger1: {age: 5}
+      mother2: {age: 35, employment_income_before_lsr: 6_000}
+      older2: {age: 12}
+      younger2: {age: 5}
+      mother3: {age: 35, employment_income_before_lsr: 60_000}
+      older3: {age: 12}
+      younger3: {age: 5}
+    marital_units:
+      m1: {members: [mother1]}
+      m2: {members: [older1]}
+      m3: {members: [younger1]}
+      m4: {members: [mother2]}
+      m5: {members: [older2]}
+      m6: {members: [younger2]}
+      m7: {members: [mother3]}
+      m8: {members: [older3]}
+      m9: {members: [younger3]}
+    tax_units:
+      mother1: {members: [mother1]}
+      father1: {members: [older1, younger1]}
+      mother2: {members: [mother2]}
+      father2: {members: [older2, younger2]}
+      mother3: {members: [mother3]}
+      father3: {members: [older3, younger3]}
+    spm_units:
+      none: {members: [mother1, older1, younger1]}
+      some: {members: [mother2, older2, younger2]}
+      more: {members: [mother3, older3, younger3]}
+    households:
+      none: {members: [mother1, older1, younger1], state_code: IA}
+      some: {members: [mother2, older2, younger2], state_code: IA}
+      more: {members: [mother3, older3, younger3], state_code: IA}
+  output:
+    ia_fip_caretaker_role: [PARENT, NONE, NONE, PARENT, NONE, NONE, PARENT, NONE, NONE]
+    ia_fip_eligible_group_size: [3, 3, 3]
+    ia_fip: [426, 258, 0]
+
+- name: Spouses who live apart each keep the grant for their own child
+  # Each home has a parent and a child: $361.
+  period: 2026-01
+  input:
+    people:
+      wife: {age: 30}
+      her_child: {age: 5}
+      husband: {age: 31}
+      his_child: {age: 6}
+    marital_units:
+      couple: {members: [wife, husband]}
+      her_child: {members: [her_child]}
+      his_child: {members: [his_child]}
+    tax_units:
+      hers: {members: [wife, her_child]}
+      his: {members: [husband, his_child]}
+    spm_units:
+      hers: {members: [wife, her_child]}
+      his: {members: [husband, his_child]}
+    households:
+      hers: {members: [wife, her_child], state_code: IA}
+      his: {members: [husband, his_child], state_code: IA}
+  output:
+    ia_fip: [361, 361]
+
+- name: A mother's brother in her tax unit is not a stepparent
+  # The marital units show that nobody is married, so his wages don't count.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      child: {age: 5, person_id: 2, parent_1_id: 1}
+      brother: {age: 26, person_id: 3, employment_income_before_lsr: 18_000}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      brother: {members: [brother]}
+    tax_units:
+      home: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: IA}
+  output:
+    ia_fip_caretaker_role: [PARENT, NONE, NONE]
+    ia_fip: 361
+
+- name: A grandmother reported as an included relative keeps the grandchild in the group
+  # Three people: $426. The grandchild's ids name only a parent elsewhere.
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 50, person_id: 1, ia_fip_reported_caretaker_role: INCLUDED_RELATIVE}
+      her_child: {age: 15, person_id: 2, parent_1_id: 1}
+      grandchild: {age: 5, person_id: 3, parent_1_id: 99}
+    spm_units:
+      home: {members: [grandmother, her_child, grandchild]}
+    households:
+      home: {members: [grandmother, her_child, grandchild], state_code: IA}
+  output:
+    ia_fip: 426

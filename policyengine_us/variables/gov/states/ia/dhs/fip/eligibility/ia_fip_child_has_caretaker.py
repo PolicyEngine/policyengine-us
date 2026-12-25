@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.dhs.fip._family import (
     lives_with_another,
     names_parent,
+    without_adult_in_family,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
@@ -14,6 +15,13 @@ class ia_fip_child_has_caretaker(Variable):
     label = "Child lives with their own Iowa FIP parent or specified relative"
     definition_period = MONTH
     defined_for = "ia_fip_is_child"
+    documentation = (
+        "A child whose parent ids name only parents outside the home is left "
+        "out when a FIP parent of another child lives there, because the "
+        "inputs can't tell a stepchild from a grandchild. For a grandchild or "
+        "another relative, report the caretaker as INCLUDED_RELATIVE in "
+        "ia_fip_reported_caretaker_role."
+    )
     reference = (
         "https://www.legis.iowa.gov/docs/code/239B.1.pdf#page=1",
         # PDF pages 58, 107-109
@@ -33,7 +41,12 @@ class ia_fip_child_has_caretaker(Variable):
 
         has_ids = has_parent_ids(person, period.this_year)
         presumed_parent = ~has_ids & (
-            lives_with_another(person, parent) | another_in_unit(reported == r.PARENT)
+            lives_with_another(person, parent)
+            | (
+                without_adult_in_family(person, period.this_year)
+                & another_in_unit(parent)
+            )
+            | another_in_unit(reported == r.PARENT)
         )
         # The inputs don't say which child a specified relative cares for.
         relative = another_in_unit(

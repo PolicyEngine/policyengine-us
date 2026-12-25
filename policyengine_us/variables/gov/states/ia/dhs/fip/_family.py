@@ -43,18 +43,46 @@ def lives_with_another(person, selected):
     return np.bincount(family, weights=selected)[family] > selected
 
 
-def family_heads(person, filer, age):
-    """The filers, or the oldest person where a family has no filer in it."""
-    family = family_ids(person)
-    order = np.lexsort((-age, family))
-    _, first = np.unique(family[order], return_index=True)
-    oldest = np.zeros(person.count, dtype=bool)
+def oldest_in(group_ids, age):
+    """The oldest person in each group, the first of them in a tie."""
+    order = np.lexsort((-age, group_ids))
+    _, first = np.unique(group_ids[order], return_index=True)
+    oldest = np.zeros(len(age), dtype=bool)
     oldest[order[first]] = True
-    has_filer = np.bincount(family, weights=filer)[family] > 0
-    return filer | (oldest & ~has_filer)
+    return oldest
+
+
+def without_adult_in_family(person, year):
+    """Whether the people who share both units with a person include no adult."""
+    adult = person("is_adult", year) | person("is_tax_unit_head_or_spouse", year)
+    family = family_ids(person)
+    return np.bincount(family, weights=adult)[family] == 0
+
+
+def heads_household_of_child(person, year, child):
+    """Whether a person heads the home of one of the selected children.
+
+    That is the head of the child's tax unit or the head's spouse, if they live
+    with the child, or else the oldest adult in both of the child's units. If
+    neither is there, as when a parent elsewhere claims the child or the parent
+    is a minor, it is the oldest person in the SPM unit.
+    """
+    filer = person("is_tax_unit_head_or_spouse", year)
+    age = person("age", year)
+    family = family_ids(person)
+    filer_at_home = np.bincount(family, weights=filer)[family] > 0
+    without_adult = without_adult_in_family(person, year)
+    head = filer | (oldest_in(family, age) & ~filer_at_home & ~without_adult)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    claimed_elsewhere = child & without_adult
+    return (head & lives_with_another(person, child)) | (
+        oldest_in(unit, age)
+        & (person.spm_unit.sum(claimed_elsewhere) > claimed_elsewhere)
+    )
 
 
 def is_or_is_married_to(person, selected):
     """Whether a person, or the spouse they share an SPM unit with, is selected."""
     unit_id = person.spm_unit.reference_entity.members_entity_id
-    return person.marital_unit.max(np.where(selected, unit_id, -1)) == unit_id
+    spouse_unit = person.marital_unit.max(np.where(selected, unit_id, -1))
+    return selected | (spouse_unit == unit_id)

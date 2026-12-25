@@ -1,8 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.dhs.fip._family import (
-    family_heads,
+    heads_household_of_child,
     is_or_is_married_to,
-    lives_with_another,
     names_parent,
     sum_of_own_children,
 )
@@ -32,7 +31,9 @@ class ia_fip_caretaker_role(Variable):
         "that parent's spouse whom no eligible child's ids name is a "
         "stepparent, and the head of a tax unit and the head's spouse are "
         "presumed to be the parents of another eligible person in it who has "
-        "no parent ids, even when they are minors themselves. The shared tax "
+        "no parent ids, even when they are minors themselves. If no adult in "
+        "the child's tax unit lives with the child, the oldest person in the "
+        "SPM unit is presumed to be the parent. The shared tax "
         "unit roles treat a second adult aged 19 or over as the spouse, so "
         "supply parent ids when that adult is the head's own child or parent. "
         "Supply them too for an unmarried parent in another tax unit."
@@ -46,28 +47,20 @@ class ia_fip_caretaker_role(Variable):
         )
         linked_parent = sum_of_own_children(person, period, child) > 0
 
-        # The child must share both the tax unit and the SPM unit. A minor can head
-        # the unit and be the parent of a baby in it. Where the head of the tax unit
-        # is a minor or lives elsewhere, the oldest person in both units stands in.
-        # The spouse may file separately.
+        # A minor can head the unit and be the parent of a baby in it. The spouse
+        # may file separately.
         unlinked_child = child & ~has_parent_ids(person, year)
-        filer = person("is_tax_unit_head_or_spouse", year)
-        head = family_heads(person, filer, person("age", year))
         presumed_parent = is_or_is_married_to(
             person,
-            head
-            & (~has_parent_ids(person, year) | person("is_parent", year))
-            & lives_with_another(person, unlinked_child),
+            (~has_parent_ids(person, year) | person("is_parent", year))
+            & heads_household_of_child(person, year, unlinked_child),
         )
         # Without marital units, the shared tax unit roles can pair an adult with
         # their own parent or child. The parent ids show that they aren't spouses.
         own_relative = names_parent(person, period, linked_parent) | (
             sum_of_own_children(person, period, linked_parent) > 0
         )
-        stepparent = ~own_relative & (
-            is_or_is_married_to(person, linked_parent)
-            | (filer & lives_with_another(person, linked_parent & filer))
-        )
+        stepparent = ~own_relative & is_or_is_married_to(person, linked_parent)
         reported = person("ia_fip_reported_caretaker_role", period)
         r = IAFIPCaretakerRole
         derived = select(

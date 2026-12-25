@@ -104,3 +104,39 @@
       home: {members: [parent, child], state_code: IA}
   output:
     ia_fip_gross_income: {2026-01: 400}
+
+- name: Entered school status decides whether a 16-year-old's wages count
+  # $4,800 / 12 = $400. It counts only for the one entered as not in school.
+  period: 2026-01
+  input:
+    people:
+      parent1: {age: 40}
+      student: {age: 16, is_in_k12_school: true, is_full_time_student: true, employment_income_before_lsr: 4_800}
+      parent2: {age: 40}
+      not_in_school: {age: 16, is_in_k12_school: false, is_full_time_student: false, employment_income_before_lsr: 4_800}
+    tax_units:
+      one: {members: [parent1, student]}
+      two: {members: [parent2, not_in_school]}
+    spm_units:
+      one: {members: [parent1, student]}
+      two: {members: [parent2, not_in_school]}
+    households:
+      one: {members: [parent1, student], state_code: IA}
+      two: {members: [parent2, not_in_school], state_code: IA}
+  output:
+    ia_fip_nonexempt_earned_income: [0, 400]
+
+- name: A 16-year-old's wages do not count when nobody's school status is entered
+  # The model takes ages 5 to 17 as in school.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      student: {age: 16, employment_income_before_lsr: 4_800}
+    spm_units:
+      home: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: IA}
+  output:
+    ia_fip_nonexempt_earned_income: 0
+    ia_fip: 361

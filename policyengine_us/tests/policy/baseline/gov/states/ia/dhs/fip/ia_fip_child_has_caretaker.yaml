@@ -47,9 +47,10 @@
     ia_fip_child_has_caretaker: [false, true, false, true, false, false]
     ia_fip: [183, 183, 0]
 
-- name: Parenthood is presumed only for a child in the same tax and SPM units
-  # The adult's tax unit holds a child in another SPM unit, and the adult's SPM
-  # unit holds a child from another tax unit. Neither child is presumed theirs.
+- name: Parenthood is presumed only for a child who lives with the adult
+  # The adult claims a child in another SPM unit, who isn't presumed to live with
+  # the adult. The child at home is claimed elsewhere, and no adult of that tax
+  # unit lives there, so the adult is presumed to be the parent: $361 for two.
   period: 2026-01
   input:
     people:
@@ -65,8 +66,28 @@
     households:
       home: {members: [adult, child_elsewhere, housemate_child], state_code: IA}
   output:
-    ia_fip_child_has_caretaker: [false, false, false]
-    ia_fip: [0, 0]
+    ia_fip_child_has_caretaker: [false, false, true]
+    ia_fip: [361, 0]
+
+- name: A child whose own adult lives in the home is not presumed to be another adult's
+  # The older adult is in another tax unit. The child has a parent at home, so the
+  # group is the parent and the child: $361. The older adult's wages don't count.
+  period: 2026-01
+  input:
+    people:
+      older: {age: 60, employment_income_before_lsr: 60_000}
+      parent: {age: 25}
+      child: {age: 5}
+    tax_units:
+      one: {members: [older]}
+      two: {members: [parent, child]}
+    spm_units:
+      home: {members: [older, parent, child]}
+    households:
+      home: {members: [older, parent, child], state_code: IA}
+  output:
+    ia_fip_caretaker_role: [NONE, PARENT, NONE]
+    ia_fip: 361
 
 - name: A minor parent is not their own caretaker
   # The citizen parent is 17 and lives alone with a baby who entered two years
