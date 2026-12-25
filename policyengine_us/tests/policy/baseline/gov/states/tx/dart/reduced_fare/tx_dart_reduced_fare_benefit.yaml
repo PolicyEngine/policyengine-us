@@ -4,7 +4,7 @@
     state_code: TX
     age: 68
   output:
-    tx_dart_reduced_fare_benefit: 756  # ($126 - $63) * 12 months
+    tx_dart_reduced_fare_benefit: 726  # 2 x ($96 - $48) + 10 x ($126 - $63)
 
 - name: Eligible child receives annual benefit
   period: 2025
@@ -12,7 +12,7 @@
     state_code: TX
     age: 10
   output:
-    tx_dart_reduced_fare_benefit: 756
+    tx_dart_reduced_fare_benefit: 726
 
 - name: Eligible disabled person receives benefit
   period: 2025
@@ -21,16 +21,84 @@
     age: 45
     is_disabled: true
   output:
-    tx_dart_reduced_fare_benefit: 756
+    tx_dart_reduced_fare_benefit: 726
 
-- name: Eligible veteran receives benefit
+# DART's February 10, 2025 announcement: "Starting on March 1, Veterans will
+# receive a 50% discount."
+# https://www.dart.org/about/news-and-events/newsreleases/newsrelease-detail/dart-announces-streamlined-fare-structure-effective-march-1--2025
+# "In no other group" means the case sets every other reduced-fare group to
+# false or zero.
+- name: Veteran in no other group receives benefit from March 2025
   period: 2025
   input:
     state_code: TX
     age: 35
     is_veteran: true
+    is_disabled: false
+    is_full_time_student: false
+    snap: 0
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    wic: 0
+    is_medicare_eligible: false
   output:
+    # 2 x $0 + 10 x ($126 - $63).
+    tx_dart_reduced_fare_benefit: 630
+
+- name: Veteran in no other group receives nothing in 2024
+  period: 2024
+  input:
+    state_code: TX
+    age: 35
+    is_veteran: true
+    is_disabled: false
+    is_full_time_student: false
+    snap: 0
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    wic: 0
+    is_medicare_eligible: false
+  output:
+    # The discount had not started.
+    tx_dart_reduced_fare_benefit: 0
+
+- name: Veteran in no other group receives benefit all year in 2026
+  period: 2026
+  input:
+    state_code: TX
+    age: 35
+    is_veteran: true
+    is_disabled: false
+    is_full_time_student: false
+    snap: 0
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    wic: 0
+    is_medicare_eligible: false
+  output:
+    # 12 x ($126 - $63).
     tx_dart_reduced_fare_benefit: 756
+
+- name: Veteran who is also a senior receives benefit all year in 2025
+  period: 2025
+  input:
+    state_code: TX
+    age: 68
+    is_veteran: true
+    is_disabled: false
+    is_full_time_student: false
+    snap: 0
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    wic: 0
+    is_medicare_eligible: false
+  output:
+    # 2 x ($96 - $48) + 10 x ($126 - $63).
+    tx_dart_reduced_fare_benefit: 726
 
 - name: Eligible student receives benefit
   period: 2025
@@ -39,7 +107,7 @@
     age: 20
     is_full_time_student: true
   output:
-    tx_dart_reduced_fare_benefit: 756
+    tx_dart_reduced_fare_benefit: 726
 
 - name: SNAP recipient receives benefit
   period: 2025
@@ -48,7 +116,7 @@
     age: 40
     snap: 300
   output:
-    tx_dart_reduced_fare_benefit: 756
+    tx_dart_reduced_fare_benefit: 726
 
 - name: Non-eligible adult receives no benefit
   period: 2025
@@ -123,7 +191,8 @@
         members: [veteran_parent, spouse, child, senior]
         state_code: TX
   output:
-    tx_dart_reduced_fare_benefit: [756, 0, 756, 756]
+    # The veteran parent is in no other group: 10 x ($126 - $63).
+    tx_dart_reduced_fare_benefit: [630, 0, 726, 726]
 
 - name: Household on TANF all members receive benefit
   period: 2025
@@ -142,4 +211,4 @@
         members: [parent, child]
         state_code: TX
   output:
-    tx_dart_reduced_fare_benefit: [756, 756]
+    tx_dart_reduced_fare_benefit: [726, 726]

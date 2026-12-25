@@ -1,0 +1,84 @@
+- name: Veteran in no other group
+  period: 2025
+  input:
+    state_code: TX
+    age: 35
+    is_veteran: true
+    is_disabled: false
+    is_full_time_student: false
+    snap: 0
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    wic: 0
+    is_medicare_eligible: false
+  output:
+    tx_dart_reduced_fare_non_veteran_eligible: false
+
+- name: Veteran who is also a senior
+  period: 2025
+  input:
+    state_code: TX
+    age: 68
+    is_veteran: true
+    is_disabled: false
+    is_full_time_student: false
+    snap: 0
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    wic: 0
+    is_medicare_eligible: false
+  output:
+    tx_dart_reduced_fare_non_veteran_eligible: true
+
+- name: Veteran who is also a full-time student
+  period: 2025
+  input:
+    state_code: TX
+    age: 24
+    is_veteran: true
+    is_disabled: false
+    is_full_time_student: true
+    snap: 0
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    wic: 0
+    is_medicare_eligible: false
+  output:
+    tx_dart_reduced_fare_non_veteran_eligible: true
+
+- name: Veteran who is also disabled
+  period: 2025
+  input:
+    state_code: TX
+    age: 45
+    is_veteran: true
+    is_disabled: true
+    is_full_time_student: false
+    snap: 0
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    wic: 0
+    is_medicare_eligible: false
+  output:
+    tx_dart_reduced_fare_non_veteran_eligible: true
+
+- name: Veteran who also receives SNAP
+  period: 2025
+  input:
+    state_code: TX
+    age: 40
+    is_veteran: true
+    is_disabled: false
+    is_full_time_student: false
+    snap: 300
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    wic: 0
+    is_medicare_eligible: false
+  output:
+    tx_dart_reduced_fare_non_veteran_eligible: true
