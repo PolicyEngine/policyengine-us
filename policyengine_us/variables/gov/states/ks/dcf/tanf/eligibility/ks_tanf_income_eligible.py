@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_storage_helpers import (
+    storage_error,
+)
 
 
 class ks_tanf_income_eligible(Variable):
@@ -17,4 +20,7 @@ class ks_tanf_income_eligible(Variable):
         # Countable income must be less than the payment standard
         countable_income = spm_unit("ks_tanf_countable_income", period)
         payment_standard = spm_unit("ks_tanf_maximum_benefit", period)
-        return countable_income < payment_standard
+        # Income equal to the standard fails, also when it is stored a little
+        # below it.
+        shortfall = payment_standard.astype(np.float64) - countable_income
+        return shortfall > storage_error(payment_standard)

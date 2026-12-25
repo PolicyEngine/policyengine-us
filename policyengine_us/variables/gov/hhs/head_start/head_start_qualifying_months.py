@@ -44,8 +44,9 @@ class head_start_qualifying_months(Variable):
         "so the months after the assistance stops still count. The model uses "
         "the first month of assistance as a proxy for the determination. "
         "Income, homelessness, foster care, TANF benefits (which the model "
-        "computes by year), and a supplied is_head_start_categorically_eligible "
-        "or one a reform changes, cover the whole year. The programs come from "
+        "computes by year), Kansas TANF whose payment is withheld, and a "
+        "supplied is_head_start_categorically_eligible or one a reform "
+        "changes, cover the whole year. The programs come from "
         "the lists that is_head_start_categorically_eligible reads. The formula "
         "reads SNAP and SSI in every month of the year, as the categorical "
         "eligibility does, and reported receipt in every month while it "
@@ -96,6 +97,8 @@ class head_start_qualifying_months(Variable):
             | person("is_head_start_income_eligible", period)
             | person.household("is_homeless", period)
             | person("was_in_foster_care", period)
+            # Kansas TANF without cash covers the year, as TANF benefits do.
+            | any_month(person.spm_unit, period, ["ks_tanf_payment_withheld"])
         )
         # Programs the model measures by year cover the year, and so does
         # reported receipt that calculates in the year: Core reads it for

@@ -44,5 +44,9 @@ class is_head_start_categorically_eligible(Variable):
             family_eligible = family_eligible | head_start_fanf_eligible(
                 person, month, parameters
             )
+        # A Kansas family stays on TANF when its payment is withheld.
+        family_eligible = family_eligible | any_month(
+            person.spm_unit, period, ["ks_tanf_payment_withheld"]
+        )
 
         return family_eligible | person_eligible

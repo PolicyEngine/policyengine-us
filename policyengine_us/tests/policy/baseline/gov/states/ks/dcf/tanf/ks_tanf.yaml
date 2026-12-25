@@ -1,6 +1,7 @@
 # Kansas TANF benefit calculation test
-# Benefit = max(payment_standard - countable_income, 0)
-# Source: KEESM 7110, K.A.R. 30-4-100
+# Benefit = max(payment_standard - countable_income, 0), rounded down to a
+# whole dollar, and $0 when that is below the $10 minimum payment.
+# Source: KEESM 7110, 7402 and 1512.5, K.A.R. 30-4-100 and 30-4-140(a)
 
 - name: Case 1, eligible with no income, full benefit.
   period: 2025-01
@@ -67,7 +68,7 @@
     # Benefit: 386 - 386 = 0
     ks_tanf: 0
 
-- name: Case 7, benefit with decimal.
+- name: Case 7, cents are dropped.
   period: 2025-01
   input:
     state_code: KS
@@ -75,8 +76,8 @@
     ks_tanf_maximum_benefit: 386
     ks_tanf_countable_income: 100.50
   output:
-    # Benefit: 386 - 100.50 = 285.50
-    ks_tanf: 285.5
+    # 386 - 100.50 = 285.50. Whole dollars: 285
+    ks_tanf: 285
 
 # Per KEESM 6220 (Assigned Support Retained by CSS, TANF only): assigned
 # child support is counted for income
@@ -106,3 +107,261 @@
     # Only the non-child-support income reduces the benefit:
     # 386 - (250 - 150) = 286
     ks_tanf: 286
+
+- name: Payments just above, at and below the $10 minimum
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+    axes:
+      - - name: pension_income
+          period: 2026
+          min: 3576
+          max: 3600
+          count: 3
+  output:
+    # Pensions of 3,576, 3,588 and 3,600 a year are 298, 299 and 300 a month.
+    ks_tanf_countable_income: [298, 299, 300]
+    ks_tanf_eligible: [true, true, true]
+    # 309 - 298 = 11, 309 - 299 = 10, and 309 - 300 = 9, which is not issued.
+    ks_tanf: [11, 10, 0]
+
+- name: A deficit of $10.99 pays $10
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2026: KS}
+    ks_tanf_eligible: true
+    ks_tanf_maximum_benefit: 309
+    ks_tanf_countable_income: 298.01
+  output:
+    # 309 - 298.01 = 10.99. Whole dollars: 10, which reaches the minimum.
+    ks_tanf: 10
+
+- name: A deficit of $9.996 is not rounded up to the minimum
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}, pension_income: {2026: 3_588}, employment_income_before_lsr: {2026: 1_080.12}}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    # 3,588 / 12 + (1,080.12 / 12 - 90) * 0.4 = 299 + 0.004 = 299.004.
+    # 309 - 299.004 = 9.996. Whole dollars: 9, below the minimum.
+    ks_tanf_eligible: true
+    ks_tanf: 0
+
+- name: A deficit of exactly $10 from wages and a pension is paid
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}, pension_income: {2026: 3_537.6}, employment_income_before_lsr: {2026: 1_206}}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    # 294.80 + (100.50 - 90) * 0.4 = 299. Single precision stores 299.00003.
+    # 309 - 299 = 10.
+    ks_tanf: 10
+
+- name: The minimum already applied in April 2000
+  period: 2000-04
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2000: KS}
+    ks_tanf_eligible: true
+    ks_tanf_maximum_benefit: 309
+    ks_tanf_countable_income: 300
+  output:
+    # 309 - 300 = 9. Commissioner's Letter 1027 (April 2000) describes the minimum.
+    ks_tanf: 0
+
+- name: Eight people in shared living near the minimum in Johnson County
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      c1: {age: {2026: 4}}
+      c2: {age: {2026: 5}}
+      c3: {age: {2026: 6}}
+      c4: {age: {2026: 7}}
+      c5: {age: {2026: 8}}
+      c6: {age: {2026: 9}}
+      c7: {age: {2026: 10}}
+    spm_units:
+      unit:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7]
+    households:
+      home:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7]
+        state_code: {2026: KS}
+        county: {2026: JOHNSON_COUNTY_KS}
+        is_shared_living: {2026: true}
+    axes:
+      - - name: pension_income
+          period: 2026
+          min: 8445
+          max: 8448.12
+          count: 2
+  output:
+    # 8,445 / 12 = 703.75 and 8,448.12 / 12 = 704.01. The Table II standard is 714.
+    ks_tanf_countable_income: [703.75, 704.01]
+    ks_tanf_eligible: [true, true]
+    # 714 - 703.75 = 10.25 pays 10. 714 - 704.01 = 9.99 is not issued.
+    ks_tanf: [10, 0]
+
+- name: SSI that starts in December leaves the January grant alone
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      c1: {age: {2026: 8}, ssi: {2026-01: 0, 2026-12: 100}}
+      c2: {age: {2026: 7}}
+      c3: {age: {2026: 6}}
+      c4: {age: {2026: 5}}
+    spm_units:
+      unit:
+        members: [parent, c1, c2, c3, c4]
+    households:
+      home:
+        members: [parent, c1, c2, c3, c4]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    # January: five people, Table I: 454 + 61 = 515.
+    # December: four people and an SSI recipient in the home, Table II: 421.
+    ks_tanf_monthly_assistance_unit_size: {2026-01: 5, 2026-12: 4}
+    ks_tanf: {2026-01: 515, 2026-12: 421}
+
+- name: SSI recipient income does not reduce the grant in the months of SSI
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}, pension_income: {2026: 1_200}, ssi: {2026-01: 0, 2026-02: 100}}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    # January: 309 - 100 = 209. February: the child and their 100 are left out.
+    # One person, Table II: 168.
+    ks_tanf: {2026-01: 209, 2026-02: 168}
+
+- name: An SSI exclusion can leave a grant below the minimum
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}, pension_income: {2026: 3_084}}
+      child: {age: {2026: 8}}
+      sibling: {age: {2026: 6}, ssi: {2026-02: 100}}
+    spm_units:
+      unit:
+        members: [parent, child, sibling]
+    households:
+      home:
+        members: [parent, child, sibling]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    # Two people, Table II: 263. 263 - 3,084 / 12 = 6, below the minimum.
+    ks_tanf_maximum_benefit: 263
+    ks_tanf_eligible: true
+    ks_tanf: 0
+
+- name: Support for a child with later SSI is still left out of the January payment
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}, child_support_received: {2026: 1_200}, ssi: {2026-01: 0, 2026-12: 100}}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    # 1,200 / 12 = 100 counts for eligibility only (KEESM 6220). 309 - (100 - 100) = 309.
+    ks_tanf_countable_income: 100
+    ks_tanf: 309
+
+- name: Income a fraction of a cent below the standard still pays
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}, pension_income: {2026: 2_507.99}, employment_income_before_lsr: {2026: 1_080.02}}
+      child: {age: {2026: 8}, child_support_received: {2026: 1_200}}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    # 2,507.99 / 12 + 100 + (1,080.02 / 12 - 90) * 0.4 = 308.999833, below 309.
+    # The assigned support is left out of the payment: 309 - 208.999833 =
+    # 100.000167. Whole dollars: 100.
+    ks_tanf_eligible: true
+    ks_tanf: 100
+
+- name: A deficit a fraction of a cent below $10 is withheld
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}, pension_income: {2026: 3_588}, employment_income_before_lsr: {2026: 1_080.01}}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    # 299 + (1,080.01 / 12 - 90) * 0.4 = 299.000333. 309 - 299.000333 =
+    # 9.999667. Whole dollars: 9, below the minimum.
+    ks_tanf_eligible: true
+    ks_tanf: 0
+    ks_tanf_payment_withheld: true

@@ -8,7 +8,10 @@ class ks_tanf_maximum_benefit(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/regulations/kansas/K-A-R-30-4-101",
+        # PDF pages 29-30. K.A.R. 30-4-100 and 30-4-101
+        "https://www.sos.ks.gov/publications/KAR/2022/2022_KAR_Volumes_Book_3.pdf#page=29",
+        "https://content.dcf.ks.gov/ees/KEESM/Appendix/F-5_TABLEII-TAFSharedLiving.htm",
+        "https://content.dcf.ks.gov/ees/keesm/appendix/F-4_TAFtable07_11.pdf#page=1",
         "https://www.dcf.ks.gov/services/ees/Documents/Reports/TANF%20State%20Plan%20FFY%202024%20-%202026.pdf#page=29",
     )
     defined_for = StateCode.KS
@@ -20,15 +23,41 @@ class ks_tanf_maximum_benefit(Variable):
         # recipients (KEESM 4113); the shelter portion is reduced for shared
         # living arrangements.
         p = parameters(period).gov.states.ks.dcf.tanf
-        size = spm_unit("ks_tanf_assistance_unit_size", period.this_year)
-        capped_size = min_(size, p.max_family_size_in_table)
-        additional_people = max_(size - p.max_family_size_in_table, 0)
+        size = spm_unit("ks_tanf_monthly_assistance_unit_size", period)
         county_group = spm_unit("ks_tanf_county_group", period.this_year)
-        is_shared = spm_unit.household("is_shared_living", period.this_year)
+        # Table II (Appendix F-5) applies when someone outside the plan lives
+        # in the home, and an excluded SSI recipient does. Table I still
+        # applies when that recipient is the only one in the home outside the
+        # plan and has the one-third SSI reduction (Appendix F-4, item 2), also
+        # when the household reports shared living.
+        person = spm_unit.members
+        excluded = ~person("ks_tanf_is_monthly_assistance_unit_member", period)
+        arrangement = person("ssi_federal_living_arrangement", period)
+        has_one_third_reduction = (
+            arrangement == arrangement.possible_values.ANOTHER_PERSONS_HOUSEHOLD
+        )
+        people_outside_plan = (
+            spm_unit.household("household_size", period.this_year) - size
+        )
+        only_one_third_reduction = (people_outside_plan == 1) & spm_unit.any(
+            person.household.any(excluded & has_one_third_reduction)
+        )
+        is_shared = (
+            (
+                spm_unit.household("is_shared_living", period.this_year)
+                | spm_unit.any(excluded)
+            )
+            & ~only_one_third_reduction
+            & ~spm_unit("ks_tanf_non_shared_living_exception", period)
+        )
+        shared_size = min_(size, p.max_shared_family_size_in_table)
+        non_shared_size = min_(size, p.max_family_size_in_table)
         ps = p.payment_standard
         base = where(
             is_shared,
-            ps.shared[county_group][capped_size],
-            ps.non_shared[county_group][capped_size],
+            ps.shared[county_group][shared_size],
+            ps.non_shared[county_group][non_shared_size],
         )
+        # Each table adds the per-person amount beyond its last size.
+        additional_people = size - where(is_shared, shared_size, non_shared_size)
         return base + additional_people * ps.additional_person_amount

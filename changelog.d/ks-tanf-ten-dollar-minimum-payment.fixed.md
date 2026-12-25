@@ -1,0 +1,1 @@
+Pay Kansas TANF in whole dollars and withhold grants below the $10 minimum, while the family keeps its SNAP, WIC and Head Start categorical eligibility. Use Kansas's published shared-living standards for five or more people and when an SSI recipient lives with the family, and leave SSI recipients out of the assistance unit only in the months they receive SSI.

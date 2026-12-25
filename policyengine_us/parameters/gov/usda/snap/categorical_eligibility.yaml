@@ -5,6 +5,7 @@ values:
     - ssi
     - is_tanf_non_cash_eligible
     - tanf
+    - ks_tanf_payment_withheld # Kansas TANF recipients whose grant is below the minimum payment.
 
 metadata:
   reference:

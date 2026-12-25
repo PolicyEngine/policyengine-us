@@ -11,7 +11,7 @@
     state_code: KS
     tanf_gross_earned_income: 0
     tanf_gross_unearned_income: 0
-    ks_tanf_assistance_unit_size: 3
+    ks_tanf_monthly_assistance_unit_size: 3
   output:
     ks_tanf_gross_income_eligible: true
 
@@ -21,7 +21,7 @@
     state_code: KS
     tanf_gross_earned_income: 400
     tanf_gross_unearned_income: 100
-    ks_tanf_assistance_unit_size: 3
+    ks_tanf_monthly_assistance_unit_size: 3
   output:
     # Gross: $500 < size-3 threshold $666.25
     ks_tanf_gross_income_eligible: true
@@ -32,7 +32,7 @@
     state_code: KS
     tanf_gross_earned_income: 600
     tanf_gross_unearned_income: 200
-    ks_tanf_assistance_unit_size: 3
+    ks_tanf_monthly_assistance_unit_size: 3
   output:
     # Gross: $800 > size-3 threshold $666.25
     ks_tanf_gross_income_eligible: false
@@ -43,7 +43,7 @@
     state_code: KS
     tanf_gross_earned_income: 300
     tanf_gross_unearned_income: 0
-    ks_tanf_assistance_unit_size: 1
+    ks_tanf_monthly_assistance_unit_size: 1
   output:
     # Gross: $300 < size-1 threshold $391.25
     ks_tanf_gross_income_eligible: true
@@ -54,7 +54,7 @@
     state_code: KS
     tanf_gross_earned_income: 400
     tanf_gross_unearned_income: 0
-    ks_tanf_assistance_unit_size: 1
+    ks_tanf_monthly_assistance_unit_size: 1
   output:
     # Gross: $400 > size-1 threshold $391.25
     ks_tanf_gross_income_eligible: false
@@ -65,7 +65,7 @@
     state_code: KS
     tanf_gross_earned_income: 500
     tanf_gross_unearned_income: 200
-    ks_tanf_assistance_unit_size: 4
+    ks_tanf_monthly_assistance_unit_size: 4
   output:
     # Gross: $700 < size-4 threshold $803.75
     ks_tanf_gross_income_eligible: true
@@ -146,3 +146,67 @@
     # = $400 < $528.75 -> eligible. Counting the child's $200 would give $600
     # and wrongly fail.
     ks_tanf_gross_income_eligible: true
+
+- name: SSI from December leaves the child and their income in the February test
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}, tanf_gross_earned_income: {2026-02: 450}}
+      child: {age: {2026: 8}, tanf_gross_unearned_income: {2026-02: 90}, ssi: {2026-02: 0, 2026-12: 100}}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    # 450 + 90 = 540, below 30% of 21,640 / 12 = 541 for two people.
+    # Without the child, 450 would fail the 399 limit for one person.
+    ks_tanf_gross_income_eligible: true
+
+- name: Gross income a cent below the limit passes and at the limit fails
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+    axes:
+      - - name: tanf_gross_earned_income
+          period: 2026-02
+          min: 540.99
+          max: 541
+          count: 2
+  output:
+    # 30% of 21,640 / 12 = 541 for two people.
+    ks_tanf_gross_income_eligible: [true, false]
+
+- name: Wages and a pension equal to the gross limit fail
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income_before_lsr: {2026: 16.2}, pension_income: {2026: 6_475.8}}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    # 1.35 + 539.65 = 541, not below 541. Single precision stores 540.99994.
+    ks_tanf_gross_income_eligible: false
