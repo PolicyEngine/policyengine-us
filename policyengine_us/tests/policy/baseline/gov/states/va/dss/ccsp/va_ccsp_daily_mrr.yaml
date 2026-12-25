@@ -264,3 +264,16 @@
   output:
     # Four hours is below five. Appendix F lists Arlington family day homes at $43.
     va_ccsp_daily_mrr: 43
+
+- name: Manassas City infant care uses the North Central part-day rate.
+  period: 2024-01
+  input:
+    age: 0
+    childcare_hours_per_day: 4
+    va_ccsp_provider_type: CENTER
+    va_ccsp_provider_county: MANASSAS_CITY_VA
+    county: ACCOMACK_COUNTY_VA
+    state_code: VA
+  output:
+    # Appendix F, North Central infant center, one part day × $59.
+    va_ccsp_daily_mrr: 59
