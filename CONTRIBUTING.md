@@ -59,9 +59,9 @@ Python 3.9–3.14 (`requires-python = ">=3.9,<3.15"`; CI smoke-imports on every 
 
 ## Drafts and the full tests
 
-Main has no required checks, so GitHub won't stop a merge whose tests never ran. Follow these steps:
+Main requires one check, the `PR validation` job. The test jobs aren't required, and GitHub counts a skipped required job as passed, so it won't stop a merge whose tests never ran. Follow these steps:
 
-1. **Open work in progress as a draft.** Each push to a draft runs the `Draft checks` workflow. It checks the dependency lock, the formatting and the changelog entry, and runs tests for the files you changed. It uses two machines, usually for a few minutes. The `Pull request` workflow is listed too, but it skips every job.
+1. **Open work in progress as a draft.** Each push to a draft runs the `Draft checks` workflow. It checks the dependency lock, the formatting, the rules registry, the shared formula rules and the changelog entry, and runs tests for the files you changed. It uses two machines, usually for a few minutes. The `Pull request` workflow is listed too, but it skips every job.
 2. **Mark the pull request ready for review to get the full tests.** That starts the `Pull request` workflow, which usually takes about an hour (about 40 jobs and 950 machine-minutes in December 2026). Each later push starts it again. Do one thing at a time: after a push, wait until GitHub lists its checks before you mark the pull request ready, and after you mark it ready, wait again before you push. GitHub can start two events that are seconds apart in either order, and the run that starts last cancels the other.
 3. **Merge only when the latest `Pull request` run at the head commit succeeded.** Green `Draft checks` don't count, and neither does a run at an older commit. If the head commit's latest run was skipped or cancelled, or it has none, turn the pull request back into a draft and mark it ready again. Then check that a new run is listed for the head commit. Re-running an older run isn't enough.
 

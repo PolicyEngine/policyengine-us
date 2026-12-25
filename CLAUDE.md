@@ -61,6 +61,8 @@ CI time and memory are part of test design. Full model construction, parameter-t
 - **Preserve memory isolation.** Keep heavy groups in separate, sequential processes on the existing runner. Passing individually does not establish that groups fit together in one process or in parallel. Leave headroom for the runner and future growth; never treat a run just below the memory limit as a safe budget.
 - **Do not delete distinct coverage to improve timing.** Preserve essential Core/data compatibility, reform, cache, and isolation tests. Before consolidating tests, compare their setup, operation order, branching, and mutable state as well as their assertions. Identical assertions can protect different behaviors. For changes that only move or delete existing cases, verify the retained contents and collection/routing statically rather than rerunning tests.
 
+`rules/registry.toml` lists the source checks in `policyengine_us/tests/code_health` and the formula rules that country packages share. After you edit a formula, run `uv run policyengine-core check-formulas --base-ref origin/main`, which compares your branch with `main`. If it reports a new finding, use the form that its message names. If no accepted form fits, add an `[[include.exception]]` row with the reason to `rules/registry.toml` in the same pull request. A new test file in `policyengine_us/tests/code_health` needs a `[[rule]]` there too.
+
 ## GitHub Workflow
 - **Default branch is `main`, NOT `master`.** Base new work on `main`:
   `git fetch upstream main && git checkout -b <branch> upstream/main`. A personal
@@ -70,9 +72,9 @@ CI time and memory are part of test design. Full model construction, parameter-t
   is current). Note the upstream remote uses `main` and has no `master` ref.
 - **A draft runs a short set of tests, and a ready pull request runs all of them.**
   A draft's only tests are `Draft checks`: the dependency lock, formatting, the
-  changelog entry and some tests for the changed files. Mark the pull request ready
-  to get the full tests, and merge only when the latest `Pull request` run at the
-  head commit succeeded. Green `Draft checks` don't count. Leave time between a push
+  rules registry, the shared formula rules, the changelog entry and some tests for
+  the changed files. Mark the pull request ready to get the full tests, and merge
+  only when the latest `Pull request` run at the head commit succeeded. Green `Draft checks` don't count. Leave time between a push
   and marking it ready, in either order, until GitHub lists the first one's checks:
   seconds apart, one run can cancel the other. If the head commit's run was skipped,
   cancelled or never started, turn the pull request back into a draft and mark it
