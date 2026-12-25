@@ -77,6 +77,16 @@ class id_tafi_eligible(Variable):
         qualifying_pregnancy = _pregnant_and_medically_unable_to_work(
             spm_unit, period
         ) & (pregnancy_month >= p.third_trimester_start_month)
-        return spm_unit.any(child | qualifying_pregnancy) & _meets_other_requirements(
-            spm_unit, period
+        # Sections 100.03-04. Approximate the TANF household with the
+        # SPM unit, restricting child-only applications to named children.
+        person = spm_unit.members
+        child_only = person("id_tafi_child_only_recipient", period)
+        included = child_only | ~person.spm_unit.any(child_only)
+        receives_aabd = spm_unit.any(included & (person("id_aabd", period) > 0))
+        foster_payment = person("id_tafi_receives_foster_care_payment", period)
+        qualifying = included & ~foster_payment & (child | qualifying_pregnancy)
+        return (
+            spm_unit.any(qualifying)
+            & ~receives_aabd
+            & _meets_other_requirements(spm_unit, period)
         )

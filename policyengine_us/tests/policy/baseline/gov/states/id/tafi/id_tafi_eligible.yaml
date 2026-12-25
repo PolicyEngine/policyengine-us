@@ -449,3 +449,26 @@
     id_tafi_months_until_due: 0
     id_tafi_medically_unable_to_work: true
   output: {id_tafi: 0}  # Due now, but one other child exceeds the permitted zero.
+
+- name: July 2026 bars AABD cash in the applying unit and payments for a foster child
+  period: 2026-06
+  input:
+    people:
+      parent: {age: {2026: 40}, id_aabd: {2026-06: 53, 2026-07: 53}}
+      child: {age: {2026: 10}, id_tafi_caretaker_status: {2026-06: PRESENT, 2026-07: PRESENT}}
+      aunt: {age: {2026: 45}}
+      niece: {age: {2026: 9}, id_tafi_caretaker_status: {2026-06: PRESENT, 2026-07: PRESENT}, id_tafi_receives_foster_care_payment: {2026-07: true}}
+      adult: {age: {2026: 40}}
+      minor: {age: {2026: 10}, id_tafi_caretaker_status: {2026-06: PRESENT, 2026-07: PRESENT}}
+    spm_units:
+      first: {members: [parent, child]}
+      second: {members: [aunt, niece]}
+      third: {members: [adult, minor]}
+    households:
+      first: {members: [parent, child], state_code: {2026: ID}}
+      second: {members: [aunt, niece], state_code: {2026: ID}}
+      third: {members: [adult, minor], state_code: {2026: ID}}
+  output:
+    # June: $309 - $0 each. In July $53 > $0 blocks the first unit,
+    # the second has zero qualifying children and the third still gets $309.
+    id_tafi: {2026-06: [309, 309, 309], 2026-07: [0, 0, 309]}
