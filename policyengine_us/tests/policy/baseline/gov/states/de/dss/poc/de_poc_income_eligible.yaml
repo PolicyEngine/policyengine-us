@@ -319,3 +319,41 @@
   output:
     # 129_424 * 1.50 * 0.85 / 12 = 13_751.30, below (4_644 + 4 * 474) * 2.25.
     de_poc_income_eligible: {2026-10: true, 2026-11: false}
+
+- name: Two earners one annual cent below, at and above the FPL and SMI limits.
+  period: 2026-10
+  input:
+    people:
+      a1: {employment_income: {2025: 40_000.13, 2026: 70_000.13, 2027: 35_000.13}}
+      a2: {employment_income: {2025: 39_949.86, 2026: 78_513.90, 2027: 35_355.86}}
+      b1: {employment_income: {2025: 41_000.17, 2026: 80_000.17, 2027: 36_000.17}}
+      b2: {employment_income: {2025: 38_949.83, 2026: 68_513.87, 2027: 34_355.83}}
+      c1: {employment_income: {2025: 45_000.27, 2026: 90_000.27, 2027: 39_000.27}}
+      c2: {employment_income: {2025: 34_949.74, 2026: 58_513.78, 2027: 31_355.74}}
+    spm_units:
+      a:
+        members: [a1, a2]
+        spm_unit_size: {2025: 3, 2026: 7, 2027: 2}
+        de_poc_enrolled: {2025-10: true, 2026-10: true, 2027-01: true}
+        de_poc_at_redetermination: {2025-10: true, 2026-10: true, 2027-01: true}
+      b:
+        members: [b1, b2]
+        spm_unit_size: {2025: 3, 2026: 7, 2027: 2}
+        de_poc_enrolled: {2025-10: true, 2026-10: true, 2027-01: true}
+        de_poc_at_redetermination: {2025-10: true, 2026-10: true, 2027-01: true}
+      c:
+        members: [c1, c2]
+        spm_unit_size: {2025: 3, 2026: 7, 2027: 2}
+        de_poc_enrolled: {2025-10: true, 2026-10: true, 2027-01: true}
+        de_poc_at_redetermination: {2025-10: true, 2026-10: true, 2027-01: true}
+    households:
+      a: {members: [a1, a2], state_code: {2025: DE, 2026: DE, 2027: DE}}
+      b: {members: [b1, b2], state_code: {2025: DE, 2026: DE, 2027: DE}}
+      c: {members: [c1, c2], state_code: {2025: DE, 2026: DE, 2027: DE}}
+  output:
+    # 26,650 * 3 = 79,950. 129,424 * 1.35 * 85% = 148,514.04.
+    # 1,804 * 3.25 * 12 = 70,356. Each column differs by one annual cent.
+    de_poc_income_eligible:
+      2025-10: [true, true, false]
+      2026-10: [true, true, false]
+      2027-01: [true, true, false]

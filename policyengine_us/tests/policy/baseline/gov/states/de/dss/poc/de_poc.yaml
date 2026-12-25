@@ -361,3 +361,49 @@
     # min(190 * 52 / 12, 6_000 / 12) = 500. Both months pay 500 - 350 = 150.
     # Without the cap, November would pay 500 - 6_000 * 7% = 80.
     de_poc: {2026-10: 150, 2026-11: 150}
+
+- name: October 2025 includes an enrolled family of three exactly at 300 percent.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2025: 35}, employment_income: {2025: 79_950}}
+      first: {age: {2025: 5}, is_tax_unit_dependent: {2025: true}, childcare_hours_per_day: {2025: 8}}
+      second: {age: {2025: 2}, is_tax_unit_dependent: {2025: true}, childcare_hours_per_day: {2025: 8}}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    spm_units:
+      family:
+        members: [parent, first, second]
+        de_poc_enrolled: true
+        de_poc_at_redetermination: true
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 28_800}
+    households:
+      home: {members: [parent, first, second], state_code: {2025: DE}}
+  output:
+    # 26,650 * 3 = 79,950. 510 * 52 / 12 - 6,662.50 * 7% = 1,743.625.
+    de_poc: 1_743.625
+
+- name: A family of five at the September 2026 renewal limit keeps its payment in October.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 116_040}}
+      a: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      b: {age: {2026: 2}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      c: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      d: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+    tax_units:
+      unit: {members: [parent, a, b, c, d]}
+    spm_units:
+      family:
+        members: [parent, a, b, c, d]
+        de_poc_enrolled: {2026-09: true, 2026-10: true}
+        de_poc_at_redetermination: {2026-09: true, 2026-10: true}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 28_800}
+    households:
+      home: {members: [parent, a, b, c, d], state_code: {2026: DE}}
+  output:
+    # 38,680 * 3 = 116,040. Both months pay 2,400 - 9,670 * 7% = 1,723.10.
+    de_poc: {2026-09: 1_723.10, 2026-10: 1_723.10}
