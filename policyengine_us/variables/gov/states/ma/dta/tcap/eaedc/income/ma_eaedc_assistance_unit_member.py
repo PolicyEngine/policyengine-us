@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_spouse_index,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     group_member_indices,
 )
@@ -28,8 +31,9 @@ class ma_eaedc_assistance_unit_member(Variable):
     definition_period = MONTH
     defined_for = StateCode.MA
     documentation = (
-        "Reported membership overrides inference. Use the first qualifying "
-        "adult for an individual or caregiver case. Include one caretaker, "
+        "Reported membership overrides inference. Use a stable person ID "
+        "to break ties for a single applicant or caregiver. Treat two "
+        "qualifying spouses as one unit. Include one caretaker, "
         "unrelated dependent children and siblings identified by parent IDs. "
         "When a child qualifies for TAFDC, the model pays one program for "
         "the household and omits a possible separate EAEDC grant for wards. "
@@ -50,8 +54,20 @@ class ma_eaedc_assistance_unit_member(Variable):
         disabled = person("is_disabled", period.this_year)
         ssi = person("is_ssi_eligible", period)
         individual = candidate & head & ~ssi & ((age >= p.elderly) | disabled)
-        order = np.arange(person.count)
+        # Use entity IDs so reordering the people does not select another adult.
+        order = np.asarray(person.ids)
         applicant = person.get_rank(unit, order, individual) == 0
+        # Pending clarification of 704.310(A), keep jointly qualifying
+        # spouses in one unit. The income formula counts each member once.
+        spouse = _ssi_spouse_index(person, period.this_year)
+        spouse_row = max_(spouse, 0)
+        unit_id = unit.reference_entity.members_entity_id
+        applicant = applicant | (
+            individual
+            & (spouse >= 0)
+            & (unit_id == unit_id[spouse_row])
+            & applicant[spouse_row]
+        )
         caretaker = candidate & head & (age >= p.caretaker) & ~ssi
         caregiver = person.get_rank(unit, order, caretaker) == 0
 
