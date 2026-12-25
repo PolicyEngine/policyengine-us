@@ -154,3 +154,36 @@
   output:
     # 1,100,000 - 951,451 × 2/37 = 1,048,570.216216…
     amt_income_before_separate_addition: 1_048_570.2162162162
+
+- name: AMT distinguishes calculated regular income from its adjacent override
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: [40, 40]
+    employment_income: [2_000_000, 2_000_000]
+    filing_status: [SINGLE, SINGLE]
+    state_code: [TX, TX]
+    tax_unit_itemizes: [true, true]
+    salt_deduction: [0, 0]
+    total_itemized_taxable_income_deductions: [951_426, 951_426]
+    taxable_income: [1_100_002.5, 1_100_002.375]
+  output:
+    # 951,426 × 35/37 stores as 899,997.5625. Regular income rounds to 1,100,002.50.
+    # Match: 2,000,000 - 951,426. Override: 1,100,002.375 - 951,426 × 2/37.
+    amt_income_before_separate_addition: [1_048_574, 1_048_573.9375]
+
+- name: AMT restores the full deductions when supplied regular income matches zero
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 40
+    employment_income: 900_000
+    filing_status: SINGLE
+    state_code: TX
+    tax_unit_itemizes: true
+    salt_deduction: 0
+    total_itemized_taxable_income_deductions: 914_022
+    taxable_income: 0
+  output:
+    # Regular income floors at zero. AMT retains 900,000 - 914,022.
+    amt_income_before_separate_addition: -14_022

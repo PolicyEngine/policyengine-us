@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.itemized_taxable_income_deductions import (
-    calculate_itemized_deduction_before_rounding,
-)
 
 
 class amt_income_before_separate_addition(Variable):
@@ -111,20 +108,10 @@ class amt_income_before_separate_addition(Variable):
             if not has_input_for_period(tax_unit.simulation, "taxable_income", period):
                 return where(itemizes, amt_income_without_section_68, amt_income)
 
-            reduction = calculate_itemized_deduction_before_rounding(
-                tax_unit, period, parameters, reduction_name
-            )
-            # A supplied amount can match the calculated regular income once
-            # stored as float32. Use the pre-limit deductions for that filer.
-            regular_income = (
-                income_without_section_68 - exemptions + min_(reduction, full_itemized)
-            )
-            matches_regular_income = (
-                itemizes
-                & (reduction > 0)
-                & (taxable_income > 0)
-                & (taxable_income == regular_income.astype(taxable_income.dtype))
-            )
+            # Match taxable_income at the same storage boundaries, including
+            # its zero floor. Form 6251 still keeps negative income above.
+            regular_income = max_(0, agi - exemptions - deductions)
+            matches_regular_income = itemizes & (taxable_income == regular_income)
             return where(
                 matches_regular_income,
                 amt_income_without_section_68,
