@@ -19,7 +19,8 @@ class il_bap_eligible(Variable):
         size = person.spm_unit("spm_unit_size", period)
         capped_size = min_(size, 3)
         income_limit = p.income_limit[capped_size]
-        income_eligible = household_income <= income_limit
+        # 320 ILCS 25/4(a-5) requires income strictly below the limit.
+        income_eligible = household_income < income_limit
         eligible_senior = senior & income_eligible
 
         disabled = person("is_permanently_and_totally_disabled", period)
