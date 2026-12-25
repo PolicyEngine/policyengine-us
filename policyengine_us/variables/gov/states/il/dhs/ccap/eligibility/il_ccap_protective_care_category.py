@@ -9,6 +9,22 @@ class ILCCAPProtectiveCareCategory(Enum):
     EXTENDED = "Extended Family Support Program"
 
 
+def in_approved_protective_care_group(spm_unit, period, parameters):
+    """Whether an approved referral waives the ordinary tests and the copay.
+
+    Two of the groups begin in later months.
+    """
+    p = parameters(period).gov.states.il.dhs.ccap.eligibility
+    category = spm_unit("il_ccap_protective_care_category", period)
+    groups = category.possible_values
+    return (
+        (category == groups.INTACT)
+        | (category == groups.DEPLOYED)
+        | ((category == groups.YOUTH) & p.youth_waiver)
+        | ((category == groups.EXTENDED) & p.extended_waiver)
+    )
+
+
 class il_ccap_protective_care_category(Variable):
     value_type = Enum
     possible_values = ILCCAPProtectiveCareCategory
@@ -17,8 +33,10 @@ class il_ccap_protective_care_category(Variable):
     definition_period = MONTH
     label = "Illinois CCAP approved protective care eligibility category"
     documentation = (
-        "Supply the referral approved for the service month. Local active duty "
-        "can qualify for a copay exemption without a deployment waiver."
+        "Supply the referral approved for the service month. It waives the "
+        "income, asset and activity tests and the copay. Local active duty "
+        "can qualify for a copay exemption without a deployment waiver: enter "
+        "il_ccap_protective_care_override for it."
     )
     defined_for = StateCode.IL
     reference = (

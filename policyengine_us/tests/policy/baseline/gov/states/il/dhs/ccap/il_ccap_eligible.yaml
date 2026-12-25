@@ -349,7 +349,6 @@
     il_ccap_countable_income: [5000, 5000, 5000, 5000, 5000]
     il_ccap_parent_meets_working_requirements: [false, false, false, false, false]
     il_ccap_protective_care_category: [INTACT, DEPLOYED, YOUTH, EXTENDED, INTACT]
-    il_ccap_protective_care_override: [true, true, true, true, true]
     pre_subsidy_childcare_expenses: {2026: [24000, 24000, 24000, 24000, 24000]}
     il_ccap_max_monthly_reimbursement: [1340, 1340, 1340, 1340, 1340]
   output:
@@ -536,8 +535,6 @@
     il_ccap_countable_income: [4057.99, 4058, 4058.01, 0]
     il_ccap_eligible_child: [true, true, true, true]
     il_ccap_parent_meets_working_requirements: [false, false, false, false]
-    # Supply the separate monthly copay exemption for the CCAP family.
-    il_ccap_protective_care_copay_exempt: [true, true, true, false]
     pre_subsidy_childcare_expenses: {2026: [24000, 24000, 24000, 24000]}
     il_ccap_max_monthly_reimbursement: {2026-07: [1340, 1340, 1340, 1340]}
   output:

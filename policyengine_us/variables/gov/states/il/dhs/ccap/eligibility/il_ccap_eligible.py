@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.il.dhs.ccap.eligibility.il_ccap_protective_care_category import (
+    in_approved_protective_care_group,
+)
 
 
 class il_ccap_eligible(Variable):
@@ -20,14 +23,7 @@ class il_ccap_eligible(Variable):
         income_eligible = spm_unit("il_ccap_income_eligible", period)
         has_eligible_child = add(spm_unit, period, ["il_ccap_eligible_child"]) > 0
 
-        category = spm_unit("il_ccap_protective_care_category", period)
-        groups = category.possible_values
-        protective = (
-            (category == groups.INTACT)
-            | (category == groups.DEPLOYED)
-            | ((category == groups.YOUTH) & p.youth_waiver)
-            | ((category == groups.EXTENDED) & p.extended_waiver)
-        )
+        protective = in_approved_protective_care_group(spm_unit, period, parameters)
 
         assets = spm_unit("il_ccap_family_assets", period)
         limit = parameters(period).gov.hhs.ccdf.asset_limit
