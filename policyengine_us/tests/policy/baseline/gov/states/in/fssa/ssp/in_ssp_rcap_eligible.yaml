@@ -535,3 +535,28 @@
     # $5,000 - $0 debt = $5,000, above the $2,000 individual limit.
     in_ssp_rcap_eligible: false
     in_ssp_rcap: 0
+
+- name: Indiana RCAP preserves the existing guide-date boundary pending dated authority.
+  period: 2017-09
+  input:
+    people:
+      savings:
+        age: {2017: 70}
+        medicaid_enrolled: {2017: true}
+        in_resides_in_licensed_residential_facility: {2017-09: true, 2017-10: true}
+        bank_account_assets: {2017: 4_000}
+        ssi: {2017-09: 0, 2017-10: 0}
+      pension:
+        age: {2017: 70}
+        medicaid_enrolled: {2017: true}
+        in_resides_in_licensed_residential_facility: {2017-09: true, 2017-10: true}
+        pension_income: {2017: 18_024}
+        ssi: {2017-09: 0, 2017-10: 0}
+    households:
+      first: {members: [savings], state_code: {2017: IN}}
+      second: {members: [pension], state_code: {2017: IN}}
+  output:
+    # September predates the model's first monthly check. The guide does
+    # not establish when the law began. October checks $4,000 >= $2,000
+    # and $18,024 / 12 = $1,502 > $1,501.06 independently.
+    in_ssp_rcap_eligible: {2017-09: [true, true], 2017-10: [false, false]}
