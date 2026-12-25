@@ -36716,6 +36716,32 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
   note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+- id: us:eitc-qualifying-child-claimant-filing-exception
+  program: eitc
+  years:
+    from: 2015
+    type: tax
+  question: Is a person barred from the earned income tax credit as a parent's qualifying child when the parent is not required to file and files no return, or files only for a refund of withheld or estimated tax?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 32(c)(1)(B)
+    url: https://uscode.house.gov/us/usc/t26/s32/#c-1-B
+  - kind: guidance
+    citation: IRS Publication 596 (2025), Rule 10 (PDF page 16)
+    url: https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=16
+  readings:
+    statute: Subparagraph (B) bars "the qualifying child of a taxpayer". Neither it nor section 152(c) states an exception for a taxpayer who is not required to file.
+    other: Publication 596 says a person is not the qualifying child of another taxpayer if that person "isn't required to file an income tax return" and either files none or files only to get a refund of income tax withheld or estimated tax paid.
+  example: In 2025 a single 22-year-old full-time student with $5,700 of wages and a child lives with a parent who is not required to file and files only for a refund of withheld tax. The credit is 34% of $5,700, or $1,938, with the exception and $0 without it.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/household/demographic/person/is_qualifying_child_of_another_taxpayer.py
+    - policyengine_us/variables/gov/irs/credits/earned_income/eligibility/eitc_demographic_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13037
+  state: unreviewed
+  note: The statute doesn't say whether a person who needn't file is a "taxpayer" here, so the model follows the IRS's reading. It applies the exception only when dependent_claimant_filing_exception is entered as true. Only the 2025 edition of Publication 596 was read for this entry. The editions for 2015 to 2024 were not, and the model applies the exception in those years too. PolicyEngine has recorded no ruling.
 - id: us:snap-limited-utility-allowance-one-bill
   program: snap
   years:
@@ -36748,8 +36774,8 @@ candidates:
     citation: Utah Eligibility Manual 442-6
     url: https://jobs.utah.gov/infosource/eligibilitymanual/400_Income_Standards/442-6_Shelter_Cost_Deduction_-_SNAP.htm
   readings:
-    statute: The federal regulation says the allowance "must include expenses for at least two utilities". Reading this as a household eligibility test requires two bills.
-    other: Iowa, Massachusetts, New York, Texas and Utah apply the minimum to the costs covered by the standard. One non-phone utility qualifies a household without heating or cooling costs.
+    federal-regulation: The federal regulation says the allowance "must include expenses for at least two utilities". Reading this as a household eligibility test requires two bills.
+    states: Iowa, Massachusetts, New York, Texas and Utah apply the minimum to the costs covered by the standard. One non-phone utility qualifies a household without heating or cooling costs.
   example: In October 2024 a Texas household paying only for water gets the $390 basic allowance under the handbook and a $0 individual allowance under a two-bill test.
   pe_us:
     follows: gap-fill
@@ -36758,3 +36784,4 @@ candidates:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/utility/limited/one_bill.yaml
     prs: []
   state: unreviewed
+  note: No statute is supplied. The federal words describe what the allowance covers and don't say how many bills a household must have. PolicyEngine follows the five states' texts, each from the oldest date found for it, so the rule can be older. Everywhere else it still asks for two bills. Louisiana's manual gives its basic allowance to "households that incur utility expenses which do not include heating or cooling costs" and doesn't say whether one bill is enough, so Louisiana keeps the two-bill rule.

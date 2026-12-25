@@ -1,4 +1,24 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
+
+
+HEATING_COOLING_INPUTS = (
+    "heating_type",
+    "heating_expense",
+    "has_heating_expense",
+    "has_cooling_expense",
+    "has_heating_cooling_expense",
+    "heating_cooling_expense",
+)
+
+
+def missing_heating_cooling_data(simulation):
+    # Count supplied zeros and inherited inputs, but ignore cached formulas. A
+    # household extracted from a data file is treated as it is in the file.
+    return holds_dataset_inputs(simulation) and not any(
+        simulation.get_holder(name).get_input_periods(simulation.branch_name)
+        for name in HEATING_COOLING_INPUTS
+    )
 
 
 class SNAPUtilityAllowanceType(Enum):
@@ -14,7 +34,14 @@ class snap_utility_allowance_type(Variable):
     entity = SPMUnit
     label = "SNAP utility allowance eligibility"
     default_value = SNAPUtilityAllowanceType.NONE
-    documentation = "The type of utility allowance that is eligible for the SPM unit"
+    documentation = (
+        "The type of utility allowance the SPM unit qualifies for. "
+        "On a data file without any heating or cooling input, the model keeps "
+        "the state's deemed standard allowance, so the 2025 limit is switched "
+        "off and repealing it there gives exactly $0. That is not an estimate "
+        "of its effect. To compare a reform with its baseline, set a heating "
+        "or cooling input on both."
+    )
     definition_period = MONTH
     reference = (
         "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(6)(iii)(A)(3)",
@@ -34,7 +61,10 @@ class snap_utility_allowance_type(Variable):
         # P.L. 119-21 section 10103(a) restricts energy-assistance deeming,
         # while actual heating or cooling expenses still qualify on their own.
         deemed_sua = always_sua
-        if p.heat_and_eat_requires_elderly_disabled:
+        if (
+            p.heat_and_eat_requires_elderly_disabled
+            and not missing_heating_cooling_data(spm_unit.simulation)
+        ):
             elderly_disabled = spm_unit("has_snap_elderly_disabled_member", period)
             deemed_sua = always_sua & elderly_disabled
         lua_is_defined = lua.active[region].astype(bool)
