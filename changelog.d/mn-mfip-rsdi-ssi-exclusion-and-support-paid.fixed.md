@@ -1,0 +1,1 @@
+Count Minnesota MFIP Social Security income above each recipient's individual federal SSI maximum starting in September 2024. Apply the earned income disregard per earner and deduct qualifying monthly child support payments from the payer's own income for eligibility and cash benefits.
