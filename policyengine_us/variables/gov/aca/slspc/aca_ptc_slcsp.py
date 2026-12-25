@@ -46,20 +46,26 @@ def benchmark_premium(tax_unit, period, parameters, group, enrolled):
     return age_curve + family_tier
 
 
-def coverage_family_benchmark(tax_unit, period, parameters, member, enrolled):
+def coverage_family_benchmark(
+    tax_unit, period, parameters, member, enrolled, policy_enrollees
+):
     """Monthly benchmark of the coverage family when the policy also covers
     enrollees outside it.
 
     A supplied slcsp is the price of the whole policy. It is kept, and the
     coverage family gets its part in proportion to the model's own prices of
-    the family and of the policy. Where a tax unit has no supplied amount
-    (zero), the model's own price of the family stands.
+    the family and of the policy. The policy has everyone in
+    `policy_enrollees`, which in Vermont can be more than the supplied payers
+    in `enrolled`. Where a tax unit has no supplied amount (zero), the model's
+    own price of the family stands.
     """
     modeled = benchmark_premium(tax_unit, period, parameters, member, enrolled)
     if not has_input_for_period(tax_unit.simulation, "slcsp", period):
         return modeled
     supplied = tax_unit("slcsp", period)
-    policy = benchmark_premium(tax_unit, period, parameters, enrolled, enrolled)
+    policy = benchmark_premium(
+        tax_unit, period, parameters, policy_enrollees, policy_enrollees
+    )
     share = np.divide(modeled, policy, out=np.zeros_like(policy), where=policy > 0)
     return where(supplied > 0, supplied * share, modeled)
 
@@ -107,11 +113,14 @@ class aca_ptc_slcsp(Variable):
         # family: Vermont's supplied payers, which slcsp counts, or the
         # Marketplace enrollees, which a supplied slcsp may cover.
         marketplace = person("is_aca_marketplace_enrollee", period.this_year)
-        every_enrollee_covered = ~tax_unit.any((enrolled | marketplace) & ~member)
+        policy_enrollees = enrolled | marketplace
+        every_enrollee_covered = ~tax_unit.any(policy_enrollees & ~member)
         if every_enrollee_covered.all():
             return tax_unit("slcsp", period)
         return where(
             every_enrollee_covered,
             tax_unit("slcsp", period),
-            coverage_family_benchmark(tax_unit, period, parameters, member, enrolled),
+            coverage_family_benchmark(
+                tax_unit, period, parameters, member, enrolled, policy_enrollees
+            ),
         )
