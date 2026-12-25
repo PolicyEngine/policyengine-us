@@ -113,8 +113,7 @@
   output:
     is_fl_sr_income_eligible: false
 
-# Edge cases: boundaries set with a small dollar margin (not the round-trip
-# boundary) to avoid float32 drift. Family of 2 unless noted.
+# The next cases check income on either side of the limit. Family of 2 unless noted.
 #   entry (55% SMI) monthly = 3_212.13; exit (85% SMI) monthly = 4_964.20.
 
 - name: Case 6, applicant just below the 55% SMI entry limit is income eligible.
@@ -292,3 +291,287 @@
         state_code: FL
   output:
     is_fl_sr_income_eligible: true
+
+- name: Case 13, an eight-person family qualifies at exactly 55% of SMI.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+      sibling1:
+        age: 8
+      sibling2:
+        age: 8
+      sibling3:
+        age: 8
+      sibling4:
+        age: 8
+      sibling5:
+        age: 8
+      sibling6:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6]
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6]
+        fl_sr_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6]
+        state_code: FL
+        county_str: MIAMI_DADE_COUNTY_FL
+    axes:
+      - - name: employment_income
+          period: "2026"
+          min: 78_223.817
+          max: 78_225.817
+          count: 3
+  output:
+    # The annual entry limit is 103_063 * (1.32 + 2 * 0.03) * 0.55 = 78_224.817.
+    # The exact monthly limit is 78_224.817 / 12 = 6_518.73475.
+    is_fl_sr_income_eligible: [true, true, false]
+    is_fl_sr_eligible: [true, true, false]
+    # The copay is waived at these incomes (55_720 * 1.5 / 12 = 6_965).
+    # Eligible families receive min(12_000 / 12, 28 * 20) = 560.
+    fl_sr: [560, 560, 0]
+
+- name: A three-person applicant above the exact 55% SMI limit
+  period: 2026-01
+  input: &three_person_applicant
+    people:
+      parent: {age: 35, employment_income: 47_615.16, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20}
+      sibling: {age: 8}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    spm_units:
+      family: {members: [parent, child, sibling], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # 47_615.16 / 12 = 3_967.93 > 103_063 * 0.84 * 0.55 / 12 = 3_967.9255.
+    is_fl_sr_income_eligible: false
+    is_fl_sr_eligible: false
+    fl_sr: 0
+
+- name: A three-person redetermination above the exact 85% SMI limit
+  period: 2026-01
+  input:
+    <<: *three_person_applicant
+    people:
+      parent: {age: 35, employment_income: 73_587}
+      child: {age: 4}
+      sibling: {age: 8}
+    spm_units:
+      family: {members: [parent, child, sibling], fl_sr_enrolled: true}
+  output:
+    # 73_587 / 12 = 6_132.25 > 103_063 * 0.84 * 0.85 / 12 = 6_132.2485.
+    is_fl_sr_income_eligible: false
+
+- name: A two-person redetermination at the exact 85% SMI limit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 59_570.414}
+      child: {age: 4}
+    spm_units:
+      family: {members: [parent, child], fl_sr_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: FL}
+  output:
+    # 103_063 * 0.68 * 0.85 = 59_570.414 annually.
+    is_fl_sr_income_eligible: true
+
+- name: A ten-person applicant at or just above the exact 55% SMI limit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      child1: {age: 4}
+      child2: {age: 8}
+      child3: {age: 8}
+      child4: {age: 8}
+      child5: {age: 8}
+      child6: {age: 8}
+      child7: {age: 8}
+      child8: {age: 8}
+      child9: {age: 8}
+    spm_units:
+      family: {members: &family_ten [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9]}
+    households:
+      home: {members: *family_ten, state_code: FL}
+    axes:
+      - - name: employment_income
+          period: "2026"
+          min: 81_625.896
+          max: 81_625.92
+          count: 2
+  output:
+    # 103_063 * (1.32 + 4 * 0.03) * 0.55 / 12 = 6_802.158.
+    # 81_625.92 / 12 = 6_802.16, above the limit.
+    is_fl_sr_income_eligible: [true, false]
+
+- name: Entry at the four-person annual limit across two sources
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 52_000, interest_income: 4_684.65}
+      child: {age: 4}
+      sibling1: {age: 8}
+      sibling2: {age: 9}
+    spm_units:
+      family: {members: &four [parent, child, sibling1, sibling2]}
+    households:
+      home: {members: *four, state_code: FL}
+  output:
+    # 52_000 + 4_684.65 = 56_684.65 = 103_063 * 0.55.
+    is_fl_sr_income_eligible: true
+
+- name: Redetermination just below the three-person limit across two sources
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 72_586.84, interest_income: 1_000.14}
+      child: {age: 4}
+      sibling: {age: 8}
+    spm_units:
+      family: {members: &three [parent, child, sibling], fl_sr_enrolled: true}
+    households:
+      home: {members: *three, state_code: FL}
+  output:
+    # 72_586.84 + 1_000.14 = 73_586.98 < 103_063 * 0.84 * 0.85 = 73_586.982.
+    is_fl_sr_income_eligible: true
+
+- name: Seven-person monthly income distinguishably above the entry limit
+  period: 2026-01
+  input: &seven_applicant
+    people:
+      parent: {age: 35}
+      a: {age: 4}
+      b: {age: 8}
+      c: {age: 8}
+      d: {age: 8}
+      e: {age: 8}
+      f: {age: 8}
+    spm_units:
+      family: {members: &seven [parent, a, b, c, d, e, f], fl_sr_countable_income: {"2026-01": 6_377.0235}}
+    households:
+      home: {members: *seven, state_code: FL}
+  output:
+    # 6_377.0235 > 103_063 * 1.35 * 0.55 / 12 = 6_377.023125.
+    is_fl_sr_income_eligible: false
+
+- name: Full-time fee above the second bracket with two sources
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 46_694.90, self_employment_income: 10_000.06}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8}
+      sibling1: {age: 8}
+      sibling2: {age: 9}
+    spm_units:
+      family: {members: *four, fl_sr_enrolled: true}
+    households:
+      home: {members: *four, state_code: FL}
+  output:
+    # (46_694.90 + 10_000.06) / 12 = 4_724.58 > 103_063 * 0.5501 / 12.
+    # 4_724.58 * 0.06 = 283.4748.
+    fl_sr_copay: 283.47
+
+- name: Monthly entry limit for seven people within one cent
+  period: 2026-01
+  input:
+    <<: *seven_applicant
+    spm_units:
+      family: {members: *seven}
+    axes:
+      - - name: fl_sr_countable_income
+          period: "2026-01"
+          min: 6_377.013125
+          max: 6_377.033125
+          count: 3
+  output:
+    # 103_063 * 1.35 * 0.55 / 12 = 6_377.023125, inclusive.
+    is_fl_sr_income_eligible: [true, true, false]
+
+- name: Monthly redetermination limit for three people within one cent
+  period: 2026-01
+  input:
+    <<: *three_person_applicant
+    spm_units:
+      family: {members: *three, fl_sr_enrolled: true}
+    axes:
+      - - name: fl_sr_countable_income
+          period: "2026-01"
+          min: 6_132.2385
+          max: 6_132.2585
+          count: 3
+  output:
+    # 103_063 * 0.84 * 0.85 / 12 = 6_132.2485, inclusive.
+    is_fl_sr_income_eligible: [true, true, false]
+
+- name: Full-time copay one cent below, at and above the modeled bracket
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8}
+      sibling1: {age: 8}
+      sibling2: {age: 9}
+    spm_units:
+      family: {members: *four, fl_sr_enrolled: true, fl_sr_smi: {"2026-01": 9_000}}
+    households:
+      home: {members: *four, state_code: FL}
+    axes:
+      - - name: fl_sr_countable_income
+          period: "2026-01"
+          min: 4_950.89
+          max: 4_950.91
+          count: 3
+  output:
+    # 9_000 * 0.5501 = 4_950.90. Below it, 4_950.89 * 4% = 198.0356.
+    # At and above it, 4_950.90 and 4_950.91 * 6% = 297.054 and 297.0546.
+    fl_sr_copay: [198.0356, 297.054, 297.0546]
+
+- name: Three-person entry during and after the 2025 rule overlap
+  period: 2025-10
+  input:
+    people:
+      parent: {age: {"2025": 35, "2026": 36}, employment_income: {"2025": 45_600, "2026": 45_600}}
+      child: {age: {"2025": 4, "2026": 5}, is_fl_sr_child_eligible: {"2025-09": true, "2025-10": true}}
+      sibling: {age: {"2025": 8, "2026": 9}}
+    spm_units:
+      family:
+        members: *three
+        is_fl_sr_activity_eligible: {"2025-09": true, "2025-10": true}
+        is_ccdf_asset_eligible: {"2025": true}
+    households:
+      home: {members: *three, state_code: {"2025": FL, "2026": FL}}
+  output:
+    # The model starts October 1. Under section 1002.81(6), 45_600 / 12
+    # = 3_800 <= 103_063 * 0.84 * 0.55 / 12 = 3_967.9255, but under the
+    # earlier rule 3_800 > 26_650 * 1.5 / 12 = 3_331.25. December 21
+    # falls inside a model month, so also check the next full month.
+    fl_sr_countable_income:
+      "2025-10": 3_800
+      "2026-01": 3_800
+    is_fl_sr_eligible:
+      "2025-09": false
+      "2025-10": true
+    is_fl_sr_income_eligible:
+      "2025-10": true
+      "2025-11": true
+      "2025-12": true
+      "2026-01": true

@@ -475,3 +475,18 @@
     # Only one attending child (PT) -> first child PT rate 1%.
     # monthly copay = 40_000 * 0.01 / 12 = 33.33
     nj_ccap_copay: 33.33
+
+- name: The full-time copay for a first child starts in August 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 3
+    childcare_hours_per_week: 35
+    nj_ccap_eligible_child: true
+    nj_ccap_countable_income: {2024-07: 3_000, 2024-08: 3_000}
+    spm_unit_fpg: 21_640
+  output:
+    # CC-238 (DFDI 24-06-05) moved the start from July 1 to August 1, 2024.
+    # The FPL ratio is 3_000 / (21_640 / 12) = 1.66, so 2%: 3_000 * 0.02 = 60.
+    nj_ccap_copay: {2024-07: 0, 2024-08: 60}
