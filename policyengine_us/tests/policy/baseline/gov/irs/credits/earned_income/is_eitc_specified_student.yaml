@@ -68,6 +68,9 @@
         is_in_secondary_school: true
         is_part_time_college_student: true
   output:
+    # The third person is reported in both secondary school and college. The
+    # model assumes one after the other in the year. For a person who attends
+    # both at once, enter is_eitc_specified_student directly.
     is_eitc_specified_student: [false, true, true]
 
 - name: Direct student status overrides both college and school indicators
