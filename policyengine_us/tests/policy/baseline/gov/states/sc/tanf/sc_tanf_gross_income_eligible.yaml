@@ -265,3 +265,13 @@
     # 114-1150(A) says gross income "must not exceed 185 percent of the need
     # standard by family size". ($10,001 + $8,891.20) / 12 = $851 x 1.85 = $1,574.35.
     sc_tanf_gross_income_eligible: true
+
+- name: A two-person group one cent above the $18,892.20 annual limit fails.
+  period: 2025-01
+  input:
+    state_code: SC
+    sc_tanf_benefit_group_size: 2
+    employment_income_before_lsr: 10_001
+    child_support_received: 8_891.21
+  output:
+    sc_tanf_gross_income_eligible: false

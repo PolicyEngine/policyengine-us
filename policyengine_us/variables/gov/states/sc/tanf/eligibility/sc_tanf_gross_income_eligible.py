@@ -20,4 +20,7 @@ class sc_tanf_gross_income_eligible(Variable):
         # of need and the payment amount, so the limit keeps its cents.
         gross_income_limit = need_standard * p.gross_income_limit
         gross_income = spm_unit("sc_tanf_gross_income", period)
-        return at_most(gross_income, gross_income_limit)
+        return at_most(
+            gross_income.astype(np.float64) * MONTHS_IN_YEAR,
+            gross_income_limit.astype(np.float64) * MONTHS_IN_YEAR,
+        )
