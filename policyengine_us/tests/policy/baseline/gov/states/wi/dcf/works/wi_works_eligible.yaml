@@ -418,3 +418,54 @@
     # Verified state eligibility and month 7 qualify the applicant for the $673 ARP grant.
     wi_works_eligible: true
     wi_works: 673
+
+- name: SSDI beginning in July does not disqualify a parent in January
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 32
+        person_id: 1
+        social_security_disability: {2026: 6000}
+        social_security_disability_entitlement_year: {2026: 2026}
+        social_security_disability_entitlement_month: {2026: 7}
+      child: {age: 5, parent_1_id: 1}
+    households:
+      home: {members: [parent, child], state_code: WI}
+  output:
+    # Before July, 0 hours pays 100% x $653. Receipt from July bars CSJ.
+    wi_works: {2026-01: 653, 2026-06: 653, 2026-07: 0, 2026-12: 0}
+
+- name: Actual receipt overrides the annual SSDI proxy.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, person_id: 1, social_security_disability: 6000, wi_works_receives_ssdi: false}
+      child: {age: 5, parent_1_id: 1}
+    households:
+      home: {members: [parent, child], state_code: WI}
+  output:
+    # No payment received and zero hours, so 1 x $653.
+    wi_works: 653
+
+- name: Only positive SSDI implies receipt when the start year is unknown.
+  period: 2026-01
+  input:
+    people:
+      a: {age: 32, person_id: 1, social_security_disability: -0.01}
+      b: {age: 32, person_id: 2, social_security_disability: 0}
+      c: {age: 32, person_id: 3, social_security_disability: 0.01}
+      x: {age: 5, parent_1_id: 1}
+      y: {age: 5, parent_1_id: 2}
+      z: {age: 5, parent_1_id: 3}
+    spm_units:
+      a: {members: [a, x]}
+      b: {members: [b, y]}
+      c: {members: [c, z]}
+    households:
+      a: {members: [a, x], state_code: WI}
+      b: {members: [b, y], state_code: WI}
+      c: {members: [c, z], state_code: WI}
+  output:
+    # Only $0.01 > $0. The other two receive 100% x $653.
+    wi_works: [653, 653, 0]

@@ -52,7 +52,7 @@ def qualified_applicants(person, period):
     # amounts for state-only recipients, including in years before SSP is modeled.
     if has_input_for_period(person.simulation, "wi_ssp", period):
         on_ssi |= person("wi_ssp", period) > 0
-    on_ssdi = person("social_security_disability", year) > 0
+    on_ssdi = person("wi_works_receives_ssdi", period)
     return (
         person("is_adult", year)
         & person("wi_works_immigration_status_eligible", year)
