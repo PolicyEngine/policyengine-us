@@ -524,7 +524,7 @@ RULED_READS = {
         "self_employment_income_before_lsr",
         "sstb_self_employment_income_before_lsr",
     },
-    "wi_cts": {"ssi", "wi_ssp_regular"},
+    "wi_cts": {"wi_ssp_regular"},
 }
 # Ruled formulas that read a variable by a name they compute, in their own text
 # or a helper's: capital_gains_behavioral_response reads the response

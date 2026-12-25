@@ -930,3 +930,175 @@
     ks_sspp: [0, 0, 0, 0, 0]
     mo_ssp: [0, 0, 0, 0, 0]
     nc_sa: [0, 0, 0, 0, 473]
+
+- name: Ohio subtracts SSI without the $30 limit
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 18}
+        monthly_age: 17
+        oh_rss_certified: true
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: OH}}
+  output:
+    # $1,800 - $994 = $806. Subtracting $30 would give $1,770.
+    ssi: 30
+    oh_rss: 806
+
+- name: Own income above $30 leaves Colorado's matching in-kind support in place
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        social_security_survivors: {2026: 1_200}
+        ssi_receives_outside_shelter_support: true
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: CO}}
+  output:
+    # Without the limit SSI is above $0, so SSA's in-kind support counts and
+    # fills the grant standard, as on main.
+    ssi: 0
+    co_state_supplement: 0
+
+- name: Kentucky counts in-kind support as without the $30 limit
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 18}
+        monthly_age: 17
+        ky_ssp_category: PCH
+        ssi_receives_outside_shelter_support: true
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: KY}}
+  output:
+    # $1,610 - $351.33 of shelter support = $1,258.67.
+    ssi: 30
+    ky_ssp: 1_258.67
+
+- name: Maryland counts in-kind support as without the $30 limit
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        md_paa_living_arrangement: ASSISTED_LIVING
+        social_security_survivors: {2026: 9_600}
+        ssi_receives_outside_shelter_support: true
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: MD}}
+  output:
+    # As on main. Leaving the support out would pay $6.
+    md_paa: 0
+
+- name: Iowa residential care still asks a child to take up SSI
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        social_security_survivors: {2026: 1_200}
+        takes_up_ssi_if_eligible: {2026: false}
+        ia_ssa_category: RESIDENTIAL_CARE
+        ia_ssa_rcf_received_ssi_before_entry: true
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: IA}}
+  output:
+    # $80 countable is below $994, so the child could get SSI and must apply.
+    ia_ssa: 0
+
+- name: California CAPI counts in-kind support for a child who cannot get SSI
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        immigration_status: {2026: TPS}
+        ssi_receives_outside_shelter_support: true
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: CA}}
+  output:
+    # The $30 limit is SSI's own. $1,091.27 - ($351.33 - $20) = $759.94.
+    ca_capi_person: 759.94
+
+- name: Wisconsin pays no caretaker supplement for a child who keeps the state payment
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        social_security_survivors: {2026: 1_200}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+      parent:
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+        meets_ssi_disability_criteria: {2026: true}
+    marital_units:
+      child: {members: [child]}
+      parent: {members: [parent]}
+    households:
+      home: {members: [child, parent], state_code: {2026: WI}}
+  output:
+    # As on main. The child counts as on SSI, so the parent has no other child
+    # to care for. Reading $0 of federal SSI would pay the parent $275.
+    wi_cts: [0, 0]
+
+- name: Utah's facility payment follows the $30 rate
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: UT}}
+  output:
+    # The rule turns on the reduced federal rate.
+    ssi: 30
+    ut_dhhs_ssp: 15

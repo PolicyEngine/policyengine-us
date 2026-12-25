@@ -158,5 +158,7 @@ class co_ssa_in_kind_support_and_maintenance(Variable):
         # follows 3.520.79(C), with no ISM during medical confinement.
         maximum = parameters(period).gov.states.co.ssa.ism.maximum
         colorado = _colorado_shelter_ism(person, period, maximum)
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        receives_ssi = (person("ssi_before_combined_limit", period) > 0) | person(
+            "receives_ssi", period
+        )
         return where(receives_ssi, _ssa_ism(person, period, parameters), colorado)
