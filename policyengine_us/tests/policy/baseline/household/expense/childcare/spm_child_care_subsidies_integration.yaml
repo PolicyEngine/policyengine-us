@@ -547,3 +547,36 @@
     hud_adjusted_income: 24_000
     # The SPM keeps 0 + min(5,000, 24,000) from the reported payment.
     spm_unit_capped_work_childcare_expenses: 5_000
+
+- name: Colorado, a zero total leaves the family outside CCCAP paying the full bill
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 30_000
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_000
+        co_ccap_eligible: true
+        co_ccap_parent_fee: 1_518
+        child_care_subsidies: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code: CO
+  output:
+    # Adams County would pay $44.24 x 260 - $1,518 = $9,984.40.
+    # Outside CCCAP, 3.128(T) does not bar the $2,497.60 above the rate.
+    # Both expenses are $14,000 - $0 paid - $0 absorbed.
+    co_child_care_subsidies: 9_984.40
+    household_child_care_subsidies: 0
+    child_care_charges_providers_absorb: 0
+    regular_child_care_charges_providers_absorb: 0
+    childcare_expenses: 14_000
+    spm_unit_capped_work_childcare_expenses: 14_000
