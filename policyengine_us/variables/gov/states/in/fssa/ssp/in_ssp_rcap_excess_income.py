@@ -25,10 +25,11 @@ class in_ssp_rcap_excess_income(Variable):
         # sources, then round half a cent up only after monthly conversion.
         year = period.this_year
         earned_sources = p.gov.ssa.ssi.income.sources.earned
-        earned = sum(
+        earnings_by_source = [
             max_(_cents(person(source, year)), 0)
             for source in (*earned_sources, "farm_operations_income")
-        )
+        ]
+        earned = sum(earnings_by_source)
         unearned = max_(_cents(person("ssi_unearned_income", year)), 0)
         wages = person("in_ssp_rcap_reported_earnings", period)
         other = person("in_ssp_rcap_reported_unearned_income", period)
