@@ -1,3 +1,10 @@
+## [2.276.26] - 2026-12-25
+
+### Fixed
+
+- Give SNAP households in Iowa, Massachusetts, New York, Texas and Utah the limited utility allowance for one non-phone utility when they do not qualify for the heating or cooling allowance.
+
+
 ## [2.276.25] - 2026-12-25
 
 ### Fixed
