@@ -1,0 +1,301 @@
+- name: Only the dependent relative increases the October 2026 income limit.
+  # 606 CMR 10.02 and EEC FY2027 income eligibility table, 85% column.
+  # $120,000 / 12 = $10,000. Parent + child = 2 ($8,273).
+  # Adding a dependent relative gives 3 ($10,219), so only they pass.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 120_000}
+      child: {age: 3}
+      roommate: {age: 40}
+      caregiver: {age: 35, tax_unit_role_input: HEAD, employment_income_before_lsr: 120_000}
+      dependent: {age: 3, tax_unit_role_input: DEPENDENT}
+      relative: {age: 65, tax_unit_role_input: DEPENDENT, is_related_to_head_or_spouse: true}
+    tax_units:
+      applicant: {members: [parent, child]}
+      other: {members: [roommate]}
+      extended: {members: [caregiver, dependent, relative]}
+    spm_units:
+      shared: {members: [parent, child, roommate], ma_ccfa_enrolled: true}
+      extended: {members: [caregiver, dependent, relative], ma_ccfa_enrolled: true}
+    households:
+      first: {members: [parent, child, roommate], state_code: MA}
+      second: {members: [caregiver, dependent, relative], state_code: MA}
+  output:
+    ma_ccfa_countable_income:
+      2026-10: [10_000, 10_000]
+    ma_ccfa_income_eligible:
+      2026-10: [false, true]
+    ma_ccfa_family_size: [2, 3]
+
+- name: A shared child connects parents in separate tax units.
+  # 606 CMR 10.02. Two parents + one child = 3. A third filer and
+  # an unrelated dependent add zero. FY2027 85% limit = $10,219.
+  period: 2026
+  input:
+    people:
+      first: {age: 34, tax_unit_role_input: HEAD, person_id: 1}
+      second: {age: 35, person_id: 2}
+      child: {age: 3, tax_unit_role_input: DEPENDENT, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      roommate: {age: 50, person_id: 4}
+      unrelated: {age: 40, person_id: 5, tax_unit_role_input: DEPENDENT, is_related_to_head_or_spouse: false}
+    tax_units:
+      applicant: {members: [first, child, unrelated]}
+      coparent: {members: [second]}
+      other: {members: [roommate]}
+    spm_units:
+      family:
+        members: [first, second, child, roommate, unrelated]
+        ma_ccfa_enrolled: true
+        ma_ccfa_countable_income: {2026-10: 10_218.99, 2026-11: 10_219, 2026-12: 10_219.01}
+    households:
+      home: {members: [first, second, child, roommate, unrelated], state_code: MA}
+  output:
+    ma_ccfa_family_size: 3
+    ma_ccfa_income_eligible: {2026-10: true, 2026-11: true, 2026-12: false}
+
+- name: A roommate leaves the same limit as a parent and child living alone.
+  # 1 caregiver + 1 dependent child = 2 in both households.
+  # EEC FY2027 85% column, $8,273 minus one cent, exactly, plus one cent.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 3}
+      roommate: {age: 40}
+      caregiver: {age: 35}
+      dependent: {age: 3}
+    tax_units:
+      applicant: {members: [parent, child]}
+      other: {members: [roommate]}
+      alone: {members: [caregiver, dependent]}
+    spm_units:
+      shared:
+        members: [parent, child, roommate]
+        ma_ccfa_enrolled: true
+        ma_ccfa_countable_income: {2026-10: 8_272.99, 2026-11: 8_273, 2026-12: 8_273.01}
+      alone:
+        members: [caregiver, dependent]
+        ma_ccfa_enrolled: true
+        ma_ccfa_countable_income: {2026-10: 8_272.99, 2026-11: 8_273, 2026-12: 8_273.01}
+    households:
+      first: {members: [parent, child, roommate], state_code: MA}
+      second: {members: [caregiver, dependent], state_code: MA}
+  output:
+    ma_ccfa_family_size: [2, 2]
+    ma_ccfa_income_eligible:
+      2026-10: [true, true]
+      2026-11: [true, true]
+      2026-12: [false, false]
+
+- name: The same family count applies before and after the first published table.
+  # September HHS SMI for 2 = $125,335 x 0.68 x 0.85 / 12 < $6,322.01.
+  # FFY 2022 CCDF plan pp. 85-86, 85% for 1 parent + 1 child = $6,322.
+  period: 2021
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 3}
+      roommate: {age: 40}
+    tax_units:
+      applicant: {members: [parent, child]}
+      other: {members: [roommate]}
+    spm_units:
+      family:
+        members: [parent, child, roommate]
+        ma_ccfa_enrolled: true
+        ma_ccfa_countable_income:
+          2021-09: 6_322.01
+          2021-10: 6_322.01
+          2021-11: 6_322
+          2021-12: 6_321.99
+    households:
+      home: {members: [parent, child, roommate], state_code: MA}
+  output:
+    ma_ccfa_income_eligible: {2021-09: false, 2021-10: false, 2021-11: true, 2021-12: true}
+
+- name: Only the working parent must meet the activity test with a roommate.
+  # EEC 2026 pp. 19, 22, 34. Only the parent's 40 hours count.
+  # $60,000 / 12 = $5,000 < $8,273 for the parent and child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 60_000}
+      child: {age: 3}
+      roommate: {age: 40}
+    tax_units:
+      applicant: {members: [parent, child]}
+      other: {members: [roommate]}
+    spm_units:
+      family: {members: [parent, child, roommate], ma_ccfa_enrolled: true}
+    households:
+      home: {members: [parent, child, roommate], state_code: MA}
+  output:
+    ma_ccfa_activity_eligible: {2026-10: true}
+    ma_ccfa_is_parent: [true, false, false]
+
+- name: Both spouses and both linked parents count on separate returns.
+  # EEC 2022 p. 22. Two adults + one child = 3 in each family.
+  # ($55,000 + $55,000) / 12 = $9,166.67 < $10,219 at 85% SMI.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 55_000, person_id: 1}
+      spouse: {age: 34, employment_income_before_lsr: 55_000, person_id: 2}
+      child: {age: 3, person_id: 3}
+      mother: {age: 35, employment_income_before_lsr: 55_000, person_id: 4}
+      father: {age: 34, employment_income_before_lsr: 55_000, person_id: 5}
+      dependent: {age: 3, person_id: 6, parent_1_id: 4, parent_2_id: 5}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      mother: {members: [mother]}
+      father: {members: [father]}
+      dependent: {members: [dependent]}
+    tax_units:
+      joint_child: {members: [parent, child]}
+      separate: {members: [spouse]}
+      applicant: {members: [mother, dependent]}
+      other: {members: [father]}
+    spm_units:
+      married: {members: [parent, spouse, child], ma_ccfa_enrolled: true}
+      unmarried: {members: [mother, father, dependent], ma_ccfa_enrolled: true}
+    households:
+      first: {members: [parent, spouse, child], state_code: MA}
+      second: {members: [mother, father, dependent], state_code: MA}
+  output:
+    ma_ccfa_family_size: [3, 3]
+    ma_ccfa_countable_income: {2026-10: [9_166.67, 9_166.67]}
+    ma_ccfa_income_eligible: {2026-10: [true, true]}
+
+- name: A resident mother counts when the nonresident father claims the child.
+  # No resident claimant or link. The one resident head + child = 2.
+  # $84,000 / 12 = $7,000 between the FY2027 limits $6,326 and $8,273.
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, employment_income_before_lsr: 84_000}
+      child: {age: 3}
+      father: {age: 38}
+    tax_units:
+      applicant: {members: [mother]}
+      claimant: {members: [father, child]}
+    spm_units:
+      family: {members: [mother, child], ma_ccfa_enrolled: true}
+      other: {members: [father], ma_ccfa_enrolled: true}
+    households:
+      home: {members: [mother, child], state_code: MA}
+      elsewhere: {members: [father], state_code: MA}
+  output:
+    ma_ccfa_family_size: [2, 1]
+    ma_ccfa_countable_income: {2026-10: [7_000, 0]}
+    ma_ccfa_income_eligible: {2026-10: [true, true]}
+
+- name: A link to a nondependent adult daughter does not make a grandmother a CCFA parent.
+  # 606 CMR 10.02. Mother + child = 2. $102,000 / 12 = $8,500 > $8,273.
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 67, person_id: 1}
+      mother: {age: 35, person_id: 2, parent_1_id: 1, employment_income_before_lsr: 102_000}
+      child: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      other: {members: [grandmother]}
+      applicant: {members: [mother, child]}
+    spm_units:
+      family: {members: [grandmother, mother, child], ma_ccfa_enrolled: true}
+    households:
+      home: {members: [grandmother, mother, child], state_code: MA}
+  output:
+    ma_ccfa_is_parent: [false, true, false]
+    ma_ccfa_family_size: 2
+    ma_ccfa_countable_income: {2026-10: 8_500}
+    ma_ccfa_income_eligible: {2026-10: false}
+
+- name: A paid roommate changes neither income nor fees relative to living alone.
+  # EEC 2026 pp. 19, 22. Both families have 1 parent + 1 child.
+  # $60,000 / 12 = $5,000 < $8,273. FPG = ($15,960 + $5,680) / 12.
+  # Level = 1 + ceil(($5,000 - $1,803) / $231) = 15.
+  # Level 2 ends at $1,803 + $231 = $2,034.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 60_000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 3}
+      roommate: {age: 40, employment_income_before_lsr: 50_000}
+      caregiver: {age: 35, employment_income_before_lsr: 60_000, weekly_hours_worked_before_lsr: 40}
+      dependent: {age: 3}
+    tax_units:
+      applicant: {members: [parent, child]}
+      other: {members: [roommate]}
+      alone: {members: [caregiver, dependent]}
+    spm_units:
+      shared: {members: [parent, child, roommate], ma_ccfa_enrolled: true}
+      alone: {members: [caregiver, dependent], ma_ccfa_enrolled: true}
+    households:
+      first: {members: [parent, child, roommate], state_code: MA}
+      second: {members: [caregiver, dependent], state_code: MA}
+  output:
+    ma_ccfa_family_size: [2, 2]
+    ma_ccfa_countable_income: {2026-10: [5_000, 5_000]}
+    ma_ccfa_income_eligible: {2026-10: [true, true]}
+    ma_ccfa_fpg: {2026-10: [1_803.333, 1_803.333]}
+    ma_ccfa_copay_level: {2026-10: [15, 15]}
+
+- name: The two-person fee bracket applies with a roommate.
+  # October 2026 FPG rounds to $1,803. Level 2 ends at $1,803 + $231.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 3}
+      roommate: {age: 40}
+    tax_units:
+      applicant: {members: [parent, child]}
+      other: {members: [roommate]}
+    spm_units:
+      family:
+        members: [parent, child, roommate]
+        ma_ccfa_countable_income: {2026-10: 2_033.99, 2026-11: 2_034, 2026-12: 2_034.01}
+    households:
+      home: {members: [parent, child, roommate], state_code: MA}
+  output:
+    ma_ccfa_copay_level: {2026-10: 2, 2026-11: 2, 2026-12: 3}
+
+- name: A roommate is excluded on both sides of the October 2021 table change.
+  # 606 CMR 10.02. September for two = $125,335 x .68 x .85 / 12
+  # = $6,036.969... < $6,100. October published limit = $6,322.
+  # An entered $84,000 x .85 / 12 = $5,950 in either month.
+  period: 2021
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 3}
+      roommate: {age: 40}
+      caregiver: {age: 35}
+      dependent: {age: 3}
+    tax_units:
+      applicant: {members: [parent, child]}
+      other: {members: [roommate]}
+      alone: {members: [caregiver, dependent]}
+    spm_units:
+      shared:
+        members: [parent, child, roommate]
+        ma_ccfa_enrolled: true
+        ma_ccfa_countable_income: {2021-07: 6_036.96, 2021-08: 6_036.97, 2021-09: 6_100, 2021-10: 6_100}
+      alone:
+        members: [caregiver, dependent]
+        ma_ccfa_enrolled: true
+        hhs_smi: 84_000
+        ma_ccfa_countable_income: {2021-07: 5_949.99, 2021-08: 5_950, 2021-09: 5_950.01, 2021-10: 5_950}
+    households:
+      first: {members: [parent, child, roommate], state_code: MA}
+      second: {members: [caregiver, dependent], state_code: MA}
+  output:
+    ma_ccfa_income_eligible:
+      2021-07: [true, true]
+      2021-08: [false, true]
+      2021-09: [false, false]
+      2021-10: [true, true]

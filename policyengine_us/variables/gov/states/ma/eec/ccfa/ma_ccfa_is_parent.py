@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+    unlinked_parent,
+)
 
 
 class ma_ccfa_is_parent(Variable):
@@ -8,21 +12,37 @@ class ma_ccfa_is_parent(Variable):
     definition_period = YEAR
     defined_for = StateCode.MA
     documentation = (
-        "Approximates CCFA parent status from known parent status and tax "
-        "roles. Anyone with own children in the household is a parent at "
-        "any age; otherwise any nondependent adult tax unit head or spouse "
-        "is treated as a parent, so a nonparent caretaker, a grandparent "
-        "heading a separate tax unit, or an unmarried partner without a "
-        "common child is counted even though EEC excludes their income. "
-        "Nonparent caretaker households are not supported."
+        "606 CMR 10.02 and 10.04. Count parents of dependent children, "
+        "their spouses and tax filers claiming a child. When one parent "
+        "claims the child, an unmarried parent filing separately needs "
+        "parent IDs or own_children_in_household to count toward family "
+        "size, income and the work test. A grandparent known only by a "
+        "child count still counts as a parent. If no caregiver is identified, "
+        "use nondependent heads and spouses in the SPM unit."
     )
-    reference = "https://www.mass.gov/doc/eec-ccfa-2026-04-income-eligible-consolidated-policies-may-6-2026/download#page=22"
+    reference = (
+        # PDF pages 4-5, 13
+        "https://www.mass.gov/doc/child-care-financial-assistance-regulations-606-cmr-1000/download#page=4",
+        "https://www.mass.gov/doc/eecs-financial-assistance-policy-guide-february-1-2022/download#page=22",
+        # PDF pages 19, 22
+        "https://www.mass.gov/doc/eec-ccfa-2026-04-income-eligible-consolidated-policies-may-6-2026/download#page=19",
+    )
 
     def formula(person, period, parameters):
-        # NOTE: tax roles are a fallback: the default spouse role can select
-        # an adult dependent, and a minor or dependent parent is never a
-        # tax unit head or spouse.
-        is_parent = person("is_parent", period)
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         dependent = person("is_tax_unit_dependent", period)
-        return is_parent | (head_or_spouse & ~dependent)
+        child = dependent & person("is_child", period)
+        parent = (linked_child_count(person, period, child) > 0) | unlinked_parent(
+            person, period
+        )
+        filer = person("is_tax_unit_head_or_spouse", period) & ~dependent
+        caregiver = parent | (filer & person.tax_unit.any(child))
+
+        # A spouse can file separately but must live in the same SPM unit.
+        marital_unit = person.marital_unit
+        unit_id = person.spm_unit.reference_entity.members_entity_id
+        couple = (marital_unit.nb_persons() == 2) & (
+            marital_unit.min(unit_id) == marital_unit.max(unit_id)
+        )
+        spouse = couple & ~dependent & marital_unit.any(caregiver & ~dependent)
+        identified = caregiver | spouse
+        return where(person.spm_unit.any(identified), identified, filer)

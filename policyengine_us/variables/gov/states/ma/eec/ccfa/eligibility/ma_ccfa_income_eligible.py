@@ -33,7 +33,14 @@ class ma_ccfa_income_eligible(Variable):
         countable_income, smi_rate, homeless_exempt = _income_test_inputs(
             spm_unit, period, parameters
         )
-        monthly_smi = spm_unit("hhs_smi", period)
+        year = period.this_year
+        size = spm_unit("ma_ccfa_family_size", year)
+        state = spm_unit.household("state_code_str", year)
+        entered_smi, is_entered = reported_amount(spm_unit, "hhs_smi", year)
+        annual_smi = where(
+            is_entered, entered_smi, smi(size, state, period, parameters)
+        )
+        monthly_smi = annual_smi / MONTHS_IN_YEAR
         return (countable_income <= monthly_smi * smi_rate) | homeless_exempt
 
     def formula_2021_10_01(spm_unit, period, parameters):
@@ -41,7 +48,7 @@ class ma_ccfa_income_eligible(Variable):
             spm_unit, period, parameters
         )
         year = period.this_year
-        size = spm_unit("spm_unit_size", year)
+        size = spm_unit("ma_ccfa_family_size", year)
         state = spm_unit.household("state_code_str", year)
         # Only the family that enters hhs_smi uses it, including an entered
         # zero. Every other family uses the table or the HHS estimate.
