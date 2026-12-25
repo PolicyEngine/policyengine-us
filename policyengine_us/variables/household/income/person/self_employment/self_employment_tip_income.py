@@ -11,6 +11,9 @@ class self_employment_tip_income(Variable):
     uprating = "calibration.gov.irs.soi.employment_income"
     documentation = (
         "The part of tip_income received through the person's own businesses. "
+        "Reported business income must already include these tips. If you "
+        "report $1,800 in business tips and zero business income, the "
+        "deduction for those tips is zero. "
         "Enter zero for employee tips only. A negative value means the split "
         "is unknown. In that case, a person with a business can count tips "
         "up to positive wages plus net business income. Tips alone remain "
