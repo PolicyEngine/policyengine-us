@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
 class hi_ccap_copay(Variable):
@@ -9,6 +10,7 @@ class hi_ccap_copay(Variable):
     definition_period = MONTH
     defined_for = StateCode.HI
     reference = (
+        "https://humanservices.hawaii.gov/bessd/files/2024/11/ACF-118-CCDF-FFY-2025-2027-For-Hawaii.pdf#page=39",
         "https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=35",
         "https://humanservices.hawaii.gov/bessd/files/2013/01/HAR-17-798.2-Child-Care-Services-Rules.pdf#page=29",
     )
@@ -34,3 +36,22 @@ class hi_ccap_copay(Variable):
         maximum_monthly_rate = add(spm_unit, period, ["hi_ccap_maximum_monthly_rate"])
         base = where(p.income_based_in_effect, countable_income, maximum_monthly_rate)
         return base * copay_rate
+
+    def formula_2024_10_01(spm_unit, period, parameters):
+        # FFY 2025–2027 CCDF plan 3.3.1. Apply family waivers before
+        # provider-specific reductions, leaving the scheduled tier intact.
+        year = period.this_year
+        p = parameters(period).gov.states.hi.bessd.ccap.copay
+        size = spm_unit("hi_ccap_family_size", year)
+        guideline = where(
+            size == spm_unit("spm_unit_size", year),
+            spm_unit("spm_unit_fpg", year),
+            fpg(size, spm_unit.household("state_group_str", year), year, parameters),
+        )
+        income = spm_unit("hi_ccap_countable_income", period)
+        limit = (guideline * p.waiver_fpg_rate / MONTHS_IN_YEAR).astype(income.dtype)
+        protective_care = spm_unit.any(
+            spm_unit.members("hi_ccap_court_ordered_protective_care", period)
+        )
+        rate = spm_unit("hi_ccap_copay_rate", period)
+        return where((income <= limit) | protective_care, 0, income * rate)

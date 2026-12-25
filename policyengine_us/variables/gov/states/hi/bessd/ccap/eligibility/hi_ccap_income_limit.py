@@ -16,6 +16,4 @@ class hi_ccap_income_limit(Variable):
         limits = np.asarray(exhibit.income_limits)
         row = min_(max_(size, 1), limits.size) - 1
         additional_people = max_(size - limits.size, 0)
-        return (
-            limits[row] + additional_people * exhibit.additional_person_income_limit
-        )
+        return limits[row] + additional_people * exhibit.additional_person_income_limit

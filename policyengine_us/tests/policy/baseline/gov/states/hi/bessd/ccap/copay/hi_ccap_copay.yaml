@@ -331,6 +331,41 @@
     # $2,000 + $153.64 TANF = $2,153.64, in the 1% band through $2,351.
     hi_ccap_countable_income: 2_153.64
     hi_ccap_copay_rate: 0.01
-    hi_ccap_copay: 21.5364
-    # min($6,000 / 12, $1,000) - $21.5364 = $478.4636.
-    hi_ccap: 478.4636
+    # CCDF plan 3.3.1(i). $2,153.64 < $30,650 / 12, so the fee is waived.
+    hi_ccap_copay: 0
+    # min($6,000 / 12, $1,000) - $0 = $500.
+    hi_ccap: 500
+
+- name: Waive the fee through exactly one poverty guideline without changing the tier.
+  period: 2025-01
+  input:
+    state_code: {2025: [HI, HI, HI]}
+    spm_unit_size: {2025: [2, 2, 2]}
+    spm_unit_fpg: {2025: [25200, 25200, 25200]}
+    hi_ccap_countable_income: [2099.99, 2100, 2100.01]
+  output:
+    # Supplied annual guideline / 12 = $2,100. Only the last family pays
+    # $2,100.01 x 2% = $42.0002 (Exhibit II row 2 through $2,107).
+    hi_ccap_copay_rate: [0.02, 0.02, 0.02]
+    hi_ccap_copay: [0, 0, 42.0002]
+
+- name: FFY 2025 plan waivers start in October 2024.
+  period: 2024
+  input:
+    state_code: [HI, HI]
+    age: [6, 6]
+    spm_unit_size: [2, 2]
+    spm_unit_fpg: [24000, 24000]
+    receives_or_needs_protective_services: [false, true]
+    hi_ccap_has_court_ordered_child_care_plan:
+      2024-09: [false, true]
+      2024-10: [false, true]
+    hi_ccap_countable_income:
+      2024-09: [2000, 3000]
+      2024-10: [2000, 3000]
+  output:
+    # $2,000 x 2% = $40 and $3,000 x 6% = $180. The plan waives
+    # the first at $24,000 / 12 and the second for protective care.
+    hi_ccap_copay:
+      2024-09: [40, 180]
+      2024-10: [0, 0]
