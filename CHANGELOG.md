@@ -1,3 +1,10 @@
+## [2.276.24] - 2026-12-25
+
+### Fixed
+
+- Limit two SNAP income rules to undocumented household members: Kansas counts all of an undocumented member's income and prorates that of DACA recipients, people with Temporary Protected Status and conditional entrants, which for DACA recipients is the model's reading of the state's text, and Arkansas counts all of the income of undocumented members only under the gross income test.
+
+
 ## [2.276.23] - 2026-12-25
 
 ### Fixed
