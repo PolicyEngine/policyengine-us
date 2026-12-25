@@ -64,3 +64,70 @@
     # one qualifying child. The adult alone is 30 >= 18, so has none.
     ky_ktap_eligible: [true, false]
     ky_ktap_is_child: [false, true, false]
+
+- name: A high school parent and baby both count
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 19, is_in_secondary_school: true}
+      baby: {age: 0}
+    spm_units: {family: {members: [parent, baby]}}
+    households: {home: {members: [parent, baby], state_code: KY}}
+  # Two members at zero income get min(552 x 55%, 293) = 293.
+  output:
+    ky_ktap_benefit_group_size: 2
+    ky_ktap: 293
+
+- name: Both high school parents count with their baby
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 19, is_in_secondary_school: true}
+      other: {age: 19, is_in_secondary_school: true}
+      baby: {age: 0}
+    spm_units: {family: {members: [parent, other, baby]}}
+    households: {home: {members: [parent, other, baby], state_code: KY}}
+  # Three members get min(631 x 55%, 341) = 341.
+  output:
+    ky_ktap_benefit_group_size: 3
+    ky_ktap: 341
+
+- name: An older student caregiver's wages count in the gross test
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 25, is_in_secondary_school: true, employment_income_before_lsr: {2026: 13200}}
+      child: {age: 4}
+    spm_units: {family: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: KY}}
+  # Age 25 exceeds the student exclusion. 13,200 / 12 = 1,100 > 1,021.
+  output:
+    ky_ktap_benefit_group_size: 2
+    ky_ktap: 0
+
+- name: A minor parent outside school counts under the former child definition
+  period: 2023-01
+  input:
+    people:
+      parent: {age: 17, is_in_secondary_school: false}
+      baby: {age: 0}
+    spm_units: {family: {members: [parent, baby]}}
+    households: {home: {members: [parent, baby], state_code: KY}}
+  # The parent is no longer a child. Two members get min(460 x 55%, 225) = 225.
+  output:
+    ky_ktap_benefit_group_size: 2
+    ky_ktap: 225
+
+- name: A grandmother already cares for the baby so the older student stays out
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 45}
+      student: {age: 19, is_in_secondary_school: true}
+      baby: {age: 1}
+    spm_units: {family: {members: [grandmother, student, baby]}}
+    households: {home: {members: [grandmother, student, baby], state_code: KY}}
+  # Two members at zero income get min(552 x 55%, 293) = 293.
+  output:
+    ky_ktap_benefit_group_size: 2
+    ky_ktap: 293

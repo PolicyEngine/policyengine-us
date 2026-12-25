@@ -26,6 +26,9 @@ class ky_ktap_benefit_group_member(Variable):
         )
         caregiver = person("is_parent", year) | (adult & ~secondary & ~linked_child)
         child = person("ky_ktap_is_child", period)
+        # A person in school is the caregiver when the group has no other.
+        no_caregiver = ~person.spm_unit.any(caregiver)
+        caregiver = caregiver | (no_caregiver & ~child & ~linked_child)
         excluded = (
             person("receives_ssi", period)
             | (person("ssi", period) > 0)
