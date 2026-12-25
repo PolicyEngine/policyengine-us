@@ -758,3 +758,24 @@
       deployment: {members: [father], state_code: VA}
   # Two members receive $489, the father alone has no dependent child.
   output: {va_tanf: [489, 0]}
+
+# VDSS 201.7 A.2.d. Qualifying veteran service waives the same
+# three years as active duty ($489 - $0 = $489), excluded service pays $0.
+
+- name: Resident child of a permanent resident veteran
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30, is_mother: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_veteran: true}
+      child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+  output: {va_tanf: 489}
+
+- name: Veteran whose service does not qualify
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30, is_mother: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_veteran: true, va_tanf_qualifying_military_service: false}
+      child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, va_tanf_qualifying_military_service: false}
+  output: {va_tanf: 0}

@@ -10,10 +10,14 @@ class va_tanf_qualifying_military_service(Variable):
     documentation = (
         "Active duty other than for training or qualifying service and "
         "honorable discharge. The model uses is_military for active duty. "
+        "The model uses is_veteran as a proxy for an honorable discharge "
+        "with sufficient service. Enter false for this variable if those "
+        "conditions are not met. "
         "Supply known service details for every person in the simulation "
         "when overriding this formula for a month."
     )
     reference = "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-200---Categorical-Eligibility-Requirements.pdf#page=30"
 
     def formula(person, period, parameters):
-        return person("is_military", period.this_year)
+        year = period.this_year
+        return person("is_military", year) | person("is_veteran", year)
