@@ -7,8 +7,14 @@ class ky_ktap_countable_unearned_income(Variable):
     label = "Kentucky K-TAP countable unearned income"
     unit = USD
     definition_period = MONTH
-    reference = "https://apps.legislature.ky.gov/law/kar/titles/921/002/016/"
+    reference = (
+        # Sections 9-10, PDF pages 12-14
+        "https://apps.legislature.ky.gov/law/kar/downloads/docs/13744/document.engrossed.pdf#page=12",
+        # PDF pages 12-13
+        "https://apps.legislature.ky.gov/law/kar/downloads/docs/10142/document.engrossed.pdf#page=12",
+    )
     defined_for = StateCode.KY
 
     def formula(spm_unit, period, parameters):
-        return max_(spm_unit("ky_ktap_gross_unearned_income", period), 0)
+        gross = spm_unit("ky_ktap_gross_unearned_income", period)
+        return max_(np.floor(gross + 0.5), 0)
