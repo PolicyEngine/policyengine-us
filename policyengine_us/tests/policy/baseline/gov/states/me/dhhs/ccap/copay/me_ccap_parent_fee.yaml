@@ -444,3 +444,16 @@
       below: {me_ccap_parent_fee: 69.33}
       at: {me_ccap_parent_fee: 104}
       above: {me_ccap_parent_fee: 104}
+
+- name: A whole-dollar wage above $262,144 retains its full value before a business loss
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    spm_unit_size: {2026: 4}
+    employment_income: {2026: 300_000}
+    self_employment_income: {2026: -185_600}
+  output:
+    # $300,000 - $185,600 = $114,400, in the 90%-100% band of $118,065.
+    # $114,400 / 52 * 8% = $176 weekly. $176 * 52 / 12 = $762.67.
+    me_ccap_parent_fee: 762.67
