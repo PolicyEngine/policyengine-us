@@ -83,7 +83,8 @@ def build_simulation():
         "marital_units": {
             f"{person}_marital_unit": {"members": [person]} for person in MEMBERS
         },
-        "households": {"household": {"members": MEMBERS, "state_code": {YEAR: "GA"}}},
+        # Florida leaves the reduced-price copays to families. Georgia pays them.
+        "households": {"household": {"members": MEMBERS, "state_code": {YEAR: "FL"}}},
         "axes": [
             [
                 {
@@ -243,7 +244,7 @@ def test_full_year_and_no_snap_values_match_the_2025_rates(results):
         np.testing.assert_allclose(results[name][:, 0], expected, rtol=1e-6, atol=1e-6)
 
 
-def supplied_eligibility_values():
+def supplied_eligibility_values(state="FL"):
     # A supplied eligibility keeps the whole year without reading any month,
     # so it gives the full-year value by a separate path.
     simulation = Simulation(
@@ -261,7 +262,7 @@ def supplied_eligibility_values():
             "households": {
                 "household": {
                     "members": ["child", "infant"],
-                    "state_code": {YEAR: "GA"},
+                    "state_code": {YEAR: state},
                 }
             },
         }
@@ -271,7 +272,7 @@ def supplied_eligibility_values():
     return head_start, early_head_start
 
 
-def test_full_year_head_start_values_match_georgia_funding_per_child(results):
+def test_full_year_head_start_values_match_georgia_funding_per_child():
     # An anchor apart from the Head Start formulas: Georgia's 2025 spending
     # per enrolled child, $205,732,133.22 / 16,039 = $12,826.99 for Head
     # Start and $93,682,370.01 / 4,160 = $22,519.80 for Early Head Start
@@ -284,12 +285,7 @@ def test_full_year_head_start_values_match_georgia_funding_per_child(results):
         [head_start, early_head_start], [12_826.99, 22_519.80], atol=0.01
     )
     np.testing.assert_allclose(
-        results["head_start"][:, FULL_YEAR].ravel(), [head_start] * 2, rtol=1e-6
-    )
-    np.testing.assert_allclose(
-        results["early_head_start"][:, FULL_YEAR].ravel(),
-        [early_head_start] * 2,
-        rtol=1e-6,
+        supplied_eligibility_values("GA"), [head_start, early_head_start], rtol=1e-6
     )
 
 
@@ -373,7 +369,7 @@ def head_start_family():
     }
 
 
-def school_child(ratio, state="GA", year=YEAR, **unit_inputs):
+def school_child(ratio, state="FL", year=YEAR, **unit_inputs):
     """A schoolchild whose family qualifies through SNAP from October."""
     unit = {
         "members": ["child"],
@@ -566,9 +562,10 @@ class update_eligibility_and_neutralize_daily_subsidy(Reform):
 
 class read_snap_now_and_change_more_from_2026(Reform):
     """Makes two variables that Head Start and free meals need not calculate
-    read SNAP, which raises for Puerto Rico. From 2026 only, it also changes
-    Head Start eligibility and the tier and abolishes the paid daily
-    subsidy."""
+    read SNAP, which raises for the Puerto Rico home in
+    puerto_rico_and_georgia(): its SNAP region doesn't exist. From 2026 only,
+    it also changes Head Start eligibility and the tier and abolishes the paid
+    daily subsidy."""
 
     def apply(self):
         class is_early_head_start_eligible(Variable):
@@ -947,11 +944,12 @@ def puerto_rico_and_georgia():
     four-year-old and a schoolchild. The Georgia family reports SNAP from
     October.
 
-    Puerto Rico has no SNAP region, so calculating its SNAP raises. No
-    family supplies SNAP amounts, which would give Puerto Rico a supplied
-    zero, so a value these families calculate without raising reads no
-    SNAP for Puerto Rico. Each household takes the contiguous school meal
-    rates and a $21,000 guideline, which Puerto Rico would otherwise lack.
+    The Puerto Rico home has a SNAP region that doesn't exist, so
+    calculating its SNAP raises. No family supplies SNAP amounts, which
+    would give Puerto Rico a supplied zero, so a value these families
+    calculate without raising reads no SNAP for Puerto Rico. Each household
+    takes the contiguous school meal rates and a $21,000 guideline, which
+    Puerto Rico would otherwise lack.
     """
     people, units, households = {}, {}, {}
     for state in ["PR", "GA"]:
@@ -969,6 +967,7 @@ def puerto_rico_and_georgia():
             "members": members,
             "state_code": {YEAR: state},
             "state_group_str": {YEAR: "CONTIGUOUS_US"},
+            "snap_region_str": {YEAR: "NONE" if state == "PR" else "CONTIGUOUS_US"},
         }
     return {"people": people, "spm_units": units, "households": households}
 
@@ -1224,8 +1223,9 @@ SNAP_FROM_OCTOBER = {month: 100 * (month == f"{YEAR}-10") for month in MONTHS}
 
 
 def puerto_rico_and_georgia_since_2024(snap, receipt=None):
-    """The Puerto Rico and Georgia families, declaring their states for 2024
-    as well, so that SNAP for a 2024 month raises in Puerto Rico. The
+    """The Puerto Rico and Georgia families, declaring their states and SNAP
+    regions for 2024 as well. The Puerto Rico home's SNAP region doesn't
+    exist in either year, so that SNAP for a 2024 month raises there too. The
     Georgia family takes the SNAP and the reported receipt given by month,
     and the Puerto Rico family zero and false for the same months."""
     situation = puerto_rico_and_georgia()
@@ -1239,10 +1239,10 @@ def puerto_rico_and_georgia_since_2024(snap, receipt=None):
             unit["receives_snap"] = {
                 month: value and state == "GA" for month, value in receipt.items()
             }
-        situation["households"][f"{state}_home"]["state_code"] = {
-            YEAR - 1: state,
-            YEAR: state,
-        }
+        home = situation["households"][f"{state}_home"]
+        for variable in ["state_code", "snap_region_str"]:
+            value = home[variable][YEAR]
+            home[variable] = {YEAR - 1: value, YEAR: value}
     return situation
 
 
