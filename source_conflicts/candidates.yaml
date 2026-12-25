@@ -24126,6 +24126,31 @@ candidates:
     a filer can be claimed, not whether one is, and either claimable spouse bars a joint return (va_refundable_eitc_if_claimed.py,
     va_non_refundable_eitc_if_claimed.py, va_low_income_tax_credit_eligible.py). Ruled in October 2026 to use claimability;
     verify the guidance and distinguish this wording conflict from mixed-spouse allocation.'
+- id: us-va:tanf-service-member-citizenship
+  program: tanf
+  years:
+    from: 2004
+    type: calendar
+  question: Can a citizen service member exempt a qualified child from the Virginia TANF five-year wait?
+  sources:
+  - kind: statute
+    citation: 8 U.S.C. § 1613(b)(2)(C)
+    url: https://uscode.house.gov/us/usc/t8/s1613/#b-2
+  - kind: manual
+    citation: VDSS TANF Manual Chapter 200, 201.7 A.2.d and Appendix II, page 9
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-200---Categorical-Eligibility-Requirements.pdf#page=65
+  readings:
+    statute: A qualified unmarried dependent child can qualify through a parent on active duty regardless of the parent's citizenship.
+    other: The manual requires a qualified alien service member.
+  example: In January 2026 an eight-year-old permanent resident in Arlington two years after entry lives with a citizen parent on active duty. With no income the statute yields $489 and the manual yields $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/va/dss/tanf/eligibility/va_tanf_child_immigration_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11546
+  state: unreviewed
+  note: The manual also covers lawfully residing relatives of qualified alien service members.
 - id: us-va:eap-cooling-subsidized-heat-in-rent
   program: liheap
   years:
@@ -34292,6 +34317,31 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
   note: Federal statute (42 U.S.C. section 1382a(b)(4)(A)), 42 C.F.R. section 435.831(b), 12VAC30-40-100, and approved Virginia State Plans VA-23-0004 and VA-24-0004 govern over manual text DMAS S0820.535; Virginia honors both medicaid_ltss_received_blind_payments_before_age_65 and va_medicaid_ltss_prior_blind_medicaid_or_state_plan_month_before_age_65 for post-65 BWE.
+- id: us-va:tanf-secondary-school-completion
+  program: tanf
+  years:
+    from: 2019
+    type: calendar
+  question: Must an 18-year-old full-time secondary student expect to finish before age 19 to qualify for Virginia TANF?
+  sources:
+  - kind: statute
+    citation: Virginia Code § 63.2-602(A)(1), as amended by 2019 Acts chapter 376
+    url: https://law.lis.virginia.gov/vacode/title63.2/chapter6/section63.2-602/
+  - kind: regulation
+    citation: 22VAC40-295-10, definition of Child
+    url: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section10/
+  readings:
+    statute: A full-time secondary student younger than 19 meets the school test without a completion deadline.
+    other: The regulation requires expected completion before the nineteenth birthday.
+  example: An 18-year-old full-time student expecting to graduate at 19 meets the statutory test and fails the regulatory test.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/va/dss/tanf/eligibility/va_tanf_is_dependent_child.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11546
+  state: unreviewed
+  note: The current formula already uses the statute. A project lead determination is pending.
 - id: us-pa:medicaid-ltss-post65-blind-work-expenses-ssi-history
   program: medicaid-ltss
   years:
