@@ -23,6 +23,12 @@ class az_tanf_payment_standard(Variable):
         # Base payment standard (A1) per A.R.S. § 46-207.01
         excluded = spm_unit("az_tanf_immigration_excluded_members", period)
         size = spm_unit("spm_unit_size", period.this_year)
+        children = spm_unit.sum(
+            spm_unit.members("az_tanf_child_only_payment_member", period)
+        )
+        # Marked children already meet the immigration test. Do not remove
+        # a nonapplying, immigration-ineligible relative twice.
+        excluded = where(children > 0, size - children, excluded)
         state_group = spm_unit.household("state_group_str", period.this_year)
         additional_person = parameters("1992-01-01").gov.hhs.fpg.additional_person
         excluded_needs = additional_person[state_group] * min_(excluded, size - 1)

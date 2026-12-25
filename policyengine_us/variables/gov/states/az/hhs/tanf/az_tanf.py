@@ -21,4 +21,7 @@ class az_tanf(Variable):
         # from inflating benefits above the maximum.
         benefit = min_(benefit, payment_standard)
         mixed_status = spm_unit("az_tanf_immigration_excluded_members", period) > 0
-        return where(mixed_status, np.floor(benefit), benefit)
+        child_only = spm_unit.any(
+            spm_unit.members("az_tanf_child_only_payment_member", period)
+        )
+        return where(mixed_status | child_only, np.floor(benefit), benefit)

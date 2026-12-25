@@ -114,3 +114,54 @@
     # Unearned: $100
     # Total: $187
     az_tanf_countable_income: 187
+
+- name: A child-only foster case excludes the nonapplying aunt's wages
+  period: 2026-10
+  input:
+    people:
+      aunt:
+        age: {2026: 30}
+        is_tax_unit_head: {2026: true}
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 1}
+        employment_income_before_lsr: {2026: 3600}
+        pre_subsidy_rent: {2026: 7200}
+      child:
+        age: {2026: 5}
+        immigration_status: {2026: CITIZEN}
+        az_tanf_kinship_foster_child: {"2026-10": true}
+        az_tanf_child_lives_with_caretaker: {"2026-10": true}
+        az_tanf_child_has_parental_deprivation: {"2026-10": true}
+    spm_units:
+      family: {members: [aunt, child]}
+    households:
+      home: {members: [aunt, child], state_code: {2026: AZ}}
+  # § 46-292(R). Exclude the aunt’s $147. Floor($6,810 × 36% / 12) = $204.
+  output:
+    az_tanf_countable_income: 0
+    az_tanf: 204
+
+- name: Relative income screens the family while only the child's income reduces the grant
+  period: 2026-10
+  input:
+    people:
+      aunt:
+        age: {2026: 45}
+        is_tax_unit_head: {2026: true}
+        pre_subsidy_rent: {2026: 7200}
+        tanf_gross_unearned_income: {"2026-10": 1200, "2026-11": 1200.01, "2026-12": 1199.99}
+      child:
+        age: {2026: 5}
+        az_tanf_child_only_applicant: {"2026-10": true, "2026-11": true, "2026-12": true}
+        tanf_gross_unearned_income: {"2026-10": 100, "2026-11": 100, "2026-12": 100}
+    tax_units: {tax: {members: [aunt, child]}}
+    spm_units:
+      family: {members: [aunt, child], spm_unit_fpg: {2026: 12000}}
+    households:
+      home: {members: [aunt, child], state_code: {2026: AZ}}
+  output:
+    # § 46-292(P)–(Q). 130% × $12,000 / 12 = $1,300, inclusive.
+    # With $100 child income, floor($204.30 - $100) = $104.
+    az_tanf_countable_income: 100
+    az_tanf_income_eligible: {"2026-10": true, "2026-11": false, "2026-12": true}
+    az_tanf: {"2026-10": 104, "2026-11": 0, "2026-12": 104}
