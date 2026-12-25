@@ -1,0 +1,211 @@
+# IRC 32(n)(1), (3)-(4) and 25A(b)(3). Assume five months of enrollment.
+# At $6,000, below both $9,820 and $11,610, the model's credit is
+# $6,000 x 15.3% = $918 when eligible and $0 below the applicable age.
+- name: Independent Ohio filers aged 20 in high school, out of school, half-time and full-time in college
+  period: 2021
+  input:
+    people:
+      high_school:
+        age: 20
+        employment_income: 6_000
+        is_in_k12_school: true
+      no_school:
+        age: 20
+        employment_income: 6_000
+      half_time:
+        age: 20
+        employment_income: 6_000
+        is_part_time_college_student: true
+      full_time:
+        age: 20
+        employment_income: 6_000
+        is_full_time_college_student: true
+    tax_units:
+      first:
+        members: [high_school]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+      second:
+        members: [no_school]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+      third:
+        members: [half_time]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+      fourth:
+        members: [full_time]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    households:
+      first:
+        members: [high_school]
+        state_code: OH
+      second:
+        members: [no_school]
+        state_code: OH
+      third:
+        members: [half_time]
+        state_code: OH
+      fourth:
+        members: [full_time]
+        state_code: OH
+  output:
+    eitc: [918, 918, 0, 0]
+    is_eitc_specified_student: [false, false, true, true]
+
+- name: Secondary school rules out the generic full-time proxy but college enrollment still counts
+  period: 2021
+  input:
+    people:
+      secondary:
+        is_in_secondary_school: true
+        is_full_time_student: true
+      unspecified:
+        age: 20
+        is_full_time_student: true
+      college:
+        is_in_secondary_school: true
+        is_part_time_college_student: true
+  output:
+    is_eitc_specified_student: [false, true, true]
+
+- name: Direct student status overrides both college and school indicators
+  period: 2021
+  input:
+    people:
+      fewer_than_five_months:
+        is_full_time_college_student: true
+        is_eitc_specified_student: false
+      five_eligible_months:
+        is_in_k12_school: true
+        is_eitc_specified_student: true
+  output:
+    is_eitc_specified_student: [false, true]
+
+- name: High school filer at age 18 in 2021
+  period: 2021
+  input:
+    age: 18
+    is_in_k12_school: true
+    employment_income: 6_000
+    state_code: OH
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    # 18 < 19 (minimum age).
+    is_eitc_specified_student: false
+    eitc: 0
+
+- name: High school filer at age 19 in 2021
+  period: 2021
+  input:
+    age: 19
+    is_in_k12_school: true
+    employment_income: 6_000
+    state_code: OH
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    # 19 >= 19 (minimum age).
+    is_eitc_specified_student: false
+    eitc: 918
+
+- name: Half-time college filer at age 21 in 2021
+  period: 2021
+  input:
+    age: 21
+    is_part_time_college_student: true
+    employment_income: 6_000
+    state_code: OH
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    # 21 < 24 (minimum age).
+    is_eitc_specified_student: true
+    eitc: 0
+
+- name: Half-time college filer at age 23 in 2021
+  period: 2021
+  input:
+    age: 23
+    is_part_time_college_student: true
+    employment_income: 6_000
+    state_code: OH
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    # 23 < 24 (minimum age).
+    is_eitc_specified_student: true
+    eitc: 0
+
+- name: Half-time college filer at age 24 in 2021
+  period: 2021
+  input:
+    age: 24
+    is_part_time_college_student: true
+    employment_income: 6_000
+    state_code: OH
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    # 24 >= 24 (minimum age).
+    is_eitc_specified_student: true
+    eitc: 918
+
+- name: Half-time college filer at age 25 in 2021
+  period: 2021
+  input:
+    age: 25
+    is_part_time_college_student: true
+    employment_income: 6_000
+    state_code: OH
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    # 25 >= 24 (minimum age).
+    is_eitc_specified_student: true
+    eitc: 918
+
+- name: Qualified former foster or homeless youth at age 18 in 2021
+  period: 2021
+  input:
+    age: 18
+    is_part_time_college_student: true
+    is_eitc_qualified_youth: true
+    employment_income: 6_000
+    state_code: OH
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    # 18 >= 18 (minimum age).
+    is_eitc_specified_student: true
+    eitc: 918
+
+- name: Half-time college filer at age 20 in 2020
+  period: 2020
+  input:
+    age: 20
+    is_part_time_college_student: true
+    employment_income: 6_000
+    state_code: OH
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    # 20 < 25 (minimum age).
+    is_eitc_specified_student: false
+    eitc: 0
+
+- name: Half-time college filer at age 20 in 2022
+  period: 2022
+  input:
+    age: 20
+    is_part_time_college_student: true
+    employment_income: 6_000
+    state_code: OH
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    # 20 < 25 (minimum age).
+    is_eitc_specified_student: false
+    eitc: 0

@@ -15,7 +15,15 @@ class is_eitc_specified_student(Variable):
     )
 
     def formula_2021(person, period, parameters):
-        return person("is_full_time_student", period)
+        # IRC 32(n)(1)(C) and 25A(b)(3). Assume five qualifying months
+        # for college enrollment. Keep the proxy when school type is unknown.
+        college = person("is_full_time_college_student", period) | person(
+            "is_part_time_college_student", period
+        )
+        school = person("is_in_k12_school", period) | person(
+            "is_in_secondary_school", period
+        )
+        return college | (person("is_full_time_student", period) & ~school)
 
     def formula_2022(person, period, parameters):
         return False
