@@ -154,11 +154,18 @@ def countable_income_with(person, period, parameters, others):
     return earned + total(person("ma_tcap_gross_unearned_income", period))
 
 
-def lowest_in_unit(person, candidate, amount):
-    """The candidate with the lowest whole-cent amount in each SPM unit."""
+def income_if_alone(person, period, parameters):
+    """Each person's countable income as a unit of one, with what a spouse who
+    does not apply deems to them."""
+    nobody_else = np.zeros(person.count, dtype=bool)
+    own_income = countable_income_with(person, period, parameters, nobody_else)
+    return own_income + person("ma_eaedc_deemed_spouse_income", period)
+
+
+def lowest_in_unit(person, candidate, amount, unit):
+    """The candidate with the lowest whole-cent amount in each unit."""
     if not np.any(candidate):
         return candidate
-    unit = person.spm_unit
     cents = where(candidate, np.rint(amount * 100), np.inf)
     lowest = candidate & (cents == unit.min(cents))
     # The ID decides only between equal amounts.

@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc._assistance_unit import (
     adults_who_care_for,
-    countable_income_with,
+    income_if_alone,
     lowest_in_unit,
     meets_status_rule,
 )
@@ -17,8 +17,8 @@ class ma_eaedc_carer_applicant(Variable):
         "An adult head or spouse of the tax unit of a disabled dependent, who "
         "is not an elderly or disabled applicant, cannot get SSI, is not "
         "undocumented and is not reported as excluded from the assistance "
-        "unit. When there are several in the home, the one with the lowest own "
-        "and deemed income."
+        "unit. When both spouses could be the carer, the one with the lower "
+        "own and deemed income."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-310",  # (A)(4)
@@ -35,7 +35,5 @@ class ma_eaedc_carer_applicant(Variable):
             & ~person("is_ssi_eligible", period)
             & meets_status_rule(person, period)
         )
-        nobody_else = np.zeros(person.count, dtype=bool)
-        own_income = countable_income_with(person, period, parameters, nobody_else)
-        deemed = person("ma_eaedc_deemed_spouse_income", period)
-        return lowest_in_unit(person, can_apply, own_income + deemed)
+        income = income_if_alone(person, period, parameters)
+        return lowest_in_unit(person, can_apply, income, person.tax_unit)

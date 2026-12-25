@@ -43,7 +43,7 @@ class ma_eaedc_caretaker_family_member(Variable):
         income = countable_income_with(
             person, period, parameters, child_joins
         ) + person("ma_eaedc_deemed_spouse_income", period)
-        caretaker_joins = lowest_in_unit(person, can_apply, income)
+        caretaker_joins = lowest_in_unit(person, can_apply, income, unit)
 
         # Every ward needs verified custody, even one who stays out of the unit.
         custody = person("ma_eaedc_caretaker_custody_eligible", period)

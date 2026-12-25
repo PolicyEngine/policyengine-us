@@ -82,7 +82,7 @@ class ma_eaedc_separate_applicant(Variable):
             | ((alone == spouse_alone) & (order < order[spouse_row]))
         )
         passes = applicant & (both_apply | applies_alone)
-        closest = lowest_in_unit(person, applicant, -alone / 100)
+        closest = lowest_in_unit(person, applicant, -alone / 100, unit)
         separate = where(unit.any(passes) & (reported_size != 1), passes, closest)
 
         # 704.310(A) makes the unit follow the application, so a household with

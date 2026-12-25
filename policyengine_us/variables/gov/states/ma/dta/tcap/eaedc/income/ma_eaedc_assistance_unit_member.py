@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc._assistance_unit import (
     children_in_home,
+    income_if_alone,
+    lowest_in_unit,
     meets_status_rule,
 )
 
@@ -40,7 +42,6 @@ class ma_eaedc_assistance_unit_member(Variable):
         report = person("ma_eaedc_reported_assistance_unit_membership", period)
         family = person("ma_eaedc_caretaker_family_member", period)
         separate = person("ma_eaedc_separate_applicant", period)
-        carer = person("ma_eaedc_carer_applicant", period)
         # Without separate applicants, a reported size above one keeps every
         # elderly or disabled applicant in one unit. Two or more reported
         # members are the unit, without anyone else.
@@ -50,6 +51,13 @@ class ma_eaedc_assistance_unit_member(Variable):
         status_eligible = meets_status_rule(person, period)
         can_join = status_eligible & ~person("is_ssi_eligible", period)
         disabled_dependent = person("ma_eaedc_eligible_disabled_dependent", period)
+        # One carer is the unit when a report keeps carers from applying alone.
+        carer = lowest_in_unit(
+            person,
+            person("ma_eaedc_carer_applicant", period),
+            income_if_alone(person, period, parameters),
+            unit,
+        )
         # A child who can get TAFDC rules out the caretaker family. The wards
         # stay the unit for the income test when nobody else can apply.
         ward, children, tafdc_child = children_in_home(person, period)
