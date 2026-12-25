@@ -20,7 +20,7 @@
         members: [person1, person2]
         # The unit does not receive CalWORKs, which would otherwise bar all
         # members from General Relief.
-        takes_up_tanf_if_eligible: false
+        tanf: 0
     households:
       household:
         members: [person1, person2]
@@ -62,7 +62,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
-        takes_up_tanf_if_eligible: false
+        tanf: 0
     households:
       household:
         members: [person1, person2, person3]
@@ -96,7 +96,6 @@
         members: [person1, person2]
         # $3,600 per year is $300 per month of TANF (CalWORKs).
         tanf: 3_600
-        ca_calworks_receives_aid: true
     households:
       household:
         members: [person1, person2]
@@ -215,7 +214,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4, person5, person6, person7]
-        takes_up_tanf_if_eligible: false
+        tanf: 0
     households:
       household:
         members: [person1, person2, person3, person4, person5, person6, person7]
@@ -302,7 +301,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
-        takes_up_tanf_if_eligible: false
+        tanf: 0
     households:
       household:
         members: [person1, person2, person3]
@@ -388,7 +387,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        takes_up_tanf_if_eligible: false
+        tanf: 0
     households:
       household:
         members: [person1, person2]
@@ -467,7 +466,7 @@
         members: [person1, person2]
         # $2,400 per year is $200 per month of CAPI.
         ca_capi: 2_400
-        takes_up_tanf_if_eligible: false
+        tanf: 0
     households:
       household:
         members: [person1, person2]

@@ -75,7 +75,6 @@
     ca_tanf_eligible: true
     ca_tanf_maximum_payment: 12_000
     ca_tanf_countable_income_recipient: 11_940
-    ca_tanf: 0
     in_riv: true
     ca_riv_general_relief_immigration_status_eligible: true
     ca_riv_general_relief_meets_work_requirements: true

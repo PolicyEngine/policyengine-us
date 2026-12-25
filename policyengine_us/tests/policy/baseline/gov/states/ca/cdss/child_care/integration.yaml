@@ -20,8 +20,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        ca_tanf_eligible: true
-        ca_tanf_grant_before_minimum: 500
+        ca_tanf: 500
         was_calworks_recipient: true
     households:
       household:

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.ca_calworks_receives_aid import (
+    receives_calworks_aid,
+)
 
 
 class ca_sbd_general_relief_receives_other_cash_assistance(Variable):
@@ -31,9 +34,8 @@ class ca_sbd_general_relief_receives_other_cash_assistance(Variable):
         receives_capi = person("ca_capi_eligible_person", period.this_year) & (
             person.spm_unit("ca_capi", period) > 0
         )
-        # Apply take-up to modeled aid and honor reported receipt separately.
-        receives_calworks = (
-            person.spm_unit("ca_calworks_receives_aid", period.this_year)
-            & person.spm_unit("takes_up_tanf_if_eligible", period.this_year)
+        # A withheld grant still counts as aid. Reported receipt counts too.
+        receives_calworks = receives_calworks_aid(
+            person.spm_unit, period, "tanf"
         ) | person.spm_unit("receives_tanf", period)
         return receives_ssi | receives_ssp | receives_capi | receives_calworks

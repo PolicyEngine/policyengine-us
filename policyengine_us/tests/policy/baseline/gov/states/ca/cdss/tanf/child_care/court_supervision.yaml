@@ -73,8 +73,7 @@
         members: [person1, person2]
         # Stage One requires CalWORKs cash aid; receipt is supplied as an
         # input because the cash grant is not under test here.
-        ca_tanf_eligible: true
-        ca_tanf_grant_before_minimum: 1_200
+        ca_tanf: 1_200
     households:
       household:
         members: [person1, person2]
@@ -119,8 +118,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        ca_tanf_eligible: true
-        ca_tanf_grant_before_minimum: 1_200
+        ca_tanf: 1_200
     households:
       household:
         members: [person1, person2]

@@ -58,8 +58,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        ca_tanf_eligible: true
-        ca_tanf_grant_before_minimum: 100
+        ca_tanf: 100
     households:
       household:
         members: [person1, person2]
@@ -80,8 +79,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        ca_tanf_eligible: true
-        ca_tanf_grant_before_minimum: 100
+        ca_tanf: 100
     households:
       household:
         members: [person1, person2]
@@ -96,5 +94,20 @@
     receives_tanf: true
     ca_calworks_child_care_age_eligible: true
     ca_calworks_child_care_meets_work_requirement: true
+  output:
+    ca_calworks_child_care_eligible: true
+
+- name: A CalWORKs recipient with a withheld payment keeps Stage 1 child care.
+  period: 2026
+  input:
+    state_code: CA
+    age: 30
+    # $12,000 - $11,940 = $60 a year, or $5 a month withheld.
+    ca_tanf_eligible: true
+    ca_tanf_maximum_payment: 12_000
+    ca_tanf_countable_income_recipient: 11_940
+    ca_calworks_child_care_age_eligible: true
+    ca_calworks_child_care_meets_work_requirement: true
+    ca_calworks_child_care_immigration_status_eligible_person: true
   output:
     ca_calworks_child_care_eligible: true

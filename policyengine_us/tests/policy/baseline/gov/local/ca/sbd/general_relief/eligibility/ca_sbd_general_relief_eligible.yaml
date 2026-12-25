@@ -29,7 +29,7 @@
     spm_units:
       spm_unit:
         members: [person1]
-        takes_up_tanf_if_eligible: false
+        tanf: 0
     households:
       household:
         members: [person1]
@@ -54,7 +54,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        takes_up_tanf_if_eligible: false
+        tanf: 0
     households:
       household:
         members: [person1, person2]
@@ -174,7 +174,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        takes_up_tanf_if_eligible: false
+        tanf: 0
     households:
       household:
         members: [person1, person2]

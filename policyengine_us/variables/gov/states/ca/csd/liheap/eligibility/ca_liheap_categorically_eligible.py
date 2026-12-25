@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.ca_calworks_receives_aid import (
+    receives_calworks_aid,
+)
 
 
 class ca_liheap_categorically_eligible(Variable):
@@ -11,7 +14,6 @@ class ca_liheap_categorically_eligible(Variable):
     reference = "https://www.csd.ca.gov/Shared%20Documents/2026-Final-LIHEAP-State-Plan.pdf#page=6"
 
     def formula(spm_unit, period, parameters):
-        receives_calworks = spm_unit("ca_calworks_receives_aid", period) & spm_unit(
-            "takes_up_tanf_if_eligible", period
-        )
+        # A withheld grant still counts as aid.
+        receives_calworks = receives_calworks_aid(spm_unit, period, "tanf")
         return (spm_unit("snap", period) > 0) | receives_calworks

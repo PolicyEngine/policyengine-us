@@ -72,7 +72,6 @@
         members: [person1, person2]
         # $3,600 per year is $300 per month of TANF (CalWORKs in California).
         tanf: 3_600
-        ca_calworks_receives_aid: true
     households:
       household:
         members: [person1, person2]
@@ -190,7 +189,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        takes_up_tanf_if_eligible: false
+        tanf: 0
     households:
       household:
         members: [person1, person2]
@@ -265,7 +264,64 @@
     ca_tanf_eligible: true
     ca_tanf_maximum_payment: 12_000
     ca_tanf_countable_income_recipient: 11_940
+    in_sbd: true
+  output:
+    # The model works out $0 of cash first. Only an entered zero lifts the bar.
+    tanf: 0
+    ca_sbd_general_relief_receives_other_cash_assistance: true
+
+- name: Declining CalWORKs lifts the bar for a family whose grant would be withheld.
+  period: 2026-01
+  input:
+    state_code: CA
+    age: 30
+    # $12,000 - $11,940 = $60 a year, or $5 a month withheld.
+    ca_tanf_eligible: true
+    ca_tanf_maximum_payment: 12_000
+    ca_tanf_countable_income_recipient: 11_940
+    takes_up_tanf_if_eligible: false
+    in_sbd: true
+  output:
+    ca_sbd_general_relief_receives_other_cash_assistance: false
+
+- name: An entered cash aid amount means the family receives aid.
+  period: 2026-01
+  input:
+    state_code: CA
+    age: 30
+    # $100 a month. The family isn't eligible in the model.
+    ca_tanf_eligible: false
+    tanf: 1_200
+    in_sbd: true
+  output:
+    ca_calworks_receives_aid: false
+    ca_sbd_general_relief_receives_other_cash_assistance: true
+
+- name: An entered zero means the family receives no aid.
+  period: 2026-01
+  input:
+    state_code: CA
+    age: 30
+    # $12,000 - $11,940 = $60 a year, or $5 a month withheld.
+    ca_tanf_eligible: true
+    ca_tanf_maximum_payment: 12_000
+    ca_tanf_countable_income_recipient: 11_940
+    tanf: 0
+    in_sbd: true
+  output:
+    ca_calworks_receives_aid: true
+    ca_sbd_general_relief_receives_other_cash_assistance: false
+
+- name: An entered CalWORKs grant of zero also means the family receives no aid.
+  period: 2026-01
+  input:
+    state_code: CA
+    age: 30
+    # $12,000 - $11,940 = $60 a year, or $5 a month withheld.
+    ca_tanf_eligible: true
+    ca_tanf_maximum_payment: 12_000
+    ca_tanf_countable_income_recipient: 11_940
     ca_tanf: 0
     in_sbd: true
   output:
-    ca_sbd_general_relief_receives_other_cash_assistance: true
+    ca_sbd_general_relief_receives_other_cash_assistance: false

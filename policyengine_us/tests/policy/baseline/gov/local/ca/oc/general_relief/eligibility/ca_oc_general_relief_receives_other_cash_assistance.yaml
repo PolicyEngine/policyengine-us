@@ -65,7 +65,6 @@
     ca_tanf_eligible: true
     ca_tanf_maximum_payment: 12_000
     ca_tanf_countable_income_recipient: 11_940
-    ca_tanf: 0
     in_oc: true
   output:
     ca_oc_general_relief_receives_other_cash_assistance: true

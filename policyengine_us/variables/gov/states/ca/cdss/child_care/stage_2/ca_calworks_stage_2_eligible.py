@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.ca_calworks_receives_aid import (
+    receives_calworks_aid,
+)
 
 
 class ca_calworks_stage_2_eligible(Variable):
@@ -16,7 +19,7 @@ class ca_calworks_stage_2_eligible(Variable):
         ever_received = spm_unit("was_calworks_recipient", period.this_year)
 
         # Not currently receiving CalWORKs cash aid
-        currently_receiving = spm_unit("ca_calworks_receives_aid", period.this_year)
+        currently_receiving = receives_calworks_aid(spm_unit, period, "ca_tanf")
 
         # Must be within 24 months of leaving cash aid
         months_since = spm_unit("months_since_calworks_exit", period)

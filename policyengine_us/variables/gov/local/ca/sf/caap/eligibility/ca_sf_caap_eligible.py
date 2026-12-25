@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.ca_calworks_receives_aid import (
+    receives_calworks_aid,
+)
 
 
 class ca_sf_caap_eligible(Variable):
@@ -20,11 +23,10 @@ class ca_sf_caap_eligible(Variable):
         # (SEC. 20.7-6; Manual 91-2). SSI and CAPI are individual programs handled
         # per person in ca_sf_caap_eligible_person; RCA/ECA are also barred but
         # have no PolicyEngine variable at the moment.
-        # Apply take-up to modeled aid and honor reported receipt separately.
-        on_calworks = (
-            spm_unit("ca_calworks_receives_aid", period.this_year)
-            & spm_unit("takes_up_tanf_if_eligible", period.this_year)
-        ) | spm_unit("receives_tanf", period)
+        # A withheld grant still counts as aid. Reported receipt counts too.
+        on_calworks = receives_calworks_aid(spm_unit, period, "tanf") | spm_unit(
+            "receives_tanf", period
+        )
         not_on_calworks = ~on_calworks
         return (
             age_eligible

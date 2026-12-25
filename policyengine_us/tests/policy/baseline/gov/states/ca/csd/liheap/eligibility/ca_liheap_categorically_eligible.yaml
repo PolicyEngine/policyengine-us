@@ -4,7 +4,7 @@
 
 - name: Case 1, categorical status uses the two selected programs and is state guarded.
   period: 2026
-  # Use annual SNAP payments and CalWORKs recipient status.
+  # Positive annual receipt is the existing-input proxy for current receipt.
   # SSI/VA alone and no receipt do not qualify; Oregon remains outside CA.
   input:
     people:
@@ -33,7 +33,6 @@
         gas_expense: 1_200
         snap: 0
         tanf: 1_200
-        ca_calworks_receives_aid: true
         ca_state_supplement: 0
       spm_unit3:
         members: [person4]
@@ -100,7 +99,6 @@
     ca_tanf_eligible: true
     ca_tanf_maximum_payment: 12_000
     ca_tanf_countable_income_recipient: 11_940
-    ca_tanf: 0
     snap: 0
   output:
     ca_liheap_categorically_eligible: true

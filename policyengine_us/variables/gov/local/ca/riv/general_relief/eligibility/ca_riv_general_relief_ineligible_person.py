@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.ca_calworks_receives_aid import (
+    receives_calworks_aid,
+)
 
 
 class ca_riv_general_relief_ineligible_person(Variable):
@@ -11,10 +14,9 @@ class ca_riv_general_relief_ineligible_person(Variable):
     def formula(person, period, parameters):
         # SSI is person-level: only the individual receiving SSI is excluded
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        # Apply take-up to modeled aid and honor reported receipt separately.
-        receives_tanf = (
-            person.spm_unit("ca_calworks_receives_aid", period.this_year)
-            & person.spm_unit("takes_up_tanf_if_eligible", period.this_year)
+        # A withheld grant still counts as aid. Reported receipt counts too.
+        receives_tanf = receives_calworks_aid(
+            person.spm_unit, period, "tanf"
         ) | person.spm_unit("receives_tanf", period)
         receives_ssi_or_tanf = receives_ssi | receives_tanf
         immigration_status_eligible = person(

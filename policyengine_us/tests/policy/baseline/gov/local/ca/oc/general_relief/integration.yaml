@@ -96,8 +96,7 @@
     spm_units:
       spm_unit:
         members: [person]
-        ca_tanf_eligible: true
-        ca_tanf_grant_before_minimum: 100 * 12
+        ca_tanf: 100 * 12
   output:
     ca_oc_general_relief_receives_other_cash_assistance: true
     ca_oc_general_relief_eligible_person_count: 0

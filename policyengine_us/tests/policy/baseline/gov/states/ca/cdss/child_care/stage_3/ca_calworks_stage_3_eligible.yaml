@@ -151,7 +151,6 @@
     ca_tanf_eligible: true
     ca_tanf_maximum_payment: 12_000
     ca_tanf_countable_income_recipient: 11_940
-    ca_tanf: 0
     was_calworks_recipient: true
     months_since_calworks_exit: 25
     ca_child_care_income_eligible: true

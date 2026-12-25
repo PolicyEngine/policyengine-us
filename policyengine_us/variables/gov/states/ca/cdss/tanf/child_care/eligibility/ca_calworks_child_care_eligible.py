@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.ca_calworks_receives_aid import (
+    receives_calworks_aid,
+)
 
 
 class ca_calworks_child_care_eligible(Variable):
@@ -16,7 +19,7 @@ class ca_calworks_child_care_eligible(Variable):
         # reading tanf here is circular. Read receipt and apply the take-up
         # gate directly instead, which is equivalent for CA households.
         receives_calworks = (
-            spm_unit("ca_calworks_receives_aid", period)
+            receives_calworks_aid(spm_unit, period, "ca_tanf")
             & spm_unit("takes_up_tanf_if_eligible", period)
         ) | (add(spm_unit, period, ["receives_tanf"]) > 0)
         age_eligible = spm_unit("ca_calworks_child_care_age_eligible", period)
