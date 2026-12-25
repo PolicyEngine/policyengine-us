@@ -1,3 +1,261 @@
+## [2.276.26] - 2026-12-25
+
+### Fixed
+
+- Give SNAP households in Iowa, Massachusetts, New York, Texas and Utah the limited utility allowance for one non-phone utility when they do not qualify for the heating or cooling allowance.
+
+
+## [2.276.25] - 2026-12-25
+
+### Fixed
+
+- Round countable income down to a whole dollar in CalWORKs grants, and withhold monthly grants below $10 while preserving recipient status for positive grants.
+
+
+## [2.276.24] - 2026-12-25
+
+### Fixed
+
+- Limit two SNAP income rules to undocumented household members: Kansas counts all of an undocumented member's income and prorates that of DACA recipients, people with Temporary Protected Status and conditional entrants, which for DACA recipients is the model's reading of the state's text, and Arkansas counts all of the income of undocumented members only under the gross income test.
+
+
+## [2.276.23] - 2026-12-25
+
+### Fixed
+
+- Fixed SNAP utility allowances for households with heating or cooling costs in Hawaii, Guam and the Virgin Islands. Hawaii now counts electricity and gas once and sewer and trash once.
+- Leave enrollees whose immigration status bars the premium tax credit out of the federal Basic Health Program payment from 2027, and use the 2027 income reconciliation factor of 93.77 percent.
+
+
+## [2.276.22] - 2026-12-25
+
+### Fixed
+
+- End the premium tax credit from 2027 for conditional entrants, T status holders and qualifying prima facie applicants, and qualified battered noncitizens, as Public Law 119-21, section 71301, requires. A child who loses the credit but has a full-price Marketplace plan still counts as covered for a parent's Medicaid. The premiums of anyone without the credit's immigration status stay out of the credit, even when they are entered as paid. A benchmark entered for a whole plan is divided between the people inside and outside the credit's coverage family, and a child counts by its place among that family's children.
+
+
+## [2.276.21] - 2026-12-25
+
+### Fixed
+
+- Count workers who meet the SSI disability criteria as disabled in California's 250% Working Disabled Program, and use the program's own disability test to decide whether a spouse's income counts.
+- Carry the Part D low-income subsidy into the next year for people the model finds eligible for a Medicare Savings Program in July through December, and read their savings program payments the same way whether entered in days, months, runs of months or a year.
+- Make Pennsylvania residents who receive only the State Supplementary Payment eligible for Medicaid.
+- Grow the SNAP limited utility allowances by household size (Arizona, North Carolina, Tennessee) and the single electricity, gas and water allowances by household size (Hawaii, Guam) after the last amount in the model, and give West Virginia households whose only utility bill is a phone the state's one-utility amount from October 2022.
+- Prorate the income of undocumented and similar ineligible household members under the SNAP gross income test in Kentucky.
+- Correct how SNAP counts the income of undocumented and similar ineligible household members in Indiana, Tennessee, Maine, Idaho and Utah: Indiana counts all of it under the gross income test only until April 2026 and under both tests since, Tennessee prorates it, Maine prorates it from April 5, 2026, and Utah (February 2026), Indiana (April 2026) and Idaho (July 2026) count all of the income of battered noncitizens and trafficking survivors.
+- Limited the SNAP student exception for caring for a child under six to one parent per child in California, Iowa, Kansas, Montana, Nevada, New Jersey, North Carolina, North Dakota, Oklahoma, South Dakota, Texas, Utah, Vermont, Washington, Wisconsin and Wyoming, and to one parent per household in Arkansas, Illinois, Kentucky and, until September 2026, Indiana.
+- Preserve each person’s taxpayer identification status in federal and state credits when households use both has_tin and has_itin.
+
+
+## [2.276.20] - 2026-12-25
+
+### Fixed
+
+- Applied Oregon's ERDC copay schedules and income limits from their March effective dates.
+
+
+## [2.276.19] - 2026-12-25
+
+### Fixed
+
+- Correct Florida Temporary Cash Assistance: pregnancy alone qualifies only from the ninth month, or the seventh with a physician's order, and pays for one person; full-time high school students' earnings don't count; receipt in the past four months allows the larger earnings disregard; an 18-year-old must attend school full time; and the 2026 gross income limit starts in April.
+- Corrected who is in Iowa's Family Investment Program group and whose income counts, exempted full-time students' earnings, interest and dividends, applied the immigration waiting period, and gave stepparents and parents of barred children their deductions.
+- Rounded Iowa Family Investment Program monthly grants down to whole dollars and preserved exact whole-dollar grants at or above the $10 payment minimum.
+
+
+## [2.276.18] - 2026-12-25
+
+### Fixed
+
+- Correct Minnesota Family Investment Program income: exclude the wages of minors in school full time, limit the flat disregard to each earner's own wages, count Social Security only above the individual SSI maximum from September 2024, and deduct court-ordered child support that a member pays.
+
+
+## [2.276.17] - 2026-12-25
+
+### Fixed
+
+- Corrected who is in the Missouri Temporary Assistance unit: a parent who files a separate return now joins it, stepparents can be marked and their income is deemed, 18-year-old secondary students can qualify without being claimed, married children and recipients of Supplemental Aid to the Blind are left out, and a new spouse's income and assets can be disregarded.
+
+
+## [2.276.16] - 2026-12-25
+
+### Fixed
+
+- Correct Delaware TANF: exclude dependent children's wages, limit each earner's work deduction to their own wages, end the earnings disregards when a disregard month is entered, use the recipient income test after receipt in the prior four months, require income below the limits, a child under 18, a high school student of 18 or a ninth month of pregnancy, and pay whole-dollar grants of at least $10.
+- Corrected West Virginia WORKS: dependent children's earnings no longer count before age 18, enrolled minor parents' earnings no longer count, net income must be below the payment standard, pregnancy alone no longer qualifies, adult SSI recipients leave the assistance group, and positive full-month grants are at least $35 from January 2025.
+
+
+## [2.276.15] - 2026-12-25
+
+### Fixed
+
+- Use the eligible New Jersey Work First assistance unit for payment amounts and initial income limits, deem income from immigration-ineligible parents, and apply the July 2019 schedules from July 1.
+
+
+## [2.276.14] - 2026-12-25
+
+### Fixed
+
+- Round Washington State Family Assistance grants down to whole dollars with a $10 minimum, accept temporary protected status and limit the 19-20 year old pathway to secondary students who are full-time or have a disability, leave student earnings out of Washington cash assistance income, exclude full-time college students and SSI recipients from Refugee Cash Assistance, and count Refugee Cash Assistance as SNAP income.
+
+
+## [2.276.13] - 2026-12-25
+
+### Fixed
+
+- Exclude student wages, SSI recipients and work-related child care costs from North Dakota TANF budgets, count child support paid directly to the family (modeled from April 2026, and assumed unless an exclusion is entered), and pay grants in whole dollars of at least $10.
+
+
+## [2.276.12] - 2026-12-25
+
+### Fixed
+
+- Applied the lower New Mexico child income tax credit tier above $75,000 in adjusted gross income and ended the credit after tax year 2031.
+  For spouses modeled on separate returns, combined their incomes with the joint capital loss limit and tested qualifying children against the older spouse’s age.
+
+
+## [2.276.11] - 2026-12-25
+
+### Fixed
+
+- Corrected Mississippi TANF partial grants, assistance-unit income, the student earnings disregard, and eligibility at exact income limits.
+
+
+## [2.276.10] - 2026-12-25
+
+### Fixed
+
+- Apply Minnesota Supplemental Aid's grandfathered assistance standards for couples who received benefits before 1994 and kept their eligibility.
+
+
+## [2.276.9] - 2026-12-25
+
+### Fixed
+
+- Excluded earnings of students who meet Florida School Readiness enrollment and school history requirements and applied the inclusive entry and redetermination income limits without rounding to cents.
+  Combined Florida School Readiness income sources before converting to monthly income so eligible families keep coverage and pay the applicable sliding fee.
+
+
+## [2.276.8] - 2026-12-25
+
+### Fixed
+
+- Applied Missouri Temporary Assistance's time limits on its earnings deductions (12 months of the two-thirds disregard, and 4 months of $30 plus one-third followed by 8 months of $30), stopped a business loss from offsetting other earnings, and applied the citizenship and immigration rules to eligibility and grant size.
+
+
+## [2.276.7] - 2026-12-25
+
+### Fixed
+
+- Pay New Jersey child care assistance up to the state's published monthly rates from March 2025, instead of 52/12 of the weekly rates.
+- Updated Delaware Purchase of Care for October 2026 with separate income limits for each eligibility stage and higher weekly rates for younger children and children with DSS-approved special needs.
+- Keep West Virginia's senior or disability deduction intact when a filer contributes to a qualifying 529 plan.
+
+
+## [2.276.6] - 2026-12-25
+
+### Fixed
+
+- Correct Indiana TANF: ongoing families whose regular grant falls to zero can stay eligible and get the $10 minimum grant, and the $30 and one-third disregards can follow each earner's own months.
+
+
+## [2.276.5] - 2026-12-25
+
+### Fixed
+
+- Counted excess vehicle equity for Oregon TANF financial groups from October 2017, used household equity as an estimate for SPM units covering the whole household with no excluded caretaker or SSI cash recipient, and applied the $2,500 resource limit to new applicants and other specified need groups through December 2022. Counted only positive liquid balances of included members when estimating available cash.
+
+
+## [2.276.4] - 2026-12-25
+
+### Fixed
+
+- Use SNAP asset limits for D.C. TANF, POWER and General Assistance for Children, and count only the savings of each program's own unit.
+- Used each person's age in the payment month for New Mexico's SSI supplement, with annual age as a fallback when monthly age was omitted.
+- Counted cash lottery winnings, less allowed deductions, in the month received for Wyoming State Supplemental Payment eligibility.
+- Correct the source links for the Maryland Temporary Cash Assistance payment table, and note that since January 2025 the amount for each person beyond the 21st in a unit is inferred from the January 2025 table.
+
+
+## [2.276.3] - 2026-12-25
+
+### Fixed
+
+- Applied separate shares for qualified rent with and without heat in Wisconsin's school property tax credit, counted only filers' payments, and floored unclassified rent at zero.
+- Correct Michigan's Family Independence Program: whole-dollar budgets, the $1 applicant minimum, student earnings, child support, guaranteed income and workers' compensation, who is in the certified group, SSI recipients' income and assets, the ineligible-grantee payment standards, and the limit on assessed real property.
+
+
+## [2.276.2] - 2026-12-25
+
+### Fixed
+
+- Corrected the California infant supplement to pay once per child at the eligible custodian's placement rate and begin payments in the child's birth month.
+- Corrected how Colorado Works counts dependent students for its need and grant standards and disregards their earnings.
+- Applied the Roth IRA contribution phaseout from 2026, with the 2027 income ranges and later years indexed by law, using filers’ and dependents’ own modified AGI and the compensation remaining after each spouse’s allowed contributions.
+- Keep SNAP's standard utility allowance in heat-and-eat states when a data file has no heating or cooling inputs. The 2025 limit on that allowance then has no effect on the file's results.
+- Update Minnesota CCAP to the October 2026 income limits and copay schedules, and round its income limits to whole dollars as the state's schedules do.
+- Correct Ohio Residential State Supplement payments from January 2016 through June 2023 with the $1,100 monthly facility fee, and apply the income disregard and daily rounding rules in force before June 2018.
+
+
+## [2.276.1] - 2026-12-25
+
+### Fixed
+
+- Deny the EITC to filers who are another taxpayer's qualifying child, including filers with a child of their own.
+- Prevented one spouse's business loss from reducing the other's earnings when determining Medicare Part D Extra Help eligibility.
+- Raise the federal Medicare Savings Program asset limits to $10,320 for individuals and $15,470 for couples in 2027 and index them to inflation in later years. The Medicaid asset limits for older and disabled people in Arkansas, Oklahoma and South Carolina follow them.
+
+
+## [2.276.0] - 2026-12-25
+
+### Added
+
+- Infants whose mother was eligible for and received Medicaid services, or CHIP pregnancy services with income within the state's Medicaid limit for infants, for the date of birth can now keep Medicaid until age one at any income, through a new optional input, `mother_had_medicaid_at_birth`.
+- Add the SNAP utility allowances that 32 states and jurisdictions published for fiscal year 2027, in place of projections.
+
+### Fixed
+
+- Correct past SNAP utility allowances in Indiana, Nebraska, New York (Nassau and Suffolk Counties), North Carolina and North Dakota to the amounts the states published.
+- Correct the SNAP standard medical deduction from October 2021 in Colorado, Louisiana, Missouri, Rhode Island, South Carolina, Texas and Vermont, and raise New Hampshire's to $135 from October 2023.
+
+
+## [2.275.14] - 2026-12-25
+
+### Fixed
+
+- Count non-homestead real estate equity alongside cash assets in the West Virginia WORKS resource test.
+
+
+## [2.275.13] - 2026-12-25
+
+### Fixed
+
+- Cap only child care, not work expenses, in the Supplemental Poverty Measure's combined work and child care expense, as Census does: `spm_unit_capped_work_childcare_expenses` keeps every work expense and adds child care up to the smaller amount that the reference person and their spouse or partner have left of their pay after each one's own work expense, so a couple with one earner no longer loses the work expense. `spm_unit_head_spouse_earned_cap` now holds that child care cap, and it no longer takes the parents of a reference person who is their dependent for a spouse.
+
+
+## [2.275.12] - 2026-12-25
+
+### Fixed
+
+- Applied Maryland’s and Maine’s EITC rules for filers, spouses and children without a Social Security number valid for work, let unmarried Maryland filers claim the state and county credits without a federal return, extended Maryland’s county credit to filers under 25 without children, held Maine filers to the federal deadline for getting a number, carried federal EITC reforms through to both states’ credits, and paid Maine’s with-child rate to a parent whose only child has no taxpayer identification number.
+
+
+## [2.275.11] - 2026-12-25
+
+### Fixed
+
+- Treat a filer as a non-itemizer when a reform leaves nothing that only itemizers can deduct, and compare what each choice really deducts when a reform replaces the itemized total.
+- Count all of the income of undocumented and similar ineligible household members for SNAP in Louisiana from August 1, 2026, including battered noncitizens and trafficking survivors.
+
+
+## [2.275.10] - 2026-12-25
+
+### Fixed
+
+- Count each Iowa Family Investment Program unit member's available real estate equity after exemptions for the month. Apply the recipient resource limit when a current member qualified as an Iowa FIP recipient in the month before the month of application.
+- Apply the federal substantial gainful activity test to disability eligibility for New Hampshire adult cash assistance.
+
+
 ## [2.275.9] - 2026-12-25
 
 ### Fixed
