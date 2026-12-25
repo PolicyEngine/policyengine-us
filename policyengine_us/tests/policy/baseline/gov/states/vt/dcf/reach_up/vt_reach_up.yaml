@@ -314,18 +314,21 @@
   input:
     people:
       parent:
-        age: 35
-        immigration_status: CITIZEN
-        taxable_pension_income: 4_463.04
-        pre_subsidy_rent: 1_080
-      child: {age: 13}
+        age: {2019: 35}
+        immigration_status: {2019: CITIZEN}
+        taxable_pension_income: {2019: 4_463.04}
+        pre_subsidy_rent: {2019: 1_080}
+      child: {age: {2019: 13}}
     households:
       home:
         members: [parent, child]
-        state_code: VT
-        county: WASHINGTON_COUNTY_VT
+        state_code: {2019: VT}
+        county: {2019: WASHINGTON_COUNTY_VT}
   output:
     # Bulletin 19-04. ($680 + $90) x 0.496 - $371.92 = $10 exactly.
+    vt_reach_up_payment_standard: 381.92
+    vt_reach_up_countable_income: 371.92
+    vt_reach_up_eligible: true
     vt_reach_up: 10
 
 - name: Preserve cents either side of the pre-flooring minimum
