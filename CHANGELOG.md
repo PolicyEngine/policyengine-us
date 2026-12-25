@@ -1,3 +1,32 @@
+## [2.276.1] - 2026-12-25
+
+### Fixed
+
+- Deny the EITC to filers who are another taxpayer's qualifying child, including filers with a child of their own.
+- Prevented one spouse's business loss from reducing the other's earnings when determining Medicare Part D Extra Help eligibility.
+- Raise the federal Medicare Savings Program asset limits to $10,320 for individuals and $15,470 for couples in 2027 and index them to inflation in later years. The Medicaid asset limits for older and disabled people in Arkansas, Oklahoma and South Carolina follow them.
+
+
+## [2.276.0] - 2026-12-25
+
+### Added
+
+- Infants whose mother was eligible for and received Medicaid services, or CHIP pregnancy services with income within the state's Medicaid limit for infants, for the date of birth can now keep Medicaid until age one at any income, through a new optional input, `mother_had_medicaid_at_birth`.
+- Add the SNAP utility allowances that 32 states and jurisdictions published for fiscal year 2027, in place of projections.
+
+### Fixed
+
+- Correct past SNAP utility allowances in Indiana, Nebraska, New York (Nassau and Suffolk Counties), North Carolina and North Dakota to the amounts the states published.
+- Correct the SNAP standard medical deduction from October 2021 in Colorado, Louisiana, Missouri, Rhode Island, South Carolina, Texas and Vermont, and raise New Hampshire's to $135 from October 2023.
+
+
+## [2.275.14] - 2026-12-25
+
+### Fixed
+
+- Count non-homestead real estate equity alongside cash assets in the West Virginia WORKS resource test.
+
+
 ## [2.275.13] - 2026-12-25
 
 ### Fixed
