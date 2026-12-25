@@ -377,3 +377,38 @@
     mn_ccap_provider_rate:
       2025-01: [640, 608, 801.67, 346.67, 468]
       2025-02: [720, 832, 888.33, 507, 546]
+
+- name: Split care at one Becker family provider.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      infant:
+        age: {2026: 0}
+        childcare_hours_per_week: {2026: 30}
+        childcare_hours_per_day: {2026: 6}
+        childcare_attending_days_per_month: {2026: 20}
+        mn_ccap_provider_hours_per_week: 15
+        mn_ccap_provider_hours_per_day: 3
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+    households:
+      home: {members: [infant], state_code: {2026: MN}, county: {2026: BECKER_COUNTY_MN}}
+  output:
+    # DHS-6441F p. 6: 3 <= 5 hours, $4.25 * 15 * 52 / 12 = $276.25.
+    mn_ccap_provider_rate: 276.25
+    mn_ccap_rate_unit: HOURLY
+
+- name: Provider days and daily hours determine the Becker cap independently of total care.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below: {age: {2026: 0}, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_hours_per_day: 4.99, mn_ccap_provider_hours_per_week: 15}
+      exact: {age: {2026: 0}, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_hours_per_day: 5, mn_ccap_provider_hours_per_week: 15}
+      above: {age: {2026: 0}, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_hours_per_day: 5.01, mn_ccap_provider_hours_per_week: 15, childcare_attending_days_per_month: {2026: 20}, mn_ccap_provider_attending_days_per_month: 10}
+    households:
+      home: {members: [below, exact, above], state_code: {2026: MN}, county: {2026: BECKER_COUNTY_MN}}
+  output:
+    # Manual 9.9, DHS-6441F p. 6: $4.25 * 15 * 52 / 12 or $45 * 10.
+    mn_ccap_rate_unit: [HOURLY, HOURLY, FULL_DAY]
+    mn_ccap_provider_rate: [276.25, 276.25, 450]

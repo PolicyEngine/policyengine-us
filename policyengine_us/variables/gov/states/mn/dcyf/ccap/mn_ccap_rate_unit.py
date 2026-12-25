@@ -32,7 +32,7 @@ class mn_ccap_rate_unit(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.mn.dcyf.ccap.rate_unit
         hours_per_week = person("mn_ccap_provider_hours_per_week", period)
-        hours_per_day = person("childcare_hours_per_day", period.this_year)
+        hours_per_day = person("mn_ccap_provider_hours_per_day", period)
         provider_type = person("mn_ccap_provider_type", period)
         # Section 9.9: weekly rate when authorized care exceeds 35 hours per
         # week; full-day rate when 35 or fewer hours per week but more than 5
