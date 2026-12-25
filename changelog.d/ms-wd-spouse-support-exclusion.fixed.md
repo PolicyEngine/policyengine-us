@@ -1,0 +1,1 @@
+Excluded the income an ineligible spouse uses for court-ordered support, and that spouse's allocations to ineligible children, from Mississippi Working Disabled income (Chapter 400, pages 33, 48 and 52), and counted military retired pay as the manual does (Chapter 200, 200A.07.08C).
