@@ -1,0 +1,1 @@
+Limited the SNAP student exception for caring for a child under six to one parent per child in California, Iowa, Kansas, New Jersey, North Carolina, North Dakota, Oklahoma, South Dakota, Texas, Utah, Vermont, Washington, Wisconsin and Wyoming, and to one parent per household in Arkansas, Illinois, Kentucky and, until September 2026, Indiana.

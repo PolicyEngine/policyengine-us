@@ -13187,8 +13187,10 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/9380
   state: unreviewed
   note: PE-US applies Missouri's one-adult-per-household cap from 2025, a start date the parameter's comment calls
-    a modeling choice, and keeps the uncapped federal reading in other states (child_care_claim_cap/per_household.yaml,
-    meets_snap_parent_exception.py). Verify whether the manual permissibly fills the federal silence.
+    a modeling choice. The same question applies to the other states whose texts limit the claim to one per household
+    (child_care_claim_cap/per_household.yaml) or one per child (child_care_claim_cap/per_child.yaml). States with
+    no limit in either file keep the uncapped federal reading (meets_snap_parent_exception.py). Verify whether the
+    manual permissibly fills the federal silence.
 - id: us-mo:wftc-investment-income-boundary
   program: income-tax
   years:
