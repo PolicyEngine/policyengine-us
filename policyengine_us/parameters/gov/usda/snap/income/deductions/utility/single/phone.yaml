@@ -697,9 +697,10 @@ WV:
   # Maintenance Manual, chapter 4. The telephone rule is in section 4.4.2.C.1
   # of the November 2026 manual. The manual's change log goes back to February
   # 2018 and lists two changes to that section, in April and November 2026.
-  # Neither is about telephones, so the rule covers every year here. In
-  # decision 24-BOR-3457 (November 2024), the state used the $86 standard for
-  # a household whose only utility bill was for cell phone and internet.
+  # Neither is about telephones, so the rule for October 2022 through September
+  # 2024 is inferred from the later manual and that log. In decision 24-BOR-3457
+  # (November 2024), the state used the $86 standard for a household whose only
+  # utility bill was for cell phone and internet.
   2022-10-01: 74
   2023-10-01: 79
   2024-10-01: 86
