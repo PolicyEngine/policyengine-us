@@ -38,7 +38,8 @@ HI:
   2010-01-01: false
 IA:
   2010-01-01: false
-  # Employees' Manual 7-E, p. 57 allows any share of a listed expense.
+  # Employees' Manual 7-E allows any share of a listed expense: p. 48 in the
+  # October 13, 2023 edition, p. 57 in the February 13, 2026 edition.
   2023-10-13: true
 ID:
   2010-01-01: false
@@ -87,15 +88,18 @@ NV:
 NY_NAS:
   2010-01-01: false
   # 18 NYCRR 387.12(f)(3)(v)(b) allows one or more non-phone utilities.
-  2022-12-07: true
+  # The notice that restates this took effect on December 11, 2022.
+  2022-12-11: true
 NY_NYC:
   2010-01-01: false
   # 18 NYCRR 387.12(f)(3)(v)(b) allows one or more non-phone utilities.
-  2022-12-07: true
+  # The notice that restates this took effect on December 11, 2022.
+  2022-12-11: true
 NY_ONY:
   2010-01-01: false
   # 18 NYCRR 387.12(f)(3)(v)(b) allows one or more non-phone utilities.
-  2022-12-07: true
+  # The notice that restates this took effect on December 11, 2022.
+  2022-12-11: true
 OH:
   2010-01-01: false
 OK:
@@ -145,7 +149,9 @@ metadata:
     href: https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(6)(iii)(A)(3)
   - title: Iowa 441 IAC 65.8(5)
     href: https://www.legis.iowa.gov/docs/iac/chapter/02-19-2025.441.65.pdf#page=3
-  - title: Iowa Employees' Manual 7-E, page 57
+  - title: Iowa Employees' Manual 7-E, page 48, revised October 13, 2023
+    href: https://hhs.iowa.gov/media/3635/download#page=13
+  - title: Iowa Employees' Manual 7-E, page 57, revised February 13, 2026
     href: https://hhs.iowa.gov/media/3997/download#page=62
   - title: Massachusetts 106 CMR 364.400(G)(2)(b) and (c), Rev. 1/2017
     href: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/olg%20docs/regulations/fs/364.pdf#page=14

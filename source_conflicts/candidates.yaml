@@ -38157,7 +38157,10 @@ candidates:
     citation: Iowa 441 IAC 65.8(5)
     url: https://www.legis.iowa.gov/docs/iac/chapter/02-19-2025.441.65.pdf#page=3
   - kind: manual
-    citation: Iowa Employees' Manual 7-E, page 57
+    citation: Iowa Employees' Manual 7-E, page 48, revised October 13, 2023
+    url: https://hhs.iowa.gov/media/3635/download#page=13
+  - kind: manual
+    citation: Iowa Employees' Manual 7-E, page 57, revised February 13, 2026
     url: https://hhs.iowa.gov/media/3997/download#page=62
   - kind: regulation
     citation: Massachusetts 106 CMR 364.400(G)(2)(b) and (c), Rev. 1/2017
@@ -38174,6 +38177,9 @@ candidates:
   - kind: manual
     citation: Utah Eligibility Manual 442-6
     url: https://jobs.utah.gov/infosource/eligibilitymanual/400_Income_Standards/442-6_Shelter_Cost_Deduction_-_SNAP.htm
+  - kind: manual
+    citation: Louisiana manual B-650, sections B-654-2 to B-654-4, effective October 1, 2026, pages 6 and 7
+    url: https://public.powerdms.com/LADCFS/documents/398997#page=6
   readings:
     federal-regulation: The federal regulation says the allowance "must include expenses for at least two utilities". Reading this as a household eligibility test requires two bills.
     states: Iowa, Massachusetts, New York, Texas and Utah apply the minimum to the costs covered by the standard. One non-phone utility qualifies a household without heating or cooling costs.
