@@ -16,6 +16,6 @@ class wi_cts_gross_income(Variable):
         # interest and dividends stay in, although SSI excludes them.
         return person("wi_cts_gross_earned_income", period) + max_(
             person("ssi_gross_unearned_income", period)
-            - person("child_support_received", period),
+            - person("ssi_child_support_income", period),
             0,
         )

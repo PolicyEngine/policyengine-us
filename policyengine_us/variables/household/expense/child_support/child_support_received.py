@@ -6,6 +6,10 @@ class child_support_received(Variable):
     entity = Person
     label = "Child support receipt"
     unit = USD
-    documentation = "Value of child support benefits received."
+    documentation = (
+        "Value of child support benefits received. It may be entered for the "
+        "child it is paid for or for the parent who receives it. SSI counts "
+        "it as the child's income either way (ssi_child_support_income)."
+    )
     definition_period = YEAR
     uprating = "gov.bls.cpi.cpi_u"

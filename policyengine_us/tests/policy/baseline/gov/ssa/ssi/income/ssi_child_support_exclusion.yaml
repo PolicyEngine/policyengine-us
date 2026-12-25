@@ -1,0 +1,99 @@
+- name: One-third of the support for a child is excluded
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 17
+        child_support_received: 3_600
+      adult:
+        age: 40
+        child_support_received: 0
+    tax_units:
+      tax_unit:
+        members: [child, adult]
+    marital_units:
+      unit0:
+        members: [child]
+      unit1:
+        members: [adult]
+    households:
+      household:
+        members: [child, adult]
+  output:
+    ssi_child_support_exclusion: [1_200, 0]
+
+- name: A disabled student aged 21 is still a child for SSI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 21
+        is_full_time_student: true
+        is_household_head: false
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+    tax_units:
+      tax_unit:
+        members: [person]
+    marital_units:
+      unit0:
+        members: [person]
+    households:
+      household:
+        members: [person]
+  output:
+    # 42 U.S.C. 1382c(c): under 22 and a student
+    ssi_child_support_exclusion: [1_200]
+    # ($994 - ($300 - $100 - $20)) x 12
+    ssi: [9_768]
+
+- name: A student isn't a child for SSI at 22
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 22
+        is_full_time_student: true
+        is_household_head: false
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+    tax_units:
+      tax_unit:
+        members: [person]
+    marital_units:
+      unit0:
+        members: [person]
+    households:
+      household:
+        members: [person]
+  output:
+    ssi_child_support_exclusion: [0]
+    # ($994 - ($300 - $20)) x 12
+    ssi: [8_568]
+
+- name: A disabled 19-year-old who isn't a student gets no exclusion
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 19
+        is_full_time_student: false
+        is_household_head: false
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+    tax_units:
+      tax_unit:
+        members: [person]
+    marital_units:
+      unit0:
+        members: [person]
+    households:
+      household:
+        members: [person]
+  output:
+    ssi_child_support_exclusion: [0]
+    ssi: [8_568]

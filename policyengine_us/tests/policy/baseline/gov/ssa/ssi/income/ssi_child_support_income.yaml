@@ -1,0 +1,190 @@
+- name: Support entered for the parent is the child's income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+      child:
+        age: 10
+        meets_ssi_disability_criteria: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+  output:
+    ssi_child_support_income: [0, 3_600]
+    # The support is the child's income (POMS SI 00830.420 B.1), and one-third
+    # is excluded: $300 - $100 - $20 = $180 a month counts.
+    # Parent: $994 x 12. Child: ($994 - $180) x 12
+    ssi: [11_928, 9_768]
+
+- name: Support entered for the child gives the same payments
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        meets_ssi_disability_criteria: true
+      child:
+        age: 10
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+  output:
+    ssi_child_support_income: [0, 3_600]
+    # The support is the child's income (POMS SI 00830.420 B.1), and one-third
+    # is excluded: $300 - $100 - $20 = $180 a month counts.
+    # Parent: $994 x 12. Child: ($994 - $180) x 12
+    ssi: [11_928, 9_768]
+
+- name: Parent ids name the child the support is for
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        meets_ssi_disability_criteria: true
+        person_id: 1
+        child_support_received: 3_600
+      child:
+        age: 10
+        meets_ssi_disability_criteria: true
+        person_id: 2
+        parent_1_id: 1
+      other_child:
+        age: 9
+        person_id: 3
+        parent_1_id: 99
+    tax_units:
+      tax_unit:
+        members: [parent, child, other_child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+      unit2:
+        members: [other_child]
+    households:
+      household:
+        members: [parent, child, other_child]
+  output:
+    # The other child's ids name a parent who lives elsewhere.
+    ssi_child_support_income: [0, 3_600, 0]
+
+- name: Support for two children is split between them
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        meets_ssi_disability_criteria: true
+        child_support_received: 7_200
+      child:
+        age: 10
+        meets_ssi_disability_criteria: true
+      sibling:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child, sibling]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+      unit2:
+        members: [sibling]
+    households:
+      household:
+        members: [parent, child, sibling]
+  output:
+    ssi_child_support_income: [0, 3_600, 3_600]
+    # As above for the parent and the child. The sibling isn't disabled.
+    ssi: [11_928, 9_768, 0]
+
+- name: An adult with no child at home keeps the support as their own income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 70
+        child_support_received: 3_600
+    tax_units:
+      tax_unit:
+        members: [adult]
+    marital_units:
+      unit0:
+        members: [adult]
+    households:
+      household:
+        members: [adult]
+  output:
+    ssi_child_support_income: [3_600]
+    # No child's exclusion: ($994 - ($300 - $20)) x 12
+    ssi: [8_568]
+
+- name: An ineligible sibling's support lowers the sibling's allocation in full
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income: 36_000
+        child_support_received: 3_600
+      child:
+        age: 10
+        meets_ssi_disability_criteria: true
+        person_id: 2
+        parent_1_id: 1
+      sibling:
+        age: 8
+        person_id: 3
+        parent_1_id: 1
+    tax_units:
+      tax_unit:
+        members: [parent, child, sibling]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+      unit2:
+        members: [sibling]
+    households:
+      household:
+        members: [parent, child, sibling]
+  output:
+    # $150 a month for each child. The one-third exclusion doesn't apply to an
+    # ineligible child in a deeming computation (POMS SI 00830.420).
+    ssi_child_support_income: [0, 1_800, 1_800]
+    # Sibling's allocation: $1,491 - $994 - $150 = $347
+    # Parent: ($3,000 - $347 - $20 - $65) / 2 - $994 = $290 is deemed
+    # Child: $150 - $50 + $290 - $20 = $370. ($994 - $370) x 12
+    ssi: [0, 7_488, 0]
