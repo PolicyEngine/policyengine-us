@@ -225,3 +225,38 @@
       second: {members: [second], spm_unit_cash_assets: {2026: 5_001}}
     households: {home: {members: [first, second], state_code: {2026: ID}}}
   output: {id_tafi_resources_eligible: [true, false]}  # $0 passes and $5,001 fails.
+
+- name: Child-only cash excludes the aunt but other families count adult assets
+  period: 2025-01
+  input:
+    people:
+      aunt: {age: {2025: 40}, bank_account_assets: {2025: 6000}}
+      child:
+        age: {2025: 10}
+        id_tafi_caretaker_status: {2025-01: PRESENT}
+        id_tafi_child_only_recipient: {2025-01: true}
+      parent: {age: {2025: 40}, bank_account_assets: {2025: 6000}}
+      sibling: {age: {2025: 10}}
+    spm_units:
+      first: {members: [aunt, child], id_tafi_countable_real_estate_equity: {2025-01: 500}}
+      second: {members: [parent, sibling]}
+    households:
+      first: {members: [aunt, child], state_code: {2025: ID}}
+      second: {members: [parent, sibling], state_code: {2025: ID}}
+  output:
+    # Child alone has $0 + $500 <= $5,000. The other family counts all $6,000.
+    id_tafi_resources_eligible: [true, false]
+    id_tafi: [309, 0]
+
+- name: Child-only bank, stocks and bonds count at the inclusive limit
+  period: 2025-01
+  input:
+    people:
+      aunt: {age: 40, bank_account_assets: 6000}
+      child: {age: 10, id_tafi_child_only_recipient: true, bank_account_assets: 4300, stock_assets: 100}
+    spm_units: {unit: {members: [aunt, child], id_tafi_countable_real_estate_equity: 500}}
+    households: {home: {members: [aunt, child], state_code: ID}}
+    axes: [[{name: bond_assets, index: 1, min: 99.99, max: 100.01, count: 3, period: 2025}]]
+  output:
+    # $4,300 + $100 + bonds + $500 = $4,999.99, $5,000 or $5,000.01.
+    id_tafi_resources_eligible: [true, true, false]

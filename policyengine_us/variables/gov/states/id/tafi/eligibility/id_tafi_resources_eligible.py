@@ -26,12 +26,27 @@ class id_tafi_resources_eligible(Variable):
     def formula_2021_07_01(spm_unit, period, parameters):
         limit = parameters(period).gov.states.id.tafi.resources.limit
         monthly_cash = spm_unit("id_tafi_cash_assets", period)
+        # A caretaker may apply for the children alone. The annual SPM
+        # total cannot separate their assets from the caretaker's.
+        child_only = spm_unit.members("id_tafi_child_only_recipient", period)
+        annual_cash = spm_unit("spm_unit_cash_assets", period.this_year)
+        if child_only.any():
+            balances = add(
+                spm_unit.members,
+                period.this_year,
+                ["bank_account_assets", "stock_assets", "bond_assets"],
+            )
+            annual_cash = where(
+                spm_unit.any(child_only),
+                spm_unit.sum(child_only * balances),
+                annual_cash,
+            )
         cash_assets = where(
             monthly_cash == id_tafi_cash_assets.default_value,
-            spm_unit("spm_unit_cash_assets", period.this_year),
+            annual_cash,
             monthly_cash,
         )
         equity = spm_unit("id_tafi_countable_real_estate_equity", period)
-        resources = cash_assets + max_(equity, 0)
+        resources = max_(cash_assets, 0) + max_(equity, 0)
         # Compare whole cents because inputs are stored as float32.
         return round_(resources.astype(float), 2) <= limit
