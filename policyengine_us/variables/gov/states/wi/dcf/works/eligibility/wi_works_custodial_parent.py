@@ -1,9 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
     dependent_children,
+    has_linked_child,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    linked_child_count,
     household_has_parent_ids,
 )
 
@@ -22,10 +22,10 @@ class wi_works_custodial_parent(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         children = dependent_children(person, period, parameters)
-        custodial = linked_child_count(person, year, children) > 0
-        # Without parent links every parent in the unit counts as custodial.
+        custodial = has_linked_child(person, year, children)
+        # Without links, require a dependent child in the same SPM unit.
         return where(
             household_has_parent_ids(person, period.this_year),
             custodial,
-            person("is_parent", period.this_year),
+            person("is_parent", year) & person.spm_unit.any(children),
         )

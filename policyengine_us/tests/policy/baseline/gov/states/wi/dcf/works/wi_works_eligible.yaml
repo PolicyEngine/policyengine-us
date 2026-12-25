@@ -469,3 +469,68 @@
   output:
     # Only $0.01 > $0. The other two receive 100% x $653.
     wi_works: [653, 653, 0]
+
+- name: Unrelated child
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 52, is_parent: true, own_children_in_household: 1}
+      adult: {age: 25}
+      child: {age: 5}
+    spm_units:
+      a: {members: [parent, adult]}
+      b: {members: [child]}
+    households:
+      home: {members: [parent, adult, child], state_code: WI}
+  output:
+    # The unrelated child qualifies neither unit, so both grants are $0.
+    wi_works: [0, 0]
+
+- name: Part time
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42, person_id: 1}
+      child: {age: 18, is_in_secondary_school: true, is_full_time_student: false, parent_1_id: 1}
+    households:
+      home: {members: [parent, child], state_code: WI}
+  output:
+    # At 18, part-time attendance gives no extension and $0.
+    wi_works: 0
+
+- name: Invalid age
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42, person_id: 1}
+      child: {age: -1, parent_1_id: 1}
+    households:
+      home: {members: [parent, child], state_code: WI}
+  output:
+    # An age below zero cannot establish custody, leaving $0.
+    wi_works: 0
+
+- name: A student who will finish too late cannot extend the age limit.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42, person_id: 1}
+      child: {age: 18, parent_1_id: 1, is_in_secondary_school: true, is_full_time_student: true, wi_works_expected_to_finish_school: false}
+    households:
+      home: {members: [parent, child], state_code: WI}
+  output:
+    # At age 18 without timely completion, no dependent means $0.
+    wi_works: 0
+
+- name: A reported custody determination applies separately to each child.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42, person_id: 1}
+      infant: {age: 0, parent_2_id: 1, wi_works_parent_2_has_custody: false}
+      child: {age: 5, parent_1_id: 1}
+    households:
+      home: {members: [parent, infant, child], state_code: WI}
+  output:
+    # Only the five-year-old counts. Zero hours pays 1 x $653 instead of CMC.
+    wi_works: 653

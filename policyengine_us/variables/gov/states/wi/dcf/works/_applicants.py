@@ -4,15 +4,37 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     group_member_indices,
     household_has_parent_ids,
     household_member_indices,
-    linked_child_count,
 )
 
 
 def dependent_children(person, period, parameters):
     p = parameters(period).gov.states.wi.dcf.works.eligibility.child_age_limit
-    return person("age", period.this_year) < where(
-        person("is_in_secondary_school", period), p.student, p.non_student
+    year = period.this_year
+    age = person("age", year)
+    # K-12 imputation stops at 17. Use secondary enrollment as a proxy
+    # for full-time attendance unless the caller supplies attendance.
+    student = person("is_in_secondary_school", year) & person(
+        "wi_works_expected_to_finish_school", year
     )
+    if has_input_for_period(person.simulation, "is_full_time_student", year):
+        student &= person("is_full_time_student", year)
+    return (age >= 0) & (age < where(student, p.student, p.non_student))
+
+
+def custodial_parent_indices(person, year):
+    # Shared links can include a stepparent or a parent without legal custody.
+    first, second = co_resident_parent_indices(person, year)
+    return (
+        where(person("wi_works_parent_1_has_custody", year), first, -1),
+        where(person("wi_works_parent_2_has_custody", year), second, -1),
+    )
+
+
+def has_linked_child(person, year, children):
+    result = np.zeros(person.count, dtype=bool)
+    for parent in custodial_parent_indices(person, year):
+        result[parent[children & (parent >= 0)]] = True
+    return result
 
 
 def claims_co_resident_child(person, period, children):
@@ -30,9 +52,7 @@ def claims_co_resident_child(person, period, children):
 def custodial_applicants(person, period, parameters):
     year = period.this_year
     children = dependent_children(person, period, parameters)
-    custodial = person("wi_works_custodial_parent", period) & person.household.any(
-        children
-    )
+    custodial = person("wi_works_custodial_parent", period)
     # Core stores a supplied is_parent array for the whole population and
     # fills unspecified rows with false.
     if has_input_for_period(person.simulation, "is_parent", year):
@@ -41,7 +61,9 @@ def custodial_applicants(person, period, parameters):
         custodial
     )
     return custodial | (
-        use_claimant & claims_co_resident_child(person, period, children)
+        use_claimant
+        & person.spm_unit.any(children)
+        & claims_co_resident_child(person, period, children)
     )
 
 
@@ -88,10 +110,11 @@ def arp_applicants(person, period, placement, custodial, qualified):
 
 def cmc_applicants(person, period, parameters, placement, custodial, qualified):
     year = period.this_year
-    infants = person("age", year) * WEEKS_IN_YEAR <= placement.cmc_infant_age_limit
+    age = person("age", year)
+    infants = (age >= 0) & (age * WEEKS_IN_YEAR <= placement.cmc_infant_age_limit)
     has_infant = where(
         household_has_parent_ids(person, year),
-        linked_child_count(person, year, infants) > 0,
+        has_linked_child(person, year, infants),
         claims_co_resident_child(person, period, infants),
     )
     applicant = has_infant & custodial & qualified
