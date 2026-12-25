@@ -1,3 +1,5 @@
+from datetime import date
+
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
@@ -52,6 +54,9 @@ def ca_spouse_receives_capi(person, period, parameters):
     couple budget with the SSI/SSP due on own income. This preliminary
     budget omits ISM because the presumed maximum depends on deeming.
     """
+    # MPP 49-005(b) sets the earliest possible CAPI payment date.
+    if period.start.date < date(1998, 12, 1):
+        return np.zeros(person.count, dtype=bool)
     spouse = _ssi_spouse_index(person, period.this_year)
     candidate = (spouse >= 0) & person("ca_capi_eligible_person", period.this_year)[
         np.maximum(spouse, 0)
