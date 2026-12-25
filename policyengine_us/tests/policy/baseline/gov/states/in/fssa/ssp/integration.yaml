@@ -57,6 +57,7 @@
         members: [person1, person2]
         state_code: IN
   output:
+    in_ssp_living_arrangement: [MEDICAID_FACILITY, MEDICAID_FACILITY]
     # Both eligible for SAPN: age >= 18, SSI eligible, SSI recipient, Medicaid eligible, Medicaid facility
     in_ssp_sapn_eligible: [true, true]
     in_ssp_rcap_eligible: [false, false]

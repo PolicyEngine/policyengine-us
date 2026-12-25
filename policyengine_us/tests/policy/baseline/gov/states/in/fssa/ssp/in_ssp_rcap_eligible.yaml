@@ -86,6 +86,7 @@
         members: [person1]
         state_code: IN
   output:
+    in_ssp_living_arrangement: NONE
     in_ssp_rcap_eligible: false
 
 - name: Case 7, adult exactly at age threshold.
@@ -137,3 +138,425 @@
         state_code: IN
   output:
     in_ssp_rcap_eligible: true
+
+- name: Indiana RCAP accepts each gross income ceiling and denies one cent more.
+  period: 2026-01
+  input:
+    people:
+      licensed_at_limit:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        pension_income: {2026: 18_012.72}
+        ssi: {2026-01: 0}
+        in_resides_in_licensed_residential_facility: true
+      county_at_limit:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        pension_income: {2026: 13_504.92}
+        ssi: {2026-01: 0}
+        in_resides_in_unlicensed_residential_facility: true
+      licensed_over_limit:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        pension_income: {2026: 18_012.84}
+        ssi: {2026-01: 0}
+        in_resides_in_licensed_residential_facility: true
+      county_over_limit:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        pension_income: {2026: 13_505.04}
+        ssi: {2026-01: 0}
+        in_resides_in_unlicensed_residential_facility: true
+    households:
+      licensed_at: {members: [licensed_at_limit], state_code: IN}
+      county_at: {members: [county_at_limit], state_code: IN}
+      licensed_over: {members: [licensed_over_limit], state_code: IN}
+      county_over: {members: [county_over_limit], state_code: IN}
+  output:
+    in_ssp_living_arrangement:
+      - LICENSED_RESIDENTIAL
+      - UNLICENSED_RESIDENTIAL
+      - LICENSED_RESIDENTIAL
+      - UNLICENSED_RESIDENTIAL
+    # Annual pensions / 12 give $1,501.06, $1,125.41, $1,501.07 and $1,125.42.
+    # The first two meet their ceilings. The other two exceed them by $0.01.
+    in_ssp_rcap_eligible: [true, true, false, false]
+
+- name: Indiana RCAP requires less than $2,000 in individual countable resources.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below_limit:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        bank_account_assets: {2026: 1_999}
+        in_resides_in_licensed_residential_facility: true
+      at_limit:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        bank_account_assets: {2026: 2_000}
+        in_resides_in_licensed_residential_facility: true
+      above_limit:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        bank_account_assets: {2026: 2_001}
+        in_resides_in_licensed_residential_facility: true
+    households:
+      below: {members: [below_limit], state_code: IN}
+      at: {members: [at_limit], state_code: IN}
+      above: {members: [above_limit], state_code: IN}
+  output:
+    # Bank assets are the only resources. Only $1,999 is less than $2,000.
+    # $49.35 x 365 / 12 - $994 SSI = $507.06 for the eligible resident.
+    ssi: [994, 994, 0]
+    in_ssp_rcap_eligible: [true, false, false]
+    in_ssp: [507.06, 0, 0]
+
+- name: Indiana RCAP combines countable resources of spouses who live together.
+  period: 2026-01
+  input:
+    people:
+      below_limit:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        bank_account_assets: {2026: 1_500}
+        in_resides_in_licensed_residential_facility: true
+      below_limit_spouse:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        bank_account_assets: {2026: 1_499.99}
+        in_resides_in_licensed_residential_facility: true
+      at_limit:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        bank_account_assets: {2026: 1_500.01}
+        in_resides_in_licensed_residential_facility: true
+      at_limit_spouse:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        bank_account_assets: {2026: 1_499.99}
+        in_resides_in_licensed_residential_facility: true
+    marital_units:
+      below: {members: [below_limit, below_limit_spouse]}
+      at: {members: [at_limit, at_limit_spouse]}
+    households:
+      below: {members: [below_limit, below_limit_spouse], state_code: IN}
+      at: {members: [at_limit, at_limit_spouse], state_code: IN}
+  output:
+    # $1,500 + $1,499.99 = $2,999.99, which passes the $3,000 test.
+    # $1,500.01 + $1,499.99 = $3,000, which fails.
+    in_ssp_rcap_eligible: [true, true, false, false]
+
+- name: Indiana RCAP counts farm profits and keeps losses from reducing wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 0}
+        farm_operations_income: {2026: 48000}
+      worker:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 0}
+        employment_income: {2026: 48000}
+        self_employment_income: {2026: -42000}
+    households:
+      home_farmer: {members: [farmer], state_code: IN}
+      home_worker: {members: [worker], state_code: IN}
+  output:
+    # $48,000 / 12 = $4,000. The loss counts as zero.
+    # $4,000 - ($4,000 - $16) / 2 = $2,008 > $1,501.06.
+    in_ssp_rcap_eligible: [false, false]
+    in_ssp_rcap: [0, 0]
+
+- name: Indiana RCAP rounds half cents consistently across pension splits.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 0}
+        taxable_private_pension_income: {2026: 9000}
+        taxable_public_pension_income: {2026: 9012.78}
+      second:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 0}
+        taxable_private_pension_income: {2026: 9000.01}
+        taxable_public_pension_income: {2026: 9012.77}
+      third:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_unlicensed_residential_facility: true
+        ssi: {2026-01: 0}
+        taxable_private_pension_income: {2026: 6000}
+        taxable_public_pension_income: {2026: 7504.98}
+      fourth:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_unlicensed_residential_facility: true
+        ssi: {2026-01: 0}
+        taxable_private_pension_income: {2026: 6000.01}
+        taxable_public_pension_income: {2026: 7504.97}
+    households:
+      home_first: {members: [first], state_code: IN}
+      home_second: {members: [second], state_code: IN}
+      home_third: {members: [third], state_code: IN}
+      home_fourth: {members: [fourth], state_code: IN}
+  output:
+    # Totals $18,012.78 and $13,504.98 / 12 round up to $1,501.07 and $1,125.42.
+    in_ssp_rcap_eligible: [false, false, false, false]
+
+- name: Indiana RCAP includes both pension and supplied SSI at the licensed ceiling.
+  period: 2026-01
+  input:
+    age: {2026: 70}
+    state_code: IN
+    medicaid_enrolled: {2026: true}
+    in_resides_in_licensed_residential_facility: true
+    pension_income: {2026: 14_400}
+    ssi: {2026-01: 301.05, 2026-02: 301.06, 2026-03: 301.07}
+  output:
+    # $14,400 / 12 + SSI = $1,501.05, $1,501.06 and $1,501.07.
+    in_ssp_rcap_eligible: {2026-01: true, 2026-02: true, 2026-03: false}
+
+- name: Indiana RCAP exempts the additional earned allowance and qualifying retained taxes.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 285.5}
+        employment_income: {2026: 18024}
+        in_ssp_rcap_work_expenses: {2026-01: 150}
+      taxpayer:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 0}
+        pension_income: {2026: 18024}
+        in_ssp_rcap_retained_tax: {2026-01: 1}
+    households:
+      home_worker: {members: [worker], state_code: IN}
+      home_taxpayer: {members: [taxpayer], state_code: IN}
+  output:
+    # Wages plus SSI less ($1,502 - $16 - $150) / 2 = $1,119.50. Pension less $1 = $1,501.
+    in_ssp_rcap_eligible: [true, true]
+
+- name: Indiana RCAP keeps strike benefits and wages separate from losses before the allowance.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      striker:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_unlicensed_residential_facility: true
+        ssi: {2026-01: 0}
+        employment_income: {2026: 12000}
+        strike_benefits: {2026: 2400}
+        in_ssp_rcap_work_expenses: {2026-01: 900}
+      licensed:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 0}
+        employment_income: {2026: 19200}
+        self_employment_income: {2026: -2400}
+        in_ssp_rcap_work_expenses: {2026-01: 900}
+    households:
+      home_striker: {members: [striker], state_code: IN}
+      home_licensed: {members: [licensed], state_code: IN}
+  output:
+    # With $900 expenses, $1,200 - $42 = $1,158 and $1,600 - $342 = $1,258.
+    in_ssp_rcap_excess_income: [32.59, 0]
+    in_ssp_rcap_eligible: [false, true]
+
+- name: Indiana RCAP counts nonexempt second residence equity.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 0}
+        second_residence_value: {2026: 5000}
+      exempt:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 0}
+        second_residence_value: {2026: 5000}
+        in_ssp_rcap_second_home_exempt: {2026-01: true}
+    households:
+      home_owner: {members: [owner], state_code: IN}
+      home_exempt: {members: [exempt], state_code: IN}
+  output:
+    # Debt-free equity is $5,000. The exempt property contributes zero.
+    in_ssp_rcap_eligible: [false, true]
+    in_ssp_rcap: [0, 1501.06]
+
+- name: Indiana RCAP deducts debt secured by the second home.
+  period: 2026-01
+  input:
+    age: {2026: 70}
+    state_code: IN
+    medicaid_enrolled: {2026: true}
+    in_resides_in_licensed_residential_facility: true
+    second_residence_value: {2026: 5_000}
+    second_home_mortgage_balance: {2026: 3_001}
+    ssi: {2026-01: 0}
+  output:
+    # $5,000 - $3,001 = $1,999 < $2,000.
+    in_ssp_rcap_countable_resources: 1_999
+    in_ssp_rcap_eligible: true
+
+- name: Indiana RCAP uses reported income and resources for the month under review.
+  period: 2026-01
+  input:
+    age: {2026: 70}
+    state_code: IN
+    medicaid_enrolled: {2026: true}
+    in_resides_in_licensed_residential_facility: true
+    employment_income: {2026: 1_800}
+    bank_account_assets: {2026: 1_999.99}
+    ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-11: 0, 2026-12: 0}
+    in_ssp_rcap_countable_resources:
+      2026-01: 1_999.99
+      2026-02: 2_000
+      2026-03: 2_000.01
+      2026-11: 0
+      2026-12: 0
+    in_ssp_rcap_reported_earnings: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-11: 0, 2026-12: 1_800}
+    in_ssp_rcap_reported_unearned_income: {2026-11: 1_501.07, 2026-12: 0}
+    in_ssp_rcap_work_expenses: {2026-12: 1_200}
+  output:
+    # Only January is below $2,000 in the first quarter. November is $0.01 over.
+    # December wages less ($1,800 - $16 - $1,200) / 2 = $1,508, not $150.
+    in_ssp_rcap_eligible: {2026-01: true, 2026-02: false, 2026-03: false, 2026-11: false, 2026-12: false}
+
+- name: Indiana RCAP permits accumulated savings through the individual maximum.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: {2026: 70}
+    state_code: IN
+    medicaid_enrolled: {2026: true}
+    in_resides_in_licensed_residential_facility: true
+    in_ssp_rcap_continuing: {2026-01: true, 2026-02: true, 2026-03: true}
+    bank_account_assets: {2026: 2_000}
+    in_ssp_rcap_countable_resources: {2026-01: 1_999.99, 2026-02: 2_000, 2026-03: 2_000.01}
+    ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994}
+  output:
+    # $49.35 x 365 / 12 - $994 = $507.06 until savings exceed $2,000.
+    in_ssp_rcap_eligible: {2026-01: true, 2026-02: true, 2026-03: false}
+    in_ssp_rcap: {2026-01: 507.06, 2026-02: 507.06, 2026-03: 0}
+
+- name: Indiana RCAP applies the continuing reserve maximum to co-resident spouses.
+  period: 2026-01
+  input:
+    people:
+      resident:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        in_ssp_rcap_continuing: {2026-01: true, 2026-02: true, 2026-03: true}
+        in_ssp_rcap_countable_resources: {2026-01: 1_499.99, 2026-02: 1_500, 2026-03: 1_500.01}
+        ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0}
+      spouse:
+        age: {2026: 70}
+        in_ssp_rcap_countable_resources: {2026-01: 1_500, 2026-02: 1_500, 2026-03: 1_500}
+    marital_units:
+      couple: {members: [resident, spouse]}
+    households:
+      home: {members: [resident, spouse], state_code: IN}
+  output:
+    # Add $1,500 to get $2,999.99, $3,000 and $3,000.01. Only the last exceeds the cap.
+    in_ssp_rcap_eligible:
+      2026-01: [true, false]
+      2026-02: [true, false]
+      2026-03: [false, false]
+
+- name: Indiana RCAP checks the county home ceiling against pension and SSI.
+  period: 2026-01
+  input:
+    age: {2026: 70}
+    state_code: IN
+    medicaid_enrolled: {2026: true}
+    in_resides_in_unlicensed_residential_facility: true
+    pension_income: {2026: 12_000}
+    ssi: {2026-01: 125.40, 2026-02: 125.41, 2026-03: 125.42}
+  output:
+    # $12,000 / 12 plus SSI puts income one cent below, at and above $1,125.41.
+    in_ssp_rcap_eligible: {2026-01: true, 2026-02: true, 2026-03: false}
+
+- name: Indiana RCAP subtracts the earned allowance once before comparing cents.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    age: {2026: 70}
+    state_code: IN
+    medicaid_enrolled: {2026: true}
+    in_resides_in_licensed_residential_facility: true
+    employment_income: {2026: 18_024}
+    in_ssp_rcap_work_expenses: {2026-01: 150, 2026-02: 150}
+    pension_income: {2026: 4_578.72}
+    ssi: {2026-01: 285.50, 2026-02: 285.51}
+  output:
+    # ($1,502 - $16 - $150) / 2 = $668. Add $381.56 pension to $1,119.50.
+    in_ssp_rcap_excess_income: {2026-01: 0, 2026-02: 0.01}
+    in_ssp_rcap_eligible: {2026-01: true, 2026-02: false}
+
+- name: Indiana RCAP counts a debt-free nonexempt second residence without other assets.
+  period: 2026-01
+  input:
+    age: {2026: 70}
+    state_code: IN
+    medicaid_enrolled: {2026: true}
+    in_resides_in_licensed_residential_facility: true
+    second_residence_value: {2026: 5_000}
+    ssi: {2026-01: 0}
+  output:
+    # $5,000 - $0 debt = $5,000, above the $2,000 individual limit.
+    in_ssp_rcap_eligible: false
+    in_ssp_rcap: 0
+
+- name: Indiana RCAP preserves the existing guide-date boundary pending dated authority.
+  period: 2017-09
+  input:
+    people:
+      savings:
+        age: {2017: 70}
+        medicaid_enrolled: {2017: true}
+        in_resides_in_licensed_residential_facility: {2017-09: true, 2017-10: true}
+        bank_account_assets: {2017: 4_000}
+        ssi: {2017-09: 0, 2017-10: 0}
+      pension:
+        age: {2017: 70}
+        medicaid_enrolled: {2017: true}
+        in_resides_in_licensed_residential_facility: {2017-09: true, 2017-10: true}
+        pension_income: {2017: 18_024}
+        ssi: {2017-09: 0, 2017-10: 0}
+    households:
+      first: {members: [savings], state_code: {2017: IN}}
+      second: {members: [pension], state_code: {2017: IN}}
+  output:
+    # September predates the model's first monthly check. The guide does
+    # not establish when the law began. October checks $4,000 >= $2,000
+    # and $18,024 / 12 = $1,502 > $1,501.06 independently.
+    in_ssp_rcap_eligible: {2017-09: [true, true], 2017-10: [false, false]}

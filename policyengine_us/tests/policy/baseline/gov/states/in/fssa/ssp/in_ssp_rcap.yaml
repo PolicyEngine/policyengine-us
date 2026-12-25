@@ -143,3 +143,77 @@
     # supplement = $1,501.06
     # person2 gets $0 (ineligible)
     in_ssp_rcap: [1_501.06, 0]
+
+- name: Indiana RCAP pays zero above the licensed facility gross income ceiling.
+  period: 2026-01
+  input:
+    people:
+      resident:
+        age: {2026: 70}
+        employment_income: {2026: 18_024}
+        in_ssp_rcap_work_expenses: {2026-01: 950}
+        medicaid_enrolled: {2026: false}
+        in_resides_in_licensed_residential_facility: true
+    households:
+      household: {members: [resident], state_code: IN}
+  output:
+    # $1,502 + $285.50 - ($1,502 - $16 - $950) / 2 = $1,519.50 > $1,501.06.
+    # Federal SSI remains $994 - ($1,502 - $85) / 2 = $285.50.
+    ssi: 285.50
+    in_ssp_rcap_eligible: false
+    in_ssp_rcap: 0
+
+- name: Indiana RCAP pays zero above the county home gross income ceiling.
+  period: 2026-10
+  input:
+    people:
+      resident:
+        age: {2026: 70}
+        employment_income: {2026: 13_512}
+        in_ssp_rcap_work_expenses: {2026-10: 200}
+        medicaid_enrolled: {2026: false}
+        in_resides_in_unlicensed_residential_facility: true
+    households:
+      household: {members: [resident], state_code: {2026: IN}}
+  output:
+    # $1,126 + $473.50 - ($1,126 - $16 - $200) / 2 = $1,144.50 > $1,125.41.
+    # Federal SSI remains $994 - ($1,126 - $85) / 2 = $473.50.
+    ssi: 473.50
+    in_ssp_rcap_eligible: false
+    in_ssp_rcap: 0
+
+- name: Indiana RCAP reduces payment only for a continuing resident who pays the excess.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      paying:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 0}
+        pension_income: {2026: 18024}
+        in_ssp_rcap_continuing: {2026-01: true}
+        in_ssp_rcap_pays_excess: {2026-01: true}
+      declining:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 0}
+        pension_income: {2026: 18024}
+        in_ssp_rcap_continuing: {2026-01: true}
+      applying:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 0}
+        pension_income: {2026: 18024}
+        in_ssp_rcap_pays_excess: {2026-01: true}
+    households:
+      home_paying: {members: [paying], state_code: IN}
+      home_declining: {members: [declining], state_code: IN}
+      home_applying: {members: [applying], state_code: IN}
+  output:
+    # Excess = $1,502 - $1,501.06 = $0.94. Payment = $1,501.06 - $1,482 - $0.94.
+    in_ssp_rcap_eligible: [true, false, false]
+    in_ssp_rcap: [18.12, 0, 0]
