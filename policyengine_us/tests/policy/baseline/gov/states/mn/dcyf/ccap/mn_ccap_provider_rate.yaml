@@ -244,9 +244,6 @@
 
 - name: A Becker center child gets the preschool rate before starting kindergarten.
   period: 2026-01
-
-- name: October 2023 full-day schedule still applies in December 2024.
-  period: 2024
   absolute_error_margin: 0.01
   input:
     people:
@@ -288,6 +285,12 @@
     # $4.25 * 15 = $63.75 < $205 per week. $63.75 * 52 / 12 = $276.25.
     mn_ccap_provider_rate: 276.25
 
+- name: October 2023 full-day schedule still applies in December 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
         age: 0
         childcare_hours_per_week: 30
         childcare_hours_per_day: 6
