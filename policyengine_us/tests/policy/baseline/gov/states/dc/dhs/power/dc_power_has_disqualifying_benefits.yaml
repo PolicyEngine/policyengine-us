@@ -206,7 +206,7 @@
   period: 2026
   input:
     state_code: DC
-    takes_up_tanf_if_eligible: true
+    takes_up_tanf_if_eligible: false
     receives_tanf: {2026-01: false, 2026-04: true}
     dc_tanf: {2026-01: 504, 2026-04: 504}
   output:
