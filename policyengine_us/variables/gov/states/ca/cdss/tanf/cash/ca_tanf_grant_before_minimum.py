@@ -4,11 +4,13 @@ from policyengine_us.model_api import *
 def drop_cents(annual_amount):
     """Monthly share of an annual amount, rounded down to a whole dollar.
 
-    The annual amount is stored in single precision, so allow a few storage
-    steps below a whole dollar.
+    Income is worked out in single precision, so allow a cent a year, and four
+    storage steps for large amounts. Income in whole cents, half of it counted,
+    can't fall short of a whole monthly dollar by less than six cents a year.
     """
     steps = 4 * np.spacing(np.abs(annual_amount).astype(np.float32))
-    return np.floor((annual_amount.astype(float) + steps) / MONTHS_IN_YEAR)
+    tolerance = np.maximum(steps, 0.01)
+    return np.floor((annual_amount.astype(float) + tolerance) / MONTHS_IN_YEAR)
 
 
 class ca_tanf_grant_before_minimum(Variable):
