@@ -1,0 +1,109 @@
+- name: Case 1, Medicaid waiver pay within wages is excluded in full.
+  period: 2024
+  input:
+    employment_income: 20_000
+    qualified_medicaid_waiver_payments: 20_000
+  output:
+    excluded_medicaid_waiver_payments: 20_000
+    irs_gross_income: 0
+
+- name: Case 2, the exclusion is capped at wages when the flagged pay exceeds them.
+  period: 2024
+  input:
+    employment_income: 20_000
+    qualified_medicaid_waiver_payments: 25_000
+  output:
+    # min(25,000, 20,000) = 20,000.
+    excluded_medicaid_waiver_payments: 20_000
+    irs_gross_income: 0
+
+- name: Case 3, the cap uses wages after pre-tax payroll deductions.
+  period: 2024
+  input:
+    employment_income: 20_000
+    traditional_401k_contributions: 5_000
+    qualified_medicaid_waiver_payments: 20_000
+  output:
+    # Federal wages: 20,000 - 5,000 = 15,000; min(20,000, 15,000) = 15,000.
+    irs_employment_income: 15_000
+    excluded_medicaid_waiver_payments: 15_000
+    irs_gross_income: 0
+
+- name: Case 4, part of the wages flagged leaves the rest in gross income.
+  period: 2024
+  input:
+    employment_income: 30_000
+    qualified_medicaid_waiver_payments: 12_000
+  output:
+    excluded_medicaid_waiver_payments: 12_000
+    # 30,000 - 12,000 = 18,000.
+    irs_gross_income: 18_000
+
+- name: Case 5, a Maryland contribution the employer pays stays taxable beside waiver pay.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    employment_income: 50_000
+    qualified_medicaid_waiver_payments: 50_000
+    pre_tax_health_insurance_premiums: 1_000
+    employer_headcount: 14
+    employer_state_payroll_premium_deduction_share: 0
+  output:
+    # Wages left after premiums: 50,000 - 1,000 = 49,000.
+    # The employer pays 49,000 * 0.45% = 220.50, which is separate taxable pay.
+    md_famli_employer_pickup: 220.50
+    irs_employment_income: 49_220.50
+    # min(50,000, 49,000) = 49,000.
+    excluded_medicaid_waiver_payments: 49_000
+    # 49,220.50 - 49,000 = 220.50.
+    irs_gross_income: 220.50
+    adjusted_gross_income: 220.50
+    # Without the election, earned income leaves out the 49,000 alone.
+    adjusted_earnings: 220.50
+    eitc_earned_income: 220.50
+
+- name: Case 6, half the Maryland contribution paid by the employer stays taxable.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    employment_income: 50_000
+    qualified_medicaid_waiver_payments: 50_000
+    pre_tax_health_insurance_premiums: 3_000
+    employer_headcount: 14
+    employer_state_payroll_premium_deduction_share: 0.5
+  output:
+    # (50,000 - 3,000) * 0.45% * 50% = 105.75.
+    md_famli_employer_pickup: 105.75
+    excluded_medicaid_waiver_payments: 47_000
+    irs_gross_income: 105.75
+
+- name: Case 7, a Maryland contribution withheld from waiver pay leaves nothing taxable.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    employment_income: 50_000
+    qualified_medicaid_waiver_payments: 50_000
+    pre_tax_health_insurance_premiums: 1_000
+    employer_headcount: 14
+  output:
+    md_famli_employer_pickup: 0
+    excluded_medicaid_waiver_payments: 49_000
+    irs_gross_income: 0
+
+- name: Case 8, waiver pay below the wages left is excluded in full beside the Maryland contribution.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    employment_income: 50_000
+    qualified_medicaid_waiver_payments: 20_000
+    pre_tax_health_insurance_premiums: 1_000
+    employer_headcount: 14
+    employer_state_payroll_premium_deduction_share: 0
+  output:
+    excluded_medicaid_waiver_payments: 20_000
+    # 49,000 + 220.50 - 20,000 = 29,220.50.
+    irs_gross_income: 29_220.50

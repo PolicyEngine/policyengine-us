@@ -27,6 +27,10 @@ PERSON_ABOVE_THE_LINE_DEDUCTIONS = {
     # filer's traditional_ira_deduction is limited to the head and spouse.
     "traditional_ira_deduction": "dependent_traditional_ira_deduction",
     "alimony_expense_ald": "alimony_expense_ald_person",
+    # The dependent's own 2020 deduction under former IRC 62(a)(22). IRC
+    # 86(b)(2) does not set it aside, so it lowers modified AGI. The filer's
+    # charitable_contributions_ald leaves a dependent's gifts out.
+    "charitable_contributions_ald": "dependent_charitable_contributions_ald",
 }
 
 
@@ -96,6 +100,9 @@ def dependent_income_and_deductions(person, period, parameters):
                 0, person("non_sch_d_capital_gains", period)
             )
         income += max_(capital_gains, -loss_limit)
+
+    if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
+        income = income + person("basic_income_person", period)
 
     deductions = [
         PERSON_ABOVE_THE_LINE_DEDUCTIONS[deduction]
