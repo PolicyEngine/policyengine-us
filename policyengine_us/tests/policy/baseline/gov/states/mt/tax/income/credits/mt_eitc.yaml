@@ -281,18 +281,24 @@
     mt_eitc: 200
 
 - name: 2021 conditional worksheet using 2019 earnings elected for the federal EITC.
-  # The federal calculation used $25,000, including the assumed $10,000 tag.
+  # 2021 Form 2, p. 16: elected earnings = $15,000 wages + $10,000
+  # dividends assumed included in the supplied federal calculation.
+  # Schedule 8812 uses current wages: ($15,000 - $2,500) × 15% = $1,875.
   # $2,000 × 3% × (1 − $10,000 / $25,000) = $36.
+  absolute_error_margin: 0.001
   period: 2021
   input:
     state_code: MT
     employment_income:
-      2019: 25_000
+      2019: 15_000
       2021: 15_000
+    non_qualified_dividend_income: {2019: 10_000, 2021: 0}
     mt_eitc_section_501d_income: 10_000
     eitc: 2_000
-    eitc_earned_income: 25_000
+    mt_eitc_earned_income: 25_000
   output:
+    eitc_earned_income: 15_000
+    ctc_phase_in_relevant_earnings: 1_875
     mt_eitc: 36
 
 - name: 2024 statutory match with the Axiom companion household inputs.

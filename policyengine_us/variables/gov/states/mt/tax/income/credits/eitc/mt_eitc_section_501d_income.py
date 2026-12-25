@@ -12,11 +12,11 @@ class mt_eitc_section_501d_income(Variable):
     501(d) income from net self-employment earnings. Leave this input at zero
     for dividends excluded from federal earned income.
 
-    If the model's earned income differs from the amount used to calculate
-    the federal EITC, supply that amount as the tax unit's eitc_earned_income.
-    A supplied eitc must come from the same federal calculation. For a 2021
-    federal lookback election, enter the 2019 earnings used for the credit
-    as eitc_earned_income for 2021.
+    If the federal EITC uses different earnings, supply the matching eitc
+    and mt_eitc_earned_income for the tax unit in the credit year. For
+    example, for a 2021 election to use 2019 earnings, enter the included
+    2019 dividends here for 2021. Leave eitc_earned_income at its current-
+    year value for other federal calculations.
     """
     unit = USD
     definition_period = YEAR

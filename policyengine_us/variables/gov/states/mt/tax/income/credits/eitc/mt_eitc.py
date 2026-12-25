@@ -20,7 +20,7 @@ class mt_eitc(Variable):
         # Since the eitc amount can be attributed to either spouse, we will allocate the
         # value to the head
         is_head = person("is_tax_unit_head", period)
-        earned_income = person.tax_unit("eitc_earned_income", period)
+        earned_income = person.tax_unit("mt_eitc_earned_income", period)
         disallowed_income = tax_unit_non_dep_sum(
             "mt_eitc_section_501d_income", person.tax_unit, period
         )
