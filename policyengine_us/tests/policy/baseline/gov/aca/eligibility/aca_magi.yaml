@@ -899,3 +899,21 @@
     # A joint return counts both spouses' modified AGI (IRC 36B(d)(2)):
     # $40,000 + 2 x $200. The child adds nothing.
     aca_magi: [40_400, 40_400, 40_400]
+
+- name: Alaska energy relief counts for a third adult entered as no dependent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 40_000, is_tax_unit_dependent: false}
+      spouse: {age: 38, is_tax_unit_dependent: false}
+      third: {age: 30, is_tax_unit_dependent: false}
+    tax_units:
+      unit: {members: [head, spouse, third], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse, third], state_code: AK}
+  output:
+    is_aca_filer: [true, true, false]
+    # Adjusted gross income counts all three: $40,000 + 3 x $1,200. Household
+    # income starts from it (IRC 36B(d)(2)).
+    aca_magi: 43_600
