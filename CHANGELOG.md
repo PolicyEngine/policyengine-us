@@ -1,3 +1,33 @@
+## [2.277.4] - 2026-12-25
+
+### Changed
+
+- Round each step of the SNAP budget the way the household's state does. Alabama, Massachusetts, New Jersey, Oregon, Pennsylvania and Tennessee round to the nearest dollar, as Colorado did until its rule changed on August 30, 2024. Illinois, Maryland, Michigan and Ohio drop cents. In these states except Oregon and Colorado, medical costs round before they are compared with the $35 threshold. Louisiana drops the cents of total shelter costs and denies a household only when gross income is a dollar or more over the limit. A household exactly at an income limit passes however many people earn the income, and an income entered directly is tested as entered. Washington drops the cents of the homeless shelter deduction, and Florida, Georgia and Wisconsin round it. Other states keep cents until net income, as before.
+
+
+## [2.277.3] - 2026-12-25
+
+### Fixed
+
+- Corrected Kentucky State Supplementary Payment eligibility and couple payments when counting federal SSI.
+- Deducted verified impairment-related work expenses from the earnings of North Carolina State-County Special Assistance applicants and beneficiaries without SSI, before the one-half exclusion, or after it for blind workers.
+
+
+## [2.277.2] - 2026-12-25
+
+### Fixed
+
+- Limit business tips in the qualified tips deduction to net business income. Allow workers to report how much of their tips came from self-employment.
+- Use the published July 2022 gross income limits for Virginia TANF, require net income to be below the grant standard, and apply the student earnings and child and spousal support disregards at both income tests.
+
+
+## [2.277.1] - 2026-12-25
+
+### Fixed
+
+- Correct Vermont’s Level IV residential care supplement history and Essential Person payment levels. Allow the state Essential Person grant above the applicable SSI/AABD level for applicants ineligible for federal SSI. Calculate the grant difference to the cent before dropping cents. Count reported SSI in Essential Person income under Rule 2786. Allow applicants to report a prior SSI application separately from take-up.
+
+
 ## [2.277.0] - 2026-12-25
 
 ### Fixed
