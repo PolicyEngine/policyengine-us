@@ -35,7 +35,11 @@ def ssi_countable_income(
     # 416.1124(c)(11): one-third of a child's support from an absent parent
     # comes off before the general exclusion.
     child_support_exclusion = person("ssi_child_support_exclusion", period)
-    unearned_income = max_(unearned_income - child_support_exclusion, 0)
+    unearned_income = where(
+        child_support_exclusion > 0,
+        max_(unearned_income - child_support_exclusion, 0),
+        unearned_income,
+    )
 
     # Count ISM before exclusions under 20 CFR 416.1140.
     ism = person("ssi_in_kind_support_and_maintenance_monthly", period)
