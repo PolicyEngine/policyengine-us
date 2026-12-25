@@ -1,0 +1,14 @@
+description: The US limits Supplemental Security Income for noncitizens with these statuses to a number of years after admission or grant.
+values:
+  1975-01-01:
+    - REFUGEE
+    - ASYLEE
+    - DEPORTATION_WITHHELD
+    - CUBAN_HAITIAN_ENTRANT
+metadata:
+  label: SSI time-limited noncitizen statuses
+  period: year
+  unit: list
+  reference:
+    - title: 8 U.S.C. 1612(a)(2)(A)
+      href: https://www.law.cornell.edu/uscode/text/8/1612#a_2_A

@@ -82,5 +82,361 @@
       unit8:
         members: [person8]
   output:
-    is_ssi_qualified_noncitizen: [false, true, true, true, true, true, true, true, false]
-    is_ssi_eligible_individual: [false, true, true, true, true, true, true, true, false]
+    # 8 U.S.C. 1612(a)(1)-(2): conditional entry (person6) and parole (person7)
+    # aren't exceptions. The default of five years since entry keeps the
+    # refugee and the statuses like it (person2 to person5) within seven years.
+    is_ssi_qualified_noncitizen: [false, true, true, true, true, true, false, false, false]
+    is_ssi_eligible_individual: [false, true, true, true, true, true, false, false, false]
+
+- name: The time-limited statuses end seven years after admission or grant
+  period: 2026
+  input:
+    people:
+      person0:
+        age: 70
+        immigration_status: REFUGEE
+        years_since_us_entry: 6.9
+        ssi_qualifying_quarters_earnings: 8
+      person1:
+        age: 70
+        immigration_status: REFUGEE
+        years_since_us_entry: 7
+        ssi_qualifying_quarters_earnings: 8
+      person2:
+        age: 70
+        immigration_status: ASYLEE
+        years_since_us_entry: 6.9
+        ssi_qualifying_quarters_earnings: 8
+      person3:
+        age: 70
+        immigration_status: ASYLEE
+        years_since_us_entry: 7
+        ssi_qualifying_quarters_earnings: 8
+      person4:
+        age: 70
+        immigration_status: DEPORTATION_WITHHELD
+        years_since_us_entry: 6.9
+        ssi_qualifying_quarters_earnings: 8
+      person5:
+        age: 70
+        immigration_status: DEPORTATION_WITHHELD
+        years_since_us_entry: 7
+        ssi_qualifying_quarters_earnings: 8
+      person6:
+        age: 70
+        immigration_status: CUBAN_HAITIAN_ENTRANT
+        years_since_us_entry: 6.9
+        ssi_qualifying_quarters_earnings: 8
+      person7:
+        age: 70
+        immigration_status: CUBAN_HAITIAN_ENTRANT
+        years_since_us_entry: 7
+        ssi_qualifying_quarters_earnings: 8
+    tax_units:
+      unit0:
+        members: [person0]
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+      unit3:
+        members: [person3]
+      unit4:
+        members: [person4]
+      unit5:
+        members: [person5]
+      unit6:
+        members: [person6]
+      unit7:
+        members: [person7]
+    marital_units:
+      unit0:
+        members: [person0]
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+      unit3:
+        members: [person3]
+      unit4:
+        members: [person4]
+      unit5:
+        members: [person5]
+      unit6:
+        members: [person6]
+      unit7:
+        members: [person7]
+  output:
+    # 8 U.S.C. 1612(a)(2)(A): until seven years after the date, so the
+    # exception holds at 6.9 years and is over at 7.
+    is_ssi_qualified_noncitizen: [true, false, true, false, true, false, true, false]
+
+- name: Forty quarters help only a permanent resident after the seven years
+  period: 2026
+  input:
+    people:
+      person0:
+        age: 70
+        immigration_status: REFUGEE
+        years_since_us_entry: 8
+        ssi_qualifying_quarters_earnings: 40
+      person1:
+        age: 70
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 8
+        ssi_qualifying_quarters_earnings: 40
+        is_ssi_lpr_in_time_limited_category: true
+      person2:
+        age: 70
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 8
+        ssi_qualifying_quarters_earnings: 39
+        is_ssi_lpr_in_time_limited_category: true
+    tax_units:
+      unit0:
+        members: [person0]
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+    marital_units:
+      unit0:
+        members: [person0]
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+  output:
+    # 8 U.S.C. 1612(a)(2)(B) is for an alien lawfully admitted for permanent
+    # residence who has 40 quarters.
+    is_ssi_qualified_noncitizen: [false, true, false]
+
+- name: A former refugee with a green card keeps the seven years
+  period: 2026
+  input:
+    people:
+      person0:
+        age: 70
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 3
+        ssi_qualifying_quarters_earnings: 8
+        is_ssi_lpr_in_time_limited_category: true
+      person1:
+        age: 70
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 6.9
+        ssi_qualifying_quarters_earnings: 8
+        is_ssi_lpr_in_time_limited_category: true
+      person2:
+        age: 70
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 7
+        ssi_qualifying_quarters_earnings: 8
+        is_ssi_lpr_in_time_limited_category: true
+      person3:
+        age: 70
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 3
+        ssi_qualifying_quarters_earnings: 8
+        is_ssi_lpr_in_time_limited_category: false
+      person4:
+        age: 70
+        immigration_status: PAROLED_ONE_YEAR
+        years_since_us_entry: 3
+        ssi_qualifying_quarters_earnings: 8
+        is_ssi_lpr_in_time_limited_category: true
+    tax_units:
+      unit0:
+        members: [person0]
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+      unit3:
+        members: [person3]
+      unit4:
+        members: [person4]
+    marital_units:
+      unit0:
+        members: [person0]
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+      unit3:
+        members: [person3]
+      unit4:
+        members: [person4]
+  output:
+    # The limit counts from the admission or grant, whatever the present
+    # status is. A permanent resident from another category needs the 40
+    # quarters, and the input does nothing for other statuses.
+    is_ssi_qualified_noncitizen: [true, true, false, false, false]
+
+- name: Parolees and conditional entrants qualify at no number of years
+  period: 2026
+  input:
+    people:
+      person0:
+        age: 70
+        immigration_status: PAROLED_ONE_YEAR
+        years_since_us_entry: 1
+      person1:
+        age: 70
+        immigration_status: PAROLED_ONE_YEAR
+        years_since_us_entry: 20
+      person2:
+        age: 70
+        immigration_status: CONDITIONAL_ENTRANT
+        years_since_us_entry: 1
+      person3:
+        age: 70
+        immigration_status: CONDITIONAL_ENTRANT
+        years_since_us_entry: 20
+    tax_units:
+      unit0:
+        members: [person0]
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+      unit3:
+        members: [person3]
+    marital_units:
+      unit0:
+        members: [person0]
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+      unit3:
+        members: [person3]
+  output:
+    # Neither status is an exception in 8 U.S.C. 1612(a)(2).
+    is_ssi_qualified_noncitizen: [false, false, false, false]
+
+- name: Before the 1996 law there was no time limit
+  period: 1996
+  input:
+    people:
+      person0:
+        age: 70
+        immigration_status: REFUGEE
+        years_since_us_entry: 4
+      person1:
+        age: 70
+        immigration_status: REFUGEE
+        years_since_us_entry: 6
+      person2:
+        age: 70
+        immigration_status: REFUGEE
+        years_since_us_entry: 8
+      person3:
+        age: 70
+        immigration_status: PAROLED_ONE_YEAR
+        years_since_us_entry: 4
+    tax_units:
+      unit0:
+        members: [person0]
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+      unit3:
+        members: [person3]
+    marital_units:
+      unit0:
+        members: [person0]
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+      unit3:
+        members: [person3]
+  output:
+    # The model reads the rules of January 1, 1996.
+    is_ssi_qualified_noncitizen: [true, true, true, true]
+
+- name: The 1996 law gave refugees five years
+  period: 1997
+  input:
+    people:
+      person0:
+        age: 70
+        immigration_status: REFUGEE
+        years_since_us_entry: 4
+      person1:
+        age: 70
+        immigration_status: REFUGEE
+        years_since_us_entry: 6
+      person2:
+        age: 70
+        immigration_status: REFUGEE
+        years_since_us_entry: 8
+      person3:
+        age: 70
+        immigration_status: PAROLED_ONE_YEAR
+        years_since_us_entry: 4
+    tax_units:
+      unit0:
+        members: [person0]
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+      unit3:
+        members: [person3]
+    marital_units:
+      unit0:
+        members: [person0]
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+      unit3:
+        members: [person3]
+  output:
+    # The model reads the rules of January 1, 1997: five years.
+    is_ssi_qualified_noncitizen: [true, false, false, false]
+
+- name: The 1997 law made the five years seven
+  period: 1998
+  input:
+    people:
+      person0:
+        age: 70
+        immigration_status: REFUGEE
+        years_since_us_entry: 4
+      person1:
+        age: 70
+        immigration_status: REFUGEE
+        years_since_us_entry: 6
+      person2:
+        age: 70
+        immigration_status: REFUGEE
+        years_since_us_entry: 8
+      person3:
+        age: 70
+        immigration_status: PAROLED_ONE_YEAR
+        years_since_us_entry: 4
+    tax_units:
+      unit0:
+        members: [person0]
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+      unit3:
+        members: [person3]
+    marital_units:
+      unit0:
+        members: [person0]
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+      unit3:
+        members: [person3]
+  output:
+    # The model reads the rules of January 1, 1998: seven years.
+    is_ssi_qualified_noncitizen: [true, true, false, false]

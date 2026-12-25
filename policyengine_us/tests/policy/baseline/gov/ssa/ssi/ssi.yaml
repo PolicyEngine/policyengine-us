@@ -107,3 +107,93 @@
     ssi_countable_income: 0
     # 994 x 12 = 11,928. Counting the interest would give 9,768.
     ssi: 11_928
+
+- name: A refugee eight years after admission gets no SSI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    immigration_status: REFUGEE
+    years_since_us_entry: 8
+    ssi_qualifying_quarters_earnings: 8
+  output:
+    # Admitted in January 2018, so the seven years of 8 U.S.C. 1612(a)(2)(A)
+    # ended in January 2025.
+    ssi: 0
+
+- name: A refugee three years after admission gets the full amount
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    immigration_status: REFUGEE
+    years_since_us_entry: 3
+    ssi_qualifying_quarters_earnings: 8
+  output:
+    # $994 x 12, with no income.
+    ssi: 11_928
+
+- name: A former refugee with a green card gets the full amount within seven years
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    is_ssi_lpr_in_time_limited_category: true
+    years_since_us_entry: 3
+    ssi_qualifying_quarters_earnings: 8
+  output:
+    # Admitted in January 2023, so the exception runs to January 2030.
+    # $994 x 12, with no income.
+    ssi: 11_928
+
+- name: A parolee who meets no exception gets no SSI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    immigration_status: PAROLED_ONE_YEAR
+    years_since_us_entry: 1
+    ssi_qualifying_quarters_earnings: 0
+  output:
+    # 8 U.S.C. 1612(a)(1): a qualified alien needs one of the exceptions.
+    ssi: 0
+
+- name: A conditional entrant who meets no exception gets no SSI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    immigration_status: CONDITIONAL_ENTRANT
+    years_since_us_entry: 1
+    ssi_qualifying_quarters_earnings: 0
+  output:
+    # 8 U.S.C. 1612(a)(1): a qualified alien needs one of the exceptions.
+    ssi: 0
+
+- name: A citizen whose refugee spouse is past the seven years gets a deemed amount
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      citizen:
+        age: 70
+      refugee:
+        age: 70
+        immigration_status: REFUGEE
+        years_since_us_entry: 8
+        pension_income: 12_000
+    tax_units:
+      tax_unit:
+        members: [citizen, refugee]
+    marital_units:
+      marital_unit:
+        members: [citizen, refugee]
+    households:
+      household:
+        members: [citizen, refugee]
+  output:
+    # The refugee is an ineligible spouse, so 20 CFR 416.1163(d) applies.
+    # Their $1,000 a month is above $1,491 - $994 = $497.
+    # $1,491 - ($1,000 - $20) = $511, which is below $994. $511 x 12 = $6,132
+    ssi: [6_132, 0]

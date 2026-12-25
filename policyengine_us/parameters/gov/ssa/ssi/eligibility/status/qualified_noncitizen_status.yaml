@@ -1,4 +1,4 @@
-description: The US considers these statuses as qualified noncitizens for Supplemental Security Income.
+description: The US limits Supplemental Security Income to noncitizens with these statuses, subject to the work-quarter test for permanent residents and the time limit for refugees and similar statuses.
 values:
   1975-01-01:
     - LEGAL_PERMANENT_RESIDENT
@@ -8,10 +8,22 @@ values:
     - CUBAN_HAITIAN_ENTRANT
     - CONDITIONAL_ENTRANT
     - PAROLED_ONE_YEAR
+  # 8 U.S.C. 1612(a)(1) denies SSI to a qualified alien who meets none of the
+  # exceptions in (a)(2). Neither parole nor conditional entry is an exception.
+  # NOTE: is_ssi_qualified_noncitizen is annual and reads this list at the
+  # start of the year, so the model applies the change from 1997.
+  1996-08-22:
+    - LEGAL_PERMANENT_RESIDENT
+    - REFUGEE
+    - ASYLEE
+    - DEPORTATION_WITHHELD
+    - CUBAN_HAITIAN_ENTRANT
 metadata:
   label: SSI qualified noncitizen statuses
   period: year
   unit: list
   reference:
+    - title: 8 U.S.C. 1612(a)(1) and (2)
+      href: https://www.law.cornell.edu/uscode/text/8/1612#a
     - title: SI 00502.100 - Basic SSI Noncitizen Eligibility Requirements
       href: https://secure.ssa.gov/poms.nsf/lnx/0500502100
