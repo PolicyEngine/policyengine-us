@@ -1,0 +1,14 @@
+description: Oregon limits the monthly work hours counted from a below-minimum-wage caretaker's earnings to this number under the Employment Related Day Care program.
+values:
+  # The version in force from January 1, 2024 (order DELC 139-2023) has the same sentence.
+  2024-01-01: 172
+
+metadata:
+  unit: hour
+  period: month
+  label: Oregon ERDC maximum hours bought at the minimum wage
+  reference:
+    - title: OAR 414-175-0075(8)(b), order DELC 11-2025
+      href: https://www.oregon.gov/delc/Documents/DELC_11-2025TrackedChanges.pdf#page=7
+    - title: Oregon Programs Eligibility Notebook (OPEN), January 2027 edition, p. 437
+      href: https://sharedsystems.dhsoha.state.or.us/DHSForms/Served/de2818.pdf#page=437

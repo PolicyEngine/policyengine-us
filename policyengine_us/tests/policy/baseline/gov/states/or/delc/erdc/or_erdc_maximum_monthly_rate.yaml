@@ -520,7 +520,7 @@
     households:
       home: {members: [primary, not_stated, secondary, secondary_licensed, secondary_capped], state_code: OR}
   output:
-    # OPEN worker guide, pp. 451-452: a secondary provider is paid by the hour.
+    # OPEN worker guide, January 2027 edition, p. 453: a secondary provider is paid by the hour.
     # 158 * 6.50 = 1,027 and 136 * 11 = 1,496, below 1,110 and 1,563.
     # 171 * 6.50 = 1,111.50 is held to the full-time rate of 1,110.
     or_erdc_maximum_monthly_rate: [1_110, 1_110, 1_027, 1_496, 1_110]

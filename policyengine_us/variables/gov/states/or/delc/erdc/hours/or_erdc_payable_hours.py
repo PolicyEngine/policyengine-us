@@ -2,7 +2,7 @@ from policyengine_us.model_api import *
 
 
 def get_or_erdc_hours_bought(person, period, p):
-    """Hours that a caretaker's earnings buy at the minimum wage.
+    """Hours that a caretaker's earnings buy at the minimum wage, up to full time.
 
     Infinite unless a caretaker in the unit earns less than the minimum wage. With
     two such caretakers the lower hours apply, as the lowest work hours do in
@@ -27,6 +27,9 @@ def get_or_erdc_hours_bought(person, period, p):
     below_minimum_wage = caretaker & ~excused & (earnings < minimum_earnings)
     hours_bought = np.full(earnings.shape, np.inf)
     np.divide(earnings, minimum_wage, out=hours_bought, where=below_minimum_wage)
+    # OAR 414-175-0075(8)(b) stops these hours at full time, before the 125 percent.
+    full_time = p.hours.max_minimum_wage_hours
+    np.minimum(hours_bought, full_time, out=hours_bought, where=below_minimum_wage)
     # Reading through person.spm_unit gives each member the unit's lowest value.
     return person.spm_unit.min(hours_bought)
 

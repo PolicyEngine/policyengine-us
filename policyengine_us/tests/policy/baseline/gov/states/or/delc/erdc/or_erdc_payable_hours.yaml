@@ -200,3 +200,60 @@
       with: {members: [parent_with, child_with], state_code: {2026: OR}}
   output:
     or_erdc_payable_hours: [0, 129, 0, 0]
+
+- name: The hours that earnings buy stop at 172, and a bill above 215 hours is cut.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 37_320}
+        weekly_hours_worked_before_lsr: {2026: 50}
+        or_erdc_applicable_minimum_wage: 15.55
+      child:
+        age: {2026: 4}
+        or_erdc_monthly_billed_hours: 250
+        or_erdc_monthly_billed_charge: 1_250
+        or_erdc_provider_is_primary: false
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+    households: {home: {members: [parent, child], state_code: {2026: OR}}}
+  output:
+    # 37,320 / 12 = 3,110 a month, below 50 * 4.3 * 15.55 = 3,343.25.
+    # 3,110 / 15.55 = 200 hours, held to 172, and 172 * 1.25 = 215.
+    or_erdc_payable_hours: [0, 215]
+    # 1,250 * 215 / 250 = 1,075, less the copay of 10.
+    or_erdc_allowable_child_care_cost: 1_075
+    or_erdc: 1_065
+
+- name: Earnings that buy 172 and 173 hours give the same payable hours.
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_172:
+        age: {2026: 30}
+        employment_income: {2026: 32_095.20}
+        weekly_hours_worked_before_lsr: {2026: 50}
+        or_erdc_applicable_minimum_wage: 15.55
+      child_172: {age: {2026: 4}, or_erdc_monthly_billed_hours: 240}
+      parent_173:
+        age: {2026: 30}
+        employment_income: {2026: 32_281.80}
+        weekly_hours_worked_before_lsr: {2026: 50}
+        or_erdc_applicable_minimum_wage: 15.55
+      child_173: {age: {2026: 4}, or_erdc_monthly_billed_hours: 240}
+    spm_units:
+      hours_172: {members: [parent_172, child_172]}
+      hours_173: {members: [parent_173, child_173]}
+    tax_units:
+      hours_172: {members: [parent_172, child_172]}
+      hours_173: {members: [parent_173, child_173]}
+    households:
+      hours_172: {members: [parent_172, child_172], state_code: {2026: OR}}
+      hours_173: {members: [parent_173, child_173], state_code: {2026: OR}}
+  output:
+    # 32,095.20 / 12 / 15.55 = 172 and 32,281.80 / 12 / 15.55 = 173 hours.
+    # 172 * 1.25 = 215 for both.
+    or_erdc_payable_hours: [0, 215, 0, 215]
