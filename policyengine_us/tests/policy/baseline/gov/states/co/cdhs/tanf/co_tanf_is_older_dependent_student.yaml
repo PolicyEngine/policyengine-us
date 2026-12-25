@@ -33,3 +33,56 @@
     co_tanf_need_standard: [3_972, 4_284]
     co_tanf_countable_gross_earned_income: [0, 1_200]
     co_tanf_grant_standard: [5_856, 6_324]
+
+- name: Annual student provisions in 2012 relative to the September 2012 edition.
+  period: 2012
+  input:
+    people:
+      parent: {age: 35, person_id: 1}
+      student: {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income: 1_200}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: CO}
+  output:
+    # September 2012 pp. 4, 52-53. Before the first full year retain $100 x 12.
+    # From 2013 count the student and disregard the entire $1,200.
+    co_tanf_count_children: 0
+    co_tanf_countable_gross_earned_income: 1200
+
+- name: Annual student provisions in 2013 relative to the September 2012 edition.
+  period: 2013
+  input:
+    people:
+      parent: {age: 35, person_id: 1}
+      student: {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income: 1_200}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: CO}
+  output:
+    # September 2012 pp. 4, 52-53. Before the first full year retain $100 x 12.
+    # From 2013 count the student and disregard the entire $1,200.
+    co_tanf_count_children: 1
+    co_tanf_countable_gross_earned_income: 0
+
+- name: Annual student provisions in 2017 relative to the September 2012 edition.
+  period: 2017
+  input:
+    people:
+      parent: {age: 35, person_id: 1}
+      student: {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income: 1_200}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: CO}
+  output:
+    # September 2012 pp. 4, 52-53. Before the first full year retain $100 x 12.
+    # From 2013 count the student and disregard the entire $1,200.
+    co_tanf_count_children: 1
+    co_tanf_countable_gross_earned_income: 0
+    # October 2017 p. 57. Need = $331 x 12. Grant and cash = $364 x 12.
+    co_tanf_count_caretakers: 1
+    co_tanf_need_standard: 3_972
+    co_tanf_grant_standard: 4_368
+    co_tanf: 4_368

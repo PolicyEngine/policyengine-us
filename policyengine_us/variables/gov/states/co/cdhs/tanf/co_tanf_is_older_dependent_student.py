@@ -12,11 +12,13 @@ class co_tanf_is_older_dependent_student(Variable):
     definition_period = YEAR
     defined_for = StateCode.CO
     reference = (
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=4805#page=4",
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=7731#page=4",
         "https://www.coloradosos.gov/CCR/GenerateRulePdf.do?ruleVersionId=12030&fileName=9%20CCR%202503-6#page=6",
     )
 
-    def formula_2018(person, period, parameters):
+    # September 2012 edition: 2013 is the first fully documented calendar year.
+    def formula_2013(person, period, parameters):
         p = parameters(period).gov.states.co.cdhs.tanf
         age = person("age", period)
         adult = person("is_adult", period)

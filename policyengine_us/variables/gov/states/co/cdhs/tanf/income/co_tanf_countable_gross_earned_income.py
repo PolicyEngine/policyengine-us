@@ -13,6 +13,7 @@ class co_tanf_countable_gross_earned_income(Variable):
     defined_for = StateCode.CO
 
     reference = (
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=4805#page=52",
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=7731#page=54",
         "https://www.coloradosos.gov/CCR/GenerateRulePdf.do?ruleVersionId=12030&fileName=9%20CCR%202503-6#page=49",
     )
@@ -21,7 +22,8 @@ class co_tanf_countable_gross_earned_income(Variable):
         sources = parameters(period).gov.states.co.cdhs.tanf.income.earned
         return add(spm_unit, period, sources)
 
-    def formula_2018(spm_unit, period, parameters):
+    # September 2012 edition: 2013 is the first fully documented calendar year.
+    def formula_2013(spm_unit, period, parameters):
         p = parameters(period).gov.states.co.cdhs.tanf.income
         person = spm_unit.members
         earnings = add(person, period, p.earned)
