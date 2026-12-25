@@ -26,14 +26,24 @@ class dc_power_eligible(Variable):
             & ~person("dc_tanf_receives_ssi", period)
             & ~person("dc_power_unemployment_received", period)
         )
-        return _unit_eligible(spm_unit, period, eligible)
+        return _unit_eligible(spm_unit, period, eligible, use_power_income=True)
 
 
-def _unit_eligible(spm_unit, period, eligible):
+def _unit_eligible(spm_unit, period, eligible, use_power_income=False):
     has_eligible_head_or_spouse = spm_unit.any(eligible)
-    meets_basic_eligibility_requirements = spm_unit(
-        "dc_tanf_basic_eligibility_requirements", period
-    )
+    if use_power_income:
+        meets_basic_eligibility_requirements = (
+            (add(spm_unit, period, ["dc_tanf_demographic_eligible_person"]) > 0)
+            & spm_unit("dc_tanf_resources_eligible", period)
+            & (
+                spm_unit("dc_power_countable_income", period)
+                < spm_unit("dc_power_standard_payment", period)
+            )
+        )
+    else:
+        meets_basic_eligibility_requirements = spm_unit(
+            "dc_tanf_basic_eligibility_requirements", period
+        )
     has_disqualifying_benefits = spm_unit("dc_power_has_disqualifying_benefits", period)
 
     return (

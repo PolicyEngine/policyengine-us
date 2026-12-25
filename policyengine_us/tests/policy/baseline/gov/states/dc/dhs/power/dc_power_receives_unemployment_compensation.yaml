@@ -47,8 +47,8 @@
     dc_power: [0, 629]
 
 - name: One person's report of no unemployment pay does not remove a spouse's unemployment income
-  # The spouse has no report, so $1,200 / 12 = $100 a month counts as income.
-  # The other parent heads the unit of three: $803 - $100 = $703.
+  # TANF counts $1,200 / 12 = $100 a month. POWER excludes the spouse,
+  # leaving two people. $100 is under the $504 allowance, so $629 - $0 = $629.
   # The second family has no income and gets $629 - $0 = $629.
   period: 2026-04
   input:
@@ -70,4 +70,4 @@
   output:
     dc_tanf_countable_income: [100, 0]
     dc_power_has_disqualifying_benefits: [false, false]
-    dc_power: [703, 629]
+    dc_power: [629, 629]
