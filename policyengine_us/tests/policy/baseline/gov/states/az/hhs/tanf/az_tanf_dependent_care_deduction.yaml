@@ -235,3 +235,22 @@
     az_tanf_dependent_care_deduction:
       2020-12: [174.99, 0]
       2021-01: [175, 175]
+
+- name: Reported costs take priority before the 2015 backdating boundary
+  period: 2014-12
+  input:
+    people:
+      parent:
+        employment_income_before_lsr: {2014: 3600, 2015: 3600}
+      child:
+        age: {2014: 5, 2015: 6}
+        is_tax_unit_dependent: {2014: true, 2015: true}
+    spm_units:
+      family: {members: [parent, child], childcare_expenses: {2014: 1200, 2015: 1200}}
+    households:
+      home: {members: [parent, child], state_code: {2014: AZ, 2015: AZ}}
+  output:
+    # A.R.S. § 46-292(P)(1). $1,200 / 12 = $100, below $175 in both months.
+    # ($3,600 / 12 - $90) × 70% - $100 = $47.
+    az_tanf_dependent_care_deduction: {"2014-12": 100, "2015-01": 100}
+    az_tanf_countable_income: {"2014-12": 47, "2015-01": 47}
