@@ -57,17 +57,21 @@
   output:
     dc_tanf_countable_income: [0, 0, 0.01]
 
-- name: Deeming uses the first available one-person payment level
-  # No modeled allowance before October 2016. Then $3,852 / 12 - $320 = $1.
+- name: Deeming uses the standard of assistance when modeled payments begin
+  # From October 2016, $5,412 / 12 - $450 = $1 for the parent.
   period: 2016
   input:
-    state_code: DC
-    age: 30
-    is_parent: true
-    receives_ssi: true
-    pension_income: 3852
+    people:
+      parent: {age: 30, is_parent: true, receives_ssi: true, pension_income: 5412}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      unit: {members: [parent, child], state_code: DC}
   output:
-    dc_tanf_deemed_parent_income: {2016-09: 0, 2016-10: 1, 2016-11: 1}
+    dc_tanf_deemed_parent_income: {2016-09: [0, 0], 2016-10: [1, 0], 2016-11: [1, 0]}
 
 - name: An excluded sibling's earnings do not offset another unit's income
   # Each sibling earns $3,120 / 12 - $160 = $100 after the applicant deduction.

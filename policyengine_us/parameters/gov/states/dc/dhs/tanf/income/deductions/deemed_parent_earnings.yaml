@@ -1,8 +1,7 @@
 description: The District of Columbia disregards this amount of monthly earnings when deeming income from an ineligible parent under the Temporary Assistance for Needy Families program.
 
 values:
-  # Start of the modeled parental allowance schedule.
-  2016-10-01: 90
+  2009-12-17: 90
 
 metadata:
   unit: currency-USD
@@ -11,3 +10,5 @@ metadata:
   reference:
     - title: Code of the District of Columbia § 4-205.22(b)(2)
       href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.22#(b)(2)
+    - title: D.C. Law 18-94, § 2(e)
+      href: https://code.dccouncil.gov/us/dc/council/laws/docs/18-94.pdf

@@ -34,11 +34,9 @@ class dc_tanf_deemed_parent_income(Variable):
         support = min_(
             person("child_support_received", period), p.income.deductions.child_support
         )
-        # The schedule citing § 4-205.52(c) also supplies the payment-level
-        # fallback for years without a separate standard of assistance.
         size = 1 + _outside_dependents(person, period)
-        schedule = p.standard_payment
-        allowance = schedule.amount[min_(size, schedule.max_unit_size)]
+        size = min_(size, p.standard_payment.max_unit_size)
+        allowance = p.standard_of_assistance.amount[size]
         excess = max_(earnings + unearned - support - allowance, 0)
         return where(excluded_parent, excess, 0)
 
