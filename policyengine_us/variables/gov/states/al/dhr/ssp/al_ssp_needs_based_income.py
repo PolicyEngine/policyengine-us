@@ -12,8 +12,6 @@ class al_ssp_needs_based_income(Variable):
     documentation = (
         "The portion of SSI unearned income consisting of needs-based payments, "
         "including any needs-based VA pension entered under veterans_benefits. "
-        "Exclude VA disability compensation from this input."
+        "Enter only the needs-based portion. Ordinary gifts and VA disability "
+        "compensation do not belong in this input."
     )
-
-    def formula(person, period):
-        return person("financial_assistance", period)
