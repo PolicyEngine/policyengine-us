@@ -58,9 +58,12 @@ class vt_aabd_ep(Variable):
         # Rule 2780(B)(1) waives the SSA application above the SSI/AABD level.
         above_level = income_cents > np.rint(ssi_aabd_level * 100)
         takes_up_ssi = person("takes_up_ssi_if_eligible", period.this_year)
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         # 33 V.S.A. § 1301(3) requires receipt whenever federal SSI is payable.
         eligible_for_ssi = person("ssi_if_takes_up", period) > 0
+        # A receipt flag alone cannot establish a payment of unknown size.
+        receives_ssi = (person("ssi", period) > 0) | (
+            person("receives_ssi", period) & eligible_for_ssi
+        )
         abd_eligible &= receives_ssi | (
             (takes_up_ssi | above_level) & ~eligible_for_ssi
         )

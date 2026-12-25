@@ -942,3 +942,70 @@
     vt_aabd_ep_countable_income: [1_596.81, 1_596.81, 0]
     vt_aabd_ep: [91.50, 91.50, 0]
     vt_aabd: [91.50, 91.50, 0]
+
+- name: Reported SSI counts even when modeled take-up is off
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: 70
+        takes_up_ssi_if_eligible: false
+        receives_ssi: true
+        vt_aabd_ep_level: FULL
+        vt_aabd_ep_nonspouse_essential_person: true
+        vt_aabd_ep_additional_countable_income: 1_200
+        vt_aabd_ep_passes_state_resource_test: true
+      helper: {age: 45}
+    marital_units: {claimant: {members: [claimant]}, helper: {members: [helper]}}
+    households: {home: {members: [claimant, helper], state_code: VT}}
+  output:
+    # Rule 2786 and Bulletin 25-26, p. 12. $994 + $1,200 = $2,194,
+    # above the full-care maximum of $1,596.80.
+    ssi_if_takes_up: [994, 0]
+    ssi: [0, 0]
+    vt_aabd_ep: [0, 0]
+    vt_aabd_ep_countable_income: [2_194, 0]
+    vt_aabd: [0, 0]
+
+- name: Use a supplied SSI payment once and estimate only the other reported payment
+  period: 2026-01
+  input:
+    people:
+      paid:
+        age: 70
+        takes_up_ssi_if_eligible: false
+        receives_ssi: true
+        ssi: 200
+        vt_aabd_ep_level: FULL
+      reported:
+        age: 70
+        takes_up_ssi_if_eligible: false
+        receives_ssi: true
+        ssi: 0
+        vt_aabd_ep_level: FULL
+    marital_units: {one: {members: [paid]}, two: {members: [reported]}}
+    households:
+      first: {members: [paid], state_code: VT}
+      second: {members: [reported], state_code: VT}
+  output:
+    # Rule 2786 and Bulletin 25-26, p. 12. Drop cents after subtracting
+    # $200 or $994 from $1,596.80, giving $1,396 or $602 respectively.
+    vt_aabd_ep_countable_income: [200, 994]
+    vt_aabd_ep: [1_396, 602]
+
+- name: A report without a payment or payable SSI cannot bypass the application test
+  period: 2026-01
+  input:
+    state_code: VT
+    age: 70
+    social_security: 12_240
+    takes_up_ssi_if_eligible: false
+    receives_ssi: true
+    vt_aabd_ep_level: FULL
+    vt_aabd_ep_passes_state_resource_test: true
+  output:
+    # Rule 2780(B). $12,240 / 12 - $20 = $1,000 < $1,049.68.
+    # With no payment to count and no application, the grant is zero.
+    ssi_if_takes_up: 0
+    vt_aabd_ep_countable_income: 1_000
+    vt_aabd_ep: 0
