@@ -70,6 +70,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
+        hi_ccap_has_court_ordered_child_care_plan: true
     households:
       household:
         members: [person1, person2]
@@ -283,7 +284,7 @@
     # Size 15 has a $11,106 limit. Size 16 adds $209 for a $11,315 limit.
     hi_ccap_income_eligible: [true, false, true, false]
 
-- name: One child must have both protective services and court supervision.
+- name: Caretaker supervision alone does not establish a child care plan.
   period: 2026-10
   input:
     people:
@@ -337,3 +338,28 @@
   output:
     # Size 2 ends at $4,749. Size 17 ends at $11,106 + 2 x $209 = $11,524.
     hi_ccap_income_eligible: [true, true, false, true, true, false]
+
+- name: Only a court-ordered plan specifying care for a child receiving services waives income.
+  period: 2025-01
+  input:
+    people:
+      parent1: {age: 35}
+      child1: {age: 6, receives_or_needs_protective_services: true, is_under_court_supervision: true}
+      parent2: {age: 35, is_under_court_supervision: true}
+      child2: {age: 6, receives_or_needs_protective_services: true}
+    spm_units:
+      first:
+        members: [parent1, child1]
+        hi_ccap_countable_income: 7_000
+        hi_ccap_has_court_ordered_child_care_plan: false
+      second:
+        members: [parent2, child2]
+        hi_ccap_countable_income: 7_000
+        hi_ccap_has_court_ordered_child_care_plan: true
+    households:
+      home1: {members: [parent1, child1], state_code: HI}
+      home2: {members: [parent2, child2], state_code: HI}
+  output:
+    # $7,000 > $4,749 in both homes. Only the second has a qualifying
+    # family plan under HAR 17-798.3-9(b)(1)(B).
+    hi_ccap_income_eligible: [false, true]

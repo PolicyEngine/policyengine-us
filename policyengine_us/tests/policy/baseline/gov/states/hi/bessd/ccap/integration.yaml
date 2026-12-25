@@ -117,6 +117,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
+        hi_ccap_has_court_ordered_child_care_plan: true
         spm_unit_pre_subsidy_childcare_expenses: 12_000  # 1,000/mo
     households:
       household:

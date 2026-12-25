@@ -45,12 +45,7 @@ class hi_ccap_income_eligible(Variable):
             limits[row] + additional_people * exhibit.additional_person_income_limit
         )
 
-        person = spm_unit.members
-        child = person("age", period.this_year) < p.age.protective_child_limit
-        protective_services = person(
-            "receives_or_needs_protective_services", period.this_year
+        protective_care = spm_unit.any(
+            spm_unit.members("hi_ccap_court_ordered_protective_care", period)
         )
-        court_supervision = person("is_under_court_supervision", period.this_year)
-        # Court supervision represents the court-ordered child care case plan.
-        protective_care = spm_unit.any(child & protective_services & court_supervision)
         return (countable_income <= monthly_limit) | protective_care
