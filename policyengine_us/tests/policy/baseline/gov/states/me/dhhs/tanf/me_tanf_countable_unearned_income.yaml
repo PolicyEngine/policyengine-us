@@ -249,3 +249,59 @@
     # The student is a dependent child, so the $300 is the student's own
     # income, outside the unit.
     me_tanf_countable_unearned_income: 0
+
+- name: Case 12, child support paid to a student aged 18 on SSI who has a child.
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 22, is_tax_unit_head_or_spouse: true, employment_income_before_lsr: 18_000}
+      # $300/month of child support
+      spouse_on_ssi_1: {age: 18, is_tax_unit_head_or_spouse: true, ssi: {2026-10: 600}, is_in_secondary_school: true, is_full_time_student: true, child_support_received: 3_600}
+      child_1: {age: 1, is_tax_unit_head_or_spouse: false}
+      parent_2: {age: 22, is_tax_unit_head_or_spouse: true, employment_income_before_lsr: 18_000}
+      spouse_on_ssi_2: {age: 18, is_tax_unit_head_or_spouse: true, ssi: {2026-10: 600}, is_in_secondary_school: true, is_full_time_student: true}
+      child_2: {age: 1, is_tax_unit_head_or_spouse: false, child_support_received: 3_600}
+      grandparent_3: {age: 45, is_tax_unit_head_or_spouse: true}
+      parent_on_ssi_3: {age: 18, is_tax_unit_head_or_spouse: true, ssi: {2026-10: 600}, is_in_secondary_school: true, is_full_time_student: true, child_support_received: 3_600}
+      child_3: {age: 1, is_tax_unit_head_or_spouse: false}
+      aunt_4: {age: 40, is_tax_unit_head_or_spouse: true}
+      cousin_4: {age: 8, is_tax_unit_head_or_spouse: false}
+      student_on_ssi_4: {age: 18, is_tax_unit_head_or_spouse: true, ssi: {2026-10: 600}, is_in_secondary_school: true, is_full_time_student: true, child_support_received: 3_600}
+    spm_units:
+      paid_to_the_spouse:
+        members: [parent_1, spouse_on_ssi_1, child_1]
+        spm_unit_cash_assets: 0
+      entered_on_the_child:
+        members: [parent_2, spouse_on_ssi_2, child_2]
+        spm_unit_cash_assets: 0
+      paid_to_a_single_parent:
+        members: [grandparent_3, parent_on_ssi_3, child_3]
+        spm_unit_cash_assets: 0
+      student_without_a_child:
+        members: [aunt_4, cousin_4, student_on_ssi_4]
+        spm_unit_cash_assets: 0
+    tax_units:
+      tax_unit_1:
+        members: [parent_1, spouse_on_ssi_1, child_1]
+      tax_unit_2:
+        members: [parent_2, spouse_on_ssi_2, child_2]
+      tax_unit_3_grandparent:
+        members: [grandparent_3]
+      tax_unit_3:
+        members: [parent_on_ssi_3, child_3]
+      tax_unit_4_aunt:
+        members: [aunt_4, cousin_4]
+      tax_unit_4:
+        members: [student_on_ssi_4]
+    households:
+      household:
+        members: [parent_1, spouse_on_ssi_1, child_1, parent_2, spouse_on_ssi_2, child_2, grandparent_3, parent_on_ssi_3, child_3, aunt_4, cousin_4, student_on_ssi_4]
+        state_code: ME
+  output:
+    # Units 1 to 3: the support is the included child's, $300 - $50 = $250.
+    # Unit 4: the student's tax unit has no child, so it is the student's own.
+    me_tanf_countable_unearned_income: {2026-10: [250, 250, 250, 0]}
+    # Units 1 and 2: ($1,500 - $108) * 0.5 - $512 + $250 = $434
+    me_tanf_countable_income: {2026-10: [434, 434, 250, 0]}
+    # Rule 127A, PDF page 4, adult included, size 2: $805 need, $705 maximum
+    me_tanf: {2026-10: [371, 371, 555, 705]}

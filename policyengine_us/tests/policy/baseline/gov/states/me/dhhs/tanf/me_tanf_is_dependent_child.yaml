@@ -95,3 +95,43 @@
         state_code: ME
   output:
     me_tanf_is_dependent_child: {2010-06: [false, true, true]}
+
+- name: Case 6, an answer for October is blank, whoever else answers.
+  period: 2026
+  input:
+    people:
+      parent_on_ssi_1: {age: 30, ssi: {2026-10: 700}, is_full_time_student: {2026: false}}
+      october_yes_1: {age: 18, is_in_secondary_school: true, is_full_time_student: {2026-10: true}}
+      child_1: {age: 1}
+      parent_on_ssi_2: {age: 30, ssi: {2026-10: 700}}
+      october_no_2: {age: 18, is_in_secondary_school: true, is_full_time_student: {2026-10: false}}
+      child_2: {age: 1}
+    spm_units:
+      october_yes:
+        members: [parent_on_ssi_1, october_yes_1, child_1]
+        spm_unit_cash_assets: 0
+      october_no:
+        members: [parent_on_ssi_2, october_no_2, child_2]
+        spm_unit_cash_assets: 0
+    households:
+      household:
+        members: [parent_on_ssi_1, october_yes_1, child_1, parent_on_ssi_2, october_no_2, child_2]
+        state_code: ME
+  output:
+    # As for the student in Case 1 who doesn't say
+    me_tanf_is_dependent_child: {2026-10: [false, true, true, false, true, true]}
+    me_tanf: {2026-10: [509, 509]}
+
+- name: Case 7, an answer for January counts for the year.
+  period: 2026
+  input:
+    people:
+      january_no: {age: 18, is_in_secondary_school: true, is_full_time_student: {2026-01: false}}
+      january_yes: {age: 18, is_in_secondary_school: true, is_full_time_student: {2026-01: true}}
+      not_given: {age: 18, is_in_secondary_school: true}
+    households:
+      household:
+        members: [january_no, january_yes, not_given]
+        state_code: ME
+  output:
+    me_tanf_is_dependent_child: {2026-10: [false, true, true]}

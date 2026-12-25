@@ -1,27 +1,32 @@
 from policyengine_us.model_api import *
 
 
-def _is_for_year(key, year):
-    return to_period(str(key)).start.year == year.start.year
+def _is_for_year(given, year):
+    return str(given) == str(year)
 
 
-def _gave_input(record, name, year, default_period):
-    """Whether one person's record gives the input for the year."""
+def _starts_year(given, year):
+    # Core stores an answer for a month or a day as the year that starts there.
+    return given.unit != YEAR and given.start == year.start
+
+
+def _gave_input(record, name, year, default_period, counts):
+    """Whether one person's record gives the input for a period that counts."""
     value = record.get(name) if isinstance(record, dict) else None
-    if isinstance(value, dict):
-        return any(
-            entry is not None and _is_for_year(key, year)
-            for key, entry in value.items()
-        )
-    return value is not None and _is_for_year(default_period, year)
+    entries = value if isinstance(value, dict) else {default_period: value}
+    return any(
+        entry is not None and counts(to_period(str(key)), year)
+        for key, entry in entries.items()
+    )
 
 
 def _entered(person, name, year):
     """Which people's own records give a yearly input.
 
-    Once one person gives it, Core stores false for everyone who doesn't, so
-    only the household's original records tell the two apart. Without them, as
-    in a dataset, this counts nobody.
+    Once one person gives it, Core stores false for everyone who doesn't
+    (https://github.com/PolicyEngine/policyengine-core/issues/810), so only the
+    household's original records tell the two apart. Without them, as in a
+    dataset, this counts nobody.
     """
     simulation = person.simulation
     nobody = person.filled_array(False)
@@ -39,15 +44,26 @@ def _entered(person, name, year):
         getattr(simulation, "_ltss_builder_default_period", None)
         or simulation.default_input_period
     )
-    entered = np.array(
-        [_gave_input(record, name, year, default_period) for record in records.values()]
-    )
-    # An axis enters the input for one person in each copy of the household.
-    for axis_group in situation.get("axes") or ():
-        for axis in axis_group:
-            axis_period = axis.get("period") or default_period
-            if axis.get("name") == name and _is_for_year(axis_period, year):
-                entered[axis.get("index") or 0] = True
+    # The stored values come from the answers for the calendar year if anyone
+    # gives one, and otherwise from those dated to January. Core stores a later
+    # month elsewhere, so an answer dated to one counts as blank.
+    for counts in (_is_for_year, _starts_year):
+        entered = np.array(
+            [
+                _gave_input(record, name, year, default_period, counts)
+                for record in records.values()
+            ]
+        )
+        # An axis enters the input for one person in each copy of the household.
+        for axis_group in situation.get("axes") or ():
+            for axis in axis_group:
+                axis_period = axis.get("period") or default_period
+                if axis.get("name") == name and counts(
+                    to_period(str(axis_period)), year
+                ):
+                    entered[axis.get("index") or 0] = True
+        if entered.any():
+            break
     return np.tile(entered, person.count // len(records))
 
 

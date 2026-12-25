@@ -36588,3 +36588,36 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11104
   state: unreviewed
   note: The code ends the extension at the 21st birthday, as the rule does, because the statute's words don't settle whether age 21 is included. Both quotations come from reviews of pull request 11104. The sources still need capturing and checking.
+- id: us-me:tanf-standard-of-need-fixed-differential
+  program: tanf
+  years:
+    from: 2017
+    to: 2020
+    type: calendar
+  question: Which standard of need applies in the months when Maine's printed TANF charts don't keep the difference between the standard of need and the maximum payment that the statute fixes?
+  sources:
+  - kind: statute
+    citation: 22 M.R.S. section 3769-C(1)(C) and (D), enacted by 2017 Public Law, chapter 284, section NNNNNNN-11 (PDF page 424)
+    url: https://lldc.mainelegislature.org/Open/Laws/2017/2017_PL_c284.pdf#page=424
+  - kind: regulation
+    citation: 10-144 C.M.R. chapter 331, Appendix, Maximum Benefit and Standard of Need chart, Rule 118A (PDF page 128)
+    url: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf#page=128
+  - kind: plan
+    citation: Maine TANF State Plan 2021, Attachment A (PDF page 29)
+    url: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/Maine%20TANF%20State%20Plan%202021.pdf#page=29
+  - kind: plan
+    citation: Maine TANF State Plan of October 31, 2017, Attachment A, "Max. Gap" column (PDF pages 29-30)
+    url: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/documents/ofi/reports/2017/TANF-State-Plan-10-31-17.pdf#page=29
+  readings:
+    statute: From October 1, 2017, and again each October, the department "shall increase the standard of need to maintain the same differential between the maximum payment and the standard of need that was in effect on January 1, 2017". For four children with no adult that was $141 ($649 less $508), so the need is $762 from October 2018 and $779 from October 2019. For each person past eight it was $35 ($159 less $124), so the need grows by $183 from October 2017.
+    other: The 2021 plan prints a need of $891 for four children from October 2018. The plan and Rule 118A print $908 from October 2019 to May 2020 and $779 from June 2020. The maximums are $621, $638 and $638. The 2021 plan prints $184 for each person past eight from October 2017, with a maximum of $148.
+  example: In October 2019 a caretaker on SSI lives with four children, one of whom gets $270 a month in Social Security. The grant is $638 with a need of $908 and $509 with a need of $779.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/me/dhhs/tanf/standard_of_need/child_only_amount.yaml
+    - policyengine_us/parameters/gov/states/me/dhhs/tanf/standard_of_need/additional_person.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11104
+  state: unreviewed
+  note: The code uses the printed amounts until this is ruled on. They look like misprints. $891 is $750 plus the $141 difference, where the maximum rose by $12, and $908 is $891 plus the next year's $17 rise. The 2017 plan prints $189 for each person past eight, and $184 once. In every other cell of both charts from November 2013 to October 2026 the difference stays the same. The sources still need capturing.
