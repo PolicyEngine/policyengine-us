@@ -1,0 +1,14 @@
+description: Use the state median income in effect during the benefit month for continuing Idaho Child Care Program eligibility.
+values:
+  2022-03-17: false
+  # Assume Idaho adopts the HHS FY 2027 table on October 1, 2026.
+  2026-10-01: true
+
+metadata:
+  unit: bool
+  label: Idaho Child Care Program uses the benefit month's state median income
+  reference:
+    - title: IDAPA 16.06.12.070.02, Income During Eligibility Period
+      href: https://adminrules.idaho.gov/rules/current/16/160612.pdf#page=7
+    - title: "HHS FY 2027 State Median Income by Household Size, Attachment 4 #page 1,3"
+      href: https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_Att4SMITable_States_FY2027.pdf#page=1
