@@ -27,17 +27,15 @@ class fl_tca_payment_standard(Variable):
             if has_input_for_period(simulation, "housing_assistance", year):
                 subsidy = spm_unit("housing_assistance", period, options=[DIVIDE])
                 tenant_rent = max_(tenant_rent - subsidy, 0)
-        purchased_shelter = tenant_rent + spm_unit(
-            "mortgage_payments", period, options=[DIVIDE]
-        )
-        related_housing_costs = add(
-            spm_unit,
-            period,
-            [
-                "real_estate_taxes",
-                "homeowners_association_fees",
-                "homeowners_insurance",
-            ],
+        # DCF 2420.0340 describes costs. Treat credits as zero cost
+        # before combining obligations, including across members.
+        mortgage = spm_unit("mortgage_payments", period, options=[DIVIDE])
+        purchased_shelter = max_(tenant_rent, 0) + max_(mortgage, 0)
+        taxes = spm_unit.members("real_estate_taxes", period, options=[DIVIDE])
+        dues = spm_unit("homeowners_association_fees", period, options=[DIVIDE])
+        insurance = spm_unit("homeowners_insurance", period, options=[DIVIDE])
+        related_housing_costs = (
+            spm_unit.sum(max_(taxes, 0)) + max_(dues, 0) + max_(insurance, 0)
         )
         monthly_shelter = where(
             purchased_shelter > 0, purchased_shelter + related_housing_costs, 0

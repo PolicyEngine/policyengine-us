@@ -294,3 +294,40 @@
   output:
     # $0.48 / 12 + $599.52 / 12 = $0.04 + $49.96 = $50, so Tier II pays $205.
     fl_tca_payment_standard: {2026-04: 205}
+
+- name: A property-tax credit leaves the mortgage obligation intact.
+  period: "2026"
+  input:
+    state_code: FL
+    spm_unit_size: 2
+    mortgage_payments: 300
+    real_estate_taxes: -360
+  output:
+    # DCF 2420.0340 counts costs. $300 / 12 + $0 cost for a credit
+    # of $360 / 12 = $25 of shelter, Appendix A-5 size 2 Tier II.
+    fl_tca_payment_standard: {2026-04: 205}
+
+- name: A credit for one member does not cancel another member's tax cost.
+  period: "2026"
+  input:
+    people:
+      a: {real_estate_taxes: -360}
+      b: {real_estate_taxes: 300.12}
+    spm_units:
+      family: {members: [a, b], mortgage_payments: 300}
+    households:
+      home: {members: [a, b], state_code: FL}
+  output:
+    # ($300 + $300.12) / 12 = $50.01, Appendix A-5 size 2 Tier I.
+    fl_tca_payment_standard: {2026-04: 241}
+
+- name: A tax credit of one cent does not turn $50.01 of rent into $50.
+  period: "2026"
+  input:
+    state_code: FL
+    spm_unit_size: 2
+    pre_subsidy_rent: 600.12
+    real_estate_taxes: -0.12
+  output:
+    # $600.12 / 12 = $50.01. The -$0.01 is not a cost, so Tier I pays $241.
+    fl_tca_payment_standard: {2026-04: 241}
