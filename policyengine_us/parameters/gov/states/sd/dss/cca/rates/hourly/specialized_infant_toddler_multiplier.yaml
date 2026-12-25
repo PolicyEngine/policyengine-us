@@ -1,11 +1,13 @@
-description: South Dakota multiplies the county hourly rate by this amount for children under three whose family child care provider registers for six or fewer children.
+description: South Dakota multiplies the base family day care reimbursement rate by this amount for children under three whose provider registers for six or fewer children.
 values:
   2024-07-01: 1.25
 
 metadata:
   unit: /1
   period: year
-  label: South Dakota CCA specialized infant and toddler hourly rate multiplier
+  label: South Dakota CCA specialized infant and toddler rate multiplier
   reference:
+    - title: ARSD 67:47:01:10.02
+      href: https://sdlegislature.gov/Rules/Administrative/67:47:01:10.02
     - title: South Dakota family child care reimbursement rates, effective July 1, 2024
       href: https://dss.sd.gov/docs/childcare/assistance/Reimbursement_Rates/Family_Child_Care.pdf

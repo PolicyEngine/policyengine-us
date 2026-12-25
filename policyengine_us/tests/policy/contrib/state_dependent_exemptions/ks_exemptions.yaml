@@ -1,0 +1,28 @@
+- name: Kansas keeps the newborn exemption before repeal and the parent's stillbirth exemption during repeal
+  period: 2025
+  reforms: policyengine_us.tests.policy.contrib.state_dependent_exemptions.repeal_timing.Starts2026
+  input:
+    people:
+      parent:
+        age: {2025: 28, 2026: 29}
+        employment_income: {2025: 60_000, 2026: 60_000}
+      child:
+        age: {2025: 0, 2026: 1}
+        is_tax_unit_dependent: {2025: true, 2026: true}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: {2025: SINGLE, 2026: SINGLE}
+        tax_unit_stillborn_children: {2025: 0, 2026: 1}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2025: KS, 2026: KS}
+  output:
+    # K.S.A. 79-32,121(a)(2)-(4) and the K-40 instructions, PDF p. 6:
+    # https://www.ksrevenue.gov/pdf/ip26.pdf#page=6
+    # 2025: $9,160 single + $2,320 dependent + $2,320 newborn = $13,800.
+    # 2026: $9,160 single + $0 dependent + $2,320 stillbirth = $11,480.
+    ks_exemptions: {2025: 13_800, 2026: 11_480}
+    # 2025: $2,320 x 1 newborn. 2026: $2,320 x 1 stillbirth.
+    ks_unborn_child_exemptions: {2025: 2_320, 2026: 2_320}

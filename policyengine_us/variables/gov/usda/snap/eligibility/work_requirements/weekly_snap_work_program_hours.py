@@ -20,6 +20,6 @@ class weekly_snap_work_program_hours(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/7/2015#o_2",
-        "https://www.law.cornell.edu/cfr/text/7/273.24#a_1",
+        "https://uscode.house.gov/us/usc/t7/s2015/#o-2",
+        "https://www.ecfr.gov/current/title-7/section-273.24#p-273.24(a)(1)",
     )

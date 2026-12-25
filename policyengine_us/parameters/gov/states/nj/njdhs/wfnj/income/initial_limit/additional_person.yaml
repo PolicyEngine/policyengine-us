@@ -1,0 +1,14 @@
+description: New Jersey increases the initial WorkFirst New Jersey TANF monthly income limit by this amount for each assistance unit member beyond the table size.
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: New Jersey WFNJ TANF initial monthly income limit increase per additional person
+  reference:
+    - title: N.J.A.C. 10:90-3.3(a), Schedule I
+      href: https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=86
+    - title: New Jersey DHS August 2019 TANF increase
+      href: https://www.nj.gov/humanservices/news/pressreleases/2019/approved/20190904.shtml
+
+values:
+  2019-08-01: 99

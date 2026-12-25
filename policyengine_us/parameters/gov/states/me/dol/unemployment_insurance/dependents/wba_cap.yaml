@@ -1,0 +1,11 @@
+description: Maine limits the dependent allowance to this share of the weekly benefit amount under the Unemployment Insurance program.
+values:
+  2021-10-18: 0.75
+metadata:
+  unit: /1
+  label: Maine UI dependent allowance cap
+  reference:
+    - title: 26 MRSA §1191(6)
+      href: https://www.legislature.maine.gov/statutes/26/title26sec1191.html
+    - title: Maine DOL Unemployment Claims FAQ
+      href: https://www.maine.gov/unemployment/claimsfaq/
