@@ -30,3 +30,10 @@ class medicaid_community_engagement_review(Variable):
         "https://www.medicaid.gov/medicaid/spa/downloads/MT-26-0008.pdf#page=3",
         "https://hhs.iowa.gov/media/19817/download?inline=#page=1",
     )
+
+    def formula_2027(person, period, parameters):
+        # A review is a one-month event. Without a formula, Core can carry
+        # an earlier application or renewal into an enforcement month.
+        return person.filled_array(
+            MedicaidCommunityEngagementReview.NONE.index, dtype=np.int8
+        )
