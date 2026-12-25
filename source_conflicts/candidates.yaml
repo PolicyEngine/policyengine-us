@@ -19468,6 +19468,51 @@ candidates:
   note: 'PE-US follows the statute: a household below 110% of the poverty guideline is income-eligible even above
     the 60% SMI limit, which the comment finds below that floor from household size 17 in 2025 to 2027 (oh_liheap_eligible.py,
     gov/hhs/liheap/fpg_floor.yaml). Verify the applicable fiscal-year tables and large-household calculations.'
+- id: us-oh:medicaid-child-other-coverage
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Which coverage keeps an Ohio child out of the Medicaid group for uninsured children, only a group health
+    plan or health insurance coverage, or also Medicare, TRICARE, CHAMPVA and Indian Health Service care?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1397jj(b)(1)(C)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap7-subchapXXI-sec1397jj.pdf#page=2
+  - kind: statute
+    citation: 42 U.S.C. 300gg-91(a)(1) and (b)(1)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap6A-subchapXXV-partC-sec300gg-91.pdf#page=1
+  - kind: regulation
+    citation: 42 CFR 435.4, optional targeted low-income child, paragraph (2)
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-4.pdf#page=4
+  - kind: plan
+    citation: Ohio Medicaid state plan amendment OH-13-0025, page S54
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/OH/OH-13-0025-MM.pdf#page=34
+  - kind: regulation
+    citation: Ohio Admin. Code 5160:1-4-02(D)(2)-(3)
+    url: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-4-02
+  - kind: regulation
+    citation: Ohio Admin. Code 5160:1-1-01(B)(12)(a), numbered (B)(10)(a) in 2017
+    url: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-1-01
+  readings:
+    statute: Only a group health plan or health insurance coverage, as 42 U.S.C. 300gg-91 defines them. Ohio's plan
+      covers uninsured children who meet the 42 CFR 435.4 definition, which uses the same two terms. The other four
+      sources are neither, so the child keeps the 206% standard.
+    other: Ohio's rule holds a child with "other creditable coverage" to 156%. Its definition adds Medicare, armed forces
+      health insurance, Indian Health Service or tribal care and public health plans.
+  example: A 10-year-old Ohio child in a family of three has only TRICARE and household income of $49,176 in 2026, 180%
+    of the poverty guideline. The child qualifies under the federal definition and not under Ohio's.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/optional_targeted_low_income_child/disqualifying_coverage.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/medicaid_child_has_other_coverage.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11094
+    - https://github.com/PolicyEngine/policyengine-us/pull/12702
+  state: ruled
+  note: PolicyEngine applies the federal definition to all four sources, as it does in California and South Carolina,
+    whose plans use the same words. Ohio's definition is a general one that also lists Medicaid itself.
 - id: us-oh:owf-initial-dependent-care-deduction
   program: ohio-works-first
   years:

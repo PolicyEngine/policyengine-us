@@ -1,6 +1,6 @@
-# California's and South Carolina's only income-based route for children above
-# their ordinary Medicaid standards is the optional targeted low-income children
-# group, which takes uninsured children only (plan page S54 in each state).
+# California's, Ohio's and South Carolina's only income-based route for children
+# above their ordinary Medicaid standards is the optional targeted low-income
+# children group, which takes uninsured children only (plan page S54 in each state).
 
 - name: California child aged 10 at 200% FPL with employer coverage is above the ordinary 138% limit
   period: 2026
@@ -283,3 +283,493 @@
         state_code: CA
   output:
     is_medicaid_eligible: [false, false, true]
+
+# Ohio's September 2026 help sheet, three-person row: the 156% standard of $3,552
+# plus the 5% disregard of $114 is $3,666 per month, or $43,992 per year. The next
+# whole dollar per month is $3,667, or $44,004 per year.
+# https://dam.assets.ohio.gov/image/upload/benefits.ohio.gov/2026_Medicaid_Standards_Help_Sheet_09012026.pdf#page=1
+- name: Ohio children with employer coverage qualify up to 161% FPL at every age
+  period: 2026
+  input:
+    people:
+      infant_at_limit: {age: 0, medicaid_household_size: 3, medicaid_household_income: 43_992, has_esi: true}
+      infant_above_limit: {age: 0, medicaid_household_size: 3, medicaid_household_income: 44_004, has_esi: true}
+      age_3_at_limit: {age: 3, medicaid_household_size: 3, medicaid_household_income: 43_992, has_esi: true}
+      age_3_above_limit: {age: 3, medicaid_household_size: 3, medicaid_household_income: 44_004, has_esi: true}
+      age_10_at_limit: {age: 10, medicaid_household_size: 3, medicaid_household_income: 43_992, has_esi: true}
+      age_10_above_limit: {age: 10, medicaid_household_size: 3, medicaid_household_income: 44_004, has_esi: true}
+    households:
+      household:
+        members: [infant_at_limit, infant_above_limit, age_3_at_limit, age_3_above_limit, age_10_at_limit, age_10_above_limit]
+        state_code: OH
+  output:
+    is_infant_for_medicaid: [true, false, false, false, false, false]
+    is_young_child_for_medicaid: [false, false, true, false, false, false]
+    is_older_child_for_medicaid: [false, false, false, false, true, false]
+
+# The same row's 206% standard of $4,690 plus $114 is $4,804 per month, or $57,648
+# per year. $4,805 per month is $57,660 per year.
+- name: Ohio children without other coverage qualify up to 211% FPL at every age
+  period: 2026
+  input:
+    people:
+      infant_at_limit: {age: 0, medicaid_household_size: 3, medicaid_household_income: 57_648}
+      infant_above_limit: {age: 0, medicaid_household_size: 3, medicaid_household_income: 57_660}
+      age_3_at_limit: {age: 3, medicaid_household_size: 3, medicaid_household_income: 57_648}
+      age_3_above_limit: {age: 3, medicaid_household_size: 3, medicaid_household_income: 57_660}
+      age_10_at_limit: {age: 10, medicaid_household_size: 3, medicaid_household_income: 57_648}
+      age_10_above_limit: {age: 10, medicaid_household_size: 3, medicaid_household_income: 57_660}
+    households:
+      household:
+        members: [infant_at_limit, infant_above_limit, age_3_at_limit, age_3_above_limit, age_10_at_limit, age_10_above_limit]
+        state_code: OH
+  output:
+    is_infant_for_medicaid: [true, false, false, false, false, false]
+    is_young_child_for_medicaid: [false, false, true, false, false, false]
+    is_older_child_for_medicaid: [false, false, false, false, true, false]
+
+- name: Ohio counts employer, Marketplace and direct-purchase coverage, not public coverage or IHS care
+  period: 2026
+  input:
+    people:
+      employer: {age: 10, medicaid_income_level: 1.8, has_esi: true}
+      marketplace: {age: 10, medicaid_income_level: 1.8, has_marketplace_health_coverage_at_interview: true}
+      direct_purchase: {age: 10, medicaid_income_level: 1.8, has_non_marketplace_direct_purchase_health_coverage_at_interview: true}
+      medicare: {age: 10, medicaid_income_level: 1.8, medicare_enrolled: true}
+      tricare: {age: 10, medicaid_income_level: 1.8, has_tricare_health_coverage_at_interview: true}
+      champva: {age: 10, medicaid_income_level: 1.8, has_champva_health_coverage_at_interview: true}
+      indian_health_service: {age: 10, medicaid_income_level: 1.8, has_indian_health_service_coverage_at_interview: true}
+    households:
+      household:
+        members: [employer, marketplace, direct_purchase, medicare, tricare, champva, indian_health_service]
+        state_code: OH
+  output:
+    medicaid_child_has_other_coverage: [true, true, true, false, false, false, false]
+    is_older_child_for_medicaid: [false, false, false, true, true, true, true]
+
+# 2015 is the first year the model computes, and $36,162 is 180% of that year's
+# poverty guideline for three people, $20,090. Ohio's limit starts in January 2014;
+# tests/policy/baseline/parameters/test_oh_medicaid_child_limit_start.py checks
+# that month, which no household can reach.
+- name: Ohio families of three at 180% FPL in 2015, only the child with employer coverage is above the limit
+  period: 2015
+  input:
+    people:
+      insured_family_parent1: {age: 35, employment_income: 36_162}
+      insured_family_parent2: {age: 35}
+      insured_family_child: {age: 10, has_esi: true}
+      uninsured_family_parent1: {age: 35, employment_income: 36_162}
+      uninsured_family_parent2: {age: 35}
+      uninsured_family_child: {age: 10}
+    marital_units:
+      insured_family_parents: {members: [insured_family_parent1, insured_family_parent2]}
+      insured_family_child_unit: {members: [insured_family_child]}
+      uninsured_family_parents: {members: [uninsured_family_parent1, uninsured_family_parent2]}
+      uninsured_family_child_unit: {members: [uninsured_family_child]}
+    families:
+      insured_family: {members: [insured_family_parent1, insured_family_parent2, insured_family_child]}
+      uninsured_family: {members: [uninsured_family_parent1, uninsured_family_parent2, uninsured_family_child]}
+    tax_units:
+      insured_family: {members: [insured_family_parent1, insured_family_parent2, insured_family_child]}
+      uninsured_family: {members: [uninsured_family_parent1, uninsured_family_parent2, uninsured_family_child]}
+    spm_units:
+      insured_family: {members: [insured_family_parent1, insured_family_parent2, insured_family_child]}
+      uninsured_family: {members: [uninsured_family_parent1, uninsured_family_parent2, uninsured_family_child]}
+    households:
+      insured_family:
+        members: [insured_family_parent1, insured_family_parent2, insured_family_child]
+        state_code: OH
+      uninsured_family:
+        members: [uninsured_family_parent1, uninsured_family_parent2, uninsured_family_child]
+        state_code: OH
+  output:
+    medicaid_household_size: [3, 3, 3, 3, 3, 3]
+    medicaid_income_level: [1.8, 1.8, 1.8, 1.8, 1.8, 1.8]
+    is_older_child_for_medicaid: [false, false, false, false, false, true]
+    is_medicaid_eligible: [false, false, false, false, false, true]
+
+# $36,288 is 180% of the 2016 poverty guideline for three people, $20,160.
+- name: Ohio's limit for a child with employer coverage already applies in 2016
+  period: 2016
+  input:
+    people:
+      employer: {age: 10, medicaid_household_size: 3, medicaid_household_income: 36_288, has_esi: true}
+      uninsured: {age: 10, medicaid_household_size: 3, medicaid_household_income: 36_288}
+    households:
+      household:
+        members: [employer, uninsured]
+        state_code: OH
+  output:
+    is_older_child_for_medicaid: [false, true]
+
+# 2026 poverty guideline for three people: $27,320; $49,176 is 180% FPL. Ohio has
+# no separate CHIP for the child who does not qualify for Medicaid.
+- name: Ohio family of three at 180% FPL, only the child with employer coverage loses Medicaid
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 49_176
+      child1:
+        age: 7
+        has_esi: true
+      child2:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: OH
+  output:
+    is_medicaid_eligible: [false, false, true]
+    is_chip_eligible_child: [false, false, false]
+
+# Ohio rounds the monthly standard and the 5% disregard up separately. Its
+# September 2026 help sheet gives two people $2,814 + $91 = $2,905 for an insured
+# child (156%) and five people $6,641 + $162 = $6,803 for an uninsured child (206%).
+# https://dam.assets.ohio.gov/image/upload/benefits.ohio.gov/2026_Medicaid_Standards_Help_Sheet_09012026.pdf#page=1
+# The other sizes apply the same two round-ups to the 2026 guideline, $15,960 plus
+# $5,680 for each additional person. One round-up of 161% or 211% would end $1 a
+# month lower at sizes 2, 5, 7, 8, 10 and 11 (insured) and 5 to 8, 10 and 11
+# (uninsured). Each pair is income at the monthly limit and $1 a month above it.
+#
+# 156% standard + 5% disregard, by household size:
+# 1: $2,075 + $67, 2: $2,814 + $91, 3: $3,552 + $114, 4: $4,290 + $138,
+# 5: $5,029 + $162, 6: $5,767 + $185, 7: $6,506 + $209, 8: $7,244 + $233,
+# 9: $7,982 + $256, 10: $8,721 + $280, 11: $9,459 + $304, 12: $10,198 + $327.
+- name: Ohio insured child qualifies up to the separately rounded 156% limit at household sizes 1 to 12
+  period: 2026
+  input:
+    people:
+      size_1_at_limit: {age: 10, medicaid_household_size: 1, medicaid_household_income: 25_704, has_esi: true}
+      size_1_above_limit: {age: 10, medicaid_household_size: 1, medicaid_household_income: 25_716, has_esi: true}
+      size_2_at_limit: {age: 10, medicaid_household_size: 2, medicaid_household_income: 34_860, has_esi: true}
+      size_2_above_limit: {age: 10, medicaid_household_size: 2, medicaid_household_income: 34_872, has_esi: true}
+      size_3_at_limit: {age: 10, medicaid_household_size: 3, medicaid_household_income: 43_992, has_esi: true}
+      size_3_above_limit: {age: 10, medicaid_household_size: 3, medicaid_household_income: 44_004, has_esi: true}
+      size_4_at_limit: {age: 10, medicaid_household_size: 4, medicaid_household_income: 53_136, has_esi: true}
+      size_4_above_limit: {age: 10, medicaid_household_size: 4, medicaid_household_income: 53_148, has_esi: true}
+      size_5_at_limit: {age: 10, medicaid_household_size: 5, medicaid_household_income: 62_292, has_esi: true}
+      size_5_above_limit: {age: 10, medicaid_household_size: 5, medicaid_household_income: 62_304, has_esi: true}
+      size_6_at_limit: {age: 10, medicaid_household_size: 6, medicaid_household_income: 71_424, has_esi: true}
+      size_6_above_limit: {age: 10, medicaid_household_size: 6, medicaid_household_income: 71_436, has_esi: true}
+      size_7_at_limit: {age: 10, medicaid_household_size: 7, medicaid_household_income: 80_580, has_esi: true}
+      size_7_above_limit: {age: 10, medicaid_household_size: 7, medicaid_household_income: 80_592, has_esi: true}
+      size_8_at_limit: {age: 10, medicaid_household_size: 8, medicaid_household_income: 89_724, has_esi: true}
+      size_8_above_limit: {age: 10, medicaid_household_size: 8, medicaid_household_income: 89_736, has_esi: true}
+      size_9_at_limit: {age: 10, medicaid_household_size: 9, medicaid_household_income: 98_856, has_esi: true}
+      size_9_above_limit: {age: 10, medicaid_household_size: 9, medicaid_household_income: 98_868, has_esi: true}
+      size_10_at_limit: {age: 10, medicaid_household_size: 10, medicaid_household_income: 108_012, has_esi: true}
+      size_10_above_limit: {age: 10, medicaid_household_size: 10, medicaid_household_income: 108_024, has_esi: true}
+      size_11_at_limit: {age: 10, medicaid_household_size: 11, medicaid_household_income: 117_156, has_esi: true}
+      size_11_above_limit: {age: 10, medicaid_household_size: 11, medicaid_household_income: 117_168, has_esi: true}
+      size_12_at_limit: {age: 10, medicaid_household_size: 12, medicaid_household_income: 126_300, has_esi: true}
+      size_12_above_limit: {age: 10, medicaid_household_size: 12, medicaid_household_income: 126_312, has_esi: true}
+    households:
+      household:
+        members:
+          - size_1_at_limit
+          - size_1_above_limit
+          - size_2_at_limit
+          - size_2_above_limit
+          - size_3_at_limit
+          - size_3_above_limit
+          - size_4_at_limit
+          - size_4_above_limit
+          - size_5_at_limit
+          - size_5_above_limit
+          - size_6_at_limit
+          - size_6_above_limit
+          - size_7_at_limit
+          - size_7_above_limit
+          - size_8_at_limit
+          - size_8_above_limit
+          - size_9_at_limit
+          - size_9_above_limit
+          - size_10_at_limit
+          - size_10_above_limit
+          - size_11_at_limit
+          - size_11_above_limit
+          - size_12_at_limit
+          - size_12_above_limit
+        state_code: OH
+  output:
+    is_older_child_for_medicaid:
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+
+# 206% standard + 5% disregard, by household size:
+# 1: $2,740 + $67, 2: $3,715 + $91, 3: $4,690 + $114, 4: $5,665 + $138,
+# 5: $6,641 + $162, 6: $7,616 + $185, 7: $8,591 + $209, 8: $9,566 + $233,
+# 9: $10,541 + $256, 10: $11,516 + $280, 11: $12,491 + $304, 12: $13,466 + $327.
+- name: Ohio uninsured child qualifies up to the separately rounded 206% limit at household sizes 1 to 12
+  period: 2026
+  input:
+    people:
+      size_1_at_limit: {age: 10, medicaid_household_size: 1, medicaid_household_income: 33_684}
+      size_1_above_limit: {age: 10, medicaid_household_size: 1, medicaid_household_income: 33_696}
+      size_2_at_limit: {age: 10, medicaid_household_size: 2, medicaid_household_income: 45_672}
+      size_2_above_limit: {age: 10, medicaid_household_size: 2, medicaid_household_income: 45_684}
+      size_3_at_limit: {age: 10, medicaid_household_size: 3, medicaid_household_income: 57_648}
+      size_3_above_limit: {age: 10, medicaid_household_size: 3, medicaid_household_income: 57_660}
+      size_4_at_limit: {age: 10, medicaid_household_size: 4, medicaid_household_income: 69_636}
+      size_4_above_limit: {age: 10, medicaid_household_size: 4, medicaid_household_income: 69_648}
+      size_5_at_limit: {age: 10, medicaid_household_size: 5, medicaid_household_income: 81_636}
+      size_5_above_limit: {age: 10, medicaid_household_size: 5, medicaid_household_income: 81_648}
+      size_6_at_limit: {age: 10, medicaid_household_size: 6, medicaid_household_income: 93_612}
+      size_6_above_limit: {age: 10, medicaid_household_size: 6, medicaid_household_income: 93_624}
+      size_7_at_limit: {age: 10, medicaid_household_size: 7, medicaid_household_income: 105_600}
+      size_7_above_limit: {age: 10, medicaid_household_size: 7, medicaid_household_income: 105_612}
+      size_8_at_limit: {age: 10, medicaid_household_size: 8, medicaid_household_income: 117_588}
+      size_8_above_limit: {age: 10, medicaid_household_size: 8, medicaid_household_income: 117_600}
+      size_9_at_limit: {age: 10, medicaid_household_size: 9, medicaid_household_income: 129_564}
+      size_9_above_limit: {age: 10, medicaid_household_size: 9, medicaid_household_income: 129_576}
+      size_10_at_limit: {age: 10, medicaid_household_size: 10, medicaid_household_income: 141_552}
+      size_10_above_limit: {age: 10, medicaid_household_size: 10, medicaid_household_income: 141_564}
+      size_11_at_limit: {age: 10, medicaid_household_size: 11, medicaid_household_income: 153_540}
+      size_11_above_limit: {age: 10, medicaid_household_size: 11, medicaid_household_income: 153_552}
+      size_12_at_limit: {age: 10, medicaid_household_size: 12, medicaid_household_income: 165_516}
+      size_12_above_limit: {age: 10, medicaid_household_size: 12, medicaid_household_income: 165_528}
+    households:
+      household:
+        members:
+          - size_1_at_limit
+          - size_1_above_limit
+          - size_2_at_limit
+          - size_2_above_limit
+          - size_3_at_limit
+          - size_3_above_limit
+          - size_4_at_limit
+          - size_4_above_limit
+          - size_5_at_limit
+          - size_5_above_limit
+          - size_6_at_limit
+          - size_6_above_limit
+          - size_7_at_limit
+          - size_7_above_limit
+          - size_8_at_limit
+          - size_8_above_limit
+          - size_9_at_limit
+          - size_9_above_limit
+          - size_10_at_limit
+          - size_10_above_limit
+          - size_11_at_limit
+          - size_11_above_limit
+          - size_12_at_limit
+          - size_12_above_limit
+        state_code: OH
+  output:
+    is_older_child_for_medicaid:
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+
+# The infant and young child groups use the same two standards.
+- name: Ohio infants and young children qualify up to the separately rounded limits
+  period: 2026
+  input:
+    people:
+      insured_infant_at_limit: {age: 0, medicaid_household_size: 2, medicaid_household_income: 34_860, has_esi: true}
+      insured_infant_above_limit: {age: 0, medicaid_household_size: 2, medicaid_household_income: 34_872, has_esi: true}
+      uninsured_infant_at_limit: {age: 0, medicaid_household_size: 5, medicaid_household_income: 81_636}
+      uninsured_infant_above_limit: {age: 0, medicaid_household_size: 5, medicaid_household_income: 81_648}
+      insured_age_3_at_limit: {age: 3, medicaid_household_size: 2, medicaid_household_income: 34_860, has_esi: true}
+      insured_age_3_above_limit: {age: 3, medicaid_household_size: 2, medicaid_household_income: 34_872, has_esi: true}
+      uninsured_age_3_at_limit: {age: 3, medicaid_household_size: 5, medicaid_household_income: 81_636}
+      uninsured_age_3_above_limit: {age: 3, medicaid_household_size: 5, medicaid_household_income: 81_648}
+    households:
+      household:
+        members:
+          - insured_infant_at_limit
+          - insured_infant_above_limit
+          - uninsured_infant_at_limit
+          - uninsured_infant_above_limit
+          - insured_age_3_at_limit
+          - insured_age_3_above_limit
+          - uninsured_age_3_at_limit
+          - uninsured_age_3_above_limit
+        state_code: OH
+  output:
+    is_infant_for_medicaid: [true, false, true, false, false, false, false, false]
+    is_young_child_for_medicaid: [false, false, false, false, true, false, true, false]
+
+# Ohio's separate rounding starts in 2026, the only year whose sheet has been read,
+# and applies to Ohio alone. All four children are in a household of two.
+#   Ohio 2026: $2,814 + $91 = $2,905.
+#   Ohio 2025: one round-up, $21,150 x 1.61 / 12 = $2,837.63, or $2,838. Two would
+#     give $2,750 + $89 = $2,839.
+#   Michigan 2026 (217%): one round-up, $21,640 x 2.17 / 12 = $3,913.23, or $3,914.
+#     Two would give $3,824 + $91 = $3,915.
+#   Michigan 2025: one round-up, $21,150 x 2.17 / 12 = $3,824.63, or $3,825. Two
+#     would give $3,737 + $89 = $3,826.
+- name: Ohio rounds separately from 2026 and Michigan rounds once in both years
+  period: 2026
+  input:
+    people:
+      ohio_at_limit:
+        age: {2025: 10, 2026: 10}
+        has_esi: {2025: true, 2026: true}
+        medicaid_household_size: {2025: 2, 2026: 2}
+        medicaid_household_income: {2025: 34_056, 2026: 34_860}
+      ohio_above_limit:
+        age: {2025: 10, 2026: 10}
+        has_esi: {2025: true, 2026: true}
+        medicaid_household_size: {2025: 2, 2026: 2}
+        medicaid_household_income: {2025: 34_068, 2026: 34_872}
+      michigan_at_limit:
+        age: {2025: 10, 2026: 10}
+        medicaid_household_size: {2025: 2, 2026: 2}
+        medicaid_household_income: {2025: 45_900, 2026: 46_968}
+      michigan_above_limit:
+        age: {2025: 10, 2026: 10}
+        medicaid_household_size: {2025: 2, 2026: 2}
+        medicaid_household_income: {2025: 45_912, 2026: 46_980}
+    households:
+      ohio:
+        members: [ohio_at_limit, ohio_above_limit]
+        state_code: {2025: OH, 2026: OH}
+      michigan:
+        members: [michigan_at_limit, michigan_above_limit]
+        state_code: {2025: MI, 2026: MI}
+  output:
+    is_older_child_for_medicaid:
+      2025: [true, false, true, false]
+      2026: [true, false, true, false]
+
+# An Ohio parent and a 10-year-old with employer coverage earn $2,905 a month.
+# That is the child's limit and is above the parent's $2,490.
+- name: Ohio parent and insured child at the child's published 2026 limit
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 34_860}
+      child: {age: 10, has_esi: true}
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    medicaid_household_size: [2, 2]
+    is_medicaid_eligible: [false, true]
+
+# A fraction of a cent still rounds up to the next dollar. Projected guidelines
+# aren't whole dollars, so an amount can sit just above one. These cases fix each
+# year's guideline at its projection when written, so a new projection can't move
+# them. Each limit is tested at the monthly amount and one cent a month above it.
+#   2028, 10 people, insured: 156% is $9,204.115761 and 5% is $295.003710, so $9,205 + $296 = $9,501.
+#   2028, 10 people, uninsured: 206% is $12,154.152864 and 5% is $295.003710, so $12,155 + $296 = $12,451.
+#   2030, 9 people, insured: 156% is $8,821.002184 and 5% is $282.724429, so $8,822 + $283 = $9,105.
+#   2031, 7 people, uninsured: 206% is $9,708.004234 and 5% is $235.631171, so $9,709 + $236 = $9,945.
+- name: Ohio insured and uninsured children in a household of 10 at the 2028 limit with a fraction of a cent
+  period: 2028
+  input:
+    gov.hhs.fpg.first_person.CONTIGUOUS_US: 16845.292365418725
+    gov.hhs.fpg.additional_person.CONTIGUOUS_US: 5995.066455863305
+    people:
+      insured_at_limit: {age: 10, medicaid_household_size: 10, medicaid_household_income: 114_012, has_esi: true}
+      insured_above_limit: {age: 10, medicaid_household_size: 10, medicaid_household_income: 114_012.12, has_esi: true}
+      uninsured_at_limit: {age: 10, medicaid_household_size: 10, medicaid_household_income: 149_412}
+      uninsured_above_limit: {age: 10, medicaid_household_size: 10, medicaid_household_income: 149_412.12}
+    households:
+      household:
+        members: [insured_at_limit, insured_above_limit, uninsured_at_limit, uninsured_above_limit]
+        state_code: OH
+  output:
+    is_older_child_for_medicaid: [true, false, true, false]
+
+- name: Ohio insured child in a household of 9 at the 2030 limit with a fraction of a cent
+  period: 2030
+  input:
+    gov.hhs.fpg.first_person.CONTIGUOUS_US: 17637.583920134934
+    gov.hhs.fpg.additional_person.CONTIGUOUS_US: 6277.034878845014
+    people:
+      insured_at_limit: {age: 10, medicaid_household_size: 9, medicaid_household_income: 109_260, has_esi: true}
+      insured_above_limit: {age: 10, medicaid_household_size: 9, medicaid_household_income: 109_260.12, has_esi: true}
+    households:
+      household:
+        members: [insured_at_limit, insured_above_limit]
+        state_code: OH
+  output:
+    is_older_child_for_medicaid: [true, false]
+
+- name: Ohio uninsured child in a household of 7 at the 2031 limit with a fraction of a cent
+  period: 2031
+  input:
+    gov.hhs.fpg.first_person.CONTIGUOUS_US: 18036.803285053564
+    gov.hhs.fpg.additional_person.CONTIGUOUS_US: 6419.112948565429
+    people:
+      uninsured_at_limit: {age: 10, medicaid_household_size: 7, medicaid_household_income: 119_340}
+      uninsured_above_limit: {age: 10, medicaid_household_size: 7, medicaid_household_income: 119_340.12}
+    households:
+      household:
+        members: [uninsured_at_limit, uninsured_above_limit]
+        state_code: OH
+  output:
+    is_older_child_for_medicaid: [true, false]
+
+# $49,176 is 180% of the 2026 guideline for three people, $27,320: above Ohio's 161%
+# limit for an insured infant and below 211% for an uninsured one. A deemed newborn
+# has no income or coverage test (42 CFR 435.117).
+- name: Ohio insured infant above the lower limit keeps Medicaid only as a deemed newborn
+  period: 2026
+  input:
+    people:
+      insured_deemed: {age: 0.5, medicaid_household_size: 3, medicaid_household_income: 49_176, has_esi: true, mother_had_medicaid_at_birth: true}
+      insured_not_deemed: {age: 0.5, medicaid_household_size: 3, medicaid_household_income: 49_176, has_esi: true}
+      uninsured_not_deemed: {age: 0.5, medicaid_household_size: 3, medicaid_household_income: 49_176}
+    households:
+      household:
+        members: [insured_deemed, insured_not_deemed, uninsured_not_deemed]
+        state_code: OH
+  output:
+    is_infant_for_medicaid: [false, false, true]
+    is_medicaid_eligible: [true, false, true]

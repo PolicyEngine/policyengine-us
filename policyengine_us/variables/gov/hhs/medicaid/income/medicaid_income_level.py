@@ -20,10 +20,22 @@ class medicaid_income_level(Variable):
         return income / fpg(size, state_group, period, parameters)
 
 
+def _round_up_to_dollar(amount):
+    """Round an amount up to a whole dollar, keeping any fraction of a cent.
+
+    An amount within a hundredth of a cent of a whole dollar is that dollar, so
+    floating-point noise cannot add or drop one.
+    """
+    amount = np.asarray(amount, dtype=np.float64)
+    nearest = np.rint(amount)
+    is_whole = np.isclose(amount, nearest, rtol=0, atol=0.0001)
+    return where(is_whole, nearest, np.ceil(amount))
+
+
 def medicaid_income_eligible(
     person, period, parameters, income_limit, *, florida_category=None, chip=False
 ):
-    """Apply one monthly whole-dollar ceiling convention in every state.
+    """Compare income with the state's monthly limit in whole dollars.
 
     With ``chip``, the test uses the CHIP household size and income level,
     which follow the state's CHIP election for a pregnant household member
@@ -51,9 +63,17 @@ def medicaid_income_eligible(
     https://dssmanuals.mo.gov/family-mo-healthnet-magi/1810-000-00/1810-020-00/1810-020-10/
     https://dssmanuals.mo.gov/family-mo-healthnet-magi/1805-000-00/1805-030-00/1805-030-20/1805-030-20-20/1805-030-20-20-05/
 
-    This function applies that round-up convention uniformly. It is a modeling
-    approximation, not an assertion that every state rounds identically:
-    against a state that publishes an exact or annual standard (for example,
+    Ohio instead publishes the limit and the five-point disregard as two
+    whole-dollar amounts, each rounded up. Where
+    ``gov.hhs.medicaid.income.rounds_disregard_separately`` is true, this
+    function rounds the two parts up separately and adds them. For example,
+    Ohio's 156% limit for a household of 2 in 2026 is $2,814 plus $91, or
+    $2,905, while one round-up of 161% gives $2,904:
+    https://dam.assets.ohio.gov/image/upload/benefits.ohio.gov/2026_Medicaid_Standards_Help_Sheet_09012026.pdf#page=1
+
+    Apart from Florida's published schedule, every other state gets the single
+    round-up. That is a modeling approximation, not an assertion that every
+    state rounds identically: against a state that publishes an exact or annual standard (for example,
     California's DHCS program income eligibility comparison chart,
     https://www.dhcs.ca.gov/services/HACCP/Documents/Program-Income-Eligibility-Comparison2025.pdf#page=1)
     it admits up to $0.99 of monthly income above the exact standard, and it
@@ -114,9 +134,27 @@ def medicaid_income_eligible(
                     person("is_pregnant_for_medicaid_nfc", period), magi_disregard, 0
                 )
             monthly_limit = where(uses_florida_schedule, florida_limit, monthly_limit)
-    # Stabilize the calculated limit at cent precision before ceiling it, so
+    # income_limit includes the MAGI disregard. Hold the disregard apart where the
+    # state rounds it separately, so each part gets its own ceiling.
+    p = parameters(period).gov.hhs.medicaid
+    rounds_separately = p.income.rounds_disregard_separately[
+        person.household("state_code_str", period)
+    ]
+    separate_disregard = where(
+        rounds_separately,
+        annual_fpg * p.eligibility.categories.parent.fpl_disregard / MONTHS_IN_YEAR,
+        0,
+    )
+    separately_rounded_limit = _round_up_to_dollar(
+        monthly_limit - separate_disregard
+    ) + _round_up_to_dollar(separate_disregard)
+    # Stabilize the single amount at cent precision before ceiling it, so
     # floating-point noise cannot turn an exact whole dollar into an extra dollar.
-    monthly_limit = np.ceil(np.round(monthly_limit, 2))
+    monthly_limit = where(
+        rounds_separately,
+        separately_rounded_limit,
+        np.ceil(np.round(monthly_limit, 2)),
+    )
     effective_limit = monthly_limit * MONTHS_IN_YEAR / annual_fpg
     # Use the same inclusive comparison for every state. Matching the stored
     # ratio's precision admits the exact limit without an isclose tolerance
