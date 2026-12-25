@@ -65,9 +65,8 @@ NE:
   # The regulation adopted a tax return rule on July 4, 2020. For a full
   # prior year of operation, actual costs replace the 49% even when lower.
   # The model has no tax return input, so it takes the larger of the two.
-  # The agency's November 2019 options report already described the practice
-  # (us-ne:snap-self-employment-actual-costs in
-  # source_conflicts/candidates.yaml).
+  # The agency's November 2019 options report already described the practice.
+  # Candidate: us-ne:snap-self-employment-actual-costs until registered.
   2020-07-04: true
 NH:
   2015-10-01: true
