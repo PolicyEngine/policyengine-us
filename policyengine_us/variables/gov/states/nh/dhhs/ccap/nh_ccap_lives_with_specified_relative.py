@@ -1,0 +1,32 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    has_parent_ids,
+)
+
+
+class nh_ccap_lives_with_specified_relative(Variable):
+    value_type = bool
+    entity = Person
+    definition_period = YEAR
+    defined_for = StateCode.NH
+    label = "Lives with a specified relative for New Hampshire Child Care Scholarship"
+    reference = (
+        "https://gc.nh.gov/rsa/html/XII/167/167-78.htm",
+        "https://gc.nh.gov/rules/state_agencies/he-w600.html",
+    )
+    documentation = (
+        "RSA 167:78 VI and XXIII. Supply residence directly for other specified "
+        "relatives or unrelated adults. Without parent IDs, an older adult in "
+        "the same SPM unit stands in for a resident relative."
+    )
+
+    def formula(person, period, parameters):
+        first, second = co_resident_parent_indices(person, period)
+        age = person("age", period)
+        oldest_adult = person.spm_unit.max(where(person("is_adult", period), age, 0))
+        return where(
+            has_parent_ids(person, period),
+            (first >= 0) | (second >= 0),
+            oldest_adult > age,
+        )

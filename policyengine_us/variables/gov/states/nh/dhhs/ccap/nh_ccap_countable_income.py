@@ -30,7 +30,7 @@ class nh_ccap_countable_income(Variable):
             "is_in_secondary_school", year
         )
         dependent_student = (
-            person("is_tax_unit_dependent", year)
+            person("nh_ccap_lives_with_specified_relative", year)
             & (person("age", year) < p.dependent_student_age_limit)
             & in_school
             & person("is_full_time_student", year)

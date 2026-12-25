@@ -48,3 +48,82 @@
     # $6,240 / 52 = $120 a week, below the half-time licensed-center rate.
     # $120 * 52 / 12 = $520 a month.
     nh_ccap: 520
+
+- name: A co-resident full-time secondary student can head a separate tax unit
+  period: 2026-07
+  input: &student_family
+    people: &student_people
+      parent:
+        age: {2026: 42}
+        person_id: {2026: 1}
+        employment_income: {2026: 24000}
+      child: {person_id: {2026: 2}, age: {2026: 4}, parent_1_id: {2026: 1}}
+      student: &student
+        person_id: {2026: 3}
+        age: {2026: 19}
+        parent_1_id: {2026: 1}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income: {2026: 12000}
+        child_support_received: {2026: 1200}
+    tax_units:
+      parent_return: {members: [parent, child]}
+      student_return: {members: [student]}
+    spm_units:
+      family: {members: [parent, child, student]}
+    households:
+      home: {members: [parent, child, student], state_code: {2026: NH}}
+  output:
+    # ($24,000 + $1,200 support) / 12 = $2,100, below $27,320 / 12.
+    nh_ccap_countable_income: 2100
+    nh_ccap_cost_share: 0
+
+- name: A part-time secondary student keeps countable earnings
+  period: 2026-07
+  input:
+    <<: *student_family
+    people:
+      <<: *student_people
+      student:
+        <<: *student
+        is_full_time_student: {2026: false}
+  output:
+    # ($24,000 + $1,200 + $12,000) / 12 = $3,100, below 138% ($3,141.80).
+    nh_ccap_countable_income: 3100
+    nh_ccap_cost_share: 5
+
+- name: An absent parent in another household does not establish residence.
+  period: 2026-07
+  input:
+    people:
+      parent: {person_id: {2026: 1}, age: {2026: 45}}
+      student: *student
+      other: {person_id: {2026: 4}, age: {2026: 45}}
+      sibling:
+        <<: *student
+        person_id: {2026: 5}
+    households:
+      home: {members: [parent, student], state_code: {2026: NH}}
+      other_home: {members: [other, sibling], state_code: {2026: NH}}
+    spm_units:
+      family: {members: [parent, student]}
+      other_family: {members: [other, sibling]}
+    tax_units:
+      first: {members: [parent, student]}
+      second: {members: [other, sibling]}
+  output:
+    # Both receive $1,200 / 12 support. Only the second counts $12,000 / 12 wages.
+    nh_ccap_countable_income: [100, 1100]
+
+- name: A full-time student turns 20 and keeps countable earnings.
+  period: 2026-07
+  input:
+    <<: *student_family
+    people:
+      <<: *student_people
+      student:
+        <<: *student
+        age: {2026: 20}
+  output:
+    # ($24,000 + $1,200 + $12,000) / 12 = $3,100.
+    nh_ccap_countable_income: 3100
