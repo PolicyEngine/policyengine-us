@@ -12,7 +12,7 @@ class medicare_part_b_premium(Variable):
     documentation = (
         "Annual Medicare Part B premium paid out of pocket by a Part B "
         "enrollee, net of the standard premium a state pays through a "
-        "Medicare Savings Program or a Medicaid buy-in for SSI recipients. "
+        "Medicare Savings Program or a Medicaid buy-in. "
         "Never below zero or above the gross premium."
     )
 

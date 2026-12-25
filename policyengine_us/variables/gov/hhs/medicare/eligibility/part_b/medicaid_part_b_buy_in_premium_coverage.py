@@ -5,10 +5,14 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
     value_type = float
     entity = Person
     unit = USD
-    label = "Medicare Part B premium paid by a state Medicaid buy-in for SSI recipients"
+    label = "Medicare Part B premium paid by a state Medicaid buy-in"
     definition_period = YEAR
     defined_for = "medicare_part_b_enrolled"
     reference = (
+        "https://www.law.cornell.edu/cfr/text/42/407.42#b_3",
+        "https://www.law.cornell.edu/cfr/text/42/431.625#d",
+        # PDF pages 37, 60-62
+        "https://www.cms.gov/files/document/chapter-1-program-overview-and-policy.pdf#page=37",
         "https://www.law.cornell.edu/uscode/text/42/1395v#d",
         "https://www.ecfr.gov/current/title-42/section-407.40#p-407.40(c)(5)",
         "https://www.ecfr.gov/current/title-42/section-407.42#p-407.42(b)(1)(i)",
@@ -24,9 +28,12 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         "and so are SSI recipients who qualify for Medicaid under a Section "
         "209(b) state's more restrictive criteria, since 42 CFR "
         "407.42(b)(1)(i) includes SSI recipients covered as categorically "
-        "needy. Other full-benefit Medicaid groups, such as the medically "
-        "needy, are not covered here: whether a state's buy-in agreement "
-        "includes them varies by state. As with Medicare Savings Program "
+        "needy. In all-group states, aged and disabled Medicaid enrollees "
+        "get a full year because Medicaid enrollment is modeled annually. "
+        "In the 23 narrower states we omit deemed SSI groups under 42 CFR "
+        "407.42(b)(1)(ii), including 1619(b) and disabled adult children. "
+        "The federal and state shares under 42 CFR 431.625(d) are outside "
+        "this calculation. As with Medicare Savings Program "
         "coverage, any income-related monthly adjustment amount stays with "
         "the enrollee."
     )
@@ -56,4 +63,12 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
             receives_ssi = (person("ssi", month) > 0) | person("receives_ssi", month)
             covered = receives_ssi & ssi_medicaid_state
             coverage += where(covered, monthly_premium, 0)
-        return coverage
+        buy_in = parameters(period).gov.hhs.medicare.part_b.buy_in
+        all_groups = buy_in.covers_all_medicaid_groups[state].astype(bool)
+        if not np.any(all_groups):
+            return coverage
+        enrolled = person("has_aged_or_disabled_medicaid_besides_msp", period) & person(
+            "takes_up_medicaid_if_eligible", period
+        )
+        annual = where(all_groups & enrolled, person("base_part_b_premium", period), 0)
+        return max_(coverage, annual)

@@ -1,0 +1,526 @@
+# 2026 single enrollee with no assets. Standard Part B = 12 x $202.90.
+# 42 USC 1396a(a)(10)(E)(iv) excludes other Medicaid from QI.
+# Monthly QI band = $15,960 / 12 x [120%, 135%) = [$1,596, $1,795.50).
+# Spenddown limits are $425 x 12 in PA and $317 x 12 in GA.
+# CMS manual Appendix 1.D lists GA for all groups and PA for cash/MSPs.
+
+# Isolate the start from state eligibility and premium tables that begin later.
+# With a supplied $100 monthly premium, 12 x 100 = 1,200 before QI begins.
+- name: The other Medicaid exclusion does not apply before 1998
+  period: 1997
+  input:
+    state_code: PA
+    medicare_enrolled: true
+    base_part_b_premium: 1_200
+    is_federal_medicaid_immigration_status_eligible: true
+    msp_income_eligible: true
+    msp_asset_eligible: true
+    has_aged_or_disabled_medicaid_besides_msp: true
+  output:
+    msp_part_b_premium_coverage: 1_200
+
+- name: Other Medicaid excludes QI from 1998
+  # Supplied monthly countable income of 1,250 is 125% of 1,000.
+  period: 1998
+  input:
+    state_code: PA
+    medicare_enrolled: true
+    base_part_b_premium: 1_200
+    is_federal_medicaid_immigration_status_eligible: true
+    msp_income_eligible: true
+    msp_asset_eligible: true
+    msp_countable_income: 15_000
+    msp_fpg: 12_000
+    has_aged_or_disabled_medicaid_besides_msp: true
+  output:
+    msp_part_b_premium_coverage_before_medicaid: 1_200
+    msp_part_b_premium_coverage: 0
+
+- name: PA with $20400 pension and $16000 expenses
+  # 20400 / 12 - 20 = 1680.00 monthly. 20160 - 16000 = 4160.00 after spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 67
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 20400
+    other_medical_expenses: 16000
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    is_medicaid_eligible: true
+    medicaid_medically_needy_medical_expenses: 16000.00
+    msp_category: {2026-01: NONE}
+    msp: {2026-01: 0}
+    msp_part_b_premium_coverage: 0
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 2_434.80
+
+- name: PA with $20400 pension and $15060.01 expenses
+  # 20400 / 12 - 20 = 1680.00 monthly. 20160 - 15060.01 = 5099.99 after spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 67
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 20400
+    other_medical_expenses: 15060.01
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    is_medicaid_eligible: true
+    medicaid_medically_needy_medical_expenses: 15060.01
+    msp_category: {2026-01: NONE}
+    msp: {2026-01: 0}
+    msp_part_b_premium_coverage: 0
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 2_434.80
+
+- name: PA with $20400 pension and $15060 expenses
+  # 20400 / 12 - 20 = 1680.00 monthly. 20160 - 15060 = 5100.00 after spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 67
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 20400
+    other_medical_expenses: 15060
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    is_medicaid_eligible: true
+    medicaid_medically_needy_medical_expenses: 15060.00
+    msp_category: {2026-01: NONE}
+    msp: {2026-01: 0}
+    msp_part_b_premium_coverage: 0
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 2_434.80
+
+- name: PA with $20400 pension and $15059.99 expenses
+  # 20400 / 12 - 20 = 1680.00 monthly. 20160 - 15059.99 = 5100.01 after spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 67
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 20400
+    other_medical_expenses: 15059.99
+  output:
+    medicaid_category: NONE
+    is_medicaid_eligible: false
+    medicaid_medically_needy_medical_expenses: 15059.99
+    msp_category: {2026-01: QI}
+    msp: {2026-01: 202.9}
+    msp_part_b_premium_coverage: 2_434.80
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 0
+
+- name: PA with $19391.88 pension and $16000 expenses
+  # 19391.88 / 12 - 20 = 1595.99 monthly. 19151.88 - 16000 = 3151.88 after spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 67
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 19391.88
+    other_medical_expenses: 16000
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    is_medicaid_eligible: true
+    medicaid_medically_needy_medical_expenses: 16000.00
+    msp_category: {2026-01: SLMB}
+    msp: {2026-01: 202.9}
+    msp_part_b_premium_coverage: 2_434.80
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 0
+
+- name: PA with $19392 pension and $16000 expenses
+  # 19392 / 12 - 20 = 1596.00 monthly. 19152 - 16000 = 3152.00 after spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 67
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 19392
+    other_medical_expenses: 16000
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    is_medicaid_eligible: true
+    medicaid_medically_needy_medical_expenses: 16000.00
+    msp_category: {2026-01: NONE}
+    msp: {2026-01: 0}
+    msp_part_b_premium_coverage: 0
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 2_434.80
+
+- name: PA with $19392.12 pension and $16000 expenses
+  # 19392.12 / 12 - 20 = 1596.01 monthly. 19152.12 - 16000 = 3152.12 after spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 67
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 19392.12
+    other_medical_expenses: 16000
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    is_medicaid_eligible: true
+    medicaid_medically_needy_medical_expenses: 16000.00
+    msp_category: {2026-01: NONE}
+    msp: {2026-01: 0}
+    msp_part_b_premium_coverage: 0
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 2_434.80
+
+- name: GA with $20400 pension and $17000 expenses
+  # 20400 / 12 - 20 = 1680.00 monthly. 20160 - 17000 = 3160.00 after spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    age: 67
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 20400
+    other_medical_expenses: 17000
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    is_medicaid_eligible: true
+    medicaid_medically_needy_medical_expenses: 17000.00
+    msp_category: {2026-01: NONE}
+    msp: {2026-01: 0}
+    msp_part_b_premium_coverage: 0
+    medicaid_part_b_buy_in_premium_coverage: 2_434.80
+    medicare_part_b_premium: 0
+
+- name: GA with $20400 pension and $17000 expenses declining Medicaid
+  # 20400 / 12 - 20 = 1680.00 monthly. 20160 - 17000 = 3160.00 after spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    age: 67
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 20400
+    other_medical_expenses: 17000
+    takes_up_medicaid_if_eligible: false
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    is_medicaid_eligible: true
+    medicaid_medically_needy_medical_expenses: 17000.00
+    msp_category: {2026-01: NONE}
+    msp: {2026-01: 0}
+    msp_part_b_premium_coverage: 0
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 2_434.80
+
+- name: GA with $24240 pension and $17761.21 expenses
+  # 24240 / 12 - 20 = 2000.00 monthly. 24000 - 17761.21 - 2,434.80 = 3803.99 after spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    age: 67
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 24240
+    other_medical_expenses: 17761.21
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    is_medicaid_eligible: true
+    medicaid_medically_needy_medical_expenses: 20196.01
+    msp_category: {2026-01: NONE}
+    msp: {2026-01: 0}
+    msp_part_b_premium_coverage: 0
+    medicaid_part_b_buy_in_premium_coverage: 2_434.80
+    medicare_part_b_premium: 0
+
+- name: GA with $24240 pension and $17761.2 expenses
+  # 24240 / 12 - 20 = 2000.00 monthly. 24000 - 17761.2 - 2,434.80 = 3804.00 after spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    age: 67
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 24240
+    other_medical_expenses: 17761.2
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    is_medicaid_eligible: true
+    medicaid_medically_needy_medical_expenses: 20196.00
+    msp_category: {2026-01: NONE}
+    msp: {2026-01: 0}
+    msp_part_b_premium_coverage: 0
+    medicaid_part_b_buy_in_premium_coverage: 2_434.80
+    medicare_part_b_premium: 0
+
+- name: GA with $24240 pension and $17761.19 expenses
+  # 24240 / 12 - 20 = 2000.00 monthly. 24000 - 17761.19 - 2,434.80 = 3804.01 after spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    age: 67
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 24240
+    other_medical_expenses: 17761.19
+  output:
+    medicaid_category: NONE
+    is_medicaid_eligible: false
+    medicaid_medically_needy_medical_expenses: 20195.99
+    msp_category: {2026-01: NONE}
+    msp: {2026-01: 0}
+    msp_part_b_premium_coverage: 0
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 2_434.80
+
+- name: PA with $24240 pension and $17761.21 expenses
+  # 24240 / 12 - 20 = 2000.00 monthly. 24000 - 17761.21 - 2,434.80 = 3803.99 after spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 67
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 24240
+    other_medical_expenses: 17761.21
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    is_medicaid_eligible: true
+    medicaid_medically_needy_medical_expenses: 20196.01
+    msp_category: {2026-01: NONE}
+    msp: {2026-01: 0}
+    msp_part_b_premium_coverage: 0
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 2_434.80
+
+- name: PA with $20400 pension and $0 expenses
+  # 20400 / 12 - 20 = 1680.00 monthly. 20160 - 0 = 20160.00 after spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 67
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 20400
+    other_medical_expenses: 0
+  output:
+    medicaid_category: NONE
+    is_medicaid_eligible: false
+    medicaid_medically_needy_medical_expenses: 0.00
+    msp_category: {2026-01: QI}
+    msp: {2026-01: 202.9}
+    msp_part_b_premium_coverage: 2_434.80
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 0
+
+- name: CT with $20400 pension and $17000 expenses
+  # 20400 / 12 - 20 = 1680.00 monthly. 20160 - 17000 = 3160.00 after spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    age: 67
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 20400
+    other_medical_expenses: 17000
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    is_medicaid_eligible: true
+    medicaid_medically_needy_medical_expenses: 17000.00
+    msp_category: {2026-01: NONE}
+    msp: {2026-01: 0}
+    msp_part_b_premium_coverage: 2_434.80
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 0
+
+- name: ME with $20400 pension and $17000 expenses
+  # 20400 / 12 - 20 = 1680.00 monthly. 20160 - 17000 = 3160.00 after spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    age: 67
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 20400
+    other_medical_expenses: 17000
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    is_medicaid_eligible: true
+    medicaid_medically_needy_medical_expenses: 17000.00
+    msp_category: {2026-01: NONE}
+    msp: {2026-01: 0}
+    msp_part_b_premium_coverage: 2_434.80
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 0
+
+- name: MA with $20400 pension and $17000 expenses
+  # 20400 / 12 - 20 = 1680.00 monthly. 20160 - 17000 = 3160.00 after spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 67
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 20400
+    other_medical_expenses: 17000
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    is_medicaid_eligible: true
+    medicaid_medically_needy_medical_expenses: 17000.00
+    msp_category: {2026-01: NONE}
+    msp: {2026-01: 0}
+    msp_part_b_premium_coverage: 2_434.80
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 0
+
+- name: NY with $20400 pension and $17000 expenses
+  # 20400 / 12 - 20 = 1680.00 monthly. 20160 - 17000 = 3160.00 after spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 67
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 20400
+    other_medical_expenses: 17000
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    is_medicaid_eligible: true
+    medicaid_medically_needy_medical_expenses: 17000.00
+    msp_category: {2026-01: NONE}
+    msp: {2026-01: 0}
+    msp_part_b_premium_coverage: 2_434.80
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 0
+
+- name: PA with $21785.88 pension and $0 expenses
+  # 21785.88 / 12 - 20 = 1795.49 monthly. 21545.88 - 0 = 21545.88 after spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 67
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 21785.88
+    other_medical_expenses: 0
+  output:
+    medicaid_category: NONE
+    is_medicaid_eligible: false
+    medicaid_medically_needy_medical_expenses: 0.00
+    msp_category: {2026-01: QI}
+    msp: {2026-01: 202.9}
+    msp_part_b_premium_coverage: 2_434.80
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 0
+
+- name: PA with $21786 pension and $0 expenses
+  # 21786 / 12 - 20 = 1795.50 monthly. 21546 - 0 - 2,434.80 = 19111.20 after spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 67
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 21786
+    other_medical_expenses: 0
+  output:
+    medicaid_category: NONE
+    is_medicaid_eligible: false
+    medicaid_medically_needy_medical_expenses: 2434.80
+    msp_category: {2026-01: NONE}
+    msp: {2026-01: 0}
+    msp_part_b_premium_coverage: 0
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 2_434.80
+
+- name: PA with $21786.12 pension and $0 expenses
+  # 21786.12 / 12 - 20 = 1795.51 monthly. 21546.12 - 0 - 2,434.80 = 19111.32 after spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 67
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 21786.12
+    other_medical_expenses: 0
+  output:
+    medicaid_category: NONE
+    is_medicaid_eligible: false
+    medicaid_medically_needy_medical_expenses: 2434.80
+    msp_category: {2026-01: NONE}
+    msp: {2026-01: 0}
+    msp_part_b_premium_coverage: 0
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 2_434.80
+
+- name: Only Georgia buys in the medically needy enrollee
+  # Both have 20,160 - 17,000 = 3,160 after spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &senior
+        age: 67
+        medicare_enrolled: true
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 20_400
+        other_medical_expenses: 17_000
+      b: *senior
+    households:
+      pa: {members: [a], state_code: PA}
+      ga: {members: [b], state_code: GA}
+    tax_units: &units
+      one: {members: [a]}
+      two: {members: [b]}
+    marital_units: *units
+    spm_units: *units
+    families: *units
+  output:
+    is_medicaid_eligible: [true, true]
+    medicaid_medically_needy_medical_expenses: [17_000, 17_000]
+    msp_category: {2026-01: [NONE, NONE]}
+    msp_part_b_premium_coverage: [0, 0]
+    medicaid_part_b_buy_in_premium_coverage: [0, 2_434.80]
+    medicare_part_b_premium: [2_434.80, 0]
+
+- name: Georgia demonstration alone does not qualify for buy-in
+  # CMS manual section 1.6.3 excludes section 1115. 30,000 - 240 - 2,434.80 > 3,804.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    age: 67
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 30_000
+    is_medicaid_1115_mec_adult: true
+  output:
+    is_medicaid_eligible: true
+    medicaid_medically_needy_medical_expenses: 2_434.80
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 2_434.80

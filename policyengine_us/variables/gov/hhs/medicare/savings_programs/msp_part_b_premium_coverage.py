@@ -8,25 +8,31 @@ class msp_part_b_premium_coverage(Variable):
     label = "Medicare Part B premium amount covered by MSP"
     definition_period = YEAR
     reference = (
+        "https://www.law.cornell.edu/uscode/text/42/1396a#a_10_E_iv",
         "https://www.medicare.gov/basics/costs/help/medicare-savings-programs",
         "https://www.law.cornell.edu/uscode/text/42/1396b#v",
         "https://www.law.cornell.edu/uscode/text/8/1613#a",
     )
     documentation = """
     Annual standard Part B premium amount paid on the enrollee's behalf through a
-    Medicare Savings Program-like pathway.
-
-    This uses the MSP income and asset rules and
-    is_federal_medicaid_immigration_status_eligible directly and intentionally avoids
-    the modeled Medicaid exclusion used in QI eligibility because that path reaches the
-    medically needy Medicaid formula, which depends on medical_out_of_pocket_expenses
-    and would create a cycle in SPM MOOP calculations.
+    Medicare Savings Program. Other aged or disabled Medicaid excludes QI,
+    but leaves QMB and SLMB intact. Preserve coverage where a higher state
+    limit covers the federal QI band. This does not model the raised limits
+    in Connecticut, Maine, Indiana or DC, or Illinois's own SMIB program.
 
     The coverage amount is capped at the standard Part B premium. Any IRMAA amount
     above the standard premium remains the enrollee's responsibility.
     """
 
     def formula(person, period, parameters):
+        return person("msp_part_b_premium_coverage_before_medicaid", period)
+
+    def formula_1998_01_01(person, period, parameters):
+        state = person.household("state_code_str", period)
+        income = parameters(period).gov.hhs.medicare.savings_programs.eligibility.income
+        excludes_qi = person(
+            "has_aged_or_disabled_medicaid_besides_msp", period
+        ) & ~income.state_limit_covers_qi_band[state].astype(bool)
         enrolled = person("medicare_enrolled", period)
         monthly_standard_premium = (
             person("base_part_b_premium", period) / MONTHS_IN_YEAR
@@ -41,8 +47,18 @@ class msp_part_b_premium_coverage(Variable):
         for month in period.get_subperiods(MONTH):
             income_eligible = person("msp_income_eligible", month)
             asset_eligible = person("msp_asset_eligible", month)
+            limits = parameters(
+                month
+            ).gov.hhs.medicare.savings_programs.eligibility.income
+            in_qi_band = person("msp_countable_income", month) >= (
+                person("msp_fpg", month) * limits.slmb.fpl_limit
+            )
             eligible_for_coverage = (
-                enrolled & income_eligible & asset_eligible & immigration_eligible
+                enrolled
+                & income_eligible
+                & asset_eligible
+                & immigration_eligible
+                & ~(excludes_qi & in_qi_band)
             )
             monthly_coverage += where(
                 eligible_for_coverage,

@@ -1,0 +1,163 @@
+description: States cover all Medicaid eligibility groups under their Medicare Part B buy-in agreements as follows.
+metadata:
+  unit: bool
+  period: year
+  label: Medicare Part B buy-in covers all Medicaid groups
+  breakdown:
+    - state_code
+  reference:
+    - title: "CMS Manual for State Payment of Medicare Premiums, Chapter 1, Appendix 1.D #page 60-62"
+      href: https://www.cms.gov/files/document/chapter-1-program-overview-and-policy.pdf#page=60
+    - title: 42 USC 1396u-3(b)(2)(A) - QI selections beginning in 1998
+      href: https://www.law.cornell.edu/uscode/text/42/1396u-3#b_2_A
+# Apply the January 1, 2024 classification back to the first QI year
+# by assumption. The 2020 manual did not classify the states.
+AL:
+  0000-01-01: false
+  1998-01-01: true
+AK:
+  0000-01-01: false
+  1998-01-01: true
+AZ:
+  0000-01-01: false
+  1998-01-01: true
+AR:
+  0000-01-01: false
+  1998-01-01: true
+CA:
+  0000-01-01: false
+  1998-01-01: true
+CO:
+  0000-01-01: false
+  1998-01-01: true
+CT:
+  0000-01-01: false
+DE:
+  0000-01-01: false
+  1998-01-01: true
+FL:
+  0000-01-01: false
+  1998-01-01: true
+GA:
+  0000-01-01: false
+  1998-01-01: true
+HI:
+  0000-01-01: false
+  1998-01-01: true
+ID:
+  0000-01-01: false
+IL:
+  0000-01-01: false
+IN:
+  0000-01-01: false
+  1998-01-01: true
+IA:
+  0000-01-01: false
+  1998-01-01: true
+KS:
+  0000-01-01: false
+  1998-01-01: true
+KY:
+  0000-01-01: false
+LA:
+  0000-01-01: false
+ME:
+  0000-01-01: false
+MD:
+  0000-01-01: false
+  1998-01-01: true
+MA:
+  0000-01-01: false
+MI:
+  0000-01-01: false
+  1998-01-01: true
+MN:
+  0000-01-01: false
+MS:
+  0000-01-01: false
+  1998-01-01: true
+MO:
+  0000-01-01: false
+MT:
+  0000-01-01: false
+NE:
+  0000-01-01: false
+NV:
+  0000-01-01: false
+  1998-01-01: true
+NH:
+  0000-01-01: false
+NJ:
+  0000-01-01: false
+  1998-01-01: true
+NM:
+  0000-01-01: false
+  1998-01-01: true
+NY:
+  0000-01-01: false
+NC:
+  0000-01-01: false
+  1998-01-01: true
+ND:
+  0000-01-01: false
+OH:
+  0000-01-01: false
+  1998-01-01: true
+OK:
+  0000-01-01: false
+OR:
+  0000-01-01: false
+  1998-01-01: true
+PA:
+  0000-01-01: false
+RI:
+  0000-01-01: false
+SC:
+  0000-01-01: false
+  1998-01-01: true
+SD:
+  0000-01-01: false
+TN:
+  0000-01-01: false
+TX:
+  0000-01-01: false
+UT:
+  0000-01-01: false
+  1998-01-01: true
+VT:
+  0000-01-01: false
+VA:
+  0000-01-01: false
+  1998-01-01: true
+WA:
+  0000-01-01: false
+  1998-01-01: true
+WV:
+  0000-01-01: false
+WI:
+  0000-01-01: false
+WY:
+  0000-01-01: false
+  1998-01-01: true
+DC:
+  0000-01-01: false
+  1998-01-01: true
+GU:
+  0000-01-01: false
+  1998-01-01: true
+MP:
+  0000-01-01: false
+  1998-01-01: true
+PW:
+  0000-01-01: false
+PR:
+  0000-01-01: false
+VI:
+  0000-01-01: false
+  1998-01-01: true
+AA:
+  0000-01-01: false
+AE:
+  0000-01-01: false
+AP:
+  0000-01-01: false
