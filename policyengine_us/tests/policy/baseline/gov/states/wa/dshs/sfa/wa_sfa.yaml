@@ -329,6 +329,23 @@
       part_time: {members: [parent_of_part_time, part_time_student], state_code: WA}
   output:
     # The full-time student's $1,000 a month doesn't count: $570 - $0.
-    # The part-time student's does: $570 - ($1,000 - $500) / 2 = $320.
+    # The part-time student doesn't meet WAC 388-404-0005(3)(b), so nobody
+    # brings that family into SFA. The student's wages would count, at
+    # ($1,000 - $500) / 2 = $250.
     wa_sfa_countable_income: [0, 250]
-    wa_sfa: [570, 320]
+    wa_sfa_eligible: [true, false]
+    wa_sfa: [570, 0]
+
+- name: An exact whole-dollar grant of a large family stays whole
+  period: 2026-10
+  absolute_error_margin: 0
+  input:
+    state_code: WA
+    wa_sfa_eligible: true
+    # Ten or more people
+    wa_tanf_payment_standard: 1_662
+    employment_income_before_lsr: 33_400.60
+    alimony_income: 5_067.70
+  output:
+    # ($33,400.60 / 12 - $500) / 2 + $5,067.70 / 12 = $1,564. $1,662 - $1,564
+    wa_sfa: 98

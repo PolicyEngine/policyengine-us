@@ -19,7 +19,8 @@ class wa_sfa_eligible(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        # Pathway A: qualified alien in 5-year bar (WAC 388-400-0010(2)(a)).
+        # Pathway A: qualified alien in the 5-year bar or a resident with a listed
+        # nonqualified status (WAC 388-400-0010(2)(a)-(b)).
         has_sfa_eligible_immigrant = (
             add(spm_unit, period, ["wa_sfa_immigration_status_eligible"]) > 0
         )

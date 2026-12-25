@@ -431,6 +431,7 @@
         age: 19
         immigration_status: CITIZEN
         is_in_secondary_school: true
+        is_full_time_student: true
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -501,3 +502,108 @@
   output:
     # Locks in that wa_rca is part of the aggregator (added in this PR).
     spm_unit_benefits: 3_600
+
+- name: Case 16, parent and child with temporary protected status receive SFA.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: TPS
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: TPS
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+  output:
+    # WAC 388-424-0015(1)(b). The payment standard for two people is $570.
+    wa_tanf_eligible: false
+    wa_sfa_eligible: true
+    wa_tanf: 0
+    wa_sfa: 570
+    wa_rca: 0
+
+- name: Case 17, a citizen child with a TPS parent still receives TANF.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: TPS
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+  output:
+    # The unit's grant is $570. The model pays all of it as TANF.
+    wa_tanf_eligible: true
+    wa_sfa_eligible: false
+    wa_tanf: 570
+    wa_sfa: 0
+
+- name: Case 18, a parent and a 19-year-old in a full-time technical college receive nothing.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 38
+        immigration_status: CITIZEN
+      student:
+        age: 19
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        technical_institution_student: true
+        is_full_time_student: true
+    spm_units:
+      spm_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: WA
+  output:
+    # WAC 388-404-0005(3)(b) covers secondary school and training at an
+    # equivalent level.
+    wa_tanf_eligible: false
+    wa_sfa_eligible: false
+    wa_tanf: 0
+    wa_sfa: 0
+
+- name: Case 19, a 20-year-old in part-time secondary school with wages receives nothing.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 20
+        immigration_status: CITIZEN
+        is_in_secondary_school: true
+        is_full_time_student: false
+        employment_income: 12_000
+    spm_units:
+      spm_unit:
+        members: [student]
+    households:
+      household:
+        members: [student]
+        state_code: WA
+  output:
+    # WAC 388-404-0005(3)(b) asks for full-time attendance.
+    wa_sfa_eligible: false
+    wa_sfa: 0

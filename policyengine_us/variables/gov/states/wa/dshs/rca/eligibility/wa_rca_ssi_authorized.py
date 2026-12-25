@@ -8,8 +8,8 @@ class wa_rca_ssi_authorized(Variable):
     documentation = (
         "Whether SSI benefits have been authorized by the benefit month. A "
         "person who reports receiving SSI has been authorized. RCA continues "
-        "while an SSI application is pending, so the SSI amount that the model "
-        "calculates doesn't count."
+        "while an SSI application is pending, so an amount in ssi doesn't count "
+        "by itself: enter receives_ssi for somebody on SSI."
     )
     definition_period = MONTH
     defined_for = StateCode.WA
