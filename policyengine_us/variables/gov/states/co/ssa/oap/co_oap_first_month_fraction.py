@@ -7,7 +7,9 @@ class co_oap_first_month_fraction(Variable):
     label = "Colorado OAP first-month payment fraction"
     documentation = (
         "Decimal from the partial-month table in section 3.581(D)(4) for "
-        "the number of eligible days in the first month. Use one for full months."
+        "the number of eligible days in the first month. Enter the table's "
+        "decimal for the first month, and 1 for the next month. An entry "
+        "carries forward to later months until another replaces it."
     )
     unit = "/1"
     default_value = 1.0

@@ -765,6 +765,18 @@
   output:
     co_oap: {2026-01: 6, 2026-02: 189}
 
+- name: Colorado prorates only the first of twelve OAP payments
+  period: 2026
+  # 3.581(D)-(E). January drops cents from $1,032 x 0.49315 = $508.9308. The
+  # entry for February ends the partial month: $508 + 11 x $1,032 = $11,860.
+  input:
+    age: 62
+    state_code: CO
+    ssi: 0
+    co_oap_first_month_fraction: {2026-01: 0.49315, 2026-02: 1}
+  output:
+    co_oap: {2026: 11_860, 2026-01: 508, 2026-02: 1_032, 2026-12: 1_032}
+
 - name: SNAP counts an annual Colorado OAP input in equal monthly shares
   period: 2026
   # $1,200 / 12 = $100 per month.

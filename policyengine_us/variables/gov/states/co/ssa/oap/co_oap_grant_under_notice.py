@@ -7,7 +7,9 @@ class co_oap_grant_under_notice(Variable):
     label = "Colorado OAP monthly award protected by advance notice"
     documentation = (
         "Existing grant still payable while an adverse change is pending. "
-        "Enter it only for months before the reduction takes effect. "
+        "Enter the award for each protected month, and 0 for the month when "
+        "the reduction takes effect. An entry carries forward to later months "
+        "until another replaces it. "
         "Income alone does not establish when the county gave notice."
     )
     unit = USD
