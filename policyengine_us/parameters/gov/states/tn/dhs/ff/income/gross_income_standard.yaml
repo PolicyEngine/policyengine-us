@@ -10,6 +10,8 @@ metadata:
     - Assistance group size
   label: Tennessee Families First Gross Income Standard
   reference:
+    - title: Tennessee DHS Families First Income Standards and Allotments, effective July 1, 2021, page 1
+      href: https://www.tn.gov/content/dam/tn/human-services/documents/Families%20First%20Income%20Standards%20and%20Allotments.pdf#page=1
     - title: Tennessee Financial Eligibility Requirements Families First Program, Rule 1240-1-50-.20 (2008)
       href: https://publications.tnsosfiles.com/rules/1240/1240-01/1240-01-50.20081124.pdf#page=26
     - title: Tennessee Financial Eligibility Requirements Families First Program, Rule 1240-01-50-.20 (2021)
