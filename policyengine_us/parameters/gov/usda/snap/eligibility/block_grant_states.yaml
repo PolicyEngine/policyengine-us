@@ -1,0 +1,11 @@
+description: The model excludes households in these jurisdictions from SNAP because they receive nutrition assistance through a block grant instead.
+values:
+  0000-01-01:
+    - PR
+metadata:
+  unit: list
+  period: month
+  label: SNAP block grant jurisdictions
+  reference:
+    - title: 7 U.S.C. 2028 - Nutrition assistance for Puerto Rico
+      href: https://www.law.cornell.edu/uscode/text/7/2028
