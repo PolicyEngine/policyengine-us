@@ -214,7 +214,7 @@
       continuing:
         members: [a, b]
         ak_ccap_certification_start_date: "2022-12-01"
-        ak_ccap_countable_income: {2022-12: 4000, 2023-01: 4143}
+        ak_ccap_countable_income: {2022-12: 4143, 2023-01: 4143}
       renewed:
         members: [c, d]
         ak_ccap_certification_start_date: "2023-01-01"
@@ -225,4 +225,7 @@
     # At 4,143 the prior FICS p. 1 gives 9% and the new FICS p. 1 gives 8%.
     # Round 4,143 * 0.09 = 372.87 and 4,143 * 0.08 = 331.44.
     ak_ccap_copay_rate: [0.09, 0.08]
-    ak_ccap_copay: [373, 331]
+    # Manual pp. 288-290. Hold assessed income constant across months.
+    ak_ccap_copay:
+      2022-12: [373, 0]
+      2023-01: [373, 331]
