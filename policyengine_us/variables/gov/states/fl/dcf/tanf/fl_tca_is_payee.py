@@ -13,7 +13,7 @@ class fl_tca_is_payee(Variable):
     who doesn't, because that person is then paid for them. A parent is found by
     a child count, a parent ID, is_mother or is_father. Without those, the payee
     is the oldest in a family where everybody meets those age limits, or a tax
-    unit head aged 18 or older who lives with a minor child. Set this input for a
+    unit head aged 18 or older with a minor child in the tax unit. Set this input for a
     relative payee, or when a parent's role is different.
     An entry for one person sets everybody without an entry to false, so enter
     it for each person in the run.
@@ -33,7 +33,7 @@ class fl_tca_is_payee(Variable):
         other_payee = person.spm_unit.any(~minor_child)
         oldest = person.get_rank(person.spm_unit, -age) == 0
         heads_minors = oldest & ~other_payee & (size > 1)
-        other_minor_children = person.spm_unit.sum(minor_child) - minor_child
+        other_minor_children = person.tax_unit.sum(minor_child) - minor_child
         heads_family = (
             person("is_tax_unit_head", year) & (age >= 18) & (other_minor_children > 0)
         )

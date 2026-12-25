@@ -67,3 +67,22 @@
     fl_tca_is_payee: [true, false, false]
     # The student's wages don't count, so three people get $303.
     fl_tca: 303
+
+- name: A student of 19 who files alone is not the payee for a sister
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 40}, pre_subsidy_rent: {2026: 12_000}}
+      sister: {age: {2026: 8}}
+      student: {age: {2026: 19}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, tanf_gross_earned_income: 1_000}
+    tax_units:
+      family_return: {members: [parent, sister]}
+      own_return: {members: [student]}
+    spm_units:
+      unit: {members: [parent, sister, student]}
+    households:
+      home: {members: [parent, sister, student], state_code: {2026: FL}}
+  output:
+    fl_tca_is_payee: [true, false, false]
+    # The student's wages don't count, so three people get $303.
+    fl_tca: 303
