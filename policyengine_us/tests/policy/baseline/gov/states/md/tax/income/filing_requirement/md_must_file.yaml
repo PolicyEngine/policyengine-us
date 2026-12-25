@@ -834,3 +834,69 @@
     # 16,000 - 3,350 - 3,200 - 1,000 = 8,450 of taxable income.
     # 90 + 4.75% x 5,450 = 348.875.
     md_income_tax_before_credits: 348.875
+
+- name: Maryland joint filers both 67 with $34,699.99 in wages and Social Security excluded.
+  period: 2025
+  input:
+    people:
+      first:
+        age: 67
+        employment_income: 20_000
+        social_security: 50_000
+      second:
+        age: 67
+        employment_income: 14699.99
+    tax_units:
+      couple:
+        members: [first, second]
+        filing_status: JOINT
+    households:
+      household:
+        members: [first, second]
+        state_code: MD
+  output:
+    md_must_file: false
+
+- name: Maryland joint filers both 67 with $34,700.00 in wages and Social Security excluded.
+  period: 2025
+  input:
+    people:
+      first:
+        age: 67
+        employment_income: 20_000
+        social_security: 50_000
+      second:
+        age: 67
+        employment_income: 14700.00
+    tax_units:
+      couple:
+        members: [first, second]
+        filing_status: JOINT
+    households:
+      household:
+        members: [first, second]
+        state_code: MD
+  output:
+    md_must_file: false
+
+- name: Maryland joint filers both 67 with $34,700.01 in wages and Social Security excluded.
+  period: 2025
+  input:
+    people:
+      first:
+        age: 67
+        employment_income: 20_000
+        social_security: 50_000
+      second:
+        age: 67
+        employment_income: 14700.01
+    tax_units:
+      couple:
+        members: [first, second]
+        filing_status: JOINT
+    households:
+      household:
+        members: [first, second]
+        state_code: MD
+  output:
+    md_must_file: true
