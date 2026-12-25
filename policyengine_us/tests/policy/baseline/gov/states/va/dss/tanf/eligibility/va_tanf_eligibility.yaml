@@ -686,31 +686,31 @@
 # March 9, 2024 ($0), April 1 is the first covered month ($489).
 
 - name: Compact resident before the federal change
-  period: 2024-03
+  period: 2024
   input:
     <<: *arlington_family
     people:
       parent: {age: 30, is_mother: true}
       child: {age: 8, immigration_status: COFA_RESIDENT, years_since_us_entry: 2}
-  output: {va_tanf: 0}
+  output: {va_tanf: {2024-03: 0}}
 
 - name: Compact resident in the first covered month
-  period: 2024-04
+  period: 2024
   input:
     <<: *arlington_family
     people:
       parent: {age: 30, is_mother: true}
       child: {age: 8, immigration_status: COFA_RESIDENT, years_since_us_entry: 2}
-  output: {va_tanf: 489}
+  output: {va_tanf: {2024-04: 489}}
 
 - name: Compact resident in June 2024
-  period: 2024-06
+  period: 2024
   input:
     <<: *arlington_family
     people:
       parent: {age: 30, is_mother: true}
       child: {age: 8, immigration_status: COFA_RESIDENT, years_since_us_entry: 2}
-  output: {va_tanf: 489}
+  output: {va_tanf: {2024-06: 489}}
 
 - name: Compact resident after two years
   period: 2026-01
