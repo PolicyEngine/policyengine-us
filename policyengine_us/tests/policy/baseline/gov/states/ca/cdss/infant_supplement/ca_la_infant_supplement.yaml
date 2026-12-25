@@ -571,3 +571,82 @@
       2020-04: 900  # One child * the home-based custodian's $900.
       2020-05: 900  # Unresolved custody: one child * the first parent's $900.
       2020-06: 900  # Missing custody: one child * the first parent's $900.
+
+- name: A future sibling leaves the resident child's payment intact
+  period: 2026-06
+  input:
+    people:
+      parent:
+        person_id: {2026: 11}
+        age: {2026: 19}
+        is_in_foster_care: true
+        own_children_in_household: {2026: 1}
+      resident_child:
+        age: {2026: 1}
+        parent_1_id: {2026: 11}
+      july_child:
+        parent_1_id: {2026: 11}
+        birth_year: {2026: 2026}
+        social_security_birth_month: {2026: 7}
+    households:
+      home:
+        members: [parent, resident_child, july_child]
+        state_code: {2026: CA}
+  output:
+    ca_la_infant_supplement: 900  # 1 resident child × $900 (ACL 16-57).
+    ca_la_infant_supplement_eligible_person: [true, false, false]
+
+- name: The linked residential custodian can omit a redundant annual count
+  period: 2026-07
+  input:
+    people:
+      home_parent:
+        person_id: {2026: 11}
+        age: {2026: 19}
+        is_in_foster_care: true
+        own_children_in_household: {2026: 1}
+      residential_parent:
+        person_id: {2026: 12}
+        age: {2026: 19}
+        is_in_foster_care: true
+        is_in_foster_care_group_home: true
+      child:
+        parent_1_id: {2026: 11}
+        parent_2_id: {2026: 12}
+        birth_year: {2026: 2026}
+        social_security_birth_month: {2026: 7}
+        ca_infant_supplement_primary_custody_parent_id: 12
+    households:
+      home:
+        members: [home_parent, residential_parent, child]
+        state_code: {2026: CA}
+  output:
+    ca_la_infant_supplement: 1429  # 1 residential custodian × $1,429 (ACL 26-44).
+    ca_la_infant_supplement_eligible_person: [true, true, false]
+
+- name: A linked newborn and a count-only household qualify independently
+  period: 2026-07
+  input:
+    people:
+      parent:
+        person_id: {2026: 11}
+        age: {2026: 19}
+        is_in_foster_care: true
+      child:
+        parent_1_id: {2026: 11}
+        birth_year: {2026: 2026}
+        social_security_birth_month: {2026: 7}
+      other_parent:
+        age: {2026: 20}
+        is_in_foster_care: true
+        own_children_in_household: {2026: 2}
+    households:
+      linked:
+        members: [parent, child]
+        state_code: {2026: CA}
+      reported:
+        members: [other_parent]
+        state_code: {2026: CA}
+  output:
+    ca_la_infant_supplement: [932, 1_864]  # ACL 26-44: 1 × $932 and 2 × $932.
+    ca_la_infant_supplement_eligible_person: [true, false, true]

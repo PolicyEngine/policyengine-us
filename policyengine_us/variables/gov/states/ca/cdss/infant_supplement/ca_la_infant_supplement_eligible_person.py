@@ -1,9 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ca.cdss.infant_supplement._birth_month import (
+    born_child_count,
     unborn_children,
-)
-from policyengine_us.variables.household.demographic.person._parent_links import (
-    linked_child_count,
 )
 
 
@@ -17,16 +15,14 @@ class ca_la_infant_supplement_eligible_person(Variable):
     )
     label = "Eligible for the California infant supplement"
     documentation = (
-        "To identify a child included in the annual own-child count before "
-        "birth, supply the child's co-resident parent IDs and birth month "
-        "(social_security_birth_month) for the simulation year. The model "
-        "uses birth_year, calculated from age when no birth year is supplied."
+        "Co-resident parent IDs identify children even without an annual "
+        "count. Report any additional children in the annual total. Supply "
+        "social_security_birth_month for births in the simulation year. "
+        "The model uses birth_year, calculated from age when omitted."
     )
     defined_for = StateCode.CA
 
     def formula(person, period, parameters):
         foster_eligible = person("ca_foster_care_minor_dependent", period)
-        own_children = person("own_children_in_household", period.this_year)
         unborn = unborn_children(person, period, parameters)
-        unborn_count = linked_child_count(person, period.this_year, unborn)
-        return foster_eligible & (own_children > unborn_count)
+        return foster_eligible & (born_child_count(person, period, unborn) > 0)

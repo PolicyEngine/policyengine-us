@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ca.cdss.infant_supplement._birth_month import (
+    born_child_count,
     unborn_children,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
@@ -24,15 +25,10 @@ class ca_la_infant_supplement(Variable):
         person = household.members
         is_in_group_home = person("is_in_foster_care_group_home", period)
         amount = where(is_in_group_home, p.amount.group_home, p.amount.base)
-        own_children = person("own_children_in_household", period.this_year)
 
         first, second = co_resident_parent_indices(person, period.this_year)
         unborn = unborn_children(person, period, parameters)
-        unborn_parents = np.concatenate((first[unborn], second[unborn]))
-        unborn_count = np.bincount(
-            unborn_parents[unborn_parents >= 0], minlength=person.count
-        )
-        born_count = max_(own_children - unborn_count, 0)
+        born_count = born_child_count(person, period, unborn)
         eligible = person("ca_la_infant_supplement_eligible_person", period) & (
             born_count > 0
         )
