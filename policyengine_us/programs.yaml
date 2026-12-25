@@ -2804,11 +2804,19 @@ programs:
     full_name: New Jersey Unemployment Insurance
     category: Benefits
     agency: NJ Department of Labor and Workforce Development
-    status: partial
+    status: complete
     coverage: NJ
     variable: nj_ui
     parameter_prefix: gov.states.nj.dol.unemployment_insurance
     verified_years: "2026"
+    notes: >-
+      Wage and base-week inputs describe the base year that applies to the
+      claim, regular or alternative; the user works out which. Not modeled: base
+      years set by a disability; qualifying on 770 hours of harvest work;
+      non-monetary eligibility and disqualifications; pension, severance and
+      workers' compensation offsets; earnings that vary by week; extended
+      benefits, training extensions and work sharing; interstate and
+      combined-wage claims.
 
   - id: ny_drive_clean_rebate
     name: NY Drive Clean Rebate
@@ -2847,11 +2855,20 @@ programs:
     full_name: Utah Unemployment Insurance
     category: Benefits
     agency: Utah Department of Workforce Services
-    status: partial
+    status: complete
     coverage: UT
     variable: ut_ui
     parameter_prefix: gov.states.ut.dws.unemployment_insurance
     verified_years: "2026"
+    notes: >-
+      Wage inputs describe the base period that applies to the claim, regular or
+      alternate; the user works out which. Years after 2026 use the 2026 maximum
+      weekly benefit and wage requirement, because the state has not published
+      later ones. Not modeled: the workers' compensation extended base period;
+      non-monetary eligibility and disqualifications; pension, severance and
+      workers' compensation offsets; waiting-week waivers; earnings that vary by
+      week; extended benefits, training extensions and work sharing; interstate
+      and combined-wage claims.
 
   - id: ak_ui
     name: Alaska Unemployment Insurance
