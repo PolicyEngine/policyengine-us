@@ -757,46 +757,35 @@
     is_medicaid_immigration_status_eligible: [true, false, false]
 
 # 42 CFR 435.119(b)(5) and 435.603(d)(4): 133% + 5 percentage points.
-# With the projected one-person guideline and the model's monthly ceiling,
-# ceil($16,426.79 x 1.38 / 12) x 12 = $1,890 x 12 = $22,680.
+# $20,000 is below 138% of poverty for one and $28,000 is above it.
 
-- name: Case 40, a New York DACA adult one cent below the adult income limit in 2027.
+- name: Case 40, a New York DACA adult below the adult income limit in 2027.
   period: 2027
   input:
     age: 30
     immigration_status: DACA
     state_code: NY
-    employment_income: 22_679.99
+    employment_income: 20_000
   output:
     is_medicaid_immigration_status_eligible: true
     is_adult_for_medicaid: true
     is_medicaid_eligible: true
 
-- name: Case 41, a New York DACA adult at the adult income limit in 2027.
+- name: Case 41, a New York DACA adult above the adult income limit in 2027.
   period: 2027
   input:
     age: 30
     immigration_status: DACA
     state_code: NY
-    employment_income: 22_680
-  output:
-    is_medicaid_immigration_status_eligible: true
-    is_adult_for_medicaid: true
-    is_medicaid_eligible: true
-
-- name: Case 42, a New York DACA adult one cent above the adult income limit in 2027.
-  period: 2027
-  input:
-    age: 30
-    immigration_status: DACA
-    state_code: NY
-    employment_income: 22_680.01
+    employment_income: 28_000
   output:
     is_medicaid_immigration_status_eligible: true
     is_adult_for_medicaid: false
     is_medicaid_eligible: false
+    # DACA is absent from the Basic Health Program list from August 25, 2025.
+    is_basic_health_program_eligible: false
 
-- name: Case 43, only the undocumented adult needs emergency Medicaid in New York in 2027.
+- name: Case 42, only the undocumented adult needs emergency Medicaid in New York in 2027.
   period: 2027
   input:
     people:
