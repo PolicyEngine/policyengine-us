@@ -36,9 +36,14 @@ class va_ccsp_daily_mrr(Variable):
         center_full_day_rate = _center_rate(
             p.center[region][age_group], p.center_full_day_locality, county, age_group
         )
-        full_day_rate = where(is_center, center_full_day_rate, p.family_day_home[region])
+        full_day_rate = where(
+            is_center, center_full_day_rate, p.family_day_home[region]
+        )
         center_part_day_rate = _center_rate(
-            p.center_part_day[region][age_group], p.center_part_day_locality, county, age_group
+            p.center_part_day[region][age_group],
+            p.center_part_day_locality,
+            county,
+            age_group,
         )
         part_day_rate = where(
             is_center, center_part_day_rate, p.family_day_home_part_day[region]
@@ -59,7 +64,9 @@ def _provider_location(person, period, ready_regions):
     household_county = person.household("county_str", year)
     household_region = person.household("va_ccsp_ready_region", year)
     known_provider_county = provider_county != County.UNKNOWN
-    county = where(known_provider_county, provider_county.decode_to_str(), household_county)
+    county = where(
+        known_provider_county, provider_county.decode_to_str(), household_county
+    )
     provider_region = ready_region_for_county(county, ready_regions)
     region = household_region.possible_values.encode(
         where(known_provider_county, provider_region, household_region.decode())
