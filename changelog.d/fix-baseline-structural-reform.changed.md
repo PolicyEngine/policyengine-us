@@ -1,1 +1,0 @@
-Moved `mi_surtax` to baseline Michigan income tax variables and returned `None` from `create_structural_reforms_from_parameters` when no structural reform is active, avoiding unnecessary `apply_reform` calls during baseline `Simulation` initialization.
