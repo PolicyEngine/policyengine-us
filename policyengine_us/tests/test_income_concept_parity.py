@@ -408,7 +408,6 @@ FORMULA_READS = {
     "ca_capi_person": OFFSET,
     "ca_la_infant_supplement": COUNTS,
     "ca_state_supplement_person": OFFSET,
-    "ca_tanf": COUNTS,
     "capital_gains_behavioral_response": CAPITAL_GAINS,
     "co_oap": OFFSET,
     "co_state_supplement": OFFSET,
