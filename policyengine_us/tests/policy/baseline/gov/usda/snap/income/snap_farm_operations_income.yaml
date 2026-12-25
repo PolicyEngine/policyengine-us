@@ -150,6 +150,9 @@
     spm_units:
       unit:
         members: [farmer, adult, child]
+        # Isolate SNAP's own proration from TANF, which would otherwise pay
+        # this family and count as SNAP unearned income.
+        tanf: 0
     households:
       household:
         members: [farmer, adult, child]
