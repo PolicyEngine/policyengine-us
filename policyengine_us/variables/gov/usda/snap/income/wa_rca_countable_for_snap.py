@@ -16,11 +16,24 @@ class wa_rca_countable_for_snap(Variable):
     def formula(spm_unit, period):
         grant = spm_unit("wa_rca", period)
         person = spm_unit.members
-        recipient = person("wa_rca_immigration_window_eligible", period)
-        recipient_count = spm_unit.sum(recipient)
+        # The model holds one grant for the unit. Split it equally among the
+        # members it goes to: those who qualify for RCA, or, when an entered
+        # grant comes without an entry date, those with an RCA status.
+        may_receive = ~person("wa_rca_excluded_person", period)
+        in_window = may_receive & person("wa_rca_immigration_window_eligible", period)
+        has_status = may_receive & person("wa_rca_immigration_status_eligible", period)
+        recipient = select(
+            [
+                spm_unit.project(spm_unit.any(in_window)),
+                spm_unit.project(spm_unit.any(has_status)),
+            ],
+            [in_window, has_status],
+            default=True,
+        )
+        # WAC 388-450-0140: count the share of a recipient who is ineligible
+        # for SNAP as that person's other income counts, and nothing when
+        # nobody in the unit is in the SNAP household.
         share = person("snap_income_counted_share", period)
-        # Attribute the unit grant equally to members in the RCA window.
-        recipient_share = spm_unit.sum(recipient * share) / max_(recipient_count, 1)
-        # Prorate for remaining SNAP members when the recipients are identifiable.
-        prorate = (recipient_count > 0) & (spm_unit("snap_unit_size", period) > 0)
-        return grant * where(prorate, recipient_share, 1)
+        counted_share = spm_unit.sum(recipient * share) / spm_unit.sum(recipient)
+        has_snap_member = spm_unit("snap_unit_size", period) > 0
+        return grant * where(has_snap_member, counted_share, 0)

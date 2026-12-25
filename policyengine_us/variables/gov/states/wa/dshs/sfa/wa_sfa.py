@@ -16,15 +16,16 @@ class wa_sfa(Variable):
 
     def formula(spm_unit, period, parameters):
         payment_standard = spm_unit("wa_tanf_payment_standard", period)
-        countable_income = max_(spm_unit("wa_tanf_countable_income", period), 0)
+        countable_income = max_(spm_unit("wa_sfa_countable_income", period), 0)
         return max_(payment_standard.astype(np.float64) - countable_income, 0)
 
     def formula_1998_09_01(spm_unit, period, parameters):
         grant = wa_sfa.formula(spm_unit, period, parameters)
-        # Recover the precision of annual cents after monthly averaging
-        # and halving earned income before flooring the grant.
-        units_per_dollar = 100 * MONTHS_IN_YEAR * 2
-        grant_units = np.rint(grant * units_per_dollar)
-        rounded_grant = np.floor(grant_units / units_per_dollar)
+        # Countable income is stored in single precision, so a grant that comes
+        # to whole dollars can fall a few storage steps short of them. Yearly
+        # amounts in whole cents, spread over 12 months and halved, never come
+        # closer than $0.0004 to the next whole dollar.
+        storage_steps = 1e-4
+        whole_dollars = np.floor(grant + storage_steps)
         minimum_payment = parameters(period).gov.states.wa.dshs.sfa.minimum_payment
-        return where(rounded_grant >= minimum_payment, rounded_grant, 0)
+        return where(whole_dollars >= minimum_payment, whole_dollars, 0)

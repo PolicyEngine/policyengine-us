@@ -12,6 +12,7 @@ class wa_rca_has_approved_education(Variable):
         "relicensing."
     )
     definition_period = MONTH
+    defined_for = StateCode.WA
     reference = (
         "https://www.ecfr.gov/current/title-45/subtitle-B/chapter-IV/part-400/subpart-F/section-400.81",
         "https://www.dshs.wa.gov/family-food-and-housing-services/cash-assistance/refugee-cash-assistance",

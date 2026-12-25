@@ -168,7 +168,7 @@
     wa_rca_eligible: false
     wa_rca: 0
 
-- name: Refugee couple when the second spouse is authorized for SSI
+- name: Refugee couple with one spouse authorized for SSI in November and both in December
   period: 2026-11
   input:
     people:
@@ -311,5 +311,96 @@
   output:
     # One student and one person outside the immigration window leave
     # zero eligible people and $0 RCA.
+    wa_rca_eligible: false
+    wa_rca: 0
+
+- name: A refugee who reports receiving SSI is out of RCA
+  period: 2026-11
+  input:
+    state_code: {2026: WA}
+    age: {2026: 70}
+    immigration_status: {2026: REFUGEE}
+    years_since_us_entry: {2026: 0}
+    receives_ssi: {2026-11: true}
+    ssi: {2026-11: 0}
+  output:
+    # Somebody who receives SSI has been authorized for it.
+    wa_rca_ssi_authorized: true
+    wa_rca_eligible: false
+    wa_rca: 0
+
+- name: A month without its own enrollment entry reads the year's enrollment
+  period: 2026-10
+  input:
+    state_code: {2026: WA}
+    age: {2026: 25}
+    immigration_status: {2026: REFUGEE}
+    years_since_us_entry: {2026: 0}
+    is_full_time_college_student: {2026: false}
+    wa_rca_is_full_time_college_student: {2026-11: true}
+  output:
+    wa_rca_eligible: {2026-10: true, 2026-11: false, 2026-12: true}
+    wa_rca: {2026-10: 450, 2026-11: 0, 2026-12: 450}
+
+- name: Approved education does not lift the SSI exclusion
+  period: 2026-11
+  input:
+    state_code: {2026: WA}
+    age: {2026: 35}
+    immigration_status: {2026: REFUGEE}
+    years_since_us_entry: {2026: 0}
+    employment_income: {2026: 1200}
+    is_full_time_college_student: {2026: true}
+    wa_rca_has_approved_education: {2026-11: true}
+    wa_rca_ssi_authorized: {2026-11: true}
+    ssi: {2026-11: 0}
+  output:
+    wa_rca_eligible: false
+    wa_rca: 0
+
+- name: Full-time study at a technical college is higher education, part-time study is not a bar
+  period: 2026-10
+  input:
+    people:
+      full_time: &technical_student
+        age: {2026: 19}
+        immigration_status: {2026: REFUGEE}
+        years_since_us_entry: {2026: 0}
+        technical_institution_student: {2026: true}
+        is_in_secondary_school: {2026: false}
+        is_full_time_student: {2026: true}
+        is_full_time_college_student: {2026: false}
+      part_time: {<<: *technical_student, is_full_time_student: {2026: false}}
+      secondary_level: {<<: *technical_student, is_in_secondary_school: {2026: true}}
+    spm_units:
+      full_time: {members: [full_time], wa_tanf_eligible: false, wa_sfa_eligible: false}
+      part_time: {members: [part_time], wa_tanf_eligible: false, wa_sfa_eligible: false}
+      secondary_level: {members: [secondary_level], wa_tanf_eligible: false, wa_sfa_eligible: false}
+    households:
+      full_time: {members: [full_time], state_code: {2026: WA}}
+      part_time: {members: [part_time], state_code: {2026: WA}}
+      secondary_level: {members: [secondary_level], state_code: {2026: WA}}
+  output:
+    wa_rca_eligible: [false, true, true]
+    wa_rca: [0, 450, 450]
+
+- name: A 17-year-old full-time college student gets no RCA though the wages don't count
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, immigration_status: CITIZEN}
+      student:
+        age: 17
+        immigration_status: REFUGEE
+        years_since_us_entry: 0.2
+        is_full_time_college_student: true
+        tanf_gross_earned_income: 2_000
+    spm_units:
+      family: {members: [parent, student], wa_tanf_eligible: false, wa_sfa_eligible: false}
+    households:
+      home: {members: [parent, student], state_code: WA}
+  output:
+    wa_tanf_countable_earned_income: 0
+    wa_tanf_income_eligible: true
     wa_rca_eligible: false
     wa_rca: 0

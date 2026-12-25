@@ -1,1 +1,1 @@
-Round Washington State Family Assistance grants down to whole dollars and issue payments of $10 or more while preserving exact-dollar grants.
+Rounded Washington State Family Assistance grants down to whole dollars with a $10 minimum, left student earnings out of Washington cash assistance income, excluded full-time college students and SSI recipients from Refugee Cash Assistance, and counted Refugee Cash Assistance as SNAP income.

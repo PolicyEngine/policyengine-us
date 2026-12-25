@@ -280,3 +280,55 @@
   output:
     # $570 - ($0.01 / 12 / 2 + $560) = $9.999583..., which pays $0.
     wa_sfa: 0
+
+- name: A grant a hundredth of a cent short of a whole dollar rounds down
+  period: 2026-10
+  absolute_error_margin: 0
+  input:
+    state_code: {2026: [WA, WA, WA]}
+    wa_sfa_eligible: [true, true, true]
+    wa_tanf_payment_standard: [570, 570, 570]
+    wa_tanf_countable_income: [560.00012, 160.00010, 560]
+  output:
+    # $9.99988 rounds down to $9, below the $10 minimum. $409.9999 rounds down
+    # to $409. Exactly $10 is paid.
+    wa_sfa: [0, 409, 10]
+
+- name: Monthly earnings converted from weekly pay stay below the minimum
+  period: 2026-10
+  absolute_error_margin: 0
+  input:
+    state_code: {2026: WA}
+    wa_sfa_eligible: true
+    wa_tanf_payment_standard: 570
+    tanf_gross_earned_income: 516.1003333333
+    tanf_gross_unearned_income: 551.95
+  output:
+    # ($516.100333 - $500) / 2 + $551.95 = $560.000167, leaving $9.999833.
+    wa_sfa: 0
+
+- name: SFA leaves out the wages of a 19-year-old full-time student
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, immigration_status: CITIZEN}
+      student: &older_student
+        age: 19
+        immigration_status: CITIZEN
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 12_000
+      parent_of_part_time: {age: 40, immigration_status: CITIZEN}
+      part_time_student: {<<: *older_student, is_full_time_student: false}
+    spm_units:
+      full_time: {members: [parent, student]}
+      part_time: {members: [parent_of_part_time, part_time_student]}
+    households:
+      full_time: {members: [parent, student], state_code: WA}
+      part_time: {members: [parent_of_part_time, part_time_student], state_code: WA}
+  output:
+    # The full-time student's $1,000 a month doesn't count: $570 - $0.
+    # The part-time student's does: $570 - ($1,000 - $500) / 2 = $320.
+    wa_sfa_countable_income: [0, 250]
+    wa_sfa: [570, 320]
