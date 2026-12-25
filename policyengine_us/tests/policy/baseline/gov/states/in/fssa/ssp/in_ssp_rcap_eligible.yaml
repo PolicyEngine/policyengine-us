@@ -247,3 +247,84 @@
     # $1,500 + $1,499.99 = $2,999.99, which passes the $3,000 test.
     # $1,500.01 + $1,499.99 = $3,000, which fails.
     in_ssp_rcap_eligible: [true, true, false, false]
+
+- name: Indiana RCAP counts farm profits and keeps losses from reducing wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 0}
+        farm_operations_income: {2026: 48000}
+      worker:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 0}
+        employment_income: {2026: 48000}
+        self_employment_income: {2026: -42000}
+    households:
+      home_farmer: {members: [farmer], state_code: IN}
+      home_worker: {members: [worker], state_code: IN}
+  output:
+    # Both have $48,000 / 12 = $4,000 gross. The $42,000 loss counts as zero.
+    in_ssp_rcap_eligible: [false, false]
+    in_ssp_rcap: [0, 0]
+
+- name: Indiana RCAP rounds half cents consistently across pension splits.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 0}
+        taxable_private_pension_income: {2026: 9000}
+        taxable_public_pension_income: {2026: 9012.78}
+      second:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 0}
+        taxable_private_pension_income: {2026: 9000.01}
+        taxable_public_pension_income: {2026: 9012.77}
+      third:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_unlicensed_residential_facility: true
+        ssi: {2026-01: 0}
+        taxable_private_pension_income: {2026: 6000}
+        taxable_public_pension_income: {2026: 7504.98}
+      fourth:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_unlicensed_residential_facility: true
+        ssi: {2026-01: 0}
+        taxable_private_pension_income: {2026: 6000.01}
+        taxable_public_pension_income: {2026: 7504.97}
+    households:
+      home_first: {members: [first], state_code: IN}
+      home_second: {members: [second], state_code: IN}
+      home_third: {members: [third], state_code: IN}
+      home_fourth: {members: [fourth], state_code: IN}
+  output:
+    # Totals $18,012.78 and $13,504.98 / 12 round up to $1,501.07 and $1,125.42.
+    in_ssp_rcap_eligible: [false, false, false, false]
+
+- name: Indiana RCAP includes both pension and supplied SSI at the licensed ceiling.
+  period: 2026-01
+  input:
+    age: {2026: 70}
+    state_code: IN
+    medicaid_enrolled: {2026: true}
+    in_resides_in_licensed_residential_facility: true
+    pension_income: {2026: 14_400}
+    ssi: {2026-01: 301.05, 2026-02: 301.06, 2026-03: 301.07}
+  output:
+    # $14,400 / 12 + SSI = $1,501.05, $1,501.06 and $1,501.07.
+    in_ssp_rcap_eligible: {2026-01: true, 2026-02: true, 2026-03: false}

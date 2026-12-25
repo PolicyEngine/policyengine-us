@@ -44,20 +44,8 @@ class in_ssp_rcap_eligible(Variable):
         rcap = p.gov.states["in"].fssa.ssp.rcap
         year = period.this_year
 
-        arrangement = person("in_ssp_living_arrangement", period)
-        is_licensed = arrangement == arrangement.possible_values.LICENSED_RESIDENTIAL
-        income_limit = where(
-            is_licensed,
-            rcap.gross_income_limit.licensed,
-            rcap.gross_income_limit.county_home,
-        )
-        # Use income before SSI disregards and include the month's federal SSI.
-        gross_earnings = add(person, year, p.gov.ssa.ssi.income.sources.earned)
-        unearned_income = person("ssi_unearned_income", year)
-        gross_monthly_income = (
-            max_(gross_earnings, 0).astype(float) + max_(unearned_income, 0)
-        ) / MONTHS_IN_YEAR + person("ssi", period)
-        income_eligible = np.round(gross_monthly_income, 2) <= income_limit
+        excess = person("in_ssp_rcap_excess_income", period)
+        income_eligible = excess == 0
 
         spouse = _ssi_spouse_index(person, year)
         lives_with_spouse = spouse >= 0
