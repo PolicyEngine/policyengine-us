@@ -218,3 +218,14 @@
     # Deficit: $1,665.625 - $1,663.625 = $2
     # Remainder: $2 * 0.50 = $1
     de_tanf: 1
+
+- name: Case 9, October 2026 grants use the published standard of need.
+  period: 2026-10
+  input:
+    spm_unit_size: {2026: 4}
+    state_code: {2026: DE}
+    de_tanf_countable_income: 2_003
+    de_tanf_eligible: true
+  output:
+    # DHSS lists $2,063 for four people. ($2,063 - $2,003) * 50% = $30.
+    de_tanf: 30

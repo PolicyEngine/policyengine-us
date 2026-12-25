@@ -52,19 +52,10 @@ class co_adult_financial_medicaid_enrolled(Variable):
         # all of their income deemed, which need not be self-consistent.
         simulation = person.simulation
         branch_name = f"{simulation.branch_name}_co_adult_financial_medicaid_{period}"
-        try:
-            branch = get_override_branch(
-                simulation,
-                branch_name,
-                period,
-                {
-                    "co_adult_financial_medicaid_enrolled": np.asarray(
-                        reported, dtype=bool
-                    )
-                },
-            )
+        with temporary_override_branch(
+            simulation,
+            branch_name,
+            period,
+            {"co_adult_financial_medicaid_enrolled": np.asarray(reported, dtype=bool)},
+        ) as branch:
             return branch.calculate("medicaid_enrolled", period) | reported
-        finally:
-            # A branch clones cached arrays; retaining it would duplicate a
-            # substantial part of the full-population simulation in memory.
-            simulation.branches.pop(branch_name, None)

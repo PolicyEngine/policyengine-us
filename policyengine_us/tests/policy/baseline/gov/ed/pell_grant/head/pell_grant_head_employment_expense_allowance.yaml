@@ -1,0 +1,45 @@
+- name: Case 1, Formula A allowance is 35 percent of earned income below the cap.
+  period: 2025
+  input:
+    pell_grant_formula: A
+    tax_unit_earned_income: 10_000
+  output:
+    # 10,000 x 35% = 3,500 < 4,890
+    pell_grant_head_employment_expense_allowance: 3_500
+
+- name: Case 2, Formula A allowance is capped.
+  period: 2027
+  input:
+    pell_grant_formula: A
+    tax_unit_earned_income: 80_000
+  output:
+    # min(28,000, 5,200)
+    pell_grant_head_employment_expense_allowance: 5_200
+
+- name: Case 3, Formula B unmarried students get no allowance.
+  period: 2025
+  input:
+    pell_grant_formula: B
+    tax_unit_married: false
+    tax_unit_earned_income: 10_000
+  output:
+    pell_grant_head_employment_expense_allowance: 0
+
+- name: Case 4, Formula B married students get the allowance.
+  period: 2024
+  input:
+    pell_grant_formula: B
+    tax_unit_married: true
+    tax_unit_earned_income: 10_000
+  output:
+    pell_grant_head_employment_expense_allowance: 3_500
+
+- name: Case 5, Formula C unmarried students get the allowance.
+  period: 2026
+  input:
+    pell_grant_formula: C
+    tax_unit_married: false
+    tax_unit_earned_income: 20_000
+  output:
+    # min(7,000, 5,000)
+    pell_grant_head_employment_expense_allowance: 5_000
