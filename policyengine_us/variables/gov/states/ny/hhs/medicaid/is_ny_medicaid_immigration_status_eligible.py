@@ -23,7 +23,9 @@ class is_ny_medicaid_immigration_status_eligible(Variable):
     the poverty level from August 1, 2024, so from then on this route covers
     DACA recipients under 19 or aged 65 or older. This variable is YEAR-defined
     and reads its parameters at January 1, so every DACA recipient passes
-    through 2024. The model does not apply the return of some adults to
+    through 2024. From 2025, ny_non_magi_daca_medicaid_eligible covers
+    adults in blind or disabled groups who cannot enroll in the plan.
+    The model does not apply the return of some adults to
     Medicaid on July 1, 2026.
     """
     defined_for = StateCode.NY
@@ -53,6 +55,7 @@ class is_ny_medicaid_immigration_status_eligible(Variable):
         # alone. It cannot read Essential Plan eligibility, which itself
         # reads Medicaid, or medicaid_income_level, which reaches this test
         # through tax filing status and other programs.
+        # Check non-MAGI coverage separately in ny_non_magi_daca_medicaid_eligible.
         daca = immigration_status == immigration_status.possible_values.DACA
         age = person("age", period)
         in_essential_plan_ages = p.daca_in_essential_plan.calc(age).astype(bool)

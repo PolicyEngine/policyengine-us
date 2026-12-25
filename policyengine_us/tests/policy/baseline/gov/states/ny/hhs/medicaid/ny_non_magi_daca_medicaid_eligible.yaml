@@ -1,0 +1,365 @@
+# ($5,000 - $85) / 2 x 12 = $29,490 before $60,000 in expenses.
+# Wages exceed 2.5 x $15,650 = $39,125. DACA has no federal match.
+- name: Full state coverage replaces emergency coverage and the premium credit.
+  period: 2025
+  input:
+    state_code: NY
+    age: 30
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 60_000
+    other_medical_expenses: 60_000
+    has_emergency_medical_condition: true
+  output:
+    is_medicaid_eligible: true
+    ny_non_magi_daca_medicaid_eligible: true
+    is_basic_health_program_eligible: false
+    medicaid_category: MEDICALLY_NEEDY
+    is_emergency_medicaid_eligible: false
+    medicaid_federal_share: 0
+    aca_ptc: 0
+
+# 12 x ceil(1.38 x $15,650 / 12) = $21,600.
+# $29,490 - $21,600 = $7,890 required.
+- name: Medical expenses must cover the full excess.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 30
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 60_000
+        other_medical_expenses: 7_889.99
+      person2:
+        age: 30
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 60_000
+        other_medical_expenses: 7_890.00
+      person3:
+        age: 30
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 60_000
+        other_medical_expenses: 7_890.01
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+      tax_unit3:
+        members: [person3]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+    households:
+      household1:
+        members: [person1]
+        state_code: NY
+      household2:
+        members: [person2]
+        state_code: NY
+      household3:
+        members: [person3]
+        state_code: NY
+  output:
+    is_medicaid_eligible: [false, true, true]
+    ny_non_magi_daca_medicaid_eligible: [false, true, true]
+    medicaid_category: [NONE, MEDICALLY_NEEDY, MEDICALLY_NEEDY]
+
+# At $39,125 the plan includes exactly 250% of poverty. One cent more
+# still leaves ($39,125.01 - 12 x $85) / 2 = $19,052.505 < $21,600.
+- name: Only the household above the Essential Plan ceiling gets Medicaid.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 30
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 39_125.00
+      person2:
+        age: 30
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 39_125.01
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1]
+        state_code: NY
+      household2:
+        members: [person2]
+        state_code: NY
+  output:
+    is_medicaid_eligible: [false, true]
+    ny_non_magi_daca_medicaid_eligible: [false, true]
+    is_basic_health_program_eligible: [true, false]
+    medicaid_category: [MEDICALLY_NEEDY, MEDICALLY_NEEDY]
+
+# $39,125 - $0.01 falls within the income limit.
+- name: One cent below the ceiling stays in the plan.
+  period: 2025
+  input:
+    state_code: NY
+    age: 30
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 39_124.99
+  output:
+    is_medicaid_eligible: false
+    ny_non_magi_daca_medicaid_eligible: false
+    is_basic_health_program_eligible: true
+
+# $60,000 exceeds the adult and plan limits.
+- name: Medical expenses alone do not establish disability.
+  period: 2025
+  input:
+    state_code: NY
+    age: 30
+    immigration_status: DACA
+    is_blind: false
+    employment_income: 60_000
+    other_medical_expenses: 60_000
+  output:
+    is_medicaid_eligible: false
+    ny_non_magi_daca_medicaid_eligible: false
+    is_basic_health_program_eligible: false
+    medicaid_category: NONE
+
+# ($1,250 - $20) x 12 = $14,760, between $12,833 and $21,600.
+- name: Medicare prevents Essential Plan enrollment.
+  period: 2025
+  input:
+    state_code: NY
+    age: 30
+    immigration_status: DACA
+    is_ssi_disabled: true
+    social_security_disability: 15_000
+    is_medicare_eligible: true
+  output:
+    is_medicaid_eligible: true
+    ny_non_magi_daca_medicaid_eligible: true
+    is_basic_health_program_eligible: false
+    medicaid_category: MEDICALLY_NEEDY
+
+# $19,052.50 is below the $21,600 medically needy limit.
+- name: Employer coverage prevents enrollment at the plan ceiling.
+  period: 2025
+  input:
+    state_code: NY
+    age: 30
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 39_125
+    has_esi: true
+  output:
+    is_medicaid_eligible: true
+    ny_non_magi_daca_medicaid_eligible: true
+    is_basic_health_program_eligible: false
+
+# January 1 precedes the August 2024 change.
+- name: The immigration route still applies in 2024.
+  period: 2024
+  input:
+    state_code: NY
+    age: 30
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 60_000
+    other_medical_expenses: 60_000
+  output:
+    is_ny_medicaid_immigration_status_eligible: true
+    ny_non_magi_daca_medicaid_eligible: false
+    is_medicaid_eligible: true
+
+# ($2,500 - $85) / 2 x 12 = $14,490 < 12 x $1,836 = $22,032.
+- name: DACA is outside the plan in 2026.
+  period: 2026
+  input:
+    state_code: NY
+    age: 30
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 30_000
+  output:
+    is_medicaid_eligible: true
+    ny_non_magi_daca_medicaid_eligible: true
+    is_basic_health_program_eligible: false
+    medicaid_category: MEDICALLY_NEEDY
+
+# Zero is below 138% of poverty. The adult group takes precedence.
+- name: Blind adults with no wages stay in the adult group.
+  period: 2025
+  input:
+    state_code: NY
+    age: 30
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 0
+  output:
+    is_medicaid_eligible: false
+    ny_non_magi_daca_medicaid_eligible: false
+    is_basic_health_program_eligible: true
+    medicaid_category: ADULT
+
+# Zero income still qualifies for the MAGI adult category.
+- name: The adult group remains outside both routes in 2026.
+  period: 2026
+  input:
+    state_code: NY
+    age: 30
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 0
+  output:
+    is_medicaid_eligible: false
+    ny_non_magi_daca_medicaid_eligible: false
+    is_basic_health_program_eligible: false
+    medicaid_category: ADULT
+
+# All four spend down to zero. The age bracket ends at 65.
+- name: Only ages 19 through 64 use the new route.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 18
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 60_000
+        other_medical_expenses: 60_000
+      person2:
+        age: 19
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 60_000
+        other_medical_expenses: 60_000
+      person3:
+        age: 64
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 60_000
+        other_medical_expenses: 60_000
+      person4:
+        age: 65
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 60_000
+        other_medical_expenses: 60_000
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+      tax_unit3:
+        members: [person3]
+      tax_unit4:
+        members: [person4]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+      marital_unit4:
+        members: [person4]
+    households:
+      household1:
+        members: [person1]
+        state_code: NY
+      household2:
+        members: [person2]
+        state_code: NY
+      household3:
+        members: [person3]
+        state_code: NY
+      household4:
+        members: [person4]
+        state_code: NY
+  output:
+    ny_non_magi_daca_medicaid_eligible: [false, true, true, false]
+    is_ny_medicaid_immigration_status_eligible: [true, false, false, true]
+    is_medicaid_eligible: [true, true, true, true]
+
+# The same $60,000 spenddown cannot confer New York coverage.
+- name: New Jersey has no New York route.
+  period: 2025
+  input:
+    state_code: NJ
+    age: 30
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 60_000
+    other_medical_expenses: 60_000
+  output:
+    is_medicaid_eligible: false
+    ny_non_magi_daca_medicaid_eligible: false
+    is_basic_health_program_eligible: false
+
+# Medicare bars the plan. $12,833 = 0.82 x $15,650, with $20 per
+# month excluded from disability income. A cent over moves to spenddown.
+- name: The senior or disabled group also qualifies.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 30
+        immigration_status: DACA
+        is_ssi_disabled: true
+        social_security_disability: 13_072.99
+        is_medicare_eligible: true
+      person2:
+        age: 30
+        immigration_status: DACA
+        is_ssi_disabled: true
+        social_security_disability: 13_073.00
+        is_medicare_eligible: true
+      person3:
+        age: 30
+        immigration_status: DACA
+        is_ssi_disabled: true
+        social_security_disability: 13_073.01
+        is_medicare_eligible: true
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+      tax_unit3:
+        members: [person3]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+    households:
+      household1:
+        members: [person1]
+        state_code: NY
+      household2:
+        members: [person2]
+        state_code: NY
+      household3:
+        members: [person3]
+        state_code: NY
+  output:
+    ny_non_magi_daca_medicaid_eligible: [true, true, true]
+    medicaid_category: [SENIOR_OR_DISABLED, SENIOR_OR_DISABLED, MEDICALLY_NEEDY]

@@ -10,6 +10,7 @@ class is_medicaid_eligible(Variable):
         "https://uscode.house.gov/us/usc/t42/s1396a/#a-10",
         "https://www.kff.org/racial-equity-and-health-policy/fact-sheet/key-facts-on-health-coverage-of-immigrants",
         "https://webserver.rilegislature.gov/Statutes/TITLE42/42-12.3/42-12.3-3.htm",
+        "https://www.nysenate.gov/legislation/laws/SOS/366",
     )
 
     def formula(person, period, parameters):
@@ -59,5 +60,6 @@ class is_medicaid_eligible(Variable):
             )
             | ca_ffyp_eligible
             | il_hbi_eligible
+            | person("ny_non_magi_daca_medicaid_eligible", period)
             | ri_postpartum_eligible
         )

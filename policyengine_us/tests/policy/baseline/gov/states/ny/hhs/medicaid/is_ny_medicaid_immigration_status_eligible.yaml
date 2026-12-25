@@ -451,13 +451,9 @@
     is_medicaid_eligible: false
     is_basic_health_program_eligible: false
 
-# A known limit of the age test. This recipient is above the Essential
-# Plan's ceiling of 250% of the poverty line, so the plan could not take
-# them, and the route still leaves out every recipient aged 19 to 64. The
-# recipient holds a medically needy category and fails Medicaid on the
-# immigration test alone. These are the results the person had before
-# this route existed. The schedule's comment says why the formula reads no
-# income.
+# The plan cannot take this recipient above $39,125. Under § 366(1)(c)(2),
+# ($5,000 - $85) / 2 x 12 less $60,000 in expenses is below $21,600.
+# State-funded coverage leaves both immigration tests unchanged.
 - name: Case 28, blind DACA 30-year-old above 250% of the poverty line with medical expenses fails the immigration test in 2025.
   period: 2025
   input:
@@ -478,7 +474,10 @@
     is_ny_medicaid_immigration_status_eligible: false
     is_medicaid_immigration_status_eligible: false
     medicaid_category: MEDICALLY_NEEDY
-    is_medicaid_eligible: false
+    is_medicaid_eligible: true
+    ny_non_magi_daca_medicaid_eligible: true
+    medicaid_federal_share: 0
+    aca_ptc: 0
     is_basic_health_program_eligible: false
 
 # A child who passes the Medicaid immigration test has a parent's income
