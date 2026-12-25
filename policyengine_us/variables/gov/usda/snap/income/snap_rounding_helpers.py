@@ -104,10 +104,12 @@ def drop_cents(amount):
     """Drop the cents of an amount, toward zero.
 
     A share of a whole-cent amount can end just under a dollar, and its cents
-    drop too: 1,229.99 shared by three is 409.996667, so 409. Only the error of
-    a stored 32-bit amount counts as the next dollar (410 stored as 409.99997).
-    Above $16,384 four steps are more than half a cent, so the error stops
-    there: 99,999.99 stays 99,999.
+    drop too: 1,229.99 shared by three is 409.996667, so 409. An amount within
+    four storage steps of the next dollar counts as that dollar, so that 410
+    stored as 409.99997 stays 410. That can also be a real fraction of a yearly
+    amount: 18,467.99 / 12 / 3 is 512.99972 and counts as 513. Above $16,384
+    four steps are more than half a cent, so the error stops there: 99,999.99
+    stays 99,999.
     """
     size = np.abs(np.asarray(amount, dtype=np.float64))
     steps = MAX_STORAGE_STEPS * np.spacing(size.astype(np.float32))
