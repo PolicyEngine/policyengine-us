@@ -744,3 +744,68 @@
     # Neither payment covers emergency assistance, adoption or ages 21+.
     ca_la_infant_supplement: [932, 932, 932, 932, 932, 1429, 1429, 0, 0, 0, 0]
     ca_la_expectant_parent_payment: [932, 932, 932, 932, 932, 1429, 1429, 0, 0, 0, 0]
+
+- name: Whole family and independent living plan payments per covered child
+  period: 2026-07
+  input:
+    state_code: {2026: [CA, CA, CA, CA, CA, CA, CA, CA]}
+    age: {2026: [17, 19, 17, 17, 17, 17, 17, 17]}
+    own_children_in_household: {2026: [1, 1, 1, 2, 2, 1, 1, 1]}
+    ca_foster_care_placement_type:
+      - WHOLE_FAMILY_FOSTER_HOME
+      - SUPERVISED_INDEPENDENT_LIVING
+      - WHOLE_FAMILY_FOSTER_HOME
+      - WHOLE_FAMILY_FOSTER_HOME
+      - WHOLE_FAMILY_FOSTER_HOME
+      - GROUP_HOME
+      - KIN_GAP_WHOLE_FAMILY_FOSTER_HOME
+      - KIN_GAP
+    ca_infant_supplement_plan_children: [1, 1, 0, 1, 4, 1, 1, 1]
+    current_pregnancy_month: [7, 7, 7, 7, 7, 7, 7, 7]
+  output:
+    # WIC 11465(d)(3),(5) and ACL 26-44. $932 + $200 = $1,132.
+    # Two children get 2 * $932 + $200 or 2 * ($932 + $200).
+    # Group homes get $1,429. Only former whole family homes retain $200.
+    ca_la_infant_supplement: [1132, 1132, 932, 2064, 2264, 1429, 1132, 932]
+    # Plans add $0 before birth. Neither Kin-GAP placement qualifies.
+    ca_la_expectant_parent_payment: [932, 932, 932, 932, 932, 1429, 0, 0]
+
+- name: SILP plan increase starts in July 2015 for nonminor parents
+  period: 2015
+  input:
+    state_code: [CA, CA, CA]
+    age: [17, 18, 19]
+    own_children_in_household: [1, 1, 1]
+    ca_foster_care_placement_type: [SUPERVISED_INDEPENDENT_LIVING, SUPERVISED_INDEPENDENT_LIVING, SUPERVISED_INDEPENDENT_LIVING]
+    ca_infant_supplement_plan_children: [1, 1, 1]
+  output:
+    ca_la_infant_supplement:
+      2015-06: [411, 411, 411]  # $411 + $0 before ACL 15-67 takes effect.
+      2015-07: [411, 611, 611]  # $411 + $200 only from age 18.
+
+- name: A shared child receives only the custodian's plan increase
+  period: 2026-07
+  input:
+    people:
+      first:
+        person_id: {2026: 11}
+        age: {2026: 19}
+        ca_foster_care_placement_type: SUPERVISED_INDEPENDENT_LIVING
+        ca_infant_supplement_plan_children: 1
+      second:
+        person_id: {2026: 12}
+        age: {2026: 17}
+        ca_foster_care_placement_type: WHOLE_FAMILY_FOSTER_HOME
+        ca_infant_supplement_plan_children: 1
+      child:
+        person_id: {2026: 13}
+        age: {2026: 0}
+        parent_1_id: {2026: 11}
+        parent_2_id: {2026: 12}
+        ca_infant_supplement_primary_custody_parent_id: 12
+    households:
+      family:
+        members: [first, second, child]
+        state_code: {2026: CA}
+  output:
+    ca_la_infant_supplement: 1132  # One paid child * ($932 + $200).

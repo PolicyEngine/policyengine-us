@@ -52,4 +52,9 @@ class ca_la_infant_supplement(Variable):
             duplicate_parent[shared_child], minlength=person.count
         )
         paid_count = max_(born_count - duplicate_count, 0)
-        return household.sum(amount * paid_count * eligible)
+        covered = person("ca_infant_supplement_plan_children", period)
+        covered_count = min_(max_(covered, 0), paid_count)
+        plan_rate = person("ca_infant_supplement_plan_rate", period)
+        return household.sum(
+            (amount * paid_count + plan_rate * covered_count) * eligible
+        )
