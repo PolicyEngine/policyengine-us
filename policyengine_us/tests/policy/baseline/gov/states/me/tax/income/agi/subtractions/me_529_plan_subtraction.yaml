@@ -52,3 +52,144 @@
     adjusted_gross_income: 50_000
   output:
     me_529_plan_subtraction: 0
+
+- name: Maine 529 subtraction at the single income limit
+  # 36 MRSA 5122(2)(YY) allows $1,000 for one beneficiary unless AGI exceeds the limit.
+  period: 2025
+  input:
+    people:
+      p1:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 1_000
+        count_529_contribution_beneficiaries: 1
+      p2:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 1_000
+        count_529_contribution_beneficiaries: 1
+      p3:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 1_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      unit1:
+        members: [p1]
+        filing_status: SINGLE
+        adjusted_gross_income: 99_999.99
+      unit2:
+        members: [p2]
+        filing_status: SINGLE
+        adjusted_gross_income: 100_000.00
+      unit3:
+        members: [p3]
+        filing_status: SINGLE
+        adjusted_gross_income: 100_000.01
+    households:
+      unit1:
+        members: [p1]
+        state_code: ME
+      unit2:
+        members: [p2]
+        state_code: ME
+      unit3:
+        members: [p3]
+        state_code: ME
+  output:
+    me_529_plan_subtraction: [1_000, 1_000, 0]
+
+- name: Maine 529 subtraction at the joint income limit
+  # 36 MRSA 5122(2)(YY) allows $1,000 for one beneficiary unless AGI exceeds the limit.
+  period: 2025
+  input:
+    people:
+      p1:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 1_000
+        count_529_contribution_beneficiaries: 1
+      p2:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 1_000
+        count_529_contribution_beneficiaries: 1
+      p3:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 1_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      unit1:
+        members: [p1]
+        filing_status: JOINT
+        adjusted_gross_income: 199_999.99
+      unit2:
+        members: [p2]
+        filing_status: JOINT
+        adjusted_gross_income: 200_000.00
+      unit3:
+        members: [p3]
+        filing_status: JOINT
+        adjusted_gross_income: 200_000.01
+    households:
+      unit1:
+        members: [p1]
+        state_code: ME
+      unit2:
+        members: [p2]
+        state_code: ME
+      unit3:
+        members: [p3]
+        state_code: ME
+  output:
+    me_529_plan_subtraction: [1_000, 1_000, 0]
+
+- name: Maine 529 subtraction starts in 2023
+  # One beneficiary gets min(contribution, $1,000) beginning January 1, 2023.
+  period: 2023
+  input:
+    people:
+      p1:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 999.99
+        count_529_contribution_beneficiaries: 1
+      p2:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 1_000
+        count_529_contribution_beneficiaries: 1
+      p3:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 1_000.01
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      unit1:
+        members: [p1]
+        filing_status: SINGLE
+        adjusted_gross_income: 50_000
+      unit2:
+        members: [p2]
+        filing_status: SINGLE
+        adjusted_gross_income: 50_000
+      unit3:
+        members: [p3]
+        filing_status: SINGLE
+        adjusted_gross_income: 50_000
+    households:
+      unit1:
+        members: [p1]
+        state_code: ME
+      unit2:
+        members: [p2]
+        state_code: ME
+      unit3:
+        members: [p3]
+        state_code: ME
+  output:
+    me_529_plan_subtraction: [999.99, 1_000, 1_000]
+
+- name: No Maine 529 subtraction in 2022
+  # 36 MRSA 5122(2)(YY) starts in 2023, so none of the $1,000 qualifies.
+  period: 2022
+  input:
+    state_code: ME
+    filing_status: SINGLE
+    adjusted_gross_income: 50_000
+    investment_in_529_plan_indv: 1_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    me_529_plan_subtraction: 0
