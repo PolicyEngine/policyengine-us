@@ -17,7 +17,7 @@ class claimable_as_dependent_on_another_return(Variable):
         "variable for one person has to enter it for every person in the run: "
         "once one person has an entry, everybody without one reads as false, "
         "even a person with claimed_as_dependent_on_another_return entered as "
-        "true (https://github.com/PolicyEngine/policyengine-core/issues/810)."
+        "true (policyengine-core issue 810)."
     )
     reference = (
         "https://uscode.house.gov/us/usc/t26/s151/#c",

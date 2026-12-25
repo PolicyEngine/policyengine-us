@@ -22,7 +22,7 @@ class is_qualifying_child_of_another_taxpayer(Variable):
         "variable for one person has to enter it for every person in the run: "
         "once one person has an entry, everybody without one reads as false "
         "instead of getting the calculated value "
-        "(https://github.com/PolicyEngine/policyengine-core/issues/810)."
+        "(policyengine-core issue 810)."
     )
     reference = (
         "https://uscode.house.gov/us/usc/t26/s32/#c-1-B",
