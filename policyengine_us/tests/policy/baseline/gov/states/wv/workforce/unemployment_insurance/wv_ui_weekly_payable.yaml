@@ -1,0 +1,472 @@
+# Tests for the West Virginia UI weekly payable amount.
+# §21A-6-11: payable = weekly benefit rate - (wages from any source payable or
+# bonus paid in excess of $60), computed to the next lowest multiple of $1,
+# and not below $0.
+# §21A-1A-27(2): a claimant not separated from employment is partially
+# unemployed only with weekly wages of at least $61 and less than the rate
+# plus $60; otherwise payable is $0. The test reads wages payable for the
+# week: wages other than bonuses (wv_ui_gross_weekly_earnings plus
+# wv_ui_accepted_part_time_wages) plus bonuses payable for the week
+# (wv_ui_weekly_bonus_payable). §21A-6-11 deducts those wages and each bonus
+# once, in the week it is paid (wv_ui_weekly_bonus_paid,
+# wv_ui_accepted_part_time_bonus_paid). A separated claimant (the default)
+# has earnings over $60 deducted with no minimum (§21A-6-10 post-table (b)).
+# §21A-6-1d(g), in effect from July 1, 2024 (from 2025 in a YEAR run): an
+# accepted part-time job's wages plus its bonuses paid, if below the rate,
+# are not deducted. The model computes in whole cents and floors once.
+# References: https://code.wvlegislature.gov/21A-6-11/
+# https://code.wvlegislature.gov/21A-1A-27/
+# SB 841 PDF pages 9 and 27:
+# https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=9
+# Myers v. Outdoor Express, PDF pages 14-16:
+# https://www.courtswv.gov/sites/default/pubfilesmnt/2023-12/14-0315.pdf#page=14
+# Cases 1-9 and 12-24 use base period wages of $30,000 in 4 quarters:
+# class 186, rate $317.
+
+# Earnings $0 -> reduction max(0 - 60, 0) = 0 -> $317.
+- name: Case 1, no earnings - full rate.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 0
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 317
+
+# Separated claimant with $60 of odd-job earnings -> reduction
+# max(60 - 60, 0) = 0 -> $317 (§21A-6-10 post-table (b), §21A-6-11).
+- name: Case 2, separated claimant with odd-job earnings at the $60 disregard - full rate.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 60
+        wv_ui_not_separated_from_employment: false
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 317
+
+# Earnings $61 -> reduction 61 - 60 = 1 -> 317 - 1 = $316.
+- name: Case 3, earnings one dollar above the disregard - $316.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 61
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 316
+
+# Earnings $123.45 -> reduction 63.45 -> 317 - 63.45 = 253.55 -> next lowest
+# multiple of $1 = $253.
+- name: Case 4, fractional earnings - rounded down to $253.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 123.45
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 253
+
+# Earnings $376 -> reduction 316 -> 317 - 316 = $1.
+- name: Case 5, earnings one dollar below rate plus $60 - $1.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 376
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 1
+
+# Separated claimant, earnings $377 = rate + $60 -> reduction 317 ->
+# 317 - 317 = $0.
+- name: Case 6, earnings equal to rate plus $60 - $0.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 377
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 0
+
+# Earnings $500 -> reduction 440 -> 317 - 440 = -123 -> $0.
+- name: Case 7, earnings well above rate plus $60 - $0.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 500
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 0
+
+# §21A-6-1d(g): accepted part-time employment paying $300 < $317 rate ->
+# no reduction -> $317 (§21A-6-11 alone would give 317 - 240 = $77).
+- name: Case 8, accepted part-time job paying less than the rate - full rate.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_accepted_part_time_wages: 300
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 317
+
+# Accepted part-time employment paying $317, not less than the $317 rate ->
+# §21A-6-1d(g) does not apply; §21A-6-11: 317 - (317 - 60) = $60.
+- name: Case 9, accepted part-time job paying the full rate - reduced to $60.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_accepted_part_time_wages: 317
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 60
+
+# WorkForce WV Claimant Handbook (July 2024), p. 13, example: "if you worked
+# 30 hours in a week at $20 per hour, you would report $600 in gross earnings".
+# Base period wages $62,650 -> class 404, rate $662.
+# Reduction 600 - 60 = 540 -> 662 - 540 = $122.
+- name: Case 10, handbook gross earnings example at the maximum rate - $122.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 62_650
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 600
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 122
+
+# Wages in 1 quarter -> not monetarily eligible -> defined_for gives $0.
+- name: Case 11, monetarily ineligible claimant - $0.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 1
+        wv_ui_gross_weekly_earnings: 0
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 0
+
+# Not separated, reduced hours, wages $60 < $61 minimum -> not partially
+# unemployed (§21A-1A-27(2)) -> $0.
+- name: Case 12, claimant not separated earning $60 - below the $61 minimum, $0.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 60
+        wv_ui_not_separated_from_employment: true
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 0
+
+# Not separated, wages $60.99 < $61 minimum -> $0.
+- name: Case 13, claimant not separated earning $60.99 - below the $61 minimum, $0.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 60.99
+        wv_ui_not_separated_from_employment: true
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 0
+
+# Not separated, wages $61: 61 >= 61 and 61 < 317 + 60 = 377 -> partially
+# unemployed; reduction 61 - 60 = 1 -> 317 - 1 = $316.
+- name: Case 14, claimant not separated earning $61 - $316.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 61
+        wv_ui_not_separated_from_employment: true
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 316
+
+# Not separated, wages $376 < $377: reduction 316 -> 317 - 316 = $1.
+- name: Case 15, claimant not separated earning just under the rate plus $60 - $1.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 376
+        wv_ui_not_separated_from_employment: true
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 1
+
+# §21A-6-1d(g) waives only the accepted part-time job's wages: $100 < $317 is
+# not deducted; the $100 bonus the former employer pays in the week for
+# earlier weeks is deducted (§21A-6-11).
+# Reduction max(100 - 60, 0) = 40 -> 317 - 40 = $277.
+- name: Case 16, accepted part-time wages plus a former employer's bonus - only the bonus reduces the benefit, $277.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_accepted_part_time_wages: 100
+        wv_ui_weekly_bonus_paid: 100
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 277
+
+# 2024: a YEAR run reads parameters on January 1, 2024, before §21A-6-1d(g)
+# took effect on July 1, 2024, so the $300 is deducted: the May 2023 agency
+# table gives the same $317 rate; 317 - (300 - 60) = $77.
+- name: Case 17, accepted part-time wages in 2024 - exception not yet in effect, $77.
+  period: 2024
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_accepted_part_time_wages: 300
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 77
+
+# Not separated, reduced hours: $50 of wages payable for the week plus a $50
+# bonus paid for earlier weeks. Only the $50 of wages counts toward the $61
+# minimum (§21A-1A-27(2)), so the claimant is not partially unemployed -> $0.
+# Counting the bonus would give 317 - (100 - 60) = $277.
+- name: Case 18, claimant not separated with $50 of wages and a $50 bonus for earlier weeks - below the $61 minimum, $0.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 50
+        wv_ui_weekly_bonus_paid: 50
+        wv_ui_not_separated_from_employment: true
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 0
+
+# Not separated, $100 of wages payable for the week: 100 >= 61 and
+# 100 < 317 + 60 = 377 -> partially unemployed. §21A-6-11 deducts the wages
+# and the $50 bonus paid for earlier weeks, each once:
+# reduction (100 + 50) - 60 = 90 -> 317 - 90 = $227.
+- name: Case 19, claimant not separated with $100 of wages and a $50 bonus for earlier weeks - $227.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 100
+        wv_ui_weekly_bonus_paid: 50
+        wv_ui_not_separated_from_employment: true
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 227
+
+# Accepted part-time job paying $100 of wages and $100 of incentive pay for
+# the week in the same week: wages include bonuses (§21A-1A-28(a)), so the
+# job's wages are 100 + 100 = $200 < $317 and §21A-6-1d(g) leaves them
+# undeducted -> $317.
+- name: Case 20, accepted part-time job paying wages and incentive pay below the rate - full rate.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_accepted_part_time_wages: 100
+        wv_ui_accepted_part_time_bonus_paid: 100
+        wv_ui_weekly_bonus_payable: 100
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 317
+
+# Not separated, reduced hours: $100 of wages for the week's hours plus a
+# $100 weekly incentive paid one week in arrears, so each representative
+# week has a $100 bonus payable for it and a $100 bonus paid in it.
+# §21A-1A-27(2): wages payable 100 + 100 = 200 >= 61 and < 317 + 60 = 377 ->
+# partially unemployed. §21A-6-11 counts the bonus once, when paid:
+# reduction (100 + 100) - 60 = 140 -> 317 - 140 = $177.
+- name: Case 21, claimant not separated with a recurring weekly bonus paid in arrears - $177.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_gross_weekly_earnings: 100
+        wv_ui_weekly_bonus_payable: 100
+        wv_ui_weekly_bonus_paid: 100
+        wv_ui_not_separated_from_employment: true
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 177
+
+# Accepted part-time job paying $100 of wages for the week's hours plus a
+# $100 weekly incentive paid one week in arrears. The job's wages are
+# 100 + 100 = $200 < $317 whether the bonus is assigned to the week it is
+# payable for or the week it is paid, so §21A-6-1d(g) leaves all of it
+# undeducted -> $317.
+# Constant representative weeks enter a recurring bonus paid one week in arrears
+# the same way as one paid in its own week, so these inputs match Case 20's.
+- name: Case 22, accepted part-time job with a recurring weekly bonus paid in arrears below the rate - full rate.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_accepted_part_time_wages: 100
+        wv_ui_accepted_part_time_bonus_paid: 100
+        wv_ui_weekly_bonus_payable: 100
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 317
+
+# Separated claimant: accepted part-time wages of $317, not less than the
+# $317 rate, so they are deducted; $32.08 of other wages and a $26.92 bonus
+# from the former employer. In cents: 31,700 + 3,208 + 2,692 = 37,600;
+# reduction 37,600 - 6,000 = 31,600 -> 31,700 - 31,600 = 100 cents = $1.
+- name: Case 23, deductible earnings split across inputs summing to rate plus $59 - $1.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_accepted_part_time_wages: 317
+        wv_ui_gross_weekly_earnings: 32.08
+        wv_ui_weekly_bonus_paid: 26.92
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 1
+
+# The model's treatment of a case the sources leave open (register entry
+# us-wv:ui-part-time-employment-earnings-reduction): an accepted part-time
+# job pays $250 of wages for the week and, in the same week, a $100 bonus for
+# earlier weeks. The model counts the bonus in the week it is paid, so the
+# job's wages are 250 + 100 = $350, not less than $317, and both are
+# deducted: reduction 350 - 60 = 290 -> 317 - 290 = $27. Assigning the bonus
+# to the weeks it is payable for would leave this week's $250 below the rate.
+- name: Case 24, accepted part-time job paying a bonus for earlier weeks that takes its pay above the rate - $27.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+        wv_ui_quarters_with_wages: 4
+        wv_ui_accepted_part_time_wages: 250
+        wv_ui_accepted_part_time_bonus_paid: 100
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_payable: 27

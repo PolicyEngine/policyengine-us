@@ -1,0 +1,18 @@
+description: Maryland requires a claimant paid in an earlier benefit year to earn at least this multiple of the new weekly benefit amount in covered wages, for work done since that year began, before receiving benefits in a later one under the Unemployment Insurance program.
+
+values:
+  # Chapter 760 of 1980 tied the multiple to the later benefit year's weekly
+  # amount from this date.
+  1980-07-01: 10
+
+metadata:
+  unit: /1
+  period: year
+  label: Maryland UI requalifying wage multiple of the new weekly benefit amount
+  reference:
+    - title: Md. Code, Labor and Employment § 8-910
+      href: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-910.pdf#page=1
+    - title: COMAR 09.32.02.17
+      href: https://regs.maryland.gov/us/md/exec/comar/09.32.02.17
+    - title: 1980 Laws of Maryland Ch. 760, former Art. 95A § 4(e), printed page 2620 (effective date on printed page 2625)
+      href: https://msa.maryland.gov/megafile/msa/speccol/sc2900/sc2908/000001/000739/pdf/am739--2620.pdf#page=1

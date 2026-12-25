@@ -1,0 +1,14 @@
+description: Michigan requires wages in at least this number of calendar quarters of the base period for eligibility under the Unemployment Insurance program.
+
+values:
+  2000-10-01: 2
+
+metadata:
+  unit: quarter
+  period: year
+  label: Michigan UI minimum quarters with wages
+  reference:
+    - title: MCL 421.46(b)(1)-(2)
+      href: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-421-46
+    - title: Michigan UIA Eligibility Requirements
+      href: https://www.michigan.gov/en/leo/bureaus-agencies/uia/tools/publications/eligibility-requirements

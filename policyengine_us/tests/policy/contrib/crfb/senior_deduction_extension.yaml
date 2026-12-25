@@ -174,4 +174,6 @@
         state_code: CA
   output:
     additional_senior_deduction: 12_000
+    # The 2029 case without the extension also calculates $12,000. The
+    # extension adds it to the $30,000 itemized and $5,000 business deductions.
     taxable_income_deductions_if_itemizing: 47_000
