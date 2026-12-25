@@ -1054,7 +1054,7 @@
     wa_eceap_income_eligible:
       2026-01: [false, false]
 
-- name: Kinship care before July 2024 uses the ordinary family income basis.
+- name: February 2022 kinship care counts the grant, SSI and disability benefits only.
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -1074,17 +1074,15 @@
     households:
       home: {members: [caregiver, child], state_code: WA}
   output:
-    # The modeled family-of-one rule does not apply yet. The ordinary
-    # two-person basis includes $1,000 SSI + $0 child Social Security and
-    # does not add the $2,000 child-specific kinship grant = $1,000. This
-    # is below ($13,590 + $4,720) × 1.30 = $23,803 in February 2022.
-    # The start date of the family-of-one rule is separate from this change.
+    # Shared income includes $1,000 SSI. The child has $2,000 grant +
+    # $1,000 SSI + $12,000 SSDI = $15,000 < $13,590 × 130% = $17,667.
+    # Survivor payments first count in July 2024.
     # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2021-22ECEAP-PerfStandards-Training.pdf#page=44
     wa_eceap_family_income: 1_000
     wa_eceap_income_eligible:
       2022-02: [true, true]
 
-- name: February 2022 kinship applicants use family income as well as family size.
+- name: February 2022 kinship applicants use their own payments and a family size of one.
   period: 2022
   input:
     people:
@@ -1097,10 +1095,8 @@
     households:
       home: {members: [caregiver, child], state_code: WA}
   output:
-    # The $20,000 of child-specific payments must not substitute for family
-    # income before the modeled July 2024 family-of-one start date. $24,000
-    # wages + $0 other ordinary income > ($13,590 + $4,720) × 1.30 = $23,803.
-    # Incorrectly substituting $20,000 without changing size would pass.
+    # $20,000 > $13,590 × 130% = $17,667. Keeping the two-person limit
+    # of ($13,590 + $4,720) × 130% = $23,803 would incorrectly pass.
     # https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines/prior-hhs-poverty-guidelines-federal-register-references
     wa_eceap_family_income: 24_000
     wa_eceap_income_eligible:
@@ -1500,3 +1496,111 @@
   output:
     # No grant gives $0 < $26,079.39 for one, even with $150,000 verified.
     wa_eceap_income_eligible: {2026-01: [false, true]}
+
+- name: February 2022 kinship grant of $17,666.99.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      caregiver: {person_id: 101, age: 50, employment_income: 24_000}
+      child: {person_id: 102, age: 4, wa_eceap_kinship_care: true, wa_eceap_kinship_care_grant: 17_666.99}
+    spm_units:
+      unit0: {members: [caregiver, child], tanf: 0}
+    tax_units:
+      unit0: {members: [caregiver, child]}
+    households:
+      unit0: {members: [caregiver, child], state_code: WA}
+  output:
+    # $13,590 × 130% = $17,667 for the child. $24,000 > $23,803 for two.
+    wa_eceap_income_eligible: {2022-02: [false, true]}
+
+- name: February 2022 kinship grant of $17,667.00.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      caregiver: {person_id: 101, age: 50, employment_income: 24_000}
+      child: {person_id: 102, age: 4, wa_eceap_kinship_care: true, wa_eceap_kinship_care_grant: 17_667.00}
+    spm_units:
+      unit0: {members: [caregiver, child], tanf: 0}
+    tax_units:
+      unit0: {members: [caregiver, child]}
+    households:
+      unit0: {members: [caregiver, child], state_code: WA}
+  output:
+    # $13,590 × 130% = $17,667 for the child. $24,000 > $23,803 for two.
+    wa_eceap_income_eligible: {2022-02: [false, true]}
+
+- name: February 2022 kinship grant of $17,667.01.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      caregiver: {person_id: 101, age: 50, employment_income: 24_000}
+      child: {person_id: 102, age: 4, wa_eceap_kinship_care: true, wa_eceap_kinship_care_grant: 17_667.01}
+    spm_units:
+      unit0: {members: [caregiver, child], tanf: 0}
+    tax_units:
+      unit0: {members: [caregiver, child]}
+    households:
+      unit0: {members: [caregiver, child], state_code: WA}
+  output:
+    # $13,590 × 130% = $17,667 for the child. $24,000 > $23,803 for two.
+    wa_eceap_income_eligible: {2022-02: [false, false]}
+
+- name: Foster care without a grant in 2021.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      guardian: {person_id: 101, age: 40, employment_income: 150_000}
+      child: {person_id: 102, age: 4, is_in_foster_care: {2021-06: true, 2021-07: true, 2021-08: true}}
+    spm_units:
+      unit0: {members: [guardian, child], tanf: 0}
+    tax_units:
+      unit0: {members: [guardian, child]}
+    households:
+      unit0: {members: [guardian, child], state_code: WA}
+  output:
+    # $150,000 exceeds 130% of FPG. From July 2021 the child has $0 in grants.
+    wa_eceap_income_eligible:
+      2021-06: [false, false]
+      2021-07: [false, true]
+      2021-08: [false, true]
+
+- name: Foster care without a grant in 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      guardian: {person_id: 101, age: 40, employment_income: 150_000}
+      child: {person_id: 102, age: 4, is_in_foster_care: {2022-02: true}}
+    spm_units:
+      unit0: {members: [guardian, child], tanf: 0}
+    tax_units:
+      unit0: {members: [guardian, child]}
+    households:
+      unit0: {members: [guardian, child], state_code: WA}
+  output:
+    # $150,000 exceeds 130% of FPG. From July 2021 the child has $0 in grants.
+    wa_eceap_income_eligible:
+      2022-02: [false, true]
+
+- name: Foster care without a grant in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      guardian: {person_id: 101, age: 40, employment_income: 150_000}
+      child: {person_id: 102, age: 4, is_in_foster_care: {2024-06: true, 2024-07: true}}
+    spm_units:
+      unit0: {members: [guardian, child], tanf: 0}
+    tax_units:
+      unit0: {members: [guardian, child]}
+    households:
+      unit0: {members: [guardian, child], state_code: WA}
+  output:
+    # $150,000 exceeds 130% of FPG. From July 2021 the child has $0 in grants.
+    wa_eceap_income_eligible:
+      2024-06: [false, true]
+      2024-07: [false, true]
