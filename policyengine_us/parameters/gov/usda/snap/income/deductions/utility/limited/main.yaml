@@ -826,6 +826,8 @@ metadata:
     href: https://web.archive.org/web/20230516150543/https://www.in.gov/fssa/dfr/files/3000.pdf
   - title: Indiana DFR SNAP/TANF Program Policy Manual, 3020.00.00 (utility standards from May 1, 2024, archived copy)
     href: https://web.archive.org/web/20240612071755/https://www.in.gov/fssa/dfr/files/3000.pdf
+  - title: Indiana DFR SNAP/TANF Transmittal, 2025 (updated utility allowances effective October 1, 2025)
+    href: https://www.in.gov/fssa/dfr/files/SNAP-TANF-Transmittal2025.pdf
   breakdown:
   - snap_utility_region
   uprating: gov.usda.snap.uprating

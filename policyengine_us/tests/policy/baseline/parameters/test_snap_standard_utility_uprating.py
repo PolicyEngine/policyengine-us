@@ -105,6 +105,8 @@ def test_north_carolina_limited_allowance_agrees_across_both_files():
     """limited/main.yaml repeats North Carolina's one-person amount."""
     limited = SNAP.income.deductions.utility.limited
     one = limited.by_household_size.amount.children["NC"].children["1"]
+    # limited/main.yaml has $331 for October 2022, where the by-size file has
+    # $339. The model reads only the by-size file for North Carolina.
     for year in range(2023, 2027):
         date = f"{year}-10-01"
         assert limited.main.children["NC"](date) == one(date)
