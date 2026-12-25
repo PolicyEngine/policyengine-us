@@ -267,3 +267,38 @@
     or_tanf_qualifies_for_higher_resource_limit: true
   output:
     or_tanf_resources_eligible: true
+
+- name: Only a household entirely in the financial group can provide estimated equity
+  # OAR 461-110-0530 and 461-140-0020. The first child applies alone.
+  # The excluded aunt owns the car, so $0 counts. In the other home
+  # $20,001 - $10,000 = $10,001 counts, above the $10,000 limit.
+  period: 2026-01
+  input:
+    people:
+      aunt: {age: 40, or_tanf_excluded_caretaker: true}
+      child: {age: 5}
+      parent: {age: 40}
+      sibling: {age: 5}
+    spm_units:
+      a: {members: [aunt, child]}
+      b: {members: [parent, sibling]}
+    households:
+      a: {members: [aunt, child], state_code: OR, household_vehicles_equity: 20_001}
+      b: {members: [parent, sibling], state_code: OR, household_vehicles_equity: 20_001}
+  output:
+    or_tanf_financial_group_vehicle_equity: [0, 20_001]
+    or_tanf_resources_eligible: [true, false]
+
+- name: Supplied child vehicle equity takes precedence in an excluded caretaker household
+  # The child's own $20,001 - $10,000 = $10,001 > $10,000.
+  period: 2026-01
+  input:
+    people:
+      aunt: {age: 40, or_tanf_excluded_caretaker: true}
+      child: {age: 5}
+    spm_units:
+      family: {members: [aunt, child], or_tanf_financial_group_vehicle_equity: 20_001}
+    households:
+      home: {members: [aunt, child], state_code: OR}
+  output:
+    or_tanf_resources_eligible: false
