@@ -74,14 +74,14 @@
     chip_category: [NONE, NONE, CHILD, CHILD]
     chip_enrolled: [false, false, true, true]
     is_federal_chip_immigration_status_eligible: [false, false, false, true]
-    # Per-child cost: $1,026,204,735 / 568,047 enrollees = $1,806.55.
-    chip: [0, 0, 1_806.55, 1_806.55]
+    # Per-child cost: $2,131,416,225 / 617,903 enrollees = $3,449.43.
+    chip: [0, 0, 3_449.43, 3_449.43]
     # Citizen child: FMAP 50% + 30% of 50% = 65%. Undocumented child: 0.
     chip_federal_share: [0, 0, 0, 0.65]
-    # $1,806.55 x 0.65 = $1,174.26.
-    chip_federal_cost: [0, 0, 0, 1_174.26]
-    # $1,806.55 x (1 - 0) = $1,806.55. $1,806.55 x (1 - 0.65) = $632.29.
-    chip_state_cost: [0, 0, 1_806.55, 632.29]
+    # $3,449.43 x 0.65 = $2,242.13.
+    chip_federal_cost: [0, 0, 0, 2_242.13]
+    # $3,449.43 x (1 - 0) = $3,449.43. $3,449.43 x (1 - 0.65) = $1,207.30.
+    chip_state_cost: [0, 0, 3_449.43, 1_207.30]
 
 # Colorado covers a child under 19 whatever the child's immigration status
 # from 2025. In the CHIP income band that coverage "must be funded by state
@@ -127,11 +127,11 @@
     # $64,300 / $32,150 = 2.00: both children are above the Medicaid limit of
     # 147% and below the CHIP limit of 265%.
     chip_category: [NONE, NONE, CHILD, CHILD]
-    # Per-child cost: $255,227,121 / 112,249 enrollees = $2,273.76.
-    chip: [0, 0, 2_273.76, 2_273.76]
+    # Per-child cost: $314,955,387 / 92,400 enrollees = $3,408.61.
+    chip: [0, 0, 3_408.61, 3_408.61]
     # Citizen child: FMAP 50% + 30% of 50% = 65%. Undocumented child: 0.
     chip_federal_share: [0, 0, 0, 0.65]
-    # $2,273.76 x 0.65 = $1,477.94.
-    chip_federal_cost: [0, 0, 0, 1_477.94]
-    # $2,273.76 x (1 - 0) = $2,273.76. $2,273.76 x (1 - 0.65) = $795.82.
-    chip_state_cost: [0, 0, 2_273.76, 795.82]
+    # $3,408.61 x 0.65 = $2,215.60.
+    chip_federal_cost: [0, 0, 0, 2_215.60]
+    # $3,408.61 x (1 - 0) = $3,408.61. $3,408.61 x (1 - 0.65) = $1,193.01.
+    chip_state_cost: [0, 0, 3_408.61, 1_193.01]

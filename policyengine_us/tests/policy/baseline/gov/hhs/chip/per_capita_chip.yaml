@@ -76,7 +76,9 @@
     is_chip_eligible: true
     chip_category: CHILD_CCHIP
   output:
-    per_capita_chip: 13_119.89
+    # FY2025 MACStats Exhibits 33 and 32. California has no offset.
+    # 921,760,751 / 136,606 = 6,747.59.
+    per_capita_chip: 6_747.59
 
 - name: Case 10, California uses the child cost proxy only for the CCHIP category in 2026.
   period: 2026
@@ -87,7 +89,8 @@
     chip_category: [CHILD_CCHIP, PREGNANT_FCEP, PREGNANT_STANDARD, CHILD, NONE]
   output:
     # FY2025-26 Title 21 child estimate for CCHIP; MACPAC pooled value otherwise.
-    per_capita_chip: [4_128, 13_119.89, 13_119.89, 13_119.89, 0]
+    # Pooled price = 921,760,751 / 136,606 x 5,158 / 4,788 (CMS Table 17).
+    per_capita_chip: [4_128, 7_269.02, 7_269.02, 7_269.02, 0]
 
 - name: Case 11, California CCHIP uses the FY2026-27 child estimate in model year 2027.
   period: 2027
@@ -115,4 +118,85 @@
     is_chip_eligible: true
     chip_category: CHILD
   output:
-    per_capita_chip: 2_619.02
+    # 442,609,002 / 142,753 x 5,158 / 4,788.
+    per_capita_chip: 3_340.12
+
+# MACStats Exhibits 32 and 33 and CMS NHE Table 17.
+
+- name: Case 14, Texas before the update.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    is_chip_eligible: true
+    chip_category: CHILD
+  output:
+    # 522,954,572 / 359,047.
+    per_capita_chip: 1_456.51
+
+- name: Case 15, FY2025 spending and counts replace FY2024.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: [TX, AL, GA, OK, AK]
+    is_chip_eligible: [true, true, true, true, true]
+    chip_category: [CHILD, CHILD, CHILD, CHILD, CHILD]
+  output:
+    # 736,745,059 / 388,257, 442,609,002 / 142,753, 570,056,894 / 173,906,
+    # 4,256,555 / 7,131 and zero for no enrollment.
+    per_capita_chip: [1_897.57, 3_100.52, 3_277.96, 596.91, 0]
+
+- name: Case 16, Texas and Georgia households share the growth rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [TX, GA]
+    is_chip_eligible: [true, true]
+    chip_category: [CHILD, CHILD]
+  output:
+    # [736,745,059 / 388,257, 570,056,894 / 173,906] x 5,158 / 4,788.
+    per_capita_chip: [2_044.21, 3_531.27]
+
+- name: Case 17, Texas grows from FY2025.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    is_chip_eligible: true
+    chip_category: CHILD
+  output:
+    # 736,745,059 / 388,257 x 5,361 / 4,788.
+    per_capita_chip: 2_124.66
+
+- name: Case 18, Texas follows the CMS projection.
+  period: 2031
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    is_chip_eligible: true
+    chip_category: CHILD
+  output:
+    # 736,745,059 / 388,257 x 6,228 / 4,788.
+    per_capita_chip: 2_468.27
+
+- name: Case 19, Kentucky grows from FY2024.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: KY
+    is_chip_eligible: true
+    chip_category: CHILD
+  output:
+    # 16,241,739 / 1,735 x 4,788 / 4,236.
+    per_capita_chip: 10_581.11
+
+- name: Case 20, Kentucky and Oregon both retain FY2024 counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [KY, OR]
+    is_chip_eligible: [true, true]
+    chip_category: [CHILD, CHILD]
+  output:
+    # [16,241,739 / 1,735, 190,224,895 / 15,116] x 5,158 / 4,236.
+    per_capita_chip: [11_398.78, 15_323.43]

@@ -1,8 +1,9 @@
-description: State contribution to costs for Children's Health Insurance Program for separate CHIP programs and coverage of pregnant women.
+description: State contribution to costs for Children's Health Insurance Program for separate CHIP programs and coverage of pregnant women. Later years value spending at the last published enrollment and do not forecast total spending.
 metadata:
   propagate_metadata_to_children: true
   unit: currency-USD
   period: year
+  uprating: calibration.gov.hhs.cms.chip_spending_per_enrollee
   label: State share of CHIP spending for separate CHIP programs and coverage of pregnant women
   breakdown:
   - state_code

@@ -44,6 +44,7 @@ Invariants:
 
 import ast
 import inspect
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -63,6 +64,10 @@ from policyengine_us.parameters.uprating_extensions import (
     with_medicare_demographic_mix,
 )
 from policyengine_us.system import system
+from policyengine_us.variables.gov.hhs.chip.per_capita_chip import per_capita_chip
+from policyengine_us.variables.gov.hhs.chip.per_capita_chip_gross import (
+    per_capita_chip_gross,
+)
 
 END_YEAR = 2100
 PARAMETERS = system.parameters
@@ -518,6 +523,12 @@ WIRED_SERIES = [
         None,
         HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH,
     ),
+    (
+        CMS.chip_spending_per_enrollee,
+        2034,
+        None,
+        HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH,
+    ),
     (PART_B_PREMIUM, 2035, None, MEDICARE_PART_B_PER_ENROLLEE_LONG_RANGE_GROWTH),
     (PER_CAPITA_COST, 2034, (2031, 2032), MEDICARE_PER_ENROLLEE_LONG_RANGE_GROWTH),
 ]
@@ -560,3 +571,36 @@ def test_every_glided_series_is_checked_here():
         and any(keyword.arg == "long_range_growth" for keyword in call.keywords)
     }
     assert glided == {series.name for series, *_ in WIRED_SERIES}
+
+
+def test_chip_prices_follow_spending_per_enrollee():
+    """Exercise both pooled formulas without caching 76 full parameter trees."""
+    states = np.array(list(CMS.chip.enrollment.separate_chip.children))
+    person = SimpleNamespace(household=lambda variable, period: states)
+
+    def prices(year):
+        chip = CMS.chip(f"{year}-01-01")
+
+        def parameters(period):
+            cms = SimpleNamespace(chip=chip)
+            gov = SimpleNamespace(hhs=SimpleNamespace(cms=cms))
+            return SimpleNamespace(calibration=SimpleNamespace(gov=gov))
+
+        net = per_capita_chip.formula(person, year, parameters)
+        gross = per_capita_chip_gross.formula(person, year, parameters)
+        return np.stack((net, gross - net))
+
+    previous = prices(2025)
+    positive = previous[0] > 0
+    series = CMS.chip_spending_per_enrollee
+    for year in range(2026, END_YEAR + 1):
+        current = prices(year)
+        growth = _value(series, year) / _value(series, year - 1)
+        np.testing.assert_allclose(
+            current[:, positive],
+            previous[:, positive] * growth,
+            rtol=0,
+            atol=1e-8,
+            err_msg=str(year),
+        )
+        previous = current

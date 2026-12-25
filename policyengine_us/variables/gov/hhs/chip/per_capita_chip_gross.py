@@ -11,9 +11,10 @@ class per_capita_chip_gross(Variable):
         "to the net federal-plus-state CHIP expenditure plus the household "
         "cost-sharing collections that offset it on CMS-21. This represents "
         "the gross benefit value a CHIP enrollee receives (the service), "
-        "before netting their household-paid premium. For 2024 simulations, "
-        "separate CHIP net spending, enrollment, and cost-sharing offsets "
-        "all use FY2024 calibration data. From model year 2026, California "
+        "before netting their household-paid premium. "
+        "After FY2024, offsets grow with CMS CHIP spending per enrollee, "
+        "as does spending after each state's last observation. "
+        "From model year 2026, California "
         "CCHIP children instead use the DHCS Title 21 child cost estimate "
         "for both net and gross coverage values."
     )
