@@ -513,3 +513,32 @@
     unreported_payroll_tax: 400
   output:
     al_federal_income_tax_deduction: 10_587.5
+
+- name: Alabama uses the pre-ARPA age floor for qualified youth
+  # IRC 32(n) applies only to 2021. The 2020 minimum remains 25.
+  # Alabama Act 2022-37, Part II preserves the $245 federal tax deduction.
+  period: 2021
+  input:
+    state_code: AL
+    age: 18
+    employment_income: 15_000
+    is_eitc_qualified_youth: true
+  output:
+    al_federal_income_tax_deduction: 245
+
+- name: Alabama subtracts every credit in the federal refundable total from 2022
+  # Ala. Admin. Code r. 810-3-15-.20(1)(d)2 subtracts all credits shown as
+  # payments. 5,000 - 600 payroll tax credit - 300 net PTC - 100 other = 4,000.
+  period: 2022
+  input:
+    state_code: AL
+    income_tax_before_refundable_credits: 5_000
+    eitc: 0
+    refundable_american_opportunity_credit: 0
+    refundable_ctc: 0
+    claim_of_right_credit: 0
+    refundable_payroll_tax_credit: 600
+    net_premium_tax_credit: 300
+    al_other_federal_payment_credits: 100
+  output:
+    al_federal_income_tax_deduction: 4_000

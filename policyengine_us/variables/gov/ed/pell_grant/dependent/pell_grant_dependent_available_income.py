@@ -20,8 +20,8 @@ class pell_grant_dependent_available_income(Variable):
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/20/1087vv#a",
-        "https://www.law.cornell.edu/uscode/text/26/25A#g_3",
+        "https://uscode.house.gov/us/usc/t20/s1087vv/#a",
+        "https://uscode.house.gov/us/usc/t26/s25A/#g-3",
         "https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=13",
     )
 
