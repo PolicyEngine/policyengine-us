@@ -287,3 +287,27 @@
     eitc_marital_eligible: false
     me_pro_forma_childless_eitc: 0
     me_eitc: 0
+
+- name: Maine's under-25 childless credit takes a green card holder
+  # 36 M.R.S. 5219-S(7) takes any Social Security number or an ITIN from 2021.
+  # The model still asks for a number valid for work, which this filer has.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 23
+        employment_income: 10_476
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: ME
+  output:
+    # Earnings between $8,490 and the $10,620 phase-out start give the 2025
+    # childless maximum, $649 (Rev. Proc. 2024-40, section 2.06).
+    me_pro_forma_childless_eitc: 649

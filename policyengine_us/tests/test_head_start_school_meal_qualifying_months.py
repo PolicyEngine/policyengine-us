@@ -83,7 +83,8 @@ def build_simulation():
         "marital_units": {
             f"{person}_marital_unit": {"members": [person]} for person in MEMBERS
         },
-        "households": {"household": {"members": MEMBERS, "state_code": {YEAR: "GA"}}},
+        # Florida leaves the reduced-price copays to families. Georgia pays them.
+        "households": {"household": {"members": MEMBERS, "state_code": {YEAR: "FL"}}},
         "axes": [
             [
                 {
@@ -243,7 +244,7 @@ def test_full_year_and_no_snap_values_match_the_2025_rates(results):
         np.testing.assert_allclose(results[name][:, 0], expected, rtol=1e-6, atol=1e-6)
 
 
-def supplied_eligibility_values():
+def supplied_eligibility_values(state="FL"):
     # A supplied eligibility keeps the whole year without reading any month,
     # so it gives the full-year value by a separate path.
     simulation = Simulation(
@@ -261,7 +262,7 @@ def supplied_eligibility_values():
             "households": {
                 "household": {
                     "members": ["child", "infant"],
-                    "state_code": {YEAR: "GA"},
+                    "state_code": {YEAR: state},
                 }
             },
         }
@@ -271,7 +272,7 @@ def supplied_eligibility_values():
     return head_start, early_head_start
 
 
-def test_full_year_head_start_values_match_georgia_funding_per_child(results):
+def test_full_year_head_start_values_match_georgia_funding_per_child():
     # An anchor apart from the Head Start formulas: Georgia's 2025 spending
     # per enrolled child, $205,732,133.22 / 16,039 = $12,826.99 for Head
     # Start and $93,682,370.01 / 4,160 = $22,519.80 for Early Head Start
@@ -284,12 +285,7 @@ def test_full_year_head_start_values_match_georgia_funding_per_child(results):
         [head_start, early_head_start], [12_826.99, 22_519.80], atol=0.01
     )
     np.testing.assert_allclose(
-        results["head_start"][:, FULL_YEAR].ravel(), [head_start] * 2, rtol=1e-6
-    )
-    np.testing.assert_allclose(
-        results["early_head_start"][:, FULL_YEAR].ravel(),
-        [early_head_start] * 2,
-        rtol=1e-6,
+        supplied_eligibility_values("GA"), [head_start, early_head_start], rtol=1e-6
     )
 
 
@@ -373,7 +369,7 @@ def head_start_family():
     }
 
 
-def school_child(ratio, state="GA", year=YEAR, **unit_inputs):
+def school_child(ratio, state="FL", year=YEAR, **unit_inputs):
     """A schoolchild whose family qualifies through SNAP from October."""
     unit = {
         "members": ["child"],

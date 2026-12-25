@@ -674,3 +674,19 @@
   output:
     eitc: 0
     md_eitc: 0
+
+- name: Maryland's childless credit takes a green card holder below the federal minimum age
+  # Md. Tax-Gen. 10-704(c)(3)(i) drops the minimum age and also the number test
+  # of IRC 32(m). The model drops only the first; a green card holder passes both.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 20
+    employment_income: 5_000
+    ssn_card_type: OTHER_NON_CITIZEN
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    state_code: MD
+  output:
+    eitc: 0
+    # 7.65% x $5,000 = $382.50, below the $649 maximum (Rev. Proc. 2024-40).
+    federal_eitc_without_age_minimum: 382.50
