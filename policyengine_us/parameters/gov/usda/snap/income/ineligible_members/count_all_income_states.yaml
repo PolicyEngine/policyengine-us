@@ -12,6 +12,43 @@ values:
     - MA
     - TN
     - UT
+  # Iowa Code 239.2(1)(b), as amended by 2026 Iowa Acts, ch. 1160, Sec. 4,
+  # counts ineligible members' income without proration from enactment on
+  # June 2, 2026. Iowa's February 2026 manual still prorated it; the October
+  # 2026 manual counts all of it for "Non-Specified Ineligible Aliens", the
+  # statuses in pre_prwora_statuses.yaml and battered_and_trafficking_statuses.yaml.
+  # It still prorates it for permanent residents, asylees, refugees, parolees and
+  # people with withheld removal, whom 7 CFR 273.11(c)(3)(i)(A)-(G) excludes from
+  # the full-count option.
+  2026-06-02:
+    - AZ
+    - GU
+    - IA
+    - ID
+    - IN
+    - KS
+    - ME
+    - MA
+    - TN
+    - UT
+  # Louisiana Act 745 of 2026 (R.S. 46:233.4(F)) counts the entire income of
+  # members ineligible under 7 U.S.C. 2015(f) from August 1, 2026. For the
+  # statuses in 7 CFR 273.11(c)(3)(i)(A)-(G), (c)(3)(ii) doesn't allow a full
+  # count: a state counts all but a pro rata share, or counts none and caps the
+  # benefit. The model keeps the first for Louisiana, as LAC 67:III.1980(A)(15)
+  # does. The agency's practice after August 1, 2026 is not verified.
+  2026-08-01:
+    - AZ
+    - GU
+    - IA
+    - ID
+    - IN
+    - KS
+    - LA
+    - ME
+    - MA
+    - TN
+    - UT
 metadata:
   label: SNAP ineligible member full income counting states
   period: year
@@ -21,3 +58,15 @@ metadata:
       href: https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(3)(i)
     - title: SNAP State Options Report, 16th Edition
       href: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-16th-state-options-report-june24.pdf#page=15
+    - title: 2026 Iowa Acts, ch. 1160 (SF 2422), Sec. 4, amending Iowa Code 239.2 (effective June 2, 2026, Sec. 18)
+      href: https://www.legis.iowa.gov/docs/publications/iactc/91.2/CH1160.pdf#page=1
+    - title: Iowa HHS Employees' Manual 7-I, page 57, income of ineligible members (revised November 20, 2026)
+      href: https://hhs.iowa.gov/media/19831/download#page=2
+    - title: Iowa HHS Employees' Manual 7-I, General Letter 7-I-55 (October 9, 2026)
+      href: https://hhs.iowa.gov/media/19570/download#page=45
+    - title: Iowa HHS Employees' Manual 7-I, General Letter 7-I-54, proration before the change (February 13, 2026)
+      href: https://hhs.iowa.gov/media/18190/download#page=57
+    - title: Louisiana Act 745 of 2026 (SB 194), amending R.S. 46:233.4, Subsection F (effective August 1, 2026)
+      href: https://legis.la.gov/legis/ViewDocument.aspx?d=1480470#page=3
+    - title: LAC 67:III.1980(A)(15), proration before the change
+      href: https://www.doa.la.gov/media/oq1j3hys/67.docx
