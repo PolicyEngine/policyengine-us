@@ -419,8 +419,8 @@
       a: {age: 30}
       b: {age: 30}
     households:
-      first: {members: [a], state_code: NJ}
-      second: {members: [b], state_code: NJ}
+      first: {members: [a], state_code: {2026: NJ}}
+      second: {members: [b], state_code: {2026: NJ}}
     spm_units:
       first:
         members: [a]
@@ -434,6 +434,10 @@
         nj_ccap_countable_income: {2026-03: 7500, 2026-04: 7500, 2026-05: 7500}
   output:
     # Plan pp. 37-38: representative 5,000 < 88,516 / 12 < sustained 7,500.
+    nj_ccap_representative_income:
+      2026-03: [5000, 7500]
+      2026-04: [5000, 7500]
+      2026-05: [5000, 7500]
     nj_ccap_income_eligible:
       2026-03: [true, false]
       2026-04: [true, false]
@@ -543,3 +547,30 @@
   output:
     # 6,810 < 6,900 < .85 * 99,056 / 12 = 7,016.47.
     nj_ccap_income_eligible: {2024-02: false, 2024-03: true}
+
+- name: Annual cents around the 2018 family of sixteen entry limit.
+  period: 2018-04
+  input:
+    state_code: {2018: [NJ, NJ, NJ]}
+    age: {2018: [30, 30, 30]}
+    spm_unit_size: {2018: [16, 16, 16]}
+    employment_income: {2018: [153879.99, 153880, 153880.01]}
+  output:
+    # 2 * (16,460 + 14 * 4,320) = 153,880, below 183,333.10.
+    nj_ccap_income_eligible: [true, true, false]
+
+- name: Annual cents around the exit limits before and after CC-198.
+  period: 2025-12
+  input:
+    state_code: {2025: [NJ, NJ, NJ, NJ, NJ, NJ]}
+    age: {2025: [30, 30, 30, 30, 30, 30]}
+    spm_unit_size: {2025: [2, 2, 2, 2, 2, 2]}
+    employment_income: {2025: [84197.59, 84197.60, 84197.61, 84961.99, 84962, 84962.01]}
+    nj_ccap_enrolled:
+      2025-11: [true, true, true, true, true, true]
+      2025-12: [true, true, true, true, true, true]
+  output:
+    # 85% * 99,056 = 84,197.60 through November. CC-198 lists 84,962.
+    nj_ccap_income_eligible:
+      2025-11: [true, true, false, false, false, false]
+      2025-12: [true, true, true, true, true, false]

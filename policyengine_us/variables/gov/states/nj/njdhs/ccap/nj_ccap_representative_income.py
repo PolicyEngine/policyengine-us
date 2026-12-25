@@ -18,7 +18,8 @@ class nj_ccap_representative_income(Variable):
 
         # The plan excludes temporary increases without prescribing a window.
         # Infer an isolated spike only with a matching baseline on both sides
-        # during continuous enrollment. Zero can mean missing history. A documented amount can be supplied
+        # during continuous enrollment. Zero can mean missing history.
+        # A documented representative amount can be supplied
         # directly for patterns that cannot be inferred from monthly data.
         before, after = period.offset(-1), period.offset(1)
         continuous = (
