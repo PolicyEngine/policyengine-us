@@ -137,17 +137,21 @@ def cmc_applicants(person, period, parameters, placement, custodial, qualified):
     # A spouse need not be the infant's parent or share the applicant's SPM unit.
     row = np.arange(person.count)
     home = person.household.reference_entity.members_entity_id
-    blocked = np.zeros(person.count, dtype=bool)
+    # A dependent can also be an adult, including an 18-year-old
+    # full-time student who is expected to finish before age 19.
+    blocked = where(
+        household_has_parent_ids(person, year),
+        has_linked_child(person, year, children & bars_cmc),
+        person.spm_unit.any(children & bars_cmc),
+    )
     for spouse in group_member_indices(person.marital_unit):
         blocked |= (
             (spouse >= 0) & (spouse != row) & (home[spouse] == home) & bars_cmc[spouse]
         )
 
     # Co-parents share a dependent child. Match both identities in the home.
-    first, second = co_resident_parent_indices(person, year)
-    shared_child = (
-        dependent_children(person, period, parameters) & (first >= 0) & (second >= 0)
-    )
+    first, second = custodial_parent_indices(person, year)
+    shared_child = children & (first >= 0) & (second >= 0)
     for parent, other in ((first, second), (second, first)):
         blocked[parent[shared_child & bars_cmc[other]]] = True
     return applicant & ~blocked

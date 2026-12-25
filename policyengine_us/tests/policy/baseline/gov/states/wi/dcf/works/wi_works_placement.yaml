@@ -705,3 +705,41 @@
     # The only dependent is 0 weeks old. One infant grant pays $673.
     wi_works_placement: CMC
     wi_works: 673
+
+- name: A working adult dependent student bars CMC
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 36, person_id: 1}
+      infant: {age: 0, parent_1_id: 1}
+      student:
+        age: 18
+        parent_1_id: 1
+        is_in_secondary_school: true
+        is_full_time_student: true
+        weekly_hours_worked_before_lsr: 10
+    households:
+      home: {members: [parent, infant, student], state_code: WI}
+  output:
+    # The working adult bars CMC. The parent works 0 hours, so 1 x $653.
+    wi_works_placement: CSJ
+    wi_works: 653
+
+- name: A working adult who has aged out does not bar CMC
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 36, person_id: 1}
+      infant: {age: 0, parent_1_id: 1}
+      student:
+        age: 19
+        parent_1_id: 1
+        is_in_secondary_school: true
+        is_full_time_student: true
+        weekly_hours_worked_before_lsr: 10
+    households:
+      home: {members: [parent, infant, student], state_code: WI}
+  output:
+    # At 19 the student is outside the group. The newborn qualifies for $673.
+    wi_works_placement: CMC
+    wi_works: 673
