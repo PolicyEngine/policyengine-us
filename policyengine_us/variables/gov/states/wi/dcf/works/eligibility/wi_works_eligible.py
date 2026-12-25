@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
     custodial_applicants,
     dependent_children,
     qualified_applicants,
+    other_parent_or_spouse,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     household_has_parent_ids,
@@ -31,6 +32,16 @@ class wi_works_eligible(Variable):
         qualified = qualified_applicants(person, period)
         custodial = custodial_applicants(person, period, parameters)
         p = parameters(period).gov.states.wi.dcf.works.placement
+        # Section 49.145(2)(q) precludes a second employment placement.
+        # An existing position in this unit already uses its single grant.
+        elsewhere = other_parent_or_spouse(
+            person,
+            period.this_year,
+            dependent_children(person, period, parameters),
+            person("wi_works_in_employment_position", period),
+            outside_unit=True,
+        )
+        qualified = qualified & ~elsewhere
         has_applicant = spm_unit.any(
             (custodial & qualified)
             | arp_applicants(person, period, p, custodial, qualified)

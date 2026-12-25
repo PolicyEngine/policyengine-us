@@ -134,9 +134,6 @@ def cmc_applicants(person, period, parameters, placement, custodial, qualified):
         | person("wi_works_in_employment_position", period)
     )
 
-    # A spouse need not be the infant's parent or share the applicant's SPM unit.
-    row = np.arange(person.count)
-    home = person.household.reference_entity.members_entity_id
     # A dependent can also be an adult, including an 18-year-old
     # full-time student who is expected to finish before age 19.
     blocked = where(
@@ -144,14 +141,27 @@ def cmc_applicants(person, period, parameters, placement, custodial, qualified):
         has_linked_child(person, year, children & bars_cmc),
         person.spm_unit.any(children & bars_cmc),
     )
-    for spouse in group_member_indices(person.marital_unit):
-        blocked |= (
-            (spouse >= 0) & (spouse != row) & (home[spouse] == home) & bars_cmc[spouse]
-        )
+    return (
+        applicant & ~blocked & ~other_parent_or_spouse(person, year, children, bars_cmc)
+    )
 
-    # Co-parents share a dependent child. Match both identities in the home.
+
+def other_parent_or_spouse(person, year, children, condition, *, outside_unit=False):
+    """Match co-resident spouses and the two parents of a dependent child."""
+    row = np.arange(person.count)
+    home = person.household.reference_entity.members_entity_id
+    unit = person.spm_unit.reference_entity.members_entity_id
+
+    def matches(parent, other):
+        match = (parent >= 0) & (other >= 0) & (parent != other)
+        if outside_unit:
+            match &= unit[parent] != unit[other]
+        return match & (home[parent] == home[other]) & condition[other]
+
+    found = np.zeros(person.count, dtype=bool)
+    for spouse in group_member_indices(person.marital_unit):
+        found |= matches(row, spouse)
     first, second = custodial_parent_indices(person, year)
-    shared_child = children & (first >= 0) & (second >= 0)
     for parent, other in ((first, second), (second, first)):
-        blocked[parent[shared_child & bars_cmc[other]]] = True
-    return applicant & ~blocked
+        found[parent[children & matches(parent, other)]] = True
+    return found

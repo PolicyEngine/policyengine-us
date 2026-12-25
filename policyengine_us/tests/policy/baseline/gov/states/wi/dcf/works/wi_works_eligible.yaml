@@ -534,3 +534,23 @@
   output:
     # Only the five-year-old counts. Zero hours pays 1 x $653 instead of CMC.
     wi_works: 653
+
+- name: A resident spouse in a W-2 position bars another grant across SPM units
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 32, person_id: 1}
+      spouse: {age: 30, wi_works_in_employment_position: true}
+      infant: {age: 0, parent_1_id: 1}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+      child: {members: [infant]}
+    spm_units:
+      a: {members: [applicant, infant]}
+      b: {members: [spouse]}
+    households:
+      home: {members: [applicant, spouse, infant], state_code: WI}
+  output:
+    # One existing position leaves zero additional placements, so $0 in both units.
+    wi_works_eligible: [false, false]
+    wi_works: [0, 0]
