@@ -30,9 +30,11 @@ class snap_federal_share(Variable):
         # before this one.
         rate_date = instant(period).offset(-int(p.error_rate_lag), "year")
         rates = parameters.gov.usda.snap.cost_share.payment_error_rate(rate_date)
-        # USDA publishes a rate for the 50 states, DC, Guam and the Virgin
-        # Islands. The law's state share reaches no other place. Look up a
-        # listed code for the rest, because a missing one stops the whole run.
+        # USDA publishes rates for the 50 states, DC, Guam and the Virgin
+        # Islands. Under 7 USC 2012(r), a qualifying tribal organization can
+        # participate as a State agency. The model has no separate state code
+        # for its reservation. Use a listed code for missing rates during
+        # lookup, then return the full federal share for those households.
         state = spm_unit.household("state_code_str", period)
         listed_states = list(rates)
         has_rate = np.isin(state, listed_states)
