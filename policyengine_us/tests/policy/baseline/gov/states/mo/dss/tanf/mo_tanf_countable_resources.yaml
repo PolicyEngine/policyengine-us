@@ -482,5 +482,47 @@
       home: {members: [wife, father, child], state_code: MO}
   output:
     # 13 CSR 40-2.310(3) lists parents. $1,001 is above the $1,000 limit.
+
+- name: The savings of a stepparent marked as a caretaker count on a separate return too
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 30}
+      husband: {age: 32, mo_tanf_is_non_parent_caretaker: true, bank_account_assets: 1_001}
+      child: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      return_1: {members: [mother, child]}
+      return_2: {members: [husband]}
+    marital_units:
+      marital_1: {members: [mother, husband]}
+      marital_2: {members: [child]}
+    spm_units:
+      unit: {members: [mother, husband, child]}
+    households:
+      home: {members: [mother, husband, child], state_code: MO}
+  output:
+    # He is a stepparent, not a caretaker of a child on his return. $1,001 is
+    # above the $1,000 limit.
+    mo_tanf_countable_resources: 1_001
+    mo_tanf: 0
+
+- name: The savings of a marked stepparent count when the mother gets SSI
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 30, receives_ssi: true}
+      husband: {age: 32, mo_tanf_is_non_parent_caretaker: true, bank_account_assets: 1_001}
+      child: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [mother, husband, child]}
+    marital_units:
+      marital_1: {members: [mother, husband]}
+      marital_2: {members: [child]}
+    spm_units:
+      unit: {members: [mother, husband, child]}
+    households:
+      home: {members: [mother, husband, child], state_code: MO}
+  output:
+    # The unmarked mother is presumed to be the child's parent.
     mo_tanf_countable_resources: 1_001
     mo_tanf: 0
