@@ -38302,3 +38302,58 @@ candidates:
     prs: []
   state: unreviewed
   note: No statute is supplied. The federal words describe what the allowance covers and don't say how many bills a household must have. PolicyEngine follows the five states' texts, each from the date of an older text that has the rule, so the rule can be older still. Iowa dropped its text from the administrative code on August 1, 2025 and keeps the rule in its manual. Everywhere else it still asks for two bills. Louisiana's manual gives its basic allowance to "households that incur utility expenses which do not include heating or cooling costs" and its chart gives the telephone standard only to a household without another bill. That may mean that one other bill is enough, but the manual gives no number, so Louisiana keeps the two-bill rule.
+
+- id: us-mn:public-pension-coverage-2023-2024
+  program: income-tax
+  years:
+    from: 2023
+    to: 2024
+    type: tax
+  question: Does earning Social Security benefits disqualify a pension before the recipient receives those benefits?
+  sources:
+  - kind: statute
+    citation: Laws 2023, chapter 64, article 1, section 26, subdivision 34(c)
+    url: https://www.revisor.mn.gov/laws/2023/0/Session+Law/Chapter/64/
+  - kind: instructions
+    citation: 2023 Schedule M1M, line 29
+    url: https://www.revenue.state.mn.us/sites/default/files/2024-04/m1m-23_0.pdf#page=7
+  - kind: instructions
+    citation: 2024 Schedule M1QPEN
+    url: https://www.revenue.state.mn.us/sites/default/files/2024-12/m1qpen-24.pdf#page=2
+  readings:
+    statute: The person "is not also receiving Social Security benefits" for the service. A federal pension can
+      qualify before those benefits start. The former basic member requirement still applies where specified.
+    other: Both schedules exclude service that earned Social Security benefits even before payments start.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/household/income/person/retirement/taxable_public_pension_income_from_ss_covered_service.py
+    prs: []
+  state: unreviewed
+
+- id: us-mn:public-pension-other-state-coverage
+  program: income-tax
+  years:
+    from: 2023
+    type: tax
+  question: Does Social Security coverage disqualify a pension from another state or the District of Columbia?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.0132, subd. 34(c)(4)
+    url: https://www.revisor.mn.gov/statutes/cite/290.0132#stat.290.0132.34
+  - kind: instructions
+    citation: 2024 Schedule M1QPEN, table of qualifying plans
+    url: https://www.revenue.state.mn.us/sites/default/files/2024-12/m1qpen-24.pdf#page=2
+  - kind: instructions
+    citation: 2025 Schedule M1QPEN
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-07/m1qpen-25.pdf#page=2
+  readings:
+    statute: Clause (4) imposes no Social Security coverage test on another state's or the District of Columbia's plan.
+    other: The instructions apply "Your payments are not based on service for which Social Security benefits were
+      also earned" to all plans. The 2024 table repeats this condition for other states' plans.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/household/income/person/retirement/taxable_public_pension_income_from_ss_covered_service.py
+    prs: []
+  state: unreviewed
