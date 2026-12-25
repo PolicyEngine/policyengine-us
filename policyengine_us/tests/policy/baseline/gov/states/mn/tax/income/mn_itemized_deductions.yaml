@@ -264,7 +264,7 @@
     medical_expense_deduction: 0
     casualty_loss_deduction: 0
     mn_casualty_loss_deduction: 0
-    capped_property_taxes: 0
+    mn_property_tax_deduction: 0
     misc_deduction: 0
     claim_of_right_deduction: 0
   output:

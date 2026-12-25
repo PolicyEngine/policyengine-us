@@ -13168,7 +13168,7 @@ candidates:
     In 2023, the Legislature moved the exclusion from paragraph (c)(3) to (d)(3), effective for tax years beginning after December 31, 2022.
     We confirmed every final M1SA from 2019 through 2026; no year in that range remained unreachable.
     The final 2026 M1SA moves gambling losses to line 26 and protects only lines 4, 13, and 22 in the line 28 worksheets.
-    The baseline excludes wagering_losses_deduction at mn_itemized_deductions.py lines 68 and 71; the Walz reform does so at mn_walz_hf1938.py lines 136 and 139.
+    The exempt_deds lists in mn_itemized_deductions.py and mn_walz_hf1938.py exclude wagering_losses_deduction from the limitation.
 - id: us-mn:amt-charitable-contribution-floor
   program: income-tax
   years:
