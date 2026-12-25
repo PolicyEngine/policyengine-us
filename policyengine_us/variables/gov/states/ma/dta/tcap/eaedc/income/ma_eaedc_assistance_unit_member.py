@@ -17,6 +17,8 @@ class ma_eaedc_assistance_unit_member(Variable):
         "unrelated dependent children, their siblings and one caretaker. "
         "Without one, each elderly or disabled head or spouse is a unit of "
         "one, and the members are the people whose grants are paid. "
+        "A reported size above one, or two or more people reported as "
+        "included, keeps one unit with a joint income. "
         "A caretaker or a carer is an adult head or spouse of the tax unit of "
         "the person they care for. When there are several, take the one who "
         "gives the unit the lowest countable income. "
@@ -34,6 +36,13 @@ class ma_eaedc_assistance_unit_member(Variable):
         report = person("ma_eaedc_reported_assistance_unit_membership", period)
         family = person("ma_eaedc_caretaker_family_member", period)
         separate = person("ma_eaedc_separate_applicant", period)
+        # A reported size keeps every elderly or disabled applicant in one unit.
+        # Two or more reported members are the unit, without anyone else.
+        included = report == report.possible_values.INCLUDED
+        applicant = person("ma_eaedc_elderly_or_disabled_applicant", period)
+        individual = where(
+            unit.any(separate), separate, applicant & (unit.sum(included) <= 1)
+        )
         # 703.620, the carer looks after the disabled person in the home.
         disabled_dependent = person("ma_eaedc_eligible_disabled_dependent", period)
         nobody_else = np.zeros(person.count, dtype=bool)
@@ -47,8 +56,8 @@ class ma_eaedc_assistance_unit_member(Variable):
         )
         # Determine the category before applying individual membership reports.
         inferred = np.select(
-            [unit.any(family), unit.any(separate), unit.any(disabled_dependent)],
-            [family, separate, carer],
+            [unit.any(family), unit.any(applicant), unit.any(disabled_dependent)],
+            [family, individual, carer],
             default=True,
         )
         return where(

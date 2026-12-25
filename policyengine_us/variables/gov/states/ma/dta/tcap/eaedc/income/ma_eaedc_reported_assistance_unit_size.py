@@ -9,6 +9,7 @@ class ma_eaedc_reported_assistance_unit_size(Variable):
     defined_for = StateCode.MA
     documentation = (
         "The number of people in the EAEDC assistance unit, when known. "
+        "It sets the standard of assistance for one unit of that size. "
         "Zero indicates that the size has not been reported."
     )
     reference = (

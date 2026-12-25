@@ -18,6 +18,7 @@ class ma_eaedc_reported_assistance_unit_membership(Variable):
     documentation = (
         "Report who applies for or receives EAEDC. "
         "Leave membership unspecified to infer it for that person. "
+        "Two or more people reported as included share one unit. "
         "A reported unit size alone does not identify whose income counts."
     )
     reference = (

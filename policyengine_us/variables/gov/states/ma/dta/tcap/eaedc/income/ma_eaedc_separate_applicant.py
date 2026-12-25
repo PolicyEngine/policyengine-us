@@ -20,7 +20,9 @@ class ma_eaedc_separate_applicant(Variable):
         "the household's EAEDC. When two spouses could each apply, both do or "
         "one does, whichever pays more. Both count only when each passes the "
         "income test. When nobody in the household passes, this is the person "
-        "who comes closest."
+        "who comes closest. Nobody is a separate applicant when a report "
+        "describes a unit of several people. A reported size of one leaves "
+        "one applicant."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-310",  # (A)(1), (A)(2)
@@ -33,6 +35,18 @@ class ma_eaedc_separate_applicant(Variable):
         applicant = person(
             "ma_eaedc_elderly_or_disabled_applicant", period
         ) & ~unit.any(person("ma_eaedc_caretaker_family_member", period))
+        report = person("ma_eaedc_reported_assistance_unit_membership", period)
+        included = report == report.possible_values.INCLUDED
+        reported_size = unit("ma_eaedc_reported_assistance_unit_size", period)
+        # A report of several people describes one unit with a joint income.
+        joint = (
+            (reported_size > 1)
+            | (unit.sum(included) > 1)
+            | unit.any(included & ~applicant)
+        )
+        # A reported unit of one is the person reported as included, if any.
+        one_reported = (reported_size == 1) & unit.any(included)
+        applicant = applicant & ~joint & (included | ~one_reported)
         nobody_else = np.zeros(person.count, dtype=bool)
         own_income = countable_income_with(person, period, parameters, nobody_else)
         deemed = person("ma_eaedc_deemed_spouse_income", period)
@@ -67,4 +81,4 @@ class ma_eaedc_separate_applicant(Variable):
         )
         passes = applicant & (both_apply | applies_alone)
         closest = lowest_in_unit(person, applicant, -alone / 100)
-        return where(unit.any(passes), passes, closest)
+        return where(unit.any(passes) & (reported_size != 1), passes, closest)
