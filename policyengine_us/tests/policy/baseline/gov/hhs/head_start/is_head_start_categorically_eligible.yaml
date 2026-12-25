@@ -277,3 +277,66 @@
       child:
         is_head_start_categorically_eligible: true
         is_head_start_eligible: true
+
+- name: No modeled FANF route before the standard starts
+  period: 2016
+  input:
+    state_code: NH
+    age: 4
+    tanf: 0
+    snap: 0
+    ssi: 0
+    receives_tanf: false
+    receives_snap: false
+    receives_ssi: false
+    is_homeless: false
+    was_in_foster_care: false
+  output:
+    # All 12 months precede the July 2017 standard.
+    is_head_start_categorically_eligible: false
+
+- name: Only months with a FANF standard count toward Head Start
+  period: 2017
+  input:
+    people:
+      first: {age: 4, ssi: 0, receives_ssi: false}
+      second: {age: 4, ssi: 0, receives_ssi: false}
+    spm_units:
+      june:
+        members: [first]
+        nh_fanf_eligible:
+          2017-06: true
+          2017-07: false
+          2017-08: false
+          2017-09: false
+          2017-10: false
+          2017-11: false
+          2017-12: false
+        tanf: 0
+        snap: 0
+        receives_tanf: false
+        receives_snap: false
+        head_start_countable_income: 100000
+      july:
+        members: [second]
+        nh_fanf_eligible:
+          2017-06: false
+          2017-07: true
+          2017-08: false
+          2017-09: false
+          2017-10: false
+          2017-11: false
+          2017-12: false
+        tanf: 0
+        snap: 0
+        receives_tanf: false
+        receives_snap: false
+        head_start_countable_income: 100000
+    households:
+      one: {members: [first], state_code: NH}
+      two: {members: [second], state_code: NH}
+  output:
+    # June precedes RSA 167:77-g. July through December covers 12 - 6 = 6 months.
+    # The ineligible child keeps the default duration, with no benefit.
+    is_head_start_categorically_eligible: [false, true]
+    head_start_qualifying_months: [12, 6]
