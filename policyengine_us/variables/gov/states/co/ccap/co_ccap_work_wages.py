@@ -8,7 +8,9 @@ class co_ccap_work_wages(Variable):
     documentation = (
         "Gross wages for the job and pay period used for the verified hours. "
         "Supply wages and hours for a qualifying job if the caretaker has "
-        "more than one."
+        "more than one. Only the activity test reads this amount. Enter the "
+        "year's wages as employment_income too, or the income test and the "
+        "parent fee leave them out."
     )
     definition_period = MONTH
     defined_for = StateCode.CO

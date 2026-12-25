@@ -9,7 +9,10 @@ class co_ccap_business_profit(Variable):
         "Gross receipts less CCCAP-allowable verified expenses for the hours "
         "reported. For nonfarm businesses, exclude equipment depreciation "
         "from expenses. Supply profit and hours for a qualifying business if "
-        "the caretaker has more than one."
+        "the caretaker has more than one. Only the activity test reads this "
+        "amount. Enter the year's earnings as self_employment_income or "
+        "another yearly business income too, or the income test and the "
+        "parent fee leave them out."
     )
     definition_period = MONTH
     defined_for = StateCode.CO

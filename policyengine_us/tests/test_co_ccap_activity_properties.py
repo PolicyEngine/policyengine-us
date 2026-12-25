@@ -26,11 +26,15 @@ The YAML cases pin single families. These generate earnings, hours, weeks and
 family makeups, which YAML can't express.
 """
 
+import numpy as np
 import pytest
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_us import Simulation
+from policyengine_us.variables.gov.states.co.ccap.co_ccap_child_activity_eligible import (
+    meets_wage_floor,
+)
 
 YEAR = 2026
 MONTH = "2026-01"
@@ -298,3 +302,15 @@ def test_tanf_receipt_alone_is_not_an_exempt_path():
     # cash assistance must meet the low-income activity test.
     tanf = {"spm_unit": {"is_tanf_enrolled": {MONTH: True}}}
     assert not activity_eligible(simulate([NO_ACTIVITY], **tanf))
+
+
+def test_the_wage_floor_is_exact_to_the_cent_for_every_thousandth_of_an_hour():
+    # 744 hours is the longest month. Each thousandth of an hour is worth 0.725
+    # cents, and half a cent rounds up.
+    thousandths = np.arange(1, 744 * 1_000 + 1)
+    floor_cents = (thousandths * 725 + 500) // 1_000
+    hours = (thousandths / 1_000).astype(np.float32)
+    at_floor = (floor_cents / 100).astype(np.float32)
+    below = ((floor_cents - 1) / 100).astype(np.float32)
+    assert meets_wage_floor(at_floor, hours, MINIMUM_WAGE).all()
+    assert not meets_wage_floor(below, hours, MINIMUM_WAGE).any()

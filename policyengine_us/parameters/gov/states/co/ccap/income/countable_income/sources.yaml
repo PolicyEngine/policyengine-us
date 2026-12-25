@@ -5,6 +5,9 @@ values:
     - employment_income
     - self_employment_income
     - sstb_self_employment_income
+    # 3.111(I)(2) names income from one's own partnership. This is the
+    # self-employment part of partnership_income, so don't list that as well.
+    - partnership_self_employment_net_earnings
     - farm_operations_income
     # Unearned income
     - social_security

@@ -1493,3 +1493,88 @@
       home_b: {members: [worker_b, unable, child_b], state_code: CO}
   # 3.111(D)(1)(c)(3). Each family has one worker and one caretaker who can't provide care.
   output: {co_ccap_eligible_children: [1, 1]}
+
+- name: A medical statement excuses a caretaker only in the month it covers
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, is_full_time_college_student: true}
+      other: {age: 32, person_id: 2, co_ccap_incapacitated: {"2026-01": true}}
+      child: {<<: *activity_child, person_id: 3, parent_1_id: 1}
+    spm_units: *activity_three_denver_expenses
+    tax_units: *activity_stepfather_apart
+    marital_units: *activity_stepfather_marriage
+    households: *activity_three_denver
+  # 3.111(D)(1)(c)(3). The stepfather has a statement for January only.
+  # $12,000 / 12 - $0 fee = $1,000.
+  output:
+    co_ccap_eligible_children: {"2026-01": 1, "2026-02": 0, "2026-12": 0}
+    co_ccap_subsidy: {"2026-01": 1_000, "2026-02": 0, "2026-12": 0}
+
+- name: Verified wages at the floor and a cent below it when the floor ends in half a cent
+  period: 2026-01
+  input:
+    people:
+      # 140.62 x $7.25 = $1,019.495, which rounds to $1,019.50.
+      at_floor: {age: 30, co_ccap_work_hours: 140.62, co_ccap_work_wages: 1_019.50}
+      child_a: *activity_child
+      below: {age: 30, co_ccap_work_hours: 140.62, co_ccap_work_wages: 1_019.49}
+      child_b: *activity_child
+    spm_units: *activity_pair
+    tax_units: *activity_pair
+    households: *activity_pair_homes
+  output: {co_ccap_eligible_children: [1, 0]}
+
+- name: Verified business profit at the floor and a cent below it when the floor ends in half a cent
+  period: 2026-01
+  input:
+    people:
+      at_floor: {age: 30, co_ccap_business_hours: 140.62, co_ccap_business_profit: 1_019.50}
+      child_a: *activity_child
+      below: {age: 30, co_ccap_business_hours: 140.62, co_ccap_business_profit: 1_019.49}
+      child_b: *activity_child
+    spm_units: *activity_pair
+    tax_units: *activity_pair
+    households: *activity_pair_homes
+  output: {co_ccap_eligible_children: [1, 0]}
+
+- name: Verified monthly wages test the activity and yearly wages set the fee once
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000, co_ccap_work_hours: 160, co_ccap_work_wages: 2_500}
+      child: *activity_child
+    spm_units: *activity_denver_expenses
+    tax_units: *activity_single
+    households: *activity_denver
+  # $2,500 / 160 = $15.63 an hour. Income is $30,000 / 12 = $2,500, not $5,000.
+  # $2,500 x 1% + ($2,500 - $1,762.50) x 14% = $128.25, so the fee is $128.
+  output: {co_ccap_countable_income: 2_500, co_ccap_subsidy: 872}
+
+- name: A partner's earnings that count as work count once as income
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, partnership_income: 30_000, partnership_self_employment_net_earnings: 30_000, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      child: *activity_child
+    spm_units: *activity_denver_expenses
+    tax_units: *activity_single
+    households: *activity_denver
+  # 3.111(I)(2). $30,000 / 12 = $2,500, with the same $128 fee as wages.
+  output: {co_ccap_countable_income: 2_500, co_ccap_eligible_children: 1, co_ccap_subsidy: 872}
+
+- name: A partner who earns $100,000 is over the income limit
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, partnership_income: 100_000, partnership_self_employment_net_earnings: 100_000, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      child: *activity_child
+    spm_units: *activity_denver_expenses
+    tax_units: *activity_single
+    households: *activity_denver
+  # $100,000 / 12 = $8,333.33. Denver's limit is 235% x $1,762.50 = $4,141.88.
+  output: {co_ccap_countable_income: 8_333.33, co_ccap_eligible: false, co_ccap_subsidy: 0}

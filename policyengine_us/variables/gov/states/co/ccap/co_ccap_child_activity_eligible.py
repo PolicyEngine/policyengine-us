@@ -5,15 +5,15 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def _cents(dollars):
-    return np.rint(np.asarray(dollars, dtype=np.float64) * 100)
-
-
 def meets_wage_floor(pay, hours, minimum_wage):
-    # Single precision can hold hours times the wage as slightly more than the
-    # dollar amount it stands for, so compare both amounts to the cent.
-    floor = np.asarray(hours, dtype=np.float64) * minimum_wage
-    return (pay > 0) & (_cents(pay) >= _cents(floor))
+    # Compare both amounts to the nearest cent, and round half a cent up. Single
+    # precision stores hours and pay as slightly more or less than what was
+    # entered. Rounding to four decimals recovers a month's hours, and the extra
+    # fortieth of a cent covers pay that ends in half a cent.
+    hours = np.round(np.asarray(hours, dtype=np.float64), 4)
+    floor_cents = np.floor(hours * minimum_wage * 100 + 0.5 + 1e-6)
+    pay_cents = np.floor(np.asarray(pay, dtype=np.float64) * 100 + 0.525)
+    return (pay > 0) & (pay_cents >= floor_cents)
 
 
 class co_ccap_child_activity_eligible(Variable):
