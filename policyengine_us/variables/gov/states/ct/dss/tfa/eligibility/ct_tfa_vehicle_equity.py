@@ -15,5 +15,7 @@ class ct_tfa_vehicle_equity(Variable):
         "Use zero for an underwater vehicle. The default "
         "of -1 uses annual household vehicle equity when the SPM unit occupies "
         "the whole household. Each unit in a multi-unit household defaults to "
-        "zero vehicle equity. Report each unit's equity separately."
+        "zero vehicle equity. Report each unit's equity separately. Monthly "
+        "vehicle details, including disability transport, also apply to the "
+        "annual household fallback."
     )

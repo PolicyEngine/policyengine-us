@@ -74,3 +74,25 @@
   output:
     ct_tfa_countable_vehicle_equity: [7_000, 7_000]
     ct_tfa_resources_eligible: [false, false]
+
+# $20,000 - $20,000 = $0 with transport detail, otherwise $20,000 - $9,500.
+- name: Monthly transport detail can qualify annual household equity
+  period: 2026-11
+  input:
+    state_code: {"2026": [CT, CT]}
+    household_vehicles_equity: {"2026": [20_000, 20_000]}
+    ct_tfa_highest_disability_transport_vehicle_equity: [20_000, 0]
+  output:
+    ct_tfa_countable_vehicle_equity: [0, 10_500]
+    ct_tfa_resources_eligible: [true, false]
+
+# The supplied zero overrides $20,000 of annual equity for this unit.
+- name: Explicit monthly zero overrides annual equity in a sole unit
+  period: 2026-11
+  input:
+    state_code: {"2026": CT}
+    household_vehicles_equity: {"2026": 20_000}
+    ct_tfa_vehicle_equity: 0
+  output:
+    ct_tfa_countable_vehicle_equity: 0
+    ct_tfa_resources_eligible: true
