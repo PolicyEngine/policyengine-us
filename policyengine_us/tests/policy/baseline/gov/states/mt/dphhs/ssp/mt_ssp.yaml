@@ -305,8 +305,10 @@
         members: [certified, category_b]
         state_code: {2026: MT}
   output:
-    # Paid alone: 12,717 / 12 - 20 = 1,039.75, which is 45.75 above 994, and
-    # 94 - 45.75 = 48.25.
+    # The model treats the couple as joint (issue 10138), so the certified
+    # spouse gets (193 + 0) / 2 / 2 = 48.25. At this income, paying that spouse
+    # alone gives the same: 12,717 / 12 - 20 = 1,039.75, and
+    # 94 - (1,039.75 - 994) = 48.25.
     mt_ssp: [48.25, 0]
 
 - name: Montana foster care couple at the combined income cutoff.
