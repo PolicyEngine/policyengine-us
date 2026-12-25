@@ -146,3 +146,354 @@
   output:
     # Facility -> shelter = $0 regardless of rent
     ct_ssp_shelter_allowance: 0
+
+- name: Aged homeowner living alone with SSI only
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [person1]
+        mortgage_payments: 6_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Shelter = min($6,000 / 12, $400) = $400.
+    # Need = $400 + $197.35 = $597.35.
+    # Countable income = $994 SSI - $562 disregard = $432.
+    # Benefit = $597.35 - $432 = $165.35.
+    ssi: 994
+    ct_ssp_shelter_allowance: 400
+    ct_ssp_need_standard: 597.35
+    ct_ssp_countable_income: 432
+    ct_ssp: 165.35
+
+- name: Married homeowners with SSI only
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        immigration_status: CITIZEN
+      person2:
+        age: 70
+        immigration_status: CITIZEN
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        mortgage_payments: 12_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    # Each spouse receives $1,491 / 2 = $745.50 in SSI.
+    # Each spouse's shelter = min($12,000 / 12 / 2, $200) = $200.
+    # Each spouse's need = $200 + $198.55 = $398.55.
+    # Each spouse's countable income = $745.50 - $562 = $183.50.
+    # Total benefit = 2 * ($398.55 - $183.50) = $430.10.
+    ssi: [745.50, 745.50]
+    ct_ssp_shelter_allowance: [200, 200]
+    ct_ssp_need_standard: [398.55, 398.55]
+    ct_ssp_countable_income: [183.50, 183.50]
+    ct_ssp: 430.10
+
+- name: A unit mortgage with no known payer does not give unrelated adults shelter credit
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        ct_ssp_lives_with_others: true
+        rent: 900
+      person2:
+        age: 70
+      child:
+        age: 12
+    marital_units:
+      adult1:
+        members: [person1]
+      adult2:
+        members: [person2]
+      dependent:
+        members: [child]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, child]
+        mortgage_payments: 3_600
+    households:
+      household:
+        members: [person1, person2, child]
+        state_code: CT
+  output:
+    # The $3,600 mortgage has no identified payer. Only $900 / 12 = $75 counts.
+    ct_ssp_shelter_allowance: [75, 0, 0]
+
+- name: Owner pays the mortgage and adult child pays room rent
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner:
+        age: 70
+        ct_ssp_living_arrangement: COMMUNITY_SHARED
+        ct_ssp_monthly_mortgage_obligation: 300
+        ct_ssp_countable_income: 350
+        ct_ssp_gross_income: 1000
+        ct_ssp_categorically_eligible: true
+        ct_ssp_resource_eligible: true
+      adult_child:
+        age: 40
+        ct_ssp_living_arrangement: COMMUNITY_SHARED
+        ct_ssp_monthly_mortgage_obligation: 0
+        ct_ssp_countable_income: 320
+        ct_ssp_gross_income: 1000
+        ct_ssp_categorically_eligible: true
+        ct_ssp_resource_eligible: true
+        rent: 1200
+    marital_units:
+      m1: {members: [owner]}
+      m2: {members: [adult_child]}
+    spm_units: {s: {members: [owner, adult_child], mortgage_payments: 3600}}
+    households: {h: {members: [owner, adult_child], state_code: CT}}
+  output:
+    # Shelter: min($300, $200) = $200 for the owner. $1,200 / 12 = $100 for the renter.
+    # Add $197.35 for personal needs. $350 <= $397.35, but $320 > $297.35.
+    # Only the owner receives a payment: $397.35 - $350 = $47.35.
+    ct_ssp_shelter_allowance: [200, 100]
+    ct_ssp_need_standard: [397.35, 297.35]
+    ct_ssp_income_eligible: [true, false]
+    ct_ssp_person: [47.35, 0]
+    ct_ssp: 47.35
+
+- name: Level 2 mortgage counts on both sides of July 2011
+  period: 2011-06
+  input:
+    people:
+      a: {age: {"2011": 70}, rent: {"2011": 0}, ct_ssp_living_arrangement: COMMUNITY_SHARED}
+      b: {age: {"2011": 70}, rent: {"2011": 0}, ct_ssp_living_arrangement: COMMUNITY_SHARED}
+    marital_units: {m: {members: [a, b]}}
+    spm_units: {s: {members: [a, b], mortgage_payments: {"2011": 4800}}}
+    households: {h: {members: [a, b], state_code: {"2011": CT}}}
+  output:
+    # Each spouse: min($4,800 / 12 / 2, $200) = $200 in both months.
+    ct_ssp_shelter_allowance:
+      2011-06: [200, 200]
+      2011-07: [200, 200]
+
+- name: Rental spouses living by themselves are capped at 200 each
+  period: 2026-01
+  input: &renting_couple
+    people:
+      a: {age: 70, rent: 3600}
+      b: {age: 70, rent: 3600}
+    marital_units: {m: {members: [a, b]}}
+    spm_units: {s: {members: [a, b], mortgage_payments: 0}}
+    households: {h: {members: [a, b], state_code: CT}}
+  output:
+    # Each spouse: min(($3,600 + $3,600) / 12 / 2, $200) = $200.
+    ct_ssp_shelter_allowance: [200, 200]
+
+- name: Adding one dollar of mortgage per spouse leaves both at the cap
+  period: 2026-01
+  input:
+    <<: *renting_couple
+    spm_units: {s: {members: [a, b], mortgage_payments: 24}}
+  output:
+    # Each spouse: min($300 rent + $24 / 12 / 2, $200) = $200.
+    ct_ssp_shelter_allowance: [200, 200]
+
+- name: Spouses living by themselves share the total shelter obligation equally
+  period: 2026-01
+  input:
+    <<: *renting_couple
+    people:
+      a: {age: 70, rent: 3000, ct_ssp_monthly_mortgage_obligation: 50}
+      b: {age: 70, rent: 0}
+  output:
+    # Each spouse: min(($3,000 / 12 + $50) / 2, $200) = $150.
+    ct_ssp_shelter_allowance: [150, 150]
+
+- name: Spouses who live with others keep their known individual obligations
+  period: 2026-01
+  input:
+    people:
+      a: {age: 70, ct_ssp_living_arrangement: COMMUNITY_SHARED, ct_ssp_monthly_mortgage_obligation: 250}
+      b: {age: 70, ct_ssp_living_arrangement: COMMUNITY_SHARED, ct_ssp_monthly_mortgage_obligation: 50}
+      c: {age: 40, ct_ssp_living_arrangement: COMMUNITY_SHARED, rent: 1200}
+    marital_units:
+      m: {members: [a, b]}
+      s: {members: [c]}
+    spm_units: {s: {members: [a, b, c], mortgage_payments: 3600}}
+    households: {h: {members: [a, b, c], state_code: CT}}
+  output:
+    # The obligations are $250, $50 and $1,200 / 12. Cap each at $200.
+    ct_ssp_shelter_allowance: [200, 50, 100]
+
+- name: Negative mortgage cannot cancel rent or create a negative allowance
+  period: 2026-01
+  input:
+    people:
+      renter: {age: 70, rent: 1200}
+      no_rent: {age: 70, rent: 0}
+      reported: {age: 70, rent: 1200, ct_ssp_monthly_mortgage_obligation: -100}
+    spm_units:
+      s1: {members: [renter], mortgage_payments: -1200}
+      s2: {members: [no_rent], mortgage_payments: -1200}
+      s3: {members: [reported], mortgage_payments: 2400}
+    households:
+      h1: {members: [renter], state_code: CT}
+      h2: {members: [no_rent], state_code: CT}
+      h3: {members: [reported], state_code: CT}
+  output:
+    # Count $0 for each invalid mortgage. Rent is $1,200 / 12, $0, and $1,200 / 12.
+    ct_ssp_shelter_allowance: [100, 0, 100]
+
+- name: Mortgage obligation starts in July
+  period: 2026-01
+  input:
+    age: {"2026": 70}
+    rent: {"2026": 0}
+    mortgage_payments: {"2026": 2400}
+    state_code: {"2026": CT}
+    ct_ssp_monthly_mortgage_obligation:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026-05: 0
+      2026-06: 0
+      2026-07: 400
+      2026-08: 400
+      2026-09: 400
+      2026-10: 400
+      2026-11: 400
+      2026-12: 400
+  output:
+    # $2,400 / 6 = $400 in July through December. No mortgage is due before July.
+    ct_ssp_shelter_allowance:
+      2026-01: 0
+      2026-06: 0
+      2026-07: 400
+      2026-12: 400
+
+- name: A head of household and adult child have no identified mortgage payer
+  period: 2026-01
+  input:
+    people: {owner: {age: 70}, child: {age: 40}}
+    tax_units: {t: {members: [owner, child], filing_status: HEAD_OF_HOUSEHOLD}}
+    spm_units: {s: {members: [owner, child], mortgage_payments: 3600}}
+    households: {h: {members: [owner, child], state_code: CT}}
+  output:
+    # No known payer for $3,600 / 12 = $300. Neither adult gets a share.
+    ct_ssp_shelter_allowance: [0, 0]
+
+- name: Nonmarried returns do not pool rent or split a mortgage by age
+  period: 2026-01
+  input:
+    people:
+      a: {age: 70, rent: 3600}
+      b: {age: 40}
+      c: {age: 70, ct_ssp_monthly_mortgage_obligation: 250}
+      d: {age: 40}
+    tax_units:
+      one: {members: [a, b], filing_status: SINGLE}
+      two: {members: [c, d], filing_status: SURVIVING_SPOUSE}
+    spm_units:
+      one: {members: [a, b], mortgage_payments: 3600}
+      two: {members: [c, d], mortgage_payments: 3600}
+    households:
+      one: {members: [a, b], state_code: CT}
+      two: {members: [c, d], state_code: CT}
+  output:
+    # Only $3,600 / 12 rent and the reported $250 count, both below $400.
+    ct_ssp_shelter_allowance: [300, 0, 250, 0]
+
+- name: Only the spouses share joint rent when individual shares are unknown
+  period: 2026-01
+  input:
+    people:
+      a: {age: 70, rent: 3600}
+      b: {age: 68, ct_ssp_joint_shelter_obligation: true}
+      roommate: {age: 40}
+      c: {age: 70, rent: 3600}
+      d: {age: 68}
+      renter: {age: 40, rent: 1200}
+    marital_units:
+      couple: {members: [a, b]}
+      other: {members: [c, d]}
+      single: {members: [roommate]}
+      tenant: {members: [renter]}
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      single: {members: [roommate]}
+      tenant: {members: [renter]}
+    households:
+      first: {members: [a, b, roommate], state_code: CT}
+      second: {members: [c, d, renter], state_code: CT}
+  output:
+    # DSS P-4520.05: $3,600 / 12 / 2 = $150 each for the joint obligation.
+    # Known shares stay separate: min($300, $200), $0 and $1,200 / 12.
+    ct_ssp_shelter_allowance: [150, 150, 0, 200, 0, 100]
+
+- name: Joint costs are split before the spouse cap and exclude the roommate
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a:
+        age: {"2026": 70}
+        rent: {"2026": 2400}
+        ct_ssp_joint_shelter_obligation: {2026-01: true, 2026-02: true, 2026-03: true}
+        ct_ssp_monthly_mortgage_obligation: {2026-01: 199.98, 2026-02: 200, 2026-03: 200.02}
+      b: {age: {"2026": 68}}
+      roommate: {age: {"2026": 40}, rent: {"2026": 1200}}
+    marital_units: {m: {members: [a, b]}, r: {members: [roommate]}}
+    spm_units: {s: {members: [a, b, roommate]}}
+    households: {h: {members: [a, b, roommate], state_code: {"2026": CT}}}
+  output:
+    # ($200 rent + mortgage) / 2 = $199.99, $200, $200.01 before the $200 cap.
+    # The roommate keeps $1,200 / 12 = $100 throughout.
+    ct_ssp_shelter_allowance:
+      2026-01: [199.99, 199.99, 100]
+      2026-02: [200, 200, 100]
+      2026-03: [200, 200, 100]
+
+- name: Spouse cap begins with the modeled community standards
+  period: 2005-01
+  input:
+    people:
+      a: {age: {"2004": 70, "2005": 71}, rent: {"2004": 3600, "2005": 3600}, ct_ssp_living_arrangement: {2004-12: COMMUNITY_ALONE, 2005-01: COMMUNITY_ALONE}}
+      b: {age: {"2004": 68, "2005": 69}, rent: {"2004": 3600, "2005": 3600}, ct_ssp_living_arrangement: {2004-12: COMMUNITY_ALONE, 2005-01: COMMUNITY_ALONE}}
+    marital_units: {m: {members: [a, b]}}
+    spm_units: {s: {members: [a, b], mortgage_payments: {"2004": 0, "2005": 0}}}
+    households: {h: {members: [a, b], state_code: {"2004": CT, "2005": CT}}}
+  output:
+    # December is outside model coverage. January assumes the spouse rule:
+    # min(($3,600 + $3,600) / 12 / 2, $200) = $200, below Level 1's $400.
+    ct_ssp_shelter_allowance:
+      2004-12: [0, 0]
+      2005-01: [200, 200]
+- name: Individual monthly mortgage at the community shelter limit
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    age: {"2026": 70}
+    state_code: {"2026": CT}
+    mortgage_payments: {"2026": 2400}
+    ct_ssp_monthly_mortgage_obligation: {2026-01: 399.99, 2026-02: 400, 2026-03: 400.01}
+  output:
+    # DSS 4520.15(C): min(reported amount, $400), replacing $2,400 / 12.
+    ct_ssp_shelter_allowance: {2026-01: 399.99, 2026-02: 400, 2026-03: 400}
