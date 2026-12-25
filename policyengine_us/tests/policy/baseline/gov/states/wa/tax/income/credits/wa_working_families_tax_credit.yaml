@@ -2830,3 +2830,92 @@
   output:
     head_or_spouse_is_qualifying_child_of_another_taxpayer: true
     wa_working_families_tax_credit: 0
+
+- name: 2036 interest up to the $15,100 limit keeps the credit
+  # RCW 82.08.0206(2)(d) uses the federal investment income limit:
+  # 10,000 x 218.69458 / 144.81408 = 15,101.7, rounded down to $15,100. The
+  # one-child amount is 660 x 218.69458 / 173.09342 = 833.9 -> 835, and
+  # $20,000 of earnings is below the phase-out.
+  period: 2036
+  input:
+    people:
+      parent1:
+        age: 35
+        employment_income: 20_000
+        taxable_interest_income: 15_050
+        ssn_card_type: CITIZEN
+        has_tin: true
+      child1:
+        age: 7
+        is_tax_unit_dependent: true
+        ssn_card_type: CITIZEN
+        has_tin: true
+      parent2:
+        age: 35
+        employment_income: 20_000
+        taxable_interest_income: 15_051
+        ssn_card_type: CITIZEN
+        has_tin: true
+      child2:
+        age: 7
+        is_tax_unit_dependent: true
+        ssn_card_type: CITIZEN
+        has_tin: true
+      parent3:
+        age: 35
+        employment_income: 20_000
+        taxable_interest_income: 15_100
+        ssn_card_type: CITIZEN
+        has_tin: true
+      child3:
+        age: 7
+        is_tax_unit_dependent: true
+        ssn_card_type: CITIZEN
+        has_tin: true
+      parent4:
+        age: 35
+        employment_income: 20_000
+        taxable_interest_income: 15_101
+        ssn_card_type: CITIZEN
+        has_tin: true
+      child4:
+        age: 7
+        is_tax_unit_dependent: true
+        ssn_card_type: CITIZEN
+        has_tin: true
+    tax_units:
+      unit1:
+        members: [parent1, child1]
+        filing_status: HEAD_OF_HOUSEHOLD
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+      unit2:
+        members: [parent2, child2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+      unit3:
+        members: [parent3, child3]
+        filing_status: HEAD_OF_HOUSEHOLD
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+      unit4:
+        members: [parent4, child4]
+        filing_status: HEAD_OF_HOUSEHOLD
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    households:
+      household1:
+        members: [parent1, child1]
+        state_code: WA
+      household2:
+        members: [parent2, child2]
+        state_code: WA
+      household3:
+        members: [parent3, child3]
+        state_code: WA
+      household4:
+        members: [parent4, child4]
+        state_code: WA
+  output:
+    wa_working_families_tax_credit: [835, 835, 835, 0]

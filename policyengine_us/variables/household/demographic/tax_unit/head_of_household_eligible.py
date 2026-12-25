@@ -31,8 +31,13 @@ class head_of_household_eligible(Variable):
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         is_separated = tax_unit.any(is_head_or_spouse & person("is_separated", period))
         is_qualifying_child = person("is_irs_qualifying_child", period)
-        related_relative = person("is_qualifying_relative_dependent", period) & person(
-            "is_related_to_head_or_spouse", period
+        # IRC 2(b)(3)(B) rules out a dependent who qualifies only by living
+        # with the filer (152(d)(2)(H)) or only through a multiple support
+        # agreement (152(d)(3)).
+        related_relative = (
+            person("is_qualifying_relative_dependent", period)
+            & person("is_related_to_head_or_spouse", period)
+            & ~person("is_claimed_under_multiple_support_agreement", period)
         )
         lived_with_filer = person(
             "eitc_child_lived_with_taxpayer_more_than_half_year", period
