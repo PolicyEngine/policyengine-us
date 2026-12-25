@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mo.dss.tanf.assistance_unit._mo_tanf_parent_links import (
     parents_of,
+    tax_unit_parent,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
@@ -50,14 +51,21 @@ class is_mo_tanf_earned_income_exempt(Variable):
         non_parent = person("mo_tanf_is_non_parent_caretaker", period.this_year)
         # A child's parent ids say who the parents are, also on a separate
         # return. The shared return stands in only for a child without ids,
-        # so a stepparent of a child with ids is not a parent here.
+        # so a stepparent of a child with ids is not a parent here. As in
+        # mo_tanf_is_assistance_unit_member, the parent flag also marks a
+        # parent whom the ids miss, and an explicit false rules a named one out.
         unknown_child = dependent_child & ~has_parent_ids(person, period.this_year)
-        tax_unit_parent = (
+        presumed_parent = (
             head_or_spouse & ~is_dependent & person.tax_unit.any(unknown_child)
         )
+        flagged_parent = tax_unit_parent(
+            person, period, dependent_child, dependent_child
+        ) & person.tax_unit.any(dependent_child)
         spm_id = person.spm_unit.reference_entity.members_entity_id
-        linked_parent = parents_of(person, period, dependent_child, spm_id)
-        parent = (tax_unit_parent | linked_parent) & ~non_parent
+        linked_parent = parents_of(person, period, dependent_child, spm_id) & person(
+            "mo_tanf_is_parent_of_dependent_child", period.this_year
+        )
+        parent = (presumed_parent | flagged_parent | linked_parent) & ~non_parent
         age = person("age_in_month", period)
         p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
         teen_parent_student = (
