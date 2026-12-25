@@ -1,0 +1,64 @@
+- name: Unverified custody leaves an elderly or disabled applicant alone
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input: &guardian_home
+    people:
+      adult: &elder {age: {2026: 70}, is_ssi_eligible: false}
+      child: &ward {age: {2026: 6}, is_tafdc_related_to_head_or_spouse: {2026: false}}
+    tax_units:
+      family: {members: &pair [adult, child]}
+    spm_units:
+      family: {members: *pair, ma_eaedc_living_arrangement: A}
+    households:
+      family: {members: *pair, state_code: {2026: MA}}
+  output: &alone
+    # 704.310, arrangement A, one person. $441.10 - $0 = $441.10.
+    ma_eaedc: 441.10
+    ma_eaedc_assistance_unit_member: [true, false]
+    ma_eaedc_net_income: 0
+    ma_eaedc_eligible_caretaker_family: false
+
+- name: The unverified ward's $700 monthly survivor benefit stays out
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    <<: *guardian_home
+    people:
+      adult: *elder
+      child: {<<: *ward, social_security_survivors: {2026: 8_400}}
+  output: *alone
+
+- name: A disabled guardian without custody qualifies individually
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    <<: *guardian_home
+    people:
+      adult: {age: {2026: 40}, is_disabled: {2026: true}, is_ssi_eligible: false}
+      child: *ward
+  output: *alone
+
+- name: Failed custody with the qualifying spouse first and last in separate homes
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      older1: *elder
+      younger1: &younger {age: {2026: 40}, is_ssi_eligible: false}
+      child1: *ward
+      younger2: *younger
+      older2: *elder
+      child2: *ward
+    tax_units:
+      first: {members: &first [older1, younger1, child1], filing_status: {2026: JOINT}}
+      last: {members: &last [younger2, older2, child2], filing_status: {2026: JOINT}}
+    spm_units:
+      first: {members: *first, ma_eaedc_living_arrangement: A}
+      last: {members: *last, ma_eaedc_living_arrangement: A}
+    households:
+      first: {members: *first, state_code: {2026: MA}}
+      last: {members: *last, state_code: {2026: MA}}
+  output:
+    # Each elder gets row one less zero deemed income.
+    ma_eaedc: [441.10, 441.10]
+    ma_eaedc_assistance_unit_member: [true, false, false, false, true, false]

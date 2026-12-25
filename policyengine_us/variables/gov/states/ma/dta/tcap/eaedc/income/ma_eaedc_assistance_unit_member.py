@@ -56,6 +56,9 @@ class ma_eaedc_assistance_unit_member(Variable):
         caregiver = person.get_rank(unit, order, caretaker) == 0
 
         ward = person("ma_eaedc_eligible_dependent", period)
+        custody = person("ma_eaedc_caretaker_custody_eligible", period)
+        # Verification applies to every ward, including those who opt out.
+        verified = unit.any(ward) & ~unit.any(ward & ~custody)
         # An explicit EAEDC dependent input identifies an unrelated child
         # even when the relationship input is left at its default.
         tafdc_child = ~ward & person("ma_tafdc_eligible_dependent", period.this_year)
@@ -65,11 +68,11 @@ class ma_eaedc_assistance_unit_member(Variable):
         # Determine the category before applying individual membership reports.
         inferred = np.select(
             [
-                unit.any(ward),
-                unit("ma_eaedc_eligible_disabled_dependent_present", period),
+                verified & unit.any(head & (age >= p.caretaker)),
                 unit.any(individual),
+                unit("ma_eaedc_eligible_disabled_dependent_present", period),
             ],
-            [family, caregiver, applicant],
+            [family, applicant, caregiver],
             default=True,
         )
         return where(
