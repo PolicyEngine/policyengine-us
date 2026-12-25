@@ -15,8 +15,9 @@ class mn_mfip_countable_earned_income(Variable):
     defined_for = StateCode.MN
 
     def formula(spm_unit, period, parameters):
+        # The dependent care deduction applies only to the eligibility test.
         p = parameters(period).gov.states.mn.dcyf.mfip.income.earned_income_disregard
-        member_earnings = spm_unit.members(
-            "mn_mfip_earned_income_after_flat_disregard", period
+        after_flat = add(
+            spm_unit, period, ["mn_mfip_earned_income_after_flat_disregard"]
         )
-        return max_(spm_unit.sum(member_earnings), 0) * (1 - p.rate)
+        return max_(after_flat, 0) * (1 - p.rate)

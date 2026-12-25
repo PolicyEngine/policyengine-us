@@ -1,0 +1,88 @@
+- name: Support paid in the month lowers the payer's unearned income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      payer: {age: 30, workers_compensation: 3_000, mn_mfip_child_support_expense: {2026-01: 100, 2026-02: 0, 2026-03: -20}}
+      child: {age: 8}
+    spm_units:
+      unit: {members: [payer, child]}
+    households:
+      home: {members: [payer, child], state_code: MN}
+  output:
+    # $3,000 / 12 = $250 a month.
+    mn_mfip_countable_income_for_eligibility: {2026-01: 150, 2026-02: 250, 2026-03: 250}
+    # $661 less countable income.
+    mn_mfip: {2026-01: 511, 2026-02: 411, 2026-03: 411}
+
+- name: The deduction starts in October 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      payer: {age: 30, workers_compensation: 3_000, child_support_expense: 1_200}
+      child: {age: 8}
+    spm_units:
+      unit: {members: [payer, child]}
+    households:
+      home: {members: [payer, child], state_code: MN}
+  output:
+    mn_mfip_countable_income_for_eligibility: {2015-09: 250, 2015-10: 150}
+
+- name: Support paid comes off earned income first and never off another member's income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      payer: {age: 30, employment_income_before_lsr: 12_000, workers_compensation: 600, child_support_expense: 7_200}
+      other: {age: 30, workers_compensation: 3_600}
+      child: {age: 8}
+    spm_units:
+      unit: {members: [payer, other, child]}
+    households:
+      home: {members: [payer, other, child], state_code: MN}
+  output:
+    # The payer has ($1,000 - $65) * 50% + $50 = $517.50, less than the $600
+    # paid. The other adult's $300 stays. $1,430 - $300 - $652 = $478.
+    mn_mfip_countable_income_for_eligibility: 300
+    mn_mfip: 478
+
+- name: Support paid can't offset support received for a child.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 30, child_support_received: 3_600, child_support_expense: 3_000}
+      child: {age: 8}
+      minor_parent: {age: 17, child_support_received: 4_800, child_support_expense: 1_200}
+      first: {age: 1}
+      second: {age: 0}
+    spm_units:
+      a: {members: [adult, child]}
+      b: {members: [minor_parent, first, second]}
+    households:
+      a: {members: [adult, child], state_code: MN}
+      b: {members: [minor_parent, first, second], state_code: MN}
+  output:
+    # $300 - $100 = $200, and $400 - $200 = $200.
+    mn_mfip_countable_income_for_eligibility: [200, 200]
+    # $661 - $200 and $1,430 - $200 - $652.
+    mn_mfip: [461, 578]
+
+- name: A payer's own earnings limit the deduction when another member has a loss.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      payer: {age: 30, tanf_gross_earned_income: 1_000, child_support_expense: 4_800}
+      other: {age: 30, tanf_gross_earned_income: 1_000}
+      loss: {age: 30, tanf_gross_earned_income: -600}
+    spm_units:
+      unit: {members: [payer, other, loss]}
+    households:
+      home: {members: [payer, other, loss], state_code: MN}
+  output:
+    # ($935 + $935 - $600) * 50% = $635.
+    mn_mfip_countable_earned_income: 635
+    # The payer's $467.50 covers the $400 paid. $635 - $400 = $235.
+    mn_mfip_countable_income_for_eligibility: 235
