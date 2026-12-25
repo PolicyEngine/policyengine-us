@@ -396,3 +396,50 @@
     # $745.50 x 2/3 - $140 = $357, and $745.50 - $140 = $605.50
     ssi_in_kind_support_and_maintenance: [0, 0]
     ssi: [4_284, 7_266]
+
+- name: Only spouses subject to the presumed value rule share actual shelter values
+  period: 2026-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      reduced:
+        age: {2026: 70}
+        ssi_lives_in_another_persons_household: true
+        ssi_receives_shelter_from_others_in_household: true
+        ssi_others_pay_all_meals: true
+        ssi_shelter_support_value: 400
+      other:
+        age: {2026: 70}
+        ssi_receives_outside_shelter_support: true
+        ssi_shelter_support_value: 100
+      first:
+        age: {2026: 70}
+        ssi_receives_outside_shelter_support: true
+        ssi_shelter_support_value: 200
+      second:
+        age: {2026: 70}
+        ssi_receives_outside_shelter_support: true
+        ssi_shelter_support_value: 300
+    marital_units:
+      mixed:
+        members: [reduced, other]
+      ordinary:
+        members: [first, second]
+    tax_units:
+      mixed_tax:
+        members: [reduced, other]
+      ordinary_tax:
+        members: [first, second]
+    households:
+      mixed_home:
+        members: [reduced, other]
+      ordinary_home:
+        members: [first, second]
+  output:
+    # 20 CFR 416.1140(a)(1) excludes the reduced spouse's $400.
+    # $1,491 / 2 x 2/3 = $497. ($1,491 - ($100 - $20)) / 2 = $705.50.
+    # Under 416.1147(c) the other couple has one value capped at
+    # $1,491 / 3 + $20 = $517. By convention max($200, $300) = $300.
+    # ($1,491 - ($300 - $20)) / 2 = $605.50 each.
+    ssi_in_kind_support_and_maintenance_monthly: [0, 100, 300, 300]
+    ssi: [497, 705.50, 605.50, 605.50]

@@ -34,11 +34,11 @@ class ssi_in_kind_support_and_maintenance_monthly(Variable):
         # Medical treatment facility: ISM not countable ($30 rate).
         pmv_applies = person("ssi_pmv_applies", period)
         pmv_amount = person("ssi_pmv_amount_monthly", period)
-        # An eligible couple has one value (416.1147(c)), so the actual value
-        # is the larger of the two entries, not their sum.
-        actual_value = _ssi_couple_larger(
-            person, period, person("ssi_shelter_support_value", period)
-        )
+        # Only share amounts covered by the presumed value rule (416.1140(a)(1),
+        # 416.1147(c)). By convention each entry represents the whole amount,
+        # so use the larger entry when the spouses report different values.
+        actual = person("ssi_shelter_support_value", period)
+        actual_value = _ssi_couple_larger(person, period, where(pmv_applies, actual, 0))
         has_actual = actual_value > 0
         ism_value = where(has_actual, min_(pmv_amount, actual_value), pmv_amount)
         return pmv_applies * ism_value
