@@ -613,3 +613,18 @@
     ia_fip_gross_income: 0
     ia_fip_countable_income: 0
     ia_fip: 361
+
+- name: Monthly military retirement pay counts as unearned income
+  # Manual 4-E, page 29, counts regular retirement payments. $361 - $300 = $61.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 45, military_retirement_pay: 3_600}
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip_countable_income: 300
+    ia_fip: 61
