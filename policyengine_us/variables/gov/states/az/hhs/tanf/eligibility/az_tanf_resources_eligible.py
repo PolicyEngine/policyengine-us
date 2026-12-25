@@ -28,6 +28,11 @@ class az_tanf_real_estate_equity(Variable):
     definition_period = MONTH
     reference = "https://apps.azsos.gov/public_services/Title_06/6-12.pdf#page=21"
 
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Preserve cents before subtracting a large exclusion.
+        self.dtype = np.float64
+
     def formula(spm_unit, period, parameters):
         equity = spm_unit.household(
             "household_other_real_estate_equity", period.this_year
@@ -49,6 +54,11 @@ class az_tanf_excluded_real_estate_equity(Variable):
     quantity_type = STOCK
     definition_period = MONTH
     reference = "https://apps.azsos.gov/public_services/Title_06/6-12.pdf#page=22"
+
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Preserve cents before subtracting a large exclusion.
+        self.dtype = np.float64
 
     def formula(spm_unit, period, parameters):
         return spm_unit.filled_array(0)

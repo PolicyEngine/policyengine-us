@@ -213,3 +213,34 @@
   output:
     # $0 in January during the exclusion. $5,000 cash after sale in February.
     az_tanf_resources_eligible: {"2026-01": true, "2026-02": false}
+
+- name: Combined resource limit is inclusive and a residual cent still counts
+  period: 2026-01
+  input:
+    state_code: {2026: AZ}
+    az_tanf_cash_assets: {"2026-01": 1442.98, "2026-02": 2000}
+    az_tanf_real_estate_equity: {"2026-01": 557.02, "2026-02": 500000.01}
+    az_tanf_excluded_real_estate_equity: {"2026-02": 500000}
+  # $1,442.98 + $557.02 = $2,000. $2,000 + $500,000.01 - $500,000 = $2,000.01.
+  output:
+    az_tanf_resources_eligible: {"2026-01": true, "2026-02": false}
+
+- name: A large exclusion can leave one cent below, at or above the resource limit
+  period: 2026-01
+  input:
+    state_code: AZ
+    az_tanf_cash_assets: {"2026-01": 1999, "2026-02": 1999, "2026-03": 1999}
+    az_tanf_real_estate_equity: {"2026-01": 500001, "2026-02": 500001, "2026-03": 500001}
+    az_tanf_excluded_real_estate_equity: {"2026-01": 500000.01, "2026-02": 500000, "2026-03": 499999.99}
+  output:
+    # $1,999 + ($0.99, $1, $1.01) against the inclusive $2,000 limit.
+    az_tanf_resources_eligible: {"2026-01": true, "2026-02": true, "2026-03": false}
+
+- name: Non-home equity enters the Arizona resource test in August 1997
+  period: 1997-08
+  input:
+    state_code: {1997: AZ}
+    az_tanf_real_estate_equity: {"1997-07": 2000.01, "1997-08": 2000.01}
+  output:
+    # No cash in July. August counts $2,000.01, one cent over the limit.
+    az_tanf_resources_eligible: {"1997-07": true, "1997-08": false}
