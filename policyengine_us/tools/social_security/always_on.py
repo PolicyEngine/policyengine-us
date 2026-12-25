@@ -28,7 +28,8 @@ def eligibility_years(parameters, birth_year, year):
 
     A worker who is still younger can only become eligible earlier through
     disability or death, so the year asked for stands in for that year. A
-    worker who turned 62 before 1983 is treated as one who did so in 1983.
+    pre-1983 cohort shares the first bucket for grouping only. ss_pia
+    handles unsupported cohorts separately before computing increases.
     """
     birth_year = np.asarray(birth_year)
     minimum_age = parameters.gov.ssa.social_security.minimum_retirement_age
