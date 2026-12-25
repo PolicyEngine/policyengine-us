@@ -165,7 +165,7 @@
     state_code: DC
     dc_tanf: 0
     unemployment_compensation: 1200
-    dc_power_receives_unemployment_compensation: {2026: false, 2026-04: true}
+    dc_power_receives_unemployment_compensation: {2026: 2, 2026-04: 1}
   output:
     dc_power_has_disqualifying_benefits: {2026-01: false, 2026-04: true, 2026-12: false}
 

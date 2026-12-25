@@ -18,5 +18,5 @@ class dc_tanf_gross_unearned_income(Variable):
             return total
         # A reported nonreceipt month overrides only the positive annual proxy.
         unemployment = person("total_unemployment_compensation", period)
-        received = person("dc_power_receives_unemployment_compensation", period)
+        received = person("dc_power_unemployment_received", period)
         return total - where(received, 0, max_(unemployment, 0))

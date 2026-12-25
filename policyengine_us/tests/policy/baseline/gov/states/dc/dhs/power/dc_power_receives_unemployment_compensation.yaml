@@ -8,7 +8,7 @@
         is_parent: true
         is_incapable_of_self_care: true
         unemployment_compensation: 1200
-        dc_power_receives_unemployment_compensation: {2026: false, 2026-04: true}
+        dc_power_receives_unemployment_compensation: {2026: 2, 2026-04: 1}
       child: {age: 3, is_tax_unit_dependent: true}
     spm_units:
       unit: {members: [parent, child], dc_tanf: 0}

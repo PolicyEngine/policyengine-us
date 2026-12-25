@@ -28,9 +28,7 @@ class dc_power_has_disqualifying_benefits(Variable):
         )
 
         person = spm_unit.members
-        receives_unemployment = person(
-            "dc_power_receives_unemployment_compensation", period
-        )
+        receives_unemployment = person("dc_power_unemployment_received", period)
         receives_ssi = person("dc_tanf_receives_ssi", period)
         # The same head must be free of both individual exclusions.
         head_or_spouse = person("is_tax_unit_head_or_spouse", period) | person(

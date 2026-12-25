@@ -172,7 +172,7 @@
   input:
     people:
       parent: {age: {2026: 38}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, dc_power_is_assistance_unit_head: true}
-      spouse: {age: {2026: 32}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 1200}, dc_power_receives_unemployment_compensation: true}
+      spouse: {age: {2026: 32}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 1200}, dc_power_receives_unemployment_compensation: 1}
       child: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
     spm_units:
       unit: {members: [parent, spouse, child], dc_tanf: 0}
@@ -188,7 +188,7 @@
   period: 2026-04
   input:
     people:
-      parent: {age: {2026: 38}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, dc_power_is_assistance_unit_head: true, unemployment_compensation: {2026: 1200}, dc_power_receives_unemployment_compensation: true}
+      parent: {age: {2026: 38}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, dc_power_is_assistance_unit_head: true, unemployment_compensation: {2026: 1200}, dc_power_receives_unemployment_compensation: 1}
       spouse: {age: {2026: 32}, is_tax_unit_spouse: {2026: true}}
       child: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
     spm_units:

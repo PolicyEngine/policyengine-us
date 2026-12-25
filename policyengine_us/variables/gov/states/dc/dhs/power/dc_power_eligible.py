@@ -24,7 +24,7 @@ class dc_power_eligible(Variable):
         eligible = (
             person("dc_power_head_or_spouse_eligible", period)
             & ~person("dc_tanf_receives_ssi", period)
-            & ~person("dc_power_receives_unemployment_compensation", period)
+            & ~person("dc_power_unemployment_received", period)
         )
         return _unit_eligible(spm_unit, period, eligible)
 
