@@ -29,10 +29,11 @@ metadata:
 
 # The amounts are the "Prior to Exit" column of the state's schedules. Each
 # schedule takes effect on March 1.
-# The 2021 schedule was not found. Its amounts are 85% of the DOJ table of
-# November 2020, which the FFY 2022-2024 plan names on p. 61, in whole dollars
-# like the other schedules: .85 * 71,064, 87,432, 111,046 and 132,708. They
-# agree with the monthly limits printed there, such as 5,034 * 12 = 60,408.
+# The 2021 schedule was later located and confirms the whole-dollar amounts
+# derived from the November 2020 DOJ table cited on p. 61 of the FFY 2022-2024
+# plan. For one person, 85% of $71,064 is $60,404.40, listed as $60,404.
+# $60,404 / 12 rounds to the plan's $5,034 monthly. Multiplying that rounded
+# figure by 12 gives $60,408 and does not recover the annual limit.
 # No schedule was found for March 2019 through February 2020, or before March
 # 2018. The first null keeps the 2018 amounts from applying before that month.
 # Every schedule lists twelve sizes. The sizes left out here equal the largest
