@@ -197,3 +197,25 @@
         # 12 x ($126 - $63).
         tx_dart_reduced_fare_benefit: 756
         tx_dart_benefit_person: 756
+
+- name: 2024 local monthly passes at the rates before March 2025 all year
+  period: 2024
+  input:
+    people:
+      adult: {age: 28}
+      toddler: {age: 3}
+      school_child: {age: 8}
+    households:
+      household: {members: [adult, toddler, school_child], state_code: TX}
+    spm_units:
+      spm_unit: {members: [adult, toddler, school_child], snap: 0, tanf: 0}
+  output:
+    people:
+      toddler:
+        # 12 x $96.
+        tx_dart_free_ride_benefit: 1_152
+        tx_dart_benefit_person: 1_152
+      school_child:
+        # 12 x ($96 - $48).
+        tx_dart_reduced_fare_benefit: 576
+        tx_dart_benefit_person: 576
