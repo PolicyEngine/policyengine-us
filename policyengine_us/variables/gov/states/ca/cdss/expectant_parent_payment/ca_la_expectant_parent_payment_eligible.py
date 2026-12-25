@@ -24,11 +24,12 @@ class ca_la_expectant_parent_payment_eligible(Variable):
         ) & (pregnancy_month <= p.pregnancy_month.max)
         placement = person("ca_foster_care_placement_type", period)
         arc = placement == placement.possible_values.APPROVED_RELATIVE_CAREGIVER
-        age_limit = parameters(period).gov.states.ca.foster_care.age_threshold
-        under_limit = person("age_in_month", period) < age_limit
+        dependent = person("ca_foster_care_minor_dependent", period)
+        # A directly supplied dependent status may omit placement.
+        unspecified = placement == placement.possible_values.NONE
         return (
             p.in_effect
-            & under_limit
-            & (is_afdc_fc(placement) | arc)
+            & dependent
+            & (is_afdc_fc(placement) | arc | unspecified)
             & eligible_based_on_pregnancy_month
         )
