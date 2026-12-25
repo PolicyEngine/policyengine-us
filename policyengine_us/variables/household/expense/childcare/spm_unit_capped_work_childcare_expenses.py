@@ -49,8 +49,8 @@ class spm_unit_capped_work_childcare_expenses(Variable):
         "person-level input "
         "for one person fills every person's row in the simulation, so reading "
         "it would set other units' regular bills to zero. Child care expenses "
-        "are floored at zero before adding work expenses and applying the "
-        "earnings cap."
+        "are floored at zero and capped by spm_unit_head_spouse_earned_cap "
+        "before adding work expenses, which are not capped."
     )
     reference = "https://www2.census.gov/programs-surveys/supplemental-poverty-measure/datasets/spm/spm_techdoc.pdf#page=17"
 
@@ -82,5 +82,5 @@ class spm_unit_capped_work_childcare_expenses(Variable):
             out_of_pocket_expenses = (
                 regular_expenses + after_school_expenses - subsidies - absorbed
             )
-        earned_cap = spm_unit("spm_unit_head_spouse_earned_cap", period)
-        return min_(work_expenses + max_(out_of_pocket_expenses, 0), earned_cap)
+        childcare_cap = spm_unit("spm_unit_head_spouse_earned_cap", period)
+        return work_expenses + min_(max_(out_of_pocket_expenses, 0), childcare_cap)

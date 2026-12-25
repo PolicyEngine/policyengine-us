@@ -1,0 +1,18 @@
+description: Washington grants State Family Assistance to otherwise eligible residents with these nonqualified immigration statuses.
+
+values:
+  0000-01-01: []
+  2011-08-29:
+    - TPS
+
+metadata:
+  unit: list
+  period: month
+  label: Washington SFA eligible nonqualified immigration statuses
+  reference:
+    - title: WAC 388-424-0001(3)(b) - Citizenship and immigration status definitions
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=388-424-0001&pdf=true#page=2
+    - title: WAC 388-424-0015(1)(b) - Immigrant eligibility restrictions for the SFA, ABD cash, and PWA programs
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=388-424-0015
+    - title: WSR 11-16-056 - Nonqualified immigration status and SFA eligibility
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2011/17/11-16-056.htm
