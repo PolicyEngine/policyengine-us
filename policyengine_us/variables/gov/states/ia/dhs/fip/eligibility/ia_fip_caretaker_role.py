@@ -36,7 +36,9 @@ class ia_fip_caretaker_role(Variable):
         "SPM unit is presumed to be the parent. The shared tax "
         "unit roles treat a second adult aged 19 or over as the spouse, so "
         "supply parent ids when that adult is the head's own child or parent. "
-        "Supply them too for an unmarried parent in another tax unit."
+        "Supply them too for an unmarried parent in another tax unit, and when "
+        "another adult, or an adult sibling, lives with a child whom someone "
+        "elsewhere claims."
     )
 
     def formula(person, period, parameters):
