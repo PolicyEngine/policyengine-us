@@ -29,9 +29,6 @@ REVIEWED_APPLIED_CREDIT_EXTERNAL_REFERENCES = {
     "ky_personal_tax_credits": {
         "variables/gov/states/ky/tax/income/credits/family_size_credit/ky_family_size_tax_credit_potential.py",
     },
-    "la_non_refundable_cdcc": {
-        "variables/gov/states/la/tax/income/credits/school_readiness/la_school_readiness_tax_credit.py",
-    },
     "md_non_refundable_eitc": {
         "variables/gov/states/md/tax/income/credits/eitc/md_eitc.py",
     },

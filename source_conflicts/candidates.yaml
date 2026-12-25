@@ -10471,14 +10471,15 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/la/tax/income/credits/school_readiness/la_school_readiness_tax_credit.py
+    - policyengine_us/variables/gov/states/la/tax/income/credits/school_readiness/la_refundable_school_readiness_credit.py
+    - policyengine_us/variables/gov/states/la/tax/income/credits/school_readiness/la_non_refundable_school_readiness_credit_potential.py
     - policyengine_us/variables/gov/states/la/tax/income/credits/school_readiness/la_school_readiness_credit_eligible_child.py
     - policyengine_us/variables/gov/states/la/tax/income/credits/cdcc/la_refundable_cdcc.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10045
   state: ruled
   note: Ruled statute-first in October 2026; verify annual instructions because the supplied opposing instruction
-    is from 2023. The code on main already follows the statute. la_school_readiness_tax_credit multiplies
+    is from 2023. The code on main already follows the statute. The school readiness credit variables multiply
     Louisiana's care credits, and la_refundable_cdcc matches the federal cdcc_potential, whose IRC 21(b)(1)(B)
     route keeps an incapable child; the eligible-child test adds no qualified-dependent gate. No YAML case yet
     pins the school readiness amount for this case.
