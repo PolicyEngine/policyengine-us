@@ -11,9 +11,10 @@ def deeming_pairs(person, period):
     """Rows of (assistance unit, ineligible parent or spouse), each once.
 
     A parent whom a child's ids name counts in that child's unit, and a spouse in
-    the unit of the member they are married to, even from another SPM unit. A
-    child without ids gets the unlinked parents in their own unit. If there are
-    none, the unit's adults who are nobody's tax dependents stand in for them.
+    the unit of the member they are married to, even from another SPM unit of
+    the household. A child without ids gets the unlinked parents in their own
+    unit. If there are none, known parents in the unit stand in for them, or
+    else its adults who are nobody's tax dependents.
     """
     year = period.this_year
     unit = person.spm_unit.reference_entity.members_entity_id
@@ -30,15 +31,20 @@ def deeming_pairs(person, period):
         linked = child & (parent >= 0) & ineligible[parent]
         pairs.append(np.column_stack((unit[linked], parent[linked])))
 
-    partner_unit = person.marital_unit.max(np.where(in_unit, unit, -1))
-    spouse = ineligible & (partner_unit >= 0)
+    marital = person.marital_unit
+    home = person.household.reference_entity.members_entity_id
+    lives_with_partner = marital.min(home) == marital.max(home)
+    partner_unit = marital.max(np.where(in_unit, unit, -1))
+    spouse = ineligible & lives_with_partner & (partner_unit >= 0)
     pairs.append(np.column_stack((partner_unit[spouse], rows[spouse])))
 
+    is_parent = person("is_parent", year)
     unlinked = unlinked_parent(person, year)
     stand_in = (
         (age >= 18)
         & ~person("is_tax_unit_dependent", year)
         & ~person.spm_unit.any(unlinked)
+        & (is_parent | ~person.spm_unit.any(is_parent))
     )
     own = (
         ineligible
@@ -62,6 +68,10 @@ def deemed_income(spm_unit, period, earned):
     net = (earned + person("nj_wfnj_unearned_income", period) - support).astype(
         np.float64
     )
-    pairs = deeming_pairs(person, period)
-    total = np.bincount(pairs[:, 0], weights=net[pairs[:, 1]], minlength=spm_unit.count)
-    return np.maximum(total, 0)
+    return np.maximum(sum_by_unit(spm_unit, deeming_pairs(person, period), net), 0)
+
+
+def sum_by_unit(spm_unit, pairs, amount):
+    return np.bincount(
+        pairs[:, 0], weights=amount[pairs[:, 1]], minlength=spm_unit.count
+    )
