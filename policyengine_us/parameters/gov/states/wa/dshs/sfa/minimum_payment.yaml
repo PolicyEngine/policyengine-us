@@ -1,0 +1,14 @@
+description: Washington issues a regular State Family Assistance grant only when it is at least this amount.
+
+values:
+  1998-09-01: 10
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Washington State Family Assistance minimum payment
+  reference:
+    - title: WAC 388-412-0005(5) - General information about your cash benefits
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=388-412-0005
+    - title: WSR 98-16-044, WAC 388-412-0005(4) - Cash assistance payments
+      href: https://lawfilesext.leg.wa.gov/law/wsr/1998/18/98-16-044.htm

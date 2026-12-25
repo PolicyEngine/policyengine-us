@@ -21,6 +21,8 @@ class fl_sr_copay(Variable):
         countable_income = max_(spm_unit("fl_sr_countable_income", period), 0)
         monthly_smi = spm_unit("fl_sr_smi", period)
         smi_ratio = where(monthly_smi > 0, countable_income / monthly_smi, 0)
+        # Division can place an exact bracket boundary one bit below it.
+        smi_ratio = np.nextafter(smi_ratio, np.inf)
 
         # One copay per household (6M-4.400 FAQ Q7/Q8). Full-time copay
         # percentages apply when any eligible child has full-time authorized
