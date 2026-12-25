@@ -2424,8 +2424,10 @@ programs:
     verified_start_year: 2025
     notes: >-
       Assessment-year bill credit with 2025 and 2026 caps. Requires source-qualified
-      parcel liability, registration, history, exemption and claim-attribution facts;
-      population data do not supply these inputs. Earlier years are not modeled.
+      parcel liability, registration, history and exemption facts. Callers must
+      assign each parcel to one tax unit per assessment year. The model cannot
+      detect duplicate parcels. Population data do not supply these inputs.
+      Earlier years are not modeled.
 
   - id: al_ui
     name: Alabama Unemployment Insurance
