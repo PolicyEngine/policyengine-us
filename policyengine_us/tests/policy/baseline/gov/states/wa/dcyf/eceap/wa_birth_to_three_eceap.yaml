@@ -162,3 +162,49 @@
       2026-06: [0, 0]
       2026-07: [0, 1_970.42]
       2026: [0, 11_822.50]
+
+- name: A toddler's parent pays support independently of the preschool family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 101, age: 40, employment_income: 75_000}
+      a: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101}
+      daughter: {person_id: 103, age: 22, wa_eceap_child_support_paid: 45_000}
+      b: {person_id: 104, age: 2, wa_eceap_parent_or_guardian_1_id: 103}
+    spm_units:
+      unit0: {members: [mother, a, daughter, b], tanf: 0}
+    tax_units:
+      unit0: {members: [mother, a]}
+      unit1: {members: [daughter, b]}
+    households:
+      unit0: {members: [mother, a, daughter, b], state_code: WA}
+  output:
+    # $75,000 exceeds $69,656.50. The toddler has max($0 − $45,000, 0) = $0,
+    # below $33,000 × 130% = $42,900. Slot = $23,645 / 12.
+    wa_eceap: {2026-01: [0, 0, 0, 0]}
+    wa_birth_to_three_eceap: {2026-01: [0, 0, 0, 1_970.42]}
+
+- name: Named families a cent below, at and a cent above the 4-person Birth to Three limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_below: {person_id: 101, age: 30, employment_income: 42899.99}
+      below: {person_id: 102, age: 2, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_applicant_family_size: 4}
+      parent_at: {person_id: 103, age: 30, employment_income: 42900.00}
+      at: {person_id: 104, age: 2, wa_eceap_parent_or_guardian_1_id: 103, wa_eceap_applicant_family_size: 4}
+      parent_above: {person_id: 105, age: 30, employment_income: 42900.01}
+      above: {person_id: 106, age: 2, wa_eceap_parent_or_guardian_1_id: 105, wa_eceap_applicant_family_size: 4}
+    spm_units:
+      unit0: {members: [parent_below, below, parent_at, at, parent_above, above], tanf: 0}
+    tax_units:
+      unit0: {members: [parent_below, below]}
+      unit1: {members: [parent_at, at]}
+      unit2: {members: [parent_above, above]}
+    households:
+      unit0: {members: [parent_below, below, parent_at, at, parent_above, above], state_code: WA}
+  output:
+    # $33,000 × 130% = $42,900.
+    # Monthly slot = $23,645 / 12.
+    wa_birth_to_three_eceap: {2026-01: [0, 1_970.42, 0, 1_970.42, 0, 0]}

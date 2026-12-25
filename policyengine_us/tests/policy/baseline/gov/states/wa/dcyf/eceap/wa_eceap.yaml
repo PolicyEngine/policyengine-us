@@ -150,3 +150,204 @@
     wa_eceap:
       2026-01: [0, 1_303.17]
       2026: [0, 15_638]
+
+- name: The host grandmother's Social Security is outside the named family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {person_id: 101, age: 60, social_security: 60_000}
+      mother: {person_id: 102, age: 30, parent_1_id: 101}
+      child: {person_id: 103, age: 4, parent_1_id: 102, wa_eceap_parent_or_guardian_1_id: 102, wa_eceap_applicant_family_size: 2}
+    spm_units:
+      unit0: {members: [grandmother, mother, child], tanf: 0}
+    tax_units:
+      unit0: {members: [grandmother, mother, child]}
+    households:
+      unit0: {members: [grandmother, mother, child], state_code: WA}
+  output:
+    # Mother's $0 < $139,313 × 68% × 36% = $34,103.82. Slot = $15,638 / 12.
+    wa_eceap_family_income: 60_000
+    wa_eceap_income_eligible: {2026-01: [false, false, true]}
+    wa_eceap: {2026-01: [0, 0, 1_303.17]}
+
+- name: Without ECEAP entries the host remains in shared income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {person_id: 101, age: 60, social_security: 60_000}
+      mother: {person_id: 102, age: 30, parent_1_id: 101}
+      child: {person_id: 103, age: 4, parent_1_id: 102}
+    spm_units:
+      unit0: {members: [grandmother, mother, child], tanf: 0}
+    tax_units:
+      unit0: {members: [grandmother, mother, child]}
+    households:
+      unit0: {members: [grandmother, mother, child], state_code: WA}
+  output:
+    # $60,000 exceeds even $139,313 × 84% × 50% = $58,511.46.
+    wa_eceap_family_income: 60_000
+    wa_eceap_income_eligible: {2026-01: [false, false, false]}
+    wa_eceap: {2026-01: [0, 0, 0]}
+
+- name: A named guardian and an unrelated foster placement qualify separately.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      guardian: {person_id: 101, age: 40, employment_income: 50_000, wa_eceap_child_support_paid: 20_000}
+      child: {person_id: 102, age: 4, parent_1_id: 998, parent_2_id: 999, wa_eceap_parent_or_guardian_1_id: 101}
+      foster: {person_id: 103, age: 4, is_in_foster_care: {2026-01: true}}
+    spm_units:
+      unit0: {members: [guardian, child, foster], tanf: 0}
+    tax_units:
+      unit0: {members: [guardian, child, foster]}
+    households:
+      unit0: {members: [guardian, child, foster], state_code: WA}
+  output:
+    # $50,000 − $20,000 < $34,103.82 for two. No grant means $0 below
+    # $139,313 × 52% × 36% = $26,079.39. Each receives $15,638 / 12.
+    wa_eceap: {2026-01: [0, 1_303.17, 1_303.17]}
+
+- name: Naming parents separates deductions only within the reporting home.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 101, age: 40, employment_income: 75_000}
+      a: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101}
+      daughter: {person_id: 103, age: 22, wa_eceap_child_support_paid: 45_000}
+      b: {person_id: 104, age: 4, wa_eceap_parent_or_guardian_1_id: 103}
+      other_mother: {person_id: 105, age: 40, employment_income: 75_000}
+      c: {person_id: 106, age: 4}
+      other_daughter: {person_id: 107, age: 22, wa_eceap_child_support_paid: 45_000}
+      d: {person_id: 108, age: 4}
+    spm_units:
+      unit0: {members: [mother, a, daughter, b], tanf: 0}
+      unit1: {members: [other_mother, c, other_daughter, d], tanf: 0}
+    tax_units:
+      unit0: {members: [mother, a]}
+      unit1: {members: [daughter, b]}
+      unit2: {members: [other_mother, c]}
+      unit3: {members: [other_daughter, d]}
+    households:
+      unit0: {members: [mother, a, daughter, b], state_code: WA}
+      unit1: {members: [other_mother, c, other_daughter, d], state_code: WA}
+  output:
+    # A has $75,000 above $139,313 × 36% = $50,152.68 and × 50% = $69,656.50.
+    # B has max($0 − $45,000, 0) = $0. C and D share $75,000 − $45,000.
+    # Each qualifying child receives $15,638 / 12.
+    wa_eceap_family_income: [30_000, 30_000]
+    wa_eceap: {2026-01: [0, 0, 0, 1_303.17, 0, 1_303.17, 0, 1_303.17]}
+
+- name: Verified monthly application income takes precedence for both applicants.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 101, age: 40, employment_income: 75_000}
+      a: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101}
+      daughter: {person_id: 103, age: 22, wa_eceap_child_support_paid: 45_000}
+      b: {person_id: 104, age: 4, wa_eceap_parent_or_guardian_1_id: 103}
+    spm_units:
+      unit0: {members: [mother, a, daughter, b], tanf: 0, wa_eceap_application_family_income_cents: {2026-01: 3_000_000}}
+    tax_units:
+      unit0: {members: [mother, a]}
+      unit1: {members: [daughter, b]}
+    households:
+      unit0: {members: [mother, a, daughter, b], state_code: WA}
+  output:
+    # 3,000,000 cents / 100 = $30,000 each, below $50,152.68. Slots = $15,638 / 12.
+    wa_eceap: {2026-01: [0, 1_303.17, 0, 1_303.17]}
+
+- name: Named families a cent below, at and a cent above the 3-person standard limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_below: {person_id: 101, age: 30, employment_income: 42128.24}
+      below: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_applicant_family_size: 3}
+      parent_at: {person_id: 103, age: 30, employment_income: 42128.25}
+      at: {person_id: 104, age: 4, wa_eceap_parent_or_guardian_1_id: 103, wa_eceap_applicant_family_size: 3}
+      parent_above: {person_id: 105, age: 30, employment_income: 42128.26}
+      above: {person_id: 106, age: 4, wa_eceap_parent_or_guardian_1_id: 105, wa_eceap_applicant_family_size: 3}
+    spm_units:
+      unit0: {members: [parent_below, below, parent_at, at, parent_above, above], tanf: 0}
+    tax_units:
+      unit0: {members: [parent_below, below]}
+      unit1: {members: [parent_at, at]}
+      unit2: {members: [parent_above, above]}
+    households:
+      unit0: {members: [parent_below, below, parent_at, at, parent_above, above], state_code: WA}
+  output:
+    # $139,313 × 84% × 36% = $42,128.25.
+    # Monthly slot = $15,638 / 12.
+    wa_eceap: {2026-01: [0, 1_303.17, 0, 1_303.17, 0, 0]}
+
+- name: Named families a cent below, at and a cent above the 4-person standard limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_below: {person_id: 101, age: 30, employment_income: 50152.67}
+      below: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_applicant_family_size: 4}
+      parent_at: {person_id: 103, age: 30, employment_income: 50152.68}
+      at: {person_id: 104, age: 4, wa_eceap_parent_or_guardian_1_id: 103, wa_eceap_applicant_family_size: 4}
+      parent_above: {person_id: 105, age: 30, employment_income: 50152.69}
+      above: {person_id: 106, age: 4, wa_eceap_parent_or_guardian_1_id: 105, wa_eceap_applicant_family_size: 4}
+    spm_units:
+      unit0: {members: [parent_below, below, parent_at, at, parent_above, above], tanf: 0}
+    tax_units:
+      unit0: {members: [parent_below, below]}
+      unit1: {members: [parent_at, at]}
+      unit2: {members: [parent_above, above]}
+    households:
+      unit0: {members: [parent_below, below, parent_at, at, parent_above, above], state_code: WA}
+  output:
+    # $139,313 × 36% = $50,152.68.
+    # Monthly slot = $15,638 / 12.
+    wa_eceap: {2026-01: [0, 1_303.17, 0, 1_303.17, 0, 0]}
+
+- name: Named families a cent below, at and a cent above the 4-person priority limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_below: {person_id: 101, age: 30, employment_income: 69656.49}
+      below: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_applicant_family_size: 4, wa_eceap_has_documented_priority_factor: true}
+      parent_at: {person_id: 103, age: 30, employment_income: 69656.50}
+      at: {person_id: 104, age: 4, wa_eceap_parent_or_guardian_1_id: 103, wa_eceap_applicant_family_size: 4, wa_eceap_has_documented_priority_factor: true}
+      parent_above: {person_id: 105, age: 30, employment_income: 69656.51}
+      above: {person_id: 106, age: 4, wa_eceap_parent_or_guardian_1_id: 105, wa_eceap_applicant_family_size: 4, wa_eceap_has_documented_priority_factor: true}
+    spm_units:
+      unit0: {members: [parent_below, below, parent_at, at, parent_above, above], tanf: 0}
+    tax_units:
+      unit0: {members: [parent_below, below]}
+      unit1: {members: [parent_at, at]}
+      unit2: {members: [parent_above, above]}
+    households:
+      unit0: {members: [parent_below, below, parent_at, at, parent_above, above], state_code: WA}
+  output:
+    # $139,313 × 50% = $69,656.50 with a priority factor.
+    # Monthly slot = $15,638 / 12.
+    wa_eceap: {2026-01: [0, 1_303.17, 0, 1_303.17, 0, 0]}
+
+- name: The family-of-one limit overrides larger entered sizes.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      guardian: {person_id: 101, age: 40, employment_income: 150_000}
+      below: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_applicant_family_size: 4, is_in_foster_care: {2026-01: true}, wa_eceap_care_grant_cents: {2026-01: 2607938}}
+      at: {person_id: 103, age: 4, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_applicant_family_size: 4, is_in_foster_care: {2026-01: true}, wa_eceap_care_grant_cents: {2026-01: 2607939}}
+      above: {person_id: 104, age: 4, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_applicant_family_size: 4, is_in_foster_care: {2026-01: true}, wa_eceap_care_grant_cents: {2026-01: 2607940}}
+    spm_units:
+      unit0: {members: [guardian, below, at, above], tanf: 0}
+    tax_units:
+      unit0: {members: [guardian, below, at, above]}
+    households:
+      unit0: {members: [guardian, below, at, above], state_code: WA}
+  output:
+    # $139,313 × 52% × 36% = $26,079.39, between $26,079.38 and $26,079.40.
+    wa_eceap_income_eligible: {2026-01: [false, true, true, false]}

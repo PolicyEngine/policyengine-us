@@ -11,11 +11,10 @@ class wa_eceap_child_support_paid(Variable):
         "Documented child support actually paid to another household under a "
         "legally binding child support order during the income reference period. "
         "Report only payments made by a parent or guardian of an ECEAP "
-        "applicant in the family. Negative inputs are ignored. When siblings "
-        "with different parents or guardians apply from the same SPM unit, "
-        "the deduction applies to the shared family income, not separately "
-        "to each applicant. Per-applicant assessment is tracked in "
-        "PolicyEngine/policyengine-us#12304."
+        "applicant in the family. Negative inputs are ignored. For children "
+        "with named parents or guardians, deduct only payments made by a "
+        "person they name. Without valid names, payments reduce shared "
+        "family income."
     )
     reference = (
         "https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2021-22ECEAP-PerfStandards-Training.pdf#page=45",

@@ -12,6 +12,9 @@ class wa_eceap_application_family_income_cents(Variable):
     defined_for = StateCode.WA
     label = "Verified annual family income in cents for a Washington ECEAP application"
     documentation = (
+        "One amount applies to the whole SPM unit. When applicants have "
+        "different parents, omit this amount and enter each applicant’s "
+        "ECEAP parent or guardian IDs. "
         "Enter the countable family income from the previous calendar year or "
         "previous 12 months as verified for this application. Integer cents "
         "retain precision when adjacent cent amounts share the same float32 "
