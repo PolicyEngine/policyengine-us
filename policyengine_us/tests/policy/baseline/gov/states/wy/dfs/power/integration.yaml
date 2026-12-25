@@ -507,7 +507,7 @@
     people:
       person1:
         age: 30
-        is_pregnant: true  # Qualifies for POWER due to pregnancy
+        is_pregnant: true  # The federal demographic gate permits pregnancy alone.
         employment_income_before_lsr: 18_000  # $1,500/month
       person2:
         age: 28

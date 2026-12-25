@@ -206,6 +206,36 @@
     wy_power_countable_income: 100
 
 - name: A dependent student qualifies even when nobody claims them for taxes.
+  period: 2026-06
+  input:
+    people:
+      mother:
+        age: {"2026": 30}
+        person_id: {"2026": 1}
+        tanf_gross_earned_income: 700
+      student:
+        age: {"2026": 16}
+        parent_1_id: {"2026": 1}
+        is_tax_unit_dependent: {"2026": false}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_student: {"2026": true}
+        tanf_gross_earned_income: 600
+    tax_units:
+      mother: {members: [mother]}
+      student: {members: [student]}
+    spm_units:
+      home:
+        members: [mother, student]
+        wy_power_shelter_qualified: true
+    households:
+      home: {members: [mother, student], state_code: {"2026": WY}}
+  output:
+    # Exclude the student's $600, leaving $700 - $600 = $100.
+    # The June shelter-qualified standard leaves $847 - $100 = $747.
+    wy_power_countable_earned_income: 100
+    wy_power: 747
+
+- name: July Table II raises the grant for the same student household.
   period: 2026-07
   input:
     people:
@@ -231,9 +261,9 @@
       home: {members: [mother, student], state_code: {"2026": WY}}
   output:
     # Exclude the student's $600, leaving $700 - $600 = $100.
-    # The pinned shelter-qualified standard leaves $847 - $100 = $747.
+    # The July shelter-qualified standard leaves $882 - $100 = $782.
     wy_power_countable_earned_income: 100
-    wy_power: 747
+    wy_power: 782
 
 - name: A sibling who starts providing caretaker care in August.
   period: 2026-07
