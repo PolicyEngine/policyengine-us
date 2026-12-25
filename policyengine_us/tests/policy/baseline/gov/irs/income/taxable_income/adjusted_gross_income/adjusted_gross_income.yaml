@@ -57,3 +57,81 @@
     taxable_social_security: [0, 0, 0]
     irs_gross_income: [43_500.68, 0, 0]
     adjusted_gross_income: 43_500.68
+
+- name: Joint AGI counts taxable Social Security once regardless of the spouses' shares.
+  # IRC 86(a)(2), (c). Combined income = 50,000 + 50,000 / 2 = 75,000.
+  # Taxable = min(42,500, 6,000 + 85% * (75,000 - 44,000)) = 32,350.
+  # IRC 62(a). AGI = 50,000 + 32,350 = 82,350. The child's benefits
+  # belong to the child. Schedule A table income = 82,350 + 17,650.
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    people:
+      head: {age: 67, employment_income: 50_000, social_security: 35_758}
+      spouse: {age: 67, social_security: 14_242}
+      reversed_head: {age: 67, employment_income: 50_000, social_security: 14_242}
+      reversed_spouse: {age: 67, social_security: 35_758}
+      equal_head: {age: 67, employment_income: 50_000, social_security: 25_000}
+      equal_spouse: {age: 67, social_security: 25_000}
+      parent: {age: 67, employment_income: 50_000, social_security: 35_758}
+      other_parent: {age: 67, social_security: 14_242}
+      child: {age: 12, social_security: 8_400}
+    tax_units:
+      original: {members: [head, spouse], filing_status: JOINT}
+      reversed: {members: [reversed_head, reversed_spouse], filing_status: JOINT}
+      equal: {members: [equal_head, equal_spouse], filing_status: JOINT}
+      parents: {members: [parent, other_parent, child], filing_status: JOINT}
+    households:
+      original: {members: [head, spouse], state_code: TX}
+      reversed: {members: [reversed_head, reversed_spouse], state_code: TX}
+      equal: {members: [equal_head, equal_spouse], state_code: TX}
+      parents: {members: [parent, other_parent, child], state_code: TX}
+  output:
+    tax_unit_taxable_social_security: [32_350, 32_350, 32_350, 32_350]
+    adjusted_gross_income: [82_350, 82_350, 82_350, 82_350]
+    state_sales_tax_income_bracket: [10, 10, 10, 10]
+
+- name: Joint sales tax table income a cent below and above the 100,000 row.
+  # 2025 Schedule A instructions, p. 5. AGI + exempt benefits equals
+  # wages + all benefits, or 99,999.99 and 100,000.01 respectively.
+  period: 2025
+  input:
+    people:
+      lower: {age: 67, employment_income: 49_999.99, social_security: 35_758}
+      lower_spouse: {age: 67, social_security: 14_242}
+      upper: {age: 67, employment_income: 50_000.01, social_security: 35_758}
+      upper_spouse: {age: 67, social_security: 14_242}
+    tax_units:
+      below: {members: [lower, lower_spouse], filing_status: JOINT}
+      above: {members: [upper, upper_spouse], filing_status: JOINT}
+    households:
+      below: {members: [lower, lower_spouse], state_code: TX}
+      above: {members: [upper, upper_spouse], state_code: TX}
+  output:
+    state_sales_tax_income_bracket: [9, 10]
+
+- name: A single filer counts taxable Social Security once.
+  # IRC 86(a)(2). The 85% cap binds, so AGI = 50,000 + 85% * 10,000.
+  period: 2025
+  input:
+    age: 67
+    employment_income: 50_000
+    social_security: 10_000
+    filing_status: SINGLE
+  output:
+    tax_unit_taxable_social_security: 8_500
+    adjusted_gross_income: 58_500
+
+- name: A reform excluding taxable Social Security leaves only wages in AGI.
+  # The same 8,500 is taxable under IRC 86 but the reformed source
+  # list counts only 50,000 of wages, with no adjustments.
+  period: 2025
+  input:
+    gov.irs.gross_income.sources: [irs_employment_income]
+    age: 67
+    employment_income: 50_000
+    social_security: 10_000
+    filing_status: SINGLE
+  output:
+    tax_unit_taxable_social_security: 8_500
+    adjusted_gross_income: 50_000
