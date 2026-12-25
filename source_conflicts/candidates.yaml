@@ -4234,7 +4234,7 @@ candidates:
       leaves dependent children's wages out of income.
   example: A parent whose only child is an 18-year-old student gets nothing under the statute and a grant under the manual.
   pe_us:
-    follows: other
+    follows: conflicting-source
     code:
     - policyengine_us/variables/gov/states/de/dhss/tanf/eligibility/de_tanf_eligible.py
     - policyengine_us/variables/gov/states/de/dhss/tanf/eligibility/de_tanf_is_dependent_child.py
