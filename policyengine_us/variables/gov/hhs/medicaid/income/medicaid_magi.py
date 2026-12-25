@@ -22,7 +22,9 @@ def household_energy_relief(tax_unit, period, parameters, family):
     """
     person = tax_unit.members
     relief = one_time_energy_relief(person, period, parameters)
-    counted = ~person("is_tax_unit_dependent", period)
+    # The ACA's own filer test completes a joint return whose spouses have no
+    # entered roles, whatever their ages.
+    counted = person("is_aca_filer", period)
     dependent = magi_dependents(person, period)
     if (dependent & (relief > 0)).any():
         required = person("medicaid_person_is_required_to_file", period)

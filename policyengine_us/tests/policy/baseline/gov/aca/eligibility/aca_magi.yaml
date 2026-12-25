@@ -870,3 +870,32 @@
     medicaid_magi: [0, 0]
     # $1,000 + $200 - $1,100, and $1,000 + $200 - $5,000, which is below zero.
     aca_magi: [100, 0]
+
+- name: Both joint filers' Alaska energy relief counts whatever their ages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    # Each couple files jointly, enters no head or spouse, and has a $40,000
+    # Medicaid income entered. The third couple has a child who need not file.
+    people:
+      a_18: {age: 18}
+      a_17: {age: 17}
+      b_17: {age: 17}
+      b_16: {age: 16}
+      c_18: {age: 18}
+      c_17: {age: 17}
+      c_child: {age: 1}
+    tax_units:
+      a: {members: [a_18, a_17], filing_status: JOINT, medicaid_magi: 40_000}
+      b: {members: [b_17, b_16], filing_status: JOINT, medicaid_magi: 40_000}
+      c: {members: [c_18, c_17, c_child], filing_status: JOINT, medicaid_magi: 40_000}
+    households:
+      a: {members: [a_18, a_17], state_code: AK}
+      b: {members: [b_17, b_16], state_code: AK}
+      c: {members: [c_18, c_17, c_child], state_code: AK}
+  output:
+    taxable_ak_energy_relief: [200, 200, 200, 200, 200, 200, 200]
+    is_aca_filer: [true, true, true, true, true, true, false]
+    # A joint return counts both spouses' modified AGI (IRC 36B(d)(2)):
+    # $40,000 + 2 x $200. The child adds nothing.
+    aca_magi: [40_400, 40_400, 40_400]
