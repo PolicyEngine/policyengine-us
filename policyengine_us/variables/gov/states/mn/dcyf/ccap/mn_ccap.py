@@ -22,9 +22,23 @@ class mn_ccap(Variable):
 
         # Apply any unassigned family expenses only against the caps of
         # children whose charges were not reported separately.
-        family_expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-        unassigned_expenses = max_(
-            family_expenses - spm_unit.sum(where(has_charge, charge, 0)), 0
+        annual_expenses = spm_unit(
+            "spm_unit_pre_subsidy_childcare_expenses", period.this_year
+        )
+        monthly_budget = annual_expenses / MONTHS_IN_YEAR
+        # Itemized bills are part of the annual expense. Preserve the
+        # monthly split where possible. Where a bill exceeds its month's
+        # share, reduce the other months' unused shares proportionally.
+        total_charges = 0
+        total_unused = 0
+        for month in period.this_year.get_subperiods(MONTH):
+            charges = spm_unit.sum(max_(person("mn_ccap_childcare_charge", month), 0))
+            total_charges += charges
+            total_unused += max_(monthly_budget - charges, 0)
+        remaining = max_(annual_expenses - total_charges, 0)
+        unused = max_(monthly_budget - spm_unit.sum(max_(charge, 0)), 0)
+        unassigned_expenses = (
+            unused * remaining / where(total_unused > 0, total_unused, 1)
         )
         unassigned_caps = spm_unit.sum(where(has_charge, 0, max_rate))
         capped_expenses = capped_charges + min_(unassigned_expenses, unassigned_caps)

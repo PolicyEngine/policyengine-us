@@ -1,0 +1,22 @@
+
+- name: A November bill included in the annual total is paid only once.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 20}
+      infant:
+        age: 0
+        childcare_hours_per_week: 40
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_childcare_charge: {2026-11: 500, 2026-12: -1}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 500
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # Section 142E.17: $500 - $500 = $0 left for other months, $0 copay.
+    mn_child_care_subsidies: 500
+    mn_ccap: {2026-10: 0, 2026-11: 500, 2026-12: 0}
