@@ -4,20 +4,32 @@ The Census Bureau's SPM technical documentation (last updated 2026-09-15):
 
 - Page 17 subtracts what parents paid for child care, combined with other work
   expenses and capped at the earnings of the lower earner among the reference
-  person and spouse or partner.
+  person and spouse or partner. The public CPS ASEC files show the cap falling
+  on child care alone: SPM_CAPWKCCXPNS keeps every work expense and adds child
+  care up to the lower earner's pay less that person's own work expense.
 - Section 4.3.1 lists the noncash benefits the SPM adds to resources: SNAP,
   school lunch, WIC, energy assistance, internet assistance and housing
   assistance. Child care is not among them.
 
 So a subsidy reaches the SPM once, as a lower expense. With E the combined
 regular and after-school bills before subsidies, S the subsidy, W work
-expenses and C the earnings cap:
+expenses and C the cap on child care:
 
-    expense(S) = min(W + max(E - S, 0), C)
+    expense(S) = W + min(max(E - S, 0), C)
+
+A program's rules can also bar the provider from collecting part of the bill.
+Colorado pays each eligible child's care up to the county rate, and the
+provider absorbs the charges above it (8 CCR 1403-1 3.128(T)). Those charges
+never reach the family and are no resource either, so they come off the bill
+with the subsidy, and S below is the subsidy plus those charges. They last
+only while the program pays. The units these properties generate earn too
+much for Colorado's program, so the charges are zero there; properties 6 and
+9 and the Colorado county-rate tests reach units where they are not.
 
 Every unit uses its unit-level spm_unit_pre_subsidy_childcare_expenses as the
 regular bill. Person-level pre_subsidy_childcare_expenses is not read as the
-regular bill, though state programs can read it to set the subsidy.
+regular bill, though state programs can read it to set the subsidy and the
+charges the provider absorbs.
 A direct spm_unit_capped_work_childcare_expenses input overrides the expense.
 These properties cover units that calculate the expense.
 
@@ -31,9 +43,8 @@ For every SPM unit:
    subsidy leaves spm_unit_benefits unchanged and raises spm_unit_net_income
    by exactly expense(0) - expense(S). So this direct effect is never negative
    and never exceeds the subsidy.
-4. A subsidy of zero leaves the expense at min(W + max(E, 0), C) in every
-   state. With no separate after-school bill, that is the formula before this
-   rule.
+4. A subsidy of zero leaves the expense at W + min(max(E, 0), C) in every
+   state.
 5. No program is counted twice. From 2024, the shared spm_unit_benefits
    formula excludes every child care subsidy, and all of them reach
    child_care_subsidies. household_state_benefits counts them only through
@@ -41,7 +52,8 @@ For every SPM unit:
    so Colorado's, Washington's and West Virginia's subsidies stay resources
    and count once, including under reforms that extend the shared list.
 6. Differential. With real programs turned on and off, the expense falls by
-   the amount the reference gives for the subsidy the program paid, and the
+   the amount the reference gives for the subsidy the program paid and the
+   charges it barred, which turning the program off leaves at zero, and the
    SPM and household measures agree on what else changed: the change in SPM
    net income is the change in household net income, less the subsidy the
    household measure counts, plus the fall in the expense.
@@ -49,7 +61,7 @@ For every SPM unit:
 Intended violation of "a subsidy never lowers SPM resources". Property 3 holds
 taxes and other benefits fixed, and it has to. SNAP, TANF and tax credits read
 out-of-pocket expenses, so a subsidy can cut them by more than the SPM expense
-falls. A unit that stays at the earnings cap shows this most plainly, because
+falls. A unit that stays at the child care cap shows this most plainly, because
 its expense does not move at all, and a benefit cliff can do it below the cap.
 Household net income loses the same benefits but also counts the subsidy, so it
 can rise while SPM income falls. test_subsidy_at_the_cap_can_lower_spm_income
@@ -62,9 +74,13 @@ and these properties read that amount as what parents paid after any subsidy.
 So over a dataset, with E the reported amount, S0 the subsidy baseline policy
 pays and S1 the subsidy the simulated policy pays:
 
-    expense(S1) = min(W + max(E - (S1 - S0), 0), C)
+    expense(S1) = W + min(max(E - (S1 - S0), 0), C)
 
-7. Baseline policy over a dataset leaves the expense at min(W + E, C), the
+As above, S0 and S1 include the charges each policy bars the provider from
+collecting, so a lower county rate that moves a payment cut onto the provider
+leaves the expense where it was.
+
+7. Baseline policy over a dataset leaves the expense at W + min(E, C), the
    amount Census subtracts, whatever subsidy the model pays.
 8. Under any policy over a dataset, the expense equals that reference, with or
    without a child in the unit, and W and C come from the policy simulated. A
@@ -104,10 +120,11 @@ INCOME_TOLERANCE = 0.25
 PROGRAMS_LIST = "gov/hhs/ccdf/child_care_subsidy_programs.yaml"
 STATE_SUBSIDIES = sorted(members_of(PROGRAMS_LIST))
 STATES = [name[:2].upper() for name in STATE_SUBSIDIES]
+ABSORBED = "child_care_charges_providers_absorb"
 
 
 def reference_expense(pre_subsidy, subsidy, work, cap):
-    return min(work + max(pre_subsidy - subsidy, 0), cap)
+    return work + min(max(pre_subsidy - subsidy, 0), cap)
 
 
 def build_units(units):
@@ -204,7 +221,7 @@ def test_expense_nets_subsidies_exactly_once(units):
         assert results["child_care_subsidies"][i] == pytest.approx(
             unit["subsidy"], abs=TOLERANCE
         )
-        # 4. Without a subsidy the old formula still holds, in every state.
+        # 4. Without a subsidy the reference still holds, in every state.
         assert expense[n + i] == pytest.approx(no_subsidy, abs=TOLERANCE)
         # 2. The fall is at least zero and at most the subsidy, and a larger
         # subsidy never raises the expense.
@@ -368,7 +385,18 @@ def with_and_without_subsidies(situation):
         )
 
     assert float(off.calculate("child_care_subsidies", YEAR).sum()) == 0
+    # Without the program, no rule bars the provider from charging in full.
+    assert float(off.calculate(ABSORBED, YEAR).sum()) == 0
     return on, change
+
+
+def taken_off_the_bill(simulation):
+    """The subsidy and the charges the program bars the provider from
+    collecting: what the program takes off the family's bill."""
+    return sum(
+        float(simulation.calculate(name, YEAR).sum())
+        for name in ("child_care_subsidies", ABSORBED)
+    )
 
 
 def subsidy_counted_by_household_measure(simulation, state):
@@ -405,15 +433,20 @@ def subsidy_counted_by_household_measure(simulation, state):
 @example("WA", 30_000, 14_000)
 @example("WV", 30_000, 14_000)
 @example("CO", 30_000, 14_000)
+# Colorado at the child care cap: the $132 fee leaves the provider $2,497.60
+# above the county rate and the county $11,370.40, and without the program the
+# $14,000 bill is over the $12,093.90 cap, $14,000 of pay less $1,906.10 of work
+# expenses.
+@example("CO", 14_000, 14_000)
 def test_spm_and_household_measures_agree(state, earnings, expenses):
     on, change = with_and_without_subsidies(family(state, earnings, expenses))
-    subsidy = float(on.calculate("child_care_subsidies", YEAR).sum())
+    taken_off = taken_off_the_bill(on)
     work = float(on.calculate("spm_unit_work_expenses", YEAR).sum())
     cap = float(on.calculate("spm_unit_head_spouse_earned_cap", YEAR).sum())
     fall = -change("spm_unit_capped_work_childcare_expenses")
     assert fall == pytest.approx(
         reference_expense(expenses, 0, work, cap)
-        - reference_expense(expenses, subsidy, work, cap),
+        - reference_expense(expenses, taken_off, work, cap),
         abs=TOLERANCE,
     )
     counted = subsidy_counted_by_household_measure(on, state)
@@ -440,7 +473,7 @@ def test_new_york_subsidy_raises_both_measures_by_the_same_amount():
 
 
 def test_subsidy_at_the_cap_can_lower_spm_income():
-    # Intended: this unit stays at the earnings cap, so the SPM expense does
+    # Intended: this unit stays at the child care cap, so the SPM expense does
     # not move, while the fall in out-of-pocket expenses cuts SNAP. See the
     # module docstring.
     on, change = with_and_without_subsidies(family("CA", 8_000, 25_000))
@@ -513,7 +546,7 @@ def test_baseline_policy_over_a_dataset_keeps_the_reported_amount(units):
     for baseline in (plain, simulation.baseline):
         for unit, expense in zip(units, capped_expense(baseline)):
             assert expense == pytest.approx(
-                min(unit["work"] + unit["expenses"], unit["cap"]), abs=TOLERANCE
+                unit["work"] + min(unit["expenses"], unit["cap"]), abs=TOLERANCE
             )
     # 8. A policy that pays the same subsidy leaves the expense identical, with
     # no rounding error from netting.
@@ -539,7 +572,7 @@ def test_baseline_policy_over_a_dataset_keeps_the_reported_amount(units):
     ]
 )
 @example(
-    # A repeal that takes a unit with no child to the earnings cap.
+    # A repeal that takes a unit with no child to the child care cap.
     [
         {
             "state": "TX",
@@ -556,8 +589,8 @@ def test_baseline_policy_over_a_dataset_keeps_the_reported_amount(units):
 )
 @example(
     # A policy that pays the same subsidy but moves work expenses and the cap:
-    # 3,500 reads both from the policy, 3,100 would read W and 3,900 would read
-    # C from baseline policy.
+    # 900 + 2,500 = 3,400 reads both from the policy. 2,600 would read W and
+    # 3,900 would read C from baseline policy.
     [
         {
             "state": "NY",
@@ -567,7 +600,7 @@ def test_baseline_policy_over_a_dataset_keeps_the_reported_amount(units):
             "work": 100,
             "cap": 60_000,
             "policy_work": 900,
-            "policy_cap": 3_500,
+            "policy_cap": 2_500,
             "has_child": True,
         }
     ]
@@ -624,14 +657,18 @@ def test_dataset_and_household_rules_agree_on_the_expense(units):
     )
 
 
-@pytest.mark.parametrize("state, county_fips", [("NY", "36061"), ("TX", None)])
+@pytest.mark.parametrize(
+    "state, county_fips", [("NY", "36061"), ("TX", None), ("CO", None)]
+)
 def test_repeal_has_the_same_direct_spm_effect_over_a_dataset_and_household(
     state, county_fips
 ):
     # 9. Real programs and a real reform. The dataset reads $14,000 as what
     # parents paid and the household calculation as the price. Neither rule's
-    # cap binds and both expenses rise by the subsidy. SNAP and other programs
-    # can respond differently because the two families pay different amounts.
+    # cap binds and both expenses rise by the subsidy and, in Colorado, the
+    # $2,497.60 the provider absorbed above the county rate. SNAP and other
+    # programs can respond differently because the two families pay different
+    # amounts.
     # The parent's earnings and hours stay raw inputs, which the simulation
     # moves to their pre-response variables: the baseline arm has to read the
     # moved values, or New York's arm sees no hours worked.
@@ -652,19 +689,23 @@ def test_repeal_has_the_same_direct_spm_effect_over_a_dataset_and_household(
     subsidy = float(dataset.baseline.calculate("child_care_subsidies", YEAR).sum())
     assert subsidy > 0
     assert float(dataset.calculate("child_care_subsidies", YEAR).sum()) == 0
+    assert float(dataset.calculate(ABSORBED, YEAR).sum()) == 0
+    taken_off = taken_off_the_bill(dataset.baseline)
+    if state == "CO":
+        assert taken_off - subsidy == pytest.approx(2_497.60, abs=TOLERANCE)
     assert capped_expense(dataset.baseline).sum() == pytest.approx(
         14_000, abs=TOLERANCE
     )
     assert dataset_change("spm_unit_capped_work_childcare_expenses") == pytest.approx(
-        -subsidy, abs=TOLERANCE
+        -taken_off, abs=TOLERANCE
     )
     assert household_change("spm_unit_capped_work_childcare_expenses") == pytest.approx(
-        -subsidy, abs=TOLERANCE
+        -taken_off, abs=TOLERANCE
     )
     for change in (household_change, dataset_change):
         net_income_change = change("spm_unit_net_income")
         assert net_income_change != 0
         assert net_income_change == pytest.approx(
-            subsidy + change("spm_unit_benefits") - change("spm_unit_taxes"),
+            taken_off + change("spm_unit_benefits") - change("spm_unit_taxes"),
             abs=INCOME_TOLERANCE,
         )

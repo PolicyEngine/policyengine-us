@@ -1,0 +1,22 @@
+- name: An undocumented parent is left out and part of their income counts.
+  period: 2026-01
+  input:
+    people:
+      parent: &parent {age: 35, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 700}
+      child: {age: 5}
+      idle_parent: {<<: *parent, tanf_gross_earned_income: 0}
+      other_child: {age: 5}
+    spm_units:
+      working: {members: [parent, child], spm_unit_cash_assets: 0}
+      idle: {members: [idle_parent, other_child], spm_unit_cash_assets: 0}
+    households:
+      a: {members: [parent, child], state_code: MS}
+      b: {members: [idle_parent, other_child], state_code: MS}
+  output:
+    ms_tanf_is_assistance_unit_member: [false, true, false, true]
+    ms_tanf_assistance_unit_size: [1, 1]
+    # One member and one person left out: 1 / 2 counts.
+    ms_tanf_income_share: [0.5, 1, 0.5, 1]
+    # $700 / 2 - $90 = $260, and floor(0.60 * ($339 - $260)) = $47.
+    # Without income, min(floor(0.60 * $339), $200) = $200.
+    ms_tanf: [47, 200]

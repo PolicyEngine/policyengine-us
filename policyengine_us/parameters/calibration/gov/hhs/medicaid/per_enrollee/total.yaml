@@ -6,7 +6,7 @@ metadata:
   label: Medicaid benefit spending per full-benefit FYE enrollee (all groups)
   breakdown:
     - state_code
-  # Full-benefit enrollees column. Vermont (Footnote 10 suppression) is scaled from MACPAC's published VT all-enrollee FYE ($9,404.45) using the national full-benefit-to-all ratio: $9,859.23 * (9404.45 / 9254.59) = $10,018.88.
+  # Full-benefit enrollees column. Vermont (Footnote 10 suppression) is scaled from MACPAC's published VT all-enrollee FYE ($9,404.45) using the national full-benefit-to-all ratio: $9,859.23 * (9404.45 / 9254.59) = $10,018.88 in FY 2023 and, with the workbook's unrounded figures, $11,452.0936 * (11538.0278 / 10746.4968) = $12,295.60 in FY 2024.
   reference:
   # MACPAC MACStats (Feb 2026), Exhibit 22: Medicaid Benefit Spending Per
   # Full-Year Equivalent (FYE) Enrollee by State and Eligibility Group, FY 2023
@@ -14,109 +14,168 @@ metadata:
   # sha256 8f428ada2ec703f12a6e838aa0a90caa5b5f9137ef5ac05f68759ebd236528ce;
   # MACSTATS_Feb2026_WEB_508.pdf file pages 69-71, sha256
   # bcf8e0528d708aa2a9c89712ff06a34ea26d32bbca34d87363f86239e6c0be30).
-  # Projected backward (2013-2022) and forward (2024-2100) in
-  # uprating_extensions.py via unwinding-bridged CMS NHE medical-cost growth.
+  # FY 2024 values: MACPAC MACStats (Dec 2026), the same exhibit and columns
+  # (EXHIBIT-22.-Medicaid-Benefit-Spending-Per-FYE-Enrollee-by-State-and-Eligibility-Group-FY-2024.xlsx,
+  # sha256 b62da6a1a4b7bfeec4c158c26ff21ca903f603cc05362ca87b0cceec39f9d458;
+  # MACSTATS_Dec2026_WEB-508.pdf file pages 69-71, sha256
+  # 2db25da7c34da597a6c43f0a88e5e67f00b20911e4032fb2a2a5392db30289a4).
+  # Projected backward from FY 2023 (2013-2022) and forward from FY 2024
+  # (2025-2100) in uprating_extensions.py via unwinding-bridged CMS NHE
+  # medical-cost growth.
   - title: "EXHIBIT 22. Medicaid Benefit Spending Per Full-Year Equivalent (FYE) Enrollee by State and Eligibility Group, FY 2023 | MACPAC #page 69-71"
     href: https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=69
+  - title: "EXHIBIT 22. Medicaid Benefit Spending Per Full-Year Equivalent (FYE) Enrollee by State and Eligibility Group, FY 2024 | MACPAC #page 69-71"
+    href: https://www.macpac.gov/wp-content/uploads/2026/12/MACSTATS_Dec2026_WEB-508.pdf#page=69
 AK:
   2023-01-01: 9_974.96
+  2024-01-01: 11_155.57
 AL:
   2023-01-01: 7_216.76
+  2024-01-01: 8_554.09
 AR:
   2023-01-01: 8_791.58
+  2024-01-01: 9_871.70
 AZ:
   2023-01-01: 10_171.53
+  2024-01-01: 10_036.41
 CA:
   2023-01-01: 9_035.98
+  2024-01-01: 11_051.68
 CO:
   2023-01-01: 8_061.07
+  2024-01-01: 11_317.87
 CT:
   2023-01-01: 9_122.71
+  2024-01-01: 10_250.50
 DC:
   2023-01-01: 14_507.31
+  2024-01-01: 15_646.72
 DE:
   2023-01-01: 11_561.13
+  2024-01-01: 12_663.90
 FL:
   2023-01-01: 6_578.95
+  2024-01-01: 7_855.16
 GA:
   2023-01-01: 6_730.88
+  2024-01-01: 7_287.94
 HI:
   2023-01-01: 6_675.63
+  2024-01-01: 7_005.76
 IA:
   2023-01-01: 8_899.96
+  2024-01-01: 14_004.46
 ID:
   2023-01-01: 8_940.84
+  2024-01-01: 12_283.19
 IL:
   2023-01-01: 9_347.87
+  2024-01-01: 10_038.56
 IN:
   2023-01-01: 8_889.76
+  2024-01-01: 10_988.63
 KS:
   2023-01-01: 11_565.38
+  2024-01-01: 13_771.41
 KY:
   2023-01-01: 10_478.07
+  2024-01-01: 12_956.64
 LA:
   2023-01-01: 9_095.56
+  2024-01-01: 10_814.03
 MA:
   2023-01-01: 12_412.69
+  2024-01-01: 15_039.14
 MD:
   2023-01-01: 10_699.32
+  2024-01-01: 12_198.10
 ME:
   2023-01-01: 11_019.53
+  2024-01-01: 12_375.13
 MI:
   2023-01-01: 7_597.25
+  2024-01-01: 9_807.85
 MN:
   2023-01-01: 13_182.68
+  2024-01-01: 14_708.86
 MO:
   2023-01-01: 10_354.45
+  2024-01-01: 11_517.18
 MS:
   2023-01-01: 8_483.46
+  2024-01-01: 11_756.30
 MT:
   2023-01-01: 8_240.62
+  2024-01-01: 10_857.89
 NC:
   2023-01-01: 9_008.60
+  2024-01-01: 12_334.89
 ND:
   2023-01-01: 12_302.69
+  2024-01-01: 13_796.58
 NE:
   2023-01-01: 10_608.37
+  2024-01-01: 11_291.60
 NH:
   2023-01-01: 10_269.43
+  2024-01-01: 12_308.03
 NJ:
   2023-01-01: 10_627.53
+  2024-01-01: 12_535.78
 NM:
   2023-01-01: 9_422.21
+  2024-01-01: 10_085.30
 NV:
   2023-01-01: 6_479.65
+  2024-01-01: 7_472.39
 NY:
   2023-01-01: 12_725.29
+  2024-01-01: 13_696.79
 OH:
   2023-01-01: 10_054.89
+  2024-01-01: 11_730.99
 OK:
   2023-01-01: 8_096.16
+  2024-01-01: 10_206.22
 OR:
   2023-01-01: 11_843.45
+  2024-01-01: 12_928.88
 PA:
   2023-01-01: 12_683.22
+  2024-01-01: 14_416.71
 RI:
   2023-01-01: 7_260.01
+  2024-01-01: 9_293.87
 SC:
   2023-01-01: 6_765.65
+  2024-01-01: 9_057.29
 SD:
   2023-01-01: 9_903.41
+  2024-01-01: 12_961.57
 TN:
   2023-01-01: 6_889.33
+  2024-01-01: 8_721.17
 TX:
   2023-01-01: 8_700.73
+  2024-01-01: 10_226.34
 UT:
   2023-01-01: 10_106.55
+  2024-01-01: 14_893.79
 VA:
   2023-01-01: 11_264.40
+  2024-01-01: 12_269.74
 VT:
   2023-01-01: 10_018.88
+  2024-01-01: 12_295.60
 WA:
   2023-01-01: 13_673.41
+  2024-01-01: 10_997.51
 WI:
   2023-01-01: 8_411.14
+  2024-01-01: 9_977.47
 WV:
   2023-01-01: 8_934.52
+  2024-01-01: 9_737.74
 WY:
   2023-01-01: 9_083.61
+  2024-01-01: 11_234.53

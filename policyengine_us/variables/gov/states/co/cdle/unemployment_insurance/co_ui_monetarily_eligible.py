@@ -5,7 +5,13 @@ from policyengine_us.variables.gov.states._ui_wage_records import (
 
 
 class co_ui_monetarily_eligible(Variable):
-    """Monetary eligibility for Colorado regular Unemployment Insurance.
+    documentation = """
+    Monetary eligibility for Colorado regular Unemployment Insurance: the
+    base-period wage tests of C.R.S. § 8-73-107(1)(e) and, for a claimant paid
+    in an earlier benefit year, the § 8-73-107(2) test of wages earned since
+    that year began (co_ui_meets_requalifying_test). The second test bars
+    payment; it is not a condition for setting up a benefit year
+    (§ 8-70-111(2)(a)).
 
     The formula also rejects wage inputs that no real four-quarter base period
     could produce: base-period wages, highest and second-highest quarter wages,
@@ -21,7 +27,12 @@ class co_ui_monetarily_eligible(Variable):
     label = "Monetarily eligible for Colorado Unemployment Insurance"
     definition_period = YEAR
     defined_for = StateCode.CO
-    reference = "https://olls.info/crs/crs2026-title-08.pdf#page=1333"
+    reference = (
+        "https://olls.info/crs/crs2026-title-08.pdf#page=1333",
+        "https://olls.info/crs/crs2026-title-08.pdf#page=1334",
+        # § 8-70-111
+        "https://olls.info/crs/crs2026-title-08.pdf#page=1250",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.co.cdle.unemployment_insurance.eligibility
@@ -36,6 +47,11 @@ class co_ui_monetarily_eligible(Variable):
             ),
         )
         # § 8-73-107(1)(e): the greater of the wage floor and 40 times WBA.
-        return wage_record_fits & (
-            base_period_wages >= max_(p.min_base_period_wages, p.wba_multiplier * wba)
+        meets_base_period_test = base_period_wages >= max_(
+            p.min_base_period_wages, p.wba_multiplier * wba
+        )
+        return (
+            wage_record_fits
+            & meets_base_period_test
+            & person("co_ui_meets_requalifying_test", period)
         )

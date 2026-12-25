@@ -1,0 +1,29 @@
+Source: https://jobs.utah.gov/infosource/eligibilitymanual/400_Income_Standards/402-2_Income_of_Ineligible_Household_Members_-_SNAP.htm
+Whole page as posted, fetched 2026-12-24, text extracted with pandoc -f html -t plain --wrap=none. The page shows "Policy Effective: May 1, 2016", but the manual's obsolete copy of the page dates the text before this one May 1, 2016 to September 30, 2026.
+HTML SHA256: f1f6c1eadd9daa5189d725aa7b3202882b8cdc15ed8b8ec27a264fb2dc1a0525
+
+Child Care, Financial and SNAP Eligibility Policy Manual
+
+Click here to see this page in full context
+
+402-2 Income of Ineligible Household Members - SNAP
+
+  ---------------------------------
+  See Most Recent Obsolete Policy
+  ---------------------------------
+
+Policy Effective:  May 1, 2016
+
+See policy 251 to determine if an individual is an ineligible household member
+
+Prorate any income of the ineligible person. Include all household members, including other ineligible members without income, in the proration. Count only the shares of eligible household members.
+
+Do not count the ineligible person in determining the income limit for the household size.
+
+Do not count the ineligible person in determining the allotment for the eligible household members.
+
+If the only person who could qualify as elderly or disabled is ineligible, use both the gross and the net income tests to determine household eligibility.
+
+Ineligible household members who do not meet the definition of a qualified non-citizen  in policy 215-2B and/or non-citizens who are unable or unwilling to provide documentation of their non-citizen status:
+
+Count the full amount of income of the ineligible person for all eligibility tests (gross income test, net income test, and allotment determination.)

@@ -2,9 +2,13 @@ from policyengine_us.model_api import *
 
 
 class tn_ui_gross_weekly_earnings(Variable):
-    """Gross earnings during a week of partial unemployment. A direct input
+    documentation = """
+    Gross earnings during a week of partial unemployment. A direct input
     PolicyEngine cannot derive from annual data; stored at the annual
     definition period but representing an average weekly amount.
+
+    For a claim that continues past January 1, enter the new year's amount even
+    if it has not changed. Left out, it grows with incomes.
     """
 
     value_type = float

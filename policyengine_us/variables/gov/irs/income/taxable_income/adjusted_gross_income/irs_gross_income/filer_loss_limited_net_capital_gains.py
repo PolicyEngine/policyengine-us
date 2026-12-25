@@ -31,6 +31,6 @@ class filer_loss_limited_net_capital_gains(Variable):
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.irs
         filing_status = tax_unit("filing_status", period)
-        loss_limit = p.capital_gains.loss_limit[filing_status]
+        loss_limit = p.ald.loss.capital.max[filing_status]
         lines = filer_schedule_d_lines(tax_unit, period)
         return max_(-loss_limit, lines.line_16)
