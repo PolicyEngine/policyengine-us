@@ -1,0 +1,27 @@
+- name: Support received by the caregiver belongs to the sole SSI child
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 35}, child_support_received: {2026: 12000}}
+      child: {age: {2026: 5}, receives_ssi: {2026-04: true}}
+    spm_units: {family: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2026: KY}}}
+  # 12,000 / 12 - 1,000 for the SSI child = 0. One adult receives $242.
+  output:
+    ky_ktap_gross_unearned_income: 0
+    ky_ktap_eligible: true
+    ky_ktap: 242
+
+- name: Support for both an SSI child and a payment member
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, child_support_received: 3600}
+      first: {age: 5, receives_ssi: true}
+      second: {age: 10}
+    spm_units:
+      family: {members: [parent, first, second], ky_ktap_support_for_ssi_children: 120}
+    households: {home: {members: [parent, first, second], state_code: KY}}
+  output:
+    # $300 - $120 for the SSI child - $50 ordinary exclusion = $130.
+    ky_ktap_gross_unearned_income: 130

@@ -8,6 +8,7 @@ class ky_ktap_gross_unearned_income(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
+        "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIII.pdf#page=135",
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/13744/document.engrossed.pdf#page=8",
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/10142/document.engrossed.pdf#page=8",
     )
@@ -23,5 +24,10 @@ class ky_ktap_gross_unearned_income(Variable):
         child_support = spm_unit.sum(
             where(member, person("child_support_received", period), 0)
         )
-        child_support_exclusion = min_(child_support, p.child_support_disregard)
-        return gross_unearned - child_support_exclusion
+        # MS 2610(D): support for an SSI child may be paid to a caregiver.
+        # Amounts paid directly to nonmembers were already removed above.
+        for_ssi = min_(
+            child_support, spm_unit("ky_ktap_support_for_ssi_children", period)
+        )
+        remaining = child_support - for_ssi
+        return gross_unearned - for_ssi - min_(remaining, p.child_support_disregard)
