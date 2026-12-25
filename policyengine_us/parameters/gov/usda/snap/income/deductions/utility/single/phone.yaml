@@ -26,6 +26,16 @@ metadata:
     href: https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2026-02/SNAP%20244P%20Rule%20Pages%20%28TC%29.pdf#page=8
   - title: Wisconsin DHS Operations Memo 26-30 (revised SUAs effective May 1, 2026)
     href: https://www.dhs.wisconsin.gov/dms/memos/ops/dms-ops-2026-30.pdf#page=2
+  - title: West Virginia Income Maintenance Manual, chapter 4, Appendix B (One Utility Standard, October 2022 to October 2025)
+    href: https://bfa.wv.gov/media/40020/download?inline#page=402
+  - title: West Virginia Income Maintenance Manual, chapter 4, Appendix B (One Utility Standard, October 2026)
+    href: https://bfa.wv.gov/media/40020/download?inline#page=403
+  - title: West Virginia Income Maintenance Manual, chapter 4, section 4.4.2.C.1 (a telephone is a utility)
+    href: https://bfa.wv.gov/media/40020/download?inline#page=542
+  - title: West Virginia Income Maintenance Manual, chapter 4, section 4.4.2.C.1 (one utility bill gives the One Utility Standard)
+    href: https://bfa.wv.gov/media/40020/download?inline#page=545
+  - title: West Virginia Board of Review, decision 24-BOR-3457, November 19, 2024 (quotes the telephone rule and the One Utility Standard)
+    href: https://oig.wv.gov/media/5616/download?inline#page=11
   - title: FY 2018 SNAP QC Technical Documentation, Table F.7
     href: https://snapqcdata.net/sites/default/files/2020-07/FY_2018_Tech_Doc.pdf#page=177
   - title: FY 2019 SNAP QC Technical Documentation, Table F.7
@@ -686,9 +696,17 @@ WV:
   2019-10-01: 73
   2020-10-01: 76
   2021-10-01: 77
-  2022-10-01: 0
-  2023-10-01: 0
-  2025-10-01: 0
+  # West Virginia has no separate telephone amount. One landline or cell phone
+  # bill (not a prepaid phone) counts as a utility, and a household with one
+  # utility bill gets the One Utility Standard, the amount in the state's
+  # other single-utility files. The amounts are from Appendix B of the Income
+  # Maintenance Manual, chapter 4. The telephone rule was read in the November
+  # 2026 manual and in a November 2024 hearing decision that quotes it.
+  2022-10-01: 74
+  2023-10-01: 79
+  2024-10-01: 86
+  2025-10-01: 88
+  2026-10-01: 91
 WY:
   2010-01-01: 0
   2017-10-01: 53

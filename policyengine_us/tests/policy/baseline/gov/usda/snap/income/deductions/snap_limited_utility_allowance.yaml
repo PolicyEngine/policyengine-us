@@ -404,3 +404,35 @@
     snap_limited_utility_allowance:
       2026-09: 170
       2026-10: 176
+
+# The formula reads the amounts by household size in Arizona, North Carolina
+# and Tennessee. After a state's last amount they grow with the June CPI-U
+# (322.561 for fiscal 2026, 333.952 for 2027, 342.578 for 2028), rounded to
+# the nearest dollar.
+- name: Limited allowances by household size rise in October 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [LUA, LUA, LUA]
+    snap_utility_region_str: [AZ, NC, TN]
+    spm_unit_size: [5, 3, 4]
+  output:
+    snap_limited_utility_allowance:
+      2026-09: [201, 474, 162]
+      # Arizona's 208 is published. North Carolina: 474 * 333.952 / 322.561 =
+      # 490.74. Tennessee: 162 * 333.952 / 322.561 = 167.72.
+      2026-10: [208, 491, 168]
+
+- name: Limited allowances by household size rise in October 2027
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [LUA, LUA, LUA]
+    snap_utility_region_str: [AZ, NC, TN]
+    spm_unit_size: [5, 3, 4]
+  output:
+    snap_limited_utility_allowance:
+      2027-09: [208, 491, 168]
+      # Arizona: 208 * 342.578 / 333.952 = 213.37. North Carolina: 474 *
+      # 342.578 / 322.561 = 503.42. Tennessee: 162 * 342.578 / 322.561 = 172.05.
+      2027-10: [213, 503, 172]
