@@ -106,10 +106,12 @@ def drop_cents(amount):
     A share of a whole-cent amount can end just under a dollar, and its cents
     drop too: 1,229.99 shared by three is 409.996667, so 409. Only the error of
     a stored 32-bit amount counts as the next dollar (410 stored as 409.99997).
+    Above $16,384 four steps are more than half a cent, so the error stops
+    there: 99,999.99 stays 99,999.
     """
     size = np.abs(np.asarray(amount, dtype=np.float64))
-    error = MAX_STORAGE_STEPS * np.spacing(size.astype(np.float32))
-    return np.sign(amount) * np.floor(size + error)
+    steps = MAX_STORAGE_STEPS * np.spacing(size.astype(np.float32))
+    return np.sign(amount) * np.floor(size + min_(steps, HALF_A_CENT))
 
 
 def round_snap_amount(amount, method):
