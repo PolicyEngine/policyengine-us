@@ -14,6 +14,11 @@ class fl_sr_countable_income(Variable):
         "https://flrules.elaws.us/fac/6m-4.200",
     )
 
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Preserve the family total for the sliding fee scale and direct inputs.
+        self.dtype = np.dtype(np.float64)
+
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.fl.doe.sr.income
         sources = p.sources
@@ -31,10 +36,16 @@ class fl_sr_countable_income(Variable):
             "fl_sr_student_history_qualifies", period
         )
         earned_sources = p.student_earned_income_sources
-        income_per_person = 0
+        # Sum in annual dollars before prorating, keeping monthly sources
+        # such as SSI specific to the month being tested.
+        annual_income = np.zeros(person.count, dtype=np.float64)
         for source in sources:
-            exclude_for_student = qualifying_student & (source in earned_sources)
-            income_per_person = income_per_person + where(
-                is_adult & ~exclude_for_student, person(source, period), 0
+            yearly = person.entity.get_variable(source).definition_period == YEAR
+            amount = person(source, period.this_year if yearly else period).astype(
+                np.float64
             )
-        return spm_unit.sum(income_per_person)
+            if not yearly:
+                amount = amount * MONTHS_IN_YEAR
+            exclude_for_student = qualifying_student & (source in earned_sources)
+            annual_income += where(is_adult & ~exclude_for_student, amount, 0)
+        return spm_unit.sum(annual_income) / MONTHS_IN_YEAR

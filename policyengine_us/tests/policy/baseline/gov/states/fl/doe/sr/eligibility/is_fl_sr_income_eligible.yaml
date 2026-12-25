@@ -420,3 +420,52 @@
     # 103_063 * (1.32 + 4 * 0.03) * 0.55 / 12 = 6_802.158.
     # 81_625.92 / 12 = 6_802.16, above the limit.
     is_fl_sr_income_eligible: [true, false]
+
+- name: Entry at the four-person annual limit across two sources
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 52_000, interest_income: 4_684.65}
+      child: {age: 4}
+      sibling1: {age: 8}
+      sibling2: {age: 9}
+    spm_units:
+      family: {members: &four [parent, child, sibling1, sibling2]}
+    households:
+      home: {members: *four, state_code: FL}
+  output:
+    # 52_000 + 4_684.65 = 56_684.65 = 103_063 * 0.55.
+    is_fl_sr_income_eligible: true
+
+- name: Redetermination just below the three-person limit across two sources
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 72_586.84, interest_income: 1_000.14}
+      child: {age: 4}
+      sibling: {age: 8}
+    spm_units:
+      family: {members: &three [parent, child, sibling], fl_sr_enrolled: true}
+    households:
+      home: {members: *three, state_code: FL}
+  output:
+    # 72_586.84 + 1_000.14 = 73_586.98 < 103_063 * 0.84 * 0.85 = 73_586.982.
+    is_fl_sr_income_eligible: true
+
+- name: Full-time fee above the second bracket with two sources
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 46_694.90, self_employment_income: 10_000.06}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8}
+      sibling1: {age: 8}
+      sibling2: {age: 9}
+    spm_units:
+      family: {members: *four, fl_sr_enrolled: true}
+    households:
+      home: {members: *four, state_code: FL}
+  output:
+    # (46_694.90 + 10_000.06) / 12 = 4_724.58 > 103_063 * 0.5501 / 12.
+    # 4_724.58 * 0.06 = 283.4748.
+    fl_sr_copay: 283.47
