@@ -26,10 +26,11 @@ class nj_liheap_cooling_eligible(Variable):
         "(sections 3.3 and 3.4) pay cooling depending on the availability of "
         "funds, and handbook 4.1.A takes applications first come, first served "
         "until June 30; the model assumes cooling funds are available. Payments "
-        "of the cooling fuel by people outside the household, residence in a "
-        "medical facility, community residence or treatment center, and striking "
-        "members (handbook 2.2.3) deny the benefit but need inputs not available "
-        "here."
+        "of the cooling fuel by people outside the household, residence in other "
+        "excluded institutional settings and striking members (handbook 2.2.3) "
+        "deny the benefit but need inputs not available here. The SSI medical-"
+        "facility flag at the start of the period approximates residence in a "
+        "licensed medical facility."
     )
 
     def formula(spm_unit, period, parameters):
@@ -68,12 +69,18 @@ class nj_liheap_cooling_eligible(Variable):
             person("is_full_time_student", period)
             & person("is_tax_unit_dependent", period)
         )
+        # N.J.A.C. 5:49-3.3(a)3.iii and handbook 3.4.A.3.III deny cooling
+        # assistance to households residing in licensed medical facilities.
+        in_medical_facility = spm_unit.all(
+            person("ssi_lives_in_medical_treatment_facility", period.first_month)
+        )
         size = spm_unit("nj_liheap_household_size", period)
         return (
             p.in_effect
             & medical_need
             & responsible
             & ~dependent_students_only
+            & ~in_medical_facility
             & (size > 0)
             & spm_unit("nj_liheap_income_eligible", period)
         )
