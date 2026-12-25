@@ -1,8 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
+    _ssi_spouse_index,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    household_member_indices,
     is_parent_of_any,
     linked_child_count,
 )
@@ -15,8 +17,11 @@ def _reports_unit_children(person, period, child, parent):
     them. Their own_children_in_household still shows they are a parent. It
     means the children needing care when no parent id explains it, nobody in
     the adult's own tax unit could be the child, and all of the unit's
-    children are in one tax unit. The count can include a grown child, so a
-    grandparent who reports one is taken for a parent unless ids explain it.
+    children are in one tax unit. The count can include a grown child. So it
+    does not show a parent of the unit's children when another adult at home,
+    other than a spouse, is at least 12 years younger: a grandparent may be
+    reporting that adult. An unmarried parent who is that much older than
+    another adult at home needs parent ids or a reported role to count.
     """
     year = period.this_year
     age = person("age", year)
@@ -28,7 +33,18 @@ def _reports_unit_children(person, period, child, parent):
     # Compare ages so that an adult who is a dependent does not rule
     # themselves out, and the parent who claims them is not their child.
     youngest = person.tax_unit.min(where(could_be_child, age, np.inf))
-    candidate = is_adult & unexplained & (youngest >= age)
+    # Missouri TANF also takes 12 years as the smallest gap between a parent
+    # and a child. The gap estimates a relationship and is not in the law.
+    spouse = _ssi_spouse_index(person, year)
+    grown_child = np.zeros(person.count, dtype=bool)
+    for member in household_member_indices(person):
+        grown_child |= (
+            (member >= 0)
+            & (member != spouse)
+            & is_adult[member]
+            & (age - age[member] >= 12)
+        )
+    candidate = is_adult & unexplained & (youngest >= age) & ~grown_child
 
     # Two families can share a unit. Then the count could mean either's child.
     unit_child = (child | ~is_adult) & ~candidate
@@ -69,13 +85,20 @@ class ky_ccap_is_caretaker(Variable):
         parent = is_parent_of_any(person, year, child)
         known = (role == 1) | ((role == -1) & parent)
 
-        # Without a known caregiver, adults in the child's tax unit may be
-        # applying, including a dependent parent. This can include nonparents.
+        # Without a known caregiver, take the head and spouse of the child's
+        # tax unit. Section 4(1)(b) asks hours of the applicant and a
+        # responsible adult only, and an adult dependent can be a grown sibling
+        # or a grandparent. So adult dependents stand in only when every head
+        # and spouse of their tax unit is reported not to be a caregiver.
+        # Otherwise ky_ccap_may_be_caretaker counts their income alone.
         # Keep the tax-role estimate for standalone units without eligible children.
         filer = person("is_tax_unit_head_or_spouse", year)
+        dependent_stands_in = person("is_adult", year) & ~person.tax_unit.any(
+            filer & (role == -1)
+        )
         fallback = where(
             person.spm_unit.any(child),
-            person.tax_unit.any(child) & (filer | person("is_adult", year)),
+            person.tax_unit.any(child) & (filer | dependent_stands_in),
             filer,
         )
         # Section 1(28): the spouse of either kind of caregiver at home counts

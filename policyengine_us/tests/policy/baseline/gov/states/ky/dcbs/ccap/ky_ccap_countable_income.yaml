@@ -662,8 +662,8 @@
         ky_ccap_eligible_child: {2023-07: true}
     # The parent earns $36,000 / 12 = $3,000, below $4,623. Adding the child's
     # spouse would give $66,000 / 12 = $5,500.
-    # The unlinked 18-year-old also counts as a caregiver, so the 10 hours keep
-    # the activity test met: 30 + 10 = 40.
+    # The 18-year-old is a dependent, so their 10 hours don't count and they
+    # aren't a second caregiver. The parent's 30 hours are enough alone.
     ky_ccap_countable_income: {2023-07: 3_000}
     ky_ccap_income_eligible: {2023-07: true}
     ky_ccap_eligible: {2023-07: true}
@@ -1456,3 +1456,42 @@
     ky_ccap_income_eligible: {2023-07: [true, true, true, false, false, true]}
     ky_ccap_activity_eligible: {2023-07: [true, false, true, false, true, true]}
     ky_ccap_eligible: {2023-07: [true, false, true, false, false, true]}
+
+- name: Case 38, a grandparent who files separately and reports a grown child is not a second parent.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 32
+        employment_income: 42_000
+        weekly_hours_worked_before_lsr: 30
+        own_children_in_household: 1
+      person2:
+        age: 4
+        immigration_status: CITIZEN
+      person3:
+        age: 61
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 0
+        own_children_in_household: 1
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+      tax_unit2:
+        members: [person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # No id is entered. The parent is 29 years younger than the grandparent, so
+    # the grandparent's one child can be the parent. Only $42,000 / 12 = $3,500
+    # and 30 hours count. With the grandparent's $2,000 it would be $5,500,
+    # above the $4,623 limit.
+    ky_ccap_countable_income: {2023-07: 3_500}
+    ky_ccap_income_eligible: {2023-07: true}
+    ky_ccap_activity_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: true}

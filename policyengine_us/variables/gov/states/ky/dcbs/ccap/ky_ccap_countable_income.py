@@ -20,7 +20,10 @@ class ky_ccap_countable_income(Variable):
         # and responsible adult, from the counted sources (Section 8(2), (4)).
         p = parameters(period).gov.states.ky.dcbs.ccap.income.countable_income
         person = spm_unit.members
-        counts_income = person("ky_ccap_is_caretaker", period)
+        # When no caregiver is known, an adult dependent's income counts too.
+        counts_income = person("ky_ccap_is_caretaker", period) | person(
+            "ky_ccap_may_be_caretaker", period
+        )
         gross = add(person, period, p.sources)
         # Section 8(5)(a): deduct actual, legally obligated child support paid
         # to a party not living in the family's residence. Section 8(5)(b)'s
