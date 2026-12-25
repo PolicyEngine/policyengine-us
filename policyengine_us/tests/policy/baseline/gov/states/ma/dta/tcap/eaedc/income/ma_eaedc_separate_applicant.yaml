@@ -805,10 +805,10 @@
     people:
       guardian1: *carer
       brother1: *cared_for
-      ward1: *seven_hundred
+      ward1: {<<: *seven_hundred, is_tax_unit_dependent: {2026: true}}
       guardian2: *carer
       brother2: *cared_for
-      ward2: *poor_ward
+      ward2: {<<: *poor_ward, is_tax_unit_dependent: {2026: true}}
     tax_units:
       one: {members: &both_roles_1 [guardian1, brother1, ward1]}
       two: {members: &both_roles_2 [guardian2, brother2, ward2]}

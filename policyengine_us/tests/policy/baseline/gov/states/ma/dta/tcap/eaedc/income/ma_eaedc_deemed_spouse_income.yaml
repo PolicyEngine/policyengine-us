@@ -10,7 +10,7 @@
   input:
     people:
       a_elder: &elder {age: {2026: 70}, is_ssi_eligible: false}
-      b_spouse: &on_ssi {age: {2026: 70}, social_security_retirement: {2026: 7_200}}
+      b_spouse: &on_ssi {age: {2026: 70}, is_ssi_eligible: true, social_security_retirement: {2026: 7_200}}
       c_spouse: *on_ssi
       d_elder: *elder
     tax_units:
@@ -72,10 +72,10 @@
   input:
     people:
       guardian1: *guardian
-      supplement: {age: {2026: 70}, social_security_retirement: {2026: 12_600}}
+      supplement: {age: {2026: 70}, is_ssi_eligible: true, receives_ssi: false, social_security_retirement: {2026: 12_600}}
       ward1: *ward
       guardian2: *guardian
-      reported: &younger_spouse {age: {2026: 50}, ma_tcap_gross_unearned_income: 600, receives_ssi: true}
+      reported: &younger_spouse {age: {2026: 50}, is_ssi_eligible: false, receives_ssi: true, social_security_disability: {2026: 7_200}}
       ward2: *ward
       guardian3: *guardian
       neither: {<<: *younger_spouse, receives_ssi: false}
@@ -103,7 +103,7 @@
     # $12,600 / 12 = $1,050 of Social Security. $1,050 - $20 = $1,030 is above
     # $994, so there is no SSI, and the supplement is $128.82 - $36 = $92.82.
     # Either payment leaves $573.90 - $0. Without one the spouse deems
-    # $600 - $294.10 = $305.90. $573.90 - $305.90 = $268.00.
+    # $7,200 / 12 - $294.10 = $305.90. $573.90 - $305.90 = $268.00.
     ma_eaedc_net_income: [0, 0, 305.90]
     ma_eaedc: [573.90, 573.90, 268]
 
