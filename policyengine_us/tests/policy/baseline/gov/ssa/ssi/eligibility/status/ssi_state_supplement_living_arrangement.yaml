@@ -1126,5 +1126,6 @@
       home: {members: [child, parent], state_code: {2026: MD}}
   output:
     # ($5,000 - $85) / 2 - $994 = $1,463.50 deemed, less $20 = $1,443.50.
-    md_paa_countable_income: [1_443.50, 0]
+    # The parent's own: ($5,000 - $85) / 2 = $2,457.50.
+    md_paa_countable_income: [1_443.50, 2_457.50]
     md_paa: [0, 0]
