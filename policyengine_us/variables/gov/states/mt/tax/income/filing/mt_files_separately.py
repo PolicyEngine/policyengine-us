@@ -7,8 +7,9 @@ class mt_files_separately(Variable):
     entity = TaxUnit
     label = "married couple files separately on Montana tax return"
     documentation = (
-        "Married taxpayers may choose joint or separate filing on Montana Form 2. "
-        "The election compares Form 2 line 20 before refundable credits. "
+        "Through 2023, married taxpayers could file separately on one Montana return. "
+        "The election compares tax before refundable credits (line 20 on the "
+        "2021–2023 Forms 2). "
         "PolicyEngine chooses separate filing when the two columns' combined "
         "liability is lower than the joint liability by more than one cent "
         "plus a float32 roundoff allowance. The allowance equals float32 "
@@ -19,7 +20,7 @@ class mt_files_separately(Variable):
         # Former MCA 15-30-2602(2): taxpayers may elect a joint return.
         "https://mca.legmt.gov/bills/2022/mca/title_0150/chapter_0300/part_0260/section_0020/0150-0300-0260-0020.html",
         "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2022_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=11",
-        # Form 2 line 20 is tax after nonrefundable credits.
+        # 2022 Form 2 line 20 is tax after nonrefundable credits.
         "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2022_Montana_Individual_Income_Tax_Return_Form_2.pdf#page=1",
     )
     unit = USD
