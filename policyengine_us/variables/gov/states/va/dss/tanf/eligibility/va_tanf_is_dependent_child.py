@@ -18,7 +18,8 @@ class va_tanf_is_dependent_child(Variable):
         "in the simulation for the month."
     )
     reference = (
-        "https://law.lis.virginia.gov/vacode/title63.2/chapter6/section63.2-602/"
+        "https://law.lis.virginia.gov/vacode/title63.2/chapter6/section63.2-602/",
+        "https://law.lis.virginia.gov/vacode/title63.2/chapter6/section63.2-607/",
     )
 
     def formula(person, period, parameters):
@@ -30,15 +31,33 @@ class va_tanf_is_dependent_child(Variable):
         )
         age_eligible = age < where(full_time_secondary, p.student, p.non_student)
 
-        potential_caretaker = (
-            (age >= p.non_student)
+        first, second = co_resident_parent_indices(person, year)
+        related = person("is_related_to_head_or_spouse", year)
+        adult = age >= p.non_student
+        relative = related & adult
+        with_relative = related & (person.spm_unit.sum(relative) > relative)
+        placement = person("va_tanf_authorized_placement", period)
+
+        # Section 63.2-607: an unmarried minor parent and infant alone
+        # cannot supply each other's required supervision.
+        parent = (
+            person("is_parent", year)
             | person("is_mother", year)
             | person("is_father", year)
         )
-        first, second = co_resident_parent_indices(person, year)
-        with_parent = (first >= 0) | (second >= 0)
-        related = person("is_related_to_head_or_spouse", year)
-        relative = related & potential_caretaker
+        independent = person("va_tanf_minor_parent_exempt", period) | person(
+            "is_ssi_married", year
+        )
+        supervised = (
+            with_relative
+            | placement
+            | ((first >= 0) & adult[first])
+            | ((second >= 0) & adult[second])
+        )
+        caretaker = adult | (parent & (independent | supervised))
+        with_parent = ((first >= 0) & caretaker[first]) | (
+            (second >= 0) & caretaker[second]
+        )
+        relative = related & caretaker
         with_relative = related & (person.spm_unit.sum(relative) > relative)
-        placement = person("va_tanf_authorized_placement", period)
         return age_eligible & (with_parent | with_relative | placement)

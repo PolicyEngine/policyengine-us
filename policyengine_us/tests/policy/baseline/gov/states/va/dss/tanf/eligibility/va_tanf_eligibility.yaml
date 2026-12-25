@@ -470,3 +470,36 @@
   output:
     # One linked co-resident parent satisfies section 602(A)(3).
     va_tanf_is_dependent_child: [false, true]
+
+- name: Minor mother without supervision or an exemption
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 17, is_mother: true}
+      child: {age: 0}
+  output:
+    # No qualifying child. The grant is $0.
+    va_tanf: 0
+
+- name: Exempt minor mother with her infant
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 17, is_mother: true, va_tanf_minor_parent_exempt: true}
+      child: {age: 0}
+  output:
+    # One qualifying child. Arlington pays $489 - $0 = $489.
+    va_tanf: 489
+
+- name: Mother at the adult threshold with her infant
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 18, is_mother: true}
+      child: {age: 0}
+  output:
+    # One qualifying child. Arlington pays $489 - $0 = $489.
+    va_tanf: 489
