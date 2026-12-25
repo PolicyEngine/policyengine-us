@@ -4290,7 +4290,7 @@ candidates:
     url: https://dhss.delaware.gov/dss/division-of-social-services/child-care-assistance/
   readings:
     statute: Section 178 raises the application limit to 225% of FPL and the upper limit at redetermination to 325% of FPL on October 1, 2026. The dated DSS income table gives the same percentages.
-    other: The handbook gives a 185% application limit and a 200% phase-out ceiling. The DSS eligibility narrative still describes a phase-out starting at 200%, even though its dated table gives a 225% application limit.
+    other: The handbook gives a 185% application limit and describes Tier 2 as "Income over 200% of the FPL". The DSS eligibility narrative still describes a phase-out starting at 200%, even though its dated table gives a 225% application limit.
   example: A family of two applying in October 2026 with monthly countable income of $4,059 meets the 225% limit in the Act and DSS table. The handbook's 185% limit applied to the $1,804 monthly poverty guideline would give $3,337 after whole-dollar rounding.
   pe_us:
     follows: statute

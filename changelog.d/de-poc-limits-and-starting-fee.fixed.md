@@ -1,0 +1,1 @@
+Correct Delaware Purchase of Care payments at the poverty and state median income limits, ongoing copayments after missing or zero-income starts, and weekly rates and monthly payments for eligible children who are not tax dependents.
