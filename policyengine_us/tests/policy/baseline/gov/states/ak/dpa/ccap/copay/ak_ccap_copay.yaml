@@ -229,3 +229,18 @@
     ak_ccap_copay:
       2022-12: [373, 0]
       2023-01: [373, 331]
+
+- name: Above the last published size the HHS approximation keeps cents.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2026: AK}
+    spm_unit_size: {2026: 16}
+    ak_ccap_certification_start_date: "2025-12-01"
+    ak_ccap_countable_income: 12000.25
+  output:
+    # FICS p. 2 ends at 15. Using current HHS SMI, 17,367.75 * 85%
+    # = 14,762.5875. Income is about 69% of SMI, so 12,000.25 * 8% = 960.02.
+    ak_ccap_income_eligible: true
+    ak_ccap_copay_rate: 0.08
+    ak_ccap_copay: 960.02
