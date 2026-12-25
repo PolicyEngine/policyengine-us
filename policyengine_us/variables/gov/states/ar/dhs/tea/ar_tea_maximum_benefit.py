@@ -8,13 +8,15 @@ class ar_tea_maximum_benefit(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/regulations/arkansas/208-00-13-Ark-Code-R-SS-001"
+        "https://codeofarrules.arkansas.gov/Rules/Rule?chapterID=186&levelType=section&partID=792&sectionID=52628&subChapterID=230&subPartID=7992&titleID=20",
+        "https://codeofarrules.arkansas.gov/Rules/Rule?chapterID=186&levelType=section&partID=792&sectionID=52681&subChapterID=230&subPartID=7993&titleID=20",
     )
     defined_for = StateCode.AR
 
     def formula(spm_unit, period, parameters):
-        # Per 208.00.13 Ark. Code R. Section 001, Section 6.1.1
         p = parameters(period).gov.states.ar.dhs.tea.payment_standard
         unit_size = spm_unit("spm_unit_size", period.this_year)
-        capped_size = min_(unit_size, p.max_unit_size)
-        return p.amount[capped_size]
+        outside = ~spm_unit.members("ar_tea_unit_member", period)
+        payment_size = unit_size - spm_unit.sum(outside).astype(int)
+        capped_size = min_(max_(payment_size, 1), p.max_unit_size)
+        return where(payment_size > 0, p.amount[capped_size], 0)
