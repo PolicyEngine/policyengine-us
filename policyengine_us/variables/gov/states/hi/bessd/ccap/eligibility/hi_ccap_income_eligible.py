@@ -37,7 +37,7 @@ class hi_ccap_income_eligible(Variable):
         p = parameters(period).gov.states.hi.bessd.ccap
         exhibit = p.exhibit_ii
         countable_income = spm_unit("hi_ccap_countable_income", period)
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("hi_ccap_family_size", period.this_year)
         limits = np.asarray(exhibit.income_limits)
         row = min_(max_(size, 1), limits.size) - 1
         additional_people = max_(size - limits.size, 0)

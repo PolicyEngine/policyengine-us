@@ -23,7 +23,7 @@ class hi_ccap_copay_rate(Variable):
     def formula_2021_08_06(spm_unit, period, parameters):
         exhibit = parameters(period).gov.states.hi.bessd.ccap.exhibit_ii
         income = spm_unit("hi_ccap_countable_income", period)
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("hi_ccap_family_size", period.this_year)
 
         table = np.asarray(exhibit.copay_band_tops, dtype=float)
         table_size = len(table)

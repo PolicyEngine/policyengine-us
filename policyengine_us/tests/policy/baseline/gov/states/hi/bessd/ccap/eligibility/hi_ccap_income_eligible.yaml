@@ -304,3 +304,36 @@
   output:
     # $7,000 exceeds $4,749. The child has services without a court order.
     hi_ccap_income_eligible: false
+
+- name: A non-caretaker adult dependent does not increase the Exhibit II row.
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, tax_unit_role_input: HEAD}
+      infant: {age: 1, tax_unit_role_input: DEPENDENT}
+      adult: {age: 20, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      unit: {members: [parent, infant, adult]}
+    spm_units:
+      unit:
+        members: [parent, infant, adult]
+        hi_ccap_countable_income: {2025-01: 5_000, 2025-02: 3_000}
+    households:
+      home: {members: [parent, infant, adult], state_code: HI}
+  output:
+    # HAR 17-798.3-2 and Exhibit II. One caretaker + one minor = 2.
+    # $5,000 > $4,749. $2,836 < $3,000 <= $3,079 gives 6%.
+    hi_ccap_income_eligible: {2025-01: false}
+    hi_ccap_copay_rate: {2025-02: 0.06}
+    # $3,000 x 6% = $180.
+    hi_ccap_copay: {2025-02: 180}
+
+- name: Exhibit II includes the last cent even where the extended bands overlap.
+  period: 2026-10
+  input:
+    state_code: [HI, HI, HI, HI, HI, HI]
+    spm_unit_size: [2, 2, 2, 17, 17, 17]
+    hi_ccap_countable_income: [4748.99, 4749, 4749.01, 11523.99, 11524, 11524.01]
+  output:
+    # Size 2 ends at $4,749. Size 17 ends at $11,106 + 2 x $209 = $11,524.
+    hi_ccap_income_eligible: [true, true, false, true, true, false]
