@@ -156,3 +156,309 @@
   output:
     ca_wdp_countable_income: [45_500, 0]
     ca_wdp_income_eligible: [true, true]
+
+# The next cases set no deeming flag. The program has no substantial gainful
+# activity (SGA) screen, so a worker above the SGA amount, whom SSI no longer
+# finds disabled, still has an ineligible spouse's income in the budget.
+
+- name: Case 5, a worker above the SGA amount still counts the spouse's pension.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 45
+        meets_ssi_disability_criteria: true
+        ssi_countable_resources: 10_000
+        employment_income: 50_000
+        is_tax_unit_head: true
+      spouse:
+        age: 45
+        pension_income: 50_000
+        is_tax_unit_spouse: true
+    marital_units:
+      couple:
+        members: [worker, spouse]
+    tax_units:
+      family:
+        members: [worker, spouse]
+    households:
+      household:
+        members: [worker, spouse]
+        state_code: CA
+  output:
+    people:
+      worker:
+        is_ssi_disabled: false
+        # (50,000 - 240 - 780) / 2 = 24,490. The spouse's is 50,000 - 240 = 49,760.
+        # 24,490 + 49,760 = 74,250, above the two-person limit of 54,100.
+        ca_wdp_countable_income: 24_490
+        ca_wdp_income_eligible: false
+        ca_wdp_eligible: false
+        is_medicaid_eligible: false
+
+- name: Case 6, wages of $1,690 a month, at the SGA amount, count the spouse's pension.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 45
+        meets_ssi_disability_criteria: true
+        ssi_countable_resources: 10_000
+        employment_income: 1_690 * 12
+        is_tax_unit_head: true
+      spouse:
+        age: 45
+        pension_income: 50_000
+        is_tax_unit_spouse: true
+    marital_units:
+      couple:
+        members: [worker, spouse]
+    tax_units:
+      family:
+        members: [worker, spouse]
+    households:
+      household:
+        members: [worker, spouse]
+        state_code: CA
+  output:
+    people:
+      worker:
+        is_ssi_disabled: true
+        # (1,690 - 85) / 2 x 12 = 9,630, and 9,630 + 49,760 is above 54,100.
+        ca_wdp_countable_income: 9_630
+        ca_wdp_income_eligible: false
+        ca_wdp_eligible: false
+
+- name: Case 7, wages of $1,691 a month, a dollar above the SGA amount, count the spouse's pension.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 45
+        meets_ssi_disability_criteria: true
+        ssi_countable_resources: 10_000
+        employment_income: 1_691 * 12
+        is_tax_unit_head: true
+      spouse:
+        age: 45
+        pension_income: 50_000
+        is_tax_unit_spouse: true
+    marital_units:
+      couple:
+        members: [worker, spouse]
+    tax_units:
+      family:
+        members: [worker, spouse]
+    households:
+      household:
+        members: [worker, spouse]
+        state_code: CA
+  output:
+    people:
+      worker:
+        is_ssi_disabled: false
+        # (1,691 - 85) / 2 x 12 = 9,636, and 9,636 + 49,760 is above 54,100.
+        ca_wdp_countable_income: 9_636
+        ca_wdp_income_eligible: false
+        ca_wdp_eligible: false
+
+- name: Case 8, a worker disabled for this program but not for SSI counts the spouse's pension.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 45
+        is_disabled: true
+        employment_income: 50_000
+        ssi_countable_resources: 10_000
+        is_tax_unit_head: true
+      spouse:
+        age: 45
+        pension_income: 50_000
+        is_tax_unit_spouse: true
+    marital_units:
+      couple:
+        members: [worker, spouse]
+    tax_units:
+      family:
+        members: [worker, spouse]
+    households:
+      household:
+        members: [worker, spouse]
+        state_code: CA
+  output:
+    people:
+      worker:
+        is_ssi_disabled: false
+        # 74,250, above 54,100, as in Case 5.
+        ca_wdp_income_eligible: false
+        ca_wdp_eligible: false
+
+# SSI deems the spouse's income only if what's left of it is more than the
+# couple rate less the individual rate: (1,491 - 994) x 12 = 5,964 a year. The
+# worker's countable income is (75,000 - 240 - 780) / 2 = 36,990, below the
+# one-person limit of 39,900. With the spouse's 18,000 - 240 = 17,760 it is
+# 54,750, above the two-person limit of 54,100.
+
+- name: Case 9, a spouse who pays $12,036 of alimony has income at the deeming threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 45
+        meets_ssi_disability_criteria: true
+        ssi_countable_resources: 10_000
+        employment_income: 75_000
+        is_tax_unit_head: true
+      spouse:
+        age: 45
+        pension_income: 18_000
+        alimony_expense: 12_036
+        is_tax_unit_spouse: true
+    marital_units:
+      couple:
+        members: [worker, spouse]
+    tax_units:
+      family:
+        members: [worker, spouse]
+    households:
+      household:
+        members: [worker, spouse]
+        state_code: CA
+  output:
+    people:
+      worker:
+        is_ssi_disabled: false
+        # 18,000 - 12,036 = 5,964, not more than 5,964.
+        ca_wdp_income_eligible: true
+        ca_wdp_eligible: true
+
+- name: Case 10, a spouse who pays $12,024 of alimony has income over the deeming threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 45
+        meets_ssi_disability_criteria: true
+        ssi_countable_resources: 10_000
+        employment_income: 75_000
+        is_tax_unit_head: true
+      spouse:
+        age: 45
+        pension_income: 18_000
+        alimony_expense: 12_024
+        is_tax_unit_spouse: true
+    marital_units:
+      couple:
+        members: [worker, spouse]
+    tax_units:
+      family:
+        members: [worker, spouse]
+    households:
+      household:
+        members: [worker, spouse]
+        state_code: CA
+  output:
+    people:
+      worker:
+        is_ssi_disabled: false
+        # 18,000 - 12,024 = 5,976, more than 5,964.
+        ca_wdp_income_eligible: false
+        ca_wdp_eligible: false
+
+- name: Case 11, allocations for 2 ineligible children leave the spouse's income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 45
+        meets_ssi_disability_criteria: true
+        ssi_countable_resources: 10_000
+        employment_income: 75_000
+        is_tax_unit_head: true
+      spouse:
+        age: 45
+        pension_income: 18_000
+        is_tax_unit_spouse: true
+      child_1:
+        age: 8
+        is_tax_unit_dependent: true
+      child_2:
+        age: 8
+        is_tax_unit_dependent: true
+    marital_units:
+      couple:
+        members: [worker, spouse]
+      child_unit_1:
+        members: [child_1]
+      child_unit_2:
+        members: [child_2]
+    tax_units:
+      family:
+        members: [worker, spouse, child_1, child_2]
+    households:
+      household:
+        members: [worker, spouse, child_1, child_2]
+        state_code: CA
+  output:
+    people:
+      worker:
+        is_ssi_disabled: false
+        # 18,000 - 2 x 5,964 = 6,072, more than 5,964.
+        ca_wdp_income_eligible: false
+        ca_wdp_eligible: false
+
+- name: Case 12, allocations for 3 ineligible children use up the spouse's income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 45
+        meets_ssi_disability_criteria: true
+        ssi_countable_resources: 10_000
+        employment_income: 75_000
+        is_tax_unit_head: true
+      spouse:
+        age: 45
+        pension_income: 18_000
+        is_tax_unit_spouse: true
+      child_1:
+        age: 8
+        is_tax_unit_dependent: true
+      child_2:
+        age: 8
+        is_tax_unit_dependent: true
+      child_3:
+        age: 8
+        is_tax_unit_dependent: true
+    marital_units:
+      couple:
+        members: [worker, spouse]
+      child_unit_1:
+        members: [child_1]
+      child_unit_2:
+        members: [child_2]
+      child_unit_3:
+        members: [child_3]
+    tax_units:
+      family:
+        members: [worker, spouse, child_1, child_2, child_3]
+    households:
+      household:
+        members: [worker, spouse, child_1, child_2, child_3]
+        state_code: CA
+  output:
+    people:
+      worker:
+        is_ssi_disabled: false
+        # 18,000 - 3 x 5,964 = 108, not more than 5,964.
+        ca_wdp_income_eligible: true
+        ca_wdp_eligible: true

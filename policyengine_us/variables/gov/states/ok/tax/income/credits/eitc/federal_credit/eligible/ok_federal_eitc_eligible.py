@@ -12,6 +12,8 @@ class ok_federal_eitc_eligible(Variable):
         "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=407197",
         # 2026 Form 511-EIC, eligibility under the 2020 federal rules
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-EIC.pdf#page=1",
+        # IRC 32(c)(1)(E), the filer's and spouse's identification numbers
+        "https://uscode.house.gov/us/usc/t26/s32/#c-1-E",
     )
     defined_for = StateCode.OK
     documentation = """
@@ -21,6 +23,7 @@ class ok_federal_eitc_eligible(Variable):
     1. Demographic eligibility (age requirements)
     2. Investment income eligibility (must be <= $3,650 in 2020)
     3. Filing status (separate filers generally not eligible in 2020)
+    4. Identification (the filer and any spouse need a Social Security number)
 
     Note: Uses 2020 federal eligibility rules regardless of current tax year.
     """
@@ -41,4 +44,12 @@ class ok_federal_eitc_eligible(Variable):
             parameters,
             separate_filer_eligible=eitc.eligibility.separate_filer,
         )
-        return demographic_eligible & investment_income_eligible & marital_eligible
+        # IRC 32(c)(1)(E) and 32(m), part of the 2020 law: the filer and any
+        # spouse need a social security number valid for the EITC.
+        filer_has_ssn = tax_unit("filer_meets_eitc_identification_requirements", period)
+        return (
+            demographic_eligible
+            & investment_income_eligible
+            & marital_eligible
+            & filer_has_ssn
+        )
