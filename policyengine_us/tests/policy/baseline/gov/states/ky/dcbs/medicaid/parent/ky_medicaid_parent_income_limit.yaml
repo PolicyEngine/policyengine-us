@@ -207,3 +207,55 @@
   output:
     medicaid_category: [ADULT, OLDER_CHILD]
     is_medicaid_eligible: [true, true]
+
+# 42 CFR 435.119(b)(1) ends the adult group at age 65. This parent also gets
+# SSI, so the case reads the parent group itself and not the category.
+- name: Kentucky parent aged 66 gets the five points at the parent limit in 2026
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 66, is_tax_unit_head: true, employment_income: 4380}
+      child_1: {age: 6, is_tax_unit_dependent: true}
+      parent_2: {age: 66, is_tax_unit_head: true, employment_income: 4392}
+      child_2: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit_1: {members: [parent_1, child_1]}
+      tax_unit_2: {members: [parent_2, child_2]}
+    spm_units:
+      spm_unit_1: {members: [parent_1, child_1]}
+      spm_unit_2: {members: [parent_2, child_2]}
+    families:
+      familie_1: {members: [parent_1, child_1]}
+      familie_2: {members: [parent_2, child_2]}
+    marital_units:
+      adult_1: {members: [parent_1]}
+      minor_1: {members: [child_1]}
+      adult_2: {members: [parent_2]}
+      minor_2: {members: [child_2]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: KY}
+      household_2: {members: [parent_2, child_2], state_code: KY}
+  output:
+    # $274 + 5% x $21,640 / 12 = $364.17, rounded up to $365.
+    is_parent_for_medicaid: [true, false, false, false]
+
+# Kentucky's table is off here, so the national share applies again. Indiana's
+# is on, so the national share does nothing there.
+- name: A reform on the national share reaches Kentucky only if its table is off
+  period: 2026
+  absolute_error_margin: 0.000001
+  input:
+    gov.states.ky.dcbs.medicaid.parent.in_effect: false
+    gov.hhs.medicaid.eligibility.categories.parent.income_limit.KY: 0.5
+    gov.hhs.medicaid.eligibility.categories.parent.income_limit.IN: 0.5
+    people:
+      person_1: {age: 30, medicaid_household_size: 2}
+      person_2: {age: 30, medicaid_household_size: 2}
+    households:
+      household_1: {members: [person_1], state_code: KY}
+      household_2: {members: [person_2], state_code: IN}
+  output:
+    medicaid_parent_income_limit:
+      - 0.5
+      # $247 x 12 / $21,640
+      - 0.13696858

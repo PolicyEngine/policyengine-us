@@ -226,3 +226,141 @@
       - 1.16518797
       # $3,446 x 12 / $34,150 + 5%
       - 1.26089312
+
+# 2023 HHS guideline for Alaska: $18,210 plus $6,430 a person.
+- name: Alaska lists the parent limit by household size in 2023
+  period: 2023
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      person_1: {age: 30, medicaid_household_size: 1}
+      person_2: {age: 30, medicaid_household_size: 2}
+      person_3: {age: 30, medicaid_household_size: 3}
+      person_4: {age: 30, medicaid_household_size: 4}
+      person_5: {age: 30, medicaid_household_size: 5}
+      person_6: {age: 30, medicaid_household_size: 6}
+      person_7: {age: 30, medicaid_household_size: 7}
+      person_8: {age: 30, medicaid_household_size: 8}
+      person_9: {age: 30, medicaid_household_size: 9}
+      person_10: {age: 30, medicaid_household_size: 10}
+      person_11: {age: 30, medicaid_household_size: 11}
+    households:
+      household:
+        members: [person_1, person_2, person_3, person_4, person_5, person_6, person_7, person_8, person_9, person_10, person_11]
+        state_code: AK
+  output:
+    medicaid_parent_income_limit:
+      # $1,715 x 12 / $18,210
+      - 1.13014827
+      # $2,676 x 12 / $24,640
+      - 1.30324675
+      # $3,203 x 12 / $31,070
+      - 1.23707757
+      # $3,730 x 12 / $37,500
+      - 1.19360000
+      # $4,255 x 12 / $43,930
+      - 1.16230366
+      # $4,781 x 12 / $50,360
+      - 1.13923749
+      # $5,306 x 12 / $56,790
+      - 1.12118331
+      # $5,831 x 12 / $63,220
+      - 1.10680165
+      # $6,361 x 12 / $69,650
+      - 1.09593683
+      # $6,885 x 12 / $76,080
+      - 1.08596215
+      # $7,381 x 12 / $82,510
+      - 1.07346988
+
+# 2024 HHS guideline for Alaska: $18,810 plus $6,730 a person.
+- name: Alaska lists the parent limit by household size in 2024
+  period: 2024
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      person_1: {age: 30, medicaid_household_size: 1}
+      person_2: {age: 30, medicaid_household_size: 2}
+      person_3: {age: 30, medicaid_household_size: 3}
+      person_4: {age: 30, medicaid_household_size: 4}
+      person_5: {age: 30, medicaid_household_size: 5}
+      person_6: {age: 30, medicaid_household_size: 6}
+      person_7: {age: 30, medicaid_household_size: 7}
+      person_8: {age: 30, medicaid_household_size: 8}
+      person_9: {age: 30, medicaid_household_size: 9}
+      person_10: {age: 30, medicaid_household_size: 10}
+      person_11: {age: 30, medicaid_household_size: 11}
+    households:
+      household:
+        members: [person_1, person_2, person_3, person_4, person_5, person_6, person_7, person_8, person_9, person_10, person_11]
+        state_code: AK
+  output:
+    medicaid_parent_income_limit:
+      # $1,767 x 12 / $18,810
+      - 1.12727273
+      # $2,752 x 12 / $25,540
+      - 1.29303054
+      # $3,292 x 12 / $32,270
+      - 1.22417106
+      # $3,831 x 12 / $39,000
+      - 1.17876923
+      # $4,368 x 12 / $45,730
+      - 1.14620599
+      # $4,907 x 12 / $52,460
+      - 1.12245520
+      # $5,444 x 12 / $59,190
+      - 1.10369995
+      # $5,981 x 12 / $65,920
+      - 1.08877427
+      # $6,524 x 12 / $72,650
+      - 1.07760496
+      # $7,060 x 12 / $79,380
+      - 1.06727135
+      # $7,568 x 12 / $86,110
+      - 1.05465103
+
+# 2025 HHS guideline for Alaska: $19,550 plus $6,880 a person.
+- name: Alaska lists the parent limit by household size in 2025
+  period: 2025
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      person_1: {age: 30, medicaid_household_size: 1}
+      person_2: {age: 30, medicaid_household_size: 2}
+      person_3: {age: 30, medicaid_household_size: 3}
+      person_4: {age: 30, medicaid_household_size: 4}
+      person_5: {age: 30, medicaid_household_size: 5}
+      person_6: {age: 30, medicaid_household_size: 6}
+      person_7: {age: 30, medicaid_household_size: 7}
+      person_8: {age: 30, medicaid_household_size: 8}
+      person_9: {age: 30, medicaid_household_size: 9}
+      person_10: {age: 30, medicaid_household_size: 10}
+      person_11: {age: 30, medicaid_household_size: 11}
+    households:
+      household:
+        members: [person_1, person_2, person_3, person_4, person_5, person_6, person_7, person_8, person_9, person_10, person_11]
+        state_code: AK
+  output:
+    medicaid_parent_income_limit:
+      # $1,808 x 12 / $19,550
+      - 1.10976982
+      # $2,814 x 12 / $26,430
+      - 1.27763905
+      # $3,364 x 12 / $33,310
+      - 1.21188832
+      # $3,912 x 12 / $40,190
+      - 1.16805175
+      # $4,459 x 12 / $47,070
+      - 1.13677502
+      # $5,008 x 12 / $53,950
+      - 1.11392030
+      # $5,555 x 12 / $60,830
+      - 1.09584087
+      # $6,102 x 12 / $67,710
+      - 1.08143553
+      # $6,654 x 12 / $74,590
+      - 1.07049202
+      # $7,201 x 12 / $81,470
+      - 1.06066037
+      # $7,718 x 12 / $88,350
+      - 1.04828523

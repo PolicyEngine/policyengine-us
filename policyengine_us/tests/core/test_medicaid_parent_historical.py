@@ -1,6 +1,6 @@
 """Vary household size and income, and compare unchanged Medicaid routes.
 
-YAML covers the state examples and every table row. Hypothesis checks income
+YAML covers the state examples and the table rows. Hypothesis checks income
 and household-size monotonicity and compares unaffected states and years through
 the Simulation API. Each example reuses the read-only country system and owns
 its simulation cache. The Makefile collects this file in the existing core group.
@@ -282,16 +282,37 @@ SD_MONTHLY = (563, 703, 796, 885, 977, 1070, 1160, 1249, 1340, 1431)
 # Family Care monthly standards before the five-point MAGI disregard.
 WY_MONTHLY = (529, 737, 873, 999)
 
-# First year that each state's own dollar table replaces the national share.
-# Each state's ``*_medicaid_parent_income_limit.yaml`` covers its table rows.
-DOLLAR_TABLE_FIRST_YEAR = {
-    **dict.fromkeys(
-        ("AR", "IA", "IN", "KY", "ND", "NH", "NJ", "NM", "NV", "OK", "VT", "WV"),
+# Monthly dollars by household size from one, for each further person, and the
+# first year in which they replace the national share. None means that the plan
+# lists no amount past the last size, so larger families keep the national
+# entry. Issue #13025 quotes each source. Vermont's row is for the counties
+# other than Chittenden.
+DOLLAR_TABLES = {
+    "AR": ((124, 220, 276, 334, 388, 448, 505, 561, 618, 618), 0, 2018),
+    "IA": ((447, 716, 872, 1033, 1177, 1330, 1481, 1633, 1784, 1950), 178, 2018),
+    "IN": ((152, 247, 310, 373, 435, 498, 561, 624, 687, 750), 63, 2018),
+    "KY": ((223, 274, 324, 403, 470, 532, 595), None, 2018),
+    "ND": ((517, 694, 871, 1048, 1226, 1403, 1580, 1757, 1934, 2111), 178, 2018),
+    "NH": (
+        (670, 816, 965, 1108, 1247, 1408, 1551, 1723, 1855, 2012, 2178, 2330),
+        None,
         2018,
     ),
-    "AK": 2023,
-    "OR": 2024,
+    "NJ": ((223, 421, 508, 585, 658, 729, 795, 859), 63, 2018),
+    "NM": ((451, 608, 765, 923, 1080, 1238, 1395, 1553), 158, 2018),
+    "NV": ((319, 407, 495, 582, 670, 758, 846, 934), 88, 2018),
+    "OK": ((407, 521, 668, 820, 958, 1098, 1236, 1364, 1486), None, 2018),
+    "OR": ((399, 515, 611, 747, 872, 998, 1114, 1230, 1321, 1456), 136, 2024),
+    "VT": ((502, 626, 754, 863, 977, 1062, 1193, 1306), None, 2018),
+    "WV": ((186, 251, 316, 388, 449, 515, 577, 605), 0, 2018),
 }
+# Alaska's table changes each January, and Alaska has its own guidelines.
+AK_MONTHLY = {
+    2024: ((1767, 2752, 3292, 3831, 4368, 4907, 5444, 5981, 6524, 7060), 508),
+    2025: ((1808, 2814, 3364, 3912, 4459, 5008, 5555, 6102, 6654, 7201), 517),
+    2026: ((1854, 2885, 3446, 4006, 4564, 5124, 5683, 6241, 6805, 7362), 527),
+}
+AK_FPG = {2024: (18_810, 6_730), 2025: (19_550, 6_880), 2026: (19_950, 7_100)}
 
 GROUPS = ("GROUP_I", "GROUP_II", "GROUP_III")
 
@@ -413,9 +434,6 @@ def test_parent_limits_outside_historical_correction_equal_existing_routes(year,
         for state in StateCode
         if state.name not in ("GU", "MP", "PW", "PR", "VI", "AA", "AE", "AP")
     ]
-    states = [
-        state for state in states if year < DOLLAR_TABLE_FIRST_YEAR.get(state, 9999)
-    ]
     historical = 2018 <= year <= 2020
     if historical:
         states = [state for state in states if state not in ("UT", "TN", "VA")]
@@ -452,6 +470,25 @@ def test_parent_limits_outside_historical_correction_equal_existing_routes(year,
         expected[states.index("NC")] = monthly * 12 / guideline + (
             0.05 if year <= 2023 else 0
         )
+    for state, (table, additional_amount, first_year) in DOLLAR_TABLES.items():
+        listed = len(table)
+        if year < first_year or (additional_amount is None and size > listed):
+            continue
+        first, additional = MS_FPG[year]
+        guideline = first + (size - 1) * additional
+        monthly = table[min(size, listed) - 1]
+        monthly += max(size - listed, 0) * (additional_amount or 0)
+        # The people here are 30 and can be in the adult group, which takes the
+        # five points. Oklahoma's opened on July 1, 2021, after the January 1
+        # that the annual variable reads.
+        disregard = 0.05 if state == "OK" and year <= 2021 else 0
+        expected[states.index(state)] = monthly * 12 / guideline + disregard
+    if year in AK_MONTHLY:
+        table, additional_amount = AK_MONTHLY[year]
+        first, additional = AK_FPG[year]
+        guideline = first + (size - 1) * additional
+        monthly = table[min(size, 10) - 1] + max(size - 10, 0) * additional_amount
+        expected[states.index("AK")] = monthly * 12 / guideline
     if year >= 2021 and size <= 10:
         # South Dakota's rule lists family sizes 1-10; larger families keep
         # the national entry.
