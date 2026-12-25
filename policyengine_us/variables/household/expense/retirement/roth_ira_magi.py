@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.above_the_line_deductions.ira.ira_219g_magi import (
+    ira_219g_magi_amount,
+)
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_social_security import (
     dependent_taxable_social_security_amount,
 )
@@ -26,8 +29,15 @@ class roth_ira_magi(Variable):
         # Security is figured before that deduction.
         # Candidate: us:roth-ira-magi-social-security
         tax_unit = person.tax_unit
-        filer_magi = tax_unit("ira_219g_magi", period) - tax_unit_non_dep_sum(
-            "taxable_roth_conversions", tax_unit, period
+        conversions = tax_unit_non_dep_sum("taxable_roth_conversions", tax_unit, period)
+        # Leave conversions out of the sum. Taking them off the stored total
+        # would lose cents in its 32-bit rounding.
+        filer_magi = where(
+            conversions == 0,
+            tax_unit("ira_219g_magi", period),
+            ira_219g_magi_amount(
+                tax_unit, period, parameters, ["taxable_roth_conversions"]
+            ),
         )
 
         dependent = person("is_tax_unit_dependent", period)

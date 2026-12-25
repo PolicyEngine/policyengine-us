@@ -343,3 +343,28 @@
     traditional_ira_deduction: [0, 4000]
     tob_revenue_oasdi: 4400
     tob_revenue_medicare_hi: 3080
+
+- name: A conversion doesn't move a filer one cent below the limit
+  period: 2026
+  input:
+    age: 40
+    employment_income: 167999.99
+    taxable_roth_conversions: 100000
+    roth_ira_contributions_desired: 7500
+  # 26 U.S.C. 408A(c)(3)(B)(i): conversion income doesn't count.
+  # 7500 x .01 / 15000 rounds to 10 then rises to 200, as without a conversion.
+  output:
+    roth_ira_magi: 167999.99
+    roth_ira_contributions: 200
+
+- name: A conversion doesn't use up any of the range
+  period: 2026
+  input:
+    age: 40
+    employment_income: 160000
+    taxable_roth_conversions: 100000
+    roth_ira_contributions_desired: 7500
+  # 7500 x (168000 - 160000) / 15000 = 4000.
+  output:
+    roth_ira_magi: 160000
+    roth_ira_contributions: 4000
