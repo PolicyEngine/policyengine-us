@@ -13,4 +13,4 @@ class ca_agi(Variable):
     )
     defined_for = StateCode.CA
     adds = ["adjusted_gross_income", "ca_additions"]
-    subtracts = ["ca_agi_subtractions"]
+    subtracts = ["ca_subtractions"]

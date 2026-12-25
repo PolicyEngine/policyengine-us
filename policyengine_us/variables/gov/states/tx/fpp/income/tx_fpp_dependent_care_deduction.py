@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    get_minors_childcare_charge,
+)
 
 
 class tx_fpp_dependent_care_deduction(Variable):
@@ -22,7 +25,7 @@ class tx_fpp_dependent_care_deduction(Variable):
         # The FPP policy manual "Income Deductions" section allows
         # "$175 per adult with disabilities per month" with no
         # dependency qualifier, which covers a disabled spouse.
-        childcare_expenses = person("pre_subsidy_childcare_expenses", period)
+        childcare_expenses = get_minors_childcare_charge(person, period)
         adult_care_expenses = person("care_expenses", period)
         age = person("age", period)
         is_child = age < p.child_age_threshold

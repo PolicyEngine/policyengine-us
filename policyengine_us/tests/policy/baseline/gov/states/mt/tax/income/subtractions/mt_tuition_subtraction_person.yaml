@@ -51,3 +51,23 @@
     state_code: MT
   output: 
     mt_tuition_subtraction_person: 0
+
+- name: Individual cap rises to 4,500 under HB 845 in 2025
+  period: 2025
+  input:
+    investment_in_529_plan_indv: 9_000
+    is_tax_unit_head_or_spouse: true
+    state_code: MT
+  output:
+    mt_tuition_subtraction_person: 4_500
+
+- name: Individual cap indexed to June 2026 CPI-U in 2027
+  period: 2027
+  input:
+    investment_in_529_plan_indv: 9_000
+    is_tax_unit_head_or_spouse: true
+    state_code: MT
+  output:
+    # MCA 15-30-2120(11): 4,500 x 333.952 / 314.175 = 4,783.27, rounded to
+    # the nearest $100.
+    mt_tuition_subtraction_person: 4_800

@@ -1,6 +1,10 @@
 description: North Dakota publishes income bands through this household size under the Low Income Home Energy Assistance Program.
 values:
   2025-10-01: 28
+  # FY2027 has no published band table. North Dakota publishes only the 60%
+  # of state median income monthly limits for sizes 1 to 12, which the state
+  # median income rule reproduces, so every size uses that rule.
+  2026-10-01: 0
 metadata:
   unit: person
   period: year
@@ -8,3 +12,5 @@ metadata:
   reference:
     - title: FY2026 North Dakota LIHEAP Income Limits Full Table
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/ND_BenefitMatrix_2026.xlsx
+    - title: North Dakota Health and Human Services, LIHEAP, 2026-2027 Heating Season Income Limits
+      href: https://www.hhs.nd.gov/applyforhelp/liheap
