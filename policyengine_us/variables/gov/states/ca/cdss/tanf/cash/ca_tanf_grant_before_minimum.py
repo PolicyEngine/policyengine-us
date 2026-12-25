@@ -1,12 +1,22 @@
 from policyengine_us.model_api import *
 
 
+def drop_cents(annual_amount):
+    """Monthly share of an annual amount, rounded down to a whole dollar.
+
+    The annual amount is stored in single precision, so allow a few storage
+    steps below a whole dollar.
+    """
+    steps = 4 * np.spacing(np.abs(annual_amount).astype(np.float32))
+    return np.floor((annual_amount.astype(float) + steps) / MONTHS_IN_YEAR)
+
+
 class ca_tanf_grant_before_minimum(Variable):
     value_type = float
     entity = SPMUnit
     label = "CalWORKs grant before the minimum payment rule"
     unit = USD
-    definition_period = YEAR
+    definition_period = MONTH
     defined_for = "ca_tanf_eligible"
     reference = (
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=20",
@@ -14,20 +24,22 @@ class ca_tanf_grant_before_minimum(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        maximum_payment = spm_unit("ca_tanf_maximum_payment", period)
-        pregnancy_special_need = add(
-            spm_unit, period, ["ca_tanf_pregnancy_special_need"]
+        year = period.this_year
+        maximum_payment = spm_unit("ca_tanf_maximum_payment", year) / MONTHS_IN_YEAR
+        pregnancy_special_need = spm_unit("ca_tanf_pregnancy_special_need", period)
+        # MPP 44-315.34 rounds net nonexempt income to the next lower dollar.
+        countable_income = drop_cents(
+            spm_unit("ca_tanf_countable_income_recipient", year)
         )
-        countable_income = spm_unit("ca_tanf_countable_income_recipient", period)
         # SSI/SSP recipients are excluded from the AU (MPP 82-832.1(d)), so
         # they are left out of both sides of the immigration proration.
         person = spm_unit.members
-        is_member = person("ca_tanf_is_assistance_unit_member", period)
+        is_member = person("ca_tanf_is_assistance_unit_member", year)
         immigration_eligible = person(
-            "ca_tanf_immigration_status_eligible_person", period
+            "ca_tanf_immigration_status_eligible_person", year
         )
         eligible_members = spm_unit.sum(immigration_eligible & is_member)
-        au_size = spm_unit("ca_tanf_assistance_unit_size", period)
+        au_size = spm_unit("ca_tanf_assistance_unit_size", year)
         prorated_fraction = np.zeros_like(au_size, dtype=float)
         mask = au_size != 0
         prorated_fraction[mask] = eligible_members[mask] / au_size[mask]

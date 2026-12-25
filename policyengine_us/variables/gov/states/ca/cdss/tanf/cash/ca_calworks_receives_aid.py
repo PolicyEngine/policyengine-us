@@ -11,5 +11,6 @@ class ca_calworks_receives_aid(Variable):
     reference = "https://www.cdss.ca.gov/Portals/9/Regs/Man/EAS/12EAS.docx?ver=2024-10-31-081646-803"
 
     def formula(spm_unit, period, parameters):
-        # Withholding a positive grant does not end recipient status.
-        return spm_unit("ca_tanf_grant_before_minimum", period) > 0
+        # Withholding a positive grant does not end recipient status. The grant
+        # is never negative, so the year's sum is positive if any month's is.
+        return add(spm_unit, period, ["ca_tanf_grant_before_minimum"]) > 0
