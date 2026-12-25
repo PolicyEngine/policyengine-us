@@ -189,7 +189,8 @@
       first:
         age: 70
         ssi_receives_outside_shelter_support: true
-        ssi_shelter_support_value: 300
+        # $300 a month
+        ssi_shelter_support_value: 3_600
       second:
         age: 70
     tax_units:
@@ -214,11 +215,13 @@
       first:
         age: 70
         ssi_receives_outside_shelter_support: true
-        ssi_shelter_support_value: 300
+        # $300 a month
+        ssi_shelter_support_value: 3_600
       second:
         age: 70
         ssi_receives_outside_shelter_support: true
-        ssi_shelter_support_value: 300
+        # $300 a month
+        ssi_shelter_support_value: 3_600
     tax_units:
       unit0:
         members: [first, second]
@@ -243,7 +246,8 @@
         ssi_receives_outside_shelter_support: true
       second:
         age: 70
-        ssi_shelter_support_value: 300
+        # $300 a month
+        ssi_shelter_support_value: 3_600
     tax_units:
       unit0:
         members: [first, second]

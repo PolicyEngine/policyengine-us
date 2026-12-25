@@ -139,10 +139,13 @@
   input:
     people:
       first:
-        age: 70
-        ssi_receives_food_from_others: true
+        age:
+          2024: 70
+        ssi_receives_food_from_others:
+          2024: true
       second:
-        age: 70
+        age:
+          2024: 70
     tax_units:
       unit0:
         members: [first, second]
