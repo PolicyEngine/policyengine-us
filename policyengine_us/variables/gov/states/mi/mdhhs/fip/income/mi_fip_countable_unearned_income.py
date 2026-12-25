@@ -50,10 +50,10 @@ def _gross_unearned_income(spm_unit, period, parameters):
     person = spm_unit.members
 
     def sources(names, count):
-        return sum(
-            [count(person(name, period).astype(np.float64)) for name in names],
-            np.zeros(person.count),
-        )
+        total = np.zeros(person.count)
+        for name in names:
+            total += count(person(name, period).astype(np.float64))
+        return total
 
     def at_least_zero(amount):
         return max_(amount, 0)
