@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    income_period,
+    reported,
+)
 
 
 class de_poc_copay(Variable):
@@ -41,27 +45,40 @@ class de_poc_copay(Variable):
                 continue
             start = np.zeros_like(ongoing)
             if month in enrollment:
-                start |= ~spm_unit("de_poc_enrolled", month)
+                start |= reported(spm_unit, "de_poc_enrolled", month) & ~spm_unit(
+                    "de_poc_enrolled", month
+                )
             if month in renewals:
                 start |= spm_unit("de_poc_at_redetermination", month)
-            # A start in an earlier year may have no income entered, which reads
-            # as $0. It then says nothing about the initial fee, so skip it
-            # unless that month's fee was entered.
-            if month.start.year < period.start.year and month not in supplied:
-                start &= spm_unit("de_poc_countable_income", month) > 0
-            if not np.any(ongoing & start):
+            latest = ongoing & start
+            if not np.any(latest):
                 continue
-            initial = (
-                spm_unit("de_poc_copay", month)
-                if month in supplied
-                else _current_fee(spm_unit, month, parameters)
-            )
-            fee = where(ongoing & start, min_(fee, initial), fee)
+            # Even an unknown starting fee ends the previous authorization.
             ongoing = ongoing & ~start
+            if month in supplied:
+                initial = spm_unit("de_poc_copay", month)
+            else:
+                latest &= _known_income(spm_unit, month, parameters)
+                initial = _current_fee(spm_unit, month, parameters)
+            fee = where(latest, min_(fee, initial), fee)
             if not np.any(ongoing):
                 break
         # Without an observed application or renewal, retain the current fee.
         return fee
+
+
+def _known_income(spm_unit, month, parameters):
+    name = "de_poc_countable_income"
+    known = reported(spm_unit, name, month) | (spm_unit(name, month) != 0)
+    if np.all(known):
+        return known
+    # Distinguish entered zero earnings from an empty income history.
+    person = spm_unit.members
+    income = parameters(month).gov.states.de.dss.poc.income
+    for source in income.countable_income.sources:
+        when = income_period(person, source, month)
+        known |= spm_unit.any(reported(person, source, when))
+    return known
 
 
 def _current_fee(spm_unit, period, parameters):
