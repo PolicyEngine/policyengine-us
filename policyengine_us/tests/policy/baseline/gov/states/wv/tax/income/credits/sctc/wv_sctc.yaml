@@ -74,3 +74,119 @@
     state_code: WV
   output:
     wv_sctc: 0
+
+# 2025 IT-140 physical pp 11/36; W.Va. Code 11-21-21(a)(2), (b)(2)(B), (e) and
+# 11-21-23(a). $1,000 paid at 1% on $100,000 of taxable assessment, so $200 is on the
+# first $20,000. HEPTC = 1000 - 200 - 4% of 15000 = 200. Both credits are refunded.
+- name: Case 7, paid tax on the covered value and computed HEPTC flow to refundable credits.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WV
+    age: 70
+    adjusted_gross_income: 15_000
+    alternative_minimum_tax: 0
+    wv_sctc_homestead_qualified: true
+    wv_sctc_family_unit_size: 1
+    wv_sctc_homestead_facts_available: true
+    wv_sctc_income_facts_available: true
+    wv_sctc_disabled_veteran_credit_claim_status: NOT_CLAIMED
+    wv_sctc_payment_facts_available: true
+    wv_sctc_property_tax_paid_on_covered_value: 200
+    real_estate_taxes: 1_000
+    wv_gross_household_income: 15_000
+  output:
+    wv_sctc: 200
+    wv_homestead_excess_property_tax_credit: 200
+    wv_refundable_credits: 400
+
+# Section 21(b)(1) permits AGI below the poverty ceiling. The credit remains tax on
+# the covered slice, not maximum minus negative income.
+- name: Case 8, negative AGI does not inflate the paid-tax credit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WV
+    age: 70
+    adjusted_gross_income: -100
+    alternative_minimum_tax: 0
+    wv_sctc_homestead_qualified: true
+    wv_sctc_family_unit_size: 1
+    wv_sctc_homestead_facts_available: true
+    wv_sctc_income_facts_available: true
+    wv_sctc_disabled_veteran_credit_claim_status: NOT_CLAIMED
+    wv_sctc_payment_facts_available: true
+    wv_sctc_property_tax_paid_on_covered_value: 200
+  output:
+    wv_sctc: 200
+
+# Section 21(b)(1), 2025 IT-140 physicalp 36: one-person inclusive ceiling 23475;23476
+# is over it.
+- name: Case 9, known income ineligibility returns zero with a valid positive receipt.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WV
+    age: 70
+    adjusted_gross_income: 23_476
+    alternative_minimum_tax: 0
+    wv_sctc_homestead_qualified: true
+    wv_sctc_family_unit_size: 1
+    wv_sctc_homestead_facts_available: true
+    wv_sctc_income_facts_available: true
+    wv_sctc_disabled_veteran_credit_claim_status: NOT_CLAIMED
+    wv_sctc_payment_facts_available: true
+    wv_sctc_property_tax_paid_on_covered_value: 200
+  output:
+    wv_sctc: 0
+
+# The covered tax is an input. Generic property inputs don't stand in for it, and
+# availability is separately asserted in the amount/input-missing tests.
+- name: Case 10, generic assessed values and paid taxes do not fill in the covered tax.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WV
+    age: 70
+    adjusted_gross_income: 15_000
+    alternative_minimum_tax: 0
+    wv_sctc_homestead_qualified: true
+    wv_sctc_family_unit_size: 1
+    wv_sctc_homestead_facts_available: true
+    wv_sctc_income_facts_available: true
+    wv_sctc_disabled_veteran_credit_claim_status: NOT_CLAIMED
+    wv_sctc_payment_facts_available: false
+    assessed_property_value: 120_000
+    real_estate_taxes: 1_000
+    wv_homestead_exemption: 20_000
+  output:
+    wv_sctc: 0
+
+# $9 paid at 1% on $900 of taxable assessment gives an SCTC of $9. Section 23
+# subtracts it, so HEPTC = 9 - 9 - 4% of 0 = 0. With no tax to offset, the $9 is below
+# the refund minimum. Income, eligibility, tax and the applied result are computed.
+- name: Case 11, a small tax payment preserves entitlement but cannot create a cash refund.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WV
+    age: 70
+    employment_income: 0
+    real_estate_taxes: 9
+    alternative_minimum_tax: 0
+    wv_sctc_property_tax_paid_on_covered_value: 9
+    wv_sctc_homestead_qualified: true
+    wv_sctc_family_unit_size: 1
+    wv_sctc_payment_facts_available: true
+    wv_sctc_homestead_facts_available: true
+    wv_sctc_income_facts_available: true
+    wv_sctc_disabled_veteran_credit_claim_status: NOT_CLAIMED
+  output:
+    adjusted_gross_income: 0
+    wv_gross_household_income: 0
+    wv_income_tax_before_refundable_credits: 0
+    wv_sctc: 9
+    wv_homestead_excess_property_tax_credit: 0
+    wv_property_tax_credits_applied: 0
+    wv_refundable_credits: 0
+    wv_income_tax: 0
