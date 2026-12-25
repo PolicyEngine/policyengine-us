@@ -1,13 +1,20 @@
 from policyengine_us.model_api import *
 
+# A yearly amount in cents is a whole number of these shares of a dollar a month.
+SHARES_PER_DOLLAR = 100 * MONTHS_IN_YEAR
+# How far 32-bit storage of the yearly and the monthly amount can move a share.
+MAX_STORAGE_STEPS = 4
+
 
 def fanf_amount(values):
-    # Recover cent amounts before aggregating float32 person inputs. Only
-    # use cents if they reproduce the stored value exactly, so monthly
-    # shares of annual earnings can retain genuine fractions of a cent.
+    # Recover the monthly share of the yearly amount before parts are added up,
+    # so that storage error can't move a family across the strict income limit
+    # or the grant floor. This never rounds to monthly cents. An amount more
+    # than a few storage steps from a share keeps its own value.
     wide = values.astype(np.float64)
-    cents = np.round(wide, 2)
-    return where(cents.astype(values.dtype) == values, cents, wide)
+    shares = np.round(wide * SHARES_PER_DOLLAR) / SHARES_PER_DOLLAR
+    step = np.spacing(np.abs(values).astype(np.float32)).astype(np.float64)
+    return where(np.abs(shares - wide) <= MAX_STORAGE_STEPS * step, shares, wide)
 
 
 def fanf_income_sum(spm_unit, period, name):

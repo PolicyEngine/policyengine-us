@@ -206,3 +206,76 @@
   output:
     # 1,332.50 - 1,322.500122 = 9.999878. Floor to 9, below the minimum.
     nh_fanf: 0
+
+- name: Yearly care costs a cent below, at and above an exact ten-dollar grant
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age: {2026: 31}
+        employment_income_before_lsr: {2026: 26_014.56}
+      child: {age: {2026: 4}}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: NH}}
+    axes:
+      - - name: childcare_expenses
+          period: 2026
+          count: 3
+          min: 143.27
+          max: 143.29
+  output:
+    # 21,640 * 0.60 / 12 = 1,082. 26,014.56 / 12 * 0.50 = 1,083.94.
+    # 1,082 - (1,083.94 - 143.28 / 12) = 10 exactly, and He-W 670.03(b)(4)
+    # pays it. With a cent less care the grant is 9.9992 and is not paid.
+    nh_fanf: [0, 10, 10]
+
+- name: A yearly care cost leaves a grant of whole dollars
+  period: 2026-09
+  input:
+    people:
+      parent: {age: {2026: 31}}
+      child: {age: {2026: 4}}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        childcare_expenses: {2026: 367.20}
+    households:
+      home: {members: [parent, child], state_code: {2026: NH}}
+    axes:
+      - - name: employment_income_before_lsr
+          period: 2026
+          count: 3
+          min: 19_502.16
+          max: 19_502.64
+  output:
+    # 1,082 - (19,502.40 / 12 * 0.50 - 367.20 / 12) = 1,082 - 782 = 300.
+    # He-W 670.03(b)(3)b: a grant that ends in zero cents is the actual grant.
+    # 24 cents less or more in wages gives 300.01 and 299.99.
+    nh_fanf: [300, 300, 299]
+
+- name: Two working parents whose yearly wages leave a grant of whole dollars
+  period: 2026-09
+  input:
+    people:
+      first: {age: {2026: 35}}
+      second:
+        age: {2026: 34}
+        employment_income_before_lsr: {2026: 11_541.60}
+      child: {age: {2026: 5}}
+    spm_units:
+      family: {members: [first, second, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [first, second, child], state_code: {2026: NH}}
+    axes:
+      - - name: employment_income_before_lsr
+          period: 2026
+          count: 3
+          min: 15_242.16
+          max: 15_242.64
+  output:
+    # 27,320 * 0.60 / 12 = 1,366. (15,242.40 + 11,541.60) / 12 * 0.50 = 1,116.
+    # 1,366 - 1,116 = 250. The neighbors get 250.01 and 249.99.
+    nh_fanf: [250, 250, 249]
