@@ -845,3 +845,152 @@
   output:
     # 1416 <= 1430 <= 1451. DCF specifies $27 for this four-person band.
     ks_ccap_family_share: {2016-04: 27}
+
+- name: May size three fills the interior of the printed gap
+  period: 2026
+  input:
+    state_code: KS
+    spm_unit_size: 3
+    ks_ccap_eligible: {2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true}
+    is_tanf_enrolled: {2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false}
+    ks_ccap_countable_income: {2026-05: 3869.99, 2026-06: 3870.01, 2026-07: 3870.05, 2026-08: 3870.09}
+  output:
+    # Infer the next-cent transition from round(3% x 3643.01) = 109 to round(3% x 3870.01) = 116.
+    ks_ccap_family_share: {2026-05: 109, 2026-06: 116, 2026-07: 116, 2026-08: 116}
+
+- name: Size eleven uses the calculated April bound and the printed May bound
+  period: 2026
+  input:
+    state_code: KS
+    spm_unit_size: 11
+    ks_ccap_eligible: {2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true}
+    is_tanf_enrolled: {2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false}
+    ks_ccap_countable_income: {2026-02: 10597.99, 2026-03: 10598, 2026-04: 10598.01, 2026-05: 10916.99, 2026-06: 10917, 2026-07: 10917.01}
+  output:
+    # April estimate round(70650 x 1.8 / 12) = 10598. Round 3% of 10009.01 and 10598.01 to 300 and 318. May F-1 prints 309 then 327.
+    ks_ccap_family_share: {2026-02: 300, 2026-03: 300, 2026-04: 318, 2026-05: 309, 2026-06: 309, 2026-07: 327}
+
+- name: Size eleven includes its final eligible cent
+  period: 2026
+  input:
+    state_code: KS
+    spm_unit_size: 11
+    ks_ccap_eligible: {2026-05: true, 2026-06: true, 2026-07: false}
+    is_tanf_enrolled: {2026-05: false, 2026-06: false, 2026-07: false}
+    ks_ccap_countable_income: {2026-05: 11757.99, 2026-06: 11758, 2026-07: 11758.01}
+  output:
+    # F-1 pays through 11758. Round(5% x 11217.01) = 561. Above the limit no fee applies.
+    ks_ccap_family_share: {2026-05: 561, 2026-06: 561, 2026-07: 0}
+    ks_ccap_income_eligible: {2026-05: true, 2026-06: true, 2026-07: false}
+
+- name: A reassessed zero protects the next month until review
+  period: 2026
+  input:
+    state_code: KS
+    spm_unit_size: 2
+    ks_ccap_eligible: {2026-05: true, 2026-06: true, 2026-07: true}
+    is_tanf_enrolled: {2026-05: false, 2026-06: false, 2026-07: false}
+    ks_ccap_countable_income: {2026-05: 1800, 2026-06: 2000, 2026-07: 2000}
+    ks_ccap_family_share_cap: {2026-05: 53, 2026-06: 0}
+  output:
+    # 1800 <= 1803. June pays min(0, 60), then July pays round(3% x 1984.01) = 60.
+    ks_ccap_family_share: {2026-05: 0, 2026-06: 0, 2026-07: 60}
+
+- name: July 2021 modeled first paid band starts at the next cent
+  period: 2021
+  input:
+    state_code: KS
+    spm_unit_size: 2
+    ks_ccap_eligible: {2021-06: true, 2021-07: true, 2021-08: true, 2021-09: true}
+    is_tanf_enrolled: {2021-06: false, 2021-07: false, 2021-08: false, 2021-09: false}
+    ks_ccap_countable_income: {2021-06: 1452, 2021-07: 1451.99, 2021-08: 1452, 2021-09: 1452.01}
+  output:
+    # 17420/12 = 1451.67. June exceeds 1.0001 x 1451.67. From July only income over 1452 pays round(3% x 1452.01) = 44.
+    ks_ccap_family_share: {2021-06: 44, 2021-07: 0, 2021-08: 0, 2021-09: 44}
+
+- name: Only the four-person household receives the documented 2015 deduction
+  period: 2015
+  input:
+    people:
+      a: {age: 35}
+      b: {age: 35}
+    households:
+      first: {members: [a], state_code: KS}
+      second: {members: [b], state_code: KS}
+    spm_units:
+      four:
+        members: [a]
+        spm_unit_size: 4
+        ks_ccap_eligible: {2015-07: true}
+        is_tanf_enrolled: {2015-07: false}
+        ks_ccap_countable_income: {2015-07: 1430}
+      two:
+        members: [b]
+        spm_unit_size: 2
+        ks_ccap_eligible: {2015-07: true}
+        is_tanf_enrolled: {2015-07: false}
+        ks_ccap_countable_income: {2015-07: 1430}
+  output:
+    # Four people pay the documented $27. Two use the legacy estimate
+    # round(3% x round(15930 / 12)) = $40 at the same monthly income.
+    ks_ccap_family_share: {2015-07: [27, 40]}
+
+- name: April 2022 adopts the new two-person guideline
+  period: 2022
+  input:
+    state_code: KS
+    spm_unit_size: 2
+    ks_ccap_eligible: {2022-03: true, 2022-04: true}
+    is_tanf_enrolled: {2022-03: false, 2022-04: false}
+    ks_ccap_countable_income: {2022-03: 1452.01, 2022-04: 1452.01}
+  output:
+    # March rounds 3% x 1452.01 to 44. April raises the rounded monthly zero-fee limit to 1526.
+    ks_ccap_family_share: {2022-03: 44, 2022-04: 0}
+
+- name: April 2023 adopts the new two-person guideline
+  period: 2023
+  input:
+    state_code: KS
+    spm_unit_size: 2
+    ks_ccap_eligible: {2023-03: true, 2023-04: true}
+    is_tanf_enrolled: {2023-03: false, 2023-04: false}
+    ks_ccap_countable_income: {2023-03: 1526.01, 2023-04: 1526.01}
+  output:
+    # March rounds 3% x 1526.01 to 46. April raises the rounded monthly zero-fee limit to 1643.
+    ks_ccap_family_share: {2023-03: 46, 2023-04: 0}
+
+- name: April 2024 adopts the new two-person guideline
+  period: 2024
+  input:
+    state_code: KS
+    spm_unit_size: 2
+    ks_ccap_eligible: {2024-03: true, 2024-04: true}
+    is_tanf_enrolled: {2024-03: false, 2024-04: false}
+    ks_ccap_countable_income: {2024-03: 1643.01, 2024-04: 1643.01}
+  output:
+    # March rounds 3% x 1643.01 to 49. April raises the rounded monthly zero-fee limit to 1703.
+    ks_ccap_family_share: {2024-03: 49, 2024-04: 0}
+
+- name: April 2025 adopts the new two-person guideline
+  period: 2025
+  input:
+    state_code: KS
+    spm_unit_size: 2
+    ks_ccap_eligible: {2025-03: true, 2025-04: true}
+    is_tanf_enrolled: {2025-03: false, 2025-04: false}
+    ks_ccap_countable_income: {2025-03: 1703.01, 2025-04: 1703.01}
+  output:
+    # March rounds 3% x 1703.01 to 51. April raises the rounded monthly zero-fee limit to 1763.
+    ks_ccap_family_share: {2025-03: 51, 2025-04: 0}
+
+- name: A cent below the May first and last paid tier boundaries
+  period: 2026
+  input:
+    state_code: KS
+    spm_unit_size: 2
+    ks_ccap_eligible: {2026-05: true, 2026-06: true}
+    is_tanf_enrolled: {2026-05: false, 2026-06: false}
+    ks_ccap_countable_income: {2026-05: 1802.99, 2026-06: 3335.99}
+  output:
+    # Below 1803 the fee is zero. Below 3336 the prior tier charges round(3% x 3246.01) = 97.
+    ks_ccap_family_share: {2026-05: 0, 2026-06: 97}

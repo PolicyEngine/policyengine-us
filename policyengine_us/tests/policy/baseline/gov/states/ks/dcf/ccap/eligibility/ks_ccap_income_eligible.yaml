@@ -319,3 +319,14 @@
     # through April and round(85% x 0.68 x $112,919 / 12) = $5,439
     # from May. Each schedule excludes the next cent.
     ks_ccap_income_eligible: {2026-03: true, 2026-04: false, 2026-05: true, 2026-06: false}
+
+- name: One cent below each two-person F-1 income ceiling
+  period: 2026
+  input:
+    state_code: KS
+    spm_unit_size: 2
+    is_tanf_enrolled: {2026-04: false, 2026-05: false}
+    ks_ccap_countable_income: {2026-04: 5170.99, 2026-05: 5438.99}
+  output:
+    # The printed limits less $0.01 are $5,170.99 and $5,438.99.
+    ks_ccap_income_eligible: {2026-04: true, 2026-05: true}
