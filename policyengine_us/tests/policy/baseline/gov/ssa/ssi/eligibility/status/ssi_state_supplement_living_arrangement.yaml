@@ -168,7 +168,7 @@
     ssi: 30
     vt_aabd: 55.68
 
-- name: Rhode Island keeps the own household amount
+- name: Rhode Island pays Category E in a Title XIX facility
   period: 2026-03
   absolute_error_margin: 0.01
   input:
@@ -184,9 +184,9 @@
     households:
       home: {members: [child], state_code: {2026: RI}}
   output:
-    # SI BOS01415.950, footnote ***: code A. Not the $45 Category E.
+    # R.I. Gen. Laws § 40-6-27(a)(3): $45 allowance - $0 excess = $45.
     ssi: 30
-    ri_ssp: 39.92
+    ri_ssp: 45
 
 - name: Michigan keeps the independent living amount
   period: 2026-03
