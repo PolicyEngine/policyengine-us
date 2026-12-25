@@ -1,3 +1,10 @@
+## [2.275.7] - 2026-12-25
+
+### Fixed
+
+- Count all of the income of undocumented and similar ineligible household members for SNAP in Iowa from June 2, 2026, including battered noncitizens and trafficking survivors.
+
+
 ## [2.275.6] - 2026-12-24
 
 ### Fixed
