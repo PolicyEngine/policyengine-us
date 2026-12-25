@@ -17,7 +17,8 @@ class il_ccap_protective_care_override(Variable):
     #   - families served by the Extended Family Support Program
     # This variable adds a parent called into active military duty locally,
     # which exempts the family from the copayment only.
-    # Both inputs default to no, so in microsimulation these families are modeled as
+    # The category defaults to none and this variable to false, so in
+    # microsimulation the referral and active duty families are modeled as
     # paying a full Table A copayment rather than none, understating the
     # subsidy for a small share of the caseload.
     # 89 Ill. Adm. Code 50.310 governs the exemption. Part 50 transferred to
