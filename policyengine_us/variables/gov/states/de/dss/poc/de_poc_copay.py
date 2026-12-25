@@ -9,13 +9,64 @@ class de_poc_copay(Variable):
     definition_period = MONTH
     defined_for = StateCode.DE
     reference = (
+        "https://dhss.delaware.gov/wp-content/uploads/sites/2/dss/pdf/PurchaseofCareProviderHandbook_FINAL1_25_2023.pdf#page=104",
         "https://regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/11004.shtml",
         "https://web.archive.org/web/20260614012446/https://dhss.delaware.gov/dss/childcr/",
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.de.dss.poc.copay
-        countable_income = spm_unit("de_poc_countable_income", period)
-        fpg = spm_unit("spm_unit_fpg", period)
-        fpl_ratio = where(fpg > 0, countable_income / fpg, 0)
-        return where(fpl_ratio <= p.waiver_fpl_rate, 0, countable_income * p.rate)
+        return _current_fee(spm_unit, period, parameters)
+
+    def formula_2026_10_01(spm_unit, period, parameters):
+        fee = _current_fee(spm_unit, period, parameters)
+        ongoing = spm_unit("de_poc_enrolled", period) & ~spm_unit(
+            "de_poc_at_redetermination", period
+        )
+        if not np.any(ongoing):
+            return fee
+
+        # DSSM 11004.11(4) caps increases at the initial fee. Look back
+        # only at reported stages, never at cached or inferred months.
+        simulation = spm_unit.simulation
+
+        def reported_months(name):
+            holder = simulation.get_holder(name)
+            return set(holder.get_input_periods(simulation.branch_name))
+
+        enrollment = reported_months("de_poc_enrolled")
+        renewals = reported_months("de_poc_at_redetermination")
+        supplied = reported_months("de_poc_copay")
+        for month in sorted(enrollment | renewals, reverse=True):
+            if month.unit != MONTH or month.start >= period.start:
+                continue
+            start = np.zeros_like(ongoing)
+            if month in enrollment:
+                start |= ~spm_unit("de_poc_enrolled", month)
+            if month in renewals:
+                start |= spm_unit("de_poc_at_redetermination", month)
+            # A start in an earlier year may have no income entered, which reads
+            # as $0. It then says nothing about the initial fee, so skip it
+            # unless that month's fee was entered.
+            if month.start.year < period.start.year and month not in supplied:
+                start &= spm_unit("de_poc_countable_income", month) > 0
+            if not np.any(ongoing & start):
+                continue
+            initial = (
+                spm_unit("de_poc_copay", month)
+                if month in supplied
+                else _current_fee(spm_unit, month, parameters)
+            )
+            fee = where(ongoing & start, min_(fee, initial), fee)
+            ongoing = ongoing & ~start
+            if not np.any(ongoing):
+                break
+        # Without an observed application or renewal, retain the current fee.
+        return fee
+
+
+def _current_fee(spm_unit, period, parameters):
+    p = parameters(period).gov.states.de.dss.poc.copay
+    countable_income = spm_unit("de_poc_countable_income", period)
+    fpg = spm_unit("spm_unit_fpg", period)
+    fpl_ratio = where(fpg > 0, countable_income / fpg, 0)
+    return where(fpl_ratio <= p.waiver_fpl_rate, 0, countable_income * p.rate)

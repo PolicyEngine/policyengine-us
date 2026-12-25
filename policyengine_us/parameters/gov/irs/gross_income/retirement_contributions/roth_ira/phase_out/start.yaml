@@ -1,0 +1,85 @@
+description: The IRS begins phasing out direct Roth IRA contributions at this modified adjusted gross income by filing status. Separate filers who lived apart from their spouse all year use the single amount.
+SINGLE:
+  values:
+    2026-01-01: 153_000
+    2027-01-01: 158_000
+  metadata:
+    uprating:
+      # 26 U.S.C. 408A(c)(3)(D): the statutory $95,000 plus its 1(f)(3) cost-of-living
+      # increase with calendar year 2005 as the base year, rounded to the
+      # nearest $1,000. The index's 2006 value covers calendar year 2005.
+      parameter: gov.irs.indexing.c_cpi_u
+      base:
+        period: 2006
+        value: 95_000
+        floor: true
+      rounding:
+        type: nearest
+        interval: 1_000
+JOINT:
+  values:
+    2026-01-01: 242_000
+    2027-01-01: 250_000
+  metadata:
+    uprating:
+      # 26 U.S.C. 408A(c)(3)(D): the statutory $150,000 plus its 1(f)(3) cost-of-living
+      # increase with calendar year 2005 as the base year, rounded to the
+      # nearest $1,000. The index's 2006 value covers calendar year 2005.
+      # For 2027 this gives $249,000 on the model's index. The IRS published
+      # $250,000, kept above.
+      parameter: gov.irs.indexing.c_cpi_u
+      base:
+        period: 2006
+        value: 150_000
+        floor: true
+      rounding:
+        type: nearest
+        interval: 1_000
+SEPARATE:
+  # 408A(c)(3)(D) doesn't index this amount.
+  2026-01-01: 0
+HEAD_OF_HOUSEHOLD:
+  values:
+    2026-01-01: 153_000
+    2027-01-01: 158_000
+  metadata:
+    uprating:
+      # See SINGLE.
+      parameter: gov.irs.indexing.c_cpi_u
+      base:
+        period: 2006
+        value: 95_000
+        floor: true
+      rounding:
+        type: nearest
+        interval: 1_000
+SURVIVING_SPOUSE:
+  values:
+    2026-01-01: 242_000
+    2027-01-01: 250_000
+  metadata:
+    uprating:
+      # See JOINT. The IRS publishes one range for both.
+      # Candidate: us:ira-phase-out-surviving-spouse
+      parameter: gov.irs.indexing.c_cpi_u
+      base:
+        period: 2006
+        value: 150_000
+        floor: true
+      rounding:
+        type: nearest
+        interval: 1_000
+metadata:
+  propagate_metadata_to_children: true
+  unit: currency-USD
+  period: year
+  label: Roth IRA contribution phaseout start
+  breakdown:
+    - filing_status
+  reference:
+    - title: 26 U.S. Code § 408A(c)(3) - Limits based on modified adjusted gross income
+      href: https://www.law.cornell.edu/uscode/text/26/408A#c_3
+    - title: "IRS Notice 2025-67 (2026) #page 4-5"
+      href: https://www.irs.gov/pub/irs-drop/n-25-67.pdf#page=4
+    - title: IRS Notice 2026-66 (2027)
+      href: https://www.irs.gov/pub/irs-drop/n-26-66.pdf#page=4

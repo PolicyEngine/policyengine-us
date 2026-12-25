@@ -380,3 +380,166 @@
       2026-09: 20
       2026-10: 21
       2026-11: 21
+
+- name: Cooling qualifies for the standard allowance in California and Texas
+  period: 2026
+  input:
+    state_code: [CA, TX]
+    has_cooling_expense: [true, true]
+  output:
+    snap_utility_allowance_type: [SUA, SUA]
+    snap_standard_utility_allowance:
+      2026-01: [663, 445]
+
+- name: Cooling alone qualifies for individual allowances in Hawaii and Guam and the standard in Texas
+  period: 2026
+  input:
+    state_code: [HI, GU, TX]
+    has_cooling_expense: [true, true, true]
+    spm_unit_size: [1, 1, 1]
+  output:
+    snap_utility_allowance_type: [IUA, IUA, SUA]
+    snap_utility_allowance:
+      2026-01: [299, 193, 445]
+
+- name: Deeming alone cannot give Hawaii a standard allowance
+  period: 2024
+  input:
+    state_code: HI
+    snap_state_using_standard_utility_allowance: true
+    has_heating_cooling_expense: false
+    count_distinct_utility_expenses: 0
+  output:
+    snap_utility_allowance_type: NONE
+
+- name: IA phone alone keeps the individual allowance
+  period: 2023
+  input:
+    age: 40
+    state_code: IA
+    phone_expense: 600
+  output:
+    snap_utility_allowance_type:
+      2023-10: IUA
+      2023-11: IUA
+    snap_utility_allowance:
+      2023-10: 33
+      2023-11: 33
+
+- name: TX phone alone keeps the individual allowance
+  period: 2024
+  input:
+    age: 40
+    state_code: TX
+    phone_expense: 600
+  output:
+    snap_utility_allowance_type:
+      2024-09: IUA
+      2024-10: IUA
+    snap_utility_allowance:
+      2024-09: 60
+      2024-10: 61
+
+- name: UT phone alone keeps the individual allowance
+  period: 2026
+  input:
+    age: 40
+    state_code: UT
+    phone_expense: 600
+  output:
+    snap_utility_allowance_type:
+      2026-06: IUA
+      2026-07: IUA
+    snap_utility_allowance:
+      2026-06: 59
+      2026-07: 59
+
+- name: Massachusetts and New York still deem heating for water alone in July 2025
+  period: 2025
+  input:
+    age: [40, 40, 40, 40]
+    state_code: [MA, NY, NY, NY]
+    snap_utility_region_str: [MA, NY_NYC, NY_NAS, NY_ONY]
+    water_expense: [480, 480, 480, 480]
+  output:
+    snap_utility_allowance_type:
+      2025-07: [SUA, SUA, SUA, SUA]
+    snap_utility_allowance:
+      2025-07: [890, 1034, 962, 854]
+
+- name: Massachusetts and New York still deem heating for phone alone in July 2025
+  period: 2025
+  input:
+    age: [40, 40, 40, 40]
+    state_code: [MA, NY, NY, NY]
+    snap_utility_region_str: [MA, NY_NYC, NY_NAS, NY_ONY]
+    phone_expense: [480, 480, 480, 480]
+  output:
+    snap_utility_allowance_type:
+      2025-07: [SUA, SUA, SUA, SUA]
+    snap_utility_allowance:
+      2025-07: [890, 1034, 962, 854]
+
+- name: Texas heating takes priority over water
+  period: 2024
+  input:
+    age: 40
+    state_code: TX
+    water_expense: 480
+    heating_cooling_expense: 1200
+  output:
+    snap_utility_allowance_type:
+      2024-10: SUA
+    snap_utility_allowance:
+      2024-10: 434
+
+- name: Louisiana and Ohio keep individual water amounts
+  period: 2026
+  input:
+    age: [40, 40]
+    state_code: [LA, OH]
+    water_expense: [480, 480]
+  output:
+    snap_utility_allowance_type:
+      2026-01: [IUA, IUA]
+    snap_utility_allowance:
+      2026-01: [0, 108]
+
+- name: Water alone qualifies in Iowa and Texas but not Ohio
+  period: 2026
+  input:
+    age: [40, 40, 40]
+    state_code: [IA, OH, TX]
+    water_expense: [480, 480, 480]
+  output:
+    snap_utility_allowance_type:
+      2026-01: [LUA, IUA, LUA]
+    snap_utility_allowance:
+      2026-01: [292, 108, 400]
+
+- name: Massachusetts deems heating for phone alone before the one-bill rule
+  period: 2016
+  input:
+    age: 40
+    state_code: MA
+    phone_expense: 480
+  output:
+    snap_utility_allowance_type:
+      2016-12: SUA
+    snap_limited_utility_allowance:
+      2016-12: 0
+
+- name: New York deems heating for phone alone
+  period: 2022
+  input:
+    age: 40
+    state_code: NY
+    snap_utility_region_str: NY_NYC
+    phone_expense: 480
+  output:
+    snap_utility_allowance_type:
+      2022-09: SUA
+    snap_utility_allowance:
+      2022-09: 852
+    snap_limited_utility_allowance:
+      2022-09: 0

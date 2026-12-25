@@ -1,0 +1,104 @@
+# Unit tests for wv_works_is_emancipated
+# Source: WV Income Maintenance Manual Section 3.3.4
+
+- name: A minor who files separately from a spouse elsewhere is emancipated
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      minor: {age: 17, person_id: 2, parent_1_id: 1, employment_income_before_lsr: 4800}
+    tax_units:
+      parent_return: {members: [parent]}
+      minor_return: {members: [minor], filing_status: SEPARATE}
+    spm_units: &unit {unit: {members: [parent, minor]}}
+    households: &home {home: {members: [parent, minor], state_code: WV}}
+  output:
+    wv_works_is_emancipated: [false, true]
+    # The minor is out of school and is not a dependent child, so $400 counts.
+    wv_works_gross_earned_income: [0, 400]
+
+- name: A parent's separate return does not emancipate the child on it
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      minor: {age: 17, person_id: 2, parent_1_id: 1}
+    tax_units: {return: {members: [parent, minor], filing_status: SEPARATE}}
+    spm_units: *unit
+    households: *home
+  output:
+    # The parent is married. The minor is a dependent on the return.
+    wv_works_is_emancipated: [true, false]
+    wv_works: 480
+
+- name: A separated minor on a parent's return is emancipated
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      minor: {age: 17, person_id: 2, parent_1_id: 1, is_separated: true}
+    tax_units: {return: {members: [parent, minor]}}
+    spm_units: *unit
+    households: *home
+  output:
+    wv_works_is_emancipated: [false, true]
+
+- name: A widowed minor is emancipated
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      minor: {age: 17, person_id: 2, parent_1_id: 1, is_surviving_spouse: true}
+    tax_units: {return: {members: [parent, minor]}}
+    spm_units: *unit
+    households: *home
+  output:
+    wv_works_is_emancipated: [false, true]
+
+- name: A minor parent who files separately is emancipated and their child is not
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 40, person_id: 1}
+      minor: {age: 17, person_id: 2, parent_1_id: 1}
+      baby: {age: 1, person_id: 3, parent_1_id: 2}
+    tax_units:
+      grandparent_return: {members: [grandparent]}
+      minor_return: {members: [minor, baby], filing_status: SEPARATE}
+    spm_units: {unit: {members: [grandparent, minor, baby]}}
+    households: {home: {members: [grandparent, minor, baby], state_code: WV}}
+  output:
+    wv_works_is_emancipated: [false, true, false]
+
+- name: A minor filer's joint or surviving spouse return shows a marriage
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      minor: {age: 17, person_id: 2, parent_1_id: 1}
+      widowed_minor: {age: 16, person_id: 3, parent_1_id: 1}
+    tax_units:
+      parent_return: {members: [parent]}
+      joint_return: {members: [minor], filing_status: JOINT}
+      widowed_return: {members: [widowed_minor], filing_status: SURVIVING_SPOUSE}
+    spm_units: {unit: {members: [parent, minor, widowed_minor]}}
+    households: {home: {members: [parent, minor, widowed_minor], state_code: WV}}
+  output:
+    wv_works_is_emancipated: [false, true, true]
+    # Neither minor is a dependent child, so the grant is $0.
+    wv_works: 0
+
+- name: Tax unit head and spouse roles show a marriage without a shared marital unit
+  period: 2026-01
+  input:
+    people:
+      head: {age: 25, is_tax_unit_head: true}
+      minor: {age: 17, is_tax_unit_spouse: true}
+    tax_units: {return: {members: [head, minor], filing_status: SINGLE}}
+    marital_units:
+      head_unit: {members: [head]}
+      minor_unit: {members: [minor]}
+    spm_units: {unit: {members: [head, minor]}}
+    households: {home: {members: [head, minor], state_code: WV}}
+  output:
+    wv_works_is_emancipated: [true, true]
