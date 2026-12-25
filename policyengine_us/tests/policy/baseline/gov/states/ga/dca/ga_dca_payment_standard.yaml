@@ -1,0 +1,183 @@
+- name: Case 1, the September 2026 schedule replaces the January 2026 schedule.
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+  output:
+    ga_dca_payment_standard:
+      2026-01: 970
+      2026-08: 970
+      2026-09: 873
+    pha_payment_standard: 970 * 8 + 873 * 4
+
+- name: Case 2, January 2025 schedule.
+  period: 2025
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+  output:
+    pha_payment_standard: 910 * 12
+
+- name: Case 3, January 2027 schedule.
+  period: 2027
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+  output:
+    pha_payment_standard: 900 * 12
+
+- name: Case 4, no DCA rate before the first schedule in January 2025.
+  period: 2024
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+  output:
+    zip_code_payment_standard: 0
+
+- name: Case 5, Fulton County is outside the DCA service area.
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13121"
+    zip_code: "30315"
+    bedrooms: 2
+  output:
+    zip_code_payment_standard: 0
+
+- name: Case 6, a single room uses three quarters of the zero-bedroom rate.
+  period: 2025
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31555"
+    bedrooms: 1
+    is_sro: true
+  output:
+    # $910 for zero bedrooms, against $920 for one.
+    pha_payment_standard: 910 * 0.75 * 12
+
+- name: Case 7, an eight-bedroom home uses the largest published size.
+  period: 2025
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 8
+  output:
+    pha_payment_standard: 2_204 * 12
+
+- name: Case 8, a family with a voucher keeps the 2025 rate after two decreases.
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13033"
+    zip_code: "30442"
+    bedrooms: 2
+    receives_housing_assistance: true
+  output:
+    # $990 in January 2025, $970 in January 2026 and $873 in September 2026.
+    pha_payment_standard: 990 * 12
+
+- name: Case 9, the 2025 rate lasts through December 2027, two years after the first decrease.
+  period: 2027
+  input:
+    state_code: GA
+    county_fips: "13033"
+    zip_code: "30442"
+    bedrooms: 2
+    receives_housing_assistance: true
+  output:
+    ga_dca_payment_standard:
+      2027-12: 990
+
+- name: Case 10, each later rate ends two years after its own decrease.
+  period: 2028
+  input:
+    state_code: GA
+    county_fips: "13033"
+    zip_code: "30442"
+    bedrooms: 2
+    receives_housing_assistance: true
+  output:
+    ga_dca_payment_standard:
+      2028-01: 970
+      2028-08: 970
+      # The January 2027 rate.
+      2028-09: 900
+
+- name: Case 11, a family with a voucher receives an increase and then keeps it.
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+    receives_housing_assistance: true
+  output:
+    # $910 in January 2025, $970 in January 2026 and $873 in September 2026.
+    pha_payment_standard: 970 * 12
+
+- name: Case 12, a ZIP code missing from the 2025 schedule has only its 2026 rate to keep.
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13013"
+    zip_code: "30517"
+    bedrooms: 2
+    receives_housing_assistance: true
+  output:
+    pha_payment_standard: 1_850 * 12
+
+- name: Case 13, a ZIP code dropped after the 2025 schedule has no DCA rate.
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13005"
+    zip_code: "31518"
+    bedrooms: 2
+    receives_housing_assistance: true
+  output:
+    zip_code_payment_standard: 0
+
+- name: Case 14, only the household that reports a voucher keeps the earlier rate.
+  period: 2026
+  input:
+    people:
+      person1: {age: 40, employment_income: 12_000, pre_subsidy_rent: 12_000}
+      person2: {age: 40, employment_income: 12_000, pre_subsidy_rent: 12_000}
+    households:
+      household1:
+        members: [person1]
+        state_code: GA
+        county_fips: "13001"
+        zip_code: "31513"
+        bedrooms: 2
+        tenant_pays_utilities: true
+      household2:
+        members: [person2]
+        state_code: GA
+        county_fips: "13001"
+        zip_code: "31513"
+        bedrooms: 2
+        tenant_pays_utilities: true
+    spm_units:
+      spm_unit1: {members: [person1], receives_housing_assistance: true}
+      spm_unit2: {members: [person2], receives_housing_assistance: false}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+    families:
+      family1: {members: [person1]}
+      family2: {members: [person2]}
+  output:
+    pha_payment_standard: [11_640, 11_252]
+    # The tenant share is 30% of income, $3,600.
+    hud_hap: [8_040, 7_652]

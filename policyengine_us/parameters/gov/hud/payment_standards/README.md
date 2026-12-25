@@ -83,3 +83,35 @@ standards with a 2026 effective date.
   <https://www.alliancehtx.org/landlords> (both retrieved 2026-07-06).
 - Regulatory citation: 24 CFR §982.503 (HCV payment standards, 90-110 percent
   of the applicable FMR).
+
+## Georgia Department of Community Affairs
+
+The [DCA participant documents](https://dca.georgia.gov/housing-choice-voucher/participants/participant-info-documents-downloads)
+publish ZIP and county schedules effective January 2025, January and September
+2026, and January 2027. `ga_dca_payment_standards.csv` holds every published
+rate for zero through seven bedrooms in DCA's
+[149-county service area](https://dca.georgia.gov/housing-choice-voucher/housing-choice-voucher/portability).
+It leaves out the special-voucher rows for the other ten counties. The lookup
+needs both a county FIPS code and a ZIP code, and larger homes use the
+seven-bedroom rate.
+
+The September 2026 rates are 10 percent below the January 2026 rates. A
+household that does not report housing assistance gets the current schedule, as
+a new contract would. DCA keeps a family under contract at its earlier rate for
+two years after a decrease, so a household that sets
+`receives_housing_assistance` keeps the highest rate replaced in the past two
+years. [DCA Administrative Plan](https://dca.georgia.gov/document/document/administrative-plan-122026/download#page=262)
+and [24 CFR 982.505(c)](https://www.law.cornell.edu/cfr/text/24/982.505).
+
+Simplifications:
+
+- The contract is assumed to start before any decrease. A family that signed
+  after one gets too high a rate here.
+- Rates change when the schedule changes, not at the family's next annual
+  reexamination.
+- Decreases in January 2025 are not covered, because the 2024 rates are not
+  included.
+- The rate follows the size of the home. The rule takes the lower of the rates
+  for the home and for the bedrooms on the voucher, which is not an input.
+- Local housing authorities inside the 149 counties have their own schedules,
+  which are not included.
