@@ -59,7 +59,7 @@
     # Existing schedule before MS 1200 is zero. January pays $1,610 - $994.
     ky_ssp: {2025-12: 0, 2026-01: 616}
 
-- name: A same-home couple splits its combined shortfall in every month
+- name: Same-home couples split their combined shortfall in every month
   period: 2026-02
   input:
     people:
@@ -71,15 +71,41 @@
         age: {2026: 70}
         ky_ssp_category: {2026-01: PCH, 2026-02: PCH}
         ssi: {2026-01: 645.50, 2026-02: 645.50}
+      c:
+        age: {2026: 70}
+        ky_ssp_category: {2026-01: FCH, 2026-02: FCH}
+        ssi: {2026-01: 745.50, 2026-02: 745.50}
+      d:
+        age: {2026: 70}
+        ky_ssp_category: {2026-01: FCH, 2026-02: FCH}
+        ssi: {2026-01: 645.50, 2026-02: 645.50}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: {2026: KY}}
+      second: {members: [c, d], state_code: {2026: KY}}
+  output:
+    # Section 9(2): (2 x $1,610 - $745.50 - $645.50) / 2 per PCH spouse and
+    # (2 x $1,166 - $745.50 - $645.50) / 2 per FCH spouse.
+    ky_ssp:
+      2026-01: [914.50, 914.50, 470.50, 470.50]
+      2026-02: [914.50, 914.50, 470.50, 470.50]
+
+- name: A couple's income in cents that comes to exactly both standards leaves nothing
+  period: 2026-01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: PCH, ky_ssp_countable_income: 1124.98, ssi: 485.02}
+      b: {age: 70, ky_ssp_category: PCH, ky_ssp_countable_income: 1124.98, ssi: 485.02}
     marital_units:
       pair: {members: [a, b]}
     households:
-      home: {members: [a, b], state_code: {2026: KY}}
+      home: {members: [a, b], state_code: KY}
   output:
-    # Section 9(2): (2 x $1,610 - $745.50 - $645.50) / 2 per spouse.
-    ky_ssp:
-      2026-01: [914.50, 914.50]
-      2026-02: [914.50, 914.50]
+    # 2 x $1,610 - 2 x ($1,124.98 + $485.02).
+    ky_ssp_payment_shortfall: [0, 0]
+    ky_ssp_eligible: [false, false]
 
 - name: Spouses in different arrangements split their combined shortfall
   period: 2026-01
