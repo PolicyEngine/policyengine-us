@@ -380,3 +380,34 @@
       2026-09: 20
       2026-10: 21
       2026-11: 21
+
+- name: Cooling qualifies for the standard allowance in California and Texas
+  period: 2026
+  input:
+    state_code: [CA, TX]
+    has_cooling_expense: [true, true]
+  output:
+    snap_utility_allowance_type: [SUA, SUA]
+    snap_standard_utility_allowance:
+      2026-01: [663, 445]
+
+- name: Cooling alone qualifies for individual allowances in Hawaii and Guam and the standard in Texas
+  period: 2026
+  input:
+    state_code: [HI, GU, TX]
+    has_cooling_expense: [true, true, true]
+    spm_unit_size: [1, 1, 1]
+  output:
+    snap_utility_allowance_type: [IUA, IUA, SUA]
+    snap_utility_allowance:
+      2026-01: [299, 193, 445]
+
+- name: Deeming alone cannot give Hawaii a standard allowance
+  period: 2024
+  input:
+    state_code: HI
+    snap_state_using_standard_utility_allowance: true
+    has_heating_cooling_expense: false
+    count_distinct_utility_expenses: 0
+  output:
+    snap_utility_allowance_type: NONE
