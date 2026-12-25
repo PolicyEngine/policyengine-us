@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 
 
 class ky_ccap_daily_benefit(Variable):
@@ -9,8 +10,10 @@ class ky_ccap_daily_benefit(Variable):
     definition_period = MONTH
     defined_for = "ky_ccap_eligible_child"
     reference = (
+        # PDF pages 10-11.
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/10239/document.engrossed.pdf#page=10",
         "https://apps.legislature.ky.gov/law/kar/registers/49Ky_R_2022-23/02_Aug.pdf#page=70",
+        "https://apps.legislature.ky.gov/law/kar/downloads/docs/15544/document.engrossed.pdf#page=11",
         "https://www.chfs.ky.gov/agencies/dcbs/dcc/Documents/dcc300kymaxpaymentchart.pdf#page=1",
     )
 
@@ -45,15 +48,37 @@ class ky_ccap_daily_benefit(Variable):
         total_rate = daily_rate + special_care_supplement
         # Section 10(4): reimbursement is capped at the amount the provider
         # charges the general public.
-        pre_subsidy = person("pre_subsidy_childcare_expenses", period)
         monthly_care_days = person(
             "childcare_attending_days_per_month", period.this_year
         )
-        mask = monthly_care_days > 0
+        has_care_days = monthly_care_days > 0
+        year = period.this_year
+        spm_unit = person.spm_unit
+        charge = "pre_subsidy_childcare_expenses"
+        charges = person(charge, year)
+        # Computed shares are not itemized charges. When a person input
+        # exists, Core marks omitted amounts as -0.0 and free care as +0.0.
+        supplied = has_input_for_period(person.simulation, charge, year)
+        itemized = supplied & spm_unit.any(charges != 0)
+        free_care = supplied & (charges == 0) & ~np.signbit(charges)
+        attending_child = (
+            has_care_days
+            & ~free_care
+            & (person("is_child", year) | person("ky_ccap_eligible_child", period))
+        )
+        # Split only an undivided bill. Section 3(1)(b) can cover an
+        # 18-year-old even when the general allocator gives them no share.
+        bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+        share = bill / max_(spm_unit.sum(attending_child), 1)
+        pre_subsidy = (
+            where((bill > 0) & ~itemized, share * attending_child, charges)
+            / MONTHS_IN_YEAR
+        )
+
         daily_charge = np.divide(
             pre_subsidy,
             monthly_care_days,
             out=np.zeros_like(pre_subsidy, dtype=float),
-            where=mask,
+            where=has_care_days,
         )
         return max_(min_(total_rate, daily_charge), 0)
