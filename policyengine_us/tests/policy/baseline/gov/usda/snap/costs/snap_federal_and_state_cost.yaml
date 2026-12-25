@@ -304,3 +304,20 @@
     snap: 33
     snap_state_cost: 3
     snap_federal_cost: 30
+
+- name: New Jersey pays no top-up to an eligible household that doesn't take up SNAP
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2026: NJ
+    is_snap_eligible: true
+    snap_federal_allotment_before_eligibility: 49
+    takes_up_snap_if_eligible:
+      2026: false
+  output:
+    # The top-up would be $95 - $49 = $46, but the household gets no SNAP.
+    snap: 0
+    snap_state_supplement: 0
+    snap_federal_cost: 0
+    snap_state_cost: 0
