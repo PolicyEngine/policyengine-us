@@ -1,0 +1,90 @@
+- name: An hourly charge counts for the payable hours only.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      over_limit: &preschooler
+        or_erdc_eligible_child: true
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+        or_erdc_age_group: PRESCHOOL
+        or_erdc_monthly_care_hours: 60
+        or_erdc_monthly_billed_hours: 90
+        pre_subsidy_childcare_expenses: {2026: 5_400}
+      at_limit:
+        <<: *preschooler
+        or_erdc_monthly_billed_hours: 75
+      above_published_rate:
+        <<: *preschooler
+        pre_subsidy_childcare_expenses: {2026: 14_400}
+    spm_units:
+      over_limit: {members: [over_limit]}
+      at_limit: {members: [at_limit]}
+      above_published_rate: {members: [above_published_rate]}
+    households:
+      over_limit: {members: [over_limit], state_code: {2026: OR}}
+      at_limit: {members: [at_limit], state_code: {2026: OR}}
+      above_published_rate: {members: [above_published_rate], state_code: {2026: OR}}
+  output:
+    # The limit is 60 * 1.25 = 75 hours.
+    # 450 / 90 = 5 an hour, and 75 * 5 = 375, below 75 * 11 = 825.
+    # 75 billed hours are all payable, so the whole 450 counts.
+    # 1,200 / 90 = 13.33 an hour is held to 11: 75 * 11 = 825.
+    or_erdc_allowable_child_care_cost: [375, 450, 825]
+
+- name: A full-time monthly charge is not cut to the payable hours.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        or_erdc_eligible_child: true
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+        or_erdc_age_group: PRESCHOOL
+        or_erdc_monthly_care_hours: 120
+        or_erdc_monthly_billed_hours: 160
+        or_erdc_monthly_billed_charge: 1_500
+    households: {home: {members: [child], state_code: {2026: OR}}}
+  output:
+    # 120 * 1.25 = 150 payable hours reach the 136-hour monthly tier.
+    or_erdc_maximum_monthly_rate: 1_563
+    or_erdc_allowable_child_care_cost: 1_500
+
+- name: The charge billed for the month replaces the yearly average.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      billed: &november
+        or_erdc_eligible_child: true
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+        or_erdc_age_group: PRESCHOOL
+        or_erdc_monthly_care_hours: 215
+        or_erdc_monthly_billed_hours: 43
+        or_erdc_monthly_billed_charge: 600
+        pre_subsidy_childcare_expenses: {2026: 600}
+      no_charge: {<<: *november, or_erdc_monthly_billed_charge: 0}
+      not_entered:
+        or_erdc_eligible_child: true
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+        or_erdc_age_group: PRESCHOOL
+        or_erdc_monthly_care_hours: 215
+        or_erdc_monthly_billed_hours: 43
+        pre_subsidy_childcare_expenses: {2026: 600}
+    spm_units:
+      billed: {members: [billed], or_erdc_eligible: true, or_erdc_copay: 10}
+      no_charge: {members: [no_charge]}
+      not_entered: {members: [not_entered], or_erdc_eligible: true, or_erdc_copay: 10}
+    households:
+      billed: {members: [billed], state_code: {2026: OR}}
+      no_charge: {members: [no_charge], state_code: {2026: OR}}
+      not_entered: {members: [not_entered], state_code: {2026: OR}}
+  output:
+    or_erdc_maximum_monthly_rate: [473, 473, 473]
+    # min(600, 43 * 11 = 473) = 473. A charge of 0 stays 0. Without an entry
+    # the charge is 600 / 12 = 50.
+    or_erdc_allowable_child_care_cost: [473, 0, 50]
+    or_erdc: [463, 0, 40]

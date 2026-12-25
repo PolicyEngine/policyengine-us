@@ -539,3 +539,29 @@
     or_erdc_allowable_child_care_cost: 1_619
     or_erdc_copay: 5
     or_erdc: 1_614
+
+- name: A caretaker below the minimum wage is paid for the hours the earnings buy.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 7_464}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        # Lane County, from July 2026.
+        or_erdc_applicable_minimum_wage: 15.55
+      child:
+        age: {2026: 4}
+        or_erdc_monthly_billed_hours: 129
+        or_erdc_monthly_billed_charge: 1_419
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+    spm_units: {family: {members: [parent, child], or_erdc_copay: 5}}
+    households: {home: {members: [parent, child], state_code: {2026: OR}}}
+  output:
+    # 1.25 * 622 / 15.55 = 50 hours at 11 = 550, less the copay of 5.
+    or_erdc_maximum_monthly_rate: [0, 550]
+    or_erdc_allowable_child_care_cost: 550
+    or_erdc_eligible: true
+    or_erdc: 545

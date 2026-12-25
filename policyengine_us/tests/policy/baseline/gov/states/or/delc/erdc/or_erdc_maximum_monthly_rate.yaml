@@ -488,3 +488,39 @@
   output:
     # DELC Child Care Provider Guide, p. 49: 43 * 11 = 473, below 1,500.
     or_erdc_maximum_monthly_rate: 473
+
+- name: The January 2026 schedule reprices the same 43-hour bill.
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: OR, 2026: OR}
+    or_erdc_eligible_child: {2025-12: true, 2026-01: true}
+    or_erdc_provider_area: {2025-12: AREA_A, 2026-01: AREA_A}
+    or_erdc_provider_type: {2025-12: CERTIFIED_FAMILY, 2026-01: CERTIFIED_FAMILY}
+    or_erdc_age_group: {2025-12: INFANT, 2026-01: INFANT}
+    or_erdc_monthly_care_hours: {2025-12: 215, 2026-01: 215}
+    or_erdc_monthly_billed_hours: {2025-12: 43, 2026-01: 43}
+  output:
+    # 43 * 7.33 = 315.19 and 43 * 9.33 = 401.19.
+    or_erdc_maximum_monthly_rate: {2025-12: 315.19, 2026-01: 401.19}
+
+- name: Only the primary provider gets the full-time monthly rate.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      primary: {<<: *standard_family, or_erdc_monthly_billed_hours: 158, or_erdc_provider_is_primary: true}
+      not_stated: {<<: *standard_family, or_erdc_monthly_billed_hours: 158}
+      secondary: {<<: *standard_family, or_erdc_monthly_billed_hours: 158, or_erdc_provider_is_primary: false}
+      secondary_licensed:
+        <<: *certified_center
+        or_erdc_monthly_billed_hours: 136
+        or_erdc_provider_is_primary: false
+      secondary_capped: {<<: *standard_family, or_erdc_monthly_billed_hours: 171, or_erdc_provider_is_primary: false}
+    households:
+      home: {members: [primary, not_stated, secondary, secondary_licensed, secondary_capped], state_code: OR}
+  output:
+    # OPEN worker guide, pp. 451-452: a secondary provider is paid by the hour.
+    # 158 * 6.50 = 1,027 and 136 * 11 = 1,496, below 1,110 and 1,563.
+    # 171 * 6.50 = 1,111.50 is held to the full-time rate of 1,110.
+    or_erdc_maximum_monthly_rate: [1_110, 1_110, 1_027, 1_496, 1_110]

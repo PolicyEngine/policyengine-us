@@ -9,12 +9,26 @@ class or_erdc_allowable_child_care_cost(Variable):
     label = "Oregon ERDC allowable child care cost"
     defined_for = StateCode.OR
     reference = (
-        "https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0075"
+        "https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0050",
+        "https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0075",
+        "https://www.oregon.gov/delc/providers/CCLD_Library/PTA-1070-Calculating-Payments-for-ERDC-EN.pdf#page=2",
     )
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         eligible_child = person("or_erdc_eligible_child", period)
-        expenses = person("pre_subsidy_childcare_expenses", period)
+        monthly_charge = person("or_erdc_monthly_billed_charge", period)
+        average_charge = person("pre_subsidy_childcare_expenses", period)
+        charge = where(monthly_charge >= 0, monthly_charge, average_charge)
+        # An hourly bill is paid at the provider's own hourly charge, up to the
+        # published rate, for the payable hours only. So leave out the charge
+        # for hours past the limit. The full-time rate pays for the month.
+        charged_hours = person("or_erdc_charged_hours", period)
+        payable_hours = person("or_erdc_payable_hours", period)
+        full_time = person("or_erdc_full_time_rate_applies", period)
+        payable_share = np.ones_like(charge)
+        hourly = ~full_time & (charged_hours > 0)
+        np.divide(payable_hours, charged_hours, out=payable_share, where=hourly)
         maximum_rate = person("or_erdc_maximum_monthly_rate", period)
-        return spm_unit.sum(where(eligible_child, min_(expenses, maximum_rate), 0))
+        cost = min_(charge * payable_share, maximum_rate)
+        return spm_unit.sum(where(eligible_child, cost, 0))
