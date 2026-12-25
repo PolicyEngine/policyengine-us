@@ -1,0 +1,1 @@
+Mark six registry entries complete after checking them against state sources: the SSI supplements in Nevada, New York and Utah, heating assistance in Louisiana, and heating and cooling assistance in Oklahoma.
