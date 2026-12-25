@@ -131,3 +131,55 @@
   output:
     # $0 / 12 = $0.
     snap_farm_operations_income: 0
+
+- name: Arkansas counts an undocumented farmer's whole profit only under the gross income test.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: UNDOCUMENTED
+        farm_operations_income: 24_000
+      adult:
+        age: 33
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 8
+    spm_units:
+      unit:
+        members: [farmer, adult, child]
+    households:
+      household:
+        members: [farmer, adult, child]
+        state_code: AR
+  output:
+    # $24,000 / 12 = $2,000 in full, and $2,000 * 2/3 = $1,333.33 prorated.
+    snap_gross_test_income: 2_000
+    snap_earned_income: 1_333.33
+
+- name: One farmer's loss does not yet offset another's profit.
+  period: 2026-01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: 12_000
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: -6_000
+    spm_units:
+      unit:
+        members: [farmer, partner]
+    households:
+      household:
+        members: [farmer, partner]
+        state_code: KS
+  output:
+    # $12,000 / 12 + max(-$6,000 / 12, 0) = $1,000. The offset in #9673
+    # would leave $500.
+    snap_earned_income_person: [1_000, 0]
+    snap_earned_income: 1_000
