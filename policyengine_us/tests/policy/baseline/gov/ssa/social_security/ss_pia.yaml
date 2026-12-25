@@ -287,3 +287,57 @@
   output:
     # Cut to $1,449: 90% x $1,174 + 32% x $275 = $1,144.60
     ss_pia: 1_144.60
+
+- name: Only the immediate float32 predecessor counts as a whole dollar
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      step_1_1024:
+        age: 62
+        ss_aime: 1023.9999389648438
+      step_2_1024:
+        age: 62
+        ss_aime: 1023.9998779296875
+      step_1_2048:
+        age: 62
+        ss_aime: 2047.9998779296875
+      step_2_2048:
+        age: 62
+        ss_aime: 2047.999755859375
+      step_1_4096:
+        age: 62
+        ss_aime: 4095.999755859375
+      step_2_4096:
+        age: 62
+        ss_aime: 4095.99951171875
+      step_1_8192:
+        age: 62
+        ss_aime: 8191.99951171875
+      step_2_8192:
+        age: 62
+        ss_aime: 8191.9990234375
+    households:
+      home_step_1_1024:
+        members: [step_1_1024]
+      home_step_2_1024:
+        members: [step_2_1024]
+      home_step_1_2048:
+        members: [step_1_2048]
+      home_step_2_2048:
+        members: [step_2_2048]
+      home_step_1_4096:
+        members: [step_1_4096]
+      home_step_2_4096:
+        members: [step_2_4096]
+      home_step_1_8192:
+        members: [step_1_8192]
+      home_step_2_8192:
+        members: [step_2_8192]
+  output:
+    # 42 USC 415(e)(2). Each pair uses n then n - 1 dollars.
+    # 90% through 1,174, 32% to 7,078 and 15% above, cut to dimes.
+    # At 2,047: 1,056.60 + 873 x 32% = 1,335.96.
+    # At 4,095: 1,056.60 + 2,921 x 32% = 1,991.32.
+    # At 8,191: 2,945.88 + 1,113 x 15% = 3,112.83.
+    ss_pia: [921.60, 920.70, 1336.20, 1335.90, 1991.60, 1991.30, 3112.90, 3112.80]

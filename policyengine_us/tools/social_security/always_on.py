@@ -43,12 +43,12 @@ def whole_dollar_aime(aime):
     """Cut AIME to the dollar (42 U.S.C. 415(e)(2)).
 
     ``ss_aime`` is stored in single precision, so a whole-dollar amount can
-    arrive one storage step low. An amount within one step of a whole dollar
+    arrive one storage step low. An amount within one step and half a cent of a dollar
     counts as that dollar. A real fraction that close can't be told apart.
     """
     aime = np.maximum(np.asarray(aime, dtype=np.float32), 0)
     nearest = np.rint(aime)
-    is_whole = np.abs(aime - nearest) <= np.spacing(nearest)
+    is_whole = np.abs(aime - nearest) <= np.minimum(np.spacing(aime), 0.005)
     return np.where(is_whole, nearest, np.floor(aime)).astype(float)
 
 
