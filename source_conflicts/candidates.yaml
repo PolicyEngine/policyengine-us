@@ -14506,6 +14506,71 @@ candidates:
   note: The 2024 table's offsets (246, 492 and 369) equal 1.2% of that year's brackets exactly, so only 2025 differs,
     by 20 to 40 cents per return starting at the first bracket threshold. PE-US applies the marginal rates to the
     brackets. The tests in mt_taxable_income.yaml expect the statutory amounts.
+- id: us:roth-ira-magi-social-security
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+    note: The model applies the Roth IRA income limit from 2026. The law and the worksheet differ in earlier years too.
+  question: Is taxable Social Security in the modified AGI for the Roth IRA limit figured before or after the traditional IRA deduction?
+  sources:
+  - kind: statute
+    citation: 26 USC 408A(c)(3)(B)(i)
+    url: https://www.law.cornell.edu/uscode/text/26/408A#c_3_B_i
+  - kind: regulation
+    citation: 26 CFR 1.408A-3, A-5
+    url: https://www.law.cornell.edu/cfr/text/26/1.408A-3
+  - kind: instructions
+    citation: IRS Publication 590-A (2025), Worksheet 2-1, line 1 (PDF page 41)
+    url: https://www.irs.gov/pub/irs-pdf/p590a.pdf#page=41
+  readings:
+    statute: Section 408A(c)(3)(B)(i) determines adjusted gross income "in the same manner as under section 219(g)(3)", which disregards the IRA deduction. The regulation uses the same measure and disregards only conversions. Taxable benefits are figured before the deduction.
+    other: Worksheet 2-1 starts from the adjusted gross income on the return and adds the IRA deduction back. The taxable benefits in that income were figured after the deduction, so they can be lower.
+  example: In 2026 a separate filer who lived with their spouse has $4,000 of wages, $8,000 of benefits and a $3,000 traditional IRA deduction, and asks for a $1,000 Roth contribution. Under the statute, taxable benefits are $6,800, modified AGI is $10,800 and the Roth contribution is $0. Under the worksheet they are $4,250, $8,250 and $700.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/household/expense/retirement/roth_ira_magi.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11333
+  state: ruled
+  note: Follows the statute and the regulation under the statute-first rule in CONTRIBUTING.md.
+- id: us:ira-phase-out-surviving-spouse
+  program: income-tax
+  years:
+    from: 2015
+    type: tax
+  question: Does a qualifying surviving spouse use the joint income range or the lower range for the Roth IRA contribution limit and the traditional IRA deduction?
+  sources:
+  - kind: statute
+    citation: 26 USC 408A(c)(3)(B)(ii)
+    url: https://www.law.cornell.edu/uscode/text/26/408A#c_3
+  - kind: statute
+    citation: 26 USC 219(g)(3)(B)
+    url: https://uscode.house.gov/us/usc/t26/s219/#g-3-B
+  - kind: regulation
+    citation: 26 CFR 1.408A-3, A-3
+    url: https://www.law.cornell.edu/cfr/text/26/1.408A-3
+  - kind: guidance
+    citation: IRS Notice 2025-67 (PDF pages 4-5)
+    url: https://www.irs.gov/pub/irs-drop/n-25-67.pdf#page=4
+  - kind: instructions
+    citation: IRS Publication 590-A (2025), Worksheet 2-2 (PDF page 43)
+    url: https://www.irs.gov/pub/irs-pdf/p590a.pdf#page=43
+  readings:
+    statute: The joint amount is for "a taxpayer filing a joint return" and the lower amount for "any other taxpayer". The regulation puts an individual "who is not married" on the lower range. A qualifying surviving spouse doesn't file a joint return.
+    other: The notice and the publication give a qualifying surviving spouse the joint range.
+  example: In 2026 a surviving spouse aged 40 with $200,000 of modified AGI may contribute $7,500 to a Roth IRA under the IRS publications and $0 under the text.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/irs/gross_income/retirement_contributions/roth_ira/phase_out/start.yaml
+    - policyengine_us/parameters/gov/irs/gross_income/retirement_contributions/roth_ira/phase_out/width.yaml
+    - policyengine_us/parameters/gov/irs/ald/ira/phase_out/start.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11333
+  state: unreviewed
+  note: The Roth range keeps the joint amounts that the IRS publishes, as the traditional IRA range already does.
 - id: us-mt:surviving-spouse-standard-deduction
   program: income-tax
   years:
