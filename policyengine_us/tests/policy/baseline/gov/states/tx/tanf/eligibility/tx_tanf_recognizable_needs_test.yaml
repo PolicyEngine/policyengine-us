@@ -198,3 +198,61 @@
     tx_tanf_caretaker_type: CARETAKER_WITH_SECOND_PARENT
     tx_tanf_recognizable_needs_test: true
     tx_tanf_eligible: true
+
+- name: Two earners leave just under one cent of unmet need.
+  period: 2026-10
+  input:
+    people:
+      p1: {age: {2026: 30}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 2_640.03}}
+      p2: {age: {2026: 28}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 20_891.88}}
+      c1: {age: {2026: 10}}
+      c2: {age: {2026: 8}}
+    spm_units:
+      unit: {members: *earners, is_tanf_enrolled: true}
+    households:
+      household: {members: *earners, state_code: {2026: TX}}
+  output:
+    # A-1425.3: (2,640.03 / 12 - 120) * 0.1 + 20,891.88 / 12 - 120 - 1,400
+    # = 230.99025. C-111 and A-1341: 231 - 230.99025 = 0.00975 < 0.01.
+    tx_tanf_recognizable_needs_test: false
+    tx_regular_tanf: 0
+
+- name: Supplied income on either side of the last eligible cent for size sixteen.
+  period: 2026-10
+  input:
+    people:
+      below: {}
+      at: {}
+      above: {}
+      fraction: {}
+    spm_units:
+      below: &large
+        members: [below]
+        is_tanf_enrolled: true
+        tx_tanf_assistance_unit_size: 16
+        tx_tanf_caretaker_type: CARETAKER_WITH_SECOND_PARENT
+        tx_tanf_countable_income: 648.98
+      at: {<<: *large, members: [at], tx_tanf_countable_income: 648.99}
+      above: {<<: *large, members: [above], tx_tanf_countable_income: 649}
+      fraction: {<<: *large, members: [fraction], tx_tanf_countable_income: 648.9901}
+    households:
+      below: {members: [below], state_code: {2026: TX}}
+      at: {members: [at], state_code: {2026: TX}}
+      above: {members: [above], state_code: {2026: TX}}
+      fraction: {members: [fraction], state_code: {2026: TX}}
+  output:
+    # C-111 and A-1341: 606 + 43 - 0.01 = 648.99 maximum income.
+    tx_tanf_recognizable_needs_test: [true, true, false, false]
+
+- name: September still uses the earlier recognizable needs formula.
+  period: 2026-09
+  input:
+    state_code: TX
+    is_tanf_enrolled: true
+    tx_tanf_assistance_unit_size: 4
+    tx_tanf_caretaker_type: CARETAKER_WITH_SECOND_PARENT
+    tx_tanf_budgetary_needs: 925
+    tx_tanf_countable_income: 231
+  output:
+    # Before the October chart, 925 * 0.25 = 231.25 > 231.
+    tx_tanf_recognizable_needs_test: true

@@ -36,9 +36,12 @@ class tx_tanf_recognizable_needs_test(Variable):
             chart.amount[caretaker_type][listed_size]
             + additional_people * p.additional_person
         )
-        # Suppress float32 wage calculation noise while retaining sub-cent precision.
-        unmet_need = np.round(recognizable_needs - countable_income, 3)
-        recipient_passes = unmet_need >= chart.minimum_unmet_need
+        # Compare in the income array's precision so an exact cent passes
+        # without rounding a smaller gap up to a cent (A-1341).
+        limit = (recognizable_needs - chart.minimum_unmet_need).astype(
+            countable_income.dtype
+        )
+        recipient_passes = countable_income <= limit
 
         budgetary_needs = spm_unit("tx_tanf_budgetary_needs", period)
         applicant_passes = countable_income < budgetary_needs * p.rate

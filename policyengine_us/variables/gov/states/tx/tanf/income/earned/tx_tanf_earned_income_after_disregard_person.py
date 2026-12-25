@@ -1,3 +1,5 @@
+from datetime import date
+
 from policyengine_us.model_api import *
 
 
@@ -18,14 +20,24 @@ class tx_tanf_earned_income_after_disregard_person(Variable):
         gross_earned = person("tx_tanf_gross_earned_income", period)
         p = parameters(period).gov.states.tx.tanf.income
 
-        # Step 1: Subtract work expense deduction ($120, not to exceed earnings)
-        work_expense = min_(p.deductions.work_expense, gross_earned)
-        after_work_expense = max_(gross_earned - work_expense, 0)
-
-        # Step 2: Apply the earned income disregard
         is_continuing_recipient = person.spm_unit(
             "tx_tanf_is_continuing_recipient", period
         )
+        if period.start.date >= date(2026, 10, 1):
+            # Core divides float32 annual wages by 12 before the deduction.
+            # Restore annual cents only when they reproduce that monthly input.
+            # Keep the division and subsequent subtraction in double precision.
+            annual = np.round(gross_earned.astype(float) * MONTHS_IN_YEAR, 2)
+            monthly = annual.astype(gross_earned.dtype) / MONTHS_IN_YEAR
+            gross_earned = where(
+                is_continuing_recipient & (monthly == gross_earned),
+                annual / MONTHS_IN_YEAR,
+                gross_earned,
+            )
+
+        # Step 1: Subtract work expense deduction ($120, not to exceed earnings)
+        work_expense = min_(p.deductions.work_expense, gross_earned)
+        after_work_expense = max_(gross_earned - work_expense, 0)
 
         # For applicants (not enrolled): 1/3 disregard
         applicant_disregard = after_work_expense * p.disregards.applicant_fraction
