@@ -8,8 +8,8 @@ class snap_earned_income(Variable):
     label = "SNAP earned income"
     documentation = "Earned income for calculating the SNAP earned income deduction"
     reference = (
-        "https://www.law.cornell.edu/cfr/text/7/273.9#b_1",
-        "https://www.law.cornell.edu/cfr/text/7/273.11#c",
+        "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(b)(1)",
+        "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)",
     )
     unit = USD
 

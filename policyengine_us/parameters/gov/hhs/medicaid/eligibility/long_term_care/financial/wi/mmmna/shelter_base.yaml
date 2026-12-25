@@ -1,0 +1,13 @@
+description: Wisconsin Community Spouse Shelter Base Amount (30% of the 200% FPL lower income allocation limit) used to compute the excess shelter allowance under MEH Sections 18.6.2 and 39.4.4.
+values:
+  2026-01-01: 1057.50
+  2026-07-01: 1082.00
+metadata:
+  unit: currency-USD
+  period: month
+  label: Wisconsin Medicaid LTSS community spouse shelter base amount
+  reference:
+    - title: Wisconsin Medicaid Eligibility Handbook, Section 39.4.4 (LTC Spousal Impoverishment Post-Eligibility Allowances)
+      href: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/39/39.4.htm
+    - title: Wisconsin Medicaid Eligibility Handbook, Section 18.6.2 (Community Spouse Income Allocation)
+      href: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/18/18.6.htm

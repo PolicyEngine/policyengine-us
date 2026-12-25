@@ -148,3 +148,319 @@
     # $500 monthly expenses less the $35 disregard, above Texas's $135
     # standard medical deduction.
     snap_excess_medical_expense_deduction: 465
+
+# USDA SNAP Quality Control Table F.4 lists the net standards for FY 2022–2024.
+# Each household has one eligible member with $600 a year ($50 a month) in expenses.
+- name: Arkansas raises the standard in October 2024.
+  period: 2021
+  input:
+    age: {2021: 70, 2024: 70, 2025: 70}
+    state_code: {2021: AR, 2024: AR, 2025: AR}
+    other_medical_expenses: {2021: 600, 2024: 600, 2025: 600}
+  output:
+    # Arkansas SNAP Appendix D and the medical deduction budgeting directive.
+    snap_excess_medical_expense_deduction:
+      2021-10: 138 - 35
+      2024-09: 138 - 35
+      2024-10: 190 - 35
+      2025-01: 190 - 35
+
+- name: Arizona raises its net standard in August 2023 and October 2026.
+  period: 2021
+  input:
+    age: {2021: 70, 2023: 70, 2026: 70}
+    state_code: {2021: AZ, 2023: AZ, 2026: AZ}
+    other_medical_expenses: {2021: 600, 2023: 600, 2026: 600}
+  output:
+    # Arizona DES medical expense manual and Nutrition Assistance FAQ.
+    snap_excess_medical_expense_deduction:
+      2021-10: 125
+      2023-07: 125
+      2023-08: 180 - 35
+      2026-09: 180 - 35
+      2026-10: 195 - 35
+
+- name: Georgia applies its standard after the $35 disregard.
+  period: 2021
+  input:
+    age: {2021: 70, 2023: 70, 2026: 70}
+    state_code: {2021: GA, 2023: GA, 2026: GA}
+    other_medical_expenses: {2021: 600, 2023: 600, 2026: 600}
+  output:
+    # Georgia DFCS SNAP policy manual, section 3614.
+    snap_excess_medical_expense_deduction:
+      2021-10: 101
+      2023-09: 101
+      2023-10: 196 - 35
+      2026-01: 196 - 35
+
+- name: Iowa raises its net standard in October 2023 and October 2025.
+  period: 2021
+  input:
+    age: {2021: 70, 2023: 70, 2025: 70}
+    state_code: {2021: IA, 2023: IA, 2025: IA}
+    other_medical_expenses: {2021: 600, 2023: 600, 2025: 600}
+  output:
+    # Iowa HHS General Letters 7-E-123 and 7-E-126.
+    snap_excess_medical_expense_deduction:
+      2021-10: 125
+      2023-09: 125
+      2023-10: 140
+      2025-09: 140
+      2025-10: 175
+
+- name: Illinois applies the ordinary-household standard to community residents.
+  period: 2021
+  input:
+    age: {2021: 70, 2023: 70, 2026: 70}
+    state_code: {2021: IL, 2023: IL, 2026: IL}
+    other_medical_expenses: {2021: 600, 2023: 600, 2026: 600}
+  output:
+    # FY 2022 Table F.4 dates the community rate change to December 2021.
+    snap_excess_medical_expense_deduction:
+      2021-10: 200 - 35
+      2021-11: 200 - 35
+      2021-12: 185 - 35
+      2023-09: 185 - 35
+      2023-10: 185 - 35
+      2026-01: 185 - 35
+
+- name: Kansas applies its net standard for a household with one eligible member.
+  period: 2023
+  input:
+    age: {2023: 70, 2026: 70}
+    state_code: {2023: KS, 2026: KS}
+    other_medical_expenses: {2023: 600, 2026: 600}
+  output:
+    # Kansas DCF EES Policy Memo 25-12-10 and USDA Quality Control Table F.4.
+    snap_excess_medical_expense_deduction:
+      2023-09: 175 - 35
+      2023-10: 175 - 35
+      2026-01: 175 - 35
+
+- name: Kentucky starts its standard in October 2023 for a household with one eligible member.
+  period: 2023
+  input:
+    age: {2023: 70, 2025: 70, 2026: 70}
+    state_code: {2023: KY, 2025: KY, 2026: KY}
+    other_medical_expenses: {2023: 600, 2025: 600, 2026: 600}
+  output:
+    # Table F.4, note c. The August 2025 household rule in MS 5420 leaves this amount unchanged.
+    snap_excess_medical_expense_deduction:
+      2023-09: 50 - 35
+      2023-10: 172 - 35
+      2025-07: 172 - 35
+      2025-08: 172 - 35
+      2026-10: 172 - 35
+
+- name: Michigan raises its net standard in October 2026.
+  period: 2021
+  input:
+    age: {2021: 70, 2023: 70, 2026: 70}
+    state_code: {2021: MI, 2023: MI, 2026: MI}
+    other_medical_expenses: {2021: 600, 2023: 600, 2026: 600}
+  output:
+    # Michigan MDHHS Bridges Policy Bulletin 2026-025.
+    snap_excess_medical_expense_deduction:
+      2021-10: 165
+      2023-09: 165
+      2023-10: 165
+      2026-09: 165
+      2026-10: 205
+
+- name: North Dakota applies its standard after the $35 disregard.
+  period: 2021
+  input:
+    age: {2021: 70, 2022: 70, 2023: 70, 2026: 70}
+    state_code: {2021: ND, 2022: ND, 2023: ND, 2026: ND}
+    other_medical_expenses: {2021: 600, 2022: 600, 2023: 600, 2026: 600}
+  output:
+    # North Dakota SNAP section 802 and the budgeting example in Manual Letter 3858.
+    snap_excess_medical_expense_deduction:
+      2021-10: 175 - 35
+      2022-01: 175 - 35
+      2023-09: 175 - 35
+      2023-10: 175 - 35
+      2026-01: 175 - 35
+
+- name: South Dakota applies its standard after the $35 disregard.
+  period: 2021
+  input:
+    age: {2021: 70, 2023: 70, 2026: 70}
+    state_code: {2021: SD, 2023: SD, 2026: SD}
+    other_medical_expenses: {2021: 600, 2023: 600, 2026: 600}
+  output:
+    # South Dakota DSS SNAP policy and procedure manual, section 10210.
+    snap_excess_medical_expense_deduction:
+      2021-10: 180
+      2023-09: 180
+      2023-10: 200 - 35
+      2026-10: 200 - 35
+
+- name: Wyoming applies its standard after the $35 disregard.
+  period: 2021
+  input:
+    age: {2021: 70, 2023: 70, 2025: 70}
+    state_code: {2021: WY, 2023: WY, 2025: WY}
+    other_medical_expenses: {2021: 600, 2023: 600, 2025: 600}
+  output:
+    # Wyoming DFS SNAP and POWER policy manual, section 907(P).
+    snap_excess_medical_expense_deduction:
+      2021-10: 103
+      2023-01: 103
+      2023-09: 103
+      2023-10: 175 - 35
+      2025-09: 175 - 35
+      2025-10: 175 - 35
+
+- name: Georgia's standard medical expense deduction begins in October 2015 and changes in April 2020.
+  period: 2020
+  input:
+    state_code:
+      2015: GA
+      2020: GA
+    age:
+      2015: 70
+      2020: 75
+    other_medical_expenses:
+      2015: 600
+      2020: 600
+  output:
+    snap_excess_medical_expense_deduction:
+      2015-09: 15
+      2015-10: 150
+      2020-03: 150
+      2020-04: 101
+
+# Amounts corrected for October 2021 on. Expenses are $50 a month, so a month
+# without a standard gives 50 - 35 = 15.
+- name: Colorado's $165 net standard applies in fiscal year 2022.
+  period: 2021
+  input:
+    age: {2021: 70, 2022: 70}
+    state_code: {2021: CO, 2022: CO}
+    other_medical_expenses: {2021: 600, 2022: 600}
+  output:
+    # 10 CCR 2506-1, 4.407.61(A), and Table F.4: $200 less $35. The model has no
+    # standard before October 2021.
+    snap_excess_medical_expense_deduction:
+      2021-09: 50 - 35
+      2021-10: 200 - 35
+      2022-09: 200 - 35
+      2022-10: 200 - 35
+
+- name: Louisiana starts its $161 net standard in April 2023.
+  period: 2023
+  input:
+    age: {2023: 70}
+    state_code: {2023: LA}
+    other_medical_expenses: {2023: 600}
+  output:
+    # LAC 67:III.1962.A gives the start, April 1, 2023. The state's news
+    # release and USDA's fiscal 2023 Table F.4 give the $161.
+    snap_excess_medical_expense_deduction:
+      2023-03: 50 - 35
+      2023-04: 161
+      2023-09: 161
+      2023-10: 161
+
+- name: Missouri's net standard is $135 from October 2021.
+  period: 2021
+  input:
+    age: {2021: 70, 2022: 70, 2023: 70}
+    state_code: {2021: MO, 2022: MO, 2023: MO}
+    other_medical_expenses: {2021: 600, 2022: 600, 2023: 600}
+  output:
+    # $170 is the expense ceiling (Table F.4 and manual 1115.035.15.05).
+    snap_excess_medical_expense_deduction:
+      2021-09: 50 - 35
+      2021-10: 170 - 35
+      2022-10: 170 - 35
+      2023-09: 170 - 35
+      2023-10: 170 - 35
+
+- name: New Hampshire raises its net standard to $135 in October 2023.
+  period: 2021
+  input:
+    age: {2021: 70, 2023: 70, 2026: 70}
+    state_code: {2021: NH, 2023: NH, 2026: NH}
+    other_medical_expenses: {2021: 600, 2023: 600, 2026: 600}
+  output:
+    # Table F.4 for fiscal year 2024 gives $170 less $35. The model carries it
+    # forward.
+    snap_excess_medical_expense_deduction:
+      2021-10: 115
+      2023-09: 115
+      2023-10: 170 - 35
+      2026-10: 170 - 35
+
+- name: Rhode Island's net standard is $183 from October 2021.
+  period: 2021
+  input:
+    age: {2021: 70, 2022: 70, 2023: 70}
+    state_code: {2021: RI, 2022: RI, 2023: RI}
+    other_medical_expenses: {2021: 600, 2022: 600, 2023: 600}
+  output:
+    # Table F.4 for fiscal years 2022 and 2023: $218 less $35.
+    snap_excess_medical_expense_deduction:
+      2021-09: 50 - 35
+      2021-10: 218 - 35
+      2022-10: 218 - 35
+      2023-09: 218 - 35
+      2023-10: 218 - 35
+
+- name: South Carolina's net standard is $175 from October 2021.
+  period: 2021
+  input:
+    age: {2021: 70, 2022: 70, 2023: 70}
+    state_code: {2021: SC, 2022: SC, 2023: SC}
+    other_medical_expenses: {2021: 600, 2022: 600, 2023: 600}
+  output:
+    # SNAP Policy Manual Volume 54, 12.8: $210 less $35.
+    snap_excess_medical_expense_deduction:
+      2021-09: 50 - 35
+      2021-10: 210 - 35
+      2022-10: 210 - 35
+      2023-09: 210 - 35
+      2023-10: 210 - 35
+
+- name: Texas's net standard is $135 from October 2021.
+  period: 2021
+  input:
+    age: {2021: 70, 2022: 70, 2023: 70}
+    state_code: {2021: TX, 2022: TX, 2023: TX}
+    other_medical_expenses: {2021: 600, 2022: 600, 2023: 600}
+  output:
+    # Bulletin 22-15 and handbook A-1428.3: $170 less $35.
+    snap_excess_medical_expense_deduction:
+      2021-09: 50 - 35
+      2021-10: 170 - 35
+      2022-10: 170 - 35
+      2023-09: 170 - 35
+      2023-10: 170 - 35
+
+- name: Vermont raises its net standard from $116 to $156 in October 2022.
+  period: 2021
+  input:
+    age: {2021: 70, 2022: 70, 2023: 70}
+    state_code: {2021: VT, 2022: VT, 2023: VT}
+    other_medical_expenses: {2021: 600, 2022: 600, 2023: 600}
+  output:
+    # Fair Hearing R-12/21-730: $151 less $35. Manual 3100.12, Release 22-3:
+    # $191 less $35.
+    snap_excess_medical_expense_deduction:
+      2021-09: 50 - 35
+      2021-10: 151 - 35
+      2022-09: 151 - 35
+      2022-10: 191 - 35
+      2023-10: 191 - 35
+
+- name: Costs above the New Hampshire standard's ceiling are deducted less $35.
+  period: 2026-01
+  input:
+    age: 70
+    state_code: NH
+    other_medical_expenses: 171 * 12
+  output:
+    # 171 - 35 = 136, above the $135 standard.
+    snap_excess_medical_expense_deduction: 136

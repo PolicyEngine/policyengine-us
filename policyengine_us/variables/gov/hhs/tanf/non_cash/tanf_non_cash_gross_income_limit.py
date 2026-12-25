@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.income.snap_income_standard_helpers import (
+    snap_monthly_income_standard,
+)
 
 
 class tanf_non_cash_gross_income_limit(Variable):
@@ -9,7 +12,14 @@ class tanf_non_cash_gross_income_limit(Variable):
     definition_period = MONTH
     documentation = (
         "Monthly gross income limit for the TANF non-cash benefit "
-        "conferring SNAP broad-based categorical eligibility."
+        "conferring SNAP broad-based categorical eligibility. Hawaii's "
+        "schedule effective October 2026 applies its percentage to the "
+        "rounded monthly poverty guideline."
+    )
+    reference = (
+        # PDF pages 28-29.
+        "https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec273-2.pdf#page=28",
+        "https://humanservices.hawaii.gov/bessd/snap/#:~:text=SNAP%20Gross%20Monthly%20Income%20Eligibility%20Standards",
     )
 
     def formula(spm_unit, period, parameters):
@@ -33,18 +43,12 @@ class tanf_non_cash_gross_income_limit(Variable):
         )
         gross_limit = where(ny, ny_gross_limit, gross_limit)
 
-        # The standard is the state's percentage of the poverty guideline
-        # vintage its BBCE schedule selects (fpg_year_start_month). The
-        # rounding each state applies when publishing its chart is a
-        # feature of that chart, not of the regulation: categorically
-        # eligible households are exempt from the 7 CFR 273.9 income
-        # standards, so the rounding 273.9(a)(3) prescribes for the
-        # federal tests does not reach this limit. Return the exact
-        # computation rather than assert an unlegislated convention.
-        # Charts round in state-specific directions: Washington and
-        # Maine publish figures equal to the exact value, while states
-        # that round up publish a figure up to about $2 above it, so a
-        # household between the two can score ineligible here slightly
-        # before the published chart would say so.
         fpg = spm_unit("tanf_non_cash_fpg", period)
+        if limits.hi.round_gross_fpg:
+            # Hawaii publishes 200% of its rounded 100% monthly standard,
+            # including the per-person increment above eight members.
+            rounded_fpg = snap_monthly_income_standard(
+                spm_unit, period, parameters, 1.0
+            )
+            fpg = where(state == "HI", rounded_fpg, fpg)
         return gross_limit * fpg

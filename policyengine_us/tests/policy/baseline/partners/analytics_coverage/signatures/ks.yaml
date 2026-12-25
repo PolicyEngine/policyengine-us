@@ -5,10 +5,8 @@
 #
 # The live API's Simulation wrapper (policyengine_us/system.py) moves
 # employment_income inputs into employment_income_before_lsr, which is
-# what the TANF earned income sources list reads. The core YAML tester
-# does not apply that redirection, so each case mirrors the partner's
-# employment_income into employment_income_before_lsr (same convention
-# as weekly_hours_worked_before_lsr in tx.yaml).
+# what the TANF earned income sources list reads. Each case gives the
+# partner's employment_income under both names.
 #
 # With no county input the household resolves to the first Kansas county
 # (Allen County, Group I), so the size-3 non-shared payment standard is
