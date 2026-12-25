@@ -46,7 +46,7 @@
   output:
     nm_property_tax_rebate: 0
 
-- name: Rebate capped at 250 for separate filers
+- name: Rebate capped at 125 for separate filers
   period: 2023
   input:
     state_code: NM
@@ -104,3 +104,417 @@
     real_estate_taxes: 100
   output:
     nm_property_tax_rebate: 75
+
+- name: Separate homeowner receives half the uncapped rebate
+  period: 2026
+  input:
+    state_code: NM
+    age_head: 65
+    nm_modified_gross_income: 16_000
+    real_estate_taxes: 300
+    rent: 0
+    filing_status: SEPARATE
+  output:
+    nm_property_tax_rebate_eligible: true
+    # NMSA 7-2-18(E), (F): ($300 - $180) / 2 = $60
+    nm_property_tax_rebate: 60
+
+- name: Separate renter divides the excess before applying the cap
+  period: 2025
+  input:
+    state_code: NM
+    age_head: 65
+    nm_modified_gross_income: 16_000
+    real_estate_taxes: 0
+    rent: 6_000
+    filing_status: SEPARATE
+  output:
+    nm_property_tax_rebate_eligible: true
+    # PIT-RC line 17c: ($6,000 * 0.06 - $180) / 2 = $90
+    nm_property_tax_rebate: 90
+
+- name: Rent includes the subsidy paid to the landlord
+  period: 2025
+  input:
+    state_code: NM
+    age_head: 65
+    nm_modified_gross_income: 16_000
+    pre_subsidy_rent: 6_000
+    housing_assistance: 1_500
+    filing_status: SINGLE
+  output:
+    rent: 4_500
+    # PIT-RC lines 16a, 16c and 17c: ($4,500 + $1,500) * 0.06 - $180 = $180.
+    nm_property_tax_rebate: 180
+
+- name: Rent entered after the subsidy still includes the subsidy
+  period: 2025
+  input:
+    state_code: NM
+    age_head: 65
+    nm_modified_gross_income: 16_000
+    rent: 4_500
+    housing_assistance: 1_500
+    filing_status: SINGLE
+  output:
+    # PIT-RC lines 16a, 16c and 17c: ($4,500 + $1,500) * 0.06 - $180 = $180.
+    nm_property_tax_rebate: 180
+
+- name: Two filers who share a home count its subsidy once
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 65
+        rent: 3_000
+      person2:
+        age: 65
+        rent: 4_500
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SINGLE
+        nm_modified_gross_income: 16_000
+      tax_unit2:
+        members: [person2]
+        filing_status: SINGLE
+        nm_modified_gross_income: 16_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        housing_assistance: 2_500
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NM
+  output:
+    # The $2,500 divides 40% and 60%, as the rent does.
+    # ($3,000 + $1,000) * 0.06 - $180 = $60
+    # ($4,500 + $1,500) * 0.06 - $180 = $180
+    nm_property_tax_rebate: [60, 180]
+
+- name: One filer's rent before the subsidy doesn't hide the other's subsidy
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 65
+        rent: 3_000
+        pre_subsidy_rent: 4_000
+      person2:
+        age: 65
+        rent: 4_500
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SINGLE
+        nm_modified_gross_income: 16_000
+      tax_unit2:
+        members: [person2]
+        filing_status: SINGLE
+        nm_modified_gross_income: 16_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        housing_assistance: 2_500
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NM
+  output:
+    # The first filer's $4,000 holds $1,000 of the subsidy, so $1,500 is left.
+    # $4,000 * 0.06 - $180 = $60
+    # ($4,500 + $1,500) * 0.06 - $180 = $180
+    nm_property_tax_rebate: [60, 180]
+
+- name: Separate spouses who enter rent in different ways count the whole subsidy
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 65
+        rent: 1_500
+        pre_subsidy_rent: 2_000
+      person2:
+        age: 65
+        rent: 3_000
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+    marital_units:
+      couple:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        housing_assistance: 1_500
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NM
+  output:
+    # $2,000 + ($3,000 + $1,000) = $6,000 of rent.
+    # At $16,000, ($6,000 * 0.06 - $180) / 2 = $90 each.
+    nm_property_tax_rebate: [90, 90]
+
+- name: Spouses filing separately split the rebate on their combined property tax
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 65
+        employment_income: 8_000
+        takes_up_ssi_if_eligible: false
+        real_estate_taxes: 200
+      person2:
+        age: 65
+        employment_income: 8_000
+        takes_up_ssi_if_eligible: false
+        real_estate_taxes: 200
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SEPARATE
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NM
+  output:
+    nm_modified_gross_income: [8_000, 8_000]
+    # NMSA 7-2-18(E), (F): at $16,000, ($200 + $200 - $180) / 2 = $110 each.
+    nm_property_tax_rebate: [110, 110]
+
+- name: Spouses filing separately share rent paid by one spouse and use both incomes
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 65
+        rent: 6_000
+      person2:
+        age: 65
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NM
+  output:
+    # PIT-RC Table 2 and line 17c: at $16,000, ($6,000 * 0.06 - $180) / 2 = $90 each.
+    nm_property_tax_rebate: [90, 90]
+
+- name: Separate couple with one spouse under 65, only the older spouse gets a half rebate
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 65
+      person2:
+        age: 60
+        real_estate_taxes: 300
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NM
+  output:
+    # NMSA 7-2-18(A): only a resident aged 65 or older may claim the rebate.
+    nm_property_tax_rebate_eligible: [true, false]
+    # NMSA 7-2-18(E), (F): the younger spouse's income and property tax still
+    # count. At $16,000, ($300 - $180) / 2 = $60.
+    nm_property_tax_rebate: [60, 0]
+
+- name: Entered roles pair two separate filers when one claims an adult child
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 65
+        tax_unit_role_input: HEAD
+        rent: 6_000
+      child:
+        age: 22
+        tax_unit_role_input: DEPENDENT
+      person2:
+        age: 65
+        tax_unit_role_input: HEAD
+    tax_units:
+      tax_unit1:
+        members: [person1, child]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+    households:
+      household:
+        members: [person1, child, person2]
+        state_code: NM
+  output:
+    # NMSA 7-2-18(E): at $16,000, ($6,000 * 0.06 - $180) / 2 = $90 each.
+    nm_property_tax_rebate: [90, 90]
+
+- name: Entered roles pair two separate filers when one claims a parent
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 88
+        tax_unit_role_input: DEPENDENT
+      person1:
+        age: 65
+        tax_unit_role_input: HEAD
+        rent: 6_000
+      person2:
+        age: 65
+        tax_unit_role_input: HEAD
+    tax_units:
+      tax_unit1:
+        members: [parent, person1]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+    households:
+      household:
+        members: [parent, person1, person2]
+        state_code: NM
+  output:
+    # NMSA 7-2-18(E): at $16,000, ($6,000 * 0.06 - $180) / 2 = $90 each.
+    nm_property_tax_rebate: [90, 90]
+
+- name: Entered roles on one return pair its filer with a separate filer without roles
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 65
+        tax_unit_role_input: HEAD
+        rent: 6_000
+      child:
+        age: 22
+        tax_unit_role_input: DEPENDENT
+      person2:
+        age: 65
+    tax_units:
+      tax_unit1:
+        members: [person1, child]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+    households:
+      household:
+        members: [person1, child, person2]
+        state_code: NM
+  output:
+    # NMSA 7-2-18(E): at $16,000, ($6,000 * 0.06 - $180) / 2 = $90 each.
+    nm_property_tax_rebate: [90, 90]
+
+- name: A parent and adult child who file separately do not share a rebate when the parent ID is entered
+  period: 2025
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 88
+        tax_unit_role_input: HEAD
+        rent: 6_000
+      dependent:
+        person_id: 3
+        age: 22
+        tax_unit_role_input: DEPENDENT
+      adult_child:
+        person_id: 2
+        parent_1_id: 1
+        age: 65
+        tax_unit_role_input: HEAD
+    tax_units:
+      tax_unit1:
+        members: [parent, dependent]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+      tax_unit2:
+        members: [adult_child]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+    households:
+      household:
+        members: [parent, dependent, adult_child]
+        state_code: NM
+  output:
+    # Each has a spouse elsewhere, so each return stands alone. At $8,000 the
+    # maximum liability is $55: ($6,000 * 0.06 - $55) / 2 = $152.50, up to $125.
+    nm_property_tax_rebate: [125, 0]
+
+- name: Two separate filers entered as not cohabitating do not share a rebate
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 88
+        tax_unit_role_input: HEAD
+        rent: 6_000
+      dependent:
+        age: 22
+        tax_unit_role_input: DEPENDENT
+      adult_child:
+        age: 65
+        tax_unit_role_input: HEAD
+    tax_units:
+      tax_unit1:
+        members: [parent, dependent]
+        filing_status: SEPARATE
+        cohabitating_spouses: false
+        nm_modified_gross_income: 8_000
+      tax_unit2:
+        members: [adult_child]
+        filing_status: SEPARATE
+        cohabitating_spouses: false
+        nm_modified_gross_income: 8_000
+    households:
+      household:
+        members: [parent, dependent, adult_child]
+        state_code: NM
+  output:
+    # Each has a spouse elsewhere, so each return stands alone. At $8,000 the
+    # maximum liability is $55: ($6,000 * 0.06 - $55) / 2 = $152.50, up to $125.
+    nm_property_tax_rebate: [125, 0]

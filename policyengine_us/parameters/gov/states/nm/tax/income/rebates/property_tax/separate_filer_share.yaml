@@ -1,0 +1,12 @@
+description: New Mexico provides this share of the joint-return property tax rebate to each separate filer.
+values:
+  2021-01-01: 0.5
+metadata:
+  unit: /1
+  period: year
+  label: New Mexico property tax rebate separate filer share
+  reference:
+    - title: NMSA 1978, Section 7-2-18(E)
+      href: https://www.nmlegis.gov/Sessions/03%20Regular/FinalVersions/HB0282.pdf#page=18
+    - title: 2025 PIT-RC instructions, line 17c
+      href: https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/0558a902-6362-47ca-8e3b-7cca3bc69b9d/2025%20PIT%20Packet_Final.pdf#page=84

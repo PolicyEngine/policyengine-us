@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nm.tax.income._separate_returns import (
+    joint_return_amount,
+)
 
 
 class nm_net_capital_gains_deduction(Variable):
@@ -53,31 +56,10 @@ class nm_net_capital_gains_deduction(Variable):
         # NMSA 7-2-34(B) (2019 HB6, section 14(B); 2024 HB252, section 8(B))
         # gives each spouse filing separately one-half of the deduction that
         # would have been allowed on the joint return, so the deduction is
-        # computed on the couple's combined gains and losses. Each spouse
-        # filing separately heads their own tax unit; reach the other spouse's
-        # unit through the marital unit only when it holds exactly two people
-        # who both head a separate-filing unit: without explicit marital
-        # units, everyone shares one default unit.
-        person = tax_unit.members
-        separate_head = person("is_tax_unit_head", period) & tax_unit.project(separate)
-        couple = (person.marital_unit.nb_persons() == 2) & (
-            person.marital_unit.sum(separate_head) == 2
-        )
-        # Only the head of a separate-filing unit can be in such a couple, so
-        # each tax unit sums at most one couple member's combined amount.
-        pooled = tax_unit.any(couple)
-        couple_long_term_gain = tax_unit.sum(
-            couple * person.marital_unit.sum(tax_unit.project(unit_long_term_gain))
-        )
-        couple_short_term_gain = tax_unit.sum(
-            couple * person.marital_unit.sum(tax_unit.project(unit_short_term_gain))
-        )
-        couple_business_gain = tax_unit.sum(
-            couple * person.marital_unit.sum(tax_unit.project(unit_business_gain))
-        )
-        long_term_gain = where(pooled, couple_long_term_gain, unit_long_term_gain)
-        short_term_gain = where(pooled, couple_short_term_gain, unit_short_term_gain)
-        business_gain = where(pooled, couple_business_gain, unit_business_gain)
+        # computed on the couple's combined gains and losses.
+        long_term_gain = joint_return_amount(tax_unit, period, unit_long_term_gain)
+        short_term_gain = joint_return_amount(tax_unit, period, unit_short_term_gain)
+        business_gain = joint_return_amount(tax_unit, period, unit_business_gain)
         # NMSA 7-2-34 defines "net capital gain" by IRC Section 1222(11): net
         # long-term capital gain less any net short-term capital loss, so
         # short-term gains are excluded. The definition is in subsection (D)
