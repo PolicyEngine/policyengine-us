@@ -1,4 +1,9 @@
+import numpy as np
+
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    group_member_indices,
+)
 
 
 class dc_tanf_deemed_parent_income(Variable):
@@ -29,6 +34,30 @@ class dc_tanf_deemed_parent_income(Variable):
         support = min_(
             person("child_support_received", period), p.income.deductions.child_support
         )
-        # Reserve the one-person payment level before deeming any excess.
-        excess = max_(earnings + unearned - support - p.standard_payment.amount["1"], 0)
+        # The schedule citing § 4-205.52(c) also supplies the payment-level
+        # fallback for years without a separate standard of assistance.
+        size = 1 + _outside_dependents(person, period)
+        schedule = p.standard_payment
+        allowance = schedule.amount[min_(size, schedule.max_unit_size)]
+        excess = max_(earnings + unearned - support - allowance, 0)
         return where(excluded_parent, excess, 0)
+
+
+def _outside_dependents(person, period):
+    """Count co-resident tax dependents outside each filer's paid unit."""
+    dependent = person("is_tax_unit_dependent", period.this_year)
+    excluded = person("dc_tanf_receives_ssi", period) | person(
+        "dc_gac_eligible_child", period
+    )
+    household = person.household.reference_entity.members_entity_id
+    unit = person.spm_unit.reference_entity.members_entity_id
+    count = np.zeros(person.count, dtype=int)
+    for member in group_member_indices(person.tax_unit):
+        index = np.maximum(member, 0)
+        count += (
+            (member >= 0)
+            & dependent[index]
+            & (household[index] == household)
+            & (excluded[index] | (unit[index] != unit))
+        )
+    return where(person("is_tax_unit_head_or_spouse", period), count, 0)
