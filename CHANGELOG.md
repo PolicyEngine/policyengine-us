@@ -1,3 +1,11 @@
+## [2.277.2] - 2026-12-25
+
+### Fixed
+
+- Limit business tips in the qualified tips deduction to net business income. Allow workers to report how much of their tips came from self-employment.
+- Use the published July 2022 gross income limits for Virginia TANF, require net income to be below the grant standard, and apply the student earnings and child and spousal support disregards at both income tests.
+
+
 ## [2.277.1] - 2026-12-25
 
 ### Fixed
