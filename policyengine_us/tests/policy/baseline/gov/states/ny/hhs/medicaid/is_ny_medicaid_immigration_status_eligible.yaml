@@ -72,11 +72,8 @@
     # July 1, 2026 precedes January 1, 2027, so age 30 is back in the route.
     is_ny_medicaid_immigration_status_eligible: true
     is_medicaid_immigration_status_eligible: true
-    # The model applies its separate work test to the adult group.
-    # With no activity or exemption, 0 < 80 monthly hours. Compare Case 37.
     medicaid_category: ADULT
-    medicaid_work_requirement_eligible: false
-    is_medicaid_eligible: false
+    is_medicaid_eligible: true
 
 - name: Case 7, DACA 17-year-old passes both Medicaid immigration tests and fails the CHIP immigration test in 2019.
   period: 2019
@@ -228,7 +225,7 @@
     is_medicaid_immigration_status_eligible: true
 
 # Hold the adult category fixed to isolate the emergency immigration test.
-- name: Case 16, a DACA adult passes the immigration test and loses emergency Medicaid in 2027.
+- name: Case 16, full Medicaid replaces emergency Medicaid for a DACA adult in 2027.
   period: 2027
   input:
     age: 30
@@ -239,10 +236,7 @@
   output:
     is_ny_medicaid_immigration_status_eligible: true
     is_medicaid_immigration_status_eligible: true
-    # No activity or exemption is reported. The separate work test still
-    # blocks regular coverage even though the immigration test passes.
-    medicaid_work_requirement_eligible: false
-    is_medicaid_eligible: false
+    is_medicaid_eligible: true
     # Emergency condition AND category AND NOT immigration eligible
     # gives true AND true AND NOT true = false.
     is_emergency_medicaid_eligible: false
@@ -707,7 +701,7 @@
     is_ny_medicaid_immigration_status_eligible: false
     is_medicaid_immigration_status_eligible: true
 
-- name: Case 37, a DACA adult with no income meets the work requirement through community service in 2027.
+- name: Case 37, a DACA adult with no income or hours enrolls with no federal share in 2027.
   period: 2027
   input:
     age: 30
@@ -715,10 +709,9 @@
     immigration_status: DACA
     state_code: NY
     employment_income: 0
-    medicaid_community_engagement_community_service_hours: 80
     takes_up_medicaid_if_eligible: true
   output:
-    # $0 is below 138% of poverty. 80 hours meets the 80-hour monthly test.
+    # $0 is below 138% of poverty. State-only coverage requires no hours.
     is_ny_medicaid_immigration_status_eligible: true
     is_medicaid_immigration_status_eligible: true
     is_medicaid_eligible: true
@@ -802,3 +795,50 @@
     is_medicaid_immigration_status_eligible: true
     is_adult_for_medicaid: false
     is_medicaid_eligible: false
+
+- name: Case 43, only the undocumented adult needs emergency Medicaid in New York in 2027.
+  period: 2027
+  input:
+    people:
+      recipient:
+        age: 30
+        immigration_status: DACA
+        employment_income: 0
+        has_emergency_medical_condition: true
+      neighbor:
+        age: 30
+        immigration_status: UNDOCUMENTED
+        employment_income: 0
+        has_emergency_medical_condition: true
+    households:
+      first:
+        members: [recipient]
+        state_code: NY
+      second:
+        members: [neighbor]
+        state_code: NY
+    tax_units:
+      first:
+        members: [recipient]
+      second:
+        members: [neighbor]
+    families:
+      first:
+        members: [recipient]
+      second:
+        members: [neighbor]
+    spm_units:
+      first:
+        members: [recipient]
+      second:
+        members: [neighbor]
+    marital_units:
+      first:
+        members: [recipient]
+      second:
+        members: [neighbor]
+  output:
+    # Both have $0 < 138% of poverty. Only DACA passes the state test.
+    is_medicaid_eligible: [true, false]
+    # Emergency AND adult AND failed immigration test = [false, true].
+    is_emergency_medicaid_eligible: [false, true]
