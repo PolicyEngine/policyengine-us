@@ -10,7 +10,8 @@ class va_tanf_qualifying_military_service(Variable):
     documentation = (
         "Active duty other than for training or qualifying service and "
         "honorable discharge. The model uses is_military for active duty. "
-        "Supply this value when service or discharge details are known."
+        "Supply known service details for every person in the simulation "
+        "when overriding this formula for a month."
     )
     reference = "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-200---Categorical-Eligibility-Requirements.pdf#page=30"
 

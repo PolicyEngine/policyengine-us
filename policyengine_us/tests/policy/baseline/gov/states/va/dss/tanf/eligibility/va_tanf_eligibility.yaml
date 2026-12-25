@@ -559,3 +559,26 @@
       child: {age: 19, is_in_secondary_school: true, is_full_time_student: true}
   # 19 is not below 19. No qualifying child means $0.
   output: {va_tanf_eligibility: false, va_tanf: 0}
+
+- name: Complete monthly immigration inputs for two assistance units
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 30, va_tanf_child_immigration_eligible: {2026-02: true}}
+      child_a:
+        age: 8
+        immigration_status: UNDOCUMENTED
+        va_tanf_child_immigration_eligible: {2026-02: true}
+      parent_b: {age: 30, va_tanf_child_immigration_eligible: {2026-02: true}}
+      child_b: {age: 8, immigration_status: CITIZEN, va_tanf_child_immigration_eligible: {2026-02: true}}
+    spm_units:
+      unit_a: {members: [parent_a, child_a]}
+      unit_b: {members: [parent_b, child_b]}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_b: {members: [parent_b, child_b], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # January has 0 and 1 eligible children. February has 1 each at $489 - $0.
+    va_tanf:
+      2026-01: [0, 489]
+      2026-02: [489, 489]

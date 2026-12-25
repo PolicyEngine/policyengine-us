@@ -17,7 +17,8 @@ class va_tanf_child_immigration_eligible(Variable):
         "Uses annual immigration status and years since US entry. When parent "
         "links are unavailable, a parent in the same SPM unit stands in for the "
         "child's parent. Supply monthly eligibility for midyear status changes "
-        "or cases such as survivor eligibility that require additional facts."
+        "or other known determinations. Supply overrides for every person in "
+        "the simulation for the month, including other assistance units."
     )
     # PDF pages 28-30
     reference = "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-200---Categorical-Eligibility-Requirements.pdf#page=28"
