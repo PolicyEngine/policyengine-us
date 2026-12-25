@@ -19,14 +19,27 @@ class az_ccap(Variable):
         assisted_child = person("az_ccap_assisted_child", period)
         reimbursement = person("az_ccap_max_reimbursement", period)
         max_reimbursement = spm_unit.sum(where(assisted_child, reimbursement, 0))
-        eligible_child = person("az_ccap_eligible_child", period)
-        excluded_by_limit = eligible_child & ~assisted_child
-        childcare_expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-        # Child expenses default to equal shares when only the family bill is reported.
-        child_expenses = person("pre_subsidy_childcare_expenses", period)
-        excluded_expenses = spm_unit.sum(
-            where(excluded_by_limit, max_(child_expenses, 0), 0)
+        year = period.this_year
+        bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+        invoices = person("pre_subsidy_childcare_expenses", year)
+        if has_input_for_period(
+            person.simulation, "pre_subsidy_childcare_expenses", year
+        ):
+            # Omitted invoices default to -0.0. An explicit zero means free care.
+            omitted = (invoices == 0) & np.signbit(invoices)
+            unpriced = omitted & person("shares_childcare_bill", year)
+            invoices = max_(invoices, 0)
+            remainder = max_(bill - spm_unit.sum(invoices), 0)
+            share = remainder / max_(spm_unit.sum(unpriced), 1)
+            invoices = where(unpriced, spm_unit.project(share), invoices)
+        # Without itemization the person variable already divides the family bill.
+        authorized = spm_unit.sum(
+            where(assisted_child & (reimbursement > 0), invoices, 0)
         )
-        authorized_expenses = childcare_expenses - excluded_expenses
+        if has_input_for_period(
+            person.simulation, "spm_unit_pre_subsidy_childcare_expenses", year
+        ):
+            authorized = min_(authorized, bill)
+        authorized_expenses = authorized / MONTHS_IN_YEAR
         copay = spm_unit("az_ccap_copay", period)
         return max_(min_(authorized_expenses, max_reimbursement) - copay, 0)

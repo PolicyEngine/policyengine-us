@@ -344,13 +344,14 @@
     spm_units: &special_circumstances_units
       family:
         <<: *seven_child_bill
+        spm_unit_pre_subsidy_childcare_expenses: 108_000
         members: &special_circumstances_members
           [parent, child1, child2, child3, child4, child5, child6, child7, zero, negative, too_old]
     households: &special_circumstances_home
       home: {members: *special_circumstances_members, state_code: AZ}
   output:
     # $116,592 / 12 = $9,716 (level 6). Only 6 x 20 days are authorized.
-    # The $7,000 bill less the excluded child's $700 share exceeds the $5,040 ceiling.
+    # Six shares of $108,000 / 12 / 10 = $900 exceed the $5,040 ceiling.
     # Copay = 120 x $1.50 = $180. Benefit = 120 x $42 - $180 = $4,860.
     az_ccap_income_eligible: true
     az_ccap: 4_860
@@ -439,6 +440,8 @@
         employment_income: 36_000
         weekly_hours_worked_before_lsr: 40
       foster2:
+        # The infant alone incurs $18,000 / 12 = $1,500, above $1,283.
+        pre_subsidy_childcare_expenses: 18_000
         age: 0
         is_in_foster_care: true
         childcare_attending_days_per_month: 20
@@ -523,6 +526,8 @@
         weekly_hours_worked_before_lsr: 0
         is_disabled: false
       foster_infant:
+        # The infant alone incurs $18,000 / 12 = $1,500, above $1,283.
+        pre_subsidy_childcare_expenses: 18_000
         age: 0
         is_in_foster_care: true
         childcare_attending_days_per_month: 20
@@ -570,3 +575,115 @@
     az_ccap_categorically_eligible: [false, true]
     az_ccap_copay_exempt: [false, true]
     az_ccap_copay: [0, 0]
+
+- name: Only assisted children's shares count toward a family bill.
+  period: 2026-01
+  input:
+    people: *special_circumstances_people
+    spm_units:
+      family:
+        members: *special_circumstances_members
+        spm_unit_pre_subsidy_childcare_expenses: 48_000
+        az_ccap_copay: 0
+    households: *special_circumstances_home
+  output:
+    # $48,000 / 12 / 10 x 6 authorized children = $2,400.
+    az_ccap: 2_400
+
+- name: Known assisted invoices are preserved when one bill is unitemized.
+  period: 2026-01
+  input:
+    people:
+      <<: *seven_center_children
+      child1: &known_invoice
+        <<: *center_age_3
+        pre_subsidy_childcare_expenses: 5_400
+      child2: *known_invoice
+      child3: *known_invoice
+      child4: *known_invoice
+      child5: *known_invoice
+      child6: *known_invoice
+    spm_units:
+      family:
+        <<: *seven_child_bill
+        spm_unit_pre_subsidy_childcare_expenses: 33_600
+        az_ccap_copay: 0
+    households: *seven_child_home
+  output:
+    # 6 x $5,400 / 12 = $2,700. The seventh child has the remaining $100.
+    az_ccap: 2_700
+
+- name: Seven designations fall back to the youngest six with ties in input order.
+  period: 2026-01
+  input:
+    people:
+      <<: *seven_center_children
+      child1: &marked {<<: *center_age_3, az_ccap_designated_child: true}
+      child2: *marked
+      child3: *marked
+      child4: *marked
+      child5: *marked
+      child6: {<<: *marked, childcare_attending_days_per_month: 10}
+      child7: *marked
+    spm_units: {family: *seven_child_bill}
+    households: *seven_child_home
+  output: *youngest_six_outputs
+
+- name: A reported zero leaves the remainder to unpriced children only.
+  period: 2026-01
+  input:
+    people:
+      <<: *seven_center_children
+      child1: {<<: *center_age_3, pre_subsidy_childcare_expenses: 0}
+      child2: *known_invoice
+    spm_units:
+      family:
+        <<: *seven_child_bill
+        spm_unit_pre_subsidy_childcare_expenses: 29_400
+        az_ccap_copay: 0
+    households: *seven_child_home
+  output:
+    # ($2,450 - $450) / 5 = $400. Four authorized shares plus $450.
+    az_ccap: 2_050
+
+- name: A family bill alone covers six shares before any copay.
+  period: 2026-01
+  input:
+    people: *seven_center_children
+    spm_units:
+      family:
+        <<: *seven_child_bill
+        spm_unit_pre_subsidy_childcare_expenses: 33_600
+        az_ccap_copay: 0
+    households: *seven_child_home
+  output:
+    # $33,600 / 12 / 7 x 6 = $2,400.
+    az_ccap: 2_400
+
+- name: Special circumstances one cent below the eleven-person limit.
+  period: 2026-01
+  input:
+    people: *special_circumstances_people
+    spm_units:
+      family:
+        members: *special_circumstances_members
+        az_ccap_countable_income: 9_715.99
+    households: *special_circumstances_home
+  output:
+    # DES FFY 2026 page 1 sets an inclusive $9,716 limit.
+    az_ccap_income_eligible: true
+    az_ccap_assisted_child: [false, true, true, true, true, true, true, false, false, false, false]
+
+- name: Special circumstances one cent above the eleven-person limit.
+  period: 2026-01
+  input:
+    people: *special_circumstances_people
+    spm_units:
+      family:
+        members: *special_circumstances_members
+        az_ccap_countable_income: 9_716.01
+    households: *special_circumstances_home
+  output:
+    # DES FFY 2026 page 1 sets an inclusive $9,716 limit.
+    az_ccap_income_eligible: false
+    az_ccap_assisted_child: [false, false, false, false, false, false, false, false, false, false, false]
