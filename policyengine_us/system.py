@@ -53,7 +53,6 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 from .tools.default_uprating import add_default_uprating
 from .tools.general import record_model_variable_classes
 from .tools.marital_units import infer_missing_marital_units
-from .tools.monthly_age import preserve_partial_monthly_ages
 from .tools.only_household import put_everyone_in_only_household
 from .tools.tob import TobCalculationMixin
 from .tools.social_security_inputs import (
@@ -1399,7 +1398,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         import numpy as np
 
         situation = put_everyone_in_only_household(situation)
-        preserve_partial_monthly_ages(situation, default_period)
         situation = infer_missing_marital_units(situation, default_period, self)
         people = situation.get("people")
         if isinstance(people, dict):
