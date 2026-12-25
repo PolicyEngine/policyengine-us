@@ -452,6 +452,25 @@
     # 72_586.84 + 1_000.14 = 73_586.98 < 103_063 * 0.84 * 0.85 = 73_586.982.
     is_fl_sr_income_eligible: true
 
+- name: Seven-person monthly income distinguishably above the entry limit
+  period: 2026-01
+  input: &seven_applicant
+    people:
+      parent: {age: 35}
+      a: {age: 4}
+      b: {age: 8}
+      c: {age: 8}
+      d: {age: 8}
+      e: {age: 8}
+      f: {age: 8}
+    spm_units:
+      family: {members: &seven [parent, a, b, c, d, e, f], fl_sr_countable_income: {"2026-01": 6_377.0235}}
+    households:
+      home: {members: *seven, state_code: FL}
+  output:
+    # 6_377.0235 > 103_063 * 1.35 * 0.55 / 12 = 6_377.023125.
+    is_fl_sr_income_eligible: false
+
 - name: Full-time fee above the second bracket with two sources
   period: 2026-01
   absolute_error_margin: 0.01
@@ -469,3 +488,35 @@
     # (46_694.90 + 10_000.06) / 12 = 4_724.58 > 103_063 * 0.5501 / 12.
     # 4_724.58 * 0.06 = 283.4748.
     fl_sr_copay: 283.47
+
+- name: Monthly entry limit for seven people within one cent
+  period: 2026-01
+  input:
+    <<: *seven_applicant
+    spm_units:
+      family: {members: *seven}
+    axes:
+      - - name: fl_sr_countable_income
+          period: "2026-01"
+          min: 6_377.013125
+          max: 6_377.033125
+          count: 3
+  output:
+    # 103_063 * 1.35 * 0.55 / 12 = 6_377.023125, inclusive.
+    is_fl_sr_income_eligible: [true, true, false]
+
+- name: Monthly redetermination limit for three people within one cent
+  period: 2026-01
+  input:
+    <<: *three_person_applicant
+    spm_units:
+      family: {members: *three, fl_sr_enrolled: true}
+    axes:
+      - - name: fl_sr_countable_income
+          period: "2026-01"
+          min: 6_132.2385
+          max: 6_132.2585
+          count: 3
+  output:
+    # 103_063 * 0.84 * 0.85 / 12 = 6_132.2485, inclusive.
+    is_fl_sr_income_eligible: [true, true, false]

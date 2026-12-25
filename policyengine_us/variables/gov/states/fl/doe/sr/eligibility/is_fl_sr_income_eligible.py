@@ -22,8 +22,13 @@ class is_fl_sr_income_eligible(Variable):
         # through 85% SMI at redetermination.
         rate = where(enrolled, p.exit_smi_rate, p.entry_smi_rate)
         income_limit = monthly_smi * rate
-        # Match Core's precision for monthly and annual income inputs. Annual
-        # inputs are stored as float32 before Core divides them by 12.
-        monthly_limit = income_limit.astype(countable_income.dtype)
-        annual_limit = (income_limit * MONTHS_IN_YEAR).astype(countable_income.dtype)
-        return countable_income <= max_(monthly_limit, annual_limit / MONTHS_IN_YEAR)
+        # A supplied monthly amount has never passed through annual
+        # float32 storage. Allow only the last bit of SMI arithmetic.
+        if has_input_for_period(spm_unit.simulation, "fl_sr_countable_income", period):
+            return countable_income <= np.nextafter(income_limit, np.inf)
+
+        # Annual sources are stored as float32. Compare at that precision
+        # once, after combining all people and sources.
+        annual_income = (countable_income * MONTHS_IN_YEAR).astype(np.float32)
+        annual_limit = (income_limit * MONTHS_IN_YEAR).astype(np.float32)
+        return annual_income <= annual_limit
