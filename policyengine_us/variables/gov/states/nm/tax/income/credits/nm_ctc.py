@@ -1,7 +1,29 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nm.tax.income.credits.nm_ctc_qualifying_children import (
+    qualifying_children_for_age,
+)
 
 
-def _separate_filer_basis(tax_unit, period, separate, agi, children):
+def _additional_joint_capital_deduction(tax_unit, period, irs, pool):
+    # IRC 1211(b), Schedule D lines 16 and 21. Undo both separate
+    # deductions, then net the spouses' gains and losses before the joint cap.
+    sources = irs.gross_income.sources
+    if "capital_gains" not in sources:
+        return 0
+    person = tax_unit.members
+    gains = max_(0, person("capital_gains", period))
+    if "non_sch_d_capital_gains" in sources:
+        gains += max_(0, person("non_sch_d_capital_gains", period))
+    filer_gains = tax_unit.sum(~person("is_tax_unit_dependent", period) * gains)
+    losses = tax_unit_non_dep_sum("capital_losses", tax_unit, period)
+    joint = min_(pool(losses), pool(filer_gains) + irs.ald.loss.capital.max.JOINT)
+    separate = tax_unit("capital_losses_allowed_against_gains", period) + tax_unit(
+        "limited_capital_loss", period
+    )
+    return joint - pool(separate)
+
+
+def _separate_filer_basis(tax_unit, period, parameters, separate, agi, children):
     if not separate.any():
         return agi, children
 
@@ -16,12 +38,25 @@ def _separate_filer_basis(tax_unit, period, separate, agi, children):
         & (marital_unit.sum(separate_head) == 2)
     )
     paired = tax_unit.any(paired_head)
-    joint_agi = tax_unit.sum(
-        where(paired_head, marital_unit.sum(tax_unit.project(agi)), 0)
-    )
-    joint_children = tax_unit.sum(
-        where(paired_head, marital_unit.sum(tax_unit.project(children)), 0)
-    )
+
+    def pool(values):
+        total = marital_unit.sum(tax_unit.project(values))
+        return tax_unit.sum(where(paired_head, total, 0))
+
+    joint_agi = pool(agi)
+    if paired.any():
+        joint_agi -= _additional_joint_capital_deduction(
+            tax_unit, period, parameters(period).gov.irs, pool
+        )
+        if not has_input_for_period(
+            tax_unit.simulation, "nm_ctc_qualifying_children", period
+        ):
+            # IRC 152(c)(3)(A): the child can be younger than either spouse.
+            older = marital_unit.max(person("age", period))
+            oldest = tax_unit.max(where(paired_head, older, 0))
+            joint_counts = qualifying_children_for_age(tax_unit, period, oldest)
+            children = where(paired, joint_counts, children)
+    joint_children = pool(children)
     # A household with just one separate return can supply the spouse's AGI.
     if has_input_for_period(
         tax_unit.simulation, "spouse_separate_adjusted_gross_income", period
@@ -42,6 +77,8 @@ class nm_ctc(Variable):
     definition_period = YEAR
     unit = USD
     reference = (
+        "https://www.nmlegis.gov/Sessions/23%20Regular/final/HB0547.pdf#page=29",
+        "https://www.irs.gov/pub/irs-prior/f1040sd--2025.pdf#page=2",
         "https://nmonesource.com/nmos/nmsa/en/item/4340/index.do#!fragment/zoupio-_Toc140503818/BQCwhgziBcwMYgK4DsDWszIQewE4BUBTADwBdoAvbRABwEtsBaAfX2zgEYAWABgFYeAZgAcHYQEoANMmylCEAIqJCuAJ7QA5BskRCYXAiUr1WnXoMgAynlIAhdQCUAogBknANQCCAOQDCTyVIwACNoUnZxcSA",
         "https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf#page=10",
     )
@@ -66,7 +103,9 @@ class nm_ctc(Variable):
         # spouse may still qualify to claim rebates or credits").
         every_filer_dependent = tax_unit("every_filer_is_dependent_elsewhere", period)
         # NMSA 7-2-18.34(G) awards half of the hypothetical joint credit.
-        agi, children = _separate_filer_basis(tax_unit, period, separate, agi, children)
+        agi, children = _separate_filer_basis(
+            tax_unit, period, parameters, separate, agi, children
+        )
         p = parameters(period).gov.states.nm.tax.income.credits.ctc
         amount = p.amount.calc(agi, right=True) * children
         denominator = where(separate, 2, 1)

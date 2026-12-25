@@ -429,3 +429,140 @@
     state_refundable_credits: 0
     nm_income_tax: 1_000
     state_income_tax: 1_000
+
+- name: Separate filers use the capital loss deduction on the joint basis
+  period: 2025
+  input:
+    people:
+      first: {age: 38, employment_income: 75000}
+      second: {age: 36, employment_income: 3000, short_term_capital_gains: -3000}
+      child: {age: 8}
+    tax_units:
+      first_return: {members: [first, child], filing_status: SEPARATE}
+      second_return: {members: [second], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [first, second]}
+      child_unit: {members: [child]}
+    households:
+      home: {members: [first, second, child], state_code: NM}
+  output:
+    # Schedule D line 21 limits the separate loss to $1,500. Jointly,
+    # $75,000 + $3,000 - $3,000 = $75,000. PIT-RC RC-11 and
+    # NMSA 7-2-18.34(G) give each spouse 1 x $212 / 2 = $106.
+    adjusted_gross_income: [75000, 1500]
+    nm_ctc: [106, 106]
+
+- name: Separate filers use the relative-age test on the joint basis
+  period: 2025
+  input:
+    people:
+      younger:
+        age: 20
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      older:
+        age: 25
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      sibling:
+        age: 22
+        is_full_time_student: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    tax_units:
+      younger_return:
+        members: [younger, sibling]
+        filing_status: SEPARATE
+        adjusted_gross_income: 37500
+      older_return:
+        members: [older]
+        filing_status: SEPARATE
+        adjusted_gross_income: 37500
+    marital_units:
+      couple: {members: [younger, older]}
+      sibling_unit: {members: [sibling]}
+    households:
+      home: {members: [younger, older, sibling], state_code: NM}
+  output:
+    # Publication 596, p. 10: 22 < 25 on the joint return. At
+    # $37,500 + $37,500 = $75,000, each gets 1 x $212 / 2 (RC-11).
+    nm_ctc: [106, 106]
+
+- name: Separate couples net gains and losses within each marriage and keep supplied counts
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 78000, long_term_capital_gains: -4000}
+      b: {age: 41, short_term_capital_gains: 1000}
+      c: {age: 42, employment_income: 78001, short_term_capital_gains: -4000}
+      d: {age: 43}
+    tax_units:
+      ra: {members: [a], filing_status: SEPARATE, nm_ctc_qualifying_children: 2}
+      rb: {members: [b], filing_status: SEPARATE, nm_ctc_qualifying_children: 0}
+      rc: {members: [c], filing_status: SEPARATE, nm_ctc_qualifying_children: 0}
+      rd: {members: [d], filing_status: SEPARATE, nm_ctc_qualifying_children: 1}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      one: {members: [a, b], state_code: NM}
+      two: {members: [c, d], state_code: NM}
+  output:
+    # Schedule D lines 16 and 21, NMSA 7-2-18.34(G), PIT-RC RC-11.
+    # $78,000 - $4,000 + $1,000 = $75,000, so 2 x $212 / 2 = $212.
+    # $78,001 - min($4,000, $3,000) = $75,001, so 1 x $106 / 2 = $53.
+    nm_ctc: [212, 212, 53, 53]
+
+- name: Separate filers at cent boundaries of both loss caps and the joint tier
+  period: 2025
+  input:
+    people:
+      a0: {age: 40, employment_income: 75000}
+      b0: {age: 39, employment_income: 1500, short_term_capital_gains: -1499.99}
+      a1: {age: 40, employment_income: 75000}
+      b1: {age: 39, employment_income: 1500, short_term_capital_gains: -1500}
+      a2: {age: 40, employment_income: 75000}
+      b2: {age: 39, employment_income: 1500, short_term_capital_gains: -1500.01}
+      a3: {age: 40, employment_income: 75000}
+      b3: {age: 39, employment_income: 3000, short_term_capital_gains: -2999.99}
+      a4: {age: 40, employment_income: 75000}
+      b4: {age: 39, employment_income: 3000, short_term_capital_gains: -3000}
+      a5: {age: 40, employment_income: 75000}
+      b5: {age: 39, employment_income: 2999.99, short_term_capital_gains: -3000.01}
+    tax_units:
+      ra0: {members: [a0], filing_status: SEPARATE, nm_ctc_qualifying_children: 1}
+      rb0: {members: [b0], filing_status: SEPARATE, nm_ctc_qualifying_children: 0}
+      ra1: {members: [a1], filing_status: SEPARATE, nm_ctc_qualifying_children: 1}
+      rb1: {members: [b1], filing_status: SEPARATE, nm_ctc_qualifying_children: 0}
+      ra2: {members: [a2], filing_status: SEPARATE, nm_ctc_qualifying_children: 1}
+      rb2: {members: [b2], filing_status: SEPARATE, nm_ctc_qualifying_children: 0}
+      ra3: {members: [a3], filing_status: SEPARATE, nm_ctc_qualifying_children: 1}
+      rb3: {members: [b3], filing_status: SEPARATE, nm_ctc_qualifying_children: 0}
+      ra4: {members: [a4], filing_status: SEPARATE, nm_ctc_qualifying_children: 1}
+      rb4: {members: [b4], filing_status: SEPARATE, nm_ctc_qualifying_children: 0}
+      ra5: {members: [a5], filing_status: SEPARATE, nm_ctc_qualifying_children: 1}
+      rb5: {members: [b5], filing_status: SEPARATE, nm_ctc_qualifying_children: 0}
+    marital_units:
+      couple0: {members: [a0, b0]}
+      couple1: {members: [a1, b1]}
+      couple2: {members: [a2, b2]}
+      couple3: {members: [a3, b3]}
+      couple4: {members: [a4, b4]}
+      couple5: {members: [a5, b5]}
+    households:
+      home0: {members: [a0, b0], state_code: NM}
+      home1: {members: [a1, b1], state_code: NM}
+      home2: {members: [a2, b2], state_code: NM}
+      home3: {members: [a3, b3], state_code: NM}
+      home4: {members: [a4, b4], state_code: NM}
+      home5: {members: [a5, b5], state_code: NM}
+  output:
+    # Schedule D line 21: second filer wages less min(loss, $1,500).
+    adjusted_gross_income: [75000, 0.01, 75000, 0, 75000, 0, 75000, 1500, 75000, 1500, 75000, 1499.99]
+    # Joint AGI = $75,000 + wages - min(loss, $3,000). Each trio is
+    # one cent over, at, then one cent under the cutoff. RC-11 and
+    # NMSA 7-2-18.34(G) give $106 / 2 above and $212 / 2 otherwise.
+    nm_ctc: [53, 53, 106, 106, 106, 106, 53, 53, 106, 106, 106, 106]
