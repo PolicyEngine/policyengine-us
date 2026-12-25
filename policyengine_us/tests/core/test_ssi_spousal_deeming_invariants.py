@@ -353,9 +353,8 @@ def test_couple_status_and_ssi_do_not_depend_on_tax_roles(role_grid):
 
 
 def test_couple_status_matches_the_couple_definitions(role_grid):
-    # 416.1801(c) and 416.1160(d), with aged, blind or disabled status
-    # standing for SSI eligibility (ssi_claim_is_joint does not apply the
-    # citizenship condition).
+    # Under 416.1801(c) and 416.1160(d), both spouses in this grid meet
+    # the citizenship condition, so only aged, blind or disabled status varies.
     for index, aged in enumerate(role_grid["aged"]):
         couple = aged[0] and aged[1]
         assert np.all(role_grid["joint"][index, :, :2] == couple)

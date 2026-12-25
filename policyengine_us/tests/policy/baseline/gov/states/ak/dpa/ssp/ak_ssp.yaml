@@ -147,3 +147,18 @@
   output:
     ak_ssp_claim_type: [COUPLE_BOTH_ELIGIBLE, COUPLE_BOTH_ELIGIBLE, INDIVIDUAL]
     ak_ssp: [264, 264, 362]
+
+- name: Case 10, aged spouse ineligible for SSI because of immigration status.
+  period: 2026-01
+  input:
+    people:
+      claimant: {age: 70, immigration_status: CITIZEN}
+      spouse: {age: 68, immigration_status: UNDOCUMENTED}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    # Alaska APA Standards, January 2026, A2S less federal SSI = 1,515 - 994.
+    ak_ssp: [521, 0]
+    ak_ssp_claim_type: [COUPLE_ONE_ELIGIBLE, INDIVIDUAL]
