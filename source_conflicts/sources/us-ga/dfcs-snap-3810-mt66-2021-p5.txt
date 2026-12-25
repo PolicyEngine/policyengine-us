@@ -1,0 +1,73 @@
+Source: https://web.archive.org/web/20220307203354/http://odis.dhs.ga.gov/ViewDocument.aspx?docId=3006605&amp%3Bamp%3Bamp%3BverId=1#page=5
+Pages 5-5, fetched 2026-12-18, text extracted with pdftotext (poppler), reading order.
+
+ISSUANCE
+
+ISSUANCE
+
+Regular Monthly Benefits
+AUs with one or two members who are eligible for an allotment of less than the
+minimum benefit amount will receive the minimum benefit amount.
+In the case where the AU’s net income is less than the maximum, but the AU is eligible
+for zero benefits, the Gateway system will automatically close the case.
+Ongoing monthly FS benefits are posted to EBT accounts according to the last two
+digits of the head of household’s client ID number.
+The benefit schedule is as follows:
+Client ID #s End in
+00-09
+10-19
+20-29
+30-39
+40-49
+50-59
+60-69
+70-79
+80-89
+90-99
+
+Benefits Available on
+5th of the month
+7th of the month
+9th of the month
+11th of the month
+13th of the month
+15th of the month
+17th of the month
+19th of the month
+21st of the month
+23rd of the month
+
+Restoration
+Authorize a restoration to correct an under issuance in the following situations:
+●
+●
+●
+●
+
+agency errors in benefit calculations
+reversal of an IPV disqualification
+specific policy requiring restored benefits
+restoration ordered by an administrative law judge
+
+DO NOT restore benefits lost more than 12 months before the date of discovery.
+Restorations will be offset to pay on active unpaid claims but do not apply a restoration
+against an unpaid claim when:
+●
+●
+●
+●
+●
+
+an initial allotment is issued
+benefits are reinstated
+benefits are replaced as a result of loss through a disaster
+initial benefits are expunged
+supplemental benefits are issued as a result of an expedited change (i.e.,
+addition of an AU member or a decrease in gross monthly income of $50 or
+more)
+
+VOLUME III – FS MT- 66 - 10/21
+
+PAGE 3810-5
+
+

@@ -1,0 +1,52 @@
+# Through 2023 the model divides a couple's business and capital losses equally
+# between spouses who file separately on the same form. A reform that takes
+# loss_ald off gov.irs.ald.deductions leaves no loss to divide.
+
+- name: Current law divides one spouse's loss equally.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 50_000
+      spouse:
+        age: 45
+        self_employment_income: -10_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    # Own loss less half of the 10,000: 0 - 5,000 and 10,000 - 5,000.
+    adjusted_gross_income_person: [50_000, -10_000]
+    mt_loss_ald_reallocation: [-5_000, 5_000]
+
+- name: After a repeal there is no loss to divide.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    people:
+      head:
+        age: 45
+        employment_income: 50_000
+      spouse:
+        age: 45
+        self_employment_income: -10_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    # Dividing it would move 5,000 of the head's wages to the spouse:
+    # 45,000 and 5,000.
+    adjusted_gross_income_person: [50_000, 0]
+    mt_loss_ald_reallocation: [0, 0]
+    mt_agi_indiv: [50_000, 0]

@@ -1,0 +1,94 @@
+Source: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_200/O215/215-2D_(2_1_26_to_2_28_26)_Eligible_Non-citizens_Status_-_SNAP.htm
+Whole page, policy effective February 1, 2026 to February 28, 2026, fetched 2026-12-24, text extracted with pandoc -f html -t plain --wrap=none.
+HTML SHA256: 5c028a56e834b0e0065e0e143a0072c2803f2cd1e8410682ca62c0e7f49f95d2
+
+Child Care, Financial and SNAP Eligibility Policy Manual
+
+Click here to see this page in full context
+
++-----------------------------------------------------------------------+
+| Obsolete Policy                                                       |
++-----------------------------------------------------------------------+
+| DWS Eligibility Manual                                                |
++-----------------------------------------------------------------------+
+
+Obsolete 215-2D Eligible Non-citizens Status - SNAP
+
+Policy Effective: February 1, 2026 to February 28, 2026
+
+For non-citizens to be eligible for the Supplemental Nutrition Assistance Program (SNAP), they must meet criteria to be both "Qualified" and "Eligible" non-citizens. Customers are required to provide proof of immigration status in the form of documentation issued by the United States Citizenship and Immigration Services (USCIS).
+
+Qualified and Eligible Non-citizens
+
+The non-citizens listed below meet both criteria to be qualified and eligible non-citizens.
+
+A Cuban or Haitian entrant admitted under Section 501(e) of the Refugee Education Assistance Act of 1980.
+
+Amerasians who will have a USCIS form I-551 or form I-94 with codes AM1, AM2, or AM3.
+
+Citizens of Freely Associated States (COFAs) are eligible for SNAP benefits as of March 9, 2024, even if they are not Lawful Permanent Residents (LPRs).
+
+Qualified Non-citizens
+
+Non-citizens must meet one of the criteria below to be "Qualified":
+
+1.  A non-citizen who is admitted as a lawful permanent resident (LPR). Non-citizens may have entered the country under another status (e.g., but not limited to, battered non-citizens, conditional entrants, special immigrants), but have applied and approved to be LPRs or have updated SAVE system responses showing LPR. A lawful permanent resident will have a USCIS Form I-551.
+
+Note: Once qualified non-citizen status is established, the immigrant must meet one of the eligible criteria below.
+
+Eligible Non-citizens
+
+In addition to meeting one of the "Qualified" criteria listed above, non-citizens must meet one of the following "Eligible" criteria:
+
+1.  The following groups who have been granted LPR status do not have to wait for 5 years and are eligible for SNAP as soon as they obtain an LPR status.
+
+Refugees
+
+Hmong or Highland Laotian Tribal Members
+
+American Indians Born Abroad (Mexico & Canada)
+
+Asylees
+
+Iraq and Afghan Special Immigrants (SIV)
+
+Deportation withheld
+
+Non-SI Afghan Parolees paroled between July 31, 2021, and September 30, 2023
+
+If entered before or after the date above, the qualified and eligible rules under #6 apply.
+
+Parolees from Ukraine paroled between February 24, 2022, and September 30, 2024
+
+i.  If entered before or after the date above, the qualified and eligible rules under #6 apply.
+
+Refugees who have been paroled
+
+Victims of severe forms of trafficking
+
+Note: Their SAVE system response must state a non-citizen status code listed above and show LPR-employment authorized under the system response.
+
+
+2.   A qualified non-citizen including an LPR who has lived in the United States for 5 years or longer.  The five years do not have to be consecutive.
+
+a.  The 5-year waiting period begins on the date the immigrant obtains status as a qualified non-citizen through the USCIS.
+
+3.    U.S. veteran or U.S. active military duty.  There is no time limit.
+
+4.  Spouse or dependent children of a U.S. veteran or U.S. active military personnel.  There is no time limit except for a dependent child.  When a dependent child is no longer dependent, the child loses the eligible non-citizen status obtained from a veteran or active military duty parent.
+
+5.    A qualified non-citizen including an LPR who meets one of the following criteria:
+
+a.    An individual who has 40 qualifying quarters.
+
+b.    A child under the age of 18, regardless of entry date into the United States.
+
+c.    An individual receiving disability payments or assistance (including disability related Medicaid) as described in policy 254, regardless of when they entered the United States.
+
+Note: For sponsored non-citizens, see additional requirements in policy 260
+
+ See Also:
+
+215-2 - Eligible Non-citizen Status
+215-2B - Eligible Non-citizen Status - GA, TANF Non-FEP, and TANF Needy Family
+215-2C - Eligible Non-citizen Status - RCA

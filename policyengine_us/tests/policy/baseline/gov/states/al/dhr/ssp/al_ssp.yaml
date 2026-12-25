@@ -1,6 +1,7 @@
 - name: FCMP Nursing Care individual
   period: 2025-01
   input:
+    state_code: AL
     al_ssp_eligible: true
     al_ssp_payment_category: FCMP_NURSING_CARE
   output:
@@ -9,6 +10,7 @@
 - name: Nursing Care individual
   period: 2025-01
   input:
+    state_code: AL
     al_ssp_eligible: true
     al_ssp_payment_category: NURSING_CARE
   output:
@@ -17,6 +19,7 @@
 - name: IHC Level A individual
   period: 2025-01
   input:
+    state_code: AL
     al_ssp_eligible: true
     al_ssp_payment_category: IHC_LEVEL_A
   output:
@@ -25,6 +28,7 @@
 - name: IHC Level B individual
   period: 2025-01
   input:
+    state_code: AL
     al_ssp_eligible: true
     al_ssp_payment_category: IHC_LEVEL_B
   output:
@@ -33,6 +37,7 @@
 - name: Foster Home Care individual
   period: 2025-01
   input:
+    state_code: AL
     al_ssp_eligible: true
     al_ssp_payment_category: FOSTER_CARE
   output:
@@ -41,6 +46,7 @@
 - name: Cerebral Palsy individual
   period: 2025-01
   input:
+    state_code: AL
     al_ssp_eligible: true
     al_ssp_payment_category: CEREBRAL_PALSY
   output:
@@ -49,6 +55,7 @@
 - name: Not eligible
   period: 2025-01
   input:
+    state_code: AL
     al_ssp_eligible: false
     al_ssp_payment_category: IHC_LEVEL_A
   output:

@@ -1,5 +1,5 @@
 # Unit tests for Vermont Premium Assistance eligibility (REQ-1, REQ-2, REQ-3,
-# REQ-8). A tax unit is eligible when the program is in effect (2026+), at least
+# REQ-8). A tax unit is eligible when the program is in effect, at least
 # one member is federal-ACA-PTC-eligible (is_aca_ptc_eligible), and ACA MAGI is
 # at or below 300% of the federal poverty line (33 V.S.A. 1812(a)(1): "less
 # than or equal to 300 percent"), on the exact ratio of ACA MAGI to aca_fpg
@@ -154,8 +154,9 @@
   output:
     vt_premium_assistance_eligible: false
 
-- name: Case 8, 2025 off-year before the program is in effect is ineligible.
-  # in_effect is false before 2026-01-01 -> ineligible (REQ-8).
+- name: Case 8, a Vermont enrollee at 299% FPL is eligible in 2025.
+  # DVHA Marketplace Report, Figure 4. With federal PTC eligibility,
+  # 29_900 / 10_000 = 2.99 is below the 3.00 limit in 33 V.S.A. 1812(a)(1).
   period: 2025
   input:
     people:
@@ -165,14 +166,14 @@
     tax_units:
       tax_unit:
         members: [person1]
-        aca_magi: 25_000
+        aca_magi: 29_900
         aca_fpg: 10_000
     households:
       household:
         members: [person1]
         state_code: VT
   output:
-    vt_premium_assistance_eligible: false
+    vt_premium_assistance_eligible: true
 
 - name: Case 9, 2027 later year keeps the standing program in effect.
   # in_effect is open-ended (no sunset), so 2027 remains eligible (REQ-8).
@@ -375,3 +376,15 @@
     aca_fpg: 15_650
     is_aca_ptc_eligible: [false, true]
     vt_premium_assistance_eligible: false
+
+- name: Case 17, Vermont Premium Assistance is available in the first modeled year.
+  # DVHA reports VPA has been in place since 2014. With federal PTC
+  # eligibility, 25_000 / 10_000 = 2.50 is below the 3.00 limit.
+  period: 2015
+  input:
+    state_code: VT
+    is_aca_ptc_eligible: true
+    aca_magi: 25_000
+    aca_fpg: 10_000
+  output:
+    vt_premium_assistance_eligible: true

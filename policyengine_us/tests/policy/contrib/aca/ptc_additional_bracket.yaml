@@ -384,3 +384,169 @@
   output:
     aca_tax_family_size: 1
     is_aca_ptc_eligible: [true, false]
+
+# 26 CFR 1.36B-2(b)(6): the reform keeps the baseline below-FPL advance
+# payment exception. Its own scale is false below 1.00 (0.89 is below it), so
+# only the exception makes this filer eligible.
+- name: Reform preserves below-FPL advance payment exception (2026)
+  period: 2026
+  reforms: policyengine_us.reforms.aca.aca_ptc_additional_bracket.aca_ptc_additional_bracket
+  input:
+    gov.contrib.aca.ptc_additional_bracket.in_effect: true
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_chip_eligible: false
+        aca_advance_ptc_paid_on_eligible_estimate: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi_fraction: 0.89
+        filing_status: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    aca_ptc_below_fpl_advance_payment_exception: true
+    pays_aca_premium: [true]
+    is_aca_ptc_eligible: [true]
+
+# 26 CFR 1.36B-2(c)(2)(v): the reform reads the baseline coverage test through
+# pays_aca_premium, so advance payments on an eligible estimate also lift the
+# Medicaid bar (gov.aca.exchange_determination_coverage) above the poverty
+# line. 1.2 is income-eligible under the reform's own scale.
+- name: Reform keeps the Exchange's Medicaid determination (2026)
+  period: 2026
+  reforms: policyengine_us.reforms.aca.aca_ptc_additional_bracket.aca_ptc_additional_bracket
+  input:
+    gov.contrib.aca.ptc_additional_bracket.in_effect: true
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        is_medicaid_eligible: true
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_chip_eligible: false
+        aca_advance_ptc_paid_on_eligible_estimate: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi_fraction: 1.2
+        filing_status: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    aca_ptc_below_fpl_advance_payment_exception: false
+    pays_aca_premium: [true]
+    is_aca_ptc_eligible: [true]
+
+- name: Reform keeps the credit's status test when a premium is entered (2027)
+  period: 2027
+  reforms: policyengine_us.reforms.aca.aca_ptc_additional_bracket.aca_ptc_additional_bracket
+  input:
+    gov.contrib.aca.ptc_additional_bracket.in_effect: true
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+      person2:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        aca_magi_fraction: 2.5
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    is_aca_ptc_eligible: [true, false]
+
+- name: Reform keeps the credit of a citizen child younger than three children with T status (2027)
+  # Each child's premium is $9,600, and only the citizen's counts.
+  # 4% of $96,700 is $3,868. $9,600 - $3,868.
+  absolute_error_margin: 0.01
+  period: 2027
+  reforms: policyengine_us.reforms.aca.aca_ptc_additional_bracket.aca_ptc_additional_bracket
+  input:
+    gov.contrib.aca.ptc_additional_bracket.in_effect: true
+    people:
+      parent1:
+        age: 40
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_head: true
+        is_aca_marketplace_enrollee: false
+      child1_1:
+        age: 13
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child1_2:
+        age: 12
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child1_3:
+        age: 11
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child1_4:
+        age: 10
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+    tax_units:
+      tax_unit:
+        members: [parent1, child1_1, child1_2, child1_3, child1_4]
+        aca_magi: 96_700
+        tax_unit_is_filer: true
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent1, child1_1, child1_2, child1_3, child1_4]
+        state_code: TX
+        slcsp_age_0: 9_600
+  output:
+    aca_ptc_slcsp: 9_600
+    aca_ptc: 5_732
