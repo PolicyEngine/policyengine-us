@@ -804,6 +804,7 @@
         state_code: MN
   output:
     # max(-500, 0) = 0 of expenses, and the credit uses nothing.
+    mn_k12_education_credit: 0
     mn_k12_education_subtraction: 0
 
 - name: A separate filer gets no credit and keeps the whole subtraction
@@ -906,3 +907,250 @@
     # It uses 500 / 75% = 666.67, so 2,000 - 666.67 = 1,333.33 is left.
     mn_k12_education_credit: 500
     mn_k12_education_subtraction: 1_333.33
+
+- name: The 2023 family of issue 12992 counts each dollar once
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 8
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 60_000
+        k12_tuition_and_fees: 2_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # $60,000 is under the 2023 phaseout's $70,000 start.
+    # Credit: min(2,000 x 75%, 1,500) = 1,500. Used: 2,000. Left: 0.
+    mn_k12_education_credit: 1_500
+    mn_k12_education_subtraction: 0
+
+# Subd. 4(a)(2) adds tuition and fees "that are not included in
+# education-related expenses", which the credit doesn't cover. The credit uses
+# none of them, so the subtraction keeps them.
+
+- name: Tuition that only the subtraction covers gives no credit and stays in the subtraction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 8
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 60_000
+        k12_tuition_and_fees: 1_000
+        mn_k12_subtraction_only_expenses: 1_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # The credit's expenses are 1,000 - 1,000 = 0, so it uses nothing.
+    # min(1,000, 1,625) = 1,000.
+    mn_k12_education_credit: 0
+    mn_k12_education_subtraction: 1_000
+
+- name: Tuition that only the subtraction covers, also entered for the child
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 8
+        is_in_k12_school: true
+        mn_k12_education_subtraction_qualifying_expenses_person: 1_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 60_000
+        k12_tuition_and_fees: 1_000
+        mn_k12_subtraction_only_expenses: 1_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # The credit uses nothing, so the child's record of 1,000 stands.
+    mn_k12_education_credit: 0
+    mn_k12_education_subtraction: 1_000
+
+- name: The credit uses only its own part of mixed expenses
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 8
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 60_000
+        k12_tuition_and_fees: 2_500
+        mn_k12_subtraction_only_expenses: 1_300
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # Credit: min((2,500 - 1,300) x 75%, 1,500) = 900.
+    # Used: 900 / 75% = 1,200. Left: 2,500 - 1,200 = 1,300, under 1,625.
+    mn_k12_education_credit: 900
+    mn_k12_education_subtraction: 1_300
+
+- name: Mixed expenses with records for two children
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      younger:
+        age: 9
+        is_in_k12_school: true
+        mn_k12_education_subtraction_qualifying_expenses_person: 2_000
+      older:
+        age: 15
+        is_in_k12_school: true
+        mn_k12_education_subtraction_qualifying_expenses_person: 3_000
+    tax_units:
+      tax_unit:
+        members: [parent, younger, older]
+        adjusted_gross_income: 60_000
+        k12_tuition_and_fees: 5_000
+        mn_k12_subtraction_only_expenses: 3_000
+    households:
+      household:
+        members: [parent, younger, older]
+        state_code: MN
+  output:
+    # Credit: min((5,000 - 3,000) x 75%, 2 x 1,500) = 1,500. Used: 2,000.
+    # Younger: 2,000 - 2,000 x 2,000 / 5,000 = 1,200, under 1,625.
+    # Older: 3,000 - 2,000 x 3,000 / 5,000 = 1,800, under 2,500.
+    # 1,200 + 1,800 = 3,000.
+    mn_k12_education_credit: 1_500
+    mn_k12_education_subtraction: 3_000
+
+- name: Subtraction-only expenses above the total leave the credit at zero
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 8
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 60_000
+        k12_tuition_and_fees: 1_000
+        mn_k12_subtraction_only_expenses: 1_500
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # max(1,000 - 1,500, 0) = 0 for the credit. The total stays 1,000.
+    mn_k12_education_credit: 0
+    mn_k12_education_subtraction: 1_000
+
+# The 2021 and 2022 credit tests household income, which includes untaxed
+# Social Security. Half the benefits plus $10,000 is under $25,000 here, so no
+# benefit is taxed and adjusted gross income is $10,000.
+
+- name: 2022 household income over the limit leaves the whole subtraction
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 10_000
+        social_security_survivors: 28_000
+      child:
+        age: 8
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        k12_tuition_and_fees: 2_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # 10,000 + 28,000 = 38,000, over the 37,500 limit, so no credit.
+    # min(2,000, 1,625) = 1,625.
+    mn_k12_education_credit: 0
+    mn_k12_education_subtraction: 1_625
+
+- name: 2022 household income inside the phaseout
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 10_000
+        social_security_survivors: 25_500
+      child:
+        age: 8
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        k12_tuition_and_fees: 2_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # 10,000 + 25,500 = 35,500. Cap: 1,000 - (35,500 - 33,500) x 25% = 500.
+    # Used: 500 / 75% = 666.67. Left: 1,333.33.
+    mn_k12_education_credit: 500
+    mn_k12_education_subtraction: 1_333.33
+
+- name: 2023 credit reads adjusted gross income without the untaxed benefits
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 10_000
+        social_security_survivors: 28_000
+      child:
+        age: 8
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        k12_tuition_and_fees: 2_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # 10,000 is under the 70,000 start of the phaseout, so the credit is
+    # min(2,000 x 75%, 1,500) = 1,500 and uses all 2,000.
+    mn_k12_education_credit: 1_500
+    mn_k12_education_subtraction: 0

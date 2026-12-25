@@ -8,7 +8,8 @@ class mn_k12_education_subtraction_qualifying_expenses_person(Variable):
     documentation = (
         "Expenses for this qualifying child that otherwise qualify for the "
         "Minnesota K-12 Education Subtraction. The credit reads only the tax "
-        "unit's k12_tuition_and_fees, so enter that total too. The subtraction "
+        "unit's k12_tuition_and_fees, less mn_k12_subtraction_only_expenses, "
+        "so enter that total too. The subtraction "
         "takes off the expenses the credit used, in proportion, unless these "
         "records already leave them out of that total. If the records add up "
         "to more than the total, the larger sum counts as the expenses. For "

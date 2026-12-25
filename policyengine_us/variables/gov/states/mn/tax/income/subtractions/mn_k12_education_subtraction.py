@@ -43,7 +43,8 @@ class mn_k12_education_subtraction(Variable):
         # Subd. 4(a)(3) lowers the subtraction by "any amount used to claim the
         # credit under section 290.0674". The credit takes expenses first. It
         # uses the smaller of the expenses and its phased-out cap divided by
-        # its rate, which is the credit itself divided by its rate.
+        # its rate, which is the credit itself divided by its rate. It uses none
+        # of mn_k12_subtraction_only_expenses.
         credit = max_(tax_unit("mn_k12_education_credit", period), 0)
         credit_rate = parameters(
             period
