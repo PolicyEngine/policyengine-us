@@ -11,7 +11,7 @@ class va_ccsp_copay(Variable):
     reference = (
         "https://law.lis.virginia.gov/admincode/title8/agency20/chapter790/section40/",
         "https://register.dls.virginia.gov/details.aspx?id=7091",
-        # PDF pages 63-64, 137
+        # PDF pages 63-64, 123, 137
         "https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=63",
         "https://budget.lis.virginia.gov/item/2025/1/HB1600/Chapter/1/125.10/",
     )
@@ -43,6 +43,8 @@ def _family_copay(spm_unit, period, parameters, countable_income):
     person = spm_unit.members
     eligible_child = person("va_ccsp_child_eligible", period)
     in_paid_care = person("va_ccsp_reimbursable_days", period) > 0
+    # Out-of-state care has no payable rate and cannot add a copay.
+    in_paid_care &= person("va_ccsp_daily_mrr", period) > 0
     n_eligible_children = spm_unit.sum(eligible_child & in_paid_care)
     n_assessed = min_(n_eligible_children, p.max_children)
 

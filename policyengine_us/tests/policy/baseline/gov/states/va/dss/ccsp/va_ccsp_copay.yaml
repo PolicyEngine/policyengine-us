@@ -281,3 +281,27 @@
       2018-09: -7
       2018-10: 0
       2018-11: 0
+
+- name: An out-of-state provider cannot add a second fee.
+  period: 2024-01
+  input:
+    people:
+      local:
+        va_ccsp_provider_county: MANASSAS_CITY_VA
+        va_ccsp_reimbursable_days: 10
+        va_ccsp_child_eligible: true
+      away:
+        va_ccsp_provider_county: MONTGOMERY_COUNTY_MD
+        va_ccsp_reimbursable_days: 10
+        va_ccsp_child_eligible: true
+    households:
+      h: {members: [local, away], state_code: VA}
+    spm_units:
+      s:
+        members: [local, away]
+        va_ccsp_countable_income: 2500
+        spm_unit_fpg: 24000
+  output:
+    # $2,500 / $2,000 = 125% FPG. Only one vendor qualifies.
+    # min(1 × $60, 5% × $2,500) = $60.
+    va_ccsp_copay: 60

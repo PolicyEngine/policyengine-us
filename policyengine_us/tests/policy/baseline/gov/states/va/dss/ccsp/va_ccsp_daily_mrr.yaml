@@ -319,3 +319,16 @@
       2023-06: [41.3, 59]
       2023-07: [49, 70]
       2023-08: [49, 70]
+
+- name: Maryland provider receives no Virginia payment.
+  period: 2024-01
+  input:
+    age: 0
+    childcare_hours_per_day: 4
+    va_ccsp_provider_type: CENTER
+    va_ccsp_provider_county: MONTGOMERY_COUNTY_MD
+    county: ACCOMACK_COUNTY_VA
+    state_code: VA
+  output:
+    # Manual p. 123 excludes the provider, so one day × $0 = $0.
+    va_ccsp_daily_mrr: 0

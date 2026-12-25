@@ -14,7 +14,7 @@ class va_ccsp_daily_mrr(Variable):
     unit = USD
     label = "Virginia CCSP daily maximum reimbursable rate"
     defined_for = StateCode.VA
-    # PDF pages 83, 87, 143-158
+    # PDF pages 83, 87, 123, 143-158
     reference = "https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=83"
 
     def formula(person, period, parameters):
@@ -31,7 +31,7 @@ class va_ccsp_daily_mrr(Variable):
     def formula_2023_07_01(person, period, parameters):
         p = parameters(period).gov.states.va.dss.ccsp.maximum_reimbursement_rate
         year = period.this_year
-        region, county = _provider_location(person, period, p.ready_region)
+        region, county, payable = _provider_location(person, period, p.ready_region)
         is_center, age_group = _care_type(person, year)
         center_full_day_rate = _center_rate(
             p.center[region][age_group], p.center_full_day_locality, county, age_group
@@ -44,7 +44,7 @@ class va_ccsp_daily_mrr(Variable):
             is_center, center_part_day_rate, p.family_day_home_part_day[region]
         )
         is_full_day = person("va_ccsp_is_full_day", year)
-        return where(is_full_day, full_day_rate, part_day_rate)
+        return where(payable, where(is_full_day, full_day_rate, part_day_rate), 0)
 
 
 def _care_type(person, year):
@@ -64,7 +64,10 @@ def _provider_location(person, period, ready_regions):
     region = household_region.possible_values.encode(
         where(known_provider_county, provider_region, household_region.decode())
     )
-    return region, county
+    # An unspecified vendor uses the household fallback. A known vendor
+    # outside Virginia cannot participate (guidance manual, p. 123).
+    payable = ~known_provider_county | np.char.endswith(county.astype(str), "_VA")
+    return region, county, payable
 
 
 def _center_rate(standard, rates, county, age_group):
