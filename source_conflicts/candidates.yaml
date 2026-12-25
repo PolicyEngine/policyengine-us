@@ -540,6 +540,36 @@ candidates:
     the parameter covers, because the regulation's current text dates from a 2010 amendment. The item starts in 2018,
     the first year whose worksheet PolicyEngine compared; worksheets before 2018 were not checked. From 2022 the
     list reads the federal total of refundable credits in place of the credits' names.
+- id: us-al:vehicle-loan-interest-phaseout
+  program: income-tax
+  years:
+    from: 2025
+    to: 2028
+    type: tax
+  question: Does federal modified AGI or Alabama AGI phase out the vehicle loan interest deduction?
+  sources:
+  - kind: statute
+    citation: Ala. Code §40-18-15(a)(2)
+    url: https://alison.legislature.state.al.us/code-of-alabama?section=40-18-15
+  - kind: statute
+    citation: 26 U.S.C. 163(h)(4)(C)
+    url: https://uscode.house.gov/us/usc/t26/s163/#h-4-C
+  - kind: instructions
+    citation: 2025 Alabama Form 40 booklet, Schedule A line 11c, Qualified Vehicle Loan Interest Worksheet, line 3
+    url: https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf#page=31
+  readings:
+    statute: Alabama limits interest to the amount allowable for federal income tax purposes.
+      Section 163 uses federal modified AGI to reduce the capped interest.
+    other: The worksheet starts with Form 40 line 10, Alabama AGI. It uses the same $10,000 cap
+      and $200 reduction for each $1,000 or fraction above $100,000 ($200,000 jointly).
+  example: A single filer with $4,000 of interest, $105,000 of federal modified AGI and $90,000
+    of Alabama AGI can deduct $3,000 federally. The worksheet allows $4,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/al/tax/income/deductions/itemized/al_investment_interest.py
+    prs: []
+  state: unreviewed
 - id: us-al:ira-deduction-income-limit
   program: income-tax
   years:
