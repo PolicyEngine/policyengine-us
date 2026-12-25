@@ -41,13 +41,12 @@ class il_ccap_homeless_activity_exempt(Variable):
             rules = parameters(str(vintage)).gov.states.il.dhs.ccap.eligibility
             if not rules.homeless_activity_exemption:
                 continue
-            initial = elapsed < rules.homeless_documentation_days
             if rules.homeless_full_months:
-                documented = spm_unit("il_ccap_housing_questionnaire_returned", period)
-                within_period = (initial | documented) & (
-                    full_months < rules.homeless_full_months
-                )
+                # Policy 01.03.10.a cancels care at the end of the sixth
+                # full month even when the questionnaire was not returned.
+                within_period = full_months < rules.homeless_full_months
             else:
+                initial = elapsed < rules.homeless_documentation_days
                 extension = spm_unit("il_ccap_homeless_extension", period)
                 second = elapsed < 2 * rules.homeless_documentation_days
                 within_period = initial | (extension & second)

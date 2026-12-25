@@ -458,7 +458,7 @@
     # April 1 minus the approval dates = 89, 90, 90, 179 and 180 days.
     il_ccap_homeless_activity_exempt: [true, false, true, true, false]
 
-- name: The revised documentation and cancellation rules apply from the June manual.
+- name: The revised cancellation rule applies from the June manual.
   period: 2025
   input:
     state_code: IL
@@ -467,7 +467,6 @@
       2025-05: '2025-01-01'
       2025-06: '2025-06-01'
       2025-07: '2025-01-01'
-    il_ccap_housing_questionnaire_returned: true
   output:
     # A new June application qualifies. The January approval expired after
     # 90 days and the revised manual cannot revive it.
@@ -479,9 +478,8 @@
     state_code: {2025: [IL, IL]}
     is_homeless: {2025: [true, true]}
     il_ccap_homeless_approval_date: ['2025-05-01', '2025-06-01']
-    il_ccap_housing_questionnaire_returned: [true, true]
   output:
-    # 123 days without an extension versus 3 full months with documentation.
+    # 123 days without an extension versus 3 full months since June 1, fewer than 6.
     il_ccap_homeless_activity_exempt: [false, true]
 
 - name: The current exemption ends after six full months or at renewal without activity.
@@ -494,7 +492,6 @@
     il_ccap_income_eligible: [true, true, true, true]
     il_ccap_parent_meets_working_requirements: [false, false, false, false]
     il_ccap_homeless_approval_date: ['2026-01-01', '2026-01-02', '2026-04-03', '2026-04-02']
-    il_ccap_housing_questionnaire_returned: [true, true, false, false]
     il_ccap_determination_date:
       2026-07: ['2026-01-01', '2026-01-02', '2026-04-03', '2026-04-02']
       2026-08: ['2026-01-01', '2026-01-02', '2026-04-03', '2026-04-02']
@@ -502,12 +499,52 @@
     il_ccap_max_monthly_reimbursement: {2026-07: [1340, 1340, 1340, 1340]}
   output:
     # Jan 1 counts January, Jan 2 starts full months in February.
-    # July 1 is 89 and 90 days after the April dates. $67 x 20 - $0 = $1,340.
+    # Both April approvals exclude partial April. May and June make 2
+    # full months by July 1 and July makes 3 by August 1, both below 6.
+    # $67 x 20 - $0 = $1,340.
     il_ccap_eligible:
       2026-06: [true, true, true, true]
-      2026-07: [false, true, true, false]
-      2026-08: [false, false, false, false]
-    il_ccap: {2026-07: [0, 1340, 1340, 0]}
+      2026-07: [false, true, true, true]
+      2026-08: [false, false, true, true]
+    il_ccap: {2026-07: [0, 1340, 1340, 1340]}
+
+- name: An April 2 approval covers care through October 31 without activity.
+  period: 2026-10
+  input: &april_approval
+    people:
+      parent: {age: {2026: 30}, is_tax_unit_head_or_spouse: {2026: true}}
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        childcare_provider_type_group: DCC_SACC
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 20}
+        pre_subsidy_childcare_expenses: {2026: 24_000}
+    spm_units:
+      family:
+        members: [parent, infant]
+        il_ccap_homeless: true
+        il_ccap_enrolled: true
+        il_ccap_homeless_approval_date: '2026-04-02'
+    tax_units:
+      family: {members: [parent, infant]}
+    households:
+      family: {members: [parent, infant], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+  output:
+    # Policy 01.03.10.a counts May through September as 5 full months
+    # on October 1. Month 6 pays min($24,000 / 12, $67 x 20) - $0.
+    il_ccap_homeless_activity_exempt: true
+    il_ccap_eligible: true
+    il_ccap: 1_340
+
+- name: The April 2 approval no longer covers care on November 1 without activity.
+  period: 2026-11
+  input: *april_approval
+  output:
+    # May through October = 6 full months, so no eligible days remain.
+    il_ccap_homeless_activity_exempt: false
+    il_ccap_eligible: false
+    il_ccap: 0
 
 - name: An enrolled family at redetermination needs activity after homelessness approval.
   period: 2026-07
