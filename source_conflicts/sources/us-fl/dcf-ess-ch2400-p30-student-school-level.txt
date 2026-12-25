@@ -1,0 +1,7 @@
+Source: https://ffic.myflfamilies.com/manual/2400.pdf#page=30
+Retrieved: 2026-11-30
+Source SHA-256: 0fcef294ab76b11b0300777ea31c573779b285b1c8126ea6e0cd7feae02767cc
+Extraction: pdftotext from PDF page 30, section 2420.0363, excerpt.
+
+an elementary or secondary school (middle or high school) or its
+equivalent level. The child must be attending school full-time as defined by the institution.
