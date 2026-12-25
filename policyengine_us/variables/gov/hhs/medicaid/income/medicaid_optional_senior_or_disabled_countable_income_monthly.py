@@ -4,12 +4,14 @@ from policyengine_us.variables.gov.hhs.medicaid.income._apply_medicaid_optional_
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_marital_unearned_income import (
     medicaid_senior_or_disabled_marital_unearned_income,
+    medicaid_marital_earned_income,
+    medicaid_in_kind_support,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
     annual_input,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_couple_income,
+    ssi_abd_couple,
     _ssi_couple_total,
     _ssi_spouse_index,
 )
@@ -47,26 +49,25 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
         if supplied is not None:
             return supplied / MONTHS_IN_YEAR
 
-        exclusion = _ssi_couple_income(
-            person, period, "ssi_blind_or_disabled_working_student_exclusion_monthly"
+        couple_computation = ssi_abd_couple(person, period)
+        earned_income = medicaid_marital_earned_income(
+            person, period, parameters, couple_computation
         )
-        earned_income = max_(0, person("ssi_marital_earned_income", period) - exclusion)
 
-        # A couple's unearned income is combined as SSI combines it. It holds
+        # A couple's unearned income uses the same budget as earnings. It holds
         # the interest and dividends SSI excludes where the state counts them.
         # A supplied ssi_marital_unearned_income is used as given.
-        total_unearned_income = medicaid_senior_or_disabled_marital_unearned_income(
-            person, period
-        ) + add(
-            person,
-            period,
-            [
+        total_unearned_income = (
+            medicaid_senior_or_disabled_marital_unearned_income(
+                person, period, couple_computation
+            )
+            + person(
                 "medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly",
-                "ssi_in_kind_support_and_maintenance_monthly",
-            ],
+                period,
+            )
+            + medicaid_in_kind_support(person, period, parameters, couple_computation)
         )
 
-        couple_computation = person("ssi_couple_computation_applies", period)
         state = person.household("state_code_str", period)
         p = parameters(
             period

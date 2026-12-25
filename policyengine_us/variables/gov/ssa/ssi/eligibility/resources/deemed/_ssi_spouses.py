@@ -81,10 +81,15 @@ def ssi_abd_couple(person, period, *, separated=False):
     partner = np.maximum(spouse, 0)
     abd = person("is_ssi_aged_blind_disabled", period.this_year)
     pair = (spouse >= 0) & abd & abd[partner]
-    # Read the inputs directly. Living arrangement can depend on deeming.
-    facility = person("ssi_lives_in_medical_treatment_facility", period) & person(
-        "ssi_medicaid_pays_majority_of_care", period
-    )
+    if separated:
+        # SSI deeming must not read a living arrangement that depends on it.
+        facility = person("ssi_lives_in_medical_treatment_facility", period) & person(
+            "ssi_medicaid_pays_majority_of_care", period
+        )
+    else:
+        # Match Medicaid's spouses_split_by_facility, including supplied status.
+        arrangement = person("ssi_federal_living_arrangement", period)
+        facility = arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
     split = facility != facility[partner]
     return pair & (split if separated else ~split)
 
@@ -134,7 +139,7 @@ def _ssi_couple_total(person, period, values):
     return values + where(spouse >= 0, values[np.maximum(spouse, 0)], 0)
 
 
-def _ssi_couple_income(person, period, variable):
+def _ssi_couple_income(person, period, variable, *, couple_computation=None):
     """A person's income, plus the spouse's when the couple computation applies.
 
     416.1802(b)(1) counts an eligible couple's combined income. 416.414(b)(3)
@@ -146,7 +151,8 @@ def _ssi_couple_income(person, period, variable):
     status of the year's last month, which is how Core reads a monthly status
     over a year.
     """
-    couple_computation = person("ssi_couple_computation_applies", period)
+    if couple_computation is None:
+        couple_computation = person("ssi_couple_computation_applies", period)
     income = person(variable, period)
     if not np.any(income) or not np.any(couple_computation):
         return income
@@ -154,7 +160,7 @@ def _ssi_couple_income(person, period, variable):
     return income + where(couple_computation, income[spouse], 0)
 
 
-def _ssi_couple_budget_total(person, period, values):
+def _ssi_couple_budget_total(person, period, values, *, couple_computation=None):
     """A couple's total: both spouses' values plus their dependents'.
 
     A dependent is an unmarried tax dependent who shares the marital unit of
@@ -162,10 +168,12 @@ def _ssi_couple_budget_total(person, period, values):
     couple's dependent and an unrelated member of a default marital unit stay
     out. ``period`` is the year of the spouse test.
     """
+    if couple_computation is None:
+        couple_computation = person("ssi_couple_computation_applies", period)
     dependent = (
         person("is_tax_unit_dependent", period)
         & (_ssi_spouse_index(person, period) < 0)
-        & person.marital_unit.any(person("ssi_couple_computation_applies", period))
+        & person.marital_unit.any(couple_computation)
     )
     return _ssi_couple_total(person, period, values) + person.tax_unit.sum(
         where(dependent, values, 0)

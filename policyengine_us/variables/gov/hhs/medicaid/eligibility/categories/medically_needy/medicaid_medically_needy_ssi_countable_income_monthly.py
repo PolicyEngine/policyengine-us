@@ -1,6 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_marital_unearned_income import (
     medicaid_senior_or_disabled_marital_unearned_income,
+    medicaid_marital_earned_income,
+    medicaid_in_kind_support,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    ssi_abd_couple,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
     annual_input,
@@ -23,7 +28,7 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
     label = "SSI countable income under the state's Medicaid income rules"
     unit = USD
     definition_period = MONTH
-    documentation = "SSI countable income for Medicaid's medically needy test. It equals ssi_countable_income_monthly, except that a state whose rules count the interest and dividends SSI excludes counts the person's own, and an eligible spouse's, here. A state whose deeming rule counts a parent's interest and dividends deems them to the child. Virginia uses its own parental budget. A supplied ssi_countable_income, ssi_countable_income_monthly, ssi_marital_unearned_income or SSI parent deemed amount is used as given."
+    documentation = "SSI countable income for Medicaid's medically needy test. Two aged, blind or disabled spouses share a budget regardless of SSI immigration status unless a facility separates them. States may count the person's and spouse's interest and dividends that SSI excludes. A state whose deeming rule counts a parent's interest and dividends deems them to the child. Virginia uses its own parental budget. A supplied ssi_countable_income, ssi_countable_income_monthly, ssi_marital_unearned_income or SSI parent deemed amount is used as given."
     reference = (
         "https://www.ecfr.gov/current/title-42/section-435.601",
         "https://www.ecfr.gov/current/title-42/section-435.602",
@@ -46,8 +51,9 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
         if supplied_month is not None:
             return supplied_month
 
+        couple = ssi_abd_couple(person, period)
         unearned_income = medicaid_senior_or_disabled_marital_unearned_income(
-            person, period
+            person, period, couple
         )
         # SSI's parent amount leaves out the parent's interest and dividends
         # (20 CFR 416.1161(a)(26)). A supplied amount is used as given, and
@@ -126,4 +132,9 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
             parameters,
             parent_deemed=parent_deemed,
             unearned_income=unearned_income,
+            earned_income=medicaid_marital_earned_income(
+                person, period, parameters, couple
+            ),
+            ism=medicaid_in_kind_support(person, period, parameters, couple),
+            couple_computation=couple,
         )

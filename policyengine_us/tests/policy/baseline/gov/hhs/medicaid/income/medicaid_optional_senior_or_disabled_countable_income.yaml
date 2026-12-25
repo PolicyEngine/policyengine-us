@@ -1310,3 +1310,110 @@
     medicaid_optional_senior_or_disabled_countable_income: 10_096
     medicaid_optional_senior_or_disabled_income_limit: 10_214.40
     is_optional_senior_or_disabled_income_eligible: true
+
+- name: Medicaid combines aged or disabled spouses once regardless of SSI immigration eligibility.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a0: {age: 70, social_security_retirement: 9600, immigration_status: CITIZEN}
+      b0: {age: 68, social_security_retirement: 9600, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 10, ssi_qualifying_quarters_earnings: 20}
+      a1: {age: 70, social_security_retirement: 11000, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 10, ssi_qualifying_quarters_earnings: 20}
+      b1: {age: 68, social_security_retirement: 11000, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 10, ssi_qualifying_quarters_earnings: 20}
+      a2: {age: 50, is_disabled: true, meets_ssi_disability_criteria: true, social_security_retirement: 13200, immigration_status: CITIZEN}
+      b2: {age: 68, social_security_retirement: 5964, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 10, ssi_qualifying_quarters_earnings: 20}
+      a3: {age: 50, is_disabled: true, meets_ssi_disability_criteria: true, social_security_retirement: 13200, immigration_status: CITIZEN}
+      b3: {age: 68, social_security_retirement: 5976, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 10, ssi_qualifying_quarters_earnings: 20}
+      a4: {age: 70, social_security_retirement: 18000, immigration_status: CITIZEN}
+      b4: {age: 68, social_security_retirement: 3600, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 10, ssi_qualifying_quarters_earnings: 20}
+    tax_units:
+      unit0: {members: [a0, b0]}
+      unit1: {members: [a1, b1]}
+      unit2: {members: [a2, b2]}
+      unit3: {members: [a3, b3]}
+      unit4: {members: [a4, b4]}
+    marital_units:
+      unit0: {members: [a0, b0]}
+      unit1: {members: [a1, b1]}
+      unit2: {members: [a2, b2]}
+      unit3: {members: [a3, b3]}
+      unit4: {members: [a4, b4]}
+    households:
+      unit0: {members: [a0, b0], state_code: PA}
+      unit1: {members: [a1, b1], state_code: PA}
+      unit2: {members: [a2, b2], state_code: PA}
+      unit3: {members: [a3, b3], state_code: PA}
+      unit4: {members: [a4, b4], state_code: IL}
+  output:
+    # PA subtracts 12 x $20 from 19,200, 22,000, 19,164 and 19,176
+    # before halving. Only 21,760 exceeds the $21,640 couple limit.
+    # IL subtracts 12 x $25 from 21,600 and divides by two.
+    medicaid_optional_senior_or_disabled_countable_income: [9480, 9480, 10880, 10880, 9462, 9462, 9468, 9468, 10650, 10650]
+    is_optional_senior_or_disabled_income_eligible: [true, true, false, false, true, true, true, true, true, true]
+
+- name: California tests a mixed-status aged couple on one budget before premium deductions.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a0: {age: 70, social_security_retirement: 12000, immigration_status: CITIZEN}
+      b0: {age: 68, social_security_retirement: 12000, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 10, ssi_qualifying_quarters_earnings: 20}
+    tax_units:
+      unit0: {members: [a0, b0]}
+    marital_units:
+      unit0: {members: [a0, b0]}
+    households:
+      unit0: {members: [a0, b0], state_code: CA}
+  output:
+    # $24,000 - 12 x $20 = $23,760, below $29,880 even without premiums.
+    is_optional_senior_or_disabled_income_eligible: [true, true]
+
+- name: Medicaid applies one student exclusion and one shelter maximum to each mixed-status couple.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      first: {age: 20, is_blind: true, is_full_time_student: true, ssi_earned_income: {2026: 18000}, immigration_status: CITIZEN}
+      second: {age: 21, is_blind: true, is_full_time_student: true, ssi_earned_income: {2026: 18000}, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 10, ssi_qualifying_quarters_earnings: 20}
+      third: {age: 70, ssi_receives_outside_shelter_support: true, immigration_status: CITIZEN}
+      fourth: {age: 68, ssi_receives_outside_shelter_support: true, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 10, ssi_qualifying_quarters_earnings: 20}
+    tax_units:
+      students: {members: [first, second]}
+      seniors: {members: [third, fourth]}
+    marital_units:
+      students: {members: [first, second]}
+      seniors: {members: [third, fourth]}
+    households:
+      students: {members: [first, second], state_code: PA}
+      seniors: {members: [third, fourth], state_code: PA}
+  output:
+    # POMS SI 00820.510 E.2: (36000 / 12 - 2410 - 20 - 65) / 2 / 2 = 126.25.
+    # 416.1140: (1491 / 3 + 20 - 20) / 2 = 248.50.
+    medicaid_optional_senior_or_disabled_countable_income_monthly: [126.25, 126.25, 248.50, 248.50]
+    medicaid_medically_needy_ssi_countable_income_monthly: [126.25, 126.25, 248.50, 248.50]
+
+- name: Pennsylvania admits mixed-status couples up to and including the annual income limit.
+  period: 2026
+  input:
+    people:
+      a0: {age: 70, social_security_retirement: 10940, immigration_status: CITIZEN}
+      b0: {age: 68, social_security_retirement: 10939.99, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 10, ssi_qualifying_quarters_earnings: 20}
+      a1: {age: 70, social_security_retirement: 10940, immigration_status: CITIZEN}
+      b1: {age: 68, social_security_retirement: 10940, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 10, ssi_qualifying_quarters_earnings: 20}
+      a2: {age: 70, social_security_retirement: 10940, immigration_status: CITIZEN}
+      b2: {age: 68, social_security_retirement: 10940.01, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 10, ssi_qualifying_quarters_earnings: 20}
+    tax_units:
+      unit0: {members: [a0, b0]}
+      unit1: {members: [a1, b1]}
+      unit2: {members: [a2, b2]}
+    marital_units:
+      unit0: {members: [a0, b0]}
+      unit1: {members: [a1, b1]}
+      unit2: {members: [a2, b2]}
+    households:
+      unit0: {members: [a0, b0], state_code: PA}
+      unit1: {members: [a1, b1], state_code: PA}
+      unit2: {members: [a2, b2], state_code: PA}
+  output:
+    # $21,880 +/- a cent less 12 x $20 = $21,640 +/- a cent.
+    is_optional_senior_or_disabled_income_eligible: [true, true, true, true, false, false]
