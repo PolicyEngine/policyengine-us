@@ -84,15 +84,11 @@ def create_ny_s04487_newborn_credit() -> Reform:
 
 
 def create_ny_s04487_newborn_credit_reform(parameters, period, bypass: bool = False):
-    if bypass:
+    if bypass or reform_is_active(
+        parameters, period, "gov.contrib.states.ny.s04487.in_effect"
+    ):
         return create_ny_s04487_newborn_credit()
-
-    p = parameters(period).gov.contrib.states.ny.s04487
-
-    if p.in_effect:
-        return create_ny_s04487_newborn_credit()
-    else:
-        return None
+    return None
 
 
 ny_s04487_newborn_credit = create_ny_s04487_newborn_credit_reform(

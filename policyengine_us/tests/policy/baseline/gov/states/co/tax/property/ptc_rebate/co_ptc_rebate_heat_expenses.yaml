@@ -1,0 +1,71 @@
+- name: Case 1, the heating bill of a one-tax-unit household counts in full.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_expense: 900
+        heat_expense_included_in_rent: false
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    co_ptc_rebate_heat_expenses: 900
+
+- name: Case 2, heat included in rent counts at 10 percent of rent.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        rent: 8_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_expense: 0
+        heat_expense_included_in_rent: true
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    # 0.1 * 8_000 = 800
+    co_ptc_rebate_heat_expenses: 800
+
+- name: Case 3, a heating bill shared by two tax units is not assigned to either.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+      person2:
+        age: 40
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        heating_expense: 900
+        heat_expense_included_in_rent: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CO
+  output:
+    co_ptc_rebate_heat_expenses: [0, 0]

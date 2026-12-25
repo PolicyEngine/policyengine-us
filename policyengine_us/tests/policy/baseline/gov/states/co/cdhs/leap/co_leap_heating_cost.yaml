@@ -208,3 +208,263 @@
     co_leap_dwelling_type: ["HOUSE_MODULAR", "MOBILE_HOME", "DUPLEX_TRIPLEX_FOURPLEX", "TOWNHOUSE", "APARTMENT_CONDO", "HOTEL_MOTEL", "CABIN", "TINY_HOME", "CAMPER_RV"]
   output:
     co_leap_heating_cost: [312, 443, 169, 348, 169, 169, 169, 169, 151]
+
+# FY2027 flat rates: Colorado 2026–27 LEAP Training Operations Manual, LEAP 2026–2027 Rates handout:
+# https://drive.google.com/file/d/1Mi5cX6cmtm9u0hX1GkMFpg7M-bIzjg3J/view#page=5
+# Heat-in-rent standards are on the next handout page. Flat rates apply when no approved vendor provides
+# actual prior-season costs (9 CCR 2503-7 3.758.47 Step A.2). Dwelling order:
+# house, mobile, duplex, townhouse, apartment, hotel, cabin, tiny home, RV.
+- name: "Case 17, FY2027 natural gas flat rates replace the bill when no vendor cost exists."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ["CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO"]
+    heating_type: ["NATURAL_GAS", "NATURAL_GAS", "NATURAL_GAS", "NATURAL_GAS", "NATURAL_GAS", "NATURAL_GAS", "NATURAL_GAS", "NATURAL_GAS", "NATURAL_GAS"]
+    gas_expense: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000]
+    co_leap_vendor_heating_cost_available: [false, false, false, false, false, false, false, false, false]
+    co_leap_dwelling_type: ["HOUSE_MODULAR", "MOBILE_HOME", "DUPLEX_TRIPLEX_FOURPLEX", "TOWNHOUSE", "APARTMENT_CONDO", "HOTEL_MOTEL", "CABIN", "TINY_HOME", "CAMPER_RV"]
+  output:
+    co_leap_heating_cost: [594, 514, 455, 429, 317, 331, 554, 650, 559]
+
+- name: "Case 18, FY2027 bulk propane flat rates read the Propane Fuel Oil column."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ["CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO"]
+    heating_type: ["PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE"]
+    co_leap_vendor_heating_cost_available: [false, false, false, false, false, false, false, false, false]
+    co_leap_dwelling_type: ["HOUSE_MODULAR", "MOBILE_HOME", "DUPLEX_TRIPLEX_FOURPLEX", "TOWNHOUSE", "APARTMENT_CONDO", "HOTEL_MOTEL", "CABIN", "TINY_HOME", "CAMPER_RV"]
+  output:
+    co_leap_heating_cost: [1_164, 1_101, 911, 576, 890, 859, 1_056, 962, 964]
+
+- name: "Case 19, FY2027 bottled propane flat rates read the Propane Bottles column."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ["CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO"]
+    heating_type: ["PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE"]
+    co_leap_uses_propane_bottles: [true, true, true, true, true, true, true, true, true]
+    co_leap_vendor_heating_cost_available: [false, false, false, false, false, false, false, false, false]
+    co_leap_dwelling_type: ["HOUSE_MODULAR", "MOBILE_HOME", "DUPLEX_TRIPLEX_FOURPLEX", "TOWNHOUSE", "APARTMENT_CONDO", "HOTEL_MOTEL", "CABIN", "TINY_HOME", "CAMPER_RV"]
+  output:
+    co_leap_heating_cost: [286, 737, 341, 341, 549, 549, 881, 549, 742]
+
+# Step C share (62%,62%,48%,48%,43%,43%,43%,43%,50%) applies to every Step A cost basis (Step G):
+# 1,390*0.62, 1,210*0.62, 992*0.48, 1,165*0.48, 671*0.43, 684*0.43, 940*0.43, 584*0.43, 912*0.5.
+- name: "Case 20, FY2027 electric flat rates take the electric heating share."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ["CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO"]
+    heating_type: ["ELECTRICITY", "ELECTRICITY", "ELECTRICITY", "ELECTRICITY", "ELECTRICITY", "ELECTRICITY", "ELECTRICITY", "ELECTRICITY", "ELECTRICITY"]
+    co_leap_vendor_heating_cost_available: [false, false, false, false, false, false, false, false, false]
+    co_leap_dwelling_type: ["HOUSE_MODULAR", "MOBILE_HOME", "DUPLEX_TRIPLEX_FOURPLEX", "TOWNHOUSE", "APARTMENT_CONDO", "HOTEL_MOTEL", "CABIN", "TINY_HOME", "CAMPER_RV"]
+  output:
+    co_leap_heating_cost: [861.8, 750.2, 476.16, 559.2, 288.53, 294.12, 404.2, 251.12, 456]
+
+- name: "Case 21, FY2027 purchased wood flat rates read the Wood column."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ["CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO"]
+    heating_type: ["WOOD", "WOOD", "WOOD", "WOOD", "WOOD", "WOOD", "WOOD", "WOOD", "WOOD"]
+    co_leap_vendor_heating_cost_available: [false, false, false, false, false, false, false, false, false]
+    co_leap_dwelling_type: ["HOUSE_MODULAR", "MOBILE_HOME", "DUPLEX_TRIPLEX_FOURPLEX", "TOWNHOUSE", "APARTMENT_CONDO", "HOTEL_MOTEL", "CABIN", "TINY_HOME", "CAMPER_RV"]
+  output:
+    co_leap_heating_cost: [1_370, 885, 614, 614, 594, 594, 594, 594, 560]
+
+# Gathered wood has no vendor, so the flat rate applies even when vendor costs are marked available.
+- name: "Case 22, FY2027 gathered wood always takes the Wood Gathering flat rate."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ["CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO"]
+    heating_type: ["WOOD", "WOOD", "WOOD", "WOOD", "WOOD", "WOOD", "WOOD", "WOOD", "WOOD"]
+    wood_expense: [900, 900, 900, 900, 900, 900, 900, 900, 900]
+    co_leap_gathers_own_wood: [true, true, true, true, true, true, true, true, true]
+    co_leap_dwelling_type: ["HOUSE_MODULAR", "MOBILE_HOME", "DUPLEX_TRIPLEX_FOURPLEX", "TOWNHOUSE", "APARTMENT_CONDO", "HOTEL_MOTEL", "CABIN", "TINY_HOME", "CAMPER_RV"]
+  output:
+    co_leap_heating_cost: [200, 200, 200, 200, 200, 200, 200, 200, 200]
+
+- name: "Case 23, FY2027 fuel oil flat rates read the Fuel Oil/Kerosene column."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ["CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO"]
+    heating_type: ["FUEL_OIL", "FUEL_OIL", "FUEL_OIL", "FUEL_OIL", "FUEL_OIL", "FUEL_OIL", "FUEL_OIL", "FUEL_OIL", "FUEL_OIL"]
+    co_leap_vendor_heating_cost_available: [false, false, false, false, false, false, false, false, false]
+    co_leap_dwelling_type: ["HOUSE_MODULAR", "MOBILE_HOME", "DUPLEX_TRIPLEX_FOURPLEX", "TOWNHOUSE", "APARTMENT_CONDO", "HOTEL_MOTEL", "CABIN", "TINY_HOME", "CAMPER_RV"]
+  output:
+    co_leap_heating_cost: [890, 1_266, 482, 993, 482, 482, 482, 482, 432]
+
+- name: "Case 24, FY2027 bottled propane heat in rent reads the Propane Bottles column."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ["CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO"]
+    heating_type: ["PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE"]
+    heat_expense_included_in_rent: [true, true, true, true, true, true, true, true, true]
+    co_leap_uses_propane_bottles: [true, true, true, true, true, true, true, true, true]
+    co_leap_dwelling_type: ["HOUSE_MODULAR", "MOBILE_HOME", "DUPLEX_TRIPLEX_FOURPLEX", "TOWNHOUSE", "APARTMENT_CONDO", "HOTEL_MOTEL", "CABIN", "TINY_HOME", "CAMPER_RV"]
+  output:
+    co_leap_heating_cost: [100, 258, 119, 119, 192, 192, 308, 192, 260]
+
+# FY2026 rates: Colorado FY2026 LEAP benefit methodology and annual rates, LEAP 2025–2026 Rates handout:
+# https://liheapch.acf.gov/docs/2026/benefits-matricies/CO_BenefitMatrix_Heat-Crisis_2026.pdf#page=5
+# Columns: bottled propane flat, gathered wood flat, bottled propane heat in rent.
+- name: "Case 25, FY2026 bottled propane and gathered wood rates use the prior handout."
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: ["CO", "CO", "CO"]
+    heating_type: ["PROPANE", "WOOD", "PROPANE"]
+    heat_expense_included_in_rent: [false, false, true]
+    co_leap_uses_propane_bottles: [true, false, true]
+    co_leap_gathers_own_wood: [false, true, false]
+    co_leap_vendor_heating_cost_available: [false, true, true]
+    co_leap_dwelling_type: ["HOUSE_MODULAR", "HOUSE_MODULAR", "HOUSE_MODULAR"]
+  output:
+    co_leap_heating_cost: [669, 200, 234]
+
+# Approved vendor costs stay the default: bottled propane with a vendor bill keeps the bill.
+- name: "Case 26, an approved vendor bill keeps precedence over the flat rate."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ["CO", "CO"]
+    heating_type: ["PROPANE", "NATURAL_GAS"]
+    bottled_gas_expense: [450, 0]
+    gas_expense: [0, 700]
+    co_leap_uses_propane_bottles: [true, false]
+    co_leap_dwelling_type: ["HOUSE_MODULAR", "HOUSE_MODULAR"]
+  output:
+    co_leap_heating_cost: [450, 700]
+
+# FY2026 flat rates: Colorado FY2026 LEAP benefit methodology and annual rates, LEAP 2025–2026 Rates handout, Flat Rates:
+# https://liheapch.acf.gov/docs/2026/benefits-matricies/CO_BenefitMatrix_Heat-Crisis_2026.pdf#page=5
+# These values apply from 2025-11-01 to 2026-10-31, so a 2026 calculation reads them.
+# Dwelling order: house, mobile, duplex, townhouse, apartment, hotel, cabin, tiny home, RV.
+- name: "Case 27, FY2026 natural gas flat rates read the prior handout."
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: ["CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO"]
+    heating_type: ["NATURAL_GAS", "NATURAL_GAS", "NATURAL_GAS", "NATURAL_GAS", "NATURAL_GAS", "NATURAL_GAS", "NATURAL_GAS", "NATURAL_GAS", "NATURAL_GAS"]
+    gas_expense: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000]
+    co_leap_vendor_heating_cost_available: [false, false, false, false, false, false, false, false, false]
+    co_leap_dwelling_type: ["HOUSE_MODULAR", "MOBILE_HOME", "DUPLEX_TRIPLEX_FOURPLEX", "TOWNHOUSE", "APARTMENT_CONDO", "HOTEL_MOTEL", "CABIN", "TINY_HOME", "CAMPER_RV"]
+  output:
+    co_leap_heating_cost: [571, 506, 446, 416, 314, 331, 530, 774, 431]
+
+- name: "Case 28, FY2026 bulk propane flat rates read the Propane Fuel Oil column."
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: ["CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO"]
+    heating_type: ["PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE"]
+    co_leap_vendor_heating_cost_available: [false, false, false, false, false, false, false, false, false]
+    co_leap_dwelling_type: ["HOUSE_MODULAR", "MOBILE_HOME", "DUPLEX_TRIPLEX_FOURPLEX", "TOWNHOUSE", "APARTMENT_CONDO", "HOTEL_MOTEL", "CABIN", "TINY_HOME", "CAMPER_RV"]
+  output:
+    co_leap_heating_cost: [1_157, 1_079, 969, 686, 818, 859, 1_072, 962, 898]
+
+- name: "Case 29, FY2026 bottled propane flat rates read the Propane Bottles column."
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: ["CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO"]
+    heating_type: ["PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE"]
+    co_leap_uses_propane_bottles: [true, true, true, true, true, true, true, true, true]
+    co_leap_vendor_heating_cost_available: [false, false, false, false, false, false, false, false, false]
+    co_leap_dwelling_type: ["HOUSE_MODULAR", "MOBILE_HOME", "DUPLEX_TRIPLEX_FOURPLEX", "TOWNHOUSE", "APARTMENT_CONDO", "HOTEL_MOTEL", "CABIN", "TINY_HOME", "CAMPER_RV"]
+  output:
+    co_leap_heating_cost: [669, 984, 341, 341, 549, 549, 543, 549, 710]
+
+# 1,348*0.62, 1,256*0.62, 980*0.48, 999*0.48, 648*0.43, 684*0.43, 1,085*0.43, 1,021*0.43, 1,124*0.5.
+- name: "Case 30, FY2026 electric flat rates take the electric heating share."
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: ["CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO"]
+    heating_type: ["ELECTRICITY", "ELECTRICITY", "ELECTRICITY", "ELECTRICITY", "ELECTRICITY", "ELECTRICITY", "ELECTRICITY", "ELECTRICITY", "ELECTRICITY"]
+    co_leap_vendor_heating_cost_available: [false, false, false, false, false, false, false, false, false]
+    co_leap_dwelling_type: ["HOUSE_MODULAR", "MOBILE_HOME", "DUPLEX_TRIPLEX_FOURPLEX", "TOWNHOUSE", "APARTMENT_CONDO", "HOTEL_MOTEL", "CABIN", "TINY_HOME", "CAMPER_RV"]
+  output:
+    co_leap_heating_cost: [835.76, 778.72, 470.4, 479.52, 278.64, 294.12, 466.55, 439.03, 562]
+
+- name: "Case 31, FY2026 fuel oil flat rates read the Fuel Oil/Kerosene column."
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: ["CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO"]
+    heating_type: ["FUEL_OIL", "FUEL_OIL", "FUEL_OIL", "FUEL_OIL", "FUEL_OIL", "FUEL_OIL", "FUEL_OIL", "FUEL_OIL", "FUEL_OIL"]
+    co_leap_vendor_heating_cost_available: [false, false, false, false, false, false, false, false, false]
+    co_leap_dwelling_type: ["HOUSE_MODULAR", "MOBILE_HOME", "DUPLEX_TRIPLEX_FOURPLEX", "TOWNHOUSE", "APARTMENT_CONDO", "HOTEL_MOTEL", "CABIN", "TINY_HOME", "CAMPER_RV"]
+  output:
+    co_leap_heating_cost: [1_081, 578, 482, 1_268, 482, 482, 482, 482, 432]
+
+# FY2026 Standard Amount for Heat in Rent, Propane Bottles column, same handout.
+- name: "Case 32, FY2026 bottled propane heat in rent reads the Propane Bottles column."
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: ["CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO"]
+    heating_type: ["PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE", "PROPANE"]
+    heat_expense_included_in_rent: [true, true, true, true, true, true, true, true, true]
+    co_leap_uses_propane_bottles: [true, true, true, true, true, true, true, true, true]
+    co_leap_dwelling_type: ["HOUSE_MODULAR", "MOBILE_HOME", "DUPLEX_TRIPLEX_FOURPLEX", "TOWNHOUSE", "APARTMENT_CONDO", "HOTEL_MOTEL", "CABIN", "TINY_HOME", "CAMPER_RV"]
+  output:
+    co_leap_heating_cost: [234, 344, 119, 119, 192, 192, 190, 192, 249]
+
+- name: "Case 33, FY2027 kerosene flat rates read the Fuel Oil/Kerosene column."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ["CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO"]
+    heating_type: ["KEROSENE", "KEROSENE", "KEROSENE", "KEROSENE", "KEROSENE", "KEROSENE", "KEROSENE", "KEROSENE", "KEROSENE"]
+    co_leap_vendor_heating_cost_available: [false, false, false, false, false, false, false, false, false]
+    co_leap_dwelling_type: ["HOUSE_MODULAR", "MOBILE_HOME", "DUPLEX_TRIPLEX_FOURPLEX", "TOWNHOUSE", "APARTMENT_CONDO", "HOTEL_MOTEL", "CABIN", "TINY_HOME", "CAMPER_RV"]
+  output:
+    co_leap_heating_cost: [890, 1_266, 482, 993, 482, 482, 482, 482, 432]
+
+# Inference: the manual's Section 5 chart heads this column Coal/Fuel Oil/Kerosene.
+- name: "Case 34, FY2027 coal flat rates read the Fuel Oil/Kerosene column."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ["CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO", "CO"]
+    heating_type: ["COAL", "COAL", "COAL", "COAL", "COAL", "COAL", "COAL", "COAL", "COAL"]
+    co_leap_vendor_heating_cost_available: [false, false, false, false, false, false, false, false, false]
+    co_leap_dwelling_type: ["HOUSE_MODULAR", "MOBILE_HOME", "DUPLEX_TRIPLEX_FOURPLEX", "TOWNHOUSE", "APARTMENT_CONDO", "HOTEL_MOTEL", "CABIN", "TINY_HOME", "CAMPER_RV"]
+  output:
+    co_leap_heating_cost: [890, 1_266, 482, 993, 482, 482, 482, 482, 432]
+
+# No flat-rate chart prints a column for these fuels, so no flat rate applies.
+- name: "Case 35, fuels with no flat-rate column pay zero without a vendor cost."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ["CO", "CO", "CO", "CO"]
+    heating_type: ["OTHER", "UNSPECIFIED", "NONE", "SOLAR"]
+    other_heating_fuel_expense: [600, 0, 0, 0]
+    pre_subsidy_electricity_expense: [0, 0, 0, 1_000]
+    co_leap_vendor_heating_cost_available: [false, false, false, false]
+    co_leap_dwelling_type: ["HOUSE_MODULAR", "HOUSE_MODULAR", "HOUSE_MODULAR", "HOUSE_MODULAR"]
+  output:
+    co_leap_heating_cost: [0, 0, 0, 0]
+
+# Heat in rent takes precedence over the gathered-wood flat rate. Inference: the heat-in-rent
+# chart has no wood-gathering column, so gathered wood uses the wood column: house 480 (FY2026),
+# mobile home 310 (FY2026). The wood heat-in-rent column is unchanged in FY2027.
+- name: "Case 36, gathered wood with heat in rent uses the wood heat-in-rent column."
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: ["CO", "CO"]
+    heating_type: ["WOOD", "WOOD"]
+    wood_expense: [900, 0]
+    heat_expense_included_in_rent: [true, true]
+    co_leap_gathers_own_wood: [true, true]
+    co_leap_vendor_heating_cost_available: [true, false]
+    co_leap_dwelling_type: ["HOUSE_MODULAR", "MOBILE_HOME"]
+  output:
+    co_leap_heating_cost: [480, 310]
