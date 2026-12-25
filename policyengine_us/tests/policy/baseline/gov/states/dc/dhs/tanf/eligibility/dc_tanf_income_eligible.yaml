@@ -89,7 +89,7 @@
     dc_tanf_eligible: false
     dc_tanf: 0
 
-- name: Strict TANF net-income comparison starts in the month of the amended rule.
+- name: Legacy comparison before the archived rule date with a supplied standard.
   # In January, $1 <= $1. In February and March, $1 is not less than $1.
   period: 2008
   input:
@@ -98,3 +98,22 @@
     dc_tanf_countable_income: 12
   output:
     dc_tanf_income_eligible: {2008-01: true, 2008-02: false, 2008-03: false}
+
+- name: Payment eligibility requires net income strictly below the two-person standard
+  # $629 minus each net amount leaves $0.01, $0, or a $0.01 shortfall.
+  period: 2026-10
+  input:
+    people:
+      a: {age: {2026: 30}}
+      b: {age: {2026: 30}}
+      c: {age: {2026: 30}}
+    spm_units:
+      below: {members: [a], dc_tanf_standard_payment: 629, dc_tanf_countable_income: 628.99}
+      equal: {members: [b], dc_tanf_standard_payment: 629, dc_tanf_countable_income: 629}
+      above: {members: [c], dc_tanf_standard_payment: 629, dc_tanf_countable_income: 629.01}
+    households:
+      below: {members: [a], state_code: {2026: DC}}
+      equal: {members: [b], state_code: {2026: DC}}
+      above: {members: [c], state_code: {2026: DC}}
+  output:
+    dc_tanf_income_eligible: [true, false, false]

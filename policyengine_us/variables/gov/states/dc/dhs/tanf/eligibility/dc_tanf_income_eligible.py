@@ -18,7 +18,9 @@ class dc_tanf_income_eligible(Variable):
         standard_payment = spm_unit("dc_tanf_standard_payment", period)
         return countable_income <= standard_payment
 
-    # Apply the comparison in the month of the February 22, 2008 rule.
+    # The archived rule cites a February 22, 2008 amendment. The earlier
+    # comparison preserves model behavior, not a verified historical rule.
+    # The payment schedule begins in October 2016.
     def formula_2008_02_01(spm_unit, period, parameters):
         countable_income = spm_unit("dc_tanf_countable_income", period)
         standard_payment = spm_unit("dc_tanf_standard_payment", period)
