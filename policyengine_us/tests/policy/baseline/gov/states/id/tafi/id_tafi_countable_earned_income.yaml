@@ -114,3 +114,442 @@
     id_tafi_countable_earned_income: 60
     # Monthly earned: 1,200 / 12 = 100
     # 60% counted: 100 * 0.60 = 60
+
+- name: Secondary-school dependent's wages are excluded
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 38
+      child:
+        age: 17
+        is_in_k12_school: false
+        is_in_secondary_school: true
+        employment_income_before_lsr: 2_400
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ID
+  output:
+    # Exclude all $2,400 / 12 = $200 in monthly wages. The grant is $309.
+    id_tafi_countable_earned_income: 0
+    id_tafi: 309
+
+- name: K-12 dependent's wages are excluded and a minor head's wages count
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: 38
+      student:
+        age: 17
+        is_in_k12_school: true
+        employment_income_before_lsr: 2_400
+      minor_parent:
+        age: 17
+        is_in_k12_school: true
+        employment_income_before_lsr: 2_412
+      infant:
+        age: 1
+    spm_units:
+      adult_unit:
+        members: [adult, student]
+      minor_parent_unit:
+        members: [minor_parent, infant]
+    households:
+      adult_household:
+        members: [adult, student]
+        state_code: ID
+      minor_parent_household:
+        members: [minor_parent, infant]
+        state_code: ID
+  output:
+    # Exclude the dependent's $200/month. Count $2,412 / 12 x 60% = $120.60 for the minor head.
+    id_tafi_countable_earned_income: [0, 120.60]
+
+- name: Married minor student does not receive dependent earnings exclusion
+  period: 2026-01
+  input:
+    people:
+      spouse_adult:
+        age: 18
+      minor_student:
+        age: 17
+        is_in_k12_school: true
+        employment_income_before_lsr: 2_400
+      infant:
+        age: 1
+    marital_units:
+      couple:
+        members: [spouse_adult, minor_student]
+      baby_mu:
+        members: [infant]
+    spm_units:
+      unit:
+        members: [spouse_adult, minor_student, infant]
+    households:
+      household:
+        members: [spouse_adult, minor_student, infant]
+        state_code: ID
+  output:
+    # IDAPA 16.03.08.127: married minor is no longer a dependent child.
+    # $200 x 60% = $120 countable; work incentive $389 - $120 = $269.
+    id_tafi_countable_earned_income: 120
+    id_tafi: 269
+
+- name: Separate-filing dependent student retains earnings exclusion
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 38
+      student:
+        age: 17
+        is_in_k12_school: true
+        employment_income_before_lsr: 2_400
+        tax_unit_role_input: HEAD
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      parent_tax:
+        members: [parent]
+      student_tax:
+        members: [student]
+    spm_units:
+      unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: ID
+  output:
+    # IDAPA 16.03.08.215.03 has no separate-filing exception.
+    id_tafi_countable_earned_income: 0
+    id_tafi: 309
+
+- name: Historical dependent-child rule excludes full-time 18-year-old secondary student before April 2019
+  period: 2019-03
+  input:
+    people:
+      parent:
+        age: {2019: 40}
+      student_18:
+        age: {2019: 18}
+        is_in_secondary_school: {2019: true}
+        is_full_time_student: {2019: true}
+        employment_income_before_lsr: {2019: 2_400}
+      younger_child:
+        age: {2019: 10}
+    spm_units:
+      unit:
+        members: [parent, student_18, younger_child]
+    households:
+      household:
+        members: [parent, student_18, younger_child]
+        state_code: {2019: ID}
+  output:
+    # IDAPA 16.03.08.010.07 (3-30-01): 18yo full-time secondary student was a dependent child before 2019-04-11.
+    id_tafi_countable_earned_income: 0
+    id_tafi: 309
+
+- name: Student exclusion applies in March 2022 before the 2022 re-codification
+  period: 2022-03
+  input:
+    people:
+      parent:
+        age: {2022: 38}
+      student:
+        age: {2022: 17}
+        is_in_k12_school: {2022: true}
+        employment_income_before_lsr: {2022: 2_400}
+    spm_units:
+      unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: {2022: ID}
+  output:
+    # Effective July 1998 per IDAPA 16.03.08.215.03.
+    id_tafi_countable_earned_income: 0
+    id_tafi: 309
+
+- name: Legally separated minor student does not regain dependent earnings exclusion
+  period: 2026-01
+  input:
+    people:
+      parent_18:
+        age: 18
+        is_separated_under_decree: true
+      minor_student:
+        age: 17
+        is_separated_under_decree: true
+        is_in_k12_school: true
+        employment_income_before_lsr: 2_400
+      infant:
+        age: 1
+    marital_units:
+      mu_adult:
+        members: [parent_18]
+      mu_minor:
+        members: [minor_student]
+      mu_infant:
+        members: [infant]
+    spm_units:
+      unit:
+        members: [parent_18, minor_student, infant]
+    households:
+      household:
+        members: [parent_18, minor_student, infant]
+        state_code: ID
+  output:
+    # IDAPA 16.03.08.127: separation/divorce does not restore dependent-child status.
+    id_tafi_countable_earned_income: 120
+    id_tafi: 269
+
+- name: Historical dependent-child rule covers fractional age 18.5 full-time secondary student before April 2019
+  period: 2019-03
+  input:
+    people:
+      parent:
+        age: {2019: 40}
+      student_18_5:
+        age: {2019: 18.5}
+        is_in_secondary_school: {2019: true}
+        is_full_time_student: {2019: true}
+        employment_income_before_lsr: {2019: 2_400}
+      younger_child:
+        age: {2019: 10}
+    spm_units:
+      unit:
+        members: [parent, student_18_5, younger_child]
+    households:
+      household:
+        members: [parent, student_18_5, younger_child]
+        state_code: {2019: ID}
+  output:
+    # IDAPA 16.03.08.010.07 (3-30-01): under age 19 covers fractional ages 18.x.
+    id_tafi_countable_earned_income: 0
+    id_tafi: 309
+
+- name: Ordinary separated and widowed minors are not dependent children, while nonpublic K-12 fractional-age minor is exempt
+  period: 2026-01
+  input:
+    people:
+      p_sep: {age: {2026: 35}}
+      m_sep: {age: {2026: 17}, is_in_k12_school: {2026: true}, is_separated: {2026: true}, employment_income_before_lsr: {2026: 2_400}}
+      p_wid: {age: {2026: 35}}
+      m_wid: {age: {2026: 17}, is_in_k12_school: {2026: true}, is_surviving_spouse: {2026: true}, employment_income_before_lsr: {2026: 2_400}}
+      p_nonpub: {age: {2026: 35}}
+      m_nonpub: {age: {2026: 17.5}, is_in_k12_nonpublic_school: {2026: true}, employment_income_before_lsr: {2026: 2_400}}
+    spm_units:
+      u_sep: {members: [p_sep, m_sep]}
+      u_wid: {members: [p_wid, m_wid]}
+      u_nonpub: {members: [p_nonpub, m_nonpub]}
+    households:
+      h_sep: {members: [p_sep, m_sep], state_code: {2026: ID}}
+      h_wid: {members: [p_wid, m_wid], state_code: {2026: ID}}
+      h_nonpub: {members: [p_nonpub, m_nonpub], state_code: {2026: ID}}
+  output:
+    id_tafi_countable_earned_income: [120, 120, 0]
+    id_tafi: [189, 189, 309]
+
+- name: Married minor filing separate return without explicit marital unit is not exempt
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 35}}
+      married_minor:
+        age: {2026: 17}
+        is_in_k12_school: {2026: true}
+        tax_unit_role_input: {2026: HEAD}
+        employment_income_before_lsr: {2026: 2_400}
+      baby: {age: {2026: 1}, tax_unit_role_input: {2026: DEPENDENT}}
+    tax_units:
+      parent_tu:
+        members: [parent]
+        filing_status: {2026: SEPARATE}
+      minor_tu:
+        members: [married_minor, baby]
+        filing_status: {2026: SEPARATE}
+    spm_units:
+      unit:
+        members: [parent, married_minor, baby]
+    households:
+      household:
+        members: [parent, married_minor, baby]
+        state_code: {2026: ID}
+  output:
+    id_tafi_countable_earned_income: 120
+    id_tafi: 269
+
+- name: Married minor filing surviving spouse or joint status is not exempt
+  period: 2026-01
+  input:
+    people:
+      parent_a: {age: {2026: 40}}
+      minor_ss:
+        age: {2026: 17}
+        is_in_k12_school: {2026: true}
+        tax_unit_role_input: {2026: HEAD}
+        employment_income_before_lsr: {2026: 2_400}
+      baby_a: {age: {2026: 1}, tax_unit_role_input: {2026: DEPENDENT}}
+      parent_b: {age: {2026: 40}}
+      minor_jt:
+        age: {2026: 17}
+        is_in_k12_school: {2026: true}
+        tax_unit_role_input: {2026: HEAD}
+        employment_income_before_lsr: {2026: 2_400}
+      baby_b: {age: {2026: 1}, tax_unit_role_input: {2026: DEPENDENT}}
+    tax_units:
+      tu_parent_a:
+        members: [parent_a]
+        filing_status: {2026: SINGLE}
+      tu_minor_ss:
+        members: [minor_ss, baby_a]
+        filing_status: {2026: SURVIVING_SPOUSE}
+      tu_parent_b:
+        members: [parent_b]
+        filing_status: {2026: SINGLE}
+      tu_minor_jt:
+        members: [minor_jt, baby_b]
+        filing_status: {2026: JOINT}
+    spm_units:
+      unit_ss: {members: [parent_a, minor_ss, baby_a]}
+      unit_jt: {members: [parent_b, minor_jt, baby_b]}
+    households:
+      hh_ss: {members: [parent_a, minor_ss, baby_a], state_code: {2026: ID}}
+      hh_jt: {members: [parent_b, minor_jt, baby_b], state_code: {2026: ID}}
+  output:
+    id_tafi_countable_earned_income: [120, 120]
+    id_tafi: [269, 269]
+
+- name: Affirmative full-time student or college attendance exempts 17.5-year-old minor
+  period: 2026-01
+  input:
+    people:
+      parent_ft: {age: 40}
+      minor_ft:
+        age: 17.5
+        is_full_time_student: true
+        employment_income_before_lsr: 2_400
+      parent_col: {age: 40}
+      minor_col:
+        age: 17.5
+        is_full_time_college_student: true
+        employment_income_before_lsr: 2_400
+    spm_units:
+      unit_ft: {members: [parent_ft, minor_ft]}
+      unit_col: {members: [parent_col, minor_col]}
+    households:
+      hh_ft: {members: [parent_ft, minor_ft], state_code: ID}
+      hh_col: {members: [parent_col, minor_col], state_code: ID}
+  output:
+    id_tafi_countable_earned_income: [0, 0]
+    id_tafi: [309, 309]
+
+- name: Pre-April-2019 age 18.5 nonpublic K-12 secondary student is exempt
+  period: 2019-03
+  input:
+    people:
+      parent: {age: {2019: 40}}
+      student_18_5:
+        age: {2019: 18.5}
+        is_in_secondary_school: {2019: true}
+        is_in_k12_nonpublic_school: {2019: true}
+        employment_income_before_lsr: {2019: 2_400}
+      younger_child: {age: {2019: 10}}
+    spm_units:
+      unit: {members: [parent, student_18_5, younger_child]}
+    households:
+      hh: {members: [parent, student_18_5, younger_child], state_code: {2019: ID}}
+  output:
+    id_tafi_countable_earned_income: 0
+    id_tafi: 309
+
+- name: Explicit monthly_age under 18 exempts 18-year-old student wages in that month
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      teen:
+        age: {2026: 18}
+        monthly_age: {2026-01: 17.5}
+        is_in_k12_school: {2026: true}
+        employment_income_before_lsr: {2026: 2_400}
+      younger_child: {age: {2026: 10}}
+    spm_units:
+      unit: {members: [parent, teen, younger_child]}
+    households:
+      hh: {members: [parent, teen, younger_child], state_code: {2026: ID}}
+  output:
+    id_tafi_countable_earned_income: 0
+    id_tafi: 309
+
+- name: Explicit monthly_age of 18 removes student exemption for 17-year-old annual age
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      teen:
+        age: {2026: 17}
+        monthly_age: {2026-01: 18}
+        is_in_k12_school: {2026: true}
+        employment_income_before_lsr: {2026: 2_400}
+    spm_units:
+      unit: {members: [parent, teen]}
+    households:
+      hh: {members: [parent, teen], state_code: {2026: ID}}
+  output:
+    id_tafi_countable_earned_income: 120
+    id_tafi: 189
+
+- name: Child-only caretaker grant exempts oldest minor sibling's student wages
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 55
+        is_household_head: true
+      older_sib:
+        age: 17
+        parent_1_id: 999
+        is_in_k12_school: true
+        employment_income_before_lsr: 2_400
+      younger_sib:
+        age: 16
+        parent_1_id: 999
+        is_in_k12_school: true
+    spm_units:
+      caretaker_unit: {members: [caretaker]}
+      child_unit: {members: [older_sib, younger_sib]}
+    households:
+      hh: {members: [caretaker, older_sib, younger_sib], state_code: ID}
+  output:
+    id_tafi_countable_earned_income: [0, 0]
+    id_tafi: [0, 309]
+
+- name: Dependent student living with spouse loses student earnings exemption
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 45, is_tax_unit_head: true}
+      teen:
+        age: 17
+        is_tax_unit_dependent: true
+        dependent_lives_with_spouse: true
+        is_in_k12_school: true
+        employment_income_before_lsr: 3_600
+      teen_spouse: {age: 18}
+      infant: {age: 1}
+    tax_units:
+      tu: {members: [adult, teen, teen_spouse, infant]}
+    spm_units:
+      unit: {members: [adult, teen, teen_spouse, infant]}
+    households:
+      hh: {members: [adult, teen, teen_spouse, infant], state_code: ID}
+  output:
+    id_tafi_countable_earned_income: 180
+    id_tafi: 289
