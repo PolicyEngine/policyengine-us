@@ -21,6 +21,16 @@ def spouse_in_unit(person, period):
     return where(unit_id[max_(spouse, 0)] == unit_id, spouse, -1)
 
 
+def meets_status_rule(person, period):
+    """Whether immigration status leaves a person able to join a unit.
+
+    106 CMR 703.700(C)(b) leaves out a person who "does not meet the EAEDC
+    citizenship and alienage requirements".
+    """
+    status = person("immigration_status", period.this_year)
+    return status != status.possible_values.UNDOCUMENTED
+
+
 def ward_siblings(person, period, ward):
     """Identify siblings and half-siblings with a shared reported parent."""
     first = person("parent_1_id", period.this_year)

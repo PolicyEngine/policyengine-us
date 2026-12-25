@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc._assistance_unit imp
     adults_who_care_for,
     countable_income_with,
     lowest_in_unit,
+    meets_status_rule,
 )
 
 
@@ -24,7 +25,8 @@ class ma_eaedc_assistance_unit_member(Variable):
         "gives the unit the lowest countable income. "
         "When a child qualifies for TAFDC, the model pays one program for "
         "the household and omits a possible separate EAEDC grant for wards. "
-        "Without an identifiable category, keep the SPM unit for the income test."
+        "Without an identifiable category, keep the SPM unit for the income "
+        "test. An undocumented person is a member only when reported as one."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-310",
@@ -43,6 +45,7 @@ class ma_eaedc_assistance_unit_member(Variable):
         individual = where(
             unit.any(separate), separate, applicant & (unit.sum(included) <= 1)
         )
+        status_eligible = meets_status_rule(person, period)
         # 703.620, the carer looks after the disabled person in the home.
         disabled_dependent = person("ma_eaedc_eligible_disabled_dependent", period)
         nobody_else = np.zeros(person.count, dtype=bool)
@@ -50,7 +53,8 @@ class ma_eaedc_assistance_unit_member(Variable):
             person,
             adults_who_care_for(person, period, parameters, disabled_dependent)
             & (report != report.possible_values.EXCLUDED)
-            & ~person("is_ssi_eligible", period),
+            & ~person("is_ssi_eligible", period)
+            & status_eligible,
             countable_income_with(person, period, parameters, nobody_else)
             + person("ma_eaedc_deemed_spouse_income", period),
         )
@@ -58,7 +62,7 @@ class ma_eaedc_assistance_unit_member(Variable):
         inferred = np.select(
             [unit.any(family), unit.any(applicant), unit.any(disabled_dependent)],
             [family, individual, carer],
-            default=True,
+            default=status_eligible,
         )
         return where(
             report == report.possible_values.UNSPECIFIED,

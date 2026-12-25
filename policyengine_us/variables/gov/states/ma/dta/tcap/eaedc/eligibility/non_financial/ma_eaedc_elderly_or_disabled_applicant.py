@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc._assistance_unit import (
+    meets_status_rule,
+)
 
 
 class ma_eaedc_elderly_or_disabled_applicant(Variable):
@@ -8,18 +11,21 @@ class ma_eaedc_elderly_or_disabled_applicant(Variable):
     definition_period = MONTH
     defined_for = StateCode.MA
     documentation = (
-        "A head or spouse who is elderly or disabled, cannot get SSI and is "
-        "not reported as excluded from the assistance unit."
+        "A head or spouse who is elderly or disabled, cannot get SSI, is not "
+        "undocumented and is not reported as excluded from the assistance unit."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-310",  # (A)(1), (A)(2)
         "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-703-600",
+        "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-703-440",
     )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ma.dta.tcap.eaedc.age_threshold
         report = person("ma_eaedc_reported_assistance_unit_membership", period)
-        candidate = report != report.possible_values.EXCLUDED
+        candidate = (report != report.possible_values.EXCLUDED) & meets_status_rule(
+            person, period
+        )
         elderly = person("age_in_month", period) >= p.elderly
         disabled = person("is_disabled", period.this_year)
         head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
