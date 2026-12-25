@@ -405,3 +405,100 @@
     snap_limited_utility_allowance:
       2026-09: 170
       2026-10: 176
+
+- name: IA water alone starts qualifying for the limited allowance
+  period: 2023
+  input:
+    age: 40
+    state_code: IA
+    water_expense: 480
+  output:
+    snap_utility_allowance_type:
+      2023-10: IUA
+      2023-11: LUA
+    snap_utility_allowance:
+      2023-10: 0
+      2023-11: 277
+    snap_limited_utility_allowance:
+      2023-10: 0
+      2023-11: 277
+
+- name: TX water alone starts qualifying for the limited allowance
+  period: 2024
+  input:
+    age: 40
+    state_code: TX
+    water_expense: 480
+  output:
+    snap_utility_allowance_type:
+      2024-09: IUA
+      2024-10: LUA
+    snap_utility_allowance:
+      2024-09: 0
+      2024-10: 390
+    snap_limited_utility_allowance:
+      2024-09: 0
+      2024-10: 390
+
+- name: UT water alone starts qualifying for the limited allowance
+  period: 2026
+  input:
+    age: 40
+    state_code: UT
+    water_expense: 480
+  output:
+    snap_utility_allowance_type:
+      2026-06: IUA
+      2026-07: LUA
+    snap_utility_allowance:
+      2026-06: 0
+      2026-07: 431
+    snap_limited_utility_allowance:
+      2026-06: 0
+      2026-07: 431
+
+- name: Massachusetts and New York with water alone after heating deeming narrows
+  period: 2026
+  input:
+    age: [40, 40, 40, 40]
+    state_code: [MA, NY, NY, NY]
+    snap_utility_region_str: [MA, NY_NYC, NY_NAS, NY_ONY]
+    water_expense: [480, 480, 480, 480]
+  output:
+    snap_utility_allowance_type:
+      2026-01: [LUA, LUA, LUA, LUA]
+    snap_utility_allowance:
+      2026-01: [556, 419, 388, 355]
+    snap_limited_utility_allowance:
+      2026-01: [556, 419, 388, 355]
+
+- name: Massachusetts and New York with phone alone after heating deeming narrows
+  period: 2026
+  input:
+    age: [40, 40, 40, 40]
+    state_code: [MA, NY, NY, NY]
+    snap_utility_region_str: [MA, NY_NYC, NY_NAS, NY_ONY]
+    phone_expense: [480, 480, 480, 480]
+  output:
+    snap_utility_allowance_type:
+      2026-01: [IUA, IUA, IUA, IUA]
+    snap_utility_allowance:
+      2026-01: [64, 32, 32, 32]
+    snap_limited_utility_allowance:
+      2026-01: [0, 0, 0, 0]
+
+- name: Phone and water receive the limited allowance once in all five states
+  period: 2026
+  input:
+    age: [40, 40, 40, 40, 40, 40, 40]
+    state_code: [IA, TX, UT, MA, NY, NY, NY]
+    snap_utility_region_str: [IA, TX, UT, MA, NY_NYC, NY_NAS, NY_ONY]
+    water_expense: [480, 480, 480, 480, 480, 480, 480]
+    phone_expense: [600, 600, 600, 600, 600, 600, 600]
+  output:
+    snap_utility_allowance_type:
+      2026-07: [LUA, LUA, LUA, LUA, LUA, LUA, LUA]
+    snap_utility_allowance:
+      2026-07: [292, 400, 431, 556, 419, 388, 355]
+    snap_limited_utility_allowance:
+      2026-07: [292, 400, 431, 556, 419, 388, 355]

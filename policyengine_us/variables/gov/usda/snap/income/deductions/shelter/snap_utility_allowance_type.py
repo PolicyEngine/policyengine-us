@@ -46,10 +46,13 @@ class snap_utility_allowance_type(Variable):
         lua_qualifying_bills = distinct_utility_bills - (
             has_phone & ~lua_includes_phone
         )
+        one_bill = lua.one_bill[region].astype(bool)
+        has_non_phone_bill = distinct_utility_bills > has_phone
+        meets_lua_count = (lua_qualifying_bills >= 2) | (one_bill & has_non_phone_bill)
         return select(
             [
                 has_heating_cooling | deemed_sua,
-                lua_is_defined & (lua_qualifying_bills >= 2),
+                lua_is_defined & meets_lua_count,
                 distinct_utility_bills > 0,
             ],
             [

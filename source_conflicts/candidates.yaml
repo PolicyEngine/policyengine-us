@@ -36716,3 +36716,45 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
   note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+- id: us:snap-limited-utility-allowance-one-bill
+  program: snap
+  years:
+    from: 2017
+    type: calendar
+  question: Must a household pay for two utilities to qualify for a limited allowance that covers at least two utilities?
+  sources:
+  - kind: regulation
+    citation: 7 CFR 273.9(d)(6)(iii)(A)(3)
+    url: https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(6)(iii)(A)(3)
+  - kind: regulation
+    citation: Iowa 441 IAC 65.8(5)
+    url: https://www.legis.iowa.gov/docs/iac/chapter/02-19-2025.441.65.pdf#page=3
+  - kind: manual
+    citation: Iowa Employees' Manual 7-E, page 57
+    url: https://hhs.iowa.gov/media/3997/download#page=62
+  - kind: regulation
+    citation: Massachusetts 106 CMR 364.400(G)(2)(b) and (c), Rev. 1/2017
+    url: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/olg%20docs/regulations/fs/364.pdf#page=14
+  - kind: regulation
+    citation: 18 NYCRR 387.12(f)(3)(v)(b), New York State Register, December 7, 2022
+    url: https://dos.ny.gov/system/files/documents/2022/12/120722.pdf#page=47
+  - kind: regulation
+    citation: 18 NYCRR 387.12(f)(3)(v)(b), New York State Register, October 21, 2026
+    url: https://dos.ny.gov/system/files/documents/2026/10/102126.pdf#page=27
+  - kind: manual
+    citation: Texas Works Handbook A-1429.3.2, Revision 24-4
+    url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1420-types-deductions
+  - kind: manual
+    citation: Utah Eligibility Manual 442-6
+    url: https://jobs.utah.gov/infosource/eligibilitymanual/400_Income_Standards/442-6_Shelter_Cost_Deduction_-_SNAP.htm
+  readings:
+    statute: The federal regulation says the allowance "must include expenses for at least two utilities". Reading this as a household eligibility test requires two bills.
+    other: Iowa, Massachusetts, New York, Texas and Utah apply the minimum to the costs covered by the standard. One non-phone utility qualifies a household without heating or cooling costs.
+  example: In October 2024 a Texas household paying only for water gets the $390 basic allowance under the handbook and a $0 individual allowance under a two-bill test.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/usda/snap/income/deductions/shelter/snap_utility_allowance_type.py
+    - policyengine_us/parameters/gov/usda/snap/income/deductions/utility/limited/one_bill.yaml
+    prs: []
+  state: unreviewed

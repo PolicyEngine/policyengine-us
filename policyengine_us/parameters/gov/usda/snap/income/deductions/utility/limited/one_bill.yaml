@@ -1,0 +1,159 @@
+description: Whether one utility bill other than telephone qualifies a household for the limited utility allowance under the Supplemental Nutrition Assistance Program.
+# The dates below reflect the documented rules. SNAP reads them at month start.
+AK_C:
+  2010-01-01: false
+AK_N:
+  2010-01-01: false
+AK_NW:
+  2010-01-01: false
+AK_SC:
+  2010-01-01: false
+AK_SE:
+  2010-01-01: false
+AK_SW:
+  2010-01-01: false
+AL:
+  2010-01-01: false
+AR:
+  2010-01-01: false
+AZ:
+  2010-01-01: false
+CA:
+  2010-01-01: false
+CO:
+  2010-01-01: false
+CT:
+  2010-01-01: false
+DC:
+  2010-01-01: false
+DE:
+  2010-01-01: false
+FL:
+  2010-01-01: false
+GA:
+  2010-01-01: false
+GU:
+  2010-01-01: false
+HI:
+  2010-01-01: false
+IA:
+  2010-01-01: false
+  # Employees' Manual 7-E, p. 57 allows any share of a listed expense.
+  2023-10-13: true
+ID:
+  2010-01-01: false
+IL:
+  2010-01-01: false
+IN:
+  2010-01-01: false
+KS:
+  2010-01-01: false
+KY:
+  2010-01-01: false
+LA:
+  2010-01-01: false
+MA:
+  2010-01-01: false
+  # 106 CMR 364.400(G)(2) reserves the phone standard for phone alone.
+  2017-01-01: true
+MD:
+  2010-01-01: false
+ME:
+  2010-01-01: false
+MI:
+  2010-01-01: false
+MN:
+  2010-01-01: false
+MO:
+  2010-01-01: false
+MS:
+  2010-01-01: false
+MT:
+  2010-01-01: false
+NC:
+  2010-01-01: false
+ND:
+  2010-01-01: false
+NE:
+  2010-01-01: false
+NH:
+  2010-01-01: false
+NJ:
+  2010-01-01: false
+NM:
+  2010-01-01: false
+NV:
+  2010-01-01: false
+NY_NAS:
+  2010-01-01: false
+  # 18 NYCRR 387.12(f)(3)(v)(b) allows one or more non-phone utilities.
+  2022-12-07: true
+NY_NYC:
+  2010-01-01: false
+  # 18 NYCRR 387.12(f)(3)(v)(b) allows one or more non-phone utilities.
+  2022-12-07: true
+NY_ONY:
+  2010-01-01: false
+  # 18 NYCRR 387.12(f)(3)(v)(b) allows one or more non-phone utilities.
+  2022-12-07: true
+OH:
+  2010-01-01: false
+OK:
+  2010-01-01: false
+OR:
+  2010-01-01: false
+PA:
+  2010-01-01: false
+RI:
+  2010-01-01: false
+SC:
+  2010-01-01: false
+SD:
+  2010-01-01: false
+TN:
+  2010-01-01: false
+TX:
+  2010-01-01: false
+  # Texas Works Handbook A-1429.3.2 allows any non-phone utility.
+  2024-10-01: true
+UT:
+  2010-01-01: false
+  # Eligibility Manual 442-6 allows the WOHA for a non-phone utility.
+  2026-07-01: true
+VA:
+  2010-01-01: false
+VI:
+  2010-01-01: false
+VT:
+  2010-01-01: false
+WA:
+  2010-01-01: false
+WI:
+  2010-01-01: false
+WV:
+  2010-01-01: false
+WY:
+  2010-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: SNAP limited utility allowance for one non-phone bill
+  breakdown:
+  - snap_utility_region
+  reference:
+  - title: 7 CFR 273.9(d)(6)(iii)(A)(3)
+    href: https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(6)(iii)(A)(3)
+  - title: Iowa 441 IAC 65.8(5)
+    href: https://www.legis.iowa.gov/docs/iac/chapter/02-19-2025.441.65.pdf#page=3
+  - title: Iowa Employees' Manual 7-E, page 57
+    href: https://hhs.iowa.gov/media/3997/download#page=62
+  - title: Massachusetts 106 CMR 364.400(G)(2)(b) and (c), Rev. 1/2017
+    href: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/olg%20docs/regulations/fs/364.pdf#page=14
+  - title: 18 NYCRR 387.12(f)(3)(v)(b), New York State Register, December 7, 2022
+    href: https://dos.ny.gov/system/files/documents/2022/12/120722.pdf#page=47
+  - title: 18 NYCRR 387.12(f)(3)(v)(b), New York State Register, October 21, 2026
+    href: https://dos.ny.gov/system/files/documents/2026/10/102126.pdf#page=27
+  - title: Texas Works Handbook A-1429.3.2, Revision 24-4
+    href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1420-types-deductions
+  - title: Utah Eligibility Manual 442-6
+    href: https://jobs.utah.gov/infosource/eligibilitymanual/400_Income_Standards/442-6_Shelter_Cost_Deduction_-_SNAP.htm
