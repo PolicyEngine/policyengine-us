@@ -16,6 +16,8 @@ class MedicaidCategory(Enum):
     WORKING_DISABLED_BUY_IN = "Working disabled Buy-In"
     SECTION_1115_MEC_ADULT = "Section 1115 MEC adult"
     HEALTHIER_MISSISSIPPI_WAIVER = "Healthier Mississippi Waiver"
+    OPTIONAL_TARGETED_CHILD = "Optional targeted low-income child"
+    FORMER_FOSTER_YOUTH = "Former foster youth"
 
 
 class medicaid_category(Variable):
@@ -46,6 +48,8 @@ class medicaid_category(Variable):
             #    Automatic Medicaid eligibility in most states (42 CFR 435.120-138)
             is_ssi_recipient_for_medicaid=MedicaidCategory.SSI_RECIPIENT,
             # 2. Children - mandatory MAGI groups (42 CFR 435.118)
+            #    Deemed newborns (42 CFR 435.117) are infants with no income test.
+            is_deemed_newborn_for_medicaid=MedicaidCategory.INFANT,
             is_infant_for_medicaid=MedicaidCategory.INFANT,
             is_young_child_for_medicaid=MedicaidCategory.YOUNG_CHILD,
             is_older_child_for_medicaid=MedicaidCategory.OLDER_CHILD,
@@ -54,11 +58,16 @@ class medicaid_category(Variable):
             is_pregnant_for_medicaid=MedicaidCategory.PREGNANT,
             # 4. Parents/caretaker relatives - mandatory MAGI (42 CFR 435.110)
             is_parent_for_medicaid=MedicaidCategory.PARENT,
+            # Former foster youth - mandatory, with no income test (42 CFR 435.150)
+            is_former_foster_youth_for_medicaid=MedicaidCategory.FORMER_FOSTER_YOUTH,
             # 5. Young adults (19-20) - optional state coverage
             is_young_adult_for_medicaid=MedicaidCategory.YOUNG_ADULT,
             # 6. Adult expansion - mandatory but requires "not otherwise eligible"
             #    per 42 CFR 435.119, so evaluated last among mandatory groups
             is_adult_for_medicaid=MedicaidCategory.ADULT,
+            # Oregon Medicaid expansion CHIP follows the mandatory child,
+            # pregnancy, parent and SSI groups under OAR 410-200-0410(3).
+            is_or_child_for_medicaid_expansion_chip=MedicaidCategory.OPTIONAL_TARGETED_CHILD,
             # 7. Optional aged/blind/disabled pathway (non-SSI)
             is_optional_senior_or_disabled_for_medicaid=MedicaidCategory.SENIOR_OR_DISABLED,
             # 8. Medically needy/spenddown pathways for people otherwise

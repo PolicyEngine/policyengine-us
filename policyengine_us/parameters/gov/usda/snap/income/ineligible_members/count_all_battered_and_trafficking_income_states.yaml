@@ -1,0 +1,29 @@
+description: These states count all rather than all but a prorated share of the income of battered noncitizens and trafficking survivors who are ineligible for the Supplemental Nutrition Assistance Program.
+values:
+  # Checked for Iowa and Louisiana. The model prorates these statuses' income in
+  # every other state, though newer rules in Idaho, Indiana and Utah may count all
+  # of it too.
+  2018-01-01: []
+  # Iowa's October 2026 manual counts all of the income of anyone with "an
+  # immigration status not listed" among permanent residents, asylees, refugees,
+  # parolees and people with withheld removal. The act took effect June 2, 2026.
+  2026-06-02:
+    - IA
+  # Louisiana Act 745 of 2026 (R.S. 46:233.4(F)) reaches everyone ineligible under
+  # 7 U.S.C. 2015(f), from August 1, 2026.
+  2026-08-01:
+    - IA
+    - LA
+metadata:
+  label: SNAP battered noncitizen and trafficking survivor full income counting states
+  period: year
+  unit: list
+  reference:
+    - title: 7 CFR 273.11(c)(3)(i)
+      href: https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(3)(i)
+    - title: 2026 Iowa Acts, ch. 1160 (SF 2422), Sec. 4, amending Iowa Code 239.2 (effective June 2, 2026, Sec. 18)
+      href: https://www.legis.iowa.gov/docs/publications/iactc/91.2/CH1160.pdf#page=1
+    - title: Iowa HHS Employees' Manual 7-I, General Letter 7-I-55, Non-Specified Ineligible Aliens (October 9, 2026)
+      href: https://hhs.iowa.gov/media/19570/download#page=2
+    - title: Louisiana Act 745 of 2026 (SB 194), amending R.S. 46:233.4, Subsection F (effective August 1, 2026)
+      href: https://legis.la.gov/legis/ViewDocument.aspx?d=1480470#page=3

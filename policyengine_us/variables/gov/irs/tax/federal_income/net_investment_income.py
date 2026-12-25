@@ -16,8 +16,8 @@ class net_investment_income(Variable):
         "(Form 8960 line 7), which is not modeled."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/1411#a_1",
-        "https://www.law.cornell.edu/uscode/text/26/1411#c",
+        "https://uscode.house.gov/us/usc/t26/s1411/#a-1",
+        "https://uscode.house.gov/us/usc/t26/s1411/#c",
         "https://www.irs.gov/pub/irs-prior/i8960--2024.pdf#page=11",
         "https://www.irs.gov/pub/irs-pdf/i8814.pdf#page=2",
     )

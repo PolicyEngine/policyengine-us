@@ -1,0 +1,63 @@
+# A copy of gov.irs.credits.eitc.phase_out.rate, so that a
+# federal reform does not move Washington's limit. Update both when the IRS
+# publishes a new year's amounts.
+# Years before 2022, when the credit began, hold the federal values of the time.
+description: Washington uses this federal earned income credit phase-out rate, under the Internal Revenue Code as of June 9, 2022, to set the income limit of the Working Families Tax Credit.
+metadata:
+  type: single_amount
+  threshold_unit: child
+  amount_unit: /1
+  label: Washington WFTC federal EITC phase-out rate by number of children
+  reference:
+    - title: RCW 82.08.0206(2)(d) - Internal Revenue Code as of June 9, 2022
+      href: https://app.leg.wa.gov/RCW/default.aspx?cite=82.08.0206
+    - title: 26 U.S. Code § 32 - Earned income
+      href: https://uscode.house.gov/us/usc/t26/s32/#b-1
+brackets:
+  - threshold:
+      values:
+        1995-01-01: 0
+      metadata:
+        unit: child
+    amount:
+      values:
+        1995-01-01: 0.0765
+        2021-01-01:
+          value: 0.153
+          metadata:
+            reference:
+              - title: 26 U.S. Code § 32(n)(3)
+                href: https://uscode.house.gov/us/usc/t26/s32/#n-3
+        2022-01-01: 0.0765
+      metadata:
+        unit: /1
+  - threshold:
+      values:
+        1995-01-01: 1
+      metadata:
+        unit: child
+    amount:
+      values:
+        1995-01-01: 0.1598
+      metadata:
+        unit: /1
+  - threshold:
+      values:
+        1995-01-01: 2
+      metadata:
+        unit: child
+    amount:
+      values:
+        1995-01-01: 0.2106
+      metadata:
+        unit: /1
+  - threshold:
+      values:
+        1995-01-01: 3
+      metadata:
+        unit: child
+    amount:
+      values:
+        1995-01-01: 0.2106
+      metadata:
+        unit: /1

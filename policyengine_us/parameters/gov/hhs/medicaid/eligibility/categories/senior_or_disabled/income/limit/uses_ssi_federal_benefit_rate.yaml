@@ -20,6 +20,8 @@ metadata:
       href: https://www.law.cornell.edu/regulations/louisiana/La-Admin-Code-tit-50-SS-III-2305
     - title: Louisiana Medicaid State Plan, Supplement 1 to Attachment 2.6-A, page 5 (TN 14-04, effective February 9, 2014)
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/LA/LA-14-04.pdf#page=5
+    - title: Maryland Medicaid State Plan, Attachment 2.2-A B.1 (TN 09-01), SSI financial requirements
+      href: https://health.maryland.gov/mmcp/Documents/State%20Plan/Current%20Section%202%20to%20Attachment%202.2A_5_23_2025.pdf#page=40
     - title: Montana DPHHS Medicaid manual, ABD 008 Table of Standards - Categorically Needy Income (effective January 1, 2026)
       href: https://dphhs.mt.gov/assets/hcsd/mamanual/ABD008.pdf#page=1
     - title: Montana DPHHS Medicaid manual, ABD 200 Groups Covered - Overview
@@ -86,7 +88,8 @@ LA:
 MA:
   2018-01-01: false
 MD:
-  2018-01-01: false
+  # Attachment 2.2-A B.1 applies the SSI income standard under 42 CFR 435.210.
+  2008-10-01: true
 ME:
   2018-01-01: false
 MI:

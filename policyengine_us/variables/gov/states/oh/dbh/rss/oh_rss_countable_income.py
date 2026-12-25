@@ -28,22 +28,15 @@ class oh_rss_countable_income(Variable):
             - person("ssi_blind_or_disabled_working_student_exclusion", period),
             0,
         )
-        # Interest and dividends are excluded under 5160:1-3-03.2(D)(2)(v).
-        unearned = max_(
-            person("ssi_unearned_income", period)
-            - person("interest_income", period)
-            - person("dividend_income", period),
-            0,
-        )
+        # 5160:1-3-03.2(D)(2)(v) excludes interest and dividends, as SSI does
+        # (20 CFR 416.1124(c)(22)), so ssi_unearned_income leaves them out.
+        unearned = max_(person("ssi_unearned_income", period), 0)
         earned = where(
             couple, _ssi_couple_total(person, period.this_year, earned), earned
         )
         unearned = where(
             couple, _ssi_couple_total(person, period.this_year, unearned), unearned
         )
-        # NOTE: PolicyEngine's federal SSI still counts interest and dividends
-        # (#10079), so for an SSI recipient with that income the SSI counted
-        # here is understated and RSS is overstated by the same amount.
         # NOTE: SSI's joint-claim test reads only aged, blind or disabled
         # status, so a spouse who declines SSI is still budgeted jointly
         # (#10138).
@@ -57,13 +50,22 @@ class oh_rss_countable_income(Variable):
         # income exclusions (5160:1-3-03.2(D)(2)(l), (E)(5), (E)(7)), so the SSI
         # exclusion parameters are used and an SSI reform carries over to RSS.
         # They apply once per couple. SSI is needs-based income and does not
-        # receive the general $20 disregard (D)(2)(l).
+        # receive the general $20 disregard (D)(2)(l), except from August 2016
+        # through May 2018, when 5160:1-5-01(E)(6) had no exception for SSI.
+        covers_ssi = parameters(
+            period
+        ).gov.states.oh.dbh.rss.general_exclusion_covers_ssi
+        ssi_with_exclusion = where(covers_ssi, federal_ssi, 0)
         countable = (
             _apply_ssi_exclusions(
-                earned * MONTHS_IN_YEAR, unearned * MONTHS_IN_YEAR, parameters, period
+                earned * MONTHS_IN_YEAR,
+                (unearned + ssi_with_exclusion) * MONTHS_IN_YEAR,
+                parameters,
+                period,
             )
             / MONTHS_IN_YEAR
             + federal_ssi
+            - ssi_with_exclusion
         )
         # NOTE: 5160:1-5-01(E)(2) determines a couple's eligibility
         # "collectively, utilizing the appropriate couple income standard as

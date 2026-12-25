@@ -138,7 +138,7 @@
     medical_expense_deduction: 42_500 # 50,000 - 7.5% x 100,000.
     tax_unit_itemizes: true
 
-- name: Parents retain premiums above their dependent's earnings limit.
+- name: The dependent's remaining medical premiums stay off the filers' return.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -178,10 +178,10 @@
     dependents_self_employed_health_insurance_ald: 929.35225
     # The deduction consumes medical premiums first, leaving all 480 LTC.
     itemized_medical_expenses_long_term_care_premiums: 480
-    # 50,000 + (3,000 - 929.35225) + 480 = 52,550.64775.
-    itemized_medical_expenses: 52_550.64775
+    # Other expenses 50,000 + eligible long-term care 480 = 50,480.
+    itemized_medical_expenses: 50_480
     adjusted_gross_income: 100_000
-    medical_expense_deduction: 45_050.64775 # 52,550.64775 - 7,500.
+    medical_expense_deduction: 42_980 # 50,480 - 7.5% x 100,000.
     tax_unit_itemizes: true
 
 - name: Parents retain long-term care premiums above their dependent's earnings limit.
@@ -253,10 +253,9 @@
   output:
     # min(1,000, max(0, -1) - 0) = 0.
     itemized_medical_expenses_excluded_dependent_premiums: 0
-    # Parent and sibling premiums (1,500) and other costs (100) stay intact.
-    # LTC remaining: 480 - 0.
     itemized_medical_expenses_long_term_care_premiums: 480
-    itemized_medical_expenses: 3080
+    # Parent's medical premiums 500 + other costs 100 + remaining LTC 480.
+    itemized_medical_expenses: 1_080
 
 - name: A supplied dependent deduction of 0 excludes only its own premium parts.
   period: 2025
@@ -284,10 +283,9 @@
   output:
     # min(1,000, max(0, 0) - 0) = 0.
     itemized_medical_expenses_excluded_dependent_premiums: 0
-    # Parent and sibling premiums (1,500) and other costs (100) stay intact.
-    # LTC remaining: 480 - 0.
     itemized_medical_expenses_long_term_care_premiums: 480
-    itemized_medical_expenses: 3080
+    # Parent's medical premiums 500 + other costs 100 + remaining LTC 480.
+    itemized_medical_expenses: 1_080
 
 - name: A supplied dependent deduction of 0.01 excludes only its own premium parts.
   period: 2025
@@ -315,10 +313,9 @@
   output:
     # min(1,000, max(0, 0.01) - 0) = 0.01.
     itemized_medical_expenses_excluded_dependent_premiums: 0.01
-    # Parent and sibling premiums (1,500) and other costs (100) stay intact.
-    # LTC remaining: 480 - 0.
     itemized_medical_expenses_long_term_care_premiums: 480
-    itemized_medical_expenses: 3079.99
+    # Parent's medical premiums 500 + other costs 100 + remaining LTC 480.
+    itemized_medical_expenses: 1_080
 
 - name: A supplied dependent deduction of 999.99 excludes only its own premium parts.
   period: 2025
@@ -346,10 +343,9 @@
   output:
     # min(1,000, max(0, 999.99) - 0) = 999.99.
     itemized_medical_expenses_excluded_dependent_premiums: 999.99
-    # Parent and sibling premiums (1,500) and other costs (100) stay intact.
-    # LTC remaining: 480 - 0.
     itemized_medical_expenses_long_term_care_premiums: 480
-    itemized_medical_expenses: 2080.01
+    # Parent's medical premiums 500 + other costs 100 + remaining LTC 480.
+    itemized_medical_expenses: 1_080
 
 - name: A supplied dependent deduction of 1000 excludes only its own premium parts.
   period: 2025
@@ -377,10 +373,9 @@
   output:
     # min(1,000, max(0, 1000) - 0) = 1000.
     itemized_medical_expenses_excluded_dependent_premiums: 1000
-    # Parent and sibling premiums (1,500) and other costs (100) stay intact.
-    # LTC remaining: 480 - 0.
     itemized_medical_expenses_long_term_care_premiums: 480
-    itemized_medical_expenses: 2080
+    # Parent's medical premiums 500 + other costs 100 + remaining LTC 480.
+    itemized_medical_expenses: 1_080
 
 - name: A supplied dependent deduction of 1000.01 excludes only its own premium parts.
   period: 2025
@@ -408,10 +403,9 @@
   output:
     # min(1,000, max(0, 1000.01) - 0.01) = 1000.
     itemized_medical_expenses_excluded_dependent_premiums: 1000
-    # Parent and sibling premiums (1,500) and other costs (100) stay intact.
-    # LTC remaining: 480 - 0.01.
     itemized_medical_expenses_long_term_care_premiums: 479.99
-    itemized_medical_expenses: 2079.99
+    # Parent's medical premiums 500 + other costs 100 + remaining LTC 479.99.
+    itemized_medical_expenses: 1_079.99
 
 - name: A supplied dependent deduction of 1480 excludes only its own premium parts.
   period: 2025
@@ -439,10 +433,9 @@
   output:
     # min(1,000, max(0, 1480) - 480) = 1000.
     itemized_medical_expenses_excluded_dependent_premiums: 1000
-    # Parent and sibling premiums (1,500) and other costs (100) stay intact.
-    # LTC remaining: 480 - 480.
     itemized_medical_expenses_long_term_care_premiums: 0
-    itemized_medical_expenses: 1600
+    # Parent's medical premiums 500 + other costs 100 + remaining LTC 0.
+    itemized_medical_expenses: 600
 
 - name: A supplied dependent deduction of 2000 excludes only its own premium parts.
   period: 2025
@@ -470,10 +463,9 @@
   output:
     # min(1,000, max(0, 2000) - 480) = 1000.
     itemized_medical_expenses_excluded_dependent_premiums: 1000
-    # Parent and sibling premiums (1,500) and other costs (100) stay intact.
-    # LTC remaining: 480 - 480.
     itemized_medical_expenses_long_term_care_premiums: 0
-    itemized_medical_expenses: 1600
+    # Parent's medical premiums 500 + other costs 100 + remaining LTC 0.
+    itemized_medical_expenses: 600
 
 - name: North Dakota retains its medical cost base after a dependent deducts premiums.
   period: 2025
@@ -497,11 +489,11 @@
         members: [parent, dependent]
         state_code: ND
   output:
-    itemized_medical_expenses: 4_000 # 2,000 + 3,000 - 1,000.
-    itemized_medical_expenses_applied_exclusion: 1_000
-    nd_renters_refund_income: 35_000 # 40,000 - (4,000 + 1,000).
+    itemized_medical_expenses: 2_000 # Other expenses only.
+    itemized_medical_expenses_applied_exclusion: 0 # The filers have no deducted premiums.
+    nd_renters_refund_income: 35_000 # 40,000 - (2,000 + 3,000).
 
-- name: North Dakota restores a dependent's exclusion beside a supplied zero filer exclusion.
+- name: North Dakota restores all dependent premiums beside a supplied zero filer exclusion.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -524,15 +516,15 @@
         members: [parent, dependent]
         state_code: ND
   output:
-    itemized_medical_expenses: 4_000 # 2,000 + 3,000 - 1,000.
+    itemized_medical_expenses: 2_000 # Other expenses only.
     # The supplied zero covers the filers' exclusion only.
     itemized_medical_expenses_applied_exclusion: 0
     itemized_medical_expenses_excluded_dependent_premiums: 1_000
     # NDCC 57-02-08.1(5)(c) counts costs the applicant's dependent paid:
-    # 40,000 - (4,000 + 0 + 1,000) = 35,000.
+    # 40,000 - (2,000 + 0 + 3,000) = 35,000.
     nd_renters_refund_income: 35_000
 
-- name: New Mexico retains its senior medical credit at the paid cost boundary.
+- name: A dependent's own premiums at the senior credit threshold do not qualify the filer.
   period: 2025
   input:
     people:
@@ -552,12 +544,13 @@
         members: [parent, dependent]
         state_code: NM
   output:
-    itemized_medical_expenses: 27_000 # 28,000 - 1,000.
-    itemized_medical_expenses_applied_exclusion: 1_000
-    nm_medical_expense_credit: 2_800 # The paid cost base stays 28,000.
-    nm_medical_expense_exemption: 0 # The exemption requires more than 28,000.
+    itemized_medical_expenses: 0 # The dependent paid all 28,000.
+    itemized_medical_expenses_applied_exclusion: 0 # The filer deducted nothing.
+    # The filer paid 0, below the 28,000 threshold for both benefits.
+    nm_medical_expense_credit: 0
+    nm_medical_expense_exemption: 0
 
-- name: New Mexico restores a dependent's exclusion beside a supplied zero filer exclusion.
+- name: A supplied zero filer exclusion leaves dependent premiums off the senior medical base.
   period: 2025
   input:
     people:
@@ -578,14 +571,13 @@
         members: [parent, dependent]
         state_code: NM
   output:
-    itemized_medical_expenses: 27_001 # 28,001 - 1,000.
+    itemized_medical_expenses: 0 # The dependent paid all 28,001.
     # The supplied zero covers the filers' exclusion only.
     itemized_medical_expenses_applied_exclusion: 0
     itemized_medical_expenses_excluded_dependent_premiums: 1_000
-    # 27,001 + 0 + 1,000 = 28,001: at least 28,000 for the credit and more
-    # than 28,000 for the exemption.
-    nm_medical_expense_credit: 2_800
-    nm_medical_expense_exemption: 3_000
+    # The filer paid 0, below the 28,000 threshold for both benefits.
+    nm_medical_expense_credit: 0
+    nm_medical_expense_exemption: 0
 
 - name: Montana retains non-premium expenses after a dependent deducts medical premiums.
   period: 2023
@@ -608,12 +600,12 @@
         members: [parent, dependent]
         state_code: MT
   output:
-    itemized_medical_expenses: 10_000 # 8,000 + (3,000 - 1,000).
-    # Remove the remaining premiums (2,000); 8,000 - 7.5% x 100,000 = 500.
+    itemized_medical_expenses: 8_000 # Other expenses only.
+    # Line 1: 8,000 - 7.5% x 100,000 = 500.
     # The parent paid no premiums for Montana's separate deduction.
     mt_medical_expense_deduction_joint: [500, 0]
 
-- name: A dependent deducting only long-term care leaves medical premiums available.
+- name: A dependent deducting only long-term care leaves no premiums in this subtotal.
   period: 2025
   input:
     people:
@@ -636,7 +628,7 @@
     self_employed_health_insurance_ald_long_term_care_part: [0, 480]
     itemized_medical_expenses_excluded_dependent_premiums: 0
     itemized_medical_expenses_long_term_care_premiums: 0
-    itemized_medical_expenses: 1_100 # 100 + 1,000; the 480 was deducted.
+    itemized_medical_expenses: 100 # Other expenses only. The dependent deducted the 480 of LTC.
 
 - name: Montana preserves a supplied exclusion with a computed subtotal.
   period: 2023
@@ -661,12 +653,10 @@
         members: [parent, dependent]
         state_code: MT
   output:
-    itemized_medical_expenses: 11_000 # 1,000 + 3,000 - 1,000 + 8,000.
+    itemized_medical_expenses: 9_000 # Filer's 1,000 + 8,000 other expenses.
     itemized_medical_expenses_applied_exclusion: 500
-    # Main: 12,000 - (4,000 - 500) = 8,500, then a 7,500 floor.
-    # The computed subtotal removes 1,000 more premiums; Montana restores
-    # that amount when separating premiums from the other expenses.
-    # The parent's 1,000 premium deduction adds to the 1,000 floored amount.
+    # Take out the 1,000 - 500 in premiums and the 7,500 floor.
+    # Line 1 is 1,000, plus the parent's 1,000 on line 2.
     mt_medical_expense_deduction_joint: [2_000, 0]
 
 - name: Montana preserves a supplied exclusion without a dependent deduction.
