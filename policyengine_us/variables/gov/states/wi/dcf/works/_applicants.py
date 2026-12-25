@@ -1,0 +1,206 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    group_member_indices,
+    household_has_parent_ids,
+    household_member_indices,
+)
+
+
+def dependent_children(person, period, parameters):
+    p = parameters(period).gov.states.wi.dcf.works.eligibility.child_age_limit
+    year = period.this_year
+    age = person("age", year)
+    # K-12 imputation stops at 17. Use secondary enrollment as a proxy
+    # for full-time attendance unless the caller supplies attendance.
+    student = person("is_in_secondary_school", year) & person(
+        "wi_works_expected_to_finish_school", year
+    )
+    if has_input_for_period(person.simulation, "is_full_time_student", year):
+        student &= person("is_full_time_student", year)
+    return (age >= 0) & (age < where(student, p.student, p.non_student))
+
+
+def custodial_parent_indices(person, year):
+    # Shared links can include a stepparent or a parent without legal custody.
+    first, second = co_resident_parent_indices(person, year)
+    return (
+        where(person("wi_works_parent_1_has_custody", year), first, -1),
+        where(person("wi_works_parent_2_has_custody", year), second, -1),
+    )
+
+
+def has_linked_child(person, year, children):
+    result = np.zeros(person.count, dtype=bool)
+    for parent in custodial_parent_indices(person, year):
+        result[parent[children & (parent >= 0)]] = True
+    return result
+
+
+def claims_co_resident_child(person, period, children):
+    year = period.this_year
+    dependent = children & person("is_tax_unit_dependent", year)
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    has_dependent = np.zeros(person.count, dtype=bool)
+    for member in household_member_indices(person):
+        has_dependent |= (
+            (member >= 0) & (tax_unit[member] == tax_unit) & dependent[member]
+        )
+    return has_dependent & person("is_tax_unit_head_or_spouse", year)
+
+
+def custodial_applicants(person, period, parameters):
+    year = period.this_year
+    children = dependent_children(person, period, parameters)
+    custodial = person("wi_works_custodial_parent", period)
+    # Core stores a supplied is_parent array for the whole population and
+    # fills unspecified rows with false.
+    if has_input_for_period(person.simulation, "is_parent", year):
+        return custodial
+    use_claimant = ~household_has_parent_ids(person, year) & ~person.spm_unit.any(
+        custodial
+    )
+    return custodial | (
+        use_claimant
+        & person.spm_unit.any(children)
+        & claims_co_resident_child(person, period, children)
+    )
+
+
+def qualified_applicants(person, period):
+    year = period.this_year
+    on_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+    # The state's ordinary supplement follows federal SSI. Read reported
+    # amounts for state-only recipients, including in years before SSP is modeled.
+    if has_input_for_period(person.simulation, "wi_ssp", period):
+        on_ssi |= person("wi_ssp", period) > 0
+    on_ssdi = person("wi_works_receives_ssdi", period)
+    return (
+        person("is_adult", year)
+        & person("wi_works_immigration_status_eligible", year)
+        & ~on_ssi
+        & ~on_ssdi
+    )
+
+
+def arp_applicants(person, period, placement, custodial, qualified):
+    if not placement.arp_available:
+        return np.zeros(person.count, dtype=bool)
+    year = period.this_year
+    married = (person.marital_unit.nb_persons() > 1) | person("is_separated", year)
+    # A reported married filing status can identify a spouse who lives elsewhere.
+    if has_input_for_period(person.simulation, "filing_status", year):
+        status = person.tax_unit("filing_status", year)
+        married |= person("is_tax_unit_head_or_spouse", year) & (
+            (status == status.possible_values.JOINT)
+            | (status == status.possible_values.SEPARATE)
+        )
+    return (
+        person("is_pregnant", period)
+        & (
+            person("current_pregnancy_month", period)
+            >= placement.arp_pregnancy_month_threshold
+        )
+        & person("wi_works_verified_at_risk_pregnancy", period)
+        & qualified
+        & ~custodial
+        & ~married
+    )
+
+
+def cmc_applicants(person, period, parameters, placement, custodial, qualified):
+    year = period.this_year
+    age = person("age", year)
+    infants = (age >= 0) & (age * WEEKS_IN_YEAR <= placement.cmc_infant_age_limit)
+    # Without IDs, the parent's own children must include an infant if
+    # every dependent in the unit is an infant.
+    children = dependent_children(person, period, parameters)
+    only_infants = person.spm_unit.any(infants) & ~person.spm_unit.any(
+        children & ~infants
+    )
+    has_infant = where(
+        household_has_parent_ids(person, year),
+        has_linked_child(person, year, infants),
+        claims_co_resident_child(person, period, infants)
+        | (person("is_parent", year) & only_infants),
+    )
+    applicant = has_infant & custodial & qualified
+    if not placement.cmc_excludes_other_group_adult:
+        return applicant
+
+    bars_cmc = person("is_adult", year) & (
+        (custodial & qualified)
+        | person("wi_works_in_unsubsidized_employment", period)
+        | person("wi_works_in_employment_position", period)
+    )
+
+    # A dependent can also be an adult, including an 18-year-old
+    # full-time student who is expected to finish before age 19.
+    blocked = where(
+        household_has_parent_ids(person, year),
+        has_linked_child(person, year, children & bars_cmc),
+        person.spm_unit.any(children & bars_cmc),
+    )
+    return (
+        applicant & ~blocked & ~other_parent_or_spouse(person, year, children, bars_cmc)
+    )
+
+
+def other_parent_or_spouse(person, year, children, condition, *, outside_unit=False):
+    """Match co-resident spouses and the two parents of a dependent child."""
+    row = np.arange(person.count)
+    home = person.household.reference_entity.members_entity_id
+    unit = person.spm_unit.reference_entity.members_entity_id
+
+    def matches(parent, other):
+        match = (parent >= 0) & (other >= 0) & (parent != other)
+        if outside_unit:
+            match &= unit[parent] != unit[other]
+        return match & (home[parent] == home[other]) & condition[other]
+
+    found = np.zeros(person.count, dtype=bool)
+    for spouse in group_member_indices(person.marital_unit):
+        found |= matches(row, spouse)
+    first, second = custodial_parent_indices(person, year)
+    for parent, other in ((first, second), (second, first)):
+        found[parent[children & matches(parent, other)]] = True
+    return found
+
+
+def selected_coparents(person, period, children, candidates):
+    """Choose one of two linked applicants even across SPM units."""
+    year = period.this_year
+    first, second = custodial_parent_indices(person, year)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    shared = (
+        children
+        & (first >= 0)
+        & (second >= 0)
+        & candidates[first]
+        & candidates[second]
+        & (unit[first] != unit[second])
+    )
+    if not np.any(shared):
+        return candidates
+
+    # Use the same fewest-hours proxy as for parents in one unit.
+    # For equal hours prefer a unit containing their shared child.
+    # If both or neither contain one, use the stable parent ID.
+    hours = person.spm_unit("wi_works_unsubsidized_hours", period)
+    identifier = person("person_id", year)
+    with_child = np.zeros(person.count, dtype=bool)
+    for parent in (first, second):
+        with_child[parent[shared & (unit[parent] == unit)]] = True
+    selected = candidates.copy()
+    for parent, other in (
+        (first[shared], second[shared]),
+        (second[shared], first[shared]),
+    ):
+        tie = where(
+            with_child[parent] == with_child[other],
+            identifier[parent] > identifier[other],
+            with_child[other],
+        )
+        loses = (hours[parent] > hours[other]) | ((hours[parent] == hours[other]) & tie)
+        selected[parent[loses]] = False
+    return selected

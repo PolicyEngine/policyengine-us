@@ -289,3 +289,309 @@
     # The same fallback parent does not receive SSI, so the exclusion
     # does not apply.
     wi_works_eligible: true
+
+- name: Case 14, a citizen child cannot qualify an undocumented custodial parent.
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        person_id: {2026: 1}
+        immigration_status: {2026: UNDOCUMENTED}
+      child:
+        age: {2026: 10}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: WI}
+  output:
+    wi_works_custodial_parent: [true, false]
+    is_citizen_or_legal_immigrant: [false, true]
+    # No person passes both tests. The family receives $0.
+    wi_works_eligible: false
+    wi_works: 0
+
+- name: Case 15, reported parent links exclude a nonparent adult.
+  period: 2026-02
+  input:
+    people:
+      adult:
+        age: {2026: 30}
+        person_id: {2026: 1}
+      child:
+        age: {2026: 10}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 99}
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      household:
+        members: [adult, child]
+        state_code: {2026: WI}
+  output:
+    wi_works_custodial_parent: [false, false]
+    # The child's reported parent lives elsewhere. With no applicant, the grant is $0.
+    wi_works_eligible: false
+    wi_works: 0
+
+- name: Case 16, one custodial parent must pass both citizenship and SSI tests.
+  period: 2026-02
+  input:
+    people:
+      citizen_parent:
+        age: {2026: 32}
+        person_id: {2026: 1}
+        receives_ssi: true
+      undocumented_parent:
+        age: {2026: 30}
+        person_id: {2026: 2}
+        immigration_status: {2026: UNDOCUMENTED}
+      child:
+        age: {2026: 10}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 2}
+    spm_units:
+      unit:
+        members: [citizen_parent, undocumented_parent, child]
+    households:
+      household:
+        members: [citizen_parent, undocumented_parent, child]
+        state_code: {2026: WI}
+  output:
+    wi_works_custodial_parent: [true, true, false]
+    # Each parent fails one test. With no qualified parent, the grant is $0.
+    wi_works_eligible: false
+    wi_works: 0
+
+- name: An explicitly identified nonparent cannot qualify by claiming a child.
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 55, is_parent: false}
+      child: {age: 7}
+    households:
+      home: {members: [grandparent, child], state_code: WI}
+  output:
+    # A tax claim alone does not establish custody. No applicant means $0.
+    wi_works_eligible: false
+    wi_works: 0
+
+- name: A reported state SSI supplement excludes the applicant.
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 28, is_pregnant: true, current_pregnancy_month: 7, wi_works_verified_at_risk_pregnancy: true, wi_ssp: 50}
+    households:
+      home: {members: [applicant], state_code: WI}
+  output:
+    # $50 of state SSI is positive, so the applicant receives $0 from W-2.
+    wi_works_eligible: false
+    wi_works: 0
+
+- name: Reported SSDI excludes the applicant.
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 28, is_pregnant: true, current_pregnancy_month: 7, wi_works_verified_at_risk_pregnancy: true, social_security_disability: 6000}
+    households:
+      home: {members: [applicant], state_code: WI}
+  output:
+    # $6,000 / 12 = $500 of monthly SSDI, so the applicant receives $0 from W-2.
+    wi_works_eligible: false
+    wi_works: 0
+
+- name: A lawfully residing work-authorized applicant can qualify under Wisconsin's rule.
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 28, is_pregnant: true, current_pregnancy_month: 7, wi_works_verified_at_risk_pregnancy: true, immigration_status: TPS, wi_works_immigration_status_eligible: true}
+    households:
+      home: {members: [applicant], state_code: WI}
+  output:
+    # Verified state eligibility and month 7 qualify the applicant for the $673 ARP grant.
+    wi_works_eligible: true
+    wi_works: 673
+
+- name: SSDI beginning in July does not disqualify a parent in January
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 32
+        person_id: 1
+        social_security_disability: {2026: 6000}
+        social_security_disability_entitlement_year: {2026: 2026}
+        social_security_disability_entitlement_month: {2026: 7}
+      child: {age: 5, parent_1_id: 1}
+    households:
+      home: {members: [parent, child], state_code: WI}
+  output:
+    # Before July, 0 hours pays 100% x $653. Receipt from July bars CSJ.
+    wi_works: {2026-01: 653, 2026-06: 653, 2026-07: 0, 2026-12: 0}
+
+- name: Actual receipt overrides the annual SSDI proxy.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, person_id: 1, social_security_disability: 6000, wi_works_receives_ssdi: false}
+      child: {age: 5, parent_1_id: 1}
+    households:
+      home: {members: [parent, child], state_code: WI}
+  output:
+    # No payment received and zero hours, so 1 x $653.
+    wi_works: 653
+
+- name: Only positive benefits imply receipt when the SSDI start year is unknown.
+  period: 2026-01
+  input:
+    people:
+      a: {age: 32, person_id: 1, ssi: 0, wi_ssp: -0.01, social_security_disability: {2026: 0}}
+      b: {age: 32, person_id: 2, ssi: 0, social_security_disability: {2026: 0}}
+      c: {age: 32, person_id: 3, ssi: 0, social_security_disability: {2026: 0.01}}
+      x: {age: 5, parent_1_id: 1}
+      y: {age: 5, parent_1_id: 2}
+      z: {age: 5, parent_1_id: 3}
+    # Federal inputs reject negative SSDI. Test the negative cent on state SSI.
+    spm_units:
+      a: {members: [a, x], wi_works_income_eligible: true}
+      b: {members: [b, y], wi_works_income_eligible: true}
+      c: {members: [c, z], wi_works_income_eligible: true}
+    households:
+      a: {members: [a, x], state_code: WI}
+      b: {members: [b, y], state_code: WI}
+      c: {members: [c, z], state_code: WI}
+  output:
+    # Only $0.01 > $0. The other two receive 100% x $653.
+    wi_works: [653, 653, 0]
+
+- name: Unrelated child
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 52, is_parent: true, own_children_in_household: 1}
+      adult: {age: 25}
+      child: {age: 5}
+    spm_units:
+      a: {members: [parent, adult]}
+      b: {members: [child]}
+    households:
+      home: {members: [parent, adult, child], state_code: WI}
+  output:
+    # The unrelated child qualifies neither unit, so both grants are $0.
+    wi_works: [0, 0]
+
+- name: Part time
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42, person_id: 1}
+      child: {age: 18, is_in_secondary_school: true, is_full_time_student: false, parent_1_id: 1}
+    households:
+      home: {members: [parent, child], state_code: WI}
+  output:
+    # At 18, part-time attendance gives no extension and $0.
+    wi_works: 0
+
+- name: Invalid age
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42, person_id: 1}
+      child: {age: -1, parent_1_id: 1}
+    households:
+      home: {members: [parent, child], state_code: WI}
+  output:
+    # An age below zero cannot establish custody, leaving $0.
+    wi_works: 0
+
+- name: A student who will finish too late cannot extend the age limit.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42, person_id: 1}
+      child: {age: 18, parent_1_id: 1, is_in_secondary_school: true, is_full_time_student: true, wi_works_expected_to_finish_school: false}
+    households:
+      home: {members: [parent, child], state_code: WI}
+  output:
+    # At age 18 without timely completion, no dependent means $0.
+    wi_works: 0
+
+- name: A reported custody determination applies separately to each child.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42, person_id: 1}
+      infant: {age: 0, parent_2_id: 1, wi_works_parent_2_has_custody: false}
+      child: {age: 5, parent_1_id: 1}
+    households:
+      home: {members: [parent, infant, child], state_code: WI}
+  output:
+    # Only the five-year-old counts. Zero hours pays 1 x $653 instead of CMC.
+    wi_works: 653
+
+- name: A resident spouse in a W-2 position bars another grant across SPM units
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 32, person_id: 1}
+      spouse: {age: 30, wi_works_in_employment_position: true}
+      infant: {age: 0, parent_1_id: 1}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+      child: {members: [infant]}
+    spm_units:
+      a: {members: [applicant, infant]}
+      b: {members: [spouse]}
+    households:
+      home: {members: [applicant, spouse, infant], state_code: WI}
+  output:
+    # One existing position leaves zero additional placements, so $0 in both units.
+    wi_works_eligible: [false, false]
+    wi_works: [0, 0]
+
+- name: Nonmarital co-parents sharing an infant receive one CSJ across SPM units
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, person_id: 1}
+      coparent: {age: 30, person_id: 2}
+      infant: {age: 0, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [coparent]}
+      c: {members: [infant]}
+    spm_units:
+      a: {members: [parent, infant]}
+      b: {members: [coparent]}
+    households:
+      home: {members: [parent, coparent, infant], state_code: WI}
+  output:
+    # Two qualified parents bar CMC. One full CSJ pays 1 x $653 total.
+    wi_works: [653, 0]
+
+- name: Split parents use the lower hours even outside the child's unit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, person_id: 1, weekly_hours_worked_before_lsr: 30}
+      coparent: {age: 30, person_id: 2}
+      infant: {age: 0, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [coparent]}
+      c: {members: [infant]}
+    spm_units:
+      a: {members: [parent, infant]}
+      b: {members: [coparent]}
+    households:
+      home: {members: [parent, coparent, infant], state_code: WI}
+  output:
+    # min(30, 0) = 0 hours. Only the jobless parent receives 1 x $653.
+    wi_works: [0, 653]

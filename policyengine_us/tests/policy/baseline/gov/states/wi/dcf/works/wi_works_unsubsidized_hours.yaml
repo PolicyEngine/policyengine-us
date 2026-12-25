@@ -248,3 +248,47 @@
         state_code: WI
   output:
     wi_works_unsubsidized_hours: 0
+
+- name: CSJ uses the hours of the qualified custodial applicant.
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 32, person_id: 1, weekly_hours_worked_before_lsr: 20}
+      coparent: {age: 30, person_id: 2, receives_ssi: true}
+      child: {age: 4, parent_1_id: 1, parent_2_id: 2}
+    households:
+      home: {members: [applicant, coparent, child], state_code: WI}
+  output:
+    # The SSI recipient's zero hours do not count. At 20 hours, $653 / 3 rounds to $218.
+    wi_works_unsubsidized_hours: 20
+    wi_works: 218
+
+- name: The jobless custodial parent can be placed when the claimant cannot add hours or wages
+  period: 2026-01
+  input:
+    people:
+      worker: {age: 32, person_id: 1, weekly_hours_worked_before_lsr: 30, weeks_worked: 52}
+      jobless: {age: 30, person_id: 2}
+      child: {age: 4, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      claimant: {members: [worker, child]}
+      nonclaimant: {members: [jobless]}
+    households:
+      home: {members: [worker, jobless, child], state_code: WI}
+  output:
+    # min(30, 0) = 0 hours, so CSJ pays 100% x $653.
+    wi_works_unsubsidized_hours: 0
+    wi_works_placement: CSJ
+    wi_works: 653
+
+- name: Invalid hours
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42, person_id: 1, weekly_hours_worked_before_lsr: -5}
+      child: {age: 5, parent_1_id: 1}
+    households:
+      home: {members: [parent, child], state_code: WI}
+  output:
+    # Hours cannot be negative, so max(0, -5) = 0.
+    wi_works_unsubsidized_hours: 0
