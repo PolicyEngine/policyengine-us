@@ -250,34 +250,6 @@
     # published gross limit and $2,536 exceeds it by $1.
     tn_ff_income_eligible: [true, false]
 
-- name: The net income test requires a deficit of at least one dollar.
-  period: 2026-01
-  input:
-    people:
-      adult:
-        age: {"2026": 30}
-      child:
-        age: {"2026": 5}
-    spm_units:
-      family:
-        members: [adult, child]
-    households:
-      home:
-        members: [adult, child]
-        state_code: {"2026": TN}
-    axes:
-      - - name: tanf_gross_earned_income
-          count: 3
-          min: 1_619
-          max: 1_620
-          index: 0
-  output:
-    # $1,370 - (wages - $250) gives deficits of $1, $0.50 and $0.
-    # The $1 deficit passes the income test, and all are below the $10 payment minimum.
-    tn_ff_countable_income: [1_369, 1_369.50, 1_370]
-    tn_ff_income_eligible: [true, false, false]
-    tn_ff: [0, 0, 0]
-
 - name: The historical published gross limit is inclusive for a family of two.
   period: 2020-01
   input:
@@ -389,3 +361,44 @@
   output:
     # Last published row: $5,650 minus gross = $0.01, $0, -$0.01.
     tn_ff_income_eligible: [true, true, false]
+
+- name: Positive deficits below one dollar still pass the strict net income test.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: {"2026": 30}}
+      child: {age: {"2026": 5}}
+    spm_units:
+      family: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: {"2026": TN}}
+    axes:
+      - - name: tanf_gross_unearned_income
+          count: 3
+          min: 1368.99
+          max: 1369.01
+          index: 0
+  output:
+    # $1,370 minus income gives $1.01, $1 and $0.99, all positive but below $10.
+    tn_ff_income_eligible: [true, true, true]
+    tn_ff: [0, 0, 0]
+
+- name: Countable income must be strictly below the need standard.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: {"2026": 30}}
+      child: {age: {"2026": 5}}
+    spm_units:
+      family: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: {"2026": TN}}
+    axes:
+      - - name: tanf_gross_unearned_income
+          count: 3
+          min: 1369.99
+          max: 1370.01
+          index: 0
+  output:
+    # $1,370 minus income gives $0.01, $0 and -$0.01.
+    tn_ff_income_eligible: [true, false, false]

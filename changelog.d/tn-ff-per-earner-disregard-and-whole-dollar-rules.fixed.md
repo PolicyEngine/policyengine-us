@@ -1,1 +1,1 @@
-Use the published Tennessee Families First gross income limits through assistance group size 20. Require a deficit of at least $1 for income eligibility and round grants down to whole dollars when the deficit is below the payment standard.
+Use the published Tennessee Families First gross income limits through assistance group size 20. Round grants down to whole dollars when the deficit is below the payment standard.

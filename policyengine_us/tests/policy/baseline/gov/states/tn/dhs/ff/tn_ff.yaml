@@ -213,27 +213,6 @@
     # $1,370 minus income gives $10.01, $10 and $9.99 before rounding and the $10 minimum.
     tn_ff: [10, 10, 0]
 
-- name: One cent on either side of the minimum deficit for two people.
-  period: 2026-01
-  input:
-    people:
-      adult: {age: {"2026": 30}}
-      child: {age: {"2026": 5}}
-    spm_units:
-      family: {members: [adult, child]}
-    households:
-      home: {members: [adult, child], state_code: {"2026": TN}}
-    axes:
-      - - name: tanf_gross_unearned_income
-          count: 3
-          min: 1368.99
-          max: 1369.01
-          index: 0
-  output:
-    # $1,370 minus income gives $1.01, $1 and $0.99. Only the first two pass.
-    tn_ff_income_eligible: [true, true, false]
-    tn_ff: [0, 0, 0]
-
 - name: Two 2020 wage earners share the household disregard under the existing calculation.
   period: 2020-01
   absolute_error_margin: 0.0002
