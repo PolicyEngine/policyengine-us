@@ -7,6 +7,13 @@ from policyengine_us.variables.gov.states.ky.dcbs.ssp.ky_ssp_payment_standard im
 )
 
 
+def _ky_ssp_budget(person, period):
+    standard = person("ky_ssp_payment_standard", period)
+    income = person("ky_ssp_countable_income", period).astype(float)
+    income += person("ssi", period)
+    return standard - income, income
+
+
 class ky_ssp_payment_shortfall(Variable):
     value_type = float
     entity = Person
@@ -20,10 +27,7 @@ class ky_ssp_payment_shortfall(Variable):
     )
 
     def formula(person, period, parameters):
-        standard = person("ky_ssp_payment_standard", period)
-        income = person("ky_ssp_countable_income", period).astype(float)
-        income += person("ssi", period)
-        individual_shortfall = standard - income
+        individual_shortfall, income = _ky_ssp_budget(person, period)
 
         spouse = _ssi_spouse_index(person, period.this_year)
         spouse_index = np.maximum(spouse, 0)
@@ -36,11 +40,13 @@ class ky_ssp_payment_shortfall(Variable):
         # §9(2): pool both spouses' standards and income before splitting.
         # The one-care standard already covers the couple. Deduct the spouse's
         # income and assign the entire shortfall to the spouse receiving care.
+        # Compare at cent precision before dividing a joint deficit.
         return select(
             [both_eligible, one_care],
             [
-                (individual_shortfall + individual_shortfall[spouse_index]) / 2,
-                individual_shortfall - income[spouse_index],
+                np.round(individual_shortfall + individual_shortfall[spouse_index], 2)
+                / 2,
+                np.round(individual_shortfall - income[spouse_index], 2),
             ],
-            default=individual_shortfall,
+            default=np.round(individual_shortfall, 2),
         )
