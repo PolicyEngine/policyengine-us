@@ -728,6 +728,8 @@ metadata:
   period: month
   label: SNAP limited utility allowance
   reference:
+  - title: 7 CFR 273.9(d)(6)(iii)(B), annual review of utility standards, rounded to the nearest dollar
+    href: https://www.ecfr.gov/current/title-7/part-273/section-273.9#p-273.9(d)(6)(iii)(B)
   - title: USDA | Food and Nutrition Service | SNAP | Standard Utility Allowances
     href: https://www.fns.usda.gov/snap/eligibility/deduction/standard-utility-allowances
   - title: SNAP Screener | SNAP Eligibility Parameters
@@ -830,5 +832,14 @@ metadata:
     href: https://www.in.gov/fssa/dfr/files/SNAP-TANF-Transmittal2025.pdf
   breakdown:
   - snap_utility_region
-  uprating: gov.usda.snap.uprating
+  # State agencies review these amounts each year and round them to the
+  # nearest dollar (7 CFR 273.9(d)(6)(iii)(B)). Years after the last amount
+  # in this file are projections: they follow the June-to-June change in the
+  # CPI-U, the measure in USDA's simplified method. A state may use its own
+  # method, so add its published amount here once it's out.
+  uprating:
+    parameter: gov.usda.snap.uprating
+    rounding:
+      type: nearest
+      interval: 1
   propagate_metadata_to_children: true

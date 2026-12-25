@@ -1,6 +1,7 @@
 # Allowances that states published for fiscal year 2027 (October 1, 2026 to
-# September 30, 2027). Each case is a state whose published amount isn't the
-# projection from June CPI-U growth (333.952 / 322.561), rounded to the dollar.
+# September 30, 2027). North Carolina's limited allowances match the
+# rounded June CPI-U projections (333.952 / 322.561). Each other case has
+# at least one published amount that differs from the projection.
 # Every household's allowance type is given, so these cases test amounts, not
 # which allowance a household gets.
 

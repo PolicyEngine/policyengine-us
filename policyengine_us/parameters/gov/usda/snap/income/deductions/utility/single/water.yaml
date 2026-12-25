@@ -7,9 +7,20 @@ metadata:
   label: SNAP standard utility allowance for water expenses
   breakdown:
   - snap_utility_region
-  uprating: gov.usda.snap.uprating
+  # State agencies review these amounts each year and round them to the
+  # nearest dollar (7 CFR 273.9(d)(6)(iii)(B)). Years after the last amount
+  # in this file are projections: they follow the June-to-June change in the
+  # CPI-U, the measure in USDA's simplified method. A state may use its own
+  # method, so add its published amount here once it's out.
+  uprating:
+    parameter: gov.usda.snap.uprating
+    rounding:
+      type: nearest
+      interval: 1
   propagate_metadata_to_children: true
   reference:
+  - title: 7 CFR 273.9(d)(6)(iii)(B), annual review of utility standards, rounded to the nearest dollar
+    href: https://www.ecfr.gov/current/title-7/part-273/section-273.9#p-273.9(d)(6)(iii)(B)
   - title: USDA utility allowances by state spreadsheet (FY2019)
     href: https://docs.google.com/spreadsheets/d/1JWtEF0wRlQqM3ajMFnUYs_lGwEzSXGit/edit?usp=sharing&ouid=116242521439357911562&rtpof=true&sd=true
   - title: USDA utility allowances by state spreadsheet. Extracted by build_utility_allowances (FY2024)
