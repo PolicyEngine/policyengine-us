@@ -433,7 +433,7 @@
     people:
       payee: {age: 40, child_support_received: 1200}
       caretaker: {age: 42, is_tax_unit_spouse: true}
-      child: {age: 7}
+      child: {age: 7, or_tanf_support_for_person: {2026-08: 100}}
     tax_units:
       unit: {members: [payee, caretaker, child], filing_status: JOINT}
     spm_units:
@@ -484,7 +484,7 @@
   output:
     or_tanf_child_support_disregard: {2026-08: 0}
 
-- name: Caretaker support fills unused caps without reallocating itemized support
+- name: Caretaker receives the additional payment for child two
   # Monthly support = $10 on the caretaker, $90 on child one, and $30 on child two.
   # Disregard = min($90, $50) + min($30 + $10, $50) = $90.
   # The $40 above child one's cap remains countable.
@@ -492,8 +492,8 @@
   input:
     people:
       caretaker: {age: 40, child_support_received: 120}
-      child_one: {age: 7, child_support_received: 1080}
-      child_two: {age: 10, child_support_received: 360}
+      child_one: {age: 7, child_support_received: 1080, or_tanf_support_for_person: {2026-08: 90}}
+      child_two: {age: 10, child_support_received: 360, or_tanf_support_for_person: {2026-08: 40}}
     tax_units:
       unit: {members: [caretaker, child_one, child_two]}
     spm_units:
@@ -574,3 +574,93 @@
         state_code: OR
   output:
     or_tanf_child_support_disregard: {2026-08: 50}
+
+- name: Student's own support cannot fill their child's cap after age 19
+  # Neither month has support for the child. Income = $1,200 / 12 - $0 = $100.
+  period: 2026
+  input:
+    people:
+      student:
+        age: 18
+        monthly_age: {2026-08: 18.92, 2026-09: 19}
+        is_in_secondary_school: true
+        is_full_time_student: true
+        own_children_in_household: 1
+        child_support_received: 1200  # For the student in both months.
+      child: {age: 1}
+    spm_units:
+      unit: {members: [student, child]}
+    households:
+      home: {members: [student, child], state_code: OR}
+  output:
+    or_tanf_child_support_disregard: {2026-08: 0, 2026-09: 0}
+    or_tanf_countable_income: {2026-08: 100, 2026-09: 100}
+    or_tanf_adjusted_income: {2026-08: 100, 2026-09: 100}
+
+- name: Caretaker payment for the child whose cap is exhausted
+  # min($90 + $10, $50) + $30 = $80. Income = $130 - $80 = $50.
+  period: 2026
+  input:
+    people:
+      caretaker: {age: 40, child_support_received: 120}  # For child_one.
+      child_one: {age: 7, child_support_received: 1080, or_tanf_support_for_person: {2026-08: 100}}
+      child_two: {age: 10, child_support_received: 360, or_tanf_support_for_person: {2026-08: 30}}
+    tax_units:
+      unit: {members: [caretaker, child_one, child_two]}
+    spm_units:
+      unit: {members: [caretaker, child_one, child_two]}
+    households:
+      home: {members: [caretaker, child_one, child_two], state_code: OR}
+  output:
+    or_tanf_child_support_disregard: {2026-08: 80}
+    or_tanf_countable_income: {2026-08: 50}
+
+- name: Eighteen-year-old caretaker receives support for a sibling
+  # The sibling gets $1,200 / 12 = $100. Income = $100 - min($100, $50) = $50.
+  period: 2026
+  input:
+    people:
+      student:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        or_tanf_caretaker_relative_status: {2026-08: CARETAKER}
+        child_support_received: 1200  # For sibling.
+      sibling: {age: 7, or_tanf_support_for_person: {2026-08: 100}}
+    spm_units:
+      unit: {members: [student, sibling]}
+    households:
+      home: {members: [student, sibling], state_code: OR}
+  output:
+    or_tanf_child_support_disregard: {2026-08: 50}
+    or_tanf_countable_income: {2026-08: 50}
+
+- name: Per-person and group limits within one cent in separate homes
+  # OAR 461-145-0080(2)(b). One recipient gets min(payment, $50).
+  # Four recipients get 3 x $50 + $49.99 or $50. The fifth adds one cent
+  # in March, so min($200.01, $200) = $200. Unallocated amounts count.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      first_payee: {age: 35, child_support_received: 1200}
+      only_child:
+        age: 6
+        or_tanf_support_for_person: {2026-01: 49.99, 2026-02: 50, 2026-03: 50.01}
+      second_payee: {age: 40, child_support_received: 3000}
+      a: {age: 4, or_tanf_support_for_person: {2026-01: 50, 2026-02: 50, 2026-03: 50}}
+      b: {age: 5, or_tanf_support_for_person: {2026-01: 50, 2026-02: 50, 2026-03: 50}}
+      c: {age: 6, or_tanf_support_for_person: {2026-01: 50, 2026-02: 50, 2026-03: 50}}
+      d: {age: 7, or_tanf_support_for_person: {2026-01: 49.99, 2026-02: 50, 2026-03: 50}}
+      e: {age: 8, or_tanf_support_for_person: {2026-01: 0, 2026-02: 0, 2026-03: 0.01}}
+    spm_units:
+      first: {members: [first_payee, only_child]}
+      second: {members: [second_payee, a, b, c, d, e]}
+    households:
+      first: {members: [first_payee, only_child], state_code: OR}
+      second: {members: [second_payee, a, b, c, d, e], state_code: OR}
+  output:
+    or_tanf_child_support_disregard:
+      2026-01: [49.99, 199.99]
+      2026-02: [50, 200]
+      2026-03: [50, 200]

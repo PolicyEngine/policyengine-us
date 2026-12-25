@@ -339,10 +339,12 @@
         age: 7
         is_child: true
         child_support_received: 0
+        or_tanf_support_for_person: 50
       person3:
         age: 4
         is_child: true
         child_support_received: 0
+        or_tanf_support_for_person: 50
     spm_units:
       spm_unit:
         members: [person1, person2, person3]

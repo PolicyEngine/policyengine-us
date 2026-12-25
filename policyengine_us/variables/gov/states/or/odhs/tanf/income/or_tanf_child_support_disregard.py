@@ -68,29 +68,14 @@ class or_tanf_child_support_disregard(Variable):
         minor_parent = (age < ages.minor_child) & is_parent
         eligible_recipient = dependent_child | minor_parent
 
-        support = max_(person("child_support_received", period), 0)
+        reported = max_(person("child_support_received", period), 0)
+        allocation = person("or_tanf_support_for_person", period)
+        # OAR 461-145-0080(1) attributes support to its beneficiary.
+        # An allocation replaces the payee records for the entire unit.
+        allocated = spm_unit.any(allocation >= 0)
+        support = where(spm_unit.project(allocated), max_(allocation, 0), reported)
         disregard = p.income.child_support_disregard
-        direct_disregard = spm_unit.sum(
+        capped = spm_unit.sum(
             where(eligible_recipient, min_(support, disregard.per_child), 0)
         )
-
-        # Older caretakers can report support on behalf of children. When
-        # the reporting record has no recipient, fill the remaining caps
-        # in the SPM unit. Use tax-unit roles and paired spouses to infer
-        # other caretakers. Secondary students can report their own support.
-        tax_unit_caretaker = (
-            (person("is_tax_unit_head_or_spouse", year) | paired_with_spouse)
-            & person.tax_unit.any(eligible_recipient)
-            & ~full_time_secondary_student
-        )
-        caretaker_payee = (age >= ages.secondary_student) & (
-            is_caretaker | tax_unit_caretaker
-        )
-        caretaker_support = spm_unit.sum(where(caretaker_payee, support, 0))
-        remaining_caps = (
-            disregard.per_child * spm_unit.sum(eligible_recipient) - direct_disregard
-        )
-        return min_(
-            direct_disregard + min_(caretaker_support, remaining_caps),
-            disregard.max,
-        )
+        return min_(min_(capped, disregard.max), spm_unit.sum(reported))
