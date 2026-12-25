@@ -21,7 +21,7 @@ class nc_sa_countable_income(Variable):
     def formula_2026_06_01(person, period, parameters):
         # SA-3210 IV.B.4 allows qualifying impairment-related costs required for work.
         aged_threshold = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
-        under_age_limit = person("monthly_age", period) < aged_threshold
+        under_age_limit = person("age_in_month", period) < aged_threshold
         disabled = person("meets_ssi_disability_criteria", period.this_year) | person(
             "is_blind", period.this_year
         )

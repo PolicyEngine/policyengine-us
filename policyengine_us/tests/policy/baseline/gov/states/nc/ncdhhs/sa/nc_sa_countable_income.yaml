@@ -403,3 +403,33 @@
   output:
     # 900 + 535 / 2 = 1167.50, reduced by 50 / 2 only in June.
     nc_sa_countable_income: {"2026-05": 1167.50, "2026-06": 1142.50, "2026-07": 1167.50}
+
+- name: One resident's October age preserves another resident's yearly age.
+  period: 2026-10
+  input:
+    people:
+      birthday:
+        <<: &resident
+          age: {2026: 64}
+          meets_ssi_disability_criteria: {2026: true}
+          employment_income: {2026: 7200}
+          social_security_retirement: {2026: 11040}
+          nc_sa_care_setting: ADULT_CARE_HOME
+          medicaid_ltss_irwe_working_when_paid: true
+          medicaid_ltss_irwe_monthly_payments: 50
+          nc_sa_irwe_monthly_basic_cost: 50
+        monthly_age: 65
+      older:
+        <<: *resident
+        age: {2026: 70}
+    marital_units:
+      first: {members: [birthday]}
+      second: {members: [older]}
+    households:
+      first: {members: [birthday], state_code: {2026: NC}}
+      second: {members: [older], state_code: {2026: NC}}
+  output:
+    # SA-3210 p. 186: neither resident has continuation at age 65 or older.
+    # (920 - 20) + (600 - 65) / 2 = 1167.50. Round 1467 - 1167.50 up to 300.
+    nc_sa_countable_income: [1167.50, 1167.50]
+    nc_sa: [300, 300]
