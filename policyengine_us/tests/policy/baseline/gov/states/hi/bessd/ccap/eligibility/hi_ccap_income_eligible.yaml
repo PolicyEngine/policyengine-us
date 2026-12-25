@@ -373,3 +373,14 @@
   output:
     # Exhibit II row 7. $144,000 / 12 = $12,000 > $9,429.
     hi_ccap_income_eligible: false
+
+- name: Exhibit II first applies at the September 2021 month start.
+  period: 2021
+  input:
+    state_code: HI
+    spm_unit_size: 2
+    hi_ccap_countable_income: {2021-08: 4800, 2021-09: 4800}
+  output:
+    # $4,800 is below the old 85% SMI ceiling but exceeds $4,749 by $51.
+    # Monthly inputs cannot distinguish August 1 from August 10 applicants.
+    hi_ccap_income_eligible: {2021-08: true, 2021-09: false}

@@ -10,10 +10,12 @@ class hi_ccap_copay_rate(Variable):
     reference = (
         # PDF pages 35, 73
         "https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=35",
-        "https://humanservices.hawaii.gov/bessd/files/2013/01/HAR-17-798.2-Child-Care-Services-Rules.pdf#page=29",
+        "https://humanservices.hawaii.gov/bessd/files/2013/01/HAR-17-798.2-Child-Care-Services-Rules.pdf#page=52",
     )
 
     def formula(spm_unit, period, parameters):
+        # Historical approximation only. Exhibit III had a different
+        # schedule. The monthly model uses the rule in force on day one.
         p = parameters(period).gov.states.hi.bessd.ccap.copay
         countable_income = spm_unit("hi_ccap_countable_income", period)
         fpg = spm_unit("spm_unit_fpg", period)
