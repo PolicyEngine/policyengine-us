@@ -986,7 +986,7 @@ programs:
     agency: HHS
     status: partial
     coverage: US
-    notes: Every state and DC has a child care subsidy implementation; the program stays partial while the New York, North Dakota and South Dakota entries list gaps. In every state, the model uses the SPM unit in place of the program's family unit. Every implementation that varies rates by location reads the household's county in place of the provider's, except Oregon's, which takes the provider's rate area as an input. Without a county or county FIPS input, the model places a household in its state's alphabetically first county. No implementation except Oklahoma's, which takes a family's application or renewal month as an input, tracks when a child's 12-month eligibility period under 45 CFR 98.21(a) began, and none models waitlists when funds run out.
+    notes: Every state and DC has a child care subsidy implementation; the program stays partial while the Louisiana, New York, North Dakota and South Dakota entries list gaps. In every state, the model uses the SPM unit in place of the program's family unit. Every implementation that varies rates by location reads the household's county in place of the provider's, except Oregon's, which takes the provider's rate area as an input. Without a county or county FIPS input, the model places a household in its state's alphabetically first county. No implementation except Oklahoma's, which takes a family's application or renewal month as an input, tracks when a child's 12-month eligibility period under 45 CFR 98.21(a) began, and none models waitlists when funds run out.
     state_implementations:
       - state: AK
         status: complete
@@ -1072,11 +1072,12 @@ programs:
         variable: ky_ccap
         parameter_prefix: gov.states.ky.dcbs.ccap
       - state: LA
-        status: complete
+        status: partial
         name: Louisiana CCAP
         full_name: Louisiana Child Care Assistance Program
         variable: la_ccap
         parameter_prefix: gov.states.la.ldoe.ccap
+        notes: Work hours count without the test that the pay meets the federal minimum wage
       - state: MA
         status: complete
         name: Massachusetts CCFA
