@@ -152,3 +152,116 @@
     # younger sibling is a non-parent caretaker relative. The younger
     # sibling is a student dependent child, exempt under (9)(A)1.
     is_mo_tanf_earned_income_exempt: [false, true]
+
+- name: A part-time student who works full time has countable wages
+  period: 2026-01
+  input:
+    people:
+      parent: {person_id: 11, age: 39}
+      student:
+        age: 17
+        parent_1_id: 11
+        is_tax_unit_dependent: false
+        is_in_secondary_school: true
+        mo_tanf_attends_secondary_school_part_time: true
+        mo_tanf_part_time_student_works_full_time: true
+        employment_income_before_lsr: 36_000
+    households:
+      home: {members: [parent, student], state_code: MO}
+  output:
+    # The student is still a dependent child, but the $3,000 a month counts.
+    # The two-person gross limit is $678 x 1.85 = $1,254.30.
+    mo_tanf_dependent_child: [false, true]
+    is_mo_tanf_earned_income_exempt: [false, false]
+    mo_tanf_gross_earned_income: 3_000
+    mo_tanf: 0
+
+- name: A teen parent in secondary school is exempt when the baby is on another return
+  period: 2026-01
+  input:
+    people:
+      parent:
+        person_id: 11
+        age: 18
+        is_in_secondary_school: true
+        is_tax_unit_dependent: false
+        employment_income_before_lsr: 3_600
+      baby: {age: 0, parent_1_id: 11, is_tax_unit_dependent: false}
+    tax_units:
+      t0: {members: [parent]}
+      t1: {members: [baby]}
+    spm_units:
+      s0: {members: [parent, baby]}
+    households:
+      home: {members: [parent, baby], state_code: MO}
+  output:
+    # The $300 a month is excluded. Two members get $234.
+    is_mo_tanf_earned_income_exempt: [true, false]
+    mo_tanf_is_assistance_unit_member: [true, true]
+    mo_tanf: 234
+
+- name: A flagged teen parent whose child's ID names only an absent parent is exempt
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 18
+        is_in_secondary_school: true
+        mo_tanf_is_parent_of_dependent_child: true
+        employment_income_before_lsr: 7_200
+      child: {age: 2, parent_1_id: 99, is_tax_unit_dependent: true}
+    households:
+      home: {members: [parent, child], state_code: MO}
+  output:
+    # The $600 a month is excluded. Two members get $234.
+    is_mo_tanf_earned_income_exempt: [true, false]
+    mo_tanf: 234
+
+- name: A flagged teen parent on a joint return with the named parent is exempt
+  period: 2026-01
+  input:
+    people:
+      first: {age: 22, person_id: 11, mo_tanf_is_parent_of_dependent_child: true}
+      second: {age: 18, is_in_secondary_school: true, mo_tanf_is_parent_of_dependent_child: true, employment_income_before_lsr: 7_200}
+      child: {age: 2, parent_1_id: 11, is_tax_unit_dependent: true}
+    marital_units:
+      couple: {members: [first, second]}
+      minor: {members: [child]}
+    households:
+      home: {members: [first, second, child], state_code: MO}
+  output:
+    # The $600 a month is excluded. Three members get $292.
+    is_mo_tanf_earned_income_exempt: [false, true, false]
+    mo_tanf: 292
+
+- name: A teen stepparent named by the child's IDs and flagged as no parent is not exempt
+  period: 2026-01
+  input: &flagged_out_home
+    people:
+      parent: {age: 22, person_id: 11, mo_tanf_is_parent_of_dependent_child: true}
+      spouse: {age: 18, person_id: 22, is_in_secondary_school: true, mo_tanf_is_parent_of_dependent_child: false, employment_income_before_lsr: 7_200}
+      child: {age: 2, parent_1_id: 11, parent_2_id: 22, is_tax_unit_dependent: true}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      minor: {members: [child]}
+    households:
+      home: {members: [parent, spouse, child], state_code: MO}
+  output:
+    # DSS 0210.005.45: $600 - $90 - $393 = $117 deemed. $234 - $117 = $117.
+    is_mo_tanf_earned_income_exempt: [false, false, false]
+    mo_tanf_deemed_stepparent_income: 117
+    mo_tanf: 117
+
+- name: The same teen stepparent on a separate return is not exempt either
+  period: 2026-01
+  input:
+    <<: *flagged_out_home
+    tax_units:
+      first: {members: [parent, child], filing_status: SEPARATE}
+      second: {members: [spouse], filing_status: SEPARATE}
+    spm_units:
+      unit: {members: [parent, spouse, child]}
+  output:
+    is_mo_tanf_earned_income_exempt: [false, false, false]
+    mo_tanf_deemed_stepparent_income: 117
+    mo_tanf: 117
