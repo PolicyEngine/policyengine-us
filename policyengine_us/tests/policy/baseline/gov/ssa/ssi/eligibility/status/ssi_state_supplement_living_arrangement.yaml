@@ -1059,7 +1059,7 @@
     # The $30 limit is SSI's own. $1,091.27 - ($351.33 - $20) = $759.94.
     ca_capi_person: 759.94
 
-- name: Wisconsin pays no caretaker supplement for a child who keeps the state payment
+- name: Wisconsin pays no caretaker supplement for a child on the $30 rate
   period: 2026-03
   absolute_error_margin: 0.01
   input:
@@ -1102,3 +1102,29 @@
     # The rule turns on the reduced federal rate.
     ssi: 30
     ut_dhhs_ssp: 15
+
+- name: Months on the $30 rate do not lower a parent's income in Maryland's other months
+  # The child is in a facility from January to June and at home in August.
+  period: 2026-08
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        md_paa_living_arrangement: {2026-08: ASSISTED_LIVING}
+        ssi_lives_in_medical_treatment_facility: &half_year {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: false, 2026-08: false}
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: *half_year
+      parent:
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+        employment_income: {2026: 60_000}
+    marital_units:
+      child: {members: [child]}
+      parent: {members: [parent]}
+    households:
+      home: {members: [child, parent], state_code: {2026: MD}}
+  output:
+    # ($5,000 - $85) / 2 - $994 = $1,463.50 deemed, less $20 = $1,443.50.
+    md_paa_countable_income: [1_443.50, 0]
+    md_paa: [0, 0]
