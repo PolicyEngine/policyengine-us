@@ -352,3 +352,30 @@
     # is too late, and age alone does not meet the disability test.
     ssi:
       2026-03: [994, 994, 994, 994, 994, 0, 0]
+
+- name: Veterans with qualifying T status or Compact residence receive SSI
+  period: 2026
+  input:
+    people:
+      trafficking:
+        age: 70
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_veteran: true
+      compact:
+        age: 70
+        immigration_status: COFA_RESIDENT
+        is_veteran: true
+    households:
+      home1: {members: [trafficking]}
+      home2: {members: [compact]}
+    tax_units:
+      tax1: {members: [trafficking]}
+      tax2: {members: [compact]}
+    marital_units:
+      unit1: {members: [trafficking]}
+      unit2: {members: [compact]}
+  output:
+    # 8 USC 1641(c)(4) and (b)(8), with 1612(a)(2)(C).
+    # Each single veteran receives $994 - $0 countable income.
+    ssi:
+      2026-03: [994, 994]
