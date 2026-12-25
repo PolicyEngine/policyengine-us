@@ -349,3 +349,87 @@
   output:
     # ($33,400.60 / 12 - $500) / 2 + $5,067.70 / 12 = $1,564. $1,662 - $1,564
     wa_sfa: 98
+
+- name: A parent's own business loss doesn't lower the wages that SFA counts
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        <<: *parent
+        employment_income_before_lsr: {2026: 13_200}
+        self_employment_income_before_lsr: {2026: -3_600}
+      child: *child
+    spm_units: *precision_units
+    households: *precision_households
+  output:
+    # $570 - ($1,100 - $500) / 2 = $270. WAC 388-450-0085(4) leaves out the loss.
+    wa_sfa: 270
+
+- name: Exact $10 for a family of five with three incomes is issued
+  period: 2026-11
+  absolute_error_margin: 0
+  input:
+    people:
+      adult1: &first_adult
+        <<: *parent
+        age: {2026: 40}
+        employment_income_before_lsr: {2026: 19_095.96}
+        alimony_income: {2026: 3_183.60}
+      adult2: &second_adult
+        <<: *parent
+        age: {2026: 38}
+        employment_income_before_lsr: {2026: 3_312.84}
+      child1: *child
+      child2: *child
+      child3: *child
+    marital_units: &couple_units
+      couple: {members: [adult1, adult2]}
+      first: {members: [child1]}
+      second: {members: [child2]}
+      third: {members: [child3]}
+    spm_units: &five_units
+      family: {members: [adult1, adult2, child1, child2, child3]}
+    households: &five_households
+      home: {members: [adult1, adult2, child1, child2, child3], state_code: {2026: WA}}
+  output:
+    # ($19,095.96 + $3,312.84) / 12 = $1,867.40 and ($1,867.40 - $500) / 2 =
+    # $683.70. Alimony is $265.30. $959 - $683.70 - $265.30 = $10.
+    wa_sfa: 10
+
+- name: Exact $10 for another family of five with three incomes is issued
+  period: 2026-11
+  absolute_error_margin: 0
+  input:
+    people:
+      adult1:
+        <<: *first_adult
+        employment_income_before_lsr: {2026: 24_140.88}
+        alimony_income: {2026: 1_828.92}
+      adult2: {<<: *second_adult, employment_income_before_lsr: {2026: 977.28}}
+      child1: *child
+      child2: *child
+      child3: *child
+    marital_units: *couple_units
+    spm_units: *five_units
+    households: *five_households
+  output:
+    # ($2,093.18 - $500) / 2 = $796.59. $959 - $796.59 - $152.41 = $10.
+    wa_sfa: 10
+
+- name: One more cent of countable income leaves the family of five below $10
+  period: 2026-11
+  absolute_error_margin: 0
+  input:
+    people:
+      adult1: {<<: *first_adult, employment_income_before_lsr: {2026: 19_096.20}}
+      adult2: *second_adult
+      child1: *child
+      child2: *child
+      child3: *child
+    marital_units: *couple_units
+    spm_units: *five_units
+    households: *five_households
+  output:
+    # $0.24 more in the year is $0.02 a month and $0.01 countable: $9.99.
+    wa_sfa: 0

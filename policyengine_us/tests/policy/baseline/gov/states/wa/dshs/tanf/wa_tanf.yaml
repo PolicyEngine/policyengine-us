@@ -139,3 +139,128 @@
   output:
     # Benefit = $521 - $200 = $321
     wa_tanf: 321
+
+- name: A parent's own business loss doesn't lower the wages that count
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &parent
+        age: {2026: 40}
+        immigration_status: {2026: CITIZEN}
+        employment_income_before_lsr: {2026: 13_200}
+        self_employment_income_before_lsr: {2026: -3_600}
+      student: &student
+        age: {2026: 16}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_dependent: {2026: true}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 3_600}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0085(4): the $300 loss doesn't reduce the $1,100 of wages.
+    # The student's $300 doesn't count. ($1,100 - $500) / 2 = $300.
+    wa_tanf_countable_income: 300
+    # $570 - $300 = $270.
+    wa_tanf: 270
+
+- name: The same family with a $300 profit counts both incomes
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {<<: *parent, self_employment_income_before_lsr: {2026: 3_600}}
+      student: *student
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: WA}}
+  output:
+    # ($1,100 + $300 - $500) / 2 = $450, and $570 - $450 = $120.
+    wa_tanf: 120
+
+- name: TANF is paid in whole dollars, and not below $10
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_whole_dollars: &worker
+        age: {2026: 40}
+        immigration_status: {2026: CITIZEN}
+        employment_income_before_lsr: {2026: 9_852}
+      child_whole_dollars: &child
+        age: {2026: 8}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_dependent: {2026: true}
+      parent_at_minimum: {<<: *worker, employment_income_before_lsr: {2026: 19_440}}
+      child_at_minimum: *child
+      parent_below_minimum: {<<: *worker, employment_income_before_lsr: {2026: 19_452}}
+      child_below_minimum: *child
+    spm_units:
+      whole_dollars: {members: [parent_whole_dollars, child_whole_dollars]}
+      at_minimum: {members: [parent_at_minimum, child_at_minimum]}
+      below_minimum: {members: [parent_below_minimum, child_below_minimum]}
+    households:
+      whole_dollars: {members: [parent_whole_dollars, child_whole_dollars], state_code: {2026: WA}}
+      at_minimum: {members: [parent_at_minimum, child_at_minimum], state_code: {2026: WA}}
+      below_minimum: {members: [parent_below_minimum, child_below_minimum], state_code: {2026: WA}}
+  output:
+    # WAC 388-412-0005(4)-(5). Wages of $821, $1,620 and $1,621 a month count
+    # $160.50, $560 and $560.50. $570 less that is $409.50, $10 and $9.50.
+    wa_tanf: [409, 10, 0]
+
+- name: A working student of 16 doesn't lift the family above a grant below $10
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {<<: *worker, employment_income_before_lsr: {2026: 19_452}}
+      student: {<<: *student, employment_income_before_lsr: {2026: 14_400}}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: WA}}
+  output:
+    # The student's $1,200 doesn't count. $570 - ($1,621 - $500) / 2 = $9.50.
+    wa_tanf: 0
+
+- name: The wages of a full-time student of 19 don't count next to a younger sibling
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 40}, immigration_status: {2026: CITIZEN}}
+      student: &older_student
+        <<: *student
+        age: {2026: 19}
+        employment_income_before_lsr: {2026: 14_400}
+      child: *child
+    spm_units:
+      family: {members: [parent, student, child]}
+    households:
+      home: {members: [parent, student, child], state_code: {2026: WA}}
+  output:
+    # WAC 388-408-0015(1)(a) puts the siblings in one TANF and SFA unit.
+    # WAC 388-450-0070(2)(a) leaves out the student's $1,200, so the grant is
+    # the standard for three people.
+    wa_tanf: 706
+
+- name: The wages of a part-time student of 19 still count next to a younger sibling
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 40}, immigration_status: {2026: CITIZEN}}
+      student: {<<: *older_student, is_full_time_student: {2026: false}}
+      child: *child
+    spm_units:
+      family: {members: [parent, student, child]}
+    households:
+      home: {members: [parent, student, child], state_code: {2026: WA}}
+  output:
+    # ($1,200 - $500) / 2 = $350.
+    wa_tanf_countable_earned_income: 350

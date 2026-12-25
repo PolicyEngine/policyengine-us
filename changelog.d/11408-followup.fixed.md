@@ -1,0 +1,1 @@
+Correct Washington TANF, State Family Assistance and Refugee Cash Assistance: leave out a person's own business loss, pay whole dollars and nothing below $10 in every program, keep an exact $10 grant, leave out the wages of students of 19 or 20 next to a younger sibling, ask an 18-year-old for full-time attendance, and pay refugee assistance by the number of people who get it.

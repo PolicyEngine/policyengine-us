@@ -1,0 +1,83 @@
+- name: Parents with temporary protected status and one student of 18.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_part_time: &parent {age: {2026: 41}, immigration_status: {2026: TPS}}
+      part_time: &student
+        age: {2026: 18}
+        immigration_status: {2026: TPS}
+        is_tax_unit_dependent: {2026: true}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: false}
+      parent_full_time: *parent
+      full_time: {<<: *student, is_full_time_student: {2026: true}}
+      parent_disabled: *parent
+      disabled: {<<: *student, is_disabled: {2026: true}}
+      parent_sibling: *parent
+      part_time_sibling: *student
+      sibling: {age: {2026: 8}, immigration_status: {2026: TPS}, is_full_time_student: {2026: true}}
+    spm_units: &units
+      part_time: {members: [parent_part_time, part_time]}
+      full_time: {members: [parent_full_time, full_time]}
+      disabled: {members: [parent_disabled, disabled]}
+      sibling: {members: [parent_sibling, part_time_sibling, sibling]}
+    households: &homes
+      part_time: {members: [parent_part_time, part_time], state_code: {2026: WA}}
+      full_time: {members: [parent_full_time, full_time], state_code: {2026: WA}}
+      disabled: {members: [parent_disabled, disabled], state_code: {2026: WA}}
+      sibling: {members: [parent_sibling, part_time_sibling, sibling], state_code: {2026: WA}}
+  output:
+    # WAC 388-404-0005(1)(b): a student of 18 must attend full time. Subsection
+    # (3)(a) lets a student with a disability get SFA anyway. The sibling of 8
+    # is a child by age.
+    is_demographic_tanf_eligible: [true, true, true, true]
+    wa_tanf_demographic_eligible: [false, true, true, true]
+    wa_sfa_eligible: [false, true, true, true]
+
+- name: The part-time student of 18 brings the parent no SFA grant.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      student: *student
+    spm_units:
+      unit: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: WA}}
+  output:
+    wa_sfa: 0
+
+- name: The part-time student of 18 brings a citizen parent no TANF grant.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 41}, immigration_status: {2026: CITIZEN}}
+      student: {<<: *student, immigration_status: {2026: CITIZEN}}
+    spm_units:
+      unit: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: WA}}
+  output:
+    wa_tanf: 0
+
+- name: Without an entry for full-time attendance, a student of 18 counts as before.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 41}, immigration_status: {2026: CITIZEN}}
+      student:
+        age: {2026: 18}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_dependent: {2026: true}
+        is_in_secondary_school: {2026: true}
+    spm_units:
+      unit: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: WA}}
+  output:
+    # The standard for two people.
+    wa_tanf: 570

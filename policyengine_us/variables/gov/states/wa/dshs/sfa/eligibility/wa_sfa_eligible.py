@@ -39,8 +39,8 @@ class wa_sfa_eligible(Variable):
         tanf_eligible = spm_unit("wa_tanf_eligible", period)
         student_pathway = has_19_20_student & ~tanf_eligible
 
-        federal_demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
-        demographic_eligible = federal_demographic_eligible | has_19_20_student
+        tanf_demographic_eligible = spm_unit("wa_tanf_demographic_eligible", period)
+        demographic_eligible = tanf_demographic_eligible | has_19_20_student
 
         show_all = spm_unit("wa_show_all_cash_assistance_programs", period)
         # Read wa_tanf_income_eligible unconditionally so overrides/reforms on

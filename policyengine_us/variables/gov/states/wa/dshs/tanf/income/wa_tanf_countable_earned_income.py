@@ -1,14 +1,17 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_income_eligible import (
+    _person_gross_earned_f64,
+)
 
 
 def get_wa_countable_earned_income(spm_unit, period, parameters, earnings_exempt):
     """Earnings after the student exclusion and the earned income disregards.
 
-    A person's self-employment loss doesn't offset another person's earnings
-    (WAC 388-450-0085(4)).
+    A self-employment loss offsets no other earnings, neither the person's own
+    nor another person's (WAC 388-450-0085(4)). The result is in double precision.
     """
     person = spm_unit.members
-    earnings = max_(person("tanf_gross_earned_income", period), 0)
+    earnings = max_(_person_gross_earned_f64(person, period, parameters), 0)
     gross_earned = spm_unit.sum(where(earnings_exempt, 0, earnings))
     p = parameters(
         period

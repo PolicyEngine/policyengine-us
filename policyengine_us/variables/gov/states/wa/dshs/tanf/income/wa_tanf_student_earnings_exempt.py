@@ -78,6 +78,12 @@ class wa_tanf_student_earnings_exempt(Variable):
             & person("is_in_secondary_school", year)
             & full_time_student
         )
-        return (enrolled_minor | secondary_student_under_max_age) & ~_is_unit_caretaker(
-            person, period
-        )
+        # WAC 388-408-0015(1)(a): a student of 19 or 20 who can get SFA is in one
+        # unit with a younger sibling who gets TANF. WAC 388-450-0070(2)(a)
+        # leaves the wages of both out of cash assistance.
+        older_student = person(
+            "wa_sfa_student_pathway_eligible", period
+        ) & person.spm_unit("wa_tanf_demographic_eligible", period)
+        return (
+            enrolled_minor | secondary_student_under_max_age | older_student
+        ) & ~_is_unit_caretaker(person, period)

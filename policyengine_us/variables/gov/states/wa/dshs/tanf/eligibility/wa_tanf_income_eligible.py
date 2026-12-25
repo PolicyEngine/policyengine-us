@@ -86,7 +86,9 @@ def _person_gross_earned_f64(person, period, parameters):
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
     total = np.zeros(person.count, dtype=np.float64)
     for source in sources:
-        total = total + _monthly_exact_f64(person, source, period)
+        # A business loss reduces neither the person's wages nor the income
+        # from another business (WAC 388-450-0085(4)).
+        total = total + max_(_monthly_exact_f64(person, source, period), 0)
     return total
 
 
@@ -94,8 +96,8 @@ def _wa_cash_income_eligible(
     spm_unit, period, parameters, student_earnings_exempt, countable_income
 ):
     person = spm_unit.members
-    # A person's self-employment loss doesn't offset another person's earnings
-    # (WAC 388-450-0085(4)).
+    # An entered total can be a loss, which doesn't offset another person's
+    # earnings (WAC 388-450-0085(4)).
     member_earnings = max_(_person_gross_earned_f64(person, period, parameters), 0)
     gross_earned = np.round(
         spm_unit.sum(where(student_earnings_exempt, 0.0, member_earnings)),
@@ -123,6 +125,7 @@ class wa_tanf_income_eligible(Variable):
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-478-0035",
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0162",
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0170",
+        "https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0085",
     )
     defined_for = StateCode.WA
 
