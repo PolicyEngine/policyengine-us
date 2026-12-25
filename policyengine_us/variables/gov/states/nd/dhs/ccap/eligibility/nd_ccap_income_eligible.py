@@ -18,7 +18,7 @@ class nd_ccap_income_eligible(Variable):
 
     def formula_2026_10_01(spm_unit, period, parameters):
         eligible = spm_unit("nd_ccap_ordinary_income_eligible", period)
-        diversion = spm_unit("nd_ccap_tanf_diversion_enrolled", period)
+        diversion = spm_unit("nd_ccap_diversion_in_period", period)
         copay_exception = spm_unit("nd_ccap_tanf_copay_exception", period)
         waived_care_only = spm_unit("nd_ccap_diversion_waived_care_only", period)
         return eligible | (diversion & ~copay_exception) | waived_care_only

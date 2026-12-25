@@ -20,19 +20,17 @@ class nd_ccap_diversion_waived_care_only(Variable):
     )
 
     def formula_2026_10_01(spm_unit, period, parameters):
-        diversion = spm_unit("nd_ccap_tanf_diversion_enrolled", period)
-        ordinary_eligible = spm_unit("nd_ccap_ordinary_income_eligible", period)
-        exception = spm_unit("nd_ccap_tanf_copay_exception", period)
-        caretaker_exception = has_tanf_caretaker_copay_exception(spm_unit, period)
-        # If only the SSI exception applies, the income test still applies to
-        # the SSI child's care. Waived care for an eligible sibling can be paid.
-        has_waived_care = spm_unit.any(
-            eligible_non_ssi_child_in_care(spm_unit.members, period)
-        )
-        return (
-            diversion
-            & ~ordinary_eligible
-            & exception
-            & ~caretaker_exception
-            & has_waived_care
-        )
+        diversion = spm_unit("nd_ccap_diversion_in_period", period)
+        return diversion & qualifies_for_partial_waiver(spm_unit, period)
+
+
+def qualifies_for_partial_waiver(spm_unit, period):
+    ordinary_eligible = spm_unit("nd_ccap_ordinary_income_eligible", period)
+    exception = spm_unit("nd_ccap_tanf_copay_exception", period)
+    caretaker_exception = has_tanf_caretaker_copay_exception(spm_unit, period)
+    # If only the SSI exception applies, the income test still applies to
+    # the SSI child's care. Waived care for an eligible sibling can be paid.
+    has_waived_care = spm_unit.any(
+        eligible_non_ssi_child_in_care(spm_unit.members, period)
+    )
+    return ~ordinary_eligible & exception & ~caretaker_exception & has_waived_care

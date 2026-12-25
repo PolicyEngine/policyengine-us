@@ -13,13 +13,13 @@ class nd_ccap_categorical_copay_waiver(Variable):
 
     def formula_2011_10_01(spm_unit, period, parameters):
         crossroads = spm_unit("nd_ccap_crossroads_enrolled", period)
-        diversion = spm_unit("nd_ccap_tanf_diversion_enrolled", period)
+        diversion = spm_unit("nd_ccap_diversion_in_period", period)
         exception = spm_unit("nd_ccap_tanf_copay_exception", period)
         return crossroads | (diversion & ~exception)
 
     def formula_2021_04_01(spm_unit, period, parameters):
         crossroads = spm_unit("nd_ccap_crossroads_enrolled", period)
-        diversion = spm_unit("nd_ccap_tanf_diversion_enrolled", period)
+        diversion = spm_unit("nd_ccap_diversion_in_period", period)
         arsen = spm_unit("nd_ccap_arsen_enrolled", period)
         exception = spm_unit("nd_ccap_tanf_copay_exception", period)
         waived_care_only = spm_unit("nd_ccap_diversion_waived_care_only", period)
