@@ -138,3 +138,611 @@
         state_code: RI
   output:
     ri_ccap_income_eligible: true
+
+- name: Case 7, a new applicant qualifies at the 180 percent limit.
+  period: 2019
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 5}
+      person3: {age: 3}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        ri_ccap_countable_income:
+          2019-07: 3_199.50
+          2019-08: 3_199.51
+    households:
+      household: {members: [person1, person2, person3], state_code: RI}
+  output:
+    # A three-person guideline of $21,330 gives $3,199.50 per month at 180%.
+    ri_ccap_income_eligible:
+      2019-07: true
+      2019-08: false
+
+- name: Case 8, an enrolled family qualifies at the 225 percent limit.
+  period: 2017
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 5}
+      person3: {age: 3}
+      person4: {age: 30}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        ri_ccap_enrolled: true
+        ri_ccap_countable_income:
+          2017-07: 4_612.50
+          2017-08: 4_612.51
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: RI}
+  output:
+    # The four-person guideline is exactly $24,600 ÷ 12 = $2,050 per month.
+    # The statute includes equality at $2,050 × 225% = $4,612.50.
+    ri_ccap_income_eligible:
+      2017-07: true
+      2017-08: false
+
+- name: Case 9, July 2022 raises the entry and continuation limits.
+  period: 2022
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 5}
+      person3: {age: 3}
+      person4: {age: 30}
+      person5: {age: 5}
+      person6: {age: 3}
+    spm_units:
+      spm_unit1:
+        members: [person1, person2, person3]
+        ri_ccap_countable_income: {2022-06: 3_600, 2022-07: 3_600}
+      spm_unit2:
+        members: [person4, person5, person6]
+        ri_ccap_enrolled: true
+        ri_ccap_countable_income: {2022-06: 5_000, 2022-07: 5_000}
+    households:
+      household1: {members: [person1, person2, person3], state_code: RI}
+      household2: {members: [person4, person5, person6], state_code: RI}
+  output:
+    # The statute raises entry from 180% to 200% and continuation from 225% to 300%.
+    ri_ccap_income_eligible:
+      2022-06: [false, false]
+      2022-07: [true, true]
+
+- name: Case 10, January 2025 raises the entry limit.
+  period: 2025
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 5}
+      person3: {age: 3}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        ri_ccap_countable_income: {2024-12: 5_000, 2025-01: 5_000}
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2024: RI, 2025: RI}
+  output:
+    state_code: {2024: RI, 2025: RI}
+    # The statute raises the ordinary limit from 200% to 261%.
+    ri_ccap_income_eligible:
+      2024-12: false
+      2025-01: true
+
+- name: Case 11, December 2026 still applies the 261 and 300 percent limits.
+  period: 2026-12
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 5}
+      person3: {age: 3}
+      person4: {age: 30}
+      person5: {age: 5}
+      person6: {age: 3}
+    spm_units:
+      spm_unit1:
+        members: [person1, person2, person3]
+        ri_ccap_countable_income: 6_100
+      spm_unit2:
+        members: [person4, person5, person6]
+        ri_ccap_enrolled: true
+        ri_ccap_countable_income: 7_000
+    households:
+      household1: {members: [person1, person2, person3], state_code: {2026: RI}}
+      household2: {members: [person4, person5, person6], state_code: {2026: RI}}
+  output:
+    state_code: {2026: [RI, RI]}
+    # The statute puts the 285% and 325% limits into effect in January 2027.
+    ri_ccap_income_eligible: [false, false]
+
+- name: Case 12, January 2027 raises the entry and continuation limits.
+  period: 2027
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 5}
+      person3: {age: 30}
+      person4: {age: 5}
+    spm_units:
+      spm_unit1:
+        members: [person1, person2]
+        spm_unit_fpg: 24_000
+        ri_ccap_countable_income: {2027-01: 5_700, 2027-02: 5_700.01}
+      spm_unit2:
+        members: [person3, person4]
+        spm_unit_fpg: 24_000
+        ri_ccap_enrolled: true
+        ri_ccap_countable_income: {2027-01: 6_500, 2027-02: 6_500.01}
+    households:
+      household1: {members: [person1, person2], state_code: RI}
+      household2: {members: [person3, person4], state_code: RI}
+  output:
+    # Fix the guideline at $24,000 ÷ 12 = $2,000 to isolate the rate change.
+    # Entry includes $2,000 × 285% = $5,700 and continuation includes $2,000 × 325% = $6,500.
+    ri_ccap_income_eligible:
+      2027-01: [true, true]
+      2027-02: [false, false]
+
+- name: Case 13, a new applicant qualifies at the 200 percent limit.
+  period: 2024
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 5}
+      person3: {age: 3}
+      person4: {age: 30}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        ri_ccap_countable_income:
+          2024-07: 5_200
+          2024-08: 5_200.01
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: RI}
+  output:
+    # The four-person guideline is exactly $31,200 ÷ 12 = $2,600 per month.
+    # Entry includes equality at $2,600 × 200% = $5,200.
+    ri_ccap_income_eligible:
+      2024-07: true
+      2024-08: false
+
+- name: Case 14, yearly wages at the entry limit for two people in August 2019.
+  period: 2019
+  input:
+    people:
+      person1: {age: 30, employment_income: 30_437.88}
+      person2: {age: 5}
+      person3: {age: 30, employment_income: 30_438.00}
+      person4: {age: 5}
+      person5: {age: 30, employment_income: 30_438.12}
+      person6: {age: 5}
+      person7: {age: 30, employment_income: 20_437.63}
+      person8: {age: 16, employment_income: 10_000.37}
+      person9: {age: 30, employment_income: 20_437.75}
+      person10: {age: 16, employment_income: 10_000.37}
+    spm_units:
+      spm_unit1:
+        members: [person1, person2]
+      spm_unit2:
+        members: [person3, person4]
+      spm_unit3:
+        members: [person5, person6]
+      spm_unit4:
+        members: [person7, person8]
+      spm_unit5:
+        members: [person9, person10]
+    households:
+      household1: {members: [person1, person2], state_code: RI}
+      household2: {members: [person3, person4], state_code: RI}
+      household3: {members: [person5, person6], state_code: RI}
+      household4: {members: [person7, person8], state_code: RI}
+      household5: {members: [person9, person10], state_code: RI}
+  output:
+    # $16,910 × 180% ÷ 12 = $2,536.50 a month, or $30,438 a year.
+    # One earner a cent a month below, at and above the limit, then two earners at and above it.
+    ri_ccap_income_eligible:
+      2019-08: [true, true, false, true, false]
+
+- name: Case 15, monthly countable income at the entry limit for two people in August 2019.
+  period: 2019
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 5}
+      person3: {age: 30}
+      person4: {age: 5}
+      person5: {age: 30}
+      person6: {age: 5}
+    spm_units:
+      spm_unit1:
+        members: [person1, person2]
+        ri_ccap_countable_income: {2019-08: 2_536.49}
+      spm_unit2:
+        members: [person3, person4]
+        ri_ccap_countable_income: {2019-08: 2_536.50}
+      spm_unit3:
+        members: [person5, person6]
+        ri_ccap_countable_income: {2019-08: 2_536.51}
+    households:
+      household1: {members: [person1, person2], state_code: RI}
+      household2: {members: [person3, person4], state_code: RI}
+      household3: {members: [person5, person6], state_code: RI}
+  output:
+    # $16,910 × 180% ÷ 12 = $2,536.50. One cent below, at and one cent above the limit.
+    ri_ccap_income_eligible:
+      2019-08: [true, true, false]
+
+- name: Case 16, yearly wages at the entry limit for three people in July 2017.
+  period: 2017
+  input:
+    people:
+      person1: {age: 30, employment_income: 36_755.88}
+      person2: {age: 30}
+      person3: {age: 5}
+      person4: {age: 30, employment_income: 36_756.00}
+      person5: {age: 30}
+      person6: {age: 5}
+      person7: {age: 30, employment_income: 36_756.12}
+      person8: {age: 30}
+      person9: {age: 5}
+      person10: {age: 30, employment_income: 26_755.63}
+      person11: {age: 30, employment_income: 10_000.37}
+      person12: {age: 5}
+      person13: {age: 30, employment_income: 26_755.75}
+      person14: {age: 30, employment_income: 10_000.37}
+      person15: {age: 5}
+    spm_units:
+      spm_unit1:
+        members: [person1, person2, person3]
+      spm_unit2:
+        members: [person4, person5, person6]
+      spm_unit3:
+        members: [person7, person8, person9]
+      spm_unit4:
+        members: [person10, person11, person12]
+      spm_unit5:
+        members: [person13, person14, person15]
+    households:
+      household1: {members: [person1, person2, person3], state_code: RI}
+      household2: {members: [person4, person5, person6], state_code: RI}
+      household3: {members: [person7, person8, person9], state_code: RI}
+      household4: {members: [person10, person11, person12], state_code: RI}
+      household5: {members: [person13, person14, person15], state_code: RI}
+  output:
+    # $20,420 × 180% ÷ 12 = $3,063.00 a month, or $36,756 a year.
+    # One earner a cent a month below, at and above the limit, then two earners at and above it.
+    ri_ccap_income_eligible:
+      2017-07: [true, true, false, true, false]
+
+- name: Case 17, monthly countable income at the entry limit for three people in July 2017.
+  period: 2017
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 30}
+      person3: {age: 5}
+      person4: {age: 30}
+      person5: {age: 30}
+      person6: {age: 5}
+      person7: {age: 30}
+      person8: {age: 30}
+      person9: {age: 5}
+    spm_units:
+      spm_unit1:
+        members: [person1, person2, person3]
+        ri_ccap_countable_income: {2017-07: 3_062.99}
+      spm_unit2:
+        members: [person4, person5, person6]
+        ri_ccap_countable_income: {2017-07: 3_063.00}
+      spm_unit3:
+        members: [person7, person8, person9]
+        ri_ccap_countable_income: {2017-07: 3_063.01}
+    households:
+      household1: {members: [person1, person2, person3], state_code: RI}
+      household2: {members: [person4, person5, person6], state_code: RI}
+      household3: {members: [person7, person8, person9], state_code: RI}
+  output:
+    # $20,420 × 180% ÷ 12 = $3,063.00. One cent below, at and one cent above the limit.
+    ri_ccap_income_eligible:
+      2017-07: [true, true, false]
+
+- name: Case 18, yearly wages at the entry limit for three people in June 2022.
+  period: 2022
+  input:
+    people:
+      person1: {age: 30, employment_income: 41_453.88}
+      person2: {age: 30}
+      person3: {age: 5}
+      person4: {age: 30, employment_income: 41_454.00}
+      person5: {age: 30}
+      person6: {age: 5}
+      person7: {age: 30, employment_income: 41_454.12}
+      person8: {age: 30}
+      person9: {age: 5}
+      person10: {age: 30, employment_income: 31_453.63}
+      person11: {age: 30, employment_income: 10_000.37}
+      person12: {age: 5}
+      person13: {age: 30, employment_income: 31_453.75}
+      person14: {age: 30, employment_income: 10_000.37}
+      person15: {age: 5}
+    spm_units:
+      spm_unit1:
+        members: [person1, person2, person3]
+      spm_unit2:
+        members: [person4, person5, person6]
+      spm_unit3:
+        members: [person7, person8, person9]
+      spm_unit4:
+        members: [person10, person11, person12]
+      spm_unit5:
+        members: [person13, person14, person15]
+    households:
+      household1: {members: [person1, person2, person3], state_code: RI}
+      household2: {members: [person4, person5, person6], state_code: RI}
+      household3: {members: [person7, person8, person9], state_code: RI}
+      household4: {members: [person10, person11, person12], state_code: RI}
+      household5: {members: [person13, person14, person15], state_code: RI}
+  output:
+    # $23,030 × 180% ÷ 12 = $3,454.50 a month, or $41,454 a year.
+    # One earner a cent a month below, at and above the limit, then two earners at and above it.
+    ri_ccap_income_eligible:
+      2022-06: [true, true, false, true, false]
+
+- name: Case 19, monthly countable income at the entry limit for three people in June 2022.
+  period: 2022
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 30}
+      person3: {age: 5}
+      person4: {age: 30}
+      person5: {age: 30}
+      person6: {age: 5}
+      person7: {age: 30}
+      person8: {age: 30}
+      person9: {age: 5}
+    spm_units:
+      spm_unit1:
+        members: [person1, person2, person3]
+        ri_ccap_countable_income: {2022-06: 3_454.49}
+      spm_unit2:
+        members: [person4, person5, person6]
+        ri_ccap_countable_income: {2022-06: 3_454.50}
+      spm_unit3:
+        members: [person7, person8, person9]
+        ri_ccap_countable_income: {2022-06: 3_454.51}
+    households:
+      household1: {members: [person1, person2, person3], state_code: RI}
+      household2: {members: [person4, person5, person6], state_code: RI}
+      household3: {members: [person7, person8, person9], state_code: RI}
+  output:
+    # $23,030 × 180% ÷ 12 = $3,454.50. One cent below, at and one cent above the limit.
+    ri_ccap_income_eligible:
+      2022-06: [true, true, false]
+
+- name: Case 20, yearly wages at the entry limit for four people in December 2026.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30, employment_income: 86_129.88}
+      person2: {age: 30}
+      person3: {age: 5}
+      person4: {age: 5}
+      person5: {age: 30, employment_income: 86_130.00}
+      person6: {age: 30}
+      person7: {age: 5}
+      person8: {age: 5}
+      person9: {age: 30, employment_income: 86_130.12}
+      person10: {age: 30}
+      person11: {age: 5}
+      person12: {age: 5}
+      person13: {age: 30, employment_income: 76_129.63}
+      person14: {age: 30, employment_income: 10_000.37}
+      person15: {age: 5}
+      person16: {age: 5}
+      person17: {age: 30, employment_income: 76_129.75}
+      person18: {age: 30, employment_income: 10_000.37}
+      person19: {age: 5}
+      person20: {age: 5}
+    spm_units:
+      spm_unit1:
+        members: [person1, person2, person3, person4]
+      spm_unit2:
+        members: [person5, person6, person7, person8]
+      spm_unit3:
+        members: [person9, person10, person11, person12]
+      spm_unit4:
+        members: [person13, person14, person15, person16]
+      spm_unit5:
+        members: [person17, person18, person19, person20]
+    households:
+      household1: {members: [person1, person2, person3, person4], state_code: RI}
+      household2: {members: [person5, person6, person7, person8], state_code: RI}
+      household3: {members: [person9, person10, person11, person12], state_code: RI}
+      household4: {members: [person13, person14, person15, person16], state_code: RI}
+      household5: {members: [person17, person18, person19, person20], state_code: RI}
+  output:
+    # $33,000 × 261% ÷ 12 = $7,177.50 a month, or $86,130 a year.
+    # One earner a cent a month below, at and above the limit, then two earners at and above it.
+    ri_ccap_income_eligible:
+      2026-12: [true, true, false, true, false]
+
+- name: Case 21, monthly countable income at the entry limit for four people in December 2026.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 30}
+      person3: {age: 5}
+      person4: {age: 5}
+      person5: {age: 30}
+      person6: {age: 30}
+      person7: {age: 5}
+      person8: {age: 5}
+      person9: {age: 30}
+      person10: {age: 30}
+      person11: {age: 5}
+      person12: {age: 5}
+    spm_units:
+      spm_unit1:
+        members: [person1, person2, person3, person4]
+        ri_ccap_countable_income: {2026-12: 7_177.49}
+      spm_unit2:
+        members: [person5, person6, person7, person8]
+        ri_ccap_countable_income: {2026-12: 7_177.50}
+      spm_unit3:
+        members: [person9, person10, person11, person12]
+        ri_ccap_countable_income: {2026-12: 7_177.51}
+    households:
+      household1: {members: [person1, person2, person3, person4], state_code: RI}
+      household2: {members: [person5, person6, person7, person8], state_code: RI}
+      household3: {members: [person9, person10, person11, person12], state_code: RI}
+  output:
+    # $33,000 × 261% ÷ 12 = $7,177.50. One cent below, at and one cent above the limit.
+    ri_ccap_income_eligible:
+      2026-12: [true, true, false]
+
+- name: Case 22, an excess of half a cent a month is over the limit.
+  period: 2019
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 5}
+      person3: {age: 30}
+      person4: {age: 5}
+      person5: {age: 30}
+      person6: {age: 5}
+      person7: {age: 30}
+      person8: {age: 5}
+    spm_units:
+      spm_unit1:
+        members: [person1, person2]
+        ri_ccap_countable_income: {2019-08: 2_536.50}
+      spm_unit2:
+        members: [person3, person4]
+        ri_ccap_countable_income: {2019-08: 2_536.51}
+      spm_unit3:
+        members: [person5, person6]
+        ri_ccap_enrolled: true
+        ri_ccap_countable_income: {2019-08: 3_170.62}
+      spm_unit4:
+        members: [person7, person8]
+        ri_ccap_enrolled: true
+        ri_ccap_countable_income: {2019-08: 3_170.63}
+    households:
+      household1: {members: [person1, person2], state_code: RI}
+      household2: {members: [person3, person4], state_code: RI}
+      household3: {members: [person5, person6], state_code: RI}
+      household4: {members: [person7, person8], state_code: RI}
+  output:
+    # Entry: $16,910 × 180% ÷ 12 = $2,536.50.
+    # Continuation: $16,910 × 225% ÷ 12 = $3,170.625, so $3,170.63 is half a cent over.
+    ri_ccap_income_eligible:
+      2019-08: [true, false, true, false]
+
+- name: Case 23, yearly wages at the continuation limit for four people in December 2026.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30, employment_income: 98_999.88}
+      person2: {age: 30}
+      person3: {age: 5}
+      person4: {age: 5}
+      person5: {age: 30, employment_income: 99_000}
+      person6: {age: 30}
+      person7: {age: 5}
+      person8: {age: 5}
+      person9: {age: 30, employment_income: 99_000.12}
+      person10: {age: 30}
+      person11: {age: 5}
+      person12: {age: 5}
+      person13: {age: 30, employment_income: 88_999.63}
+      person14: {age: 30, employment_income: 10_000.37}
+      person15: {age: 5}
+      person16: {age: 5}
+      person17: {age: 30, employment_income: 88_999.75}
+      person18: {age: 30, employment_income: 10_000.37}
+      person19: {age: 5}
+      person20: {age: 5}
+      person21: {age: 30, employment_income: 99_000.05}
+      person22: {age: 30}
+      person23: {age: 5}
+      person24: {age: 5}
+    spm_units:
+      spm_unit1:
+        members: [person1, person2, person3, person4]
+        ri_ccap_enrolled: true
+      spm_unit2:
+        members: [person5, person6, person7, person8]
+        ri_ccap_enrolled: true
+      spm_unit3:
+        members: [person9, person10, person11, person12]
+        ri_ccap_enrolled: true
+      spm_unit4:
+        members: [person13, person14, person15, person16]
+        ri_ccap_enrolled: true
+      spm_unit5:
+        members: [person17, person18, person19, person20]
+        ri_ccap_enrolled: true
+      spm_unit6:
+        members: [person21, person22, person23, person24]
+        ri_ccap_enrolled: true
+    households:
+      household1: {members: [person1, person2, person3, person4], state_code: RI}
+      household2: {members: [person5, person6, person7, person8], state_code: RI}
+      household3: {members: [person9, person10, person11, person12], state_code: RI}
+      household4: {members: [person13, person14, person15, person16], state_code: RI}
+      household5: {members: [person17, person18, person19, person20], state_code: RI}
+      household6: {members: [person21, person22, person23, person24], state_code: RI}
+  output:
+    # $33,000 × 300% ÷ 12 = $8,250 a month, or $99,000 a year, for an enrolled family.
+    # One earner a cent a month below, at and above the limit, then two earners at and above it.
+    # Last, five cents a year over: less than half a cent a month counts as none.
+    ri_ccap_income_eligible:
+      2026-12: [true, true, false, true, false, true]
+
+- name: Case 24, a limit with a fraction of a cent is not rounded.
+  period: 2027-01
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 5}
+      person3: {age: 30}
+      person4: {age: 5}
+      person5: {age: 30}
+      person6: {age: 5}
+      person7: {age: 30}
+      person8: {age: 5}
+    spm_units:
+      spm_unit1:
+        members: [person1, person2]
+        spm_unit_fpg: {2027: 24_000.11}
+        ri_ccap_countable_income: 5_700.03
+      spm_unit2:
+        members: [person3, person4]
+        spm_unit_fpg: {2027: 24_000.11}
+        ri_ccap_countable_income: 5_700.04
+      spm_unit3:
+        members: [person5, person6]
+        spm_unit_fpg: {2027: 24_000.13}
+        ri_ccap_enrolled: true
+        ri_ccap_countable_income: 6_500.03
+      spm_unit4:
+        members: [person7, person8]
+        spm_unit_fpg: {2027: 24_000.13}
+        ri_ccap_enrolled: true
+        ri_ccap_countable_income: 6_500.05
+    households:
+      household1: {members: [person1, person2], state_code: {2027: RI}}
+      household2: {members: [person3, person4], state_code: {2027: RI}}
+      household3: {members: [person5, person6], state_code: {2027: RI}}
+      household4: {members: [person7, person8], state_code: {2027: RI}}
+  output:
+    # Projected guidelines carry cents, and no source says how to round the limit.
+    # Entry: $24,000.11 × 285% ÷ 12 = $5,700.0261. $5,700.03 is over by less than half a cent.
+    # Continuation: $24,000.13 × 325% ÷ 12 = $6,500.0352. $6,500.05 is over by more than a cent.
+    ri_ccap_income_eligible: [true, false, true, false]

@@ -1,0 +1,28 @@
+Source: https://risos-apa-production-public.s3.amazonaws.com/DHS/8081.pdf#page=21
+Extracted with pdftotext -layout from the official PDF, page 21,
+§ 0850.02.04(A)(1) in full, clauses (a) to (f). The PDF spells FPL as FLP in (f).
+PDF SHA-256: ec97983b0e64ae4acc602953be59fe9ec3ebbe27778332eb677753e08ac3c8f5
+
+A.      Financial Determination.
+        1.      The countable income of the financial unit shall be at or below 180 percent of the Federal Poverty
+                Level (FPL), based on family size.
+                a.       Beginning October 1, 2013 the Department of Human Services will conduct a pilot
+                         Transitional Child Care program. This pilot will be time-limited and is expected to end on
+                         September 30, 2016.
+                b.       Transitional Child Care will allow families currently eligible for child care to continue to
+                         receive child care after their income exceeds 180% of the federal poverty level (FPL), as
+                         long as income remains below 225% FPL.
+                c.       When income rises above 225% FPL the family is no longer eligible.
+                d.       New child care assistance applicants with income over 180% FPL will not be eligible for
+                         Transitional Child Care.
+                e.       This pilot project allows RI Works and CCAP Income Eligible families to continue receiving
+                         child care benefits as their income rises. Eligibility for Transitional Child Care will be
+                         determined at normal recertification times or sooner if a currently eligible CCAP family
+                         submits evidence of increased income over 180% FPL.
+                f.       Families found eligible after October 1, 2013 will be continued on transitional child care
+                         until they reach 225% FLP or at the close of the pilot program.
+                         i.       If approved for Transitional Child Care and income later falls below 180% FPL
+                                  eligibility for transitional child care ends and an application for child care
+                                  assistance under the regular CCAP program can occur.
+                         ii.      Families are eligible to resume Transitional Child Care if their income were to
+                                  again rise above 180% FPL within the timeframes of the pilot program.

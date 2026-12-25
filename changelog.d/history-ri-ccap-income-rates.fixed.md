@@ -1,0 +1,1 @@
+Correct Rhode Island's historical child care assistance income limits, apply the higher entry and continuation limits from January 2027, and accept income exactly at a limit in every year (for example $7,177.50 a month for a new family of four in December 2026, which was refused).

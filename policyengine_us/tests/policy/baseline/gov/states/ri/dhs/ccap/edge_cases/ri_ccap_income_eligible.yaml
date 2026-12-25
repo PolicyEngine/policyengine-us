@@ -87,7 +87,7 @@
     # enrolled: 63_450 <= 63_450 -> eligible (at boundary)
     ri_ccap_income_eligible: true
 
-- name: Case 5, enrolled family income one cent above 300 percent FPL.
+- name: Case 5, enrolled family income one cent a year above 300 percent FPL.
   period: 2025-01
   input:
     people:
@@ -105,8 +105,9 @@
         members: [person1, person2]
         state_code: RI
   output:
-    # enrolled: 63_450.01 > 63_450 -> ineligible
-    ri_ccap_income_eligible: false
+    # enrolled: 63_450.01 / 12 is under a tenth of a cent above 5_287.50, and an
+    # excess of less than half a cent a month counts as none -> eligible
+    ri_ccap_income_eligible: true
 
 - name: Case 6, enrolled family income one cent below 300 percent FPL.
   period: 2025-01
@@ -204,3 +205,24 @@
   output:
     # 141_331.50 <= 141_331.50 -> eligible
     ri_ccap_income_eligible: true
+
+- name: Case 10, enrolled family income one cent a month above 300 percent FPL.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 63_450.12
+      person2:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        ri_ccap_enrolled: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: RI
+  output:
+    # enrolled: 63_450.12 / 12 = 5_287.51 > 5_287.50 -> ineligible
+    ri_ccap_income_eligible: false
