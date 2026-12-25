@@ -1,0 +1,21 @@
+# WBA floor(.0385 * $5,200) = $200; BPW $10,400 = $5,200 + $5,200.
+# floor(min(33% * $10,400 = $3,432, 26 * $200 = $5,200)) = $3,432.
+- name: Base-period wage share limits MBA
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_base_period_wages: 10_400
+    ri_ui_high_quarter_wages: 5_200
+    ri_ui_second_high_quarter_wages: 5_200
+  output:
+    ri_ui_maximum_benefit_amount: 3_432
+# floor(33% * $10,403.03 = $3,432.9999) = $3,432, below 26 * $200 = $5,200.
+- name: Base-period wage share just below a whole dollar rounds down
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_base_period_wages: 10_403.03
+    ri_ui_high_quarter_wages: 5_200
+    ri_ui_second_high_quarter_wages: 5_200
+  output:
+    ri_ui_maximum_benefit_amount: 3_432

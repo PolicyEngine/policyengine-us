@@ -5,7 +5,7 @@ brackets:
     amount:
       2024-01-01: 0.92
   - threshold: 
-      2024-01-01: 100_001
+      2024-01-01: 100_000
     amount:
       2024-01-01: 0.95
 metadata:
@@ -15,6 +15,8 @@ metadata:
   label: Puerto Rico regular tax percentage
   period: year
   reference:
+    - title: Puerto Rico 2025 individual income tax instructions, line 17 (Section 1021.01(c))
+      href: https://hacienda.pr.gov/sites/default/files/inst_individuals_2025.pdf#page=20
     - title: Gov. of Puerto Rico Form 482.0 2024 
       href: https://hacienda.pr.gov/sites/default/files/individuals_2024_rev._jul_12_24_9-30-24_informative.pdf#page=3
     - title: P.R. Laws tit. 13, § 30061 (c)

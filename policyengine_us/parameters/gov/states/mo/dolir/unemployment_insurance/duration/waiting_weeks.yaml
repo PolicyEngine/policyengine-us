@@ -1,0 +1,16 @@
+description: Missouri requires this number of waiting weeks in each benefit year under the Unemployment Insurance program, paying them only once the remaining claim balance is at most the waiting-week payment.
+
+values:
+  2008-01-01: 1
+
+metadata:
+  unit: week
+  period: year
+  label: Missouri UI waiting weeks
+  reference:
+    - title: RSMo § 288.040.1(4)
+      href: https://revisor.mo.gov/main/OneSection.aspx?section=288.040
+    - title: RSMo § 288.040.1(4) (version effective August 28, 2019)
+      href: https://revisor.mo.gov/main/OneSection.aspx?bid=47677&section=288.040
+    - title: Missouri Division of Employment Security Help Topics for Unemployed Workers (waiting week)
+      href: https://labor.mo.gov/des/unemployed-workers/help-topics

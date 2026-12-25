@@ -1,0 +1,9 @@
+description: Rhode Island Medicaid LTSS individual countable resource limit ($4,000) under 210-RICR-50-00-6 § 6.5(A).
+values:
+  2026-01-01: 4000
+metadata:
+  unit: currency-USD
+  label: Rhode Island Medicaid LTSS individual resource limit
+  reference:
+    - title: Rhode Island Code of Regulations, 210-RICR-50-00-6 § 6.5(A)
+      href: https://rules.sos.ri.gov/regulations/part/210-50-00-6

@@ -1,0 +1,14 @@
+description: Ohio disregards weekly earnings up to this share of the weekly benefit amount before reducing partial benefits under the Unemployment Insurance program.
+
+values:
+  2017-03-28: 0.2
+
+metadata:
+  unit: /1
+  period: week
+  label: Ohio UI partial benefit earnings disregard share
+  reference:
+    - title: Ohio Revised Code 4141.30(C)
+      href: https://codes.ohio.gov/ohio-revised-code/section-4141.30
+    - title: ODJFS How Ohio UC Benefits Are Calculated
+      href: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/unemployment/PDF/HowOhioUCBenefitsAreCalculated.pdf#page=3
