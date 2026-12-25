@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 
 
 class ca_is_qualifying_child_for_caleitc(Variable):
@@ -41,7 +42,7 @@ class ca_is_qualifying_child_for_caleitc(Variable):
             # identification number or a social security number" for "social
             # security number" in IRC 32(m), and drops the benefits-only SSN
             # exclusion.
-            meets_identification = person("has_tin", period)
+            meets_identification = has_taxpayer_number(person, period)
         else:
             meets_identification = person(
                 "meets_eitc_identification_requirements", period
