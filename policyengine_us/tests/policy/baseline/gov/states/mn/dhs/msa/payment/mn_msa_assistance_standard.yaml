@@ -337,3 +337,130 @@
     # standard; CM 0020.21 (01/2026) publishes it as $1,055, not the
     # $755.33 living-with-others standard.
     mn_msa_assistance_standard: 1_055
+
+- name: A pre-1994 couple living with others uses the grandfathered shared standard.
+  period: 2026-02
+  input:
+    people:
+      person1:
+        age: {2026: 72}
+        ssi_countable_resources: {2026: 800}
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+        ssi_claim_is_joint: {2026: true}
+        ssi: 745.50
+      person2:
+        age: {2026: 70}
+        ssi_countable_resources: {2026: 800}
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+        ssi_claim_is_joint: {2026: true}
+        ssi: 745.50
+      housemate:
+        age: {2026: 40}
+        ssi: 0
+        mn_msa_living_arrangement: INDIVIDUAL_LIVING_WITH_OTHERS
+    marital_units:
+      couple:
+        members: [person1, person2]
+      housemate:
+        members: [housemate]
+    households:
+      household:
+        members: [person1, person2, housemate]
+        state_code: {2026: MN}
+  output:
+    # The couple meets the pre-1994 receipt and eligibility continuity rule.
+    # The $1,321 standard is below $1,471 countable income ($1,491 - $20).
+    mn_msa_assistance_standard: [1_321, 1_321, 755.33]
+    mn_msa_net_income_eligible: [false, false, true]
+    mn_msa_person: [0, 0, 0]
+    mn_msa: 0
+
+- name: Both 2024 grandfathered standards apply to reported couples
+  period: 2024-01
+  input:
+    people:
+      a: {age: 72, ssi: 707.50, ssi_claim_is_joint: true, mn_msa_living_arrangement: COUPLE_LIVING_ALONE_PRE_1994}
+      b: {age: 70, ssi: 707.50, ssi_claim_is_joint: true, mn_msa_living_arrangement: COUPLE_LIVING_ALONE_PRE_1994}
+      c: {mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994}
+      d: {mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994}
+      housemate: {mn_msa_living_arrangement: INDIVIDUAL_LIVING_WITH_OTHERS}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      other: {members: [housemate]}
+    households:
+      alone: {members: [a, b], state_code: MN}
+      shared: {members: [c, d, housemate], state_code: MN}
+  output:
+    # House Research p. 6. Living alone pays ($1,521 - ($1,415 - $20)) / 2.
+    mn_msa_assistance_standard: [1521, 1521, 1270, 1270, 721]
+    mn_msa_person: [63, 63, 0, 0, 0]
+
+- name: Grandfathered living-alone rates follow the annual SSI increases
+  period: 2024-01
+  input:
+    people:
+      a:
+        mn_msa_living_arrangement: &rates
+          2023-12: COUPLE_LIVING_ALONE_PRE_1994
+          2024-01: COUPLE_LIVING_ALONE_PRE_1994
+          2024-12: COUPLE_LIVING_ALONE_PRE_1994
+          2025-01: COUPLE_LIVING_ALONE_PRE_1994
+          2025-12: COUPLE_LIVING_ALONE_PRE_1994
+          2026-01: COUPLE_LIVING_ALONE_PRE_1994
+      b:
+        mn_msa_living_arrangement: *rates
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: {2023: MN, 2024: MN, 2025: MN, 2026: MN}}
+  output:
+    # Before the first sourced rate the model falls back to the ordinary category.
+    mn_msa_payment_category:
+      2023-12: [COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE]
+    # § 256D.44 subd. 1. Add $1,450 - $1,415 = $35, then $1,491 - $1,450 = $41.
+    mn_msa_assistance_standard:
+      2024-01: [1521, 1521]
+      2024-12: [1521, 1521]
+      2025-01: [1556, 1556]
+      2025-12: [1556, 1556]
+      2026-01: [1597, 1597]
+
+- name: Federal arrangement B pays both shared couples at their respective rates
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &grandfathered
+        age: {2026: 72}
+        ssi_claim_is_joint: {2026: true}
+        ssi: 497
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+      b: *grandfathered
+      c: &ordinary
+        age: {2026: 70}
+        ssi_claim_is_joint: {2026: true}
+        ssi: 497
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS
+      d: *ordinary
+      e: {age: {2026: 40}, ssi: 0}
+      f: {age: {2026: 40}, ssi: 0}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      other1: {members: [e]}
+      other2: {members: [f]}
+    spm_units:
+      first: {members: [a, b, e]}
+      second: {members: [c, d, f]}
+    households:
+      first: {members: [a, b, e], state_code: {2026: MN}}
+      second: {members: [c, d, f], state_code: {2026: MN}}
+  output:
+    # DHS 0020.21 and 0029.06.03. $994 - $20 = $974 countable.
+    # ($1,321 - $974) / 2 = $173.50 each. ($1,058 - $974) / 2 = $42 each.
+    mn_msa_net_income_eligible: [true, true, true, true, true, true]
+    mn_msa_person: [173.50, 173.50, 42, 42, 0, 0]
+    mn_msa: [347, 84]

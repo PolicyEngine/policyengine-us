@@ -51,4 +51,5 @@ def meets_mo_ssp_resource_limit(person, period, individual_limit, couple_limit):
         personal_resources,
     )
     # RSMo 208.010.2(7) allows resources "not to exceed" the limit.
-    return countable_resources <= where(married, couple_limit, individual_limit)
+    resources = np.round(countable_resources.astype(np.float64), 2)
+    return resources <= where(married, couple_limit, individual_limit)

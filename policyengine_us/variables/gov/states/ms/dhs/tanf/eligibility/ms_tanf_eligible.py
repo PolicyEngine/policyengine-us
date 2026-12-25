@@ -14,12 +14,15 @@ class ms_tanf_eligible(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        # Use federal demographic eligibility baseline
-        demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
-
-        # Use federal immigration eligibility baseline
-        immigration_eligible = (
-            add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
+        # The child or pregnant person, and a citizen or qualified noncitizen,
+        # must be in the assistance unit. A roommate's child doesn't qualify it.
+        person = spm_unit.members
+        in_unit = person("ms_tanf_is_assistance_unit_member", period)
+        demographic_eligible = spm_unit.any(
+            in_unit & person("is_person_demographic_tanf_eligible", period)
+        )
+        immigration_eligible = spm_unit.any(
+            in_unit & person("is_citizen_or_legal_immigrant", period.this_year)
         )
 
         income_eligible = spm_unit("ms_tanf_income_eligible", period)

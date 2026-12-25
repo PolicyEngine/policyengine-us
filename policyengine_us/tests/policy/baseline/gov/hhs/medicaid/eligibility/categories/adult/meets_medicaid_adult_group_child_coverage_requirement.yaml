@@ -2,7 +2,13 @@
 # under the state's age limit qualifies for the adult group only if the
 # child has Medicaid, CHIP, Marketplace or other minimum essential coverage.
 # New Jersey's state plan S32 page sets the age at under 21; Colorado's sets
-# it at under 19.
+# it at under 19. Cases 8 and 9 cover the twelve other states whose pages
+# select under 21, on each side of the age. Cases 10 and 11 do the same for
+# New York and Alaska. Cases 12 and 13 cover Hawaii's change from under 21
+# to under 19. Cases 14 to 18 cover a child who files their own return and
+# names a parent through the parent ids. Cases 19 to 21 cover a child in a
+# Basic Health Program. Cases 22 to 31 cover a child whose tax unit buys, or
+# doesn't buy, a Marketplace plan.
 
 # Issue 10776: a Household API partner reported this household (a parent
 # with $24,000 of employment income and a 10-year-old) in New Jersey for
@@ -195,3 +201,1568 @@
   output:
     meets_medicaid_adult_group_child_coverage_requirement: [false, true]
     is_adult_for_medicaid: [false, true]
+
+# Twelve more state plans select "Under age 21" on the Adult Group page:
+# Connecticut (CT-14-015-MM1), the District of Columbia (DC-22-0014), Iowa
+# (IA-14-0007-MM1), Maryland (MD-17-0003), Maine (ME-18-0006), Minnesota
+# (MN-13-0027-MM1), North Carolina (NC-23-0030), North Dakota
+# (ND-13-0017-MM1), Ohio (OH-16-0030), Pennsylvania (PA-14-0046), Virginia
+# (VA-18-0004) and Vermont (VT-13-0002-MM1). Each household is Case 5's with
+# the student aged 20, so an age limit of 19 or 20 would not reach the
+# parent.
+- name: Case 8, parents of an uninsured 20-year-old in the twelve other under-21 states fail the requirement.
+  period: 2026
+  input:
+    people:
+      parent_ct:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_ct:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_dc:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_dc:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_ia:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_ia:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_md:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_md:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_me:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_me:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_mn:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_mn:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_nc:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_nc:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_nd:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_nd:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_oh:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_oh:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_pa:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_pa:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_va:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_va:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_vt:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_vt:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      tax_unit_ct:
+        members: [parent_ct, child_ct]
+      tax_unit_dc:
+        members: [parent_dc, child_dc]
+      tax_unit_ia:
+        members: [parent_ia, child_ia]
+      tax_unit_md:
+        members: [parent_md, child_md]
+      tax_unit_me:
+        members: [parent_me, child_me]
+      tax_unit_mn:
+        members: [parent_mn, child_mn]
+      tax_unit_nc:
+        members: [parent_nc, child_nc]
+      tax_unit_nd:
+        members: [parent_nd, child_nd]
+      tax_unit_oh:
+        members: [parent_oh, child_oh]
+      tax_unit_pa:
+        members: [parent_pa, child_pa]
+      tax_unit_va:
+        members: [parent_va, child_va]
+      tax_unit_vt:
+        members: [parent_vt, child_vt]
+    spm_units:
+      spm_unit_ct:
+        members: [parent_ct, child_ct]
+      spm_unit_dc:
+        members: [parent_dc, child_dc]
+      spm_unit_ia:
+        members: [parent_ia, child_ia]
+      spm_unit_md:
+        members: [parent_md, child_md]
+      spm_unit_me:
+        members: [parent_me, child_me]
+      spm_unit_mn:
+        members: [parent_mn, child_mn]
+      spm_unit_nc:
+        members: [parent_nc, child_nc]
+      spm_unit_nd:
+        members: [parent_nd, child_nd]
+      spm_unit_oh:
+        members: [parent_oh, child_oh]
+      spm_unit_pa:
+        members: [parent_pa, child_pa]
+      spm_unit_va:
+        members: [parent_va, child_va]
+      spm_unit_vt:
+        members: [parent_vt, child_vt]
+    families:
+      family_ct:
+        members: [parent_ct, child_ct]
+      family_dc:
+        members: [parent_dc, child_dc]
+      family_ia:
+        members: [parent_ia, child_ia]
+      family_md:
+        members: [parent_md, child_md]
+      family_me:
+        members: [parent_me, child_me]
+      family_mn:
+        members: [parent_mn, child_mn]
+      family_nc:
+        members: [parent_nc, child_nc]
+      family_nd:
+        members: [parent_nd, child_nd]
+      family_oh:
+        members: [parent_oh, child_oh]
+      family_pa:
+        members: [parent_pa, child_pa]
+      family_va:
+        members: [parent_va, child_va]
+      family_vt:
+        members: [parent_vt, child_vt]
+    households:
+      household_ct:
+        members: [parent_ct, child_ct]
+        state_code: CT
+      household_dc:
+        members: [parent_dc, child_dc]
+        state_code: DC
+      household_ia:
+        members: [parent_ia, child_ia]
+        state_code: IA
+      household_md:
+        members: [parent_md, child_md]
+        state_code: MD
+      household_me:
+        members: [parent_me, child_me]
+        state_code: ME
+      household_mn:
+        members: [parent_mn, child_mn]
+        state_code: MN
+      household_nc:
+        members: [parent_nc, child_nc]
+        state_code: NC
+      household_nd:
+        members: [parent_nd, child_nd]
+        state_code: ND
+      household_oh:
+        members: [parent_oh, child_oh]
+        state_code: OH
+      household_pa:
+        members: [parent_pa, child_pa]
+        state_code: PA
+      household_va:
+        members: [parent_va, child_va]
+        state_code: VA
+      household_vt:
+        members: [parent_vt, child_vt]
+        state_code: VT
+  output:
+    # Each pair is a parent, then the 20-year-old.
+    meets_medicaid_adult_group_child_coverage_requirement:
+      [false, true, false, true, false, true, false, true, false, true, false, true,
+      false, true, false, true, false, true, false, true, false, true, false, true]
+    is_adult_for_medicaid:
+      [false, true, false, true, false, true, false, true, false, true, false, true,
+      false, true, false, true, false, true, false, true, false, true, false, true]
+
+# Case 8's households with the student aged 21, the first age the limit does
+# not reach. An age limit above 21 would bar these parents.
+- name: Case 9, parents of an uninsured 21-year-old in the twelve other under-21 states meet the requirement.
+  period: 2026
+  input:
+    people:
+      parent_ct:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_ct:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_dc:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_dc:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_ia:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_ia:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_md:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_md:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_me:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_me:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_mn:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_mn:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_nc:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_nc:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_nd:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_nd:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_oh:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_oh:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_pa:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_pa:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_va:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_va:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_vt:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_vt:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      tax_unit_ct:
+        members: [parent_ct, child_ct]
+      tax_unit_dc:
+        members: [parent_dc, child_dc]
+      tax_unit_ia:
+        members: [parent_ia, child_ia]
+      tax_unit_md:
+        members: [parent_md, child_md]
+      tax_unit_me:
+        members: [parent_me, child_me]
+      tax_unit_mn:
+        members: [parent_mn, child_mn]
+      tax_unit_nc:
+        members: [parent_nc, child_nc]
+      tax_unit_nd:
+        members: [parent_nd, child_nd]
+      tax_unit_oh:
+        members: [parent_oh, child_oh]
+      tax_unit_pa:
+        members: [parent_pa, child_pa]
+      tax_unit_va:
+        members: [parent_va, child_va]
+      tax_unit_vt:
+        members: [parent_vt, child_vt]
+    spm_units:
+      spm_unit_ct:
+        members: [parent_ct, child_ct]
+      spm_unit_dc:
+        members: [parent_dc, child_dc]
+      spm_unit_ia:
+        members: [parent_ia, child_ia]
+      spm_unit_md:
+        members: [parent_md, child_md]
+      spm_unit_me:
+        members: [parent_me, child_me]
+      spm_unit_mn:
+        members: [parent_mn, child_mn]
+      spm_unit_nc:
+        members: [parent_nc, child_nc]
+      spm_unit_nd:
+        members: [parent_nd, child_nd]
+      spm_unit_oh:
+        members: [parent_oh, child_oh]
+      spm_unit_pa:
+        members: [parent_pa, child_pa]
+      spm_unit_va:
+        members: [parent_va, child_va]
+      spm_unit_vt:
+        members: [parent_vt, child_vt]
+    families:
+      family_ct:
+        members: [parent_ct, child_ct]
+      family_dc:
+        members: [parent_dc, child_dc]
+      family_ia:
+        members: [parent_ia, child_ia]
+      family_md:
+        members: [parent_md, child_md]
+      family_me:
+        members: [parent_me, child_me]
+      family_mn:
+        members: [parent_mn, child_mn]
+      family_nc:
+        members: [parent_nc, child_nc]
+      family_nd:
+        members: [parent_nd, child_nd]
+      family_oh:
+        members: [parent_oh, child_oh]
+      family_pa:
+        members: [parent_pa, child_pa]
+      family_va:
+        members: [parent_va, child_va]
+      family_vt:
+        members: [parent_vt, child_vt]
+    households:
+      household_ct:
+        members: [parent_ct, child_ct]
+        state_code: CT
+      household_dc:
+        members: [parent_dc, child_dc]
+        state_code: DC
+      household_ia:
+        members: [parent_ia, child_ia]
+        state_code: IA
+      household_md:
+        members: [parent_md, child_md]
+        state_code: MD
+      household_me:
+        members: [parent_me, child_me]
+        state_code: ME
+      household_mn:
+        members: [parent_mn, child_mn]
+        state_code: MN
+      household_nc:
+        members: [parent_nc, child_nc]
+        state_code: NC
+      household_nd:
+        members: [parent_nd, child_nd]
+        state_code: ND
+      household_oh:
+        members: [parent_oh, child_oh]
+        state_code: OH
+      household_pa:
+        members: [parent_pa, child_pa]
+        state_code: PA
+      household_va:
+        members: [parent_va, child_va]
+        state_code: VA
+      household_vt:
+        members: [parent_vt, child_vt]
+        state_code: VT
+  output:
+    # Each pair is a parent, then the 21-year-old.
+    meets_medicaid_adult_group_child_coverage_requirement:
+      [true, true, true, true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true, true, true, true]
+    is_adult_for_medicaid:
+      [true, true, true, true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true, true, true, true]
+
+# New York's statute (N.Y. Social Services Law 366(1)(b)(1)(v)) and Alaska's
+# Adult Group page (AK-15-0006) set the age at under 21. Each household is
+# Case 5's with the student aged 20. In Alaska the parent's $1,000 Permanent
+# Fund Dividend also counts as income, and $25,000 is 92% of Alaska's 2026
+# poverty guideline for two people ($19,950 + $7,100 = $27,050).
+- name: Case 10, parents of an uninsured 20-year-old in New York and Alaska fail the requirement.
+  period: 2026
+  input:
+    people:
+      parent_ny:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_ny:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_ak:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_ak:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      tax_unit_ny:
+        members: [parent_ny, child_ny]
+      tax_unit_ak:
+        members: [parent_ak, child_ak]
+    households:
+      household_ny:
+        members: [parent_ny, child_ny]
+        state_code: NY
+      household_ak:
+        members: [parent_ak, child_ak]
+        state_code: AK
+  output:
+    # Each pair is a parent, then the 20-year-old.
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true, false, true]
+    is_adult_for_medicaid: [false, true, false, true]
+
+# Case 10's households with the student aged 21, the first age the limit does
+# not reach.
+- name: Case 11, parents of an uninsured 21-year-old in New York and Alaska meet the requirement.
+  period: 2026
+  input:
+    people:
+      parent_ny:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_ny:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_ak:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_ak:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      tax_unit_ny:
+        members: [parent_ny, child_ny]
+      tax_unit_ak:
+        members: [parent_ak, child_ak]
+    households:
+      household_ny:
+        members: [parent_ny, child_ny]
+        state_code: NY
+      household_ak:
+        members: [parent_ak, child_ak]
+        state_code: AK
+  output:
+    # Each pair is a parent, then the 21-year-old.
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true, true, true]
+    is_adult_for_medicaid: [true, true, true, true]
+
+# Hawaii's Adult Group page (HI-13-0007-MM1) selects under 21. Hawaii
+# Administrative Rules 17-1718-10(b), effective November 10, 2016, sets the
+# age at under 19. The model reads the age at the start of the year, so 2016
+# is the last year at under 21 and 2017 the first at under 19. $24,000 is
+# 130% of Hawaii's poverty guideline for two people in 2016 ($18,430) and
+# 129% in 2017 ($13,860 + $4,810 = $18,670), under the adult group's 138%
+# limit.
+- name: Case 12, a Hawaii parent of an uninsured 20-year-old fails the requirement in 2016.
+  period: 2016
+  input:
+    people:
+      parent:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: HI
+  output:
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true]
+    is_adult_for_medicaid: [false, true]
+
+- name: Case 13, a Hawaii parent of an uninsured 19-year-old meets the requirement in 2017.
+  period: 2017
+  input:
+    people:
+      parent:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child:
+        age: 19
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: HI
+  output:
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true]
+    is_adult_for_medicaid: [true, true]
+
+# The review of PR 11891 raised this household: a Pennsylvania father, 48,
+# with $18,000 of wages, living with his 20-year-old child, who is not his
+# tax dependent and files their own return. The child's parent_1_id names
+# him. $18,000 is 113% of the 2026 poverty guideline for one person
+# ($15,960), under the adult group's 138% limit. Pennsylvania's S32 page
+# (PA-14-0046) selects "Under age 21". 42 CFR 435.4 lists claiming the child
+# as a tax dependent as something that "may, but is not required to"
+# indicate the caretaker, so the requirement reaches the father. The child
+# is eligible for the adult group but not enrolled.
+- name: Case 14, Pennsylvania parent of an uninsured 20-year-old who files their own return fails the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true]
+    is_adult_for_medicaid: [false, true]
+
+# The same household, with the child enrolled in Medicaid through the adult
+# group.
+- name: Case 15, Pennsylvania parent whose 20-year-old files their own return and takes up Medicaid meets the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true]
+    is_adult_for_medicaid: [true, true]
+
+# At 21 the uninsured child is at Pennsylvania's age limit ("Under age 21"),
+# so the requirement doesn't reach the father.
+- name: Case 16, Pennsylvania parent of an uninsured 21-year-old who files their own return meets the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 21
+        is_tax_unit_head: true
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true]
+    is_adult_for_medicaid: [true, true]
+
+# The uninsured 20-year-old lives in another Pennsylvania household. 42 CFR
+# 435.119(c)(1) reaches a parent "living with" the child, so the requirement
+# doesn't reach the father.
+- name: Case 17, Pennsylvania parent whose uninsured 20-year-old lives elsewhere meets the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+    spm_units:
+      parent_spm_unit:
+        members: [parent]
+      child_spm_unit:
+        members: [child]
+    families:
+      parent_family:
+        members: [parent]
+      child_family:
+        members: [child]
+    households:
+      parent_household:
+        members: [parent]
+        state_code: PA
+      child_household:
+        members: [child]
+        state_code: PA
+  output:
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true]
+    is_adult_for_medicaid: [true, true]
+
+# Case 14's household in Michigan, whose S32 page (MI-14-0170) selects "Under
+# age 19". A child who names a parent counts under the state's own age.
+- name: Case 18, Michigan parent of an uninsured 20-year-old who files their own return meets the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MI
+  output:
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true]
+    is_adult_for_medicaid: [true, true]
+
+# Minnesota's S32 page (MN-13-0027-MM1) selects "Under age 21". The
+# 20-year-old's $27,000 is 169% of the 2026 poverty guideline for one person
+# ($15,960), above Medicaid's limit and in the 133% to 200% range of
+# MinnesotaCare, the state's Basic Health Program. 42 CFR 600.5 recognizes
+# that coverage as minimum essential coverage, so the parent qualifies.
+- name: Case 19, Minnesota parent whose 20-year-old is enrolled in MinnesotaCare meets the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 27_000
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    basic_health_program_enrolled: [false, true]
+    has_child_coverage_for_medicaid_adult_group: [true, true]
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true]
+    is_adult_for_medicaid: [true, false]
+
+# The same household, with the child not enrolled in MinnesotaCare.
+- name: Case 20, Minnesota parent whose 20-year-old does not take up MinnesotaCare fails the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 27_000
+        takes_up_basic_health_program_if_eligible: false
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    basic_health_program_enrolled: [false, false]
+    has_child_coverage_for_medicaid_adult_group: [true, false]
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true]
+    is_adult_for_medicaid: [false, false]
+
+# New York's Essential Plan covered people up to 250% of the guideline under a
+# section 1332 waiver until July 2026. $36,000 is 226%. The federal letter
+# that ended the waiver (March 2026, page 3) calls the coverage minimum
+# essential coverage.
+- name: Case 21, New York parent whose 20-year-old is enrolled in the Essential Plan meets the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 36_000
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+  output:
+    basic_health_program_enrolled: [false, true]
+    has_child_coverage_for_medicaid_adult_group: [true, true]
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true]
+    is_adult_for_medicaid: [true, false]
+
+# Cases 22 to 28 use Case 14's household with the 20-year-old earning too much
+# for Medicaid and too old for CHIP, so a Marketplace plan is the only
+# coverage. 42 CFR 435.119(c)(1) asks whether the child "is enrolled" in it.
+# In Cases 22 to 25 the child earns $30,000: 188% of the 2026 guideline
+# ($15,960) for Medicaid, and 191% of the 2025 guideline ($15,650) that the
+# 2026 premium tax credit uses. The benchmark premium and the required
+# contribution percentage are supplied:
+#   contribution = 6% x $30,000 = $1,800; credit = $5,000 - $1,800 = $3,200
+#   net premium as a share of income = $1,800 / $30,000 = 0.06
+#   net premium as a share of the benchmark = $1,800 / $5,000 = 0.36
+# gov.simulation.aca_take_up_price_response weights the changes in the two
+# shares since the reference year by 3.5 and 1.5. A tax unit is enrolled if
+# its draw is below the resulting probability.
+#
+# The premium has risen since the reference year:
+#   change = 3.5 x (0.06 - 0.02) + 1.5 x (0.36 - 0.12) = 0.14 + 0.36 = 0.50
+#   probability = 0.80 x exp(-0.50) = 0.80 x 0.60653 = 0.4852
+# The draw of 0.60 is under the reference 0.80, so takes_up_aca_if_eligible is
+# true, but it is over 0.4852: the child drops the plan. The parent, without
+# Medicaid, then buys a plan of their own by the model's default.
+- name: Case 22, Pennsylvania parent whose 20-year-old drops a Marketplace plan when its price rises fails the requirement.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 30_000
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+        slcsp: 5_000
+        aca_required_contribution_percentage: 0.06
+        takes_up_aca_if_eligible: true
+        aca_take_up_draw: 0.60
+        aca_take_up_reference_probability: 0.80
+        aca_take_up_reference_net_premium_share: 0.02
+        aca_take_up_reference_coshare: 0.12
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    aca_ptc_before_filing_gate: [0, 3_200]
+    enrolls_in_aca_marketplace: [true, false]
+    has_child_coverage_for_medicaid_adult_group: [true, false]
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true]
+    is_adult_for_medicaid: [false, false]
+
+# A draw of 0.40 is under 0.4852, so the child keeps the plan.
+- name: Case 23, Pennsylvania parent whose 20-year-old keeps a Marketplace plan when its price rises meets the requirement.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 30_000
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+        slcsp: 5_000
+        aca_required_contribution_percentage: 0.06
+        takes_up_aca_if_eligible: true
+        aca_take_up_draw: 0.40
+        aca_take_up_reference_probability: 0.80
+        aca_take_up_reference_net_premium_share: 0.02
+        aca_take_up_reference_coshare: 0.12
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    aca_ptc_before_filing_gate: [0, 3_200]
+    enrolls_in_aca_marketplace: [false, true]
+    has_child_coverage_for_medicaid_adult_group: [true, true]
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true]
+    is_adult_for_medicaid: [true, false]
+
+# The premium has fallen since the reference year:
+#   change = 3.5 x (0.06 - 0.10) + 1.5 x (0.36 - 0.60) = -0.14 - 0.36 = -0.50
+#   probability = 1 - (1 - 0.30) x exp(-0.50) = 1 - 0.70 x 0.60653 = 0.5754
+# The draw of 0.50 is over the reference 0.30, so takes_up_aca_if_eligible is
+# false, but it is under 0.5754: the child buys a plan.
+- name: Case 24, Pennsylvania parent whose 20-year-old buys a Marketplace plan when its price falls meets the requirement.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 30_000
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+        slcsp: 5_000
+        aca_required_contribution_percentage: 0.06
+        takes_up_aca_if_eligible: false
+        aca_take_up_draw: 0.50
+        aca_take_up_reference_probability: 0.30
+        aca_take_up_reference_net_premium_share: 0.10
+        aca_take_up_reference_coshare: 0.60
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    aca_ptc_before_filing_gate: [0, 3_200]
+    enrolls_in_aca_marketplace: [false, true]
+    has_child_coverage_for_medicaid_adult_group: [true, true]
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true]
+    is_adult_for_medicaid: [true, false]
+
+# A draw of 0.70 is over 0.5754, so the child still buys no plan.
+- name: Case 25, Pennsylvania parent whose 20-year-old stays uninsured when the price falls fails the requirement.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 30_000
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+        slcsp: 5_000
+        aca_required_contribution_percentage: 0.06
+        takes_up_aca_if_eligible: false
+        aca_take_up_draw: 0.70
+        aca_take_up_reference_probability: 0.30
+        aca_take_up_reference_net_premium_share: 0.10
+        aca_take_up_reference_coshare: 0.60
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    aca_ptc_before_filing_gate: [0, 3_200]
+    enrolls_in_aca_marketplace: [true, false]
+    has_child_coverage_for_medicaid_adult_group: [true, false]
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true]
+    is_adult_for_medicaid: [false, false]
+
+# $70,000 is 447% of the 2025 guideline ($15,650), over the 400% limit for the
+# 2026 credit (26 U.S.C. 36B(c)(1)(A)), and Pennsylvania has no premium
+# subsidy in the model. The child takes up subsidized coverage only, so buys
+# no plan. No draw is supplied, so there is no price response.
+- name: Case 26, Pennsylvania parent whose 20-year-old gets no subsidy and does not pay full price fails the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 70_000
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+        slcsp: 5_000
+        takes_up_aca_if_eligible: true
+        takes_up_unsubsidized_aca_marketplace: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    enrolls_in_aca_marketplace: [true, false]
+    has_child_coverage_for_medicaid_adult_group: [true, false]
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true]
+    is_adult_for_medicaid: [false, false]
+
+# The same household with neither take-up input supplied. By default the child
+# buys the plan at full price.
+- name: Case 27, Pennsylvania parent whose 20-year-old pays full price for a Marketplace plan meets the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 70_000
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+        slcsp: 5_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    enrolls_in_aca_marketplace: [false, true]
+    has_child_coverage_for_medicaid_adult_group: [true, true]
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true]
+    is_adult_for_medicaid: [true, false]
+
+# Case 26's household in New Jersey, whose S32 page also selects "Under age
+# 21". New Jersey Health Plan Savings pays $50 a month from 400% to 600% of the
+# guideline: $50 x 12 = $600. The child gets a subsidy, so buys the plan.
+- name: Case 28, New Jersey parent whose 20-year-old buys a plan with a state subsidy only meets the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 70_000
+    tax_units:
+      parent_tax_unit:
+        members: [parent]
+      child_tax_unit:
+        members: [child]
+        slcsp: 5_000
+        takes_up_aca_if_eligible: true
+        takes_up_unsubsidized_aca_marketplace: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_njhps: [0, 600]
+    enrolls_in_aca_marketplace: [false, true]
+    has_child_coverage_for_medicaid_adult_group: [true, true]
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true]
+    is_adult_for_medicaid: [true, false]
+
+# A child in the parent's own tax unit. North Dakota's S32 page selects "Under
+# age 21". The child has been a permanent resident for two years, under the
+# five-year bar (8 U.S.C. 1613), and for children North Dakota doesn't take the option in
+# 42 U.S.C. 1396b(v)(4) to waive it, so the child gets no Medicaid or CHIP but
+# can get the credit. $24,000 is 111% of the 2026 guideline for two people
+# ($21,640) and 113% of the 2025 guideline ($21,150), where the 2026
+# contribution is 2.10% (Rev. Proc. 2025-25):
+#   contribution = 2.10% x $24,000 = $504, or 0.021 of income either way
+#   child alone: benchmark $3,000 (age factor 1); $504 / $3,000 = 0.168
+#   with the parent (age factor 1.5974): $3,000 + $4,792.20 = $7,792.20;
+#     $504 / $7,792.20 = 0.0647
+# The reference year has the price with the parent on the plan. For the child
+# alone:
+#   change = 1.5 x (0.168 - 0.0647) = 0.155
+#   probability = 0.50 x exp(-0.155) = 0.50 x 0.8564 = 0.428
+# A draw of 0.40 is under both 0.428 and 0.50. The child has a plan with the
+# parent on Medicaid, so the parent qualifies.
+- name: Case 29, North Dakota parent whose own dependent would have a Marketplace plan alone meets the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        aca_take_up_draw: 0.40
+        aca_take_up_reference_probability: 0.50
+        aca_take_up_reference_net_premium_share: 0.021
+        aca_take_up_reference_coshare: 0.0647
+    households:
+      household:
+        members: [parent, child]
+        state_code: ND
+        slcsp_age_0: 3_000
+  output:
+    enrolls_in_aca_marketplace: true
+    has_child_coverage_for_medicaid_adult_group: [true, true]
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true]
+    is_adult_for_medicaid: [true, false]
+
+# A draw of 0.45 is under 0.50 but over 0.428. The tax unit buys a plan for
+# both, but wouldn't for the child alone. Medicaid for the parent would leave
+# the child without a plan, so the parent doesn't qualify, and both are on the
+# Marketplace plan.
+- name: Case 30, North Dakota parent whose Medicaid would end their dependent's Marketplace plan fails the requirement.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        aca_take_up_draw: 0.45
+        aca_take_up_reference_probability: 0.50
+        aca_take_up_reference_net_premium_share: 0.021
+        aca_take_up_reference_coshare: 0.0647
+    households:
+      household:
+        members: [parent, child]
+        state_code: ND
+        slcsp_age_0: 3_000
+  output:
+    enrolls_in_aca_marketplace: true
+    has_child_coverage_for_medicaid_adult_group: [true, true]
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true]
+    is_adult_for_medicaid: [false, false]
+
+# Case 15's, Case 22's and Case 24's households in one simulation. The first
+# child has Medicaid, the second drops a Marketplace plan (0.60 is over 0.4852)
+# and the third buys one (0.50 is under 0.5754). Each parent's answer depends
+# on their own child only, so it is the same as in the household's own case.
+- name: Case 31, three Pennsylvania families in one simulation each keep their own answer.
+  period: 2026
+  input:
+    people:
+      parent_medicaid:
+        person_id: 1
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child_medicaid:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+      parent_drops:
+        person_id: 3
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child_drops:
+        person_id: 4
+        parent_1_id: 3
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 30_000
+      parent_buys:
+        person_id: 5
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 18_000
+      child_buys:
+        person_id: 6
+        parent_1_id: 5
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 30_000
+    tax_units:
+      parent_medicaid_tax_unit:
+        members: [parent_medicaid]
+      child_medicaid_tax_unit:
+        members: [child_medicaid]
+      parent_drops_tax_unit:
+        members: [parent_drops]
+      child_drops_tax_unit:
+        members: [child_drops]
+        slcsp: 5_000
+        aca_required_contribution_percentage: 0.06
+        takes_up_aca_if_eligible: true
+        aca_take_up_draw: 0.60
+        aca_take_up_reference_probability: 0.80
+        aca_take_up_reference_net_premium_share: 0.02
+        aca_take_up_reference_coshare: 0.12
+      parent_buys_tax_unit:
+        members: [parent_buys]
+      child_buys_tax_unit:
+        members: [child_buys]
+        slcsp: 5_000
+        aca_required_contribution_percentage: 0.06
+        takes_up_aca_if_eligible: false
+        aca_take_up_draw: 0.50
+        aca_take_up_reference_probability: 0.30
+        aca_take_up_reference_net_premium_share: 0.10
+        aca_take_up_reference_coshare: 0.60
+    households:
+      household_medicaid:
+        members: [parent_medicaid, child_medicaid]
+        state_code: PA
+      household_drops:
+        members: [parent_drops, child_drops]
+        state_code: PA
+      household_buys:
+        members: [parent_buys, child_buys]
+        state_code: PA
+  output:
+    # Each pair is a parent, then the 20-year-old.
+    enrolls_in_aca_marketplace: [false, false, true, false, false, true]
+    has_child_coverage_for_medicaid_adult_group: [true, true, true, false, true, true]
+    meets_medicaid_adult_group_child_coverage_requirement:
+      [true, true, false, true, true, true]
+    is_adult_for_medicaid: [true, true, false, false, true, false]
+
+# From 2027 the premium tax credit leaves out most lawfully present
+# noncitizens (Public Law 119-21, section 71301), but they may still buy a plan
+# at full price (CMS guidance for 2027, answer A1). A child on such a plan has
+# coverage, so the parent keeps Medicaid and no credit is paid. The parents earn
+# $24,000, which is 111% of the poverty line for two ($21,640). The permanent
+# resident's child gets the credit: $3,000 - 2.15% x $24,000 = $2,484.
+- name: Case 32, North Dakota parents whose children lost the credit but have full-price plans in 2027 meet the requirement.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      t_status_parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 24_000
+      t_status_child:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        years_since_us_entry: 2
+      battered_parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 24_000
+      battered_child:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+        years_since_us_entry: 2
+      refugee_parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 24_000
+      refugee_child:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: REFUGEE
+        years_since_us_entry: 2
+      permanent_resident_parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 24_000
+      permanent_resident_child:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+    tax_units:
+      t_status_tax_unit:
+        members: [t_status_parent, t_status_child]
+      battered_tax_unit:
+        members: [battered_parent, battered_child]
+      refugee_tax_unit:
+        members: [refugee_parent, refugee_child]
+      permanent_resident_tax_unit:
+        members: [permanent_resident_parent, permanent_resident_child]
+    households:
+      t_status_household:
+        members: [t_status_parent, t_status_child]
+        state_code: ND
+        slcsp_age_0: 3_000
+      battered_household:
+        members: [battered_parent, battered_child]
+        state_code: ND
+        slcsp_age_0: 3_000
+      refugee_household:
+        members: [refugee_parent, refugee_child]
+        state_code: ND
+        slcsp_age_0: 3_000
+      permanent_resident_household:
+        members: [permanent_resident_parent, permanent_resident_child]
+        state_code: ND
+        slcsp_age_0: 3_000
+  output:
+    # Each pair is a parent, then the child.
+    is_aca_ptc_immigration_status_eligible:
+      [true, false, true, false, true, false, true, true]
+    has_child_coverage_for_medicaid_adult_group:
+      [true, true, true, true, true, true, true, true]
+    meets_medicaid_adult_group_child_coverage_requirement:
+      [true, true, true, true, true, true, true, true]
+    is_adult_for_medicaid: [true, false, true, false, true, false, true, false]
+    aca_ptc: [0, 0, 0, 2_484]
+
+# The first family of Case 32, but it doesn't buy at full price. The child has
+# no coverage, so the parent can't have Medicaid and gets a credit for one adult
+# of 35: $3,000 x 1.5974 - 2.15% x $24,000 = $4,276.20.
+- name: Case 33, North Dakota parent whose child lost the credit and has no full-price plan in 2027 fails the requirement.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        years_since_us_entry: 2
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        takes_up_unsubsidized_aca_marketplace: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: ND
+        slcsp_age_0: 3_000
+  output:
+    has_child_coverage_for_medicaid_adult_group: [true, false]
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true]
+    is_adult_for_medicaid: [false, false]
+    aca_ptc: 4_276.20
+
+- name: Case 34, a North Dakota parent of an undocumented child, who can't buy a plan, fails the requirement in 2027.
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ND
+        slcsp_age_0: 3_000
+  output:
+    has_child_coverage_for_medicaid_adult_group: [true, false]
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true]
+    is_adult_for_medicaid: [false, false]
+
+# Two North Dakota families with $20,000 in wages, 92% of the poverty line for
+# two ($21,640). Nobody in them can get the credit. The model assumes that
+# nobody there buys a plan at full price, so neither child has coverage, and it
+# doesn't matter which of the two may get the credit at a higher income.
+
+- name: Case 35, North Dakota parents under the poverty line whose children have no coverage in 2027 fail the requirement.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      t_status_parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 20_000
+      t_status_child:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        years_since_us_entry: 2
+      permanent_resident_parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 20_000
+      permanent_resident_child:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+    tax_units:
+      t_status_tax_unit:
+        members: [t_status_parent, t_status_child]
+      permanent_resident_tax_unit:
+        members: [permanent_resident_parent, permanent_resident_child]
+    households:
+      t_status_household:
+        members: [t_status_parent, t_status_child]
+        state_code: ND
+        slcsp_age_0: 3_000
+      permanent_resident_household:
+        members: [permanent_resident_parent, permanent_resident_child]
+        state_code: ND
+        slcsp_age_0: 3_000
+  output:
+    # Each pair is a parent, then the child.
+    is_aca_ptc_immigration_status_eligible: [true, false, true, true]
+    has_child_coverage_for_medicaid_adult_group: [false, false, false, false]
+    meets_medicaid_adult_group_child_coverage_requirement:
+      [false, true, false, true]
+    is_adult_for_medicaid: [false, false, false, false]
+    aca_ptc: [0, 0]
+
+# The first family of Case 32, which says that only the parent has a plan. The
+# parent can't have Medicaid and gets the credit for one adult of 35, $4,276.20
+# as in Case 33.
+
+- name: Case 36, North Dakota parent who enters that the child has no Marketplace plan in 2027 fails the requirement.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 24_000
+        is_aca_marketplace_enrollee: true
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        years_since_us_entry: 2
+        is_aca_marketplace_enrollee: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ND
+        slcsp_age_0: 3_000
+  output:
+    has_child_coverage_for_medicaid_adult_group: [true, false]
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true]
+    is_adult_for_medicaid: [false, false]
+    aca_ptc: 4_276.20

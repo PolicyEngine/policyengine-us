@@ -58,11 +58,11 @@ class eitc_relevant_investment_income(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/32#i_2",
-        "https://www.law.cornell.edu/uscode/text/26/652#b",
-        "https://www.law.cornell.edu/uscode/text/26/662#b",
+        "https://uscode.house.gov/us/usc/t26/s32/#i-2",
+        "https://uscode.house.gov/us/usc/t26/s652/#b",
+        "https://uscode.house.gov/us/usc/t26/s662/#b",
         # Rental activity is a passive activity.
-        "https://www.law.cornell.edu/uscode/text/26/469#c_2",
+        "https://uscode.house.gov/us/usc/t26/s469/#c-2",
         # Publication 596 (2025) Worksheet 1, lines 8-13.
         "https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=7",
         "https://www.irs.gov/pub/irs-prior/f8814--2025.pdf#page=1",
