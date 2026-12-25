@@ -354,3 +354,23 @@
     nj_wfnj_eligible_unit_size: 1
     nj_wfnj_gross_income_eligible: false
     nj_wfnj: 0
+
+- name: A family where everybody receives SSI has nobody in the unit
+  period: 2026-01
+  input:
+    people:
+      ssi_parent: {age: 30, receives_ssi: true}
+      ssi_child: {age: 5, receives_ssi: true}
+      parent: {age: 30}
+      child: {age: 5}
+    spm_units:
+      ssi: {members: [ssi_parent, ssi_child], is_tanf_enrolled: true}
+      other: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      ssi: {members: [ssi_parent, ssi_child], state_code: NJ}
+      other: {members: [parent, child], state_code: NJ}
+  output:
+    nj_wfnj_eligible_unit_size: [0, 2]
+    nj_wfnj_payment_levels: [0, 425]
+    nj_wfnj_eligible: [false, true]
+    nj_wfnj: [0, 425]
