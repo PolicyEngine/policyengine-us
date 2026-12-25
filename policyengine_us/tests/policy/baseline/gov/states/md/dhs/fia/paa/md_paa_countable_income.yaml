@@ -237,3 +237,71 @@
       2026-01: [957.50, 957.50]
       2026-07: [1_206, 957.50]
       2026: [11_738.50, 11_490]
+
+- name: Maryland counts the income deemed from a parent in the same PAA month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 36_000
+      claimant:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        immigration_status: CITIZEN
+      sibling:
+        age: 16
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        employment_income: 12_000
+    tax_units:
+      family:
+        members: [parent, claimant, sibling]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      claimant_unit:
+        members: [claimant]
+      sibling_unit:
+        members: [sibling]
+    households:
+      home:
+        members: [parent, claimant, sibling]
+        state_code: MD
+  output:
+    # The sibling's allocation falls from $497 to $227 in October as the
+    # student exclusion runs out, then to $0 in November and December.
+    # Deemed income is (3,000 - allocation - 85) / 2 - 994.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2026-01: [0, 215, 0]
+      2026-10: [0, 350, 0]
+      2026-12: [0, 463.50, 0]
+    # The claimant counts the month's deemed income less the $20 exclusion.
+    # The parent and sibling count half their monthly wages after $85 in
+    # exclusions.
+    md_paa_countable_income:
+      2026-01: [1_457.50, 195, 457.50]
+      2026-10: [1_457.50, 330, 457.50]
+      2026-12: [1_457.50, 443.50, 457.50]
+
+- name: Maryland spreads supplied annual parental deemed income across PAA months.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 10
+    is_ssi_disabled: true
+    state_code: MD
+    ssi_unearned_income_deemed_from_ineligible_parent: 1_200
+  output:
+    # $1,200 / 12 - $20 unearned income exclusion.
+    md_paa_countable_income:
+      2026-01: 80
+      2026-12: 80
