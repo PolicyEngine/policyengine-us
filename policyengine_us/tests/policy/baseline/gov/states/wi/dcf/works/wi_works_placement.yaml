@@ -659,3 +659,33 @@
     # The spouse participates in a W-2 position. Zero hours pays $653 CSJ.
     wi_works_placement: CSJ
     wi_works: 653
+
+- name: A still-married applicant living apart cannot receive ARP
+  period: 2026-01
+  input:
+    people:
+      applicant:
+        age: 28
+        is_separated: true
+        is_pregnant: true
+        current_pregnancy_month: 7
+        wi_works_verified_at_risk_pregnancy: true
+    households:
+      home: {members: [applicant], state_code: WI}
+  output:
+    # Separation does not end marriage, so no ARP or CSJ pays $0.
+    wi_works_placement: NONE
+    wi_works: 0
+
+- name: Married filing separately without a resident spouse rules out ARP.
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 28, is_pregnant: true, current_pregnancy_month: 7, wi_works_verified_at_risk_pregnancy: true}
+    tax_units:
+      filer: {members: [applicant], filing_status: SEPARATE}
+    households:
+      home: {members: [applicant], state_code: WI}
+  output:
+    # Married filing separately fails the unmarried test, leaving $0.
+    wi_works: 0

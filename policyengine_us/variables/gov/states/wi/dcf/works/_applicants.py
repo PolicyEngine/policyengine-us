@@ -65,7 +65,7 @@ def arp_applicants(person, period, placement, custodial, qualified):
     if not placement.arp_available:
         return np.zeros(person.count, dtype=bool)
     year = period.this_year
-    married = person.marital_unit.nb_persons() > 1
+    married = (person.marital_unit.nb_persons() > 1) | person("is_separated", year)
     # A reported married filing status can identify a spouse who lives elsewhere.
     if has_input_for_period(person.simulation, "filing_status", year):
         status = person.tax_unit("filing_status", year)
