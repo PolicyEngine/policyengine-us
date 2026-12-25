@@ -1,3 +1,12 @@
+## [2.276.27] - 2026-12-25
+
+### Fixed
+
+- Improved Montana's separate-column medical expense allocation when a capital gain credit exhausts one column's liability. Kept joint filing on near ties and used one filing election before refundable credits for Montana tax totals and the 2021 rebate. Ignored supplied separate elections after Montana ended separate columns in 2024.
+- Capped each child's Idaho Child Care Program payment at the lower of their provider bill and local market rate before subtracting the family copay.
+- Applied New Hampshire FANF’s strict income limit, rounded grants down to whole dollars, and applied the $10 pre-adjustment minimum while preserving Head Start eligibility for FANF-eligible families.
+
+
 ## [2.276.26] - 2026-12-25
 
 ### Fixed
