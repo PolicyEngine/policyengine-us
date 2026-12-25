@@ -1,0 +1,3881 @@
+# R.I. Gen. Laws § 28-44-11(b)(2): a claimant paid in an earlier benefit year needs
+# covered wages of at least 80 times the minimum hourly wage, earned since that year
+# began: 80 x $15 = $1,200 in 2025, 80 x $16 = $1,280 in 2026 and 80 x $17 = $1,360
+# in 2027.
+#
+# Unless a case says otherwise, the earlier benefit year began on Sunday, March 23,
+# 2025, on the base period October 2023 to September 2024, and the new one began 52
+# weeks later, on Sunday, March 22, 2026. The new base period is the fourth quarter of
+# 2024 and the first three quarters of 2025, written here as (Q4, Q1, Q2, Q3), so no
+# quarter is used twice. Pay from before the earlier year began can sit in all of Q4
+# and in Q1 up to March 22. All pay in Q2 and Q3 came after it. Pay from October 1,
+# 2025 on counts toward the test but is outside the base period.
+#
+# Totals since the earlier year began, for covered work and for any work, run to the end
+# of the weeks claimed. Unless a case says otherwise, the claimant did no work after
+# filing. Weekly earnings while claiming come from church work that § 28-42-8 exempts,
+# with no elected coverage. That pay is in the total for any work and not in the one for
+# covered work. Where the total for any work is blank, no work since then was outside
+# Rhode Island's law, and the test does not read the input. Case 7 gives another kind of
+# work that does not count.
+#
+# Most cases use quarters (5,200, 5,200, 0, 0), all earned before March 23, 2025, so
+# every dollar since then was earned from October 1, 2025 on. The weekly benefit
+# amount is 3.85% x (5,200 + 5,200) / 2 = 200.20, or 200. The maximum benefit is the
+# lesser of 33% x 10,400 = 3,432 and 26 x 200 = 5,200. One week is the unpaid waiting
+# week, so 10 weeks out of work pay 9 x 200 = 1,800.
+#
+# Cases 37 to 48 also pin the rest of a returning claimant's payment, in both of the
+# ways a paid earlier year can be marked: the weekly amount and its limits, each
+# base-period test, partial weeks, the waiting week, the yearly maximum and the
+# dependents' allowance. Cases 34, 37 and 45 to 48 check in 2025, 2026 and 2027 that no
+# multiple of a weekly amount raises or lowers the test. Entries that could not happen
+# together are there on purpose, and the case says so.
+
+- name: Case 1, wages exactly $1,280.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # 1,280 meets 80 x 16 = 1,280. No prior weekly benefit amount is entered, and
+    # none is needed. 9 x 200 = 1,800.
+    ri_ui_meets_requalifying_test: true
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 200
+    ri_ui: 1_800
+
+- name: Case 2, wages one cent below $1,280, with every other test met.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # 1,279.99 < 1,280. The base period still meets 200 x 16 = 3,200 in the high
+    # quarter, 1.5 x 5,200 = 7,800 and 400 x 16 = 6,400. The weekly benefit amount
+    # stays 200, but nothing is paid.
+    ri_ui_meets_requalifying_test: false
+    ri_ui_monetarily_eligible: false
+    ri_ui_weekly_benefit_amount: 200
+    ri_ui_payable_weeks: 0
+    ri_ui: 0
+
+- name: Case 3, a first claim, with no history entered.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # The defaults describe a first claim. 9 x 200 = 1,800.
+    ri_ui_meets_requalifying_test: true
+    ri_ui_monetarily_eligible: true
+    ri_ui: 1_800
+
+- name: Case 4, an earlier benefit year that paid nothing does not trigger the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 0
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # The claimant set up a benefit year on March 23, 2025, was never paid and has
+    # not worked since. The test asks about a year that paid benefits. 9 x 200 =
+    # 1,800.
+    ri_ui_meets_requalifying_test: true
+    ri_ui_monetarily_eligible: true
+    ri_ui: 1_800
+
+- name: Case 5, an unpaid benefit year between the new claim and an older paid one.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 10_400
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # The older year began on Sunday, March 24, 2024 and paid benefits. The one that
+    # began on March 23, 2025 paid nothing. ri_ui says to look past it, so the wages
+    # since the older year began include all of Q4 and Q1: 10,400 meets 1,280.
+    ri_ui_meets_requalifying_test: true
+    ri_ui_monetarily_eligible: true
+    ri_ui: 1_800
+
+- name: Case 6, paid in an earlier year with no wages entered since.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # 0 < 1,280.
+    ri_ui_meets_requalifying_test: false
+    ri_ui_monetarily_eligible: false
+    ri_ui: 0
+
+- name: Case 7, pay from work that is not covered does not count.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # The 5,000 for any work is 1,000 of covered wages and 4,000 from a job that
+    # only another state's law covers. 1,000 < 1,280.
+    ri_ui_meets_requalifying_test: false
+    ri_ui_monetarily_eligible: false
+    ri_ui: 0
+
+- name: Case 8, a prior weekly amount above the new one does not raise the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 700
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # As Case 1. The prior 700 is above the new 200. A test of 2 x 700 = 1,400 or
+    # more would fail this claimant.
+    ri_ui_meets_requalifying_test: true
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 200
+    ri_ui: 1_800
+
+- name: Case 9, a prior weekly amount below the new one does not lower the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 80
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # As Case 2. The prior 80 is below the new 200. A test of 8 x 80 = 640 would
+    # pass this claimant.
+    ri_ui_meets_requalifying_test: false
+    ri_ui_monetarily_eligible: false
+    ri_ui_weekly_benefit_amount: 200
+    ri_ui: 0
+
+- name: Case 10, a returning claimant one cent below only 200 x the minimum wage.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 3_199.99
+        ri_ui_second_high_quarter_wages: 3_000
+        ri_ui_base_period_wages: 9_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_800.01
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # Quarters (3,199.99, 3,000, 2,000, 800.01). 3,199.99 < 200 x 16 = 3,200. 9,000
+    # meets 1.5 x the high quarter and 6,400, but not 1,200 x 16 = 19,200.
+    ri_ui_meets_requalifying_test: true
+    ri_ui_monetarily_eligible: false
+    ri_ui_weekly_benefit_amount: 119
+    ri_ui: 0
+
+- name: Case 11, a returning claimant exactly at 200 x the minimum wage.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 3_200
+        ri_ui_second_high_quarter_wages: 3_000
+        ri_ui_base_period_wages: 9_000.01
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_800.01
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # Quarters (3,200, 3,000, 2,000, 800.01). 3.85% x 3,100 = 119.35, or 119. 9 x
+    # 119 = 1,071, below 33% x 9,000.01 = 2,970.
+    ri_ui_meets_requalifying_test: true
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 119
+    ri_ui: 1_071
+
+- name: Case 12, a returning claimant one cent below only 1.5 x the high quarter.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 10_000
+        ri_ui_second_high_quarter_wages: 2_000
+        ri_ui_base_period_wages: 14_999.99
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.99
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # Quarters (10,000, 2,000, 2,000, 999.99). 14,999.99 < 1.5 x 10,000 = 15,000,
+    # and it is below 19,200. It meets 6,400.
+    ri_ui_meets_requalifying_test: true
+    ri_ui_monetarily_eligible: false
+    ri_ui_weekly_benefit_amount: 231
+    ri_ui: 0
+
+- name: Case 13, a returning claimant exactly at 1.5 x the high quarter.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 10_000
+        ri_ui_second_high_quarter_wages: 2_000
+        ri_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # Quarters (10,000, 2,000, 2,000, 1,000). 3.85% x 6,000 = 231. 9 x 231 = 2,079,
+    # below 33% x 15,000 = 4,950.
+    ri_ui_meets_requalifying_test: true
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 231
+    ri_ui: 2_079
+
+- name: Case 14, a returning claimant one cent below only 400 x the minimum wage.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 3_200
+        ri_ui_second_high_quarter_wages: 1_900
+        ri_ui_base_period_wages: 6_399.99
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_299.99
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # Quarters (3,200, 1,900, 800, 499.99). 6,399.99 < 400 x 16 = 6,400. It meets
+    # 1.5 x 3,200 = 4,800.
+    ri_ui_meets_requalifying_test: true
+    ri_ui_monetarily_eligible: false
+    ri_ui_weekly_benefit_amount: 98
+    ri_ui: 0
+
+- name: Case 15, a returning claimant exactly at 400 x the minimum wage.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 3_200
+        ri_ui_second_high_quarter_wages: 1_900
+        ri_ui_base_period_wages: 6_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_300
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # Quarters (3,200, 1,900, 800, 500). 3.85% x 2,550 = 98.18, or 98. 9 x 98 = 882,
+    # below 33% x 6,400 = 2,112.
+    ri_ui_meets_requalifying_test: true
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 98
+    ri_ui: 882
+
+- name: Case 16, a returning claimant one cent below 1,200 x the minimum wage.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 13_000
+        ri_ui_second_high_quarter_wages: 4_000
+        ri_ui_base_period_wages: 19_199.99
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_199.99
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # Quarters (13,000, 4,000, 0, 2,199.99). 19,199.99 is below 1.5 x 13,000 =
+    # 19,500 too, so the 1,200 x 16 = 19,200 route is the only one left.
+    ri_ui_meets_requalifying_test: true
+    ri_ui_monetarily_eligible: false
+    ri_ui_weekly_benefit_amount: 327
+    ri_ui: 0
+
+- name: Case 17, a returning claimant exactly at 1,200 x the minimum wage.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 13_000
+        ri_ui_second_high_quarter_wages: 4_000
+        ri_ui_base_period_wages: 19_200
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_200
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # Quarters (13,000, 4,000, 0, 2,200). 3.85% x 8,500 = 327.25, or 327. 9 x 327 =
+    # 2,943, below 33% x 19,200 = 6,336.
+    ri_ui_meets_requalifying_test: true
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 327
+    ri_ui: 2_943
+
+- name: Case 18, the 1,200 x route does not excuse a claimant from this test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 22_000
+        ri_ui_second_high_quarter_wages: 0
+        ri_ui_base_period_wages: 22_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # Quarters (22,000, 0, 0, 0). 22,000 meets 19,200 but not 1.5 x 22,000 = 33,000.
+    # 1,279.99 < 1,280.
+    ri_ui_meets_requalifying_test: false
+    ri_ui_monetarily_eligible: false
+    ri_ui_weekly_benefit_amount: 423
+    ri_ui: 0
+
+- name: Case 19, wages that are all outside the base period count.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 22_000
+        ri_ui_second_high_quarter_wages: 0
+        ri_ui_base_period_wages: 22_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # As Case 18, one cent higher. The base period holds no pay since the earlier
+    # year began. 3.85% x 11,000 = 423.50, or 423. A test of 8 x 423 = 3,384 would
+    # fail this claimant. 9 x 423 = 3,807, below 33% x 22,000 = 7,260.
+    ri_ui_meets_requalifying_test: true
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 423
+    ri_ui: 3_807
+
+- name: Case 20, wages since the earlier year began can exceed all base-period wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 4_000
+        ri_ui_second_high_quarter_wages: 2_400
+        ri_ui_base_period_wages: 6_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 20_000
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # Quarters (4,000, 2,400, 0, 0), plus 20,000 earned from October 2025 to March
+    # 2026. 3.85% x 3,200 = 123.20, or 123. 9 x 123 = 1,107, below 33% x 6,400 =
+    # 2,112. The 20,000 does not count toward that maximum.
+    ri_ui_meets_requalifying_test: true
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 123
+    ri_ui: 1_107
+
+- name: Case 21, a returning claimant who fails only the wage-record consistency check.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_399.99
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # Impossible on purpose: two quarters of 5,200 cannot add to one cent less than
+    # 10,400. 10,399.99 meets 7,800 and 6,400.
+    ri_ui_meets_requalifying_test: true
+    ri_ui_monetarily_eligible: false
+    ri_ui: 0
+
+- name: Case 22, short of $1,280, with no work after the new claim is filed.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # 1,000 < 1,280.
+    ri_ui_meets_requalifying_test: false
+    ri_ui_monetarily_eligible: false
+    ri_ui: 0
+
+- name: Case 23, wages earned after filing meet the test for the weeks that follow.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # As Case 22, but the claimant earns 280 more in covered work between filing on
+    # March 22 and April 18, 2026, and is then out of work. ri_ui says to enter 1,280
+    # and only the 6 weeks after that, the waiting week included. 5 x 200 = 1,000.
+    ri_ui_meets_requalifying_test: true
+    ri_ui_monetarily_eligible: true
+    ri_ui: 1_000
+
+- name: Case 24, a claim that begins in 2025, at $1,200 and one cent below.
+  period: 2025
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
+      person2:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+    households:
+      household:
+        members: [person1, person2]
+        state_code: RI
+  output:
+    # 80 x 15 = 1,200. Every date is a year earlier: the earlier year began on
+    # Sunday, March 24, 2024, and the new one on Sunday, March 23, 2025. 5,200 meets
+    # 200 x 15 = 3,000, and 10,400 meets 400 x 15 = 6,000.
+    ri_ui_meets_requalifying_test: [false, true]
+    ri_ui_monetarily_eligible: [false, true]
+    ri_ui_weekly_benefit_amount: [200, 200]
+    ri_ui: [0, 1_800]
+
+- name: Case 25, a claim that begins in 2027, at $1,360 and one cent below.
+  period: 2027
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_359.99
+      person2:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+    households:
+      household:
+        members: [person1, person2]
+        state_code: RI
+  output:
+    # 80 x 17 = 1,360. Every date is a year later: the earlier year began on Sunday,
+    # March 22, 2026, and the new one on Sunday, March 21, 2027. 5,200 meets 200 x
+    # 17 = 3,400, and 10,400 meets 400 x 17 = 6,800.
+    ri_ui_meets_requalifying_test: [false, true]
+    ri_ui_monetarily_eligible: [false, true]
+    ri_ui_weekly_benefit_amount: [200, 200]
+    ri_ui: [0, 1_800]
+
+- name: Case 26, carry-over only, wages for 2026 keep the same dollars in 2027.
+  period: 2027
+  input:
+    people:
+      person1:
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_280}
+      person2:
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_359.99}
+      person3:
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_360}
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2026: RI, 2027: RI}
+  output:
+    # This checks only what carries over: with no base-period wages, it describes no
+    # real claim. The wages do not grow with incomes as other dollar inputs do.
+    # 1,359.99 would pass if they did. The first claimant meets the 2026 test at
+    # 1,280 and fails the 2027 one at 1,360, as ri_ui warns for a claim that
+    # continues past January 1.
+    unemployment_insurance_received_in_prior_benefit_year: [true, true, true]
+    unemployment_insurance_insured_wages_since_prior_benefit_year:
+      [1_280, 1_359.99, 1_360]
+    ri_ui_meets_requalifying_test: [false, false, true]
+
+- name: Case 27, a claim continued into 2027 with wages earned since added.
+  period: 2027
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: {2026: 5_200, 2027: 5_200}
+        ri_ui_second_high_quarter_wages: {2026: 5_200, 2027: 5_200}
+        ri_ui_base_period_wages: {2026: 10_400, 2027: 10_400}
+        weeks_unemployed: {2026: 10, 2027: 4}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year:
+          2026: 1_280
+          2027: 1_380
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: RI, 2027: RI}
+  output:
+    # The claimant in Case 1, whose benefit year runs to March 20, 2027, earns 100
+    # more in December 2026 and is then out of work for 4 weeks from January 2027.
+    # The base-period wages are entered again, so the weekly benefit amount stays
+    # 200. The model charges a new waiting week: 3 x 200 = 600.
+    ri_ui_meets_requalifying_test: true
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 200
+    ri_ui: 600
+
+- name: Case 28, carry-over only, later history entries replace earlier ones.
+  period: 2027
+  input:
+    people:
+      person1:
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: false}
+        unemployment_insurance_insured_wages_since_prior_benefit_year:
+          2026: 1_279.99
+          2027: 0
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: RI, 2027: RI}
+  output:
+    # This checks only that later entries replace earlier ones. ri_ui says to enter
+    # false and zero only if no earlier year paid benefits under Rhode Island's law.
+    ri_ui_meets_requalifying_test: true
+
+- name: Case 29, a head who fails leaves the dependents' allowance to a claiming spouse.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 45
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+      spouse:
+        age: 40
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2]
+    households:
+      household:
+        members: [head, spouse, child1, child2]
+        state_code: RI
+  output:
+    # Both spouses file on March 22, 2026. The head was paid in the earlier year;
+    # the spouse is on a first claim. The allowance is 2 x max(15, 5% x 200 = 10) =
+    # 30, below the 50 cap. The head has no payable weeks, so the spouse gets it in
+    # all 9 weeks: 9 x 200 + 9 x 30 = 2,070.
+    ri_ui_meets_requalifying_test: [false, true, true, true]
+    ri_ui_payable_weeks: [0, 9, 0, 0]
+    ri_ui_dependent_allowance: [0, 30, 0, 0]
+    ri_ui_dependent_allowance_weeks: [0, 9, 0, 0]
+    ri_ui: [0, 2_070, 0, 0]
+
+- name: Case 30, a head who passes keeps the dependents' allowance.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 45
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+      spouse:
+        age: 40
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2]
+    households:
+      household:
+        members: [head, spouse, child1, child2]
+        state_code: RI
+  output:
+    # As Case 29, one cent higher. The head gets the allowance in all 9 weeks: 9 x
+    # 200 + 9 x 30 = 2,070. That leaves the spouse 9 - 9 = 0 allowance weeks, so 9 x
+    # 200 = 1,800.
+    ri_ui_meets_requalifying_test: [true, true, true, true]
+    ri_ui_payable_weeks: [9, 9, 0, 0]
+    ri_ui_dependent_allowance: [30, 30, 0, 0]
+    ri_ui_dependent_allowance_weeks: [9, 0, 0, 0]
+    ri_ui: [2_070, 1_800, 0, 0]
+
+- name: Case 31, an earlier year that paid nothing, with wages below $1,280 since.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # As Case 4, but the claimant earned 1,000 from October 2025 on. 1,000 < 1,280
+    # does not matter, because no earlier year paid benefits. 9 x 200 = 1,800.
+    ri_ui_meets_requalifying_test: true
+    ri_ui_monetarily_eligible: true
+    ri_ui: 1_800
+
+- name: Case 32, an earlier year that paid nothing, and pay that would pass the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # No benefits were paid, so the test does not apply. Every amount is as in Case 1.
+    ri_ui_meets_requalifying_test: true
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 200
+    ri_ui: 1_800
+
+- name: Case 33, inputs the test ignores, and partial benefits up to the maximum.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 29
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 700
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person2:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 29
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 80
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person3:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 29
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 80
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person4:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 15_800
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 37
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 700
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 10_500
+        unemployment_insurance_wages_since_prior_benefit_year: 16_100
+      person5:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 29
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 700
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person6:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 29
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 80
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person7:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 29
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 80
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person8:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 15_800
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 37
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 700
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 10_500
+        unemployment_insurance_wages_since_prior_benefit_year: 16_100
+      person9:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 29
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 700
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person10:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 29
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 80
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person11:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 29
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 80
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person12:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 15_800
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 37
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 700
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 10_500
+        unemployment_insurance_wages_since_prior_benefit_year: 16_100
+      person13:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 29
+        unemployment_insurance_prior_weekly_benefit_amount: 80
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person14:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 29
+        unemployment_insurance_prior_weekly_benefit_amount: 80
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person15:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 29
+        unemployment_insurance_prior_weekly_benefit_amount: 700
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+        state_code: RI
+  output:
+    # The first four are marked both ways, the next four only as paid, and the four
+    # after that have an earlier year that paid nothing. The last three have history
+    # left behind but no earlier year marked, an incomplete entry, so there is no test.
+    # Each has earned 20,000 or 16,100 from all work since the earlier year began, and
+    # 1,280, 1,279.99, nothing or 10,500 of it in covered work. The rest is church work
+    # that the law exempts. It still brings in 150 a week in each week claimed, 29 x 150
+    # = 4,350 or 37 x 150 = 5,550, which the total includes. A prior amount of 700 or 80
+    # changes nothing. Each week pays 200 - (150 - 100) = 150. 28 x 150 = 4,200 is held
+    # to 33% x 10,400 = 3,432, which takes 23 weeks. 36 x 150 = 5,400 is held to 26 x
+    # 200 = 5,200, which takes 35 weeks and is below 33% x 15,800 = 5,214.
+    ri_ui_meets_requalifying_test:
+      - true
+      - false
+      - false
+      - true
+      - true
+      - false
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    ri_ui_monetarily_eligible:
+      - true
+      - false
+      - false
+      - true
+      - true
+      - false
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    ri_ui_weekly_benefit_amount:
+      - 200
+      - 200
+      - 200
+      - 200
+      - 200
+      - 200
+      - 200
+      - 200
+      - 200
+      - 200
+      - 200
+      - 200
+      - 200
+      - 200
+      - 200
+    ri_ui_weekly_payable:
+      - 150
+      - 150
+      - 150
+      - 150
+      - 150
+      - 150
+      - 150
+      - 150
+      - 150
+      - 150
+      - 150
+      - 150
+      - 150
+      - 150
+      - 150
+    ri_ui_maximum_benefit_amount:
+      - 3_432
+      - 3_432
+      - 3_432
+      - 5_200
+      - 3_432
+      - 3_432
+      - 3_432
+      - 5_200
+      - 3_432
+      - 3_432
+      - 3_432
+      - 5_200
+      - 3_432
+      - 3_432
+      - 3_432
+    ri_ui_payable_weeks: [23, 0, 0, 35, 23, 0, 0, 35, 23, 23, 23, 35, 23, 23, 23]
+    ri_ui:
+      - 3_432
+      - 0
+      - 0
+      - 5_200
+      - 3_432
+      - 0
+      - 0
+      - 5_200
+      - 3_432
+      - 3_432
+      - 3_432
+      - 5_200
+      - 3_432
+      - 3_432
+      - 3_432
+
+- name: Case 34, weekly earnings above the test, and no base-period wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 1_500
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person2:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 1_500
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person3:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 1_500
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person4:
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 80
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person5:
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 80
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+        unemployment_insurance_wages_since_prior_benefit_year: 2_029.99
+      person6:
+        ri_ui_gross_weekly_earnings: 1_500
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 80
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person7:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
+        unemployment_insurance_wages_since_prior_benefit_year: 2_400
+      person8:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 1_000
+      person9:
+        ri_ui_high_quarter_wages: 3_200
+        ri_ui_second_high_quarter_wages: 3_200
+        ri_ui_base_period_wages: 6_400
+        ri_ui_gross_weekly_earnings: 1_500
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person10:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 1_500
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person11:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 1_500
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person12:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 1_500
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person13:
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 80
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person14:
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 80
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+        unemployment_insurance_wages_since_prior_benefit_year: 2_029.99
+      person15:
+        ri_ui_gross_weekly_earnings: 1_500
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 80
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person16:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400
+        unemployment_insurance_wages_since_prior_benefit_year: 2_400
+      person17:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 1_000
+      person18:
+        ri_ui_high_quarter_wages: 3_200
+        ri_ui_second_high_quarter_wages: 3_200
+        ri_ui_base_period_wages: 6_400
+        ri_ui_gross_weekly_earnings: 1_500
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+          - person17
+          - person18
+        state_code: RI
+  output:
+    # Nine claimants marked both ways, then the same nine marked only as paid. Seven of
+    # each nine have weekly earnings of 1,500 or 150, and those entries can't happen
+    # together with their weekly benefit amounts: earnings of 1.5 x that amount or more
+    # are too much for a week of unemployment. They are here to show that the test does
+    # not read weekly earnings, and none of those weeks pays. The earnings come from
+    # church work that the law exempts, and the total for any work includes them. The
+    # first three have earned 1,280, 1,279.99 or nothing in covered work since the
+    # earlier year began. The next three have no base-period wages, so the weekly
+    # benefit amount is the 82 minimum and they fail the base-period tests. They too
+    # have earned 1,280, 1,279.99 or nothing in covered work. The seventh and eighth did
+    # only covered work, for 2,400 and 1,000, and earn nothing while claiming. The
+    # seventh is paid 4 x 200 = 800. The last just meets the base-period tests, at 3,200
+    # = 200 x 16 and 6,400 = 400 x 16. The new weekly benefit amount is 3.85% x 3,200 =
+    # 123, and 10 x 123 = 1,230 would pass 1,279.99.
+    ri_ui_meets_requalifying_test:
+      - true
+      - false
+      - false
+      - true
+      - false
+      - false
+      - true
+      - false
+      - false
+      - true
+      - false
+      - false
+      - true
+      - false
+      - false
+      - true
+      - false
+      - false
+    ri_ui_monetarily_eligible:
+      - true
+      - false
+      - false
+      - false
+      - false
+      - false
+      - true
+      - false
+      - false
+      - true
+      - false
+      - false
+      - false
+      - false
+      - false
+      - true
+      - false
+      - false
+    ri_ui_weekly_benefit_amount:
+      - 200
+      - 200
+      - 200
+      - 82
+      - 82
+      - 82
+      - 200
+      - 200
+      - 123
+      - 200
+      - 200
+      - 200
+      - 82
+      - 82
+      - 82
+      - 200
+      - 200
+      - 123
+    ri_ui_weekly_payable: [0, 0, 0, 0, 0, 0, 200, 200, 0, 0, 0, 0, 0, 0, 0, 200, 200, 0]
+    ri_ui: [0, 0, 0, 0, 0, 0, 800, 0, 0, 0, 0, 0, 0, 0, 0, 800, 0, 0]
+
+- name: Case 35, claimants above again, with the earlier year marked in both inputs.
+  period: 2026
+  input:
+    people:
+      person1: # Case 1
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+      person2: # Case 2
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+      person3: # Case 6
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+      person4: # Case 7
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      person5: # Case 8
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 700
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+      person6: # Case 9
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 80
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+      person7: # Case 10
+        ri_ui_high_quarter_wages: 3_199.99
+        ri_ui_second_high_quarter_wages: 3_000
+        ri_ui_base_period_wages: 9_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_800.01
+      person8: # Case 11
+        ri_ui_high_quarter_wages: 3_200
+        ri_ui_second_high_quarter_wages: 3_000
+        ri_ui_base_period_wages: 9_000.01
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_800.01
+      person9: # Case 12
+        ri_ui_high_quarter_wages: 10_000
+        ri_ui_second_high_quarter_wages: 2_000
+        ri_ui_base_period_wages: 14_999.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.99
+      person10: # Case 14
+        ri_ui_high_quarter_wages: 3_200
+        ri_ui_second_high_quarter_wages: 1_900
+        ri_ui_base_period_wages: 6_399.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_299.99
+      person11: # Case 16
+        ri_ui_high_quarter_wages: 13_000
+        ri_ui_second_high_quarter_wages: 4_000
+        ri_ui_base_period_wages: 19_199.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_199.99
+      person12: # Case 17
+        ri_ui_high_quarter_wages: 13_000
+        ri_ui_second_high_quarter_wages: 4_000
+        ri_ui_base_period_wages: 19_200
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_200
+      person13: # Case 18
+        ri_ui_high_quarter_wages: 22_000
+        ri_ui_second_high_quarter_wages: 0
+        ri_ui_base_period_wages: 22_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+      person14: # Case 19
+        ri_ui_high_quarter_wages: 22_000
+        ri_ui_second_high_quarter_wages: 0
+        ri_ui_base_period_wages: 22_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+      person15: # Case 20
+        ri_ui_high_quarter_wages: 4_000
+        ri_ui_second_high_quarter_wages: 2_400
+        ri_ui_base_period_wages: 6_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 20_000
+      person16: # Case 23
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 6
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+        state_code: RI
+  output:
+    # Each person repeats the claimant of the case named beside them, with
+    # the earlier year marked in both inputs. The result is the same.
+    ri_ui_meets_requalifying_test:
+      - true # Case 1
+      - false # Case 2
+      - false # Case 6
+      - false # Case 7
+      - true # Case 8
+      - false # Case 9
+      - true # Case 10
+      - true # Case 11
+      - true # Case 12
+      - true # Case 14
+      - true # Case 16
+      - true # Case 17
+      - false # Case 18
+      - true # Case 19
+      - true # Case 20
+      - true # Case 23
+    ri_ui_monetarily_eligible:
+      - true # Case 1
+      - false # Case 2
+      - false # Case 6
+      - false # Case 7
+      - true # Case 8
+      - false # Case 9
+      - false # Case 10
+      - true # Case 11
+      - false # Case 12
+      - false # Case 14
+      - false # Case 16
+      - true # Case 17
+      - false # Case 18
+      - true # Case 19
+      - true # Case 20
+      - true # Case 23
+    ri_ui:
+      - 1_800 # Case 1
+      - 0 # Case 2
+      - 0 # Case 6
+      - 0 # Case 7
+      - 1_800 # Case 8
+      - 0 # Case 9
+      - 0 # Case 10
+      - 1_071 # Case 11
+      - 0 # Case 12
+      - 0 # Case 14
+      - 0 # Case 16
+      - 2_943 # Case 17
+      - 0 # Case 18
+      - 3_807 # Case 19
+      - 1_107 # Case 20
+      - 1_000 # Case 23
+
+- name: Case 36, an earlier year that paid nothing, and pay below the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+      person2:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+      person3:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      person4:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 80
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+      person5:
+        ri_ui_high_quarter_wages: 3_200
+        ri_ui_second_high_quarter_wages: 3_200
+        ri_ui_base_period_wages: 6_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+      person6:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 700
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: RI
+  output:
+    # The claimants of Cases 2, 6, 7 and 9, one with 1,000 of covered pay and
+    # base-period wages that just meet the tests, and one with 1,000 and a prior amount
+    # of 700, all with an earlier year that paid nothing. The test does not apply, so
+    # each is paid for 9 weeks: 9 x 200 = 1,800 or 9 x 123 = 1,107.
+    ri_ui_meets_requalifying_test: [true, true, true, true, true, true]
+    ri_ui_monetarily_eligible: [true, true, true, true, true, true]
+    ri_ui_weekly_benefit_amount: [200, 200, 200, 200, 123, 200]
+    ri_ui: [1_800, 1_800, 1_800, 1_800, 1_107, 1_800]
+
+- name: Case 37, the weekly amount, base-period tests and maximum, both markings.
+  period: 2026
+  input:
+    people:
+      person1: # the highest weekly amounts in both years
+        ri_ui_high_quarter_wages: 20_000
+        ri_ui_second_high_quarter_wages: 20_000
+        ri_ui_base_period_wages: 40_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 723
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+      person2: # a prior amount of 745, from a year begun in July 2025
+        ri_ui_high_quarter_wages: 22_000
+        ri_ui_second_high_quarter_wages: 0
+        ri_ui_base_period_wages: 22_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 745
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+      person3: # the lowest prior amount, one cent short
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 77
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+      person4: # the lowest prior amount, 30 short
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 77
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_250
+      person5: # just below a 201 weekly amount, up to 33% of wages
+        ri_ui_high_quarter_wages: 5_500
+        ri_ui_second_high_quarter_wages: 4_941.50
+        ri_ui_base_period_wages: 15_602
+        weeks_unemployed: 30
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_160.50
+      person6: # full weeks up to 26 x the weekly amount
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 16_000
+        weeks_unemployed: 30
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_600
+      person7: # exactly 1.5 x the high quarter
+        ri_ui_high_quarter_wages: 10_000
+        ri_ui_second_high_quarter_wages: 2_000
+        ri_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+      person8: # exactly 400 x the minimum wage
+        ri_ui_high_quarter_wages: 3_200
+        ri_ui_second_high_quarter_wages: 1_900
+        ri_ui_base_period_wages: 6_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_300
+      person9: # below only 400 x, with large later wages
+        ri_ui_high_quarter_wages: 3_200
+        ri_ui_second_high_quarter_wages: 1_600
+        ri_ui_base_period_wages: 4_800
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person10: # below only 200 x, with large later wages
+        ri_ui_high_quarter_wages: 3_199.99
+        ri_ui_second_high_quarter_wages: 3_199.99
+        ri_ui_base_period_wages: 7_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person11: # large later wages and no base-period wages
+        ri_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 20_000
+        unemployment_insurance_wages_since_prior_benefit_year: 27_500
+      person12: # impossible: total one cent below two quarters
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_399.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+      person13: # impossible: total one cent above H + 3 x S
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 2_000
+        ri_ui_base_period_wages: 11_200.01
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_000.01
+      person14: # a prior amount of 723, one cent short
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 723
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+      person15: # the same, with no covered work since
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 723
+      person16: # a second quarter of only 500
+        ri_ui_high_quarter_wages: 19_000
+        ri_ui_second_high_quarter_wages: 500
+        ri_ui_base_period_wages: 19_500
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+      person17: # base-period wages below what the new test asks
+        ri_ui_high_quarter_wages: 800
+        ri_ui_second_high_quarter_wages: 400
+        ri_ui_base_period_wages: 1_200
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+      person18: # the highest weekly amounts in both years
+        ri_ui_high_quarter_wages: 20_000
+        ri_ui_second_high_quarter_wages: 20_000
+        ri_ui_base_period_wages: 40_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 723
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+      person19: # a prior amount of 745, from a year begun in July 2025
+        ri_ui_high_quarter_wages: 22_000
+        ri_ui_second_high_quarter_wages: 0
+        ri_ui_base_period_wages: 22_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 745
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+      person20: # the lowest prior amount, one cent short
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 77
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+      person21: # the lowest prior amount, 30 short
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 77
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_250
+      person22: # just below a 201 weekly amount, up to 33% of wages
+        ri_ui_high_quarter_wages: 5_500
+        ri_ui_second_high_quarter_wages: 4_941.50
+        ri_ui_base_period_wages: 15_602
+        weeks_unemployed: 30
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_160.50
+      person23: # full weeks up to 26 x the weekly amount
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 16_000
+        weeks_unemployed: 30
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_600
+      person24: # exactly 1.5 x the high quarter
+        ri_ui_high_quarter_wages: 10_000
+        ri_ui_second_high_quarter_wages: 2_000
+        ri_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+      person25: # exactly 400 x the minimum wage
+        ri_ui_high_quarter_wages: 3_200
+        ri_ui_second_high_quarter_wages: 1_900
+        ri_ui_base_period_wages: 6_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_300
+      person26: # below only 400 x, with large later wages
+        ri_ui_high_quarter_wages: 3_200
+        ri_ui_second_high_quarter_wages: 1_600
+        ri_ui_base_period_wages: 4_800
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person27: # below only 200 x, with large later wages
+        ri_ui_high_quarter_wages: 3_199.99
+        ri_ui_second_high_quarter_wages: 3_199.99
+        ri_ui_base_period_wages: 7_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person28: # large later wages and no base-period wages
+        ri_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 20_000
+        unemployment_insurance_wages_since_prior_benefit_year: 27_500
+      person29: # impossible: total one cent below two quarters
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_399.99
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+      person30: # impossible: total one cent above H + 3 x S
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 2_000
+        ri_ui_base_period_wages: 11_200.01
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_000.01
+      person31: # a prior amount of 723, one cent short
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 723
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+      person32: # the same, with no covered work since
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 723
+      person33: # a second quarter of only 500
+        ri_ui_high_quarter_wages: 19_000
+        ri_ui_second_high_quarter_wages: 500
+        ri_ui_base_period_wages: 19_500
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+      person34: # base-period wages below what the new test asks
+        ri_ui_high_quarter_wages: 800
+        ri_ui_second_high_quarter_wages: 400
+        ri_ui_base_period_wages: 1_200
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+          - person17
+          - person18
+          - person19
+          - person20
+          - person21
+          - person22
+          - person23
+          - person24
+          - person25
+          - person26
+          - person27
+          - person28
+          - person29
+          - person30
+          - person31
+          - person32
+          - person33
+          - person34
+        state_code: RI
+  output:
+    # Seventeen claimants marked in both inputs, then the same seventeen marked only as
+    # paid.
+    # (1) 3.85% x 20,000 = 770, held to the 745 maximum. 9 x 745 = 6,705. 2 x 745 =
+    # 1,490 and 2 x 723 = 1,446 would fail 1,280.
+    # (2) The earlier year began on July 6, 2025, and the new one on July 5, 2026, with
+    # the base period April 2025 to March 2026. All 22,000 was paid from April to June
+    # 2025, and the 1,280 from April 2026 on. 3.85% x 11,000 = 423.50, or 423. 1.75 x
+    # 745 = 1,303.75 would fail 1,280.
+    # (3, 4) 1,279.99 and 1,250 < 1,280. 16 x 77 = 1,232 would pass both.
+    # (5) Quarters (5,500, 4,941.50, 4,500, 660.50). 3.85% x 5,220.75 = 200.998875, or
+    # 200. 33% x 15,602 = 5,148.66, or 5,148, below 26 x 200 = 5,200. It lasts 26 weeks
+    # of the 29.
+    # (6) Quarters (5,200, 5,200, 5,200, 400). 26 x 200 = 5,200, below 33% x 16,000 =
+    # 5,280.
+    # (7, 8) As Cases 13 and 15.
+    # (9) Quarters (3,200, 1,600, 0, 0). 4,800 = 1.5 x 3,200, but 4,800 < 6,400. The
+    # 8,000 came from October 2025 on and is outside the base period. 3.85% x 2,400 =
+    # 92.40.
+    # (10) Quarters (3,199.99, 3,199.99, 600.02, 0). 3,199.99 < 3,200. 3.85% x 3,199.99
+    # = 123.199615, or 123. 33% x 7,000 = 2,310.
+    # (11) All 20,000 of covered pay came from October 2025 on, and 7,500 from exempt
+    # church work, 10 x 50 = 500 of it while claiming. The weekly amount is the 82
+    # minimum, and 33% x 0 = 0.
+    # (12, 13) These entries can't happen together. They show that the check on wage
+    # records still applies. Two quarters of 5,200 make at least 10,400, and quarters of
+    # 5,200 and three of at most 2,000 make at most 11,200. 3.85% x 3,600 = 138.60, and
+    # 26 x 138 = 3,588.
+    # (14, 15) 1,279.99 and 0 < 1,280. 2 x 723 = 1,446 of prior weekly benefits is not
+    # pay.
+    # (16) Quarters (19,000, 500, 0, 0). 19,500 meets 19,200 but not 1.5 x 19,000 =
+    # 28,500. 3.85% x 9,750 = 375.375, or 375, and 9 x 375 = 3,375.
+    # (17) Quarters (800, 400, 0, 0). 1,280 passes the new test, but the base-period
+    # wages fail the others. 3.85% x 600 = 23.10 is raised to 82.
+    ri_ui_meets_requalifying_test:
+      [true, true, false, false, true, true, true, true, true, true, true, true, true,
+       false, false, true, true,
+       true, true, false, false, true, true, true, true, true, true, true, true, true,
+       false, false, true, true]
+    ri_ui_monetarily_eligible:
+      [true, true, false, false, true, true, true, true, false, false, false, false,
+       false, false, false, true, false,
+       true, true, false, false, true, true, true, true, false, false, false, false,
+       false, false, false, true, false]
+    ri_ui_weekly_benefit_amount:
+      [745, 423, 200, 200, 200, 200, 231, 98, 92, 123, 82, 200, 138, 200, 200, 375, 82,
+       745, 423, 200, 200, 200, 200, 231, 98, 92, 123, 82, 200, 138, 200, 200, 375, 82]
+    ri_ui_maximum_benefit_amount:
+      [13_200, 7_260, 3_432, 3_432, 5_148, 5_200, 4_950, 2_112, 1_584, 2_310, 0, 3_431,
+       3_588, 3_432, 3_432, 6_435, 396,
+       13_200, 7_260, 3_432, 3_432, 5_148, 5_200, 4_950, 2_112, 1_584, 2_310, 0, 3_431,
+       3_588, 3_432, 3_432, 6_435, 396]
+    ri_ui_payable_weeks:
+      [9, 9, 0, 0, 26, 26, 9, 9, 0, 0, 0, 0, 0, 0, 0, 9, 0,
+       9, 9, 0, 0, 26, 26, 9, 9, 0, 0, 0, 0, 0, 0, 0, 9, 0]
+    ri_ui:
+      [6_705, 3_807, 0, 0, 5_148, 5_200, 2_079, 882, 0, 0, 0, 0, 0, 0, 0, 3_375, 0,
+       6_705, 3_807, 0, 0, 5_148, 5_200, 2_079, 882, 0, 0, 0, 0, 0, 0, 0, 3_375, 0]
+
+- name: Case 38, partial weeks and the waiting week, both markings.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 10_000
+        ri_ui_second_high_quarter_wages: 2_000
+        ri_ui_base_period_wages: 15_000
+        ri_ui_gross_weekly_earnings: 115.25
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+        unemployment_insurance_wages_since_prior_benefit_year: 4_152.50
+      person2:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 1_780
+      person3:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 149.50
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 2_775
+      person4:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 199.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 3_279.90
+      person5:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 3_280
+      person6:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 299
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 4_270
+      person7:
+        ri_ui_high_quarter_wages: 10_000
+        ri_ui_second_high_quarter_wages: 2_000
+        ri_ui_base_period_wages: 15_000
+        ri_ui_gross_weekly_earnings: 346.25
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+        unemployment_insurance_wages_since_prior_benefit_year: 6_462.50
+      person8:
+        ri_ui_high_quarter_wages: 22_000
+        ri_ui_second_high_quarter_wages: 0
+        ri_ui_base_period_wages: 22_000
+        ri_ui_gross_weekly_earnings: 250
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 700
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 3_780
+      person9:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 1
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+      person10:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 50
+        unemployment_insurance_wages_since_prior_benefit_year: 1_550
+      person11:
+        ri_ui_high_quarter_wages: 10_000
+        ri_ui_second_high_quarter_wages: 2_000
+        ri_ui_base_period_wages: 15_000
+        ri_ui_gross_weekly_earnings: 115.25
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+        unemployment_insurance_wages_since_prior_benefit_year: 4_152.50
+      person12:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 1_780
+      person13:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 149.50
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 2_775
+      person14:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 199.99
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 3_279.90
+      person15:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 3_280
+      person16:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 299
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 4_270
+      person17:
+        ri_ui_high_quarter_wages: 10_000
+        ri_ui_second_high_quarter_wages: 2_000
+        ri_ui_base_period_wages: 15_000
+        ri_ui_gross_weekly_earnings: 346.25
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+        unemployment_insurance_wages_since_prior_benefit_year: 6_462.50
+      person18:
+        ri_ui_high_quarter_wages: 22_000
+        ri_ui_second_high_quarter_wages: 0
+        ri_ui_base_period_wages: 22_000
+        ri_ui_gross_weekly_earnings: 250
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 700
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 3_780
+      person19:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 1
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+      person20:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 50
+        unemployment_insurance_wages_since_prior_benefit_year: 1_550
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+          - person17
+          - person18
+          - person19
+          - person20
+        state_code: RI
+  output:
+    # Ten claimants marked in both inputs, then the same ten marked only as paid. A week
+    # pays the weekly amount less earnings above half of it, with the half rounded down.
+    # (1) Half of 231 is 115.50, or 115. 231 - (115.25 - 115) = 230.75, and 9 x 230.75 =
+    # 2,076.75.
+    # (2) 50 is within the 100 disregard, so the week pays 200.
+    # (3) 200 - (149.50 - 100) = 150.50, not rounded. 9 x 150.50 = 1,354.50.
+    # (4) 199.99 is one cent below the weekly amount, so the waiting week counts. 200 -
+    # 99.99 = 100.01, and 9 x 100.01 = 900.09.
+    # (5) At 200 it does not count, so no week is paid. The weekly formula alone gives
+    # 200 - 100 = 100.
+    # (6) 299 is below 1.5 x 200 = 300. The weekly formula gives 200 - 199 = 1, but no
+    # waiting week counts.
+    # (7) 346.25 is below 1.5 x 231 = 346.50. 346.25 - 115 = 231.25 is more than 231, so
+    # the result is zero, not -0.25.
+    # (8) Half of 423 is 211.50, or 211. 423 - (250 - 211) = 384, and 9 x 384 = 3,456.
+    # (9) One week is only the waiting week.
+    # (10) 50 of covered pay fails the new test, so nothing is paid, but the weekly
+    # formula still gives 200 - (150 - 100) = 150. The totals for any work include the
+    # 10 weeks of earnings.
+    ri_ui_meets_requalifying_test:
+      [true, true, true, true, true, true, true, true, true, false,
+       true, true, true, true, true, true, true, true, true, false]
+    ri_ui_monetarily_eligible:
+      [true, true, true, true, true, true, true, true, true, false,
+       true, true, true, true, true, true, true, true, true, false]
+    ri_ui_weekly_benefit_amount:
+      [231, 200, 200, 200, 200, 200, 231, 423, 200, 200,
+       231, 200, 200, 200, 200, 200, 231, 423, 200, 200]
+    ri_ui_weekly_payable:
+      [230.75, 200, 150.50, 100.01, 100, 1, 0, 384, 200, 150,
+       230.75, 200, 150.50, 100.01, 100, 1, 0, 384, 200, 150]
+    ri_ui_payable_weeks: [9, 9, 9, 9, 0, 0, 0, 9, 0, 0, 9, 9, 9, 9, 0, 0, 0, 9, 0, 0]
+    ri_ui:
+      [2_076.75, 1_800, 1_354.50, 900.09, 0, 0, 0, 3_456, 0, 0,
+       2_076.75, 1_800, 1_354.50, 900.09, 0, 0, 0, 3_456, 0, 0]
+
+- name: Case 39, the dependents' allowance for couples, with either spouse returning.
+  period: 2026
+  input:
+    people:
+      head1: # fails the new test
+        age: 45
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+      spouse1: # first claim
+        age: 40
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+      child1: {age: 5, is_tax_unit_dependent: true}
+      sibling1: {age: 10, is_tax_unit_dependent: true}
+      head2: # passes
+        age: 45
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+      spouse2: # first claim
+        age: 40
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+      child2: {age: 5, is_tax_unit_dependent: true}
+      sibling2: {age: 10, is_tax_unit_dependent: true}
+      head3: # first claim
+        age: 45
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 5
+      spouse3: # passes
+        age: 40
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+      child3: {age: 15, is_tax_unit_dependent: true}
+      head4: # first claim
+        age: 45
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 5
+      spouse4: # fails the new test
+        age: 40
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+      child4: {age: 15, is_tax_unit_dependent: true}
+      head5: # first claim
+        age: 45
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 5
+      spouse5: # passes
+        age: 40
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+      child5: {age: 15, is_tax_unit_dependent: true}
+      head6: # first claim
+        age: 45
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 5
+      spouse6: # fails the new test
+        age: 40
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_279.99
+      child6: {age: 15, is_tax_unit_dependent: true}
+      head7: # first claim
+        age: 45
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 30
+      spouse7: # passes
+        age: 40
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 16_000
+        weeks_unemployed: 30
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_600
+      child7: {age: 15, is_tax_unit_dependent: true}
+      head8: # first claim
+        age: 45
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 30
+      spouse8: # passes
+        age: 40
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 16_000
+        weeks_unemployed: 30
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_600
+      child8: {age: 15, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit1:
+        members: [head1, spouse1, child1, sibling1]
+      tax_unit2:
+        members: [head2, spouse2, child2, sibling2]
+      tax_unit3:
+        members: [head3, spouse3, child3]
+      tax_unit4:
+        members: [head4, spouse4, child4]
+      tax_unit5:
+        members: [head5, spouse5, child5]
+      tax_unit6:
+        members: [head6, spouse6, child6]
+      tax_unit7:
+        members: [head7, spouse7, child7]
+      tax_unit8:
+        members: [head8, spouse8, child8]
+    households:
+      household:
+        members:
+          - head1
+          - spouse1
+          - child1
+          - sibling1
+          - head2
+          - spouse2
+          - child2
+          - sibling2
+          - head3
+          - spouse3
+          - child3
+          - head4
+          - spouse4
+          - child4
+          - head5
+          - spouse5
+          - child5
+          - head6
+          - spouse6
+          - child6
+          - head7
+          - spouse7
+          - child7
+          - head8
+          - spouse8
+          - child8
+        state_code: RI
+  output:
+    # Couples 1 and 2 are the couples of Cases 29 and 30, with the head marked in both
+    # inputs. In couples 3 to 6 the head is on a first claim and out of work for 5
+    # weeks, and the spouse returns after a paid year and is out of work for 10. Couples
+    # 3 and 4 have the spouse marked in both inputs, and couples 5 and 6 only as paid.
+    # One child gives 15. The head is paid for 4 weeks: 4 x 200 + 4 x 15 = 860. A spouse
+    # who passes gets the allowance in the 9 - 4 = 5 weeks after that: 9 x 200 + 5 x 15
+    # = 1,875. A spouse who is one cent short gets nothing. In couples 7 and 8 both are
+    # out of work for 30 weeks, and the spouse passes and is marked in both inputs, then
+    # only as paid. The head's 3,432 maximum lasts 18 weeks: 3,432 + 18 x 15 = 3,702.
+    # The spouse's wages are 5,200, 5,200, 5,200 and 400, and the 5,200 maximum lasts 26
+    # weeks. The allowance goes with the 26 - 18 = 8 weeks after the head's run out:
+    # 5,200 + 8 x 15 = 5,320.
+    ri_ui_meets_requalifying_test:
+      [false, true, true, true, true, true, true, true, true, true, true, true, false,
+       true, true, true, true, true, false, true, true, true, true, true, true, true]
+    ri_ui_monetarily_eligible:
+      [false, true, false, false, true, true, false, false, true, true, false, true,
+       false, false, true, true, false, true, false, false, true, true, false, true,
+       true, false]
+    ri_ui_payable_weeks:
+      [0, 9, 0, 0, 9, 9, 0, 0, 4, 9, 0, 4, 0, 0, 4, 9, 0, 4, 0, 0, 18, 26, 0, 18, 26,
+       0]
+    ri_ui_dependent_allowance:
+      [0, 30, 0, 0, 30, 30, 0, 0, 15, 15, 0, 15, 0, 0, 15, 15, 0, 15, 0, 0, 15, 15, 0,
+       15, 15, 0]
+    ri_ui_dependent_allowance_weeks:
+      [0, 9, 0, 0, 9, 0, 0, 0, 4, 5, 0, 4, 0, 0, 4, 5, 0, 4, 0, 0, 18, 8, 0, 18, 8, 0]
+    ri_ui:
+      [0, 2_070, 0, 0, 2_070, 1_800, 0, 0, 860, 1_875, 0, 860, 0, 0, 860, 1_875, 0,
+       860, 0, 0, 3_702, 5_320, 0, 3_702, 5_320, 0]
+
+- name: Case 40, the dependents' allowance for a returning single parent.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent1:
+        age: 45
+        ri_ui_high_quarter_wages: 22_000
+        ri_ui_second_high_quarter_wages: 0
+        ri_ui_base_period_wages: 22_000
+        ri_ui_gross_weekly_earnings: 297
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 4_250
+      child1: {age: 6, is_tax_unit_dependent: true}
+      sibling1: {age: 17, is_tax_unit_dependent: true}
+      adult1: {age: 18, is_tax_unit_dependent: true}
+      parent2:
+        age: 45
+        ri_ui_high_quarter_wages: 22_000
+        ri_ui_second_high_quarter_wages: 0
+        ri_ui_base_period_wages: 22_000
+        ri_ui_gross_weekly_earnings: 232
+        weeks_unemployed: 25
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 7_080
+      child2: {age: 4, is_tax_unit_dependent: true}
+      sibling2: {age: 6, is_tax_unit_dependent: true}
+      third2: {age: 8, is_tax_unit_dependent: true}
+      fourth2: {age: 10, is_tax_unit_dependent: true}
+      fifth2: {age: 12, is_tax_unit_dependent: true}
+      parent3:
+        age: 45
+        ri_ui_high_quarter_wages: 4_000
+        ri_ui_second_high_quarter_wages: 2_400
+        ri_ui_base_period_wages: 6_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 20_000
+      child3: {age: 5, is_tax_unit_dependent: true}
+      sibling3: {age: 9, is_tax_unit_dependent: true}
+      third3: {age: 14, is_tax_unit_dependent: true}
+      fourth3: {age: 16, is_tax_unit_dependent: true}
+      parent4:
+        age: 45
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 3_280
+      child4: {age: 5, is_tax_unit_dependent: true}
+      parent5:
+        age: 45
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 1
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+      child5: {age: 5, is_tax_unit_dependent: true}
+      parent6:
+        age: 45
+        ri_ui_high_quarter_wages: 10_000
+        ri_ui_second_high_quarter_wages: 2_000
+        ri_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+      child6: {age: 3, is_tax_unit_dependent: true}
+      sibling6: {age: 7, is_tax_unit_dependent: true}
+      third6: {age: 11, is_tax_unit_dependent: true}
+      fourth6: {age: 13, is_tax_unit_dependent: true}
+      parent7:
+        age: 45
+        ri_ui_high_quarter_wages: 22_000
+        ri_ui_second_high_quarter_wages: 0
+        ri_ui_base_period_wages: 22_000
+        ri_ui_gross_weekly_earnings: 297
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 4_250
+      child7: {age: 6, is_tax_unit_dependent: true}
+      sibling7: {age: 17, is_tax_unit_dependent: true}
+      adult7: {age: 18, is_tax_unit_dependent: true}
+      parent8:
+        age: 45
+        ri_ui_high_quarter_wages: 22_000
+        ri_ui_second_high_quarter_wages: 0
+        ri_ui_base_period_wages: 22_000
+        ri_ui_gross_weekly_earnings: 232
+        weeks_unemployed: 25
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 7_080
+      child8: {age: 4, is_tax_unit_dependent: true}
+      sibling8: {age: 6, is_tax_unit_dependent: true}
+      third8: {age: 8, is_tax_unit_dependent: true}
+      fourth8: {age: 10, is_tax_unit_dependent: true}
+      fifth8: {age: 12, is_tax_unit_dependent: true}
+      parent9:
+        age: 45
+        ri_ui_high_quarter_wages: 4_000
+        ri_ui_second_high_quarter_wages: 2_400
+        ri_ui_base_period_wages: 6_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 20_000
+      child9: {age: 5, is_tax_unit_dependent: true}
+      sibling9: {age: 9, is_tax_unit_dependent: true}
+      third9: {age: 14, is_tax_unit_dependent: true}
+      fourth9: {age: 16, is_tax_unit_dependent: true}
+      parent10:
+        age: 45
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 3_280
+      child10: {age: 5, is_tax_unit_dependent: true}
+      parent11:
+        age: 45
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 1
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+      child11: {age: 5, is_tax_unit_dependent: true}
+      parent12:
+        age: 45
+        ri_ui_high_quarter_wages: 10_000
+        ri_ui_second_high_quarter_wages: 2_000
+        ri_ui_base_period_wages: 15_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+      child12: {age: 3, is_tax_unit_dependent: true}
+      sibling12: {age: 7, is_tax_unit_dependent: true}
+      third12: {age: 11, is_tax_unit_dependent: true}
+      fourth12: {age: 13, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit1:
+        members: [parent1, child1, sibling1, adult1]
+      tax_unit2:
+        members: [parent2, child2, sibling2, third2, fourth2, fifth2]
+      tax_unit3:
+        members: [parent3, child3, sibling3, third3, fourth3]
+      tax_unit4:
+        members: [parent4, child4]
+      tax_unit5:
+        members: [parent5, child5]
+      tax_unit6:
+        members: [parent6, child6, sibling6, third6, fourth6]
+      tax_unit7:
+        members: [parent7, child7, sibling7, adult7]
+      tax_unit8:
+        members: [parent8, child8, sibling8, third8, fourth8, fifth8]
+      tax_unit9:
+        members: [parent9, child9, sibling9, third9, fourth9]
+      tax_unit10:
+        members: [parent10, child10]
+      tax_unit11:
+        members: [parent11, child11]
+      tax_unit12:
+        members: [parent12, child12, sibling12, third12, fourth12]
+    households:
+      household:
+        members:
+          - parent1
+          - child1
+          - sibling1
+          - adult1
+          - parent2
+          - child2
+          - sibling2
+          - third2
+          - fourth2
+          - fifth2
+          - parent3
+          - child3
+          - sibling3
+          - third3
+          - fourth3
+          - parent4
+          - child4
+          - parent5
+          - child5
+          - parent6
+          - child6
+          - sibling6
+          - third6
+          - fourth6
+          - parent7
+          - child7
+          - sibling7
+          - adult7
+          - parent8
+          - child8
+          - sibling8
+          - third8
+          - fourth8
+          - fifth8
+          - parent9
+          - child9
+          - sibling9
+          - third9
+          - fourth9
+          - parent10
+          - child10
+          - parent11
+          - child11
+          - parent12
+          - child12
+          - sibling12
+          - third12
+          - fourth12
+        state_code: RI
+  output:
+    # Parents 1 to 6 are marked in both inputs, and parents 7 to 12, the same six, only
+    # as paid.
+    # (1) The weekly amount is 423. The 18-year-old does not count, so two children give
+    # 2 x 5% x 423 = 42.30. The week pays 423 - (297 - 211) = 337, and the allowance is
+    # 42.30 x 337 / 423 = 33.70, or 33. 9 x (337 + 33) = 3,330.
+    # (2) Five children give 105.75, which is also the 25% limit. The week pays 423 -
+    # (232 - 211) = 402, and the allowance is 105.75 x 402 / 423 = 100.50, or 100. The
+    # maximum is 33% x 22,000 = 7,260, which takes 19 weeks. The allowance is on top of
+    # it: 7,260 + 19 x 100 = 9,160.
+    # (3) The weekly amount is 123. Four children at 15 give 60, held to 50, because 25%
+    # x 123 = 30.75 is less. 9 x (123 + 50) = 1,557.
+    # (4) Earnings of 200 equal the weekly amount, so no week pays and there is no
+    # allowance.
+    # (5) One week is only the waiting week, so there is no allowance.
+    # (6) The weekly amount is 231. Four children at 15 give 60, held to 25% x 231 =
+    # 57.75, and a full week pays 57 of it. 9 x (231 + 57) = 2,592.
+    ri_ui_meets_requalifying_test:
+      [true, true, true, true, true, true, true, true, true, true, true, true, true,
+       true, true, true, true, true, true, true, true, true, true, true,
+       true, true, true, true, true, true, true, true, true, true, true, true, true,
+       true, true, true, true, true, true, true, true, true, true, true]
+    ri_ui_monetarily_eligible:
+      [true, false, false, false, true, false, false, false, false, false, true, false,
+       false, false, false, true, false, true, false, true, false, false, false, false,
+       true, false, false, false, true, false, false, false, false, false, true, false,
+       false, false, false, true, false, true, false, true, false, false, false, false]
+    ri_ui_payable_weeks:
+      [9, 0, 0, 0, 19, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0,
+       9, 0, 0, 0, 19, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0]
+    ri_ui_dependent_allowance:
+      [42.30, 0, 0, 0, 105.75, 0, 0, 0, 0, 0, 50, 0, 0, 0, 0, 0, 0, 0, 0, 57.75, 0, 0,
+       0, 0,
+       42.30, 0, 0, 0, 105.75, 0, 0, 0, 0, 0, 50, 0, 0, 0, 0, 0, 0, 0, 0, 57.75, 0, 0,
+       0, 0]
+    ri_ui_dependent_allowance_weeks:
+      [9, 0, 0, 0, 19, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0,
+       9, 0, 0, 0, 19, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0]
+    ri_ui:
+      [3_330, 0, 0, 0, 9_160, 0, 0, 0, 0, 0, 1_557, 0, 0, 0, 0, 0, 0, 0, 0, 2_592, 0,
+       0, 0, 0,
+       3_330, 0, 0, 0, 9_160, 0, 0, 0, 0, 0, 1_557, 0, 0, 0, 0, 0, 0, 0, 0, 2_592, 0,
+       0, 0, 0]
+
+- name: Case 41, each wage test and weekly limit in 2025, both markings.
+  period: 2025
+  input:
+    people:
+      person1: # exactly at three tests
+        ri_ui_high_quarter_wages: 3_000
+        ri_ui_second_high_quarter_wages: 1_800
+        ri_ui_base_period_wages: 6_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person2: # one cent below 200 x
+        ri_ui_high_quarter_wages: 2_999.99
+        ri_ui_second_high_quarter_wages: 1_800.01
+        ri_ui_base_period_wages: 6_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person3: # one cent below 400 x
+        ri_ui_high_quarter_wages: 3_000
+        ri_ui_second_high_quarter_wages: 1_800
+        ri_ui_base_period_wages: 5_999.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person4: # one cent below 80 x
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
+      person5: # exactly at 1,200 x
+        ri_ui_high_quarter_wages: 12_500
+        ri_ui_second_high_quarter_wages: 5_000
+        ri_ui_base_period_wages: 18_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person6: # one cent below 1,200 x
+        ri_ui_high_quarter_wages: 12_500
+        ri_ui_second_high_quarter_wages: 5_000
+        ri_ui_base_period_wages: 17_999.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person7: # at the weekly maximum
+        ri_ui_high_quarter_wages: 20_000
+        ri_ui_second_high_quarter_wages: 20_000
+        ri_ui_base_period_wages: 40_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person8: # at the weekly minimum
+        ri_ui_high_quarter_wages: 2_000
+        ri_ui_second_high_quarter_wages: 1_500
+        ri_ui_base_period_wages: 3_500
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person9: # exactly at three tests
+        ri_ui_high_quarter_wages: 3_000
+        ri_ui_second_high_quarter_wages: 1_800
+        ri_ui_base_period_wages: 6_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person10: # one cent below 200 x
+        ri_ui_high_quarter_wages: 2_999.99
+        ri_ui_second_high_quarter_wages: 1_800.01
+        ri_ui_base_period_wages: 6_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person11: # one cent below 400 x
+        ri_ui_high_quarter_wages: 3_000
+        ri_ui_second_high_quarter_wages: 1_800
+        ri_ui_base_period_wages: 5_999.99
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person12: # one cent below 80 x
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
+      person13: # exactly at 1,200 x
+        ri_ui_high_quarter_wages: 12_500
+        ri_ui_second_high_quarter_wages: 5_000
+        ri_ui_base_period_wages: 18_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person14: # one cent below 1,200 x
+        ri_ui_high_quarter_wages: 12_500
+        ri_ui_second_high_quarter_wages: 5_000
+        ri_ui_base_period_wages: 17_999.99
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person15: # at the weekly maximum
+        ri_ui_high_quarter_wages: 20_000
+        ri_ui_second_high_quarter_wages: 20_000
+        ri_ui_base_period_wages: 40_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person16: # at the weekly minimum
+        ri_ui_high_quarter_wages: 2_000
+        ri_ui_second_high_quarter_wages: 1_500
+        ri_ui_base_period_wages: 3_500
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+        state_code: RI
+  output:
+    # Eight claimants marked in both inputs, then the same eight marked only as paid.
+    # Dates are as in Case 24. The minimum wage is 15. Case 46 tests the 1.5 x line.
+    # (1) 3,000 = 200 x 15, 6,000 = 400 x 15, and the 1,200 since the earlier year began
+    # = 80 x 15. It is all in the last two base-period quarters. 3.85% x 2,400 = 92.40,
+    # or 92, and 9 x 92 = 828.
+    # (2, 3, 4) Each is one cent below one test and meets the others.
+    # (5) 18,000 = 1,200 x 15. It is below 1.5 x 12,500 = 18,750, so this is the only
+    # way to pass. 9 x 336 = 3,024.
+    # (6) One cent less fails.
+    # (7) 3.85% x 20,000 = 770 is held to the 723 in effect on January 1, 2025. 9 x 723
+    # = 6,507.
+    # (8) 3.85% x 1,750 = 67.375 is raised to the 77 minimum, but the wages fail the
+    # base-period tests.
+    ri_ui_meets_requalifying_test:
+      [true, true, true, false, true, true, true, true,
+       true, true, true, false, true, true, true, true]
+    ri_ui_monetarily_eligible:
+      [true, false, false, false, true, false, true, false,
+       true, false, false, false, true, false, true, false]
+    ri_ui_weekly_benefit_amount:
+      [92, 92, 92, 200, 336, 336, 723, 77,
+       92, 92, 92, 200, 336, 336, 723, 77]
+    ri_ui_maximum_benefit_amount:
+      [1_980, 1_980, 1_979, 3_432, 5_940, 5_939, 13_200, 1_155,
+       1_980, 1_980, 1_979, 3_432, 5_940, 5_939, 13_200, 1_155]
+    ri_ui: [828, 0, 0, 0, 3_024, 0, 6_507, 0, 828, 0, 0, 0, 3_024, 0, 6_507, 0]
+
+- name: Case 42, each wage test and weekly limit in 2027, both markings.
+  period: 2027
+  input:
+    people:
+      person1: # exactly at three tests
+        ri_ui_high_quarter_wages: 3_400
+        ri_ui_second_high_quarter_wages: 2_040
+        ri_ui_base_period_wages: 6_800
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+      person2: # one cent below 200 x
+        ri_ui_high_quarter_wages: 3_399.99
+        ri_ui_second_high_quarter_wages: 2_040.01
+        ri_ui_base_period_wages: 6_800
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+      person3: # one cent below 400 x
+        ri_ui_high_quarter_wages: 3_400
+        ri_ui_second_high_quarter_wages: 2_040
+        ri_ui_base_period_wages: 6_799.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+      person4: # one cent below 80 x
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_359.99
+      person5: # exactly at 1,200 x
+        ri_ui_high_quarter_wages: 14_000
+        ri_ui_second_high_quarter_wages: 5_500
+        ri_ui_base_period_wages: 20_400
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+      person6: # one cent below 1,200 x
+        ri_ui_high_quarter_wages: 14_000
+        ri_ui_second_high_quarter_wages: 5_500
+        ri_ui_base_period_wages: 20_399.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+      person7: # at the weekly maximum
+        ri_ui_high_quarter_wages: 21_000
+        ri_ui_second_high_quarter_wages: 21_000
+        ri_ui_base_period_wages: 42_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+      person8: # at the weekly minimum
+        ri_ui_high_quarter_wages: 2_500
+        ri_ui_second_high_quarter_wages: 1_500
+        ri_ui_base_period_wages: 4_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+      person9: # exactly at three tests
+        ri_ui_high_quarter_wages: 3_400
+        ri_ui_second_high_quarter_wages: 2_040
+        ri_ui_base_period_wages: 6_800
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+      person10: # one cent below 200 x
+        ri_ui_high_quarter_wages: 3_399.99
+        ri_ui_second_high_quarter_wages: 2_040.01
+        ri_ui_base_period_wages: 6_800
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+      person11: # one cent below 400 x
+        ri_ui_high_quarter_wages: 3_400
+        ri_ui_second_high_quarter_wages: 2_040
+        ri_ui_base_period_wages: 6_799.99
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+      person12: # one cent below 80 x
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_359.99
+      person13: # exactly at 1,200 x
+        ri_ui_high_quarter_wages: 14_000
+        ri_ui_second_high_quarter_wages: 5_500
+        ri_ui_base_period_wages: 20_400
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+      person14: # one cent below 1,200 x
+        ri_ui_high_quarter_wages: 14_000
+        ri_ui_second_high_quarter_wages: 5_500
+        ri_ui_base_period_wages: 20_399.99
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+      person15: # at the weekly maximum
+        ri_ui_high_quarter_wages: 21_000
+        ri_ui_second_high_quarter_wages: 21_000
+        ri_ui_base_period_wages: 42_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+      person16: # at the weekly minimum
+        ri_ui_high_quarter_wages: 2_500
+        ri_ui_second_high_quarter_wages: 1_500
+        ri_ui_base_period_wages: 4_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+        state_code: RI
+  output:
+    # Eight claimants marked in both inputs, then the same eight marked only as paid.
+    # Dates are as in Case 25. The minimum wage is 17. Case 48 tests the 1.5 x line.
+    # (1) 3,400 = 200 x 17, 6,800 = 400 x 17, and the 1,360 since the earlier year began
+    # = 80 x 17. It is all in the last two base-period quarters. 3.85% x 2,720 = 104.72,
+    # or 104, and 9 x 104 = 936.
+    # (2, 3, 4) Each is one cent below one test and meets the others.
+    # (5) 20,400 = 1,200 x 17. It is below 1.5 x 14,000 = 21,000, so this is the only
+    # way to pass. 9 x 375 = 3,375.
+    # (6) One cent less fails.
+    # (7) 3.85% x 21,000 = 808.50 is held to the 777 in effect on January 1, 2027. 9 x
+    # 777 = 6,993.
+    # (8) 3.85% x 2,000 = 77 is raised to the 87 minimum, but the wages fail the
+    # base-period tests.
+    ri_ui_meets_requalifying_test:
+      [true, true, true, false, true, true, true, true,
+       true, true, true, false, true, true, true, true]
+    ri_ui_monetarily_eligible:
+      [true, false, false, false, true, false, true, false,
+       true, false, false, false, true, false, true, false]
+    ri_ui_weekly_benefit_amount:
+      [104, 104, 104, 200, 375, 375, 777, 87,
+       104, 104, 104, 200, 375, 375, 777, 87]
+    ri_ui_maximum_benefit_amount:
+      [2_244, 2_244, 2_243, 3_432, 6_732, 6_731, 13_860, 1_320,
+       2_244, 2_244, 2_243, 3_432, 6_732, 6_731, 13_860, 1_320]
+    ri_ui: [936, 0, 0, 0, 3_375, 0, 6_993, 0, 936, 0, 0, 0, 3_375, 0, 6_993, 0]
+
+- name: Case 43, partial weeks in 2029, before the July 1 change.
+  period: 2029
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+        unemployment_insurance_wages_since_prior_benefit_year: 2_860
+      person2:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 250
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+        unemployment_insurance_wages_since_prior_benefit_year: 3_860
+      person3:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+        unemployment_insurance_wages_since_prior_benefit_year: 2_860
+      person4:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 250
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+        unemployment_insurance_wages_since_prior_benefit_year: 3_860
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: RI
+  output:
+    # Two claimants marked in both inputs, then the same two marked only as paid. The
+    # earlier year began on Sunday, March 19, 2028, and the new one on Sunday, March 18,
+    # 2029, so all 10 weeks end before June 30, 2029. Half of the weekly amount is
+    # disregarded.
+    # (1) 200 - (150 - 100) = 150, and 9 x 150 = 1,350.
+    # (2) 250 is below 1.5 x 200 = 300, so the weekly formula gives 200 - 150 = 50. It
+    # is not below 200, so no waiting week counts.
+    ri_ui_meets_requalifying_test: [true, true, true, true]
+    ri_ui_monetarily_eligible: [true, true, true, true]
+    ri_ui_weekly_benefit_amount: [200, 200, 200, 200]
+    ri_ui_weekly_payable: [150, 50, 150, 50]
+    ri_ui_payable_weeks: [9, 0, 9, 0]
+    ri_ui: [1_350, 0, 1_350, 0]
+
+- name: Case 44, partial weeks in 2030, after the rules change, both markings.
+  period: 2030
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 199
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+        unemployment_insurance_wages_since_prior_benefit_year: 3_350
+      person2:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+        unemployment_insurance_wages_since_prior_benefit_year: 3_360
+      person3:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 199
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+        unemployment_insurance_wages_since_prior_benefit_year: 3_350
+      person4:
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+        unemployment_insurance_wages_since_prior_benefit_year: 3_360
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: RI
+  output:
+    # Two claimants marked in both inputs, then the same two marked only as paid. The
+    # earlier year began on Sunday, March 18, 2029, and the new one on Sunday, March 17,
+    # 2030. 20% of the weekly amount, or 40, is disregarded, and earnings at or above
+    # the weekly amount leave nothing.
+    # (1) 200 - (199 - 40) = 41, and 9 x 41 = 369.
+    # (2) At 200 the week pays nothing, not 200 - (200 - 40) = 40.
+    ri_ui_meets_requalifying_test: [true, true, true, true]
+    ri_ui_monetarily_eligible: [true, true, true, true]
+    ri_ui_weekly_benefit_amount: [200, 200, 200, 200]
+    ri_ui_weekly_payable: [41, 0, 41, 0]
+    ri_ui_payable_weeks: [9, 0, 9, 0]
+    ri_ui: [369, 0, 369, 0]
+
+- name: Case 45, a 2026 claim continued into 2027, with a prior weekly amount of 77.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1: # one cent below 1,360
+        ri_ui_high_quarter_wages: {2026: 5_200, 2027: 5_200}
+        ri_ui_second_high_quarter_wages: {2026: 5_200, 2027: 5_200}
+        ri_ui_base_period_wages: {2026: 10_400, 2027: 10_400}
+        weeks_unemployed: {2026: 5, 2027: 10}
+        unemployment_insurance_has_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 77, 2027: 77}
+        unemployment_insurance_insured_wages_since_prior_benefit_year:
+          2026: 1_359.99
+          2027: 1_359.99
+      person2: # exactly 1,360
+        ri_ui_high_quarter_wages: {2026: 5_200, 2027: 5_200}
+        ri_ui_second_high_quarter_wages: {2026: 5_200, 2027: 5_200}
+        ri_ui_base_period_wages: {2026: 10_400, 2027: 10_400}
+        weeks_unemployed: {2026: 5, 2027: 10}
+        unemployment_insurance_has_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 77, 2027: 77}
+        unemployment_insurance_insured_wages_since_prior_benefit_year:
+          2026: 1_360
+          2027: 1_360
+      person3: # one cent below 1,360
+        ri_ui_high_quarter_wages: {2026: 5_200, 2027: 5_200}
+        ri_ui_second_high_quarter_wages: {2026: 5_200, 2027: 5_200}
+        ri_ui_base_period_wages: {2026: 10_400, 2027: 10_400}
+        weeks_unemployed: {2026: 5, 2027: 10}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 77, 2027: 77}
+        unemployment_insurance_insured_wages_since_prior_benefit_year:
+          2026: 1_359.99
+          2027: 1_359.99
+      person4: # exactly 1,360
+        ri_ui_high_quarter_wages: {2026: 5_200, 2027: 5_200}
+        ri_ui_second_high_quarter_wages: {2026: 5_200, 2027: 5_200}
+        ri_ui_base_period_wages: {2026: 10_400, 2027: 10_400}
+        weeks_unemployed: {2026: 5, 2027: 10}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true, 2027: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 77, 2027: 77}
+        unemployment_insurance_insured_wages_since_prior_benefit_year:
+          2026: 1_360
+          2027: 1_360
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: {2026: RI, 2027: RI}
+  output:
+    # Two claimants marked in both inputs, then the same two marked only as paid. Every
+    # input is entered for both years. The earlier year began on March 23, 2025, on
+    # quarters of 3,000, 1,000, 1,000 and 1,000, which meet the 2025 tests of 3,000, 1.5
+    # x 3,000 = 4,500 and 6,000 and give 3.85% x 2,000 = 77. The new year began on March
+    # 22, 2026, and runs to March 20, 2027. The claimants claim 5 weeks from March 22,
+    # 2026, and 10 weeks from January 3, 2027. They do no work after filing, and claim
+    # no benefits for the weeks between. Both have at least the 1,280 that the 2026
+    # weeks need. The model asks 80 x 17 = 1,360 for the 2027 weeks, as ri_ui explains.
+    # (1) 1,359.99 is one cent short, although it is above 17 x 77 = 1,309: the prior
+    # weekly amount does not cap the test. (2) 1,360 passes, and 9 x 200 = 1,800.
+    ri_ui_meets_requalifying_test: [false, true, false, true]
+    ri_ui_monetarily_eligible: [false, true, false, true]
+    ri_ui_weekly_benefit_amount: [200, 200, 200, 200]
+    ri_ui_maximum_benefit_amount: [3_432, 3_432, 3_432, 3_432]
+    ri_ui_payable_weeks: [0, 9, 0, 9]
+    ri_ui: [0, 1_800, 0, 1_800]
+
+- name: Case 46, the 1.5 x line and limits on the new test in 2025, both markings.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1: # exactly 1.5 x the high quarter
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 2_600
+        ri_ui_base_period_wages: 7_800
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person2: # one cent below only 1.5 x the high quarter
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 2_599.99
+        ri_ui_base_period_wages: 7_799.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person3: # a prior amount of 723, exactly 1,200
+        ri_ui_high_quarter_wages: 20_000
+        ri_ui_second_high_quarter_wages: 20_000
+        ri_ui_base_period_wages: 40_000
+        ri_ui_gross_weekly_earnings: 400.25
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 723
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+        unemployment_insurance_wages_since_prior_benefit_year: 5_202.50
+      person4: # a prior amount of 723, one cent short
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_500
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 723
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
+        unemployment_insurance_wages_since_prior_benefit_year: 9_000
+      person5: # the lowest weekly amounts, one cent short
+        ri_ui_high_quarter_wages: 2_000
+        ri_ui_second_high_quarter_wages: 1_500
+        ri_ui_base_period_wages: 3_500
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 71
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
+      person6: # no covered work since, 10,000 from other work
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 723
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+      person7: # a second quarter of only 500
+        ri_ui_high_quarter_wages: 19_000
+        ri_ui_second_high_quarter_wages: 500
+        ri_ui_base_period_wages: 19_500
+        ri_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 77
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+        unemployment_insurance_wages_since_prior_benefit_year: 1_700
+      person8: # base-period wages below what the new test asks
+        ri_ui_high_quarter_wages: 700
+        ri_ui_second_high_quarter_wages: 400
+        ri_ui_base_period_wages: 1_100
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person9: # just below a 201 weekly amount, up to 33% of wages
+        ri_ui_high_quarter_wages: 5_500
+        ri_ui_second_high_quarter_wages: 4_941.50
+        ri_ui_base_period_wages: 15_602
+        weeks_unemployed: 30
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_160.50
+      person10: # below only 1.5 x, with large later wages
+        ri_ui_high_quarter_wages: 10_000
+        ri_ui_second_high_quarter_wages: 2_000
+        ri_ui_base_period_wages: 14_000
+        ri_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 723
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 21_000
+        unemployment_insurance_wages_since_prior_benefit_year: 30_000
+      person11: # below only 200 x, with large later wages
+        ri_ui_high_quarter_wages: 2_999.99
+        ri_ui_second_high_quarter_wages: 2_999.99
+        ri_ui_base_period_wages: 6_750
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person12: # exactly 1.5 x the high quarter
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 2_600
+        ri_ui_base_period_wages: 7_800
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person13: # one cent below only 1.5 x the high quarter
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 2_599.99
+        ri_ui_base_period_wages: 7_799.99
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person14: # a prior amount of 723, exactly 1,200
+        ri_ui_high_quarter_wages: 20_000
+        ri_ui_second_high_quarter_wages: 20_000
+        ri_ui_base_period_wages: 40_000
+        ri_ui_gross_weekly_earnings: 400.25
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 723
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+        unemployment_insurance_wages_since_prior_benefit_year: 5_202.50
+      person15: # a prior amount of 723, one cent short
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_500
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 723
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
+        unemployment_insurance_wages_since_prior_benefit_year: 9_000
+      person16: # the lowest weekly amounts, one cent short
+        ri_ui_high_quarter_wages: 2_000
+        ri_ui_second_high_quarter_wages: 1_500
+        ri_ui_base_period_wages: 3_500
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 71
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
+      person17: # no covered work since, 10,000 from other work
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 723
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+      person18: # a second quarter of only 500
+        ri_ui_high_quarter_wages: 19_000
+        ri_ui_second_high_quarter_wages: 500
+        ri_ui_base_period_wages: 19_500
+        ri_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 77
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+        unemployment_insurance_wages_since_prior_benefit_year: 1_700
+      person19: # base-period wages below what the new test asks
+        ri_ui_high_quarter_wages: 700
+        ri_ui_second_high_quarter_wages: 400
+        ri_ui_base_period_wages: 1_100
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person20: # just below a 201 weekly amount, up to 33% of wages
+        ri_ui_high_quarter_wages: 5_500
+        ri_ui_second_high_quarter_wages: 4_941.50
+        ri_ui_base_period_wages: 15_602
+        weeks_unemployed: 30
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_160.50
+      person21: # below only 1.5 x, with large later wages
+        ri_ui_high_quarter_wages: 10_000
+        ri_ui_second_high_quarter_wages: 2_000
+        ri_ui_base_period_wages: 14_000
+        ri_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 723
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 21_000
+        unemployment_insurance_wages_since_prior_benefit_year: 30_000
+      person22: # below only 200 x, with large later wages
+        ri_ui_high_quarter_wages: 2_999.99
+        ri_ui_second_high_quarter_wages: 2_999.99
+        ri_ui_base_period_wages: 6_750
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+          - person17
+          - person18
+          - person19
+          - person20
+          - person21
+          - person22
+        state_code: RI
+  output:
+    # Eleven claimants marked in both inputs, then the same eleven marked only as paid.
+    # Dates are as in Case 24, except for claimants 3, 4, 6 and 10. Their earlier year
+    # began on Sunday, September 22, 2024, and the new one on Sunday, September 21,
+    # 2025, with the base period April 2024 to March 2025. All pay in the last two of
+    # its quarters came after the earlier year began, and the 5,200, 20,000 or 2,000 in
+    # the second quarter came before.
+    # (1) Quarters (5,200, 2,600, 0, 0). 7,800 = 1.5 x 5,200, and it is below the 1,200
+    # x 15 = 18,000 route. 3.85% x 3,900 = 150.15, or 150, and 9 x 150 = 1,350. 33% x
+    # 7,800 = 2,574.
+    # (2) 7,799.99 < 7,800. 3.85% x 3,899.995 = 150.1498075, or 150, and 33% x 7,799.99
+    # = 2,573.9967.
+    # (3) 1,200 = 80 x 15, all from April 2025 on. 1.7 x 723 = 1,229.10 would fail it.
+    # 3.85% x 20,000 = 770 is held to the 723 in effect on January 1, 2025. Half of 723
+    # is 361.50, or 361. 723 - (400.25 - 361) = 683.75, and 9 x 683.75 = 6,153.75.
+    # (4) Quarters (5,200, 5,200, 100, 0), and 1,199.99 < 1,200. The 100 in the third
+    # quarter is already in it. The 9,000 from any work is mostly exempt church work and
+    # does not count, nor does the 723 a week of prior benefits. 200 - (150 - 100) =
+    # 150.
+    # (5) Quarters (2,000, 1,500, 0, 0). 1,199.99 < 1,200, although it is above 16.9 x
+    # 71 = 1,199.90 and 15.5 x 77 = 1,193.50. 71 is the lowest prior amount: 3.85% x
+    # 1,866.67 = 71.87 for wages that just met the tests at the $14 minimum wage of
+    # 2024. 3.85% x 1,750 = 67.375 is raised to the 77 minimum. The base-period wages
+    # fail too. 33% x 3,500 = 1,155.
+    # (6) 0 < 1,200. The 10,000 is all exempt church work, 10 x 150 = 1,500 of it while
+    # claiming.
+    # (7) Quarters (19,000, 500, 0, 0). 19,500 meets 18,000 but not 1.5 x 19,000 =
+    # 28,500. 3.85% x 9,750 = 375.375, or 375, and 9 x 375 = 3,375. The 50 a week is
+    # within the 187 disregard. 33% x 19,500 = 6,435.
+    # (8) Quarters (700, 400, 0, 0). 1,200 passes the new test, but the base-period
+    # wages fail the others. 3.85% x 550 = 21.175 is raised to 77. 33% x 1,100 = 363.
+    # (9) Quarters (5,500, 4,941.50, 4,500, 660.50), as in Case 37. 3.85% x 5,220.75 =
+    # 200.998875, or 200. 33% x 15,602 = 5,148.66, or 5,148, lasts 26 weeks.
+    # (10) Quarters (10,000, 2,000, 2,000, 0). 14,000 < 1.5 x 10,000 = 15,000. The
+    # 21,000 since the earlier year began does not make up for it. 3.85% x 6,000 = 231,
+    # and 33% x 14,000 = 4,620. The 50 a week is within the 115 disregard.
+    # (11) Quarters (2,999.99, 2,999.99, 750.02, 0). 2,999.99 < 200 x 15 = 3,000. 3.85%
+    # x 2,999.99 = 115.499615, or 115. 33% x 6,750 = 2,227.50.
+    ri_ui_meets_requalifying_test:
+      [true, true, true, false, false, false, true, true, true, true, true,
+       true, true, true, false, false, false, true, true, true, true, true]
+    ri_ui_monetarily_eligible:
+      [true, false, true, false, false, false, true, false, true, false, false,
+       true, false, true, false, false, false, true, false, true, false, false]
+    ri_ui_weekly_benefit_amount:
+      [150, 150, 723, 200, 77, 200, 375, 77, 200, 231, 115,
+       150, 150, 723, 200, 77, 200, 375, 77, 200, 231, 115]
+    ri_ui_weekly_payable:
+      [150, 150, 683.75, 150, 77, 150, 375, 77, 200, 231, 115,
+       150, 150, 683.75, 150, 77, 150, 375, 77, 200, 231, 115]
+    ri_ui_maximum_benefit_amount:
+      [2_574, 2_573, 13_200, 3_465, 1_155, 3_432, 6_435, 363, 5_148, 4_620, 2_227,
+       2_574, 2_573, 13_200, 3_465, 1_155, 3_432, 6_435, 363, 5_148, 4_620, 2_227]
+    ri_ui_payable_weeks:
+      [9, 0, 9, 0, 0, 0, 9, 0, 26, 0, 0,
+       9, 0, 9, 0, 0, 0, 9, 0, 26, 0, 0]
+    ri_ui:
+      [1_350, 0, 6_153.75, 0, 0, 0, 3_375, 0, 5_148, 0, 0,
+       1_350, 0, 6_153.75, 0, 0, 0, 3_375, 0, 5_148, 0, 0]
+
+- name: Case 47, the highest prior and new weekly amounts in 2026, both markings.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1: # exactly 1,280
+        ri_ui_high_quarter_wages: 20_000
+        ri_ui_second_high_quarter_wages: 20_000
+        ri_ui_base_period_wages: 40_000
+        ri_ui_gross_weekly_earnings: 411.25
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 745
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 5_392.50
+      person2: # exactly 1,280
+        ri_ui_high_quarter_wages: 20_000
+        ri_ui_second_high_quarter_wages: 20_000
+        ri_ui_base_period_wages: 40_000
+        ri_ui_gross_weekly_earnings: 411.25
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 745
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+        unemployment_insurance_wages_since_prior_benefit_year: 5_392.50
+    households:
+      household:
+        members: [person1, person2]
+        state_code: RI
+  output:
+    # A claimant marked in both inputs, then the same one marked only as paid. The
+    # earlier year began on Sunday, September 21, 2025, and the new one on Sunday,
+    # September 20, 2026, with the base period April 2025 to March 2026. The 40,000 was
+    # all paid from April 2025 to September 20, 2025, and the 1,280 from April 2026 on.
+    # The prior amount is 745. 3.85% x 20,000 = 770 is held to the 745 in effect on
+    # January 1, 2026, as ri_ui explains, so 1.72 x 745 = 1,281.40 would fail 1,280
+    # whichever amount it used. Half of 745 is 372.50, or 372. 745 - (411.25 - 372) =
+    # 705.75, and 9 x 705.75 = 6,351.75.
+    ri_ui_meets_requalifying_test: [true, true]
+    ri_ui_monetarily_eligible: [true, true]
+    ri_ui_weekly_benefit_amount: [745, 745]
+    ri_ui_weekly_payable: [705.75, 705.75]
+    ri_ui_maximum_benefit_amount: [13_200, 13_200]
+    ri_ui_payable_weeks: [9, 9]
+    ri_ui: [6_351.75, 6_351.75]
+
+- name: Case 48, the 1.5 x line and limits on the new test in 2027, both markings.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1: # exactly 1.5 x the high quarter
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 2_600
+        ri_ui_base_period_wages: 7_800
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+      person2: # one cent below only 1.5 x the high quarter
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 2_599.99
+        ri_ui_base_period_wages: 7_799.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+      person3: # a prior amount of 777, exactly 1,360
+        ri_ui_high_quarter_wages: 21_000
+        ri_ui_second_high_quarter_wages: 21_000
+        ri_ui_base_period_wages: 42_000
+        ri_ui_gross_weekly_earnings: 427.25
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 777
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+        unemployment_insurance_wages_since_prior_benefit_year: 5_632.50
+      person4: # a prior amount of 777, one cent short
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_500
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 777
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_359.99
+        unemployment_insurance_wages_since_prior_benefit_year: 9_000
+      person5: # the lowest weekly amounts, one cent short
+        ri_ui_high_quarter_wages: 2_500
+        ri_ui_second_high_quarter_wages: 1_500
+        ri_ui_base_period_wages: 4_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 82
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_359.99
+      person6: # no covered work since, 10,000 from other work
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 777
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+      person7: # a second quarter of only 500
+        ri_ui_high_quarter_wages: 20_000
+        ri_ui_second_high_quarter_wages: 500
+        ri_ui_base_period_wages: 20_500
+        ri_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 82
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+        unemployment_insurance_wages_since_prior_benefit_year: 1_860
+      person8: # base-period wages below what the new test asks
+        ri_ui_high_quarter_wages: 700
+        ri_ui_second_high_quarter_wages: 400
+        ri_ui_base_period_wages: 1_100
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+      person9: # just below a 201 weekly amount, up to 33% of wages
+        ri_ui_high_quarter_wages: 5_500
+        ri_ui_second_high_quarter_wages: 4_941.50
+        ri_ui_base_period_wages: 15_602
+        weeks_unemployed: 30
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_160.50
+      person10: # below only 1.5 x, with large later wages
+        ri_ui_high_quarter_wages: 10_000
+        ri_ui_second_high_quarter_wages: 2_000
+        ri_ui_base_period_wages: 14_000
+        ri_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 777
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 21_000
+        unemployment_insurance_wages_since_prior_benefit_year: 30_000
+      person11: # below only 200 x, with large later wages
+        ri_ui_high_quarter_wages: 3_399.99
+        ri_ui_second_high_quarter_wages: 3_399.99
+        ri_ui_base_period_wages: 7_650
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person12: # exactly 1.5 x the high quarter
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 2_600
+        ri_ui_base_period_wages: 7_800
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+      person13: # one cent below only 1.5 x the high quarter
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 2_599.99
+        ri_ui_base_period_wages: 7_799.99
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+      person14: # a prior amount of 777, exactly 1,360
+        ri_ui_high_quarter_wages: 21_000
+        ri_ui_second_high_quarter_wages: 21_000
+        ri_ui_base_period_wages: 42_000
+        ri_ui_gross_weekly_earnings: 427.25
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 777
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+        unemployment_insurance_wages_since_prior_benefit_year: 5_632.50
+      person15: # a prior amount of 777, one cent short
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_500
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 777
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_359.99
+        unemployment_insurance_wages_since_prior_benefit_year: 9_000
+      person16: # the lowest weekly amounts, one cent short
+        ri_ui_high_quarter_wages: 2_500
+        ri_ui_second_high_quarter_wages: 1_500
+        ri_ui_base_period_wages: 4_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 82
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_359.99
+      person17: # no covered work since, 10,000 from other work
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        ri_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 777
+        unemployment_insurance_wages_since_prior_benefit_year: 10_000
+      person18: # a second quarter of only 500
+        ri_ui_high_quarter_wages: 20_000
+        ri_ui_second_high_quarter_wages: 500
+        ri_ui_base_period_wages: 20_500
+        ri_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 82
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+        unemployment_insurance_wages_since_prior_benefit_year: 1_860
+      person19: # base-period wages below what the new test asks
+        ri_ui_high_quarter_wages: 700
+        ri_ui_second_high_quarter_wages: 400
+        ri_ui_base_period_wages: 1_100
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_360
+      person20: # just below a 201 weekly amount, up to 33% of wages
+        ri_ui_high_quarter_wages: 5_500
+        ri_ui_second_high_quarter_wages: 4_941.50
+        ri_ui_base_period_wages: 15_602
+        weeks_unemployed: 30
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_160.50
+      person21: # below only 1.5 x, with large later wages
+        ri_ui_high_quarter_wages: 10_000
+        ri_ui_second_high_quarter_wages: 2_000
+        ri_ui_base_period_wages: 14_000
+        ri_ui_gross_weekly_earnings: 50
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 777
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 21_000
+        unemployment_insurance_wages_since_prior_benefit_year: 30_000
+      person22: # below only 200 x, with large later wages
+        ri_ui_high_quarter_wages: 3_399.99
+        ri_ui_second_high_quarter_wages: 3_399.99
+        ri_ui_base_period_wages: 7_650
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+          - person17
+          - person18
+          - person19
+          - person20
+          - person21
+          - person22
+        state_code: RI
+  output:
+    # Eleven claimants marked in both inputs, then the same eleven marked only as paid.
+    # Dates are as in Case 25, except for claimants 3, 4, 6 and 10. Their earlier year
+    # began on Sunday, September 20, 2026, and the new one on Sunday, September 19,
+    # 2027, with the base period April 2026 to March 2027. All pay in the last two of
+    # its quarters came after the earlier year began, and the 5,200, 21,000 or 2,000 in
+    # the second quarter came before.
+    # (1) Quarters (5,200, 2,600, 0, 0). 7,800 = 1.5 x 5,200, and it is below the 1,200
+    # x 17 = 20,400 route. 3.85% x 3,900 = 150.15, or 150, and 9 x 150 = 1,350. 33% x
+    # 7,800 = 2,574.
+    # (2) 7,799.99 < 7,800. 3.85% x 3,899.995 = 150.1498075, or 150, and 33% x 7,799.99
+    # = 2,573.9967.
+    # (3) 1,360 = 80 x 17, all from April 2027 on. 1.77 x 777 = 1,375.29 would fail it.
+    # 3.85% x 21,000 = 808.50 is held to the 777 in effect on January 1, 2027. Half of
+    # 777 is 388.50, or 388. 777 - (427.25 - 388) = 737.75, and 9 x 737.75 = 6,639.75.
+    # (4) Quarters (5,200, 5,200, 100, 0), and 1,359.99 < 1,360. The 100 in the third
+    # quarter is already in it. The 9,000 from any work is mostly exempt church work and
+    # does not count, nor does the 777 a week of prior benefits. 200 - (150 - 100) =
+    # 150.
+    # (5) Quarters (2,500, 1,500, 0, 0). 1,359.99 < 1,360, although it is above 15.6 x
+    # 87 = 1,357.20 and 16.5 x 82 = 1,353. 3.85% x 2,000 = 77 is raised to the 87
+    # minimum. The base-period wages fail too. 33% x 4,000 = 1,320.
+    # (6) 0 < 1,360. The 10,000 is all exempt church work, 10 x 150 = 1,500 of it while
+    # claiming.
+    # (7) Quarters (20,000, 500, 0, 0). 20,500 meets 20,400 but not 1.5 x 20,000 =
+    # 30,000. 3.85% x 10,250 = 394.625, or 394, and 9 x 394 = 3,546. The 50 a week is
+    # within the 197 disregard. 33% x 20,500 = 6,765.
+    # (8) Quarters (700, 400, 0, 0). 1,360 passes the new test, but the base-period
+    # wages fail the others. 3.85% x 550 = 21.175 is raised to 87. 33% x 1,100 = 363.
+    # (9) Quarters (5,500, 4,941.50, 4,500, 660.50), as in Case 37. 3.85% x 5,220.75 =
+    # 200.998875, or 200. 33% x 15,602 = 5,148.66, or 5,148, lasts 26 weeks.
+    # (10) Quarters (10,000, 2,000, 2,000, 0). 14,000 < 1.5 x 10,000 = 15,000. The
+    # 21,000 since the earlier year began does not make up for it. 3.85% x 6,000 = 231,
+    # and 33% x 14,000 = 4,620. The 50 a week is within the 115 disregard.
+    # (11) Quarters (3,399.99, 3,399.99, 850.02, 0). 3,399.99 < 200 x 17 = 3,400. 3.85%
+    # x 3,399.99 = 130.899615, or 130. 33% x 7,650 = 2,524.50.
+    ri_ui_meets_requalifying_test:
+      [true, true, true, false, false, false, true, true, true, true, true,
+       true, true, true, false, false, false, true, true, true, true, true]
+    ri_ui_monetarily_eligible:
+      [true, false, true, false, false, false, true, false, true, false, false,
+       true, false, true, false, false, false, true, false, true, false, false]
+    ri_ui_weekly_benefit_amount:
+      [150, 150, 777, 200, 87, 200, 394, 87, 200, 231, 130,
+       150, 150, 777, 200, 87, 200, 394, 87, 200, 231, 130]
+    ri_ui_weekly_payable:
+      [150, 150, 737.75, 150, 87, 150, 394, 87, 200, 231, 130,
+       150, 150, 737.75, 150, 87, 150, 394, 87, 200, 231, 130]
+    ri_ui_maximum_benefit_amount:
+      [2_574, 2_573, 13_860, 3_465, 1_320, 3_432, 6_765, 363, 5_148, 4_620, 2_524,
+       2_574, 2_573, 13_860, 3_465, 1_320, 3_432, 6_765, 363, 5_148, 4_620, 2_524]
+    ri_ui_payable_weeks:
+      [9, 0, 9, 0, 0, 0, 9, 0, 26, 0, 0,
+       9, 0, 9, 0, 0, 0, 9, 0, 26, 0, 0]
+    ri_ui:
+      [1_350, 0, 6_639.75, 0, 0, 0, 3_546, 0, 5_148, 0, 0,
+       1_350, 0, 6_639.75, 0, 0, 0, 3_546, 0, 5_148, 0, 0]

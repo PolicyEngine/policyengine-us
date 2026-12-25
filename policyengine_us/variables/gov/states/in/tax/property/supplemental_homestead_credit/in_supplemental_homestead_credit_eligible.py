@@ -8,8 +8,8 @@ class in_supplemental_homestead_credit_eligible(Variable):
     documentation = (
         "Whether the filer qualifies for the homestead standard deduction under "
         "IC 6-1.1-12-37 for their homestead, or is married at the time of death "
-        "to a deceased spouse who qualified for it, for the year the property "
-        "taxes are first due and payable. The credit needs no application "
+        "to a deceased spouse who qualified for it, for property taxes first "
+        "due and payable in 2026 or later. The credit needs no application "
         "(IC 6-1.1-20.6-7.7(e)). By default a filer with real_estate_taxes "
         "qualifies, the homeowner proxy the Over 65 credit uses; the model "
         "has no input for the standard deduction itself. Set this to override "
@@ -25,5 +25,6 @@ class in_supplemental_homestead_credit_eligible(Variable):
         "https://www.in.gov/dlgf/files/2025-presentations/250618-FAQ-Webinar-Legislative-Update.pdf#page=7",
     )
 
-    def formula(tax_unit, period, parameters):
+    def formula_2026(tax_unit, period, parameters):
+        # IC 6-1.1-20.6-7.7(a) applies starting with taxes payable in 2026.
         return add(tax_unit, period, ["real_estate_taxes"]) > 0

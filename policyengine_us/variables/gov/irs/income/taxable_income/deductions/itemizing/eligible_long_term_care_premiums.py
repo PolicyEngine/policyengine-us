@@ -8,8 +8,8 @@ class eligible_long_term_care_premiums(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/213#d_1_D",
-        "https://www.law.cornell.edu/uscode/text/26/213#d_10",
+        "https://uscode.house.gov/us/usc/t26/s213/#d-1-D",
+        "https://uscode.house.gov/us/usc/t26/s213/",
         "https://www.irs.gov/pub/irs-prior/i1040sca--2022.pdf#page=2",
         "https://www.irs.gov/pub/irs-prior/p502--2018.pdf#page=11",
     )
