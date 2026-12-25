@@ -22,9 +22,13 @@ def care_balance(person, period, individual, couple):
     category = person("mi_ssp_payment_category", period)
     spouse = _ssi_spouse_index(person, period.this_year)
     other = max_(spouse, 0)
+    # SI 02005.030 A and G.1 require two SSI-eligible spouses.
+    eligible = person("is_ssi_eligible", period)
     joint = (
         person("ssi_couple_computation_applies", period)
         & (spouse >= 0)
+        & eligible
+        & eligible[other]
         & has_care_cutoff(category[other])
     )
     # SI 02005.030 G.1: Michigan publishes no mixed care rate. Average

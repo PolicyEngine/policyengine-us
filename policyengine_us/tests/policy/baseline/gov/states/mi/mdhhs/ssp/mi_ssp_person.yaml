@@ -315,3 +315,56 @@
     # SI 00820.500: (2,100.79 - 20 - 65) / 2 = 1,007.895.
     # SI 02001.010: 994 + 157.50 - 1,007.895 = 143.605, up to 143.61.
     mi_ssp_person: 143.61
+
+- name: Domiciliary care with a spouse who lacks qualifying quarters uses the individual rate.
+  period: 2022-05
+  input:
+    people:
+      claimant:
+        age: {2022: 80}
+        mi_ssp_living_arrangement: DOMICILIARY_CARE
+      spouse:
+        age: {2022: 64}
+        meets_ssi_disability_criteria: {2022: true}
+        immigration_status: {2022: LEGAL_PERMANENT_RESIDENT}
+        ssi_qualifying_quarters_earnings: {2022: 12}
+        mi_ssp_living_arrangement: DOMICILIARY_CARE
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: {2022: MI}}
+  output:
+    # SI 02005.030 A and RFT 248: only one eligible spouse, $87 - $0 excess.
+    is_ssi_eligible: [true, false]
+    mi_ssp_person: [87, 0]
+
+- name: Mixed care rates are averaged only in the household with two eligible spouses.
+  period: 2026-05
+  input:
+    people:
+      claimant:
+        age: {2026: 75}
+        mi_ssp_living_arrangement: DOMICILIARY_CARE
+      spouse:
+        age: {2026: 55}
+        is_blind: {2026: true}
+        immigration_status: {2026: UNDOCUMENTED}
+        mi_ssp_living_arrangement: PERSONAL_CARE
+      first:
+        age: {2026: 75}
+        mi_ssp_living_arrangement: DOMICILIARY_CARE
+      second:
+        age: {2026: 55}
+        is_blind: {2026: true}
+        mi_ssp_living_arrangement: PERSONAL_CARE
+    marital_units:
+      one: {members: [claimant, spouse]}
+      two: {members: [first, second]}
+    households:
+      one: {members: [claimant, spouse], state_code: {2026: MI}}
+      two: {members: [first, second], state_code: {2026: MI}}
+  output:
+    # SI 02005.030 A, G.1 and RFT 248: $87 - $0 excess for the sole recipient.
+    # Two eligible spouses each get ($87 + $157.50) / 2 = $122.25.
+    is_ssi_eligible: [true, false, true, true]
+    mi_ssp_person: [87, 0, 122.25, 122.25]
