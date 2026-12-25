@@ -1,3 +1,10 @@
+## [2.276.10] - 2026-12-25
+
+### Fixed
+
+- Apply Minnesota Supplemental Aid's grandfathered assistance standards for couples who received benefits before 1994 and kept their eligibility.
+
+
 ## [2.276.9] - 2026-12-25
 
 ### Fixed
