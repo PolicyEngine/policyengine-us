@@ -1,0 +1,221 @@
+- name: The model starts counting Pennsylvania rebate rent in 2025.
+  period: 2024
+  input:
+    state_code: PA
+    age: 65
+    rent: 6_000
+    pa_property_tax_or_rent_rebate_public_assistance_months: 8
+  output:
+    # Before the modeled start, no claimant or amount.
+    pa_property_tax_or_rent_rebate_claimant_eligible: false
+    pa_property_tax_or_rent_rebate_countable_rent: 0
+    pa_property_tax_or_rent_rebate_eligible: false
+    pa_property_tax_or_rent_rebate: 0
+
+- name: Only a renter reporting eight months loses rent in 2025.
+  period: 2025
+  input:
+    people:
+      assisted:
+        age: 65
+        taxable_private_pension_income: 7_300
+        general_assistance: 1_200
+        ssi: 0
+        pa_ssp: 0
+        rent: 6_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: 8
+      unspecified:
+        age: 65
+        taxable_private_pension_income: 7_300
+        general_assistance: 1_200
+        ssi: 0
+        pa_ssp: 0
+        rent: 6_000
+    tax_units:
+      assisted: {members: [assisted]}
+      unspecified: {members: [unspecified]}
+    households:
+      assisted: {members: [assisted], state_code: PA}
+      unspecified: {members: [unspecified], state_code: PA}
+  output:
+    # 7,300 + 1,200 includes cash aid. Schedule D leaves 4 or 12 months.
+    # 500 x 4 x 20% = 400. 500 x 12 x 20% = 1,200 capped at 1,000.
+    pa_property_tax_or_rent_rebate_income: [8_500, 8_500]
+    pa_property_tax_or_rent_rebate_countable_rent: [2000, 6000]
+    pa_property_tax_or_rent_rebate_eligible: [true, true]
+    pa_property_tax_or_rent_rebate: [400, 1000]
+
+- name: Only a renter reporting eight months loses rent in 2026.
+  period: 2026
+  input:
+    people:
+      assisted:
+        age: 65
+        taxable_private_pension_income: 7_500
+        general_assistance: 1_200
+        ssi: 0
+        pa_ssp: 0
+        rent: 6_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: 8
+      unspecified:
+        age: 65
+        taxable_private_pension_income: 7_500
+        general_assistance: 1_200
+        ssi: 0
+        pa_ssp: 0
+        rent: 6_000
+    tax_units:
+      assisted: {members: [assisted]}
+      unspecified: {members: [unspecified]}
+    households:
+      assisted: {members: [assisted], state_code: PA}
+      unspecified: {members: [unspecified], state_code: PA}
+  output:
+    # 7,500 + 1,200 includes cash aid. Schedule D leaves 4 or 12 months.
+    # 500 x 4 x 20% = 400. 500 x 12 x 20% = 1,200 capped at 1,000.
+    pa_property_tax_or_rent_rebate_income: [8_700, 8_700]
+    pa_property_tax_or_rent_rebate_countable_rent: [2000, 6000]
+    pa_property_tax_or_rent_rebate_eligible: [true, true]
+    pa_property_tax_or_rent_rebate: [400, 1000]
+
+- name: Only the rent share falls when assistance lasts all year.
+  period: 2026
+  input:
+    people:
+      none:
+        age: 65
+        taxable_private_pension_income: 7_500
+        general_assistance: 1_200
+        ssi: 0
+        pa_ssp: 0
+        rent: 6_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: 0
+      last_month:
+        age: 65
+        taxable_private_pension_income: 7_500
+        general_assistance: 1_200
+        ssi: 0
+        pa_ssp: 0
+        rent: 6_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: 11
+      full_year:
+        age: 65
+        taxable_private_pension_income: 7_500
+        general_assistance: 1_200
+        ssi: 0
+        pa_ssp: 0
+        rent: 6_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: 12
+      mixed:
+        age: 65
+        taxable_private_pension_income: 7_500
+        general_assistance: 1_200
+        ssi: 0
+        pa_ssp: 0
+        rent: 6_000
+        real_estate_taxes: 300
+        pa_property_tax_or_rent_rebate_public_assistance_months: 12
+      owner:
+        age: 65
+        taxable_private_pension_income: 7_500
+        general_assistance: 1_200
+        ssi: 0
+        pa_ssp: 0
+        rent: 0
+        real_estate_taxes: 600
+        pa_property_tax_or_rent_rebate_public_assistance_months: 12
+      over:
+        age: 65
+        taxable_private_pension_income: 7_500
+        general_assistance: 1_200
+        ssi: 0
+        pa_ssp: 0
+        rent: 6_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: 13
+      negative:
+        age: 65
+        taxable_private_pension_income: 7_500
+        general_assistance: 1_200
+        ssi: 0
+        pa_ssp: 0
+        rent: 6_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: -1
+    tax_units:
+      none: {members: [none]}
+      last_month: {members: [last_month]}
+      full_year: {members: [full_year]}
+      mixed: {members: [mixed]}
+      owner: {members: [owner]}
+      over: {members: [over]}
+      negative: {members: [negative]}
+    households:
+      none: {members: [none], state_code: PA}
+      last_month: {members: [last_month], state_code: PA}
+      full_year: {members: [full_year], state_code: PA}
+      mixed: {members: [mixed], state_code: PA}
+      owner: {members: [owner], state_code: PA}
+      over: {members: [over], state_code: PA}
+      negative: {members: [negative], state_code: PA}
+  output:
+    # Clamp to 0-12 months. Each remaining month adds 500 x 20% = 100,
+    # up to 1,000. With no months left, only the 300 or 600 tax counts.
+    pa_property_tax_or_rent_rebate_income: [8_700, 8_700, 8_700, 8_700, 8_700, 8_700, 8_700]
+    pa_property_tax_or_rent_rebate_countable_rent: [6000, 500, 0, 0, 0, 0, 6000]
+    pa_property_tax_or_rent_rebate_eligible: [true, true, false, true, true, false, true]
+    pa_property_tax_or_rent_rebate: [1000, 100, 0, 300, 600, 0, 1000]
+
+- name: Two excluded months put the rent share just below, at and above the cap.
+  period: 2026
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      below:
+        age: 65
+        taxable_private_pension_income: 7_500
+        general_assistance: 1_200
+        ssi: 0
+        pa_ssp: 0
+        rent: 5_999.94
+        pa_property_tax_or_rent_rebate_public_assistance_months: 2
+      at:
+        age: 65
+        taxable_private_pension_income: 7_500
+        general_assistance: 1_200
+        ssi: 0
+        pa_ssp: 0
+        rent: 6_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: 2
+      above:
+        age: 65
+        taxable_private_pension_income: 7_500
+        general_assistance: 1_200
+        ssi: 0
+        pa_ssp: 0
+        rent: 6_000.06
+        pa_property_tax_or_rent_rebate_public_assistance_months: 2
+      three:
+        age: 65
+        taxable_private_pension_income: 7_500
+        general_assistance: 1_200
+        ssi: 0
+        pa_ssp: 0
+        rent: 6_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: 3
+    tax_units:
+      below: {members: [below]}
+      at: {members: [at]}
+      above: {members: [above]}
+      three: {members: [three]}
+    households:
+      below: {members: [below], state_code: PA}
+      at: {members: [at], state_code: PA}
+      above: {members: [above], state_code: PA}
+      three: {members: [three], state_code: PA}
+  output:
+    # Rent x 10/12 x 20% gives 999.99, 1,000 and 1,000.01 before the cap.
+    # Three months excluded leaves 9 x 500 x 20% = 900. One float32
+    # step near 5,000 is about 0.00049.
+    pa_property_tax_or_rent_rebate_income: [8_700, 8_700, 8_700, 8_700]
+    pa_property_tax_or_rent_rebate_countable_rent: [4999.95, 5000, 5000.05, 4500]
+    pa_property_tax_or_rent_rebate_eligible: [true, true, true, true]
+    pa_property_tax_or_rent_rebate: [999.99, 1000, 1000, 900]
