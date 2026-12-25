@@ -17,3 +17,8 @@ class la_ccap_minimum_wage_weekly_hours(Variable):
     default_value = -1
     defined_for = StateCode.LA
     reference = "https://doe.louisiana.gov/docs/default-source/academics/bulletin-139.pdf?Status=Master&sfvrsn=f94813df_2#page=22"
+
+    def formula(person, period, parameters):
+        # An unreported month uses the annual estimate, even when a prior
+        # month had verified hours.
+        return person.filled_array(-1)

@@ -471,3 +471,37 @@
       child: *activity_toddler
   output:
     la_ccap_activity_eligible: false
+
+- name: February reports of zero and twenty hours both expire in March.
+  period: 2026
+  input:
+    people:
+      at_floor:
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        employment_income: {2026: 7_540}
+        la_ccap_minimum_wage_weekly_hours: {2026-02: 0}
+      first_child: *activity_toddler
+      below_floor:
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        employment_income: {2026: 5_200}
+        la_ccap_minimum_wage_weekly_hours: {2026-02: 20}
+      second_child: *activity_toddler
+    tax_units:
+      first: {members: [at_floor, first_child]}
+      second: {members: [below_floor, second_child]}
+    spm_units:
+      first: {members: [at_floor, first_child]}
+      second: {members: [below_floor, second_child]}
+    households:
+      first: {members: [at_floor, first_child], state_code: {2026: LA}}
+      second: {members: [below_floor, second_child], state_code: {2026: LA}}
+  output:
+    # Section 509.A.5.a.i requires 20 qualifying hours. Only the second
+    # parent reports 20 in February. In March, $7,540 / (20 x 52) = $7.25
+    # meets the floor, while $5,200 / (20 x 52) = $5 falls below it.
+    # Both have zero copay, so eligible care pays min($14,400 / 12, $42 x 22).
+    la_ccap: {2026-02: [0, 924], 2026-03: [924, 0]}
+    la_ccap_activity_eligible: {2026-02: [false, true], 2026-03: [true, false]}
+    la_ccap_minimum_wage_weekly_hours: {2026-03: [-1, -1, -1, -1]}
