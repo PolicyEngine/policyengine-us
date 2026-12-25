@@ -283,3 +283,57 @@
     # Prior FICS p. 1. Round 5,676 * 0.85 = 4,824.60 to 4,825.
     # 4,825 qualifies and 4,825.01 exceeds the certification limit.
     ak_ccap_income_eligible: [true, false]
+
+- name: Before adoption use the HHS limit and preserve cents in the copay.
+  period: 2018-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2018: AK}
+    spm_unit_size: {2018: 2}
+    ak_ccap_countable_income: 4650
+  output:
+    # Prior calculation. 5,427.76 * 85% = 4,613.596 < 4,650.
+    # 4,650 * 9% = 418.50 without FICS rounding.
+    ak_ccap_income_eligible: false
+    ak_ccap_copay: 418.50
+
+- name: October certifications switch to the prior FICS on the adoption day.
+  period: 2019-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: {2019: 30}}
+      b: {age: {2019: 4}}
+      c: {age: {2019: 30}}
+      d: {age: {2019: 4}}
+    households:
+      first: {members: [a, b], state_code: {2019: AK}}
+      second: {members: [c, d], state_code: {2019: AK}}
+    spm_units:
+      before:
+        members: [a, b]
+        ak_ccap_certification_start_date: "2019-10-30"
+        ak_ccap_countable_income: 4825
+      on_date:
+        members: [c, d]
+        ak_ccap_certification_start_date: "2019-10-31"
+        ak_ccap_countable_income: 4825
+  output:
+    # HHS 5,676.017 * 85% = 4,824.61. FICS p. 1 lists 4,825.
+    # 4,825 * 9% = 434.25, rounded to 434 only under FICS.
+    ak_ccap_income_eligible: [false, true]
+    ak_ccap_copay: [434.25, 434]
+
+- name: The two-person limits include the last dollar on both schedules.
+  period: 2023-01
+  input:
+    state_code: {2022: [AK, AK, AK], 2023: [AK, AK, AK]}
+    spm_unit_size: {2022: [2, 2, 2], 2023: [2, 2, 2]}
+    ak_ccap_countable_income:
+      2022-12: [4824.99, 4825, 4825.01]
+      2023-01: [5011.99, 5012, 5012.01]
+  output:
+    # Each FICS p. 1. Round 5,676 * 85% to 4,825 and 5,897 * 85% to 5,012.
+    ak_ccap_income_eligible:
+      2022-12: [true, true, false]
+      2023-01: [true, true, false]
