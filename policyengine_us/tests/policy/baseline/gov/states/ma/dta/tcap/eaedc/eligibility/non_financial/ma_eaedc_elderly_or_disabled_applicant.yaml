@@ -258,3 +258,91 @@
     ma_eaedc_eligible: [false, false, false]
     ma_tafdc: [301, 301, 353]
     ma_eaedc: [0, 0, 0]
+
+- name: A disabled father who files alone and whom the child names, with the mother
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother1: {<<: *well_parent, person_id: {2026: 11}}
+      child1: {<<: *six_hundred, person_id: {2026: 12}, parent_1_id: {2026: 11}, parent_2_id: {2026: 13}}
+      father1: {<<: *parent, person_id: {2026: 13}}
+      mother2: {<<: *well_parent, person_id: {2026: 21}, unemployment_compensation: {2026: 7_200}}
+      child2: {<<: *child, person_id: {2026: 22}, parent_1_id: {2026: 23}, parent_2_id: {2026: 21}}
+      father2: {<<: *parent, person_id: {2026: 23}}
+    tax_units:
+      mother1: {members: [mother1, child1]}
+      father1: {members: [father1]}
+      mother2: {members: [mother2, child2]}
+      father2: {members: [father2]}
+    marital_units:
+      mother1: {members: [mother1]}
+      child1: {members: [child1]}
+      father1: {members: [father1]}
+      mother2: {members: [mother2]}
+      child2: {members: [child2]}
+      father2: {members: [father2]}
+    spm_units:
+      child_income: {members: &unmarried_1 [mother1, child1, father1], ma_eaedc_living_arrangement: A}
+      mother_income: {members: &unmarried_2 [mother2, child2, father2], ma_eaedc_living_arrangement: A}
+    households:
+      child_income: {members: *unmarried_1, state_code: {2026: MA}}
+      mother_income: {members: *unmarried_2, state_code: {2026: MA}}
+  output:
+    # 106 CMR 704.305(A)(1)(b) puts "the parent of the dependent child living in
+    # the same household" in the TAFDC unit. The child gets $600 in the first
+    # home and the mother in the second. $901 - $600 = $301, although the father
+    # alone would get $441.10.
+    ma_eaedc_elderly_or_disabled_applicant: [false, false, false, false, false, false]
+    ma_tafdc: [301, 301]
+    ma_eaedc: [0, 0]
+
+- name: A disabled father who is married to the mother and files separately, without parent IDs
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: *well_parent
+      child: *six_hundred
+      father: *parent
+    tax_units:
+      mother: {members: [mother, child], filing_status: {2026: SEPARATE}}
+      father: {members: [father], filing_status: {2026: SEPARATE}}
+    marital_units:
+      couple: {members: [mother, father]}
+      child: {members: [child]}
+    spm_units:
+      home: {members: &separate_returns [mother, child, father], ma_eaedc_living_arrangement: A}
+    households:
+      home: {members: *separate_returns, state_code: {2026: MA}}
+  output:
+    # The mother heads the child's tax unit and he is her spouse. $901 - $600 = $301.
+    ma_eaedc_elderly_or_disabled_applicant: [false, false, false]
+    ma_tafdc: 301
+    ma_eaedc: 0
+
+- name: A disabled roommate whom no child names still applies
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {<<: *well_parent, person_id: {2026: 11}}
+      child: {<<: *six_hundred, person_id: {2026: 12}, parent_1_id: {2026: 11}}
+      roommate: {<<: *parent, person_id: {2026: 13}}
+    tax_units:
+      mother: {members: [mother, child]}
+      roommate: {members: [roommate]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      roommate: {members: [roommate]}
+    spm_units:
+      home: {members: &with_roommate [mother, child, roommate], ma_eaedc_living_arrangement: A}
+    households:
+      home: {members: *with_roommate, state_code: {2026: MA}}
+  output:
+    # TAFDC would pay $301. The roommate alone gets $441.10 - $0.
+    ma_eaedc_elderly_or_disabled_applicant: [false, false, true]
+    ma_tafdc_if_claimed: 301
+    ma_tafdc: 0
+    ma_eaedc: 441.10

@@ -10,6 +10,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
     _ssi_spouse_index,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
     group_member_indices,
 )
 
@@ -80,6 +81,16 @@ def heads_and_spouses_with(person, period, dependents):
     return head_or_spouse & np.isin(home, home[dependents])
 
 
+def parents_named_by(person, period, children):
+    """People in the same SPM unit whom one of ``children`` names as a parent."""
+    unit_id = person.spm_unit.reference_entity.members_entity_id
+    named = np.zeros(person.count, dtype=bool)
+    for parent in co_resident_parent_indices(person, period):
+        same_unit = (parent >= 0) & (unit_id[max_(parent, 0)] == unit_id)
+        named[parent[children & same_unit]] = True
+    return named
+
+
 def adults_who_care_for(person, period, parameters, cared_for):
     """Adult heads and spouses of the tax unit of someone they care for."""
     p = parameters(period).gov.states.ma.dta.tcap.eaedc.age_threshold
@@ -94,9 +105,22 @@ def tafdc_comes_first(person, period):
     assistance under the provisions of this chapter if said person is eligible
     to receive assistance under" chapter 118, which is TAFDC. A person
     reported as included in the EAEDC unit stays an applicant.
+
+    106 CMR 704.305(A)(1)(b) puts "the parent of the dependent child living in
+    the same household as the dependent child" in the TAFDC unit, whoever
+    claims the child. The parents here are the heads and spouses of the tax
+    unit of a TAFDC dependent child, their spouses who file separately, and
+    the people in the SPM unit whom that child's parent IDs name. Without
+    parent IDs, an unmarried parent who files alone is not found.
     """
     _, _, tafdc_child = children_in_home(person, period)
-    parent = heads_and_spouses_with(person, period, tafdc_child)
+    head_or_spouse = heads_and_spouses_with(person, period, tafdc_child)
+    spouse = spouse_in_unit(person, period)
+    parent = (
+        head_or_spouse
+        | ((spouse >= 0) & head_or_spouse[max_(spouse, 0)])
+        | parents_named_by(person, period, tafdc_child)
+    )
     # Compare whole cents, as the grant does.
     tafdc_cents = np.rint(person.spm_unit("ma_tafdc_if_claimed", period) * 100)
     report = person("ma_eaedc_reported_assistance_unit_membership", period)
