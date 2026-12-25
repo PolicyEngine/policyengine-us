@@ -460,3 +460,226 @@
     # same 33% x 1,000 = 330 as above.
     ny_ctc_pre_2024_eligible: true
     ny_ctc_pre_2024: 330
+
+
+# From 2028, Tax Law 606(c-1)(1) applies again, with no end date. It reads IRC
+# section 24 as it stood before Public Law 115-97: $1,000 per child, less $50
+# for each $1,000 (or part of it) above $110,000 for joint filers. The credit
+# for the same income is therefore the same in every later year.
+- name: 2028 joint filer in the pre-TCJA phase-out range
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 120_000
+      parent2:
+        age: 40
+      child1:
+        age: 8
+      child2:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child1, child2]
+    households:
+      household:
+        members: [parent1, parent2, child1, child2]
+        state_code: NY
+  output:
+    # Federal credit: 2 x 1,000 = 2,000, less 10 x 50 = 500: 1,500, below the
+    # federal tax. 33% x 1,500 = 495. The $100 minimum doesn't apply above
+    # $110,000.
+    ny_recomputed_federal_agi: 120_000
+    ny_ctc_pre_2024: 495
+    ny_ctc: 495
+
+- name: 2035 joint filer in the pre-TCJA phase-out range
+  period: 2035
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 120_000
+      parent2:
+        age: 40
+      child1:
+        age: 8
+      child2:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child1, child2]
+    households:
+      household:
+        members: [parent1, parent2, child1, child2]
+        state_code: NY
+  output:
+    # As in 2028.
+    ny_recomputed_federal_agi: 120_000
+    ny_ctc_pre_2024: 495
+    ny_ctc: 495
+
+- name: 2036 joint filer in the pre-TCJA phase-out range
+  period: 2036
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 120_000
+      parent2:
+        age: 40
+      child1:
+        age: 8
+      child2:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child1, child2]
+    households:
+      household:
+        members: [parent1, parent2, child1, child2]
+        state_code: NY
+  output:
+    # As in 2028.
+    ny_recomputed_federal_agi: 120_000
+    ny_ctc_pre_2024: 495
+    ny_ctc: 495
+
+- name: 2050 joint filer in the pre-TCJA phase-out range
+  period: 2050
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 120_000
+      parent2:
+        age: 40
+      child1:
+        age: 8
+      child2:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child1, child2]
+    households:
+      household:
+        members: [parent1, parent2, child1, child2]
+        state_code: NY
+  output:
+    # As in 2028.
+    ny_recomputed_federal_agi: 120_000
+    ny_ctc_pre_2024: 495
+    ny_ctc: 495
+
+- name: 2036 joint filer above the pre-TCJA phase-out range gets no credit
+  period: 2036
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 200_000
+      parent2:
+        age: 40
+      child1:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child1]
+    households:
+      household:
+        members: [parent1, parent2, child1]
+        state_code: NY
+  output:
+    # Federal credit: 1,000, less 90 x 50 = 4,500: 0. Income is above
+    # $110,000, so the $100 minimum doesn't apply either.
+    ny_recomputed_federal_agi: 200_000
+    ny_ctc_pre_2024: 0
+    ny_ctc: 0
+
+# The $100 minimum is lost only when federal AGI exceeds the section 24(b)(2)
+# threshold (Tax Law 606(c-1)(1)); IT-213 (2022 and 2023), line 3, asks whether
+# it is "$110,000 or less" for joint filers and "$75,000 or less" for heads of
+# household. These filers have no earnings and pay no federal tax, because
+# their long-term gains are taxed at 0%. Their federal credit is zero, so only
+# the minimum can apply.
+- name: 2023 joint filer with federal AGI at the threshold keeps the $100 minimum
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 40
+        long_term_capital_gains: 110_000
+      parent2:
+        age: 40
+      child:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: NY
+  output:
+    # Taxable income 110,000 - 27,700 = 82,300, below the $89,250 limit of
+    # the 0% rate.
+    ny_recomputed_federal_agi: 110_000
+    income_tax_before_credits: 0
+    ny_ctc_pre_2024: 100
+
+- name: 2023 joint filer with federal AGI $1 above the threshold loses the $100 minimum
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 40
+        long_term_capital_gains: 110_001
+      parent2:
+        age: 40
+      child:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: NY
+  output:
+    ny_recomputed_federal_agi: 110_001
+    income_tax_before_credits: 0
+    ny_ctc_pre_2024: 0
+
+- name: 2028 head of household with federal AGI at the threshold keeps the $100 minimum
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        long_term_capital_gains: 75_000
+      child1:
+        age: 8
+      child2:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: NY
+  output:
+    # $100 for each of the two children.
+    ny_recomputed_federal_agi: 75_000
+    income_tax_before_credits: 0
+    ny_ctc_pre_2024: 200
+    ny_ctc: 200
