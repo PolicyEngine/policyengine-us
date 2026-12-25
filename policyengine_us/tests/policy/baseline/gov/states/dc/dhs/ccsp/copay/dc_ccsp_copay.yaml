@@ -39,3 +39,50 @@
         state_code: DC
   output:
     dc_ccsp_copay: 18.5
+
+- name: A waived fee survives consecutive approved months only for that family.
+  period: 2026-03
+  input:
+    state_code: {2026: [DC, DC]}
+    dc_ccsp_unemployment_job_search_eligible:
+      2026-01: [true, true]
+    dc_ccsp_eligible: {2026-01: [true, true]}
+    dc_ccsp_child_in_approved_period:
+      2026-02: [true, false]
+      2026-03: [true, true]
+      2026-04: [false, false]
+    dc_ccsp_qualified_need_eligible:
+      2026-03: [false, false]
+      2026-04: [false, false]
+    dc_ccsp_countable_income:
+      2026-03: [3333.33, 3333.33]
+      2026-04: [3333.33, 3333.33]
+    dc_ccsp_first_child_copay:
+      2026-03: [33, 33]
+      2026-04: [33, 33]
+    dc_ccsp_second_child_copay:
+      2026-03: [0, 0]
+      2026-04: [0, 0]
+  output:
+    # Manual §5.3 preserves $0 until renewal, then 10 days × $3.30 = $33.
+    dc_ccsp_copay:
+      2026-03: [0, 33]
+      2026-04: [33, 33]
+
+- name: A continuing waiver applies below, at and above the income exemption.
+  period: 2026-02
+  input:
+    state_code: {2026: [DC, DC, DC]}
+    spm_unit_fpg: {2026: [21640, 21640, 21640]}
+    dc_ccsp_countable_income: [2704.99, 2705, 2705.01]
+    dc_ccsp_qualified_need_eligible: [false, false, false]
+    dc_ccsp_first_child_copay: [18.50, 18.50, 18.50]
+    dc_ccsp_second_child_copay: [0, 0, 0]
+    dc_ccsp_caregiver: {2026-01: [true, true, true]}
+    dc_ccsp_receives_unemployment_insurance: {2026-01: [true, true, true]}
+    dc_ccsp_eligible: {2026-01: [true, true, true]}
+    dc_ccsp_child_in_approved_period: [true, true, true]
+  output:
+    # $21,640 × 150% / 12 = $2,705. Manual §5.3 keeps January's $0 fee
+    # even with a supplied child fee of 10 × $1.85 on either side.
+    dc_ccsp_copay: [0, 0, 0]

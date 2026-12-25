@@ -405,6 +405,37 @@
     dc_ccsp_copay: 0
     dc_ccsp: 986.50
 
+- name: Starting work does not raise a copay during the same approval
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2025: 30, 2026: 30}
+        employment_income: {2025: 0, 2026: 600}
+        interest_income: {2025: 40000, 2026: 40000}
+        is_full_time_student: {2025: false, 2026: false}
+        dc_ccsp_receives_unemployment_insurance: {2025-12: true}
+      toddler:
+        age: {2025: 1, 2026: 1}
+        childcare_attending_days_per_month: {2025: 10, 2026: 10}
+        dc_ccsp_child_in_approved_period: {2026-01: true}
+    spm_units:
+      family:
+        members: [parent, toddler]
+        dc_ccsp_enrolled: {2025-12: false, 2026-01: true}
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 36000, 2026: 36000}
+    tax_units:
+      family: {members: [parent, toddler]}
+    households:
+      home: {members: [parent, toddler], state_code: {2025: DC, 2026: DC}}
+  output:
+    # Manual §5.3 keeps the waived fee at $0. Each month pays 10 × $98.65 = $986.50.
+    dc_ccsp_qualified_activity_eligible: {2025-12: true, 2026-01: true}
+    dc_ccsp_eligible: {2025-12: true, 2026-01: true}
+    dc_ccsp_copay: {2025-12: 0, 2026-01: 0}
+    dc_ccsp: {2025-12: 986.50, 2026-01: 986.50}
+
 - name: A custodial parent receiving DC UI can be a tax dependent
   period: 2026-02
   absolute_error_margin: 0.01
