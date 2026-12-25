@@ -25,3 +25,14 @@
   output:
     # $300 - $120 for the SSI child - $50 ordinary exclusion = $130.
     ky_ktap_gross_unearned_income: 130
+
+- name: Ordinary bank interest is excluded
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: 9000, interest_income: {2026: 360}}
+      child: {age: 5}
+    spm_units: {family: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: KY}}
+  # 360 / 12 = 30, all exempt. Zero income pays the $293 maximum.
+  output: {ky_ktap_countable_income: 0, ky_ktap: 293}

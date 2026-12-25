@@ -19,7 +19,12 @@ class ky_ktap_gross_unearned_income(Variable):
         person = spm_unit.members
         member = person("ky_ktap_benefit_group_member", period)
         gross_unearned = spm_unit.sum(
-            where(member, person("tanf_gross_unearned_income", period), 0)
+            where(
+                member,
+                person("tanf_gross_unearned_income", period)
+                - person("ky_ktap_exempt_interest", period),
+                0,
+            )
         )
         child_support = spm_unit.sum(
             where(member, person("child_support_received", period), 0)
