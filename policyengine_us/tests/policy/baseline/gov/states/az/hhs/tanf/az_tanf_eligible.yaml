@@ -571,3 +571,22 @@
   output:
     # August 1996 plus 60 months is August 2001, after October 1997.
     az_tanf_eligible: false
+
+
+- name: An unmarked sibling cannot qualify an ineligible child-only applicant
+  period: 2026-10
+  input:
+    people:
+      relative: {age: {2026: 42}, is_tax_unit_head: {2026: true}}
+      applicant:
+        age: {2026: 5}
+        immigration_status: {2026: UNDOCUMENTED}
+        az_tanf_child_only_applicant: {"2026-10": true}
+      sibling: {age: {2026: 7}, immigration_status: {2026: CITIZEN}}
+    tax_units: {tax: {members: [relative, applicant, sibling]}}
+    spm_units: {family: {members: [relative, applicant, sibling]}}
+    households: {home: {members: [relative, applicant, sibling], state_code: {2026: AZ}}}
+  output:
+    # A.R.S. § 46-292. One applicant minus one excluded child leaves zero.
+    az_tanf_eligible: false
+    az_tanf: 0

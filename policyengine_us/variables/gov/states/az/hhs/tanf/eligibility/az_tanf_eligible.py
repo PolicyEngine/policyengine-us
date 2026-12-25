@@ -35,8 +35,19 @@ class az_tanf_eligible(Variable):
         person = spm_unit.members
         dependent_child = person("az_tanf_dependent_child", period)
         immigration_eligible = person("az_tanf_immigration_eligible", period)
+        applicants = person("az_tanf_child_only_applicant", period) | person(
+            "az_tanf_kinship_foster_child", period
+        )
+        # In a child-only application an unmarked sibling cannot qualify
+        # the unit on behalf of an ineligible applicant.
+        qualifying = dependent_child & immigration_eligible
+        has_child = where(
+            spm_unit.any(applicants),
+            spm_unit.any(person("az_tanf_child_only_payment_member", period)),
+            spm_unit.any(qualifying),
+        )
         return (
-            spm_unit.any(dependent_child & immigration_eligible)
+            has_child
             & spm_unit("az_tanf_income_eligible", period)
             & spm_unit("az_tanf_resources_eligible", period)
         )
