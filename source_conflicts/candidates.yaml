@@ -3778,6 +3778,34 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12121
   state: ruled
   note: The code follows § 51-107(h), the reading DOES's published threshold reflects, and the weekly benefit file cites (h) at the rounding line. The eligibility file caps high-quarter wages for the 1.5 × test at 26 × the maximum weekly benefit ($11,544 at the $444 maximum), the amount needed for the maximum when rounding down. Reading the 2016 re-enactment of (b)(1) as controlling over the older (h) would round up instead. The code computes benefits from 2017, the first calendar year after the maximum weekly benefit parameter starts on October 1, 2016.
+- id: us-dc:tanf-resource-limit-equality
+  program: tanf
+  years:
+    from: 2026
+    to: 2027
+    type: federal-fiscal
+  question: Does a D.C. TANF unit with resources exactly at the SNAP limit qualify?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 4-217.05(a)(2)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-217.05#(a)(2)
+  - kind: plan
+    citation: DC TANF State Plan effective October 1, 2026, PDF page 39
+    url: https://dhs.dc.gov/sites/default/files/2026-09/DC%20TANF%20State%20Plan_October%202026_Final.pdf#page=39
+  readings:
+    statute: The Code permits the maximum SNAP resources for a household composed of the TANF unit members.
+    other: The plan says "Less than the SNAP Resource Limit", which excludes the limit itself.
+  example: A parent aged 60 with $4,500 and a child with $250 meet the $4,750 limit in October 2026.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/dc/dhs/tanf/eligibility/dc_tanf_resources_eligible.py
+    - policyengine_us/variables/gov/states/dc/dhs/gac/eligibility/dc_gac_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12978
+  state: ruled
+  note: The Code controls at equality. The plan lists the FY 2026 figure of $4,500 and then says
+    "These amounts are updated annually". That figure does not conflict with the Code or fix the FY 2027 amount.
 - id: us-de:eitc-refundable-option-start-year
   program: income-tax
   years:
@@ -4145,6 +4173,63 @@ candidates:
     pay alone for 2022 and 2023, as those years' instructions did. The SB 219 fiscal note (assumption 4) counts "1,337
     survivors receiving a military pension" in Delaware. The Axiom corpus holds none of these texts, so captures of
     1106(b)(3) and both years' Line 6 pages are in source_conflicts/sources/us-de/.
+- id: us-de:poc-october-2026-income-limits
+  program: purchase-of-care
+  years:
+    from: 2027
+    to: 2027
+    type: program
+    note: October 1, 2026 through September 30, 2027.
+  question: Which FPL limits apply to Delaware Purchase of Care applications and income redeterminations from October 2026?
+  sources:
+  - kind: statute
+    citation: 85 Del. Laws ch. 324, section 178, printed page 181 (PDF page 184)
+    url: https://legis.delaware.gov/SessionLaws/Chapter/GetPdfDocument?fileAttachmentId=657814#page=184
+  - kind: manual
+    citation: DSS Purchase of Care Provider Handbook, sections 11003.9.1 and 11004.13, pages 80 and 106
+    url: https://dhss.delaware.gov/wp-content/uploads/sites/2/dss/pdf/PurchaseofCareProviderHandbook_FINAL1_25_2023.pdf#page=80
+  - kind: guidance
+    citation: DSS Child Care Assistance, Eligibility for Child Care Support and Purchase of Care Income Limits
+    url: https://dhss.delaware.gov/dss/division-of-social-services/child-care-assistance/
+  readings:
+    statute: Section 178 raises the application limit to 225% of FPL and the upper limit at redetermination to 325% of FPL on October 1, 2026. The dated DSS income table gives the same percentages.
+    other: The handbook gives a 185% application limit and a 200% phase-out ceiling. The DSS eligibility narrative still describes a phase-out starting at 200%, even though its dated table gives a 225% application limit.
+  example: A family of two applying in October 2026 with monthly countable income of $4,059 meets the 225% limit in the Act and DSS table. The handbook's 185% limit applied to the $1,804 monthly poverty guideline would give $3,337 after whole-dollar rounding.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/de/dss/poc/income/fpl_rate/initial_eligibility.yaml
+    - policyengine_us/parameters/gov/states/de/dss/poc/income/fpl_rate/redetermination.yaml
+    - policyengine_us/variables/gov/states/de/dss/poc/eligibility/de_poc_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11564
+  state: ruled
+- id: us-de:poc-october-2026-phase-out-start
+  program: purchase-of-care
+  years:
+    from: 2027
+    to: 2027
+    type: program
+    note: October 1, 2026 through September 30, 2027.
+  question: Where does the Delaware Purchase of Care phase-out begin at redetermination?
+  sources:
+  - kind: statute
+    citation: 85 Del. Laws ch. 324, section 178, printed page 181 (PDF page 184)
+    url: https://legis.delaware.gov/SessionLaws/Chapter/GetPdfDocument?fileAttachmentId=657814#page=184
+  - kind: guidance
+    citation: DSS Child Care Assistance, Eligibility for Child Care Support
+    url: https://dhss.delaware.gov/dss/division-of-social-services/child-care-assistance/
+  readings:
+    statute: Section 178 says “from 300 to 325 percent of the FPL”. Does 300% describe the former ceiling or a lower bound?
+    other: The DSS eligibility narrative describes a phase-out from 200% to 325% of FPL.
+  example: For two people, $5,000 exceeds 200% of $1,804 ($3,608) but falls below 300% ($5,412). It meets the common 325% maximum ($5,863). The income test does not track phase-out history.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/de/dss/poc/eligibility/de_poc_income_eligible.py
+  prs:
+  - https://github.com/PolicyEngine/policyengine-us/pull/11564
+  state: unreviewed
 - id: us-de:snap-child-support-exclusion
   program: snap
   years:
@@ -6073,6 +6158,41 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12123
   state: ruled
   note: The readings give the same amount for a totally unemployed claimant, whose 26 full payments reach the cap. The same FAQ also says "you can be paid for only 26 weeks of total unemployment during the one-year period that your claim is effective", which fits the dollar cap, and DLIR's claimant handbook (Rev. 1.26), page 24, defines the maximum benefit amount as "The highest total benefit you can receive in a benefit year." hi_ui.yaml Case 6 and integration.yaml Case 3 pay a partial claimant for more than 26 weeks.
+- id: us-ia:fip-returning-applicant-resource-limit
+  program: tanf
+  years:
+    from: 1997
+    type: calendar
+    note: The rule text appears in the chapter 441-41 edition of December 31, 1997. Its effective date is unverified. The code applies it from January 1998.
+  question: Which resource limit does Iowa's Family Investment Program apply to a family that applies again when a member was an Iowa recipient in the month before the month of application, the $2,000 applicant limit or the $5,000 participant limit?
+  sources:
+  - kind: statute
+    citation: Iowa Code 239B.7(7)(a) and (b), resource limitations
+    url: https://www.legis.iowa.gov/docs/ico/chapter/239B.pdf#page=7
+  - kind: statute
+    citation: Iowa Code 239B.1(1) and (11), "applicant" and "participant"
+    url: https://www.legis.iowa.gov/docs/ico/chapter/239B.pdf#page=1
+  - kind: statute
+    citation: Iowa Code 239B.2(2), income and resources the department considers
+    url: https://www.legis.iowa.gov/docs/ico/chapter/239B.pdf#page=2
+  - kind: regulation
+    citation: Iowa Administrative Code 441-41.26(1)"e" (ARC 9277C, effective July 1, 2025)
+    url: https://www.legis.iowa.gov/docs/iac/rule/441.41.26.pdf#page=1
+  - kind: manual
+    citation: Iowa HHS Employees' Manual 4-D, revised May 29, 2026, printed pages 1 and 2 (PDF pages 4 and 5)
+    url: https://hhs.iowa.gov/sites/default/files/4-D.pdf#page=4
+  readings:
+    statute: Section 239B.2(2) has the department consider the family's resources "unless specifically exempted as provided in section 239B.7 or by rule". Rule 441-41.26(1)"e" is such a rule. It says "Applicant assistance units with at least one member who was a recipient in Iowa in the month prior to the month of application are subject to the $5,000 limit." Employees' Manual 4-D applies the same limit.
+    other: Section 239B.7(7) sets $2,000 for "an applicant family" and $5,000 for "a participant family", and section 239B.1 defines a participant as a person "who is receiving" assistance. Read alone, those sections give a family that applies again the $2,000 limit.
+  example: An Iowa parent and child with no income and $3,000 in the bank received FIP for December 2025, lost it, and reapply in January 2026. Under the rule they pass the resource test and the full monthly grant for two is $361. With a $2,000 limit they get $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/dhs/fip/eligibility/ia_fip_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11399
+  state: ruled
+  note: Follows the regulation under "Regulations are law" in CONTRIBUTING.md, as us-ks:tanf-resource-limit-equality does. The regulation does not flatly contradict the statute, because section 239B.2(2) lets the department exempt resources by rule and section 239B.8(4)(b) calls a family that reapplies after a month or less without cash assistance a "participant family". The case "A December Iowa FIP recipient reapplies in January" in ia_fip_resources_eligible_real_estate_and_prior_month.yaml pins the reading. The sources' text is not captured under source_conflicts/sources yet.
 - id: us-ia:medicaid-infant-income-standard
   program: medicaid
   years:
@@ -7640,6 +7760,102 @@ candidates:
   state: open
   note: The model treats the earlier branch list as inclusive and counts Space Force pay under the armed forces
     category. The General Assembly pages did not expose the earlier code or enrolled act for verification.
+- id: us-in:tanf-continuing-grant-income-limit
+  program: tanf
+  years:
+    from: 2011
+    type: calendar
+  question: What income does Indiana compare with the poverty guideline for ongoing families whose regular TANF grant falls to zero?
+  sources:
+  - kind: statute
+    citation: IC 12-14-2-5.1(c), 2026 Indiana Code, as amended by P.L.103-2023, SEC. 13, effective July 1, 2024
+    url: https://iga.in.gov/ic/2026/Title_12.html
+  - kind: statute
+    citation: IC 12-14-2-5.1(b)-(c) before July 1, 2024, as reproduced in the 2019 Franklin Township Emergency Assistance Eligibility Standards, PDF page 45
+    url: https://www.in.gov/townships/fun/files/2019-Eligibility-Standards.pdf#page=45
+  - kind: manual
+    citation: Indiana DFR Program Policy Manual, section 3450.35.05, PDF page 42
+    url: https://www.in.gov/fssa/dfr/files/3400.pdf#page=42
+  - kind: plan
+    citation: Indiana TANF State Plan Renewal effective January 1, 2023, Solely-State Funded Cash Assistance Minimum Grants, PDF page 27
+    url: https://www.in.gov/fssa/dfr/files/TANF-State-Plan-Renewal-eff-Jan-1-2023.pdf#page=27
+  - kind: plan
+    citation: Indiana 2026 TANF State Plan Renewal Draft, Solely-State Funded Cash Assistance Minimum Grants, PDF page 30
+    url: https://www.in.gov/dA/ca19d2287e/Indiana-TANF-State-Plan_Renewal.pdf?language_id=1#page=30
+  readings:
+    statute: The published statute text conditions ongoing TANF services and the working-family minimum on gross family income below the federal income poverty level.
+    other: DFR compares countable income with the poverty guideline and keeps eligible ongoing families at a minimum or zero grant when payment income reaches the grant limit.
+  example: A family of two with gross monthly wages of $2,825 in March 2026 can pass the $1,804 limit after earnings disregards but exceeds that limit on gross wages.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/tanf/eligibility/in_tanf_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11350
+  state: ruled
+  note: Statute first. Subsection (c)(2) of the current text requires that "the family's gross income is less than one hundred percent (100%) of the federal income poverty level". That covers the working-family minimum. For families without earnings, who keep eligibility at zero cash, the model rests on subsection (b), whose text was seen only in the 2019 reproduction, from before July 1, 2024. The statute names no monthly rounding, so the model uses DFR's published monthly standard ($1,804 for two from March 2026), which DFR rounds up. The plans date the minimum grant to October 1, 2011. No source seen dates zero-cash eligibility, so the model starts it then too.
+- id: us-in:tanf-minimum-grant-payment-boundary
+  program: tanf
+  years:
+    from: 2011
+    type: calendar
+  question: Does the Indiana TANF minimum grant apply when payment income equals the maximum grant?
+  sources:
+  - kind: manual
+    citation: Indiana DFR Program Policy Manual, section 3450.35.05, PDF pages 41–42
+    url: https://www.in.gov/fssa/dfr/files/3400.pdf#page=41
+  - kind: plan
+    citation: Indiana TANF State Plan Renewal effective January 1, 2023, Solely-State Funded Cash Assistance Minimum Grants, PDF page 27
+    url: https://www.in.gov/fssa/dfr/files/TANF-State-Plan-Renewal-eff-Jan-1-2023.pdf#page=27
+  - kind: plan
+    citation: Indiana 2026 TANF State Plan Renewal Draft, Solely-State Funded Cash Assistance Minimum Grants, PDF page 30
+    url: https://www.in.gov/dA/ca19d2287e/Indiana-TANF-State-Plan_Renewal.pdf?language_id=1#page=30
+  - kind: statute
+    citation: IC 12-14-2-5.1(c)(1), 2026 Indiana Code, as amended by P.L.103-2023, SEC. 13, effective July 1, 2024
+    url: https://iga.in.gov/ic/2026/Title_12.html
+  - kind: statute
+    citation: IC 12-14-2-5.1(c) before July 1, 2024, as reproduced in the 2019 Franklin Township Emergency Assistance Eligibility Standards, PDF page 45
+    url: https://www.in.gov/townships/fun/files/2019-Eligibility-Standards.pdf#page=45
+  readings:
+    statute: The current text applies when "the family's applicable income is greater than the maximum benefit amount specified in IC 12-14-1-1.7". The text before July 1, 2024 required family income greater than recognized need under section 5.
+    other: The manual includes equality of adjusted net income and adjusted needs. Both plans require countable income above the maximum benefit.
+  example: At $1,636 in wages, 25% is exactly the $409 two-person maximum in November 2026. The model pays $10 and a strict payment comparison would pay $0.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/tanf/eligibility/in_tanf_minimum_grant_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11350
+  state: ruled
+  note: The section says "applicable income" and doesn't define it. In the example gross wages of $1,636 and countable income of $1,516 both exceed $409, and only payment income equals it. The statute grants a minimum above the maximum benefit and doesn't forbid one at it, so DFR's manual, "equals or exceeds", fills that gap. It is the instruction that caseworkers apply; the plans summarize the program for the federal agency.
+- id: us-in:tanf-minimum-grant-cause-of-zero-grant
+  program: tanf
+  years:
+    from: 2011
+    type: calendar
+  question: Must a participating caretaker's earnings be what reduces the regular Indiana TANF grant to zero before the $10 minimum grant applies?
+  sources:
+  - kind: statute
+    citation: IC 12-14-2-5.1(c)(3), 2026 Indiana Code, as amended by P.L.103-2023, SEC. 13, effective July 1, 2024
+    url: https://iga.in.gov/ic/2026/Title_12.html
+  - kind: manual
+    citation: Indiana DFR Program Policy Manual, section 3450.35.05, PDF pages 41-42
+    url: https://www.in.gov/fssa/dfr/files/3400.pdf#page=41
+  - kind: plan
+    citation: Indiana TANF State Plan Renewal effective January 1, 2023, Solely-State Funded Cash Assistance Minimum Grants, PDF page 27
+    url: https://www.in.gov/fssa/dfr/files/TANF-State-Plan-Renewal-eff-Jan-1-2023.pdf#page=27
+  readings:
+    statute: The minimum grant applies when "a parent or essential person receiving assistance has employment earnings", whatever else lowers the grant.
+    other: The manual and the state plan give the minimum grant only when a participating caretaker's earnings are what reduces the grant to zero.
+  example: A parent and child in November 2026 with $409 of other income and $4 of wages have payment income of $410, above the $409 maximum. The statute gives $10. The other reading gives $0, because the other income alone reaches the maximum.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/tanf/eligibility/in_tanf_minimum_grant_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11350
+  state: ruled
+  note: Statute first. The quoted text is in force from July 1, 2024. The model uses the same test from October 2011, when the plans date the minimum grant. The wording on earnings before July 1, 2024 was not checked. 470 IAC 10.3 could not be read.
 - id: us-in:rcap-unlicensed-facility-per-diem
   program: ssi-state-supplement
   years:
@@ -9972,6 +10188,36 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. B-640-SNAP denies BBCE households of three or more over the net limit and gives one- and two-person households over it the minimum allotment. E-281-SNAP-PR, for a BBCE household that reports gross income above 130% but below 200% of the guideline, compares its gross monthly income with the net limit and ends eligibility for a household of three or more above it. Both bind households already BBCE. LAC 67:III.1957.C (effective November 1, 2019) denies eligible households of three or more entitled to no benefits outside the initial month, and the 1987.E.6 note (July 2022) says the same for BBCE households: they are denied only when income exceeds the level at which benefits are issued, that is, when the calculated allotment is zero. PolicyEngine applies that denial to BBCE households through its list of states that deny zero-allotment households of three or more. PolicyEngine applies no net test from April 2020."
+- id: us-la:snap-ineligible-noncitizen-income
+  program: snap
+  years:
+    from: 2026
+    type: federal-fiscal
+    note: from August 1, 2026
+  question: From August 1, 2026, does Louisiana count all of the income of a member who is ineligible for SNAP because of immigration status, as Act 745 of 2026 says, or all but a pro rata share, as LAC 67:III.1980(A)(15) says?
+  sources:
+  - kind: statute
+    citation: "La. R.S. 46:233.4(F), as amended by Act 745 of 2026 (SB 194), effective August 1, 2026 #page 3"
+    url: https://legis.la.gov/legis/ViewDocument.aspx?d=1480470#page=3
+  - kind: regulation
+    citation: LAC 67:III.1980(A)(15)
+    url: https://www.doa.la.gov/media/oq1j3hys/67.docx
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(3)
+    url: https://www.law.cornell.edu/cfr/text/7/273.11#c_3
+  readings:
+    statute: 'R.S. 46:233.4(F): "The entire income and financial resources of any individual rendered ineligible for participation in SNAP under 7 U.S.C. 2015(f) and Subsections A and B of this Section shall be considered available to the household".'
+    regulation: 'LAC 67:III.1980(A)(15) excludes from countable income "the prorated portion of the income for persons disqualified for SSNs, for ineligible aliens, or for persons who failed to attest to citizenship/alien status".'
+  example: In August 2026 a Louisiana household has one undocumented member who earns $2,000 a month and two citizens. SNAP counts $2,000 of the earnings under the statute and $1,333.33 under the regulation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_battered_and_trafficking_income_states.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12906
+  state: open
+  note: The regulation's text predates the act. 7 CFR 273.11(c)(3)(i) lets a state choose either method, except for the statuses in (c)(3)(i)(A) to (G), such as permanent residents, asylees, refugees and parolees; for those, (c)(3)(ii) doesn't allow a full count, so PolicyEngine keeps prorating them. No Louisiana manual page dated after August 1, 2026 was found, so the agency's practice is not verified. The act names only income and financial resources. PolicyEngine also counts all of the member's deductible expenses, because (c)(3)(i) sets one method for "income and deductible expenses". So SNAP can rise when the member has costs but little or no income. Captures of the texts are source_conflicts/sources/us-la/act-745-2026-p1-3.txt and source_conflicts/sources/us-la/lac-67-iii-1980.txt.
 - id: us-la:snap-child-support-exclusion
   program: snap
   years:
@@ -11667,6 +11913,83 @@ candidates:
     prs: []
   state: unreviewed
   note: Verify annual applicability, especially the small-repayment example after federal deduction changes.
+- id: us-mi:fip-earned-income-disregard-cap
+  program: tanf
+  years:
+    from: 2023
+    type: calendar
+  question: Does Michigan FIP deduct $200 for each earner, or no more than each earner's own countable earnings?
+  sources:
+  - kind: plan
+    citation: Michigan TANF State Plan effective January 1, 2017, PDF page 6
+    url: https://www.michigan.gov/-/media/Project/Websites/mdhhs/Folder1/Folder33/TANF_State_Plan_2017.pdf#page=6
+  - kind: manual
+    citation: Michigan Bridges Eligibility Manual 518, page 5
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/518.pdf#page=5
+  - kind: manual
+    citation: Michigan Bridges Eligibility Manual 520, lines C4 and D4, pages 3-4
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/520.pdf#page=3
+  readings:
+    plan: Deduct up to $200 from each person's earnings, so the disregard can't exceed that person's countable earnings, as BEM 518 also says.
+    other: Read BEM 520 lines C4 and D4 literally and deduct $200 for each earner from the group's total.
+  example: Two earners with $500 and $50 a month have $240 of qualifying earnings and $150 of issuance earnings under the plan and BEM 518, and $120 and $75 under the literal worksheet.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/mi/mdhhs/fip/income/_budget.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11446
+  state: ruled
+- id: us-mi:fip-real-property-assessed-value
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Does Michigan FIP compare the assessed or fair market value of countable real property with its asset limit?
+  sources:
+  - kind: statute
+    citation: 2026 Michigan Public Act 21, section 686(3), PDF page 158
+    url: https://www.legislature.mi.gov/documents/2025-2026/publicact/pdf/2026-PA-0021.pdf#page=158
+  - kind: manual
+    citation: Michigan Bridges Eligibility Manual 400, November 1, 2026, page 35
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/400.pdf#page=35
+  readings:
+    statute: Compare the assessed value of countable property with the limit.
+    other: Compare the property's fair market value with the limit.
+  example: Property assessed at $150,000 with a $300,000 fair market value passes the statutory limit and fails under the manual's valuation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mi/mdhhs/fip/eligibility/mi_fip_countable_real_property.py
+    - policyengine_us/variables/gov/states/mi/mdhhs/fip/eligibility/mi_fip_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11446
+  state: ruled
+- id: us-mi:fip-real-property-limit-inclusivity
+  program: tanf
+  years:
+    from: 2017
+    to: 2019
+    type: calendar
+  question: Does Michigan FIP disqualify a family whose assessed property equals the limit?
+  sources:
+  - kind: statute
+    citation: 2016 Michigan Public Act 268, section 686(3), PDF page 154
+    url: https://www.legislature.mi.gov/documents/2015-2016/publicact/pdf/2016-PA-0268.pdf#page=154
+  - kind: plan
+    citation: Michigan TANF State Plan effective January 1, 2017, PDF page 6
+    url: https://www.michigan.gov/-/media/Project/Websites/mdhhs/Folder1/Folder33/TANF_State_Plan_2017.pdf#page=6
+  readings:
+    statute: Disqualify only if the assessed value is higher than the limit.
+    other: Require assessed value below the limit under the 2017 plan.
+  example: A family with $200,000 in assessed property in January 2017 passes under the statute and fails under the plan.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mi/mdhhs/fip/eligibility/mi_fip_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11446
+  state: ruled
 - id: us-mi:household-resources-dependent-amounts
   program: income-tax
   years:
@@ -14510,6 +14833,71 @@ candidates:
   note: The 2024 table's offsets (246, 492 and 369) equal 1.2% of that year's brackets exactly, so only 2025 differs,
     by 20 to 40 cents per return starting at the first bracket threshold. PE-US applies the marginal rates to the
     brackets. The tests in mt_taxable_income.yaml expect the statutory amounts.
+- id: us:roth-ira-magi-social-security
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+    note: The model applies the Roth IRA income limit from 2026. The law and the worksheet differ in earlier years too.
+  question: Is taxable Social Security in the modified AGI for the Roth IRA limit figured before or after the traditional IRA deduction?
+  sources:
+  - kind: statute
+    citation: 26 USC 408A(c)(3)(B)(i)
+    url: https://www.law.cornell.edu/uscode/text/26/408A#c_3_B_i
+  - kind: regulation
+    citation: 26 CFR 1.408A-3, A-5
+    url: https://www.law.cornell.edu/cfr/text/26/1.408A-3
+  - kind: instructions
+    citation: IRS Publication 590-A (2025), Worksheet 2-1, line 1 (PDF page 41)
+    url: https://www.irs.gov/pub/irs-pdf/p590a.pdf#page=41
+  readings:
+    statute: Section 408A(c)(3)(B)(i) determines adjusted gross income "in the same manner as under section 219(g)(3)", which disregards the IRA deduction. The regulation uses the same measure and disregards only conversions. Taxable benefits are figured before the deduction.
+    other: Worksheet 2-1 starts from the adjusted gross income on the return and adds the IRA deduction back. The taxable benefits in that income were figured after the deduction, so they can be lower.
+  example: In 2026 a separate filer who lived with their spouse has $4,000 of wages, $8,000 of benefits and a $3,000 traditional IRA deduction, and asks for a $1,000 Roth contribution. Under the statute, taxable benefits are $6,800, modified AGI is $10,800 and the Roth contribution is $0. Under the worksheet they are $4,250, $8,250 and $700.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/household/expense/retirement/roth_ira_magi.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11333
+  state: ruled
+  note: Follows the statute and the regulation under the statute-first rule in CONTRIBUTING.md.
+- id: us:ira-phase-out-surviving-spouse
+  program: income-tax
+  years:
+    from: 2015
+    type: tax
+  question: Does a qualifying surviving spouse use the joint income range or the lower range for the Roth IRA contribution limit and the traditional IRA deduction?
+  sources:
+  - kind: statute
+    citation: 26 USC 408A(c)(3)(B)(ii)
+    url: https://www.law.cornell.edu/uscode/text/26/408A#c_3
+  - kind: statute
+    citation: 26 USC 219(g)(3)(B)
+    url: https://uscode.house.gov/us/usc/t26/s219/#g-3-B
+  - kind: regulation
+    citation: 26 CFR 1.408A-3, A-3
+    url: https://www.law.cornell.edu/cfr/text/26/1.408A-3
+  - kind: guidance
+    citation: IRS Notice 2025-67 (PDF pages 4-5)
+    url: https://www.irs.gov/pub/irs-drop/n-25-67.pdf#page=4
+  - kind: instructions
+    citation: IRS Publication 590-A (2025), Worksheet 2-2 (PDF page 43)
+    url: https://www.irs.gov/pub/irs-pdf/p590a.pdf#page=43
+  readings:
+    statute: The joint amount is for "a taxpayer filing a joint return" and the lower amount for "any other taxpayer". The regulation puts an individual "who is not married" on the lower range. A qualifying surviving spouse doesn't file a joint return.
+    other: The notice and the publication give a qualifying surviving spouse the joint range.
+  example: In 2026 a surviving spouse aged 40 with $200,000 of modified AGI may contribute $7,500 to a Roth IRA under the IRS publications and $0 under the text.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/irs/gross_income/retirement_contributions/roth_ira/phase_out/start.yaml
+    - policyengine_us/parameters/gov/irs/gross_income/retirement_contributions/roth_ira/phase_out/width.yaml
+    - policyengine_us/parameters/gov/irs/ald/ira/phase_out/start.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11333
+  state: unreviewed
+  note: The Roth range keeps the joint amounts that the IRS publishes, as the traditional IRA range already does.
 - id: us-mt:surviving-spouse-standard-deduction
   program: income-tax
   years:
@@ -18148,6 +18536,159 @@ candidates:
     federal ceiling (eligibility/maximum_fpg_household_size.yaml, eligibility/fpg_rate.yaml, oh_liheap_income_limit.py).
     The statute-first rule requires capping these seasons at the federal ceiling; verify the ceiling amounts for
     each season.
+- id: us-md:eitc-federal-claim
+  program: income-tax
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: May an otherwise eligible unmarried Maryland resident with a work SSN claim the state and county EITCs
+    without filing a federal return?
+  sources:
+  - kind: statute
+    citation: Md. Code, Tax-General 10-704(a)(3), (b), (c)(1)-(3) and (d)(1)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-704&enactments=false
+  - kind: instructions
+    citation: Comptroller of Maryland, 2025 Maryland Resident Tax Booklet, Instructions 18 and 19
+    url: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=22
+  readings:
+    statute: The claimant files a Maryland return. Both credits use the federal credit allowable under IRC 32,
+      so an unmarried resident may compute that amount even without claiming it on a federal return.
+    other: Instruction 18 gives the credit to a filer who "claimed an earned income credit on your federal return" or
+      would have been eligible but for an ITIN, and worksheet 19B takes the federal credit "from your federal return".
+      Read literally, a work SSN holder who files no federal return gets no state or county credit.
+  example: In 2025 a single Baltimore City resident aged 30 with a work SSN, no children, $17,000 of wages and no
+    federal return receives $160.93 from the state and $51.50 from the city under the statute, or $0 from both
+    under the federal claim reading.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/tools/state_eitc_helpers.py
+    - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/md_federal_eitc_without_ssn_requirement.py
+    - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/federal_eitc_without_age_minimum.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10527
+  state: ruled
+  note: The comparison covers the 2025 booklet. IRC 32(d)(1) allows the federal credit to a married person "only if a
+    joint return is filed", so a married couple needs one under either reading. A separated spouse who passes IRC
+    32(d)(2)(B) is not treated as married.
+- id: us-md:eitc-itin-qualifying-children
+  program: income-tax
+  years:
+    from: 2020
+    type: tax
+  question: Does a qualifying child identified by an ITIN count for the Maryland EITC when the filer and spouse have valid
+    SSNs, given that Instruction 18 speaks only of a filer or spouse without one?
+  sources:
+  - kind: statute
+    citation: Md. Code, Tax-General 10-704(c)(1)(i), (c)(2)(iii), (d)(1)(i) and (e)(2)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-704&enactments=false
+  - kind: instructions
+    citation: Comptroller of Maryland, 2025 Maryland Resident Tax Booklet, Instruction 18
+    url: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=22
+  readings:
+    statute: The state credit, the refund and the county credit start from the federal credit allowable "or that would
+      have been allowable but for the limitation under 32(m)". Section 32(m) defines the number that sections 32(c)(1)(E)
+      and 32(c)(3)(D) require, so a qualifying child with an ITIN or any Social Security number counts.
+    other: Instruction 18 lets a filer calculate the federal credit "disregarding the SSN requirement" when "you or your
+      spouse do not possess a valid SSN", so a filer and spouse with valid SSNs compute the federal credit as written,
+      and a child without a valid SSN drops out.
+  example: In 2025 an unmarried citizen parent with $10,000 of wages, no state tax and an only child who has an ITIN gets
+    a $1,530 refund (45% of the one-child federal amount, $3,400) under the statute, which PE-US follows, and $292.05
+    (45% of the zero-child federal amount, $649) under Instruction 18.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/tools/state_eitc_helpers.py
+    - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/md_federal_eitc_without_ssn_requirement.py
+    - policyengine_us/variables/gov/states/md/tax/income/local/credits/md_local_eitc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10527
+  state: ruled
+  note: From 2020 PE-US counts a child with an ITIN or any Social Security number (federal_eitc_tax_unit in
+    state_eitc_helpers.py) and takes that federal credit as the basis for the state credit, the refund and the county
+    credit (md_federal_eitc_without_ssn_requirement.py, md_local_eitc.py). Page 11 of the same booklet requires "A valid SSN or
+    ITIN" for any dependent claim. Recheck if the Comptroller revises Instruction 18.
+- id: us-me:eitc-itin-qualifying-children
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does a qualifying child identified by an ITIN count for the Maine EITC, when the worksheet changes the federal
+    identification answer only for the filer and spouse?
+  sources:
+  - kind: statute
+    citation: 36 M.R.S. 5219-S(7)
+    url: https://legislature.maine.gov/statutes/36/title36sec5219-S.html
+  - kind: worksheet
+    citation: Maine Revenue Services, Earned Income Tax Credit Worksheet for Tax Year 2024, instructions
+    url: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_earned_income_cred_ff_0.pdf
+  readings:
+    statute: For an individual who files a federal income tax return, notwithstanding section 32(m), the number that
+      sections 32(c)(1)(E) and 32(c)(3)(D) require means an ITIN or a Social Security number issued by the federal
+      return due date, so a child with an ITIN is a qualifying child.
+    other: The worksheet has the filer answer "Yes" to the federal Step 1, question 2 when "you (or your spouse, if
+      married)" filed with an SSN or ITIN, and complete the other federal steps as written, so a child without a valid
+      SSN adds nothing to the amount.
+  example: In 2025 a parent who files a federal return, with $10,000 of wages and an only child who has an ITIN, gets
+    $850 (25% of the one-child federal amount, $3,400) under the statute, which PE-US follows, and $162.25 (25% of the
+    zero-child amount, $649) under the worksheet.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/tools/state_eitc_helpers.py
+    - policyengine_us/variables/gov/states/me/tax/income/credits/eitc/me_federal_eitc_without_ssn_requirement.py
+    - policyengine_us/variables/gov/states/me/tax/income/credits/me_eitc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10527
+  state: ruled
+  note: 'Subsection 7 names 32(c)(3)(D), the qualifying child''s number, so from 2021 PE-US counts a child with an ITIN
+    or an SSN, either one issued by the federal return due date (state_eitc_helpers.py), and takes that federal credit
+    as the basis (me_federal_eitc_without_ssn_requirement.py). Both readings apply only to a filer who files a federal
+    return (me_eitc_ssn_limitation_waived.py); the worksheet asks whether "you (or your spouse, if married)" filed one.
+    Recheck if Maine Revenue Services revises the worksheet.'
+- id: us-me:eitc-number-issued-by-due-date
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does the return due date in 36 M.R.S. 5219-S(7) limit only a Social Security number, or an ITIN as well?
+  sources:
+  - kind: statute
+    citation: 36 M.R.S. 5219-S(7) ("a federal individual taxpayer identification number issued to an individual by the
+      Internal Revenue Service or a social security number issued to an individual by the Social Security Administration
+      on or before the due date for filing the return for the taxable year")
+    url: https://legislature.maine.gov/statutes/36/title36sec5219-S.html
+  - kind: worksheet
+    citation: Maine Revenue Services, Earned Income Tax Credit Worksheet for Tax Year 2024, special instructions for
+      line 1 ("using either a SSN or an ITIN issued by the IRS on or before the due date of the return")
+    url: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_earned_income_cred_ff_0.pdf
+  - kind: instructions
+    citation: 2025 Form 1040ME instructions, Schedule A line 4, refundable earned income tax credit ("using an ITIN
+      assigned by the IRS on or before the due date for filing the return")
+    url: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf#page=10
+  readings:
+    statute: The words allow either reading. Under the last-antecedent rule the date modifies only the Social Security
+      number, so an ITIN counts whenever the IRS issued it. Read as closing two parallel phrases ("issued to an
+      individual by"), it modifies both numbers.
+    other: Maine Revenue Services applies the date to both. The worksheet asks for an SSN or an ITIN issued by the due
+      date, and the instructions ask for an ITIN assigned by it.
+  example: In 2025 a filer aged 35 with no children and $10,000 of wages, whose ITIN was issued after the due date, gets
+    $324.50 (50% of $649) if the date limits only a Social Security number. If it limits both, as PE-US has it, the
+    filer gets $0.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/tools/state_eitc_helpers.py
+    - policyengine_us/variables/gov/states/me/tax/income/credits/eitc/me_eitc_tin_issued_by_due_date.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10527
+  state: ruled
+  note: The statute's words and the canons leave a tie, and the agency breaks true ties. The input
+    me_eitc_tin_issued_by_due_date is true if the person had either number in time, and defaults to true. Both agency
+    pages describe the filer's and spouse's numbers. PE-US applies the date to a child's number too, because subsection
+    7 sets one rule for 32(c)(1)(E) and 32(c)(3)(D). Cases in me_eitc_itin.yaml pin a late ITIN for a filer and for a
+    child. Captures of both pages are in source_conflicts/sources/us-me/. Worksheets for 2021 to 2023 are unchecked.
 - id: us-oh:heap-fy2027-smi-household-size-cutoff
   program: liheap
   years:
@@ -18373,11 +18914,26 @@ candidates:
 - id: us-oh:rss-couple-income-standard
   program: ssi-state-supplement
   years:
-    from: 2026
+    from: 2016
     type: calendar
-  question: Is an Ohio RSS couple's pooled countable income tested against the SSI couple rate that OAC 5160:1-5-01(E)(2)
-    cites, or against twice the $1,800 RSS income standard?
+  question: Which ceiling applies to pooled Ohio RSS couple income from January 2016, and how is the payment
+    calculated below it? Does the $2,600 couple standard continue after the July 2023 individual increase?
   sources:
+  - kind: guidance
+    citation: Ohio Medicaid Eligibility Procedure Letter 102, p. 1 (January 2016)
+    url: https://dam.assets.ohio.gov/image/upload/medicaid.ohio.gov/About%20Us/PoliciesGuidelines/MEPL/MEPL-ResidentialSupplementGuidelines.pdf#page=1
+  - kind: plan
+    citation: Ohio Medicaid state plan amendment OH-16-003, p. 4
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/OH/OH-16-003.pdf#page=4
+  - kind: regulation
+    citation: OAC 5160:1-5-01(E)(2) and (G)(1), effective December 14, 2020, pp. 3–4
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5160/1/5/5160%241-5-01_20201214.pdf#page=3
+  - kind: guidance
+    citation: Ohio Medicaid Eligibility Procedure Letter 175, p. 1 (July 2023)
+    url: https://dam.assets.ohio.gov/image/upload/medicaid.ohio.gov/About%20Us/PoliciesGuidelines/MEPL/MEPL-175.pdf#page=1
+  - kind: plan
+    citation: Ohio Medicaid state plan amendment OH-23-0028, pp. 13–14
+    url: https://www.medicaid.gov/sites/default/files/2023-10/OH-23-0028.pdf#page=13
   - kind: regulation
     citation: OAC 5160:1-5-01(B)(2), (E)(2) and (G)(1)
     url: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-5-01
@@ -18389,7 +18945,10 @@ candidates:
       appropriate couple income standard as defined in rule 5160:1-3-03.5", which is "the current supplemental security
       income (SSI) benefit rate for a couple".
     other: 5160:1-5-01(B)(2) defines a single RSS income standard, the allowable fee plus the personal needs allowance
-      ($1,800), and the model applies it to each spouse.
+      ($1,300 through June 2023 and $1,800 from July 2023), and the model applies it to each spouse.
+      MEPL 102 gives a $2,600 couple standard from January 2016. MEPL 175 raises the individual standard
+      without specifying a couple amount. The approved plan amendment OH-23-0028 gives couples $2,600. The January
+      2016 edition of 5160:1-5-01 already pointed to the SSI couple rate while MEPL 102 printed $2,600.
   example: 'Integration Case 1: both spouses are approved and their only income is $1,491 of SSI. The SSI couple
     standard leaves them at the standard and ineligible; twice the RSS standard pays each (3,600 - 1,491) / 2 =
     1,054.50.'
@@ -18400,8 +18959,13 @@ candidates:
     - policyengine_us/variables/gov/states/oh/dbh/rss/oh_rss.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10164
+    - https://github.com/PolicyEngine/policyengine-us/pull/11430
   state: unreviewed
-  note: The model compares pooled countable income with twice the RSS income standard (NOTE in oh_rss_countable_income.py);
+  note: At $2,600 pooled monthly countable income, each spouse receives $1,300 - $1,300 = $0 in June 2023
+    and $1,800 - $1,300 = $500 in July. Both a $2,600 ceiling and the $1,371 SSI couple rate exclude
+    that July payment, and a $2,600 standard pays each spouse half of $2,600 less the pooled income. PR 11430 leaves
+    couples from July 2023 as a named limit for a separate fix. The model compares pooled countable income with twice the RSS income standard
+    (NOTE in oh_rss_countable_income.py);
     integration.yaml Cases 1 and 8 pin it. Read literally, (E)(2) makes a couple whose only income is SSI ineligible.
 - id: us-oh:rss-one-eligible-spouse-income-standard
   program: ssi-state-supplement
@@ -24965,6 +25529,37 @@ candidates:
   note: 'PE-US keeps WV out of requires_income_below_limit, so income equal to the SSI rate qualifies. This assumes
     the group is the 42 CFR 435.210 group of section 1902(a)(10)(A)(ii)(I); West Virginia''s state plan page for the
     group was not checked. The archived 2013 manual pairs the same two wordings (§ 16.7.H and § 10.23.C).'
+- id: us-wv:senior-modification-529-contribution
+  program: income-tax
+  years:
+    from: 2014
+    type: tax
+  question: Does a deductible 529 contribution reduce the income available for the senior or disability deduction?
+  sources:
+  - kind: statute
+    citation: W. Va. Code 11-21-12(c)(9)
+    url: https://code.wvlegislature.gov/11-21-12/
+  - kind: statute
+    citation: W. Va. Code 11-21-12a
+    url: https://code.wvlegislature.gov/11-21-12a/
+  - kind: form
+    citation: 2025 Schedule M, line 39 and line 47 box (c), PDF pp. 5-6
+    url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=5
+  readings:
+    statute: Section 11-21-12(c)(9) reduces the cap only for subdivisions (1), (2) and (5) through (8).
+      Section 11-21-12a expressly allows college savings payments in addition to subsection (c) deductions.
+    other: Subtracting every amount on lines 35 through 46 would remove the line 39 payment from box (c).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wv/tax/income/subtractions/senior_citizen_disability/wv_senior_citizen_disability_deduction_person.py
+    - policyengine_us/parameters/gov/states/wv/tax/income/subtractions/senior_citizen_disability_deduction/excluded_income_sources.yaml
+    prs: []
+  state: ruled
+  note: The statute controls. The form is consistent with it because box (c) asks for income and line 39
+    records a payment. The model deducts contributions in the payment year without an optional carryforward.
+    The line 39 excerpt is in it140-schedule-m-2025-p5.txt
+    (SHA256 5eab4e4a20194f3ff0ada9171a50e955f9ec55268ac53dfa2036bb7f9901fae2).
 - id: us-wv:senior-modification-excluded-line-range
   program: income-tax
   years:
@@ -24973,6 +25568,12 @@ candidates:
     type: tax
   question: Does the senior-modification income base exclude Schedule M lines 35-46 or lines 35-48?
   sources:
+  - kind: statute
+    citation: W. Va. Code 11-21-12(c)(9)
+    url: https://code.wvlegislature.gov/11-21-12/
+  - kind: statute
+    citation: W. Va. Code 11-21-12a
+    url: https://code.wvlegislature.gov/11-21-12a/
   - kind: form
     citation: 2025 Schedule M (form)
     url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=6
@@ -24980,19 +25581,21 @@ candidates:
     citation: 2025 IT-140 instructions, PDF p. 29
     url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=29
   readings:
-    statute: No statutory reading supplied; the form excludes lines 35-46.
+    statute: Section 11-21-12a preserves the separate line 39 deduction. The form uses lines 35-46 for income.
     other: The instructions retain lines 35-48, while their worked example uses 35-46.
   pe_us:
-    follows: unknown
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/wv/tax/income/subtractions/senior_citizen_disability/wv_senior_citizen_disability_deduction_person.py
     - policyengine_us/parameters/gov/states/wv/tax/income/subtractions/senior_citizen_disability_deduction/excluded_income_sources.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10082
-  state: unreviewed
-  note: 'PE-US follows the form and worked example: box (c) excludes the person''s own amounts on 2025 Schedule
-    M lines 35-46, and the list holds lines 36, 38 and 39 (wv_senior_citizen_disability_deduction_person.py, excluded_income_sources.yaml).
-    Verify the stale range and resulting amount difference.'
+  state: ruled
+  note: The model follows the form and worked example for the line range. It removes military pay (36)
+    and state tax refunds (38) before the cap. Section 11-21-12(c)(9) names neither. Below $8,000 this
+    avoids counting the same income twice. Between $8,000 and $8,000 plus those receipts, the form can
+    give a smaller deduction than the statutory list alone. For line 39 the model follows section
+    11-21-12a and deducts the contribution separately.
 - id: us-wv:zero-exemption-return-500-allowance
   program: income-tax
   years:
@@ -28440,6 +29043,48 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11130
   state: open
   note: PolicyEngine follows the regulation. Before pull request 11130 the model passed every undocumented Massachusetts resident at every age. No source read for this candidate names a federal law that requires the coverage, or says whether Massachusetts claims federal match for it. A regulation that flatly contradicts its statute goes to the project lead (CONTRIBUTING.md, "Source conflicts").
+- id: us-wi:school-property-credit-lookup-tables
+  program: school-property-tax-credit
+  years:
+    from: 2021
+    to: 2025
+    type: tax
+  question: Does the school property tax credit use the statutory percentage of actual qualified expenses or the filing instructions' lookup tables?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. 71.07(9)(a)4 and (b), official chapter 71, PDF page 52
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/71.pdf#page=52
+  - kind: statute
+    citation: 2021–22 Wis. Stat. 71.07(9)(a)4 and (b), PDF pages 48–49
+    url: https://docs.legis.wisconsin.gov/2021/statutes/statutes/71.pdf#page=48
+  - kind: instructions
+    citation: 2021 Form 1 instructions, renter table, PDF page 18
+    url: https://www.revenue.wi.gov/TaxForms2021/2021-Form1-inst.pdf#page=18
+  - kind: instructions
+    citation: 2022 Form 1 instructions, renter table, PDF page 19
+    url: https://www.revenue.wi.gov/TaxForms2022/2022-Form1-inst.pdf#page=19
+  - kind: instructions
+    citation: 2023 Form 1 instructions, renter table, PDF page 20
+    url: https://www.revenue.wi.gov/TaxForms2023/2023-Form1-inst.pdf#page=20
+  - kind: instructions
+    citation: 2024 Form 1 instructions, renter table, PDF page 19
+    url: https://www.revenue.wi.gov/TaxForms2024/2024-Form1-inst.pdf#page=19
+  - kind: instructions
+    citation: 2025 Form 1 instructions, lines 16a and 16b, PDF pages 18-20
+    url: https://www.revenue.wi.gov/TaxForms2025/2025-Form1-inst.pdf#page=18
+  readings:
+    statute: Apply 12 percent to qualified property taxes plus 20 percent of qualified rent with heat and 25 percent without heat, subject to the statutory ceiling and tax liability.
+    other: Use the instructions' owner and renter lookup tables, whose expense bands can differ from the exact statutory percentage.
+  example: With ample liability and no prior credits, $6,000 of rent without heat gives $180 under the statute and $182 in every renter table from 2021 through 2025. The same rent with heat gives $144 under the statute and $145 in those tables. In 2025, $1,000 of owner taxes gives $120 under the statute and $122 in the owner table.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wi/tax/income/credits/property_tax/wi_property_tax_credit_potential.py
+    - policyengine_us/parameters/gov/states/wi/tax/income/credits/property_tax/rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11003
+  state: ruled
+  note: The exact percentage is retained under the statute-first rule. Section 71.06(3) authorizes taxable-income tax tables before credits, not school-credit expense tables. Relevant official text and rows are captured in source_conflicts/sources/us-wi/school-property-credit-statute-2025.txt and school-property-credit-instructions-2025.txt. Source-derived cases are in the variable-named school-credit potential YAML file. Registration and markers follow the post-merge process in CONTRIBUTING.md; no unregistered marker is added here.
 - id: us-mt:tanf-five-year-bar-calendar-anniversary
   program: tanf
   years:
@@ -36567,3 +37212,29 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
   note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+- id: us:eitc-qualifying-child-claimant-filing-exception
+  program: eitc
+  years:
+    from: 2015
+    type: tax
+  question: Is a person barred from the earned income tax credit as a parent's qualifying child when the parent is not required to file and files no return, or files only for a refund of withheld or estimated tax?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 32(c)(1)(B)
+    url: https://uscode.house.gov/us/usc/t26/s32/#c-1-B
+  - kind: guidance
+    citation: IRS Publication 596 (2025), Rule 10 (PDF page 16)
+    url: https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=16
+  readings:
+    statute: Subparagraph (B) bars "the qualifying child of a taxpayer". Neither it nor section 152(c) states an exception for a taxpayer who is not required to file.
+    other: Publication 596 says a person is not the qualifying child of another taxpayer if that person "isn't required to file an income tax return" and either files none or files only to get a refund of income tax withheld or estimated tax paid.
+  example: In 2025 a single 22-year-old full-time student with $5,700 of wages and a child lives with a parent who is not required to file and files only for a refund of withheld tax. The credit is 34% of $5,700, or $1,938, with the exception and $0 without it.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/household/demographic/person/is_qualifying_child_of_another_taxpayer.py
+    - policyengine_us/variables/gov/irs/credits/earned_income/eligibility/eitc_demographic_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13037
+  state: unreviewed
+  note: The statute doesn't say whether a person who needn't file is a "taxpayer" here, so the model follows the IRS's reading. It applies the exception only when dependent_claimant_filing_exception is entered as true. Only the 2025 edition of Publication 596 was read for this entry. The editions for 2015 to 2024 were not, and the model applies the exception in those years too. PolicyEngine has recorded no ruling.
