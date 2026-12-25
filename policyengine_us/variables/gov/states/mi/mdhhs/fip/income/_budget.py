@@ -15,6 +15,16 @@ def drop_cents(amount):
     return np.floor(np.asarray(amount, dtype=np.float64) + margin)
 
 
+def storage_error(amount):
+    """How far a stored 32-bit amount of this size can be from the true one.
+
+    Yearly amounts in cents give countable income that is a multiple of
+    $0.000167, so $0.00008 can't hide a real difference. One step between
+    neighboring 32-bit numbers is larger from $1,024 up.
+    """
+    return max_(np.spacing(np.abs(amount).astype(np.float32)), 0.00008)
+
+
 def worksheet_earned_income(spm_unit, period, p, rate):
     """BEM 520 lines C1-C7 (20 percent) and D1-D7 (50 percent)."""
     person = spm_unit.members

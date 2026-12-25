@@ -1158,3 +1158,52 @@
   output:
     # $100 of interest. The second person's $50 can only fall to $0.
     mi_fip_countable_unearned_income: 100
+
+- name: Full-time high school reported at 18 excludes earnings through the birthday month
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 35}}
+      child:
+        age: {2026: 18}
+        social_security_birth_month: {2026: 11}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 7_200}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: MI}}
+  output:
+    # November excludes the $600. December counts ($600 - $200) x 50% = $200.
+    mi_fip: {2026-11: 478, 2026-12: 278}
+
+- name: A rental loss does not lower workers' compensation
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        rental_income: {2026: -1_200}
+        workers_compensation: {2026: 1_200}
+      child: {age: {2026: 5}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: MI}}
+  output:
+    # The loss counts as $0. $478 - $1,200 / 12 = $378.
+    mi_fip_countable_unearned_income: 100
+    mi_fip: 378
+
+- name: A rental loss does not lower interest, before or after 2023
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2022: MI, 2026: MI}
+    rental_income: {2022: -2_400, 2026: -2_400}
+    interest_income: {2022: 1_200, 2026: 1_200}
+    child_support_received: {2022: 600, 2026: 600}
+  output:
+    # $1,200 / 12 + $600 / 12 = $150. The loss counts as $0.
+    mi_fip_countable_unearned_income: {2022-11: 150, 2026-11: 150}

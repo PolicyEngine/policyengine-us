@@ -17,6 +17,8 @@ class mi_fip_countable_unearned_income(Variable):
         # PDF pages 1, 3-4
         "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/520.pdf#page=1",
         "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BPB/2023-002.pdf#page=1",
+        # PDF pages 1-4
+        "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/504.pdf#page=1",
     )
 
     def formula(spm_unit, period, parameters):
@@ -46,14 +48,32 @@ class mi_fip_countable_unearned_income(Variable):
 def _gross_unearned_income(spm_unit, period, parameters):
     p = parameters(period).gov.states.mi.mdhhs.fip.income
     person = spm_unit.members
-    # The federal baseline list holds one twelfth of the year's child support.
-    # Replace it with the month's amount.
+
+    def sources(names, count):
+        return sum(
+            [count(person(name, period).astype(np.float64)) for name in names],
+            np.zeros(person.count),
+        )
+
+    def at_least_zero(amount):
+        return max_(amount, 0)
+
+    def loss(amount):
+        return max_(-amount, 0)
+
+    # A loss in one source, such as a rental, doesn't lower the others (BEM 504),
+    # so take the losses back out of the federal baseline total.
+    baseline_sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
+    replaced = ["child_support_received", *p.excluded_unearned_sources]
+    kept = [source for source in baseline_sources if source not in replaced]
+    # The baseline total holds one twelfth of the year's child support. Replace
+    # it with the month's amount.
     gross = (
         person("tanf_gross_unearned_income", period).astype(np.float64)
-        - person("child_support_received", period)
-        + person("mi_fip_child_support", period)
-        - add(person, period, p.excluded_unearned_sources)
-        + add(person, period, p.additional_unearned_sources)
+        + sources(kept, loss)
+        - sources(replaced, lambda amount: amount)
+        + sources(["mi_fip_child_support"], at_least_zero)
+        + sources(p.additional_unearned_sources, at_least_zero)
     )
     # Excluded income can't offset other income.
     excluded = np.clip(

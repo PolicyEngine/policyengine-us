@@ -29,8 +29,15 @@ class mi_fip_is_exempt_student_earner(Variable):
         under_age = (age < p.non_student) | (
             turning & (period.start.month <= birth_month)
         )
-        attends = person("is_in_k12_school", year) | person(
-            "mi_fip_reported_qualifying_school_attendance", period
+        # The same reports of high school as the dependent child age rule
+        # (mi_fip_meets_dependent_child_age_limit), or the K-12 flag.
+        attends_high_school = person("is_in_secondary_school", year) & person(
+            "is_full_time_student", year
+        )
+        attends = (
+            person("is_in_k12_school", year)
+            | attends_high_school
+            | person("mi_fip_reported_qualifying_school_attendance", period)
         )
         # The student turning 18 is not their own caregiver.
         adult = (age >= p.non_student) & ~under_age

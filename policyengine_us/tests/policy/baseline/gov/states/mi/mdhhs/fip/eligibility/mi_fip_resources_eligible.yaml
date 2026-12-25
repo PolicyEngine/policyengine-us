@@ -345,3 +345,76 @@
     mi_fip_countable_real_property: 0
     mi_fip_resources_eligible: true
     mi_fip: 187
+
+- name: A reported assessment of $200,000 decides over a higher market value
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        assessed_property_value: {2026: 200_000}
+        primary_residence_value: {2026: 420_000}
+      child: {age: {2026: 5}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: MI}}
+  output:
+    # 50% x $420,000 = $210,000 would fail. The act tests the assessment.
+    mi_fip_countable_real_property: 200_000
+    mi_fip_resources_eligible: true
+    mi_fip: 478
+
+- name: A reported assessment of $199,999 decides over a higher market value
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        assessed_property_value: {2026: 199_999}
+        primary_residence_value: {2026: 420_000}
+      child: {age: {2026: 5}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: MI}}
+  output:
+    # 50% x $420,000 = $210,000 would fail. The act tests the assessment.
+    mi_fip_countable_real_property: 199_999
+    mi_fip_resources_eligible: true
+    mi_fip: 478
+
+- name: A reported assessment above the limit decides over a lower market value
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        assessed_property_value: {2026: 200_001}
+        primary_residence_value: {2026: 390_000}
+      child: {age: {2026: 5}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: MI}}
+  output:
+    mi_fip_countable_real_property: 200_001
+    mi_fip_resources_eligible: false
+    mi_fip: 0
+
+- name: One family's assessment leaves another family's market estimate in place
+  period: 2026-11
+  input:
+    people:
+      first: {assessed_property_value: {2026: 150_000}}
+      second: {primary_residence_value: {2026: 420_000}}
+    spm_units:
+      first_family: {members: [first]}
+      second_family: {members: [second]}
+    households:
+      first_home: {members: [first], state_code: {2026: MI}}
+      second_home: {members: [second], state_code: {2026: MI}}
+  output:
+    # The second family has no assessment: 50% x $420,000 = $210,000.
+    mi_fip_countable_real_property: [150_000, 210_000]
+    mi_fip_resources_eligible: [true, false]
