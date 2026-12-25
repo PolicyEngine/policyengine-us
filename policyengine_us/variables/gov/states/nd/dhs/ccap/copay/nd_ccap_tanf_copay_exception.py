@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nd.dhs.ccap.nd_ccap_child_in_payable_care import (
+    care_outside_kinship,
+)
 
 
 class nd_ccap_tanf_copay_exception(Variable):
@@ -53,7 +56,7 @@ class nd_ccap_tanf_copay_exception(Variable):
             & (person("age", period.this_year) < p.disabled_child_age_limit)
         )
         # An SSI child triggers the family co-payment only if they attend care.
-        in_care = person("nd_ccap_child_in_care", period)
+        in_care = care_outside_kinship(person, period)
         child_receives_ssi = spm_unit.any(child & in_care & (person("ssi", period) > 0))
         return child_receives_ssi | has_tanf_caretaker_copay_exception(spm_unit, period)
 

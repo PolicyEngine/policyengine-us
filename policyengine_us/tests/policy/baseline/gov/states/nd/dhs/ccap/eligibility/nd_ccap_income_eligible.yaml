@@ -615,3 +615,23 @@
     nd_ccap_eligible_child: [false, true]
     nd_ccap_income_eligible: false
     nd_ccap: 0
+
+- name: The waiver pays only the child outside TANF Kinship Care
+  period: 2026-10
+  input:
+    <<: *diversion_siblings
+    people:
+      <<: *siblings_in_care
+      sibling:
+        <<: *infant_in_care
+        nd_ccap_kinship_care_covered: {2026-10: true}
+    spm_units:
+      family:
+        <<: *diversion_family
+        nd_ccap_has_ineligible_kinship_caretaker: {2026-10: true}
+        nd_ccap_has_tanf_eligible_child: {2026-10: true}
+  output:
+    # min(3,000 / 2, 1,240) + 0 for the covered sibling = 1,240.
+    nd_ccap_child_in_payable_care: [false, true, false]
+    nd_ccap_copay: 0
+    nd_ccap: 1_240

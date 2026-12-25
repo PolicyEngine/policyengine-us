@@ -10,20 +10,26 @@ class nd_ccap_child_in_payable_care(Variable):
     reference = "https://www.nd.gov/dhs/policymanuals/40028/Content/400_28_45_05.htm"
 
     def formula(person, period, parameters):
-        return person("nd_ccap_child_in_care", period)
+        return care_outside_kinship(person, period)
 
     def formula_2026_10_01(person, period, parameters):
         waived_care_only = person.spm_unit("nd_ccap_diversion_waived_care_only", period)
         return where(
             waived_care_only,
             eligible_non_ssi_child_in_care(person, period),
-            person("nd_ccap_child_in_care", period),
+            care_outside_kinship(person, period),
         )
 
 
 def eligible_non_ssi_child_in_care(person, period):
     return (
         person("nd_ccap_eligible_child", period)
-        & person("nd_ccap_child_in_care", period)
+        & care_outside_kinship(person, period)
         & (person("ssi", period) <= 0)
+    )
+
+
+def care_outside_kinship(person, period):
+    return person("nd_ccap_child_in_care", period) & ~person(
+        "nd_ccap_kinship_care_covered", period
     )
