@@ -1,7 +1,6 @@
-# P.L. 119-21 section 10103(a) and the August 29, 2025 FNS memo.
-# SNAP evaluates monthly policy at month start: the July 4 change first
-# applies to the full benefit month beginning August 1, 2025.
-- name: Pennsylvania heat-and-eat eligibility changes after enactment
+# Pennsylvania DHS Operations Memorandum 25-10-01 applies from October 27.
+# An unreported certification defaults to the first day of the benefit month.
+- name: Pennsylvania begins restricting new certifications in late October
   period: 2025
   input:
     age: 40
@@ -11,7 +10,14 @@
     snap_utility_allowance_type:
       2025-06: SUA
       2025-07: SUA
-      2025-08: NONE
+      2025-08: SUA
+      2025-09: SUA
+      2025-10: SUA
+      2025-11: NONE
+    snap_utility_allowance:
+      2025-09: 758
+      2025-10: 857
+      2025-11: 0
 
 - name: Pennsylvania adult without qualifying utility costs loses deemed SUA
   period: 2026
@@ -156,7 +162,7 @@
 # Each adjacent pair has the same expenses, with state deeming enabled
 # in the first household and disabled in its expense-only control.
 # The YAML builder gives each person a separate SPM unit and household.
-- name: Restricted heat-and-eat households match expense-only utility controls
+- name: Pennsylvania and Michigan keep deemed allowances until implementation then match expense-only controls
   period: 2026
   input:
     age:
@@ -190,11 +196,11 @@
       2025-08: [false, false, false, false, false, false, false, false]
       2026-01: [false, false, false, false, false, false, false, false]
     snap_utility_allowance_type:
-      2025-08: [NONE, NONE, IUA, IUA, LUA, LUA, IUA, IUA]
+      2025-08: [SUA, NONE, SUA, IUA, SUA, LUA, SUA, IUA]
       2026-01: [NONE, NONE, IUA, IUA, LUA, LUA, IUA, IUA]
     snap_utility_allowance:
-      # FY2025: PA phone $34, LUA $402; MI $176 electric + $115 water.
-      2025-08: [0, 0, 34, 34, 402, 402, 291, 291]
+      # Before implementation, deemed utilities receive PA $758 or MI $664.
+      2025-08: [758, 0, 758, 34, 758, 402, 664, 291]
       # FY2026: PA phone $107, LUA $488; MI $181 electric + $119 water.
       2026-01: [0, 0, 107, 107, 488, 488, 300, 300]
 
@@ -248,3 +254,93 @@
       2025-07: [758, 758, 758, 758, 758, 758, 0]
       2025-08: [758, 758, 758, 758, 758, 758, 0]
       2026-01: [857, 857, 857, 857, 857, 857, 0]
+
+- name: Georgia heating and cooling allowance depends on qualifying energy assistance and household status.
+  period: 2026-01
+  input:
+    state_code: [GA, GA, GA, GA]
+    age: [70, 70, 40, 40]
+    snap_energy_assistance_payment_in_lookback_period: [20, 20.01, 21, 21]
+    phone_expense: [120, 120, 120, 120]
+    has_heating_cooling_expense: [false, false, false, true]
+  output:
+    snap_utility_allowance_type: [IUA, SUA, IUA, SUA]
+    snap_utility_allowance: [47, 405, 47, 405]
+
+- name: Georgia applies the energy assistance restriction to new certifications starting November 2025.
+  period: 2025
+  input:
+    age: 40
+    state_code: GA
+    snap_energy_assistance_payment_in_lookback_period:
+      2025-07: 21
+      2025-08: 21
+      2025-10: 21
+      2025-11: 21
+  output:
+    snap_utility_allowance_type:
+      2025-07: SUA
+      2025-08: SUA
+      2025-10: SUA
+      2025-11: NONE
+
+- name: Minnesota ongoing cases keep the heating allowance until recertification and actual heating still qualifies.
+  period: 2025-11
+  input:
+    state_code:
+      2025: [MN, MN, MN, MN]
+    age:
+      2025: [40, 40, 70, 40]
+    snap_last_certification_date: [2025-10-31, 2025-11-01, 2025-11-01, 2025-11-01]
+    snap_energy_assistance_payment_in_lookback_period: [21, 21, 21, 21]
+    has_heating_cooling_expense:
+      2025: [false, false, false, true]
+  output:
+    snap_utility_allowance_type: [SUA, NONE, SUA, SUA]
+
+- name: Reported certification dates distinguish cases across states on the federal enactment day.
+  period: 2025-07
+  input:
+    state_code:
+      2025: [GA, MN, MT, MT]
+    age:
+      2025: [40, 40, 40, 40]
+    snap_last_certification_date: [2025-07-04, 2025-07-04, 2025-07-03, 2025-07-04]
+    snap_energy_assistance_payment_in_lookback_period: [21, 21, 21, 21]
+  output:
+    snap_utility_allowance_type: [SUA, SUA, SUA, NONE]
+
+- name: A reported payment cannot replace Hawaii's phone allowance with an unavailable heating standard.
+  period: 2026-01
+  input:
+    state_code: HI
+    age: 70
+    phone_expense: 120
+    snap_energy_assistance_payment_in_lookback_period: 21
+  output:
+    snap_utility_allowance_type: IUA
+
+- name: Georgia reported vendor payments qualify at the FY 2017 heating rate.
+  period: 2016-10
+  input:
+    state_code:
+      2016: GA
+    age:
+      2016: 70
+    snap_energy_assistance_payment_in_lookback_period: 30
+  output:
+    snap_utility_allowance_type: SUA
+    snap_utility_allowance: 391
+
+- name: Case 23, Pennsylvania, California and Michigan apply their own implementation dates at certification.
+  period: 2025-11
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: [PA, PA, CA, CA, MI, MI]}
+    age: {2025: [40, 40, 40, 40, 40, 40]}
+    pre_subsidy_rent: {2025: [9_600, 9_600, 9_600, 9_600, 9_600, 9_600]}
+    snap_last_certification_date: [2025-10-26, 2025-10-27, 2025-10-31, 2025-11-01, 2025-10-31, 2025-11-01]
+    snap_energy_assistance_payment_in_lookback_period: [21, 21, 21, 21, 21, 21]
+  output:
+    snap_utility_allowance_type: [SUA, NONE, SUA, NONE, SUA, NONE]
+    snap_utility_allowance: [857, 0, 663, 0, 682, 0]
