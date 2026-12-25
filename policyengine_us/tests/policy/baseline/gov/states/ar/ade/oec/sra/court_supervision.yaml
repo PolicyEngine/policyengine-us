@@ -137,7 +137,8 @@
     is_ar_sra_eligible: true
     # 2,500 / 5,115.87 = 48.9% SMI => above 40% and at or below 60%
     ar_sra_income_tier: GT_40_LE_60
-    # 15 * 12 = 180 months >= 72 => school-aged, for both members
+    # At 15 * 12 = 180 months, even the younger member is past the
+    # 60-71 month overlap, so both have the school-age billing category.
     ar_sra_age_category: [SCHOOL_AGED, SCHOOL_AGED]
     # 8 hours per day >= 7 => full time
     # Statewide, school-aged, regular care, full time = $28 per day

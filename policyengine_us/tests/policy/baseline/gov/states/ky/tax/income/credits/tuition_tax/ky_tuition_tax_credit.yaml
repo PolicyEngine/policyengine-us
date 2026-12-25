@@ -1,15 +1,21 @@
 - name: Filer with both AOC and LLC.
   period: 2022
   input:
+    state_code: KY
     american_opportunity_credit: 1500
     lifetime_learning_credit: 2000
     ky_tuition_tax_credit_eligible: true
     ky_income_tax_before_non_refundable_credits_unit: 1000000
+    # Kentucky applies these two credits first. With no income, the family size
+    # credit would cover all of the tax and leave none for the tuition credit.
+    ky_personal_tax_credits: 0
+    ky_family_size_tax_credit: 0
   output:
     ky_tuition_tax_credit: 875
 - name: Ineligible
   period: 2022
   input:
+    state_code: KY
     american_opportunity_credit: 1500
     lifetime_learning_credit: 2000
     ky_tuition_tax_credit_eligible: false

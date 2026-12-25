@@ -15,7 +15,7 @@ class ct_c4k_payment_rate(Variable):
         provider_type = person("ct_c4k_provider_type", period)
         types = provider_type.possible_values
         care_level = person("ct_c4k_care_level", period)
-        region = person.household("ct_c4k_region", period)
+        region = person("ct_c4k_provider_region", period)
         age_group = person("ct_c4k_age_group", period)
 
         weekly_rate = select(

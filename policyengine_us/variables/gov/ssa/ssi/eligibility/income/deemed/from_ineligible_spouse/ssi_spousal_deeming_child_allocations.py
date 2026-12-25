@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_established_spouse_indices,
+    _ssi_spouse_index,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
@@ -63,7 +63,7 @@ class ssi_spousal_deeming_child_allocations(Variable):
         # follows the regulation. Parent ids resolve among household members,
         # so a child who lives elsewhere names no co-resident parent.
         first, second = co_resident_parent_indices(person, period)
-        spouse = _ssi_established_spouse_indices(person, period, first, second)
+        spouse = _ssi_spouse_index(person, period)
         has_spouse = spouse >= 0
         safe_spouse = np.maximum(spouse, 0)
         own_index = np.arange(person.count)
