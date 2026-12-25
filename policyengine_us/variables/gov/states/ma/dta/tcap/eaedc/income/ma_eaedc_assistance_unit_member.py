@@ -14,9 +14,9 @@ class ma_eaedc_assistance_unit_member(Variable):
     documentation = (
         "Reported membership overrides inference. A caretaker family is the "
         "unrelated dependent children, their siblings and one caretaker. "
-        "Without one, each elderly or disabled head or spouse, and the carer "
-        "of a disabled dependent, is a unit of one, and the members are the "
-        "people whose grants are paid. "
+        "Each elderly or disabled head or spouse, and the carer of a disabled "
+        "dependent, is a unit of one. A household with both gets whichever "
+        "pays more, and the members are the people whose grants are paid. "
         "A reported size above one, or two or more people reported as "
         "included, keeps one unit with a joint income. "
         "A caretaker or a carer is an adult head or spouse of the tax unit of "
@@ -53,6 +53,7 @@ class ma_eaedc_assistance_unit_member(Variable):
         # A child who can get TAFDC rules out the caretaker family. The wards
         # stay the unit for the income test when nobody else can apply.
         ward, children, tafdc_child = children_in_home(person, period)
+        # Separate applicants are empty when the caretaker family pays as much.
         # Determine the category before applying individual membership reports.
         inferred = np.select(
             [

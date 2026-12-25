@@ -130,6 +130,16 @@ def counted_people(person, period):
     return where(person.spm_unit.any(separate), separate, member)
 
 
+def unearned_and_deemed_income(person, period, counted):
+    """Each person's unearned income and what a spouse outside ``counted``
+    deems to them."""
+    spouse = spouse_in_unit(person, period)
+    spouse_applies = (spouse >= 0) & counted[max_(spouse, 0)]
+    unearned = person("ma_tcap_gross_unearned_income", period)
+    deemed = person("ma_eaedc_deemed_spouse_income", period)
+    return unearned + where(spouse_applies, 0, deemed)
+
+
 def countable_income_with(person, period, parameters, others):
     """Own countable income of a unit made up of each person and ``others``."""
     unit = person.spm_unit

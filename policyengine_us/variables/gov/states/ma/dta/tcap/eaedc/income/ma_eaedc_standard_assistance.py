@@ -7,16 +7,16 @@ from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc._assistance_unit imp
 DAYS_PER_WEEK = 7
 
 
-def _unit_size(spm_unit, period):
-    person = spm_unit.members
-    member_count = spm_unit.sum(person("ma_eaedc_assistance_unit_member", period))
+def unit_size(spm_unit, period, member):
+    """The number of people in one unit made up of ``member``."""
+    member_count = spm_unit.sum(member)
     person_count = spm_unit.nb_persons()
     spm_size = spm_unit("spm_unit_size", period)
     spm_size = where(spm_size > 0, spm_size, max_(person_count, 1))
     inferred_size = where(member_count < person_count, member_count, spm_size)
     reported_size = spm_unit("ma_eaedc_reported_assistance_unit_size", period)
-    unit_size = max_(where(reported_size > 0, reported_size, inferred_size), 1)
-    return where(member_count > 0, unit_size, 0)
+    size = max_(where(reported_size > 0, reported_size, inferred_size), 1)
+    return where(member_count > 0, size, 0)
 
 
 def _add_rest_home_rate(unit, period, parameters, standard):
@@ -35,6 +35,38 @@ def _add_rest_home_rate(unit, period, parameters, standard):
         living_arrangement == living_arrangement.possible_values.E
     ) & ~unit("ma_tafdc_eligible", period)
     return where(rest_home_rate_applies, rest_home_standard, standard)
+
+
+def standard_from_increments(spm_unit, period, parameters, size):
+    """One unit's standard as a first amount and one for each further person."""
+    living_arrangement = spm_unit("ma_eaedc_living_arrangement", period)
+    p = parameters(period).gov.states.ma.dta.tcap.eaedc.standard_assistance.amount
+    p1 = p.base[living_arrangement]
+    pn = p.additional[living_arrangement]
+    standard = _add_rest_home_rate(spm_unit, period, parameters, p1 + pn * (size - 1))
+    return where(size > 0, standard, 0)
+
+
+def standard_from_published_rows(spm_unit, period, parameters, size):
+    """One unit's standard from the rows published since April 2025."""
+    living_arrangement = spm_unit("ma_eaedc_living_arrangement", period)
+    p = parameters(period).gov.states.ma.dta.tcap.eaedc.standard_assistance.amount
+    rows = p.published_rows
+    last_row_size = rows.last_size[living_arrangement]
+    row_size = clip(size, 1, last_row_size).astype(int)
+    row_amount = where(
+        row_size == 1,
+        p.base[living_arrangement],
+        rows.amount[row_size][living_arrangement],
+    )
+    # Arrangement E keeps the existing allowance and approved per diem.
+    standard = _add_rest_home_rate(
+        spm_unit,
+        period,
+        parameters,
+        row_amount + p.additional[living_arrangement] * (size - row_size),
+    )
+    return where(size > 0, standard, 0)
 
 
 def one_person_standards(person, period, parameters):
@@ -59,9 +91,12 @@ def one_person_standards(person, period, parameters):
     return alone, beside_spouse
 
 
-def _separate_or_joint(spm_unit, period, parameters, joint_standard):
+def _separate_or_joint(spm_unit, period, parameters, one_unit_standard):
     """The sum of the separate applicants' standards, or else one unit's own."""
     person = spm_unit.members
+    member = person("ma_eaedc_assistance_unit_member", period)
+    size = unit_size(spm_unit, period, member)
+    joint_standard = one_unit_standard(spm_unit, period, parameters, size)
     separate = person("ma_eaedc_separate_applicant", period)
     alone, beside_spouse = one_person_standards(person, period, parameters)
     spouse = spouse_in_unit(person, period)
@@ -85,35 +120,11 @@ class ma_eaedc_standard_assistance(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        n = _unit_size(spm_unit, period)
-        living_arrangement = spm_unit("ma_eaedc_living_arrangement", period)
-        p = parameters(period).gov.states.ma.dta.tcap.eaedc.standard_assistance.amount
-        p1 = p.base[living_arrangement]
-        pn = p.additional[living_arrangement]
-        standard = _add_rest_home_rate(spm_unit, period, parameters, p1 + pn * (n - 1))
         return _separate_or_joint(
-            spm_unit, period, parameters, where(n > 0, standard, 0)
+            spm_unit, period, parameters, standard_from_increments
         )
 
     def formula_2025_04_01(spm_unit, period, parameters):
-        living_arrangement = spm_unit("ma_eaedc_living_arrangement", period)
-        unit_size = _unit_size(spm_unit, period)
-        p = parameters(period).gov.states.ma.dta.tcap.eaedc.standard_assistance.amount
-        rows = p.published_rows
-        last_row_size = rows.last_size[living_arrangement]
-        row_size = clip(unit_size, 1, last_row_size).astype(int)
-        row_amount = where(
-            row_size == 1,
-            p.base[living_arrangement],
-            rows.amount[row_size][living_arrangement],
-        )
-        # Arrangement E keeps the existing allowance and approved per diem.
-        standard = _add_rest_home_rate(
-            spm_unit,
-            period,
-            parameters,
-            row_amount + p.additional[living_arrangement] * (unit_size - row_size),
-        )
         return _separate_or_joint(
-            spm_unit, period, parameters, where(unit_size > 0, standard, 0)
+            spm_unit, period, parameters, standard_from_published_rows
         )

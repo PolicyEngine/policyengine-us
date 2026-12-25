@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc._assistance_unit import (
     counted_people,
-    spouse_in_unit,
+    unearned_and_deemed_income,
 )
 
 
@@ -21,11 +21,6 @@ class ma_eaedc_net_income(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         counted = counted_people(person, period)
-        spouse = spouse_in_unit(person, period)
-        spouse_applies = (spouse >= 0) & counted[max_(spouse, 0)]
-        unearned = person("ma_tcap_gross_unearned_income", period)
-        deemed = where(
-            spouse_applies, 0, person("ma_eaedc_deemed_spouse_income", period)
-        )
+        other_income = unearned_and_deemed_income(person, period, counted)
         earned = spm_unit("ma_eaedc_countable_earned_income", period)
-        return earned + spm_unit.sum(where(counted, unearned + deemed, 0))
+        return earned + spm_unit.sum(where(counted, other_income, 0))
