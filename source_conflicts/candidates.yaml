@@ -19420,6 +19420,31 @@ candidates:
   note: 'PE-US follows the application: from July 2026 the poverty-guideline limit applies through size 7, and the
     comment records the plan''s size 9 (eligibility/maximum_fpg_household_size.yaml, oh_liheap_income_limit.py).
     Verify the final plan text and the size-8 limit under each source.'
+- id: us-oh:pfcc-annual-profit-monthly-cents
+  program: publicly-funded-child-care
+  years:
+    from: 2026
+    type: calendar
+  question: Does Ohio drop cents after allocating annual self-employment and farm profit to months?
+  sources:
+  - kind: regulation
+    citation: Ohio Administrative Code 5180:6-1-03(M)(2)(b), page 10
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/6/1/5180$6-1-03_20260801.pdf#page=10
+  - kind: regulation
+    citation: Ohio Administrative Code 5180:6-1-03(J)(2), page 7
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/6/1/5180$6-1-03_20260801.pdf#page=7
+  readings:
+    allocation: An annual estimate allocated equally under (M)(2)(b) counts as an exact twelfth because it is not received monthly.
+    monthly: Applying (J)(2) to the resulting monthly amount drops all cents after allocation.
+  example: In October 2026 a family of four with two toddlers and $33,006 annual profit counts $2,750.50 and pays $202 under the first reading. Dropping cents gives $2,750 and a zero copayment.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/oh/dcy/ccap/eligibility/oh_ccap_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11596
+  state: unreviewed
+  note: The model keeps the exact twelfth pending review.
 - id: us-oh:heap-general-assistance-income
   program: liheap
   years:
@@ -30837,6 +30862,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11740
   state: ruled
   note: Statute-first rule applies. Rounding shelter expenses down drops the allowance below the federal statutory minimum MMMNA.
+- id: us-oh:pfcc-october-2026-copayment-band-maxima
+  program: publicly-funded-child-care
+  years:
+    from: 2026
+    type: calendar
+  question: Which copayment applies at the nine October 2026 desk-aid endpoints one dollar above the calculated band maximum?
+  sources:
+  - kind: regulation
+    citation: Ohio Administrative Code 5180:6-1-05(B)(3)-(5), pages 1-2
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/6/1/5180$6-1-05_20260801.pdf
+  - kind: guidance
+    citation: Ohio DCY Procedure Letter 45, pages 4-5
+    url: https://dam.assets.ohio.gov/image/upload/childrenandyouth.ohio.gov/For%20Partners%20and%20Providers/Rules%20and%20Resources/2026/PL_45.pdf
+  readings:
+    regulation: Multiplying the annual guideline by the band percentage, dividing by twelve and rounding up gives $4,587 and $7,711 at 110% and $9,174 and $15,422 at 220% for sizes 7 and 13. At 270% the maxima for sizes 2, 6, 13, 14 and 15 are $4,869, $9,981, $18,927, $20,205 and $21,483.
+    guidance: The corresponding printed maxima are $4,588 and $7,712 at 110%, $9,175 and $15,423 at 220%, and $4,870, $9,982, $18,928, $20,206 and $21,484 at 270%.
+  example: At $4,588 for seven people the model uses the 115% band ($369 monthly) and the desk aid uses 110% ($337 monthly).
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/oh/dcy/ccap/oh_ccap_copay.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11596
+  state: unreviewed
 - id: us-oh:medicaid-ltss-csra-snapshot-date
   program: medicaid-ltss
   years:
