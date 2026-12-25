@@ -118,3 +118,65 @@
   output:
     # June is five months before November. Budgetary income of $1,590 exceeds $925.
     tx_tanf_income_eligible: false
+
+- name: Four paid disregard months exhaust the individual deduction but keep Part B.
+  period: 2026-11
+  input:
+    people:
+      <<: *wage_household
+      p1:
+        age: {2026: 30}
+        is_tax_unit_head_or_spouse: {2026: true}
+        employment_income: {2026: 20_520}
+        tx_tanf_disregard_months_used: 4
+    spm_units:
+      unit:
+        members: *four_people
+        receives_tanf: {2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: false}
+    households: *tx_household
+  output:
+    # A-1425.3: four paid uses leave 20,520 / 12 - 120 = 1,590.
+    # A-1341 and C-111: recent receipt selects Part B, but 1,590 > 231.
+    tx_tanf_is_continuing_recipient: true
+    tx_tanf_countable_income: 1_590
+    tx_tanf_income_eligible: false
+    tx_regular_tanf: 0
+
+- name: The Part B deduction limit applies independently to each worker.
+  period: 2026-10
+  input:
+    people:
+      fourth: {tx_tanf_gross_earned_income: 600, tx_tanf_disregard_months_used: 3}
+      exhausted: {tx_tanf_gross_earned_income: 600, tx_tanf_disregard_months_used: 4}
+      past: {tx_tanf_gross_earned_income: 600, tx_tanf_disregard_months_used: 5}
+      declined: {tx_tanf_gross_earned_income: 600, tx_tanf_disregard_unavailable: true}
+      renewed: {tx_tanf_gross_earned_income: 600, tx_tanf_disregard_months_used: 0}
+    spm_units:
+      first: {members: &first [fourth, exhausted], is_tanf_enrolled: true}
+      second: {members: &second [past, declined], is_tanf_enrolled: true}
+      third: {members: &third [renewed], is_tanf_enrolled: true}
+    households:
+      first: {members: *first, state_code: {2026: TX}}
+      second: {members: *second, state_code: {2026: TX}}
+      third: {members: *third, state_code: {2026: TX}}
+  output:
+    # A-1425.3: 600 - 120 = 480. A fourth or renewed use leaves 480 * 10% = 48.
+    tx_tanf_earned_income_after_disregard_person: [48, 480, 480, 480, 48]
+    tx_tanf_countable_earned_income: [528, 960, 48]
+
+- name: September preserves the earlier recipient deduction.
+  period: 2026-09
+  input:
+    people:
+      worker:
+        tx_tanf_gross_earned_income: 600
+        tx_tanf_disregard_months_used: 4
+    spm_units:
+      unit:
+        members: [worker]
+        is_tanf_enrolled: true
+    households:
+      household: {members: [worker], state_code: {2026: TX}}
+  output:
+    # Before the October change, (600 - 120) * 10% = 48.
+    tx_tanf_earned_income_after_disregard_person: 48

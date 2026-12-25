@@ -1,5 +1,3 @@
-from datetime import date
-
 from policyengine_us.model_api import *
 
 
@@ -10,7 +8,7 @@ class tx_tanf_earned_income_after_disregard_person(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.hhs.texas.gov/handbooks/texas-works-handbook/a-1420-types-deductions",
+        "https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1420-types-deductions",
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-409",
     )
     defined_for = StateCode.TX
@@ -42,19 +40,21 @@ class tx_tanf_earned_income_after_disregard_person(Variable):
         # For applicants (not enrolled): 1/3 disregard
         applicant_disregard = after_work_expense * p.disregards.applicant_fraction
 
-        # For continuing recipients (enrolled): 90% disregard (capped at $1,400)
-        # Note: This disregard is limited to 4 months per 12-month period (not yet implemented)
-        potential_recipient_disregard = (
-            after_work_expense * p.disregards.continuing_recipient_rate
-        )
-        actual_recipient_disregard = min_(
-            potential_recipient_disregard,
+        # A-1425.3 limits paid uses by worker, independently of the
+        # household's Part B status under A-1341.
+        recipient_disregard = min_(
+            after_work_expense * p.disregards.continuing_recipient_rate,
             p.disregards.continuing_recipient_cap,
         )
+        if period.start.date >= date(2026, 10, 1):
+            used = person("tx_tanf_disregard_months_used", period)
+            unavailable = person("tx_tanf_disregard_unavailable", period)
+            exhausted = used >= p.disregards.continuing_recipient_months
+            recipient_disregard = where(unavailable | exhausted, 0, recipient_disregard)
 
         disregard = where(
             is_continuing_recipient,
-            actual_recipient_disregard,
+            recipient_disregard,
             applicant_disregard,
         )
 
