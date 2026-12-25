@@ -36498,3 +36498,55 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
   note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+- id: us-wa:wccc-ffn-hourly-rate
+  program: wccc
+  years:
+    from: 2025
+    type: calendar
+  question: Which hourly rate applies per child for in-home or relative care from July 1, 2025?
+  sources:
+  - kind: statute
+    citation: Washington ESSB 5167, section 236(4)(b)(ii)(A), printed page 296
+    url: https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Session%20Laws/Senate/5167-S.SL.pdf#page=297
+  - kind: regulation
+    citation: WAC 110-15-0240(1)
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0240
+  - kind: guidance
+    citation: DCYF family, friend and neighbor rates effective July 1, 2025, page 1
+    url: https://www.dcyf.wa.gov/sites/default/files/pdf/FFN-Rate-July-2025.pdf#page=1
+  readings:
+    statute: The enacted budget funds an additional $0.50 per child-hour from July 1, 2025. DCYF publishes $4.50 per hour.
+    other: The regulation lists a maximum of $4.00 per child-hour beginning July 1, 2024.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/wa/dcyf/wccc/rates/in_home_relative.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11623
+  state: unreviewed
+- id: us-wa:wccc-family-home-preschool-age
+  program: wccc
+  years:
+    from: 2025
+    type: calendar
+  question: Which family-home rate covers a six-year-old outside school?
+  sources:
+  - kind: regulation
+    citation: WAC 110-15-0003, preschool age
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0003
+  - kind: regulation
+    citation: WAC 110-15-0205(2)
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0205
+  - kind: guidance
+    citation: DCYF licensed family-home rates effective July 1, 2025, page 1
+    url: https://www.dcyf.wa.gov/sites/default/files/pdf/LFH-Base-Rates-July-2025.pdf#page=1
+  readings:
+    regulation: Preschool extends through age six outside kindergarten or elementary school.
+    other: The DCYF preschool heading ends at five and its school-age heading requires attendance, leaving an unenrolled six-year-old unclassified.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/wa/dcyf/wccc/payment/wa_wccc_family_home_age_group.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11623
+  state: unreviewed
