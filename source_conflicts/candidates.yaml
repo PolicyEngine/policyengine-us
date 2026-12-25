@@ -13181,16 +13181,19 @@ candidates:
   pe_us:
     follows: gap-fill
     code:
+    - policyengine_us/parameters/gov/usda/snap/student/child_care_claim_cap/per_child.yaml
     - policyengine_us/parameters/gov/usda/snap/student/child_care_claim_cap/per_household.yaml
     - policyengine_us/variables/gov/usda/snap/eligibility/student/meets_snap_parent_exception.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9380
+    - https://github.com/PolicyEngine/policyengine-us/pull/13072
   state: unreviewed
   note: PE-US applies Missouri's one-adult-per-household cap from 2025, a start date the parameter's comment calls
     a modeling choice. The same question applies to the other states whose texts limit the claim to one per household
     (child_care_claim_cap/per_household.yaml) or one per child (child_care_claim_cap/per_child.yaml). States with
-    no limit in either file keep the uncapped federal reading (meets_snap_parent_exception.py). Verify whether the
-    manual permissibly fills the federal silence.
+    no limit in either file keep the uncapped federal reading (meets_snap_parent_exception.py). Arkansas's manual
+    doesn't say whether a second parent could claim a second young child; the model allows one claim per household
+    there. Verify whether the manual permissibly fills the federal silence.
 - id: us-mo:wftc-investment-income-boundary
   program: income-tax
   years:

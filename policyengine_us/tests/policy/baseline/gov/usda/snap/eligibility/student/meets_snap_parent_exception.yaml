@@ -1060,7 +1060,9 @@
     meets_snap_parent_exception: [true, true, false, false, false]
     is_snap_ineligible_student: [false, false, false, true, false]
 
-# Arkansas, Illinois and Kentucky allow one claim per household.
+# Illinois and Kentucky allow one claim per household. The model reads Arkansas
+# the same way: its text names one eligible student, but doesn't say whether
+# another parent could claim a second young child.
 - name: Case 58, Arkansas lets one of two student parents claim the exception for one young child.
   period: 2025
   input:
@@ -1375,9 +1377,9 @@
 # student outside the unit.
 # Wages: federal minimum wage of $7.25 an hour, also Kansas's minimum:
 # 10 x 52 x 7.25 = 3,770.
-# Earned income = 3,770 / 12 = 314.17; earned deduction 20% = 62.83;
+# Earned income less the 20% deduction = 3,770 / 12 x 0.8 = 251.33;
 # standard deduction (one to three people) 204; no shelter costs.
-# Net = 314.17 - 62.83 - 204 = 47.33, rounded to 47;
+# Net = 251.33 - 204 = 47.33, rounded to 47;
 # contribution = 0.3 x 47 = 14.10, rounded up to 15.
 # SNAP = 536 two-person maximum - 15 = 521.
 - name: Case 72, In June 2025 one of two Kansas student parents can claim their four-year-old.
@@ -1414,7 +1416,7 @@
 
 # Case 72's household with a second child under six, so each parent claims a
 # different child and all four people are in the unit.
-# Earned income and earned deduction as in Case 72: 314.17 - 62.83 = 251.33;
+# Earned income less the 20% deduction as in Case 72: 251.33;
 # standard deduction (four people) 217.
 # Net = 251.33 - 217 = 34.33, rounded to 34;
 # contribution = 0.3 x 34 = 10.20, rounded up to 11.
