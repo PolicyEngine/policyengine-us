@@ -1,6 +1,14 @@
 from policyengine_us.model_api import *
 
 
+def _unearned_income(spm_unit, period, counted_support):
+    person = spm_unit.members
+    gross = person("nd_tanf_gross_unearned_income", period)
+    support = person("nd_tanf_child_support_received", period)
+    ssi = person("nd_tanf_receives_ssi", period)
+    return spm_unit.sum(where(ssi, 0, gross - support + counted_support))
+
+
 class nd_tanf_countable_unearned_income(Variable):
     value_type = float
     entity = SPMUnit
@@ -15,16 +23,11 @@ class nd_tanf_countable_unearned_income(Variable):
     defined_for = StateCode.ND
 
     def formula(spm_unit, period, parameters):
-        gross_unearned = add(spm_unit, period, ["nd_tanf_gross_unearned_income"])
-        return gross_unearned - add(
-            spm_unit, period, ["nd_tanf_child_support_received"]
-        )
+        # All child support is treated as assigned to the Child Support Division.
+        return _unearned_income(spm_unit, period, 0)
 
     def formula_2026_04_01(spm_unit, period, parameters):
         person = spm_unit.members
-        gross_unearned = person("nd_tanf_gross_unearned_income", period)
-        child_support = person("nd_tanf_child_support_received", period)
-        excluded_support = max_(person("nd_tanf_excluded_child_support", period), 0)
-        forwarded_support = max_(person("nd_tanf_forwarded_child_support", period), 0)
-        exclusion = min_(child_support, excluded_support + forwarded_support)
-        return spm_unit.sum(gross_unearned - exclusion)
+        support = max_(person("nd_tanf_child_support_received", period), 0)
+        excluded = max_(person("nd_tanf_excluded_child_support", period), 0)
+        return _unearned_income(spm_unit, period, max_(support - excluded, 0))

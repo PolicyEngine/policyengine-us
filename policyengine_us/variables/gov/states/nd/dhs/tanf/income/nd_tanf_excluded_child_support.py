@@ -5,11 +5,16 @@ class nd_tanf_excluded_child_support(Variable):
     value_type = float
     entity = Person
     label = "Child support excluded from North Dakota TANF income"
-    documentation = "Portion of the person’s monthly child support disbursed by an agency or assigned to the Child Support Division. Report for the same person and month as the receipt. Defaults to zero."
+    documentation = (
+        "Part of the person's child support for the month that a child support "
+        "agency disbursed, that is assigned to the Child Support Division, or "
+        "that was used for a child outside the household. Count each dollar once, "
+        "even if more than one reason applies."
+    )
     unit = USD
     definition_period = MONTH
+    defined_for = StateCode.ND
     reference = (
-        "https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=34",
+        "https://ndlegis.gov/admcode/arc202604399.pdf#page=242",
         "https://www.nd.gov/dhs/policymanuals/40019/400_19_55_25.htm",
     )
-    defined_for = StateCode.ND

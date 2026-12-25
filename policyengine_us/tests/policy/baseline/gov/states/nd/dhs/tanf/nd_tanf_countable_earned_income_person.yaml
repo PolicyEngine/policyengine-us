@@ -222,24 +222,12 @@
     # The other earners each have ($1,000 - $270) * 50% = $365 countable.
     nd_tanf_countable_earned_income_person: [0, 365, 365, 365, 0]
 
-- name: Full-time student wages were excluded before the June 2010 manual revision.
-  period: 2010-05
-  input:
-    state_code: {2010: ND}
-    age: {2010: 16}
-    is_in_secondary_school: {2010: true}
-    is_full_time_student: {2010: true}
-    tanf_gross_earned_income: 1_000
-  output:
-    # All $1,000 of qualifying wages are excluded.
-    nd_tanf_countable_earned_income_person: 0
-
 - name: A 16-year-old dropout has countable wages.
   period: 2026-04
   input:
     state_code: {2026: ND}
     age: {2026: 16}
-    is_in_secondary_school: {2026: false}
+    is_in_k12_school: {2026: false}
     employment_income_before_lsr: {2026: 12_000}
   output:
     # ($1,000 - max($270, $180)) * 50% = $365.
@@ -265,7 +253,7 @@
     age: 17
     is_in_secondary_school: true
     is_full_time_student: true
-    nd_tanf_student_age: {2026-04: 18}
+    monthly_age: {2026-03: 17, 2026-04: 18}
     tanf_gross_earned_income: {2026-03: 1_000, 2026-04: 1_000}
   output:
     # $0 in March. At age 18, without expected completion, ($1,000 - $270) * 50% = $365.
@@ -278,7 +266,7 @@
     age: 16
     is_in_secondary_school: true
     is_full_time_student: true
-    nd_tanf_school_attendance: {2026-04: NOT_FULL_TIME}
+    nd_tanf_is_full_time_student: {2026-03: true, 2026-04: false}
     tanf_gross_earned_income: {2026-03: 1_000, 2026-04: 1_000}
   output:
     # March excludes $1,000. April counts ($1,000 - $270) * 50% = $365.
@@ -300,22 +288,20 @@
       head: *minor
       married: *minor
       spouse: {age: {2026: 18}, tax_unit_role_input: {2026: SPOUSE}}
-      divorced: {<<: *minor, nd_tanf_marriage_history: {2026-04: EVER_MARRIED}}
     tax_units:
       single: {members: [single], filing_status: {2026: SINGLE}}
       separate: {members: [separated], filing_status: {2026: SEPARATE}}
       survivor: {members: [widowed], filing_status: {2026: SURVIVING_SPOUSE}}
       head: {members: [head], filing_status: {2026: HEAD_OF_HOUSEHOLD}}
       joint: {members: [married, spouse], filing_status: {2026: JOINT}}
-      divorced: {members: [divorced], filing_status: {2026: SINGLE}}
     households:
       household:
-        members: [single, separated, widowed, head, married, spouse, divorced]
+        members: [single, separated, widowed, head, married, spouse]
         state_code: {2026: ND}
   output:
     # Never-married parents count ($1,000 - $270) * 50% = $365.
     # Each ever-married student excludes $1,000. The spouse has $0 earnings.
-    nd_tanf_countable_earned_income_person: [365, 0, 0, 365, 0, 0, 0]
+    nd_tanf_countable_earned_income_person: [365, 0, 0, 365, 0, 0]
 
 - name: A never-married minor parent lives with their own parent and infant.
   period: 2026-04
@@ -355,3 +341,78 @@
   output:
     # At the age cutoff, ($1,000 - $270) * 50% = $365. Zero and negative wages count as $0.
     nd_tanf_countable_earned_income_person: [365, 0, 0]
+
+- name: A divorced minor parent's student wages are excluded.
+  period: 2026-04
+  input:
+    state_code: {2026: ND}
+    age: {2026: 17}
+    is_in_secondary_school: {2026: true}
+    is_full_time_student: {2026: true}
+    own_children_in_household: {2026: 1}
+    nd_tanf_ever_married: true
+    employment_income_before_lsr: {2026: 12_000}
+  output:
+    nd_tanf_countable_earned_income_person: 0
+
+- name: A separate or surviving-spouse return shows a past marriage.
+  period: 2026-04
+  input:
+    people:
+      separated: &minor_parent
+        age: {2026: 17}
+        own_children_in_household: {2026: 1}
+        tax_unit_role_input: {2026: HEAD}
+        employment_income_before_lsr: {2026: 12_000}
+      widowed: *minor_parent
+    tax_units:
+      separate: {members: [separated], filing_status: {2026: SEPARATE}}
+      survivor: {members: [widowed], filing_status: {2026: SURVIVING_SPOUSE}}
+    households:
+      home: {members: [separated, widowed], state_code: {2026: ND}}
+  output:
+    nd_tanf_countable_earned_income_person: [0, 0]
+
+- name: Elementary, high school and college students at 10, 16 and 17.
+  period: 2026-04
+  input:
+    people:
+      elementary: {age: {2026: 10}, employment_income_before_lsr: {2026: 12_000}}
+      high_school: {age: {2026: 16}, employment_income_before_lsr: {2026: 12_000}}
+      college:
+        age: {2026: 17}
+        is_full_time_college_student: {2026: true}
+        employment_income_before_lsr: {2026: 12_000}
+    households:
+      home: {members: [elementary, high_school, college], state_code: {2026: ND}}
+  output:
+    # The model takes ages 5 to 17 as in school. College isn't covered.
+    # ($1,000 - $270) * 50% = $365.
+    nd_tanf_countable_earned_income_person: [0, 0, 365]
+
+- name: A 19-year-old's wages count beside a student whose monthly age is entered
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 45}, is_household_head: true}
+      younger:
+        age: {2026: 18}
+        monthly_age: 18
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        nd_tanf_expected_to_finish_school_before_19: true
+        employment_income_before_lsr: {2026: 12_000}
+      older:
+        age: {2026: 19}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        nd_tanf_expected_to_finish_school_before_19: true
+        employment_income_before_lsr: {2026: 6_000}
+    spm_units:
+      family: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: {2026: ND}}
+  output:
+    # Only the 19-year-old's wages count: ($500 - $180) * 50% = $160.
+    nd_tanf_countable_earned_income_person: [0, 0, 160]

@@ -134,3 +134,203 @@
   output:
     # Gross $200 GA + $300 child support; existing child support rules apply.
     nd_tanf_countable_unearned_income: 200
+
+- name: Direct child support reduces the TANF grant.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+      child:
+        age:
+          2026: 8
+        child_support_received:
+          2026: 2_400
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: ND
+  output:
+    # The child receives $2,400 / 12 = $200 directly each month.
+    nd_tanf_gross_unearned_income: [0, 200]
+    nd_tanf_countable_unearned_income: 200
+    nd_tanf_countable_income: 200
+    nd_tanf_eligible: true
+    # One caretaker and one child receive $739 - $200 = $539.
+    nd_tanf: 539
+
+- name: Only the direct portion of mixed child support reduces the TANF grant.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+      child:
+        age:
+          2026: 8
+        child_support_received:
+          2026: 3_600
+        nd_tanf_excluded_child_support:
+          2026-04: 100
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: ND
+  output:
+    # $3,600 / 12 = $300 monthly, including $100 disbursed by an agency.
+    nd_tanf_gross_unearned_income: [0, 300]
+    nd_tanf_countable_unearned_income: 200
+    nd_tanf_countable_income: 200
+    nd_tanf_eligible: true
+    # $739 - ($300 - $100) = $539.
+    nd_tanf: 539
+
+- name: Direct support counts in the months the child receives it.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child:
+        age: 8
+        nd_tanf_child_support_received: {2026-09: 0, 2026-10: 800}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: ND}
+  output:
+    # September has $0 received, giving a $739 grant.
+    # October has $800 received, above $739, giving a $0 grant.
+    nd_tanf_gross_unearned_income: {2026-09: [0, 0], 2026-10: [0, 800]}
+    nd_tanf_countable_unearned_income: {2026-09: 0, 2026-10: 800}
+    nd_tanf_income_eligible: {2026-09: true, 2026-10: false}
+    nd_tanf: {2026-09: 739, 2026-10: 0}
+
+- name: An agency-only payment is excluded from the month's income.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child:
+        age: {2026: 8}
+        nd_tanf_child_support_received: {2026-04: 200}
+        nd_tanf_excluded_child_support: {2026-04: 200}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    # $200 received by the child - $200 agency disbursement = $0.
+    nd_tanf_countable_unearned_income: 0
+    nd_tanf: 739
+
+- name: Support forwarded for a child outside the TANF household is excluded.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        child_support_received: {2026: 4_200}
+        nd_tanf_excluded_child_support: {2026-04: 175}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    # $350 for two children - $175 used for the child living elsewhere = $175.
+    nd_tanf_countable_unearned_income: 175
+    nd_tanf: 564
+
+- name: Negative child support does not reduce general assistance.
+  period: 2026-04
+  input:
+    state_code: {2026: ND}
+    child_support_received: {2026: -1_200}
+    general_assistance: {2026: 2_400}
+  output:
+    # max(-$100, $0) of available child support + $200 general assistance = $200.
+    nd_tanf_gross_unearned_income: 200
+    nd_tanf_countable_unearned_income: 200
+
+- name: Exclusions are capped at each person's own receipts.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        nd_tanf_child_support_received: 50
+        nd_tanf_excluded_child_support: 100
+      child:
+        age: {2026: 8}
+        nd_tanf_child_support_received: 200
+        nd_tanf_excluded_child_support: -50
+    households:
+      household: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    # The parent's $50 is excluded and no more. The child's $200 counts.
+    nd_tanf_countable_unearned_income: 200
+
+- name: Zero and negative monthly receipts replace the annual share.
+  period: 2026
+  input:
+    state_code: ND
+    child_support_received: 2_400
+    general_assistance: 2_400
+    nd_tanf_child_support_received: {2026-04: 0, 2026-05: -1, 2026-06: -100, 2026-07: 325}
+  output:
+    # $200 of general assistance, plus $325 of support in July.
+    nd_tanf_countable_unearned_income: {2026-04: 200, 2026-05: 200, 2026-06: 200, 2026-07: 525}
+
+- name: Child support starts to count in April 2026.
+  period: 2026
+  input:
+    state_code: ND
+    child_support_received: 2_400
+  output:
+    nd_tanf_countable_unearned_income: {2026-03: 0, 2026-04: 200}
+
+- name: An SSI recipient's own income stays out of the budget.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}, survivor_benefits: {2026: 1_200}}
+      child:
+        age: {2026: 16}
+        ssi: 100
+        survivor_benefits: {2026: 6_600}
+        employment_income_before_lsr: {2026: 4_800}
+        is_full_time_student: {2026: false}
+    households:
+      home: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    # Only the parent's $1,200 / 12 = $100 counts.
+    nd_tanf_countable_earned_income: 0
+    nd_tanf_countable_unearned_income: 100
+    # One caretaker and no included child: $523 - $100 = $423.
+    nd_tanf: 423
+
+- name: The SSI exclusion doesn't depend on who claims the child for tax.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}, is_tax_unit_dependent: {2026: false}}
+      child:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: false}
+        ssi: 100
+        survivor_benefits: {2026: 6_600}
+    households:
+      home: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    nd_tanf_countable_unearned_income: 0
+    nd_tanf: 523

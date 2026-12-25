@@ -19,48 +19,24 @@ class nd_tanf_countable_earned_income_person(Variable):
         p = parameters(period).gov.states.nd.dhs.tanf.income.deductions
         gross_earned = person("tanf_gross_earned_income", period)
 
-        year = period.this_year
-        monthly_age = person("nd_tanf_student_age", period)
-        age = where(monthly_age >= 0, monthly_age, person("age", year))
-        minor_age = age < p.student_earned_income_exclusion_age_limit - 1
-
-        attendance = person("nd_tanf_school_attendance", period)
-        attendance_types = attendance.possible_values
-        annual_full_time = person("is_in_secondary_school", year) & person(
-            "is_full_time_student", year
+        # Students' earnings are excluded, except those of minor parents
+        # (N.D.A.C. 75-02-01.2-45). The manual reads a minor parent as one who
+        # has never married. At 18 the student must be due to finish before 19.
+        age = person("age_in_month", period)
+        is_minor = age < p.student_earned_income_exclusion_age_limit - 1
+        minor_parent = (
+            is_minor
+            & person("is_parent", period.this_year)
+            & ~person("nd_tanf_ever_married", period)
         )
-        full_time_student = where(
-            attendance == attendance_types.UNKNOWN,
-            annual_full_time,
-            attendance == attendance_types.FULL_TIME,
-        )
-        expected_completion = person(
-            "nd_tanf_expected_to_finish_school_before_19", period
-        )
-
-        marriage_history = person("nd_tanf_marriage_history", period)
-        marriage_types = marriage_history.possible_values
-        married = person("is_tax_unit_head_or_spouse", year) & person.tax_unit(
-            "tax_unit_married", year
-        )
-        annual_marriage_evidence = (
-            married | person("is_separated", year) | person("is_surviving_spouse", year)
-        )
-        ever_married = where(
-            marriage_history == marriage_types.UNKNOWN,
-            annual_marriage_evidence,
-            marriage_history == marriage_types.EVER_MARRIED,
-        )
-        minor_parent = minor_age & person("is_parent", year) & ~ever_married
-
-        # Section 75-02-01.2-45 excepts minor parents regardless of residence.
-        student_earnings_excluded = (
-            (age < p.student_earned_income_exclusion_age_limit)
-            & (minor_age | expected_completion)
-            & full_time_student
+        finishes_in_time = person("nd_tanf_expected_to_finish_school_before_19", period)
+        excluded = (
+            person("nd_tanf_is_full_time_student", period)
+            & (age < p.student_earned_income_exclusion_age_limit)
+            & (is_minor | finishes_in_time)
             & ~minor_parent
         )
-        gross_earned = where(student_earnings_excluded, 0, gross_earned)
+        gross_earned = where(excluded, 0, gross_earned)
 
         # Standard Employment Expense: max(27%, $180) per person with earnings
         has_earnings = gross_earned > 0

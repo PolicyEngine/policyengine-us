@@ -1,6 +1,7 @@
 # North Dakota TANF Benefit Amount Unit Tests
 #
-# Benefit = max(Standard of Need - Countable Income, 0)
+# Benefit = Standard of Need - Countable Income, rounded down to whole dollars
+# and paid if it is at least $10
 #
 # NOTE: Tests must include people and proper entity structure for
 # defined_for = StateCode.ND to work correctly.
@@ -43,8 +44,8 @@
         members: [person1]
         state_code: ND
   output:
-    # Benefit = $1,035.83 - $0 = $1,035.83
-    nd_tanf: 1_035.83
+    # $1,035.83 - $0 = $1,035.83, rounded down to $1,035.
+    nd_tanf: 1_035
 
 - name: Case 3, eligible with partial income receives reduced benefit.
   period: 2024-01
@@ -109,7 +110,7 @@
     # Benefit = max($850 - $900, 0) = $0
     nd_tanf: 0
 
-- name: Case 6, small benefit is issued.
+- name: Case 6, a $5 grant is not paid.
   period: 2024-01
   absolute_error_margin: 0.01
   input:
@@ -127,5 +128,104 @@
         members: [person1]
         state_code: ND
   output:
-    # Benefit = $850 - $845 = $5
-    nd_tanf: 5
+    # $850 - $845 = $5, below the $10 minimum.
+    nd_tanf: 0
+
+- name: Grants at and just below the $10 minimum.
+  period: 2026-04
+  input:
+    state_code: {2026: [ND, ND, ND, ND, ND]}
+    nd_tanf_eligible: [true, true, true, true, true]
+    nd_tanf_standard_of_need: [739, 739, 739, 739, 739]
+    nd_tanf_countable_income: [729, 729.01, 729.003, 728.50, 728.003]
+  output:
+    # $10, $9.99, $9.997, $10.50 and $10.997.
+    nd_tanf: [10, 0, 0, 10, 10]
+
+- name: A grant of exactly $10 after the wage disregards is paid.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 23_808}
+        nd_tanf_gross_unearned_income: 4.84
+      child: {age: {2026: 8}}
+    households:
+      home: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    # $1,984 * 0.73 * 0.5 + $4.84 = $729. $739 - $729 = $10.
+    nd_tanf: 10
+
+- name: Child care lowers the income used for the grant from April 2026.
+  period: 2026
+  input: &care
+    people:
+      parent: {age: 30, employment_income_before_lsr: 12_000}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        nd_tanf_work_child_care_expenses: {2026-03: 120, 2026-04: 120, 2026-05: 500, 2026-06: -50}
+    households:
+      home: {members: [parent, child], state_code: ND}
+  output:
+    # ($1,000 - $270) * 50% = $365.
+    nd_tanf:
+      # The March rule capped the deduction at the CCAP rate. It isn't modeled.
+      2026-03: 374
+      # $739 - ($365 - $120) = $494.
+      2026-04: 494
+      # Care above the income leaves the full $739.
+      2026-05: 739
+      # A negative amount changes nothing.
+      2026-06: 374
+
+- name: Care that CCAP helps to pay isn't deducted.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income_before_lsr: {2026: 12_000}}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        nd_tanf_work_child_care_expenses: 20
+        nd_ccap: 100
+    households:
+      home: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    # $739 - $365 = $374.
+    nd_tanf: 374
+
+- name: Child care doesn't help a family pass the income test.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}, pension_income: {2026: 8_868}}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit: {members: [parent, child], nd_tanf_work_child_care_expenses: 120}
+    households:
+      home: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    # $8,868 / 12 = $739, which isn't below the $739 standard.
+    nd_tanf_eligible: false
+    nd_tanf: 0
+
+- name: From April 2026 the child care deduction has no CCAP cap.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 12_000}
+        nd_tanf_gross_unearned_income: 350
+      child: {age: {2026: 8}}
+    spm_units:
+      unit: {members: [parent, child], nd_tanf_work_child_care_expenses: 500}
+    households:
+      home: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    # $739 - ($365 + $350 - $500) = $524. A $416 cap would give $440.
+    nd_tanf: 524
