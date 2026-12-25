@@ -676,3 +676,65 @@
     # Cumberland preschool rate less floor($30,000 / 52 * 3%) per week.
     # ($263.08 - $17) * 52 = $12,796.16.
     me_ccap: {2023: 12_796.16}
+
+- name: Annual wages at the size five and seven limits use the lower indistinguishable cent
+  period: 2026-01
+  input:
+    people:
+      a: {employment_income: {2026: 176_931.89}}
+      b: {employment_income: {2026: 176_931.90}}
+      c: {employment_income: {2026: 176_931.91}}
+      d: {employment_income: {2026: 176_931.92}}
+      e: {employment_income: {2026: 199_234.67}}
+      f: {employment_income: {2026: 199_234.68}}
+      g: {employment_income: {2026: 199_234.69}}
+      h: {employment_income: {2026: 199_234.70}}
+    spm_units:
+      below_five: {members: [a], spm_unit_size: {2026: 5}}
+      at_five: {members: [b], spm_unit_size: {2026: 5}}
+      shared_five: {members: [c], spm_unit_size: {2026: 5}}
+      above_five: {members: [d], spm_unit_size: {2026: 5}}
+      below_seven: {members: [e], spm_unit_size: {2026: 7}}
+      last_seven: {members: [f], spm_unit_size: {2026: 7}}
+      shared_seven: {members: [g], spm_unit_size: {2026: 7}}
+      above_seven: {members: [h], spm_unit_size: {2026: 7}}
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+    households:
+      a: {members: [a], state_code: {2026: ME}}
+      b: {members: [b], state_code: {2026: ME}}
+      c: {members: [c], state_code: {2026: ME}}
+      d: {members: [d], state_code: {2026: ME}}
+      e: {members: [e], state_code: {2026: ME}}
+      f: {members: [f], state_code: {2026: ME}}
+      g: {members: [g], state_code: {2026: ME}}
+      h: {members: [h], state_code: {2026: ME}}
+  output:
+    spm_units:
+      # $122,022 * 1.16 * 1.25 = $176,931.90. Both .90 and .91 store as .90625.
+      below_five: {me_ccap_income_eligible: {2026-10: true}}
+      at_five: {me_ccap_income_eligible: {2026-10: true}}
+      shared_five: {me_ccap_income_eligible: {2026-10: true}}
+      above_five: {me_ccap_income_eligible: {2026-10: false}}
+      # $118,065 * 1.35 * 1.25 = $199,234.6875. Both .68 and .69 store as .6875.
+      below_seven: {me_ccap_income_eligible: true}
+      last_seven: {me_ccap_income_eligible: true}
+      shared_seven: {me_ccap_income_eligible: true}
+      above_seven: {me_ccap_income_eligible: false}
+
+- name: Monthly income remains distinguishable around the size seven limit
+  period: 2026-01
+  input:
+    state_code: {2026: ME}
+    spm_unit_size: {2026: 7}
+    # $118,065 * 1.35 * 1.25 / 12 = $16,602.890625, plus or minus a cent.
+    me_ccap_countable_income: {2026-01: 16602.880625, 2026-02: 16602.890625, 2026-03: 16602.900625}
+  output:
+    me_ccap_income_eligible: {2026-01: true, 2026-02: true, 2026-03: false}

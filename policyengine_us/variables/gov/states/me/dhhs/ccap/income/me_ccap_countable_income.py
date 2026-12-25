@@ -30,8 +30,17 @@ class me_ccap_countable_income(Variable):
             if values.dtype == np.float32:
                 # Recover dollar-and-cent inputs before monthly conversion.
                 # Keep fractional cents when no whole-cent value maps back.
-                cents = np.round(amounts, 2)
-                amounts = where(cents.astype(np.float32) == values, cents, amounts)
+                cents = np.rint(amounts * 100)
+                candidate = cents / 100
+                if annual:
+                    # Favor the family if two adjacent cents share one value.
+                    lower = (cents - 1) / 100
+                    candidate = where(
+                        lower.astype(np.float32) == values, lower, candidate
+                    )
+                amounts = where(
+                    candidate.astype(np.float32) == values, candidate, amounts
+                )
             if annual:
                 annual_total += amounts
             else:
