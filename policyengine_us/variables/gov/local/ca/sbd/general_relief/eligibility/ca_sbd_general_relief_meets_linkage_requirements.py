@@ -14,7 +14,7 @@ class ca_sbd_general_relief_meets_linkage_requirements(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.local.ca.sbd.general_relief.eligibility
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         # Incapacity — a verified physical or mental incapacity preventing
         # any gainful activity — is proxied with is_incapable_of_self_care.
         # Social unemployability is a caseworker-discretion category with no

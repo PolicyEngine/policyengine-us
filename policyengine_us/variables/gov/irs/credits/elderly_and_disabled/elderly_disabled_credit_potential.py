@@ -8,7 +8,7 @@ class elderly_disabled_credit_potential(Variable):
     label = "Potential value of the Elderly or disabled credit"
     documentation = "Schedule R credit for the elderly and the disabled"
     unit = USD
-    reference = "https://www.law.cornell.edu/uscode/text/26/22#a"
+    reference = "https://uscode.house.gov/us/usc/t26/s22/#a"
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.irs.credits.elderly_or_disabled

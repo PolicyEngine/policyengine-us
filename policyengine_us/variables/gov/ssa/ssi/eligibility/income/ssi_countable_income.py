@@ -7,7 +7,7 @@ class ssi_countable_income(Variable):
     label = "SSI countable income"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/42/1382a#b"
+    reference = "https://uscode.house.gov/us/usc/t42/s1382a/#b"
     documentation = """
     Calculates total countable income for SSI:
       - Earned (after ignoring blind/disabled student exclusion)
