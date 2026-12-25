@@ -831,3 +831,78 @@
     # min(1,500, 1,625) = 1,500.
     mn_k12_education_credit: 0
     mn_k12_education_subtraction: 1_500
+
+- name: 2022 income at the credit limit leaves the whole subtraction
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 8
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 37_500
+        k12_tuition_and_fees: 2_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # The 2022 credit needs income below $37,500 (Schedule M1ED), so it uses
+    # nothing. min(2,000, 1,625) = 1,625.
+    mn_k12_education_credit: 0
+    mn_k12_education_subtraction: 1_625
+
+- name: 2022 credit at its $1,000 cap leaves the other expenses
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 8
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 30_000
+        k12_tuition_and_fees: 2_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # Below $33,500 the 2022 credit is min(2,000 x 75%, 1,000) = 1,000.
+    # It uses 1,000 / 75% = 1,333.33, so 2,000 - 1,333.33 = 666.67 is left.
+    mn_k12_education_credit: 1_000
+    mn_k12_education_subtraction: 666.67
+
+- name: 2022 credit inside the phaseout leaves more of the expenses
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 8
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 35_500
+        k12_tuition_and_fees: 2_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # The credit's cap is 1,000 - (35,500 - 33,500) x 25% = 500.
+    # It uses 500 / 75% = 666.67, so 2,000 - 666.67 = 1,333.33 is left.
+    mn_k12_education_credit: 500
+    mn_k12_education_subtraction: 1_333.33
