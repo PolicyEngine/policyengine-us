@@ -1,6 +1,6 @@
 description: The Social Security Administration excludes this share of child support received by an eligible child from SSI unearned income.
 values:
-  1975-01-01: 0.3333333333333333
+  1974-01-01: 0.3333333333333333
 
 metadata:
   unit: /1
@@ -8,5 +8,7 @@ metadata:
   reference:
     - title: 42 U.S.C. 1382a(b)(9)
       href: https://www.law.cornell.edu/uscode/text/42/1382a#b_9
+    - title: 42 U.S.C. 1382a, effective date notes for Public Law 92-603, section 301
+      href: https://uscode.house.gov/us/usc/t42/s1382a/
     - title: 20 CFR 416.1124(c)(11)
       href: https://www.ecfr.gov/current/title-20/section-416.1124
