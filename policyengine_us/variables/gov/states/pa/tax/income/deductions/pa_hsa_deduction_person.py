@@ -15,11 +15,14 @@ class pa_hsa_deduction_person(Variable):
     )
 
     def formula_2006(person, period, parameters):
+        filer = person("is_tax_unit_head_or_spouse", period)
+        own = person("health_savings_account_ald_person", period)
+        # Leave a return-only deduction pooled for the Schedule O income limit.
+        identified = person.tax_unit.sum(own * filer) > 0
         share = person_share_of_tax_unit_amount(
             person,
             period,
             "health_savings_account_ald",
             "health_savings_account_ald_person",
-            split_between_spouses=True,
         )
-        return where(person("is_tax_unit_head_or_spouse", period), share, 0)
+        return where(filer & identified, share, 0)

@@ -146,13 +146,14 @@
         investment_in_529_plan_indv: 1_000
         count_529_contribution_beneficiaries: 1
         able_contributions_person: 2_000
-      spouse: {age: 40, employment_income: 3_000}
+        health_savings_account_ald_person: 1_000
+      spouse: {age: 40, employment_income: 3_000, health_savings_account_ald_person: 1_000}
     tax_units:
       unit: {members: [head, spouse], filing_status: JOINT, health_savings_account_ald: 2_000}
     households:
       home: {members: [head, spouse], state_code: PA}
   output:
-    # Split HSA 2,000 / 2. Head min(1,000 + 2,000 + 1,000, 3,000)
+    # HSA 1,000 each. Head min(1,000 + 2,000 + 1,000, 3,000)
     # plus spouse 1,000 = 4,000. Eligible spouse has all 2,000 left.
     pa_tax_deductions: 4_000
     pa_tax_forgiveness_eligible_share: 1
@@ -213,3 +214,30 @@
   output:
     # min(15,000, 14,000) = 14,000.
     pa_other_subtractions: 14_000
+
+- name: Joint HSA stays pooled unless a spouse's own amount identifies the holder
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 41, employment_income: 50_000}
+      b: {age: 40, employment_income: 0}
+      c: {age: 41, employment_income: 50_000, health_savings_account_ald_person: 4_000}
+      d: {age: 40, employment_income: 0}
+      e: {age: 41, employment_income: 50_000}
+      f: {age: 40, employment_income: 0, health_savings_account_ald_person: 4_000}
+    tax_units:
+      pooled: {members: [a, b], filing_status: JOINT, health_savings_account_ald: 4_000}
+      earner: {members: [c, d], filing_status: JOINT, health_savings_account_ald: 4_000}
+      non_earner: {members: [e, f], filing_status: JOINT, health_savings_account_ald: 4_000}
+    households:
+      pooled: {members: [a, b], state_code: PA}
+      earner: {members: [c, d], state_code: PA}
+      non_earner: {members: [e, f], state_code: PA}
+  output:
+    # Schedule O lines 6 and 10. With no holder, use the return's income.
+    # min(4,000, 50,000) = 4,000 twice, then min(4,000, 0) = 0.
+    pa_hsa_deduction_person: [0, 0, 4_000, 0, 0, 4_000]
+    pa_tax_deductions: [4_000, 4_000, 0]
+    # PA-40 line 12. 46,000 * 0.0307 = 1,412.20 and 50,000 * 0.0307 = 1,535.
+    pa_income_tax: [1_412.20, 1_412.20, 1_535]
