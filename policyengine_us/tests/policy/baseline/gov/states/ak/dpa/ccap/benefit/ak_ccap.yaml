@@ -2,6 +2,10 @@
 # Top-level monthly benefit = max(0, sum(benefit_per_child) - copay).
 # Restricted to ak_ccap_eligible families (PASS II or PASS III).
 
+# Conditional 2022 benefits use supplied monthly provider maxima.
+# The State Plan p. 50 dates the later rate increase to January 2023.
+# https://health.alaska.gov/media/mnnlid1n/final-ccdf-state-plan_acf-118-ccdf-ffy-2025-2027-for-alaska-1.pdf#page=50
+
 - name: Case 1, eligible single parent with one preschooler in Anchorage.
   period: 2022-01
   absolute_error_margin: 0.1
@@ -16,6 +20,7 @@
         immigration_status: CITIZEN
         ak_ccap_provider_type: LICENSED_CENTER
         ak_ccap_care_schedule: FT_MONTH
+        ak_ccap_max_provider_rate_per_child: 1_019
     spm_units:
       spm_unit:
         members: [parent, child]
@@ -28,8 +33,8 @@
   output:
     # Prior FICS p. 1. 2,000 is in the 5% band for two people (1,987 to under 2,441).
     # Copay = 2,000 * 0.05 = 100.
-    # Anchorage center preschool FT_MONTH = 1_019
-    # Expenses $1_200/mo > rate $1_019 (cap doesn't bind)
+    # Assumed Anchorage center preschool FT_MONTH = 1_019
+    # min(1,200 in expenses, supplied maximum of 1,019) = 1,019.
     # Benefit = 1,019 - 100 = 919.
     ak_ccap: 919
 
@@ -78,11 +83,13 @@
         immigration_status: CITIZEN
         ak_ccap_provider_type: LICENSED_CENTER
         ak_ccap_care_schedule: FT_MONTH
+        ak_ccap_max_provider_rate_per_child: 760
       child2:
         age: 8
         immigration_status: CITIZEN
         ak_ccap_provider_type: LICENSED_HOME
         ak_ccap_care_schedule: FT_MONTH
+        ak_ccap_max_provider_rate_per_child: 652
     spm_units:
       spm_unit:
         members: [parent1, parent2, child1, child2]
@@ -95,8 +102,8 @@
   output:
     # Prior FICS p. 1. 2,500 is in the 4% band for four people (2,170 to under 2,921).
     # copay = 2_500 * 0.04 = 100
-    # Mat-Su licensed center FT_MONTH toddler = 760 (child1)
-    # Mat-Su licensed home   FT_MONTH school age = 652 (child2)
+    # Assumed Mat-Su licensed center FT_MONTH toddler = 760 (child1)
+    # Assumed Mat-Su licensed home   FT_MONTH school age = 652 (child2)
     # Total per-child = 760 + 652 = 1_412
     # Benefit = 1_412 - 100 = 1_312
     ak_ccap_eligible: true
@@ -143,6 +150,7 @@
         immigration_status: CITIZEN
         ak_ccap_provider_type: LICENSED_HOME
         ak_ccap_care_schedule: FT_MONTH
+        ak_ccap_max_provider_rate_per_child: 700
     spm_units:
       spm_unit:
         members: [parent, child]
@@ -155,7 +163,7 @@
         county_str: ANCHORAGE_MUNICIPALITY_AK
   output:
     # is_tanf_enrolled=True -> copay waived to 0 per Manual §4040-3 D
-    # Anchorage licensed_home FT_MONTH preschool = 700
+    # Assumed Anchorage licensed_home FT_MONTH preschool = 700
     # Benefit = min(10_000, 700) - 0 = 700
     ak_ccap_copay: 0
     ak_ccap: 700
@@ -176,6 +184,7 @@
         immigration_status: CITIZEN
         ak_ccap_provider_type: LICENSED_CENTER
         ak_ccap_care_schedule: FT_MONTH
+        ak_ccap_max_provider_rate_per_child: 1_019
     spm_units:
       spm_unit:
         members: [parent, child]
@@ -206,6 +215,7 @@
         immigration_status: CITIZEN
         ak_ccap_provider_type: LICENSED_CENTER
         ak_ccap_care_schedule: FT_MONTH
+        ak_ccap_max_provider_rate_per_child: 1_019
         ak_ccap_charged_rate: 3_500  # high enough to capture supplement
         ssi: 0  # focus test on SN supplement, not SSI deeming math
     spm_units:
@@ -262,6 +272,7 @@
         immigration_status: CITIZEN
         ak_ccap_provider_type: LICENSED_CENTER
         ak_ccap_care_schedule: FT_MONTH
+        ak_ccap_max_provider_rate_per_child: 1_019
       child_undocumented:
         age: 3
         immigration_status: UNDOCUMENTED
@@ -280,9 +291,9 @@
     # Only citizen child counts as eligible
     ak_ccap_child_eligible: [false, true, false]
     ak_ccap_eligible: true
-    # Anchorage center FT_MONTH preschool = 1,019.
+    # Assumed Anchorage center FT_MONTH preschool = 1,019.
     # Prior FICS p. 1. 2,000 is in the 4% band for three people. 2,000 * 0.04 = 80.
-    # Benefit = min(10_000, 1_019) - 80 = 939
+    # Benefit = min(1_200, 1_019) - 80 = 939
     ak_ccap: 939
 
 - name: Case B, Anchorage family of two qualifies at the posted income limit.

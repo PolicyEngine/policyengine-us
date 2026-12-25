@@ -2,6 +2,10 @@
 # Annual aggregator that sums ak_ccap over 12 months. Registers with the
 # federal child_care_subsidy_programs list.
 
+# Conditional 2022 benefits use supplied monthly provider maxima.
+# The State Plan p. 50 dates the later rate increase to January 2023.
+# https://health.alaska.gov/media/mnnlid1n/final-ccdf-state-plan_acf-118-ccdf-ffy-2025-2027-for-alaska-1.pdf#page=50
+
 - name: Case 1, AK CCAP recipient gets nonzero annual subsidy.
   period: 2022
   absolute_error_margin: 0.1
@@ -16,6 +20,19 @@
         immigration_status: CITIZEN
         ak_ccap_provider_type: LICENSED_CENTER
         ak_ccap_care_schedule: FT_MONTH
+        ak_ccap_max_provider_rate_per_child:
+          2022-01: 1_019
+          2022-02: 1_019
+          2022-03: 1_019
+          2022-04: 1_019
+          2022-05: 1_019
+          2022-06: 1_019
+          2022-07: 1_019
+          2022-08: 1_019
+          2022-09: 1_019
+          2022-10: 1_019
+          2022-11: 1_019
+          2022-12: 1_019
     spm_units:
       spm_unit:
         members: [parent, child]
