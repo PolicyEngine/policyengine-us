@@ -242,7 +242,7 @@
     # The parent meets the age test, but the IRA distribution is not in the
     # filer's federal AGI, so Tax Law 612(c)(3-a) does not exclude it.
     ny_pension_exclusion: [0, 0]
-    ny_agi_subtractions: 0
+    ny_subtractions: 0
 
 - name: The head's and spouse's exclusions are capped per person and a dependent's is excluded
   period: 2026
@@ -283,7 +283,7 @@
     # Head: min(25,000, 20,000 cap) = 20,000. Spouse: 12,000 (under the cap).
     # Dependent parent: 0.
     ny_pension_exclusion: [20_000, 12_000, 0]
-    ny_agi_subtractions: 32_000
+    ny_subtractions: 32_000
 
 - name: The age test applies to the head and spouse, and a dependent over 59 1/2 still gets nothing
   period: 2026
@@ -323,4 +323,208 @@
   output:
     # Head is under 59 1/2: 0. Spouse is over 59 1/2: 5,000. Dependent: 0.
     ny_pension_exclusion: [0, 5_000, 0]
-    ny_agi_subtractions: 5_000
+    ny_subtractions: 5_000
+
+- name: Aggregate taxable_pension_income qualifies for the New York pension exclusion
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        taxable_pension_income: 40_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    adjusted_gross_income: 40_000
+    ny_pension_exclusion: 20_000
+    ny_agi: 20_000
+    ny_income_tax: 499.75
+
+- name: Aggregate pension input excludes public pension and never subtracts pensions omitted from federal AGI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 65
+        taxable_pension_income: 40_000
+        taxable_public_pension_income: 25_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      spouse:
+        age: 62
+        taxable_private_pension_income: 12_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: NY
+  output:
+    # Head: 40,000 aggregate - 25,000 public = 15,000 private (under 20,000 cap).
+    # Spouse: Core zero-fills spouse's taxable_pension_income to 0 when head supplies the aggregate,
+    # so federal AGI is 40,000 and NY exclusion is 0 (NY AGI stays 0 rather than -12,000).
+    adjusted_gross_income: 40_000
+    ny_pension_exclusion: [15_000, 0]
+    ny_agi: 0
+
+- name: Joint couple supplying aggregate pension for both spouses gets per-spouse exclusions
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 65
+        taxable_pension_income: 40_000
+        taxable_public_pension_income: 25_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      spouse:
+        age: 62
+        taxable_pension_income: 12_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: NY
+  output:
+    adjusted_gross_income: 52_000
+    ny_pension_exclusion: [15_000, 12_000]
+    ny_agi: 0
+
+- name: Aggregate head pension with omitted spouse aggregate does not subtract omitted spouse public pension from NY AGI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 65
+        taxable_pension_income: 40_000
+        taxable_public_pension_income: 25_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      spouse:
+        age: 62
+        taxable_public_pension_income: 12_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: NY
+  output:
+    # Head: 25,000 public + 15,000 private = 40,000 subtracted.
+    # Spouse: Core zero-fills spouse's taxable_pension_income to 0, so public subtraction is 0
+    # and NY AGI stays 0 rather than -12,000.
+    adjusted_gross_income: 40_000
+    ny_pension_exclusion: [15_000, 0]
+    ny_subtractions: 40_000
+    ny_agi: 0
+
+- name: Non-dependent minor filing alone with public pension excludes full public pension
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 16
+        is_tax_unit_dependent: false
+        taxable_public_pension_income: 20_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: NY
+  output:
+    ny_subtractions: 20_000
+    ny_agi: 0
+    ny_income_tax: 0
+
+- name: Lone adult marked dependent with public pension does not get negative NY AGI
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 25
+        is_tax_unit_dependent: true
+        taxable_public_pension_income: 3_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: NY
+  output:
+    ny_subtractions: 0
+    ny_agi: 0
+
+- name: Lone older adult marked dependent with aggregate pension gets zero person-level exclusion
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 65
+        is_tax_unit_dependent: true
+        taxable_pension_income: 3_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: NY
+  output:
+    ny_pension_exclusion: 0
+    ny_agi: 0
+
+- name: Negative public pension does not inflate private pension exclusion above federal AGI
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 65
+        taxable_private_pension_income: 4_000
+        taxable_public_pension_income: -1_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: NY
+  output:
+    ny_pension_exclusion: 3_000
+    ny_agi: 0

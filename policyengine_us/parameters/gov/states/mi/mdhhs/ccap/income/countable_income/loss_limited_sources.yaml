@@ -1,0 +1,26 @@
+description: Michigan floors these income sources at zero for each member of the Child Development and Care program group.
+values:
+  # Michigan prohibited offsetting other income with nonfarm self-employment
+  # or rental losses at least since Jan 2014 (BEM 502) and Jul 2015 (BEM 504),
+  # incorporated into CDC via BEM 525 (Nov 2021); BPB 2024-015 only changed
+  # minimum expense percentages in June 2024. Apply across all modeled years.
+  2015-01-01:
+    - rental_income
+    - self_employment_income
+    - sstb_self_employment_income
+
+metadata:
+  unit: list
+  period: year
+  label: Michigan CDC income sources subject to a zero floor
+  reference:
+    - title: Michigan Bridges Eligibility Manual 502, Income from Self-Employment, p. 3
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/502.pdf#page=3
+    - title: Michigan Bridges Eligibility Manual 504, Income from Rental/Room and Board, p. 4
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/504.pdf#page=4
+    - title: Michigan Bridges Eligibility Manual 525, CDC Income, p. 1
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/525.pdf#page=1
+    - title: Michigan MOAHR Decision 2014-25610 (Jan 2014 BEM 502 nonfarm loss prohibition)
+      href: https://gsaindexed.apps.lara.state.mi.us/MOAHR/2014/2014-25610.pdf#page=3
+    - title: Michigan MOAHR Decision 15-018530 (Jul 2015 BEM 504 rental loss prohibition)
+      href: https://gsaindexed.apps.lara.state.mi.us/MOAHR/2015/12/15-018530.pdf#page=4

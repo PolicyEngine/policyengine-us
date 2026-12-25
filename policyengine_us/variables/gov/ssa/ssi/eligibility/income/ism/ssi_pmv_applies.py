@@ -10,9 +10,9 @@ class ssi_pmv_applies(Variable):
     label = "SSI presumed maximum value rule applies"
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/cfr/text/20/416.1140",
-        "https://www.law.cornell.edu/cfr/text/20/416.1141",
-        "https://www.law.cornell.edu/cfr/text/20/416.420",
+        "https://www.ecfr.gov/current/title-20/section-416.1140",
+        "https://www.ecfr.gov/current/title-20/section-416.1141",
+        "https://www.ecfr.gov/current/title-20/section-416.420",
         "https://www.govinfo.gov/content/pkg/FR-2024-03-27/pdf/2024-06464.pdf#page=1",
     )
 

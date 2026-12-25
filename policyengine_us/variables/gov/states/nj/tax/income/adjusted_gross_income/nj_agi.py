@@ -21,7 +21,7 @@ class nj_agi(Variable):
         # 2025 NJ-1040 instructions, PDF pages 5, 40: who must file, with no
         # exception for dependents, and Worksheet L ("dependents who do not
         # file a New Jersey tax return")
-        "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=5",
+        "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=5",
     )
     defined_for = StateCode.NJ
 

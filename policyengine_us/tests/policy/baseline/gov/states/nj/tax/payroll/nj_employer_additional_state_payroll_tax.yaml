@@ -1,3 +1,14 @@
+- name: New Jersey 2015 caps employer State-plan TDI and workforce wages at $32,000.
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    state_code: [NJ, NJ, NJ, NJ]
+    employment_income: [31_999, 32_000, 32_001, 100_000]
+  output:
+    # $31,999 × (0.5% + 0.1175%) = $197.593825.
+    # At and above the cap, $32,000 × 0.6175% = $197.60.
+    nj_employer_additional_state_payroll_tax: [197.593825, 197.60, 197.60, 197.60]
+
 - name: New Jersey 2018 employer TDI at 0.5% and workforce funds at 0.1175% of the $33,700 UI wage base.
   period: 2018
   absolute_error_margin: 0.01

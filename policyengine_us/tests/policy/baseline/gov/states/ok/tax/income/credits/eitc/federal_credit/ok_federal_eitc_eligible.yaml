@@ -27,3 +27,88 @@
     state_code: OK
   output:
     ok_federal_eitc_eligible: true
+
+- name: A filer with only an ITIN can't claim the credit for a child with a green card.
+  # 68 O.S. 2357.43 keeps the federal requirements of the 2020 tax year. One is a
+  # social security number for the filer and any spouse, IRC 32(c)(1)(E).
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 15_000
+        ssn_card_type: OTHER_NON_CITIZEN
+      child:
+        age: 5
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: OK
+  output:
+    eitc_child_count: 1
+    ok_federal_eitc_eligible: false
+    ok_eitc: 0
+
+- name: A green card holder can claim the credit for a child with a green card.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 15_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      child:
+        age: 5
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: OK
+  output:
+    eitc_child_count: 1
+    ok_federal_eitc_eligible: true
+    # The 2020 maximum for one child is $3,584 (Rev. Proc. 2019-44), reached at
+    # $10,540 of earnings and reduced only above $19,330. $3,584 x 5% = $179.20.
+    ok_federal_eitc: 3_584
+    ok_eitc: 179.2
+
+- name: One spouse with only an ITIN bars a joint return.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 15_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      spouse:
+        age: 35
+        ssn_card_type: OTHER_NON_CITIZEN
+      child:
+        age: 5
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+    tax_units:
+      tax_unit:
+        members: [parent, spouse, child]
+    households:
+      household:
+        members: [parent, spouse, child]
+        state_code: OK
+  output:
+    eitc_child_count: 1
+    ok_federal_eitc_eligible: false
+    ok_eitc: 0
