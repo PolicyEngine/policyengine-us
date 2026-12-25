@@ -67,7 +67,8 @@ class ok_ccs_income_eligible(Variable):
             return countable_income <= chart_limit
 
         # The entry and renewal shares apply in the month a family enters or
-        # renews, and in a month with no approval in the last twelve.
+        # renews, and in a month with no application or renewal recorded in the
+        # last twelve.
         # 45 CFR 98.21(a)(1): between determinations, a family stays eligible
         # while its income is at most 85% of the state median income, which is
         # the chart limit. The latest certification before this month counts as
