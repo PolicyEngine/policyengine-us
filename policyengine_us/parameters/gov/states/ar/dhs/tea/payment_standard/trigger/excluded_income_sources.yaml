@@ -1,9 +1,7 @@
 description: Arkansas excludes these income sources from gross income when comparing it with the payment trigger under the Transitional Employment Assistance program.
 
 values:
-  # The text in force before 2023 is not checked. An empty list keeps the older result.
-  1999-09-01: []
-  2023-01-01:
+  1997-07-01:
     - child_support_received
 
 metadata:
@@ -11,6 +9,8 @@ metadata:
   period: month
   label: Arkansas TEA gross income trigger excluded income sources
   reference:
+    - title: 016.20.97 Ark. Code R. 016, TEA Policy § 2362
+      href: https://www.law.cornell.edu/regulations/arkansas/016-20-97-Ark-Code-R-016
     - title: 20 CAR § 502-520(a)(1), Reduced payment — Gross income trigger
       href: https://codeofarrules.arkansas.gov/Rules/Rule?chapterID=186&levelType=section&partID=792&sectionID=52682&subChapterID=230&subPartID=7993&titleID=20
     - title: Arkansas TEA Policy Manual Sec 2362

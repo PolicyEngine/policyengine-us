@@ -95,9 +95,9 @@
     ar_tea_maximum_benefit: 162
     ar_tea: 162
 
-# Manual § 2331 is dated April 8, 2019, so May is the first full month.
-# April: $200 x 80% + $600 = $760. May: $200 x 80% = $160.
-- name: Protected Medicaid excludes unearned income from May 2019.
+# § 2331(1) excludes $600 in both months. $200 × 80% = $160, below
+# $223. Gross wages are below $446, so the two-person grant is $162.
+- name: Protected Medicaid excludes unearned income in April and May 2019.
   period: 2019-04
   input:
     people:
@@ -115,9 +115,9 @@
     households:
       home: {members: [parent, child], state_code: {2019: AR}}
   output:
-    ar_tea_countable_income: {2019-04: 760, 2019-05: 160}
+    ar_tea_countable_income: {2019-04: 160, 2019-05: 160}
     ar_tea_maximum_benefit: {2019-04: 162, 2019-05: 162}
-    ar_tea: {2019-04: 0, 2019-05: 162}
+    ar_tea: {2019-04: 162, 2019-05: 162}
 
 # 20 CAR § 502-502: the unit's income is its members' income.
 - name: An excluded sibling's unearned income is outside the budget.

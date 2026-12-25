@@ -210,9 +210,8 @@
     # Disregard the entire $300, leaving $0 x 80% = $0.
     ar_tea_countable_earned_income: 0
 
-# Manual § 2341 is dated December 6, 2011, so January 2012 is the first month.
-# December: $700 x 80% = $560. January: $0.
-- name: Child earnings are disregarded from January 2012.
+# § 2341(3) excludes all $700 in both months. ($700 - $700) × 80% = $0.
+- name: Child earnings are disregarded in December 2011 and January 2012.
   period: 2011-12
   input:
     people:
@@ -227,7 +226,7 @@
     households:
       home: {members: [parent, child], state_code: {2011: AR, 2012: AR}}
   output:
-    ar_tea_countable_earned_income: {2011-12: 560, 2012-01: 0}
+    ar_tea_countable_earned_income: {2011-12: 0, 2012-01: 0}
 
 # Manual p. 22: a legally married minor parent keeps earnings wherever the spouse
 # lives. A separate return shows the marriage. $300 x 80% = $240.

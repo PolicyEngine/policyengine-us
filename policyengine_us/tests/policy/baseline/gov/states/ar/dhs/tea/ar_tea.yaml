@@ -303,9 +303,8 @@
     ar_tea_maximum_benefit: 415
     ar_tea: 208
 
-# Rounding is dated December 6, 2011, so January 2012 is the first rounded month.
-# Half of $415 is $207.50.
-- name: December 2011 does not round yet
+# § 2362 applies in both months. Half of $415 is $207.50, rounded up to $208.
+- name: December 2011 rounds at the 446 dollar trigger
   period: 2011-12
   input:
     state_code: {2011: AR}
@@ -313,7 +312,7 @@
     ar_tea_maximum_benefit: 415
     tanf_gross_earned_income: 446
   output:
-    ar_tea: 207.50
+    ar_tea: 208
 
 - name: January 2012 rounds at the 446 dollar trigger
   period: 2012-01
@@ -440,3 +439,50 @@
       home_b: {members: [parent_b, child_b], state_code: AR}
   output:
     ar_tea: [162, 162]
+
+# § 2362 excludes $600 / 12 = $50 of support from the trigger.
+# $400 × 80% × 40% + $50 = $178 ≤ $223. $400 < $446, so the full $162 is due.
+- name: Assigned support with 400 dollars of wages in 2020-06
+  period: 2020-06
+  input:
+    people:
+      parent: {age: {2020: 35}, tanf_gross_earned_income: 400}
+      child: {age: {2020: 8}, child_support_received: {2020: 600}}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: true, spm_unit_cash_assets: {2020: 0}}
+    households:
+      home: {members: [parent, child], state_code: {2020: AR}}
+  output:
+    ar_tea_countable_income: 178
+    ar_tea: 162
+
+# § 2362 excludes $600 / 12 = $50 of support from the trigger.
+# $400 × 80% × 40% + $50 = $178 ≤ $223. $400 < $446, so the full $162 is due.
+- name: Assigned support with 400 dollars of wages in 2022-12
+  period: 2022-12
+  input:
+    people:
+      parent: {age: {2022: 35}, tanf_gross_earned_income: 400}
+      child: {age: {2022: 8}, child_support_received: {2022: 600}}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: true, spm_unit_cash_assets: {2022: 0}}
+    households:
+      home: {members: [parent, child], state_code: {2022: AR}}
+  output:
+    ar_tea_countable_income: 178
+    ar_tea: 162
+
+# § 2362 excludes $600 / 12 = $50 of support from the trigger.
+# $446 ≥ $446, so $162 / 2 = $81.
+- name: Assigned support with 446 dollars of wages in 2022-01
+  period: 2022-01
+  input:
+    people:
+      parent: {age: {2022: 35}, tanf_gross_earned_income: 446}
+      child: {age: {2022: 8}, child_support_received: {2022: 600}}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: true, spm_unit_cash_assets: {2022: 0}}
+    households:
+      home: {members: [parent, child], state_code: {2022: AR}}
+  output:
+    ar_tea: 81
