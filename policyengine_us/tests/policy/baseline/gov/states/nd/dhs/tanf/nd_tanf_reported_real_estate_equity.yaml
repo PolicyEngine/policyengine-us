@@ -1,0 +1,105 @@
+- name: Sold land stops counting after December.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {"2026": 34}
+        bank_account_assets: {"2026": 12_000}
+      child:
+        age: {"2026": 7}
+    spm_units:
+      family:
+        members: [parent, child]
+        nd_tanf_reported_real_estate_equity: {"2025": 4000}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {"2025": ND, "2026": ND}
+        household_other_real_estate_equity: {"2025": 4000, "2026": 0}
+  output:
+    nd_tanf_countable_real_estate_equity:
+      2025-12: 4000
+      2026-01: 0
+      2026-04: 0
+    # $12,000 + $0 <= $15,000. The grant is $739 - $0 income.
+    nd_tanf: 739
+
+- name: Newly available land counts after a zero report expires.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {"2026": 34}
+        bank_account_assets: {"2026": 12_000}
+      child:
+        age: {"2026": 7}
+    spm_units:
+      family:
+        members: [parent, child]
+        nd_tanf_reported_real_estate_equity: {"2025": 0}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {"2025": ND, "2026": ND}
+        household_other_real_estate_equity: {"2025": 0, "2026": 4000}
+  output:
+    nd_tanf_countable_real_estate_equity:
+      2025-12: 0
+      2026-01: 4000
+      2026-04: 4000
+    # $12,000 + $4000 > $15,000. No grant.
+    nd_tanf: 0
+
+- name: A current report in a third home changes neither expired report.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+        bank_account_assets: {"2026": 12_000}
+      b:
+        age: {"2026": 7}
+      c:
+        age: {"2026": 34}
+        bank_account_assets: {"2026": 12_000}
+      d:
+        age: {"2026": 7}
+      e:
+        age: {"2026": 34}
+        bank_account_assets: {"2026": 12_000}
+      f:
+        age: {"2026": 7}
+    tax_units:
+      first:
+        members: [a, b]
+      second:
+        members: [c, d]
+      third:
+        members: [e, f]
+    spm_units:
+      seller:
+        members: [a, b]
+        nd_tanf_reported_real_estate_equity: {"2025": 4_000}
+      buyer:
+        members: [c, d]
+        nd_tanf_reported_real_estate_equity: {"2025": 0}
+      reporter:
+        members: [e, f]
+        nd_tanf_reported_real_estate_equity: {"2026": 0}
+    households:
+      one:
+        members: [a, b]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 0}
+      two:
+        members: [c, d]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 4_000}
+      three:
+        members: [e, f]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 4_000}
+  output:
+    # Only the buyer exceeds $15,000 ($12,000 + $4,000).
+    nd_tanf_countable_real_estate_equity: [0, 4_000, 0]
+    nd_tanf: [739, 0, 739]
