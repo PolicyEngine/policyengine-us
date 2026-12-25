@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
 class fl_tca_gross_income_eligible(Variable):
@@ -7,27 +8,23 @@ class fl_tca_gross_income_eligible(Variable):
     label = "Florida TCA gross income eligible"
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-4-220",
-        "https://www.myflfamilies.com/services/public-assistance/temporary-cash-assistance",
+        "https://www.flsenate.gov/Laws/Statutes/2025/414.085",
+        "https://ffic.myflfamilies.com/manual/2600.pdf#page=20",
+        "https://ffic.myflfamilies.com/manual/essfiles/30441.pdf#page=1",
     )
     defined_for = StateCode.FL
 
     def formula(spm_unit, period, parameters):
-        # Per DCF 2620.0109.01: Gross income test - NO disregards applied
-        # "The standard earned income disregard, 200 and 1/2 which includes
-        # the standard earned income disregard of $90, is not deducted in this test."
-        # Per DCF 2620.0107: total gross income "cannot exceed" the appropriate
-        # Eligibility Standard, and 2620.0109.02 Step 2 counts an exact equal as
-        # meeting the requirements (deficit or exact equal passes; only a surplus
-        # is ineligible). The boundary is therefore <= (gross at exactly the
-        # standard is eligible), not strict <.
+        # Per DCF 2620.0109.01, no disregard is deducted in this test. Income
+        # exactly at the limit passes: section 414.085(1)(a) says "equal to or
+        # less than 185 percent", and so does DCF 2620.0109.02 Step 2.
         p = parameters(period).gov.states.fl.dcf.tanf.income.gross_test
-
         gross_income = spm_unit("fl_tca_gross_income", period)
 
-        # Compare to 185% FPL (annual FPG converted to monthly)
-        fpg = spm_unit("spm_unit_fpg", period)
-        gross_income_limit = fpg * p.gross_income_limit_rate
+        size = spm_unit("fl_tca_assistance_group_size", period)
+        state_group = spm_unit.household("state_group_str", period.this_year)
+        annual_fpg = fpg(size, state_group, period, parameters, year_lag=p.fpg_year_lag)
+        gross_income_limit = annual_fpg / MONTHS_IN_YEAR * p.gross_income_limit_rate
 
         # Gross income is in whole cents (DCF 2420.0600), so compare it with the
         # limit to the nearest cent. An income exactly at the limit still passes.
