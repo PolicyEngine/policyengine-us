@@ -883,3 +883,100 @@
   output:
     # Below the test, 20% of 1,050. At the test, the minimum.
     qualified_business_income_deduction: [210, 420]
+
+- name: Schedule C profit without material participation before the minimum began
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    taxable_income_less_qbid: 50_000
+    self_employment_income: 1_100
+    self_employment_income_without_material_participation: 1_100
+    self_employment_tax_ald_person: 80
+    self_employed_pension_contribution_ald_person: 20
+    self_employed_health_insurance_ald_person: 0
+  output:
+    # Before 2026 only section 199A(a) applies here: 20% x (1,100 - 100).
+    qualified_business_income_deduction: 200
+
+- name: Schedule C profit defaults to active for the minimum
+  period: 2026
+  input:
+    taxable_income_less_qbid: 50_000
+    self_employment_income: 1_100
+    self_employment_tax_ald_person: 80
+    self_employed_pension_contribution_ald_person: 20
+    self_employed_health_insurance_ald_person: 0
+  output:
+    # 1,100 - 80 - 20 = 1,000 active. Section 199A(i) raises 200 to 400.
+    qualified_business_income_deduction: 400
+
+- name: Schedule C participation determines the minimum after business deductions
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      passive:
+        self_employment_income: 1_100
+        self_employment_income_without_material_participation: 1_100
+        self_employment_tax_ald_person: 80
+        self_employed_pension_contribution_ald_person: 20
+        self_employed_health_insurance_ald_person: 0
+      mixed:
+        self_employment_income: 1_800
+        self_employment_income_without_material_participation: 1_080
+        self_employment_tax_ald_person: 120
+        self_employed_pension_contribution_ald_person: 80
+        self_employed_health_insurance_ald_person: 100
+      below:
+        self_employment_income: 1_500
+        self_employment_income_without_material_participation: 500.01
+        self_employment_tax_ald_person: 0
+        self_employed_pension_contribution_ald_person: 0
+        self_employed_health_insurance_ald_person: 0
+      at:
+        self_employment_income: 1_800
+        self_employment_income_without_material_participation: 600
+        self_employment_tax_ald_person: 120
+        self_employed_pension_contribution_ald_person: 80
+        self_employed_health_insurance_ald_person: 100
+      above:
+        self_employment_income: 1_500
+        self_employment_income_without_material_participation: 499.99
+        self_employment_tax_ald_person: 0
+        self_employed_pension_contribution_ald_person: 0
+        self_employed_health_insurance_ald_person: 0
+    tax_units:
+      unit1:
+        members: [passive]
+        taxable_income_less_qbid: 50_000
+      unit2:
+        members: [mixed]
+        taxable_income_less_qbid: 50_000
+      unit3:
+        members: [below]
+        taxable_income_less_qbid: 50_000
+      unit4:
+        members: [at]
+        taxable_income_less_qbid: 50_000
+      unit5:
+        members: [above]
+        taxable_income_less_qbid: 50_000
+    households:
+      h1:
+        members: [passive]
+      h2:
+        members: [mixed]
+      h3:
+        members: [below]
+      h4:
+        members: [at]
+      h5:
+        members: [above]
+  output:
+    # Reg. 1.199A-3(b)(1)(vi): allocate the deductions proportionally.
+    # All passive: 1,100 - 100 = 1,000. Mixed: 1,080 - 60% x 300 = 900.
+    # At the threshold: 600 - 1/3 x 300 = 500 passive, 1,500 - 500 active.
+    passive_qualified_business_income: [1_000, 900, 500.01, 500, 499.99]
+    # Section 199A(i): active QBI is 0, 600, 999.99, 1,000 and 1,000.01.
+    # Take 20% of 1,000 or 1,500, raised to 400 only for the last two.
+    qualified_business_income_deduction: [200, 300, 300, 400, 400]
