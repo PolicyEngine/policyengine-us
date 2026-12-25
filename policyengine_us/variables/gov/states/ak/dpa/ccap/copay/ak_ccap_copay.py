@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ak.dpa.ccap._fics import fics_groups
 
 
 class ak_ccap_copay(Variable):
@@ -8,9 +9,13 @@ class ak_ccap_copay(Variable):
     definition_period = MONTH
     unit = USD
     defined_for = StateCode.AK
-    reference = "https://health.alaska.gov/media/igiccwuf/child-care-assistance-program-policies-and-procedures.pdf#page=203"
+    reference = (
+        "https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=907",
+        "https://health.alaska.gov/media/okdlx2xm/alaska-fics.pdf#page=1",
+        "https://health.alaska.gov/media/igiccwuf/child-care-assistance-program-policies-and-procedures.pdf#page=203",
+    )
 
-    def formula(spm_unit, period):
+    def formula(spm_unit, period, parameters):
         # ATAP-enrolled families (PASS I) have a $0 copay per Manual §4040-3 D.
         # We use `is_tanf_enrolled` (PolicyEngine's family-level TANF/ATAP
         # enrollment flag) to break the circular dependency between
@@ -18,4 +23,9 @@ class ak_ccap_copay(Variable):
         on_atap = spm_unit("is_tanf_enrolled", period)
         countable = spm_unit("ak_ccap_countable_income", period)
         rate = spm_unit("ak_ccap_copay_rate", period)
-        return where(on_atap, 0, countable * rate)
+        copay = countable * rate
+        for _, selected, fics_smi in fics_groups(spm_unit, period, parameters):
+            # Extend the posted whole-dollar rounding to income between rows.
+            amount = copay[selected]
+            copay[selected] = where(fics_smi > 0, np.floor(amount + 0.5), amount)
+        return where(on_atap, 0, copay)

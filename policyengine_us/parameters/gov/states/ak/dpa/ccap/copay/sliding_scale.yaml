@@ -8,47 +8,49 @@ metadata:
   reference:
     - title: Family Income and Contribution Schedule (Revised February 21, 2022)
       href: https://health.alaska.gov/media/okdlx2xm/alaska-fics.pdf#page=1
+    - title: Family Income and Contribution Schedule (Revised August 31, 2018)
+      href: https://health.alaska.gov/media/4heb442z/ccap-family-income-contributions-schedule-201908.pdf#page=1
     - title: Alaska CCAP Policies and Procedures Manual §4080-1 Income
       href: https://health.alaska.gov/media/igiccwuf/child-care-assistance-program-policies-and-procedures.pdf#page=203
 
 brackets:
   - threshold:
-      2022-01-01: 0
+      2019-10-31: 0
     amount:
-      2022-01-01: 0
+      2019-10-31: 0
   - threshold:
-      2022-01-01: 0.01
+      2019-10-31: 0.01
     amount:
-      2022-01-01: 0.01
+      2019-10-31: 0.01
   - threshold:
-      2022-01-01: 0.09
+      2019-10-31: 0.09
     amount:
-      2022-01-01: 0.02
+      2019-10-31: 0.02
   - threshold:
-      2022-01-01: 0.18
+      2019-10-31: 0.18
     amount:
-      2022-01-01: 0.03
+      2019-10-31: 0.03
   - threshold:
-      2022-01-01: 0.26
+      2019-10-31: 0.26
     amount:
-      2022-01-01: 0.04
+      2019-10-31: 0.04
   - threshold:
-      2022-01-01: 0.35
+      2019-10-31: 0.35
     amount:
-      2022-01-01: 0.05
+      2019-10-31: 0.05
   - threshold:
-      2022-01-01: 0.43
+      2019-10-31: 0.43
     amount:
-      2022-01-01: 0.06
+      2019-10-31: 0.06
   - threshold:
-      2022-01-01: 0.52
+      2019-10-31: 0.52
     amount:
-      2022-01-01: 0.07
+      2019-10-31: 0.07
   - threshold:
-      2022-01-01: 0.61
+      2019-10-31: 0.61
     amount:
-      2022-01-01: 0.08
+      2019-10-31: 0.08
   - threshold:
-      2022-01-01: 0.73
+      2019-10-31: 0.73
     amount:
-      2022-01-01: 0.09
+      2019-10-31: 0.09
