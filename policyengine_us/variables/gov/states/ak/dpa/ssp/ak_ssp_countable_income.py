@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import (
-    ssi_living_arrangement_amount,
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_couple_income,
+    _ssi_couple_total,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
@@ -16,9 +17,9 @@ class ak_ssp_countable_income(Variable):
     defined_for = StateCode.AK
     reference = (
         "https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=823",
-        "https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=825",
-        "https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=827",
-        "https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=828",
+        "https://www.akleg.gov/statutesPDF/Title-47.pdf#page=203",
+        "http://dpaweb.hss.state.ak.us/manuals/apa/452/452-1_payment_calculations.htm",
+        "http://dpaweb.hss.state.ak.us/manuals/apa/460/460-6_income_exclusions_of_ineligible_spouse.htm",
     )
 
     def formula(person, period, parameters):
@@ -28,51 +29,47 @@ class ak_ssp_countable_income(Variable):
         people_in_budget = where(couple_computation, 2, 1)
 
         # 7 AAC 40.320 excludes in-kind support from the cash budget.
-        earned = max_(
-            person("ssi_marital_earned_income", period)
-            - person("ssi_blind_or_disabled_working_student_exclusion", period),
-            0,
+        # Keep cents from each annual source until the joint budget is rounded.
+        year = period.this_year
+        sources = parameters(period).gov.ssa.ssi.income.sources
+
+        def annual(name):
+            return np.round(person(name, year).astype(np.float64), 2)
+
+        def monthly(total):
+            return (
+                where(couple_computation, _ssi_couple_total(person, year, total), total)
+                / MONTHS_IN_YEAR
+            )
+
+        wages = max_(0, annual("employment_income"))
+        premiums = min_(wages, max_(0, annual("pre_tax_health_insurance_premiums")))
+        earnings = sum(annual(name) for name in sources.earned) - premiums
+        student = _ssi_couple_income(
+            person, period, "ssi_blind_or_disabled_working_student_exclusion_monthly"
         )
-        unearned = person("ssi_marital_unearned_income", period) + person(
+        earned = max_(0, monthly(earnings) - student)
+        unearned = monthly(sum(annual(name) for name in sources.unearned))
+        unearned += person(
             "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period
         )
-        cash_without_spouse = _apply_ssi_exclusions_monthly(
-            earned, unearned, parameters, period
-        )
 
+        # Federal inputs already deduct support and child allocations. APA
+        # combines available cash even below the federal deeming threshold.
         spouse_earned = person(
             "ssi_earned_income_deemed_from_ineligible_spouse_monthly", period
         )
         spouse_unearned = person(
             "ssi_unearned_income_deemed_from_ineligible_spouse_monthly", period
         )
-        deeming = one_eligible & person(
-            "is_ssi_spousal_deeming_applies_monthly", period
+        cash = _apply_ssi_exclusions_monthly(
+            earned + where(one_eligible, spouse_earned, 0),
+            unearned + where(one_eligible, spouse_unearned, 0),
+            parameters,
+            period,
         )
-        cash_with_spouse = _apply_ssi_exclusions_monthly(
-            earned + spouse_earned, unearned + spouse_unearned, parameters, period
-        )
-        cash = where(deeming, cash_with_spouse, cash_without_spouse)
-
-        # 7 AAC 40.300(e) budgets the applicable SSI rate in months with SSI.
-        # Evaluate the SSI income conditions on the cash budget for APA.
-        ssi_rate = person("ssi_amount_if_eligible", period) * people_in_budget
-        individual_rate = ssi_living_arrangement_amount(
-            person, period, parameters, parameters(period).gov.ssa.ssi.amount.individual
-        )
-        within_ssi_standard = (~deeming | (cash_without_spouse < individual_rate)) & (
-            cash < ssi_rate
-        )
-        budget = where(within_ssi_standard, ssi_rate, cash)
-
-        # 7 AAC 40.330(b)(1) includes the spouse's income remaining after
-        # child allocations when it falls within the federal disregard.
-        disregarded_spouse_income = where(
-            one_eligible & ~deeming & within_ssi_standard,
-            spouse_earned + spouse_unearned,
-            0,
-        )
-        budget = np.floor(max_(0, budget + disregarded_spouse_income) + 0.5)
+        received = _ssi_couple_income(person, period, "ssi")
+        budget = np.floor(max_(0, cash + received) + 0.5)
         return where(
             person("is_ssi_aged_blind_disabled", period), budget / people_in_budget, 0
         )
