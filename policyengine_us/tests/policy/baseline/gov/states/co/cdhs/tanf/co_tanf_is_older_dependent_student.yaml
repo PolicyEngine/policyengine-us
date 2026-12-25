@@ -107,3 +107,35 @@
     co_tanf_count_children: [0, 1]
     co_tanf_need_standard: [4_284, 3_972]
     co_tanf_countable_gross_earned_income: [1_200, 0]
+
+- name: Secondary attendance must be full time even for a dual enrollee in K-12.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      student: {age: 18, is_in_secondary_school: true, is_in_k12_school: true, is_full_time_college_student: true, employment_income: 1_200}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: CO}
+  output:
+    # July 2025 pp. 6, 49. No confirmed full-time secondary study, so count $100 x 12.
+    co_tanf_count_children: 0
+    co_tanf_countable_gross_earned_income: 1_200
+
+- name: The secondary exception ends at age 19.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      below: {age: 18.99, parent_1_id: 1, person_id: 2, is_in_secondary_school: true, is_full_time_student: true, employment_income: 100}
+      at: {age: 19, parent_1_id: 1, person_id: 3, is_in_secondary_school: true, is_full_time_student: true, employment_income: 200}
+      above: {age: 19.01, parent_1_id: 1, person_id: 4, is_in_secondary_school: true, is_full_time_student: true, employment_income: 400}
+    spm_units:
+      family: {members: [parent, below, at, above]}
+    households:
+      home: {members: [parent, below, at, above], state_code: CO}
+  output:
+    # July 2025 pp. 6, 49. Only the student below 19 qualifies. Count $200 + $400.
+    co_tanf_count_children: 1
+    co_tanf_countable_gross_earned_income: 600
