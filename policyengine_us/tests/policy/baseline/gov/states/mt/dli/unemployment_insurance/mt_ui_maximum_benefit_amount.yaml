@@ -1,0 +1,126 @@
+# Tests for the Montana UI maximum benefit amount (MCA 39-51-2204).
+# MBA = weekly benefit amount x full weeks from the BPW-to-HQW ratio table.
+# 2026 values: minimum WBA $228, maximum WBA $767, AAW $59,106.64.
+# Reference: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0040/0390-0510-0220-0040.html
+
+# WBA: 1% x $40,000 = $400 vs 1.9% x $20,000 = $380 -> $400.
+# Ratio $40,000 / $10,000 = 4.00 -> 24 weeks. MBA = $400 x 24 = $9,600.
+- name: Case 1, mid-range claimant with the 24-week maximum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 400
+    mt_ui_max_weeks: 24
+    mt_ui_maximum_benefit_amount: 9_600
+
+# Eligible: $5,000 >= 1.5 x $3,000 = $4,500 and >= $4,137.4648.
+# WBA: 1% x $5,000 = $50 vs 1.9% x $4,500 = $85.50 -> $85 -> minimum $228.
+# Ratio $5,000 / $3,000 = 1.667 -> 12 weeks. MBA = $228 x 12 = $2,736.
+- name: Case 2, minimum weekly benefit amount claimant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 3_000
+        mt_ui_second_high_quarter_wages: 1_500
+        mt_ui_base_period_wages: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 228
+    mt_ui_max_weeks: 12
+    mt_ui_maximum_benefit_amount: 2_736
+
+# WBA: $1,200 -> capped at $767. Ratio $120,000 / $30,000 = 4.00 -> 24 weeks.
+# MBA = $767 x 24 = $18,408.
+- name: Case 3, maximum weekly benefit amount claimant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 30_000
+        mt_ui_second_high_quarter_wages: 30_000
+        mt_ui_base_period_wages: 120_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 767
+    mt_ui_max_weeks: 24
+    mt_ui_maximum_benefit_amount: 18_408
+
+# Eligible only by the 50% test: 1.5 x $25,000 = $37,500 > $31,000, but
+# $31,000 >= $29,553.32. WBA: 1% x $31,000 = $310 vs 1.9% x $31,000 = $589
+# -> $589. Ratio $31,000 / $25,000 = 1.24 -> 8 weeks. MBA = $589 x 8 = $4,712.
+- name: Case 4, concentrated wages qualify by the 50 percent test with 8 weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 25_000
+        mt_ui_second_high_quarter_wages: 6_000
+        mt_ui_base_period_wages: 31_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+    mt_ui_weekly_benefit_amount: 589
+    mt_ui_max_weeks: 8
+    mt_ui_maximum_benefit_amount: 4_712
+
+# Ineligible ($14,999 < $15,000 and < $29,553.32) -> MBA $0.
+- name: Case 5, monetarily ineligible claimant has no maximum benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 4_999
+        mt_ui_base_period_wages: 14_999
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_maximum_benefit_amount: 0
+
+# The second quarter $30,000 > HQW $12,000, so no one quarterly wage record
+# can satisfy 0 <= second <= high. The impossible record is monetarily
+# ineligible; WBA, weeks and MBA are all $0.
+- name: Case 6, impossible second quarter gives no maximum benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 12_000
+        mt_ui_second_high_quarter_wages: 30_000
+        mt_ui_base_period_wages: 30_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: false
+    mt_ui_weekly_benefit_amount: 0
+    mt_ui_max_weeks: 0
+    mt_ui_maximum_benefit_amount: 0

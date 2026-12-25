@@ -1,0 +1,1360 @@
+# G.S. 96-14.1(b): a claimant with an earlier benefit year needs insured wages in at
+# least 2 quarters, of at least 6 x the average weekly insured wage, paid from the
+# first day of that year to the day before the new claim was filed.
+#
+# Amounts: 6 x 1,314.71713 = 7,888.3028 for claims filed January-July 2026, so 7,888.31
+# is the least that is enough, and 6 x 1,369.05784 = 8,214.3470 from August 2026, so
+# 8,214.35. Weekly benefit = wages in the last two base-period quarters / 52, rounded
+# down. 7,000 / 52 = 134.62, so 134. Thirteen weeks out of work less the waiting week
+# pay 12 x 134 = 1,608.
+#
+# Dates in Cases 2-7, 10, 11 and 14-22: the earlier year began on Sunday, March 2,
+# 2025, and the new claim was filed on Monday, March 2, 2026. The base period is
+# October 2024 to September 2025. October-December 2024 and January 1 to March 1, 2025
+# can hold pay from before the earlier year began. October 2025 to March 1, 2026 is
+# after the base period but counts toward this test.
+# Wages in Cases 1-5, 12-16, 20 and 22, unless a case says otherwise: 5,000 in
+# October-December 2024, 3,000 in April-June 2025, 4,000 in July-September 2025 and
+# 888.31 in October-December 2025. Base period: 12,000 in three quarters.
+#
+# Dates in Cases 8, 9 and 23, except as Case 9 says: the earlier year began on Sunday,
+# August 24, 2025 (July 20 for a July claim), and the new claim was filed on Monday,
+# August 24, 2026 (July 20). The base period is April 2025 to March 2026. Only
+# April-September 2025 can hold pay from before the earlier year began. Wages: 6,000 in
+# April-June 2025, before it began; 3,000 in October-December 2025; 4,000 in
+# January-March 2026; the rest in April-June 2026. Base period: 13,000 in three
+# quarters. Case 25 has the July dates. Cases 24 and 26 give their own.
+
+- name: Case 1, a first claim, with no history entered.
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_claim_month: 3
+    nc_ui_base_period_wages: 12_000
+    nc_ui_quarters_with_wages: 3
+    nc_ui_last_two_quarters_wages: 7_000
+    weeks_unemployed: 13
+  output:
+    # The defaults describe a first claim, so there is no later-year test.
+    nc_ui_meets_requalifying_test: true
+    nc_ui_monetarily_eligible: true
+    nc_ui_weekly_benefit_amount: 134
+    nc_ui: 1_608
+
+- name: Case 2, wages exactly at the amount, with nothing paid in the earlier year.
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_claim_month: 3
+    nc_ui_base_period_wages: 12_000
+    nc_ui_quarters_with_wages: 3
+    nc_ui_last_two_quarters_wages: 7_000
+    weeks_unemployed: 13
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.31
+    nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+  output:
+    # 7,888.31 in three quarters. The defaults leave the claimant unmarked as paid.
+    nc_ui_meets_requalifying_test: true
+    nc_ui_monetarily_eligible: true
+    nc_ui: 1_608
+
+- name: Case 3, wages one cent below, with nothing paid in the earlier year.
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_claim_month: 3
+    nc_ui_base_period_wages: 12_000
+    nc_ui_quarters_with_wages: 3
+    nc_ui_last_two_quarters_wages: 7_000
+    weeks_unemployed: 13
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.30
+    nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+  output:
+    # 888.30 in October-December 2025, so 7,888.30 < 7,888.31. An earlier year that paid
+    # nothing is still tested. The base-period tests are met.
+    nc_ui_meets_requalifying_test: false
+    nc_ui_monetarily_eligible: false
+    nc_ui_weekly_benefit_amount: 0
+    nc_ui: 0
+
+- name: Case 4, one cent below, for a claimant marked both ways.
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_claim_month: 3
+    nc_ui_base_period_wages: 12_000
+    nc_ui_quarters_with_wages: 3
+    nc_ui_last_two_quarters_wages: 7_000
+    weeks_unemployed: 13
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.30
+    nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+  output:
+    # A claimant who was paid had a benefit year, so both are true in life. 7,888.30 <
+    # 7,888.31.
+    nc_ui_meets_requalifying_test: false
+    nc_ui_monetarily_eligible: false
+    nc_ui: 0
+
+- name: Case 5, claimants marked only as paid in the earlier year are tested.
+  period: 2026
+  input:
+    people:
+      person1:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.30
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person2:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.31
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NC
+  output:
+    # 7,888.30 < 7,888.31, and 7,888.31 is enough.
+    nc_ui_meets_requalifying_test: [false, true]
+    nc_ui_monetarily_eligible: [false, true]
+    nc_ui: [0, 1_608]
+
+- name: Case 6, wages above the amount, in two quarters, one of them a part quarter.
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_claim_month: 3
+    nc_ui_base_period_wages: 13_000
+    nc_ui_quarters_with_wages: 3
+    nc_ui_last_two_quarters_wages: 7_000
+    weeks_unemployed: 13
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 9_000
+    nc_ui_quarters_with_wages_since_prior_benefit_year: 2
+  output:
+    # 4,000 in October-December 2024; 2,000 paid March 3-31, 2025; 7,000 in
+    # July-September 2025. Base period 13,000 in three quarters. Since March 2, 2025:
+    # 9,000 in two quarters. January-March 2025 counts though the earlier year began
+    # within it. Counting whole quarters only would leave one quarter and fail.
+    nc_ui_meets_requalifying_test: true
+    nc_ui_monetarily_eligible: true
+    nc_ui: 1_608
+
+- name: Case 7, enough wages, but all in one quarter since the earlier year began.
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_claim_month: 3
+    nc_ui_base_period_wages: 11_000
+    nc_ui_quarters_with_wages: 2
+    nc_ui_last_two_quarters_wages: 9_000
+    weeks_unemployed: 13
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 9_000
+    nc_ui_quarters_with_wages_since_prior_benefit_year: 1
+  output:
+    # 2,000 in October-December 2024 and 9,000 in July-September 2025. The base period
+    # has two quarters with wages; the time since March 2, 2025 has one. 9,000 is above
+    # 7,888.31. Without this test the claimant would get 12 x 173 (9,000 / 52 = 173.08)
+    # = 2,076.
+    nc_ui_meets_requalifying_test: false
+    nc_ui_monetarily_eligible: false
+    nc_ui: 0
+
+- name: Case 8, an August claim uses the wage in force from August 1.
+  period: 2026
+  input:
+    people:
+      person1:
+        nc_ui_claim_month: 8
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_214.35
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person2:
+        nc_ui_claim_month: 8
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_214.34
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NC
+  output:
+    # 1,214.35 in April-June 2026 gives 3,000 + 4,000 + 1,214.35 = 8,214.35, which is
+    # enough. With 1,214.34 it is 8,214.34. Both are above the January-July 7,888.31.
+    nc_ui_meets_requalifying_test: [true, false]
+    nc_ui_monetarily_eligible: [true, false]
+    nc_ui: [1_608, 0]
+
+- name: Case 9, the same wages pass in July and fail in August.
+  period: 2026
+  input:
+    people:
+      person1:
+        nc_ui_claim_month: 7
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person2:
+        nc_ui_claim_month: 8
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person3:
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: NC
+  output:
+    # Each has 3,000 + 4,000 + 1,000 = 8,000 and was paid benefits in the earlier year.
+    # Person1 filed on July 20, 2026: 8,000 >= 7,888.31. Person2 filed on August 24,
+    # 2026: 8,000 < 8,214.35. Person3 is person1 with the month left out, which uses
+    # January's rules and so the same 7,888.31.
+    nc_ui_meets_requalifying_test: [true, false, true]
+    nc_ui_monetarily_eligible: [true, false, true]
+    nc_ui: [1_608, 0, 1_608]
+
+- name: Case 10, wages paid after the base period count.
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_claim_month: 3
+    nc_ui_base_period_wages: 12_000
+    nc_ui_quarters_with_wages: 2
+    nc_ui_last_two_quarters_wages: 3_000
+    weeks_unemployed: 13
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 8_500
+    nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+  output:
+    # 9,000 in October-December 2024, 3,000 in July-September 2025, 4,000 in
+    # October-December 2025 and 1,500 in January-February 2026. Since March 2, 2025:
+    # 8,500 in three quarters. The base period holds only 3,000 of it, in one quarter.
+    # 3,000 / 52 = 57.69, so 12 x 57 = 684.
+    nc_ui_meets_requalifying_test: true
+    nc_ui_monetarily_eligible: true
+    nc_ui: 684
+
+- name: Case 11, wages go by the date they were paid, not the date of the work.
+  period: 2026
+  input:
+    people:
+      person1:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_888.31
+        nc_ui_quarters_with_wages: 4
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.31
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person2:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_888.31
+        nc_ui_quarters_with_wages: 4
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 2
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NC
+  output:
+    # 5,000 in October-December 2024; 888.31 paid on March 7, 2025 for work in February
+    # 2025; 3,000 in April-June 2025; 4,000 in July-September 2025. Person1 enters what
+    # was paid since March 2, 2025, as nc_ui says: 7,888.31 in three quarters. Person2
+    # is the same claimant with only pay for work since then, 7,000 in two quarters,
+    # which is wrong on purpose.
+    nc_ui_meets_requalifying_test: [true, false]
+    nc_ui_monetarily_eligible: [true, false]
+    nc_ui: [1_608, 0]
+
+- name: Case 12, with no earlier year marked, a history that would fail is ignored.
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_claim_month: 3
+    nc_ui_base_period_wages: 12_000
+    nc_ui_quarters_with_wages: 3
+    nc_ui_last_two_quarters_wages: 7_000
+    weeks_unemployed: 13
+    unemployment_insurance_has_prior_benefit_year: false
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+    nc_ui_quarters_with_wages_since_prior_benefit_year: 1
+  output:
+    # An inconsistent entry on purpose. 100 in one quarter would fail, but nothing marks
+    # an earlier year.
+    nc_ui_meets_requalifying_test: true
+    nc_ui_monetarily_eligible: true
+    nc_ui: 1_608
+
+- name: Case 13, with no earlier year marked, a history that would pass changes nothing.
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_claim_month: 3
+    nc_ui_base_period_wages: 12_000
+    nc_ui_quarters_with_wages: 3
+    nc_ui_last_two_quarters_wages: 7_000
+    weeks_unemployed: 13
+    unemployment_insurance_has_prior_benefit_year: false
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 350
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 9_000
+    nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+  output:
+    # An inconsistent entry on purpose. 9,000 in three quarters would pass.
+    nc_ui_meets_requalifying_test: true
+    nc_ui_monetarily_eligible: true
+    nc_ui: 1_608
+
+- name: Case 14, an earlier year with the wages, the quarters or both left out.
+  period: 2026
+  input:
+    people:
+      person1:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+      person2:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.31
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 0
+      person3:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 0
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: NC
+  output:
+    # Incomplete entries. Zero quarters < 2, and zero wages < 7,888.31.
+    nc_ui_meets_requalifying_test: [false, false, false]
+    nc_ui_monetarily_eligible: [false, false, false]
+    nc_ui: [0, 0, 0]
+
+- name: Case 15, pay from work that is not insured does not count.
+  period: 2026
+  input:
+    people:
+      person1:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.30
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+        unemployment_insurance_wages_since_prior_benefit_year: 27_888.30
+      person2:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.30
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+        unemployment_insurance_wages_since_prior_benefit_year: 27_888.30
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NC
+  output:
+    # Each was paid 20,000 from work that is not insured besides the insured 7,888.30.
+    # The model reads only the insured 7,888.30 < 7,888.31. The earlier year paid
+    # person1 nothing and paid person2 benefits.
+    nc_ui_meets_requalifying_test: [false, false]
+    nc_ui_monetarily_eligible: [false, false]
+    nc_ui: [0, 0]
+
+- name: Case 16, the earlier year's weekly amount changes nothing.
+  period: 2026
+  input:
+    people:
+      person1:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 350
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.31
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person2:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 15
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.30
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person3:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 350
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.31
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person4:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 15
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.30
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person5:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 350
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.31
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person6:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 15
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.30
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: NC
+  output:
+    # The earlier year paid person1 and person2 nothing, and paid person3 and person4
+    # benefits. Persons 5 and 6 repeat the first two, marked only as paid. 350 is above
+    # the new 134, and the missing amount in Case 2 gives the
+    # same result. 15 is below it. 10 x 15 = 150 would pass, but 7,888.30 < 7,888.31.
+    nc_ui_meets_requalifying_test: [true, false, true, false, true, false]
+    nc_ui_monetarily_eligible: [true, false, true, false, true, false]
+    nc_ui: [1_608, 0, 1_608, 0, 1_608, 0]
+
+- name: Case 17, a returning claimant with one base-period quarter fails only that test.
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_claim_month: 3
+    nc_ui_base_period_wages: 8_000
+    nc_ui_quarters_with_wages: 1
+    nc_ui_last_two_quarters_wages: 8_000
+    weeks_unemployed: 13
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 9_000
+    nc_ui_quarters_with_wages_since_prior_benefit_year: 2
+  output:
+    # 8,000 in July-September 2025 and 1,000 in October-December 2025. Since March 2,
+    # 2025: 9,000 in two quarters. Base period: 8,000 (above 7,888.31) in one quarter,
+    # and 8,000 / 52 is above 15.
+    nc_ui_meets_requalifying_test: true
+    nc_ui_monetarily_eligible: false
+    nc_ui: 0
+
+- name: Case 18, a returning claimant short of base-period wages fails only that test.
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_claim_month: 3
+    nc_ui_base_period_wages: 6_000
+    nc_ui_quarters_with_wages: 2
+    nc_ui_last_two_quarters_wages: 6_000
+    weeks_unemployed: 13
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 9_000
+    nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+  output:
+    # 2,000 paid in April-June, 4,000 in July-September and 3,000 in October-December
+    # 2025. Since March 2, 2025: 9,000 in three quarters. Base period: 6,000 < 7,888.31,
+    # in two quarters. The alternative base period, which is not modeled, would count
+    # 9,000.
+    nc_ui_meets_requalifying_test: true
+    nc_ui_monetarily_eligible: false
+    nc_ui: 0
+
+- name: Case 19, a returning claimant below the $15 minimum fails only that test.
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_claim_month: 3
+    nc_ui_base_period_wages: 11_779
+    nc_ui_quarters_with_wages: 3
+    nc_ui_last_two_quarters_wages: 779
+    weeks_unemployed: 13
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 8_779
+    nc_ui_quarters_with_wages_since_prior_benefit_year: 2
+  output:
+    # 9,000 in October-December 2024; 2,000 paid in January 2025; 779 in July-September
+    # 2025; 8,000 in October-December 2025. Since March 2, 2025: 8,779 in two quarters.
+    # Base period: 11,779 in three quarters. 779 / 52 = 14.98, so 14 < 15.
+    nc_ui_meets_requalifying_test: true
+    nc_ui_monetarily_eligible: false
+    nc_ui: 0
+
+- name: Case 20, two claimants in one household, one short of the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 2
+      person2:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NC
+  output:
+    # Person1 has the 3,000 and 4,000 above: 7,000 < 7,888.31. Person2 was also paid
+    # 1,000 in October-December 2025: 8,000. Each needs 7,888.31 of their own pay.
+    nc_ui_meets_requalifying_test: [false, true]
+    nc_ui_monetarily_eligible: [false, true]
+    nc_ui: [0, 1_608]
+    modeled_state_unemployment_compensation: [0, 1_608]
+
+- name: Case 21, ten times the weekly benefit amount is not enough.
+  period: 2026
+  input:
+    people:
+      person1:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 16_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 4_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 2
+      person2:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 16_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 4_000
+        weeks_unemployed: 13
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NC
+  output:
+    # 9,000 in October-December 2024; 3,000 in January-February 2025; 4,000 in
+    # July-September 2025; 1,000 in October-December 2025. Since March 2, 2025: 5,000 in
+    # two quarters. 4,000 / 52 = 76.92, so 76 a week. 5,000 is above 10 x 76 = 760 and
+    # below 7,888.31. Person2 is the same worker without an earlier year: 12 x 76 = 912.
+    nc_ui_meets_requalifying_test: [false, true]
+    nc_ui_monetarily_eligible: [false, true]
+    nc_ui_weekly_benefit_amount: [0, 76]
+    nc_ui: [0, 912]
+
+- name: Case 22, a disaster claim skips the waiting week but not this test.
+  period: 2026
+  input:
+    people:
+      person1:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 5
+        nc_ui_disaster_related_unemployment: true
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.30
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person2:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 5
+        nc_ui_disaster_related_unemployment: true
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.31
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NC
+  output:
+    # 7,888.30 < 7,888.31. Person2 is paid for all five weeks: 5 x 134 = 670.
+    nc_ui_meets_requalifying_test: [false, true]
+    nc_ui_monetarily_eligible: [false, true]
+    nc_ui: [0, 670]
+
+- name: Case 23, a history entered for 2026 keeps the same dollars in 2027.
+  period: 2027
+  input:
+    people:
+      person1:
+        nc_ui_claim_month: {2026: 8, 2027: 1}
+        nc_ui_base_period_wages: {2026: 13_000}
+        nc_ui_quarters_with_wages: {2026: 3}
+        nc_ui_last_two_quarters_wages: {2026: 7_000}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 8_214.35}
+        nc_ui_quarters_with_wages_since_prior_benefit_year: {2026: 3}
+      person2:
+        nc_ui_claim_month: {2026: 8, 2027: 1}
+        nc_ui_base_period_wages: {2026: 13_000}
+        nc_ui_quarters_with_wages: {2026: 3}
+        nc_ui_last_two_quarters_wages: {2026: 7_000}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 8_214.34}
+        nc_ui_quarters_with_wages_since_prior_benefit_year: {2026: 3}
+      person3:
+        nc_ui_claim_month: {2026: 8, 2027: 1}
+        nc_ui_base_period_wages: {2026: 13_000}
+        nc_ui_quarters_with_wages: {2026: 3}
+        nc_ui_last_two_quarters_wages: {2026: 7_000}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 8_214.35}
+        nc_ui_quarters_with_wages_since_prior_benefit_year: {2026: 3}
+      person4:
+        nc_ui_claim_month: {2026: 8, 2027: 1}
+        nc_ui_base_period_wages: {2026: 13_000}
+        nc_ui_quarters_with_wages: {2026: 3}
+        nc_ui_last_two_quarters_wages: {2026: 7_000}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 8_214.34}
+        nc_ui_quarters_with_wages_since_prior_benefit_year: {2026: 3}
+      person5:
+        nc_ui_claim_month: {2026: 8, 2027: 1}
+        nc_ui_base_period_wages: {2026: 13_000}
+        nc_ui_quarters_with_wages: {2026: 3}
+        nc_ui_last_two_quarters_wages: {2026: 7_000}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 8_214.35}
+        nc_ui_quarters_with_wages_since_prior_benefit_year: {2026: 3}
+      person6:
+        nc_ui_claim_month: {2026: 8, 2027: 1}
+        nc_ui_base_period_wages: {2026: 13_000}
+        nc_ui_quarters_with_wages: {2026: 3}
+        nc_ui_last_two_quarters_wages: {2026: 7_000}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 8_214.34}
+        nc_ui_quarters_with_wages_since_prior_benefit_year: {2026: 3}
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: {2026: NC, 2027: NC}
+  output:
+    # The histories of Case 8, marked unpaid, then in both inputs, then only as paid.
+    # This checks only how entered values carry over. The wages since the earlier year
+    # began and the quarters do not grow. Month 1 of 2027 uses the wage in force since
+    # August 1, 2026, so the amount stays 8,214.35. Base-period wages grow with incomes
+    # and stay above it.
+    unemployment_insurance_has_prior_benefit_year: [true, true, true, true, false, false]
+    unemployment_insurance_insured_wages_since_prior_benefit_year:
+      - 8_214.35
+      - 8_214.34
+      - 8_214.35
+      - 8_214.34
+      - 8_214.35
+      - 8_214.34
+    nc_ui_quarters_with_wages_since_prior_benefit_year: [3, 3, 3, 3, 3, 3]
+    nc_ui_meets_requalifying_test: [true, false, true, false, true, false]
+    nc_ui_monetarily_eligible: [true, false, true, false, true, false]
+
+- name: Case 24, a claim filed in November 2026 continues into 2027.
+  period: 2027
+  input:
+    people:
+      person1:
+        nc_ui_claim_month: {2026: 11, 2027: 1}
+        nc_ui_base_period_wages: {2026: 13_000, 2027: 13_000}
+        nc_ui_quarters_with_wages: {2026: 3}
+        nc_ui_last_two_quarters_wages: {2026: 7_000, 2027: 7_000}
+        weeks_unemployed: {2026: 8, 2027: 5}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 8_214.35}
+        nc_ui_quarters_with_wages_since_prior_benefit_year: {2026: 3}
+      person2:
+        nc_ui_claim_month: {2026: 11, 2027: 1}
+        nc_ui_base_period_wages: {2026: 13_000, 2027: 13_000}
+        nc_ui_quarters_with_wages: {2026: 3}
+        nc_ui_last_two_quarters_wages: {2026: 7_000, 2027: 7_000}
+        weeks_unemployed: {2026: 8, 2027: 5}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 8_214.34}
+        nc_ui_quarters_with_wages_since_prior_benefit_year: {2026: 3}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: NC, 2027: NC}
+  output:
+    # The earlier year began on Sunday, November 2, 2025, and this claim was filed on
+    # Monday, November 2, 2026. Base period July 2025 to June 2026: 6,000 in
+    # July-September 2025, 3,000 in January-March 2026 and 4,000 in April-June 2026.
+    # Person1 was then paid 1,214.35 in July-September 2026, and person2 1,214.34, so
+    # person2's claim set up no benefit year and is carried over only to check the
+    # inputs. Since the earlier year began: 8,214.35 and 8,214.34. The 2027 values are
+    # entered again as nc_ui says, with month 1. The model charges a new waiting week:
+    # (5 - 1) x 134 = 536.
+    nc_ui_meets_requalifying_test: [true, false]
+    nc_ui_monetarily_eligible: [true, false]
+    nc_ui: [536, 0]
+
+- name: Case 25, a July 2026 claim meets a higher amount in 2027, a known limit.
+  period: 2027
+  input:
+    people:
+      person1:
+        nc_ui_claim_month: {2026: 7, 2027: 1}
+        nc_ui_base_period_wages: {2026: 13_000, 2027: 13_000}
+        nc_ui_quarters_with_wages: {2026: 3}
+        nc_ui_last_two_quarters_wages: {2026: 7_000, 2027: 7_000}
+        weeks_unemployed: {2026: 5, 2027: 6}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 8_000}
+        nc_ui_quarters_with_wages_since_prior_benefit_year: {2026: 3}
+      person2:
+        nc_ui_claim_month: {2026: 7, 2027: 1}
+        nc_ui_base_period_wages: {2026: 13_000, 2027: 13_000}
+        nc_ui_quarters_with_wages: {2026: 3}
+        nc_ui_last_two_quarters_wages: {2026: 7_000, 2027: 7_000}
+        weeks_unemployed: {2026: 5, 2027: 6}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 8_214.35}
+        nc_ui_quarters_with_wages_since_prior_benefit_year: {2026: 3}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: NC, 2027: NC}
+  output:
+    # Person1 has the July claim of Case 9, which passes in 2026 with 8,000. The 2027
+    # run asks for 8,214.35, though the amount at filing was 7,888.31, so person1 is
+    # wrongly refused. nc_ui says so. Person2 was paid 1,214.35 in April-June 2026, or
+    # 8,214.35 in all: (6 - 1) x 134 = 670.
+    nc_ui_meets_requalifying_test: [false, true]
+    nc_ui_monetarily_eligible: [false, true]
+    nc_ui: [0, 670]
+
+- name: Case 26, a claim filed in November 2025 needs month 1 in 2026.
+  period: 2026
+  input:
+    people:
+      person1:
+        nc_ui_claim_month: 1
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person2:
+        nc_ui_claim_month: 11
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NC
+  output:
+    # The earlier year began on Sunday, November 3, 2024, and this claim was filed on
+    # Monday, November 3, 2025. Base period July 2024 to June 2025: 6,000 in
+    # July-September 2024, 3,000 in January-March 2025 and 4,000 in April-June 2025,
+    # then 1,000 in July-September 2025. Since the earlier year began: 8,000 in three
+    # quarters. The amount at filing was 7,888.31.
+    # Person1 enters month 1, as nc_ui says: (5 - 1) x 134 = 536. Person2 is the same
+    # claimant with month 11, which is wrong on purpose: it asks for the 8,214.35 that
+    # applies from August 2026.
+    nc_ui_meets_requalifying_test: [true, false]
+    nc_ui_monetarily_eligible: [true, false]
+    nc_ui: [536, 0]
+
+- name: Case 27, claimants above again, and the earlier year also paid benefits.
+  period: 2026
+  input:
+    people:
+      person1: # Case 8
+        nc_ui_claim_month: 8
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_214.35
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person2: # Case 8
+        nc_ui_claim_month: 8
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_214.34
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person3: # Case 14
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+      person4: # Case 14
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.31
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 0
+      person5: # Case 14
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 0
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person6: # Case 17
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 8_000
+        nc_ui_quarters_with_wages: 1
+        nc_ui_last_two_quarters_wages: 8_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 9_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 2
+      person7: # Case 26
+        nc_ui_claim_month: 1
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person8: # Case 26
+        nc_ui_claim_month: 11
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+        state_code: NC
+  output:
+    # Each person repeats the claimant of the case named beside them, with benefits paid
+    # in the earlier year. The result is the same.
+    nc_ui_meets_requalifying_test:
+      - true # Case 8
+      - false # Case 8
+      - false # Case 14
+      - false # Case 14
+      - false # Case 14
+      - true # Case 17
+      - true # Case 26
+      - false # Case 26
+    nc_ui_monetarily_eligible:
+      - true # Case 8
+      - false # Case 8
+      - false # Case 14
+      - false # Case 14
+      - false # Case 14
+      - false # Case 17
+      - true # Case 26
+      - false # Case 26
+
+- name: Case 28, claimants above again, and the earlier year is marked only as paid.
+  period: 2026
+  input:
+    people:
+      person1: # Case 8
+        nc_ui_claim_month: 8
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_214.35
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person2: # Case 8
+        nc_ui_claim_month: 8
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_214.34
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person3: # Case 14
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+      person4: # Case 14
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.31
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 0
+      person5: # Case 14
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 0
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person6: # Case 15
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 12_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.30
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+        unemployment_insurance_wages_since_prior_benefit_year: 27_888.30
+      person7: # Case 17
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 8_000
+        nc_ui_quarters_with_wages: 1
+        nc_ui_last_two_quarters_wages: 8_000
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 9_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 2
+      person8: # Case 26
+        nc_ui_claim_month: 1
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person9: # Case 26
+        nc_ui_claim_month: 11
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+        state_code: NC
+  output:
+    # Each person repeats the claimant of the case named beside them, with the earlier
+    # year marked only as paid. The result is the same.
+    nc_ui_meets_requalifying_test:
+      - true # Case 8
+      - false # Case 8
+      - false # Case 14
+      - false # Case 14
+      - false # Case 14
+      - false # Case 15
+      - true # Case 17
+      - true # Case 26
+      - false # Case 26
+    nc_ui_monetarily_eligible:
+      - true # Case 8
+      - false # Case 8
+      - false # Case 14
+      - false # Case 14
+      - false # Case 14
+      - false # Case 15
+      - false # Case 17
+      - true # Case 26
+      - false # Case 26
+
+- name: Case 29, more claimants above, with the earlier year marked in other ways.
+  period: 2026
+  input:
+    people:
+      person1: # Case 7
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 11_000
+        nc_ui_quarters_with_wages: 2
+        nc_ui_last_two_quarters_wages: 9_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 9_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 1
+      person2: # Case 9, person1
+        nc_ui_claim_month: 7
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person3: # Case 9, person3
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person4: # Case 18
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 6_000
+        nc_ui_quarters_with_wages: 2
+        nc_ui_last_two_quarters_wages: 6_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 9_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person5: # Case 19
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 11_779
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 779
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_779
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 2
+      person6: # Case 7
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 11_000
+        nc_ui_quarters_with_wages: 2
+        nc_ui_last_two_quarters_wages: 9_000
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 9_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 1
+      person7: # Case 9, person1
+        nc_ui_claim_month: 7
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person8: # Case 9, person3
+        nc_ui_base_period_wages: 13_000
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person9: # Case 18
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 6_000
+        nc_ui_quarters_with_wages: 2
+        nc_ui_last_two_quarters_wages: 6_000
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 9_000
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person10: # Case 19
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 11_779
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 779
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_779
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 2
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+        state_code: NC
+  output:
+    # Each person repeats the claimant of the case named beside them. The earlier year
+    # paid persons 1 to 3 nothing. It is marked in both inputs for persons 4 and 5, and
+    # only as paid for persons 6 to 10. The result is the same.
+    nc_ui_meets_requalifying_test:
+      - false # Case 7
+      - true # Case 9, person1
+      - true # Case 9, person3
+      - true # Case 18
+      - true # Case 19
+      - false # Case 7
+      - true # Case 9, person1
+      - true # Case 9, person3
+      - true # Case 18
+      - true # Case 19
+    nc_ui_monetarily_eligible:
+      - false # Case 7
+      - true # Case 9, person1
+      - true # Case 9, person3
+      - false # Case 18
+      - false # Case 19
+      - false # Case 7
+      - true # Case 9, person1
+      - true # Case 9, person3
+      - false # Case 18
+      - false # Case 19
+
+- name: Case 30, the base-period test and this one start at the same cent.
+  period: 2026
+  input:
+    people:
+      person1:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 7_888.30
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.31
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person2:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 7_888.31
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.30
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person3:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 7_888.31
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.31
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person4:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 7_888.30
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.31
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person5:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 7_888.31
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.30
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person6:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 7_888.31
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.31
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person7:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 7_888.30
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.31
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person8:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 7_888.31
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.30
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+      person9:
+        nc_ui_claim_month: 3
+        nc_ui_base_period_wages: 7_888.31
+        nc_ui_quarters_with_wages: 3
+        nc_ui_last_two_quarters_wages: 7_000
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_888.31
+        nc_ui_quarters_with_wages_since_prior_benefit_year: 3
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+        state_code: NC
+  output:
+    # 888.30 or 888.31 in October-December 2024, before the earlier year began, then 3,000
+    # and 4,000 in April-September 2025, and 888.30 or 888.31 in October-December 2025.
+    # Each amount must reach 7,888.3028. Persons 4 to 9 repeat these, marked in both
+    # inputs, then only as paid.
+    nc_ui_meets_requalifying_test:
+      - true
+      - false
+      - true
+      - true
+      - false
+      - true
+      - true
+      - false
+      - true
+    nc_ui_monetarily_eligible:
+      - false
+      - false
+      - true
+      - false
+      - false
+      - true
+      - false
+      - false
+      - true
+    nc_ui: [0, 0, 1_608, 0, 0, 1_608, 0, 0, 1_608]

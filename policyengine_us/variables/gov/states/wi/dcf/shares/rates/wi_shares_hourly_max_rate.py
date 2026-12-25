@@ -29,13 +29,17 @@ class wi_shares_hourly_max_rate(Variable):
         licensed_group_rate = p.licensed_group.hourly[age_group][safe_county]
         licensed_family_rate = p.licensed_family.hourly[age_group][safe_county]
         # Certified hourly maximums are 90% of the licensed family hourly
-        # maximum, rounded up to the cent (Section 18.5.1). The cents value
-        # is rounded to two decimals first so float noise cannot flip the
-        # ceiling in either direction.
+        # maximum (Section 18.5.1), rounded to the nearest cent in the January
+        # 2022 schedule and up to the cent from October 2025. The cents value
+        # is rounded to two decimals first so float noise cannot flip either
+        # result.
         certified_cents = np.round(
             licensed_family_rate * p.certified_licensed_rate_ratio * 100, 2
         )
-        certified_rate = np.ceil(certified_cents) / 100
+        if p.certified_rate_rounds_up:
+            certified_rate = np.ceil(certified_cents) / 100
+        else:
+            certified_rate = np.floor(certified_cents + 0.5) / 100
         provider_type = person("wi_shares_provider_type", period)
         return select(
             [
