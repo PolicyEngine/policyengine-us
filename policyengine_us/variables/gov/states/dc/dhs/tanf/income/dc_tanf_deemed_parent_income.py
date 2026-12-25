@@ -22,22 +22,27 @@ class dc_tanf_deemed_parent_income(Variable):
     # The first one-person payment amount is available in October 2016.
     def formula_2016_10_01(person, period, parameters):
         excluded_parent = person("dc_tanf_is_deemed_parent", period)
-        p = parameters(period).gov.states.dc.dhs.tanf
-        earnings = max_(
-            person("dc_tanf_gross_earned_income", period)
-            - p.income.deductions.deemed_parent_earnings,
-            0,
+        return where(
+            excluded_parent, deemed_parent_income(person, period, parameters), 0
         )
-        unearned = person("dc_tanf_gross_unearned_income", period)
-        support = min_(
-            person("child_support_received", period), p.income.deductions.child_support
-        )
-        size = 1 + _outside_dependents(person, period)
-        size = min_(size, p.standard_payment.max_unit_size)
-        allowance = p.standard_of_assistance.amount[size]
-        paid_support = add(person, period, ["child_support_expense", "alimony_expense"])
-        excess = max_(earnings + unearned - support - allowance - paid_support, 0)
-        return where(excluded_parent, excess, 0)
+
+
+def deemed_parent_income(person, period, parameters):
+    p = parameters(period).gov.states.dc.dhs.tanf
+    earnings = max_(
+        person("dc_tanf_gross_earned_income", period)
+        - p.income.deductions.deemed_parent_earnings,
+        0,
+    )
+    unearned = person("dc_tanf_gross_unearned_income", period)
+    support = min_(
+        person("child_support_received", period), p.income.deductions.child_support
+    )
+    size = 1 + _outside_dependents(person, period)
+    size = min_(size, p.standard_payment.max_unit_size)
+    allowance = p.standard_of_assistance.amount[size]
+    paid_support = add(person, period, ["child_support_expense", "alimony_expense"])
+    return max_(earnings + unearned - support - allowance - paid_support, 0)
 
 
 def _outside_dependents(person, period):
