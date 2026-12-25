@@ -1,3 +1,10 @@
+## [2.276.20] - 2026-12-25
+
+### Fixed
+
+- Applied Oregon's ERDC copay schedules and income limits from their March effective dates.
+
+
 ## [2.276.19] - 2026-12-25
 
 ### Fixed
