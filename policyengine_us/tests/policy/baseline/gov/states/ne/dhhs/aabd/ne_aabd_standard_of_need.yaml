@@ -368,3 +368,254 @@
     ne_aabd:
       2026-01: 15
       2026-07: 0
+
+# 469 NAC Chapter 3, pp. 6-9. Only the approved person's income, rent
+# and resources join the client's budget.
+- name: Partial approval and an unrelated household in the same simulation
+  period: 2026-01
+  input:
+    people:
+      client: &ep_client {age: {2026: 75}, person_id: {2026: 101}, receives_ssi: true}
+      child: &approved
+        age: {2026: 52}
+        ne_aabd_essential_person_client_id: 101
+        rent: {2026: 3600}
+        pension_income: {2026: 1200}
+        bank_account_assets: {2026: 3000}
+      roommate:
+        age: {2026: 51}
+        rent: {2026: 4800}
+        pension_income: {2026: 12000}
+        bank_account_assets: {2026: 10000}
+      alone:
+        <<: *ep_client
+        # Self-approval cannot create another member.
+        ne_aabd_essential_person_client_id: 101
+    marital_units:
+      a: {members: [client]}
+      b: {members: [child]}
+      c: {members: [roommate]}
+      d: {members: [alone]}
+    spm_units:
+      first: {members: [client, child, roommate]}
+      second: {members: [alone]}
+    households:
+      first: {members: [client, child, roommate], state_code: NE}
+      second: {members: [alone], state_code: NE}
+  output:
+    ne_aabd_eligible: [true, false, false, true]
+    ne_aabd_standard_of_need: [1187, 0, 0, 564]
+    # 887 + 300 - 100 - 994
+    ne_aabd: [93, 0, 0, 0]
+
+- name: Count unemployment of the approved child without a general disregard
+  period: 2026-01
+  input: &ep_two
+    people:
+      client:
+        <<: *ep_client
+        rent: {2026: 4188}
+      child:
+        age: {2026: 52}
+        ne_aabd_essential_person_client_id: 101
+        unemployment_compensation: {2026: 1200}
+    marital_units:
+      a: {members: [client]}
+      b: {members: [child]}
+    spm_units:
+      unit: {members: [client, child]}
+    households:
+      home: {members: [client, child], state_code: NE}
+  output:
+    ne_aabd_standard_of_need: [1236, 0]
+    ne_aabd: [142, 0]
+
+- name: The approved child's mortgage is outside the client's shelter allowance
+  period: 2026-01
+  input:
+    <<: *ep_two
+    people:
+      client: *ep_client
+      child:
+        age: {2026: 52}
+        ne_aabd_essential_person_client_id: 101
+        home_equity: {2026: 50000}
+    spm_units:
+      unit:
+        members: [client, child]
+        mortgage_payments: {2026: 1200}
+        homeowners_insurance: {2026: 600}
+  output:
+    ne_aabd_standard_of_need: [887, 0]
+    ne_aabd: [0, 0]
+
+- name: An ineligible spouse cannot add a second basic standard
+  period: 2026-01
+  input:
+    people:
+      client:
+        <<: *ep_client
+        ne_aabd_verified_shelter: 349
+      spouse:
+        age: {2026: 52}
+        ne_aabd_essential_person_client_id: 101
+    marital_units:
+      married: {members: [client, spouse]}
+    households:
+      home: {members: [client, spouse], state_code: NE}
+  output:
+    ne_aabd_standard_of_need: [913, 0]
+    ne_aabd: [0, 0]
+
+- name: Recalculate without essential person if no need remains under prior Title 469
+  period: 2021-01
+  input:
+    <<: *ep_two
+    people:
+      client:
+        age: {2021: 75}
+        person_id: {2021: 101}
+        receives_ssi: true
+        rent: {2021: 3372}
+      child:
+        age: {2021: 52}
+        ne_aabd_essential_person_client_id: 101
+        pension_income: {2021: 18000}
+  output:
+    ne_aabd_standard_of_need: [1168, 0]
+    # Group need 1168 less 1500 is negative. 564 + 281 - 794 = 51.
+    ne_aabd: [51, 0]
+
+- name: Monthly essential person balances replace annual stock
+  period: 2026-01
+  input:
+    <<: *ep_two
+    people:
+      client:
+        <<: *ep_client
+        receives_ssi: {2026-01: true, 2026-02: true}
+      child:
+        <<: *approved
+        ne_aabd_essential_person_client_id: {2026-01: 101, 2026-02: 101}
+        ne_aabd_monthly_resources: {2026-01: 3100, 2026-02: 2900}
+  output:
+    ne_aabd_eligible:
+      2026-01: [false, false]
+      2026-02: [true, false]
+    ne_aabd:
+      2026-01: [0, 0]
+      2026-02: [93, 0]
+
+- name: Three members with balances summing to the exact resource maximum
+  period: 2026-01
+  input: &ep_three
+    people: &three_people
+      client:
+        <<: *ep_client
+        bank_account_assets: {2026: 5.37}
+      first:
+        age: {2026: 52}
+        ne_aabd_essential_person_client_id: 101
+        bank_account_assets: {2026: 2048.10}
+      second: &second_ep
+        age: {2026: 50}
+        ne_aabd_essential_person_client_id: 101
+        bank_account_assets: {2026: 971.53}
+    # Each approved adult is a non-spouse, in a separate marital unit.
+    marital_units:
+      client_unit: {members: [client]}
+      first_unit: {members: [first]}
+      second_unit: {members: [second]}
+    households:
+      home: {members: [client, first, second], state_code: NE}
+  output:
+    ne_aabd_eligible: [true, false, false]
+    ne_aabd: [115, 0, 0]
+
+- name: Three members one cent below the resource maximum
+  period: 2026-01
+  input:
+    <<: *ep_three
+    people:
+      <<: *three_people
+      second:
+        <<: *second_ep
+        bank_account_assets: {2026: 971.52}
+  output:
+    ne_aabd_eligible: [true, false, false]
+    ne_aabd: [115, 0, 0]
+
+- name: Three members one cent above the resource maximum
+  period: 2026-01
+  input:
+    <<: *ep_three
+    people:
+      <<: *three_people
+      second:
+        <<: *second_ep
+        bank_account_assets: {2026: 971.54}
+  output:
+    ne_aabd_eligible: [false, false, false]
+    ne_aabd: [0, 0, 0]
+
+- name: The eleventh member adds the published increment after the last table row
+  period: 2026-01
+  input:
+    people:
+      client:
+        <<: *ep_client
+        receives_ssi: {2026-01: true, 2026-02: true}
+      a: &member
+        age: {2026: 40}
+        ne_aabd_essential_person_client_id: {2026-01: 101, 2026-02: 101}
+      b: *member
+      c: *member
+      d: *member
+      e: *member
+      f: *member
+      g: *member
+      h: *member
+      i: *member
+      j:
+        age: {2026: 41}
+        ne_aabd_essential_person_client_id: {2026-02: 101}
+    marital_units:
+      client_unit: {members: [client]}
+      a_unit: {members: [a]}
+      b_unit: {members: [b]}
+      c_unit: {members: [c]}
+      d_unit: {members: [d]}
+      e_unit: {members: [e]}
+      f_unit: {members: [f]}
+      g_unit: {members: [g]}
+      h_unit: {members: [h]}
+      i_unit: {members: [i]}
+      j_unit: {members: [j]}
+    households:
+      home: {members: [client, a, b, c, d, e, f, g, h, i, j], state_code: NE}
+  output:
+    ne_aabd_standard_of_need:
+      2026-01: [2698, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      2026-02: [2920, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: June and July straddle the amendment removing the essential person recalculation
+  period: 2022-06
+  input:
+    <<: *ep_two
+    households:
+      home: {members: [client, child], state_code: {2022: NE}}
+    people:
+      client:
+        age: {2022: 75}
+        person_id: {2022: 101}
+        receives_ssi: {2022-06: true, 2022-07: true}
+        rent: {2022: 3372}
+      child:
+        age: {2022: 52}
+        ne_aabd_essential_person_client_id: {2022-06: 101, 2022-07: 101}
+        pension_income: {2022: 18000}
+  output:
+    ne_aabd:
+      # Prior Title 469 pp. 125-126, solo standard 845 less FBR 841.
+      2022-06: [4, 0]
+      2022-07: [0, 0]
