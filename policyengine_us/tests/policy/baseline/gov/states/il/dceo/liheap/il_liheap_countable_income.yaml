@@ -1,0 +1,243 @@
+# 47 Ill. Adm. Code 100.30, "Household Income": gross income of all household
+# members, less the listed exclusions. Where the rule names no income type,
+# the state plan (section 1.9) and the DCEO procedures manual decide.
+
+- name: Case 1, wages and self-employment income count before deductions.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 40
+    employment_income: 24_000
+    self_employment_income: 6_000
+  output:
+    # 24,000 + 6,000 = 30,000
+    il_liheap_countable_income: 30_000
+
+- name: Case 2, a business loss and a rental loss do not offset wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 40
+    employment_income: 12_000
+    self_employment_income: -3_000
+    rental_income: -2_000
+  output:
+    il_liheap_countable_income: 12_000
+
+- name: Case 3, wages of a 17-year-old are excluded and wages of an 18-year-old count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 12_000
+      person2:
+        age: 17
+        employment_income: 2_000
+      person3:
+        age: 18
+        employment_income: 4_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        il_tanf: 0
+        il_aabd: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: IL
+  output:
+    # 12,000 wages + the 18-year-old's 4,000. The 17-year-old's 2,000 is
+    # left out.
+    il_liheap_countable_income: 16_000
+
+- name: Case 4, Social Security counts net of the Medicare Part B premium.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 67
+    ssi: 0
+    il_aabd: 0
+    social_security_retirement: 24_000
+    # 2026 standard premium: 12 * 202.90.
+    medicare_part_b_premium: 2_434.80
+  output:
+    # 24,000 - 2,434.80 = 21,565.20
+    il_liheap_countable_income: 21_565.20
+
+- name: Case 5, a premium above the Social Security benefit does not reduce other income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 70
+    ssi: 0
+    il_aabd: 0
+    pension_income: 30_000
+    social_security_retirement: 1_800
+    medicare_part_b_premium: 2_434.80
+  output:
+    # Social Security: max(1,800 - 2,434.80, 0) = 0. Pension: 30,000.
+    il_liheap_countable_income: 30_000
+
+- name: Case 6, SSI and Aid to the Aged, Blind or Disabled count in full.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 67
+    # 2026 federal benefit rate: 12 * 994.
+    ssi: 11_928
+    il_aabd: 600
+  output:
+    # 11,928 + 600 = 12,528
+    il_liheap_countable_income: 12_528
+
+- name: Case 7, TANF counts once for the household.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 30, ssi: 0}
+      person2: {age: 5, ssi: 0}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        il_tanf: 6_000
+        il_aabd: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IL
+  output:
+    il_liheap_countable_income: 6_000
+
+- name: Case 8, each listed unearned source counts in full.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 62
+    ssi: 0
+    il_aabd: 0
+    unemployment_compensation: 1_000
+    strike_benefits: 2_000
+    pension_income: 3_000
+    retirement_distributions: 4_000
+    military_retirement_pay: 5_000
+    survivor_benefits: 7_000
+    veterans_benefits: 8_000
+    disability_benefits: 9_000
+    workers_compensation: 10_000
+    general_assistance: 11_000
+    rental_income: 12_000
+    farm_rent_income: 13_000
+    alimony_income: 14_000
+    gambling_winnings: 15_000
+    interest_income: 16_000
+    ordinary_dividend_income: 17_000
+    estate_income: 18_000
+    miscellaneous_income: 19_000
+  output:
+    # The amounts run from 1,000 to 19,000 without 6,000:
+    # 190,000 - 6,000 = 184,000
+    il_liheap_countable_income: 184_000
+
+- name: Case 9, gifts, child support and proceeds from a sale of property are not income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        ssi: 0
+        # Cash help from a relative outside the household.
+        financial_assistance: 3_000
+        child_support_received: 6_000
+        long_term_capital_gains: 10_000
+      person2:
+        age: 12
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        il_tanf: 0
+        il_aabd: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IL
+  output:
+    il_liheap_countable_income: 0
+
+- name: Case 10, the Illinois income calculation is zero outside Illinois.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 24_000
+  output:
+    il_liheap_countable_income: 0
+
+# DCEO procedures manual: "All Medicare deductions should not be counted as
+# income for Social Security-Exempt Pension Programs (for example: Railroad
+# Retirement, Teachers Retirement, etc.)".
+- name: Case 11, the Medicare premium comes out of Social Security and Railroad Retirement together.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 67
+    ssi: 0
+    il_aabd: 0
+    social_security_retirement: 1_800
+    railroad_benefits: 22_200
+    # 2026 standard premium: 12 * 202.90.
+    medicare_part_b_premium: 2_434.80
+  output:
+    # 1,800 + 22,200 - 2,434.80 = 21,565.20. The premium is larger than the
+    # Social Security benefit, so the rest comes out of Railroad Retirement.
+    il_liheap_countable_income: 21_565.20
+
+- name: Case 12, a child's SSI counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 12_000
+      person2:
+        age: 10
+        # 2026 federal benefit rate: 12 * 994.
+        ssi: 11_928
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        il_tanf: 0
+        il_aabd: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IL
+  output:
+    # The rule excludes only the earned income of dependent minors.
+    # 12,000 + 11,928 = 23,928
+    il_liheap_countable_income: 23_928
+
+- name: Case 13, earnings of a 17-year-old who is not a dependent count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 17
+    is_tax_unit_dependent: false
+    employment_income: 9_000
+    ssi: 0
+    il_aabd: 0
+  output:
+    il_liheap_countable_income: 9_000

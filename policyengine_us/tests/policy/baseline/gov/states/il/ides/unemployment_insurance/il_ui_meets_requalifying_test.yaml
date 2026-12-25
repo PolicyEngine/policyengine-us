@@ -1,0 +1,772 @@
+# 820 ILCS 405/607(B): a claimant paid in an earlier benefit year needs pay for
+# genuine work done since that year began of at least 3 x the new weekly benefit
+# amount, without dependents' allowances.
+#
+# 2026 claims: unless a case says otherwise, the earlier year began on Sunday,
+# June 22, 2025 and used wages from 2024, and the new claim began on Sunday, June
+# 28, 2026, so its base period is January to December 2025. Pay from before the
+# earlier year can sit only in the first quarter of 2025 and in April 1 to June 21.
+# Those hold the two highest quarters. Pay since then was earned in January to June
+# 2026, after the base period, unless a case says otherwise.
+#
+# Most cases use $8,000 in the first quarter and $5,000 in the second: 13,000 / 26 =
+# 500, 47% x 500 = 235, and the test is 3 x 235 = 705. The maximum benefit is
+# min(13,000, 26 x 235) = 6,110.
+#
+# For a claimant who meets the base-period test, 3 x the weekly benefit amount is
+# always less than base-period wages, so a cap at base-period wages could not change
+# a result. Case 1 would fail if only pay inside the base period counted, and Case 34
+# if pay were capped at base-period wages outside the high quarter.
+
+- name: Case 1, pay exactly 3 x the new weekly benefit amount.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_000
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 13_000
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 705
+  output:
+    # 705 = 3 x 235. 10 paid weeks x 235 = 2,350.
+    il_ui_weekly_benefit_amount: 235
+    il_ui_meets_requalifying_test: true
+    il_ui_monetarily_eligible: true
+    il_ui: 2_350
+
+- name: Case 2, pay one cent below 3 x the new weekly benefit amount.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_000
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 13_000
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 704.99
+  output:
+    # 704.99 < 705. The base-period test is met, so the weekly benefit amount stays 235,
+    # but nothing is paid.
+    il_ui_meets_base_period_test: true
+    il_ui_weekly_benefit_amount: 235
+    il_ui_meets_requalifying_test: false
+    il_ui_monetarily_eligible: false
+    il_ui_maximum_benefit_amount: 0
+    il_ui_weekly_payable: 0
+    il_ui: 0
+
+- name: Case 3, the test multiplies the weekly benefit amount after rounding up.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 9_000
+    il_ui_second_high_quarter_wages: 3_000
+    il_ui_base_period_wages: 12_000
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 654
+  output:
+    # 12,000 / 26 = 461.54, rounded to 462. 47% x 462 = 217.14, rounded up to 218. 3 x
+    # 218 = 654. 10 x 218 = 2,180, below 26 x 218 = 5,668.
+    il_ui_weekly_benefit_amount: 218
+    il_ui_meets_requalifying_test: true
+    il_ui: 2_180
+
+- name: Case 4, one cent below the test on the rounded amount.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 9_000
+    il_ui_second_high_quarter_wages: 3_000
+    il_ui_base_period_wages: 12_000
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 653.99
+  output:
+    # 653.99 < 654. Without the rounding, 3 x 217.14 = 651.42 would pass.
+    il_ui_meets_requalifying_test: false
+    il_ui: 0
+
+- name: Case 5, the lowest weekly benefit amount.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 1_160
+    il_ui_second_high_quarter_wages: 440
+    il_ui_base_period_wages: 1_600
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 153
+  output:
+    # 1,600 / 26 = 61.54, rounded to 62. 47% x 62 = 29.14, rounded up to 30 and raised
+    # to 51. 3 x 51 = 153. 10 x 51 = 510, below 26 x 51 = 1,326.
+    il_ui_weekly_benefit_amount: 51
+    il_ui_meets_requalifying_test: true
+    il_ui: 510
+
+- name: Case 6, one cent below the test at the lowest weekly benefit amount.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 1_160
+    il_ui_second_high_quarter_wages: 440
+    il_ui_base_period_wages: 1_600
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 152.99
+  output:
+    # 152.99 < 153.
+    il_ui_weekly_benefit_amount: 51
+    il_ui_meets_requalifying_test: false
+    il_ui: 0
+
+- name: Case 7, at the maximum weekly benefit amount.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 20_000
+    il_ui_second_high_quarter_wages: 20_000
+    il_ui_base_period_wages: 40_000
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 1_884
+  output:
+    # 40,000 / 26 = 1,538.46, rounded to 1,538. 47% x 1,538 = 722.86, limited to 47% x
+    # 1,334.81 = 627.36, rounded up to 628. 3 x 628 = 1,884. 10 x 628 = 6,280, below 26
+    # x 628 = 16,328.
+    il_ui_weekly_benefit_amount: 628
+    il_ui_meets_requalifying_test: true
+    il_ui: 6_280
+
+- name: Case 8, one cent below the test at the maximum weekly benefit amount.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 20_000
+    il_ui_second_high_quarter_wages: 20_000
+    il_ui_base_period_wages: 40_000
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 1_883.99
+  output:
+    # 1,883.99 < 1,884.
+    il_ui_weekly_benefit_amount: 628
+    il_ui_meets_requalifying_test: false
+    il_ui: 0
+
+- name: Case 9, an earlier benefit year that paid nothing does not trigger the test.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_000
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 13_000
+    weeks_unemployed: 11
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 235
+  output:
+    # Only a year that paid benefits counts. 10 x 235 = 2,350.
+    il_ui_meets_requalifying_test: true
+    il_ui_monetarily_eligible: true
+    il_ui: 2_350
+
+- name: Case 10, pay below the test does not matter if the earlier year paid nothing.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_000
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 13_000
+    weeks_unemployed: 11
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 100
+  output:
+    # 100 < 705, but only a claimant paid in an earlier benefit year is tested.
+    il_ui_meets_requalifying_test: true
+    il_ui: 2_350
+
+- name: Case 11, a first claim, with no history entered.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_000
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 13_000
+    weeks_unemployed: 11
+  output:
+    # 10 x 235 = 2,350.
+    il_ui_meets_requalifying_test: true
+    il_ui_monetarily_eligible: true
+    il_ui: 2_350
+
+- name: Case 12, no pay since the earlier year began.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_000
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 13_000
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+  output:
+    # 0 < 705.
+    il_ui_weekly_benefit_amount: 235
+    il_ui_meets_requalifying_test: false
+    il_ui_monetarily_eligible: false
+    il_ui: 0
+
+- name: Case 13, a prior weekly amount above the new one does not raise the test.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_000
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 13_000
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 600
+    unemployment_insurance_wages_since_prior_benefit_year: 705
+  output:
+    # 3 x the new 235 = 705. 3 x the prior 600 = 1,800 would fail.
+    il_ui_meets_requalifying_test: true
+    il_ui: 2_350
+
+- name: Case 14, a prior weekly amount below the new one does not lower the test.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_000
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 13_000
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 51
+    unemployment_insurance_wages_since_prior_benefit_year: 704.99
+  output:
+    # 3 x the new 235 = 705. 3 x the prior 51 = 153 would pass.
+    il_ui_meets_requalifying_test: false
+    il_ui: 0
+
+- name: Case 15, insured wages entered alone count.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_000
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 13_000
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 705
+  output:
+    # The larger of 705 and 0 is 705.
+    il_ui_meets_requalifying_test: true
+    il_ui: 2_350
+
+- name: Case 16, insured wages are not added to pay from any work.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_000
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 13_000
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 400
+    unemployment_insurance_wages_since_prior_benefit_year: 400
+  output:
+    # The any-work amount already includes insured wages. The larger is 400; the sum,
+    # 800, would pass.
+    il_ui_meets_requalifying_test: false
+    il_ui: 0
+
+- name: Case 17, pay from a job that unemployment insurance does not cover counts.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_000
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 13_000
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 400
+    unemployment_insurance_wages_since_prior_benefit_year: 705
+  output:
+    # 400 of insured wages and 305 from the other job make 705. The insured 400 alone
+    # would fail.
+    il_ui_meets_requalifying_test: true
+    il_ui: 2_350
+
+- name: Case 18, insured wages above the any-work amount entered count in full.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_000
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 13_000
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 705
+    unemployment_insurance_wages_since_prior_benefit_year: 400
+  output:
+    # These inputs conflict on purpose, because pay from any work includes insured
+    # wages. The larger is 705.
+    il_ui_meets_requalifying_test: true
+    il_ui: 2_350
+
+- name: Case 19, only base-period wages are one cent below the $1,600 minimum.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 1_159.99
+    il_ui_second_high_quarter_wages: 440
+    il_ui_base_period_wages: 1_599.99
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 5_000
+  output:
+    # 1,599.99 < 1,600, and 440 lies outside the high quarter. 5,000 is far above any
+    # test these wages could set (3 x 51 = 153), but with no weekly benefit amount to
+    # multiply, the requalifying test fails too.
+    il_ui_meets_base_period_test: false
+    il_ui_weekly_benefit_amount: 0
+    il_ui_meets_requalifying_test: false
+    il_ui_monetarily_eligible: false
+    il_ui: 0
+
+- name: Case 20, only wages outside the high quarter are one cent below $440.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 3_000
+    il_ui_second_high_quarter_wages: 439.99
+    il_ui_base_period_wages: 3_439.99
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 5_000
+  output:
+    # 439.99 < 440. 5,000 is far above any test these wages could set: 3,439.99 / 26
+    # rounds to 132, 47% x 132 rounds up to 63, and 3 x 63 = 189. With no weekly benefit
+    # amount, the requalifying test fails too.
+    il_ui_meets_base_period_test: false
+    il_ui_weekly_benefit_amount: 0
+    il_ui_meets_requalifying_test: false
+    il_ui_monetarily_eligible: false
+    il_ui: 0
+
+- name: Case 21, only the wage-record check fails.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_000
+    il_ui_second_high_quarter_wages: 0
+    il_ui_base_period_wages: 13_000
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 5_000
+  output:
+    # This record is impossible on purpose: 5,000 lies outside the high quarter, yet the
+    # second-highest quarter is zero. Both § 500(E) tests pass.
+    il_ui_meets_wage_tests: true
+    il_ui_meets_base_period_test: false
+    il_ui_weekly_benefit_amount: 0
+    il_ui_meets_requalifying_test: false
+    il_ui_monetarily_eligible: false
+    il_ui: 0
+
+- name: Case 22, a first claim that fails the base-period test still meets this one.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 1_159.99
+    il_ui_second_high_quarter_wages: 440
+    il_ui_base_period_wages: 1_599.99
+    weeks_unemployed: 11
+  output:
+    # No earlier year paid benefits, so there is nothing to test.
+    il_ui_meets_base_period_test: false
+    il_ui_meets_requalifying_test: true
+    il_ui_monetarily_eligible: false
+    il_ui: 0
+
+- name: Case 23, pay inside the base period counts.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_000
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 14_000
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 1_000
+  output:
+    # The 1,000 was earned in the third quarter of 2025. The two highest quarters still
+    # add to 13,000, so 1,000 >= 705.
+    il_ui_weekly_benefit_amount: 235
+    il_ui_meets_requalifying_test: true
+    il_ui: 2_350
+
+- name: Case 24, pay earned after filing meets the test.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_000
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 13_000
+    weeks_unemployed: 8
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 705
+  output:
+    # The claimant had 600 at filing and earned 105 more in August 2026. il_ui says to
+    # count only the 8 weeks from then on. (8 - 1 waiting week) x 235 = 1,645.
+    il_ui_meets_requalifying_test: true
+    il_ui: 1_645
+
+- name: Case 25, pay since an older year that paid, with an unpaid year in between.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 9_000
+    il_ui_second_high_quarter_wages: 3_000
+    il_ui_base_period_wages: 12_000
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 12_000
+  output:
+    # il_ui says to look past a year that paid nothing. The older year began July 7,
+    # 2024 and paid benefits; the next began August 3, 2025 and did not. The new claim
+    # began August 9, 2026, so its base period is April 2025 to March 2026. All its
+    # wages, 9,000 in the second quarter of 2025 and 3,000 in July, came after July 7,
+    # 2024: 12,000 >= 3 x 218 = 654. 10 x 218 = 2,180.
+    il_ui_meets_requalifying_test: true
+    il_ui: 2_180
+
+- name: Case 26, a requalified claimant with part-time earnings.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_000
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 13_000
+    weeks_unemployed: 11
+    il_ui_gross_weekly_earnings: 150
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 705
+  output:
+    # The 705 was earned before the weeks claimed. Weekly payable: 235 - (150 - 50% x
+    # 235) = 202.5, rounded up to 203. 10 x 203 = 2,030.
+    il_ui_meets_requalifying_test: true
+    il_ui_weekly_payable: 203
+    il_ui: 2_030
+
+- name: Case 27, the child allowance does not raise the test.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        il_ui_high_quarter_wages: 8_000
+        il_ui_second_high_quarter_wages: 5_000
+        il_ui_base_period_wages: 13_000
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 705
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      family:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        state_code: IL
+  output:
+    # The allowance is 17.3% x 500 = 86.5, rounded up to 87. 3 x (235 + 87) = 966 would
+    # fail. 10 x 322 = 3,220, below 26 x 322 = 8,372.
+    people:
+      claimant:
+        il_ui_meets_requalifying_test: true
+        il_ui_dependent_allowance: 87
+        il_ui: 3_220
+
+- name: Case 28, the spouse allowance does not raise the test.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        il_ui_high_quarter_wages: 8_000
+        il_ui_second_high_quarter_wages: 5_000
+        il_ui_base_period_wages: 13_000
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 705
+      spouse:
+        age: 38
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    tax_units:
+      family:
+        members: [claimant, spouse]
+    households:
+      household:
+        members: [claimant, spouse]
+        state_code: IL
+  output:
+    # The spouse has no wages. The allowance is 9% x 500 = 45. 3 x (235 + 45) = 840
+    # would fail. 10 x 280 = 2,800, below 26 x 280 = 7,280.
+    people:
+      claimant:
+        il_ui_meets_requalifying_test: true
+        il_ui_dependent_allowance: 45
+        il_ui: 2_800
+      spouse:
+        il_ui: 0
+
+- name: Case 29, a head who falls short leaves the child allowance to the other parent.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 42
+        il_ui_high_quarter_wages: 8_000
+        il_ui_second_high_quarter_wages: 5_000
+        il_ui_base_period_wages: 13_000
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+      spouse:
+        age: 40
+        il_ui_high_quarter_wages: 8_000
+        il_ui_second_high_quarter_wages: 5_000
+        il_ui_base_period_wages: 13_000
+        weeks_unemployed: 11
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    marital_units:
+      couple:
+        members: [head, spouse]
+    tax_units:
+      family:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: IL
+  output:
+    # Both parents have the same wages and weeks. Only the head was paid in an earlier
+    # year, with no pay since. The spouse gets (235 + 87) x 10 = 3,220 and no spouse
+    # allowance. If both could be paid, the child allowance would go to the head.
+    people:
+      head:
+        il_ui_meets_requalifying_test: false
+        il_ui_monetarily_eligible: false
+        il_ui_dependent_allowance: 0
+        il_ui: 0
+      spouse:
+        il_ui_meets_requalifying_test: true
+        il_ui_monetarily_eligible: true
+        il_ui_dependent_allowance: 87
+        il_ui: 3_220
+
+- name: Case 30, a spouse who fails only this test is not a nonworking spouse.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 42
+        il_ui_high_quarter_wages: 8_000
+        il_ui_second_high_quarter_wages: 5_000
+        il_ui_base_period_wages: 13_000
+        weeks_unemployed: 11
+      spouse:
+        age: 40
+        il_ui_high_quarter_wages: 8_000
+        il_ui_second_high_quarter_wages: 5_000
+        il_ui_base_period_wages: 13_000
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    tax_units:
+      family:
+        members: [claimant, spouse]
+    households:
+      household:
+        members: [claimant, spouse]
+        state_code: IL
+  output:
+    # The spouse meets § 500(E), so the claimant gets no spouse allowance: 10 x 235 =
+    # 2,350. With one, it would be 10 x (235 + 45) = 2,800.
+    people:
+      claimant:
+        il_ui_monetarily_eligible: true
+        il_ui_dependent_allowance: 0
+        il_ui: 2_350
+      spouse:
+        il_ui_meets_wage_tests: true
+        il_ui_meets_requalifying_test: false
+        il_ui_monetarily_eligible: false
+        il_ui: 0
+
+- name: Case 31, wages entered for 2026 and carried into 2027 raise the test.
+  period: 2027
+  input:
+    people:
+      claimant:
+        il_ui_high_quarter_wages: {2026: 8_000}
+        il_ui_second_high_quarter_wages: {2026: 5_000}
+        il_ui_base_period_wages: {2026: 13_705}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_wages_since_prior_benefit_year: {2026: 705}
+    households:
+      household:
+        members: [claimant]
+        state_code: {2026: IL, 2027: IL}
+  output:
+    # This checks only how the inputs carry over. The 705 was earned in the third
+    # quarter of 2025. The base-period wages grow with incomes and the pay does not.
+    # Growth of just 0.1% is enough: it lifts 500 to 501, the weekly benefit amount to
+    # 236 and the test to 708. The model's growth, which changes with its income
+    # projections, is larger, so all three are higher still.
+    unemployment_insurance_wages_since_prior_benefit_year: 705
+    il_ui_meets_base_period_test: true
+    il_ui_meets_requalifying_test: false
+    il_ui_monetarily_eligible: false
+
+- name: Case 32, base-period wages entered again for 2027 keep the test the same.
+  period: 2027
+  input:
+    people:
+      claimant:
+        il_ui_high_quarter_wages: {2026: 8_000, 2027: 8_000}
+        il_ui_second_high_quarter_wages: {2026: 5_000, 2027: 5_000}
+        il_ui_base_period_wages: {2026: 13_705, 2027: 13_705}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_wages_since_prior_benefit_year: {2026: 705}
+    households:
+      household:
+        members: [claimant]
+        state_code: {2026: IL, 2027: IL}
+  output:
+    # The wages are those of Case 31, which the claim keeps by law. 13,000 / 26 = 500,
+    # the weekly benefit amount is 235, and 3 x 235 = 705.
+    il_ui_weekly_benefit_amount: 235
+    il_ui_meets_requalifying_test: true
+    il_ui_monetarily_eligible: true
+
+- name: Case 33, a claim that begins in 2029 uses that year's 40.8% rate.
+  period: 2029
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_000
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 13_000
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 612
+  output:
+    # The earlier year began June 18, 2028, and the new claim June 24, 2029, so the base
+    # period is 2028 and the pay came in early 2029. 40.8% x 500 = 204, and 3 x 204 =
+    # 612. 10 x 204 = 2,040, below 24 x 204 = 4,896. A claim that began in 2028 would
+    # keep the 47% rate by law, but the model would test its 2029 weeks at 612 too, not
+    # 705.
+    il_ui_weekly_benefit_amount: 204
+    il_ui_meets_requalifying_test: true
+    il_ui: 2_040
+
+- name: Case 34, pay above base-period wages outside the high quarter counts in full.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 12_500
+    il_ui_second_high_quarter_wages: 500
+    il_ui_base_period_wages: 13_000
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 705
+  output:
+    # 13,000 / 26 = 500, so the weekly benefit amount is 235 and the test is 705. Wages
+    # outside the high quarter are 13,000 - 12,500 = 500, and pay capped at 500 would
+    # fail. 10 x 235 = 2,350, below min(13,000, 26 x 235) = 6,110.
+    il_ui_weekly_benefit_amount: 235
+    il_ui_meets_requalifying_test: true
+    il_ui: 2_350
+
+- name: Case 35, an earlier year that paid nothing, and pay that would have met the test.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_000
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 13_000
+    weeks_unemployed: 11
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 705
+  output:
+    # No benefits were paid, so the test does not apply. Every amount is as in Case 1.
+    il_ui_weekly_benefit_amount: 235
+    il_ui_meets_requalifying_test: true
+    il_ui_monetarily_eligible: true
+    il_ui: 2_350
+
+- name: Case 36, a payment reduced for part-time earnings does not lower the test.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_000
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 13_000
+    weeks_unemployed: 2
+    il_ui_gross_weekly_earnings: 150
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 700
+  output:
+    # The claimant earned 400 before the claim and 150 in each of the two weeks claimed,
+    # then went back to full-time work: 700. The test is 3 x 235 = 705. Three times the
+    # reduced payment, 203 as in Case 26, would be 609.
+    il_ui_weekly_benefit_amount: 235
+    il_ui_meets_requalifying_test: false
+    il_ui_monetarily_eligible: false
+    il_ui_weekly_payable: 0
+    il_ui: 0
+
+- name: Case 37, an average weekly wage just above a whole dollar rounds down.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_001
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 13_001
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 705
+  output:
+    # Section 401(I)(B)(2) rounds the average "to the nearest dollar": 13,001 / 26 =
+    # 500.04, so 500. 47% of 500 is 235, and 3 x 235 = 705. Rounding up to 501 would
+    # give 236 and a test of 708.
+    il_ui_prior_average_weekly_wage: 500
+    il_ui_weekly_benefit_amount: 235
+    il_ui_meets_requalifying_test: true
+    il_ui: 2_350
+
+- name: Case 38, an average weekly wage halfway between two dollars rounds up.
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 8_013
+    il_ui_second_high_quarter_wages: 5_000
+    il_ui_base_period_wages: 13_013
+    weeks_unemployed: 11
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 705
+  output:
+    # 13,013 / 26 = 500.50, "equally near 2 multiples of one dollar", so 501. 47% of 501
+    # is 235.47, rounded up to 236, and 3 x 236 = 708 > 705.
+    il_ui_prior_average_weekly_wage: 501
+    il_ui_weekly_benefit_amount: 236
+    il_ui_meets_requalifying_test: false
+    il_ui: 0

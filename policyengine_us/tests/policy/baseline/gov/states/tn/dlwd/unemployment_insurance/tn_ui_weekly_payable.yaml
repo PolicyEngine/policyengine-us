@@ -1,0 +1,97 @@
+# Tennessee Code § 50-7-301(c)(1),(3) and § 50-7-211(a).
+# Weekly payable = floor(WBA - max(earnings - max($50, 25% WBA), 0))
+# if earnings < WBA; zero otherwise.
+
+# TDLWD Certify Weekly example: $175 WBA and $50 earnings
+# https://www.tn.gov/content/tn/workforce/unemployment/manage-my-benefits-redirect/certify-weekly.html
+# $50 > 25% * $175 = $43.75; $175 - max($50 - $50, 0) = $175.
+- name: Minimum earnings disregard at exactly 50 dollars
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_monetarily_eligible: true
+    tn_ui_weekly_benefit_amount: 175
+    tn_ui_gross_weekly_earnings: 50
+  output:
+    tn_ui_weekly_payable: 175
+
+# $175 - ($50.01 - $50) = $174.99; floor to $174.
+- name: One cent above minimum earnings disregard
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_monetarily_eligible: true
+    tn_ui_weekly_benefit_amount: 175
+    tn_ui_gross_weekly_earnings: 50.01
+  output:
+    tn_ui_weekly_payable: 174
+
+# TDLWD Certify Weekly example: $325 WBA and $81.25 earnings
+# https://www.tn.gov/content/tn/workforce/unemployment/manage-my-benefits-redirect/certify-weekly.html
+# 25% * $325 = $81.25 > $50;
+# $325 - max($81.25 - $81.25, 0) = $325.
+- name: Percentage earnings disregard at exactly 81 dollars and 25 cents
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_monetarily_eligible: true
+    tn_ui_weekly_benefit_amount: 325
+    tn_ui_gross_weekly_earnings: 81.25
+  output:
+    tn_ui_weekly_payable: 325
+
+# $325 - ($81.26 - $81.25) = $324.99; floor to $324.
+- name: One cent above percentage earnings disregard
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_monetarily_eligible: true
+    tn_ui_weekly_benefit_amount: 325
+    tn_ui_gross_weekly_earnings: 81.26
+  output:
+    tn_ui_weekly_payable: 324
+
+# $325 - ($100 - $81.25) = $306.25; floor to $306.
+- name: Partial benefit with fractional dollar reduction
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_monetarily_eligible: true
+    tn_ui_weekly_benefit_amount: 325
+    tn_ui_gross_weekly_earnings: 100
+  output:
+    tn_ui_weekly_payable: 306
+
+# $324.99 < $325, so still unemployed per § 50-7-211(a);
+# floor($325 - ($324.99 - $81.25)) = floor($81.26) = $81.
+- name: Earnings one cent below weekly benefit
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_monetarily_eligible: true
+    tn_ui_weekly_benefit_amount: 325
+    tn_ui_gross_weekly_earnings: 324.99
+  output:
+    tn_ui_weekly_payable: 81
+
+# $325 >= $325: no longer unemployed per § 50-7-211(a).
+- name: Earnings equal to weekly benefit
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_monetarily_eligible: true
+    tn_ui_weekly_benefit_amount: 325
+    tn_ui_gross_weekly_earnings: 325
+  output:
+    tn_ui_weekly_payable: 0
+
+# $325.01 >= $325: no longer unemployed per § 50-7-211(a).
+- name: Earnings greater than weekly benefit
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui_monetarily_eligible: true
+    tn_ui_weekly_benefit_amount: 325
+    tn_ui_gross_weekly_earnings: 325.01
+  output:
+    tn_ui_weekly_payable: 0
