@@ -11,16 +11,30 @@ class ca_tanf_countable_income_applicant(Variable):
     reference = "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=11450.12."
 
     def formula(spm_unit, period, parameters):
-        countable_earned_from_people = add(
-            spm_unit,
-            period,
-            ["ca_tanf_earned_income_after_disregard_person"],
-        )
+        months = period.get_subperiods(MONTH)
+        # Amounts are stored in single precision. A month's countable earnings
+        # times 12 is a whole number of cents, so this restores the exact amount,
+        # including any fraction of a cent, for each worker whose pay is under about
+        # $98,000 a year, well above every income limit.
+        monthly_countable_by_person = [
+            np.round(
+                spm_unit.members(
+                    "ca_tanf_earned_income_after_disregard_person", month
+                ).astype(np.float64)
+                * MONTHS_IN_YEAR,
+                2,
+            )
+            / MONTHS_IN_YEAR
+            for month in months
+        ]
+        countable_earned_from_people = spm_unit.sum(sum(monthly_countable_by_person))
         gross_earned = spm_unit("ca_tanf_earned_income", period)
         gross_earned_from_people = add(
             spm_unit, period, ["ca_tanf_earned_income_person"]
         )
-        monthly_gross_earned = gross_earned / period.size_in_months
+        monthly_gross_earned = (
+            np.round(gross_earned.astype(np.float64), 2) / period.size_in_months
+        )
         legacy_countable_earned = sum(
             max_(
                 monthly_gross_earned
@@ -29,7 +43,7 @@ class ca_tanf_countable_income_applicant(Variable):
                 ).gov.states.ca.cdss.tanf.cash.income.disregards.applicant.flat,
                 0,
             )
-            for subperiod in period.get_subperiods(MONTH)
+            for subperiod in months
         )
         # Preserve per-person disregards for modeled earnings, but keep direct
         # aggregate overrides usable in tests/debugging when person inputs are absent
@@ -45,4 +59,12 @@ class ca_tanf_countable_income_applicant(Variable):
         db_unearned = spm_unit("ca_tanf_db_unearned_income", period)
         other_unearned = spm_unit("ca_tanf_other_unearned_income", period)
 
-        return countable_earned + db_unearned + other_unearned
+        total = (
+            countable_earned
+            + np.round(db_unearned.astype(np.float64), 2)
+            + np.round(other_unearned.astype(np.float64), 2)
+        )
+        # Round once, on the family's total. Rounding down to the cent cannot move
+        # a total across a limit in whole cents. The inner rounding only removes
+        # float64 noise, which is far smaller than a twelfth of a cent.
+        return np.floor(np.round(total * 100, 3)) / 100

@@ -1,0 +1,1 @@
+Require ordinary CalWORKs applicants to have countable income below the limit, and round applicant income once, on the family's total. Compare recipient income at half-cent precision. Treat a family that reapplies within three calendar months of qualifying subsidized employment ending as a current recipient in both financial tests, including the pregnancy special need.
