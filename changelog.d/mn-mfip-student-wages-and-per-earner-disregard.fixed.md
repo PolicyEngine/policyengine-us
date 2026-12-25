@@ -1,1 +1,1 @@
-Correct Minnesota Family Investment Program income: exclude full-time students' wages, limit the flat disregard to each earner's own wages, count Social Security only above the individual SSI maximum from September 2024, and deduct court-ordered child support that a member pays.
+Correct Minnesota Family Investment Program income: exclude the wages of minors in school full time, limit the flat disregard to each earner's own wages, count Social Security only above the individual SSI maximum from September 2024, and deduct court-ordered child support that a member pays.

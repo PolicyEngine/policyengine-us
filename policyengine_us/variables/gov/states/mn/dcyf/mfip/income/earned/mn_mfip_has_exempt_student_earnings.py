@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class mn_mfip_has_exempt_student_earnings(Variable):
     value_type = bool
     entity = Person
-    label = "Student whose earnings don't count for Minnesota MFIP"
+    label = "Minor student whose earnings don't count for Minnesota MFIP"
     definition_period = MONTH
     reference = (
         "https://www.revisor.mn.gov/statutes/cite/256P.06#stat.256P.06.2",
@@ -19,8 +19,9 @@ class mn_mfip_has_exempt_student_earnings(Variable):
     whether an 18-year-old lived with a parent, which isn't checked. The model
     takes ages 5 to 17 as in school full time unless is_full_time_student says
     otherwise. Enter this variable when a month is different. An entry for one
-    person sets everybody without an entry to false, so enter it for each person
-    in the run.
+    person, here or in is_full_time_student, sets everybody without an entry to
+    false, so enter it for each person in the run. The separate rule for
+    caregivers under 20 who are in school isn't modeled. Enter true for them.
     """
     defined_for = StateCode.MN
 

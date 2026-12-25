@@ -21,5 +21,8 @@ class mn_mfip_child_support_expense(Variable):
         "https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&RevisionSelectionMethod=LatestReleased&dDocName=cm_001833",
     )
 
+    def formula(person, period, parameters):
+        return person.filled_array(0)
+
     def formula_2015_10_01(person, period, parameters):
         return max_(person("child_support_expense", period), 0)

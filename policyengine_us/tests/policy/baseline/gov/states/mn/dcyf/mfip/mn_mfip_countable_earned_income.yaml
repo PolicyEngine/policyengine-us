@@ -101,15 +101,14 @@
       parent: {age: 38}
       student: {age: 18, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7_200}
       college: {age: 17, is_full_time_college_student: true, is_full_time_student: true}
-      young_parent: {age: 18, is_in_secondary_school: true, is_full_time_student: true, own_children_in_household: 1}
     spm_units:
-      unit: {members: [parent, student, college, young_parent]}
+      unit: {members: [parent, student, college]}
     households:
-      home: {members: [parent, student, college, young_parent], state_code: MN}
+      home: {members: [parent, student, college], state_code: MN}
   output:
     mn_mfip_has_exempt_student_earnings:
-      2016-07: [false, true, false, false]
-      2016-08: [false, false, true, false]
+      2016-07: [false, true, false]
+      2016-08: [false, false, true]
     # ($7,200 / 12 - $65) * 50% = $267.50 from August.
     mn_mfip_countable_earned_income: {2016-07: 0, 2016-08: 267.5}
 

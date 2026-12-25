@@ -1,4 +1,4 @@
-from policyengine_us.model_api import max_, min_
+from policyengine_us.model_api import max_, min_, where
 
 
 def deduct_child_support_paid(
@@ -27,7 +27,12 @@ def deduct_child_support_paid(
         - person("mn_mfip_rsdi_income_exclusion", period),
         0,
     )
+    # Several payers can't take off more than the unit's earned income together.
+    # Each one's rest then comes off their own unearned income.
     from_earned = min_(paid, own_earned)
+    total = spm_unit.project(spm_unit.sum(from_earned))
+    unit_earned = spm_unit.project(countable_earned)
+    from_earned = from_earned * min_(1, unit_earned / where(total > 0, total, 1))
     from_unearned = min_(paid - from_earned, own_unearned)
     return (
         countable_earned - min_(spm_unit.sum(from_earned), countable_earned),

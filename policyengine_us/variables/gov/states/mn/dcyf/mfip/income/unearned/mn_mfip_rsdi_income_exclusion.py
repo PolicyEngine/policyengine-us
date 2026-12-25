@@ -6,6 +6,10 @@ class mn_mfip_rsdi_income_exclusion(Variable):
     entity = Person
     label = "Minnesota MFIP RSDI income exclusion"
     unit = USD
+    documentation = (
+        "Social Security is a yearly input, so each month has a twelfth of it, "
+        "even when benefits start during the year."
+    )
     definition_period = MONTH
     defined_for = StateCode.MN
     reference = (

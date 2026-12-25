@@ -86,3 +86,30 @@
     mn_mfip_countable_earned_income: 635
     # The payer's $467.50 covers the $400 paid. $635 - $400 = $235.
     mn_mfip_countable_income_for_eligibility: 235
+
+- name: A payment entered for June 2015 doesn't carry over to July.
+  period: 2015
+  input:
+    state_code: MN
+    mn_mfip_child_support_expense: {2015-06: 100}
+  output:
+    mn_mfip_child_support_expense: {2015-07: 0}
+
+- name: Two payers with child care use their own unearned income for the rest.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      payer_1: &payer {age: 30, employment_income_before_lsr: 3_180, workers_compensation: 9_600, child_support_expense: 1_200}
+      payer_2: *payer
+      child: {age: 8}
+    spm_units:
+      unit: {members: [payer_1, payer_2, child], childcare_expenses: 2_100}
+    households:
+      home: {members: [payer_1, payer_2, child], state_code: MN}
+  output:
+    # Each has ($265 - $65) * 50% = $100. $175 of care leaves $200 - $87.50 =
+    # $112.50. With $1,600 of compensation and $200 paid: $1,512.50.
+    mn_mfip_countable_income_for_eligibility: 1_512.50
+    # Below 110% of $1,430 = $1,573.
+    mn_mfip_income_eligible: true
