@@ -7,6 +7,7 @@ class nd_ccap_tanf_copay_exception(Variable):
     definition_period = MONTH
     label = "North Dakota CCAP family has an exception to the TANF or Diversion co-payment waiver"
     reference = (
+        "https://www.nd.gov/dhs/policymanuals/40028/Content/400_28_35_02.htm",
         "https://www.nd.gov/dhs/policymanuals/40028/Content/400_28_90_20.htm",
         "https://www.nd.gov/dhs/policymanuals/40028/Content/400_28_45_05.htm",
         "https://www.nd.gov/dhs/policymanuals/40028/Content/Archive%20Documents/2011%20-%203278%2C%203295%2C%203327/400_28_90_20%20ML3295.htm",
@@ -42,10 +43,13 @@ class nd_ccap_tanf_copay_exception(Variable):
     def formula_2026_10_01(spm_unit, period, parameters):
         person = spm_unit.members
         p = parameters(period).gov.states.nd.dhs.ccap.eligibility
-        # Include children under 18 and North Dakota's older disabled children,
-        # without imposing the separate CCAP immigration test on SSI receipt.
+        # Match both extended age categories in 400-28-35-02 without
+        # imposing the separate immigration test on SSI receipt.
+        needs_supervision = person("is_disabled", period.this_year) | person(
+            "is_under_court_supervision", period.this_year
+        )
         child = person("is_child", period.this_year) | (
-            person("is_disabled", period.this_year)
+            needs_supervision
             & (person("age", period.this_year) < p.disabled_child_age_limit)
         )
         # An SSI child triggers the family co-payment only if they attend care.
