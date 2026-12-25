@@ -1,8 +1,27 @@
 description: These states count all of the income of household members who are ineligible for the Supplemental Nutrition Assistance Program based on certain immigration statuses under the gross income test, while counting all but a prorated share under the net income test.
 values:
-  # Elections as documented in the State Options Report, 16th Edition
-  # (current as of October 1, 2023); earlier editions not verified.
+  # Elections in the State Options Report, 16th Edition (current as of October 1,
+  # 2023), except for Indiana, whose own text differs. Until April 2026 its manual
+  # counted "all AG members and disqualified members" in gross income (3445.20.00)
+  # and prorated an ineligible alien's income in the benefit (3445.50.00). The 14th
+  # Edition (current as of October 1, 2017) and the 15th list Indiana here too. The
+  # 16th lists it as counting all of the income under both tests.
+  # Hawaii's rule counts all of the income "for purposes of applying the gross
+  # income test" and a pro rata share otherwise (HAR 17-663-82.2(a)(1) and (3), last
+  # amended October 7, 2010). The 14th and 15th Editions list Hawaii as prorating
+  # under both tests. In October 2025 the agency wrote that the income is "counted
+  # in full" for eligibility and the benefit; the model keeps to the rule. The rule
+  # reaches every ineligible alien, so it also covers battered noncitizens and
+  # trafficking survivors, whose income the model prorates under both tests.
   2018-01-01:
+    - AR
+    - HI
+    - IN
+    - KY
+    - NC
+  # Indiana counts all of this income under both tests from April 2026
+  # (count_all_income_states.yaml).
+  2026-04-01:
     - AR
     - HI
     - KY
@@ -16,3 +35,13 @@ metadata:
       href: https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(3)(i)
     - title: SNAP State Options Report, 16th Edition
       href: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-16th-state-options-report-june24.pdf#page=15
+    - title: SNAP State Options Report, 14th Edition
+      href: https://fns-prod.azureedge.us/sites/default/files/snap/14-State-Options.pdf#page=22
+    - title: SNAP State Options Report, 15th Edition
+      href: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-15th-state-options-report-october23.pdf#page=15
+    - title: HAR 17-663-82.2, Hawaii ineligible aliens (as amended October 7, 2010)
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2018/09/663.pdf#page=47
+    - title: Hawaii DHS, SNAP FAQs (October 9, 2025), which describe a full count
+      href: https://humanservices.hawaii.gov/changes-to-able-bodied-adult-work-requirements-for-snap-faqs/
+    - title: Indiana SNAP/TANF Program Policy Manual 3445.20.00 and 3445.50.00 before the change (archived October 30, 2025)
+      href: https://web.archive.org/web/20251030231145/https://www.in.gov/fssa/dfr/files/3400.pdf#page=31

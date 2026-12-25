@@ -144,7 +144,7 @@
         snap: 0.0
         is_snap_eligible: false
 
-# NC is one of the four 7 CFR 273.11(c)(3)(i) hybrid states: an undocumented
+# NC takes the hybrid option in 7 CFR 273.11(c)(3)(i): an undocumented
 # member's income counts in full under the gross income test (and the BBCE
 # gross screen) while counting at the prorated share on the net side.
 - name: snap_nc_head_immigration_undocumented_gross_test_full_count_denies (nc)

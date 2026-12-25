@@ -29,3 +29,61 @@
     state_code: AR
   output:
     is_snap_gross_test_full_income_count_alien: false
+
+- name: Indiana counts all of an undocumented member's income under the gross test in 2024.
+  period: 2024
+  input:
+    immigration_status: UNDOCUMENTED
+    state_code: IN
+  output:
+    is_snap_gross_test_full_income_count_alien:
+      2024-01: true
+
+# From April 2026 Indiana counts all of this income under both tests, so it has no
+# separate gross test rule.
+- name: Indiana's separate gross test rule for an undocumented member ends in April 2026.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    state_code: IN
+  output:
+    is_snap_gross_test_full_income_count_alien:
+      2026-03: true
+      2026-04: false
+      2026-12: false
+
+- name: Tennessee has no separate gross test rule for an undocumented member in 2024.
+  period: 2024
+  input:
+    immigration_status: UNDOCUMENTED
+    state_code: TN
+  output:
+    is_snap_gross_test_full_income_count_alien:
+      2024-01: false
+
+- name: Tennessee has no separate gross test rule for an undocumented member in 2026.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    state_code: TN
+  output:
+    is_snap_gross_test_full_income_count_alien:
+      2026-12: false
+
+- name: Tennessee has no separate gross test rule for a member with Temporary Protected Status in 2024.
+  period: 2024
+  input:
+    immigration_status: TPS
+    state_code: TN
+  output:
+    is_snap_gross_test_full_income_count_alien:
+      2024-01: false
+
+- name: Tennessee has no separate gross test rule for a member with Temporary Protected Status in 2026.
+  period: 2026
+  input:
+    immigration_status: TPS
+    state_code: TN
+  output:
+    is_snap_gross_test_full_income_count_alien:
+      2026-12: false
