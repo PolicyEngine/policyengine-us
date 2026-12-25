@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.charitable_deduction_for_non_itemizers import (
+    charitable_deduction_eligible_members,
+)
 
 
 def compute_charitable_deduction(
@@ -212,6 +215,10 @@ def charitable_deduction_given_contribution_base(
     cash_exclusion_non_50_pct=0,
 ):
     """Apply charitable deduction ceilings and the floor to the contribution base."""
+    if eligible_members is None:
+        eligible_members = charitable_deduction_eligible_members(
+            tax_unit, period, require_eligible_head=True
+        )
     # Keep the raw helper result until the federal floor to preserve rounding.
     total_allowed = charitable_deduction_before_floor_given_contribution_base(
         tax_unit,
