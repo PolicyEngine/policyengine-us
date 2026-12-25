@@ -66,11 +66,11 @@ class mn_ccap_activity_eligible(Variable):
             day_before_end.astype("datetime64[M]") + p.extended_eligibility_months + 1
         )
         month = np.datetime64(period.start.date, "M")
+        ended = activity_end.astype("datetime64[M]") <= month
         continuing = enrolled & ~at_redetermination & (month < first_uncovered_month)
-        return (
-            continuing
-            | on_mfip_or_dwp
-            | fallback
-            | is_homeless
-            | (no_inactive_caretaker & has_active_caretaker)
+        # A reported end of ALL activity supersedes annual work and study
+        # information and the presumption of participation in an MFIP plan.
+        active = (
+            on_mfip_or_dwp | fallback | (no_inactive_caretaker & has_active_caretaker)
         )
+        return is_homeless | continuing | (~ended & active)
