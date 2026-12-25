@@ -31,9 +31,9 @@ class az_tanf_dependent_care_deduction(Variable):
                 )
             else:
                 childcare_expenses = reported / MONTHS_IN_YEAR
-            childcare_expenses = max_(childcare_expenses, 0)
         else:
             childcare_expenses = spm_unit("childcare_expenses", period)
+        childcare_expenses = max_(childcare_expenses, 0)
         adult_care_expenses = add(spm_unit, period, ["care_expenses"])
 
         # Calculate eligible deduction for dependents (based on age)
