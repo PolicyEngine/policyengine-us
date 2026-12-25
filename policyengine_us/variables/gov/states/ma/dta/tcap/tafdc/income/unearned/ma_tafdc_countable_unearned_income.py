@@ -11,8 +11,12 @@ class ma_tafdc_countable_unearned_income(Variable):
     defined_for = StateCode.MA
 
     def formula(spm_unit, period, parameters):
-        total_unearned_income = add(spm_unit, period, ["ma_tcap_gross_unearned_income"])
-        child_support_deduction = add(
-            spm_unit, period, ["ma_tafdc_child_support_deduction"]
+        person = spm_unit.members
+        member = person("ma_tafdc_assistance_unit_member", period.this_year)
+        total_unearned_income = spm_unit.sum(
+            member * person("ma_tcap_gross_unearned_income", period)
+        )
+        child_support_deduction = spm_unit.sum(
+            member * person("ma_tafdc_child_support_deduction", period)
         )
         return max_(0, total_unearned_income - child_support_deduction)

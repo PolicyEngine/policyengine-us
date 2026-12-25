@@ -32,6 +32,8 @@
       person2:
         is_disabled: true
         is_tax_unit_dependent: true
+        # Without this the model pays SSI, and 704.250(A)(1) then counts nothing.
+        is_ssi_eligible: false
         ma_tcap_gross_earned_income: 1_600
     spm_units:
       spm_unit:
@@ -68,4 +70,48 @@
         members: [person1, person2]
         state_code: MA
   output:
+    ma_eaedc_eligible_disabled_dependent_present: false
+
+- name: Case 4, income exactly at the $1,500 monthly limit, eligible
+  period: 2022-01
+  input: &carer_home
+    people:
+      person1:
+        is_disabled: {2022: false}
+        is_tax_unit_head_or_spouse: {2022: true}
+      person2:
+        is_disabled: {2022: true}
+        is_tax_unit_dependent: {2022: true}
+        is_ssi_eligible: false
+        ma_tcap_gross_earned_income: 600
+        ma_tcap_gross_unearned_income: 900
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2022: MA}
+  output:
+    # $600 + $900 = $1,500, which does not exceed the limit.
+    ma_eaedc_eligible_disabled_dependent_present: true
+
+- name: Case 5, unearned income one cent above the limit, not eligible
+  period: 2022-01
+  input:
+    <<: *carer_home
+    people:
+      person1:
+        is_disabled: {2022: false}
+        is_tax_unit_head_or_spouse: {2022: true}
+      person2:
+        is_disabled: {2022: true}
+        is_tax_unit_dependent: {2022: true}
+        is_ssi_eligible: false
+        ma_tcap_gross_unearned_income: 1_500.01
+  output:
+    # $0 + $1,500.01 exceeds $1,500.
     ma_eaedc_eligible_disabled_dependent_present: false

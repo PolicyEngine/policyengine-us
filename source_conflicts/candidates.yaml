@@ -10774,6 +10774,29 @@ candidates:
     records DOR''s contrary guidance (income/disallowed_deductions.yaml, read by ma_scb_total_income.py). Verify
     the guidance''s years; the earliest year comes from the parameter, and the demonstrated opposing guidance concerns
     SNAP.'
+- id: us-ma:tafdc-first-cousin-once-removed
+  program: tafdc
+  years:
+    from: 2005
+    type: calendar
+  question: Does a first cousin once removed qualify as a TAFDC caretaker?
+  sources:
+  - kind: statute
+    citation: Massachusetts General Laws chapter 118, section 1, definition of parent
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter118/Section1
+  - kind: regulation
+    citation: 106 CMR 703.310(A)(1)(a)
+    url: https://www.law.cornell.edu/regulations/massachusetts/106-CMR-703-310
+  readings:
+    statute: A narrow reading of first cousins excludes first cousins once removed.
+    other: The regulation treats removal by one generation as consistent with first cousin status. The project lead adopted this permissible reading. Second and third cousins do not qualify.
+  example: A six-year-old living with a first cousin once removed meets the TAFDC relationship test and cannot qualify the cousin as an unrelated EAEDC caretaker.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ma/dta/tcap/tafdc/is_tafdc_related_to_head_or_spouse.py
+    prs: []
+  state: ruled
 - id: us-ma:claim-of-right-federal-deduction-eligibility
   program: income-tax
   years:
