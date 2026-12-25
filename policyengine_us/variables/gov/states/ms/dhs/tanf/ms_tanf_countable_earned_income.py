@@ -30,6 +30,8 @@ class ms_tanf_countable_earned_income(Variable):
         in_case = person("ms_tanf_is_assistance_unit_member", period)
         # Only care for people in the budget counts. Split what the household
         # pays by each child's bill. If no bill names a child, all of it counts.
+        # Subsidies are known only for the whole household, so they lower each
+        # child's share alike.
         bill = person("pre_subsidy_childcare_expenses", period)
         total_bill = spm_unit.sum(bill)
         unit_share = where(

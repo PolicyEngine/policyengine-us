@@ -248,3 +248,15 @@
     # $256.14 - $90 + $83.86 = $250, and 0.60 * ($460 - $250) = $126 exactly.
     ms_tanf_countable_income: 250
     ms_tanf: 126
+
+- name: The rule for the 2021 increase ends when the new need table starts.
+  period: 2024
+  input:
+    state_code: MS
+    spm_unit_size: 3
+    ms_tanf_eligible: true
+    ms_tanf_countable_income: {2024-11: 84, 2024-12: 281}
+  output:
+    # November: 0.60 * ($368 - $84) = $170.40 reaches the older $170 maximum.
+    # December: 0.60 * ($581 - $281) = $180, which is all that is paid.
+    ms_tanf: {2024-11: 260, 2024-12: 180}

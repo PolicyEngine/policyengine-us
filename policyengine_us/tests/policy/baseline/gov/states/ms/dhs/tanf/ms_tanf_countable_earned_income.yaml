@@ -331,3 +331,18 @@
   output:
     # January: 17 and at least half time. February: below half time. March: 18.
     ms_tanf_gross_earned_income: {2026-01: 0, 2026-02: 500, 2026-03: 500}
+
+- name: Care for an adult outside the assistance unit is not deducted.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, ms_tanf_is_assistance_unit_member: true, tanf_gross_earned_income: 600}
+      child: {age: 5, ms_tanf_is_assistance_unit_member: true}
+      roommate: {age: 60, ms_tanf_is_assistance_unit_member: false, care_expenses: 1_200}
+    spm_units:
+      unit: {members: [parent, child, roommate], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child, roommate], state_code: MS}
+  output:
+    # $600 - $90 = $510. The roommate's $100 a month doesn't come off.
+    ms_tanf_countable_earned_income: 510

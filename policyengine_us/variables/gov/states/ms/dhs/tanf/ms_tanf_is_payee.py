@@ -6,8 +6,10 @@ class ms_tanf_is_payee(Variable):
     entity = Person
     label = "Mississippi TANF payee"
     documentation = (
-        "Monthly payee status. When unavailable, infer payee status for a "
-        "parent who heads the household or has no adult in the assistance unit."
+        "Monthly payee status. By default, a parent who heads the household or "
+        "has no adult in the assistance unit, and the oldest minor in a "
+        "family with no adult. An entry for one person sets everybody without an "
+        "entry to false, so enter it for each person in the run."
     )
     definition_period = MONTH
     defined_for = StateCode.MS
@@ -17,7 +19,14 @@ class ms_tanf_is_payee(Variable):
         year = period.this_year
         parent = person("is_parent", year)
         head = person("is_household_head", year)
-        adult_member = person("is_adult", year) & person(
-            "ms_tanf_is_assistance_unit_member", period
+        adult = person("is_adult", year)
+        adult_member = adult & person("ms_tanf_is_assistance_unit_member", period)
+        # A minor who lives alone with a child, even if nobody entered who the
+        # child's parent is.
+        oldest = person.get_rank(person.spm_unit, -person("age", year)) == 0
+        minor_head = (
+            oldest
+            & ~person.spm_unit.any(adult)
+            & (person.spm_unit("spm_unit_size", year) > 1)
         )
-        return parent & (head | ~person.spm_unit.any(adult_member))
+        return (parent & (head | ~person.spm_unit.any(adult_member))) | minor_head

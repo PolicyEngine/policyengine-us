@@ -8,7 +8,9 @@ class ms_tanf_attends_school_at_least_half_time(Variable):
     documentation = (
         "Monthly enrollment in school or vocational training at least half-time, "
         "including temporary breaks when the student will resume enrollment. "
-        "Defaults to the available annual student indicators."
+        "Defaults to the available annual student indicators. An entry for one "
+        "person sets everybody without an entry to false, so enter it for each "
+        "person in the run."
     )
     definition_period = MONTH
     defined_for = StateCode.MS
