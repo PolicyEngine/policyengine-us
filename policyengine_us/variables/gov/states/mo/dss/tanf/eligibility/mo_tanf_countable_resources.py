@@ -32,8 +32,15 @@ class mo_tanf_countable_resources(Variable):
         # grant" (DSS Manual 0210.005.35: "If an NPCR is found to be needy
         # and is included in the assistance group, count the NPCR's
         # resources"). The caretaker's spouse is not a listed member, so
-        # their resources are excluded in every case.
-        npcr_family = person("mo_tanf_non_parent_caretaker_budget_member", period)
+        # their resources are excluded in every case. That holds too for a
+        # caretaker who can't be paid, such as one who fails the immigration
+        # rules.
+        year = period.this_year
+        caretaker = person("mo_tanf_non_parent_caretaker_relative", period)
+        filer = person("is_tax_unit_head_or_spouse", year) & ~person(
+            "is_tax_unit_dependent", year
+        )
+        npcr_family = caretaker | (filer & person.tax_unit.any(caretaker))
         member = person("mo_tanf_is_assistance_unit_member", period)
         excluded = is_ssi_recipient | (npcr_family & ~member)
         # This component list must mirror spm_unit_cash_assets.adds: the
