@@ -143,9 +143,9 @@
     stock_assets: {2026: 116.41}
     bond_assets: {2026: 367.42}
   output:
-    # $1,516.17 + $116.41 + $367.42 = $2,000. Grant is $1,236 - $994.
+    # $1,516.17 + $116.41 + $367.42 = $2,000. Grant is $1,447 - $994.
     ne_aabd_eligible: true
-    ne_aabd: 242
+    ne_aabd: 453
 
 - name: Reported SSI with resources one cent over $2,000
   period: 2026-01
@@ -186,13 +186,14 @@
 - name: Assisted living resident who declines payable SSI
   period: 2026-01
   input: &declines_ssi
+    ne_aabd_refuses_ssi: true
     age: {2026: 75}
     state_code: {2026: NE}
     takes_up_ssi_if_eligible: {2026: false}
     ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
   output:
     # $994 of SSI would be payable at zero income. The SSI application
-    # requirement prevents a $1,236 state-only grant.
+    # requirement prevents a $1,447 state-only grant.
     ssi_if_takes_up: 994
     ne_aabd_eligible: false
     ne_aabd: 0
@@ -203,7 +204,98 @@
     <<: *declines_ssi
     social_security_retirement: {2026: 12168}
   output:
-    # $12,168 / 12 - $20 = $994. SSI pays $0. The state pays $1,236 - $994.
+    # $12,168 / 12 - $20 = $994. SSI pays $0. The state pays $1,447 - $994.
     ssi_if_takes_up: 0
     ne_aabd_eligible: true
-    ne_aabd: 242
+    ne_aabd: 453
+
+- name: Exact liquid resource limit uses the supplement even if federal assets round up
+  period: 2026-01
+  input:
+    <<: *reported_ssi
+    receives_ssi: false
+  output: {ne_aabd: 453}
+
+- name: Pending application with reported nonreceipt
+  period: 2026-01
+  input:
+    <<: *declines_ssi
+    ne_aabd_refuses_ssi: false
+  output: {ssi: 0, ne_aabd: 1447}
+
+- name: Available second residence equity exceeds the individual limit
+  period: 2026-01
+  input:
+    age: 75
+    state_code: NE
+    ssi: 0
+    second_residence_value: {2026: 2001}
+  output: {ne_aabd_eligible: false, ne_aabd: 0}
+
+- name: Blind child's parent has 2001 dollars above the individual allowance
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 35}, person_id: {2026: 1}, bank_account_assets: {2026: 4001}}
+      child: {age: {2026: 12}, parent_1_id: {2026: 1}, is_blind: {2026: true}, ssi: 0}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output: {ne_aabd_eligible: [false, false], ne_aabd: [0, 0]}
+
+- name: Incarceration without hospitalization and private care in separate homes
+  period: 2026-01
+  input:
+    people:
+      inmate: {age: 75, is_incarcerated: true, ssi: 0}
+      resident: {age: 74, ssi_lives_in_medical_treatment_facility: true, ssi: 0, pension_income: {2026: 600}}
+    marital_units:
+      a: {members: [inmate]}
+      b: {members: [resident]}
+    tax_units:
+      a: {members: [inmate]}
+      b: {members: [resident]}
+    spm_units:
+      a: {members: [inmate]}
+      b: {members: [resident]}
+    households:
+      a: {members: [inmate], state_code: NE}
+      b: {members: [resident], state_code: NE}
+  output:
+    ne_aabd_countable_income: [0, 50]
+    ne_aabd: [0, 25]
+
+- name: Historical unearned budget at the first covered schedule
+  period: 2021-01
+  input:
+    state_code: {2020: NE, 2021: NE}
+    age: {2020: 74, 2021: 75}
+    ssi: {2020-12: 0, 2021-01: 0}
+    social_security_retirement: {2020: 12168, 2021: 12168}
+    ne_aabd_alternate_living_arrangement: {2020-12: ASSISTED_LIVING_FACILITY, 2021-01: ASSISTED_LIVING_FACILITY}
+  output:
+    # December remains outside the modeled non-SSI period.
+    ne_aabd: {2020-12: 0, 2021-01: 242}
+
+- name: Resources one cent below the individual ceiling
+  period: 2026-01
+  input:
+    <<: *reported_ssi
+    bond_assets: {2026: 367.41}
+  output: {ne_aabd_eligible: true, ne_aabd: 453}
+
+- name: Recipient needs included in another grant versus payee only
+  period: 2026-01
+  input:
+    age: {2026: 65}
+    state_code: {2026: NE}
+    ne_aabd_separate_assistance_budget: {2026-01: RECIPIENT, 2026-02: PAYEE_ONLY}
+    ssi: {2026-01: 0, 2026-02: 0}
+  output:
+    ne_aabd: {2026-01: 0, 2026-02: 564}

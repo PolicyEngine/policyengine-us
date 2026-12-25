@@ -43,13 +43,17 @@ class ne_aabd_couple_rate_applies(Variable):
         )
         return joint_claim & both_ssi_eligible & both_independent
 
-    def formula_2022_06_06(person, period):
+    def formula_2021_01_01(person, period):
         year = period.this_year
         arrangement = person("ne_aabd_living_arrangement", period)
         independent = arrangement == arrangement.possible_values.INDEPENDENT
-        state_candidate = independent & _ne_aabd_meets_non_ssi_conditions(
-            person, period
+        unlicensed = (
+            arrangement == arrangement.possible_values.BOARD_AND_ROOM
+        ) & person("ne_aabd_unlicensed_board_and_room", period)
+        shared = (_ssi_couple_total(person, year, independent) == 2) | (
+            _ssi_couple_total(person, year, unlicensed) == 2
         )
+        state_candidate = shared & _ne_aabd_meets_non_ssi_conditions(person, period)
         both_state_candidates = _ssi_couple_total(person, year, state_candidate) == 2
 
         # 469 NAC 3-004.02(B)(iv) combines eligible independent spouses.
@@ -57,6 +61,7 @@ class ne_aabd_couple_rate_applies(Variable):
         either_receives_ssi = _ssi_couple_total(person, year, receives_ssi) > 0
         return where(
             either_receives_ssi,
-            ne_aabd_couple_rate_applies.formula(person, period),
+            ne_aabd_couple_rate_applies.formula(person, period)
+            | (both_state_candidates & unlicensed & person("ssi_claim_is_joint", year)),
             both_state_candidates,
         )
