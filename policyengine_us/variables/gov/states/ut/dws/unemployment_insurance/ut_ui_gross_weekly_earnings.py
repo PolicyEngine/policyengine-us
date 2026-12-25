@@ -2,7 +2,10 @@ from policyengine_us.model_api import *
 
 
 class ut_ui_gross_weekly_earnings(Variable):
-    """Direct input of gross earnings for work performed in one representative claimed week. Enter weekly, not annual, earnings; the model applies this same amount to every claimed week.
+    documentation = """
+    Gross earnings for work performed in one representative claimed week. Enter
+    weekly, not annual, earnings; the model applies this same amount to every
+    claimed week.
 
     Report earnings in the week the work is performed, which may differ from
     the week they are paid (R994-401-301(3)). Leave out a grant paid as public
@@ -10,8 +13,12 @@ class ut_ui_gross_weekly_earnings(Variable):
     first 30% of the weekly benefit amount is disregarded, and earnings equal
     to or more than the weekly benefit amount leave no payment for the week.
 
-    PolicyEngine cannot derive this claim-specific figure from annual data. It
-    defaults to zero, so Utah UI remains inert in dataset runs unless supplied.
+    For a claim that continues past January 1, enter the new year's amount even
+    if it has not changed. Left out, it grows with incomes.
+
+    This is a direct input: PolicyEngine cannot derive this claim-specific
+    figure from annual data. It defaults to zero, which means no earnings in
+    the claimed weeks.
     """
 
     value_type = float

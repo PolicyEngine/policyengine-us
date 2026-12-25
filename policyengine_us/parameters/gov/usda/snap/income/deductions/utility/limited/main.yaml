@@ -297,9 +297,10 @@ MA:
   2024-10-01: 542
   2025-10-01: 556
 MD:
-  # Maryland SUA is effective January 1, not the federal fiscal year.
-  # The FNS FY2026 table footnotes Maryland as still effective January 1,
-  # so its FY2026 values take effect on 2026-01-01.
+  # Maryland's amounts changed on January 1 until 2025 (Action Transmittal
+  # 25-05 revised) and have changed on October 1 since then (26-05 and 27-06).
+  # A footnote in USDA's fiscal 2026 table still says January 1; the state's
+  # own notice governs.
   2010-01-01: 0
   2017-10-01: 254
   2018-01-01: 257
@@ -311,7 +312,8 @@ MD:
   2023-01-01: 309
   2024-01-01: 337
   2025-01-01: 341
-  2026-01-01: 350
+  2025-10-01: 350
+  2026-10-01: 362
 ME:
   2010-01-01: 0
   2017-10-01: 229
@@ -722,6 +724,12 @@ metadata:
     href: https://snapqcdata.net/sites/default/files/2024-05/FY%202021%20Tech%20Doc.pdf#page=138
   - title: AZ DES CNAP manual FAA6.J Standards, Fees, and Amounts, 09 Utility Allowance Current Amount (archived 10/01/2020 page under Previous Years; no LUA, $41 Telephone Utility Allowance)
     href: https://dbmefaapolicy.azdes.gov/#page/FAA6/Utility_Allowance_Current_Amount.html
+  - title: Maryland DHS Action Transmittal 26-05 (SNAP utility allowances effective October 1, 2025)
+    href: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2026/26-05%20AT%20SNAP%20Mass%20Changes%20for%20October%202025.pdf#page=4
+  - title: Maryland DHS Action Transmittal 27-06 (SNAP utility allowances effective October 1, 2026)
+    href: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2027/27-%2006%20AT%20SNAP%20Mass%20Changes%20for%20October%202026.pdf#page=5
+  - title: Maryland DHS Action Transmittal 25-05 revised (SNAP utility allowances effective January 1, 2025)
+    href: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2025/25-05%20AT%20Revised%20SNAP%20Mass%20Changes%20for%20October%202024.pdf#page=4
   breakdown:
   - snap_utility_region
   uprating: gov.usda.snap.uprating

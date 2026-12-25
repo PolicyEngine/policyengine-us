@@ -14,6 +14,7 @@ class ct_ssp_countable_income(Variable):
     reference = (
         "https://www.ctdssmap.com/CTPortal/Information/Get/UPM#5030.10",
         "https://www.ctdssmap.com/CTPortal/Information/Get/UPM#5030.15",
+        "https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm5---treatment-of-income-income-eligibility/5020_70.doc",
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ct.html",
     )
 
@@ -24,27 +25,39 @@ class ct_ssp_countable_income(Variable):
         # UPM 5020.70 deems "the deemor's gross unearned income", so the
         # spouse's interest and dividends, which SSI's deemed amount leaves
         # out (20 CFR 416.1161(a)(26)), stay in.
-        total_unearned = add(
-            person,
-            period,
-            [
-                "ssi_gross_unearned_income",
-                "ssi",
-                "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
-            ],
+        deemed_unearned = person(
+            "ssi_unearned_income_deemed_from_ineligible_spouse_monthly", period
         ) + spouse_unearned_income_ssi_excludes(
             person, period, person("ssi_gross_unearned_income", period)
         )
+        deemed_earned = person(
+            "ssi_earned_income_deemed_from_ineligible_spouse_monthly", period
+        )
+        # UPM 5020.70 B.1 and B.2.b: a spouse's income is not deemed once "one
+        # spouse has left the home and does not return", as a facility resident
+        # has.
+        # NOTE: A.2 still deems it for the month the spouses stop living
+        # together. The model does not track that month.
+        arrangement = person("ct_ssp_living_arrangement", period)
+        in_facility = arrangement == arrangement.possible_values.MEDICAID_FACILITY
+        total_unearned = add(
+            person, period, ["ssi_gross_unearned_income", "ssi"]
+        ) + where(in_facility, 0, deemed_unearned)
+        # NOTE: DSS documents this protection for the Medicaid patient share
+        # (UP-11-10, page 2). Applying it to the State Supplement budget is the
+        # model's reading.
+        p = parameters(period).gov.states.ct.dss.ssp
+        protected_pension = min_(
+            max_(person("ct_ssp_protected_va_pension", period), 0),
+            min_(max_(person("veterans_benefits", period), 0), p.reduced_va_pension),
+        )
         unearned_disregard = person("ct_ssp_unearned_income_disregard", period)
-        countable_unearned = max_(total_unearned - unearned_disregard, 0)
+        countable_unearned = max_(
+            total_unearned - in_facility * protected_pension - unearned_disregard, 0
+        )
 
-        gross_earned = add(
-            person,
-            period,
-            [
-                "ssi_earned_income",
-                "ssi_earned_income_deemed_from_ineligible_spouse_monthly",
-            ],
+        gross_earned = person("ssi_earned_income", period) + where(
+            in_facility, 0, deemed_earned
         )
         earned_disregard = person("ct_ssp_earned_income_disregard", period)
         countable_earned = max_(gross_earned - earned_disregard, 0)
