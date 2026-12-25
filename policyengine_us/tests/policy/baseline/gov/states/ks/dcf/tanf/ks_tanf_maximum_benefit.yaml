@@ -661,3 +661,25 @@
     # The grandparent isn't the only one outside the plan. Two people, Table II:
     # 217 + 50% of 92 = 263. One person, Table II, for the roommate: 168.
     ks_tanf_maximum_benefit: [263, 168]
+
+- name: The one-third reduction exception holds for an SSI recipient in another unit
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}}
+      host: {age: {2026: 67}, ssi: {2026-02: 600}, ssi_federal_living_arrangement: {2026-02: ANOTHER_PERSONS_HOUSEHOLD}}
+    spm_units:
+      unit: {members: [parent, child]}
+      other_unit: {members: [host]}
+    households:
+      home:
+        members: [parent, child, host]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+        is_shared_living: {2026: true}
+  output:
+    # Two people, Table I (Appendix F-4, item 2): 217 + 92 = 309. The SSI
+    # recipient is in no assistance unit.
+    ks_tanf_maximum_benefit: [309, 0]

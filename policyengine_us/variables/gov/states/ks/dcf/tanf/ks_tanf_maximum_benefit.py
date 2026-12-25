@@ -27,28 +27,25 @@ class ks_tanf_maximum_benefit(Variable):
         county_group = spm_unit("ks_tanf_county_group", period.this_year)
         # Table II (Appendix F-5) applies when someone outside the plan lives
         # in the home, and an excluded SSI recipient does. Table I still
-        # applies when that recipient is the only one outside the plan and has
-        # the one-third SSI reduction (Appendix F-4, item 2), also when the
-        # household reports shared living.
+        # applies when that recipient is the only one in the home outside the
+        # plan and has the one-third SSI reduction (Appendix F-4, item 2), also
+        # when the household reports shared living.
         person = spm_unit.members
         excluded = ~person("ks_tanf_is_monthly_assistance_unit_member", period)
         arrangement = person("ssi_federal_living_arrangement", period)
         has_one_third_reduction = (
             arrangement == arrangement.possible_values.ANOTHER_PERSONS_HOUSEHOLD
         )
-        excluded_people = spm_unit.sum(excluded)
-        people_outside_unit = spm_unit.household(
-            "household_size", period.this_year
-        ) - spm_unit("spm_unit_size", period.this_year)
-        only_one_third_reduction = (
-            (excluded_people == 1)
-            & (people_outside_unit == 0)
-            & spm_unit.any(excluded & has_one_third_reduction)
+        people_outside_plan = (
+            spm_unit.household("household_size", period.this_year) - size
+        )
+        only_one_third_reduction = (people_outside_plan == 1) & spm_unit.any(
+            person.household.any(excluded & has_one_third_reduction)
         )
         is_shared = (
             (
                 spm_unit.household("is_shared_living", period.this_year)
-                | (excluded_people > 0)
+                | spm_unit.any(excluded)
             )
             & ~only_one_third_reduction
             & ~spm_unit("ks_tanf_non_shared_living_exception", period)
