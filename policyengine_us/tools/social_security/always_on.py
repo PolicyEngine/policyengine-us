@@ -40,14 +40,16 @@ def eligibility_years(parameters, birth_year, year):
 
 
 def whole_dollar_aime(aime):
-    """Cut AIME to the dollar (42 U.S.C. 415(b)(1)).
+    """Cut AIME to the dollar (42 U.S.C. 415(e)(2)).
 
-    Rounding to a tenth of a cent first keeps single-precision noise from
-    taking a dollar off an amount that is already whole. It is fine enough to
-    leave alone an average over 35 years of whole-dollar earnings, whose
-    fraction is never above 419/420.
+    ``ss_aime`` is stored in single precision, so a whole-dollar amount can
+    arrive one storage step low. An amount within one step of a whole dollar
+    counts as that dollar. A real fraction that close can't be told apart.
     """
-    return np.floor(np.round(np.maximum(np.asarray(aime, dtype=float), 0), 3))
+    aime = np.maximum(np.asarray(aime, dtype=np.float32), 0)
+    nearest = np.rint(aime)
+    is_whole = np.abs(aime - nearest) <= np.spacing(nearest)
+    return np.where(is_whole, nearest, np.floor(aime)).astype(float)
 
 
 def cohort_formula(parameters, eligibility_year):
