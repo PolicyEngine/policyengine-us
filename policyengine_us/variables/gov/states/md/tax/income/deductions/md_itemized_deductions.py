@@ -35,10 +35,12 @@ class md_itemized_deductions(Variable):
         sales_tax = tax_unit("state_and_local_sales_tax", period)
         salt_with_income_tax = min_(cap, property_tax + income_tax)
         salt_with_sales_tax = min_(cap, property_tax + sales_tax)
-        # Elect sales tax on a federal tie, including a tie at the cap. An
-        # entered salt_deduction doesn't show which tax was claimed, so it is
-        # not read here.
-        claims_sales_tax = salt_with_sales_tax >= salt_with_income_tax
+        # Elect sales tax on a federal tie. The sum and the phased cap can
+        # differ by a few float32 steps. Limit the tolerance to half a cent.
+        steps = 4 * np.spacing(np.abs(salt_with_income_tax).astype(np.float32))
+        tolerance = min_(steps, 0.005)
+        # An entered salt_deduction does not identify the elected tax.
+        claims_sales_tax = salt_with_income_tax - salt_with_sales_tax <= tolerance
         allowed_salt = where(claims_sales_tax, salt_with_sales_tax, capped_property_tax)
         base_itemized = tax_unit("itemized_deductions_less_salt", period) + allowed_salt
         if parameters(period).gov.irs.deductions.itemized.limitation.obbb.applies:

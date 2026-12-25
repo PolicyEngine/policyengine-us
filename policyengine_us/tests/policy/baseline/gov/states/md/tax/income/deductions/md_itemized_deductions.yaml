@@ -462,3 +462,150 @@
   output:
     md_itemized_deductions: 27_000
     md_income_tax: 2_313
+
+- name: Maryland joint filers one cent below, at and above the $39,998.80 SALT cap
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      alice:
+        real_estate_taxes: 36_998.74
+      bob:
+        real_estate_taxes: 36_998.74
+      carol:
+        real_estate_taxes: 36_998.74
+    tax_units:
+      below:
+        members: [alice]
+        filing_status: JOINT
+        adjusted_gross_income: 500_004
+        itemized_deductions_less_salt: 40_000
+        state_withheld_income_tax: 5_000
+        state_and_local_sales_tax: 3_000.05
+      tie:
+        members: [bob]
+        filing_status: JOINT
+        adjusted_gross_income: 500_004
+        itemized_deductions_less_salt: 40_000
+        state_withheld_income_tax: 5_000
+        state_and_local_sales_tax: 3_000.06
+      above:
+        members: [carol]
+        filing_status: JOINT
+        adjusted_gross_income: 500_004
+        itemized_deductions_less_salt: 40_000
+        state_withheld_income_tax: 5_000
+        state_and_local_sales_tax: 3_000.07
+    households:
+      first:
+        members: [alice]
+        state_code: MD
+      second:
+        members: [bob]
+        state_code: MD
+      third:
+        members: [carol]
+        state_code: MD
+  output:
+    # IRC 164: 40,000 - 30% of 4 = 39,998.80.
+    # MD reduction = 7.5% of 300,004 = 22,500.30.
+    # Below: 40,000 + 36,998.74 - 22,500.30. At/above: 40,000 + 39,998.80 - 22,500.30.
+    md_itemized_deductions: [54_498.44, 57_498.50, 57_498.50]
+
+- name: Maryland joint filers one cent below, at and above the $32,767.90 SALT cap
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      alice:
+        real_estate_taxes: 29_767.87
+      bob:
+        real_estate_taxes: 29_767.87
+      carol:
+        real_estate_taxes: 29_767.87
+    tax_units:
+      below:
+        members: [alice]
+        filing_status: JOINT
+        adjusted_gross_income: 524_107
+        itemized_deductions_less_salt: 40_000
+        state_withheld_income_tax: 5_000
+        state_and_local_sales_tax: 3_000.02
+      tie:
+        members: [bob]
+        filing_status: JOINT
+        adjusted_gross_income: 524_107
+        itemized_deductions_less_salt: 40_000
+        state_withheld_income_tax: 5_000
+        state_and_local_sales_tax: 3_000.03
+      above:
+        members: [carol]
+        filing_status: JOINT
+        adjusted_gross_income: 524_107
+        itemized_deductions_less_salt: 40_000
+        state_withheld_income_tax: 5_000
+        state_and_local_sales_tax: 3_000.04
+    households:
+      first:
+        members: [alice]
+        state_code: MD
+      second:
+        members: [bob]
+        state_code: MD
+      third:
+        members: [carol]
+        state_code: MD
+  output:
+    # IRC 164: 40,000 - 30% of 24,107 = 32,767.90.
+    # MD reduction = 7.5% of 324,107 = 24,308.025.
+    # Below: 40,000 + 29,767.87 - 24,308.025. At/above: 40,000 + 32,767.90 - 24,308.025.
+    md_itemized_deductions: [45_459.845, 48_459.88, 48_459.88]
+
+- name: Maryland joint filers one cent below, at and above the $24,998.80 SALT cap
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      alice:
+        real_estate_taxes: 21_998.79
+      bob:
+        real_estate_taxes: 21_998.79
+      carol:
+        real_estate_taxes: 21_998.79
+    tax_units:
+      below:
+        members: [alice]
+        filing_status: JOINT
+        adjusted_gross_income: 550_004
+        itemized_deductions_less_salt: 40_000
+        state_withheld_income_tax: 5_000
+        state_and_local_sales_tax: 3_000.00
+      tie:
+        members: [bob]
+        filing_status: JOINT
+        adjusted_gross_income: 550_004
+        itemized_deductions_less_salt: 40_000
+        state_withheld_income_tax: 5_000
+        state_and_local_sales_tax: 3_000.01
+      above:
+        members: [carol]
+        filing_status: JOINT
+        adjusted_gross_income: 550_004
+        itemized_deductions_less_salt: 40_000
+        state_withheld_income_tax: 5_000
+        state_and_local_sales_tax: 3_000.02
+    households:
+      first:
+        members: [alice]
+        state_code: MD
+      second:
+        members: [bob]
+        state_code: MD
+      third:
+        members: [carol]
+        state_code: MD
+  output:
+    # IRC 164: 40,000 - 30% of 50,004 = 24,998.80.
+    # MD reduction = 7.5% of 350,004 = 26,250.30.
+    # Below: 40,000 + 21,998.79 - 26,250.30. At/above: 40,000 + 24,998.80 - 26,250.30.
+    md_itemized_deductions: [35_748.49, 38_748.50, 38_748.50]
