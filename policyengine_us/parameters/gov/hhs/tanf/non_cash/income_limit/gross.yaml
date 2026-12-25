@@ -70,6 +70,8 @@ KS:
   2015-10-01: -.inf # Non-BBCE.
 KY:
   2015-10-01: 1.3
+  # Kentucky uses 200% for all households since May 2020 (USDA BBCE list,
+  # 921 KAR 3:030 Section 6(6) and Kentucky SNAP Manual MS 5200).
   2020-05-01: 2
 LA:
   2015-10-01: -.inf
@@ -183,6 +185,12 @@ metadata:
       href: https://www.sos.arkansas.gov/uploads/May_2025_Register_Report.pdf#page=3
     - title: Arkansas SNAP Certification Manual, Appendix AA, Broad Based Categorical Eligibility
       href: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Appendices-10.01.2026.pdf#page=80
+    - title: "Kentucky 921 KAR 3:030, Section 6(6), TANF information sheet"
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/15576/document.engrossed.pdf#page=2
+    - title: "Kentucky DCBS Operation Manual, Volume II, MS 5200 #page 164-165"
+      href: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=164
+    - title: USDA BBCE States Chart, November 2026, Kentucky
+      href: https://www.fns.usda.gov/sites/default/files/resource-files/snap-BBCEstatesChart-Nov2026.pdf#page=2
     - title: USDA BBCE States Chart, June 2026
       href: https://www.fns.usda.gov/sites/default/files/resource-files/BBCE-States-Chart-June2026.pdf#page=1
     - title: USDA Broad-Based Categorical Eligibility (BBCE)
