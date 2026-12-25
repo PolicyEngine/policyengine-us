@@ -1,8 +1,9 @@
 description: The United States limits the lawfully residing children and pregnant individuals option to these immigration statuses under the Medicaid program and the Children's Health Insurance Program.
 # CMS treats qualified aliens and other lawfully present noncitizens, including
-# Temporary Protected Status holders, as lawfully residing, and excludes Deferred
-# Action for Childhood Arrivals recipients. Section 71109 of Public Law 119-21
-# leaves this option unchanged.
+# Temporary Protected Status holders and people maintaining valid nonimmigrant
+# status, as lawfully residing, and excludes Deferred Action for Childhood
+# Arrivals recipients. Pending asylum applicants have separate rules under
+# SHO #10-006. Section 71109 of Public Law 119-21 leaves this option unchanged.
 values:
   2009-04-01:
     - LEGAL_PERMANENT_RESIDENT
@@ -13,6 +14,7 @@ values:
     - CONDITIONAL_ENTRANT
     - PAROLED_ONE_YEAR
     - TPS
+    - NONIMMIGRANT
 
 metadata:
   unit: list

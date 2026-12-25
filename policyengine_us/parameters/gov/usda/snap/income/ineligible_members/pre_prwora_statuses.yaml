@@ -7,6 +7,8 @@ values:
     - UNDOCUMENTED
     - DACA
     - TPS
+    - NONIMMIGRANT
+    - ASYLUM_APPLICANT
     # Conditional entrants (INA 203(a)(7)) are not listed in the excepted
     # categories of 273.11(c)(3)(i)(A)-(G).
     - CONDITIONAL_ENTRANT

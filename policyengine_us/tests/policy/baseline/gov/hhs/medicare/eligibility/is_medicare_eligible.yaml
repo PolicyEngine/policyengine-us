@@ -303,3 +303,43 @@
     immigration_status: UNDOCUMENTED
   output:
     is_medicare_eligible: false
+
+- name: Medicare at age 67 with 40 quarters in 2026.
+  period: 2026
+  input:
+    people:
+      worker: {age: 67, medicare_quarters_of_coverage: 40, immigration_status: NONIMMIGRANT}
+      authorized:
+        age: 67
+        medicare_quarters_of_coverage: 40
+        immigration_status: ASYLUM_APPLICANT
+        has_asylum_application_employment_authorization: true
+      pending: {age: 67, medicare_quarters_of_coverage: 40, immigration_status: ASYLUM_APPLICANT}
+      citizen: {age: 67, medicare_quarters_of_coverage: 40, immigration_status: CITIZEN}
+  output:
+    is_medicare_eligible: [true, true, false, true]
+
+- name: Medicare at age 67 with 40 quarters in 2027.
+  period: 2027
+  input:
+    people:
+      worker: {age: 67, medicare_quarters_of_coverage: 40, immigration_status: NONIMMIGRANT}
+      authorized:
+        age: 67
+        medicare_quarters_of_coverage: 40
+        immigration_status: ASYLUM_APPLICANT
+        has_asylum_application_employment_authorization: true
+      pending: {age: 67, medicare_quarters_of_coverage: 40, immigration_status: ASYLUM_APPLICANT}
+      citizen: {age: 67, medicare_quarters_of_coverage: 40, immigration_status: CITIZEN}
+  output:
+    is_medicare_eligible: [false, false, false, true]
+
+- name: A child with ESRD needs 180 pending days before turning 14 without a work permit.
+  period: 2026
+  input:
+    people:
+      below: {age: 13, meets_medicare_esrd_entitlement: true, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 179}
+      at: {age: 13, meets_medicare_esrd_entitlement: true, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 180}
+      older: {age: 14, meets_medicare_esrd_entitlement: true, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 180}
+  output:
+    is_medicare_eligible: [false, true, false]

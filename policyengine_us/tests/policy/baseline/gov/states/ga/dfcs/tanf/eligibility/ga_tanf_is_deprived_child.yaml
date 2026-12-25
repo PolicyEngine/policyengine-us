@@ -1,0 +1,37 @@
+- name: Two parents at home and the working asylum applicant has authorization set to false.
+  period: 2026-01
+  input:
+    people:
+      worker:
+        age: 35
+        person_id: 1
+        immigration_status: ASYLUM_APPLICANT
+        has_asylum_application_employment_authorization: false
+        employment_income_before_lsr: 8_400  # $8,400 / 12 = $700 a month.
+      spouse: {age: 33, person_id: 2}
+      child: {age: 10, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      family: {members: [worker, spouse, child]}
+    households:
+      home: {members: [worker, spouse, child], state_code: GA}
+  output:
+    ga_tanf_is_deprived_child: [false, false, false]
+
+- name: Two parents at home and the working asylum applicant has authorization set to true.
+  period: 2026-01
+  input:
+    people:
+      worker:
+        age: 35
+        person_id: 1
+        immigration_status: ASYLUM_APPLICANT
+        has_asylum_application_employment_authorization: true
+        employment_income_before_lsr: 8_400  # $8,400 / 12 = $700 a month.
+      spouse: {age: 33, person_id: 2}
+      child: {age: 10, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      family: {members: [worker, spouse, child]}
+    households:
+      home: {members: [worker, spouse, child], state_code: GA}
+  output:
+    ga_tanf_is_deprived_child: [false, false, true]

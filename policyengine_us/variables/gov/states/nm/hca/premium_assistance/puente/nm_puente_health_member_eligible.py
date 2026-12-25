@@ -33,11 +33,9 @@ class nm_puente_health_member_eligible(Variable):
         "(8.401.2.11(C) NMAC). The model finds these people with the same "
         "inputs the federal credit uses for those two sections, so the "
         "group is exactly the people the model's federal credit excludes "
-        "under them. Section 71301 (from 2027): a status that "
-        "gov.aca.ineligible_immigration_statuses bars from the credit, among "
-        "the statuses that can buy a qualified health plan (DACA and "
-        "undocumented status cannot; see the ineligible_immigration_statuses "
-        "parameter). Section 71302 (from 2026): the people the repealed 26 "
+        "under them. Section 71301 (from 2027): lawfully present people who "
+        "can buy a qualified health plan and whose status the federal credit "
+        "excludes. Section 71302 (from 2026): the people the repealed 26 "
         "U.S.C. 36B(c)(1)(B) treated as applicable taxpayers, read as "
         "aca_ptc_below_fpl_immigration_exception reads them: household "
         "income under the poverty line, a status the credit allows, and "
@@ -62,12 +60,15 @@ class nm_puente_health_member_eligible(Variable):
         # 8.401.2.7(I) NMAC: a lawfully present individual is a non-citizen
         # whose status allows buying a qualified health plan on the exchange.
         qhp_status = ~np.isin(status.decode_to_str(), p.ineligible_immigration_statuses)
-        lawfully_present = non_citizen & qhp_status
+        lawfully_present = (
+            non_citizen
+            & qhp_status
+            & person("meets_aca_pending_asylum_requirements", period)
+        )
         credit_status = person("is_aca_ptc_immigration_status_eligible", period)
         # Section 71301: lawfully present, but in a status the federal credit
-        # no longer allows. Nobody qualifies this way before 2027: until then
-        # the federal list holds only statuses that cannot buy a qualified
-        # health plan.
+        # no longer allows. Before 2027 the credit applies the same lawful
+        # presence test as the exchange.
         section_71301 = lawfully_present & ~credit_status
         # Section 71302: the group aca_ptc_below_fpl_immigration_exception
         # covers, once the exception is no longer in effect.

@@ -7,6 +7,7 @@ class is_medicaid_immigration_status_eligible(Variable):
     label = "Person is eligible for Medicaid due to immigration status"
     definition_period = YEAR
     reference = (
+        "https://dhcf.dc.gov/service/dc-health-care-alliance-adults-alliance",
         "https://uscode.house.gov/us/usc/t42/s1396b/#v",
         "https://uscode.house.gov/us/usc/t42/s1396b/#v-4-A",
         "https://uscode.house.gov/us/usc/t8/s1641/",
@@ -31,6 +32,16 @@ class is_medicaid_immigration_status_eligible(Variable):
             immigration_status == immigration_status.possible_values.UNDOCUMENTED
         )
         state = person.household("state_code_str", period)
+        # DC Health Care Alliance lists no immigration restriction. Include
+        # applicants outside the lawful presence categories in its proxy.
+        dc_applicant = (
+            (state == "DC")
+            & (
+                immigration_status
+                == immigration_status.possible_values.ASYLUM_APPLICANT
+            )
+            & ~person("has_medicaid_lawfully_residing_immigration_status", period)
+        )
         state_covers_undocumented = p.undocumented_immigrant[state].astype(bool)
         # Some states cover undocumented immigrants only during pregnancy and
         # the postpartum period, or only at age 65 or older.
@@ -44,7 +55,7 @@ class is_medicaid_immigration_status_eligible(Variable):
         # continuation does.
         pregnant = person("is_pregnant_for_medicaid_nfc", period)
         aged = person("is_ssi_aged", period)
-        undocumented_eligible = undocumented & (
+        undocumented_eligible = (undocumented | dc_applicant) & (
             state_covers_undocumented
             | (covers_pregnancy & pregnant)
             | (covers_aged & aged)

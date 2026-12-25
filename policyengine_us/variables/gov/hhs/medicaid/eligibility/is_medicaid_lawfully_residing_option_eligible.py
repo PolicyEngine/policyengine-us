@@ -20,8 +20,9 @@ class is_medicaid_lawfully_residing_option_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.hhs.medicaid.eligibility.lawfully_residing
-        status = person("immigration_status", period).decode_to_str()
-        lawfully_residing = np.isin(status, p.immigration_statuses)
+        lawfully_residing = person(
+            "has_medicaid_lawfully_residing_immigration_status", period
+        )
         state = person.household("state_code_str", period)
         age = person("age", period)
         child = p.child[state].astype(bool) & (age < p.child_age_limit[state])

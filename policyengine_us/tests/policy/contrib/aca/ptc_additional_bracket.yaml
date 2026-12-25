@@ -282,7 +282,7 @@
     is_aca_ptc_eligible: [true]
 
 # P.L. 119-21 section 71301 limits PTC eligibility to listed immigration
-# statuses from 2027 (gov.aca.ineligible_immigration_statuses), which the
+# statuses from 2027 (gov.aca.eligible_immigration_statuses), which the
 # reform keeps.
 - name: Reform excludes a TPS holder above the 400% FPL cliff from 2027
   period: 2027
