@@ -40,10 +40,16 @@ class ss_wep_reduction(Variable):
         substantial_earnings_factor = p.wep.first_factor.calc(years)
         factor_reduction = np.zeros(len(aime))
         for cohort in np.unique(eligibility_year):
+            if cohort < p.wep.first_eligibility_year:
+                continue
+            cohort_factor = tree.gov.ssa.social_security.wep.eligibility_year_factor(
+                f"{cohort}-01-01"
+            )
+            first_factor = max_(cohort_factor, substantial_earnings_factor)
             bend_points, factors = cohort_formula(tree, int(cohort))
             factor_reduction = where(
                 eligibility_year == cohort,
-                (factors[0] - substantial_earnings_factor) * min_(aime, bend_points[0]),
+                (factors[0] - first_factor) * min_(aime, bend_points[0]),
                 factor_reduction,
             )
         monthly_pension = person("noncovered_pension", period) / MONTHS_IN_YEAR

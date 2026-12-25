@@ -129,7 +129,57 @@
         members: [turned_62_in_1985, turned_62_in_1990]
   output:
     # 42 U.S.C. 415(a)(7)(A) covers workers who become eligible after 1985.
-    # 1990 first bend point $356: (90% - 40%) x $356 = $178. The model doesn't
-    # have the higher factors that the law phased in for workers eligible in
-    # 1986 to 1989.
+    # 1990 first bend point $356: (90% - 40%) x $356 = $178.
     ss_wep_reduction: [0, 178]
+
+- name: WEP uses the higher of the transitional and coverage factors
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    people:
+      eligible_1986:
+        age: 99
+        ss_aime: 1000
+        years_of_substantial_earnings: 20
+        noncovered_pension: 24000
+      eligible_1987:
+        age: 98
+        ss_aime: 1000
+        years_of_substantial_earnings: 20
+        noncovered_pension: 24000
+      eligible_1988:
+        age: 97
+        ss_aime: 1000
+        years_of_substantial_earnings: 20
+        noncovered_pension: 24000
+      eligible_1989:
+        age: 96
+        ss_aime: 1000
+        years_of_substantial_earnings: 20
+        noncovered_pension: 24000
+      long_coverage:
+        age: 99
+        ss_aime: 1000
+        years_of_substantial_earnings: 29
+        noncovered_pension: 24000
+    households:
+      home_eligible_1986:
+        members: [eligible_1986]
+      home_eligible_1987:
+        members: [eligible_1987]
+      home_eligible_1988:
+        members: [eligible_1988]
+      home_eligible_1989:
+        members: [eligible_1989]
+      home_long_coverage:
+        members: [long_coverage]
+  output:
+    # 42 USC 415(a)(7)(B)(ii), (D). With a $1,000 pension limit,
+    # subtract (90% - factor) x first bend point. Initial PIAs are
+    # 80% x 297 + 32% x 703 = 462.56, 70% x 310 + 32% x 690 = 437.80,
+    # 60% x 319 + 32% x 681 = 409.32, 50% x 339 + 32% x 661 = 381.02.
+    # Drop partial dimes initially and after each COLA through Dec 2022.
+    # For 29 years, 85% beats 80%, so 5% x 297 = 14.85.
+    # 85% x 297 + 32% x 703 = 477.41, then COLAs on 477.40.
+    ss_wep_reduction: [29.70, 62, 95.70, 135.60, 14.85]
+    ss_pia: [1255, 1172.80, 1052.60, 941.70, 1296.20]
