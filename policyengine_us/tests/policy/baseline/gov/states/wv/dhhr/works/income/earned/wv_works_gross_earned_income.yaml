@@ -53,7 +53,7 @@
         age: 17
         person_id: 1
         is_in_secondary_school: true
-        wv_works_in_secondary_school: {2026-08: false, 2026-09: true}
+        wv_works_in_secondary_school: {2026-08: 2, 2026-09: 1}
         employment_income_before_lsr: 4800
       child: {age: 1, person_id: 2, parent_1_id: 1}
     spm_units: *unit

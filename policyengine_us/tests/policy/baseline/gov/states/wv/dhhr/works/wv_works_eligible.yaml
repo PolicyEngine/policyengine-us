@@ -271,7 +271,7 @@
         age: 18
         is_in_secondary_school: true
         is_full_time_student: true
-        wv_works_in_secondary_school: {2026-05: true, 2026-06: false}
+        wv_works_in_secondary_school: {2026-05: 1, 2026-06: 2}
     spm_units: *unit
     households: *home
   output:
@@ -304,3 +304,27 @@
   output:
     # The rule leaves out only adults who receive SSI.
     wv_works_assistance_group_size: {2026-06: 2, 2026-07: 1}
+
+- name: One family's monthly school entry leaves other families on annual enrollment
+  period: 2026-01
+  input:
+    people:
+      parent_a: {age: 40}
+      left_school: {age: 18, is_in_secondary_school: true, is_full_time_student: true, wv_works_in_secondary_school: 2}
+      parent_b: {age: 40}
+      pupil: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+      minor_parent: {age: 17, person_id: 5, is_in_secondary_school: true, employment_income_before_lsr: 4800}
+      baby: {age: 1, person_id: 6, parent_1_id: 5}
+    spm_units:
+      unit_a: {members: [parent_a, left_school]}
+      unit_b: {members: [parent_b, pupil]}
+      unit_c: {members: [minor_parent, baby]}
+    households:
+      home_a: {members: [parent_a, left_school], state_code: WV}
+      home_b: {members: [parent_b, pupil], state_code: WV}
+      home_c: {members: [minor_parent, baby], state_code: WV}
+  output:
+    # Only the first 18-year-old has a monthly entry, and it says "not in school".
+    wv_works_eligible: [false, true, true]
+    # B: $480 - $0. C: the enrolled minor parent's $400 is left out, $480 - $0.
+    wv_works: [0, 480, 480]

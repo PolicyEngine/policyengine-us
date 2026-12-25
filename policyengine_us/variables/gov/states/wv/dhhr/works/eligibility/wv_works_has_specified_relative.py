@@ -44,23 +44,18 @@ class wv_works_has_specified_relative(Variable):
         adult_age = parameters(
             period
         ).gov.hhs.tanf.cash.eligibility.age_limit.non_student
+        # Without links, an is_parent input or an own-child count can still
+        # show that a minor in the unit is the child's parent.
+        is_unlinked_parent = unlinked_parent(person, year)
         # Two people whom a child's links name are partners, not relatives.
         partners = co_parent_keys(parent_1, parent_2, person.count)
         own_row = np.arange(person.count, dtype=np.int64)
         older_adult = np.zeros(person.count, dtype=bool)
+        older_parent = np.zeros(person.count, dtype=bool)
         for member in group_member_indices(person.spm_unit):
             is_partner = np.isin(own_row * person.count + member, partners)
-            older_adult |= (
-                (member >= 0)
-                & (age[member] >= adult_age)
-                & (age[member] > age)
-                & ~is_partner
-            )
-        # Without links, an is_parent input or an own-child count can still
-        # show that a minor in the unit is the child's parent.
-        is_unlinked_parent = unlinked_parent(person, year)
-        oldest_parent = person.spm_unit.max(where(is_unlinked_parent, age, -1))
-        older_parent = (
-            (oldest_parent > age) & ~is_unlinked_parent & ~has_parent_ids(person, year)
-        )
+            older = (member >= 0) & (age[member] > age) & ~is_partner
+            older_adult |= older & (age[member] >= adult_age)
+            older_parent |= older & is_unlinked_parent[member]
+        older_parent &= ~is_unlinked_parent & ~has_parent_ids(person, year)
         return has_parent | older_adult | older_parent

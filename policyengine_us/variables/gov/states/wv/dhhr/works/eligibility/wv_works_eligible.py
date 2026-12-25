@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wv.dhhr.works.income.earned.wv_works_in_secondary_school import (
+    in_secondary_school,
+)
 
 
 class wv_works_eligible(Variable):
@@ -31,8 +34,8 @@ class wv_works_eligible(Variable):
 
         tanf_child_ages = p.gov.hhs.tanf.cash.eligibility.age_limit
         person = spm_unit.members
-        age = person("monthly_age", period)
-        full_time_secondary = person("wv_works_in_secondary_school", period) & person(
+        age = person("age_in_month", period)
+        full_time_secondary = in_secondary_school(person, period) & person(
             "is_full_time_student", year
         )
         age_limit = where(

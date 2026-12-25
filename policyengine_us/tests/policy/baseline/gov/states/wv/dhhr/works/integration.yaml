@@ -421,3 +421,75 @@
     # and her $4,800 / 12 = $400 is left out. $542 - $0 = $542.
     wv_works_countable_income: 0
     wv_works: 542
+
+- name: One family's monthly age entry leaves another family's SSI parent an adult
+  period: 2026-11
+  input:
+    people:
+      other_parent: {age: {2026: 30}}
+      infant: {age: {2026: 0}, monthly_age: {2026-11: 5}}
+      parent: {age: {2026: 30}, ssi: {2026-11: 994}}
+      child: {age: {2026: 5}}
+    spm_units:
+      other_unit: {members: [other_parent, infant]}
+      unit: {members: [parent, child]}
+    households:
+      other_home: {members: [other_parent, infant], state_code: {2026: WV}}
+      home: {members: [parent, child], state_code: {2026: WV}}
+  output:
+    # The parent on SSI of $11,928 / 12 = $994 stays out of the group.
+    wv_works_assistance_group_size: [2, 1]
+    wv_works_eligible: [true, true]
+    # $480 for two people and $417 for the child alone.
+    wv_works: [480, 417]
+
+- name: One family's monthly age entry leaves an 18-year-old's wages counted
+  period: 2026-11
+  input:
+    people:
+      other_parent: {age: {2026: 30}}
+      other_child: {age: {2026: 5}, monthly_age: {2026-11: 5}}
+      parent: {age: {2026: 40}}
+      pupil: {age: {2026: 18}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 9600}}
+    spm_units:
+      other_unit: {members: [other_parent, other_child]}
+      unit: {members: [parent, pupil]}
+    households:
+      other_home: {members: [other_parent, other_child], state_code: {2026: WV}}
+      home: {members: [parent, pupil], state_code: {2026: WV}}
+  output:
+    # $9,600 / 12 = $800 of an 18-year-old's wages exceeds the $786 limit.
+    wv_works_income_eligible: [true, false]
+    wv_works: [480, 0]
+
+- name: Linked partners stay partners when the father reports an unlinked child
+  period: 2026-01
+  input:
+    people:
+      father: {age: 22, person_id: 1, own_children_in_household: 2}
+      mother: {age: 17, person_id: 2, is_in_secondary_school: false, employment_income_before_lsr: 4800}
+      baby: {age: 1, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      child: {age: 4, person_id: 4}
+    spm_units: {unit: {members: [father, mother, baby, child]}}
+    households: {home: {members: [father, mother, baby, child], state_code: WV}}
+  output:
+    wv_works_has_specified_relative: [false, false, true, true]
+    # The mother's $4,800 / 12 = $400 counts: $400 x 60% = $240.
+    wv_works_countable_income: 240
+    # $612 - $240 = $372 for four people.
+    wv_works: 372
+
+- name: Linked partners stay partners when a 19-year-old father reports an unlinked child
+  period: 2026-01
+  input:
+    people:
+      father: {age: 19, person_id: 1, own_children_in_household: 2}
+      mother: {age: 17, person_id: 2, is_in_secondary_school: false, employment_income_before_lsr: 4800}
+      baby: {age: 1, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      child: {age: 1, person_id: 4}
+    spm_units: {unit: {members: [father, mother, baby, child]}}
+    households: {home: {members: [father, mother, baby, child], state_code: WV}}
+  output:
+    wv_works_has_specified_relative: [false, false, true, true]
+    # $400 x 60% = $240, and $612 - $240 = $372.
+    wv_works: 372

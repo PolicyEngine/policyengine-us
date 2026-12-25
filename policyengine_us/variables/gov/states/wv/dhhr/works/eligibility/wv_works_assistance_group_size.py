@@ -18,7 +18,7 @@ class wv_works_assistance_group_size(Variable):
         adult_age = parameters(
             period
         ).gov.hhs.tanf.cash.eligibility.age_limit.non_student
-        adult = person("monthly_age", period) >= adult_age
+        adult = person("age_in_month", period) >= adult_age
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         size = spm_unit("spm_unit_size", period.this_year)
         return max_(size - spm_unit.sum(adult & receives_ssi), 0)
