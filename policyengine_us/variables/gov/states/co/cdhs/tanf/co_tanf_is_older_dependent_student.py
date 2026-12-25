@@ -33,7 +33,12 @@ class co_tanf_is_older_dependent_student(Variable):
         # a caretaker proxy for students who are not themselves parents.
         other_adult = person.spm_unit.any(adult & ~older_student)
         infer_caretaker = ~has_parent_ids(person, period) & ~person("is_parent", period)
-        has_caretaker = resident_parent | (infer_caretaker & other_adult)
+        residence = person("co_tanf_caretaker_residence", period)
+        status = residence.possible_values
+        inferred = resident_parent | (infer_caretaker & other_adult)
+        has_caretaker = (residence == status.YES) | (
+            (residence == status.UNKNOWN) & inferred
+        )
         finishes_before_19 = person(
             "co_tanf_expected_to_finish_school_before_19", period
         )

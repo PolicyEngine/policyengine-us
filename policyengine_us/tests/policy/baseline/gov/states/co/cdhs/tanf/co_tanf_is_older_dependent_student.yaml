@@ -1,0 +1,35 @@
+- name: Care responsibility can exist despite an absent parent or be absent despite an adult sibling.
+  period: 2026
+  input:
+    people:
+      aunt: {age: 35, person_id: 1}
+      niece:
+        age: 18
+        person_id: 2
+        parent_1_id: 99
+        co_tanf_caretaker_residence: "YES"
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income: 1_200
+      sibling: {age: 25, person_id: 3}
+      student:
+        age: 18
+        person_id: 4
+        co_tanf_caretaker_residence: "NO"
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income: 1_200
+    spm_units:
+      a: {members: [aunt, niece]}
+      b: {members: [sibling, student]}
+    households:
+      a: {members: [aunt, niece], state_code: CO}
+      b: {members: [sibling, student], state_code: CO}
+  output:
+    # 9 CCR 2503-6 pp. 6, 49, 51. Only the niece's $100 x 12 is exempt.
+    # Need = 12 x ($331, $357). Grants = 12 x ($488, $527).
+    co_tanf_count_children: [1, 0]
+    co_tanf_count_caretakers: [1, 2]
+    co_tanf_need_standard: [3_972, 4_284]
+    co_tanf_countable_gross_earned_income: [0, 1_200]
+    co_tanf_grant_standard: [5_856, 6_324]
