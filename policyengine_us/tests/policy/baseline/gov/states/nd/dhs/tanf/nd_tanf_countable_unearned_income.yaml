@@ -344,3 +344,55 @@
   output:
     # $2,400 / 12 = $200 a month.
     nd_tanf_countable_unearned_income: {2026-04: 0, 2026-05: 200}
+
+- name: Support a parent collects for a child on SSI is the child's income.
+  period: 2026-04
+  input:
+    people:
+      parent1: &collects {age: {2026: 34}, child_support_received: {2026: 3_600}}
+      on_ssi1: {age: {2026: 7}, ssi: 450}
+      parent2: *collects
+      child2: {age: {2026: 7}}
+      parent3: *collects
+      on_ssi3: {age: {2026: 7}, ssi: 450}
+      child3: {age: {2026: 5}}
+    spm_units:
+      first: {members: [parent1, on_ssi1]}
+      second: {members: [parent2, child2]}
+      third: {members: [parent3, on_ssi3, child3]}
+    tax_units:
+      first_return: {members: [parent1, on_ssi1]}
+      second_return: {members: [parent2, child2]}
+      third_return: {members: [parent3, on_ssi3, child3]}
+    households:
+      first_home: {members: [parent1, on_ssi1], state_code: {2026: ND}}
+      second_home: {members: [parent2, child2], state_code: {2026: ND}}
+      third_home: {members: [parent3, on_ssi3, child3], state_code: {2026: ND}}
+  output:
+    # $3,600 / 12 = $300. It stays out only where the one child receives SSI.
+    nd_tanf_countable_unearned_income: [0, 300, 300]
+    # One caretaker: $523. One caretaker and one child: $739 - $300 = $439.
+    nd_tanf: [523, 439, 439]
+
+- name: Support a parent on SSI collects for a child without SSI counts.
+  period: 2026-04
+  input:
+    people:
+      parent1: {age: {2026: 34}, ssi: 450, child_support_received: {2026: 1_884}}
+      child1: {age: {2026: 7}}
+      parent2: {age: {2026: 34}, ssi: 450, survivor_benefits: {2026: 1_884}}
+      child2: {age: {2026: 7}}
+    spm_units:
+      first: {members: [parent1, child1]}
+      second: {members: [parent2, child2]}
+    tax_units:
+      first_return: {members: [parent1, child1]}
+      second_return: {members: [parent2, child2]}
+    households:
+      first_home: {members: [parent1, child1], state_code: {2026: ND}}
+      second_home: {members: [parent2, child2], state_code: {2026: ND}}
+  output:
+    # $1,884 / 12 = $157. The child's support counts. The parent's own benefit doesn't.
+    nd_tanf_countable_unearned_income: [157, 0]
+    # No caretaker and one child: $366 - $157 = $209, and $366.
+    nd_tanf: [209, 366]

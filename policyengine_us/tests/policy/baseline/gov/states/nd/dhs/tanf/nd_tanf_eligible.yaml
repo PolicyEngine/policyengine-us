@@ -220,3 +220,26 @@
   output:
     nd_tanf_eligible: false
     nd_tanf: 0
+
+- name: A mother of 17 qualifies when her only baby receives SSI, not when both do.
+  period: 2026-04
+  input:
+    people:
+      mother1: &mother {age: {2026: 17}, is_mother: {2026: true}, tanf_gross_earned_income: 1_000}
+      baby1: &baby {age: {2026: 0}, ssi: 450}
+      mother2: *mother
+      baby2: *baby
+      baby3: *baby
+    spm_units:
+      first: {members: [mother1, baby1]}
+      second: {members: [mother2, baby2, baby3]}
+    tax_units:
+      first_return: {members: [mother1, baby1]}
+      second_return: {members: [mother2, baby2, baby3]}
+    households:
+      first_home: {members: [mother1, baby1], state_code: {2026: ND}}
+      second_home: {members: [mother2, baby2, baby3], state_code: {2026: ND}}
+  output:
+    nd_tanf_eligible: [true, false]
+    # One caretaker: $523 - ($1,000 - $270) * 50% = $158.
+    nd_tanf: [158, 0]

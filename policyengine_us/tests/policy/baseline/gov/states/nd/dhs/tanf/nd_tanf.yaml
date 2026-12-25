@@ -172,7 +172,8 @@
   output:
     # ($1,000 - $270) * 50% = $365.
     nd_tanf:
-      # The March rule capped the deduction at the CCAP rate. It isn't modeled.
+      # By law March gives $494 too: care counted up to the CCAP rate. The model
+      # doesn't have that cap and deducts no care before April.
       2026-03: 374
       # $739 - ($365 - $120) = $494.
       2026-04: 494
@@ -244,3 +245,99 @@
     # ($1,000 - $270) * 50% = $365. $739 - ($365 - $120) = $494 in April only.
     nd_tanf: {2026-04: 494, 2026-05: 374}
     nd_tanf_work_child_care_expenses: {2026-05: 0, 2027-01: 0}
+
+- name: Child support that a parent pays lowers the income used for the grant.
+  period: 2026-04
+  input:
+    people:
+      payer:
+        age: {2026: 34}
+        employment_income_before_lsr: {2026: 9_600}
+        child_support_expense: {2026: 1_140}
+      child1: {age: {2026: 7}, child_support_received: {2026: 1_140}}
+      nonpayer: {age: {2026: 34}, employment_income_before_lsr: {2026: 9_600}}
+      child2: {age: {2026: 7}, child_support_received: {2026: 1_140}}
+    spm_units:
+      first: {members: [payer, child1]}
+      second: {members: [nonpayer, child2]}
+    tax_units:
+      first_return: {members: [payer, child1]}
+      second_return: {members: [nonpayer, child2]}
+    households:
+      first_home: {members: [payer, child1], state_code: {2026: ND}}
+      second_home: {members: [nonpayer, child2], state_code: {2026: ND}}
+  output:
+    # Wages: ($800 - $216) * 50% = $292. Support received: $1,140 / 12 = $95.
+    # The first parent also pays $95: $739 - ($292 + $95 - $95) = $447.
+    # The second pays nothing: $739 - ($292 + $95) = $352.
+    nd_tanf_countable_income: [387, 387]
+    nd_tanf: [447, 352]
+
+- name: Support that a parent pays also counts before April 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 34
+        employment_income_before_lsr: 9_600
+        child_support_expense: 1_140
+        alimony_expense: 600
+      child: {age: 7}
+    households:
+      home: {members: [parent, child], state_code: ND}
+  output:
+    # $95 of child support and $50 of alimony a month: $739 - ($292 - $145) = $592.
+    nd_tanf: {2026-03: 592, 2026-04: 592}
+
+- name: Support paid doesn't help a family pass the income test.
+  period: 2026-04
+  input:
+    people:
+      below: &payer
+        age: {2026: 34}
+        pension_income: {2026: 8_748}
+        child_support_expense: {2026: 1_200}
+      child1: {age: {2026: 7}}
+      at_limit: {<<: *payer, pension_income: {2026: 8_868}}
+      child2: {age: {2026: 7}}
+    spm_units:
+      first: {members: [below, child1]}
+      second: {members: [at_limit, child2]}
+    tax_units:
+      first_return: {members: [below, child1]}
+      second_return: {members: [at_limit, child2]}
+    households:
+      first_home: {members: [below, child1], state_code: {2026: ND}}
+      second_home: {members: [at_limit, child2], state_code: {2026: ND}}
+  output:
+    # $8,748 / 12 = $729 passes: $739 - ($729 - $100) = $110.
+    # $8,868 / 12 = $739 isn't below the $739 standard.
+    nd_tanf_eligible: [true, false]
+    nd_tanf: [110, 0]
+
+- name: Support that an SSI recipient pays isn't deducted.
+  period: 2026-04
+  input:
+    people:
+      worker1:
+        age: {2026: 34}
+        employment_income_before_lsr: {2026: 9_600}
+        child_support_expense: {2026: 1_200}
+      spouse1: {age: {2026: 33}, ssi: 100}
+      child1: {age: {2026: 7}}
+      worker2: {age: {2026: 34}, employment_income_before_lsr: {2026: 9_600}}
+      spouse2: {age: {2026: 33}, ssi: 100, child_support_expense: {2026: 1_200}}
+      child2: {age: {2026: 7}}
+    spm_units:
+      first: {members: [worker1, spouse1, child1]}
+      second: {members: [worker2, spouse2, child2]}
+    tax_units:
+      first_return: {members: [worker1, spouse1, child1]}
+      second_return: {members: [worker2, spouse2, child2]}
+    households:
+      first_home: {members: [worker1, spouse1, child1], state_code: {2026: ND}}
+      second_home: {members: [worker2, spouse2, child2], state_code: {2026: ND}}
+  output:
+    # One caretaker and one child: $739 - ($292 - $100) = $547 and $739 - $292 = $447.
+    nd_tanf: [547, 447]
