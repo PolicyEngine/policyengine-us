@@ -1,3 +1,34 @@
+## [2.276.32] - 2026-12-25
+
+### Fixed
+
+- Apply Kansas child care income limits and family share tiers on their effective dates. Use the published size-11 boundary and cap fee increases for ongoing plans with an assessed family share.
+
+
+## [2.276.31] - 2026-12-25
+
+### Fixed
+
+- Calculate Colorado Old Age Pension by month so SNAP counts the grant for that month.
+- Preserve other refundable credits when Georgia or Utah makes the earned income tax credit refundable, and count Utah’s credit only once.
+
+
+## [2.276.30] - 2026-12-25
+
+### Fixed
+
+- Apply Hawaii's strict household asset limit below $1 million at Child Care Subsidy determinations from August 6, 2021.
+- Corrected New Jersey CCAP income eligibility using the applicable March entry dates, state exit thresholds, and an inclusive federal income ceiling.
+- Corrected Texas TANF recipient eligibility from October 2026 by applying the published chart to continuing and recent recipients, including caretakers of children who receive SSI. Countable income may equal the recognizable needs amount.
+
+
+## [2.276.29] - 2026-12-25
+
+### Fixed
+
+- Fixed a SNAP region error that stopped calculations for households in Puerto Rico. These households now receive no calculated SNAP benefits.
+
+
 ## [2.276.28] - 2026-12-25
 
 ### Fixed
