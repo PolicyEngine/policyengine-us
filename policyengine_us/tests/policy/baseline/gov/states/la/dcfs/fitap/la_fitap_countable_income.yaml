@@ -1,0 +1,39 @@
+- name: Restrict court-ordered support to the child excluded for SSI
+  # $4,800 / 12 = $400 monthly support. The child's $600 SSI and $400
+  # restricted support are both exempt. The two remaining members get $376 - $0.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 28}
+      child: {age: 5}
+      child_with_ssi: {age: 8, ssi: 600, child_support_received: 4800}
+    spm_units:
+      family: {members: [parent, child, child_with_ssi]}
+    tax_units:
+      family: {members: [parent, child, child_with_ssi]}
+    households:
+      family: {members: [parent, child, child_with_ssi], state_code: LA}
+  output:
+    la_fitap_countable_income: 0
+    la_fitap_flat_grant: 376
+    la_fitap_income_eligible: true
+    la_fitap_eligible: true
+    la_fitap: 376
+
+- name: Count support for an included child and other income of an SSI recipient
+  # The included child's $1,200 / 12 = $100 monthly support and the parent's
+  # $1,200 / 12 = $100 monthly rental income count. The grant is $244 - $200 = $44.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 28, ssi: 600, rental_income: 1200}
+      child: {age: 5, child_support_received: 1200}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      family: {members: [parent, child], state_code: LA}
+  output:
+    la_fitap_countable_income: 200
+    la_fitap: 44
