@@ -330,3 +330,25 @@
   output:
     # smi_ratio = 0 / SMI = 0, below 1% threshold, rate = 0
     tx_ccs_copay: 0
+
+- name: Two children and a self-employment loss
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age: {2026: 38}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        self_employment_income: {2026: -12_000}
+      child_one: {age: {2026: 4}, is_citizen_or_legal_immigrant: {2026: true}}
+      child_two: {age: {2026: 3}, is_citizen_or_legal_immigrant: {2026: true}}
+      student:
+        age: {2026: 16}
+        is_in_secondary_school: {2026: true}
+        employment_income: {2026: 12_000}
+    households:
+      home: {members: [parent, child_one, child_two, student], state_code: {2026: TX}}
+  output:
+    # Only the parent's loss counts: -$12,000 / 12 = -$1,000.
+    tx_ccs_countable_income: -1_000
+    # The fee uses $0 when countable income is negative: 0% * $0 = $0.
+    tx_ccs_copay: 0

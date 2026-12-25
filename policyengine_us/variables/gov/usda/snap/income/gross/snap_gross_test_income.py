@@ -7,8 +7,8 @@ class snap_gross_test_income(Variable):
     definition_period = MONTH
     label = "SNAP gross income for the gross income test"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/7/2014#c",
-        "https://www.law.cornell.edu/cfr/text/7/273.11#c_3_i",
+        "https://uscode.house.gov/us/usc/t7/s2014/#c",
+        "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(3)(i)",
     )
     unit = USD
 

@@ -1,6 +1,6 @@
 # Tests for md_ccs_countable_income
-# Countable income = adds sources + self_employment_income * (1 - 0.30)
-# Child support received is excluded since 2022.
+# Count eligible business earnings after the 30% deduction.
+# Include child support received and exclude personal property sales.
 # COMAR 13A.14.06.03(F)(3)-(8)
 
 - name: Case 1, employment income only.
@@ -96,3 +96,129 @@
     # total annual: 36,000
     # monthly: 36,000 / 12 = 3,000
     md_ccs_countable_income: 3_000
+
+- name: A personal stock sale is excluded from CCS countable income.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 28
+        weekly_hours_worked: 40
+        employment_income: 75_000
+        long_term_capital_gains: 10_000
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        md_ccs_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+        county: ALLEGANY_COUNTY_MD
+  output:
+    # COMAR 13A.14.06.02B(28)(c)(v) excludes the personal stock sale.
+    # Countable income is $75,000 / 12 = $6,250 per month.
+    # The modeled initial limit is $154,117 * 0.68 * 0.75 = $78,599.67 per year.
+    md_ccs_countable_income: 6_250
+    md_ccs_income_eligible: true
+
+- name: Business property-sale proceeds reported as capital gains count toward CCS.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 60_000
+        short_term_capital_gains: 24_000
+        md_ccs_business_property_sale_proceeds: 24_000
+      child: {age: 3}
+    spm_units:
+      family: {members: &trading_family [parent, child], md_ccs_enrolled: false}
+    households:
+      home: {members: *trading_family, state_code: MD}
+  output:
+    # Apply the 30% self-employment deduction to the business proceeds once.
+    # ($60,000 + $24,000 × 0.70) / 12 = $6,400.
+    md_ccs_countable_income: 6_400
+
+- name: Personal property gains and losses leave zero CCS countable income.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, long_term_capital_gains: 3_600}
+      child: {age: 3, short_term_capital_gains: -1_200}
+    spm_units:
+      family: {members: &investing_family [parent, child]}
+    households:
+      home: {members: *investing_family, state_code: MD}
+  output:
+    # Exclude both the $3,600 gain and the $1,200 loss. Count $0 / 12.
+    md_ccs_countable_income: 0
+    md_ccs_income_eligible: true
+
+- name: Business sale proceeds count for a parent but not a child under 15.
+  period: 2026-01
+  input:
+    people:
+      parent1: {age: 30, employment_income: 75_000}
+      child1: {age: 12, is_in_k12_school: false, md_ccs_business_property_sale_proceeds: 6_000}
+      parent2: {age: 30, employment_income: 75_000, md_ccs_business_property_sale_proceeds: 6_000}
+      child2: {age: 12}
+    spm_units:
+      child_seller: {members: [parent1, child1]}
+      parent_seller: {members: [parent2, child2]}
+    households:
+      first: {members: [parent1, child1], state_code: MD}
+      second: {members: [parent2, child2], state_code: MD}
+  output:
+    # Only the parent's $6,000 × 0.70 adds $350 per month to $75,000 / 12.
+    # The two-person initial ceiling is $78,599.67 per year.
+    md_ccs_countable_income: [6_250, 6_600]
+    md_ccs_income_eligible: [true, false]
+
+- name: The earnings exclusion continues for public school pupils under 18.
+  period: 2026-01
+  input:
+    people:
+      pupil: &pupil
+        age: 17
+        is_in_k12_school: true
+        md_ccs_business_property_sale_proceeds: 6_000
+      private: {<<: *pupil, age: 15, is_in_k12_nonpublic_school: true}
+      adult: {<<: *pupil, age: 18}
+    spm_units:
+      pupil: {members: [pupil]}
+      private: {members: [private]}
+      adult: {members: [adult]}
+    households:
+      first: {members: [pupil], state_code: MD}
+      second: {members: [private], state_code: MD}
+      third: {members: [adult], state_code: MD}
+  output:
+    # COMAR .02B(28)(c)(xiii) excludes only the public school pupil's earnings.
+    # $6,000 × 0.70 / 12 = $350 per month for the other sellers.
+    md_ccs_countable_income: [0, 350, 350]
+
+- name: An exempt child's wages and business earnings leave interest countable.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 20_000}
+      child:
+        age: 12
+        employment_income: 2_000
+        self_employment_income: 6_000
+        md_ccs_business_property_sale_proceeds: 6_000
+        interest_income: 2_000
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    # Only the parent's wages and the child's interest count under .02B(28).
+    # ($20,000 + $2,000) / 12 = $1,833.33.
+    md_ccs_countable_income:
+      2026-07: 1_833.33

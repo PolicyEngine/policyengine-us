@@ -21,9 +21,11 @@ class nj_income_tax(Variable):
         refundable_credits = tax_unit("nj_refundable_credits", period)
         # N.J.S.A. 54A:2-4 zeroes tax for filers at or below the filing
         # threshold; refundable credits then flow through against zero tax
-        # rather than against the bracket-schedule amount.
+        # rather than against the bracket-schedule amount. Compared to the
+        # cent, as in nj_income_tax_before_refundable_credits.
+        excess = np.round(agi - p.filing_threshold[filing_status], 2)
         return where(
-            agi <= p.filing_threshold[filing_status],
+            excess <= 0,
             -refundable_credits,
             income_tax - refundable_credits,
         )
