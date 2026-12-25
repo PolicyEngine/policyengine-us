@@ -20,4 +20,6 @@ class hi_tanf_lives_with_relative(Variable):
         caretaker = (person("age_in_month", period) >= 18) | person(
             "hi_tanf_independent_minor_parent", period
         )
-        return person.family.sum(caretaker) > caretaker
+        # A spouse isn't a specified relative.
+        self_and_spouse = person.marital_unit.sum(caretaker)
+        return person.family.sum(caretaker) > self_and_spouse

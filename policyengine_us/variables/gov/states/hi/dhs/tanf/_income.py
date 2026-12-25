@@ -8,7 +8,7 @@ def whole_dollar_income(person, period, parameters, kind):
     # Taking the cents of every source off the total also rounds a total that
     # is entered directly. The source lists start in July 2010.
     for source in getattr(sources, kind, None) or []:
-        amount = add(person, period, [source])
+        amount = np.round(add(person, period, [source]).astype(np.float64), 2)
         total -= amount - np.floor(amount)
     return np.floor(np.round(total, 2))
 

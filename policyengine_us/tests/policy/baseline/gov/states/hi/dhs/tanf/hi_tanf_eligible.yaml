@@ -694,3 +694,59 @@
     # 627 - 618 = 9, 627 - 627 = 0 and 627 - 617 = 10.
     hi_tanf: [0, 0, 10, 0]
     hi_tanf_payment_withheld: [true, false, false, false]
+
+- name: A parent of 17 with no other adult heads the unit, and a husband is not a relative
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1}
+      infant: {age: 0}
+      young_mother: {age: 17, own_children_in_household: 1}
+      young_infant: {age: 0}
+      grandmother: {age: 40}
+      wife: {age: 17, is_pregnant: true, current_pregnancy_month: 9}
+      husband: {age: 22, tanf_gross_earned_income: 900}
+    marital_units:
+      a: {members: [mother]}
+      a1: {members: [infant]}
+      b: {members: [young_mother]}
+      b1: {members: [young_infant]}
+      b2: {members: [grandmother]}
+      c: {members: [wife, husband]}
+    families:
+      a: {members: [mother, infant]}
+      b: {members: [young_mother, young_infant, grandmother]}
+      c: {members: [wife, husband]}
+    spm_units:
+      a: {members: [mother, infant]}
+      b: {members: [young_mother, young_infant, grandmother]}
+      c: {members: [wife, husband]}
+    households:
+      a: {members: [mother, infant], state_code: HI}
+      b: {members: [young_mother, young_infant, grandmother], state_code: HI}
+      c: {members: [wife, husband], state_code: HI}
+  output:
+    hi_tanf_independent_minor_parent: [true, false, false, false, false, false, false]
+    # Full standards for two and three: 784 and floor(1,590 x .62) = 985.
+    # Wife: 900 - 180 - 202 = 518; 582 - 518 = 64.
+    hi_tanf: [784, 985, 64]
+
+- name: An 18-year-old full-time high school student without the secondary flag
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      student: {age: 18, is_in_k12_school: true}
+      parent_b: {age: 40}
+      college_student: {age: 18, is_full_time_college_student: true}
+    families:
+      a: {members: [parent, student]}
+      b: {members: [parent_b, college_student]}
+    spm_units:
+      a: {members: [parent, student], is_tanf_enrolled: true}
+      b: {members: [parent_b, college_student], is_tanf_enrolled: true}
+    households:
+      a: {members: [parent, student], state_code: HI}
+      b: {members: [parent_b, college_student], state_code: HI}
+  output:
+    hi_tanf: [627, 0]

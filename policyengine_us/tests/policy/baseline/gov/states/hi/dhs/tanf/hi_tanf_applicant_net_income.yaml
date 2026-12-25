@@ -84,3 +84,21 @@
     hi_tanf_dependent_care_deduction: 0
     hi_tanf_applicant_net_income: 640
   absolute_error_margin: 0.001
+
+- name: Parts of one source that add up to a whole dollar keep it
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        social_security_disability: 3_132.62
+        social_security_survivors: 1_251.72
+        social_security_dependents: 1_967.55
+        social_security_retirement: 1_052.11
+      child: {age: 8}
+    households:
+      home: {members: [parent, child], state_code: HI}
+  output:
+    # The parts add up to $7,404 a year, or $617 a month, stored as 616.99994.
+    hi_tanf_applicant_net_income: 617
+    hi_tanf: 167

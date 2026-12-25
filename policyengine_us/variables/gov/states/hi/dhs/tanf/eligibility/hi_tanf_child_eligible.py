@@ -19,8 +19,11 @@ class hi_tanf_child_eligible(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         age = person("age_in_month", period)
-        full_time_secondary = person("is_in_secondary_school", year) & person(
-            "is_full_time_student", year
+        # At 18, is_full_time_student is false unless it is entered. College
+        # alone doesn't count.
+        full_time_secondary = person("is_full_time_student", year) & (
+            person("is_in_secondary_school", year)
+            | ~person("is_full_time_college_student", year)
         )
         eligible_age = (age < 18) | ((age < 19) & full_time_secondary)
         return eligible_age & person("hi_tanf_lives_with_relative", period)
