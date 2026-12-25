@@ -1,0 +1,81 @@
+# 68 O.S. 5012 counts income "received", and OAC 710:50-15-96(c), which has
+# the force of law under 75 O.S. 308.2(C), leaves out "income that is
+# considered deferred". Form 538-S: "Do not include income deferred for
+# federal income tax purposes, for example: Tax deductible contributions to
+# a 401K or to a traditional IRA. This income will be included when
+# distributed". The property tax credit has no such exclusion
+# (ok_gross_income.yaml).
+
+- name: OK sales tax credit gross income at exactly the 20,000 limit once a 403(b) deferral is left out
+  period: 2026
+  input:
+    age: 40
+    employment_income: 21_000
+    traditional_403b_contributions: 1_000
+    state_code: OK
+  output:
+    # 20,000 Box 1 wages + 1,000 deferred = 21,000 of gross household income.
+    ok_gross_income: 21_000
+    # 21,000 - 1,000 = 20,000 <= 20,000: 1 * 40 = 40.
+    ok_stc_gross_income: 20_000
+    ok_stc: 40
+
+- name: OK sales tax credit gross income just above the 20,000 limit with a 403(b) deferral left out
+  period: 2026
+  input:
+    age: 40
+    employment_income: 21_001
+    traditional_403b_contributions: 1_000
+    state_code: OK
+  output:
+    # 21,001 - 1,000 = 20,001 > 20,000, and a single filer aged 40 with no
+    # dependents has no second pathway.
+    ok_stc_gross_income: 20_001
+    ok_stc: 0
+
+- name: OK sales tax credit gross income leaves out only the deductible part of an IRA contribution
+  period: 2026
+  input:
+    age: 40
+    employment_income: 27_000
+    traditional_ira_contributions: 9_000
+    state_code: OK
+  output:
+    # IRC 219(b)(1) and (5): the 2026 deduction limit is 7,500 below age 50.
+    # The other 1,500 is not deferred for federal income tax purposes.
+    traditional_ira_deduction: 7_500
+    ok_gross_income: 27_000
+    # 27,000 - 7,500 = 19,500 <= 20,000: 1 * 40 = 40.
+    ok_stc_gross_income: 19_500
+    ok_stc: 40
+
+- name: OK sales tax credit gross income leaves out the deferrals of another tax unit in the household
+  period: 2026
+  input:
+    people:
+      head:
+        age: 70
+        real_estate_taxes: 300
+        ssi: 0
+        ok_ssp: 0
+      son:
+        age: 40
+        employment_income: 30_000
+        traditional_401k_contributions: 12_000
+    tax_units:
+      senior:
+        members: [head]
+      son_unit:
+        members: [son]
+    households:
+      household:
+        members: [head, son]
+        state_code: OK
+  output:
+    # 18,000 Box 1 wages + 12,000 deferred = 30,000 for the whole household.
+    ok_gross_income: [30_000, 30_000]
+    # 30,000 - 12,000 = 18,000 <= 20,000, so each return gets 1 * 40 = 40.
+    ok_stc_gross_income: [18_000, 18_000]
+    ok_stc: [40, 40]
+    # The property tax credit counts the deferral: 30,000 > 12,000.
+    ok_ptc: [0, 0]

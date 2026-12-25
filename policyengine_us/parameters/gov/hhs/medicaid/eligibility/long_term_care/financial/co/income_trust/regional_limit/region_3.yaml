@@ -1,0 +1,14 @@
+description: Colorado Region III (Alamosa, Baca, Bent, Chaffee, Conejos, Costilla, Crowley, Custer, El Paso, Fremont, Huerfano, Kiowa, Lake, Las Animas, Lincoln, Mineral, Otero, Prowers, Pueblo, Rio Grande, Saguache, and Teller counties) monthly average private-pay nursing facility cost ceiling for Medicaid Income Trusts (Qualified Income Trusts).
+values:
+  2025-01-01: 9_290.77
+  2026-01-01: 9_780.17
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Colorado Medicaid LTSS Region III Income Trust gross income ceiling
+  reference:
+    - title: C.R.S. § 15-14-412.7 - Income trusts
+      href: https://olls.info/crs/crs2026-title-15.htm
+    - title: Colorado HCPF Operational Memo OM 25-073, 2026 Social Security Cost of Living Adjustments (page 3)
+      href: https://hcpf.colorado.gov/sites/hcpf/files/HCPF%20OM%2025-073%202026%20Social%20Security%20Cost%20of%20Living%20Adjustments.pdf#page=3

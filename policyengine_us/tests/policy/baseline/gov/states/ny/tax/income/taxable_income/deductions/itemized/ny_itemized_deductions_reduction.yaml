@@ -94,13 +94,21 @@
   output:
     charitable_deduction: 60_000
     ny_itemized_deductions_max: 110_000
-    ny_itemized_deductions_phase_out: 35_094
+    # IT-196 line 40 worksheet: A (line 5) = the model's NY withholding,
+    # 1,492,000 taxed on the 2024 single schedule = 111,407.45.
+    # L3 = 110,000 + 111,407.45 = 221,407.45; L4 = 177,125.96;
+    # L8 = 0.03 * (1,500,000 - 330,200) = 35,094; P = 35,094.
+    # Worksheet 2: r = 35,094 / 221,407.45 = 0.158504 -> 0.1585.
+    # Phase-out = 35,094 - 111,407.45 * 0.1585 = 17,435.92.
+    ny_itemized_deductions_phase_out: 17_435.92
     ny_itemized_deductions_reduction: 0
     ny_itemized_deductions: 30_000
 
 - name: Ultra-high-income NY filer ($12M AGI) capped at 25% of charitable deduction under § 615(g)
   period: 2024
-  absolute_error_margin: 0.01
+  # The model stores A (about 1.17 million) in float32, to the nearest 0.125,
+  # which moves A x r, and so the phase-out, by up to about 0.02.
+  absolute_error_margin: 0.05
   input:
     state_code: NY
     filing_status: SINGLE
@@ -111,7 +119,11 @@
   output:
     charitable_deduction: 100_000
     ny_itemized_deductions_max: 150_000
-    ny_itemized_deductions_phase_out: 120_000
+    # A = the model's NY withholding on 11,992,000 = 1,170,105.45.
+    # L3 = 1,320,105.45; L4 = 1,056,084.36; L8 = 0.03 * (12,000,000 - 330,200)
+    # = 350,094; P = 350,094. r = 350,094 / 1,320,105.45 = 0.265202 -> 0.2652.
+    # Phase-out = 350,094 - 1,170,105.45 * 0.2652 = 39,782.03.
+    ny_itemized_deductions_phase_out: 39_782.03
     ny_itemized_deductions_reduction: 0
     ny_itemized_deductions: 25_000
 
@@ -123,8 +135,15 @@
     filing_status: SINGLE
     employment_income: 12_000_000
     charitable_cash_donations_50_pct_orgs: 100_000
+    # No state income tax paid during the year (IT-196 line 5), so the
+    # line 40 limitation is not spread over income taxes and the 80% limb
+    # leaves less than 25% of the gift. With the model's withholding
+    # estimate the 3% limb would bind and leave 72,387.06.
+    state_withheld_income_tax: 0
   output:
     ny_itemized_deductions_max: 100_000
+    # A = sales taxes only; the 80% limb binds, so r = 0.8 and the phase-out
+    # is 80% of the gift whatever A is: 80,000.
     ny_itemized_deductions_phase_out: 80_000
     ny_itemized_deductions_reduction: 0
     ny_itemized_deductions: 25_000
