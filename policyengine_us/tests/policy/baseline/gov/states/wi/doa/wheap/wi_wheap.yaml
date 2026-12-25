@@ -5,6 +5,9 @@
 # categorically eligible household above its limit uses the limit as income.
 # Raw = (2.66667 - ratio) / 2.94269 x benefit heating cost, truncated to whole
 # dollars, capped at 2,580 and paid only when at least 30.
+# Period 2027 cases use the FFY2027 HE+ Benefit Calculator (same cells): 2026
+# guidelines (15,960 + 5,680 per added person), funding factor 3.21085, the
+# FFY2027 heat proxy table and a 2,784 maximum.
 
 - name: Case 1, Milwaukee family heating a single-family home with natural gas.
   period: 2026
@@ -361,12 +364,12 @@
         rooms: 6
   output:
     # Model year 2027 uses the 2026 guidelines: 15,960 + 3 x 5,680 = 33,000;
-    # ratio 39,520 / 33,000 = 1.19758. Proxy 354 + 60 x 6 = 714; the 400
-    # bill is below the floor 0.75 x 714 = 535.50.
-    # (2.66667 - 1.19758) / 2.94269 x 535.50 = 267.34 -> 267.
-    # Three bedrooms alone would give a floor of 400.50 and a benefit of 199.
-    wi_wheap_heating_cost: 535.5
-    wi_wheap: 267
+    # ratio 39,520 / 33,000 = 1.19758. Proxy 409 + 81 x 6 = 895; the 400
+    # bill is below the floor 0.75 x 895 = 671.25.
+    # (2.66667 - 1.19758) / 3.21085 x 671.25 = 307.12 -> 307.
+    # Three bedrooms alone would give a floor of 489 and a benefit of 223.
+    wi_wheap_heating_cost: 671.25
+    wi_wheap: 307
 
 - name: Case 2027-2, regular heating benefit reaches the FFY2027 maximum.
   period: 2027
@@ -382,12 +385,110 @@
         wi_wheap_categorically_eligible: false
         wi_wheap_countable_income: 0
         # Supply the cost directly to isolate the benefit maximum from the proxy cap.
-        wi_wheap_heating_cost: 4_000
+        wi_wheap_heating_cost: 4_500
     households:
       household:
         members: [person1]
         state_code: WI
   output:
-    # Zero income gives the 0.60 floor. (2.66667 - 0.60) / 2.94269 x 4,000
-    # = 2,809.23, capped at 2,784 by the FFY2027 LIHEAP plan, section 2.6.
+    # Zero income gives the 0.60 floor. (2.66667 - 0.60) / 3.21085 x 4,500
+    # = 2,896.43, capped at 2,784 by the FFY2027 LIHEAP plan, section 2.6.
     wi_wheap: 2_784
+
+- name: Case 2027-3, the example entered in the FFY2027 HE+ calculator.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        # 1,001 a month (Benefits!B15).
+        employment_income: 12_012
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: FUEL_OIL
+        # The calculator enters no fuel cost, which puts the household on the
+        # proxy floor, as heat included in rent does.
+        heating_expense: 0
+        heat_expense_included_in_rent: true
+        wi_wheap_dwelling_type: MOBILE_HOME
+        tanf: 0
+        snap: 0
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+        bedrooms: 2
+        rooms: 5
+  output:
+    # Benefits!B26:B32 and Computation!C5:C43. Ratio 12,012 / 15,960 = 0.75263.
+    # Proxy 1,192 + 84 x 5 = 1,612; 0.75 x 1,612 = 1,209.
+    # (2.66667 - 0.75263) / 3.21085 x 1,209 = 720.70 -> 720.
+    wi_wheap_countable_income: 12_012
+    wi_wheap_heating_cost: 1_209
+    wi_wheap: 720
+
+- name: Case 2027-4, the highest heating cost and lowest poverty ratio give the published FFY2027 maximum.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 6_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: FUEL_OIL
+        heating_expense: 5_000
+        wi_wheap_dwelling_type: SINGLE_FAMILY
+        tanf: 0
+        snap: 0
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+        bedrooms: 4
+        rooms: 9
+  output:
+    # Fuel oil heat in a nine-room single-family home has the highest proxy in
+    # the table: 1,182 + 109 x 9 = 2,163; cap 2 x 2,163 = 4,326 < 5,000.
+    # Ratio 6,000 / 15,960 = 0.38 -> 0.60.
+    # (2.66667 - 0.60) / 3.21085 x 4,326 = 2,784.44 -> 2,784, the maximum in
+    # Computation!C17 and the FFY2027 plan, section 2.6.
+    wi_wheap_heating_cost: 4_326
+    wi_wheap: 2_784
+
+- name: Case 2027-5, gambling winnings no longer put a household over the FFY2027 income limit.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 36_000
+        gambling_winnings: 6_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        heating_expense: 1_200
+        wi_wheap_dwelling_type: SINGLE_FAMILY
+        tanf: 0
+        snap: 0
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+        bedrooms: 3
+        rooms: 6
+  output:
+    # PY27 Manual Table 3.6 ignores gambling income, so 36,000 counts against
+    # the one-person limit of 39,864 (Appendix E); 42,000 would exceed it.
+    # Ratio 36,000 / 15,960 = 2.25564 -> 2.15. Proxy 895, bounds 671.25 to
+    # 1,790, cost 1,200. (2.66667 - 2.15) / 3.21085 x 1,200 = 193.10 -> 193.
+    wi_wheap_countable_income: 36_000
+    wi_wheap_eligible: true
+    wi_wheap_heating_cost: 1_200
+    wi_wheap: 193

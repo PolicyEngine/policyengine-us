@@ -25963,13 +25963,16 @@ candidates:
   - kind: calculator
     citation: Wisconsin HE+ Benefit Calculator FFY2026, Computation!C29, C30 and C31
     url: https://liheapch.acf.gov/docs/2026/benefits-matricies/WI_BenefitMatrix_2026.xlsx
+  - kind: calculator
+    citation: Wisconsin HE+ Benefit Calculator FFY2027, Computation!C29, C30 and C31
+    url: https://liheapch.acf.gov/docs/2027/benefits-matrices/WI_BenefitMatrix_2027.xlsx
   readings:
     statute: Section 16.27(6) bases the benefit schedule on energy costs and leaves the cost bounds to the department;
       manual 2.3.1 item 3 sets the heat proxy at 75% of the average cost and caps costs at two times the proxy, or 1.5
       times the table amount.
     other: Calculator cell C30 caps costs at 2 times and C31 floors them at 0.75 times the table amount.
-  example: A propane mobile home with two bedrooms and a $2,400 bill has a $861 table amount; the calculator caps its cost
-    at $1,722 and the manual reading at $1,291.50.
+  example: In FFY2026 a propane mobile home with two bedrooms and a $2,400 bill has a $861 table amount; the calculator
+    caps its cost at $1,722 and the manual reading at $1,291.50.
   pe_us:
     follows: gap-fill
     code: []
@@ -25977,9 +25980,9 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10434
     - https://github.com/PolicyEngine/policyengine-us/pull/12628
   state: ruled
-  note: 'Ruled 2026-10-21 by the user: calculator bounds. FFY2027: PY27 manual 2.3.1 item 3 unchanged; no FFY2027
-    calculator found; US + core hub applied the FFY2026 ruling, 2026-12-17. Code not yet on main: wi_wheap_heating_cost,
-    gov.states.wi.doa.wheap.payment.proxy.cap_rate.'
+  note: 'Ruled 2026-10-21 by the user: calculator bounds. FFY2027: PY27 manual 2.3.1 item 3 unchanged; US + core
+    hub applied the FFY2026 ruling, 2026-12-17; the FFY2027 calculator, posted by ACF the same day, keeps C30 at 2 times
+    and C31 at 0.75 times the table amount. Code not yet on main: wi_wheap_heating_cost, gov.states.wi.doa.wheap.payment.proxy.cap_rate.'
 - id: us-wi:married-couple-credit-self-employment-adjustments
   program: income-tax
   years:

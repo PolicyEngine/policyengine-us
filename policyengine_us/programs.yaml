@@ -1784,8 +1784,8 @@ programs:
         full_name: Wisconsin Home Energy Assistance Program
         variable: wi_wheap
         parameter_prefix: gov.states.wi.doa.wheap
-        verified_years: "2026"
-        notes: FFY2026 regular heating benefit from the HE+ formula with the published heat proxy table. Wisconsin has no regular cooling payment, and cooling help comes only through summer crisis and weatherization; the non-heating electric benefit, crisis and weatherization are out of scope.
+        verified_years: "2026-2027"
+        notes: FFY2026-FFY2027 regular heating benefit from the HE+ formula with each year's published heat proxy table. Wisconsin has no regular cooling payment, and cooling help comes only through summer crisis and weatherization; the non-heating electric benefit, crisis and weatherization are out of scope.
       - state: WV
         status: partial
         name: West Virginia LIEAP
