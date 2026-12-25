@@ -1,8 +1,23 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
-from policyengine_us.variables.gov.states.tax.income.non_refundable_credit_cap import (
-    ordered_capped_state_non_refundable_credits,
-)
+from policyengine_core.periods import instant
+
+
+def use_non_refundable_eitc_portion(parameters):
+    # Later credits also read this list to find the tax still available.
+    # Keep the EITC's place, but charge only its nonrefundable portion.
+    ordered = parameters.gov.states.ut.tax.income.credits.non_refundable
+    stop = None
+    for entry in ordered.values_list:
+        start = instant(entry.instant_str)
+        if "ut_eitc" in entry.value:
+            credits = [
+                "ut_non_refundable_eitc" if name == "ut_eitc" else name
+                for name in entry.value
+            ]
+            ordered.update(start=start, stop=stop, value=credits)
+        stop = start.offset(-1, "day")
+    return parameters
 
 
 def create_ut_fully_refundable_eitc() -> Reform:
@@ -43,34 +58,6 @@ def create_ut_fully_refundable_eitc() -> Reform:
             # Reform makes EITC fully refundable, so nonrefundable portion is 0
             return 0
 
-    class ut_non_refundable_credits(Variable):
-        value_type = float
-        entity = TaxUnit
-        label = "Utah non-refundable tax credits"
-        unit = USD
-        definition_period = YEAR
-        defined_for = StateCode.UT
-
-        def formula(tax_unit, period, parameters):
-            # Mirror the baseline's ordered-cap logic but drop ut_eitc from
-            # the non-refundable bucket — it's paid as refundable under this
-            # reform. A raw `sum - ut_eitc` instead of the ordered walk would
-            # overstate the non-refundable total whenever the bucket binds at
-            # liability (later credits in the ordered list would no longer
-            # see the EITC's slot freed correctly).
-            ordered_credits = parameters(
-                period
-            ).gov.states.ut.tax.income.credits.non_refundable
-            filtered_credits = [
-                credit for credit in list(ordered_credits) if credit != "ut_eitc"
-            ]
-            return ordered_capped_state_non_refundable_credits(
-                tax_unit,
-                period,
-                filtered_credits,
-                "ut_income_tax_before_non_refundable_credits",
-            )
-
     class ut_refundable_credits(Variable):
         value_type = float
         entity = TaxUnit
@@ -78,21 +65,19 @@ def create_ut_fully_refundable_eitc() -> Reform:
         unit = USD
         definition_period = YEAR
         defined_for = StateCode.UT
-        # The baseline variable computes via `adds`. We replace it with a
-        # formula, so clear the inherited computation modes to avoid mixing
-        # `formula` with `adds`/`subtracts` (rejected by the core engine).
         adds = None
-        subtracts = None
 
         def formula(tax_unit, period, parameters):
-            # Add the fully refundable EITC (positive when reform is in effect)
-            return tax_unit("ut_fully_refundable_eitc", period)
+            credits = parameters(period).gov.states.ut.tax.income.credits.refundable
+            return add(tax_unit, period, credits) + tax_unit(
+                "ut_fully_refundable_eitc", period
+            )
 
     class reform(Reform):
         def apply(self):
             self.update_variable(ut_fully_refundable_eitc)
             self.update_variable(ut_non_refundable_eitc)
-            self.update_variable(ut_non_refundable_credits)
+            self.modify_parameters(use_non_refundable_eitc_portion)
             self.update_variable(ut_refundable_credits)
 
     return reform
