@@ -208,3 +208,20 @@
   output:
     # $1,170/mo gross is above both limits in Case 3.
     ky_ktap_income_eligible: false
+
+- name: A cent either side of the gross limit and standard of need
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        ky_ktap_gross_unearned_income: {2026-01: 1020.99, 2026-02: 1021, 2026-03: 1021.01}
+        ky_ktap_countable_income: {2026-04: 551.99, 2026-05: 552, 2026-06: 552.01}
+    households: {home: {members: [parent, child], state_code: KY}}
+  output:
+    # All three gross estimates round to $1,021. Only $551.99 leaves a deficit.
+    ky_ktap_income_eligible: {2026-01: true, 2026-02: true, 2026-03: true}
+    ky_ktap_eligible: {2026-04: true, 2026-05: false, 2026-06: false}
