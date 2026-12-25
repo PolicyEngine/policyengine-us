@@ -98,3 +98,34 @@
     # WAG 03 indexes the rule in 1997. Cash is 0 despite 655 - 0 of need.
     il_aabd_non_financial_eligible_person: false
     il_aabd_person: 0
+
+- name: Full-month correctional resident in February 1997 is ineligible
+  period: 1997-02
+  input: &singleton
+    state_code: {1988: IL, 1997: IL, 2026: IL}
+    is_ssi_eligible: true
+    il_aabd_immigration_status_eligible_person: true
+    il_aabd_financial_eligible_person: true
+    il_aabd_need_standard_person: 655
+    il_aabd_countable_income: 0
+    il_aabd_institutional_status: D
+    ssi: 0
+  output:
+    il_aabd_non_financial_eligible_person: false
+    il_aabd_person: 0
+
+- name: May 1988 precedes the first full month under the May 13 amendment
+  period: 1988-05
+  input: *singleton
+  output:
+    # Without the exclusion, the supplied need less income is 655 - 0.
+    il_aabd_non_financial_eligible_person: true
+    il_aabd_person: 655
+
+- name: June 1988 is the first full month under section 113.70(d)
+  period: 1988-06
+  input: *singleton
+  output:
+    # Full-month custody excludes all 655 of otherwise payable need.
+    il_aabd_non_financial_eligible_person: false
+    il_aabd_person: 0

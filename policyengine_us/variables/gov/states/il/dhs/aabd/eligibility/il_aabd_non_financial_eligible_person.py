@@ -11,6 +11,7 @@ class il_aabd_non_financial_eligible_person(Variable):
         "https://www.dhs.state.il.us/page.aspx?item=15910",
         "https://www.dhs.state.il.us/page.aspx?item=14428",
         "https://www.dhs.state.il.us/page.aspx?item=14727",
+        "https://www.ilga.gov/commission/jcar/admincode/089/089001130B00700R.html",
     )
     defined_for = StateCode.IL
 
@@ -39,7 +40,7 @@ class il_aabd_non_financial_eligible_person(Variable):
 
         return ssi_status_eligible & immigration_status_eligible
 
-    def formula_1997_03_01(person, period, parameters):
+    def formula_1988_05_13(person, period, parameters):
         otherwise_eligible = il_aabd_non_financial_eligible_person.formula(
             person, period, parameters
         )
