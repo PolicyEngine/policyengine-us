@@ -154,3 +154,28 @@
     dc_power_head_or_spouse_eligible: false
     dc_power_eligible: false
     dc_power: 0
+
+- name: A tax-dependent assistance-unit head qualifies through GED enrollment
+  # 18 < 19 and GED enrollment qualifies the teen alone.
+  period: 2026-01
+  input:
+    people:
+      filer: {age: {2026: 45}, is_tax_unit_head: {2026: true}}
+      teen:
+        age: {2026: 18}
+        is_tax_unit_dependent: {2026: true}
+        is_pregnant: {2026: true}
+        is_in_secondary_school: {2026: false}
+        dc_power_is_assistance_unit_head: true
+        dc_power_teen_in_school: true
+        dc_power_teen_home_living_exempt: true
+        dc_power_teen_meets_work_plan: true
+      older_dependent: {age: {2026: 60}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [filer, teen, older_dependent]}
+    tax_units:
+      unit: {members: [filer, teen, older_dependent]}
+    households:
+      unit: {members: [filer, teen, older_dependent], state_code: {2026: DC}}
+  output:
+    dc_power_head_or_spouse_eligible: [false, true, false]
