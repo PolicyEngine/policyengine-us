@@ -38249,24 +38249,39 @@ candidates:
   years:
     from: 2018
     type: calendar
-  question: Is Kentucky's Medicaid parent limit the plan's $324 table or the $338 table used to claim the federal match?
+  question: Does Kentucky use the converted section 1931 standard ($338 for three) or the S14-3 payment standard ($324)?
   sources:
   - kind: regulation
-    citation: 42 CFR 435.110(b), the standard established by the agency in the State plan
+    citation: 42 CFR 435.110(b) and (c)(2), maximum income standard
     url: https://www.ecfr.gov/current/title-42/section-435.110
   - kind: plan
-    citation: KY-13-0008-MM1, pages S14-3 and S25-3 (PDF pages 10 and 16)
-    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-0008-MM1.pdf#page=10
+    citation: Kentucky Medicaid State Plan, S25-3, maximum income standard
+    url: https://www.chfs.ky.gov/agencies/dms/spa/1FrontEndDocumnets.pdf#page=76
   - kind: plan
-    citation: KY-13-027, Attachment A to Supplement 18 to Attachment 2.6-A (PDF page 10)
-    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-027.pdf#page=10
+    citation: Kentucky Medicaid State Plan, S14-3, converted 1996 payment standard
+    url: https://www.chfs.ky.gov/agencies/dms/spa/1FrontEndDocumnets.pdf#page=70
+  - kind: plan
+    citation: KY-13-027, Attachment A to Supplement 18 to Attachment 2.6-A, converted standards and add-on
+    url: https://www.chfs.ky.gov/agencies/dms/spa/1FrontEndDocumnets.pdf#page=211
+  - kind: regulation
+    citation: 907 KAR 20:020, Medicaid income scale effective September 30, 2013
+    url: https://apps.legislature.ky.gov/law/kar/registers/40Ky_R_2013-14/05_Nov.pdf#page=32
+  - kind: regulation
+    citation: 907 KAR 20:020, current Medicaid income scale
+    url: https://apps.legislature.ky.gov/law/kar/titles/907/020/020/
+  - kind: guidance
+    citation: Kentucky Medicaid eligibility manual, MS 2910 part F, April 13, 2026
+    url: https://chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVB.pdf#page=106
+  - kind: guidance
+    citation: Kentucky MAGI Medicaid fact sheet, November 24, 2025, page 2
+    url: https://khbe.ky.gov/About/Documents/MAGI-Medicaid-Fact-Sheet.pdf#page=2
   - kind: guidance
     citation: CMS Medicaid, CHIP and BHP eligibility levels as of December 1, 2023, Kentucky parents 19%
     url: https://www.medicaid.gov/medicaid/national-medicaid-chip-program-information/medicaid-childrens-health-insurance-program-basic-health-program-eligibility-levels
   readings:
-    statute: The regulation uses the standard in the State plan. The plan's page for this group chooses the maximum standard and points to the S14 table, which lists $223, $274, $324, $403, $470, $532 and $595 for sizes one to seven.
-    other: The plan supplement for match claiming lists $235, $291, $338, $419, $492, $556, $621 and $687 for sizes one to eight and $66 for each additional person, and marks that table as different from the eligibility standard. CMS's 19% fits this table and not the first one. The plan page also marks the December 31, 2013 section 1931 level as the state's maximum, and 42 CFR 435.110(c)(2) makes the maximum the higher of that level and the 1996 standard. No source read shows that the net standard behind the $338 table was still that level in 2013.
-  example: In 2026 a parent and one child with $280 a month are over the plan's $274, so the parent is in the adult group. Under the $291 table the parent stays in the parent group. The match is the regular one either way, because KY-13-027 counts parents up to $291 as not newly eligible. The model gives the whole adult group 90%.
+    statute: S25-3 selects the maximum. Under 42 CFR 435.110(c)(2) this is the higher of the converted December 2013 section 1931 level and the 1996 payment standard. The 2013 scale in 907 KAR 20:020 starts at $217, $267 and $308. KY-13-027 converts these to $235, $291 and $338. MS 2910 part F explicitly applies that scale to parents and caretaker relatives, as does the fact sheet.
+    other: S25-3 also points to the S14-3 payment standard of $223, $274, $324, $403, $470, $532 and $595. KY-13-027 answers "no" to "Same as converted eligibility standard?" for the match table.
+  example: In 2026 a parent with one child earning $280 a month qualifies under $291 and gets the regular 71.41% match. At a $274 limit the model would put the parent in the adult group and assign 90%.
   pe_us:
     follows: statute
     code:
@@ -38275,7 +38290,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13046
   state: unreviewed
-  note: Coverage is the same under both tables for a parent who can be in the adult group. The plan lists no size above seven, so larger families keep the national entry.
+  note: The current 907 KAR 20:020 corroborates the amounts for other groups. MS 2910 part F lists $235, $291, $338, $419, $492, $556, $621 and $687 before the disregard. KY-13-027 adds $66 per additional person. With Medicare the two-person limit is $382 in 2026, so a parent earning $370 qualifies where the $365 alternative would exclude them.
 - id: us-wv:medicaid-parent-income-limit-one-dollar
   program: medicaid
   years:

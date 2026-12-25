@@ -22,24 +22,24 @@
         state_code: KY
   output:
     medicaid_parent_income_limit:
-      # $223 x 12 / $15,960
-      - 0.16766917
-      # $274 x 12 / $21,640
-      - 0.15194085
-      # $324 x 12 / $27,320
-      - 0.14231332
-      # $403 x 12 / $33,000
-      - 0.14654545
-      # $470 x 12 / $38,680
-      - 0.14581179
-      # $532 x 12 / $44,360
-      - 0.14391344
-      # $595 x 12 / $50,040
-      - 0.14268585
-      # The plan lists no amount for size 8: the national entry stays.
-      - 0.27
-      # The plan lists no amount for size 9: the national entry stays.
-      - 0.27
+      # $235 x 12 / $15,960
+      - 0.17669173
+      # $291 x 12 / $21,640
+      - 0.16136784
+      # $338 x 12 / $27,320
+      - 0.14846266
+      # $419 x 12 / $33,000
+      - 0.15236364
+      # $492 x 12 / $38,680
+      - 0.15263702
+      # $556 x 12 / $44,360
+      - 0.15040577
+      # $621 x 12 / $50,040
+      - 0.14892086
+      # $687 x 12 / $55,720
+      - 0.14795406
+      # ($687 + $66) x 12 / $61,400
+      - 0.14716612
 
 # Just under, at and just over the limit for two, and between it and the
 # share of the guideline stored before.
@@ -48,11 +48,11 @@
   absolute_error_margin: 0.0001
   input:
     people:
-      parent_1: {age: 35, is_tax_unit_head: true, employment_income: 3276}
+      parent_1: {age: 35, is_tax_unit_head: true, employment_income: 3480}
       child_1: {age: 6, is_tax_unit_dependent: true}
-      parent_2: {age: 35, is_tax_unit_head: true, employment_income: 3288}
+      parent_2: {age: 35, is_tax_unit_head: true, employment_income: 3492}
       child_2: {age: 6, is_tax_unit_dependent: true}
-      parent_3: {age: 35, is_tax_unit_head: true, employment_income: 3300}
+      parent_3: {age: 35, is_tax_unit_head: true, employment_income: 3504}
       child_3: {age: 6, is_tax_unit_dependent: true}
       parent_4: {age: 35, is_tax_unit_head: true, employment_income: 4560}
       child_4: {age: 6, is_tax_unit_dependent: true}
@@ -86,16 +86,70 @@
       household_3: {members: [parent_3, child_3], state_code: KY}
       household_4: {members: [parent_4, child_4], state_code: KY}
   output:
-    # $274 x 12 = $3,288 a year is the limit for a parent and one child.
+    # $291 x 12 = $3,492 a year is the limit for a parent and one child.
     medicaid_category: [PARENT, OLDER_CHILD, PARENT, OLDER_CHILD, ADULT, OLDER_CHILD, ADULT, OLDER_CHILD]
     is_medicaid_eligible: [true, true, true, true, true, true, true, true]
+
+# MS 2910 F gives $291 for two. $280 x 12 = $3,360 < $3,492.
+# Kentucky's regular FY 2026 FMAP is 71.41% (0.7141).
+- name: Kentucky pays the regular match for a parent earning $280 a month
+  period: 2026
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      parent: {age: 35, is_tax_unit_head: true, employment_income: 3360}
+      child: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    families:
+      family: {members: [parent, child]}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    households:
+      household: {members: [parent, child], state_code: KY}
+  output:
+    medicaid_category: [PARENT, OLDER_CHILD]
+    medicaid_federal_share: [0.7141, 0.7141]
+
+# MS 2910 F and KY-13-027. For each size, annualize the monthly
+# standard minus one cent, at the standard, and plus one cent.
+# Size 9 adds $66 to $687. For two with Medicare, use
+# ceil($291 + 0.05 x $21,640 / 12) = $382.
+- name: Kentucky includes each parent limit and excludes a cent above it
+  period: 2026
+  input:
+    state_code: [KY, KY, KY, KY, KY, KY, KY, KY, KY, KY, KY, KY, KY, KY, KY, KY, KY, KY, KY, KY, KY, KY, KY, KY, KY, KY, KY, KY, KY, KY]
+    medicaid_household_size: [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 2, 2, 2]
+    is_adult_for_medicaid_nfc: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false]
+    medicaid_household_income: [
+      2819.88, 2820, 2820.12,
+      3491.88, 3492, 3492.12,
+      4055.88, 4056, 4056.12,
+      5027.88, 5028, 5028.12,
+      5903.88, 5904, 5904.12,
+      6671.88, 6672, 6672.12,
+      7451.88, 7452, 7452.12,
+      8243.88, 8244, 8244.12,
+      9035.88, 9036, 9036.12,
+      4583.88, 4584, 4584.12
+    ]
+  output:
+    is_parent_for_medicaid_fc: [
+      true, true, false, true, true, false, true, true, false,
+      true, true, false, true, true, false, true, true, false,
+      true, true, false, true, true, false, true, true, false,
+      true, true, false
+    ]
 
 - name: Kentucky uses the same dollars in 2024
   period: 2024
   absolute_error_margin: 0.0001
   input:
     people:
-      parent_1: {age: 35, is_tax_unit_head: true, employment_income: 3288}
+      parent_1: {age: 35, is_tax_unit_head: true, employment_income: 3492}
       child_1: {age: 6, is_tax_unit_dependent: true}
       parent_2: {age: 35, is_tax_unit_head: true, employment_income: 4404}
       child_2: {age: 6, is_tax_unit_dependent: true}
@@ -128,9 +182,9 @@
   absolute_error_margin: 0.0001
   input:
     people:
-      parent_1: {age: 35, is_tax_unit_head: true, employment_income: 4380, is_medicare_eligible: true}
+      parent_1: {age: 35, is_tax_unit_head: true, employment_income: 4584, is_medicare_eligible: true}
       child_1: {age: 6, is_tax_unit_dependent: true}
-      parent_2: {age: 35, is_tax_unit_head: true, employment_income: 4392, is_medicare_eligible: true}
+      parent_2: {age: 35, is_tax_unit_head: true, employment_income: 4596, is_medicare_eligible: true}
       child_2: {age: 6, is_tax_unit_dependent: true}
     tax_units:
       tax_unit_1: {members: [parent_1, child_1]}
@@ -150,7 +204,7 @@
       household_1: {members: [parent_1, child_1], state_code: KY}
       household_2: {members: [parent_2, child_2], state_code: KY}
   output:
-    # $274 + 5% x $21,640 / 12 = $364.17, rounded up to $365.
+    # $291 + 5% x $21,640 / 12 = $381.17, rounded up to $382.
     is_parent_for_medicaid: [true, false, false, false]
     is_adult_for_medicaid: [false, false, false, false]
 
@@ -161,7 +215,7 @@
   absolute_error_margin: 0.0001
   input:
     people:
-      parent_1: {age: 35, is_tax_unit_head: true, unemployment_compensation: 3288}
+      parent_1: {age: 35, is_tax_unit_head: true, unemployment_compensation: 3492}
       child_1: {age: 15, is_tax_unit_dependent: true}
       parent_2: {age: 35, is_tax_unit_head: true, unemployment_compensation: 4560}
       child_2: {age: 15, is_tax_unit_dependent: true}
@@ -214,9 +268,9 @@
   period: 2026
   input:
     people:
-      parent_1: {age: 66, is_tax_unit_head: true, employment_income: 4380}
+      parent_1: {age: 66, is_tax_unit_head: true, employment_income: 4584}
       child_1: {age: 6, is_tax_unit_dependent: true}
-      parent_2: {age: 66, is_tax_unit_head: true, employment_income: 4392}
+      parent_2: {age: 66, is_tax_unit_head: true, employment_income: 4596}
       child_2: {age: 6, is_tax_unit_dependent: true}
     tax_units:
       tax_unit_1: {members: [parent_1, child_1]}
@@ -236,7 +290,7 @@
       household_1: {members: [parent_1, child_1], state_code: KY}
       household_2: {members: [parent_2, child_2], state_code: KY}
   output:
-    # $274 + 5% x $21,640 / 12 = $364.17, rounded up to $365.
+    # $291 + 5% x $21,640 / 12 = $381.17, rounded up to $382.
     is_parent_for_medicaid: [true, false, false, false]
 
 # Kentucky's table is off here, so the national share applies again. Indiana's

@@ -4311,8 +4311,8 @@
       household_6: {members: [person_6], state_code: OR}
   output:
     medicaid_parent_income_limit:
-      # Kentucky: $274 x 12 / $21,640
-      - 0.15194085
+      # Kentucky: $291 x 12 / $21,640
+      - 0.16136784
       # Alabama has no table here: the national entry.
       - 0.18
       # North Carolina: $569 x 12 / $21,640

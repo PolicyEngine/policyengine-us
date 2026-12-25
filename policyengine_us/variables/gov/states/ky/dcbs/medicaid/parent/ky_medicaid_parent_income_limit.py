@@ -11,16 +11,18 @@ class ky_medicaid_parent_income_limit(Variable):
     documentation = (
         "Income limit for Kentucky's parent and caretaker relative group (42 "
         "CFR 435.110) as a share of the federal poverty guideline, from the "
-        "state's dollar table by household size. The state plan lists sizes "
-        "up to a maximum and no amount for an additional person, so larger "
-        "families keep the national entry."
+        "state's dollar table by household size."
     )
     unit = "/1"
     definition_period = YEAR
     defined_for = StateCode.KY
     reference = (
-        # PDF pages 10, 16
-        "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-0008-MM1.pdf#page=10",
+        "https://www.chfs.ky.gov/agencies/dms/spa/1FrontEndDocumnets.pdf#page=76",
+        "https://www.chfs.ky.gov/agencies/dms/spa/1FrontEndDocumnets.pdf#page=211",
+        "https://chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVB.pdf#page=106",
+        "https://apps.legislature.ky.gov/law/kar/registers/40Ky_R_2013-14/05_Nov.pdf#page=32",
+        "https://apps.legislature.ky.gov/law/kar/titles/907/020/020/",
+        "https://www.ecfr.gov/current/title-42/section-435.110",
         "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(d)(4)",
     )
 
