@@ -10,7 +10,8 @@ class pell_grant_uses_second_preceding_tax_year(Variable):
     documentation = (
         "Enter true for the award year (2024 for 2024-25) when the tax unit's "
         "income, ages, tax-unit roles and other tax inputs are also entered "
-        "for the year two years before (2022). The law uses that year's income "
+        "for the year two years before (2022). Once entered, it also applies to "
+        "later years unless false is entered for them. The law uses that year's income "
         "and taxes (20 U.S.C. 1070a(a)(2)(A) and 1087vv(a)). False, the default, "
         "uses the award year's tax data in place of that year's. With true, "
         "anything not entered for that year reads as its default there: an "
