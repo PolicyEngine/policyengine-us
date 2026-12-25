@@ -330,7 +330,7 @@
     ssi: 30
     or_ssp: 0
 
-- name: Washington pays the standard supplement
+- name: Washington brings reduced SSI up to the institutional allowance
   period: 2026-03
   absolute_error_margin: 0.01
   input:
@@ -346,9 +346,9 @@
     households:
       home: {members: [child], state_code: {2026: WA}}
   output:
-    # General rule in SI 00520.011. Not the $78.74 institution amount.
+    # WAC 388-478-0055(2)(c): $108.74 institutional allowance - $30 = $78.74.
     ssi: 30
-    wa_ssp: 35.5
+    wa_ssp: 78.74
 
 - name: Colorado does not fill the gap that the $30 limit leaves
   period: 2026-03
