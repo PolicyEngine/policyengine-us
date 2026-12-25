@@ -1,14 +1,17 @@
 description: Hawaii applies its static-conformity student loan interest deduction for the tax year if this indicator is true.
 
 values:
-  2020-01-01: false
-  2021-01-01: true
+  # Years before 2020 are not modeled here and keep their prior value.
+  2019-01-01: false
+  2020-01-01: true
 
 metadata:
   unit: bool
   period: year
   label: Hawaii student loan interest deduction in effect
   reference:
+    - title: 2020 Hawaii N-11 Instructions, Student Loan Interest Deduction Worksheet
+      href: https://files.hawaii.gov/tax/forms/2020/n11ins.pdf#page=36
     - title: 2021 Hawaii N-11 Instructions, Student Loan Interest Deduction Worksheet
       href: https://files.hawaii.gov/tax/forms/2021/n11ins.pdf#page=34
     - title: 2022 Hawaii N-11 Instructions, Student Loan Interest Deduction Worksheet
