@@ -6,22 +6,26 @@ class hi_tanf_work_eligible_person(Variable):
     entity = Person
     label = "Hawaii TANF work-eligible individual"
     definition_period = MONTH
+    # PDF pages 5-7
     reference = (
-        "https://humanservices.hawaii.gov/wp-content/uploads/2018/09/656.1.pdf#page=7",
+        "https://humanservices.hawaii.gov/wp-content/uploads/2018/09/656.1.pdf#page=5"
     )
     defined_for = StateCode.HI
-    documentation = "Supply the agency's work eligibility determination when the available demographics do not establish it."
+    documentation = (
+        "Adults under 65 without a disability, SSI or SSDI. Enter the agency's "
+        "decision for the other groups, such as certified caregivers and single "
+        "parents of an infant under six months."
+    )
 
     def formula(person, period, parameters):
-        year = period.this_year
-        age = person("age", year)
-        adult = ((age >= 18) & ~person("hi_tanf_child_eligible", period)) | person(
-            "hi_tanf_independent_minor_parent", period
-        )
-        # Disability and reported SSI proxy the work-status exemptions.
+        adult = (
+            (person("age_in_month", period) >= 18)
+            & ~person("hi_tanf_child_eligible", period)
+        ) | person("hi_tanf_independent_minor_parent", period)
         return (
             adult
-            & (age < 65)
-            & ~person("is_disabled", year)
+            & (person("age_in_month", period) < 65)
+            & ~person("is_disabled", period.this_year)
             & ~person("receives_ssi", period)
+            & ~(person("social_security_disability", period) > 0)
         )

@@ -1,7 +1,8 @@
 description: Hawaii pays the full standard for this many full months before applying the work-eligible reduction.
 
+# The reduction is 0 before July 2009.
 values:
-  2009-07-01: 2
+  2007-07-01: 2
 
 metadata:
   unit: month

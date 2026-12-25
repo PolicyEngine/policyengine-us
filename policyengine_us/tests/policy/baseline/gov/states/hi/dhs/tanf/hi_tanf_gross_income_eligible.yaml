@@ -206,3 +206,13 @@
   output:
     # floor(1737.16) = 1737, below 1737.15.
     hi_tanf_gross_income_eligible: true
+
+- name: Gross income equal to 185% of need passes and the next dollar fails
+  period: 2026-01
+  input:
+    state_code: [HI, HI]
+    spm_unit_size: [8, 8]
+    hi_tanf_gross_income: [5_957, 5_958]
+  output:
+    # 3,220 x 1.85 = 5,957.
+    hi_tanf_gross_income_eligible: [true, false]

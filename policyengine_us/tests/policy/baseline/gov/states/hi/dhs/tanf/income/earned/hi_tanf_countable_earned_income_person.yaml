@@ -197,6 +197,7 @@
         age: 35
       child:
         age: 8
+        is_in_k12_school: false
         is_full_time_student: false
         employment_income_before_lsr:
           2026: 9000

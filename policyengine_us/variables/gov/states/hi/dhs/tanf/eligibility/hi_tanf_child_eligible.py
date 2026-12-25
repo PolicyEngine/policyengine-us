@@ -4,23 +4,23 @@ from policyengine_us.model_api import *
 class hi_tanf_child_eligible(Variable):
     value_type = bool
     entity = Person
-    label = "Hawaii TANF child age and caretaker eligibility"
+    label = "Qualifies as a Hawaii TANF child"
     definition_period = MONTH
+    # PDF pages 8-9
     reference = (
-        # PDF pages 8–9.
-        "https://humanservices.hawaii.gov/wp-content/uploads/2018/09/656.1.pdf#page=8",
+        "https://humanservices.hawaii.gov/wp-content/uploads/2018/09/656.1.pdf#page=8"
     )
     defined_for = StateCode.HI
-    documentation = "A co-resident adult family member or independent minor parent proxies a specified relative. Supply the eligibility flag directly for other verified relationships."
+    documentation = (
+        "A child stays eligible for the month in which they turn 18. Enter "
+        "monthly_age to show that month. The month of graduation has no input."
+    )
 
-    def formula_2009_07_01(person, period, parameters):
+    def formula(person, period, parameters):
         year = period.this_year
-        age = person("age", year)
+        age = person("age_in_month", period)
         full_time_secondary = person("is_in_secondary_school", year) & person(
             "is_full_time_student", year
         )
-        eligible_age = (age < 18) | ((age == 18) & full_time_secondary)
-        adult_relative = (age >= 18) & ~eligible_age
-        minor_parent = person("hi_tanf_independent_minor_parent", period)
-        relative_count = person.family.sum(adult_relative | minor_parent)
-        return eligible_age & (relative_count > minor_parent)
+        eligible_age = (age < 18) | ((age < 19) & full_time_secondary)
+        return eligible_age & person("hi_tanf_lives_with_relative", period)

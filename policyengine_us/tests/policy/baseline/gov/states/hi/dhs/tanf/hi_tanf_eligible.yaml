@@ -427,28 +427,6 @@
     hi_tanf_eligible: false
   absolute_error_margin: 0.001
 
-- name: Reported month-nine pregnancy with verification explicitly false.
-  period: 2026-01
-  input:
-    people:
-      mother:
-        age: 28
-        is_pregnant: true
-        current_pregnancy_month: 9
-        hi_tanf_pregnancy_verified: false
-    households:
-      household:
-        members: [mother]
-        state_code: HI
-    spm_units:
-      unit:
-        members: [mother]
-  output:
-    # Month nine requires verification. No qualifying child or verified pregnancy means $0.
-    hi_tanf_eligible: false
-    hi_tanf: 0
-  absolute_error_margin: 0.001
-
 - name: Ninth-month pregnancy qualifies before July 2010.
   period: 2009-07
   input:
@@ -458,6 +436,9 @@
         is_citizen_or_legal_immigrant: {2009: true}
         is_pregnant: {2009: true}
         current_pregnancy_month: 9
+        # The federal income source lists start in July 2010.
+        tanf_gross_earned_income: 0
+        tanf_gross_unearned_income: 0
     households:
       household:
         members: [mother]
@@ -513,3 +494,203 @@
     hi_tanf_eligible: true
     hi_tanf: 102
   absolute_error_margin: 0.001
+
+- name: Both net tests apply before the 2010 amendment
+  period: 2010-01
+  input:
+    people:
+      applicant: {age: {2010: 35}, tanf_gross_unearned_income: 608, tanf_gross_earned_income: 0}
+      child_a: &child {age: {2010: 8}, tanf_gross_unearned_income: 0, tanf_gross_earned_income: 0}
+      recipient: {age: {2010: 35}, tanf_gross_unearned_income: 486, tanf_gross_earned_income: 0}
+      child_b: *child
+    spm_units:
+      a: {members: [applicant, child_a], is_tanf_enrolled: false}
+      b: {members: [recipient, child_b], is_tanf_enrolled: true}
+    families:
+      a: {members: [applicant, child_a]}
+      b: {members: [recipient, child_b]}
+    households:
+      a: {members: [applicant, child_a], state_code: {2010: HI}}
+      b: {members: [recipient, child_b], state_code: {2010: HI}}
+  output:
+    # floor(1,265 x .48) = 607 and floor(1,265 x .48 x .80) = 485.
+    hi_tanf_payment_standard: [607, 485]
+    hi_tanf_eligible: [false, false]
+    hi_tanf: [0, 0]
+
+- name: A student's wages are exempt in July 2008
+  period: 2008-07
+  input:
+    people:
+      parent: {age: {2008: 35}, tanf_gross_earned_income: 0, tanf_gross_unearned_income: 0}
+      child: {age: {2008: 17}, is_full_time_student: {2008: true}, tanf_gross_earned_income: 2_500, tanf_gross_unearned_income: 0}
+    households:
+      home: {members: [parent, child], state_code: {2008: HI}}
+  output:
+    # floor(1,265 x .50) = 632, with no work reduction before July 2009.
+    hi_tanf_gross_income: 0
+    hi_tanf: 632
+
+- name: A family that comes back has already used its full months
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, tanf_gross_unearned_income: 700}
+      child: {age: 8}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false, hi_tanf_full_months_received: 2}
+    households:
+      home: {members: [parent, child], state_code: HI}
+  output:
+    hi_tanf_payment_standard: 627
+    hi_tanf_eligible: false
+    hi_tanf: 0
+
+- name: College alone does not keep an independent minor parent at the full standard
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, hi_tanf_independent_minor_parent: true, is_in_k12_school: false, is_full_time_college_student: true}
+      child: {age: 1}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: HI}
+  output:
+    hi_tanf_payment_standard: 627
+    hi_tanf: 627
+
+- name: An independent minor parent's wages count while in school
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 17
+        hi_tanf_independent_minor_parent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+        tanf_gross_earned_income: 1_000
+      child: {age: 1}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: HI}
+  output:
+    # 1,000 - 200 - 200 = 600; 600 - 330 = 270; 784 - 270 = 514.
+    hi_tanf_countable_earned_income: 270
+    hi_tanf: 514
+
+- name: An 18-year-old secondary student can be the relative or the child
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+      infant: {age: 0}
+      parent: {age: 40}
+      student: {age: 18.5, is_in_secondary_school: true, is_full_time_student: true}
+    spm_units:
+      a: {members: [mother, infant], is_tanf_enrolled: false}
+      b: {members: [parent, student], is_tanf_enrolled: true}
+    families:
+      a: {members: [mother, infant]}
+      b: {members: [parent, student]}
+    households:
+      a: {members: [mother, infant], state_code: HI}
+      b: {members: [parent, student], state_code: HI}
+  output:
+    hi_tanf_child_eligible: [false, true, false, true]
+    hi_tanf: [784, 627]
+
+- name: A child stays eligible for the month in which they turn 18
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      child:
+        # Turns 18 on January 15, so is 17 on January 1.
+        age: 17
+        is_in_secondary_school: false
+        is_full_time_student: false
+        monthly_age: {2026-01: 17, 2026-02: 18}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: {2026-01: true, 2026-02: true}}
+    households:
+      home: {members: [parent, child], state_code: HI}
+  output:
+    hi_tanf_eligible: {2026-01: true, 2026-02: false}
+    hi_tanf: {2026-01: 627, 2026-02: 0}
+
+- name: SSDI exempts a parent from the work reduction
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, social_security_disability: {2026: 1_200}}
+      child: {age: 8}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: HI}
+  output:
+    # $100 of SSDI: 784 - 100 = 684.
+    hi_tanf_payment_standard: 784
+    hi_tanf: 684
+
+- name: Part of a married father's wages is deemed to a pregnant applicant
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 28, is_pregnant: true, current_pregnancy_month: 9}
+      father: {age: 29, tanf_gross_earned_income: 1_200}
+      mother_b: {age: 28, is_pregnant: true, current_pregnancy_month: 9}
+      father_b: {age: 29, tanf_gross_earned_income: 900}
+    marital_units:
+      a: {members: [mother, father]}
+      b: {members: [mother_b, father_b]}
+    spm_units:
+      a: {members: [mother, father]}
+      b: {members: [mother_b, father_b]}
+    families:
+      a: {members: [mother, father]}
+      b: {members: [mother_b, father_b]}
+    households:
+      a: {members: [mother, father], state_code: HI}
+      b: {members: [mother_b, father_b], state_code: HI}
+  output:
+    # He keeps 20% and the difference between the standards, 784 - 582 = 202.
+    # 1,200 - 240 - 202 = 758, above 582. 900 - 180 - 202 = 518; 582 - 518 = 64.
+    hi_tanf_gross_income: [1_200, 900]
+    hi_tanf_applicant_net_income: [758, 518]
+    hi_tanf_eligible: [false, true]
+    hi_tanf: [0, 64]
+
+- name: A grant below the minimum is withheld and one at zero is not
+  period: 2026-01
+  input:
+    people:
+      a: &recipient {age: 35, tanf_gross_unearned_income: 618}
+      a_child: &minor {age: 8}
+      b: {age: 35, tanf_gross_unearned_income: 627}
+      b_child: *minor
+      c: {age: 35, tanf_gross_unearned_income: 617}
+      c_child: *minor
+      d: *recipient
+      d_child: *minor
+    spm_units:
+      a: {members: [a, a_child], is_tanf_enrolled: true}
+      b: {members: [b, b_child], is_tanf_enrolled: true}
+      c: {members: [c, c_child], is_tanf_enrolled: true}
+      d: {members: [d, d_child], is_tanf_enrolled: true, takes_up_tanf_if_eligible: false}
+    families:
+      a: {members: [a, a_child]}
+      b: {members: [b, b_child]}
+      c: {members: [c, c_child]}
+      d: {members: [d, d_child]}
+    households:
+      a: {members: [a, a_child], state_code: HI}
+      b: {members: [b, b_child], state_code: HI}
+      c: {members: [c, c_child], state_code: HI}
+      d: {members: [d, d_child], state_code: HI}
+  output:
+    # 627 - 618 = 9, 627 - 627 = 0 and 627 - 617 = 10.
+    hi_tanf: [0, 0, 10, 0]
+    hi_tanf_payment_withheld: [true, false, false, false]

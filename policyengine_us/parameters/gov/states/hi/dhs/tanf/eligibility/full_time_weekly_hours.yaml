@@ -5,7 +5,7 @@ values:
 
 metadata:
   unit: hour
-  period: month
+  period: week
   label: Hawaii TANF full-time weekly hours
   reference:
     - title: HAR § 17-676-2

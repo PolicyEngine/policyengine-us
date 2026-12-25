@@ -1,0 +1,18 @@
+from policyengine_us.model_api import *
+
+
+class hi_tanf_unit_member(Variable):
+    value_type = bool
+    entity = Person
+    label = "Person whose needs and income count for Hawaii TANF"
+    definition_period = MONTH
+    # HAR 17-656.1-15(e): a unit that qualifies only through a pregnancy is the
+    # pregnant person alone.
+    reference = (
+        "https://humanservices.hawaii.gov/wp-content/uploads/2018/09/656.1.pdf#page=18"
+    )
+    defined_for = StateCode.HI
+
+    def formula(person, period, parameters):
+        pregnancy_only = person.spm_unit("hi_tanf_pregnancy_only", period)
+        return ~pregnancy_only | person("hi_tanf_pregnant_applicant", period)

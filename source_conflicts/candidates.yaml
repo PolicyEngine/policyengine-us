@@ -5927,6 +5927,31 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11462
   state: ruled
+- id: us-hi:tanf-net-income-at-standard
+  program: tanf
+  years:
+    from: 2010
+    type: calendar
+  question: Does a Hawaii TANF unit stay eligible when its net income equals the standard of assistance?
+  sources:
+  - kind: regulation
+    citation: Hawaii Administrative Rules § 17-676-54.1(a), PDF page 36
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2019/03/HAR-17-676-INCOME.pdf#page=36
+  - kind: regulation
+    citation: Hawaii Administrative Rules §§ 17-680-7(b) and 17-680-9, PDF pages 5-7
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2018/09/680.pdf#page=5
+  readings:
+    statute: The specific net income limits end eligibility only when income exceeds the standard. Sections 17-676-54.1(a) and 17-680-9 say so.
+    other: Section 17-680-7(b), the general payment rule, ends eligibility when income equals the standard.
+  example: A continuing work-eligible parent and child with $627 of net income in January 2026 stay eligible for a $0 payment under the specific limits and are ineligible under the general rule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/hi/dhs/tanf/eligibility/hi_tanf_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11462
+  state: unreviewed
+  note: The payment is $0 either way. Only the eligible flag differs, and hi_tanf_payment_withheld leaves these units out.
 - id: us-hi:tanf-standard-of-need-large-unit-rounding
   program: tanf
   years:
