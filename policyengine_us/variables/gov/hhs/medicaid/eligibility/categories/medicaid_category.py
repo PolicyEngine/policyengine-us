@@ -48,6 +48,8 @@ class medicaid_category(Variable):
             #    Automatic Medicaid eligibility in most states (42 CFR 435.120-138)
             is_ssi_recipient_for_medicaid=MedicaidCategory.SSI_RECIPIENT,
             # 2. Children - mandatory MAGI groups (42 CFR 435.118)
+            #    Deemed newborns (42 CFR 435.117) are infants with no income test.
+            is_deemed_newborn_for_medicaid=MedicaidCategory.INFANT,
             is_infant_for_medicaid=MedicaidCategory.INFANT,
             is_young_child_for_medicaid=MedicaidCategory.YOUNG_CHILD,
             is_older_child_for_medicaid=MedicaidCategory.OLDER_CHILD,

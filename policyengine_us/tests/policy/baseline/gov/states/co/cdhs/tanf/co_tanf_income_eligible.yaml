@@ -55,3 +55,26 @@
     co_tanf_countable_gross_unearned_income: 1_000
   output:
     co_tanf_income_eligible: true
+
+- name: Exempt student wages leave parent earnings a cent below, at and above the annual need limit.
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 35, employment_income: 5_051.99}
+      student_a: {age: 18, is_in_secondary_school: true, is_full_time_student: true, employment_income: 1_200}
+      parent_b: {age: 35, employment_income: 5_052}
+      student_b: {age: 18, is_in_secondary_school: true, is_full_time_student: true, employment_income: 1_200}
+      parent_c: {age: 35, employment_income: 5_052.01}
+      student_c: {age: 18, is_in_secondary_school: true, is_full_time_student: true, employment_income: 1_200}
+    spm_units:
+      a: {members: [parent_a, student_a]}
+      b: {members: [parent_b, student_b]}
+      c: {members: [parent_c, student_c]}
+    households:
+      a: {members: [parent_a, student_a], state_code: CO}
+      b: {members: [parent_b, student_b], state_code: CO}
+      c: {members: [parent_c, student_c], state_code: CO}
+  output:
+    # July 2025 pp. 49, 51-53. Exempt $1,200. ($331 + $90) x 12 = $5,052.
+    # Preserve the existing strict comparison pending the applicant review.
+    co_tanf_income_eligible: [true, false, false]
