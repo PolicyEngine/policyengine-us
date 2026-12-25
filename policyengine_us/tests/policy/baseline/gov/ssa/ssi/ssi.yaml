@@ -183,3 +183,36 @@
   output:
     # 8 U.S.C. 1612(a)(2)(C) has no time limit. $994 x 12, with no income.
     ssi: 11_928
+
+- name: A qualified battered noncitizen needs a separate SSI exception
+  period: 2026
+  input:
+    people:
+      veteran:
+        age: 70
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+        is_veteran: true
+      civilian:
+        age: 70
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+        is_veteran: false
+    households:
+      veteran_home:
+        members: [veteran]
+      civilian_home:
+        members: [civilian]
+    tax_units:
+      veteran_tax:
+        members: [veteran]
+      civilian_tax:
+        members: [civilian]
+    marital_units:
+      veteran_unit:
+        members: [veteran]
+      civilian_unit:
+        members: [civilian]
+  output:
+    # 8 USC 1641(c) qualifies both. Only the veteran meets 1612(a)(2)(C).
+    # March 2026 individual rate less countable income = $994 - $0.
+    ssi:
+      2026-03: [994, 0]

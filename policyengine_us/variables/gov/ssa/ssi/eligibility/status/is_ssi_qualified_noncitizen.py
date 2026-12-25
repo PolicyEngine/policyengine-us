@@ -60,6 +60,7 @@ class is_ssi_qualified_noncitizen(Variable):
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/uscode/text/8/1612#a",
+        "https://uscode.house.gov/us/usc/t8/s1641/#c",
         "https://secure.ssa.gov/poms.nsf/lnx/0500502100",
     )
 
@@ -69,7 +70,12 @@ class is_ssi_qualified_noncitizen(Variable):
 
     def formula_1997(person, period, parameters):
         qualified, meets_exception = _status_and_exception(person, period, parameters)
-        # 8 USC 1612(a)(2)(C): veterans, active-duty members, and their
-        # spouses and dependent children, in any qualified status.
+        # The military exception in 8 USC 1612(a)(2)(C) uses the federal
+        # definition, including qualified battered noncitizens under 1641(c).
+        federal_statuses = parameters(
+            period
+        ).gov.dhs.immigration.qualified_noncitizen_status
+        status = person("immigration_status", period).decode_to_str()
+        federally_qualified = np.isin(status, federal_statuses)
         military = person("is_snap_alien_military_connected", period)
-        return qualified & (meets_exception | military)
+        return (qualified & meets_exception) | (federally_qualified & military)

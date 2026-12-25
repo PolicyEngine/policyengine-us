@@ -273,7 +273,7 @@
     # quarters, and the input does nothing for other statuses.
     is_ssi_qualified_noncitizen: [true, true, false, false, false]
 
-- name: Parolees and conditional entrants qualify at no number of years
+- name: Parolees and conditional entrants without another exception do not qualify
   period: 2026
   input:
     people:
@@ -399,7 +399,7 @@
     # The model reads the rules of January 1, 1997: seven years.
     is_ssi_qualified_noncitizen: [true, true, false, false]
 
-- name: A veteran in any qualified status has an exception with no time limit
+- name: Veterans in four qualified statuses pass while an undocumented veteran does not
   period: 2026
   input:
     people:
