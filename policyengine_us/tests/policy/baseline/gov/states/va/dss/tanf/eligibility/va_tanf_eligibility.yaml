@@ -298,3 +298,38 @@
   output:
     # No qualifying child. The grant is $0.
     va_tanf: 0
+
+- name: Refugee exemption survives adjustment to permanent residence
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30}
+      child:
+        age: 8
+        immigration_status: {2025: REFUGEE, 2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: 2
+  # Original refugee status waives the remaining 5 - 2 = 3 years. $489 - $0 = $489.
+  output: {va_tanf_eligibility: true, va_tanf: 489}
+
+- name: Earlier asylee status survives multiple years as a resident
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30}
+      child: {age: 8, immigration_status: {2024: ASYLEE, 2025: LEGAL_PERMANENT_RESIDENT, 2026: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: 3}
+  output:
+    # One qualifying child. Arlington pays $489 - $0 = $489.
+    va_tanf: 489
+
+- name: Ordinary permanent resident above the five-year threshold
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30}
+      child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 5.01}
+  output:
+    # One qualifying child. Arlington pays $489 - $0 = $489.
+    va_tanf: 489

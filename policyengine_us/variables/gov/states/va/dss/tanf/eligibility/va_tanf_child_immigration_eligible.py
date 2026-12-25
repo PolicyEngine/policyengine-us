@@ -26,12 +26,19 @@ class va_tanf_child_immigration_eligible(Variable):
         statuses = status.possible_values
         citizen = status == statuses.CITIZEN
         qualified = person("is_citizen_or_legal_immigrant", year) & ~citizen
-        exempt_status = (
-            (status == statuses.REFUGEE)
-            | (status == statuses.ASYLEE)
-            | (status == statuses.DEPORTATION_WITHHELD)
-            | (status == statuses.CUBAN_HAITIAN_ENTRANT)
-        )
+        exempt_status = _exempt_status(status)
+        # VDSS 201.7(A)(2)(c): adjustment to permanent residence retains
+        # the original exemption. Only inspect earlier supplied statuses.
+        resident = status == statuses.LEGAL_PERMANENT_RESIDENT
+        if np.any(resident):
+            simulation = person.simulation
+            for name in ("immigration_status", "immigration_status_str"):
+                holder = simulation.get_holder(name)
+                for prior in holder.get_input_periods(simulation.branch_name):
+                    if prior.start < year.start:
+                        exempt_status |= resident & _exempt_status(
+                            person("immigration_status", prior)
+                        )
         years_in_us = person("years_since_us_entry", year)
         waiting_period = parameters(period).gov.hhs.tanf.five_year_bar_years
 
@@ -61,3 +68,13 @@ class va_tanf_child_immigration_eligible(Variable):
             | (qualified & (years_in_us >= waiting_period))
             | military_exception
         )
+
+
+def _exempt_status(status):
+    statuses = status.possible_values
+    return (
+        (status == statuses.REFUGEE)
+        | (status == statuses.ASYLEE)
+        | (status == statuses.DEPORTATION_WITHHELD)
+        | (status == statuses.CUBAN_HAITIAN_ENTRANT)
+    )
