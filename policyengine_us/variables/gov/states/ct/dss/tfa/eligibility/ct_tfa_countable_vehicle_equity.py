@@ -29,4 +29,7 @@ class ct_tfa_countable_vehicle_equity(Variable):
         ordinary_exclusion = min_(highest_equity, p.vehicle_equity_exclusion)
         # The assistance unit can take the larger exclusion for one vehicle.
         exclusion = max_(ordinary_exclusion, transport_equity)
-        return max_(total_equity - exclusion, 0)
+        # Recover whole cents from each float32 amount before subtraction.
+        total_cents = np.rint(total_equity.astype(np.float64) * 100)
+        exclusion_cents = np.rint(exclusion.astype(np.float64) * 100)
+        return max_(total_cents - exclusion_cents, 0) / 100
