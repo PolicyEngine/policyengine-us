@@ -526,24 +526,24 @@
     # 1,000 qualifies for 400 above 20% x 1,000 = 200.
     qualified_business_income_deduction: 400
 
-- name: Active QBI of 999.996 rounds to cents
+- name: Active QBI of 999.996 is below the minimum threshold
   period: 2026
   absolute_error_margin: 0.01
   input:
     taxable_income_less_qbid: 50_000
     qualified_business_income: 999.996
   output:
-    # 999.996 rounds to 1,000.00, raising about 200 to 400.
-    qualified_business_income_deduction: 400
+    # Section 199A(i)(2)(A) requires at least 1,000. Take 20% x 999.996.
+    qualified_business_income_deduction: 199.9992
 
-- name: Active QBI of 999.994 rounds to cents
+- name: Active QBI of 999.994 is below the minimum threshold
   period: 2026
   absolute_error_margin: 0.01
   input:
     taxable_income_less_qbid: 50_000
     qualified_business_income: 999.994
   output:
-    # 999.994 rounds to 999.99, leaving 20% x 999.994.
+    # Below 1,000, take 20% x 999.994.
     qualified_business_income_deduction: 199.9988
 
 - name: No minimum before 2026

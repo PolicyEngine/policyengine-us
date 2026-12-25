@@ -57,6 +57,6 @@ class qualified_business_income_deduction(Variable):
             total_qbi = tax_unit.sum(
                 (non_sstb + sstb * tax_unit.project(applicable_rate)) * filer
             )
-            floor = p.deduction_floor.amount.calc(np.round(total_qbi, 2))
+            floor = p.deduction_floor.amount.calc(total_qbi)
             return max_(pre_floor_qbid, floor)
         return pre_floor_qbid
