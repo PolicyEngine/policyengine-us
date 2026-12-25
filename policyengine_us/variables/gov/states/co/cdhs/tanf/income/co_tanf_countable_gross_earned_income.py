@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
 
 
 class co_tanf_countable_gross_earned_income(Variable):
@@ -22,9 +25,16 @@ class co_tanf_countable_gross_earned_income(Variable):
         p = parameters(period).gov.states.co.cdhs.tanf.income
         person = spm_unit.members
         earnings = add(person, period, p.earned)
-        dependent_child = person("is_child", period) | person(
-            "co_tanf_is_older_dependent_student", period
+        # A minor raising a child independently receives assistance as an adult.
+        first, second = co_resident_parent_indices(person, period)
+        residence = person("co_tanf_caretaker_residence", period)
+        status = residence.possible_values
+        lives_with_caretaker = (residence == status.YES) | (
+            (residence == status.UNKNOWN) & ((first >= 0) | (second >= 0))
         )
+        independent_parent = person("is_parent", period) & ~lives_with_caretaker
+        minor = person("is_child", period) & ~independent_parent
+        dependent_child = minor | person("co_tanf_is_older_dependent_student", period)
         secondary = person("is_in_secondary_school", period)
         full_time_college = person("is_full_time_college_student", period)
         part_time_college = person("is_part_time_college_student", period)

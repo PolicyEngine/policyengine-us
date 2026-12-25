@@ -47,3 +47,23 @@
   output:
     # Disregard all $100 x 12 of dependent full-time student wages.
     co_tanf_countable_gross_earned_income: 0
+
+- name: A minor parent receiving assistance independently counts wages while one living with a parent can qualify.
+  period: 2026
+  input:
+    people:
+      independent: {age: 17, person_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income: 1_200}
+      child_a: {age: 2, person_id: 2, parent_1_id: 1}
+      grandparent: {age: 40, person_id: 3}
+      dependent: {age: 17, person_id: 4, parent_1_id: 3, is_in_secondary_school: true, is_full_time_student: true, employment_income: 1_200}
+      child_b: {age: 2, person_id: 5, parent_1_id: 4}
+    spm_units:
+      a: {members: [independent, child_a]}
+      b: {members: [grandparent, dependent, child_b]}
+    households:
+      a: {members: [independent, child_a], state_code: CO}
+      b: {members: [grandparent, dependent, child_b], state_code: CO}
+  output:
+    # 9 CCR 2503-6 pp. 26, 49. Count $100 x 12 for the independent parent.
+    # The dependent parent's $1,200 is fully disregarded.
+    co_tanf_countable_gross_earned_income: [1_200, 0]
