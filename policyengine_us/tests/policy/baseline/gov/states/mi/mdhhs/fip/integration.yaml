@@ -1207,3 +1207,31 @@
   output:
     # $1,200 / 12 + $600 / 12 = $150. The loss counts as $0.
     mi_fip_countable_unearned_income: {2022-11: 150, 2026-11: 150}
+
+- name: An entered unearned total stands beside a rental loss, in every family
+  period: 2026-11
+  input:
+    people:
+      first: {tanf_gross_unearned_income: 100, rental_income: {2026: -1_200}}
+      second: {rental_income: {2026: -1_200}}
+    spm_units:
+      first_family: {members: [first]}
+      second_family: {members: [second]}
+    households:
+      first_home: {members: [first], state_code: {2026: MI}}
+      second_home: {members: [second], state_code: {2026: MI}}
+  output:
+    # The entered $100 already is the total. The second family has only a loss.
+    mi_fip_countable_unearned_income: [100, 0]
+
+- name: Several large losses leave the other income exact
+  period: 2026-11
+  input:
+    state_code: {2026: MI}
+    interest_income: {2026: 1_200}
+    rental_income: {2026: -37_740.86}
+    miscellaneous_income: {2026: -44_603.39}
+    alimony_income: {2026: -39_953.98}
+  output:
+    # $1,200 / 12 = $100. Each loss counts as $0.
+    mi_fip_countable_unearned_income: 100

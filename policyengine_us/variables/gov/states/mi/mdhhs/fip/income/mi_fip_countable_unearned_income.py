@@ -55,23 +55,24 @@ def _gross_unearned_income(spm_unit, period, parameters):
             total += count(person(name, period).astype(np.float64))
         return total
 
+    def as_is(amount):
+        return amount
+
     def at_least_zero(amount):
         return max_(amount, 0)
 
-    def loss(amount):
-        return max_(-amount, 0)
-
-    # A loss in one source, such as a rental, doesn't lower the others (BEM 504),
-    # so take the losses back out of the federal baseline total.
+    # The federal baseline total holds one twelfth of the year's child support.
+    # Replace it with the month's amount.
     baseline_sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
     replaced = ["child_support_received", *p.excluded_unearned_sources]
     kept = [source for source in baseline_sources if source not in replaced]
-    # The baseline total holds one twelfth of the year's child support. Replace
-    # it with the month's amount.
+    baseline = person("tanf_gross_unearned_income", period).astype(np.float64)
+    baseline -= sources(replaced, as_is)
+    # A loss in one source, such as a rental, doesn't lower the others (BEM 504).
+    # A total that isn't the sum of its sources was entered, so it stands.
+    is_calculated = np.abs(baseline - sources(kept, as_is)) < 0.01
     gross = (
-        person("tanf_gross_unearned_income", period).astype(np.float64)
-        + sources(kept, loss)
-        - sources(replaced, lambda amount: amount)
+        where(is_calculated, sources(kept, at_least_zero), baseline)
         + sources(["mi_fip_child_support"], at_least_zero)
         + sources(p.additional_unearned_sources, at_least_zero)
     )
