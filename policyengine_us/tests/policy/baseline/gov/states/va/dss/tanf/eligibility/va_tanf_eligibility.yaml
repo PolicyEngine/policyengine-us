@@ -503,3 +503,14 @@
   output:
     # One qualifying child. Arlington pays $489 - $0 = $489.
     va_tanf: 489
+
+- name: August 2004 age test without a federal demographic override
+  period: 2004-08
+  input:
+    <<: *historical
+    spm_units:
+      unit: {members: [parent, child], va_tanf_income_eligibility: true}
+  output:
+    # 8 < 18 and one adult citizen under the earlier model rule.
+    va_tanf_eligibility: true
+    va_tanf_is_dependent_child: [false, true]
