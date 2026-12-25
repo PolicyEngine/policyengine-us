@@ -19,32 +19,22 @@ class nj_ccap_smi(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nj.njdhs.ccap.income
+        size = spm_unit("spm_unit_size", period.this_year)
+        table = p.exit_limit
+        if table.amount.thresholds:
+            extra_members = max_(size - table.amount.thresholds[-1], 0)
+            annual_limit = (
+                table.amount.calc(size) + extra_members * table.additional_person
+            )
+            return annual_limit / MONTHS_IN_YEAR
+
+        # Use the federal estimate only when no state schedule is available.
         year = period.start.year
         month = period.start.month
         if month >= 10:
             instant_str = f"{year}-10-01"
         else:
             instant_str = f"{year - 1}-10-01"
-        size = spm_unit("spm_unit_size", period.this_year)
         state = spm_unit.household("state_code_str", period.this_year)
         annual_smi = smi(size, state, instant_str, parameters)
-        fallback = annual_smi * p.fpl_rate.smi_exit / MONTHS_IN_YEAR
-        # The March 2018 schedule is verified for sizes four and up.
-        # Return to the calendar-year fallback for the next unverified year.
-        if year == 2018 and month >= p.entry_schedule_start_month:
-            table = p.exit_limit
-            base_size = table.amount.thresholds[-1]
-            annual = (
-                table.amount.calc(size)
-                + max_(size - base_size, 0) * table.additional_person
-            )
-            return where(size >= base_size, annual / MONTHS_IN_YEAR, fallback)
-        return fallback
-
-    def formula_2024_03_01(spm_unit, period, parameters):
-        p = parameters(period).gov.states.nj.njdhs.ccap.income.exit_limit
-        size = spm_unit("spm_unit_size", period.this_year)
-        largest_listed_size = p.amount.thresholds[-1]
-        extra_members = max_(size - largest_listed_size, 0)
-        annual_limit = p.amount.calc(size) + extra_members * p.additional_person
-        return annual_limit / MONTHS_IN_YEAR
+        return annual_smi * p.fpl_rate.smi_exit / MONTHS_IN_YEAR

@@ -6,8 +6,8 @@ metadata:
   period: year
   label: New Jersey CCAP annual exit limit by family size
   reference:
-    - title: New Jersey FFY 2019-2021 CCDF State Plan, Section 3.1.3, pp. 102-103
-      href: https://www.childcarenj.gov/getattachment/Resources/Reports/Child-Care-and-Development-Fund-%28CCDF%29-Plan-for-NJ-FFY-2019-2021.pdf?lang=en-US#page=103
+    - title: "New Jersey FFY 2019-2021 CCDF State Plan, Section 3.1.3 #page 102-103"
+      href: https://www.childcarenj.gov/getattachment/Resources/Reports/Child-Care-and-Development-Fund-%28CCDF%29-Plan-for-NJ-FFY-2019-2021.pdf?lang=en-US#page=102
     - title: DOJ May 2017 median family income table, New Jersey column for four and additional person footnote
       href: https://www.justice.gov/ust/eo/bapcpa/20170501/bci_data/median_income_table.htm
     - title: New Jersey FFY 2025-2027 CCDF State Plan, Section 2.2.4
@@ -21,30 +21,43 @@ metadata:
     - title: New Jersey DHS CC-229 Income Eligibility Schedules for Publicly Subsidized Child Care Assistance or Services
       href: https://www.childcarenj.gov/ChildCareNJ/media/media_library/Income_Eligibility_Schedule.pdf#page=1
 
+# Despite the "$/Month" heading, the 2018 plan lists annual amounts
+# for sizes one through five. The fifth adds 85% of the DOJ increment.
 # The 2024 amounts are 85% of the DOJ table cited by the state plan.
 # CC-198 confirms the exit amounts by December 2025. The March checklist
 # dates entry only, so retain the prior exit limits until December.
 brackets:
   - threshold:
+      2018-03-01: 1
+      2019-01-01: null
       2024-03-01: 1
     amount:
+      2018-03-01: 53_493.05
+      2019-01-01: null
       2024-03-01: 71_313.30
       2025-12-01: 69_567
       2026-03-01: 72_197
   - threshold:
+      2018-03-01: 2
+      2019-01-01: null
       2024-03-01: 2
     amount:
+      2018-03-01: 64_009.25
+      2019-01-01: null
       2024-03-01: 84_197.60
       2025-12-01: 84_962
       2026-03-01: 88_516
   - threshold:
+      2018-03-01: 3
+      2019-01-01: null
       2024-03-01: 3
     amount:
+      2018-03-01: 79_607.60
+      2019-01-01: null
       2024-03-01: 104_159
       2025-12-01: 108_303
       2026-03-01: 113_577
   - threshold:
-      # Only the four-person amount and extension are verified for 2018.
       2018-03-01: 4
       2019-01-01: null
       2024-03-01: 4
@@ -55,9 +68,13 @@ brackets:
       2025-12-01: 134_671
       2026-03-01: 139_244
   - threshold:
+      2018-03-01: 5
+      2019-01-01: null
       2024-03-01: null
       2025-12-01: 5
     amount:
+      2018-03-01: 104_793.10
+      2019-01-01: null
       2024-03-01: null
       2025-12-01: 143_086
       2026-03-01: 148_679

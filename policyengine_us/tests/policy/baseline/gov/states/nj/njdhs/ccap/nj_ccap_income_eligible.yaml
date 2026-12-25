@@ -574,3 +574,36 @@
     nj_ccap_income_eligible:
       2025-11: [true, true, false, false, false, false]
       2025-12: [true, true, true, true, true, false]
+
+- name: March 2018 exit limit for family size 1, one dollar below, at and one cent above.
+  period: 2018-03
+  input:
+    state_code: {2018: [NJ, NJ, NJ]}
+    age: {2018: [30, 30, 30]}
+    spm_unit_size: {2018: [1, 1, 1]}
+    employment_income: {2018: [53492.05, 53493.05, 53493.06]}
+    nj_ccap_enrolled: [true, true, true]
+  output:
+    nj_ccap_income_eligible: [true, true, false]
+
+- name: March 2018 exit limit for family size 2, one dollar below, at and one cent above.
+  period: 2018-03
+  input:
+    state_code: {2018: [NJ, NJ, NJ]}
+    age: {2018: [30, 30, 30]}
+    spm_unit_size: {2018: [2, 2, 2]}
+    employment_income: {2018: [64008.25, 64009.25, 64009.26]}
+    nj_ccap_enrolled: [true, true, true]
+  output:
+    nj_ccap_income_eligible: [true, true, false]
+
+- name: March 2018 exit limit for family size 3, one dollar below, at and one cent above.
+  period: 2018-03
+  input:
+    state_code: {2018: [NJ, NJ, NJ]}
+    age: {2018: [30, 30, 30]}
+    spm_unit_size: {2018: [3, 3, 3]}
+    employment_income: {2018: [79606.60, 79607.60, 79607.61]}
+    nj_ccap_enrolled: [true, true, true]
+  output:
+    nj_ccap_income_eligible: [true, true, false]
