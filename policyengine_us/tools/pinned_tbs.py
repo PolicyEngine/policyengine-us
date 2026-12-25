@@ -97,12 +97,13 @@ def _pin_pre_arpa_eitc(tbs):
 
 
 def _pin_pre_tcja_ctc(tbs):
-    # Pin the federal CTC parameters to their 2017 (pre-TCJA) values.
+    # Pin the federal CTC parameters to their 2017 (pre-TCJA) values. NY Tax Law
+    # 606(c-1)(1) reads IRC section 24 as it stood before Public Law 115-97 and
+    # sets no end date, so the pin has none.
     for ctc_parameter in tbs.parameters.gov.irs.credits.ctc.get_descendants():
         if isinstance(ctc_parameter, Parameter):
             ctc_parameter.update(
                 start=instant("2017-01-01"),
-                stop=instant("2035-01-01"),
                 value=ctc_parameter("2017-01-01"),
             )
 
