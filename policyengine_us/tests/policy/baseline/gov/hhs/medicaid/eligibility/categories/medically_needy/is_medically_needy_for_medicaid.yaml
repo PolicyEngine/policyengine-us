@@ -1766,3 +1766,277 @@
     is_in_medicaid_medically_needy_category: [false, false]
     is_medically_needy_for_medicaid: [false, false]
     medicaid_category: [NONE, NONE]
+
+- name: Case 61, a Connecticut couple meets the October 2024 medically needy limit after spenddown.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_countable_income: 15_000
+        medicaid_medically_needy_medical_expenses: 8_460
+        ssi_countable_resources: 1_000
+        is_optional_senior_or_disabled_for_medicaid: false
+      person2:
+        age: 68
+        ssi_countable_income: 15_000
+        medicaid_medically_needy_medical_expenses: 8_460
+        ssi_countable_resources: 1_000
+        is_optional_senior_or_disabled_for_medicaid: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    # CT-24-0026, p. 7: $1,090 x 12 = $13,080, equal to annual
+    # countable income after medical expenses (2 x ($15,000 - $8,460)).
+    is_medically_needy_for_medicaid: [true, true]
+
+- name: Virginia spenddown counts the parent of a married disabled 17-year-old.
+  period: 2025
+  input: &va_married_disabled_child
+    people:
+      mother: &va_spenddown_mother
+        person_id: 1
+        age: 42
+        is_tax_unit_head: true
+        employment_income_before_lsr: 72_000
+      daughter: &va_spenddown_daughter
+        person_id: 2
+        parent_1_id: 1
+        age: 17
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+      husband: &va_spenddown_husband {person_id: 3, age: 18}
+    tax_units:
+      family: {members: [mother, daughter, husband]}
+    marital_units:
+      mother_unit: {members: [mother]}
+      couple: {members: [daughter, husband]}
+    households:
+      home: {members: [mother, daughter, husband], state_code: VA}
+  output:
+    # ($6,000 - $85) / 2 - $967 = $1,990.50 deemed. Less $20, count
+    # $1,970.50 per month, above the spenddown limit with no expenses.
+    is_medically_needy_for_medicaid: [false, false, false]
+
+- name: Virginia spenddown counts the parent of a married disabled 19-year-old.
+  period: 2025
+  input:
+    <<: *va_married_disabled_child
+    people:
+      mother: *va_spenddown_mother
+      daughter:
+        <<: *va_spenddown_daughter
+        age: 19
+      husband: *va_spenddown_husband
+  output:
+    # The same $1,970.50 per month still counts before age 21.
+    is_medically_needy_for_medicaid: [false, false, false]
+
+- name: Virginia spenddown uses a disabled child's supplied monthly SSI budgets.
+  period: 2025
+  input:
+    age: 19
+    is_ssi_disabled: true
+    is_adult_for_medicaid: false
+    is_ssi_recipient_for_medicaid: false
+    is_optional_senior_or_disabled_for_medicaid: false
+    ssi_countable_income_monthly: 12_000
+    state_code: VA
+  output:
+    # $1,000 a month exceeds the $493 individual limit.
+    medicaid_medically_needy_ssi_countable_income_monthly: 12_000
+    is_medically_needy_for_medicaid: false
+
+- name: Virginia spenddown counts a 19-year-old's parental resources at the limit.
+  period: 2025
+  input: &va_child_resources
+    people:
+      mother: &va_resource_parent
+        person_id: 1
+        age: 42
+        is_tax_unit_head: true
+        va_medicaid_parent_eligible: false
+        ssi_countable_resources: 4_000
+      daughter: &va_resource_child
+        person_id: 2
+        parent_1_id: 1
+        age: 19
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        is_adult_for_medicaid: false
+        is_ssi_recipient_for_medicaid: false
+        is_optional_senior_or_disabled_for_medicaid: false
+        ssi_countable_resources: 0
+    tax_units:
+      family: {members: [mother, daughter]}
+    marital_units:
+      mother_unit: {members: [mother]}
+      daughter_unit: {members: [daughter]}
+    households:
+      home: {members: [mother, daughter], state_code: VA}
+  output:
+    # M0530.301: $4,000 - $2,000 leaves exactly the $2,000 resource limit.
+    is_medically_needy_for_medicaid: [false, true]
+
+- name: Virginia spenddown counts a 19-year-old's parental resources one dollar over the limit.
+  period: 2025
+  input:
+    <<: *va_child_resources
+    people:
+      mother:
+        <<: *va_resource_parent
+        ssi_countable_resources: 4_001
+      daughter: *va_resource_child
+  output:
+    # $4,001 - $2,000 = $2,001, above the $2,000 individual limit.
+    is_medically_needy_for_medicaid: [false, false]
+
+- name: Virginia spenddown excludes a stepparent's resources for a disabled minor.
+  period: 2025
+  input:
+    people:
+      mother: *va_resource_parent
+      daughter:
+        <<: *va_resource_child
+        age: 17
+        is_older_child_for_medicaid: false
+      stepfather:
+        person_id: 3
+        age: 45
+        is_tax_unit_spouse: true
+        ssi_countable_resources: 4_001
+    tax_units:
+      family: {members: [mother, daughter, stepfather]}
+    marital_units:
+      parents: {members: [mother, stepfather]}
+      daughter_unit: {members: [daughter]}
+    households:
+      home: {members: [mother, daughter, stepfather], state_code: VA}
+  output:
+    # Only the mother's resources count. $4,000 - $2,000 = $2,000.
+    is_medically_needy_for_medicaid: [false, true, false]
+
+- name: Virginia keeps a supplied zero in January and deems the parent's income in February.
+  period: 2025
+  input:
+    <<: *va_child_resources
+    people:
+      mother:
+        <<: *va_resource_parent
+        ssi_earned_income: 48_000
+      daughter:
+        <<: *va_resource_child
+        ssi_countable_income_monthly:
+          2025-01: 0
+  output:
+    # ($4,000 - $85) / 2 - $967 = $990.50. Count $970.50 after $20.
+    medicaid_medically_needy_ssi_countable_income_monthly:
+      2025-01: [0, 0]
+      2025-02: [0, 970.50]
+
+- name: Virginia redistributes parental resources after a disabled sibling fails the resource test.
+  period: 2025
+  input:
+    people:
+      mother:
+        <<: *va_resource_parent
+        ssi_countable_resources: 4_001
+      daughter: *va_resource_child
+      son:
+        <<: *va_resource_child
+        person_id: 3
+        age: 20
+        ssi_countable_resources: 1_000
+    tax_units:
+      family: {members: [mother, daughter, son]}
+    marital_units:
+      mother_unit: {members: [mother]}
+      daughter_unit: {members: [daughter]}
+      son_unit: {members: [son]}
+    households:
+      home: {members: [mother, daughter, son], state_code: VA}
+  output:
+    # M0530.301 B: ($4,001 - $2,000) / 2 + $1,000 = $2,000.50 for the son.
+    # The daughter then receives all $2,001 and also exceeds the limit.
+    is_medically_needy_for_medicaid: [false, false, false]
+
+- name: Virginia Medically Needy resource redistribution tests a married disabled child against the couple asset limit.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 45
+        ssi_resources_for_deeming: 6_600
+      married_child:
+        person_id: 2
+        parent_1_id: 1
+        age: 19
+        is_ssi_disabled: true
+        ssi_countable_resources: 0
+      spouse_of_child:
+        person_id: 3
+        age: 20
+        ssi_countable_resources: 0
+      unmarried_child:
+        person_id: 4
+        parent_1_id: 1
+        age: 15
+        is_ssi_disabled: true
+        ssi_countable_resources: 0
+    tax_units:
+      parent_unit: {members: [parent, unmarried_child]}
+      married_unit: {members: [married_child, spouse_of_child]}
+    marital_units:
+      parent_mu: {members: [parent]}
+      married_mu: {members: [married_child, spouse_of_child]}
+      unmarried_mu: {members: [unmarried_child]}
+    households:
+      home:
+        members: [parent, married_child, spouse_of_child, unmarried_child]
+        state_code: VA
+  output:
+    # Excess parental resources = $6,600 - $2,000 = $4,600.
+    # Pass 1 splits $2,300 each: unmarried_child fails ($2,300 > $2,000),
+    # married_child passes ($2,300 <= $3,000 couple limit).
+    # Pass 2 redistributes all $4,600 to married_child, who now fails ($4,600 > $3,000).
+    is_medically_needy_for_medicaid: [false, false, false, false]
+
+- name: Missouri Medically Needy spenddown excludes a stepparent's income under Missouri's parental deeming budget.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        ssi_unearned_income: 0
+      stepparent:
+        person_id: 2
+        age: 36
+        is_tax_unit_spouse: true
+        ssi_unearned_income: 5_000 * 12
+      child:
+        person_id: 3
+        parent_1_id: 1
+        age: 10
+        is_ssi_disabled: true
+    tax_units:
+      family: {members: [parent, stepparent, child]}
+    marital_units:
+      couple: {members: [parent, stepparent]}
+      child_unit: {members: [child]}
+    households:
+      home: {members: [parent, stepparent, child], state_code: MO}
+  output:
+    medicaid_medically_needy_ssi_countable_income_monthly:
+      2026-01: [0, 0, 0]

@@ -93,9 +93,12 @@
     healthcare_benefit_value: 1_200
 
 - name: Case 7, Maryland Premium Assistance flows into healthcare benefit value.
+  # The adds list has assigned_md_premium_assistance, defined for Maryland.
+  # Take-up defaults to true, so it equals the forced amount.
   period: 2026
   absolute_error_margin: 0.01
   input:
+    state_code: MD
     medicaid_cost: 0
     msp_cost: 0
     chip: 0
@@ -241,10 +244,12 @@
     healthcare_benefit_value: 0
 
 - name: Case 14, Covered Connecticut premium assistance is a healthcare benefit value.
-  # ct_covered_connecticut flows into healthcare_benefit_value via the adds list.
+  # The adds list has assigned_ct_covered_connecticut, defined for Connecticut.
+  # Take-up defaults to true, so it equals the forced amount.
   period: 2026
   absolute_error_margin: 0.01
   input:
+    state_code: CT
     medicaid_cost: 0
     msp_cost: 0
     chip: 0
@@ -262,11 +267,12 @@
 - name: Case 15, derived Covered Connecticut residual flows into healthcare benefit value.
   # T4 [S2]: a REAL CT household -- ct_covered_connecticut is DERIVED from raw
   # employment_income (not injected), then flows into healthcare_benefit_value via
-  # the adds list. A 40-year-old single CT enrollee at 23_600 (exactly 150% FPL,
+  # assigned_ct_covered_connecticut in the adds list (take-up defaults to true).
+  # A 40-year-old single CT enrollee at 23_600 (exactly 150% FPL,
   # above the Medicaid split so is_aca_ptc_eligible derives to True) gets a genuine
   # non-round CT residual of 988.84 on top of the federal assigned_aca_ptc of
   # 10_197.50. healthcare_benefit_value sums the two health benefits actually on
-  # file (assigned_aca_ptc + ct_covered_connecticut = 10_197.50 + 988.84 =
+  # file (assigned_aca_ptc + assigned_ct_covered_connecticut = 10_197.50 + 988.84 =
   # 11_186.34), confirming the CT residual reaches net income through the wiring.
   period: 2026
   absolute_error_margin: 0.01
@@ -288,9 +294,12 @@
     healthcare_benefit_value: 11_186.34
 
 - name: Case 16, Washington Cascade Care Savings flows into healthcare benefit value.
+  # The adds list has assigned_wa_cascade_care_savings, defined for Washington.
+  # Take-up defaults to true, so it equals the forced amount.
   period: 2026
   absolute_error_margin: 0.01
   input:
+    state_code: WA
     medicaid_cost: 0
     msp_cost: 0
     chip: 0
@@ -307,7 +316,8 @@
     healthcare_benefit_value: 660
 
 - name: Case 17, two tax units each earning CCS sum into one household value.
-  # wa_cascade_care_savings is a TaxUnit variable; healthcare_benefit_value is a
+  # assigned_wa_cascade_care_savings is a TaxUnit variable;
+  # healthcare_benefit_value is a
   # Household variable that adds it, so a household with two tax units (each with
   # a Group 1 member earning 660) must aggregate to 660 + 660 = 1_320. Guards the
   # TaxUnit -> Household sum, which a single-tax-unit case cannot exercise. All
@@ -357,10 +367,13 @@
 
 - name: Case 18, Massachusetts ConnectorCare wrap flows into healthcare benefit value.
   # ma_connector_care is supplied directly; all sibling cost proxies are zeroed so
-  # the wrap is the only contributor. healthcare_benefit_value adds it verbatim.
+  # the wrap is the only contributor. The adds list has
+  # assigned_ma_connector_care, defined for Massachusetts. Take-up defaults to
+  # true, so it equals the forced amount.
   period: 2026
   absolute_error_margin: 0.01
   input:
+    state_code: MA
     medicaid_cost: 0
     msp_cost: 0
     chip: 0
@@ -377,9 +390,12 @@
     healthcare_benefit_value: 1_564
 
 - name: Case 19, New Jersey Health Plan Savings flows into healthcare benefit value.
+  # The adds list has assigned_nj_njhps, defined for New Jersey.
+  # Take-up defaults to true, so it equals the forced amount.
   period: 2026
   absolute_error_margin: 0.01
   input:
+    state_code: NJ
     medicaid_cost: 0
     msp_cost: 0
     chip: 0
@@ -431,7 +447,8 @@
     healthcare_benefit_value: 240
 
 - name: Case 21, Vermont Premium Assistance flows through to the healthcare benefit value.
-  # vt_premium_assistance is in the adds list, so a direct 585 state top-up (with
+  # assigned_vt_premium_assistance is in the adds list and take-up defaults to
+  # true, so a direct 585 state top-up (with
   # all other components zeroed) surfaces as the household healthcare benefit value.
   period: 2026
   absolute_error_margin: 0.01
@@ -455,7 +472,7 @@
   # single Vermont enrollee (~249% FPL, as in the integration Scenario 1), proving
   # the aca_magi -> VPA -> adds wiring against a computed value. Because
   # healthcare_benefit_value also adds the federal assigned_aca_ptc, the household
-  # total is assigned_aca_ptc + vt_premium_assistance.
+  # total is assigned_aca_ptc + assigned_vt_premium_assistance.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -471,9 +488,9 @@
         members: [person1]
         state_code: VT
   output:
-    # assigned_aca_ptc (12_310.752) + vt_premium_assistance (585.00) = 12_895.752.
+    # assigned_aca_ptc (12_312) + vt_premium_assistance (585.00) = 12_897.
     vt_premium_assistance: 585.00
-    healthcare_benefit_value: 12_895.752
+    healthcare_benefit_value: 12_897
 
 - name: Case 23, Rhode Island Marketplace Affordability Program flows into healthcare benefit value.
   # healthcare_benefit_value adds the take-up-gated assigned_ri_rimap, which is
@@ -512,3 +529,147 @@
   output:
     assigned_ri_rimap: 0
     healthcare_benefit_value: 0
+
+- name: Case 25, Covered Connecticut adds nothing for a tax unit that does not take up Marketplace coverage.
+  # The same household as the forced CT case above, without take-up.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    medicaid_cost: 0
+    msp_cost: 0
+    chip: 0
+    basic_health_program: 0
+    assigned_aca_ptc: 0
+    co_omnisalud: 0
+    or_healthier_oregon_cost: 0
+    ct_covered_connecticut: 500
+    takes_up_aca_if_eligible: false
+  output:
+    assigned_ct_covered_connecticut: 0
+    healthcare_benefit_value: 0
+
+- name: Case 26, ConnectorCare adds nothing for a tax unit that does not take up Marketplace coverage.
+  # The same household as the forced MA case above, without take-up.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    medicaid_cost: 0
+    msp_cost: 0
+    chip: 0
+    basic_health_program: 0
+    assigned_aca_ptc: 0
+    co_omnisalud: 0
+    or_healthier_oregon_cost: 0
+    ma_connector_care: 1_564
+    takes_up_aca_if_eligible: false
+  output:
+    assigned_ma_connector_care: 0
+    healthcare_benefit_value: 0
+
+- name: Case 27, Maryland Premium Assistance adds nothing for a tax unit that does not take up Marketplace coverage.
+  # The same household as the forced MD case above, without take-up.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    medicaid_cost: 0
+    msp_cost: 0
+    chip: 0
+    basic_health_program: 0
+    assigned_aca_ptc: 0
+    co_omnisalud: 0
+    or_healthier_oregon_cost: 0
+    md_premium_assistance: 850
+    takes_up_aca_if_eligible: false
+  output:
+    assigned_md_premium_assistance: 0
+    healthcare_benefit_value: 0
+
+- name: Case 28, New Jersey Health Plan Savings adds nothing for a tax unit that does not take up Marketplace coverage.
+  # The same household as the forced NJ case above, without take-up.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    medicaid_cost: 0
+    msp_cost: 0
+    chip: 0
+    basic_health_program: 0
+    assigned_aca_ptc: 0
+    co_omnisalud: 0
+    or_healthier_oregon_cost: 0
+    nj_njhps: 480
+    takes_up_aca_if_eligible: false
+  output:
+    assigned_nj_njhps: 0
+    healthcare_benefit_value: 0
+
+- name: Case 29, Vermont Premium Assistance adds nothing for a tax unit that does not take up Marketplace coverage.
+  # The same household as the forced VT case above, without take-up.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: VT
+    medicaid_cost: 0
+    msp_cost: 0
+    chip: 0
+    basic_health_program: 0
+    assigned_aca_ptc: 0
+    co_omnisalud: 0
+    or_healthier_oregon_cost: 0
+    vt_premium_assistance: 585
+    takes_up_aca_if_eligible: false
+  output:
+    assigned_vt_premium_assistance: 0
+    healthcare_benefit_value: 0
+
+- name: Case 30, only the tax unit that takes up Marketplace coverage counts Cascade Care Savings.
+  # The Case 17 household, where the second tax unit does not take up coverage:
+  # 660 + 0 = 660.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+        medicaid_cost: 0
+        msp_cost: 0
+        chip: 0
+        or_healthier_oregon_cost: 0
+      person2:
+        age: 38
+        is_aca_ptc_eligible: true
+        medicaid_cost: 0
+        msp_cost: 0
+        chip: 0
+        or_healthier_oregon_cost: 0
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        aca_magi_fraction: 1.4
+        slcsp: 6_000
+        aca_ptc: 5_000
+        assigned_aca_ptc: 0
+        basic_health_program: 0
+        co_omnisalud: 0
+        takes_up_aca_if_eligible: true
+      tax_unit2:
+        members: [person2]
+        aca_magi_fraction: 1.4
+        slcsp: 6_000
+        aca_ptc: 5_000
+        assigned_aca_ptc: 0
+        basic_health_program: 0
+        co_omnisalud: 0
+        takes_up_aca_if_eligible: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WA
+  output:
+    wa_cascade_care_savings: [660, 660]
+    assigned_wa_cascade_care_savings: [660, 0]
+    healthcare_benefit_value: 660

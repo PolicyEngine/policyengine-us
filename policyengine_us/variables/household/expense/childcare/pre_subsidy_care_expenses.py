@@ -8,7 +8,7 @@ class pre_subsidy_care_expenses(Variable):
     definition_period = YEAR
     uprating = "gov.bls.cpi.cpi_u_less_food_and_energy"
     unit = USD
-    reference = "https://www.law.cornell.edu/uscode/text/26/21#b_2"
+    reference = "https://uscode.house.gov/us/usc/t26/s21/#b-2"
     documentation = """
     Raw household input, not net of any subsidy. A future adult-care
     subsidy program's benefit formula should read this directly (mirroring

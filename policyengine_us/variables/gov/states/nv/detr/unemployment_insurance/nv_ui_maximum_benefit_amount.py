@@ -2,9 +2,14 @@ from policyengine_us.model_api import *
 
 
 class nv_ui_maximum_benefit_amount(Variable):
-    """Nevada UI maximum benefit amount for the benefit year: the lesser of 26
+    documentation = """
+    Nevada UI maximum benefit amount for the benefit year: the lesser of 26
     times the weekly benefit amount or one-third of base period wages,
     computed to the next lower multiple of $1 (NRS 612.355(1)).
+
+    Zero unless nv_ui_monetarily_eligible is true. For a claimant who fails
+    only the test for a later benefit year, the zero is how the model works,
+    not a sign that the state set no amount (see nv_ui).
     """
 
     value_type = float
@@ -13,7 +18,10 @@ class nv_ui_maximum_benefit_amount(Variable):
     unit = USD
     definition_period = YEAR
     defined_for = "nv_ui_monetarily_eligible"
-    reference = "https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec355"
+    reference = (
+        "https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec355",
+        "https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec375",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.nv.detr.unemployment_insurance.mba

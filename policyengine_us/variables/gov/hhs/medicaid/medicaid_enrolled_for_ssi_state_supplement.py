@@ -46,17 +46,10 @@ class medicaid_enrolled_for_ssi_state_supplement(Variable):
         # SNAP counts these supplements as income. Calculate Medicaid without
         # the SNAP/TANF exclusion to avoid recursing into SNAP.
         branch_name = f"{simulation.branch_name}_ssi_state_supplement_medicaid_{period}"
-        try:
-            branch = get_override_branch(
-                simulation,
-                branch_name,
-                period,
-                {
-                    pass_through: (january, np.zeros(person.count, dtype=bool)),
-                },
-            )
+        with temporary_override_branch(
+            simulation,
+            branch_name,
+            period,
+            {pass_through: (january, np.zeros(person.count, dtype=bool))},
+        ) as branch:
             return branch.calculate("medicaid_enrolled", period)
-        finally:
-            # A branch clones cached arrays; retaining it would duplicate a
-            # substantial part of the full-population simulation in memory.
-            simulation.branches.pop(branch_name, None)

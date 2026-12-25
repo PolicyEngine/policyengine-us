@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.eligibility.is_aca_coverage_family_member import (
+    in_ptc_coverage_family,
+)
 from policyengine_us.variables.gov.aca.slspc.is_aca_family_tier_dependent_child import (
     family_tier_child_condition_for_enrollee,
 )
@@ -11,9 +14,9 @@ from policyengine_us.variables.gov.aca.slspc.slcsp_family_tier_category import (
 
 def coverage_family_tier_members(person, period, parameters):
     """Enrollees and child classification aca_ptc_slcsp prices the coverage
-    family's tier over: the Marketplace enrollees in the premium tax credit
-    tax family, selected by coverage_family_tier_enrollees."""
-    member = person("is_aca_tax_family_member", period.this_year)
+    family's tier over: the Marketplace enrollees whose premiums the premium
+    tax credit counts, selected by coverage_family_tier_enrollees."""
+    member = in_ptc_coverage_family(person, period.this_year)
     covered = member & coverage_family_tier_enrollees(person, period)
     child = family_tier_child_condition_for_enrollee(person, period, parameters)
     return covered, child

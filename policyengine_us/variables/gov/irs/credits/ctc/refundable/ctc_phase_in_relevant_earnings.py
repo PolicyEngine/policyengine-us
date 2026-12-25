@@ -8,9 +8,9 @@ class ctc_phase_in_relevant_earnings(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/24#d",
-        "https://www.law.cornell.edu/uscode/text/26/32#c_2",
-        "https://www.law.cornell.edu/uscode/text/26/164#f",
+        "https://uscode.house.gov/us/usc/t26/s24/#d",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-2",
+        "https://uscode.house.gov/us/usc/t26/s164/#f",
     )
 
     def formula(tax_unit, period, parameters):

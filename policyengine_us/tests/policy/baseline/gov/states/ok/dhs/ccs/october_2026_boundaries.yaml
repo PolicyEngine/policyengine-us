@@ -1,0 +1,133 @@
+# Appendix C-4 (10/1/2026) p. 2 sets income limits and copays. Appendix C-4-B (1/1/2023) sets daily rates.
+- name: Case 1, the size-ten schedule reaches its top copay at $6,550 and keeps it to the income limit.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: [OK, OK, OK, OK]}
+    spm_unit_size: {2026: [10, 10, 10, 11]}
+    ok_ccs_countable_income: [6_549, 6_550, 9_846, 9_846]
+  output:
+    # C-4 p. 2, size 10: $6,141-$6,549 pays $444 and $6,550-$9,846 pays $473.
+    # The model applies the size-ten column to larger families.
+    ok_ccs_copay: [444, 473, 473, 473]
+
+- name: Case 2, a family of ten at the October income limit is paid for its infant's care.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 118_152}
+      infant:
+        age: {2026: 0}
+        ok_ccs_provider_setting: CHILD_CARE_CENTER
+        ok_ccs_star_level: STAR_5
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 12}
+      child2: {age: {2026: 3}}
+      child3: {age: {2026: 4}}
+      child4: {age: {2026: 5}}
+      child5: {age: {2026: 6}}
+      child6: {age: {2026: 7}}
+      child7: {age: {2026: 8}}
+      child8: {age: {2026: 9}}
+      child9: {age: {2026: 10}}
+    spm_units:
+      family:
+        members: [parent, infant, child2, child3, child4, child5, child6, child7, child8, child9]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      family:
+        members: [parent, infant, child2, child3, child4, child5, child6, child7, child8, child9]
+        state_code: {2026: OK}
+  output:
+    # $118,152 / 12 = $9,846. The size-ten limit rises from $9,582 to $9,846 on October 1.
+    ok_ccs_countable_income: 9_846
+    ok_ccs_eligible: {2026-09: false, 2026-10: true}
+    ok_ccs_copay: 473
+    # C-4-B p. 5: five-star center, 0-12 months, full time, $50.60 a day.
+    # min($1,000, 12 * $50.60 = $607.20) - $473 = $134.20.
+    ok_ccs: {2026-09: 0, 2026-10: 134.20}
+
+- name: Case 3, care of an 18-month-old turns from part time to full time above four hours a day.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: [OK, OK, OK]}
+    age: {2026: [1.5, 1.5, 1.5]}
+    ok_ccs_star_level: [STAR_3, STAR_3, STAR_3]
+    ok_ccs_provider_setting: [CHILD_CARE_CENTER, CHILD_CARE_CENTER, CHILD_CARE_HOME]
+    childcare_hours_per_day: {2026: [4, 4.25, 4]}
+  output:
+    # C-4-B p. 1: part time is four hours or fewer per day. Full time is more than four.
+    ok_ccs_time_category: [PART_TIME, FULL_TIME, PART_TIME]
+    # 1.5 * 12 = 18 months, in the 13-24 month center band and the 0-24 month home band.
+    ok_ccs_center_age_group: [MONTHS_13_TO_24, MONTHS_13_TO_24, MONTHS_13_TO_24]
+    ok_ccs_home_age_group: [MONTHS_0_TO_24, MONTHS_0_TO_24, MONTHS_0_TO_24]
+    # C-4-B p. 4, three-star: center $20.20 part time and $33.60 full time, home $18.20 part time.
+    ok_ccs_daily_rate: [20.20, 33.60, 18.20]
+
+- name: Case 4, a single parent in college full time qualifies without work and is paid the part-time rate.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_full_time_college_student: {2026: true}
+      child:
+        age: {2026: 1.5}
+        ok_ccs_provider_setting: CHILD_CARE_CENTER
+        ok_ccs_star_level: STAR_3
+        childcare_hours_per_day: {2026: 4}
+        childcare_attending_days_per_month: {2026: 12}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      family:
+        members: [parent, child]
+        state_code: {2026: OK}
+  output:
+    # OAC 340:40-7-8(c)(4) approves care for one parent in a degree program.
+    # Only a two-parent family needs the other parent to work.
+    ok_ccs_activity_eligible: true
+    ok_ccs_countable_income: 0
+    ok_ccs_copay: 0
+    # min($1,000, 12 * $20.20) - $0 = $242.40.
+    ok_ccs: 242.40
+
+- name: Case 5, 19 hours of work a week qualifies from October 2026.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 19}
+        employment_income: {2026: 12_000}
+      child:
+        age: {2026: 3}
+        ok_ccs_provider_setting: CHILD_CARE_CENTER
+        ok_ccs_star_level: STAR_3
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 12}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      family:
+        members: [parent, child]
+        state_code: {2026: OK}
+  output:
+    # The 20-hour floor in OAC 340:40-7-8(a)(1) ends on September 14, 2026.
+    # The model reads the rule in force on the first of the month.
+    # $12,000 / (19 * 52) = $12.15 an hour, above the $7.25 federal minimum wage.
+    ok_ccs_activity_eligible: {2026-08: false, 2026-09: false, 2026-10: true}
+    # $1,000 a month is in the size-two $0 copay band (up to $1,452).
+    # min($1,000, 12 * $31.50) - $0 = $378.
+    ok_ccs: {2026-08: 0, 2026-09: 0, 2026-10: 378}

@@ -28,3 +28,18 @@
     households:
       household: {members: [head, spouse, child1, child2], state_code: AK}
   output: {ak_ui_dependent_allowance: [0, 48, 0, 0]}
+# HB 302, section 11: $72 per dependent, up to three, is $216.
+- name: 2027 three-dependent cap
+  period: 2027
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 10_000, ak_ui_high_quarter_wages: 4_000, ak_ui_quarters_with_wages: 3}
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 10, is_tax_unit_dependent: true}
+      child3: {age: 15, is_tax_unit_dependent: true}
+      child4: {age: 17, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit: {members: [claimant, child1, child2, child3, child4]}
+    households:
+      household: {members: [claimant, child1, child2, child3, child4], state_code: AK}
+  output: {ak_ui_dependent_allowance: [216, 0, 0, 0, 0]}

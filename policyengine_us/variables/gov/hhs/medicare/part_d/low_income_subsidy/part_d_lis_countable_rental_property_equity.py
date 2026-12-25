@@ -21,8 +21,8 @@ class part_d_lis_countable_rental_property_equity(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1395w-114#a_3_E_i",
-        "https://www.law.cornell.edu/uscode/text/42/1382b#a_3",
+        "https://uscode.house.gov/us/usc/t42/s1395w-114/#a-3-E-i",
+        "https://uscode.house.gov/us/usc/t42/s1382b/#a-3",
         "https://www.ecfr.gov/current/title-20/chapter-III/part-418/subpart-D/section-418.3405#p-418.3405(b)",
         "https://www.ecfr.gov/current/title-20/chapter-III/part-418/subpart-D/section-418.3425#p-418.3425(c)",
         "https://www.ecfr.gov/current/title-20/chapter-III/part-416/subpart-L/section-416.1222#p-416.1222(a)",

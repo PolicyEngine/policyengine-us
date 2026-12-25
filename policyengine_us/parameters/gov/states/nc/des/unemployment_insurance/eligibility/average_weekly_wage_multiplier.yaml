@@ -1,11 +1,11 @@
-description: North Carolina multiplies the average weekly insured wage by this amount to determine the minimum total base-period wages under the Unemployment Insurance program.
+description: North Carolina multiplies the average weekly insured wage by this amount to determine the minimum total wages, in the base period and, for a later benefit year, since the earlier one began, under the Unemployment Insurance program.
 
 values:
   2013-07-01: 6
 
 metadata:
   unit: /1
-  label: North Carolina UI base-period wage multiplier
+  label: North Carolina UI multiple of the average weekly insured wage
   reference:
     - title: N.C. Gen. Stat. § 96-14.1(b)(2)
       href: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_96/GS_96-14.1.html

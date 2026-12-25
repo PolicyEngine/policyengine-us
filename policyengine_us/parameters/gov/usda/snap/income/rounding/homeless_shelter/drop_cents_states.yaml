@@ -1,0 +1,13 @@
+description: These states keep the cents of income but drop those of the homeless shelter deduction under the Supplemental Nutrition Assistance Program.
+values:
+  2005-01-01:
+    # $179 for $179.66, $190 for $190.30, $198 for $198.99 and $205 for
+    # $205.66.
+    - WA
+metadata:
+  unit: list
+  period: month
+  label: States dropping the cents of the SNAP homeless shelter deduction
+  reference:
+    - title: "WSR 26-20-060, emergency rule amending WAC 388-450-0190(1)(h), effective October 1, 2026 #page 62"
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2026/20/26-20EMER.pdf#page=62
