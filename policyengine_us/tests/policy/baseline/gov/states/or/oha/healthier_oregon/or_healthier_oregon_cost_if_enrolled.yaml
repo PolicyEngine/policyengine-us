@@ -175,3 +175,33 @@
     # 10,803.76 x 16,486 / 15,474
     medicaid_cost_if_enrolled: 11_510.33
     or_healthier_oregon_cost_if_enrolled: 11_510.33
+
+- name: Long-term care in a facility and at home
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      in_facility:
+        age: 40
+        is_in_medicaid_facility: true
+        or_healthier_oregon_eligible: true
+        medicare_enrolled: false
+        has_esi: false
+      care_at_home:
+        age: 40
+        receives_medicaid_long_term_care_services: true
+        medicaid_ltss_setting:
+          2024-01: HCBS
+        or_healthier_oregon_eligible: true
+        medicare_enrolled: false
+        has_esi: false
+    households:
+      household:
+        members: [in_facility, care_at_home]
+        state_code: OR
+  output:
+    # Healthier Oregon pays for long-term care, so Medicaid's prices apply.
+    # In a facility: 66,759 x 12,928.88 / 11,452.09
+    # Care at home: 54,043 x 12,928.88 / 11,452.09
+    medicaid_cost_if_enrolled: [75_367.82, 61_012.05]
+    or_healthier_oregon_cost_if_enrolled: [75_367.82, 61_012.05]

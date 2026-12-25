@@ -13,6 +13,10 @@ class or_healthier_oregon_cost_if_enrolled(Variable):
     defined_for = "or_healthier_oregon_eligible"
     reference = (
         "https://www.oregon.gov/oha/hsd/ohp/pages/healthier-oregon.aspx",
+        # PDF pages 1, 3: long-term services and supports from July 2022.
+        "https://www.oregon.gov/odhs/transmittals/APDTransmittals/im22058.pdf#page=1",
+        # Long-term services and supports in September 2026.
+        "https://www.oregon.gov/odhs/transmittals/APDTransmittals/pt26011.pdf#page=4",
         # PDF pages 69-71
         "https://www.macpac.gov/wp-content/uploads/2026/12/MACSTATS_Dec2026_WEB-508.pdf#page=69",
         # PDF pages 69-71, for the 2023 prices that earlier years are scaled from.
@@ -25,6 +29,8 @@ class or_healthier_oregon_cost_if_enrolled(Variable):
     national health spending before 2023.
     Uses Medicaid's primary cost for the person's medicaid_cost_group,
     without Medicare, employer coverage or local insurance adjustments.
+    The group counts long-term care, which Healthier Oregon covers under
+    Medicaid's financial and service rules.
     """
 
     def formula(person, period, parameters):

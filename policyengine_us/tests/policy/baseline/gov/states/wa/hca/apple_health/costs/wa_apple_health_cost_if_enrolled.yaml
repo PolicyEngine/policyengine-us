@@ -207,3 +207,69 @@
     # 40,420.97 x 0.52
     medicaid_cost_if_enrolled: 21_018.90
     wa_apple_health_cost_if_enrolled: 21_018.90
+
+- name: Children in long-term care, which Apple Health for Kids covers
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      in_facility:
+        age: 10
+        is_in_medicaid_facility: true
+        medicaid_income_level: 2.0
+        medicare_enrolled: false
+        has_esi: false
+      care_at_home:
+        age: 12
+        receives_medicaid_long_term_care_services: true
+        medicaid_ltss_setting:
+          2024-01: HCBS
+        medicaid_income_level: 2.0
+        medicare_enrolled: false
+        has_esi: false
+    households:
+      household:
+        members: [in_facility, care_at_home]
+        state_code: WA
+  output:
+    wa_apple_health_kids_eligible: [true, true]
+    # In a facility: 66,759 x 10,997.51 / 11,452.09
+    # Care at home: 54,043 x 10,997.51 / 11,452.09
+    medicaid_cost_if_enrolled: [64_109.06, 51_897.81]
+    wa_apple_health_cost_if_enrolled: [64_109.06, 51_897.81]
+
+- name: Adults in long-term care, which Apple Health Expansion doesn't cover
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      in_facility:
+        age: 40
+        is_in_medicaid_facility: true
+        wa_apple_health_expansion_eligible: true
+        medicare_enrolled: false
+        has_esi: false
+      care_at_home:
+        age: 40
+        receives_medicaid_long_term_care_services: true
+        medicaid_ltss_setting:
+          2024-01: HCBS
+        wa_apple_health_expansion_eligible: true
+        medicare_enrolled: false
+        has_esi: false
+      older_in_facility:
+        age: 70
+        is_in_medicaid_facility: true
+        wa_apple_health_expansion_eligible: true
+        medicare_enrolled: false
+        has_esi: false
+    households:
+      household:
+        members: [in_facility, care_at_home, older_in_facility]
+        state_code: WA
+  output:
+    # Medicaid pays for long-term care, at the prices in the case above.
+    medicaid_cost_if_enrolled: [64_109.06, 51_897.81, 64_109.06]
+    # Expansion doesn't, so each adult gets the price without it: the new
+    # adult price twice, then 40,420.97 x 0.52.
+    wa_apple_health_cost_if_enrolled: [8_623.01, 8_623.01, 21_018.90]
