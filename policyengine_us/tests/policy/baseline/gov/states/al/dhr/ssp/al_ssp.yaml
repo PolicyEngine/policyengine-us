@@ -902,3 +902,31 @@
     ssi: 0
     al_ssp_eligible: true
     al_ssp: 20
+
+- name: An integral reduced couple rate also splits odd excess outside the chart years
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        social_security_retirement: 12180
+      husband:
+        age: 81
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    al_ssp_countable_income: [995, 995]
+    al_ssp: [60, 59]
