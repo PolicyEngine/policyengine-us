@@ -1,0 +1,281 @@
+# May 2026, arrangement A: $441.10 for one person, $573.90 for two and $706.70
+# for three. The person IDs are the names, so each pair of homes also swaps
+# which adult has the lower ID.
+
+- name: A guardian's adult son who files alone cannot be the caretaker
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_guardian: &guardian {age: {2026: 40}, is_ssi_eligible: false}
+      b_son: &son {age: {2026: 25}, is_ssi_eligible: false, employment_income_before_lsr: {2026: 24_000}}
+      c_ward: &ward
+        age: {2026: 6}
+        is_tafdc_related_to_head_or_spouse: {2026: false}
+        ma_eaedc_caretaker_custody_eligible: true
+      d_son: *son
+      e_guardian: *guardian
+      f_ward: *ward
+    tax_units:
+      a: {members: &a [a_guardian, c_ward]}
+      b: {members: [b_son]}
+      d: {members: [d_son]}
+      e: {members: &e [e_guardian, f_ward]}
+    marital_units:
+      a: {members: [a_guardian]}
+      b: {members: [b_son]}
+      c: {members: [c_ward]}
+      d: {members: [d_son]}
+      e: {members: [e_guardian]}
+      f: {members: [f_ward]}
+    spm_units:
+      one: {members: &one [a_guardian, b_son, c_ward], ma_eaedc_living_arrangement: A}
+      two: {members: &two [d_son, e_guardian, f_ward], ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one, state_code: {2026: MA}}
+      two: {members: *two, state_code: {2026: MA}}
+  output:
+    # The guardian and the ward are the unit. $573.90 - $0 = $573.90.
+    ma_eaedc_assistance_unit_member: [true, false, true, false, true, true]
+    ma_eaedc_net_income: [0, 0]
+    ma_eaedc: [573.90, 573.90]
+
+- name: A guardian's unmarried partner who files alone cannot be the caretaker
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_guardian: *guardian
+      b_partner: &partner {age: {2026: 41}, is_ssi_eligible: false, employment_income_before_lsr: {2026: 18_000}}
+      c_ward: *ward
+      d_partner: *partner
+      e_guardian: *guardian
+      f_ward: *ward
+    tax_units:
+      a: {members: *a}
+      b: {members: [b_partner]}
+      d: {members: [d_partner]}
+      e: {members: *e}
+    marital_units:
+      a: {members: [a_guardian]}
+      b: {members: [b_partner]}
+      c: {members: [c_ward]}
+      d: {members: [d_partner]}
+      e: {members: [e_guardian]}
+      f: {members: [f_ward]}
+    spm_units:
+      one: {members: &one_2 [a_guardian, b_partner, c_ward], ma_eaedc_living_arrangement: A}
+      two: {members: &two_2 [d_partner, e_guardian, f_ward], ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one_2, state_code: {2026: MA}}
+      two: {members: *two_2, state_code: {2026: MA}}
+  output:
+    # The partner's $1,500 a month stays out. $573.90 - $0 = $573.90.
+    ma_eaedc_assistance_unit_member: [true, false, true, false, true, true]
+    ma_eaedc: [573.90, 573.90]
+
+- name: The guardian without earnings is the caretaker, whichever spouse earns
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input: &married_guardians
+    people:
+      a: &earner {age: {2026: 40}, is_ssi_eligible: false, employment_income_before_lsr: {2026: 12_000}}
+      b: *guardian
+      c: *ward
+      d: *guardian
+      e: *earner
+      f: *ward
+    tax_units:
+      one: {members: &one_3 [a, b, c], filing_status: {2026: JOINT}}
+      two: {members: &two_3 [d, e, f], filing_status: {2026: JOINT}}
+    marital_units:
+      one: {members: [a, b]}
+      c: {members: [c]}
+      two: {members: [d, e]}
+      f: {members: [f]}
+    spm_units:
+      one: {members: *one_3, ma_eaedc_living_arrangement: A}
+      two: {members: *two_3, ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one_3, state_code: {2026: MA}}
+      two: {members: *two_3, state_code: {2026: MA}}
+  output:
+    # The earner deems $1,000 - $200 - $294.10 = $505.90. That is less than the
+    # $1,000 - $200 - $30 = $770 that counts if the earner is the caretaker.
+    # $573.90 - $505.90 = $68.00.
+    ma_eaedc_assistance_unit_member: [false, true, true, true, false, true]
+    ma_eaedc_net_income: [505.90, 505.90]
+    ma_eaedc: [68, 68]
+
+- name: Two guardians without income, only the lower ID is the caretaker
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    <<: *married_guardians
+    people: {a: *guardian, b: *guardian, c: *ward, d: *guardian, e: *guardian, f: *ward}
+  output:
+    # Either guardian gives the same $573.90 - $0.
+    ma_eaedc_assistance_unit_member: [true, false, true, true, false, true]
+    ma_eaedc: [573.90, 573.90]
+
+- name: An undocumented guardian stays out of the ward's unit
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input: &two_person_home
+    people:
+      guardian: {<<: *guardian, immigration_status: {2026: UNDOCUMENTED}}
+      ward: *ward
+    tax_units:
+      home: {members: &pair [guardian, ward]}
+    marital_units:
+      guardian: {members: [guardian]}
+      ward: {members: [ward]}
+    spm_units:
+      home: {members: *pair, ma_eaedc_living_arrangement: A}
+    households:
+      home: {members: *pair, state_code: {2026: MA}}
+  output:
+    # The ward alone. $441.10 - $0 = $441.10.
+    ma_eaedc_assistance_unit_member: [false, true]
+    ma_eaedc_eligible_caretaker_family: true
+    ma_eaedc: 441.10
+
+- name: A guardian of an undocumented ward only has no caretaker family
+  period: 2026-05
+  input:
+    <<: *two_person_home
+    people:
+      guardian: *guardian
+      ward: {<<: *ward, immigration_status: {2026: UNDOCUMENTED}}
+  output:
+    # 703.700(C) needs a dependent child in the unit. The ward is not on SSI.
+    ma_eaedc_caretaker_family_member: [false, false]
+    ma_eaedc_eligible_caretaker_family: false
+    ma_eaedc: 0
+
+- name: A guardian earns $2,000 a month and is counted unless reported out
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      guardian1: &worker {<<: *guardian, employment_income_before_lsr: {2026: 24_000}}
+      ward1: *ward
+      guardian2: {<<: *worker, ma_eaedc_reported_assistance_unit_membership: EXCLUDED}
+      ward2: *ward
+    tax_units:
+      one: {members: &one_4 [guardian1, ward1]}
+      two: {members: &two_4 [guardian2, ward2]}
+    marital_units:
+      guardian1: {members: [guardian1]}
+      ward1: {members: [ward1]}
+      guardian2: {members: [guardian2]}
+      ward2: {members: [ward2]}
+    spm_units:
+      one: {members: *one_4, ma_eaedc_living_arrangement: A}
+      two: {members: *two_4, ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one_4, state_code: {2026: MA}}
+      two: {members: *two_4, state_code: {2026: MA}}
+  output:
+    # Counted: $2,000 - $200 - $30 = $1,770, above $573.90.
+    # Reported out: the ward alone, $441.10 - $0.
+    ma_eaedc_net_income: [1_770, 0]
+    ma_eaedc: [0, 441.10]
+
+- name: Two wards with custody, one of them undocumented
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      guardian: *guardian
+      ward: *ward
+      second_ward: {<<: *ward, immigration_status: {2026: UNDOCUMENTED}}
+    tax_units:
+      home: {members: &three [guardian, ward, second_ward]}
+    marital_units:
+      guardian: {members: [guardian]}
+      ward: {members: [ward]}
+      second_ward: {members: [second_ward]}
+    spm_units:
+      home: {members: *three, ma_eaedc_living_arrangement: A}
+    households:
+      home: {members: *three, state_code: {2026: MA}}
+  output:
+    # The guardian and one ward. $573.90 - $0 = $573.90.
+    ma_eaedc_assistance_unit_member: [true, true, false]
+    ma_eaedc: 573.90
+
+- name: An undocumented ward's missing custody still closes the case
+  period: 2026-05
+  input:
+    people:
+      guardian: *guardian
+      ward: *ward
+      second_ward:
+        <<: *ward
+        immigration_status: {2026: UNDOCUMENTED}
+        ma_eaedc_caretaker_custody_eligible: false
+    tax_units:
+      home: {members: *three}
+    marital_units:
+      guardian: {members: [guardian]}
+      ward: {members: [ward]}
+      second_ward: {members: [second_ward]}
+    spm_units:
+      home: {members: *three, ma_eaedc_living_arrangement: A}
+    households:
+      home: {members: *three, state_code: {2026: MA}}
+  output:
+    # Custody is checked for every ward, so nothing is payable.
+    ma_eaedc_eligible_caretaker_family: false
+    ma_eaedc: 0
+
+- name: A guardian qualifies alone when the only ward gets SSI
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_person_home
+    people:
+      guardian: *guardian
+      ward: {<<: *ward, is_blind: {2026: true}, is_ssi_eligible: true}
+  output:
+    # 703.700(C) lets the unit have no child when every child is on SSI.
+    # $441.10 - $0 = $441.10.
+    ma_eaedc_assistance_unit_member: [true, false]
+    ma_eaedc_eligible_caretaker_family: true
+    ma_eaedc: 441.10
+
+- name: A child who can get TAFDC leaves the elder to apply alone, with or without custody of the ward
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      elder1: &elder {age: {2026: 70}, is_ssi_eligible: false}
+      grandchild1: &grandchild {age: {2026: 8}, ma_tcap_gross_unearned_income: 900}
+      ward1: *ward
+      elder2: *elder
+      grandchild2: *grandchild
+      ward2: {<<: *ward, ma_eaedc_caretaker_custody_eligible: false}
+    tax_units:
+      one: {members: &one_5 [elder1, grandchild1, ward1]}
+      two: {members: &two_5 [elder2, grandchild2, ward2]}
+    marital_units:
+      elder1: {members: [elder1]}
+      grandchild1: {members: [grandchild1]}
+      ward1: {members: [ward1]}
+      elder2: {members: [elder2]}
+      grandchild2: {members: [grandchild2]}
+      ward2: {members: [ward2]}
+    spm_units:
+      one: {members: *one_5, ma_eaedc_living_arrangement: A}
+      two: {members: *two_5, ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one_5, state_code: {2026: MA}}
+      two: {members: *two_5, state_code: {2026: MA}}
+  output:
+    # The grandchild's $900 is above the $753 TAFDC standard for two people.
+    # The elder applies alone. $441.10 - $0 = $441.10.
+    ma_tafdc: [0, 0]
+    ma_eaedc_caretaker_family_member: [false, false, false, false, false, false]
+    ma_eaedc_assistance_unit_member: [true, false, false, true, false, false]
+    ma_eaedc: [441.10, 441.10]

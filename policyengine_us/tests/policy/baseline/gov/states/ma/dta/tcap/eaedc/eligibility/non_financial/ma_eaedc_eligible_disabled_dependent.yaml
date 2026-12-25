@@ -1,0 +1,128 @@
+# May 2026, arrangement A. One carer gets $441.10. 106 CMR 704.340: the disabled
+# person's income "must not exceed $1500 monthly".
+
+- name: A carer's adult son who files alone cannot be the carer
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_carer: &carer {age: {2026: 45}, is_ssi_eligible: false}
+      b_son: &son {age: {2026: 25}, is_ssi_eligible: false, employment_income_before_lsr: {2026: 24_000}}
+      c_brother: &brother
+        age: {2026: 30}
+        is_disabled: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+      d_son: *son
+      e_carer: *carer
+      f_brother: *brother
+    tax_units:
+      a: {members: [a_carer, c_brother]}
+      b: {members: [b_son]}
+      d: {members: [d_son]}
+      e: {members: [e_carer, f_brother]}
+    marital_units:
+      a: {members: [a_carer]}
+      b: {members: [b_son]}
+      c: {members: [c_brother]}
+      d: {members: [d_son]}
+      e: {members: [e_carer]}
+      f: {members: [f_brother]}
+    spm_units:
+      one: {members: &one [a_carer, b_son, c_brother], ma_eaedc_living_arrangement: A}
+      two: {members: &two [d_son, e_carer, f_brother], ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one, state_code: {2026: MA}}
+      two: {members: *two, state_code: {2026: MA}}
+  output:
+    # The carer alone. $441.10 - $0 = $441.10. The son's $2,000 stays out.
+    ma_eaedc_assistance_unit_member: [true, false, false, false, true, false]
+    ma_eaedc: [441.10, 441.10]
+
+- name: The disabled brother's earned and unearned income around $1,500 a month
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      carer1: *carer
+      insured: {<<: *brother, social_security_disability: {2026: 24_000}}
+      carer2: *carer
+      one_cent_over: {<<: *brother, ma_tcap_gross_unearned_income: 1_500.01}
+      carer3: *carer
+      at_the_limit: {<<: *brother, ma_tcap_gross_unearned_income: 1_500}
+      carer4: *carer
+      earns_the_limit: {<<: *brother, employment_income_before_lsr: {2026: 18_000}}
+      carer5: *carer
+      both_kinds: {<<: *brother, ma_tcap_gross_earned_income: 1_000.10, ma_tcap_gross_unearned_income: 499.90}
+      carer6: *carer
+      both_kinds_over: {<<: *brother, ma_tcap_gross_earned_income: 1_000.10, ma_tcap_gross_unearned_income: 499.91}
+    tax_units:
+      one: {members: &one_2 [carer1, insured]}
+      two: {members: &two_2 [carer2, one_cent_over]}
+      three: {members: &three [carer3, at_the_limit]}
+      four: {members: &four [carer4, earns_the_limit]}
+      five: {members: &five [carer5, both_kinds]}
+      six: {members: &six [carer6, both_kinds_over]}
+    marital_units:
+      a: {members: [carer1]}
+      b: {members: [insured]}
+      c: {members: [carer2]}
+      d: {members: [one_cent_over]}
+      e: {members: [carer3]}
+      f: {members: [at_the_limit]}
+      g: {members: [carer4]}
+      h: {members: [earns_the_limit]}
+      i: {members: [carer5]}
+      j: {members: [both_kinds]}
+      k: {members: [carer6]}
+      l: {members: [both_kinds_over]}
+    spm_units:
+      one: {members: *one_2, ma_eaedc_living_arrangement: A}
+      two: {members: *two_2, ma_eaedc_living_arrangement: A}
+      three: {members: *three, ma_eaedc_living_arrangement: A}
+      four: {members: *four, ma_eaedc_living_arrangement: A}
+      five: {members: *five, ma_eaedc_living_arrangement: A}
+      six: {members: *six, ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one_2, state_code: {2026: MA}}
+      two: {members: *two_2, state_code: {2026: MA}}
+      three: {members: *three, state_code: {2026: MA}}
+      four: {members: *four, state_code: {2026: MA}}
+      five: {members: *five, state_code: {2026: MA}}
+      six: {members: *six, state_code: {2026: MA}}
+  output:
+    # $24,000 / 12 = $2,000 and $1,500.01 are over. $1,500 and
+    # $18,000 / 12 = $1,500 are not. $1,000.10 + $499.90 = $1,500.00 is not, and
+    # $1,000.10 + $499.91 = $1,500.01 is. The income never reduces the grant.
+    ma_eaedc_eligible_disabled_dependent_present: [false, false, true, true, true, false]
+    ma_eaedc: [0, 0, 441.10, 441.10, 441.10, 0]
+
+- name: Of a married couple who care for a brother, the one without earnings applies
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &earner {<<: *carer, employment_income_before_lsr: {2026: 9_600}}
+      b: *carer
+      c: *brother
+      d: *carer
+      e: *earner
+      f: *brother
+    tax_units:
+      one: {members: &one_3 [a, b, c], filing_status: {2026: JOINT}}
+      two: {members: &two_3 [d, e, f], filing_status: {2026: JOINT}}
+    marital_units:
+      one: {members: [a, b]}
+      c: {members: [c]}
+      two: {members: [d, e]}
+      f: {members: [f]}
+    spm_units:
+      one: {members: *one_3, ma_eaedc_living_arrangement: A}
+      two: {members: *two_3, ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one_3, state_code: {2026: MA}}
+      two: {members: *two_3, state_code: {2026: MA}}
+  output:
+    # The earner deems $800 - $200 - $294.10 = $305.90. As the carer, the earner
+    # would count $800 - $200 - $30 = $570. $441.10 - $305.90 = $135.20.
+    ma_eaedc_assistance_unit_member: [false, true, false, true, false, false]
+    ma_eaedc: [135.20, 135.20]

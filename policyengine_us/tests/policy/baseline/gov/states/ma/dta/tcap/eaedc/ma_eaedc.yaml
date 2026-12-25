@@ -572,7 +572,7 @@
     ma_eaedc_eligible_caretaker_family: false
     ma_eaedc: 0
 
-- name: A guardian reports only one of two wards in the assistance unit
+- name: One of two wards gets SSI and is reported out of the assistance unit
   period: 2025-05
   input: &two_wards
     people:
@@ -585,6 +585,7 @@
       other_ward: &excluded_ward
         <<: *ward
         ma_eaedc_caretaker_custody_eligible: true
+        is_ssi_eligible: true
         ma_eaedc_reported_assistance_unit_membership: EXCLUDED
         ma_tcap_gross_unearned_income: 100
     spm_units:
@@ -594,7 +595,8 @@
     households:
       family: {members: [guardian, child, other_ward], state_code: {2025: MA}}
   output:
-    # Both wards meet custody. The excluded ward's $100 stays out.
+    # Both wards meet custody. 703.700(C) leaves out the ward on SSI, whose
+    # $100 stays out too. $573.90 - $0 = $573.90.
     ma_eaedc_eligible_caretaker_family: true
     ma_eaedc_standard_assistance: 573.90
     ma_eaedc_net_income: 0
@@ -704,7 +706,8 @@
     households:
       family: {members: *four, state_code: {2025: MA}}
   output:
-    # The parent and own child get $753. No separate grant for the wards.
+    # The parent and own child get $753. The model pays one program for the
+    # home, so the wards have no grant of their own.
     ma_eaedc_assistance_unit_member: [false, false, true, true]
     ma_tafdc: 753
     ma_eaedc: 0

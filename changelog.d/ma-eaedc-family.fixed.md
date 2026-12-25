@@ -1,1 +1,1 @@
-Apply Massachusetts EAEDC custody, assistance unit and spouse income rules and use the published payment rows from April 2025.
+Apply Massachusetts EAEDC custody, assistance unit, immigration status and spouse income rules, give each elderly or disabled applicant a grant of their own, test all income of a disabled dependent, and use the published payment rows from April 2025.

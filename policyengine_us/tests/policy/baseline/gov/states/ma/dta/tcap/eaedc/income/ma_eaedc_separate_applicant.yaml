@@ -1,0 +1,433 @@
+# Each elderly or disabled head or spouse is an EAEDC unit of one (106 CMR
+# 704.310(A)(1) and (2)). May 2026: $441.10 for one person in arrangements A and
+# D, $294.10 in H. A spouse who does not apply deems income above $294.10. The
+# person IDs are the names, so a pair of homes also swaps who has the lower ID.
+
+- name: Two sisters over 70, one with a $600 pension in the last two homes
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &elder {age: {2026: 70}, is_ssi_eligible: false}
+      b: *elder
+      c: &pension {<<: *elder, ma_tcap_gross_unearned_income: 600}
+      d: *elder
+      e: *elder
+      f: *pension
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+    spm_units:
+      neither: {members: &neither [a, b], ma_eaedc_living_arrangement: A}
+      lower_id: {members: &lower_id [c, d], ma_eaedc_living_arrangement: A}
+      higher_id: {members: &higher_id [e, f], ma_eaedc_living_arrangement: A}
+    households:
+      neither: {members: *neither, state_code: {2026: MA}}
+      lower_id: {members: *lower_id, state_code: {2026: MA}}
+      higher_id: {members: *higher_id, state_code: {2026: MA}}
+  output:
+    # Each sister applies for herself, and only a spouse deems income.
+    # $441.10 + $441.10 = $882.20. With $600, one sister is over $441.10 and the
+    # other gets $441.10 - $0.
+    ma_eaedc_assistance_unit_member: [true, true, false, true, true, false]
+    ma_eaedc_standard_assistance: [882.20, 441.10, 441.10]
+    ma_eaedc_net_income: [0, 0, 0]
+    ma_eaedc: [882.20, 441.10, 441.10]
+
+- name: A 70-year-old and a disabled brother of 60
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *elder
+      b: &brother {age: {2026: 60}, is_disabled: {2026: true}, is_ssi_eligible: false}
+      c: *brother
+      d: *elder
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    spm_units:
+      one: {members: &one [a, b], ma_eaedc_living_arrangement: A}
+      two: {members: &two [c, d], ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one, state_code: {2026: MA}}
+      two: {members: *two, state_code: {2026: MA}}
+  output:
+    # One is elderly and the other is disabled. $441.10 + $441.10 = $882.20.
+    ma_eaedc: [882.20, 882.20]
+
+- name: Neither of two sisters passes the income test
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &five_hundred {<<: *elder, ma_tcap_gross_unearned_income: 500}
+      b: &six_hundred {<<: *elder, ma_tcap_gross_unearned_income: 600}
+      c: *six_hundred
+      d: *five_hundred
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    spm_units:
+      one: {members: &one_2 [a, b], ma_eaedc_living_arrangement: A}
+      two: {members: &two_2 [c, d], ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one_2, state_code: {2026: MA}}
+      two: {members: *two_2, state_code: {2026: MA}}
+  output:
+    # The sister with $500 comes closest. $441.10 - $500 = -$58.90, so she fails.
+    ma_eaedc_assistance_unit_member: [true, false, false, true]
+    ma_eaedc_net_income: [500, 500]
+    ma_eaedc_eligible: [false, false]
+    ma_eaedc: [0, 0]
+
+- name: Each of two sisters has wages, and each gets the $30 disregard
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &wages {<<: *elder, employment_income_before_lsr: {2026: 6_000}}
+      b: *wages
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+    spm_units:
+      one: {members: &one_3 [a, b], ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one_3, state_code: {2026: MA}}
+  output:
+    # Each counts $500 - $200 - $30 = $270. $882.20 - $540 = $342.20.
+    ma_eaedc_countable_earned_income: [540]
+    ma_eaedc: [342.20]
+
+- name: Two spouses who both qualify have a unit each, in arrangements A, H and D
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *elder
+      b: *elder
+      c: *elder
+      d: *elder
+      e: *elder
+      f: *elder
+    tax_units:
+      entered_a: {members: &entered_a [a, b], filing_status: {2026: JOINT}}
+      entered_h: {members: &entered_h [c, d], filing_status: {2026: JOINT}}
+      entered_d: {members: &entered_d [e, f], filing_status: {2026: JOINT}}
+    marital_units:
+      entered_a: {members: *entered_a}
+      entered_h: {members: *entered_h}
+      entered_d: {members: *entered_d}
+    spm_units:
+      entered_a: {members: *entered_a, ma_eaedc_living_arrangement: A}
+      entered_h: {members: *entered_h, ma_eaedc_living_arrangement: H}
+      entered_d: {members: *entered_d, ma_eaedc_living_arrangement: D}
+    households:
+      entered_a: {members: *entered_a, state_code: {2026: MA}}
+      entered_h: {members: *entered_h, state_code: {2026: MA}}
+      entered_d: {members: *entered_d, state_code: {2026: MA}}
+  output:
+    # 704.435(A)(3)(a): arrangement H for someone who "Lives with a spouse who is
+    # applying for or receiving EAEDC". $294.10 + $294.10 = $588.20.
+    # Arrangement D has no shelter cost. $441.10 + $441.10 = $882.20.
+    ma_eaedc_assistance_unit_member: [true, true, true, true, true, true]
+    ma_eaedc_net_income: [0, 0, 0]
+    ma_eaedc: [588.20, 588.20, 882.20]
+
+- name: One of two qualifying spouses has $600, and the other applies alone
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *pension
+      b: *elder
+      c: *elder
+      d: *pension
+      e: *pension
+      f: *elder
+    tax_units:
+      lower_id: {members: &lower_id_2 [a, b], filing_status: {2026: JOINT}}
+      higher_id: {members: &higher_id_2 [c, d], filing_status: {2026: JOINT}}
+      entered_h: {members: &entered_h_2 [e, f], filing_status: {2026: JOINT}}
+    marital_units:
+      lower_id: {members: *lower_id_2}
+      higher_id: {members: *higher_id_2}
+      entered_h: {members: *entered_h_2}
+    spm_units:
+      lower_id: {members: *lower_id_2, ma_eaedc_living_arrangement: A}
+      higher_id: {members: *higher_id_2, ma_eaedc_living_arrangement: A}
+      entered_h: {members: *entered_h_2, ma_eaedc_living_arrangement: H}
+    households:
+      lower_id: {members: *lower_id_2, state_code: {2026: MA}}
+      higher_id: {members: *higher_id_2, state_code: {2026: MA}}
+      entered_h: {members: *entered_h_2, state_code: {2026: MA}}
+  output:
+    # $600 is over $294.10 and $441.10, so the spouse with it cannot apply and
+    # deems $600 - $294.10 = $305.90. $441.10 - $305.90 = $135.20. The other
+    # spouse is alone, so H becomes A.
+    ma_eaedc_assistance_unit_member: [false, true, true, false, false, true]
+    ma_eaedc_standard_assistance: [441.10, 441.10, 441.10]
+    ma_eaedc_net_income: [305.90, 305.90, 305.90]
+    ma_eaedc: [135.20, 135.20, 135.20]
+
+- name: Two qualifying spouses with $250 each, and one applies alone
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &two_fifty {<<: *elder, ma_tcap_gross_unearned_income: 250}
+      b: *two_fifty
+    tax_units:
+      one: {members: &one_4 [a, b], filing_status: {2026: JOINT}}
+    marital_units:
+      one: {members: *one_4}
+    spm_units:
+      one: {members: *one_4, ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one_4, state_code: {2026: MA}}
+  output:
+    # Both: 2 x ($294.10 - $250) = $88.20. One alone: $441.10 - $250 less
+    # max($250 - $294.10, 0) = $0 deemed is $191.10, which is more.
+    ma_eaedc_assistance_unit_member: [true, false]
+    ma_eaedc: [191.10]
+
+- name: One spouse's income at and one cent above the arrangement H standard
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &at_h {<<: *elder, ma_tcap_gross_unearned_income: 294.10}
+      b: *elder
+      c: *elder
+      d: *at_h
+      e: &over_h {<<: *elder, ma_tcap_gross_unearned_income: 294.11}
+      f: *elder
+      g: *elder
+      h: *over_h
+    tax_units:
+      at_lower: {members: &at_lower [a, b], filing_status: {2026: JOINT}}
+      at_higher: {members: &at_higher [c, d], filing_status: {2026: JOINT}}
+      over_lower: {members: &over_lower [e, f], filing_status: {2026: JOINT}}
+      over_higher: {members: &over_higher [g, h], filing_status: {2026: JOINT}}
+    marital_units:
+      at_lower: {members: *at_lower}
+      at_higher: {members: *at_higher}
+      over_lower: {members: *over_lower}
+      over_higher: {members: *over_higher}
+    spm_units:
+      at_lower: {members: *at_lower, ma_eaedc_living_arrangement: A}
+      at_higher: {members: *at_higher, ma_eaedc_living_arrangement: A}
+      over_lower: {members: *over_lower, ma_eaedc_living_arrangement: A}
+      over_higher: {members: *over_higher, ma_eaedc_living_arrangement: A}
+    households:
+      at_lower: {members: *at_lower, state_code: {2026: MA}}
+      at_higher: {members: *at_higher, state_code: {2026: MA}}
+      over_lower: {members: *over_lower, state_code: {2026: MA}}
+      over_higher: {members: *over_higher, state_code: {2026: MA}}
+  output:
+    # Both at $294.10: $0 + $294.10. One alone: $441.10 - ($294.10 - $294.10) =
+    # $441.10, which is more. At $294.11 the other deems $0.01. $441.09.
+    ma_eaedc_assistance_unit_member: [false, true, true, false, false, true, true, false]
+    ma_eaedc: [441.10, 441.10, 441.09, 441.09]
+
+- name: Both spouses with small incomes get more together than one alone
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &fifty {<<: *elder, ma_tcap_gross_unearned_income: 50}
+      b: &hundred {<<: *elder, ma_tcap_gross_unearned_income: 100}
+      c: *hundred
+      d: *fifty
+    tax_units:
+      one: {members: &one_5 [a, b], filing_status: {2026: JOINT}}
+      two: {members: &two_3 [c, d], filing_status: {2026: JOINT}}
+    marital_units:
+      one: {members: *one_5}
+      two: {members: *two_3}
+    spm_units:
+      one: {members: *one_5, ma_eaedc_living_arrangement: A}
+      two: {members: *two_3, ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one_5, state_code: {2026: MA}}
+      two: {members: *two_3, state_code: {2026: MA}}
+  output:
+    # Both: ($294.10 - $50) + ($294.10 - $100) = $438.20. The spouse with $50
+    # alone gets $441.10 - $50 = $391.10.
+    ma_eaedc_net_income: [150, 150]
+    ma_eaedc: [438.20, 438.20]
+
+- name: Two spouses who could apply, one of them undocumented
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &undocumented {<<: *elder, immigration_status: {2026: UNDOCUMENTED}}
+      b: *elder
+      c: *elder
+      d: *undocumented
+      e: *elder
+      f: {<<: *undocumented, ma_tcap_gross_unearned_income: 500}
+    tax_units:
+      lower_id: {members: &lower_id_3 [a, b], filing_status: {2026: JOINT}}
+      higher_id: {members: &higher_id_3 [c, d], filing_status: {2026: JOINT}}
+      with_income: {members: &with_income [e, f], filing_status: {2026: JOINT}}
+    marital_units:
+      lower_id: {members: *lower_id_3}
+      higher_id: {members: *higher_id_3}
+      with_income: {members: *with_income}
+    spm_units:
+      lower_id: {members: *lower_id_3, ma_eaedc_living_arrangement: A}
+      higher_id: {members: *higher_id_3, ma_eaedc_living_arrangement: A}
+      with_income: {members: *with_income, ma_eaedc_living_arrangement: A}
+    households:
+      lower_id: {members: *lower_id_3, state_code: {2026: MA}}
+      higher_id: {members: *higher_id_3, state_code: {2026: MA}}
+      with_income: {members: *with_income, state_code: {2026: MA}}
+  output:
+    # 703.440: someone without an eligible status "shall be ineligible for EAEDC".
+    # The other spouse gets $441.10 - $0. An income of $500 is deemed.
+    # $441.10 - ($500 - $294.10) = $235.20.
+    ma_eaedc_assistance_unit_member: [false, true, true, false, true, false]
+    ma_eaedc: [441.10, 441.10, 235.20]
+
+- name: Both spouses apply in March 2025
+  period: 2025-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &march_elder {age: {2025: 70}, is_ssi_eligible: false}
+      b: *march_elder
+    tax_units:
+      one: {members: &one_6 [a, b], filing_status: {2025: JOINT}}
+    marital_units:
+      one: {members: *one_6}
+    spm_units:
+      one: {members: *one_6, ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one_6, state_code: {2025: MA}}
+  output:
+    # The March 2025 arrangement H standard is $267.30. $267.30 + $267.30 = $534.60.
+    ma_eaedc: [534.60]
+
+- name: A reported size of two keeps one unit with both incomes, and a size of one leaves one applicant
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *two_fifty
+      b: *two_fifty
+      c: *elder
+      d: *elder
+    tax_units:
+      size_two: {members: &size_two [a, b], filing_status: {2026: JOINT}}
+      size_one: {members: &size_one [c, d], filing_status: {2026: JOINT}}
+    marital_units:
+      size_two: {members: *size_two}
+      size_one: {members: *size_one}
+    spm_units:
+      size_two: {members: *size_two, ma_eaedc_living_arrangement: A, ma_eaedc_reported_assistance_unit_size: 2}
+      size_one: {members: *size_one, ma_eaedc_living_arrangement: A, ma_eaedc_reported_assistance_unit_size: 1}
+    households:
+      size_two: {members: *size_two, state_code: {2026: MA}}
+      size_one: {members: *size_one, state_code: {2026: MA}}
+  output:
+    # Two-person row: $573.90 - $250 - $250 = $73.90. One person alone: $441.10.
+    ma_eaedc_standard_assistance: [573.90, 441.10]
+    ma_eaedc: [73.90, 441.10]
+
+- name: Two reported members share one unit, and one reported member leaves separate units
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &reported {<<: *two_fifty, ma_eaedc_reported_assistance_unit_membership: INCLUDED}
+      b: *reported
+      c: {<<: *elder, ma_eaedc_reported_assistance_unit_membership: INCLUDED}
+      d: *elder
+    tax_units:
+      both_reported: {members: &both_reported [a, b], filing_status: {2026: JOINT}}
+      one_reported: {members: &one_reported [c, d], filing_status: {2026: JOINT}}
+    marital_units:
+      both_reported: {members: *both_reported}
+      one_reported: {members: *one_reported}
+    spm_units:
+      both_reported: {members: *both_reported, ma_eaedc_living_arrangement: A}
+      one_reported: {members: *one_reported, ma_eaedc_living_arrangement: A}
+    households:
+      both_reported: {members: *both_reported, state_code: {2026: MA}}
+      one_reported: {members: *one_reported, state_code: {2026: MA}}
+  output:
+    # Both reported: $573.90 - $500 = $73.90. One reported: $294.10 + $294.10.
+    ma_eaedc_assistance_unit_member: [true, true, true, true]
+    ma_eaedc: [73.90, 588.20]
+
+- name: A reported sister's own excess income does not reduce the other's grant
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {<<: *pension, ma_eaedc_reported_assistance_unit_membership: INCLUDED}
+      b: *elder
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+    spm_units:
+      one: {members: &one_7 [a, b], ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one_7, state_code: {2026: MA}}
+  output:
+    # The reported sister is over $441.10 and gets $0. The other gets $441.10 - $0.
+    ma_eaedc_assistance_unit_member: [true, true]
+    ma_eaedc: [441.10]
+
+- name: A couple and a sister, all over 70, in one home
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people: {a: *elder, b: *elder, c: *elder}
+    tax_units:
+      couple: {members: &couple [a, b], filing_status: {2026: JOINT}}
+      sister: {members: [c]}
+    marital_units:
+      couple: {members: *couple}
+      sister: {members: [c]}
+    spm_units:
+      home: {members: &home [a, b, c], ma_eaedc_living_arrangement: A}
+    households:
+      home: {members: *home, state_code: {2026: MA}}
+  output:
+    # $294.10 + $294.10 for the spouses and $441.10 for the sister.
+    ma_eaedc: 1_029.30
