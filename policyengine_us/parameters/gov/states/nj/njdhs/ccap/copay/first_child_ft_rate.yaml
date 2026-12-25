@@ -8,8 +8,8 @@ metadata:
   reference:
     - title: CC-236 Copayment Schedule
       href: https://www.childcarenj.gov/ChildCareNJ/media/media_library/Copayment_Schedule.pdf#page=1
-    - title: New Jersey CCDF Plan FFY 2025-2027, copayments from July 1, 2024
-      href: https://www.childcarenj.gov/ChildCareNJ/media/media_library/CCDF_State_Plan_for_New_Jersey_FFY25-27.pdf#page=41
+    - title: CC-238 Provider Letter (DFDI 24-06-05), copayments postponed from July 1 to August 1, 2024
+      href: https://norwescap.org/wp-content/uploads/2024/06/DFDI-24-06-05-Attachment-4_CC-238_Provider-Letter-Copayments-August-Reissue.pdf#page=1
     - title: NJ DHS Important Information - Copayment
       href: https://www.childcarenj.gov/Parents/CCAP/ImportantInfo
 
@@ -22,11 +22,11 @@ brackets:
       2024-01-01: 1.0001
     amount:
       2024-01-01: 0
-      2024-07-01: 0.02
+      2024-08-01: 0.02
       2026-03-01: 0.04
   - threshold:
       2024-01-01: 2.0001
     amount:
       2024-01-01: 0
-      2024-07-01: 0.03
+      2024-08-01: 0.03
       2026-03-01: 0.05

@@ -104,8 +104,6 @@
         state_code: NJ
   output:
     # FPL ratio = 15_000/21_640 = 0.693 -> copay waived ($0)
-    # max weekly = 291.57 (center FT base preschool); annual = 15_161.64
-    # uncapped = max(25_000 - 0, 0) = 25_000
     # CC-230 (02/25), p. 1 prints 1_262.50 a month.
     # min(25_000 / 12, 1_262.50) - 0 = 1_262.50
     nj_ccap: 1_262.50
@@ -309,6 +307,9 @@
     spm_units:
       a: {members: [parent_a, infant_a], spm_unit_pre_subsidy_childcare_expenses: 300}
       b: {members: [parent_b, infant_b], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    tax_units:
+      a: {members: [parent_a, infant_a]}
+      b: {members: [parent_b, infant_b]}
     households:
       a: {members: [parent_a, infant_a], state_code: NJ}
       b: {members: [parent_b, infant_b], state_code: NJ}
