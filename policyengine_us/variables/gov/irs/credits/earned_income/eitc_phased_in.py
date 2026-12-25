@@ -10,8 +10,11 @@ class eitc_phased_in(Variable):
     definition_period = YEAR
 
     def formula(tax_unit, period, parameters):
-        maximum = tax_unit("eitc_maximum", period)
-        phase_in_rate = tax_unit("eitc_phase_in_rate", period)
         earnings = tax_unit("eitc_earned_income", period)
-        phased_in_amount = earnings * phase_in_rate
-        return min_(maximum, phased_in_amount)
+        return phase_in(tax_unit, period, earnings)
+
+
+def phase_in(tax_unit, period, earnings):
+    maximum = tax_unit("eitc_maximum", period)
+    phase_in_rate = tax_unit("eitc_phase_in_rate", period)
+    return min_(maximum, earnings * phase_in_rate)
