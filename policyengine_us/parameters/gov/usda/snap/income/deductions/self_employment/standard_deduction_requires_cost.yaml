@@ -20,8 +20,9 @@ DE:
 FL:
   2015-10-01: false
 GA:
-  2015-10-01: false
-  2021-10-01: true
+  # October 2020 is the month of the earliest source found. The start date
+  # is unknown. Like Georgia's 40% rate, this value carries back to 2015.
+  2020-10-01: true
 GU:
   2015-10-01: false
 HI:
@@ -114,7 +115,9 @@ metadata:
   breakdown:
   - state_code
   reference:
-    # Georgia's MT-82 and MT-85 revised section 3425 without changing this condition. The model starts it with Georgia's 40% rate.
+    - title: Benefits Data Trust, Streamlining SNAP for the Gig Economy (October 2020), states that require verification of at least one expense
+      href: https://assets-global.website-files.com/63345e33f3c909d27d0e558b/634eb3c77156ee846ee68852_streamlining-snap-gig-economy.pdf#page=6
+    # Georgia's MT-82 and MT-85 revised section 3425 without changing this condition.
     - title: Georgia DFCS SNAP Policy Manual section 3425, 40% Standard Deduction for Business Expenses
       href: https://pamms.dhs.ga.gov/dfcs/snap/3425/
     - title: 7 CFR 273.11(b)(3), Self-employment income, cost of doing business

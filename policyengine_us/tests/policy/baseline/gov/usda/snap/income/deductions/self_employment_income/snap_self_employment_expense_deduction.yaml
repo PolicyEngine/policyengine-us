@@ -122,15 +122,138 @@
     snap_self_employment_expense_deduction: 1_000
 
 
-- name: Georgia's cost condition starts in October 2021, so the annual deduction applies it from 2022
+- name: Georgia denies the 40% deduction without a cost in the first modeled year
+  period: 2015
+  input:
+    self_employment_income_before_lsr: 16_000
+    snap_self_employment_has_allowable_cost: false
+    state_code: GA
+  output:
+    # Section 3425 excludes the standard deduction. $16,000 - $0 = $16,000.
+    snap_self_employment_expense_deduction: 0
+    snap_self_employment_income_after_expense_deduction: 16_000
+
+- name: Georgia requires a cost in 2020, the year of the earliest source
+  period: 2020
+  input:
+    self_employment_income_before_lsr: 16_000
+    snap_self_employment_has_allowable_cost: false
+    state_code: GA
+  output:
+    # No allowable cost, so all $16,000 counts.
+    snap_self_employment_expense_deduction: 0
+    snap_self_employment_income_after_expense_deduction: 16_000
+
+- name: Georgia requires a cost throughout 2021
   period: 2021
   input:
     self_employment_income_before_lsr: 16_000
     snap_self_employment_has_allowable_cost: false
     state_code: GA
   output:
-    # 2021 reads the rule at January 1, before the condition: 40% of $16,000.
+    # No allowable cost, so all $16,000 counts.
+    snap_self_employment_expense_deduction: 0
+    snap_self_employment_income_after_expense_deduction: 16_000
+
+- name: Georgia assumes an allowable cost when the input is omitted in 2021
+  period: 2021
+  input:
+    self_employment_income_before_lsr: 16_000
+    state_code: GA
+  output:
+    # 40% x $16,000 = $6,400.
     snap_self_employment_expense_deduction: 6_400
+
+- name: Georgia allows requested actual expenses without the standard deduction in 2021
+  period: 2021
+  input:
+    self_employment_income_before_lsr: 16_000
+    snap_self_employment_has_allowable_cost: false
+    snap_self_employment_income_expense: 1_000
+    state_code: GA
+  output:
+    # Section 3425 allows actual expenses on request. $16,000 - $1,000 = $15,000.
+    snap_self_employment_expense_deduction: 1_000
+    snap_self_employment_income_after_expense_deduction: 15_000
+
+- name: Georgia compares actual costs with 40% to the cent in 2021
+  period: 2021
+  input:
+    self_employment_income_before_lsr: [16_000, 16_000, 16_000]
+    snap_self_employment_has_allowable_cost: [true, true, true]
+    snap_self_employment_income_expense: [6_399.99, 6_400, 6_400.01]
+    state_code: [GA, GA, GA]
+  output:
+    # Only the last expense exceeds 40% x $16,000 = $6,400.
+    snap_self_employment_expense_deduction: [6_400, 6_400, 6_400.01]
+
+- name: Georgia counts the same income without costs on both sides of October 2021
+  period: 2021
+  input:
+    self_employment_income_before_lsr: 23_760
+    snap_self_employment_has_allowable_cost: false
+    state_code: GA
+  output:
+    # 7 CFR 273.11(a) averages ($23,760 - $0) / 12 = $1,980.
+    snap_earned_income:
+      2021-09: 1_980
+      2021-10: 1_980
+
+- name: Georgia actual expenses offset all self-employment income in 2021
+  period: 2021
+  input:
+    self_employment_income_before_lsr: 9_000
+    snap_self_employment_has_allowable_cost: false
+    snap_self_employment_income_expense: 9_000
+    state_code: GA
+  output:
+    # $9,000 - $9,000 = $0.
+    snap_self_employment_income_after_expense_deduction: 0
+
+- name: Georgia honors an annual deduction entered directly in 2021
+  period: 2021
+  input:
+    self_employment_income_before_lsr: 9_000
+    snap_self_employment_has_allowable_cost: false
+    snap_self_employment_expense_deduction: 9_000
+    state_code: GA
+  output:
+    # $9,000 - $9,000 = $0.
+    snap_self_employment_income_after_expense_deduction: 0
+
+- name: Georgia averages net income after actual expenses in 2026
+  period: 2026
+  input:
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_income_expense: 12_000
+    state_code: GA
+  output:
+    # $12,000 exceeds 40% x $24,000. ($24,000 - $12,000) / 12 = $1,000.
+    snap_self_employment_expense_deduction: 12_000
+    snap_self_employment_income_after_expense_deduction: 12_000
+    snap_earned_income:
+      2026-01: 1_000
+      2026-12: 1_000
+
+- name: Georgia checks each household's allowable cost separately in 2021
+  period: 2021
+  input:
+    self_employment_income_before_lsr: [16_000, 16_000]
+    snap_self_employment_has_allowable_cost: [false, true]
+    state_code: [GA, GA]
+  output:
+    # Only the second household qualifies for 40% x $16,000 = $6,400.
+    snap_self_employment_expense_deduction: [0, 6_400]
+
+- name: Iowa keeps its 40% deduction without a cost in 2021
+  period: 2021
+  input:
+    self_employment_income_before_lsr: 3_000
+    snap_self_employment_has_allowable_cost: false
+    state_code: IA
+  output:
+    # 40% x $3,000 = $1,200.
+    snap_self_employment_expense_deduction: 1_200
 
 - name: Georgia denies the 40% deduction without an allowable cost in 2022
   period: 2022
