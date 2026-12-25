@@ -1,0 +1,89 @@
+- name: Child support paid to an undocumented parent counts in full.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, immigration_status: UNDOCUMENTED, child_support_received: 4_800}
+      child: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: MS}
+  output:
+    # The support is the child's: $4,800 / 12 = $400, above the $339 need for one.
+    ms_tanf_gross_unearned_income: [400, 0]
+    ms_tanf_income_eligible: false
+    ms_tanf: 0
+
+- name: Child support leaves the same grant whether the parent or the child reports it.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, immigration_status: UNDOCUMENTED, child_support_received: 2_400}
+      child: {age: 6, is_tax_unit_dependent: true}
+      other_parent: {age: 32, immigration_status: UNDOCUMENTED}
+      other_child: {age: 6, is_tax_unit_dependent: true, child_support_received: 2_400}
+    tax_units:
+      return: {members: [parent, child]}
+      other_return: {members: [other_parent, other_child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+      other_unit: {members: [other_parent, other_child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: MS}
+      other_home: {members: [other_parent, other_child], state_code: MS}
+  output:
+    # floor(0.60 * ($339 - $200)) = $83.
+    ms_tanf: [83, 83]
+
+- name: Half of an undocumented parent's own benefits counts.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, immigration_status: UNDOCUMENTED, social_security_disability: 4_800}
+      child: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: MS}
+  output:
+    # $400 / 2 = $200, and floor(0.60 * ($339 - $200)) = $83.
+    ms_tanf_gross_unearned_income: [200, 0]
+    ms_tanf: 83
+
+- name: Child support equal to the need standard for two children passes the net test.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, immigration_status: UNDOCUMENTED, child_support_received: 5_520}
+      child: {age: 6, is_tax_unit_dependent: true}
+      sibling: {age: 9, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child, sibling], state_code: MS}
+  output:
+    # $5,520 / 12 = $460, the need standard for two. Nothing is unmet.
+    ms_tanf_income_eligible: true
+    ms_tanf: 0
+
+- name: Child support paid to a parent on SSI counts for the child.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, is_disabled: true, receives_ssi: true, child_support_received: 2_400}
+      child: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: MS}
+  output:
+    # floor(0.60 * ($339 - $200)) = $83.
+    ms_tanf: 83

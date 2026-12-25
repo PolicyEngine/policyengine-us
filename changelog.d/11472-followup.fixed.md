@@ -1,0 +1,1 @@
+Corrected who belongs to a Mississippi TANF case: people on SSI, children past the month they turn 18, and adults who are not a parent in a home with a parent are left out, an unmarried parent is included, and child support counts in full when the parent it is paid to is left out.

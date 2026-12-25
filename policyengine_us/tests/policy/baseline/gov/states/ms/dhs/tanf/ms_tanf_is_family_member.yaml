@@ -1,0 +1,212 @@
+- name: An unmarried father whom the child's ids name belongs to the family.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_disabled: true}
+      father: {age: 34, person_id: 2, is_related_to_head_or_spouse: false}
+      child: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [mother, child]}
+      father_return: {members: [father]}
+    spm_units:
+      unit: {members: [mother, father, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [mother, father, child], state_code: MS}
+  output:
+    ms_tanf_is_family_member: [true, true, true]
+    # min(floor(0.60 * $581), $260) = $260.
+    ms_tanf: 260
+
+- name: The wages of an unmarried father whom the child's ids name count.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_disabled: true}
+      father:
+        age: 34
+        person_id: 2
+        is_related_to_head_or_spouse: false
+        employment_income_before_lsr: 8_280
+      child: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [mother, child]}
+      father_return: {members: [father]}
+    spm_units:
+      unit: {members: [mother, father, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [mother, father, child], state_code: MS}
+  output:
+    # $8,280 / 12 - $90 = $600, above the $581 need standard for three.
+    ms_tanf_countable_income: 600
+    ms_tanf: 0
+
+- name: A roommate whom no id names stays out of the family.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 32, person_id: 1}
+      roommate:
+        age: 34
+        person_id: 2
+        is_related_to_head_or_spouse: false
+        employment_income_before_lsr: 8_280
+      child: {age: 6, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [mother, child]}
+      roommate_return: {members: [roommate]}
+    spm_units:
+      unit: {members: [mother, roommate, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [mother, roommate, child], state_code: MS}
+  output:
+    # min(floor(0.60 * $460), $236) = $236.
+    ms_tanf: 236
+
+- name: A grandmother is outside the family when the child's parent lives there.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, person_id: 1, parent_1_id: 2, employment_income_before_lsr: 1_368}
+      grandmother: {age: 62, person_id: 2}
+      child: {age: 6, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [parent, child]}
+      grandmother_return: {members: [grandmother]}
+    spm_units:
+      unit: {members: [parent, grandmother, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, grandmother, child], state_code: MS}
+  output:
+    ms_tanf_is_family_member: [true, false, true]
+    # $1,368 / 12 - $90 = $24, and min(floor(0.60 * ($460 - $24)), $236) = $236.
+    ms_tanf: 236
+
+- name: A grandmother's Social Security doesn't count when the child's parent lives there.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, person_id: 1, parent_1_id: 2}
+      grandmother: {age: 68, person_id: 2, social_security_retirement: 14_400}
+      child: {age: 6, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [parent, child]}
+      grandmother_return: {members: [grandmother]}
+    spm_units:
+      unit: {members: [parent, grandmother, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, grandmother, child], state_code: MS}
+  output:
+    ms_tanf_countable_income: 0
+    ms_tanf: 236
+
+- name: A grandmother who raises the child alone stays in the case.
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 62, person_id: 2, employment_income_before_lsr: 1_368}
+      child: {age: 6, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [grandmother, child]}
+    spm_units:
+      unit: {members: [grandmother, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [grandmother, child], state_code: MS}
+  output:
+    ms_tanf_assistance_unit_size: 2
+    ms_tanf_countable_income: 24
+    ms_tanf: 236
+
+- name: A mother of 19 and her baby don't share a case with her own mother.
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 45, person_id: 1, employment_income_before_lsr: 24_000}
+      mother: {age: 19, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      baby: {age: 1, person_id: 3, parent_1_id: 2, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [grandmother, mother, baby]}
+    spm_units:
+      unit: {members: [grandmother, mother, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [grandmother, mother, baby], state_code: MS}
+  output:
+    ms_tanf_is_family_member: [false, true, true]
+    ms_tanf: 236
+
+- name: A mother of 16 and her baby share a case with her own mother.
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 45, person_id: 1}
+      mother: {age: 16, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      baby: {age: 1, person_id: 3, parent_1_id: 2, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [grandmother, mother, baby]}
+    spm_units:
+      unit: {members: [grandmother, mother, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [grandmother, mother, baby], state_code: MS}
+  output:
+    ms_tanf_assistance_unit_size: 3
+    ms_tanf: 260
+
+- name: A parent's spouse whom the child's ids don't name stays in the case.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 32, person_id: 1}
+      husband: {age: 34, person_id: 2, employment_income_before_lsr: 3_600}
+      child: {age: 6, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+    marital_units:
+      couple: {members: [mother, husband]}
+      child_alone: {members: [child]}
+    tax_units:
+      return: {members: [mother, husband, child]}
+    spm_units:
+      unit: {members: [mother, husband, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [mother, husband, child], state_code: MS}
+  output:
+    # $3,600 / 12 - $90 = $210, and floor(0.60 * ($581 - $210)) = $222.
+    ms_tanf: 222
+
+- name: A child of 18 is outside the family of a younger sibling.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 4_800
+      child: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [parent, student, child]}
+    spm_units:
+      unit: {members: [parent, student, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, student, child], state_code: MS}
+  output:
+    ms_tanf_is_family_member: [true, false, true]
+    # The student's $400 a month doesn't count.
+    ms_tanf_countable_income: 0
+    ms_tanf: 236
+
+- name: A child of 17 belongs to the family of a younger sibling.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      student: {age: 17, is_tax_unit_dependent: true, is_full_time_student: true}
+      child: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [parent, student, child]}
+    spm_units:
+      unit: {members: [parent, student, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, student, child], state_code: MS}
+  output:
+    # min(floor(0.60 * $581), $260) = $260.
+    ms_tanf: 260
