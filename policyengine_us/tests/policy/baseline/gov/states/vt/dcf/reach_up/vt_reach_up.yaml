@@ -339,3 +339,24 @@
   output:
     # $381.92 less income gives $9.99, $10 and $10.01. Withhold only $9.99.
     vt_reach_up: {2019-07: 0, 2019-08: 10, 2019-09: 10.01}
+
+- name: Round monthly wages and the percentage disregard separately
+  period: 2026-01
+  input:
+    people:
+      first: {age: 35, immigration_status: CITIZEN, employment_income_before_lsr: 13_960.08, pre_subsidy_rent: 3_696}
+      child1: {age: 13}
+      second: {age: 35, immigration_status: CITIZEN, employment_income_before_lsr: 13_960, pre_subsidy_rent: 3_696}
+      child2: {age: 13}
+    spm_units:
+      a: {members: [first, child1]}
+      b: {members: [second, child2]}
+    households:
+      home1: {members: [first, child1], state_code: VT, county: WASHINGTON_COUNTY_VT}
+      home2: {members: [second, child2], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # P-2230A p. 3. $1,163.34 - $350 = $813.34, less $203.335 -> $203.34.
+    # $13,960 / 12 -> $1,163.33. $813.33 less $203.3325 -> $203.33.
+    vt_reach_up_countable_earned_income_person: [610, 0, 610, 0]
+    # ($942 + $308) x 0.496 - $610 = $10 for both families.
+    vt_reach_up: [10, 10]

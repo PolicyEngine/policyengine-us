@@ -94,3 +94,20 @@
     # person2: max_($500 - $350, 0) * 0.75 = $150 * 0.75 = $112.50
     # person3: max_($200 - $350, 0) * 0.75 = $0
     vt_reach_up_countable_earned_income_person: [337.5, 112.5, 0]
+
+- name: Round the disregard at cent boundaries
+  period: 2026-01
+  input:
+    people:
+      a: {tanf_gross_earned_income: 349.99}
+      b: {tanf_gross_earned_income: 350}
+      c: {tanf_gross_earned_income: 350.01}
+      d: {tanf_gross_earned_income: 1163.33}
+      e: {tanf_gross_earned_income: 1163.34}
+      f: {tanf_gross_earned_income: 1163.35}
+    households:
+      home: {members: [a, b, c, d, e, f], state_code: VT}
+  output:
+    # First $350 excluded. A cent more has a $0.0025 disregard, rounded to $0.
+    # $813.33, $813.34 and $813.35 less $203.33, $203.34 and $203.34.
+    vt_reach_up_countable_earned_income_person: [0, 0, 0.01, 610, 610, 610.01]
