@@ -736,3 +736,87 @@
     # At $3,336 it charges round(3% x $3,246.01) = $97; at the next
     # cent it charges round(5% x $3,336.01) = $167.
     ks_ccap_family_share: {2026-05: 0, 2026-06: 54, 2026-07: 97, 2026-08: 167}
+
+- name: DCF guideline change in 2015 under the legacy model scale
+  period: 2015
+  input:
+    state_code: KS
+    spm_unit_size: 2
+    ks_ccap_eligible: {2015-04: true, 2015-05: true}
+    is_tanf_enrolled: {2015-04: false, 2015-05: false}
+    ks_ccap_countable_income: {2015-04: 1320, 2015-05: 1320}
+  output:
+    # 15730/12 x 1.0001 < 1320 < 15930/12. Legacy estimate before adoption is round(3% x round(15730/12)) = 39.
+    ks_ccap_family_share: {2015-04: 39, 2015-05: 0}
+
+- name: DCF guideline change in 2016 under the legacy model scale
+  period: 2016
+  input:
+    state_code: KS
+    spm_unit_size: 2
+    ks_ccap_eligible: {2016-04: true, 2016-05: true}
+    is_tanf_enrolled: {2016-04: false, 2016-05: false}
+    ks_ccap_countable_income: {2016-04: 1330, 2016-05: 1330}
+  output:
+    # 15930/12 x 1.0001 < 1330 < 16020/12. Legacy estimate before adoption is round(3% x round(15930/12)) = 40.
+    ks_ccap_family_share: {2016-04: 40, 2016-05: 0}
+
+- name: DCF guideline change in 2017 under the legacy model scale
+  period: 2017
+  input:
+    state_code: KS
+    spm_unit_size: 2
+    ks_ccap_eligible: {2017-04: true, 2017-05: true}
+    is_tanf_enrolled: {2017-04: false, 2017-05: false}
+    ks_ccap_countable_income: {2017-04: 1340, 2017-05: 1340}
+  output:
+    # 16020/12 x 1.0001 < 1340 < 16240/12. Legacy estimate before adoption is round(3% x round(16020/12)) = 40.
+    ks_ccap_family_share: {2017-04: 40, 2017-05: 0}
+
+- name: DCF guideline change in 2018 under the legacy model scale
+  period: 2018
+  input:
+    state_code: KS
+    spm_unit_size: 2
+    ks_ccap_eligible: {2018-04: true, 2018-05: true}
+    is_tanf_enrolled: {2018-04: false, 2018-05: false}
+    ks_ccap_countable_income: {2018-04: 1360, 2018-05: 1360}
+  output:
+    # 16240/12 x 1.0001 < 1360 < 16460/12. Legacy estimate before adoption is round(3% x round(16240/12)) = 41.
+    ks_ccap_family_share: {2018-04: 41, 2018-05: 0}
+
+- name: DCF guideline change in 2019 under the legacy model scale
+  period: 2019
+  input:
+    state_code: KS
+    spm_unit_size: 2
+    ks_ccap_eligible: {2019-03: true, 2019-04: true}
+    is_tanf_enrolled: {2019-03: false, 2019-04: false}
+    ks_ccap_countable_income: {2019-03: 1390, 2019-04: 1390}
+  output:
+    # 16460/12 x 1.0001 < 1390 < 16910/12. Legacy estimate before adoption is round(3% x round(16460/12)) = 41.
+    ks_ccap_family_share: {2019-03: 41, 2019-04: 0}
+
+- name: DCF guideline change in 2020 under the legacy model scale
+  period: 2020
+  input:
+    state_code: KS
+    spm_unit_size: 2
+    ks_ccap_eligible: {2020-03: true, 2020-04: true}
+    is_tanf_enrolled: {2020-03: false, 2020-04: false}
+    ks_ccap_countable_income: {2020-03: 1425, 2020-04: 1425}
+  output:
+    # 16910/12 x 1.0001 < 1425 < 17240/12. Legacy estimate before adoption is round(3% x round(16910/12)) = 42.
+    ks_ccap_family_share: {2020-03: 42, 2020-04: 0}
+
+- name: The nonuniform 2016 HHS table sets the two-person guideline
+  period: 2016
+  input:
+    state_code: KS
+    spm_unit_size: 2
+    ks_ccap_eligible: {2016-05: true}
+    is_tanf_enrolled: {2016-05: false}
+    ks_ccap_countable_income: {2016-05: 1336}
+  output:
+    # 16020/12 = 1335. Above 1335 x 1.0001 the legacy estimate is round(3% x 1335) = 40.
+    ks_ccap_family_share: {2016-05: 40}

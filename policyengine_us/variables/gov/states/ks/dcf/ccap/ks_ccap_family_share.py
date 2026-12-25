@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import instant
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
 def _rounded_tier_amount(scale, income_cents, monthly_fpg, size_11_180_bound):
@@ -41,11 +42,7 @@ class ks_ccap_family_share(Variable):
         # families larger than the F-1 maximum use the largest column's values.
         capped_size = min_(size, p.max_family_size)
         # Use the poverty guideline adopted by the F-1 schedule.
-        fpg_year = p.fpg_year or period.start.year
-        p_fpg = parameters(f"{fpg_year}-01-01").gov.hhs.fpg
-        annual_fpg = p_fpg.first_person[state_group] + p_fpg.additional_person[
-            state_group
-        ] * (capped_size - 1)
+        annual_fpg = fpg(capped_size, state_group, f"{p.fpg_year}-01-01", parameters)
         monthly_fpg = annual_fpg / MONTHS_IN_YEAR
 
         # The model uses next-cent tiers for the July 2021 fee structure onward.
