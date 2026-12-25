@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mo.dss.ssp.mo_snc_countable_income import (
+    snc_deficit_cents,
+)
 from policyengine_us.variables.gov.states.mo.dss.ssp.mo_ssp_living_arrangement import (
     MOSSPLivingArrangement,
 )
@@ -28,13 +31,11 @@ class mo_snc_eligible(Variable):
         meets_immigration = person(
             "mo_ssp_immigration_status_eligible", period.this_year
         )
-        countable_income = person("mo_snc_countable_income", period)
-        facility_base_charge = person("mo_snc_facility_base_charge", period)
         return (
             in_facility
             & in_category
             & meets_age
             & meets_resources
             & meets_immigration
-            & (countable_income < facility_base_charge)
+            & (snc_deficit_cents(person, period) > 0)
         )

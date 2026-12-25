@@ -944,3 +944,16 @@
     # max($390, $949 - $500) = $449. The other program already supplies funds.
     mo_ssp: 449
     mo_ssp_personal_needs_allowance: 0
+
+- name: Convert a daily charge before rounding the monthly deficit once
+  period: 2026-07
+  input:
+    state_code: {2026: MO}
+    age: {2026: 75}
+    ssi: 0
+    mo_snc_countable_income: 1023.40
+    # $34.55 * 365 / 12 leaves a $27.495833 deficit.
+    mo_snc_facility_base_charge: 1050.895833333333
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+  output:
+    mo_ssp: 77

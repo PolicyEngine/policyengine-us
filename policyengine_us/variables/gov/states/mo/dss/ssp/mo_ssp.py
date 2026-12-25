@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mo.dss.ssp.mo_snc_countable_income import (
+    snc_deficit_cents,
+)
 
 
 class mo_ssp(Variable):
@@ -48,12 +51,7 @@ class mo_ssp(Variable):
             ],
             default=0,
         )
-        facility_base_charge = person("mo_snc_facility_base_charge", period)
-        countable_income = person("mo_snc_countable_income", period)
-        # Subtract in cents so storage error cannot move a half-dollar tie.
-        charge_cents = np.rint(facility_base_charge.astype(np.float64) * 100)
-        income_cents = np.rint(countable_income.astype(np.float64) * 100)
-        deficit_cents = max_(charge_cents - income_cents, 0)
+        deficit_cents = max_(snc_deficit_cents(person, period), 0)
         rounded_deficit = np.floor_divide(deficit_cents + 50, 100)
         snc_grant = min_(rounded_deficit, snc_max_grant)
 

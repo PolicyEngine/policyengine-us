@@ -1,1 +1,1 @@
-Corrected Missouri nursing care rounding, let blind facility residents receive the higher grant they qualify for, and applied personal needs allowance exceptions.
+Counted regular unemployment benefits in Missouri nursing care income, corrected deficit rounding, let blind facility residents receive the higher grant they qualify for under the updated resource tests, and applied personal needs allowance exceptions.

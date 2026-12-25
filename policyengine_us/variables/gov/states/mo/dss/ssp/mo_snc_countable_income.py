@@ -16,5 +16,59 @@ class mo_snc_countable_income(Variable):
     reference = (
         "https://dssmanuals.mo.gov/supplemental-nursing-care/0610-000-00/0610-005-00/",
         "https://dssmanuals.mo.gov/supplemental-nursing-care/0610-000-00/0610-025-00/",
+        "https://dssmanuals.mo.gov/supplemental-nursing-care/0610-000-00/0610-010-00/",
+        "https://revisor.mo.gov/main/OneSection.aspx?section=288.380",
     )
-    adds = ["market_income", "social_security", "ssi"]
+
+    def formula(person, period, parameters):
+        return annual_snc_income_cents(person, period) / (12 * 100)
+
+
+def cents(amount):
+    return np.rint(amount.astype(np.float64) * 100)
+
+
+def annual_snc_income_cents(person, period):
+    year = period.this_year
+    income = (
+        cents(person("market_income", year))
+        + cents(person("social_security", year))
+        + 12 * cents(person("ssi", period))
+    )
+    # A direct unemployment repayment cannot reduce other gross receipts.
+    benefits = max_(cents(person("total_unemployment_compensation", year)), 0)
+    # Share the annual amount among explicitly reported months for each
+    # claimant. SNAP's inferred receipt months are not reported payments.
+    simulation = person.simulation
+    name = "is_receiving_unemployment_compensation"
+    holder = simulation.get_holder(name)
+    count = np.zeros_like(income)
+    received = np.zeros_like(income, dtype=bool)
+    for month in holder.get_input_periods(simulation.branch_name):
+        if month.unit == MONTH and month.this_year == year:
+            flag = person(name, month)
+            count += flag
+            if month == period:
+                received = flag
+    # Without a schedule, spread the amount evenly across the year.
+    scheduled = where(received, benefits * 12 / max_(count, 1), 0)
+    return income + where(count > 0, scheduled, benefits)
+
+
+def snc_deficit_cents(person, period):
+    # Avoid a float32 monthly round trip unless income itself was supplied.
+    simulation = person.simulation
+    name = "mo_snc_countable_income"
+    holder = simulation.get_holder(name)
+    if period in holder.get_input_periods(simulation.branch_name):
+        income = 12 * cents(person(name, period))
+    else:
+        income = annual_snc_income_cents(person, period)
+
+    charge = person("mo_snc_facility_base_charge", period)
+    whole_cents = cents(charge)
+    # Recover cent inputs exactly, but keep fractional cents from converted
+    # daily contracts. Only the final deficit rounds to whole dollars.
+    entered_in_cents = (whole_cents / 100).astype(charge.dtype) == charge
+    charge_cents = where(entered_in_cents, whole_cents, charge.astype(np.float64) * 100)
+    return (12 * charge_cents - income) / 12
