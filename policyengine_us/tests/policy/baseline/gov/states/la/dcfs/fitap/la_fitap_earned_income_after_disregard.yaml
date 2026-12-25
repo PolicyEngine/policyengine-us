@@ -127,3 +127,33 @@
     # B-651-3. January uses month six. $376 - ($14,400 / 12 - $120 - $900) = $196.
     # February through December each have $1,080 > $376. Annual total $196 + 11 x $0.
     tanf_if_takes_up: 196
+
+- name: Continuing recipient starts work after a different member used six months
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: 30
+        la_fitap_earned_income_disregard_months_used: 6
+      second:
+        age: 28
+        tanf_gross_earned_income: 1_200
+        la_fitap_earned_income_disregard_months_used: 0
+      child:
+        age: 5
+    spm_units:
+      unit:
+        members: [first, second, child]
+        is_tanf_enrolled: true
+    tax_units:
+      family:
+        members: [first, second, child]
+    households:
+      home:
+        members: [first, second, child]
+        state_code: LA
+  output:
+    # Section 1229(C)(2) individual reading gives $484 - ($1,200 - $120 - $900) = $304.
+    # Under a single household limit, $1,200 - $120 = $1,080 exceeds $484, paying $0.
+    la_fitap_earned_income_after_disregard: [0, 180, 0]
+    la_fitap: 304
