@@ -1,3 +1,16 @@
+## [2.277.0] - 2026-12-25
+
+### Fixed
+
+- Count capital gains and losses entered as a single total in net investment income, Mississippi adjusted gross income, the Minnesota net investment income tax, Michigan household resources, Wisconsin homestead credit losses, Oregon retirement income credit losses, Oregon Kids Credit qualifying income and Illinois senior property tax deferral income. Preserve each filer’s total or components when measuring the marginal tax rate on capital gains.
+- Count a rental loss as zero in Supplemental Security Income, so that it no longer offsets other income or enlarges the exclusion on wages.
+- Use Medicaid’s cost groups to price Healthier Oregon and Washington Apple Health coverage. Long-term care raises the price in Healthier Oregon and Apple Health for Kids, which cover it, and not in Apple Health Expansion.
+
+### Removed
+
+- Remove the variables `or_healthier_oregon_group` and `wa_apple_health_group`, which `medicaid_cost_group` replaces (for Apple Health Expansion, without long-term care: `medicaid_non_ltss_cost_group`). Remove the parameter `gov.states.or.oha.healthier_oregon.eligibility.aged_threshold`, which nothing read any more.
+
+
 ## [2.276.32] - 2026-12-25
 
 ### Fixed
