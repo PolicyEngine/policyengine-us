@@ -367,3 +367,27 @@
     # The ineligible child keeps the default duration, with no benefit.
     is_head_start_categorically_eligible: [false, true]
     head_start_qualifying_months: [12, 6]
+
+- name: A withheld Reach Up grant qualifies a family without SNAP for Head Start
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 32
+        immigration_status: CITIZEN
+        taxable_pension_income: 7_332
+        pre_subsidy_rent: 3_696
+        ssi: 0
+      child: {age: 4, ssi: 0}
+    spm_units:
+      family:
+        members: [parent, child]
+        snap: 0
+        takes_up_tanf_if_eligible: true
+    households:
+      home: {members: [parent, child], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # ($942 + $308) x .496 - $611 = $9 withheld each month, 12 x $0 paid.
+    # Rule 2242(b)(1) preserves eligibility under 45 CFR 1302.12(c)(1)(ii).
+    tanf: 0
+    is_head_start_categorically_eligible: [true, true]
