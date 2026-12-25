@@ -247,3 +247,21 @@
   output:
     # 18,007.60 × 35/37 - 1,000 = 16,034.216216…
     id_itemized_deductions: 16_034.216216216216
+
+- name: Idaho foreign tax credit under the current federal starting-point reading
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    age: 40
+    adjusted_gross_income: 100_000
+    filing_status: SINGLE
+    state_code: ID
+    tax_unit_itemizes: true
+    interest_deduction: 25_000
+    salt_deduction: 0
+    id_salt_deduction: 0
+    foreign_tax_credit: 200
+  output:
+    # 25,000 - 0 = 25,000 under Idaho Code § 63-3022(j)(2).
+    # Characterizes the current reading pending a ruling. Form 40 gives 25,200.
+    id_itemized_deductions: 25_000
