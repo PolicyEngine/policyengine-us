@@ -7,7 +7,9 @@ class tn_ff_reported_vehicle_equity(Variable):
     label = "Tennessee Families First reported total vehicle equity"
     documentation = (
         "Sum the positive equity of each vehicle owned by this unit. "
-        "Supply unit amounts in shared housing. "
+        "Supply unit amounts in shared housing, where the total counts as one "
+        "vehicle unless tn_ff_reported_selected_vehicle_equity is entered. "
+        "Enter zero for a unit with no vehicle equity. "
         "If omitted, a single-unit household uses household vehicle equity. "
         "Use -1 for an omitted report."
     )

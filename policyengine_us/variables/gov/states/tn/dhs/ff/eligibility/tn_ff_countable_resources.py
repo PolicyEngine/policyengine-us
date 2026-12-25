@@ -29,9 +29,12 @@ class tn_ff_countable_resources(Variable):
         )
         selected = spm_unit("tn_ff_reported_selected_vehicle_equity", year)
         # With aggregate data, estimate one vehicle's share. An omitted
-        # vehicle count and positive equity imply one vehicle.
+        # vehicle count and positive equity imply one vehicle. In shared
+        # housing the household's count can include other units' vehicles, so
+        # a unit's total counts as one vehicle.
         count = spm_unit.household("household_vehicles_owned", year)
-        selected = where(selected >= 0, selected, vehicles / max_(count, 1))
+        count = where(whole_household, max_(count, 1), 1)
+        selected = where(selected >= 0, selected, vehicles / count)
         exemption = min_(selected, p.vehicle_exemption)
 
         property_equity = spm_unit("tn_ff_reported_nonexempt_real_estate_equity", year)
@@ -49,20 +52,10 @@ class tn_ff_countable_resources(Variable):
 
 
 def _equity(spm_unit, year, asset):
-    """Prefer a reported stock, including zero, to value less secured debt."""
-    simulation = spm_unit.simulation
-    name = f"household_{asset}_equity"
-    # Read the stock even on the fallback path so a branch override
-    # invalidates a cached calculation.
-    equity = spm_unit.household(name, year)
-    holder = simulation.get_holder(name)
-    if any(
-        when.start <= year.start
-        for when in holder.get_input_periods(simulation.branch_name)
-    ):
-        return max_(equity.astype(np.float64), 0)
-    value = spm_unit.household(f"household_{asset}_value", year)
-    debt = spm_unit.household(f"household_{asset}_debt", year)
-    return max_(
-        np.round(value.astype(np.float64), 2) - np.round(debt.astype(np.float64), 2), 0
-    )
+    """Use an entered equity that isn't zero. Otherwise use value less debt."""
+    household = spm_unit.household
+    equity = household(f"household_{asset}_equity", year).astype(np.float64)
+    value = household(f"household_{asset}_value", year).astype(np.float64)
+    debt = household(f"household_{asset}_debt", year).astype(np.float64)
+    estimate = np.round(value, 2) - np.round(debt, 2)
+    return max_(where(equity != 0, equity, estimate), 0)

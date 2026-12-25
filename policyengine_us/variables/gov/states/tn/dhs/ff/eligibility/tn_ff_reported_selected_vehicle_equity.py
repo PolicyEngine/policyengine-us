@@ -9,7 +9,9 @@ class tn_ff_reported_selected_vehicle_equity(Variable):
     )
     documentation = (
         "Report equity in one qualifying vehicle or zero if none qualifies. "
-        "Without vehicle detail, the model estimates equal equity per reported vehicle. "
+        "Without it, a unit that is the whole household gets an equal share of "
+        "equity per vehicle the household owns. In shared housing the unit's "
+        "total counts as one vehicle, so enter this when it owns more than one. "
         "Use -1 for an omitted report."
     )
     unit = USD

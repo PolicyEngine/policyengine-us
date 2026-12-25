@@ -52,7 +52,7 @@
   input:
     state_code: TN
     household_vehicles_value: 9_000
-    household_vehicles_equity: 0
+    household_vehicles_debt: 9_000
   output:
     # $9,000 value - $9,000 debt = $0 equity. No vehicle equity counts.
     tn_ff_countable_resources: 0
@@ -183,11 +183,10 @@
   input:
     state_code: {2025: TN, 2026: TN}
     household_vehicles_value: {2025: 9000, 2026: 9000}
-    household_vehicles_debt: {2025: 1000, 2026: 1000}
-    household_vehicles_equity: {2026: 0}
+    household_vehicles_debt: {2025: 1000, 2026: 9000}
     household_other_real_estate_value: {2025: 5000, 2026: 5000}
     household_other_real_estate_equity: {2026: 1000}
-  # 2025 has 9,000 - 1,000 - 4,600 + 5,000. In 2026 use 0 + 1,000.
+  # 2025 has 9,000 - 1,000 - 4,600 + 5,000. In 2026 use 9,000 - 9,000 + 1,000.
   output:
     tn_ff_countable_resources: {2025-12: 8400, 2026-01: 1000}
 
@@ -210,3 +209,58 @@
   output:
     tn_ff_countable_resources: {2008-10: 0, 2008-11: 2000, 2008-12: 2000}
     tn_ff_resources_eligible: {2008-10: false, 2008-11: true, 2008-12: true}
+
+- name: Another household's vehicle equity does not change this family's grant
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      texan: {age: 30}
+    spm_units:
+      family: {members: [parent, child]}
+      texan: {members: [texan]}
+    households:
+      tennessee: {members: [parent, child], state_code: TN, household_vehicles_value: 9000}
+      texas: {members: [texan], state_code: TX, household_vehicles_equity: 9000}
+  # 9,000 - 4,600 = 4,400, above the $2,000 limit.
+  output:
+    tn_ff_countable_resources: [4400, 0]
+    tn_ff: [0, 0]
+
+- name: Another household's land equity does not change this household's land
+  period: 2026-01
+  input:
+    people: {a: {age: 30}, b: {age: 30}}
+    spm_units: {a: {members: [a]}, b: {members: [b]}}
+    households:
+      a: {members: [a], state_code: TN, household_other_real_estate_value: 9000}
+      b: {members: [b], state_code: TN, household_other_real_estate_equity: 2000}
+  output:
+    tn_ff_countable_resources: [9000, 2000]
+    tn_ff_resources_eligible: [false, true]
+
+- name: Another household's rental equity does not change this household's rental
+  period: 2026-01
+  input:
+    people: {a: {age: 30}, b: {age: 30}}
+    spm_units: {a: {members: [a]}, b: {members: [b]}}
+    households:
+      a: {members: [a], state_code: TN, household_rental_property_value: 9000}
+      b: {members: [b], state_code: TN, household_rental_property_equity: 2000}
+  output:
+    tn_ff_countable_resources: [9000, 2000]
+
+- name: A housemate's car does not reduce the exemption
+  period: 2026-01
+  input:
+    people: {a: {age: 30}, b: {age: 30}}
+    spm_units:
+      a: {members: [a], tn_ff_reported_vehicle_equity: 6600}
+      b: {members: [b]}
+    households:
+      shared: {members: [a, b], state_code: TN, household_vehicles_owned: 2}
+  # 6,600 - 4,600 = 2,000 for the unit's one car.
+  output:
+    tn_ff_countable_resources: [2000, 0]
+    tn_ff_resources_eligible: [true, true]
