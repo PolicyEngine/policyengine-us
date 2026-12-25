@@ -17,7 +17,7 @@ class al_tanf_specified_relative_status(Variable):
     documentation = (
         "Enter the living arrangement when known, including approved temporary "
         "absences. When unknown, parent IDs identify co-resident parents. "
-        "Without parent IDs for the child, another adult in the same SPM unit "
-        "serves as a proxy for a specified relative."
+        "A shared parent ID identifies a co-resident adult sibling. "
+        "Report other relatives explicitly."
     )
     reference = "https://admincode.legislature.state.al.us/api/chapter/660-2-2#page=18"

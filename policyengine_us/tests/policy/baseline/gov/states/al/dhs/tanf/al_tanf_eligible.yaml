@@ -9,9 +9,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 0
       person2:
+        parent_1_id: 1
         age: 5
     spm_units:
       spm_unit:
@@ -72,9 +74,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 12_000  # $1,000/month
       person2:
+        parent_1_id: 1
         age: 5
     spm_units:
       spm_unit:
@@ -86,7 +90,7 @@
   output:
     # Demographic: has minor child
     # Immigration: default is CITIZEN
-    # Income: $1,000 - $200 (20% work expense) = $800 > $304 payment standard
+    # Income: $1,000 - $300 (30% work expense) = $700 > $304 payment standard
     al_tanf_eligible: false
 
 - name: Case 5, legal permanent resident eligible.
@@ -94,10 +98,13 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 2_400  # $200/month
         immigration_status: LEGAL_PERMANENT_RESIDENT
+        al_tanf_years_in_qualified_status: 5
       person2:
+        parent_1_id: 1
         age: 5
     spm_units:
       spm_unit:
@@ -109,7 +116,7 @@
   output:
     # Demographic: has minor child
     # Immigration: Legal Permanent Resident is qualified noncitizen
-    # Income: $200 - $40 (20% work expense) = $160 <= $304 payment standard
+    # Income: $200 - $60 (30% work expense) = $140 <= $304 payment standard
     al_tanf_eligible: true
 
 - name: Case 6, undocumented immigrant with citizen child - eligible.
@@ -117,10 +124,12 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         employment_income_before_lsr: 2_400  # $200/month
         immigration_status: UNDOCUMENTED
       person2:
+        parent_1_id: 1
         age: 5
         immigration_status: CITIZEN  # Child is citizen
     spm_units:
@@ -141,13 +150,19 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 35
         employment_income_before_lsr: 6_000  # $500/month
       person2:
+        person_id: 2
         age: 32
       person3:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 5
       person4:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 3
     spm_units:
       spm_unit:
@@ -168,11 +183,13 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 28
         employment_income_before_lsr: 3_000  # $250/month
         immigration_status: REFUGEE
         years_since_us_entry: 1
       person2:
+        parent_1_id: 1
         age: 6
         immigration_status: REFUGEE
         years_since_us_entry: 1
@@ -198,8 +215,10 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 40
       person2:
+        parent_1_id: 1
         age: 17  # Last year as minor
     spm_units:
       spm_unit:
@@ -219,9 +238,11 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 30
         immigration_status: UNDOCUMENTED
       person2:
+        parent_1_id: 1
         age: 5
         immigration_status: UNDOCUMENTED
     spm_units:
@@ -262,25 +283,33 @@
   input:
     people:
       citizen_parent:
+        person_id: {"2026": 1}
         age: {"2026": 30}
         immigration_status: {"2026": CITIZEN}
       undocumented_child:
+        parent_1_id: {"2026": 1}
         age: {"2026": 5}
         immigration_status: {"2026": UNDOCUMENTED}
       undocumented_parent:
+        person_id: {"2026": 2}
         age: {"2026": 30}
         immigration_status: {"2026": UNDOCUMENTED}
       citizen_child:
+        parent_1_id: {"2026": 2}
         age: {"2026": 5}
         immigration_status: {"2026": CITIZEN}
       parent_1:
+        person_id: {"2026": 3}
         age: {"2026": 30}
       student_17:
+        parent_1_id: {"2026": 3}
         age: {"2026": 17}
         is_in_secondary_school: {"2026": true}
       parent_2:
+        person_id: {"2026": 4}
         age: {"2026": 30}
       student_18:
+        parent_1_id: {"2026": 4}
         age: {"2026": 18}
         is_in_secondary_school: {"2026": true}
     spm_units:
@@ -329,25 +358,29 @@
   period: 2026-07
   input:
     people:
-      parent_18: {age: {"2026": 40}}
+      parent_18: {age: {"2026": 40}, person_id: {"2026": 1}}
       child_18:
+        parent_1_id: {"2026": 1}
         age: {"2026": 18}
         al_tanf_birth_month: {"2026": 7}
-      parent_19: {age: {"2026": 40}}
+      parent_19: {age: {"2026": 40}, person_id: {"2026": 2}}
       child_19:
+        parent_1_id: {"2026": 2}
         age: {"2026": 19}
         al_tanf_birth_month: {"2026": 7}
         is_in_secondary_school: {"2026": true}
-      parent_student: {age: {"2026": 40}}
+      parent_student: {age: {"2026": 40}, person_id: {"2026": 3}}
       student:
+        parent_1_id: {"2026": 3}
         age: {"2026": 18}
         is_in_secondary_school: {"2026": true}
         al_tanf_secondary_school_status:
           "2026-06": FULL_TIME
           "2026-07": FULL_TIME
           "2026-08": NOT_FULL_TIME
-      parent_newborn: {age: {"2026": 30}}
+      parent_newborn: {age: {"2026": 30}, person_id: {"2026": 4}}
       newborn:
+        parent_1_id: {"2026": 4}
         age: {"2026": 0}
         al_tanf_birth_month: {"2026": 7}
     spm_units:
@@ -418,8 +451,9 @@
   period: 2026-07
   input:
     people:
-      parent: {age: {"2026": 30, "2027": 31}}
+      parent: {age: {"2026": 30, "2027": 31}, person_id: {"2026": 1, "2027": 1}}
       child:
+        parent_1_id: {"2026": 1, "2027": 1}
         age: {"2026": 5, "2027": 6}
         immigration_status: {"2026": LEGAL_PERMANENT_RESIDENT, "2027": LEGAL_PERMANENT_RESIDENT}
         years_since_us_entry: {"2026": 4, "2027": 5}

@@ -46,16 +46,17 @@
   period: 2026-07
   input:
     people:
-      parent: {age: {"2026": 30}}
-      child: {age: {"2026": 5}}
-      sibling: {age: {"2026": 3}, immigration_status: {"2026": UNDOCUMENTED}}
+      parent: {age: {"2026": 30}, person_id: {"2026": 1}}
+      child: {age: {"2026": 5}, parent_1_id: {"2026": 1}}
+      sibling: {age: {"2026": 3}, immigration_status: {"2026": UNDOCUMENTED}, parent_1_id: {"2026": 1}}
       barred_parent:
+        person_id: {"2026": 2}
         age: {"2026": 30}
         immigration_status: {"2026": LEGAL_PERMANENT_RESIDENT}
         years_since_us_entry: {"2026": 4}
-      citizen_child: {age: {"2026": 5}}
-      undocumented_parent: {age: {"2026": 30}, immigration_status: {"2026": UNDOCUMENTED}}
-      undocumented_child: {age: {"2026": 5}, immigration_status: {"2026": UNDOCUMENTED}}
+      citizen_child: {age: {"2026": 5}, parent_1_id: {"2026": 2}}
+      undocumented_parent: {age: {"2026": 30}, immigration_status: {"2026": UNDOCUMENTED}, person_id: {"2026": 3}}
+      undocumented_child: {age: {"2026": 5}, immigration_status: {"2026": UNDOCUMENTED}, parent_1_id: {"2026": 3}}
     spm_units:
       with_undocumented_sibling: {members: [parent, child, sibling]}
       with_barred_parent: {members: [barred_parent, citizen_child]}
