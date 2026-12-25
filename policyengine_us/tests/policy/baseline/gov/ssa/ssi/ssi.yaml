@@ -216,3 +216,69 @@
     # March 2026 individual rate less countable income = $994 - $0.
     ssi:
       2026-03: [994, 0]
+
+- name: A blind active-duty permanent resident qualifies without forty quarters
+  period: 2026
+  input:
+    age: 40
+    is_blind: true
+    is_military: true
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    years_since_us_entry: 2
+    ssi_qualifying_quarters_earnings: 8
+  output:
+    # 8 USC 1612(a)(2)(C)(ii). Individual rate minus income = $994 - $0.
+    ssi:
+      2026-03: 994
+
+- name: A citizen veteran and permanent-resident spouse share the SSI couple rate
+  period: 2026
+  input:
+    people:
+      veteran:
+        age: 70
+        immigration_status: CITIZEN
+        is_veteran: true
+      spouse:
+        age: 70
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        ssi_qualifying_quarters_earnings: 8
+    marital_units:
+      couple:
+        members: [veteran, spouse]
+    tax_units:
+      couple:
+        members: [veteran, spouse]
+  output:
+    # 8 USC 1612(a)(2)(C)(iii). ($1,491 - $0) / 2 = $745.50 each.
+    ssi:
+      2026-03: [745.5, 745.5]
+
+- name: A veteran's disabled dependent child qualifies despite ordinary parole
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        is_veteran: true
+        is_tax_unit_head: true
+      child:
+        age: 12
+        immigration_status: PAROLED_ONE_YEAR
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+    tax_units:
+      family:
+        members: [parent, child]
+    marital_units:
+      adult:
+        members: [parent]
+      minor:
+        members: [child]
+  output:
+    # 8 USC 1612(a)(2)(C)(iii). Only the child meets the SSI disability
+    # test. Individual rate minus income = $994 - $0.
+    ssi:
+      2026-03: [0, 994]
