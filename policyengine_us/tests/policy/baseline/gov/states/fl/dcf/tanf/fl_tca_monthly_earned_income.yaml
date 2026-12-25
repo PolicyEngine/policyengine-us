@@ -1,0 +1,43 @@
+# Tests Florida TCA monthly earned income.
+# Source: Florida DCF ESS Program Policy Manual 2420.0600. An averaged amount is
+# rounded to the nearest cent. A third decimal of five or more rounds up.
+
+- name: Each source's monthly average is rounded before the sources are added
+  period: 2026-04
+  input:
+    people:
+      half_cent_up:
+        employment_income_before_lsr: {2026: 3_600.06}
+        self_employment_income_before_lsr: {2026: 4_343.95}
+      under_half_cent_down:
+        employment_income_before_lsr: {2026: 3_600.05}
+      business_loss:
+        employment_income_before_lsr: {2026: 12_000}
+        self_employment_income_before_lsr: {2026: -3_600.06}
+    households:
+      home:
+        members: [half_cent_up, under_half_cent_down, business_loss]
+        state_code: {2026: FL}
+  output:
+    people:
+      half_cent_up:
+        # $300.005 rounds to $300.01 and $361.99583 rounds to $362.00.
+        fl_tca_monthly_earned_income: 662.01
+      under_half_cent_down:
+        # $300.00417 rounds to $300.00.
+        fl_tca_monthly_earned_income: 300
+      business_loss:
+        # The $300.005 loss rounds like income, to $300.01. $1,000 - $300.01.
+        fl_tca_monthly_earned_income: 699.99
+
+- name: A supplied monthly total takes the place of its sources
+  period: 2026-04
+  input:
+    people:
+      person:
+        employment_income_before_lsr: {2026: 1_200}
+        tanf_gross_earned_income: {2026-04: 300.25}
+    households:
+      home: {members: [person], state_code: {2026: FL}}
+  output:
+    fl_tca_monthly_earned_income: 300.25

@@ -182,3 +182,22 @@
         state_code: PA
   output:
     pa_property_tax_or_rent_rebate_eligible: false
+
+# Department of Revenue notice, 56 Pa.B. 4456 (July 25, 2026), "CLAIM YEAR 2026":
+# the top income band ends at 50,080.
+# https://www.pacodeandbulletin.gov/secure/pabulletin/data/vol56/56-30/56_30_not.pdf#page=63
+
+- name: Case 10, income at the 2026 limit is eligible and one dollar more is not.
+  period: 2026
+  input:
+    people:
+      at_limit: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 2_000}
+      over_limit: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 2_000}
+    tax_units:
+      at_limit: {members: [at_limit], adjusted_gross_income: 50_080}
+      over_limit: {members: [over_limit], adjusted_gross_income: 50_081}
+    households:
+      at_limit: {members: [at_limit], state_code: PA}
+      over_limit: {members: [over_limit], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_eligible: [true, false]

@@ -10,10 +10,12 @@ class ks_total_eitc(Variable):
     reference = (
         "https://www.ksrevenue.gov/pdf/ip21.pdf",
         "https://www.ksrevenue.gov/pdf/ip22.pdf",
+        "https://www.ksrevenue.gov/pdf/ip25.pdf#page=8",
     )
     defined_for = StateCode.KS
 
     def formula(tax_unit, period, parameters):
         federal_eitc = tax_unit("eitc", period)
         p = parameters(period).gov.states.ks.tax.income.credits
-        return p.eitc_fraction * federal_eitc
+        ssn_requirement_met = tax_unit("ks_eitc_ssn_requirement_met", period)
+        return ssn_requirement_met * p.eitc_fraction * federal_eitc
