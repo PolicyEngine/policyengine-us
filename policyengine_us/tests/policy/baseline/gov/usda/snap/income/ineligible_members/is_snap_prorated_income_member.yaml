@@ -221,3 +221,85 @@
     is_snap_prorated_income_member:
       2026-06: true
       2026-07: true
+
+# Louisiana Act 745 of 2026 took effect on August 1, 2026.
+- name: Louisiana stops prorating an undocumented member's income in August 2026.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: LA
+  output:
+    is_snap_prorated_income_member:
+      2026-07: true
+      2026-08: false
+      2026-12: false
+
+- name: Louisiana still prorates a refugee's income, one of the two methods federal rules allow.
+  period: 2026
+  input:
+    immigration_status: REFUGEE
+    meets_snap_work_requirements_person: true
+    state_code: LA
+  output:
+    is_snap_prorated_income_member:
+      2026-12: true
+
+- name: Louisiana still prorates the income of a permanent resident in the five-year wait.
+  period: 2026
+  input:
+    age: 40
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    years_since_us_entry: 2
+    meets_snap_work_requirements_person: true
+    state_code: LA
+  output:
+    is_snap_immigration_status_eligible:
+      2026-12: false
+    is_snap_prorated_income_member:
+      2026-12: true
+
+- name: Iowa still counts all of an undocumented member's income after August 2026.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: IA
+  output:
+    is_snap_prorated_income_member:
+      2026-12: false
+
+# 7 CFR 273.11(c)(3)(i)(A)-(G) names neither battered noncitizens nor trafficking
+# survivors, so a state may count all of their income.
+- name: Louisiana stops prorating a battered noncitizen's income in August 2026.
+  period: 2026
+  input:
+    immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+    meets_snap_work_requirements_person: true
+    state_code: LA
+  output:
+    is_snap_prorated_income_member:
+      2026-07: true
+      2026-08: false
+
+- name: Louisiana stops prorating a trafficking survivor's income in August 2026.
+  period: 2026
+  input:
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    meets_snap_work_requirements_person: true
+    state_code: LA
+  output:
+    is_snap_prorated_income_member:
+      2026-07: true
+      2026-08: false
+
+- name: Louisiana leaves an ineligible student who is a trafficking survivor out of proration.
+  period: 2026
+  input:
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    meets_snap_work_requirements_person: true
+    is_snap_ineligible_student: true
+    state_code: LA
+  output:
+    is_snap_prorated_income_member:
+      2026-12: false
