@@ -69,7 +69,7 @@
   output:
     ak_child_care_subsidies: 0
 
-- name: Case E, Anchorage family above the schedule limit receives no annual subsidy.
+- name: Case E, Anchorage family above the limit receives no subsidy through November 2026.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -93,6 +93,17 @@
         state_code: AK
         county_str: ANCHORAGE_MUNICIPALITY_AK
   output:
-    # FICS p. 1. 66,000 / 12 = 5,500 exceeds the 5,012 limit in all
-    # 12 months, so the annual benefit is 12 * 0 = 0.
-    ak_child_care_subsidies: 0
+    # FICS p. 1. 66,000 / 12 = 5,500 exceeds 5,012 through November.
+    # December falls outside the verified period for this schedule.
+    ak_ccap:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026-05: 0
+      2026-06: 0
+      2026-07: 0
+      2026-08: 0
+      2026-09: 0
+      2026-10: 0
+      2026-11: 0
