@@ -864,3 +864,41 @@
     al_ssp_gross_income_limit: 1588.02
     al_ssp_eligible: false
     al_ssp: 0
+
+- name: Certified temporary continuation precedes a payable OAP award
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: NURSING_FACILITY
+    al_ssp_1973_nursing_program: OAP
+    ssi: 30
+    al_ssp_temporary_nursing_stay_amount: 60
+  output:
+    al_ssp_eligible: true
+    al_ssp: 60
+
+- name: No mandatory nursing payment without December 1973 membership
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: NURSING_FACILITY
+    al_ssp_1973_non_ssi_nursing_award: 12
+    ssi: 0
+  output:
+    al_ssp_eligible: false
+    al_ssp: 0
+
+- name: Regular unconditional gift without a needs-based input
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    financial_assistance: 12648
+  output:
+    ssi: 0
+    al_ssp_eligible: true
+    al_ssp: 20
