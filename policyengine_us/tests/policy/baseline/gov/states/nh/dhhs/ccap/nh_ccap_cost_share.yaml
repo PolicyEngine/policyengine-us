@@ -303,3 +303,60 @@
     # At $21,640 * 1.38 = $29,863.20, Step 2 still costs $5 a week.
     # Above it, $29,864 / 12 * 0.07 / 4.33 = $40.23 a week at Step 3.
     nh_ccap_cost_share: [5, 40.23]
+
+- name: Split wages one cent below, at and above 100 percent FPG.
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}}
+      spouse: {age: {2026: 36}, employment_income: {2026: 29999.96}}
+      child1: {age: {2026: 4}}
+      child2: {age: {2026: 2}}
+    spm_units:
+      family: {members: [parent, spouse, child1, child2]}
+    households:
+      home: {members: [parent, spouse, child1, child2], state_code: {2026: NH}}
+    axes:
+      - - name: employment_income
+          period: 2026
+          min: 3000.03
+          max: 3000.05
+          count: 3
+  output:
+    # $3,000.04 + $29,999.96 = $15,960 + 3 * $5,680 = $33,000.
+    # He-C 6910.18 Table 6910.19 starts the $5 charge strictly above this.
+    nh_ccap_cost_share: [0, 0, 5]
+
+- name: Split wages one cent below, at and above 138 percent FPG.
+  period: 2026-07
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: {2026: 35}}
+      spouse: {age: {2026: 36}, employment_income: {2026: 34701.51}}
+      child: {age: {2026: 4}}
+    spm_units:
+      family: {members: [parent, spouse, child]}
+    households:
+      home: {members: [parent, spouse, child], state_code: {2026: NH}}
+    axes:
+      - - name: employment_income
+          period: 2026
+          min: 3000.08
+          max: 3000.10
+          count: 3
+  output:
+    # $3,000.09 + $34,701.51 = ($15,960 + 2 * $5,680) * 1.38 = $37,701.60.
+    # One cent above, $37,701.61 / 12 * 0.07 / 4.33 = $50.79.
+    nh_ccap_cost_share: [5, 5, 50.79]
+
+- name: Supplied monthly income sets the share even when wages differ.
+  period: 2026-07
+  input:
+    state_code: {2026: NH}
+    employment_income: {2026: 60000}
+    spm_unit_size: {2026: 3}
+    nh_ccap_countable_income: 3141.80
+  output:
+    # $27,320 * 1.38 / 12 = $3,141.80 is still Step 2.
+    nh_ccap_cost_share: 5

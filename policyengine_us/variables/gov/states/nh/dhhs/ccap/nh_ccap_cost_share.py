@@ -1,8 +1,5 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
-from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_countable_income import (
-    monthly_income_limit,
-)
 
 
 class nh_ccap_cost_share(Variable):
@@ -34,7 +31,9 @@ class nh_ccap_cost_share(Variable):
             p.weekly_flat_amount.thresholds + p.income_share_rate.thresholds
         )
         for threshold in thresholds:
-            limit = monthly_income_limit(annual_fpg * threshold, countable_income.dtype)
+            limit = (annual_fpg * threshold / MONTHS_IN_YEAR).astype(
+                countable_income.dtype
+            )
             fpg_ratio = where(
                 countable_income <= limit, min_(fpg_ratio, threshold), fpg_ratio
             )
