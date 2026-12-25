@@ -499,3 +499,27 @@
     ky_ktap_countable_income: 655
     ky_ktap_eligible: false
     ky_ktap: 0
+
+- name: A monthly age changes only that child's care cap
+  period: 2026-07
+  input:
+    people:
+      parent1: {age: {2026: 30}, employment_income_before_lsr: {2026: 9600}}
+      child1: {age: {2026: 1}, monthly_age: {2026-07: 2}}
+      parent2: {age: {2026: 30}, employment_income_before_lsr: {2026: 9600}}
+      child2: {age: {2026: 13}}
+      parent3: {age: {2026: 30}, employment_income_before_lsr: {2026: 9600}}
+      child3: {age: {2026: 1}}
+    spm_units:
+      family1: {members: [parent1, child1], childcare_expenses: {2026: 3600}}
+      family2: {members: [parent2, child2], childcare_expenses: {2026: 3600}}
+      family3: {members: [parent3, child3], childcare_expenses: {2026: 3600}}
+    households:
+      home1: {members: [parent1, child1], state_code: {2026: KY}}
+      home2: {members: [parent2, child2], state_code: {2026: KY}}
+      home3: {members: [parent3, child3], state_code: {2026: KY}}
+  output:
+    # $300 monthly care is capped at $175, $0 and $200 for ages 2, 13 and 1.
+    # 9,600 / 12 - 175 = 625. max(552 - (625 - cap), 0) x 55% gives each grant.
+    ky_ktap_dependent_care_disregard: [175, 0, 200]
+    ky_ktap: [56.10, 0, 69.85]

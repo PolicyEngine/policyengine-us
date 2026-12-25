@@ -11,3 +11,22 @@
     households: {home: {members: [parent, child], state_code: KY}}
   # 12,600 / 12 + max(-1,200 / 12, 0) = 1,050 > 1,021.
   output: {ky_ktap_income_eligible: false, ky_ktap: 0}
+
+- name: A teen's monthly age does not exempt a college parent's wages elsewhere
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      teen: {age: 17, monthly_age: {2026-01: 17}}
+      student: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: {2026: 13200}}
+      child: {age: 5}
+    spm_units:
+      first: {members: [parent, teen]}
+      second: {members: [student, child]}
+    households:
+      home1: {members: [parent, teen], state_code: KY}
+      home2: {members: [student, child], state_code: KY}
+  output:
+    # The first family gets min(552 x 55%, 293). At 30, 13,200 / 12 = 1,100 > 1,021.
+    ky_ktap_gross_earned_income: [0, 0, 1100, 0]
+    ky_ktap: [293, 0]
