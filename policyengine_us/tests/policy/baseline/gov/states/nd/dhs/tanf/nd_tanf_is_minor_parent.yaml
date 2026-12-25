@@ -1,0 +1,52 @@
+- name: A mother of 17 alone with her baby is a minor parent without a child count.
+  period: 2026-04
+  input:
+    people:
+      ages_only: {age: {2026: 17}, tanf_gross_earned_income: 1_000}
+      baby_1: {age: {2026: 0}}
+    households:
+      home: {members: [ages_only, baby_1], state_code: {2026: ND}}
+  output:
+    nd_tanf_is_minor_parent: [true, false]
+    # (,000 - 70) * 50% = 65. Main pays the same: 36 - 65 = 71.
+    nd_tanf_countable_earned_income_person: [365, 0]
+    nd_tanf: 171
+
+- name: A mother of 17 entered as a mother is a minor parent.
+  period: 2026-04
+  input:
+    people:
+      mother: {age: {2026: 17}, is_mother: {2026: true}, tanf_gross_earned_income: 1_000}
+      baby: {age: {2026: 0}}
+    households:
+      home: {members: [mother, baby], state_code: {2026: ND}}
+  output:
+    nd_tanf_countable_earned_income_person: [365, 0]
+    nd_tanf: 171
+
+- name: A minor mother in a home with three generations is a minor parent.
+  period: 2026-04
+  input:
+    people:
+      grandmother: {age: {2026: 40}}
+      mother: {age: {2026: 17}, is_mother: {2026: true}, tanf_gross_earned_income: 1_000}
+      baby: {age: {2026: 0}}
+    households:
+      home: {members: [grandmother, mother, baby], state_code: {2026: ND}}
+  output:
+    nd_tanf_is_minor_parent: [false, true, false]
+    # 62 - 65 = 97.
+    nd_tanf: 597
+
+- name: A student of 16 with a younger sister and a parent is not a minor parent.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      student: {age: {2026: 16}, tanf_gross_earned_income: 1_000}
+      sister: {age: {2026: 8}}
+    households:
+      home: {members: [parent, student, sister], state_code: {2026: ND}}
+  output:
+    nd_tanf_is_minor_parent: [false, false, false]
+    nd_tanf: 962

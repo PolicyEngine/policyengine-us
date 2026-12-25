@@ -24,11 +24,7 @@ class nd_tanf_countable_earned_income_person(Variable):
         # has never married. At 18 the student must be due to finish before 19.
         age = person("age_in_month", period)
         is_minor = age < p.student_earned_income_exclusion_age_limit - 1
-        minor_parent = (
-            is_minor
-            & person("is_parent", period.this_year)
-            & ~person("nd_tanf_ever_married", period)
-        )
+        minor_parent = person("nd_tanf_is_minor_parent", period)
         finishes_in_time = person("nd_tanf_expected_to_finish_school_before_19", period)
         excluded = (
             person("nd_tanf_is_full_time_student", period)
