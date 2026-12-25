@@ -378,3 +378,41 @@
     mt_dependent_medical_expense_head_share: 0.308
     mt_taxable_income_indiv: [9000, 1800, 0]
     mt_income_tax_before_refundable_credits_indiv: [0, 18, 0]
+
+- name: Successive Montana medical allocation ties can accumulate
+  # 2022 Form 2 p. 7 and instructions pp. 15-16. The head meets the
+  # 7.5% floor exactly. The spouse is 20 below it, more than the pool.
+  # With the supplied credits and no dependent exemption, the spouse
+  # owes zero and head tax is (4,710 - 2,710 - 10 x share) x 1%.
+  # Moving from 1 to 0.9375 to 0.875 raises tax by 0.00625 twice:
+  # 19.90 -> 19.90625 -> 19.9125. Each tie favors the more even split.
+  period: 2022
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        mt_agi_indiv: 4710
+        other_medical_expenses: 353.25
+        mt_non_medical_itemized_deductions_indiv: 0
+        mt_non_refundable_credits: 0
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        mt_agi_indiv: 4681.25
+        other_medical_expenses: 331.09375
+        mt_non_medical_itemized_deductions_indiv: 0
+        mt_non_refundable_credits: 19.90
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        other_medical_expenses: 10
+        mt_dependent_exemptions_person: 0
+    tax_units:
+      couple: {members: [head, spouse, child], mt_tax_unit_itemizes: true}
+    households:
+      home: {members: [head, spouse, child], state_code: MT}
+  output:
+    mt_dependent_medical_expense_head_share: 0.875
+    mt_income_tax_before_refundable_credits_indiv: [19.9125, 0, 0]
