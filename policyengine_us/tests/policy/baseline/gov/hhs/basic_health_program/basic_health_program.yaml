@@ -792,3 +792,108 @@
     basic_health_program_family_tier_category: ONE_ADULT
     basic_health_program_family_tier_multiplier: 1
     basic_health_program_reference_premium: 760
+
+- name: Case 22, in 2027 the last three statuses to lose the credit bring no federal payment.
+  # 26 U.S.C. 36B(e)(2)(B) keeps the credit for Compact residents and ends it
+  # for conditional entrants, T status and battered noncitizens. The amount is
+  # that of Case 14: ($8,188.6464 - $1,029.42) x 0.9377 x 0.95 = $6,377.55.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: COFA_RESIDENT
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person2:
+        age: 40
+        immigration_status: CONDITIONAL_ENTRANT
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person3:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person4:
+        age: 40
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        aca_magi: 23_940
+        filing_status: SINGLE
+      tax_unit2:
+        members: [person2]
+        aca_magi: 23_940
+        filing_status: SINGLE
+      tax_unit3:
+        members: [person3]
+        aca_magi: 23_940
+        filing_status: SINGLE
+      tax_unit4:
+        members: [person4]
+        aca_magi: 23_940
+        filing_status: SINGLE
+    spm_units:
+      spm_unit1:
+        members: [person1]
+      spm_unit2:
+        members: [person2]
+      spm_unit3:
+        members: [person3]
+      spm_unit4:
+        members: [person4]
+    families:
+      family1:
+        members: [person1]
+      family2:
+        members: [person2]
+      family3:
+        members: [person3]
+      family4:
+        members: [person4]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+      marital_unit4:
+        members: [person4]
+    households:
+      household1:
+        members: [person1]
+        state_code: MN
+        slcsp_age_0: 4_800
+      household2:
+        members: [person2]
+        state_code: MN
+        slcsp_age_0: 4_800
+      household3:
+        members: [person3]
+        state_code: MN
+        slcsp_age_0: 4_800
+      household4:
+        members: [person4]
+        state_code: MN
+        slcsp_age_0: 4_800
+  output:
+    basic_health_program_enrolled: [true, true, true, true]
+    basic_health_program: [6_377.55, 0, 0, 0]
