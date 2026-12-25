@@ -994,3 +994,73 @@
   output:
     # Below 1803 the fee is zero. Below 3336 the prior tier charges round(3% x 3246.01) = 97.
     ks_ccap_family_share: {2026-05: 0, 2026-06: 97}
+
+- name: Two-person fees and eligibility under the October 2030 projection
+  period: 2030
+  input:
+    people:
+      a: {age: 35}
+      b: {age: 35}
+    households:
+      ha: {members: [a], state_code: KS}
+      hb: {members: [b], state_code: KS}
+    spm_units:
+      ua:
+        members: [a]
+        spm_unit_size: 2
+        is_tanf_enrolled: {2030-10: false}
+        ks_ccap_countable_income: {2030-10: 5700}
+        ks_ccap_eligible: {2030-10: true}
+      ub:
+        members: [b]
+        spm_unit_size: 2
+        is_tanf_enrolled: {2030-10: false}
+        ks_ccap_countable_income: {2030-10: 1920}
+        ks_ccap_eligible: {2030-10: true}
+  output:
+    # Both incomes are below round(124,499.63 × 0.68 × 0.85 / 12) = $5,997.
+    # Projected HHS guideline = (17,637.584 + 6,277.035) / 12 = $1,992.885.
+    # $1,920 is below poverty. At $5,700 the fee is 5% of
+    # round(1.85 × 1,992.885) + $0.01 = $3,687.01, or $184 rounded.
+    ks_ccap_income_eligible:
+      2030-10: [true, true]
+    ks_ccap_family_share:
+      2030-10: [184, 0]
+
+- name: The first paid band moves with the May 2027 projection
+  period: 2027
+  input:
+    people:
+      a: {age: 35}
+      b: {age: 35}
+      c: {age: 35}
+    households:
+      ha: {members: [a], state_code: KS}
+      hb: {members: [b], state_code: KS}
+      hc: {members: [c], state_code: KS}
+    spm_units:
+      ua:
+        members: [a]
+        spm_unit_size: 2
+        is_tanf_enrolled: {2027-04: false, 2027-05: false}
+        ks_ccap_countable_income: {2027-04: 1802.99, 2027-05: 1855.99}
+        ks_ccap_eligible: {2027-04: true, 2027-05: true}
+      ub:
+        members: [b]
+        spm_unit_size: 2
+        is_tanf_enrolled: {2027-04: false, 2027-05: false}
+        ks_ccap_countable_income: {2027-04: 1803, 2027-05: 1856}
+        ks_ccap_eligible: {2027-04: true, 2027-05: true}
+      uc:
+        members: [c]
+        spm_unit_size: 2
+        is_tanf_enrolled: {2027-04: false, 2027-05: false}
+        ks_ccap_countable_income: {2027-04: 1803.01, 2027-05: 1856.01}
+        ks_ccap_eligible: {2027-04: true, 2027-05: true}
+  output:
+    # April rounds 21,640 / 12 to $1,803. May rounds the projected
+    # (16,426.789 + 5,846.125) / 12 to $1,856. At the next cent,
+    # 3% of $1,803.01 and $1,856.01 rounds to $54 and $56.
+    ks_ccap_family_share:
+      2027-04: [0, 0, 54]
+      2027-05: [0, 0, 56]

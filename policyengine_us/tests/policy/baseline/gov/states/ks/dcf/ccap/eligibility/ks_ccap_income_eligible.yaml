@@ -330,3 +330,69 @@
   output:
     # The printed limits less $0.01 are $5,170.99 and $5,438.99.
     ks_ccap_income_eligible: {2026-04: true, 2026-05: true}
+
+- name: The two-person income ceiling first projects in May 2027
+  period: 2027
+  input:
+    people:
+      a: {age: 35}
+      b: {age: 35}
+      c: {age: 35}
+    households:
+      ha: {members: [a], state_code: KS}
+      hb: {members: [b], state_code: KS}
+      hc: {members: [c], state_code: KS}
+    spm_units:
+      ua:
+        members: [a]
+        spm_unit_size: 2
+        is_tanf_enrolled: {2027-04: false, 2027-05: false}
+        ks_ccap_countable_income: {2027-04: 5438.99, 2027-05: 5670.99}
+      ub:
+        members: [b]
+        spm_unit_size: 2
+        is_tanf_enrolled: {2027-04: false, 2027-05: false}
+        ks_ccap_countable_income: {2027-04: 5439, 2027-05: 5671}
+      uc:
+        members: [c]
+        spm_unit_size: 2
+        is_tanf_enrolled: {2027-04: false, 2027-05: false}
+        ks_ccap_countable_income: {2027-04: 5439.01, 2027-05: 5671.01}
+  output:
+    # April retains round(112,919 × 0.68 × 0.85 / 12) = $5,439.
+    # May uses October 2026 SMI, round(117,736 × 0.68 × 0.85 / 12) = $5,671.
+    ks_ccap_income_eligible:
+      2027-04: [true, true, false]
+      2027-05: [true, true, false]
+
+- name: October 2030 still uses the previous October SMI
+  period: 2030
+  input:
+    people:
+      a: {age: 35}
+      b: {age: 35}
+      c: {age: 35}
+    households:
+      ha: {members: [a], state_code: KS}
+      hb: {members: [b], state_code: KS}
+      hc: {members: [c], state_code: KS}
+    spm_units:
+      ua:
+        members: [a]
+        spm_unit_size: 2
+        is_tanf_enrolled: {2030-10: false}
+        ks_ccap_countable_income: {2030-10: 5996.99}
+      ub:
+        members: [b]
+        spm_unit_size: 2
+        is_tanf_enrolled: {2030-10: false}
+        ks_ccap_countable_income: {2030-10: 5997}
+      uc:
+        members: [c]
+        spm_unit_size: 2
+        is_tanf_enrolled: {2030-10: false}
+        ks_ccap_countable_income: {2030-10: 5997.01}
+  output:
+    # October 2029 SMI gives round(124,499.63 × 0.68 × 0.85 / 12) = $5,997.
+    ks_ccap_income_eligible:
+      2030-10: [true, true, false]

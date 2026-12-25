@@ -24,8 +24,14 @@ class ks_ccap_income_eligible(Variable):
         # families larger than the F-1 maximum use the largest column's values.
         capped_size = min_(size, p.max_family_size)
         # Use the SMI release adopted by the F-1 schedule for this benefit month.
-        federal_release_year = period.start.year - (period.start.month < 10)
-        smi_year = p.smi_release_year or federal_release_year
+        if p.smi_release_year:
+            # Project each spring schedule using the preceding October release.
+            projected_year = period.start.year - (
+                period.start.month < p.projection_month
+            )
+            smi_year = max_(p.smi_release_year, projected_year - 1)
+        else:
+            smi_year = period.start.year - (period.start.month < 10)
         smi_instant = f"{smi_year}-10-01"
         annual_smi = smi(capped_size, state, smi_instant, parameters)
         income_limit = np.floor(
