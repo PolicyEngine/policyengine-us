@@ -7,11 +7,15 @@ values:
     - social_security
     - total_unemployment_compensation
     - veterans_benefits
+    # GA Regulations 9-5-1.58 and 9-5-1.83.
+    - pension_income
+    - interest_income
+    - ordinary_dividend_income
 
 metadata:
   unit: list
   period: year
   label: Alameda County General Assistance income sources
   reference:
-    - title: Alameda County GA-Regulations 
+    - title: "Alameda County General Assistance Regulations, 9-5-1 #page 29-31"
       href: https://socialservices.alamedacountyca.gov/acssa-assets/PDF/GA-Policies/GA-Regulations.pdf#page=29

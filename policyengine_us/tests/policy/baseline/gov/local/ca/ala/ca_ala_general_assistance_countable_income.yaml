@@ -1,0 +1,35 @@
+- name: Private pension income exceeds the single adult grant
+  period: 2026-01
+  input:
+    age: 60
+    is_tax_unit_head_or_spouse: true
+    immigration_status: CITIZEN
+    in_ala: true
+    ssi: 0
+    taxable_private_pension_income: 4_200
+  output:
+    # GA Regulations 9-5-1.58 and .6: $350 monthly pension exceeds the $336 grant.
+    ca_ala_general_assistance_countable_income_person: 350
+    ca_ala_general_assistance_countable_income: 350
+    ca_ala_general_assistance_income_eligible: false
+    ca_ala_general_assistance: 0
+
+- name: Interest and dividends reduce the single adult grant
+  period: 2025-01
+  input:
+    age: 30
+    is_tax_unit_head_or_spouse: true
+    immigration_status: CITIZEN
+    in_ala: true
+    ssi: 0
+    taxable_interest_income: 24
+    tax_exempt_interest_income: 12
+    qualified_dividend_income: 36
+    non_qualified_dividend_income: 12
+  output:
+    # GA Regulations 9-5-1.83: $3 monthly interest plus $4 monthly dividends.
+    ca_ala_general_assistance_countable_income_person: 7
+    ca_ala_general_assistance_countable_income: 7
+    ca_ala_general_assistance_income_eligible: true
+    # GA Regulations 9-5-0.11: $336 maximum grant less $7.
+    ca_ala_general_assistance: 329
