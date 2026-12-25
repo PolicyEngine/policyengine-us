@@ -111,3 +111,113 @@
     # FPL ratio = 6_000 / 21_150 = 0.2837 < 0.40 -> excess burden waiver
     # Also < 1.5 so covered by both waivers
     de_poc_copay: 0
+
+- name: The initial fee caps increases but allows decreases and a new redetermination.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {'2026': DE, '2027': DE}
+    spm_unit_size: {'2026': 2, '2027': 2}
+    de_poc_enrolled: {2026-10: true, 2026-11: true, 2026-12: true, 2027-01: true, 2027-02: true}
+    de_poc_at_redetermination: {2026-10: true, 2026-11: false, 2026-12: false, 2027-01: false, 2027-02: true}
+    de_poc_countable_income: {2026-10: 5_000, 2026-11: 6_000, 2026-12: 4_000, 2027-01: 5_500, 2027-02: 5_500}
+  output:
+    # Handbook section 11004.11(4). Initial cap = 5_000 * 7% = 350.
+    # min(420, 350) = 350, then 280, then 350. Renewal sets 5_500 * 7% = 385.
+    de_poc_income_eligible: {2026-10: true, 2026-11: true}
+    de_poc_copay: {2026-10: 350, 2026-11: 350, 2026-12: 280, 2027-01: 350, 2027-02: 385}
+
+- name: Ongoing fees respect each family's supplied initial amount, including zero.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: {}
+      renewing: {}
+    spm_units:
+      a:
+        members: [applicant]
+        spm_unit_size: {'2026': 2}
+        de_poc_enrolled: {2026-10: false, 2026-11: true}
+        de_poc_at_redetermination: {2026-10: false, 2026-11: false}
+        de_poc_copay: {2026-10: 0}
+        de_poc_countable_income: {2026-10: 2_000, 2026-11: 6_000}
+      b:
+        members: [renewing]
+        spm_unit_size: {'2026': 2}
+        de_poc_enrolled: {2026-10: true, 2026-11: true}
+        de_poc_at_redetermination: {2026-10: true, 2026-11: false}
+        de_poc_copay: {2026-10: 300}
+        de_poc_countable_income: {2026-10: 5_000, 2026-11: 6_000}
+    households:
+      a: {members: [applicant], state_code: {'2026': DE}}
+      b: {members: [renewing], state_code: {'2026': DE}}
+  output:
+    # 6_000 * 7% = 420, limited separately to the assigned 0 and 300.
+    de_poc_copay: {2026-11: [0, 300]}
+
+- name: An existing authorization enters the ongoing calculation in October.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {'2026': DE}
+    spm_unit_size: {'2026': 2}
+    de_poc_enrolled: {2026-08: true, 2026-09: true, 2026-10: true}
+    de_poc_at_redetermination: {2026-08: true, 2026-09: false, 2026-10: false}
+    de_poc_countable_income: {2026-08: 5_000, 2026-09: 5_200, 2026-10: 5_200}
+  output:
+    # September uses 5_200 * 7% = 364. October caps it at 5_000 * 7% = 350.
+    de_poc_copay: {2026-09: 364, 2026-10: 350}
+
+- name: A start in an earlier year without income does not set a zero fee.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2027: 30}, employment_income: {2027: 36_000}}
+      child: {age: {2027: 4}}
+    spm_units:
+      family:
+        members: [parent, child]
+        de_poc_enrolled: {2026-12: false, 2027-01: true, 2027-02: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: DE, 2027: DE}}
+  output:
+    # $36,000 / 12 = $3,000 a month, and $3,000 * 7% = $210. No income is
+    # entered for 2026, so the December fee isn't known and caps nothing.
+    de_poc_copay: {2027-01: 210, 2027-02: 210}
+
+- name: A start in an earlier year with income still caps the fee.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 30, 2027: 31}, employment_income: {2026: 60_000, 2027: 72_000}}
+      child: {age: {2026: 4, 2027: 5}}
+    spm_units:
+      family:
+        members: [parent, child]
+        de_poc_enrolled: {2026-12: false, 2027-01: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: DE, 2027: DE}}
+  output:
+    # December: $5,000 * 7% = $350. January: min($6,000 * 7%, $350) = $350.
+    de_poc_copay: {2026-12: 350, 2027-01: 350}
+
+- name: An entered zero fee from an earlier year still caps the fee.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2027: 30}, employment_income: {2027: 36_000}}
+      child: {age: {2027: 4}}
+    spm_units:
+      family:
+        members: [parent, child]
+        de_poc_enrolled: {2026-12: false, 2027-01: true}
+        de_poc_copay: {2026-12: 0}
+    households:
+      home: {members: [parent, child], state_code: {2026: DE, 2027: DE}}
+  output:
+    # min($3,000 * 7%, the entered $0) = $0.
+    de_poc_copay: {2027-01: 0}

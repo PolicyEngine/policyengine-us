@@ -244,3 +244,243 @@
     mo_tanf_non_parent_caretaker_included: true
     mo_tanf_countable_resources: 800
     mo_tanf: 234
+
+- name: An undocumented grandmother's savings of $1,000 don't count
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 55, mo_tanf_is_non_parent_caretaker: true, immigration_status: UNDOCUMENTED, bank_account_assets: 1_000}
+      grandchild: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      return_1: {members: [grandmother, grandchild]}
+    spm_units:
+      unit: {members: [grandmother, grandchild]}
+    households:
+      home: {members: [grandmother, grandchild], state_code: MO}
+  output:
+    # 13 CSR 40-2.310(3) counts a non-parent caretaker's resources only
+    # "if included in the grant". The immigration rules keep her out, so
+    # the child is a unit of one: $136.
+    mo_tanf_non_parent_caretaker_included: false
+    mo_tanf_countable_resources: 0
+    mo_tanf: 136
+
+- name: An undocumented grandmother's savings of $1,001 don't count
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 55, mo_tanf_is_non_parent_caretaker: true, immigration_status: UNDOCUMENTED, bank_account_assets: 1_001}
+      grandchild: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      return_1: {members: [grandmother, grandchild]}
+    spm_units:
+      unit: {members: [grandmother, grandchild]}
+    households:
+      home: {members: [grandmother, grandchild], state_code: MO}
+  output:
+    # 13 CSR 40-2.310(3) counts a non-parent caretaker's resources only
+    # "if included in the grant". The immigration rules keep her out, so
+    # the child is a unit of one: $136.
+    mo_tanf_non_parent_caretaker_included: false
+    mo_tanf_countable_resources: 0
+    mo_tanf: 136
+
+- name: An undocumented grandmother's savings of $5,000 don't count
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 55, mo_tanf_is_non_parent_caretaker: true, immigration_status: UNDOCUMENTED, bank_account_assets: 5_000}
+      grandchild: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      return_1: {members: [grandmother, grandchild]}
+    spm_units:
+      unit: {members: [grandmother, grandchild]}
+    households:
+      home: {members: [grandmother, grandchild], state_code: MO}
+  output:
+    # 13 CSR 40-2.310(3) counts a non-parent caretaker's resources only
+    # "if included in the grant". The immigration rules keep her out, so
+    # the child is a unit of one: $136.
+    mo_tanf_non_parent_caretaker_included: false
+    mo_tanf_countable_resources: 0
+    mo_tanf: 136
+
+- name: The savings of two undocumented grandparents don't count
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 55, mo_tanf_is_non_parent_caretaker: true, immigration_status: UNDOCUMENTED, bank_account_assets: 3_000}
+      grandfather: {age: 56, mo_tanf_is_non_parent_caretaker: true, immigration_status: UNDOCUMENTED, bank_account_assets: 3_000}
+      grandchild: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      return_1: {members: [grandmother, grandfather, grandchild]}
+    spm_units:
+      unit: {members: [grandmother, grandfather, grandchild]}
+    households:
+      home: {members: [grandmother, grandfather, grandchild], state_code: MO}
+  output:
+    # Neither grandparent is in the grant. The child alone gets $136.
+    mo_tanf_countable_resources: 0
+    mo_tanf: 136
+
+- name: A caretaker whose only grandchild fails the immigration rules keeps her savings out of another family's test
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 30}
+      child: {age: 5, is_tax_unit_dependent: true}
+      grandmother: {age: 55, mo_tanf_is_non_parent_caretaker: true, bank_account_assets: 5_000}
+      grandchild: {age: 6, is_tax_unit_dependent: true, immigration_status: UNDOCUMENTED}
+    tax_units:
+      return_1: {members: [mother, child]}
+      return_2: {members: [grandmother, grandchild]}
+    spm_units:
+      unit: {members: [mother, child, grandmother, grandchild]}
+    households:
+      home: {members: [mother, child, grandmother, grandchild], state_code: MO}
+  output:
+    # The grandmother has no eligible grandchild, so she isn't in the grant
+    # and her $5,000 doesn't count. The mother and her child get $234.
+    mo_tanf_countable_resources: 0
+    mo_tanf: 234
+
+- name: An undocumented parent's savings still count
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 30, immigration_status: UNDOCUMENTED, bank_account_assets: 1_001}
+      child: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      return_1: {members: [mother, child]}
+    spm_units:
+      unit: {members: [mother, child]}
+    households:
+      home: {members: [mother, child], state_code: MO}
+  output:
+    # 13 CSR 40-2.310(3) lists parents without that condition. $1,001 is
+    # above the $1,000 limit.
+    mo_tanf_countable_resources: 1_001
+    mo_tanf: 0
+
+- name: An aunt kept out by an undocumented minor mother keeps savings of $1,001 out too
+  period: 2026-01
+  input:
+    people:
+      aunt: {age: 40, mo_tanf_is_non_parent_caretaker: true, bank_account_assets: 1_001}
+      mother: {age: 16, person_id: 22, immigration_status: UNDOCUMENTED, is_tax_unit_dependent: true}
+      infant: {age: 0, parent_1_id: 22, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [aunt, mother, infant]}
+    spm_units:
+      unit: {members: [aunt, mother, infant]}
+    households:
+      home: {members: [aunt, mother, infant], state_code: MO}
+  output:
+    # A parent in the home keeps the aunt out of the grant, so her savings
+    # don't count. The infant alone gets $136.
+    mo_tanf_non_parent_caretaker_included: false
+    mo_tanf_countable_resources: 0
+    mo_tanf: 136
+
+- name: An aunt kept out by an undocumented minor mother keeps savings of $5,000 out too
+  period: 2026-01
+  input:
+    people:
+      aunt: {age: 40, mo_tanf_is_non_parent_caretaker: true, bank_account_assets: 5_000}
+      mother: {age: 16, person_id: 22, immigration_status: UNDOCUMENTED, is_tax_unit_dependent: true}
+      infant: {age: 0, parent_1_id: 22, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [aunt, mother, infant]}
+    spm_units:
+      unit: {members: [aunt, mother, infant]}
+    households:
+      home: {members: [aunt, mother, infant], state_code: MO}
+  output:
+    # A parent in the home keeps the aunt out of the grant, so her savings
+    # don't count. The infant alone gets $136.
+    mo_tanf_non_parent_caretaker_included: false
+    mo_tanf_countable_resources: 0
+    mo_tanf: 136
+
+- name: An unpaid caretaker's spouse on the same return keeps savings out
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 55, mo_tanf_is_non_parent_caretaker: true, immigration_status: UNDOCUMENTED}
+      grandfather: {age: 56, bank_account_assets: 1_500}
+      grandchild: {age: 6, parent_1_id: 99, is_tax_unit_dependent: true}
+    tax_units:
+      return_1: {members: [grandmother, grandfather, grandchild]}
+    spm_units:
+      unit: {members: [grandmother, grandfather, grandchild]}
+    households:
+      home: {members: [grandmother, grandfather, grandchild], state_code: MO}
+  output:
+    # Neither grandparent is in the grant. The child alone gets $136.
+    mo_tanf_countable_resources: 0
+    mo_tanf: 136
+
+- name: The savings of a stepparent marked as a caretaker still count
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 30}
+      husband: {age: 32, mo_tanf_is_non_parent_caretaker: true, bank_account_assets: 1_001}
+      child: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      return_1: {members: [mother, husband, child]}
+    marital_units:
+      marital_1: {members: [mother, husband]}
+      marital_2: {members: [child]}
+    spm_units:
+      unit: {members: [mother, husband, child]}
+    households:
+      home: {members: [mother, husband, child], state_code: MO}
+  output:
+    # 13 CSR 40-2.310(3) lists stepparents too, and the mother is a parent.
+    mo_tanf_countable_resources: 1_001
+    mo_tanf: 0
+
+- name: The savings of a stepparent marked as a caretaker count on a separate return too
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 30}
+      husband: {age: 32, mo_tanf_is_non_parent_caretaker: true, bank_account_assets: 1_001}
+      child: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      return_1: {members: [mother, child]}
+      return_2: {members: [husband]}
+    marital_units:
+      marital_1: {members: [mother, husband]}
+      marital_2: {members: [child]}
+    spm_units:
+      unit: {members: [mother, husband, child]}
+    households:
+      home: {members: [mother, husband, child], state_code: MO}
+  output:
+    # He is a stepparent, not a caretaker of a child on his return. $1,001 is
+    # above the $1,000 limit.
+    mo_tanf_countable_resources: 1_001
+    mo_tanf: 0
+
+- name: The savings of a marked stepparent count when the mother gets SSI
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 30, receives_ssi: true}
+      husband: {age: 32, mo_tanf_is_non_parent_caretaker: true, bank_account_assets: 1_001}
+      child: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [mother, husband, child]}
+    marital_units:
+      marital_1: {members: [mother, husband]}
+      marital_2: {members: [child]}
+    spm_units:
+      unit: {members: [mother, husband, child]}
+    households:
+      home: {members: [mother, husband, child], state_code: MO}
+  output:
+    # The unmarked mother is presumed to be the child's parent.
+    mo_tanf_countable_resources: 1_001
+    mo_tanf: 0
