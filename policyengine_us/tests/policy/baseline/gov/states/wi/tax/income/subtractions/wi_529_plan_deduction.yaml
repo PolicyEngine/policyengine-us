@@ -95,3 +95,43 @@
   output:
     # Smaller of 12,000 and 2 * 2,640 = 5,280
     wi_529_plan_deduction: 5_280
+
+- name: 2021 Schedule CS limit for a single filer
+  period: 2021
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    investment_in_529_plan_indv: 5_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    wi_529_plan_deduction: 3_380
+
+- name: 2021 Schedule CS limit for a married filer filing separately
+  period: 2021
+  input:
+    state_code: WI
+    filing_status: SEPARATE
+    investment_in_529_plan_indv: 5_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    wi_529_plan_deduction: 1_690
+
+- name: 2023 Schedule CS limit for a single filer
+  period: 2023
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    investment_in_529_plan_indv: 5_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    wi_529_plan_deduction: 3_860
+
+- name: 2023 Schedule CS limit for a married filer filing separately
+  period: 2023
+  input:
+    state_code: WI
+    filing_status: SEPARATE
+    investment_in_529_plan_indv: 5_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    wi_529_plan_deduction: 1_930
