@@ -22,7 +22,7 @@ class ma_eaedc_eligible_caretaker_family(Variable):
         return (
             spm_unit.any(member & ward)
             & ~spm_unit.any(ward & ~custody)
-            & spm_unit.any(member & caretaker)
+            & spm_unit.any(caretaker)
             & ~spm_unit.any(
                 ~ward & person("ma_tafdc_eligible_dependent", period.this_year)
             )

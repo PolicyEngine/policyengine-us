@@ -109,6 +109,56 @@
     ma_eaedc: [0.01, 0, 0]
     ma_eaedc_eligible: [true, true, false]
 
+- name: An SSI recipient with custody can care for a ward who applies alone
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    <<: *guardian_home
+    people:
+      adult: {<<: *elder, is_ssi_eligible: true}
+      child: &verified {<<: *ward, ma_eaedc_caretaker_custody_eligible: true}
+  output: &ward_only
+    # 704.310(A), the ward alone receives $441.10 - $0.
+    ma_eaedc: 441.10
+    ma_eaedc_assistance_unit_member: [false, true]
+    ma_eaedc_eligible_caretaker_family: true
+    ma_eaedc_immigration_status_eligible: true
+
+- name: An adult who opts out can care for a ward who applies alone
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    <<: *guardian_home
+    people:
+      adult: &excluded {<<: *younger, ma_eaedc_reported_assistance_unit_membership: EXCLUDED}
+      child: *verified
+  output: *ward_only
+
+- name: Immigration eligibility follows the ward who applies alone
+  period: 2026-05
+  input:
+    <<: *guardian_home
+    people:
+      adult: *excluded
+      child: {<<: *verified, immigration_status: {2026: UNDOCUMENTED}}
+  output:
+    # No eligible member, so the grant is zero.
+    ma_eaedc_immigration_status_eligible: false
+    ma_eaedc: 0
+
+- name: Both guardian and ward are excluded
+  period: 2026-05
+  input:
+    <<: *guardian_home
+    people:
+      adult: *excluded
+      child: {<<: *verified, ma_eaedc_reported_assistance_unit_membership: EXCLUDED}
+  output:
+    # No applicants, so no standard or payment.
+    ma_eaedc_assistance_unit_member: [false, false]
+    ma_eaedc_standard_assistance: 0
+    ma_eaedc: 0
+
 - name: An elder with an unrelated working roommate in either order
   period: 2026-05
   absolute_error_margin: 0.001
