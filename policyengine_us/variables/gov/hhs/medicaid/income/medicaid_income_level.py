@@ -29,6 +29,12 @@ def medicaid_income_eligible(
     which follow the state's CHIP election for a pregnant household member
     (42 CFR 457.315(a), plan page CS15).
 
+    Under 42 CFR 435.603(h)(1) and (h)(2), use reported current monthly
+    household income for applicants and for enrollees in states using
+    monthly income at renewal. Otherwise retain the annual average.
+    If the monthly test fails, paragraph (i) allows taxable-year income
+    below the poverty line to qualify under the same group limit.
+
     The MAGI standards are inclusive: household income "at or below" the
     standard qualifies (42 CFR 435.110(b), 435.116(b), 435.118(b),
     435.119(b)(5), 435.222(b), and 457.310(b)(1)).
@@ -121,7 +127,21 @@ def medicaid_income_eligible(
     # Use the same inclusive comparison for every state. Matching the stored
     # ratio's precision admits the exact limit without an isclose tolerance
     # that could also admit distinguishable income above the limit.
-    return income <= np.asarray(effective_limit, dtype=income.dtype)
+    annual_test = income <= np.asarray(effective_limit, dtype=income.dtype)
+    reported = person("medicaid_current_monthly_household_income", period)
+    # Territories with a placeholder zero guideline retain the annual test.
+    has_reported = (reported >= 0) & (annual_fpg > 0)
+    if not has_reported.any():
+        return annual_test
+
+    monthly_test = reported <= monthly_limit
+    taxable_year_level = person.tax_unit("tax_unit_medicaid_income_level", period)
+    threshold = parameters(period).gov.hhs.medicaid.income.taxable_year_income_threshold
+    taxable_year_test = (taxable_year_level < threshold) & (
+        taxable_year_level
+        <= np.asarray(effective_limit, dtype=taxable_year_level.dtype)
+    )
+    return where(has_reported, monthly_test | taxable_year_test, annual_test)
 
 
 def medicaid_child_income_limit(person, period, category, income_limit):
