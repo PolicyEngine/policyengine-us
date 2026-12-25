@@ -5,6 +5,9 @@ class or_erdc_monthly_billed_hours(Variable):
     value_type = float
     entity = Person
     definition_period = MONTH
+    # Dividing a yearly entry by 12 would also divide the default that marks a
+    # missing entry, so an entry for a year is each month's hours.
+    set_input = None
     unit = "hour"
     label = "Oregon ERDC hours of care billed for the month"
     # One million hours is outside the range of a monthly bill and denotes

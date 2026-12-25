@@ -89,21 +89,31 @@
     or_erdc_allowable_child_care_cost: [473, 0, 50]
     or_erdc: [463, 0, 40]
 
-- name: A charge and hours entered for the year are spread over its months.
+- name: Hours and a charge entered for the year are each month's, and a sibling without a bill keeps the fallback.
   period: 2026-11
   absolute_error_margin: 0.01
   input:
     people:
-      child:
-        or_erdc_eligible_child: true
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 10}
+      billed:
+        age: {2026: 4}
         or_erdc_provider_area: AREA_A
         or_erdc_provider_type: CERTIFIED_CENTER
-        or_erdc_age_group: PRESCHOOL
-        or_erdc_monthly_care_hours: 215
-        or_erdc_monthly_billed_hours: {2026: 516}
-        or_erdc_monthly_billed_charge: {2026: 5_400}
-    households: {home: {members: [child], state_code: {2026: OR}}}
+        or_erdc_monthly_billed_hours: {2026: 43}
+        or_erdc_monthly_billed_charge: {2026: 500}
+      sibling:
+        age: {2026: 4}
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+        pre_subsidy_childcare_expenses: {2026: 18_000}
+    households: {home: {members: [parent, billed, sibling], state_code: {2026: OR}}}
   output:
-    # 516 / 12 = 43 hours at 11 = 473. 5,400 / 12 = 450 is below that.
-    or_erdc_maximum_monthly_rate: 473
-    or_erdc_allowable_child_care_cost: 450
+    # 43 hours at 11 = 473, below the 500 charge. The sibling has no bill: 108
+    # authorized hours at 11 = 1,188, below 18,000 / 12 = 1,500.
+    or_erdc_maximum_monthly_rate: [0, 473, 1_188]
+    or_erdc_allowable_child_care_cost: 1_661
+    # Less the copay of 5 for three people at 3,000 a month.
+    or_erdc: 1_656
