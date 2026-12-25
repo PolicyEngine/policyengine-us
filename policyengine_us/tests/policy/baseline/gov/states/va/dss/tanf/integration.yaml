@@ -1035,14 +1035,15 @@
     spm_units:
       family:
         members: [parent, child]
-        va_tanf_child_support_ineligible_for_disregard: 100
+        va_tanf_support_disregard_used_by_dcse: 100
     households:
       home:
         members: [parent, child]
         state_code: {2026: VA}
         county_str: {2026: ARLINGTON_COUNTY_VA}
   output:
-    # The full $1,200 / 12 = $100 counts at both screens and for payment.
+    # DCSE's $100 payment used the disregard, so the $1,200 / 12 = $100 paid
+    # directly counts at both screens and for payment.
     # Grant: $489 - $100 = $389.
     va_tanf_gross_income: 100
     va_tanf_countable_unearned_income: 100

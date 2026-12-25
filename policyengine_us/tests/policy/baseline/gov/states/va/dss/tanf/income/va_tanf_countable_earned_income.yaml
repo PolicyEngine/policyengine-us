@@ -891,3 +891,44 @@
     # $12,000 / 12 = $1,000 gross. ($1,000 - $209) * 0.8 = $632.80.
     va_tanf_gross_income: 1_000
     va_tanf_countable_earned_income: 632.80
+
+- name: An 18-year-old entered as in K-12 school counts as a secondary student
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 39}
+      student: {age: 18, is_in_k12_school: true, employment_income_before_lsr: 12_000}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: VA}}
+  output:
+    va_tanf_gross_income: 0
+    va_tanf_countable_earned_income: 0
+
+- name: A 19-year-old's wages count beside a student whose monthly age is entered
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 45}, is_household_head: true}
+      younger:
+        age: {2026: 18}
+        monthly_age: 18
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 12_000}
+      older:
+        age: {2026: 19}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 6_000}
+    spm_units:
+      family: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: {2026: VA}}
+  output:
+    # Only the 19-year-old's $6,000 / 12 = $500 counts.
+    # ($500 - $209) * 0.8 = $232.80.
+    va_tanf_gross_income: 500
+    va_tanf_countable_earned_income: 232.80

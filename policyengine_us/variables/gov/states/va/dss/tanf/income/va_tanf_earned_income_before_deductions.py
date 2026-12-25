@@ -7,7 +7,7 @@ def _sum_after_student_disregard(spm_unit, period, parameters, earnings):
         period
     ).gov.states.va.dss.tanf.income.student_earnings_age_limit
     # Supply monthly_age as age on the first day of the month when known.
-    age = person("monthly_age", period)
+    age = person("age_in_month", period)
     head = person("is_household_head", period.this_year)
     relative = person("va_tanf_lives_with_parent_or_relative", period)
     # Under 18, the regulation leaves out only the head of household. It does

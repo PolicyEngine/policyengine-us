@@ -418,7 +418,7 @@
     child_support_received: [0, 480, 1_200, 1_800]
     alimony_income: [720, 0, 720, 0]
     va_tanf_spousal_support_paid_with_child_support: [600, 0, -60, 0]
-    va_tanf_child_support_ineligible_for_disregard: [0, -100, 0, 0]
+    va_tanf_support_disregard_used_by_dcse: [0, -100, 0, 0]
     va_tanf_child_support_expected_by_dcse: [0, 0, 0, -50]
   output:
     # 1: only the $60 of alimony can share the $100. $50 pension + $60 - $60 = $50.
@@ -434,7 +434,7 @@
     county_str: [ARLINGTON_COUNTY_VA, ARLINGTON_COUNTY_VA]
     child_support_received: [2_400, 2_400]
     alimony_income: [1_200, 1_200]
-    va_tanf_child_support_ineligible_for_disregard: [200, 200]
+    va_tanf_support_disregard_used_by_dcse: [100, 100]
     va_tanf_spousal_support_paid_with_child_support: [0, 100]
   output:
     # The DCSE payment to the family has used the month's disregard.
@@ -442,3 +442,17 @@
     va_tanf_child_support_disregard: [0, 0]
     va_tanf_gross_income: [300, 300]
     va_tanf_countable_unearned_income: [300, 300]
+
+- name: A DCSE payment uses only its own amount of the disregard
+  period: 2026-01
+  input:
+    state_code: [VA, VA, VA]
+    county_str: [ARLINGTON_COUNTY_VA, ARLINGTON_COUNTY_VA, ARLINGTON_COUNTY_VA]
+    child_support_received: [720, 1_800, 1_800]
+    va_tanf_support_disregard_used_by_dcse: [40, 1, 100]
+  output:
+    # 1: $100 - $40 = $60 is left, which covers the $720 / 12 = $60.
+    # 2: $1,800 / 12 - ($100 - $1) = $51.
+    # 3: nothing is left, so all $150 counts.
+    va_tanf_gross_income: [0, 51, 150]
+    va_tanf_countable_unearned_income: [0, 51, 150]

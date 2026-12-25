@@ -24,8 +24,10 @@ class va_tanf_is_qualifying_student(Variable):
 
     def formula(person, period, parameters):
         year = period.this_year
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         secondary = person("is_in_secondary_school", year)
         full_time = person("is_full_time_student", year)
-        any_school = secondary | full_time | person("is_in_k12_school", year)
-        return where(age < 18, any_school, secondary & full_time)
+        k12 = person("is_in_k12_school", year)
+        return where(
+            age < 18, secondary | k12 | full_time, (secondary | k12) & full_time
+        )

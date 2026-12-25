@@ -22831,7 +22831,7 @@ candidates:
   example: In January 2026, a parent in Arlington whose 18-year-old attends secondary school full-time and earns
     $1,000 a month gets $489 under the manual and $0 under the regulation.
   pe_us:
-    follows: gap-fill
+    follows: conflicting-source
     code:
     - policyengine_us/parameters/gov/states/va/dss/tanf/income/student_earnings_age_limit.yaml
     - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_earned_income_before_deductions.py
@@ -22839,8 +22839,37 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11493
   state: open
   note: Before July 2019, the statute covered an 18-year-old student who was expected to finish school before 19.
-    The 2019 act replaced that test with full-time attendance. PolicyEngine follows the manual from July 2019 and
-    has recorded no ruling.
+    The 2019 act replaced that test with full-time attendance. The regulation predates that act and
+    hasn't been updated for it, so PolicyEngine follows the manual, the agency's reading, from July 2019. It has
+    recorded no ruling.
+- id: us-va:tanf-student-earnings-without-relative
+  program: tanf
+  years:
+    from: 2004
+    type: calendar
+  question: Does Virginia TANF disregard the earnings of a student under 18 who does not live with a parent or relative?
+  sources:
+  - kind: regulation
+    citation: 22VAC40-295-50(D)
+    url: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/
+  - kind: manual
+    citation: Virginia TANF Manual, Chapter 300, Section 305.3, PDF page 51
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=51
+  readings:
+    statute: No statute settles it. The regulation leaves out only a student who is the head of household. It does
+      not define that term.
+    other: The manual disregards the earnings of an eligible child who is a student, and an eligible child lives with
+      a parent or relative.
+  example: In January 2026, a 17-year-old student in Arlington with a 19-year-old spouse who heads the household, and
+    a baby, earns $600 a month. The wages do not count under the regulation and count under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_earned_income_before_deductions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11493
+  state: open
+  note: PolicyEngine reads the head of household as the head of the student's own SPM unit. It has recorded no ruling.
 - id: us-va:tanf-up-standards-below-tanf
   program: tanf
   years:
