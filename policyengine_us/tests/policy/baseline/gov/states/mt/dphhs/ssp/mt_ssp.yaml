@@ -228,6 +228,196 @@
   output:
     mt_ssp: [96.5, 96.5, 94]
 
+- name: Montana excludes the Category B spouse from payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      certified:
+        age: {2026: 65}
+        mt_ssp_payment_category: ASSISTED_LIVING_OR_GROUP_OR_COMMUNITY_HOME
+      category_b:
+        age: {2026: 65}
+        mt_ssp_payment_category: CATEGORY_B_ASSISTED_LIVING
+    marital_units:
+      couple:
+        members: [certified, category_b]
+    tax_units:
+      unit:
+        members: [certified, category_b]
+    households:
+      household:
+        members: [certified, category_b]
+        state_code: {2026: MT}
+  output:
+    # The couple rates average (193 + 0) / 2 = 96.50, or 48.25 each.
+    # MCA 52-1-104(3) bars payment to the Category B resident.
+    mt_ssp: [48.25, 0]
+
+- name: Montana reduces the certified spouse's share for the Category B spouse's income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      certified:
+        age: {2026: 65}
+        mt_ssp_payment_category: ASSISTED_LIVING_OR_GROUP_OR_COMMUNITY_HOME
+      category_b:
+        age: {2026: 65}
+        mt_ssp_payment_category: CATEGORY_B_ASSISTED_LIVING
+        social_security_retirement: {2026: 18_696}
+    marital_units:
+      couple:
+        members: [certified, category_b]
+    tax_units:
+      unit:
+        members: [certified, category_b]
+    households:
+      household:
+        members: [certified, category_b]
+        state_code: {2026: MT}
+  output:
+    # 18,696 / 12 - 20 = 1,538, which is 47 above the couple SSI rate of
+    # 1,491. (96.50 - 47) / 2 = 24.75.
+    mt_ssp: [24.75, 0]
+
+- name: Montana certified spouse with income and a Category B spouse who is ineligible by immigration status.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      certified:
+        age: {2026: 65}
+        mt_ssp_payment_category: ASSISTED_LIVING_OR_GROUP_OR_COMMUNITY_HOME
+        social_security_retirement: {2026: 12_717}
+      category_b:
+        age: {2026: 65}
+        immigration_status: {2026: UNDOCUMENTED}
+        mt_ssp_payment_category: CATEGORY_B_ASSISTED_LIVING
+    marital_units:
+      couple:
+        members: [certified, category_b]
+    tax_units:
+      unit:
+        members: [certified, category_b]
+    households:
+      household:
+        members: [certified, category_b]
+        state_code: {2026: MT}
+  output:
+    # The model treats the couple as joint (issue 10138), so the certified
+    # spouse gets (193 + 0) / 2 / 2 = 48.25. At this income, paying that spouse
+    # alone gives the same: 12,717 / 12 - 20 = 1,039.75, and
+    # 94 - (1,039.75 - 994) = 48.25.
+    mt_ssp: [48.25, 0]
+
+- name: Montana foster care couple at the combined income cutoff.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2026: 65}
+        mt_ssp_payment_category: FOSTER_CARE
+        social_security_retirement: {2026: 19_458}
+      second:
+        age: {2026: 65}
+        mt_ssp_payment_category: FOSTER_CARE
+    marital_units:
+      couple:
+        members: [first, second]
+    tax_units:
+      unit:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: {2026: MT}
+  output:
+    # 19,458 / 12 - 20 = 1,601.50, equal to the combined SSI and
+    # supplement standard of 1,491 + 110.50. See 20 CFR 416.2025(b)(4).
+    mt_ssp: [0, 0]
+
+- name: Montana foster care couple just below the combined income cutoff.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2026: 65}
+        mt_ssp_payment_category: FOSTER_CARE
+        social_security_retirement: {2026: 19_457}
+      second:
+        age: {2026: 65}
+        mt_ssp_payment_category: FOSTER_CARE
+    marital_units:
+      couple:
+        members: [first, second]
+    tax_units:
+      unit:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: {2026: MT}
+  output:
+    # (1,601.50 - (19,457 / 12 - 20)) / 2 is about 0.04 each.
+    # SI 02001.005 B.2 raises the positive payment to $1 each.
+    mt_ssp: [1, 1]
+
+- name: Montana foster care couple at the resource limit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2026: 65}
+        mt_ssp_payment_category: FOSTER_CARE
+        ssi_countable_resources: {2026: 3_000}
+      second:
+        age: {2026: 65}
+        mt_ssp_payment_category: FOSTER_CARE
+    marital_units:
+      couple:
+        members: [first, second]
+    tax_units:
+      unit:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: {2026: MT}
+  output:
+    # 3,000 <= 3,000 under 20 CFR 416.1205. At zero income, split the
+    # 110.50 couple supplement into two payments of 55.25.
+    mt_ssp: [55.25, 55.25]
+
+- name: Montana foster care couple above the resource limit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2026: 65}
+        mt_ssp_payment_category: FOSTER_CARE
+        ssi_countable_resources: {2026: 3_001}
+      second:
+        age: {2026: 65}
+        mt_ssp_payment_category: FOSTER_CARE
+    marital_units:
+      couple:
+        members: [first, second]
+    tax_units:
+      unit:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: {2026: MT}
+  output:
+    # 3,001 > 3,000 under 20 CFR 416.1205, so neither spouse qualifies.
+    mt_ssp: [0, 0]
+
 - name: Case 18, section 1619(a) recipient earning above SGA gets SSI but no Montana supplement.
   period: 2026-01
   absolute_error_margin: 0.01
@@ -268,3 +458,89 @@
     # Countable income stays below the federal benefit rate, so the full $94
     # certified personal care rate applies.
     mt_ssp: 94
+
+- name: A third adult's Category B placement affects neither the couple nor another household.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2026: 70}
+        is_tax_unit_head: {2026: true}
+        mt_ssp_payment_category: ASSISTED_LIVING_OR_GROUP_OR_COMMUNITY_HOME
+      second:
+        age: {2026: 70}
+        is_tax_unit_spouse: {2026: true}
+        mt_ssp_payment_category: ASSISTED_LIVING_OR_GROUP_OR_COMMUNITY_HOME
+      third:
+        age: {2026: 70}
+        is_tax_unit_dependent: {2026: true}
+        mt_ssp_payment_category: CATEGORY_B_ASSISTED_LIVING
+      fourth:
+        age: {2026: 70}
+        mt_ssp_payment_category: FOSTER_CARE
+    tax_units:
+      family: {members: [first, second, third]}
+      single: {members: [fourth]}
+    households:
+      home: {members: [first, second, third], state_code: {2026: MT}}
+      other: {members: [fourth], state_code: {2026: MT}}
+  output:
+    # SI 01415.058 H.2: $193 / 2 = $96.50 each and $52.75 for individual
+    # foster care. MCA 52-1-104(3) excludes only the Category B resident.
+    mt_ssp: [96.50, 96.50, 0, 52.75]
+
+- name: Foster care couples one cent below, at and above the monthly income and resource limits.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below_income:
+        age: {2026: 65}
+        mt_ssp_payment_category: FOSTER_CARE
+        social_security_retirement: {2026: 19457.88}
+      spouse1: &foster
+        age: {2026: 65}
+        mt_ssp_payment_category: FOSTER_CARE
+      at_income:
+        <<: *foster
+        social_security_retirement: {2026: 19458}
+      spouse2: *foster
+      above_income:
+        <<: *foster
+        social_security_retirement: {2026: 19458.12}
+      spouse3: *foster
+      below_resources:
+        <<: *foster
+        ssi_countable_resources: {2026: 2999.99}
+      spouse4: *foster
+      at_resources:
+        <<: *foster
+        ssi_countable_resources: {2026: 3000}
+      spouse5: *foster
+      above_resources:
+        <<: *foster
+        ssi_countable_resources: {2026: 3000.01}
+      spouse6: *foster
+    marital_units: &couples
+      c1: {members: [below_income, spouse1]}
+      c2: {members: [at_income, spouse2]}
+      c3: {members: [above_income, spouse3]}
+      c4: {members: [below_resources, spouse4]}
+      c5: {members: [at_resources, spouse5]}
+      c6: {members: [above_resources, spouse6]}
+    tax_units: *couples
+    households:
+      h1: {members: [below_income, spouse1], state_code: MT}
+      h2: {members: [at_income, spouse2], state_code: MT}
+      h3: {members: [above_income, spouse3], state_code: MT}
+      h4: {members: [below_resources, spouse4], state_code: MT}
+      h5: {members: [at_resources, spouse5], state_code: MT}
+      h6: {members: [above_resources, spouse6], state_code: MT}
+  output:
+    # 20 CFR 416.2025(b)(4): $1,491 + $110.50 = $1,601.50.
+    # $19,458 / 12 - $20 = $1,601.50. Annual +/- $0.12 moves this by
+    # one cent. Only $0.01 / 2 > 0 triggers the $1 minimum (SI 02001.005 B.2).
+    # 20 CFR 416.1205 includes $3,000. Each eligible spouse gets
+    # $110.50 / 2 = $55.25 at zero income (SI 01415.058 H.2.b).
+    mt_ssp: [1, 1, 0, 0, 0, 0, 55.25, 55.25, 55.25, 55.25, 0, 0]
