@@ -1,3 +1,10 @@
+## [2.277.5] - 2026-12-25
+
+### Changed
+
+- Lower Oklahoma's child care income limits from February 1, 2027 to 55% of state median income for new families and 70% for families that renew.
+
+
 ## [2.277.4] - 2026-12-25
 
 ### Changed
