@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
 
 
 HEATING_COOLING_INPUTS = (
@@ -12,8 +13,9 @@ HEATING_COOLING_INPUTS = (
 
 
 def missing_heating_cooling_data(simulation):
-    # Count supplied zeros and inherited inputs, but ignore cached formulas.
-    return simulation.is_over_dataset and not any(
+    # Count supplied zeros and inherited inputs, but ignore cached formulas. A
+    # household extracted from a data file is treated as it is in the file.
+    return holds_dataset_inputs(simulation) and not any(
         simulation.get_holder(name).get_input_periods(simulation.branch_name)
         for name in HEATING_COOLING_INPUTS
     )
@@ -34,8 +36,11 @@ class snap_utility_allowance_type(Variable):
     default_value = SNAPUtilityAllowanceType.NONE
     documentation = (
         "The type of utility allowance the SPM unit qualifies for. "
-        "On datasets without heating or cooling inputs, the model keeps the "
-        "state's deemed standard allowance, so the 2025 limit has no effect."
+        "On a data file without any heating or cooling input, the model keeps "
+        "the state's deemed standard allowance, so the 2025 limit is switched "
+        "off and repealing it there gives exactly $0. That is not an estimate "
+        "of its effect. To compare a reform with its baseline, set a heating "
+        "or cooling input on both."
     )
     definition_period = MONTH
     reference = (

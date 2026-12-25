@@ -93,6 +93,20 @@ def test_supplied_columns(column, values, expected):
     assert allowances(sim) == expected + ["SUA"]
 
 
+@pytest.mark.parametrize(
+    "costs, expected",
+    [
+        ({}, "SUA"),
+        ({"has_heating_expense": [False] * 3}, "NONE"),
+        ({"has_heating_expense": [True] * 3}, "SUA"),
+    ],
+)
+def test_extracted_household_matches_its_data_file(costs, expected):
+    sim = Simulation(dataset=dataset(**costs))
+    extracted = Simulation(situation=sim.extract_person(0))
+    assert allowances(extracted) == allowances(sim)[:1] == [expected]
+
+
 def test_input_set_after_loading():
     sim = Simulation(dataset=dataset())
     sim.set_input("has_heating_expense", 2027, [False] * 3)
