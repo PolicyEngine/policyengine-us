@@ -12,8 +12,7 @@ class ca_marin_general_relief_income_eligible(Variable):
     reference = "https://marin.granicus.com/DocumentViewer.php?file=marin_ce4ed1aaf509aaf7176c360d26f8f1c6.pdf#page=11"
 
     def formula(spm_unit, period, parameters):
-        # Net income is YEAR-defined; reading it at the monthly period
-        # auto-divides the annual figure to a monthly amount.
+        # Use the income received in the application month.
         net_income = spm_unit("ca_marin_general_relief_net_income", period)
         # The Standards require income at or below the maximum cash aid amount.
         # Standards Sec II.I applies "all income received" to applicants and net

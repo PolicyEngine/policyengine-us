@@ -40,3 +40,108 @@
     # max(-60M - 0, 0) = 0; this floor prevents the grant from inflating to
     # grant - (negative) downstream in the base amount.
     ca_marin_general_relief_net_income: 0
+
+- name: A change in CAPI affects only the months when the payment changes
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    in_marin: true
+    age: 40
+    ca_capi_eligible: true
+    ca_capi_person:
+      2026-01: 1_206.94
+      2026-02: 62
+      2026-03: 62
+      2026-04: 62
+      2026-05: 62
+      2026-06: 62
+      2026-07: 62
+      2026-08: 62
+      2026-09: 62
+      2026-10: 62
+      2026-11: 62
+      2026-12: 62
+    spm_unit_paycheck_withholdings: 0
+  output:
+    # Even after computing the year (1,206.94 + 11 * 62), Section II.I
+    # counts cash received in the application month.
+    ca_capi:
+      2026: 1_888.94
+    ca_marin_general_relief:
+      2026-01: 0  # max(387 - 1,206.94, 0)
+      2026-02: 325  # 387 - 62
+      2026-12: 325
+    ca_marin_general_relief_net_income:
+      2026-01: 1_206.94
+      2026-02: 62
+
+- name: Annual CAPI and wages are spread evenly after withholding
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    in_marin: true
+    age: 40
+    employment_income: 1_200
+    spm_unit_paycheck_withholdings: 120
+    ca_capi:
+      2026: 744
+  output:
+    ca_marin_general_relief_net_income: 152  # (1,200 - 120 + 744) / 12
+    ca_marin_general_relief: 235  # 387 - 152
+
+- name: Single applicants at and around the monthly limit and one denied CAPI
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    in_marin: [true, true, true, true]
+    age: [40, 40, 40, 40]
+    ca_capi_eligible: [true, true, true, false]
+    ca_capi_person: [386.99, 387, 387.01, 387.01]
+    spm_unit_paycheck_withholdings: [0, 0, 0, 0]
+  output:
+    # Only payable CAPI counts. Section II.I includes equality.
+    ca_marin_general_relief_net_income: [386.99, 387, 387.01, 0]
+    ca_marin_general_relief_income_eligible: [true, true, false, true]
+    # Section III.F, max(387 - monthly income, 0).
+    ca_marin_general_relief: [0.01, 0, 0, 387]
+
+- name: Married applicants pool both monthly payments at the couple limit
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      first:
+        age: 40
+        ca_capi_person:
+          2026-01: 335.99
+          2026-02: 336
+          2026-03: 336.01
+      second:
+        age: 42
+        ca_capi_person:
+          2026-01: 300
+          2026-02: 300
+          2026-03: 300
+    households:
+      household:
+        members: [first, second]
+        in_marin: true
+    families:
+      family:
+        members: [first, second]
+        is_married: true
+    spm_units:
+      unit:
+        members: [first, second]
+        ca_capi_eligible: true
+        spm_unit_paycheck_withholdings: 0
+  output:
+    # Section 4.6.1 adds both payments. Section II.I includes equality.
+    ca_marin_general_relief_income_eligible:
+      2026-01: true
+      2026-02: true
+      2026-03: false
+    ca_marin_general_relief:
+      2026-01: 0.01  # 636 - (335.99 + 300)
+      2026-02: 0  # 636 - (336 + 300)
+      2026-03: 0  # max(636 - (336.01 + 300), 0)

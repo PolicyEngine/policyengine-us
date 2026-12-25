@@ -8,7 +8,7 @@ class ca_marin_general_relief_net_income(Variable):
     label = (
         "Net income under the Marin County General Relief after mandatory deductions"
     )
-    definition_period = YEAR
+    definition_period = MONTH
     defined_for = "in_marin"
     reference = (
         "https://marin.granicus.com/DocumentViewer.php?file=marin_ce4ed1aaf509aaf7176c360d26f8f1c6.pdf#page=11",
@@ -16,14 +16,20 @@ class ca_marin_general_relief_net_income(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        # Section 4.6.1 counts both spouses' income. Add the unit's CAPI
-        # payment once, after CAPI applies its resource test.
-        gross_income = add(
-            spm_unit, period, ["ca_marin_general_relief_gross_income", "ca_capi"]
-        )
+        # Section 4.6.1 counts both spouses. Section II.I counts income
+        # received in this month. Only a supplied annual CAPI payment
+        # should be spread over the year, never a cached calculated total.
+        simulation = spm_unit.simulation
+        capi_holder = simulation.get_holder("ca_capi")
+        if period.this_year in capi_holder.get_input_periods(simulation.branch_name):
+            capi = spm_unit("ca_capi", period)
+        else:
+            eligible = spm_unit("ca_capi_eligible", period.this_year)
+            capi = where(eligible, add(spm_unit, period, ["ca_capi_person"]), 0)
+        gross_income = add(spm_unit, period, ["ca_marin_general_relief_gross_income"])
         # The Standards allow only mandatory deductions (income tax, Social
         # Security, Medicare, State Disability/Unemployment Insurance). We use
         # paycheck withholdings (payroll taxes, including the State Disability
         # Insurance contribution, and income tax) as the proxy.
         paycheck_withholdings = spm_unit("spm_unit_paycheck_withholdings", period)
-        return max_(gross_income - paycheck_withholdings, 0)
+        return max_(gross_income + capi - paycheck_withholdings, 0)
