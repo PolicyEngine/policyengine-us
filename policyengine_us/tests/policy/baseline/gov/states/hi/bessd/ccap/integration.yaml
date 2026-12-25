@@ -130,14 +130,11 @@
     hi_ccap_eligible: true
     # FULL_TIME accredited center = 980
     hi_ccap_maximum_monthly_rate: [0, 980]
-    # Income above the final band top retains the 9% rate
-    hi_ccap_copay_rate: 0.09
-    # copay = 16,666.67 x 0.09 = 1,500.00 (scales with income, so the
-    # high-income family owes more than the capped rate)
-    hi_ccap_copay: 1_500
-    # Capped charge = min(1,000, 980). Net copay = 1,500 - 100.
-    # Subsidy = max(980 - 1,400, 0) = 0.
-    hi_ccap: 0
+    # Exhibit II step 3 sets no tier above $4,749. CCDF plan 3.3.1
+    # waives the fee for protective care. min($1,000, $980) - $0 = $980.
+    hi_ccap_copay_rate: 0
+    hi_ccap_copay: 0
+    hi_ccap: 980
 
 - name: Case 4, disabled teenager in before-after-school care.
   period: 2025-01

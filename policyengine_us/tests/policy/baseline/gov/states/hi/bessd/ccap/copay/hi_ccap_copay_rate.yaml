@@ -276,7 +276,7 @@
   output:
     hi_ccap_copay_rate: 0.09
 
-- name: Case 12, the co-payment schedule retains the last rate above the limit.
+- name: Case 12, no tier applies above the Exhibit II limit.
   period: 2025-01
   absolute_error_margin: 0.001
   input:
@@ -299,7 +299,7 @@
         members: [person1, person2]
         state_code: HI
   output:
-    hi_ccap_copay_rate: 0.09
+    hi_ccap_copay_rate: 0  # $4,860 exceeds $4,749 (step 3).
 
 # === Edge cases: zero and negative countable income ===
 
@@ -379,6 +379,17 @@
       2026: [15, 15, 16, 16]
     hi_ccap_countable_income: [11_106, 11_107, 10_944, 10_945]
   output:
-    # Size 15 ends at 4%. Size 16 ends at 4% and its 3% band tops
+    # Size 15 ends at 4% at $11,106. No tier at $11,107. Size 16 ends at 4% and its 3% band tops
     # out at $10,331 + $613 = $10,944.
-    hi_ccap_copay_rate: [0.04, 0.04, 0.03, 0.04]
+    hi_ccap_copay_rate: [0.04, 0, 0.03, 0.04]
+
+- name: The first qualifying band applies only through the Exhibit II income ceiling.
+  period: 2026-10
+  input:
+    state_code: {2026: [HI, HI, HI, HI, HI, HI]}
+    hi_ccap_family_size: {2026: [2, 2, 2, 17, 17, 17]}
+    hi_ccap_countable_income: [3078.99, 3079, 3079.01, 11523.99, 11524, 11524.01]
+  output:
+    # For two, 6% ends at $3,079. For 17, the 3% top is $10,331 + 2 x
+    # $613 = $11,557, but step 3 stops at $11,106 + 2 x $209 = $11,524.
+    hi_ccap_copay_rate: [0.06, 0.06, 0.07, 0.03, 0.03, 0]

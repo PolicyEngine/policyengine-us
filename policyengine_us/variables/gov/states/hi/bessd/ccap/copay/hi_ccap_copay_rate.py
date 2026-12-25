@@ -33,9 +33,9 @@ class hi_ccap_copay_rate(Variable):
             table[row]
             + additional_people[:, None] * exhibit.additional_person_copay_band_tops
         )
-        # The first band that includes the income gives the largest reimbursement.
-        # Above all printed tops, use the last printed rate.
-        last_band = np.isfinite(band_tops).sum(axis=1) - 1
+        # Exhibit II step 3 applies only through the eligibility ceiling.
+        # Extended bands can overlap, so select the first matching column.
+        limit = spm_unit("hi_ccap_income_limit", period)
         in_band = income[:, None] <= band_tops
-        band = where(in_band.any(axis=1), in_band.argmax(axis=1), last_band)
-        return np.asarray(exhibit.copay_rates)[band]
+        rate = np.asarray(exhibit.copay_rates)[in_band.argmax(axis=1)]
+        return where(income <= limit, rate, 0)

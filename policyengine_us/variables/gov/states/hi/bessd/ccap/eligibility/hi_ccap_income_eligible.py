@@ -34,17 +34,8 @@ class hi_ccap_income_eligible(Variable):
         return income_eligible | has_protective_services
 
     def formula_2021_08_06(spm_unit, period, parameters):
-        p = parameters(period).gov.states.hi.bessd.ccap
-        exhibit = p.exhibit_ii
         countable_income = spm_unit("hi_ccap_countable_income", period)
-        size = spm_unit("hi_ccap_family_size", period.this_year)
-        limits = np.asarray(exhibit.income_limits)
-        row = min_(max_(size, 1), limits.size) - 1
-        additional_people = max_(size - limits.size, 0)
-        monthly_limit = (
-            limits[row] + additional_people * exhibit.additional_person_income_limit
-        )
-
+        monthly_limit = spm_unit("hi_ccap_income_limit", period)
         protective_care = spm_unit.any(
             spm_unit.members("hi_ccap_court_ordered_protective_care", period)
         )
