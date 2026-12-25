@@ -448,17 +448,17 @@
     # No payment received and zero hours, so 1 x $653.
     wi_works: 653
 
-- name: Only positive SSDI implies receipt when the start year is unknown.
+- name: Only positive benefits imply receipt when the SSDI start year is unknown.
   period: 2026-01
   input:
     people:
-      a: {age: 32, person_id: 1, ssi: 0, social_security_disability: {2026: -0.01}}
+      a: {age: 32, person_id: 1, ssi: 0, wi_ssp: -0.01, social_security_disability: {2026: 0}}
       b: {age: 32, person_id: 2, ssi: 0, social_security_disability: {2026: 0}}
       c: {age: 32, person_id: 3, ssi: 0, social_security_disability: {2026: 0.01}}
       x: {age: 5, parent_1_id: 1}
       y: {age: 5, parent_1_id: 2}
       z: {age: 5, parent_1_id: 3}
-    # Isolate the receipt test from federal income validation.
+    # Federal inputs reject negative SSDI. Test the negative cent on state SSI.
     spm_units:
       a: {members: [a, x], wi_works_income_eligible: true}
       b: {members: [b, y], wi_works_income_eligible: true}
