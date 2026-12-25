@@ -11,10 +11,43 @@ class ms_ccpp_copay_waived(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ms.dhs.ccpp.copay
-        monthly_income = max_(spm_unit("ms_ccpp_countable_income", period), 0)
-        at_or_below_fpl = monthly_income <= (
-            spm_unit("spm_unit_fpg", period) * p.fpg_exempt_rate
+        # Match legacy float32 comparison precision for direct inputs pre-FY 2027
+        # and read spm_unit_fpg at `period` so monthly-reformed guidelines apply
+        # to the current month rather than averaging across the year.
+        monthly_income = max_(
+            spm_unit("ms_ccpp_countable_income", period).astype(np.float32),
+            np.float32(0),
         )
+        fpl_monthly = spm_unit("spm_unit_fpg", period) * p.fpg_exempt_rate
+        at_or_below_fpl = monthly_income <= fpl_monthly
+        homeless_no_income = spm_unit.household("is_homeless", period.this_year) & (
+            monthly_income == 0
+        )
+        return (
+            at_or_below_fpl | spm_unit("is_tanf_enrolled", period) | homeless_no_income
+        )
+
+    def formula_2026_10_01(spm_unit, period, parameters):
+        p = parameters(period).gov.states.ms.dhs.ccpp.copay
+        monthly_income = max_(spm_unit("ms_ccpp_countable_income", period), 0)
+        cents_per_monthly_dollar = MONTHS_IN_YEAR * 100
+        income_cents = np.rint(
+            monthly_income.astype(np.float64) * cents_per_monthly_dollar
+        )
+        fpg_var = spm_unit.simulation.tax_benefit_system.variables["spm_unit_fpg"]
+        if fpg_var.definition_period == YEAR:
+            fpl_cents = np.rint(
+                spm_unit("spm_unit_fpg", period.this_year).astype(np.float64)
+                * float(p.fpg_exempt_rate)
+                * 100
+            )
+        else:
+            fpl_cents = np.rint(
+                spm_unit("spm_unit_fpg", period).astype(np.float64)
+                * float(p.fpg_exempt_rate)
+                * cents_per_monthly_dollar
+            )
+        at_or_below_fpl = income_cents <= fpl_cents
         homeless_no_income = spm_unit.household("is_homeless", period.this_year) & (
             monthly_income == 0
         )

@@ -28,6 +28,31 @@
 # numbers below are PDF pages of the 2025 Form M1PR instructions
 # (https://www.revenue.state.mn.us/sites/default/files/2026-06/m1pr-inst-25.pdf).
 
+- name: Line 3 adds back the federal deduction for a self-employed plan, not total contributions
+  # Schedule 1 line 16. Only $3,000 of the $5,000 is deductible, so the other
+  # $2,000 never left federal adjusted gross income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        self_employed_pension_contributions: 5_000
+        self_employed_pension_contribution_ald_person: 3_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: MN
+  output:
+    adjusted_gross_income: 57_000
+    # Line 3 adds back 3,000. The retirement subtraction takes off all 5,000,
+    # which is under the $7,000 base amount. 57,000 + 3,000 - 5,000 = 55,000.
+    mn_homestead_credit_refund_household_income: 55_000
+
 - name: Line 4 adds Supplemental Security Income
   # Subd. 3(a)(2)(v): "any pension or annuity (including railroad retirement
   # benefits, all payments received under the federal Social Security Act,

@@ -7,15 +7,12 @@ class is_head_start_eligible(Variable):
     label = "Eligible person for the Head Start program"
     definition_period = YEAR
     reference = (
-        "https://eclkc.ohs.acf.hhs.gov/policy/45-cfr-chap-xiii/1302-12-determining-verifying-documenting-eligibility",
+        "https://www.ecfr.gov/current/title-45/section-1302.12#p-1302.12(b)(2)",
         "https://www.hhs.gov/answers/programs-for-families-and-children/how-can-i-get-my-child-into-head-start/index.html",
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.hhs.head_start
-
-        age = person("age", period)
-        is_age_eligible = p.age_range.calc(age)
+        is_age_eligible = person("is_head_start_age_eligible", period)
         is_program_eligible = person("is_head_start_categorically_eligible", period)
         is_income_eligible = person("is_head_start_income_eligible", period)
 
