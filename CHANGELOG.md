@@ -1,3 +1,10 @@
+## [2.276.29] - 2026-12-25
+
+### Fixed
+
+- Fixed a SNAP region error that stopped calculations for households in Puerto Rico. These households now receive no calculated SNAP benefits.
+
+
 ## [2.276.28] - 2026-12-25
 
 ### Fixed
