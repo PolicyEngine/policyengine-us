@@ -892,19 +892,23 @@
     va_tanf_gross_income: 1_000
     va_tanf_countable_earned_income: 632.80
 
-- name: An 18-year-old entered as in K-12 school counts as a secondary student
-  period: 2026-01
+- name: The school default for ages 5 to 17 ends in the month of the 18th birthday
+  period: 2026
+  absolute_error_margin: 0.01
   input:
     people:
       parent: {age: 39}
-      student: {age: 18, is_in_k12_school: true, employment_income_before_lsr: 12_000}
+      teen: {age: 17, monthly_age: {2026-08: 17, 2026-09: 18}, employment_income_before_lsr: 12_000}
     spm_units:
-      family: {members: [parent, student]}
+      family: {members: [parent, teen]}
     households:
-      home: {members: [parent, student], state_code: {2026: VA}}
+      home: {members: [parent, teen], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
   output:
-    va_tanf_gross_income: 0
-    va_tanf_countable_earned_income: 0
+    # At 18 nothing shows full-time secondary school, so $12,000 / 12 = $1,000
+    # counts. ($1,000 - $209) * 0.8 = $632.80, above the $489 grant.
+    va_tanf_gross_income: {2026-08: 0, 2026-09: 1_000}
+    va_tanf_countable_earned_income: {2026-08: 0, 2026-09: 632.80}
+    va_tanf: {2026-08: 489, 2026-09: 0}
 
 - name: A 19-year-old's wages count beside a student whose monthly age is entered
   period: 2026-02
