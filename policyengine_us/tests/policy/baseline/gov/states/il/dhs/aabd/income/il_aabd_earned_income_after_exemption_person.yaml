@@ -153,9 +153,9 @@
   absolute_error_margin: 0.0001
   input:
     people:
-      a: {is_blind: true, ssi: 25, self_employment_income: {"2025": 1103.88}, il_aabd_child_care_expense_exemption: 7}
-      b: {is_blind: true, ssi: 25, self_employment_income: {"2025": 1104}, il_aabd_child_care_expense_exemption: 7}
-      c: {is_blind: true, ssi: 25, self_employment_income: {"2025": 1104.12}, il_aabd_child_care_expense_exemption: 7}
+      a: {is_blind: {"2025": true}, ssi: 25, self_employment_income: {"2025": 1103.88}, il_aabd_child_care_expense_exemption: 7}
+      b: {is_blind: {"2025": true}, ssi: 25, self_employment_income: {"2025": 1104}, il_aabd_child_care_expense_exemption: 7}
+      c: {is_blind: {"2025": true}, ssi: 25, self_employment_income: {"2025": 1104.12}, il_aabd_child_care_expense_exemption: 7}
     households:
       home: {members: [a, b, c], state_code: {"2025": IL}}
   output:
