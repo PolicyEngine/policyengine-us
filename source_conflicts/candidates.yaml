@@ -27416,9 +27416,9 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10297
   state: ruled
   note: Where the text and the canons do not settle a reading, the model follows the administering agency's reading,
-    here Worksheet 1. rental_income, read as Schedule E rental real estate, stays in the passive basket, so a rental
-    real estate loss offsets other passive income but not trust royalties. The model has no input for personal property
-    rents ((C) basket) or nonpassive rental real estate (not investment income).
+    here Worksheet 1. Only the passive part of rental_income (Schedule E rental real estate) stays in the passive
+    basket, so a passive rental loss offsets other passive income but not trust royalties. Nonpassive rental real
+    estate is not investment income. The model has no input for personal property rents ((C) basket).
 - id: us:eitc-trust-royalties-investment-income
   program: income-tax
   years:
