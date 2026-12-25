@@ -1012,10 +1012,18 @@
         members: [p_exp, l1_exp, l2_exp, l3_exp, l4_exp, l5_exp, reg_exp]
         takes_up_tanf_if_eligible: {2026: false}
         spm_unit_pre_subsidy_childcare_expenses: {2026: 132_002.40}
+        # Isolate allocation. $12,000 exceeds the $9,429 limit for seven.
+        # Supply the original fee so 5 x $1,733 - ($1,080 - $500) = $8,085.
+        hi_ccap_income_eligible: {2026-10: true}
+        hi_ccap_copay: {2026-10: 1_080}
       u_om:
         members: [p_om, l1_om, l2_om, l3_om, l4_om, l5_om, reg_om]
         takes_up_tanf_if_eligible: {2026: false}
         spm_unit_pre_subsidy_childcare_expenses: {2026: 132_002.40}
+        # Isolate allocation. $12,000 exceeds the $9,429 limit for seven.
+        # Supply the original fee so 5 x $1,733 - ($1,080 - $500) = $8,085.
+        hi_ccap_income_eligible: {2026-10: true}
+        hi_ccap_copay: {2026-10: 1_080}
     households:
       h_exp: {members: [p_exp, l1_exp, l2_exp, l3_exp, l4_exp, l5_exp, reg_exp], state_code: {2026: HI}}
       h_om: {members: [p_om, l1_om, l2_om, l3_om, l4_om, l5_om, reg_om], state_code: {2026: HI}}

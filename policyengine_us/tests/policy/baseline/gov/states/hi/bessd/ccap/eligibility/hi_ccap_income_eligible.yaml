@@ -332,8 +332,8 @@
 - name: Exhibit II includes the last cent even where the extended bands overlap.
   period: 2026-10
   input:
-    state_code: [HI, HI, HI, HI, HI, HI]
-    spm_unit_size: [2, 2, 2, 17, 17, 17]
+    state_code: {2026: [HI, HI, HI, HI, HI, HI]}
+    spm_unit_size: {2026: [2, 2, 2, 17, 17, 17]}
     hi_ccap_countable_income: [4748.99, 4749, 4749.01, 11523.99, 11524, 11524.01]
   output:
     # Size 2 ends at $4,749. Size 17 ends at $11,106 + 2 x $209 = $11,524.
@@ -363,3 +363,13 @@
     # $7,000 > $4,749 in both homes. Only the second has a qualifying
     # family plan under HAR 17-798.3-9(b)(1)(B).
     hi_ccap_income_eligible: [false, true]
+
+- name: The high-dollar billing example exceeds the seven-person income limit.
+  period: 2026-10
+  input:
+    state_code: {2026: HI}
+    spm_unit_size: {2026: 7}
+    hi_ccap_countable_income: 12_000
+  output:
+    # Exhibit II row 7. $144,000 / 12 = $12,000 > $9,429.
+    hi_ccap_income_eligible: false
