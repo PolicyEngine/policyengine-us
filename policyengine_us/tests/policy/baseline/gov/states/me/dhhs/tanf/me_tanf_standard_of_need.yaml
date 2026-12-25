@@ -122,3 +122,99 @@
   output:
     # SON for size 3 (2017-10-01 value) = $717
     me_tanf_standard_of_need: 717
+
+- name: A child in a separate assistance unit uses the January 2026 child-only row.
+  period: 2026-01
+  input:
+    people:
+      caregiver: {age: 45, immigration_status: CITIZEN}
+      child: {age: 8, immigration_status: CITIZEN}
+    tax_units:
+      family:
+        members: [caregiver, child]
+    spm_units:
+      caregiver_unit:
+        members: [caregiver]
+      child_unit:
+        members: [child]
+    households:
+      home:
+        members: [caregiver, child]
+        state_code: ME
+  output:
+    spm_units:
+      child_unit:
+        # Rule 125A, PDF p. 2. min($260, $296 - $0) = $260.
+        me_tanf_standard_of_need: 296
+        me_tanf_maximum_benefit: 260
+        me_tanf: 260
+
+- name: The child-only schedule begins with the October 2021 chart.
+  period: 2021
+  input:
+    people:
+      caregiver: {age: 45, immigration_status: CITIZEN}
+      child: {age: 8, immigration_status: CITIZEN}
+    tax_units:
+      family:
+        members: [caregiver, child]
+    spm_units:
+      caregiver_unit:
+        members: [caregiver]
+      child_unit:
+        members: [child]
+    households:
+      home:
+        members: [caregiver, child]
+        state_code: ME
+  output:
+    spm_units:
+      child_unit:
+        # September uses the existing size-one chart. min($294, $358 - $0) = $294.
+        # Rule 125A, PDF p. 2, starts in October. min($178, $214 - $0) = $178.
+        me_tanf_standard_of_need: {2021-09: 358, 2021-10: 214}
+        me_tanf_maximum_benefit: {2021-09: 294, 2021-10: 178}
+        me_tanf: {2021-09: 294, 2021-10: 178}
+
+- name: Only the unit without a parent or tax-unit head uses the October 2024 child-only row.
+  period: 2024
+  input:
+    people:
+      parent: {age: 45, immigration_status: CITIZEN}
+      child_with_parent: {age: 5, immigration_status: CITIZEN}
+      child_in_separate_unit: {age: 8, immigration_status: CITIZEN}
+      minor_parent: {age: 17, immigration_status: CITIZEN, is_tax_unit_head: true}
+      infant: {age: 0, immigration_status: CITIZEN}
+    tax_units:
+      family:
+        members: [parent, child_with_parent, child_in_separate_unit]
+      minor_parent_family:
+        members: [minor_parent, infant]
+    spm_units:
+      child_unit:
+        members: [child_in_separate_unit]
+      parent_unit:
+        members: [parent, child_with_parent]
+      minor_parent_unit:
+        members: [minor_parent, infant]
+    households:
+      home:
+        members: [parent, child_with_parent, child_in_separate_unit, minor_parent, infant]
+        state_code: ME
+  output:
+    spm_units:
+      child_unit:
+        # Rule 125A, PDF p. 2. min($254, $290 - $0) = $254.
+        me_tanf_standard_of_need: {2024-10: 290}
+        me_tanf_maximum_benefit: {2024-10: 254}
+        me_tanf: {2024-10: 254}
+      parent_unit:
+        # Two people on the adult-included row. min($669, $769 - $0) = $669.
+        me_tanf_standard_of_need: {2024-10: 769}
+        me_tanf_maximum_benefit: {2024-10: 669}
+        me_tanf: {2024-10: 669}
+      minor_parent_unit:
+        # The minor parent heads the tax unit. min($669, $769 - $0) = $669.
+        me_tanf_standard_of_need: {2024-10: 769}
+        me_tanf_maximum_benefit: {2024-10: 669}
+        me_tanf: {2024-10: 669}
