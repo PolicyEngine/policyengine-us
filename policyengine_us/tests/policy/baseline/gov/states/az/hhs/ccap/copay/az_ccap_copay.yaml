@@ -159,8 +159,15 @@
   period: 2025-10
   input:
     people:
-      foster: {age: 3, childcare_attending_days_per_month: 20, is_in_foster_care: true}
-      a: &attending {age: 3, childcare_attending_days_per_month: 20}
+      foster:
+        age: 3
+        childcare_attending_days_per_month: 20
+        az_ccap_assisted_child: {2025-10: true}
+        is_in_foster_care: true
+      a: &attending
+        age: 3
+        childcare_attending_days_per_month: 20
+        az_ccap_assisted_child: {2025-10: true}
       b: *attending
       c: {<<: *attending, childcare_attending_days_per_month: 10}
       d: *attending
@@ -171,18 +178,14 @@
     spm_units:
       transitional:
         members: &tcc [foster, a, b, c, d]
-        az_ccap_transitional_child_care: true
-        az_ccap_fee_level: 1
+        az_ccap_transitional_child_care: {2025-10: true}
+        az_ccap_fee_level: {2025-10: 1}
         az_ccap_copay_exempt: false
-        az_ccap_activity_eligible: true
-        az_ccap_income_eligible: true
       ordinary:
         members: &ordinary [e, f, g, h]
         az_ccap_transitional_child_care: false
-        az_ccap_fee_level: 1
+        az_ccap_fee_level: {2025-10: 1}
         az_ccap_copay_exempt: false
-        az_ccap_activity_eligible: true
-        az_ccap_income_eligible: true
     households:
       first: {members: *tcc, state_code: AZ}
       second: {members: *ordinary, state_code: AZ}
