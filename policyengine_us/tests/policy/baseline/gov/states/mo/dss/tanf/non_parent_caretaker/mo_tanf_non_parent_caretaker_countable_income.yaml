@@ -184,7 +184,7 @@
         mo_tanf_is_non_parent_caretaker: true
         employment_income_before_lsr: 10_800
         workers_compensation: 1_200
-        mo_tanf_new_spouse_disregard_applies: true
+        mo_tanf_new_spouse_disregard_first_month: 202601
       child1: {age: 6, is_tax_unit_dependent: true}
       child2: {age: 8, is_tax_unit_dependent: true}
     tax_units:

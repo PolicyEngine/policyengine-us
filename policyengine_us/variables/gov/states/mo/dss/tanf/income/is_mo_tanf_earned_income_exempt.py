@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mo.dss.tanf.assistance_unit._mo_tanf_parent_links import (
     parents_of,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
+)
 
 
 class is_mo_tanf_earned_income_exempt(Variable):
@@ -45,10 +48,13 @@ class is_mo_tanf_earned_income_exempt(Variable):
         # tax dependent needs no separate test: under 19 and in secondary
         # school, they are a dependent child, exempt above.
         non_parent = person("mo_tanf_is_non_parent_caretaker", period.this_year)
+        # A child's parent ids say who the parents are, also on a separate
+        # return. The shared return stands in only for a child without ids,
+        # so a stepparent of a child with ids is not a parent here.
+        unknown_child = dependent_child & ~has_parent_ids(person, period.this_year)
         tax_unit_parent = (
-            head_or_spouse & ~is_dependent & person.tax_unit.any(dependent_child)
+            head_or_spouse & ~is_dependent & person.tax_unit.any(unknown_child)
         )
-        # A child's parent ids also find a parent on a separate return.
         spm_id = person.spm_unit.reference_entity.members_entity_id
         linked_parent = parents_of(person, period, dependent_child, spm_id)
         parent = (tax_unit_parent | linked_parent) & ~non_parent

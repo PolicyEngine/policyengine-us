@@ -462,7 +462,7 @@
         person_id: 22
         mo_tanf_is_parent_of_dependent_child: false
         employment_income_before_lsr: 7_200
-        mo_tanf_new_spouse_disregard_applies: true
+        mo_tanf_new_spouse_disregard_first_month: 202601
       child:
         age: 5
         parent_1_id: 11
@@ -539,7 +539,7 @@
         employment_income_before_lsr: {2026: 7_200}
         workers_compensation: {2026: 960}
         bank_account_assets: {2026: 2_000}
-        mo_tanf_new_spouse_disregard_applies: true
+        mo_tanf_new_spouse_disregard_first_month: 202601
       child: &case_child {age: 5, parent_1_id: 11, parent_2_id: 22, is_tax_unit_dependent: true}
     marital_units:
       couple: {members: [parent, spouse]}
@@ -580,13 +580,14 @@
     <<: *new_spouse_home
     people: &historical_spouse_people
       parent: {age: {2015: 34}, person_id: {2015: 11}}
-      spouse:
+      spouse: &historical_spouse
         <<: *new_spouse
         age: {2015: 35}
         person_id: {2015: 22}
         employment_income_before_lsr: {2015: 7_200}
         workers_compensation: {2015: 960}
         bank_account_assets: {2015: 2_000}
+        mo_tanf_new_spouse_disregard_first_month: 201507
       child:
         age: {2015: 5}
         parent_1_id: {2015: 11}
@@ -622,7 +623,9 @@
   period: 2015-09
   input:
     <<: *new_spouse_home
-    people: *historical_spouse_people
+    people:
+      <<: *historical_spouse_people
+      spouse: {<<: *historical_spouse, mo_tanf_new_spouse_disregard_first_month: 201509}
     tax_units:
       joint: {members: [parent, spouse, child], filing_status: {2015: JOINT}}
     households:
@@ -942,3 +945,125 @@
     mo_tanf_assistance_unit_size: [2, 2]
     mo_tanf_deemed_stepparent_income: [0, 132]
     mo_tanf: [234, 102]
+
+- name: The new-spouse disregard ends by itself after six months
+  period: 2026-01
+  input: &six_month_home
+    <<: *stepparent_home
+    people: &six_month_people
+      <<: *stepparent_people
+      spouse: &six_month_spouse {<<: *wage_spouse, bank_account_assets: 1_500, mo_tanf_new_spouse_disregard_first_month: 202601}
+  output:
+    # Months 1 to 6 leave out all $600 of wages and the $1,500. In month 7,
+    # $600 - $90 - $393 = $117 is deemed and $1,500 is above the $1,000 limit.
+    mo_tanf_new_spouse_income_and_assets_disregarded: {2026-01: [false, true, false], 2026-06: [false, true, false], 2026-07: [false, false, false]}
+    mo_tanf_deemed_stepparent_income: {2026-01: 0, 2026-06: 0, 2026-07: 117, 2026-12: 117}
+    mo_tanf_countable_resources: {2026-01: 0, 2026-06: 0, 2026-07: 1_500, 2026-12: 1_500}
+    mo_tanf: {2026-01: 234, 2026-06: 234, 2026-07: 0, 2026-12: 0}
+
+- name: The new-spouse disregard runs across the turn of the year and not before it starts
+  period: 2026-01
+  input:
+    <<: *six_month_home
+    people:
+      <<: *six_month_people
+      spouse: {<<: *wage_spouse, mo_tanf_new_spouse_disregard_first_month: 202511}
+  output:
+    # November 2025 to April 2026 are the six months. May deems $117.
+    mo_tanf_deemed_stepparent_income: {2026-01: 0, 2026-04: 0, 2026-05: 117}
+    mo_tanf: {2026-01: 234, 2026-04: 234, 2026-05: 117}
+
+- name: The new-spouse disregard does not apply before its first month
+  period: 2026-01
+  input:
+    <<: *six_month_home
+    people:
+      <<: *six_month_people
+      spouse: {<<: *wage_spouse, mo_tanf_new_spouse_disregard_first_month: 202603}
+  output:
+    mo_tanf: {2026-02: 117, 2026-03: 234, 2026-08: 234, 2026-09: 117}
+
+- name: An unclaimed adult student of the stepparent adds to the needs allowance
+  period: 2026-01
+  input: &unclaimed_home
+    <<: *student_home
+    people: &unclaimed_people
+      <<: *student_people
+      student: &unclaimed_student {age: 20, parent_1_id: 22, is_tax_unit_dependent: false, is_full_time_student: true}
+  output:
+    # DSS 0210.005.45, step 3, covers people the stepparent could claim.
+    # $900 - $90 - $678 = $132 deemed. $234 - $132 = $102.
+    mo_tanf_deemed_stepparent_income: 132
+    mo_tanf: 102
+
+- name: An unclaimed 19-year-old nonstudent of the stepparent does not
+  period: 2026-01
+  input:
+    <<: *unclaimed_home
+    people:
+      <<: *unclaimed_people
+      student: {<<: *unclaimed_student, age: 19, is_full_time_student: false}
+  output:
+    # $900 - $90 - $393 = $417, above $234.
+    mo_tanf_deemed_stepparent_income: 417
+    mo_tanf: 0
+
+- name: An unclaimed 24-year-old student of the stepparent does not
+  period: 2026-01
+  input:
+    <<: *unclaimed_home
+    people:
+      <<: *unclaimed_people
+      student: {<<: *unclaimed_student, age: 24}
+  output:
+    mo_tanf_deemed_stepparent_income: 417
+    mo_tanf: 0
+
+- name: An unclaimed disabled adult child of the stepparent does
+  period: 2026-01
+  input:
+    <<: *unclaimed_home
+    people:
+      <<: *unclaimed_people
+      student: {<<: *unclaimed_student, age: 30, is_full_time_student: false, is_permanently_and_totally_disabled: true}
+  output:
+    mo_tanf_deemed_stepparent_income: 132
+    mo_tanf: 102
+
+- name: An unclaimed student who is not the stepparent's child does not
+  period: 2026-01
+  input:
+    <<: *unclaimed_home
+    people:
+      <<: *unclaimed_people
+      student: {<<: *unclaimed_student, parent_1_id: 99}
+  output:
+    mo_tanf_deemed_stepparent_income: 417
+    mo_tanf: 0
+
+- name: A teenage stepparent's wages are deemed on a joint return
+  period: 2026-01
+  input:
+    <<: *new_spouse_home
+    people: &teen_people
+      parent: {<<: *case_parent, age: 22}
+      spouse: {<<: *wage_spouse, age: 18, is_in_secondary_school: true}
+      child: {<<: *stepchild, age: 2}
+    spm_units:
+      unit: {members: [parent, spouse, child]}
+  output:
+    # The child's ID names only the other spouse, so the 18-year-old is a
+    # stepparent. $600 - $90 - $393 = $117 deemed. $234 - $117 = $117.
+    is_mo_tanf_earned_income_exempt: [false, false, false]
+    mo_tanf_deemed_stepparent_income: 117
+    mo_tanf: 117
+
+- name: A teenage stepparent's wages are deemed on separate returns too
+  period: 2026-01
+  input:
+    <<: *stepparent_home
+    people: *teen_people
+  output:
+    is_mo_tanf_earned_income_exempt: [false, false, false]
+    mo_tanf_deemed_stepparent_income: 117
+    mo_tanf: 117

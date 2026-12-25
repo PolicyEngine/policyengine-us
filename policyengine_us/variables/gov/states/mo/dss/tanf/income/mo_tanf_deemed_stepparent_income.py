@@ -71,25 +71,31 @@ class mo_tanf_deemed_stepparent_income(Variable):
         # Step 3 allows the full need standard for the stepparent and the
         # people in the home whom they claim or could claim as dependents,
         # if those people's needs are outside the unit. The model counts tax
-        # dependents on the stepparent's own return and those who name the
-        # stepparent as a parent.
+        # dependents on the stepparent's own return, those who name the
+        # stepparent as a parent, and a child of the stepparent whom nobody
+        # claims and who meets the age test of 26 U.S.C. 152(c)(3).
         tax_dependent = person("is_tax_unit_dependent", year)
+        age_limit = parameters(year).gov.irs.dependent.ineligible_age
+        meets_age_test = (
+            person("age", year)
+            < where(
+                person("is_full_time_student", year),
+                age_limit.student,
+                age_limit.non_student,
+            )
+        ) | person("is_permanently_and_totally_disabled", year)
         files_return = person("is_tax_unit_head_or_spouse", year) & ~tax_dependent
         payable = member & status_eligible
         dependents = np.zeros(person.count, dtype=int)
         named = [person(f"co_resident_parent_{n}_index", year) for n in (1, 2)]
         for other in household_member_indices(person):
-            claimable = (files_return & (tax_unit_id[other] == tax_unit_id)) | (
-                (named[0][other] == rows) | (named[1][other] == rows)
+            own_child = (named[0][other] == rows) | (named[1][other] == rows)
+            on_return = files_return & (tax_unit_id[other] == tax_unit_id)
+            claimable = (tax_dependent[other] & (on_return | own_child)) | (
+                own_child & meets_age_test[other]
             )
             in_unit = payable[other] & (spm_id[other] == spouse_unit)
-            dependents += (
-                (other >= 0)
-                & (other != rows)
-                & tax_dependent[other]
-                & claimable
-                & ~in_unit
-            )
+            dependents += (other >= 0) & (other != rows) & claimable & ~in_unit
         size = 1 + dependents
         need = p.standard_of_need
         allowance = need.amount[min_(size, need.base_table_max_size)] + (

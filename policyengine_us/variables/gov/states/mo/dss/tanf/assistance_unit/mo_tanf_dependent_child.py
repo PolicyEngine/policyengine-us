@@ -24,17 +24,16 @@ class mo_tanf_dependent_child(Variable):
         # training) who is expected to finish before age 19. The age limits
         # match the federal minor-child definition in 45 CFR 260.30, so we
         # reuse them. Attendance in secondary school counts as full time
-        # unless an input says otherwise. DSS Manual 0205.015.00 also accepts
-        # some students who attend at least half time.
+        # unless an input says otherwise.
+        # Candidate: us-mo:tanf-part-time-secondary-student
         year = period.this_year
         p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
         age = person("age_in_month", period)
         part_time = person("mo_tanf_attends_secondary_school_part_time", year)
-        exception = person("mo_tanf_part_time_student_exception", year)
         student = (
             person("is_in_secondary_school", year)
             & person("mo_tanf_expected_to_complete_secondary_school_before_19", year)
-            & (~part_time | exception)
+            & ~part_time
         )
         # An 18-year-old student is someone's child, not a caretaker, when
         # they are claimed as a dependent or live with a parent, or share a

@@ -13,6 +13,16 @@ class mo_tanf_new_spouse_income_and_assets_disregarded(Variable):
     defined_for = StateCode.MO
 
     def formula_2010_07_01(person, period, parameters):
+        first_month = person("mo_tanf_new_spouse_disregard_first_month", period)
         p = parameters(period).gov.states.mo.dss.tanf.income
-        applies = person("mo_tanf_new_spouse_disregard_applies", period)
-        return applies & p.new_spouse_disregard
+        disregarded = np.zeros(person.count, dtype=bool)
+        # RSMo 208.026(7): "disregarded for six consecutive months". The
+        # number of months is the one in effect in the first of them.
+        for months_before in range(int(p.new_spouse_disregard_months)):
+            start = period.offset(-months_before, "month")
+            months = parameters(
+                start
+            ).gov.states.mo.dss.tanf.income.new_spouse_disregard_months
+            starts_here = first_month == start.start.year * 100 + start.start.month
+            disregarded |= starts_here & (months_before < months)
+        return disregarded

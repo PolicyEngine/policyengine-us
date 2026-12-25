@@ -37,12 +37,10 @@ class mo_tanf_countable_resources(Variable):
         npcr_family = person("mo_tanf_non_parent_caretaker_budget_member", period)
         member = person("mo_tanf_is_assistance_unit_member", period)
         # The same holds for a marked caretaker, and that caretaker's spouse,
-        # when a parent in the home replaces them.
-        year = period.this_year
-        marked = person("mo_tanf_is_non_parent_caretaker", year)
-        head_or_spouse = person("is_tax_unit_head_or_spouse", year)
-        filer = head_or_spouse & ~person("is_tax_unit_dependent", year)
-        marked_couple = marked | (filer & person.tax_unit.any(marked & filer))
+        # when a parent in the home replaces them or they can't be paid. The
+        # spouse can file separately.
+        marked = person("mo_tanf_is_non_parent_caretaker", period.this_year)
+        marked_couple = person.marital_unit.any(marked)
         # RSMo 208.026(7) disregards a new spouse's assets for six months.
         new_spouse = person("mo_tanf_new_spouse_income_and_assets_disregarded", period)
         excluded = (

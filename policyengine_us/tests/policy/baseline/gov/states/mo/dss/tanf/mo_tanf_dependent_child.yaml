@@ -112,7 +112,7 @@
   output:
     mo_tanf_dependent_child: false
 
-- name: A part-time secondary student with an exception counts
+- name: An 18-year-old who attends secondary school part time does not count
   period: 2026-01
   input:
     people:
@@ -123,13 +123,12 @@
         is_tax_unit_dependent: false
         is_in_secondary_school: true
         mo_tanf_attends_secondary_school_part_time: true
-        mo_tanf_part_time_student_exception: true
     households:
       home: {members: [parent, student], state_code: MO}
   output:
-    # Two members: $234.
-    mo_tanf_dependent_child: [false, true]
-    mo_tanf: 234
+    # RSMo 208.040.1(1) asks for "a full-time student" at 18.
+    mo_tanf_dependent_child: [false, false]
+    mo_tanf: 0
 
 - name: An unclaimed 18-year-old student living with a marked caretaker counts until 19
   period: 2026-01

@@ -303,6 +303,31 @@
     mo_tanf_countable_resources: 0
     mo_tanf: 234
 
+- name: A replaced caretaker's spouse on a separate return is left out too
+  period: 2026-01
+  input:
+    people:
+      grandma: {age: 55, mo_tanf_is_non_parent_caretaker: true}
+      grandpa: {age: 56, bank_account_assets: 1_500}
+      parent: {person_id: 22, age: 30}
+      child: {age: 5, parent_1_id: 22, is_tax_unit_dependent: true}
+    tax_units:
+      t0: {members: [grandma, child]}
+      t1: {members: [parent]}
+      t2: {members: [grandpa]}
+    marital_units:
+      m0: {members: [grandma, grandpa]}
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      s0: {members: [grandma, grandpa, parent, child]}
+    households:
+      home: {members: [grandma, grandpa, parent, child], state_code: MO}
+  output:
+    # The $1,500 belongs to nobody in the unit. The parent and child get $234.
+    mo_tanf_countable_resources: 0
+    mo_tanf: 234
+
 - name: A parent only of a child on another return does not replace the caretaker
   period: 2026-01
   input:
