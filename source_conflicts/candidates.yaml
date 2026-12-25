@@ -1326,6 +1326,47 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows the manual; obtain its version effective on 2010-01-01 to confirm historical overlap.
+- id: us-ar:snap-ineligible-noncitizen-income
+  program: snap
+  years:
+    from: 2018
+    type: federal-fiscal
+  question: Under the gross income test, does Arkansas count all of the income of a member with DACA, Temporary Protected Status or conditional entry who is ineligible for SNAP, as USDA's State Options Reports list, or all but a pro rata share, as its manual says for documented members?
+  sources:
+  - kind: manual
+    citation: Arkansas DHS SNAP Certification Manual 1620 and 1621.6 (dated January 1, 2014), in 016.20.13 Ark. Code R. 008
+    url: https://www.law.cornell.edu/regulations/arkansas/016-20-13-Ark-Code-R-008
+  - kind: manual
+    citation: "Arkansas DHS SNAP Certification Manual 1621.6 (dated February 1, 2020) #page 68"
+    url: https://humanservices.arkansas.gov/wp-content/uploads/Supplemental-Nutrition-Assistance-Program-Policy-Manual4.11.22.pdf#page=68
+  - kind: manual
+    citation: Arkansas DHS SNAP Certification Manual 1621.6 (dated April 1, 2026), Emergency Rule E2026-1, printed page 222 of 316 (PDF page 210)
+    url: https://codeofarrules.arkansas.gov/Rules/EmergencyDocument?ruleID=137
+  - kind: manual
+    citation: "Arkansas DHS SNAP Certification Manual 1621.6 (dated July 1, 2026) #page 67"
+    url: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Policy-Manual-07.01.2026.pdf#page=67
+  - kind: guidance
+    citation: "USDA SNAP State Options Report, 15th Edition (policy options in effect as of October 1, 2022) #page 15"
+    url: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-15th-state-options-report-october23.pdf#page=15
+  - kind: guidance
+    citation: "USDA SNAP State Options Report, 16th Edition (as of October 1, 2023) #page 15"
+    url: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-16th-state-options-report-june24.pdf#page=15
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(3)
+    url: https://www.law.cornell.edu/cfr/text/7/273.11#c_3
+  readings:
+    state-manual: '1621.6, July 1, 2026: "Households with an ineligible alien who is undocumented (meaning, unable, or unwilling to verify immigrations status), as described in SNAP 1620, must meet the gross income pretest to participate in SNAP." "The gross income pretest does not apply to households with ineligible documented aliens. The income for ineligible aliens will be prorated across all household members including the ineligible aliens when determining eligibility." The editions of 2014, 2020 and April 2026 make the same split.'
+    usda-report: 'The 15th Edition lists Arkansas under "Count all for gross income test, then count all but a prorated share for net income test" for the income of ineligible noncitizens who would have been ineligible before PRWORA, with no split by documents. The 16th Edition lists it under the same option.'
+  example: In January 2026 an Arkansas household has one member with Temporary Protected Status who earns $2,700 a month and two citizens. The gross income test counts $1,800 of the earnings under the state's manual and $2,700 under USDA's reports. The gross income limit for two is $2,292.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/gross_test_full_count_undocumented_only_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/gross_test_full_count_states.yaml
+    - policyengine_us/variables/gov/usda/snap/income/ineligible_members/is_snap_gross_test_full_income_count_alien.py
+    prs: []
+  state: unreviewed
+  note: No statute is supplied. 7 CFR 273.11(c)(3)(i) lets a state choose either method for these statuses, and PolicyEngine follows the state's manual over the federal reports. Both sources count all of an undocumented member's income under the gross income test. Section 1621.6 does not say which group DACA recipients, people with Temporary Protected Status or conditional entrants are in. Treating them as documented, because they can verify a status, is a reading of the text. The July 1, 2026 manual lists conditional entrants among its named alien statuses (page 60), apart from undocumented aliens (page 57). The 17th Edition does not cover this option. Captures of the texts are source_conflicts/sources/us-ar/016-20-13-008-snap-manual-1621-6-2014.txt, source_conflicts/sources/us-ar/snap-manual-1621-6-2026-07-p67.txt and source_conflicts/sources/us/snap-state-options-15th-edition-p15.txt.
 - id: us-ar:sra-no-copay-threshold
   program: child-care-assistance
   years:
@@ -9814,6 +9855,53 @@ candidates:
     who does not materially participate counts as unearned income, with losses floored at zero (snap_farm_rent_income.py,
     income/sources/unearned.yaml). Verify the Kansas memo and its reported federal clearance, and identify the underlying
     statutory rule; the formula cites 7 U.S.C. 2014(d)(9) for the loss rule.'
+- id: us-ks:snap-ineligible-noncitizen-income
+  program: snap
+  years:
+    from: 2018
+    type: federal-fiscal
+  question: Does Kansas count all of the income of a member with DACA, Temporary Protected Status or conditional entry who is ineligible for SNAP, as USDA's State Options Reports list, or all but a pro rata share, as its manual says for ineligible noncitizens who have immigration documents?
+  sources:
+  - kind: statute
+    citation: K.S.A. 39-709(c)(1)(D)
+    url: https://ksrevisor.gov/statutes/chapters/ch39/039_007_0009.html
+  - kind: manual
+    citation: Kansas Economic and Employment Services Manual (KEESM) 2143.4 (December 2026)
+    url: https://content.dcf.ks.gov/EES/KEESM/Current/keesm2143.htm
+  - kind: manual
+    citation: Kansas Economic and Employment Services Manual (KEESM) 4212.2 and 4212.3 (December 2026)
+    url: https://content.dcf.ks.gov/EES/KEESM/Current/keesm4212.htm
+  - kind: guidance
+    citation: KEESM Revision 50, Summary of Changes (effective October 1, 2011)
+    url: https://content.dcf.ks.gov/ees/KEESM/SOC_Rev_50_special.html
+  - kind: guidance
+    citation: KEESM Revision 123 implementation memo (December 23, 2025)
+    url: https://content.dcf.ks.gov/EES/KEESM/Implem_Memo/2025_12_23_KEESM_rev_123.html
+  - kind: regulation
+    citation: 8 CFR 236.21(c), deferred action for DACA recipients
+    url: https://www.law.cornell.edu/cfr/text/8/236.21
+  - kind: guidance
+    citation: "USDA SNAP State Options Report, 15th Edition (policy options in effect as of October 1, 2022) #page 15"
+    url: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-15th-state-options-report-october23.pdf#page=15
+  - kind: guidance
+    citation: "USDA SNAP State Options Report, 16th Edition (as of October 1, 2023) #page 15"
+    url: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-16th-state-options-report-june24.pdf#page=15
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(3)
+    url: https://www.law.cornell.edu/cfr/text/7/273.11#c_3
+  readings:
+    state-text: 'K.S.A. 39-709(c)(1)(D), on "Non-citizen individuals who are unable or unwilling to provide qualifying immigrant documentation": "The gross non-exempt earned and unearned income and resources of disqualified individuals shall be counted in its entirety as available to the remaining household members." KEESM 4212.2, on other ineligible noncitizens: "A pro rata share of the income of such excluded persons shall be considered available to the remaining household members".'
+    usda-report: 'The 15th Edition lists Kansas under "Count all" for the income and deductions of ineligible noncitizens who would have been ineligible before PRWORA, with no split by documents. The 14th and 16th Editions list it under the same option.'
+  example: In January 2026 a Kansas household has one member with Temporary Protected Status who earns $2,000 a month and two citizens. SNAP counts $1,333.33 of the earnings under the state's text and $2,000 under USDA's reports.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_undocumented_only_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_income_states.yaml
+    - policyengine_us/variables/gov/usda/snap/income/ineligible_members/is_snap_prorated_income_member.py
+    prs: []
+  state: unreviewed
+  note: 7 CFR 273.11(c)(3)(i) lets a state choose either method for these statuses, and PolicyEngine follows the state's statute and manual over the federal reports. Both sources count all of an undocumented member's income, since KEESM 2143.4 includes "persons who are not in the country legally" among those unable to provide documents. The Revision 123 memo lists people with Temporary Protected Status, conditional entrants and "Undocumented non-citizens" as ineligible and prorates ineligible noncitizens' income, then counts all of it for "Those unable or unwilling to provide immigration documentation". No Kansas text found names DACA recipients. Revision 50 prorates the income of "Persons who are in the country legally and have provided immigrant documentation". DACA recipients have documents. Whether they are in the country legally for this purpose is open, because 8 CFR 236.21(c)(1) gives them no right to remain, while (c)(3) treats them as lawfully present for one federal rule. Prorating their income is a reading of the text. The 17th Edition does not cover this option. Captures of the texts are source_conflicts/sources/us-ks/ksa-39-709-c-1.txt, source_conflicts/sources/us-ks/keesm-2143-4-2026-12.txt, source_conflicts/sources/us-ks/keesm-4212-2026-12.txt, source_conflicts/sources/us-ks/keesm-revision-50-summary-2011-10.txt, source_conflicts/sources/us-ks/keesm-revision-123-memo-2025-12.txt and source_conflicts/sources/us/snap-state-options-15th-edition-p15.txt.
 - id: us-ks:surviving-spouse-head-of-household-exemption
   program: income-tax
   years:
@@ -23685,7 +23773,7 @@ candidates:
     - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_battered_and_trafficking_income_states.yaml
     prs: []
   state: unreviewed
-  note: No statute is supplied. 7 CFR 273.11(c)(3)(i) lets a state choose either method for battered noncitizens. PolicyEngine follows the manual through January 2026 and counts all of the income from February 1, 2026. The SNAP list was then on 215-2D, where permanent residents are the only noncitizens in the qualified group, and it names battered noncitizens only as people since approved as permanent residents. That agrees with the regulation. 402-2 kept pointing to 215-2B until September 30, 2026, by then a page for General Assistance and TANF that said a battered noncitizen "qualifies as long as they do NOT have a dependent child". PolicyEngine follows the SNAP page, so prorating the income of a battered noncitizen without a dependent child from February to September 2026 is arguable. From October 1, 2026 215-2B lists only Cuban and Haitian entrants, citizens of the Freely Associated States and permanent residents as qualified, and 402-2 counts "the full amount of income" of an ineligible noncitizen who isn't qualified. PolicyEngine gives trafficking survivors the same date. The manual listed them as eligible through January 2026, and 215-2D lists them only once they are permanent residents. The manual also listed conditional entrants as qualified through January 2026, but PolicyEngine counts all of their income in every year, as the regulation says. Captures of the texts are source_conflicts/sources/us-ut/r986-900-902-1-o-2015.txt, dws-manual-402-2-2016-05.txt, dws-manual-215-2b-2024-08.txt, dws-manual-215-2d-2026-02.txt, dws-manual-215-2d-2026-03.txt, dws-manual-215-2b-2026-02.txt, dws-manual-215-2b-2026-10.txt and dws-manual-402-2-2026-12.txt in the same folder.
+  note: No statute is supplied. 7 CFR 273.11(c)(3)(i) lets a state choose either method for battered noncitizens. PolicyEngine follows the manual through January 2026 and counts all of the income from February 1, 2026. The SNAP list was then on 215-2D. It names Cuban and Haitian entrants, Amerasians and citizens of the Freely Associated States as both qualified and eligible, and apart from them only permanent residents as qualified. It mentions battered noncitizens only as people since approved as permanent residents. That agrees with the regulation. 402-2 kept pointing to 215-2B until September 30, 2026, by then a page for General Assistance and TANF that said a battered noncitizen "qualifies as long as they do NOT have a dependent child". PolicyEngine follows the SNAP page, so prorating the income of a battered noncitizen without a dependent child from February to September 2026 is arguable. From October 1, 2026 215-2B lists only Cuban and Haitian entrants, citizens of the Freely Associated States and permanent residents as qualified, and 402-2 counts "the full amount of income" of an ineligible noncitizen who isn't qualified. PolicyEngine gives trafficking survivors the same date. The manual listed them as eligible through January 2026, and 215-2D lists them only once they are permanent residents. The manual also listed conditional entrants as qualified through January 2026, but PolicyEngine counts all of their income in every year, as the regulation says. Captures of the texts are source_conflicts/sources/us-ut/r986-900-902-1-o-2015.txt, dws-manual-402-2-2016-05.txt, dws-manual-215-2b-2024-08.txt, dws-manual-215-2d-2026-02.txt, dws-manual-215-2d-2026-03.txt, dws-manual-215-2b-2026-02.txt, dws-manual-215-2b-2026-10.txt and dws-manual-402-2-2026-12.txt in the same folder.
 - id: us-ut:taxpayer-credit-income-tax-paid-and-reported
   program: income-tax
   years:
@@ -36887,6 +36975,18 @@ candidates:
   - kind: manual
     citation: "Arkansas SNAP Certification Manual, Appendix AA, Broad Based Categorical Eligibility"
     url: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Appendices-10.01.2026.pdf#page=80
+  - kind: manual
+    citation: "Arkansas SNAP Certification Manual (July 1, 2026), sections 1910, 1919, 1920.2, 5200 and 7524.1 #page 103,105,214,339"
+    url: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Policy-Manual-07.01.2026.pdf#page=103
+  - kind: guidance
+    citation: "Arkansas DHS, Quick Reference, SNAP Eligibility, October 2025 to September 2026, items 5 and 8"
+    url: https://humanservices.arkansas.gov/wp-content/uploads/Quick-Reference-SNAP-Eligibility-Chart-FY2026.pdf#page=2
+  - kind: statute
+    citation: "Ark. Code 20-76-115, as amended by Act 675 of 2023, section 1"
+    url: https://www.arkleg.state.ar.us/Acts/FTPDocument?path=%2FACTS%2F2023R%2FPublic%2F&file=675.pdf&ddBienniumSession=2023%2F2023R
+  - kind: statute
+    citation: 7 U.S.C. 2014(a)-(b), eligible households
+    url: https://www.law.cornell.edu/uscode/text/7/2014
   - kind: regulation
     citation: "7 CFR 273.2(j)(2), categorical eligibility"
     url: https://www.ecfr.gov/current/title-7/section-273.2
@@ -36894,8 +36994,9 @@ candidates:
     citation: "7 CFR 273.9(a), income eligibility standards"
     url: https://www.ecfr.gov/current/title-7/section-273.9
   readings:
-    net-test: "Appendix AA: \"While households may meet the BBCE resource limit, they will still need to meet all other financial and non-financial eligibility rules to receive SNAP benefits.\""
-    no-net-test: "Appendix AA confers BBCE with the TANF-funded service and sets no net condition for becoming BBCE. Its sentence binds households already BBCE, and 7 CFR 273.9(a) frees categorically eligible households from the net standard."
+    net-test: "Appendix AA: \"While households may meet the BBCE resource limit, they will still need to meet all other financial and non-financial eligibility rules to receive SNAP benefits.\" Section 7524.1: \"All households, except categorically eligible households, must meet the net income eligibility standards\", and 1920.2 limits that exception to SSI and listed TEA benefits: other TANF-funded benefits \"will not confer categorical eligibility\". The Quick Reference, issued after BBCE began, gives the $5,500 BBCE resource limit and still requires \"a net income at or below 100% of the federal poverty guidelines\"."
+    no-net-test: "Appendix AA says the TANF-funded brochure makes households \"categorically eligible for SNAP\" and sets income limits of 130% and 165% of poverty, with no net condition for becoming BBCE. Section 1919 names only receipt of the TANF or MOE benefit, and Ark. Code 20-76-115 limits gross income and assets without mentioning net income. The net test binds households already BBCE, and 7 CFR 273.9(a) frees categorically eligible households from the net standard."
+  example: In January 2026 a three-person BBCE household without an elderly or disabled member, with gross income of $2,709, all unearned, and net income of $2,500 against the $2,221 net standard, is denied under the net-test reading and gets $785 - 30% of $2,500 = $35 under the other.
   pe_us:
     follows: statute
     code:
@@ -36904,7 +37005,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
-  note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. Arkansas began BBCE by emergency rule 016.28.25-002E, effective April 5, 2025 (the manual exhibit says April 4); PolicyEngine's BBCE parameters take effect from May 2025, the first full month, with no net test."
+  note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. Arkansas's manual and Quick Reference apply the net test to BBCE households, but no Arkansas text found makes it a condition of BBCE. Appendix AA applies the BBCE resource limit in deciding an application (\"Client applies July 2025 with $5200 in resources, the 12 months start in July 2025\"), so BBCE does not wait for certification under the regular rules. On these texts the state may deny households that PolicyEngine pays; no record of its practice was found. Arkansas began BBCE by emergency rule 016.28.25-002E, effective April 5, 2025 (the manual exhibit says April 4 and the June 19, 2025 legislative agenda April 8); PolicyEngine's BBCE parameters take effect from May 2025, the first full month, with no net test."
 - id: us-id:snap-bbce-net-income-test
   program: snap
   years:
