@@ -17,14 +17,17 @@ class me_ccap_parent_fee(Variable):
         p = parameters(period).gov.states.me.dhhs.ccap.copay
         countable_income = spm_unit("me_ccap_countable_income", period)
         monthly_smi = spm_unit("me_ccap_smi", period)
-        smi_percentage = where(monthly_smi > 0, countable_income / monthly_smi, 0)
+        # Remove arithmetic noise at band edges and whole-dollar weekly fees.
+        smi_percentage = np.round(
+            where(monthly_smi > 0, countable_income / monthly_smi, 0), 10
+        )
         weekly_income = countable_income * MONTHS_IN_YEAR / WEEKS_IN_YEAR
 
         fee_rate = p.rate.calc(smi_percentage)
-        raw_weekly_fee = np.floor(weekly_income * fee_rate)
+        raw_weekly_fee = np.floor(np.round(weekly_income * fee_rate, 8))
 
         cap_rate = p.cap.calc(smi_percentage)
-        capped_weekly_fee = np.floor(weekly_income * cap_rate)
+        capped_weekly_fee = np.floor(np.round(weekly_income * cap_rate, 8))
 
         weekly_fee = min_(raw_weekly_fee, capped_weekly_fee)
         return weekly_fee * WEEKS_IN_YEAR / MONTHS_IN_YEAR

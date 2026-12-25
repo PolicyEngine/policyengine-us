@@ -398,3 +398,49 @@
     spm_units:
       split: {me_ccap_parent_fee: 762.6667}
       combined: {me_ccap_parent_fee: 762.6667}
+
+- name: Wages and monthly SSI at the weekly fee step
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, employment_income: {2026: 45_272}}
+      child: {age: 4, ssi: {2026-01: 994}}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      family: {members: [parent, child], state_code: {2026: ME}}
+  output:
+    # $45,272 + 12 * $994 = $57,200, in the 65%-75% band of $80,284.20.
+    # $57,200 / 52 * 6% = $66 weekly. $66 * 52 / 12 = $286.
+    me_ccap_parent_fee: 286
+
+- name: Four-person families one cent below, at and above the 40% fee band
+  period: 2024-08
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {employment_income: {2024: 41_887.59}}
+      b: {employment_income: {2024: 41_887.60}}
+      c: {employment_income: {2024: 41_887.61}}
+    spm_units:
+      below: {members: [a], spm_unit_size: {2024: 4}}
+      at: {members: [b], spm_unit_size: {2024: 4}}
+      above: {members: [c], spm_unit_size: {2024: 4}}
+    tax_units:
+      below: {members: [a]}
+      at: {members: [b]}
+      above: {members: [c]}
+    households:
+      below: {members: [a], state_code: {2024: ME}}
+      at: {members: [b], state_code: {2024: ME}}
+      above: {members: [c], state_code: {2024: ME}}
+  output:
+    # $104,719 * 40% = $41,887.60. Below, floor($41,887.59 / 52 * 2%) = $16.
+    # At and above, floor($41,887.60 / 52 * 3%) = $24. Multiply by 52 / 12.
+    spm_units:
+      below: {me_ccap_parent_fee: 69.33}
+      at: {me_ccap_parent_fee: 104}
+      above: {me_ccap_parent_fee: 104}
