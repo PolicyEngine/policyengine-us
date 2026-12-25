@@ -42,3 +42,36 @@
     # 3 members in July, 3 - 1 in August, 2 + 1 in September. No income.
     al_tanf_payment_standard: {"2026-07": 344, "2026-08": 304, "2026-09": 344}
     al_tanf: {"2026-07": 344, "2026-08": 304, "2026-09": 344}
+
+- name: Full-time monthly attendance overrides the annual estimate through the final school month.
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {"2026": 40}, person_id: {"2026": 11}}
+      child:
+        parent_1_id: {"2026": 11}
+        age: {"2026": 18}
+        is_in_secondary_school: {"2026": false}
+        al_tanf_secondary_school_status: {"2026-07": FULL_TIME, "2026-08": NOT_FULL_TIME}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {"2026": AL}}
+  output:
+    # 18 < 19 in July gives $304 - $0. No eligible child after July.
+    al_tanf: {"2026-07": 304, "2026-08": 0}
+
+- name: Alabama LIHEAP includes actual mixed-status TANF receipts.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 12, immigration_status: UNDOCUMENTED}
+      child: {age: 5, parent_1_id: 12}
+    spm_units:
+      unit: {members: [parent, child], takes_up_tanf_if_eligible: true}
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # One eligible child. 12 x $264 = $3,168 under LIHEAP manual § 5.5.1.
+    tanf: 3168
+    al_liheap_countable_income: 3168

@@ -2,17 +2,21 @@
 - name: Neither default citizenship nor elapsed residence establishes qualified status.
   period: 2026-07
   input:
+    # The shared annual flag is supplied for the whole simulation.
     people:
       denied: {age: {"2026": 9}, is_citizen_or_legal_immigrant: {"2026": false}}
-      toddler: {age: {"2026": 2}, immigration_status: {"2026": LEGAL_PERMANENT_RESIDENT}}
+      toddler: {is_citizen_or_legal_immigrant: {"2026": true}, age: {"2026": 2}, immigration_status: {"2026": LEGAL_PERMANENT_RESIDENT}}
       recent:
+        is_citizen_or_legal_immigrant: {"2026": true}
         age: {"2026": 9}
         immigration_status: {"2026": LEGAL_PERMANENT_RESIDENT}
         years_since_us_entry: {"2026": 6}
       compact:
+        is_citizen_or_legal_immigrant: {"2026": true}
         immigration_status: {"2026": COFA_RESIDENT}
         years_since_us_entry: {"2026": 1}
       certified:
+        is_citizen_or_legal_immigrant: {"2026": false}
         immigration_status: {"2026": UNDOCUMENTED}
         al_tanf_five_year_bar_exempt: {"2026-07": true}
     households:
