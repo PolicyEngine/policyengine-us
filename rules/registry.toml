@@ -1,0 +1,103 @@
+# Rules registry for policyengine-us.
+#
+# This file lists the checks that this repository runs on its own source: what
+# each one refuses, which test or command runs it, and in which CI job.
+# The job "PR validation (lock, guard tests, lint, changelog)" and its copy for
+# drafts run two commands of the installed policyengine-core on every pull
+# request:
+#
+#   uv run --no-sync policyengine-core rules guard --base-ref origin/main
+#   uv run --no-sync policyengine-core check-formulas --base-ref origin/main
+#
+# The first checks this file: each rule's test and CI job exist, and no file
+# matched by guard_test_globs is missing. So a new test file in
+# policyengine_us/tests/code_health needs a rule below. The second checks
+# formulas against the shared rules that the [[include]] table names. It fails
+# a pull request that has more findings of a rule than its base branch.
+#
+# The fields, and what each shared rule accepts, are described in core:
+# https://github.com/PolicyEngine/policyengine-core/tree/master/docs/engineering/skills
+
+schema_version = 1
+repo = "policyengine-us"
+issue_repository = "PolicyEngine/policyengine-us"
+
+[repository]
+rule_prefix = "us"
+pr_workflow = ".github/workflows/pr.yaml"
+script_directories = [".github"]
+test_directories = ["policyengine_us/tests", ".github/tests"]
+packages = ["."]
+file_exception_directories = ["tests", ".github", "scripts"]
+# This file is the only list: no page is generated from it.
+generated_docs = false
+
+[[category]]
+id = "formulas"
+title = "Formulas"
+
+[[category]]
+id = "parameters"
+title = "Parameters"
+
+[[category]]
+id = "references"
+title = "References and sources"
+
+[[category]]
+id = "ci"
+title = "Tests and CI"
+
+[[category]]
+id = "partners"
+title = "Partners"
+
+[[category]]
+id = "format"
+title = "Formatting and lint"
+
+[discovery]
+workflows = [".github/workflows/pr.yaml"]
+guard_test_globs = ["policyengine_us/tests/code_health/test_*.py"]
+ignore_jobs = [
+  { job = "PackageCompatibility", reason = "Builds the release wheels, and installs and imports the package on each supported Python version." },
+  { job = "Quick-Feedback", reason = "Runs the tests selected for the changed files, which the full suites run too, and measures coverage." },
+  { job = "Baseline", reason = "Runs the YAML tests of current policy." },
+  { job = "HouseholdAPIPartners", reason = "Runs the YAML tests of the household API's partners." },
+  { job = "Contrib", reason = "Runs the tests of contributed reforms." },
+  { job = "PythonTests", reason = "Calls python-tests.yaml. The rules below name that file's job RestPython, which runs their tests." },
+]
+
+# --- Formatting and lint --------------------------------------------------------
+
+[[rule]]
+id = "us.format.ruff-format"
+category = "format"
+statement = "All Python files are formatted with ruff format."
+rationale = "CLAUDE.md#project-requirements"
+scope = ["**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = true
+[rule.enforcer]
+kind = "ruff"
+mode = "format"
+[[rule.ci]]
+workflow = ".github/workflows/pr.yaml"
+job = "ReleaseLock"
+invocation = "ruff format --check ."
+
+# Advisory: `make format` runs `ruff check`, and no CI job does.
+[[rule]]
+id = "us.format.ruff-lint"
+category = "format"
+statement = "Python files pass ruff check with Ruff's E and F rules, apart from those that pyproject.toml ignores."
+rationale = "CLAUDE.md#project-requirements"
+scope = ["**/*.py"]
+tier = "mechanical"
+status = "advisory"
+autofix = false
+[rule.enforcer]
+kind = "ruff"
+mode = "lint"
+codes = ["E", "F"]
