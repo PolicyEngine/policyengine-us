@@ -1,6 +1,7 @@
 - name: Eligible household
   period: 2023
   input:
+    state_code: MS
     ms_cdcc_eligible: true
     cdcc: 1000
     ms_income_tax_before_credits_unit: 1000000
@@ -9,6 +10,7 @@
 - name: Ineligible household
   period: 2023
   input:
+    state_code: MS
     ms_cdcc_eligible: false
     cdcc: 1000
     ms_income_tax_before_credits_unit: 1000000
@@ -17,6 +19,7 @@
 - name: No federal credit
   period: 2023
   input:
+    state_code: MS
     ms_cdcc_eligible: true
     cdcc: 0
     ms_income_tax_before_credits_unit: 1000000

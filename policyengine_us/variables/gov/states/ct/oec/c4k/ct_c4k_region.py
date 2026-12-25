@@ -16,11 +16,15 @@ class ct_c4k_region(Variable):
     default_value = CTC4KRegion.NORTH_CENTRAL
     definition_period = MONTH
     defined_for = StateCode.CT
-    label = "Connecticut Care 4 Kids geographic region"
+    label = "Connecticut Care 4 Kids county-based fallback region"
+    documentation = (
+        "County approximation when the child's provider town is unavailable. "
+        "The payment rate uses ct_c4k_provider_region."
+    )
     reference = "https://www.ctoec.org/care-4-kids-regulations/#rates"
 
     def formula(household, period, parameters):
-        # NOTE: Uses county approximation; CT C4K regions are town-based.
+        # Retain the county approximation for callers without provider towns.
         county = household("county_str", period)
         p = parameters(period).gov.states.ct.oec.c4k.region
 
