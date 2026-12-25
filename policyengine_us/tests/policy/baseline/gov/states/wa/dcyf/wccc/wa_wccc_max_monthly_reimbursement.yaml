@@ -484,11 +484,11 @@
   absolute_error_margin: 0.01
   input:
     people:
-      center: {age: 5, wa_wccc_eligible_child: true}
-      home: {age: 5, wa_wccc_eligible_child: true, wa_wccc_provider_type: FAMILY_HOME}
+      center: {age: {2026: 5}, wa_wccc_eligible_child: true}
+      home: {age: {2026: 5}, wa_wccc_eligible_child: true, wa_wccc_provider_type: FAMILY_HOME}
     households:
-      first: {members: [center], state_code: WA, county_str: {2026: ADAMS_COUNTY_WA}}
-      second: {members: [home], state_code: WA, county_str: {2026: ADAMS_COUNTY_WA}}
+      first: {members: [center], state_code: {2026: WA}, county_str: {2026: ADAMS_COUNTY_WA}}
+      second: {members: [home], state_code: {2026: WA}, county_str: {2026: ADAMS_COUNTY_WA}}
   output:
     # DCYF Region 1 preschool rates: 23 * $53.18 and 22 * $51.14.
     wa_wccc_max_monthly_reimbursement: [1223.14, 1125.08]
@@ -513,10 +513,10 @@
   absolute_error_margin: 0.01
   input:
     people:
-      part: {wa_wccc_eligible_child: true, wa_wccc_day_type: HALF_DAY, wa_wccc_authorized_half_day_units: 10}
-      zero: {wa_wccc_eligible_child: true, wa_wccc_authorized_full_day_units: 0}
-      mixed: {wa_wccc_eligible_child: true, wa_wccc_authorized_full_day_units: 2, wa_wccc_authorized_half_day_units: 3}
-      infant: {wa_wccc_eligible_child: true, wa_wccc_provider_type: FAMILY_HOME, wa_wccc_day_type: PARTIAL_DAY}
+      part: {age: 0, wa_wccc_eligible_child: true, wa_wccc_day_type: HALF_DAY, wa_wccc_authorized_half_day_units: 10}
+      zero: {age: 0, wa_wccc_eligible_child: true, wa_wccc_authorized_full_day_units: 0}
+      mixed: {age: 0, wa_wccc_eligible_child: true, wa_wccc_authorized_full_day_units: 2, wa_wccc_authorized_half_day_units: 3}
+      infant: {age: 0, wa_wccc_eligible_child: true, wa_wccc_provider_type: FAMILY_HOME, wa_wccc_day_type: PARTIAL_DAY}
     households:
       one: {members: [part, zero, mixed], state_code: WA, county_str: ADAMS_COUNTY_WA}
       two: {members: [infant], state_code: WA, county_str: ADAMS_COUNTY_WA}

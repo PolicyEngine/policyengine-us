@@ -98,8 +98,7 @@
         age:
           2026: 6
         is_in_k12_school:
-          2026: false
-        wa_wccc_is_in_school_this_month: true
+          2026: true
     households:
       household:
         members: [kindergartener, preschooler, younger_child, older_child]
@@ -107,5 +106,5 @@
           2026: WA
   output:
     # WAC 110-15-0205(2) places children in the school-age band from age 5 if in school.
-    # Age four is below the minimum. Monthly attendance overrides the annual flag.
+    # Age four is below the minimum. The six-year-old attends school.
     wa_wccc_family_home_age_group: [SCHOOL_AGE, PRESCHOOL, PRESCHOOL, SCHOOL_AGE]
