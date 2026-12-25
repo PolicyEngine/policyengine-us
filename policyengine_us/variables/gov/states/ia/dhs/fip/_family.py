@@ -29,13 +29,29 @@ def sum_of_own_children(person, period, values):
     )
 
 
-def lives_with_another(person, selected):
-    """Whether someone else in both the tax unit and the SPM unit is selected."""
+def family_ids(person):
+    """Number the groups of people who share both a tax unit and an SPM unit."""
     tax_unit = person.tax_unit.reference_entity.members_entity_id
     spm_unit = person.spm_unit.reference_entity
     pair = tax_unit.astype(np.int64) * spm_unit.count + spm_unit.members_entity_id
-    _, family = np.unique(pair, return_inverse=True)
+    return np.unique(pair, return_inverse=True)[1]
+
+
+def lives_with_another(person, selected):
+    """Whether someone else in both the tax unit and the SPM unit is selected."""
+    family = family_ids(person)
     return np.bincount(family, weights=selected)[family] > selected
+
+
+def family_heads(person, filer, age):
+    """The filers, or the oldest person where a family has no filer in it."""
+    family = family_ids(person)
+    order = np.lexsort((-age, family))
+    _, first = np.unique(family[order], return_index=True)
+    oldest = np.zeros(person.count, dtype=bool)
+    oldest[order[first]] = True
+    has_filer = np.bincount(family, weights=filer)[family] > 0
+    return filer | (oldest & ~has_filer)
 
 
 def is_or_is_married_to(person, selected):

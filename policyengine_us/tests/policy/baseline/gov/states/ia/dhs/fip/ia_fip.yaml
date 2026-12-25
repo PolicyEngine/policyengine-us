@@ -501,11 +501,12 @@
     ia_fip_countable_income: 261
     ia_fip: 100
 
-- name: Income is settled to cents before the grant is rounded down
+- name: Storage error does not move an exact 10 dollar grant
   # Standard: five people $548, four people $495, two people $361.
-  # five: $500.03 x 0.80 x 0.42 + $369.99 = $538.00008, or $538.00, leaving $10.
-  # four: $1,365 x 0.80 x 0.42 + $26.36 = $485.00, leaving $10. Unrounded,
-  # single precision puts this income just above $485 and pays $0.
+  # five: $500.03 x 0.80 x 0.42 + $369.99 = $538.00008, which leaves $10 within
+  # storage error.
+  # four: $1,365 x 0.80 x 0.42 + $26.36 = $485.00, leaving $10. Without the
+  # allowance, single precision puts this income just above $485 and pays $0.
   # cents: $361 - $351.01 = $9.99, below the $10 minimum.
   period: 2026-01
   input:
@@ -535,6 +536,29 @@
       cents: {members: [parent3, child7], state_code: IA}
   output:
     ia_fip: [10, 10, 0]
+
+- name: A third of a cent short of a whole dollar drops to the dollar below
+  # $4,212.04 / 12 = $351.00333, so $361 - $351.00333 = $9.99667, under $10.
+  # $3,132.04 / 12 = $261.00333, so $361 - $261.00333 = $99.99667 pays $99.
+  period: 2026-01
+  input:
+    people:
+      parent1: {age: 30, social_security: 4_212.04}
+      parent2: {age: 30, social_security: 3_132.04}
+      child1: {age: 5}
+      child2: {age: 5}
+    tax_units:
+      minimum: {members: [parent1, child1]}
+      dollar: {members: [parent2, child2]}
+    spm_units:
+      minimum: {members: [parent1, child1]}
+      dollar: {members: [parent2, child2]}
+    households:
+      minimum: {members: [parent1, child1], state_code: IA}
+      dollar: {members: [parent2, child2], state_code: IA}
+  output:
+    ia_fip_eligible: [true, true]
+    ia_fip: [0, 99]
 
 - name: Sum varying monthly FIP payments and pass the total to TANF
   # $4,332 / 12 = $361. The first three months leave $9.99, $10.99 and $1.

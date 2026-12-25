@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.dhs.fip._family import (
+    family_heads,
     is_or_is_married_to,
     lives_with_another,
     names_parent,
@@ -46,12 +47,12 @@ class ia_fip_caretaker_role(Variable):
         linked_parent = sum_of_own_children(person, period, child) > 0
 
         # The child must share both the tax unit and the SPM unit. A minor can head
-        # the unit and be the parent of a baby in it. A tax unit of minors has no
-        # head, so its oldest member stands in. The spouse may file separately.
+        # the unit and be the parent of a baby in it. Where the head of the tax unit
+        # is a minor or lives elsewhere, the oldest person in both units stands in.
+        # The spouse may file separately.
         unlinked_child = child & ~has_parent_ids(person, year)
         filer = person("is_tax_unit_head_or_spouse", year)
-        oldest = person.get_rank(person.tax_unit, -person("age", year)) == 0
-        head = filer | (oldest & ~person.tax_unit.any(filer))
+        head = family_heads(person, filer, person("age", year))
         presumed_parent = is_or_is_married_to(
             person,
             head

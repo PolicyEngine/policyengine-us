@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.dhs.fip._schedule import is_below
 from policyengine_us.variables.gov.states.ia.dhs.fip.income._budget import (
     budget_income,
 )
@@ -31,5 +32,4 @@ class ia_fip_net_income_eligible(Variable):
         p = parameters(period).gov.states.ia.dhs.fip
         earned, unearned = budget_income(spm_unit, period, p, p.need_standard)
         standard = spm_unit("ia_fip_standard_of_need", period)
-        # Round to cents so float error can't decide the exact limit.
-        return np.round(earned + unearned, 2) < standard
+        return is_below(earned + unearned, standard)
