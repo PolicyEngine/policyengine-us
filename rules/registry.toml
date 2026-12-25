@@ -65,7 +65,10 @@ title = "Formatting and lint"
 
 [discovery]
 workflows = [".github/workflows/pr.yaml"]
-guard_test_globs = ["policyengine_us/tests/code_health/test_*.py"]
+guard_test_globs = [
+  "policyengine_us/tests/code_health/**/test_*.py",
+  "policyengine_us/tests/code_health/**/*_test.py",
+]
 ignore_jobs = [
   { job = "PackageCompatibility", reason = "Builds the release wheels, and installs and imports the package on each supported Python version." },
   { job = "Quick-Feedback", reason = "Runs the tests selected for the changed files, which the full suites run too, and measures coverage." },
