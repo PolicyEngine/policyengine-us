@@ -956,3 +956,32 @@
       person1:
         pell_grant_efc: 4_475
         pell_grant: 2_420
+
+- name: Case 62, Formula C counts the student-parent and a dependent in college, and Formula A leaves the parent out.
+  period: 2022
+  input:
+    people:
+      person1: &parent_and_child
+        age: 45
+        is_full_time_college_student: true
+        cost_of_attending_college: 20_000
+        pell_grant_months_in_school: 9
+        pell_grant_simplified_formula_applies: false
+        pell_grant_head_allowances: 50_000
+      person2:
+        <<: *parent_and_child
+        age: 19
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        pell_grant_primary_income: 70_000
+        pell_grant_head_assets: 0
+  output:
+    # 3,850 + 25% x (20,000 - 17,500) = 4,475 for both.
+    # 20 USC 1087qq(a)(3) counts the parent and the child for the parent. Half
+    # is 2,237.50, which rounds to 2,238. 6,895 - 2,238 = 4,657.
+    # 20 USC 1087oo(b)(3) leaves the parent out for the child.
+    # 6,895 - 4,475 = 2,420.
+    pell_grant_formula: [C, A]
+    pell_grant_efc: [2_238, 4_475]
+    pell_grant: [4_657, 2_420]
