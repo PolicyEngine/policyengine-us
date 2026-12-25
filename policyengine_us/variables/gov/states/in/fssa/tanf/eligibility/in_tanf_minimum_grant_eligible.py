@@ -19,6 +19,8 @@ class in_tanf_minimum_grant_eligible(Variable):
     definition_period = MONTH
     defined_for = "in_tanf_eligible"
     reference = (
+        # IC 12-14-2-5.1(c)
+        "https://iga.in.gov/ic/2026/Title_12.html",
         # PDF pages 41-42
         "https://www.in.gov/fssa/dfr/files/3400.pdf#page=41",
         # PDF pages 21-23
@@ -67,22 +69,18 @@ class in_tanf_minimum_grant_eligible(Variable):
             & ~person("in_tanf_is_nonrecipient", period)
         )
 
-        # The caretaker's earnings must be what reduces the grant to zero.
-        earnings = max_(person("tanf_gross_earned_income", period), 0)
-        rate = p.states["in"].fssa.tanf.income.deductions.benefit
-        counted_share = 1 - rate.earned_income_disregard.rate
-        caretaker_income = counted_share * spm_unit.sum(
-            earnings * caretaker * participates
-        )
+        # IC 12-14-2-5.1(c)(3) asks only that a parent or essential person
+        # receiving assistance has earnings, whatever else lowers the grant.
+        has_earnings = person("tanf_gross_earned_income", period) > 0
+        caretaker_has_earnings = spm_unit.any(has_earnings & caretaker & participates)
         income = spm_unit("in_tanf_countable_income_for_payment", period)
         maximum = spm_unit("in_tanf_maximum_benefit", period)
         # Amounts are stored in single precision.
         no_regular_grant = np.round(income, 3) >= maximum
-        due_to_earnings = np.round(income - caretaker_income, 3) < maximum
 
         return (
             spm_unit("is_tanf_enrolled", period)
             & no_regular_grant
-            & due_to_earnings
+            & caretaker_has_earnings
             & ~spm_unit("in_tanf_minimum_grant_disqualified", period)
         )

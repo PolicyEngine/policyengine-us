@@ -9,6 +9,8 @@ class in_tanf(Variable):
     definition_period = MONTH
     reference = (
         "https://iga.in.gov/laws/2025/ic/titles/12/#12-14-2-5",
+        # IC 12-14-2-5.1(c)
+        "https://iga.in.gov/ic/2026/Title_12.html",
         "https://iar.iga.in.gov/code/2026/470/10.3#470-10.3-4-4",
         # PDF pages 41-42
         "https://www.in.gov/fssa/dfr/files/3400.pdf#page=41",

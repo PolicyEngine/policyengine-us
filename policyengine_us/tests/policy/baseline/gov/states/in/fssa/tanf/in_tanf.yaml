@@ -252,8 +252,8 @@
     households:
       home: {members: [parent, child, nonrecipient], state_code: {2026: IN}}
   output:
-    # $2,100 × 25% = $525 > $513. All $525 remains when participating
-    # caretaker wages are removed, so the family receives $0.
+    # $2,100 × 25% = $525 > $513. No participating caretaker has wages, so the
+    # family receives $0.
     in_tanf_countable_income_for_payment: 525
     in_tanf_eligible: true
     in_tanf: 0
@@ -565,3 +565,24 @@
       h3: {members: [p3, c3], state_code: {2026: IN}}
   output:
     in_tanf: [10, 10, 10]
+
+- name: Wages bring the minimum grant when other income already reaches the maximum
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 30}, tanf_gross_earned_income: 4, tanf_gross_unearned_income: 409}
+      child: {age: {2026: 5}}
+      other_parent: {age: {2026: 30}, tanf_gross_earned_income: 0, tanf_gross_unearned_income: 409}
+      other_child: {age: {2026: 5}}
+    spm_units:
+      wages: {members: [parent, child], is_tanf_enrolled: true}
+      no_wages: {members: [other_parent, other_child], is_tanf_enrolled: true}
+    households:
+      wages: {members: [parent, child], state_code: {2026: IN}}
+      no_wages: {members: [other_parent, other_child], state_code: {2026: IN}}
+  output:
+    # $409 + $4 x 25% = $410, above $409. IC 12-14-2-5.1(c)(3) asks only that a
+    # participating parent has earnings. Without wages there is no minimum.
+    in_tanf_countable_income_for_payment: [410, 409]
+    in_tanf_eligible: [true, true]
+    in_tanf: [10, 0]
