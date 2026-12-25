@@ -134,3 +134,22 @@
     # Gross: $300, 3 children -> max $200 disregard (same as 2+)
     # Disregard: min(300, 200) = $200, Countable: $300 - $200 = $100
     nj_wfnj_countable_unearned_income: 100
+
+- name: Temporary workers' compensation counts as unearned income
+  period: 2026-08
+  input:
+    people:
+      parent: {age: {2026: 30}, workers_compensation: {2026: 1_200}}
+      child: {age: {2026: 5}}
+      other_parent: {age: {2026: 30}, workers_compensation: {2026: -1_200}, pension_income: {2026: 1_200}}
+      other_child: {age: {2026: 5}}
+    spm_units:
+      a: {members: [parent, child]}
+      b: {members: [other_parent, other_child]}
+    households:
+      a: {members: [parent, child], state_code: {2026: NJ}}
+      b: {members: [other_parent, other_child], state_code: {2026: NJ}}
+  output:
+    # $1,200 / 12 = $100 each. A negative entry doesn't offset the pension.
+    nj_wfnj_countable_unearned_income: [100, 100]
+    nj_wfnj: [325, 325]

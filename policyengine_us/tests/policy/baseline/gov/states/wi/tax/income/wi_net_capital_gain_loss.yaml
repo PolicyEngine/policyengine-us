@@ -1,0 +1,54 @@
+- name: The Wisconsin net capital loss is the filer's own, with distributions
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -5_000
+        short_term_capital_gains: 1_000
+        non_sch_d_capital_gains: 500
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 7_000
+        short_term_capital_gains: -300
+        non_sch_d_capital_gains: 200
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: WI
+  output:
+    # The parent's own amounts: -5,000 + 1,000 + 500 = -3,500.
+    wi_net_capital_gain_loss: -3_500
+
+- name: The Wisconsin net capital gain leaves out a dependent's loss
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: 4_000
+        short_term_capital_gains: 1_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: -9_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: WI
+  output:
+    # 4,000 + 1,000.
+    wi_net_capital_gain_loss: 5_000

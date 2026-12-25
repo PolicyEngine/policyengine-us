@@ -1,4 +1,5 @@
-description: New Jersey limits initial Work First New Jersey TANF eligibility to this monthly income by assistance unit size.
+description: New Jersey limits initial eligibility for WorkFirst New Jersey TANF to this monthly income by assistance unit size.
+
 metadata:
   unit: currency-USD
   period: month
@@ -6,12 +7,14 @@ metadata:
     - range(1, 9)
   breakdown_label:
     - Assistance unit size
-  label: New Jersey WFNJ Schedule I maximum income
+  label: New Jersey WFNJ TANF initial monthly income limit
   reference:
-    - title: N.J.A.C. 10:90-3.3(a), WFNJ/TANF Schedule I
-      href: https://www.nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=86
-    - title: New Jersey Division of Family Development, H.V. v. Somerset County Board of Social Services
+    - title: N.J.A.C. 10:90-3.3(a), Schedule I
+      href: https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=86
+    - title: H.V. v. Somerset County Board of Social Services, New Jersey Division of Family Development
       href: https://www.nj.gov/humanservices/dfd/news/reports/2021_fads/HVvSOMERSET.pdf#page=2
+    - title: New Jersey DHS August 2019 TANF increase, retroactive to July 1
+      href: https://www.nj.gov/humanservices/news/pressreleases/2019/approved/20190904.shtml
 
 1:
   2019-07-01: 321

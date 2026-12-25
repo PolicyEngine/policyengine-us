@@ -7,7 +7,10 @@ class nj_wfnj_gross_income_eligible(Variable):
     label = "New Jersey WFNJ gross income eligible"
     definition_period = MONTH
     defined_for = StateCode.NJ
-    reference = "https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=85"  # N.J.A.C. 10:90-3.2 and 3.3(a)
+    reference = (
+        # PDF pages 85-86
+        "https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=85",
+    )
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nj.njdhs.wfnj
@@ -18,12 +21,14 @@ class nj_wfnj_gross_income_eligible(Variable):
 
     def formula_2019_07_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.nj.njdhs.wfnj
-        gross_income = spm_unit("nj_wfnj_gross_income", period)
         size = spm_unit("nj_wfnj_eligible_unit_size", period)
         capped_size = min_(size, p.max_household_size)
         additional = size - capped_size
+        limit = p.income.initial_limit
+        # N.J.A.C. 10:90-3.3(a), Schedule I sets the whole-dollar limits. Without
+        # an eligible member there is no row, so nobody passes.
         max_allowable = (
-            p.income.initial_limit.amount[max_(capped_size, 1)]
-            + p.income.initial_limit.additional_person * additional
+            limit.amount[max_(capped_size, 1)] + limit.additional_person * additional
         )
-        return gross_income <= where(size > 0, max_allowable, 0)
+        gross_income = spm_unit("nj_wfnj_gross_income", period)
+        return (size > 0) & (gross_income <= max_allowable)

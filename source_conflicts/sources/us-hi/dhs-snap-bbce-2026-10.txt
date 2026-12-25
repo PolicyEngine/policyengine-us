@@ -1,0 +1,32 @@
+Source: https://humanservices.hawaii.gov/bessd/snap/#:~:text=SNAP%20Gross%20Monthly%20Income%20Eligibility%20Standards
+Extraction: Visible HTML text excerpt, with tables transcribed as rows and whitespace normalized.
+
+*** This Federal Poverty Limit (FPL) chart is for reference only. An intake worker will make the final determination of your eligibility category.
+
+SNAP Gross Monthly Income Eligibility Standards (Effective 10/1/2026)
+Household Size | 130% Federal Poverty Level | 200% Federal Poverty Level (BBCE)
+1 | $1,989 | $3,060
+2 | $2,697 | $4,150
+3 | $3,404 | $5,238
+4 | $4,112 | $6,326
+5 | $4,819 | $7,414
+6 | $5,527 | $8,502
+7 | $6,234 | $9,590
+8 | $6,941 | $10,680
+Each additional member | +$708 | +$1,090
+
+SNAP Net Monthly Income Eligibility Standards (Effective 10/1/2026)
+Household Size | 100% Federal Poverty Level
+1 | $1,530
+2 | $2,075
+3 | $2,619
+4 | $3,163
+5 | $3,707
+6 | $4,251
+7 | $4,795
+8 | $5,340
+Each additional member | +$545
+
+Other eligibility criteria for SNAP include:
+
+Broad-Based Categorical Eligibility (BBCE) expands SNAP benefits to low-income families with high expenses, and to families whose gross incomes are slightly higher than the 130% FPL normal gross income test. Under BBCE, the gross income limit is 200% FPL and there is an unlimited asset standard. As of February 1, 2025, under BBCE households are also not subject to the net income test. Most households qualify for BBCE after they are provided with a copy of the DHS 1464 (TANF Brochure Rev. 04-2022). However, if a household member has been disqualified under SNAP, it may not qualify for BBCE.

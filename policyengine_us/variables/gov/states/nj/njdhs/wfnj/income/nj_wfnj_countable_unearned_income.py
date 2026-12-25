@@ -13,11 +13,11 @@ class nj_wfnj_countable_unearned_income(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nj.njdhs.wfnj.income
         person = spm_unit.members
-        deeming_parent = person("nj_wfnj_deeming_parent", period)
-        unearned = person("tanf_gross_unearned_income", period)
-        gross_unearned = spm_unit.sum(where(deeming_parent, 0, unearned))
+        in_unit = person("nj_wfnj_unit_member", period)
+        unearned = person("nj_wfnj_unearned_income", period)
+        gross_unearned = spm_unit.sum(unearned * in_unit)
         support = add(person, period, ["child_support_received"])
-        child_support = spm_unit.sum(where(deeming_parent, 0, support))
+        child_support = spm_unit.sum(support * in_unit)
         num_children = spm_unit("spm_unit_count_children", period.this_year)
         max_disregard = p.child_support_disregard.calc(num_children)
         child_support_disregard = min_(child_support, max_disregard)

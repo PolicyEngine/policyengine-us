@@ -121,26 +121,26 @@
     people:
       person1:
         age: 32
-        immigration_status_str: UNDOCUMENTED
+        is_citizen_or_legal_immigrant: false
       person2:
         age: 7
-        immigration_status_str: UNDOCUMENTED
+        is_citizen_or_legal_immigrant: false
     spm_units:
       spm_unit:
         members: [person1, person2]
         spm_unit_size: 2
         spm_unit_cash_assets: 1_000
         is_demographic_tanf_eligible: true
-        nj_wfnj_income_eligible: true
     households:
       household:
         members: [person1, person2]
         state_code: NJ
   output:
+    # Nobody is in the assistance unit, so there is no income limit to pass.
+    nj_wfnj_income_eligible: false
     nj_wfnj_resources_eligible: true
-    # Zero eligible members means no assistance unit and a $0 award.
+    # No citizen or legal immigrant in household
     nj_wfnj_eligible: false
-    nj_wfnj: 0
 
 - name: Case 6, mixed citizen and non-citizen household - eligible.
   period: 2024-01
@@ -148,7 +148,7 @@
     people:
       person1:
         age: 30
-        immigration_status_str: UNDOCUMENTED
+        is_citizen_or_legal_immigrant: false
       person2:
         age: 5
         is_citizen_or_legal_immigrant: true  # At least one citizen

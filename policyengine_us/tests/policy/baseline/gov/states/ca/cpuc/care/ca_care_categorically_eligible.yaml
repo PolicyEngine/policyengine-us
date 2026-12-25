@@ -141,3 +141,25 @@
     head_start: 10
   output:
     ca_care_categorically_eligible: false
+
+- name: Case 12, one month of a listed program makes the household categorically eligible.
+  period: 2023
+  # In June only: SSI, then SNAP. The last household has neither. July's value
+  # holds until December.
+  input:
+    state_code: [CA, CA, CA]
+    is_on_tribal_land: [false, false, false]
+    medicaid_enrolled: [false, false, false]
+    wic: [0, 0, 0]
+    snap: [0, 0, 0]
+    ssi: [0, 0, 0]
+    tanf: [0, 0, 0]
+    receives_ssi:
+      2023-06: [true, false, false]
+      2023-07: [false, false, false]
+    receives_snap:
+      2023-06: [false, true, false]
+      2023-07: [false, false, false]
+  output:
+    # Both programs are in section 2A of the CARE application.
+    ca_care_categorically_eligible: [true, true, false]

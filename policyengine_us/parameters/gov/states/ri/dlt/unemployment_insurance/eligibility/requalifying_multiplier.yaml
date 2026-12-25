@@ -1,0 +1,11 @@
+description: Rhode Island requires a claimant paid in an earlier benefit year to earn this multiple of the minimum hourly wage in covered work since that year began before receiving benefits in a later one under the Unemployment Insurance program.
+values:
+  # The multipliers in § 28-44-11(b)(1) start on this date. The date this one
+  # was first set is not established.
+  1989-10-01: 80
+metadata:
+  unit: /1
+  label: Rhode Island UI requalifying wage multiplier for a later benefit year
+  reference:
+    - title: R.I. Gen. Laws § 28-44-11(b)(2)
+      href: https://webserver.rilegislature.gov/Statutes/TITLE28/28-44/28-44-11.htm

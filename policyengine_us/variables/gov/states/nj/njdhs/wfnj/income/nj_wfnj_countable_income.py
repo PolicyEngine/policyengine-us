@@ -16,7 +16,7 @@ class nj_wfnj_countable_income(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        deeming_parent = person("nj_wfnj_deeming_parent", period)
+        in_unit = person("nj_wfnj_unit_member", period)
         earned = person("nj_wfnj_countable_earned_income_person", period)
         unearned = spm_unit("nj_wfnj_countable_unearned_income", period)
-        return spm_unit.sum(where(deeming_parent, 0, earned)) + unearned
+        return spm_unit.sum(earned * in_unit) + unearned

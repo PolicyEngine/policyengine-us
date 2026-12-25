@@ -269,7 +269,88 @@
   output:
     # ($1,920 x 50% + $1,440 - $420 - $300) / 12 = $140.
     # Count it once as unearned income. $214 - $140 = $74.
-    nj_wfnj_gross_income: 140
+    # The initial test takes no disregard: $160 + $120 - $60 = $220.
+    nj_wfnj_gross_income: 220
     nj_wfnj_countable_unearned_income: 140
     nj_wfnj_countable_income: 140
     nj_wfnj: 74
+
+- name: Pool two linked parents before the $0 floor
+  period: 2026-01
+  input:
+    people:
+      first: {age: 30, person_id: 1, immigration_status: UNDOCUMENTED, pension_income: 1_200}
+      second: {age: 32, person_id: 2, immigration_status: UNDOCUMENTED, child_support_expense: 1_800}
+      child: {age: 5, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    households:
+      home: {members: [first, second, child], state_code: NJ}
+  output:
+    # $100 - $150 is below $0, so nothing is deemed.
+    nj_wfnj_deeming_parent: [true, true, false]
+    nj_wfnj_deemed_income: 0
+    nj_wfnj: 214
+
+- name: Deem a linked parent's pension to the child's own unit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, immigration_status: UNDOCUMENTED, pension_income: 1_200}
+      child: {age: 5, person_id: 2, parent_1_id: 1}
+    spm_units:
+      adult_case: {members: [parent]}
+      child_case: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: NJ}
+  output:
+    # $1,200 / 12 = $100 counts for the child: $214 - $100 = $114.
+    nj_wfnj_deemed_income: [0, 100]
+    nj_wfnj: [0, 114]
+
+- name: Leave out the pension of a child in the five-year wait
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, person_id: 1}
+      child: {age: 5, person_id: 2, parent_1_id: 1}
+      waiting_child:
+        age: 17
+        person_id: 3
+        parent_1_id: 1
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 4
+        pension_income: 6_000
+    households:
+      home: {members: [parent, child, waiting_child], state_code: NJ}
+  output:
+    nj_wfnj_eligible_unit_size: 2
+    nj_wfnj_gross_income: 0
+    nj_wfnj_countable_income: 0
+    nj_wfnj: 425
+
+- name: Deem an ineligible parent's workers' compensation
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: UNDOCUMENTED, workers_compensation: 4_800, child_support_expense: 2_400}
+      child: {age: 5}
+    households:
+      home: {members: [parent, child], state_code: NJ}
+  output:
+    # $400 - $200 of outside support = $200, under the $321 limit.
+    nj_wfnj_gross_income: 200
+    nj_wfnj_countable_income: 200
+    nj_wfnj: 14
+
+- name: A parent on SSI does not raise the child's income limit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, receives_ssi: true}
+      child: {age: 5, social_security: 4_800}
+    households:
+      home: {members: [parent, child], state_code: NJ}
+  output:
+    # The child's $400 is above the one-person limit of $321.
+    nj_wfnj_eligible_unit_size: 1
+    nj_wfnj_gross_income_eligible: false
+    nj_wfnj: 0
