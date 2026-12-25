@@ -398,9 +398,9 @@
       2026-05: true
       2026-12: true
 
-# Utah Admin. Code R986-900-902(1)(o) and the eligibility manual agree from October
-# 1, 2026.
-- name: Utah stops prorating a battered noncitizen's income in October 2026.
+# Utah Admin. Code R986-900-902(1)(o) and the eligibility manual's SNAP list agree
+# from February 1, 2026.
+- name: Utah stops prorating a battered noncitizen's income in February 2026.
   period: 2026
   input:
     immigration_status: QUALIFIED_BATTERED_NONCITIZEN
@@ -408,11 +408,11 @@
     state_code: UT
   output:
     is_snap_prorated_income_member:
-      2026-09: true
-      2026-10: false
+      2026-01: true
+      2026-02: false
       2026-12: false
 
-- name: Utah stops prorating a trafficking survivor's income in October 2026.
+- name: Utah stops prorating a trafficking survivor's income in February 2026.
   period: 2026
   input:
     immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
@@ -420,8 +420,8 @@
     state_code: UT
   output:
     is_snap_prorated_income_member:
-      2026-09: true
-      2026-10: false
+      2026-01: true
+      2026-02: false
       2026-12: false
 
 - name: Utah counts all of an undocumented member's income throughout 2026.

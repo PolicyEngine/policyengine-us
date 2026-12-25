@@ -7811,7 +7811,7 @@ candidates:
     usda-report: 'The 16th Edition lists Indiana under "Count all" for the income and deductions of ineligible noncitizens who would have been ineligible before PRWORA. The 15th Edition lists it under "Count all for gross income test, then count all but a prorated share for net income test". The 14th Edition lists it under the same option as the 15th.'
   example: In January 2026 an Indiana household has one undocumented member who earns $2,000 a month and two citizens. The gross income test counts $2,000 of the earnings under both sources. The net income test counts $1,333.33 under the state's manual and $2,000 under USDA's 16th report.
   pe_us:
-    follows: statute
+    follows: gap-fill
     code:
     - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/gross_test_full_count_states.yaml
     - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_income_states.yaml
@@ -22995,8 +22995,8 @@ candidates:
     from: 2024
     to: 2026
     type: federal-fiscal
-    note: until October 1, 2026; manual 215-2B was not checked before its August 1, 2024 edition
-  question: Until October 1, 2026, did Utah count all of the income of a battered noncitizen who is ineligible for SNAP, as Utah Admin. Code R986-900-902(1)(o) says, or all but a pro rata share, as its eligibility manual said?
+    note: until February 1, 2026; manual 215-2B was not checked before its August 1, 2024 edition
+  question: Until February 1, 2026, did Utah count all of the income of a battered noncitizen who is ineligible for SNAP, as Utah Admin. Code R986-900-902(1)(o) says, or all but a pro rata share, as its eligibility manual said?
   sources:
   - kind: regulation
     citation: Utah Admin. Code R986-900-902(1)(o) (last amended effective October 1, 2015)
@@ -23007,6 +23007,9 @@ candidates:
   - kind: manual
     citation: Utah DWS Eligibility Manual 215-2B, Eligible Non-Citizen Status (August 1, 2024 to January 31, 2026)
     url: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_200/O215/215-2B_(8_1_24_to_1_31_26)_Eligible_Non-Citizen_Status_-_SNAP,_TANF_Non-FEP,_and_TANF_Needy_Family.htm
+  - kind: manual
+    citation: Utah DWS Eligibility Manual 215-2D, Eligible Non-citizens Status - SNAP (February 1, 2026 to February 28, 2026)
+    url: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_200/O215/215-2D_(2_1_26_to_2_28_26)_Eligible_Non-citizens_Status_-_SNAP.htm
   - kind: manual
     citation: Utah DWS Eligibility Manual 215-2D, Eligible Non-citizens Status - SNAP (March 1, 2026 to September 30, 2026)
     url: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_200/O215/215-2D_(3_1_26_to_9_30_26)_Eligible_Non-citizens_Status_-_SNAP.htm
@@ -23029,7 +23032,7 @@ candidates:
     - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_battered_and_trafficking_income_states.yaml
     prs: []
   state: unreviewed
-  note: No statute is supplied. 7 CFR 273.11(c)(3)(i) lets a state choose either method for battered noncitizens. PolicyEngine follows the manual until October 1, 2026, the first date when all of its pages and the regulation agree. Its pages disagreed from February 1, 2026. The SNAP list was then on 215-2D, which names battered noncitizens only as people since "approved as LPRs", so a full count from February 2026 is arguable. But 402-2 still pointed to 215-2B, by then a page for General Assistance and TANF that listed "Certain Battered Non-citizens" as qualified. From October 1, 2026 215-2B lists only Cuban and Haitian entrants, citizens of the Freely Associated States and permanent residents as qualified, and 402-2 counts "the full amount of income" of an ineligible noncitizen who isn't qualified. PolicyEngine gives trafficking survivors the same dates by assumption, because the manual listed them as eligible through January 2026. The manual also listed conditional entrants as qualified through January 2026, but PolicyEngine counts all of their income in every year, as the regulation says. Captures of the texts are source_conflicts/sources/us-ut/r986-900-902-1-o-2015.txt, dws-manual-402-2-2016-05.txt, dws-manual-215-2b-2024-08.txt, dws-manual-215-2d-2026-03.txt, dws-manual-215-2b-2026-02.txt, dws-manual-215-2b-2026-10.txt and dws-manual-402-2-2026-12.txt in the same folder.
+  note: No statute is supplied. 7 CFR 273.11(c)(3)(i) lets a state choose either method for battered noncitizens. PolicyEngine follows the manual through January 2026 and counts all of the income from February 1, 2026. The SNAP list was then on 215-2D, where permanent residents are the only noncitizens in the qualified group, and it names battered noncitizens only as people since approved as permanent residents. That agrees with the regulation. 402-2 kept pointing to 215-2B until September 30, 2026, by then a page for General Assistance and TANF that said a battered noncitizen "qualifies as long as they do NOT have a dependent child". PolicyEngine follows the SNAP page, so prorating the income of a battered noncitizen without a dependent child from February to September 2026 is arguable. From October 1, 2026 215-2B lists only Cuban and Haitian entrants, citizens of the Freely Associated States and permanent residents as qualified, and 402-2 counts "the full amount of income" of an ineligible noncitizen who isn't qualified. PolicyEngine gives trafficking survivors the same date. The manual listed them as eligible through January 2026, and 215-2D lists them only once they are permanent residents. The manual also listed conditional entrants as qualified through January 2026, but PolicyEngine counts all of their income in every year, as the regulation says. Captures of the texts are source_conflicts/sources/us-ut/r986-900-902-1-o-2015.txt, dws-manual-402-2-2016-05.txt, dws-manual-215-2b-2024-08.txt, dws-manual-215-2d-2026-02.txt, dws-manual-215-2d-2026-03.txt, dws-manual-215-2b-2026-02.txt, dws-manual-215-2b-2026-10.txt and dws-manual-402-2-2026-12.txt in the same folder.
 - id: us-ut:taxpayer-credit-income-tax-paid-and-reported
   program: income-tax
   years:
