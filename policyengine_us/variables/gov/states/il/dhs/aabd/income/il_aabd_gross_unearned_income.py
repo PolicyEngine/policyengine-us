@@ -7,7 +7,14 @@ class il_aabd_gross_unearned_income(Variable):
     entity = Person
     label = "Illinois Aid to the Aged, Blind or Disabled (AABD) gross unearned income"
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-113.100"
+    reference = (
+        "https://www.dhs.state.il.us/page.aspx?item=15425",
+        "https://www.dhs.state.il.us/page.aspx?item=15348",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-113.100",
+    )
     defined_for = StateCode.IL
 
-    adds = "gov.states.il.dhs.aabd.income.sources.unearned"
+    def formula(person, period, parameters):
+        sources = parameters(period).gov.states.il.dhs.aabd.income.sources.unearned
+        # Budget receipts by source. A loss cannot offset support or pensions.
+        return sum(max_(person(source, period), 0) for source in sources)

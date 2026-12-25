@@ -6,7 +6,10 @@ class il_aabd_flat_exemption_excess_over_unearned_income(Variable):
     entity = Person
     definition_period = MONTH
     label = "Illinois Aid to the Aged, Blind or Disabled (AABD) flat exemption excess over unearned income"
-    reference = "https://www.dhs.state.il.us/page.aspx?item=15350"
+    reference = (
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-113.120",
+        "https://www.dhs.state.il.us/page.aspx?item=15350",
+    )
     defined_for = StateCode.IL
 
     def formula(person, period, parameters):

@@ -9,6 +9,8 @@ class il_aabd_countable_unearned_income(Variable):
         "Illinois Aid to the Aged, Blind or Disabled (AABD) countable unearned income"
     )
     reference = (
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-113.100",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-113.120",
         "https://www.dhs.state.il.us/page.aspx?item=15350",
         "https://www.dhs.state.il.us/page.aspx?item=15419",
     )
