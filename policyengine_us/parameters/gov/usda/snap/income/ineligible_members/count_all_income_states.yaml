@@ -1,14 +1,16 @@
 description: These states count all rather than all but a prorated share of the income of household members who are ineligible for the Supplemental Nutrition Assistance Program based on certain immigration statuses.
 values:
   # Elections in the State Options Report, 16th Edition (current as of October 1,
-  # 2023), except for Indiana and Tennessee, where the model follows the state's
-  # own text. The 14th Edition (current as of October 1, 2017) lists the same seven
-  # states.
+  # 2023), except for Indiana, Kansas and Tennessee, where the model follows the
+  # state's own text. The 14th Edition (current as of October 1, 2017) lists the
+  # same six states and Kansas.
   # Until April 2026 Indiana counted all of this income under the gross income
   # test only (gross_test_full_count_states.yaml), though the 16th Edition lists it
   # under this option. Tennessee prorates it: Tenn.
   # Comp. R. & Regs. 1240-01-02-.02(6)(c)1(ii), last amended in 2011, counts "All
-  # but the excluded member(s)' share", and SNAP Policy 24.09 agrees.
+  # but the excluded member(s)' share", and SNAP Policy 24.09 agrees. Kansas counts
+  # all of the income of undocumented members only
+  # (count_all_undocumented_only_income_states.yaml).
   # Guam is here on the 14th, 15th and 16th Editions. Its code prorates the income
   # of a food stamp member who doesn't verify an alien status (26 GAR 1803(m)(3)).
   # The section still names the Immigration and Naturalization Service, and its
@@ -18,7 +20,6 @@ values:
     - AZ
     - GU
     - ID
-    - KS
     - ME
     - MA
     - UT
@@ -31,7 +32,6 @@ values:
     - GU
     - ID
     - IN
-    - KS
     - ME
     - MA
     - UT
@@ -46,7 +46,6 @@ values:
     - GU
     - ID
     - IN
-    - KS
     - MA
     - UT
   # Iowa Code 239.2(1)(b), as amended by 2026 Iowa Acts, ch. 1160, Sec. 4,
@@ -63,7 +62,6 @@ values:
     - IA
     - ID
     - IN
-    - KS
     - MA
     - UT
   # Louisiana Act 745 of 2026 (R.S. 46:233.4(F)) counts the entire income of
@@ -78,7 +76,6 @@ values:
     - IA
     - ID
     - IN
-    - KS
     - LA
     - MA
     - UT

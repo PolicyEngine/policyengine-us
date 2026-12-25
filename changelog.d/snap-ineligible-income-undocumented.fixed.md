@@ -1,0 +1,1 @@
+Limit two SNAP income rules to undocumented household members: Kansas counts all of an undocumented member's income and prorates that of DACA recipients, people with Temporary Protected Status and conditional entrants, and Arkansas counts all of the income of undocumented members only under the gross income test.
