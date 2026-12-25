@@ -322,6 +322,59 @@
     va_tanf_grant_standard: 489
     va_tanf_income_eligibility: false
 
+- name: Arlington wages a third of a cent above the gross limit fail.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 40
+        is_mother: true
+        employment_income_before_lsr: 14_100.04
+      child1: {age: 5}
+      child2: {age: 7}
+    spm_units:
+      unit:
+        members: [parent, child1, child2]
+        childcare_expenses: 2_640
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: VA
+        county_str: ARLINGTON_COUNTY_VA
+  output:
+    # $14,100.04 / 12 = $1,175.0033, above the $1,175 limit for three people.
+    va_tanf_gross_income: 1_175.0033
+    va_tanf_need_standard: 1_175
+    va_tanf_income_eligibility: false
+    va_tanf: 0
+
+- name: Arlington pension a third of a cent below the grant passes.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 40
+        is_mother: true
+        pension_income: 5_867.96
+      child: {age: 5}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+        county_str: ARLINGTON_COUNTY_VA
+  output:
+    # $5,867.96 / 12 = $488.9967, below the $489 grant, so there is a deficit.
+    va_tanf_countable_income: 488.9967
+    va_tanf_grant_standard: 489
+    va_tanf_income_eligibility: true
+    # A deficit of less than $10 pays nothing.
+    va_tanf: 0
+
 - name: Arlington twelve-person unit fails one cent above the gross limit.
   period: 2026-01
   input:

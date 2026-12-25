@@ -1,5 +1,15 @@
 from policyengine_us.model_api import *
 
+# Amounts are stored in single precision, so an exact tie can land a few
+# storage steps to either side of the limit. The allowance stays under a cent.
+MAX_STORAGE_STEPS = 4
+MAX_STORAGE_ERROR = 0.005
+
+
+def _storage_error(limit):
+    steps = MAX_STORAGE_STEPS * np.spacing(np.asarray(limit, dtype=np.float32))
+    return min_(steps.astype(np.float64), MAX_STORAGE_ERROR)
+
 
 class va_tanf_income_eligibility(Variable):
     value_type = bool
@@ -14,12 +24,12 @@ class va_tanf_income_eligibility(Variable):
 
     def formula(spm_unit, period, parameters):
         # Two-step income test per Virginia TANF Manual Section 305.1.
-        # Both steps compare whole cents: incomes are paid in cents, and
-        # single precision can move an exact tie either way.
+        # Both steps compare the amounts themselves, without rounding.
         # Step 1: gross income may equal the need standard.
         gross_income = spm_unit("va_tanf_gross_income", period)
         need_standard = spm_unit("va_tanf_need_standard", period)
-        step1_pass = np.round(gross_income, 2) <= np.round(need_standard, 2)
+        excess = gross_income.astype(np.float64) - need_standard
+        step1_pass = excess <= _storage_error(need_standard)
 
         # Step 2: countable income must be below the grant standard.
         countable_income = spm_unit("va_tanf_countable_income", period)
@@ -40,6 +50,7 @@ class va_tanf_income_eligibility(Variable):
         grant_standard = spm_unit("va_tanf_grant_standard", period)
         up_grant_standard = spm_unit("va_tanf_up_grant_standard", period)
         applicable_grant = where(uses_up_standards, up_grant_standard, grant_standard)
-        step2_pass = np.round(countable_income, 2) < np.round(applicable_grant, 2)
+        deficit = applicable_grant.astype(np.float64) - countable_income
+        step2_pass = deficit > _storage_error(applicable_grant)
 
         return step1_pass & step2_pass
