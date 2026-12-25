@@ -19,8 +19,8 @@ class is_tax_unit_head(Variable):
         # A dataset's tax-unit constructor can supply every member's role.
         role = person("tax_unit_role_input", period)
         supplied = tax_unit("tax_unit_roles_supplied", period)
-        # Otherwise the oldest adult is the head, skipping input dependents.
-        eligible = head_or_spouse_candidates(person, period)
+        # With no adults, rank the minors who aren't input dependents.
+        eligible = head_or_spouse_candidates(person, period, for_head=True)
         # A married couple can file a joint return (26 USC 6013(a)), and a
         # couple who files a joint return can't be claimed as anyone's
         # dependents (26 USC 152(b)(2)). So when two such adults share a
@@ -35,7 +35,9 @@ class is_tax_unit_head(Variable):
         # don't file jointly, supply is_tax_unit_head or tax_unit_role_input.
         marital_unit = person.marital_unit
         tax_unit_id = tax_unit.reference_entity.members_entity_id
-        couple_eligible = eligible & ~person("is_separated", period)
+        couple_eligible = (
+            eligible & ~person("is_child", period) & ~person("is_separated", period)
+        )
         couple_candidate = (
             couple_eligible
             & (marital_unit.nb_persons() == 2)
