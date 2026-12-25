@@ -11,6 +11,8 @@ class pa_hsa_deduction_person(Variable):
     reference = (
         # Act 67 of 2006, section 303(a.6) and applicability provisions
         "https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/2006/0/0067..HTM",
+        # Current section 303(a.6)
+        "https://www.legis.state.pa.us/WU01/LI/LI/US/PDF/1971/0/0002..PDF#page=124",
         "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf#page=20",
     )
 
