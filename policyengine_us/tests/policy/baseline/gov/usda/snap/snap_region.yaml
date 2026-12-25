@@ -20,7 +20,28 @@
     is_snap_eligible:
       2026-01: false
     snap: 0  # No eligible months.
-    # Check that the existing Medicaid calculation finishes for both people.
+
+- name: Medicaid for a Puerto Rico parent and child finishes in 2027
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 12_000  # $1,000 x 12 months
+      child:
+        age: 8
+    spm_units:
+      family:
+        members: [parent, child]
+        takes_up_snap_if_eligible: true
+    households:
+      home:
+        members: [parent, child]
+        state_code: PR
+  output:
+    # Medicaid reads SNAP from 2027, when the work requirement starts. This
+    # case checks only that the run finishes. The values are the model's, not
+    # worked out from Puerto Rico's Medicaid rules.
     is_medicaid_eligible: [false, false]
 
 - name: Texas parent and child alone

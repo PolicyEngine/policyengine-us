@@ -7,5 +7,7 @@ metadata:
   period: month
   label: SNAP block grant jurisdictions
   reference:
-    - title: 7 U.S.C. 2028 - Nutrition assistance for Puerto Rico
+    - title: 7 U.S.C. 2028 - Consolidated block grants for Puerto Rico and American Samoa
       href: https://www.law.cornell.edu/uscode/text/7/2028
+    - title: 7 U.S.C. 2012(r) - Definitions, "State"
+      href: https://www.law.cornell.edu/uscode/text/7/2012#r
