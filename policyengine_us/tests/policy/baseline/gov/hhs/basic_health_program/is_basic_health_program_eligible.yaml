@@ -270,6 +270,43 @@
     is_basic_health_program_immigration_status_eligible: [true]
     is_basic_health_program_eligible: [true]
 
+- name: Three more statuses that lose the PTC in 2027 can still enroll in BHP
+  # 42 CFR 600.305(a)(5) asks for lawful presence, not for an "eligible alien".
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CONDITIONAL_ENTRANT
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person2:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person3:
+        age: 40
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: MN
+  output:
+    is_basic_health_program_immigration_status_eligible: [true, true, true]
+    is_basic_health_program_eligible: [true, true, true]
+
 # Regression: NY Essential Plan at 150% FPL in 2016 (first full BHP year).
 - name: New York Basic Health Program is active from 2016 onward in annual simulations
   period: 2016
