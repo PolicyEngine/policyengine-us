@@ -1,0 +1,91 @@
+# The section 22 amount belongs to the filer, and on a joint return the
+# spouse. 26 U.S.C. 22(c)(2)(A) sets the initial amount by the return: $5,000
+# for "a single individual, or a joint return where only one spouse is a
+# qualified individual", $7,500 for "a joint return where both spouses are
+# qualified individuals". 22(c)(2)(B) caps it with the disability income of
+# the individual or the spouses. 22(c)(3)(A) reduces it by amounts "received
+# by the individual (or, in the case of a joint return, by either spouse)".
+# A dependent's age, disability income and benefits do not enter. Schedule R
+# Part I boxes and lines 13a and 13b ask only about "you (and your spouse if
+# filing jointly)".
+
+- name: A joint couple over 65 who support a dependent parent over 65 keep the $7,500 initial amount.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 70
+      spouse:
+        age: 68
+      parent:
+        age: 90
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, parent]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, parent]
+        state_code: TX
+  output:
+    # 22(c)(2)(A)(ii): both spouses are qualified individuals, so $7,500.
+    # No income, so no reduction. 7,500.
+    section_22_income: 7_500
+    # 15% x 7,500 = 1,125.
+    elderly_disabled_credit_potential: 1_125
+
+- name: A dependent parent's social security does not reduce the filer's section 22 amount.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 67
+        taxable_private_pension_income: 3_000
+      parent:
+        age: 88
+        social_security_retirement: 5_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, parent]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, parent]
+        state_code: TX
+  output:
+    adjusted_gross_income: 3_000
+    # 22(c)(2)(A)(i): $5,000 for the head. The parent's benefits were not
+    # received by the head (22(c)(3)(A)), so no reduction. AGI 3,000 is
+    # under $7,500. 5,000.
+    section_22_income: 5_000
+    elderly_disabled_credit_potential: 750
+
+- name: A disabled filer under 65 with a dependent parent over 65 starts from $5,000, not $7,500.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 58
+        retired_on_total_disability: true
+        employment_income: 6_000
+        total_disability_payments: 6_000
+      parent:
+        age: 80
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, parent]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, parent]
+        state_code: TX
+  output:
+    adjusted_gross_income: 6_000
+    # 22(c)(2)(A)(i): $5,000, the head being the only qualified individual
+    # on the return. 22(c)(2)(B)(i): min(5,000, 6,000 disability income) =
+    # 5,000. AGI 6,000 is under $7,500. 5,000.
+    section_22_income: 5_000
+    elderly_disabled_credit_potential: 750
