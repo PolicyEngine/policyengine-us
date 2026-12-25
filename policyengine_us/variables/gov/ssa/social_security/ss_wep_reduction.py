@@ -17,8 +17,8 @@ class ss_wep_reduction(Variable):
         "dollars of the year of eligibility: ss_pia subtracts it before the "
         "cost-of-living increases. The law's limit is half of the pension in "
         "the first month that both are payable. The model has no such input, "
-        "so it uses the pension of the year asked for. It currently changes "
-        "only ss_pia, which no benefit amount reads yet."
+        "so it uses the pension of the year asked for. The retirement benefit "
+        "before the earnings test reads ss_pia directly."
     )
     unit = USD
     reference = (
