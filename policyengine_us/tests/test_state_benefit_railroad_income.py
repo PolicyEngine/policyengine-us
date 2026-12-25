@@ -477,6 +477,12 @@ GA_TANF = (
     "1318). These lists reached main after this pull request's last review "
     "round, so a follow-up adds railroad benefits to them."
 )
+IA_FIP = (
+    "Employees' Manual 4-E, page 29, counts railroad retirement as unearned "
+    "income: what the person receives, plus the Medicare premium. This list "
+    "reached main after this pull request's reviews, so a follow-up adds railroad "
+    "benefits to it. PolicyEngine/policyengine-us#13199 tracks it."
+)
 _STATES = "parameters/gov/states/"
 _COUNTY = "parameters/gov/local/ca/"
 _STATE_CODE = "variables/gov/states/"
@@ -507,6 +513,7 @@ NO_RAILROAD_INCOME = {
     _STATES + "ga/dfcs/tanf/deprivation/incapacity/benefits.yaml": GA_TANF,
     _STATES + "ga/dfcs/tanf/deprivation/recent_connection/benefits.yaml": GA_TANF,
     _STATES + "ga/dfcs/tanf/income/sources/unearned.yaml": GA_TANF,
+    _STATES + "ia/dhs/fip/income/unearned.yaml": IA_FIP,
     _STATES + "in/fssa/ccdf/income/sources.yaml": UNRESOLVED,
     _STATES + "ma/dta/tcap/gross_income/unearned.yaml": SSI_RECEIPT,
     _STATES + "me/dhhs/tanf/income/sources/unearned.yaml": ME_TANF,
@@ -551,6 +558,12 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "il/hfs/smib/eligibility/il_smib_eligible.py": SOCIAL_SECURITY_ONLY,
     _STATE_CODE + "in/ihcda/eap/in_eap.py": SIGNAL,
     _STATE_CODE + "la/lhc/liheap/la_liheap_matrix_amount.py": SIGNAL,
+    # Minn. Stat. 256P.06, subd. 3(2)(xvi) counts only the part of "retirement,
+    # survivors, and disability insurance payments" above the maximum SSI payment.
+    # Railroad annuities count in full under item (ix), "retirement benefits"
+    # (mn_mfip_gross_unearned_income, an R1 row).
+    _STATE_CODE + "mn/dcyf/mfip/income/unearned/"
+    "mn_mfip_rsdi_income_exclusion.py": SOCIAL_SECURITY_ONLY,
     _STATE_CODE + "ms/dom/wd/eligibility/ms_wd_disability_eligible.py": SIGNAL,
     _STATE_CODE + "nm/hca/liheap/nm_liheap.py": SIGNAL,
     _STATE_CODE + "pa/dhs/liheap/payment/pa_liheap_supplement.py": SIGNAL,
@@ -846,6 +859,10 @@ FEDERAL_GAPS = {
     "medicare_part_b_premium": "Part B premium: energy aid in 28 states, WA exemption",
     "is_adult_for_medicaid": "Medicaid adult test: MS HMW other coverage",
     "is_medicaid_eligible": "Medicaid test: CA CCHIP, CO CHP+",
+    # These choose the Medicaid cost group that prices coverage. Under 65, reported
+    # Social Security disability benefits put a person in the disabled group.
+    "medicaid_cost_group": "Cost group: OR Healthier Oregon, WA Apple Health costs",
+    "medicaid_non_ltss_cost_group": "Non-LTSS cost group: WA Apple Health cost",
     # The list holds medicare_enrolled.
     "gov.hhs.chip.disqualifying_health_coverage": "CHIP coverage list: RI",
     "has_chip_disqualifying_health_coverage": "CHIP coverage test: CA CCHIP",
