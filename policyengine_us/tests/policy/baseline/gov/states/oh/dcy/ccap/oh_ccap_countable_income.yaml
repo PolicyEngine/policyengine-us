@@ -242,3 +242,248 @@
     oh_ccap_income_eligible: true
     # 5,410 * .27 = 1,460.70.
     oh_ccap_copay: 1_461
+
+# OAC 5180:6-1-03(J)(2)-(3). Drop each source's cents before adding.
+# Franklin County full-time toddler rate = 292.15 * 52 / 12 per child.
+- name: Wage and child support at the special needs intake limit.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 24_006}
+        child_support_received: {2026: 8_466}
+      toddler:
+        age: {2026: 2}
+        has_developmental_delay: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        oh_ccap_provider_type: CENTER
+        oh_ccap_quality_tier: NONE
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 30_000}
+    spm_units:
+      family:
+        members: [parent, toddler]
+    households:
+      home:
+        members: [parent, toddler]
+        state_code: {2026: OH}
+        county_str: {2026: FRANKLIN_COUNTY_OH}
+  output:
+    # 2,000.50 and 705.50 count as 2,000 + 705 = 21,640 * 150% / 12.
+    oh_ccap_countable_income: 2_705
+    oh_ccap_income_eligible: true
+    # 292.15 * 52 / 12 * 1.05 - round(2,705 * .0875) = 1,092.28.
+    oh_ccap: 1_092.28
+
+- name: Two wage earners at the ongoing and initial limits in separate households.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: &ongoing_parent
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 66_546}
+      a2: *ongoing_parent
+      a3: &toddler
+        age: {2026: 2}
+        immigration_status: {2026: CITIZEN}
+        oh_ccap_provider_type: CENTER
+        oh_ccap_quality_tier: NONE
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 30_000}
+      a4: *toddler
+      a5: *toddler
+      a6: *toddler
+      b1: &new_parent
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 19_818}
+      b2: *new_parent
+      b3: *toddler
+    tax_units:
+      ongoing: {members: [a1, a2, a3, a4, a5, a6]}
+      new: {members: [b1, b2, b3]}
+    spm_units:
+      ongoing:
+        members: [a1, a2, a3, a4, a5, a6]
+        oh_ccap_enrolled: true
+      new:
+        members: [b1, b2, b3]
+    households:
+      first:
+        members: [a1, a2, a3, a4, a5, a6]
+        state_code: {2026: OH}
+        county_str: {2026: FRANKLIN_COUNTY_OH}
+      second:
+        members: [b1, b2, b3]
+        state_code: {2026: OH}
+        county_str: {2026: FRANKLIN_COUNTY_OH}
+  output:
+    # 2 * trunc(5,545.50) = 44,360 * 300% / 12.
+    # 2 * trunc(1,651.50) = ceil(27,320 * 145% / 12).
+    oh_ccap_countable_income: [11_090, 3_302]
+    oh_ccap_income_eligible: [true, true]
+    # 4 * 292.15 * 52 / 12 - round(11,090 * .27) = 2,069.93.
+    # 292.15 * 52 / 12 - round(3,302 * .0875) = 976.98.
+    oh_ccap: [2_069.93, 976.98]
+
+- name: Two splits of the same annual earnings at the January 120 percent band.
+  period: 2026-01
+  input:
+    people:
+      a: {age: 30, employment_income: 16_004}
+      b: {age: 31, employment_income: 15_988}
+      c: {age: 2}
+      d: {age: 30, employment_income: 5_402}
+      e: {age: 31, employment_income: 26_590}
+      f: {age: 2}
+    spm_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+    households:
+      first: {members: [a, b, c], state_code: OH}
+      second: {members: [d, e, f], state_code: OH}
+  output:
+    # Truncate annual wages / 12 separately: 1,333 + 1,332 and 450 + 2,215.
+    oh_ccap_countable_income: [2_665, 2_665]
+    # 26,650 * 120% / 12 = 2,665; 2,665 * .0805 = 214.5325.
+    oh_ccap_copay: [215, 215]
+
+- name: Ordinary monthly amounts within a storage step or a cent of 500 dollars.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      home: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family: {members: [parent]}
+    axes:
+      - - name: oh_ccap_owf_basic_assistance
+          period: 2026-10
+          min: 499.99
+          max: 500.01
+          count: 3
+  output:
+    # Only 499.99 drops a dollar. The cent above 500 drops away.
+    oh_ccap_countable_income: [499, 500, 500]
+
+- name: A whole monthly assistance payment one float32 step below 500.
+  period: 2026-10
+  input:
+    state_code: {2026: OH}
+    oh_ccap_owf_basic_assistance: 499.99997
+  output:
+    # 500 - 2^-15 is the adjacent stored value below 500.
+    oh_ccap_countable_income: 500
+
+- name: Supplied monthly income one cent either side of 2705 for 2 people.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 2, oh_ccap_eligible_child: true, oh_ccap_special_needs: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_size: {2026: 2}
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-10
+          min: 2704.99
+          max: 2705.01
+          count: 3
+  output:
+    # 21,640 * 150% / 12 = 2,705.
+    oh_ccap_income_eligible: [true, true, false]
+
+- name: Supplied monthly income one cent either side of 11090 for 6 people.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      home: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent]
+        spm_unit_size: {2026: 6}
+        oh_ccap_enrolled: true
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-10
+          min: 11089.99
+          max: 11090.01
+          count: 3
+  output:
+    # 44,360 * 300% / 12 = 11,090.
+    oh_ccap_income_eligible: [true, true, false]
+
+- name: Supplied monthly income one cent either side of 3302 for 3 people.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      home: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent]
+        spm_unit_size: {2026: 3}
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-10
+          min: 3301.99
+          max: 3302.01
+          count: 3
+  output:
+    # ceil(27,320 * 145% / 12) = 3,302.
+    oh_ccap_income_eligible: [true, true, false]
+
+- name: Supplied monthly income one cent either side of 2665 for 3 people.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      home: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent]
+        spm_unit_size: {2026: 3}
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-01
+          min: 2664.99
+          max: 2665.01
+          count: 3
+  output:
+    # 2,665 * .0805 rounds to 215. ceil(26,650 * 125% / 12) * .084 rounds to 233.
+    oh_ccap_copay: [215, 215, 233]
+
+- name: Supplied monthly income one cent either side of 2750 for 4 people.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      home: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent]
+        spm_unit_size: {2026: 4}
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-10
+          min: 2749.99
+          max: 2750.01
+          count: 3
+  output:
+    # 33,000 / 12 = 2,750. ceil(2,750 * 105%) * .07 rounds to 202.
+    oh_ccap_copay: [0, 0, 202]
