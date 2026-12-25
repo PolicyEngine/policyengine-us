@@ -146,25 +146,25 @@
       licensed_at_limit:
         age: {2026: 70}
         medicaid_enrolled: {2026: true}
-        employment_income: {2026: 18_012.72}
+        pension_income: {2026: 18_012.72}
         ssi: {2026-01: 0}
         in_resides_in_licensed_residential_facility: true
       county_at_limit:
         age: {2026: 70}
         medicaid_enrolled: {2026: true}
-        employment_income: {2026: 13_504.92}
+        pension_income: {2026: 13_504.92}
         ssi: {2026-01: 0}
         in_resides_in_unlicensed_residential_facility: true
       licensed_over_limit:
         age: {2026: 70}
         medicaid_enrolled: {2026: true}
-        employment_income: {2026: 18_012.84}
+        pension_income: {2026: 18_012.84}
         ssi: {2026-01: 0}
         in_resides_in_licensed_residential_facility: true
       county_over_limit:
         age: {2026: 70}
         medicaid_enrolled: {2026: true}
-        employment_income: {2026: 13_505.04}
+        pension_income: {2026: 13_505.04}
         ssi: {2026-01: 0}
         in_resides_in_unlicensed_residential_facility: true
     households:
@@ -178,7 +178,7 @@
       - UNLICENSED_RESIDENTIAL
       - LICENSED_RESIDENTIAL
       - UNLICENSED_RESIDENTIAL
-    # Annual wages / 12 give $1,501.06, $1,125.41, $1,501.07 and $1,125.42.
+    # Annual pensions / 12 give $1,501.06, $1,125.41, $1,501.07 and $1,125.42.
     # The first two meet their ceilings. The other two exceed them by $0.01.
     in_ssp_rcap_eligible: [true, true, false, false]
 
@@ -264,8 +264,8 @@
         medicaid_enrolled: {2026: true}
         in_resides_in_licensed_residential_facility: true
         ssi: {2026-01: 0}
-        employment_income: {2026: 48000}
-        self_employment_income: {2026: -42000}
+        pension_income: {2026: 48000}
+        self_pension_income: {2026: -42000}
     households:
       home_farmer: {members: [farmer], state_code: IN}
       home_worker: {members: [worker], state_code: IN}
@@ -328,3 +328,58 @@
   output:
     # $14,400 / 12 + SSI = $1,501.05, $1,501.06 and $1,501.07.
     in_ssp_rcap_eligible: {2026-01: true, 2026-02: true, 2026-03: false}
+
+- name: Indiana RCAP exempts the additional earned allowance and qualifying retained taxes.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 285.5}
+        employment_income: {2026: 18024}
+        in_ssp_rcap_work_expenses: {2026-01: 150}
+      taxpayer:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 0}
+        pension_income: {2026: 18024}
+        in_ssp_rcap_retained_tax: {2026-01: 1}
+    households:
+      home_worker: {members: [worker], state_code: IN}
+      home_taxpayer: {members: [taxpayer], state_code: IN}
+  output:
+    # Wages plus SSI less ($1,502 - $16 - $150) / 2 = $1,119.50. Pension less $1 = $1,501.
+    in_ssp_rcap_eligible: [true, true]
+
+- name: Indiana RCAP keeps strike benefits and wages separate from losses before the allowance.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      striker:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_unlicensed_residential_facility: true
+        ssi: {2026-01: 0}
+        employment_income: {2026: 12000}
+        strike_benefits: {2026: 2400}
+        in_ssp_rcap_work_expenses: {2026-01: 900}
+      licensed:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 0}
+        employment_income: {2026: 19200}
+        self_employment_income: {2026: -2400}
+        in_ssp_rcap_work_expenses: {2026-01: 900}
+    households:
+      home_striker: {members: [striker], state_code: IN}
+      home_licensed: {members: [licensed], state_code: IN}
+  output:
+    # With $900 expenses, $1,200 - $42 = $1,158 and $1,600 - $342 = $1,258.
+    in_ssp_rcap_excess_income: [32.59, 0]
+    in_ssp_rcap_eligible: [false, true]

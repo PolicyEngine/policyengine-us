@@ -30,7 +30,20 @@ class in_ssp_rcap_excess_income(Variable):
             for source in (*earned_sources, "farm_operations_income")
         )
         unearned = max_(_cents(person("ssi_unearned_income", year)), 0)
-        monthly = (earned + unearned) / MONTHS_IN_YEAR + _cents(person("ssi", period))
+        earnings = earned / MONTHS_IN_YEAR
+        expenses = max_(_cents(person("in_ssp_rcap_work_expenses", period)), 0)
+        retained_tax = max_(_cents(person("in_ssp_rcap_retained_tax", period)), 0)
+        # FAQ 4(d) already includes the fixed personal allowance in the ceiling.
+        allowance = limits.earned_share * max_(
+            earnings - limits.earned_offset * 100 - expenses, 0
+        )
+        monthly = (
+            earnings
+            + unearned / MONTHS_IN_YEAR
+            + _cents(person("ssi", period))
+            - allowance
+            - retained_tax
+        )
         return max_(np.floor(monthly + 0.5) - _cents(ceiling), 0) / 100
 
 
