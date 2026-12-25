@@ -22,10 +22,16 @@ class dc_power_has_disqualifying_benefits(Variable):
 
     # Apply the rule in the month that contains its April 20, 1999 effective date.
     def formula_1999_04_01(spm_unit, period, parameters):
-        reported_tanf = spm_unit("receives_tanf", period)
-        dc_tanf = spm_unit("dc_tanf", period)
-        takes_up_tanf = spm_unit("takes_up_tanf_if_eligible", period)
-        receives_tanf = reported_tanf | ((dc_tanf > 0) & takes_up_tanf)
+        simulation = spm_unit.simulation
+        reports = simulation.get_holder("receives_tanf").get_input_periods(
+            simulation.branch_name
+        )
+        if period in reports:
+            receives_tanf = spm_unit("receives_tanf", period)
+        else:
+            receives_tanf = (spm_unit("dc_tanf", period) > 0) & spm_unit(
+                "takes_up_tanf_if_eligible", period
+            )
 
         person = spm_unit.members
         receives_unemployment = spm_unit.any(

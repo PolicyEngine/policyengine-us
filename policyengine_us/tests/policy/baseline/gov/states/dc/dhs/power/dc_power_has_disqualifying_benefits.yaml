@@ -200,3 +200,14 @@
     unemployment_compensation: 0
   output:
     dc_power_has_disqualifying_benefits: {1999-03: true, 1999-04: false, 1999-05: false}
+
+- name: Known TANF nonreceipt in January overrides the potential grant
+  # Both months have $504 potential TANF. Only April has a payment.
+  period: 2026
+  input:
+    state_code: DC
+    takes_up_tanf_if_eligible: true
+    receives_tanf: {2026-01: false, 2026-04: true}
+    dc_tanf: {2026-01: 504, 2026-04: 504}
+  output:
+    dc_power_has_disqualifying_benefits: {2026-01: false, 2026-04: true}
