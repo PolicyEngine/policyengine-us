@@ -5,7 +5,7 @@
 # The payment is a flat grant, never gap-filled:
 # 1. If not eligible: $0
 # 2. If gross income < $1,026: benefit = full maximum grant for family size
-# 3. If gross income >= $1,026: benefit = maximum grant * 0.5
+# 3. If gross income >= $1,026: benefit = half the maximum grant, rounded to the nearest dollar with halves up
 
 - name: Case 1, ineligible receives zero.
   period: 2024-01
@@ -171,3 +171,82 @@
     ar_tea: 81
     # Gross income 0 < 1,026 -> full maximum grant of 81
     # (countable income is not subtracted, so no negative-clip occurs)
+
+# $1,026 x 0.80 x 0.40 = $328.32. See the TEA manual, pp. 89 and 91-92.
+# Cash assets meet the $3,000 limit, and $247 x 0.50 = $123.50, rounded to $124.
+- name: Four-person recipient grant rounds up at the gross income trigger
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 12_312
+      child1:
+        age: 10
+      child2:
+        age: 8
+      child3:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2, child3]
+        spm_unit_cash_assets: 3_000
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        state_code: AR
+  output:
+    ar_tea_countable_income: 328.32
+    ar_tea_resources_eligible: true
+    ar_tea_eligible: true
+    ar_tea_maximum_benefit: 247
+    ar_tea: 124
+
+# $373 x 0.50 = $186.50, rounded to $187. See the TEA manual, pp. 91-92.
+- name: Reduced grant rounds a half dollar above an even dollar up
+  period: 2026-01
+  input:
+    state_code: AR
+    tanf_gross_earned_income: 1_026
+    ar_tea_eligible: true
+    ar_tea_maximum_benefit: 373
+  output:
+    ar_tea: 187
+
+# $1,025.99 is below the $1,026 trigger, so the family gets the full $415.
+- name: Below the current trigger an eight-person unit gets its full grant
+  period: 2026-01
+  input:
+    state_code: AR
+    ar_tea_eligible: true
+    spm_unit_size: 8
+    tanf_gross_earned_income: 1_025.99
+  output:
+    ar_tea_maximum_benefit: 415
+    ar_tea: 415
+
+# $446 meets the old trigger. Half of $415 is $207.50, rounded up to $208.
+- name: December 2022 already rounds at the 446 dollar trigger
+  period: 2022-12
+  input:
+    state_code: {"2022": AR}
+    spm_unit_size: {"2022": 8}
+    ar_tea_eligible: true
+    tanf_gross_earned_income: 446
+  output:
+    ar_tea_maximum_benefit: 415
+    ar_tea: 208
+
+# $1,026 meets the new trigger. Half of $415 is $207.50, rounded up to $208.
+- name: January 2023 rounds at the new trigger
+  period: 2023-01
+  input:
+    state_code: AR
+    ar_tea_eligible: true
+    spm_unit_size: 8
+    tanf_gross_earned_income: 1_026
+  output:
+    ar_tea_maximum_benefit: 415
+    ar_tea: 208
