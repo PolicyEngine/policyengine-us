@@ -9,33 +9,47 @@ metadata:
   breakdown:
   - filing_status
   reference:
+  - title: 2021 Wisconsin Schedule CS instructions
+    href: https://www.revenue.wi.gov/TaxForms2021/2021-ScheduleCS-inst.pdf#page=1
+  - title: 2023 Wisconsin Schedule CS instructions
+    href: https://www.revenue.wi.gov/TaxForms2023/2023-ScheduleCS-Inst.pdf#page=1
   - title: Edvest 529 Tax Benefits
     href: https://www.edvest.com/learn/tax-benefits/
   - title: DFI Wisconsin 529 College Savings Program
     href: https://dfi.wi.gov/Pages/EducationalServices/CollegeSavingsCareerPlanning/CollegeSavingsProgram.aspx
 
 JOINT:
-  2021-01-01: 3_560
+  2021-01-01: 3_380
+  2022-01-01: 3_560
+  2023-01-01: 3_860
   2024-01-01: 5_000
   2025-01-01: 5_130
   2026-01-01: 5_280
 SURVIVING_SPOUSE:
-  2021-01-01: 3_560
+  2021-01-01: 3_380
+  2022-01-01: 3_560
+  2023-01-01: 3_860
   2024-01-01: 5_000
   2025-01-01: 5_130
   2026-01-01: 5_280
 SINGLE:
-  2021-01-01: 3_560
+  2021-01-01: 3_380
+  2022-01-01: 3_560
+  2023-01-01: 3_860
   2024-01-01: 5_000
   2025-01-01: 5_130
   2026-01-01: 5_280
 HEAD_OF_HOUSEHOLD:
-  2021-01-01: 3_560
+  2021-01-01: 3_380
+  2022-01-01: 3_560
+  2023-01-01: 3_860
   2024-01-01: 5_000
   2025-01-01: 5_130
   2026-01-01: 5_280
 SEPARATE:
-  2021-01-01: 1_780
+  2021-01-01: 1_690
+  2022-01-01: 1_780
+  2023-01-01: 1_930
   2024-01-01: 2_500
   2025-01-01: 2_560
   2026-01-01: 2_640
