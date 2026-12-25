@@ -143,7 +143,7 @@
         snap: 0.0
         is_snap_eligible: false
 
-# MA is one of the nine 7 CFR 273.11(c)(3)(i) count-all states: the
+# MA takes the count-all option in 7 CFR 273.11(c)(3)(i): the
 # undocumented head is excluded from the unit size but their income counts
 # in full rather than at the prorated share used in the TX baseline.
 - name: snap_ma_head_immigration_undocumented_count_all_state (ma)

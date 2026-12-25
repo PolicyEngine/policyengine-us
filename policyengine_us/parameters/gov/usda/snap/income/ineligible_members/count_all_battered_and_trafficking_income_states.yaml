@@ -1,0 +1,100 @@
+description: These states count all rather than all but a prorated share of the income of battered noncitizens and trafficking survivors who are ineligible for the Supplemental Nutrition Assistance Program.
+values:
+  # Checked for Idaho, Indiana, Iowa, Louisiana and Utah. The model prorates these
+  # statuses' income in every other state. Two of them use methods the model doesn't
+  # have. Massachusetts works out the benefit once with the member and all of the
+  # member's income, and once without either (106 CMR 365.520(B)). Maine counts none
+  # of the income from April 5, 2026 (10-144 CMR ch. 301, Sec. 444-4(2)(C)).
+  2018-01-01: []
+  # Utah Admin. Code R986-900-902(1)(o) counts "the full income of an ineligible
+  # alien household member for both the gross and net income tests" from July 1,
+  # 2010, and neither status is among its exceptions. The eligibility manual
+  # prorated the income of "Qualified" noncitizens who weren't eligible (402-2, May
+  # 1, 2016 to September 30, 2026) and listed battered noncitizens as qualified for
+  # SNAP through January 31, 2026 (215-2B). From February 1, 2026 the SNAP list was
+  # on a new page, 215-2D. It names Cuban and Haitian entrants, Amerasians and
+  # citizens of the Freely Associated States as both qualified and eligible, and
+  # apart from them only permanent residents as qualified. So the SNAP list and the
+  # rule agree from that date. 402-2 still pointed to 215-2B, by then a General
+  # Assistance and TANF page that listed battered noncitizens without a dependent
+  # child. The model follows the SNAP page.
+  # Trafficking survivors were listed as eligible through January 2026 and have the
+  # same date.
+  2026-02-01:
+    - UT
+  # Indiana's manual 3445.50.00 counts "The entire amount of income and expenses"
+  # of a member disqualified as an ineligible alien from April 2026, with no
+  # exception. IC 12-14-30-9(e) reaches everyone ineligible under 7 U.S.C. 2015(f)
+  # from July 1, 2026.
+  2026-04-01:
+    - IN
+    - UT
+  # Iowa's October 2026 manual counts all of the income of anyone with "an
+  # immigration status not listed" among permanent residents, asylees, refugees,
+  # parolees and people with withheld removal. The act took effect June 2, 2026.
+  2026-06-02:
+    - IA
+    - IN
+    - UT
+  # Idaho Code 56-211(7) considers "the entire income and financial resources" of
+  # anyone ineligible under 7 U.S.C. 2015(f), from July 1, 2026. No agency text
+  # carrying out the statute was found; IDAPA 16.03.04.218 refers to 7 CFR
+  # 273.11(c). The statute doesn't mention expenses. The model counts all of the
+  # member's expenses along with the income, because 7 CFR 273.11(c)(3)(i) sets one
+  # method for both.
+  2026-07-01:
+    - IA
+    - ID
+    - IN
+    - UT
+  # Louisiana Act 745 of 2026 (R.S. 46:233.4(F)) reaches everyone ineligible under
+  # 7 U.S.C. 2015(f), from August 1, 2026.
+  2026-08-01:
+    - IA
+    - ID
+    - IN
+    - LA
+    - UT
+metadata:
+  label: SNAP battered noncitizen and trafficking survivor full income counting states
+  period: year
+  unit: list
+  reference:
+    - title: 7 CFR 273.11(c)(3)(i)
+      href: https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(3)(i)
+    - title: 106 CMR 365.520(B), Massachusetts ineligible legal noncitizens
+      href: https://www.law.cornell.edu/regulations/massachusetts/106-CMR-365-520
+    - title: 10-144 CMR ch. 301, Sec. 444-4(2)(C), Maine SNAP disqualified members (archived, as amended June 28, 2026)
+      href: https://web.archive.org/web/20260707233222/https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/144c301-2026-133-NSC.docx
+    - title: 2026 Iowa Acts, ch. 1160 (SF 2422), Sec. 4, amending Iowa Code 239.2 (effective June 2, 2026, Sec. 18)
+      href: https://www.legis.iowa.gov/docs/publications/iactc/91.2/CH1160.pdf#page=1
+    - title: Iowa HHS Employees' Manual 7-I, General Letter 7-I-55, Non-Specified Ineligible Aliens (October 9, 2026)
+      href: https://hhs.iowa.gov/media/19570/download#page=2
+    - title: Louisiana Act 745 of 2026 (SB 194), amending R.S. 46:233.4, Subsection F (effective August 1, 2026)
+      href: https://legis.la.gov/legis/ViewDocument.aspx?d=1480470#page=3
+    - title: Indiana SNAP/TANF Program Policy Manual 3445.50.00, Budgeting AGs with Disqualified Members
+      href: https://www.in.gov/fssa/dfr/files/3400.pdf#page=35
+    - title: "Indiana SNAP/TANF Transmittal #11, 3445.50.00 (April 2026)"
+      href: https://www.in.gov/fssa/dfr/files/SNAP-TANF-Transmittal2026.pdf#page=4
+    - title: Indiana SEA 1 of 2026, Sec. 6, adding IC 12-14-30-9(e) (effective July 1, 2026)
+      href: https://iga.in.gov/pdf-documents/124/2026/senate/bills/SB0001/SB0001.05.ENRH.pdf#page=5
+    - title: Idaho Code 56-211(7), as amended by 2026 Idaho Sess. Laws ch. 294, Sec. 2
+      href: https://legislature.idaho.gov/statutesrules/idstat/Title56/T56CH2/SECT56-211/
+    - title: Idaho HB 730 of 2026, Secs. 2-3 (effective July 1, 2026)
+      href: https://legislature.idaho.gov/wp-content/uploads/sessioninfo/2026/legislation/H0730E1.pdf#page=4
+    - title: Utah Admin. Code R986-900-902(1)(o)
+      href: https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R986-900-902
+    - title: Utah DWS Eligibility Manual 402-2, Income of Ineligible Household Members - SNAP
+      href: https://jobs.utah.gov/infosource/eligibilitymanual/400_Income_Standards/402-2_Income_of_Ineligible_Household_Members_-_SNAP.htm
+    - title: Utah DWS Eligibility Manual 215-2B, Qualified Non-Citizen Status - SNAP and GA (effective October 1, 2026)
+      href: https://jobs.utah.gov/infosource/eligibilitymanual/200_Program_Eligibility_Requirements/215-2B_Eligible_Non-Citizen_Status_-_SNAP_TANF_Non-FEP_and_TANF_Needy_Family.htm
+    - title: Utah DWS Eligibility Manual 402-2 before the change (May 1, 2016 to September 30, 2026)
+      href: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_400/O400/402-2_(5_1_16_to_9_30_26)_Income_of_Ineligible_Household_Members_-_SNAP.htm
+    - title: Utah DWS Eligibility Manual 215-2B before the change (August 1, 2024 to January 31, 2026)
+      href: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_200/O215/215-2B_(8_1_24_to_1_31_26)_Eligible_Non-Citizen_Status_-_SNAP,_TANF_Non-FEP,_and_TANF_Needy_Family.htm
+    - title: Utah DWS Eligibility Manual 215-2D, Eligible Non-citizens Status - SNAP (February 1 to 28, 2026)
+      href: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_200/O215/215-2D_(2_1_26_to_2_28_26)_Eligible_Non-citizens_Status_-_SNAP.htm
+    - title: Utah DWS Eligibility Manual 215-2D, Eligible Non-citizens Status - SNAP (March 1 to September 30, 2026)
+      href: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_200/O215/215-2D_(3_1_26_to_9_30_26)_Eligible_Non-citizens_Status_-_SNAP.htm
+    - title: Utah DWS Eligibility Manual 215-2B, General Assistance and TANF (February 1 to September 30, 2026)
+      href: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_200/O215/215-2B_(2_1_26_to_9_30_26)_Eligible_Non-Citizen_Status_-_GA,_TANF,_Non-FEP,_and_TANF_Needy_Family.htm
