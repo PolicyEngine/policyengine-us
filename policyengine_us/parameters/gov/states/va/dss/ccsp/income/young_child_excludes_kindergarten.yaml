@@ -1,0 +1,13 @@
+description: Virginia requires a young child to have yet to start kindergarten for the higher Child Care Subsidy Program income limit.
+
+values:
+  2015-01-01: false
+  2022-07-01: true
+
+metadata:
+  unit: bool
+  reference:
+    - title: 2022 Virginia Acts of Assembly, Chapter 2, Item 129(Q)(10)
+      href: https://budget.lis.virginia.gov/item/2022/2/HB30/Chapter/1/129/
+    - title: Code of Virginia § 22.1-289.03(D)(3)(b)
+      href: https://law.lis.virginia.gov/vacode/title22.1/chapter14.1/section22.1-289.03/
