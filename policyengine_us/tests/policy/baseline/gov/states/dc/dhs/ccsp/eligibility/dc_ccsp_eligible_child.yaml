@@ -122,3 +122,17 @@
   output:
     # At age 13 the child passes 13 < 14 in January and fails 13 < 13 in February.
     dc_ccsp_eligible_child: {2026-01: true, 2026-02: false}
+
+- name: Approval at 19 distinguishes disability from court supervision alone
+  period: 2026-02
+  input:
+    state_code: {2026: [DC, DC]}
+    monthly_age: [19, 19]
+    is_tax_unit_dependent: {2026: [true, true]}
+    is_under_court_supervision: {2026: [true, true]}
+    is_disabled: {2026: [false, true]}
+    dc_ccsp_immigration_status_eligible_person: [true, true]
+    dc_ccsp_child_in_approved_period: [true, true]
+  output:
+    # Court supervision alone requires 19 < 19. Disability permits 19 < 19 + 1.
+    dc_ccsp_eligible_child: [false, true]
