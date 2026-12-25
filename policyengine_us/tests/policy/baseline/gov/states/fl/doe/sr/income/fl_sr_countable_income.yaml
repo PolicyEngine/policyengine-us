@@ -189,7 +189,7 @@
         members: [parent, child, student]
         state_code: FL
   output:
-    # The student's five earned sources total 15_000 and are excluded.
+    # Tips are included in wages. Exclude 9_000 + 2_000 + 1_500 + 500.
     # Countable income is (35_000 + 600) / 12 = 2_966.67.
     fl_sr_countable_income: 2_966.67
 
@@ -272,3 +272,32 @@
     fl_sr_countable_income:
       "2026-01": 3_500 # (36_000 + 6_000) / 12
       "2026-02": 4_500 # (36_000 + 12_000 + 6_000) / 12
+
+- name: Missing student facts retain wages and monthly SSI stays with its household
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 36_000}
+      missing_history:
+        age: 18
+        employment_income: 12_000
+        fl_sr_school_enrollment: {"2026-01": HIGH_SCHOOL}
+      missing_enrollment:
+        age: 19
+        employment_income: 6_000
+        is_in_secondary_school: true
+        fl_sr_student_history_qualifies: {"2026-01": true}
+      other: {age: 40, employment_income: 24_000, ssi: {"2026-01": 100, "2026-02": 120}}
+      child: {age: 4}
+    spm_units:
+      family: {members: &students [parent, missing_history, missing_enrollment]}
+      second: {members: &others [other, child]}
+    households:
+      home: {members: *students, state_code: FL}
+      other_home: {members: *others, state_code: FL}
+  output:
+    # (36_000 + 12_000 + 6_000) / 12 = 4_500. The second family has
+    # 24_000 / 12 plus only that month's SSI of 100 or 120.
+    fl_sr_countable_income:
+      "2026-01": [4_500, 2_100]
+      "2026-02": [4_500, 2_120]

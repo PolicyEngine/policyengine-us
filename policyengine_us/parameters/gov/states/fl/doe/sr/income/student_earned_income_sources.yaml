@@ -6,7 +6,6 @@ values:
     - self_employment_income
     - sstb_self_employment_income
     - farm_income
-    - tip_income
 
 metadata:
   unit: list
