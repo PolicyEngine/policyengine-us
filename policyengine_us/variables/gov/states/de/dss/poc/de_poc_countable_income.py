@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
+    PRE_RESPONSE_INPUTS,
+)
 
 
 class de_poc_countable_income(Variable):
@@ -20,26 +23,39 @@ def entered_values(population, name, period):
         simulation, "_ltss_builder_input", None
     )
     rows = (situation or {}).get(population.entity.plural)
-    if not rows:
+    if not rows or population.count % len(rows):
         return None
     default = getattr(simulation, "_ltss_builder_default_period", None) or getattr(
         simulation, "default_input_period", None
     )
-    values = []
-    for row in rows.values():
-        value = row.get(name)
+
+    def read(value):
         if isinstance(value, dict):
             year_value = value.get(period.start.year) if period.unit == YEAR else None
             value = value.get(str(period), year_value)
-        elif default and period.unit == MONTH and str(default) != str(period):
-            value = None
+        elif default:
+            when = to_period(default)
+            if (when.this_year if period.unit == YEAR else when) != period:
+                return None
+        return value
+
+    # The input builder stores wages under their pre-response names.
+    base = PRE_RESPONSE_INPUTS.get(name)
+    values = []
+    for row in rows.values():
+        value = read(row.get(name))
+        if value is None and base:
+            value = read(row.get(base))
         values.append(value)
     # Axes repeat the same base population for each point.
     return values * (population.count // len(rows))
 
 
 def reported(population, name, period):
-    if not has_input_for_period(population.simulation, name, period):
+    base = PRE_RESPONSE_INPUTS.get(name)
+    if not has_input_for_period(population.simulation, name, period) and not (
+        base and has_input_for_period(population.simulation, base, period)
+    ):
         return np.zeros(population.count, dtype=bool)
     values = entered_values(population, name, period)
     if values is None:

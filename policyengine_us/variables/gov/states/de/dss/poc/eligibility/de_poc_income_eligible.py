@@ -12,7 +12,7 @@ def _source_cents(person, source, when):
     # Above the float32 cent range, use the original cents when the entered
     # number still maps to the stored value (e.g. 148,514.04 rounds to .046875).
     wide = np.spacing(np.abs(amounts).astype(np.float32)) > 0.01
-    if np.any(wide) and has_input_for_period(person.simulation, source, when):
+    if np.any(wide):
         values = entered_values(person, source, when)
         if values is not None:
             for i in np.flatnonzero(wide):

@@ -329,3 +329,26 @@
   output:
     # Only a caps the 4,000 * 7% fee at 3,000 * 7%.
     de_poc_copay: [210, 280]
+
+- name: Zero wages at application are known even when another family omits wages.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      zero: {employment_income: {2026: 0, 2027: 48_000}}
+      missing: {employment_income: {2027: 48_000}}
+    spm_units:
+      a:
+        members: [zero]
+        spm_unit_size: {2026: 2, 2027: 2}
+        de_poc_enrolled: {2026-12: false, 2027-01: true}
+      b:
+        members: [missing]
+        spm_unit_size: {2026: 2, 2027: 2}
+        de_poc_enrolled: {2026-12: false, 2027-01: true}
+    households:
+      a: {members: [zero], state_code: {2026: DE, 2027: DE}}
+      b: {members: [missing], state_code: {2026: DE, 2027: DE}}
+  output:
+    # A waived December fee caps a at zero. Without a fee b owes 4,000 * 7%.
+    de_poc_copay: [0, 280]
