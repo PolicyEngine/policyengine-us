@@ -20,4 +20,6 @@ class is_basic_health_program_immigration_status_eligible(Variable):
         ineligible_immigration_status = np.isin(
             immigration_status_str, p.ineligible_immigration_statuses
         )
-        return ~ineligible_immigration_status
+        return ~ineligible_immigration_status & person(
+            "meets_aca_pending_asylum_requirements", period
+        )
