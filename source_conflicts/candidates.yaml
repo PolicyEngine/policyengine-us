@@ -3778,6 +3778,34 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12121
   state: ruled
   note: The code follows § 51-107(h), the reading DOES's published threshold reflects, and the weekly benefit file cites (h) at the rounding line. The eligibility file caps high-quarter wages for the 1.5 × test at 26 × the maximum weekly benefit ($11,544 at the $444 maximum), the amount needed for the maximum when rounding down. Reading the 2016 re-enactment of (b)(1) as controlling over the older (h) would round up instead. The code computes benefits from 2017, the first calendar year after the maximum weekly benefit parameter starts on October 1, 2016.
+- id: us-dc:tanf-resource-limit-equality
+  program: tanf
+  years:
+    from: 2026
+    to: 2027
+    type: federal-fiscal
+  question: Does a D.C. TANF unit with resources exactly at the SNAP limit qualify?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 4-217.05(a)(2)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-217.05#(a)(2)
+  - kind: plan
+    citation: DC TANF State Plan effective October 1, 2026, PDF page 39
+    url: https://dhs.dc.gov/sites/default/files/2026-09/DC%20TANF%20State%20Plan_October%202026_Final.pdf#page=39
+  readings:
+    statute: The Code permits the maximum SNAP resources for a household composed of the TANF unit members.
+    other: The plan says "Less than the SNAP Resource Limit", which excludes the limit itself.
+  example: A parent aged 60 with $4,500 and a child with $250 meet the $4,750 limit in October 2026.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/dc/dhs/tanf/eligibility/dc_tanf_resources_eligible.py
+    - policyengine_us/variables/gov/states/dc/dhs/gac/eligibility/dc_gac_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12978
+  state: ruled
+  note: The Code controls at equality. The plan lists the FY 2026 figure of $4,500 and then says
+    "These amounts are updated annually". That figure does not conflict with the Code or fix the FY 2027 amount.
 - id: us-de:eitc-refundable-option-start-year
   program: income-tax
   years:
