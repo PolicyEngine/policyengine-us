@@ -175,19 +175,17 @@
     medicaid_category: SSI_RECIPIENT
     is_medicaid_eligible: true
 
-# Maryland covers aged, blind, or disabled people who do not receive SSI as
-# medically needy, not as categorically needy. Countable income of $10,560 a
-# year less $7,200 of other medical expenses (and any modeled Medicare Part B
-# premium) is at most $3,360, under the medically needy limit of $350 a month
-# ($4,200 a year).
-- name: Case 14, aged Marylander who does not take up SSI spends down to medically needy coverage.
+# Countable income of $12,360 exceeds the $11,928 SSI income standard
+# for Maryland's optional group. Under COMAR 10.09.24.09(C), $9,000 in
+# medical expenses brings income below the $4,200 annual medically needy limit.
+- name: Case 14, aged Marylander above the SSI income limit spends down to medically needy coverage.
   period: 2026
   input:
     age: 70
     state_code: MD
-    social_security_retirement: 10_800
+    social_security_retirement: 12_600
     takes_up_ssi_if_eligible: false
-    other_medical_expenses: 7_200
+    other_medical_expenses: 9_000
   output:
     is_optional_senior_or_disabled_for_medicaid: false
     is_medically_needy_for_medicaid: true
@@ -589,3 +587,139 @@
   output:
     medicaid_category: NONE
     is_aca_ptc_eligible: true
+
+# Appendix A-7, p. 1: $29,880 / 12 = $2,490, above the $2,399
+# older-child standard and below the $3,337 + $109 pregnancy standard.
+- name: FL pregnant 18-year-old qualifies through pregnancy without a MAGI disregard
+  period: 2026
+  input: {state_code: FL, age: 18, is_pregnant: true, employment_income: 29880}
+  output:
+    medicaid_household_size: 2
+    is_medicaid_eligible: true
+    medicaid_category: PREGNANT
+    medicaid_group: NON_EXPANSION_ADULT
+
+# $28,788 / 12 = $2,399, exactly the older-child standard before the
+# 5% MAGI disregard. The child category has priority at this income.
+- name: FL pregnant 18-year-old at the older-child standard
+  period: 2026
+  input: {state_code: FL, age: 18, is_pregnant: true, employment_income: 28788}
+  output:
+    medicaid_household_size: 2
+    is_medicaid_eligible: true
+    medicaid_category: OLDER_CHILD
+    medicaid_group: CHILD
+
+- name: PA optional SSP preserves adult expansion for a blind personal care resident
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code: PA
+    age: 40
+    is_blind: true
+    taxable_private_pension_income: 19_680
+    pa_ssp_care_home: PERSONAL_CARE
+  output:
+    # 19,680 / 12 - 20 = 1,620. SSP = 994 + 639.30 - 1,620.
+    # 42 CFR 435.119(b)(4) excludes mandatory groups only.
+    pa_ssp: 159.60
+    is_adult_for_medicaid: true
+    medicaid_category: ADULT
+    medicaid_group: EXPANSION_ADULT
+    medicaid_federal_share: 0.90
+
+- name: PA independent blind adult retains expansion with a small supplement
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {state_code: PA, age: 40, is_blind: true, taxable_pension_income: 12_420}
+  output:
+    # (994 + 22.10 - (12,420 / 12 - 20)) * 12 = 13.20.
+    pa_ssp: 13.20
+    is_adult_for_medicaid: true
+    medicaid_category: ADULT
+
+- name: PA personal care wages exceed the federal SSP ceiling before exclusions
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 65
+    employment_income: 39_900
+    pa_ssp_care_home: PERSONAL_CARE
+  output:
+    # (3,325 - 85) / 2 = 1,620. SSP = 13.30 * 12, but 3,325 > 3 * 994.
+    ssi: 0
+    pa_ssp: 159.60
+    medicaid_category: NONE
+    medicaid_federal_share: 0
+    medicaid_federal_cost: 0
+
+- name: PA gross monthly income a cent below, at and a cent above the SSP ceiling
+  period: 2026
+  input:
+    # 42 USC 1396b(f)(4)(C). 3 * 994 = 2,982 before the SSI exclusions.
+    # At the ceiling (2,982 - 85) / 2 = 1,448.50 < 1,633.30.
+    people:
+      below: {age: 65, employment_income: 35_783.88, pa_ssp_care_home: PERSONAL_CARE}
+      exact: {age: 65, employment_income: 35_784, pa_ssp_care_home: PERSONAL_CARE}
+      above: {age: 65, employment_income: 35_784.12, pa_ssp_care_home: PERSONAL_CARE}
+    households:
+      h1: {members: [below], state_code: PA}
+      h2: {members: [exact], state_code: PA}
+      h3: {members: [above], state_code: PA}
+    marital_units:
+      m1: {members: [below]}
+      m2: {members: [exact]}
+      m3: {members: [above]}
+    tax_units:
+      t1: {members: [below]}
+      t2: {members: [exact]}
+      t3: {members: [above]}
+  output:
+    medicaid_category: [SSI_RECIPIENT, SSI_RECIPIENT, NONE]
+
+- name: PA SSP is payable only below the independent living standard
+  period: 2026
+  input:
+    # 55 Pa. Code 299.36. (25,406.40 / 12 - 85) / 2 = 994 + 22.10.
+    # A 24-cent annual wage difference changes monthly countable income by a cent.
+    people:
+      below: {age: 65, employment_income: 25_406.16}
+      exact: {age: 65, employment_income: 25_406.40}
+      above: {age: 65, employment_income: 25_406.64}
+    households:
+      h1: {members: [below], state_code: PA}
+      h2: {members: [exact], state_code: PA}
+      h3: {members: [above], state_code: PA}
+    marital_units:
+      m1: {members: [below]}
+      m2: {members: [exact]}
+      m3: {members: [above]}
+    tax_units:
+      t1: {members: [below]}
+      t2: {members: [exact]}
+      t3: {members: [above]}
+  output:
+    medicaid_category: [SSI_RECIPIENT, SENIOR_OR_DISABLED, SENIOR_OR_DISABLED]
+
+- name: PA retirement income exactly exhausts the state supplement
+  period: 2026
+  input: {state_code: PA, age: 65, social_security_retirement: 12_433.20}
+  output:
+    # 12,433.20 / 12 - 20 = 1,016.10. The payable difference is zero.
+    medicaid_category: SENIOR_OR_DISABLED
+
+- name: PA personal care supplement already qualified in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 65
+    taxable_private_pension_income: 19_440
+    pa_ssp_care_home: PERSONAL_CARE
+  output:
+    # POMS SI 01415.057 K.2.a H. (967 + 639.30 - (19,440 / 12 - 20)) * 12.
+    ssi: 0
+    pa_ssp: 75.60
+    medicaid_category: SSI_RECIPIENT
+    is_medicaid_eligible: true

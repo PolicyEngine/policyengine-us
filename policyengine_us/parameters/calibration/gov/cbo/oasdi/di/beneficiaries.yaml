@@ -1,0 +1,114 @@
+description: CBO's February 2026 baseline projection of Disability Insurance beneficiaries on December 31 by beneficiary type; the value keyed YYYY-01-01 is the count on December 31 of year YYYY.
+# Source capture: cbo.gov returns 403 to scripts, so values were read from the
+# Internet Archive capture of the same PDF, retrieved 2026-12-07:
+# https://web.archive.org/web/20260310154428/https://www.cbo.gov/system/files/2026-02/51307-2026-02-ssdi.pdf
+# sha256 cce780880e9e16c427c5a9c5afd594da894dc8cd2d00bb79c79958550dd69483
+metadata:
+  propagate_metadata_to_children: true
+  # Counts and averages, not national totals: never an uprating path, and
+  # never divided by population (see README.md).
+  national_total: false
+  unit: person
+  period: year
+  reference:
+    - title: CBO, Social Security Disability Insurance, February 2026 baseline projections
+      href: https://www.cbo.gov/system/files/2026-02/51307-2026-02-ssdi.pdf#page=2
+total:
+  metadata:
+    label: DI beneficiaries
+  values:
+    2025-01-01: 8_245_000
+    2026-01-01: 8_347_000
+    2027-01-01: 8_397_000
+    2028-01-01: 8_439_000
+    2029-01-01: 8_470_000
+    2030-01-01: 8_497_000
+    2031-01-01: 8_526_000
+    2032-01-01: 8_548_000
+    2033-01-01: 8_595_000
+    2034-01-01: 8_663_000
+    2035-01-01: 8_744_000
+    2036-01-01: 8_817_000
+disabled_workers:
+  metadata:
+    label: DI disabled workers
+  all:
+    metadata:
+      label: DI disabled workers
+    values:
+      2025-01-01: 7_178_000
+      2026-01-01: 7_273_000
+      2027-01-01: 7_309_000
+      2028-01-01: 7_335_000
+      2029-01-01: 7_352_000
+      2030-01-01: 7_369_000
+      2031-01-01: 7_389_000
+      2032-01-01: 7_405_000
+      2033-01-01: 7_448_000
+      2034-01-01: 7_510_000
+      2035-01-01: 7_585_000
+      2036-01-01: 7_655_000
+  men:
+    metadata:
+      label: DI disabled workers, men
+    values:
+      2025-01-01: 3_618_000
+      2026-01-01: 3_655_000
+      2027-01-01: 3_666_000
+      2028-01-01: 3_676_000
+      2029-01-01: 3_684_000
+      2030-01-01: 3_696_000
+      2031-01-01: 3_710_000
+      2032-01-01: 3_724_000
+      2033-01-01: 3_751_000
+      2034-01-01: 3_788_000
+      2035-01-01: 3_832_000
+      2036-01-01: 3_872_000
+  women:
+    metadata:
+      label: DI disabled workers, women
+    values:
+      2025-01-01: 3_559_000
+      2026-01-01: 3_618_000
+      2027-01-01: 3_643_000
+      2028-01-01: 3_660_000
+      2029-01-01: 3_667_000
+      2030-01-01: 3_673_000
+      2031-01-01: 3_679_000
+      2032-01-01: 3_681_000
+      2033-01-01: 3_697_000
+      2034-01-01: 3_722_000
+      2035-01-01: 3_753_000
+      2036-01-01: 3_782_000
+disabled_worker_spouses:
+  metadata:
+    label: DI beneficiaries, spouses of disabled workers
+  values:
+    2025-01-01: 84_000
+    2026-01-01: 84_000
+    2027-01-01: 82_000
+    2028-01-01: 81_000
+    2029-01-01: 80_000
+    2030-01-01: 78_000
+    2031-01-01: 77_000
+    2032-01-01: 76_000
+    2033-01-01: 75_000
+    2034-01-01: 74_000
+    2035-01-01: 74_000
+    2036-01-01: 73_000
+disabled_worker_children:
+  metadata:
+    label: DI beneficiaries, children of disabled workers
+  values:
+    2025-01-01: 983_000
+    2026-01-01: 990_000
+    2027-01-01: 1_006_000
+    2028-01-01: 1_023_000
+    2029-01-01: 1_038_000
+    2030-01-01: 1_050_000
+    2031-01-01: 1_060_000
+    2032-01-01: 1_067_000
+    2033-01-01: 1_072_000
+    2034-01-01: 1_079_000
+    2035-01-01: 1_085_000
+    2036-01-01: 1_089_000

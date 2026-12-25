@@ -1,0 +1,25 @@
+Source: https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1240-01-02-.02
+Paragraph (6)(c) through (6)(c)1, and the notes, from Cornell LII's copy, fetched 2026-12-24, text extracted with pandoc -f html -t plain --wrap=none.
+HTML SHA256: 60167ecc319701f814427e952663c7e7f15fc46260c2e880481fb901b54d9080
+
+(c) Applying Financial Eligibility Standards for Excluded Household Members.
+
+1. Ineligible Aliens/Questionable Citizenship/Enumeration Disqualification.
+
+(i) Resources. The resources of such excluded household members shall continue to be counted in their entirety to the remaining household members.
+
+(ii) Income. The earned and/or unearned income of the above household members shall continue to be counted as income, less a pro rata share for the excluded individual. All but the excluded member(s)' share is counted as income for the remaining household members.
+
+(iii) Deductible Expenses. That portion of the excluded individual's earned income which is attributed to the household shall have the 20% earned income deduction applied. That portion of the household's allowable shelter and dependent care expenses which are either paid by or billed to the excluded member(s) shall be evenly divided among the household members, including the excluded member(s). All but the excluded member(s)' share is counted as a deductible expense for the remaining household members.
+
+(iv) Determining Eligibility and Benefit Level. Excluded members shall not be included when determining the household's size for the purpose of assigning a benefit level to the household or for purposes of comparing the household's monthly income with the income eligibility standards or the household's resources with the resource eligibility limits.
+
+(v) Reduction or Termination of Benefits Within the Certification Period. Whenever an individual is excluded within the household's certification period, the worker shall determine the eligibility or ineligibility of the remaining household members based, as much as possible, on information in the case file. A notice of adverse action shall be issued which informs the household of the exclusion, the reason for the exclusion, the eligibility and benefit level of the remaining members, and the actions the household must take to end the exclusion.
+
+Notes
+
+Tenn. Comp. R. & Regs. 1240-01-02-.02
+
+Original rule filed August 15, 1980; effective September 29, 1980. Amendment filed November 6, 1980; effective December 22, 1980. New rule filed December 10, 1981; effective January 25, 1982. Amendment filed April 2, 1982; effective May 17, 1982. Amendment filed August 17, 1982; effective September 16, 1982. Amendment filed March 3, 1983; effective April 4, 1983. Amendment filed March 28, 1983; effective April 27, 1983. Amendment filed May 17, 1983; effective June 16, 1983. Amendment filed September 4, 1984; effective October 4, 1984. Amendment filed October 29, 1985; effective January 14, 1986. Amendment filed April 15, 1986; effective July 14, 1986. Amendment filed July 23, 1986; effective October 29, 1986. Amendment filed August 5, 1986; effective November 29, 1986. Amendment filed September 29, 1986; effective December 29, 1986. Amendment filed November 28, 1986; effective February 28, 1987. Amendment filed May 8, 1987; effective August 29, 1987. Amendment filed April 4, 1997; effective June 18, 1997. Amendment filed July 28, 2000; effective October 11, 2000. Amendment filed September 18, 2001; effective December 2, 2001. Amendment filed August 28, 2002; effective November 11, 2002. Amendment filed December 11, 2002; effective February 24, 2003. Amendment filed February 27, 2004; effective May 12, 2004. Amendment filed December 9, 2004; effective February 22, 2005. Amendment filed December 5, 2005; effective February 18, 2006. Amendment filed December 11, 2006; effective February 24, 2007. Amendment filed November 16, 2007; effective January 30, 2008. Amendment filed December 30, 2008; effective March 15, 2009. Amendment filed November 9, 2009; effective February 7, 2010. Amendment filed January 7, 2011; effective April 7, 2011.
+
+Authority: T.C.A. §§ 4-5-201 et seq., 4-5-202, 71-1-105 and 71-5-304; 7 U.S.C. § 2014; 7 U.S.C. § 2015(e)(4), 7 C.F.R. § 272.3(c)(1)(ii), 7 C.F.R. § 273.5(b)(5) Food and Nutrition Service Waiver (September 1, 2010), 7 C.F.R. § 273.5(b)(6), and 7 C.F.R. §§ 273.1, 273.1(b)(2), 273.9, and 273.10.

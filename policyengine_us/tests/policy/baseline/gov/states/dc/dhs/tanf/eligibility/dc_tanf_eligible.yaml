@@ -66,3 +66,91 @@
     # Enrolled DC cases stay eligible and take the separate sanction path in
     # dc_tanf_work_sanction_rate instead of failing the basic screen outright.
     dc_tanf_eligible: true
+
+- name: A GAC-only child's disability does not raise the TANF limit
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 40}, bank_account_assets: {2026: 4000}}
+      related_child: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+      unrelated_child:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        is_disabled: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+    spm_units:
+      unit:
+        members: [parent, related_child, unrelated_child]
+        dc_tanf_meets_work_requirements: {2026-10: true}
+    households:
+      home:
+        members: [parent, related_child, unrelated_child]
+        state_code: {2026: DC}
+  output:
+    # Neither TANF member qualifies for the higher limit. $4,000 > $3,000.
+    dc_tanf_assistance_unit_size: 2
+    dc_tanf_eligible: false
+    dc_tanf: 0
+
+- name: A 60-year-old TANF parent and child share the October limit
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 60}, bank_account_assets: {2026: 4500}}
+      child:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+        bank_account_assets: {2026: 250}
+    spm_units:
+      unit:
+        members: [parent, child]
+        dc_tanf_meets_work_requirements: {2026-09: true, 2026-10: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: DC}}
+  output:
+    # $4,500 + $250 = $4,750. September's $4,500 cap gives a $0 grant.
+    # October's $4,750 cap is met and the grant is $629 - $0 = $629.
+    dc_tanf_resources_eligible: {2026-09: false, 2026-10: true}
+    dc_tanf_eligible: {2026-09: false, 2026-10: true}
+    dc_tanf: {2026-09: 0, 2026-10: 629}
+
+- name: The savings of a child who gets only General Assistance for Children do not count for TANF
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 40}, bank_account_assets: {2026: 3_000}}
+      related_child: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+      unrelated_child:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+        bank_account_assets: {2026: 2_000}
+        stock_assets: {2026: 600}
+        bond_assets: {2026: 400}
+      parent_2: {age: {2026: 40}, bank_account_assets: {2026: 3_001}}
+      related_child_2: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+      unrelated_child_2:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+    spm_units:
+      unit:
+        members: [parent, related_child, unrelated_child]
+        dc_tanf_meets_work_requirements: {2026-10: true}
+      unit_2:
+        members: [parent_2, related_child_2, unrelated_child_2]
+        dc_tanf_meets_work_requirements: {2026-10: true}
+    households:
+      home: {members: [parent, related_child, unrelated_child], state_code: {2026: DC}}
+      home_2: {members: [parent_2, related_child_2, unrelated_child_2], state_code: {2026: DC}}
+  output:
+    # D.C. Code 4-217.05(a)(2) takes a household made up of the TANF unit's
+    # members. The unrelated child's $2,000 + $600 + $400 = $3,000 is left out.
+    # The parent's $3,000 meets the $3,000 limit: $629 for two. $3,001 fails.
+    # The child's own $3,000 meets the same limit for GAC: $504 for one.
+    # The other child has no savings, and the parent's $3,001 isn't theirs.
+    dc_tanf_countable_resources: [3_000, 3_001]
+    dc_tanf_eligible: [true, false]
+    dc_tanf: [629, 0]
+    dc_gac_countable_resources: [3_000, 0]
+    dc_gac: [504, 504]

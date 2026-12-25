@@ -808,3 +808,37 @@
   output:
     co_leap_eligible: [false, true]
     co_leap: [0, 900]
+
+# FY2027 flat-rate awards. Rates: Colorado 2026–27 LEAP Training Operations Manual, LEAP 2026–2027 Rates handout:
+# https://drive.google.com/file/d/1Mi5cX6cmtm9u0hX1GkMFpg7M-bIzjg3J/view#page=5
+# Size-one limit 3,774*12 = 45,288; one cent a month above it is ineligible.
+# Income 45,288 is above 175% FPG, so the contribution is 30%; awards clip to 200-1,000.
+# 1: gathered wood, mobile home, no income: 200.
+# 2: gathered wood at the limit: 200*0.7 = 140, raised to the 200 minimum.
+# 3: gathered wood 0.12 a year above the limit: ineligible.
+# 4: bottled propane flat rate, cabin, no vendor cost: 881.
+# 5: bottled propane in rent, cabin: 308.
+# 6: electric flat rate, house, no vendor cost: 1,390*0.62 = 861.80.
+# 7: natural gas flat rate, house, at the limit: 594*0.7 = 415.80.
+- name: "Case 17, FY2027 flat-rate and bottled propane households are eligible and paid from the charts."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ["CO", "CO", "CO", "CO", "CO", "CO", "CO"]
+    age: [35, 35, 35, 35, 35, 35, 35]
+    ssi: [0, 0, 0, 0, 0, 0, 0]
+    co_oap: [0, 0, 0, 0, 0, 0, 0]
+    co_tanf: [0, 0, 0, 0, 0, 0, 0]
+    employment_income: [0, 45_288, 45288.12, 0, 0, 0, 45_288]
+    heating_type: ["WOOD", "WOOD", "WOOD", "PROPANE", "PROPANE", "ELECTRICITY", "NATURAL_GAS"]
+    heat_expense_included_in_rent: [false, false, false, false, true, false, false]
+    co_leap_gathers_own_wood: [true, true, true, false, false, false, false]
+    co_leap_uses_propane_bottles: [false, false, false, true, true, false, false]
+    co_leap_vendor_heating_cost_available: [true, true, true, false, true, false, false]
+    co_leap_dwelling_type: ["MOBILE_HOME", "MOBILE_HOME", "MOBILE_HOME", "CABIN", "CABIN", "HOUSE_MODULAR", "HOUSE_MODULAR"]
+  output:
+    co_leap_income_limit: [45_288, 45_288, 45_288, 45_288, 45_288, 45_288, 45_288]
+    co_leap_income_contribution_rate: [0, 0.3, 0.3, 0, 0, 0, 0.3]
+    co_leap_heating_cost: [200, 200, 200, 881, 308, 861.8, 594]
+    co_leap_eligible: [true, true, false, true, true, true, true]
+    co_leap: [200, 200, 0, 881, 308, 861.8, 415.8]

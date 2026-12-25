@@ -31,3 +31,22 @@
     state_code: [NC, AK, HI]
   output:
     school_meal_paid_daily_subsidy: [0.87, 1.38, 1.11]
+
+# Guam, Puerto Rico and the Virgin Islands share Hawaii's rate column: SY
+# 2025-26 NSLP paid 0.57 + SBP paid 0.51 = 1.08 (90 FR 34827, 34829); SY
+# 2026-27 NSLP paid 0.59 + SBP paid 0.52 = 1.11 (91 FR 43597, 43599).
+- name: Territories receive Hawaii's paid reimbursements in calendar 2026.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: [GU, PR, VI]
+  output:
+    school_meal_paid_daily_subsidy: [1.08, 1.08, 1.08]
+
+- name: Territories receive Hawaii's paid reimbursements in calendar 2027.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: [GU, PR, VI]
+  output:
+    school_meal_paid_daily_subsidy: [1.11, 1.11, 1.11]

@@ -1,0 +1,18 @@
+description: Oklahoma pauses new Child Care Subsidy applications and renewals for nonexempt school-age children starting at this age.
+# No pause before November 2025. Use the same history as child_age_limit.
+values:
+  2017-10-01: .inf
+  2025-11-01: 6
+  2026-01-12: 9
+
+metadata:
+  unit: year
+  period: month
+  label: Oklahoma Child Care Subsidy minimum age for the school-age pause
+  reference:
+    - title: OKDHS shutdown FAQ, Child Care Subsidy
+      href: https://oklahoma.gov/okdhs/shutdown.html
+    - title: OKDHS December 2025 child care subsidy announcement
+      href: https://oklahoma.gov/okdhs/newsroom/2025/december/12102025.html
+    - title: OKDHS January 2026 child care subsidy updates
+      href: https://oklahoma.gov/okdhs/newsroom/2026/january/comm01072026.html
