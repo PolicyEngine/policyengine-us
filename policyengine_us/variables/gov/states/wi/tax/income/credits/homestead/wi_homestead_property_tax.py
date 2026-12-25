@@ -25,13 +25,6 @@ class wi_homestead_property_tax(Variable):
         # 71.53(2)(d). This tax-unit model does not represent that separate
         # claim, so their taxes and rent are not credited to anyone here.
         ptax_owner = tax_unit_non_dep_add(tax_unit, period, ["real_estate_taxes"])
-        rent = tax_unit_non_dep_add(tax_unit, period, ["rent"])
-        p = parameters(period).gov.states.wi.tax.income.credits
-        ptax_renter = rent * p.homestead.property_tax.rent_ratio
-        return ptax_owner + ptax_renter
-
-    def formula_2021(tax_unit, period, parameters):
-        ptax_owner = tax_unit_non_dep_add(tax_unit, period, ["real_estate_taxes"])
         p = parameters(period).gov.states.wi.tax.income.credits.homestead.property_tax
         person = tax_unit.members
         with_heat = person("wi_property_tax_credit_rent_with_heat", period)

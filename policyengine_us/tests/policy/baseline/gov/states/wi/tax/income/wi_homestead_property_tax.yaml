@@ -62,8 +62,8 @@
     # 300 + 6,000 x 20% = 1,500.
     wi_homestead_property_tax: 1_500
 
-# Schedule H, lines 14a-14d. The split starts in the model in 2021.
-- name: Case 4, before 2021 the split does not replace total rent.
+# Schedule H, lines 14a-14d. The 2020 form has the same two shares.
+- name: Case 4, rent without heat in 2020.
   period: 2020
   input:
     state_code: WI
@@ -71,7 +71,7 @@
     wi_property_tax_credit_rent_with_heat: 0
     wi_property_tax_credit_rent_without_heat: 4_000
   output:
-    wi_homestead_property_tax: 800  # 4,000 x 20%.
+    wi_homestead_property_tax: 1_000  # 4,000 x 25%.
 
 - name: Case 5, rent without heat from 2021 before income phase-out.
   period: 2021
@@ -194,3 +194,14 @@
   output:
     wi_homestead_property_tax: 1_460.0025  # 5_840.01 x 25%.
     wi_homestead_credit: 1_168  # 1,460 x 80%.
+
+- name: Case 13, the two amounts replace a larger total rent.
+  period: 2026
+  input:
+    state_code: WI
+    rent: 6_000
+    wi_property_tax_credit_rent_with_heat: 4_000
+    wi_property_tax_credit_rent_without_heat: 0
+  output:
+    # 4,000 x 20%. The other 2,000 of total rent does not qualify.
+    wi_homestead_property_tax: 800
