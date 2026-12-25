@@ -125,7 +125,7 @@
     # Countable: $1,785 - $250 - $175 = $1,360
     # Deficit: $1,370 - $1,360 = $10
     # Benefit: min($343, $10) = $10 >= $10 minimum
-    tn_ff: 10.75
+    tn_ff: 10
 
 - name: Case 6, benefit below minimum grant is zero.
   period: 2024-01
@@ -253,3 +253,17 @@
     # ($5,324.56 + $13,899.44) / 12 - $250 = $1,352. $1,370 - $1,352 = $18.
     tn_ff_countable_income: [1295, 1352]
     tn_ff: [75, 18]
+
+- name: Storage error cannot disqualify a grant exactly at the minimum.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: {"2026": 30}, employment_income: {"2026": 5000.10}, pension_income: {"2026": 14319.90}}
+      child: {age: {"2026": 5}}
+    spm_units:
+      family: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: {"2026": TN}}
+  output:
+    # ($5,000.10 + $14,319.90) / 12 - $250 = $1,360. $1,370 - $1,360 = $10.
+    tn_ff: 10
