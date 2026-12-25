@@ -331,3 +331,136 @@
       2015-10: 150
       2020-03: 150
       2020-04: 101
+
+# Amounts corrected for October 2021 on. Expenses are $50 a month, so a month
+# without a standard gives 50 - 35 = 15.
+- name: Colorado's $165 net standard applies in fiscal year 2022.
+  period: 2021
+  input:
+    age: {2021: 70, 2022: 70}
+    state_code: {2021: CO, 2022: CO}
+    other_medical_expenses: {2021: 600, 2022: 600}
+  output:
+    # 10 CCR 2506-1, 4.407.61(A), and Table F.4: $200 less $35. The model has no
+    # standard before October 2021.
+    snap_excess_medical_expense_deduction:
+      2021-09: 50 - 35
+      2021-10: 200 - 35
+      2022-09: 200 - 35
+      2022-10: 200 - 35
+
+- name: Louisiana starts its $161 net standard in April 2023.
+  period: 2023
+  input:
+    age: {2023: 70}
+    state_code: {2023: LA}
+    other_medical_expenses: {2023: 600}
+  output:
+    # LAC 67:III.1962.A gives the start, April 1, 2023. The state's news
+    # release and USDA's fiscal 2023 Table F.4 give the $161.
+    snap_excess_medical_expense_deduction:
+      2023-03: 50 - 35
+      2023-04: 161
+      2023-09: 161
+      2023-10: 161
+
+- name: Missouri's net standard is $135 from October 2021.
+  period: 2021
+  input:
+    age: {2021: 70, 2022: 70, 2023: 70}
+    state_code: {2021: MO, 2022: MO, 2023: MO}
+    other_medical_expenses: {2021: 600, 2022: 600, 2023: 600}
+  output:
+    # $170 is the expense ceiling (Table F.4 and manual 1115.035.15.05).
+    snap_excess_medical_expense_deduction:
+      2021-09: 50 - 35
+      2021-10: 170 - 35
+      2022-10: 170 - 35
+      2023-09: 170 - 35
+      2023-10: 170 - 35
+
+- name: New Hampshire raises its net standard to $135 in October 2023.
+  period: 2021
+  input:
+    age: {2021: 70, 2023: 70, 2026: 70}
+    state_code: {2021: NH, 2023: NH, 2026: NH}
+    other_medical_expenses: {2021: 600, 2023: 600, 2026: 600}
+  output:
+    # Table F.4 for fiscal year 2024 gives $170 less $35. The model carries it
+    # forward.
+    snap_excess_medical_expense_deduction:
+      2021-10: 115
+      2023-09: 115
+      2023-10: 170 - 35
+      2026-10: 170 - 35
+
+- name: Rhode Island's net standard is $183 from October 2021.
+  period: 2021
+  input:
+    age: {2021: 70, 2022: 70, 2023: 70}
+    state_code: {2021: RI, 2022: RI, 2023: RI}
+    other_medical_expenses: {2021: 600, 2022: 600, 2023: 600}
+  output:
+    # Table F.4 for fiscal years 2022 and 2023: $218 less $35.
+    snap_excess_medical_expense_deduction:
+      2021-09: 50 - 35
+      2021-10: 218 - 35
+      2022-10: 218 - 35
+      2023-09: 218 - 35
+      2023-10: 218 - 35
+
+- name: South Carolina's net standard is $175 from October 2021.
+  period: 2021
+  input:
+    age: {2021: 70, 2022: 70, 2023: 70}
+    state_code: {2021: SC, 2022: SC, 2023: SC}
+    other_medical_expenses: {2021: 600, 2022: 600, 2023: 600}
+  output:
+    # SNAP Policy Manual Volume 54, 12.8: $210 less $35.
+    snap_excess_medical_expense_deduction:
+      2021-09: 50 - 35
+      2021-10: 210 - 35
+      2022-10: 210 - 35
+      2023-09: 210 - 35
+      2023-10: 210 - 35
+
+- name: Texas's net standard is $135 from October 2021.
+  period: 2021
+  input:
+    age: {2021: 70, 2022: 70, 2023: 70}
+    state_code: {2021: TX, 2022: TX, 2023: TX}
+    other_medical_expenses: {2021: 600, 2022: 600, 2023: 600}
+  output:
+    # Bulletin 22-15 and handbook A-1428.3: $170 less $35.
+    snap_excess_medical_expense_deduction:
+      2021-09: 50 - 35
+      2021-10: 170 - 35
+      2022-10: 170 - 35
+      2023-09: 170 - 35
+      2023-10: 170 - 35
+
+- name: Vermont raises its net standard from $116 to $156 in October 2022.
+  period: 2021
+  input:
+    age: {2021: 70, 2022: 70, 2023: 70}
+    state_code: {2021: VT, 2022: VT, 2023: VT}
+    other_medical_expenses: {2021: 600, 2022: 600, 2023: 600}
+  output:
+    # Fair Hearing R-12/21-730: $151 less $35. Manual 3100.12, Release 22-3:
+    # $191 less $35.
+    snap_excess_medical_expense_deduction:
+      2021-09: 50 - 35
+      2021-10: 151 - 35
+      2022-09: 151 - 35
+      2022-10: 191 - 35
+      2023-10: 191 - 35
+
+- name: Costs above the New Hampshire standard's ceiling are deducted less $35.
+  period: 2026-01
+  input:
+    age: 70
+    state_code: NH
+    other_medical_expenses: 171 * 12
+  output:
+    # 171 - 35 = 136, above the $135 standard.
+    snap_excess_medical_expense_deduction: 136
