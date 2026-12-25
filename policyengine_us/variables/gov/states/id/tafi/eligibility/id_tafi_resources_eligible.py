@@ -21,7 +21,7 @@ class id_tafi_resources_eligible(Variable):
         p = parameters(period).gov.states.id.tafi.resources
         # Per IDAPA 16.03.08.200: Resources must not exceed $5,000
         resources = spm_unit("spm_unit_cash_assets", period.this_year)
-        return resources <= p.limit
+        return round_(resources.astype(float), 2) <= p.limit
 
     def formula_2021_07_01(spm_unit, period, parameters):
         # From July 2026 §102 leaves countability to DHW. Carrying forward

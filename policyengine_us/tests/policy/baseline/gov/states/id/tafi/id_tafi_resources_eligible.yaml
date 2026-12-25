@@ -271,3 +271,16 @@
   output:
     # Assuming $5,000, zero cash plus $4,999.99 or $5,000 passes, $5,000.01 fails.
     id_tafi_resources_eligible: [true, true, false]
+
+- name: Three cash accounts at the limit before and after July 2021
+  period: 2021-06
+  input:
+    people:
+      adult: {age: {2021: 40}, bank_account_assets: {2021: 4211.74}, stock_assets: {2021: 769.20}}
+      child: {age: {2021: 10}}
+    spm_units: {unit: {members: [adult, child]}}
+    households: {home: {members: [adult, child], state_code: {2021: ID}}}
+    axes: [[{name: bond_assets, min: 19.05, max: 19.07, count: 3, period: 2021}]]
+  output:
+    # $4,211.74 + $769.20 + $19.05/$19.06/$19.07 = $4,999.99/$5,000/$5,000.01.
+    id_tafi_resources_eligible: {2021-06: [true, true, false], 2021-07: [true, true, false]}
