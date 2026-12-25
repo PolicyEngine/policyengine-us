@@ -155,7 +155,7 @@ Because `has_esi` defaults to `False`, enrollees without employer coverage are u
 Several legacy variables and parameter files remain in the package for backward compatibility and state-specific programs, though `medicaid_cost_if_enrolled` no longer reads them:
 
 - `medicaid_slcsp_state_denominator`, `medicaid_slcsp_cost_index_filled`, `medicaid_slcsp_state_average_cost_index`, and `calibration.gov.hhs.medicaid.totals.{spending,enrollment}`: retained for backward compatibility and aggregate benchmarking. Under the historical $S_s \times c_i / D_s$ calculation, an unreformed one-person household with formula-computed inputs and positive state enrollment evaluated to $S_s / E_s$ (in multi-person households, other members' positive indices also entered `medicaid_slcsp_state_average_cost_index` even when only one person was enrolled), whereas reforms that retained the baseline denominator while changing the cost index scaled linearly with the reform index instead.
-- `medicaid_group` and the legacy FY 2022–2024 `spending/by_eligibility_group/` and `enrollment/` files: no federal Medicaid cost formula reads `medicaid_group`, while Oregon's `or_healthier_oregon_cost_if_enrolled` and Washington's `wa_apple_health_cost_if_enrolled` continue to read those state group files.
+- `medicaid_group` and the legacy FY 2022–2024 `spending/by_eligibility_group/` and `enrollment/` files: no federal Medicaid cost formula reads `medicaid_group`, and no variable reads the files. Oregon's `or_healthier_oregon_cost_if_enrolled` and Washington's `wa_apple_health_cost_if_enrolled` now take the `calibration.gov.hhs.medicaid.per_enrollee` prices, through `MedicaidPerEnrolleeCosts`.
 
 ## Known limits
 

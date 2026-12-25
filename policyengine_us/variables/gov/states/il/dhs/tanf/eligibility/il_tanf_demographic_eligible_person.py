@@ -14,4 +14,5 @@ class il_tanf_demographic_eligible_person(Variable):
     def formula(person, period, parameters):
         eligible_child = person("il_tanf_eligible_child", period)
         pregnant = person("is_pregnant", period)
-        return eligible_child | pregnant
+        excluded = person("il_tanf_excluded_foster_child", period)
+        return eligible_child | (pregnant & ~excluded)
