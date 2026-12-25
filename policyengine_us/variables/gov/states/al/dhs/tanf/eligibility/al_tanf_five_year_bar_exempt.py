@@ -10,7 +10,8 @@ class al_tanf_five_year_bar_exempt(Variable):
         "Use for a verified exception that the immigration status alone does "
         "not identify, such as a qualifying military connection, credited "
         "work quarters for a lawful permanent resident, or eligible entry "
-        "before August 22, 1996."
+        "before August 22, 1996. This confirms eligibility even when the status "
+        "list lacks a category for a certified trafficking victim."
     )
     reference = (
         # Rule 660-2-2-.17, PDF pages 14–15.

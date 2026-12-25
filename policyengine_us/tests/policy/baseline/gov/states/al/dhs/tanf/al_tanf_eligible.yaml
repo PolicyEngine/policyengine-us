@@ -423,7 +423,8 @@
         age: {"2026": 5, "2027": 6}
         immigration_status: {"2026": LEGAL_PERMANENT_RESIDENT, "2027": LEGAL_PERMANENT_RESIDENT}
         years_since_us_entry: {"2026": 4, "2027": 5}
-        al_tanf_five_year_bar_exempt: {"2026-08": true}
+        al_tanf_years_in_qualified_status: {"2026-07": 4, "2026-08": 4, "2027-07": 5}
+        al_tanf_five_year_bar_exempt: {"2026-08": true, "2027-07": false}
     spm_units:
       family: {members: [parent, child]}
     households:
