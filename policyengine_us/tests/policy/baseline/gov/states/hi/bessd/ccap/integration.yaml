@@ -338,3 +338,46 @@
   output:
     hi_ccap_eligible: false
     hi_ccap: 0
+
+- name: Above-limit infant care requires a qualifying family case plan.
+  period: 2026-10
+  input:
+    people:
+      first: {age: {2026: 35}, weekly_hours_worked_before_lsr: {2026: 40}}
+      infant1:
+        age: {2026: 1}
+        immigration_status: {2026: CITIZEN}
+        receives_or_needs_protective_services: {2026: true}
+        is_under_court_supervision: {2026: true}
+        childcare_hours_per_week: {2026: 30}
+        hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME
+      second: {age: {2026: 35}, weekly_hours_worked_before_lsr: {2026: 40}, is_under_court_supervision: {2026: true}}
+      infant2:
+        age: {2026: 1}
+        immigration_status: {2026: CITIZEN}
+        receives_or_needs_protective_services: {2026: true}
+        childcare_hours_per_week: {2026: 30}
+        hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME
+    tax_units:
+      first_unit: {members: [first, infant1]}
+      second_unit: {members: [second, infant2]}
+    spm_units:
+      first_unit:
+        members: [first, infant1]
+        hi_ccap_countable_income: 7_000
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 18_000}
+        hi_ccap_has_court_ordered_child_care_plan: false
+      second_unit:
+        members: [second, infant2]
+        hi_ccap_countable_income: 7_000
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 18_000}
+        hi_ccap_has_court_ordered_child_care_plan: true
+    households:
+      home1: {members: [first, infant1], state_code: {2026: HI}}
+      home2: {members: [second, infant2], state_code: {2026: HI}}
+  output:
+    # $7,000 > $4,749. Only the family with the plan qualifies.
+    # No scheduled tier. min($18,000 / 12, $1,733) - $0 = $1,500.
+    hi_ccap_income_eligible: [false, true]
+    hi_ccap_copay: [0, 0]
+    hi_ccap: [0, 1_500]
