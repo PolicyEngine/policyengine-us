@@ -27,7 +27,6 @@
   output:
     # social_security: 6,000/year = 500/month
     # child_support_expense: 0
-    # max(500 - 0, 0) = 500
     mt_tanf_gross_unearned_income: 500
 
 - name: Case 3, unearned income exceeds child support expense.
@@ -46,10 +45,9 @@
   output:
     # social_security: 6,000/year = 500/month
     # child_support_expense: 1,200/year = 100/month
-    # max(500 - 100, 0) = 400
-    mt_tanf_gross_unearned_income: 400
+    mt_tanf_gross_unearned_income: 500
 
-- name: Case 4, child support expense exceeds unearned income floors at zero.
+- name: Case 4, child support expense exceeds unearned income.
   period: 2023-01
   absolute_error_margin: 0.1
   input:
@@ -65,8 +63,7 @@
   output:
     # social_security: 1,200/year = 100/month
     # child_support_expense: 6,000/year = 500/month
-    # max(100 - 500, 0) = 0
-    mt_tanf_gross_unearned_income: 0
+    mt_tanf_gross_unearned_income: 100
 
 - name: Case 5, child support expense exactly equals unearned income.
   period: 2023-01
@@ -84,8 +81,7 @@
   output:
     # unemployment_compensation: 3,600/year = 300/month
     # child_support_expense: 3,600/year = 300/month
-    # max(300 - 300, 0) = 0
-    mt_tanf_gross_unearned_income: 0
+    mt_tanf_gross_unearned_income: 300
 
 - name: Case 6, general assistance counts as unearned income.
   period: 2025-01
@@ -119,3 +115,30 @@
   output:
     # social_security: 2,400/year = 200/month; general_assistance: 0
     mt_tanf_gross_unearned_income: 200
+
+- name: The gross income test includes unearned income before child support paid
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        employment_income_before_lsr: {2026: 10_800}
+        alimony_income: {2026: 3_600}
+        child_support_expense: {2026: 1_200}
+        is_tax_unit_head_or_spouse: {2026: true}
+      child:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MT}
+  output:
+    # Alimony is 3,600 / 12 = 300. The 100 of monthly child support paid is a net income deduction.
+    mt_tanf_gross_unearned_income: 300
+    # 10,800 / 12 + 300 = 1,200, above the two-person gross limit of 1,162.
+    mt_tanf_gross_income: 1_200
+    mt_tanf_gmi_eligible: false

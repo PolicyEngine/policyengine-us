@@ -16,7 +16,7 @@ class ma_eaedc_eligible_caretaker_family(Variable):
         eligible_dependent_present = spm_unit.any(eligible_dependent)
 
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         age_eligible_caretaker = age >= p.caretaker
         eligible_caretaker_present = spm_unit.any(
             age_eligible_caretaker & head_or_spouse

@@ -16,8 +16,8 @@ class sstb_self_employment_income(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/1402#a",
-        "https://www.law.cornell.edu/uscode/text/26/199A#d_2",
+        "https://uscode.house.gov/us/usc/t26/s1402/#a",
+        "https://uscode.house.gov/us/usc/t26/s199A/#d-2",
     )
     adds = [
         "sstb_self_employment_income_before_lsr",
