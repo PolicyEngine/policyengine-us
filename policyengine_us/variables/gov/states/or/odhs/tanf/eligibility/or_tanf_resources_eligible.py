@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.or.odhs.tanf.eligibility._financial_group import (
-    excluded_from_financial_group,
-)
 
 
 class or_tanf_resources_eligible(Variable):
@@ -56,7 +53,7 @@ def _available_cash(spm_unit, period):
         return max_(spm_unit("spm_unit_cash_assets", year), 0)
 
     person = spm_unit.members
-    excluded = excluded_from_financial_group(person, period)
+    excluded = person("or_tanf_excluded_from_financial_group", period)
     # A negative balance cannot reduce another available asset.
     balances = (
         max_(person("bank_account_assets", year), 0)

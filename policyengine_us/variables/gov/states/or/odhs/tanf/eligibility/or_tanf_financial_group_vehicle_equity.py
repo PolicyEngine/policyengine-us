@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.or.odhs.tanf.eligibility._financial_group import (
-    excluded_from_financial_group,
-)
 
 
 class or_tanf_financial_group_vehicle_equity(Variable):
@@ -30,7 +27,7 @@ class or_tanf_financial_group_vehicle_equity(Variable):
 
     def formula(spm_unit, period, parameters):
         whole_household = spm_unit.nb_persons() == spm_unit.household.nb_persons()
-        excluded = excluded_from_financial_group(spm_unit.members, period)
+        excluded = spm_unit.members("or_tanf_excluded_from_financial_group", period)
         use_household_equity = whole_household & ~spm_unit.any(excluded)
         household_equity = spm_unit.household(
             "household_vehicles_equity", period.this_year
