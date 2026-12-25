@@ -449,3 +449,75 @@
     # 704.435(A)(6): arrangement E is for an individual. Each spouse gets
     # $72.80 + $10 x 7 x 4.333 = $376.11. $376.11 + $376.11 = $752.22.
     ma_eaedc: 752.22
+
+- name: A reported size, or two reported members, keep a guardian of 70 in one unit with the ward
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      guardian1: *elder
+      ward1: &paid_ward
+        age: {2026: 6}
+        is_tafdc_related_to_head_or_spouse: {2026: false}
+        ma_eaedc_caretaker_custody_eligible: true
+        ma_tcap_gross_unearned_income: 500
+      guardian2: {<<: *elder, ma_eaedc_reported_assistance_unit_membership: INCLUDED}
+      ward2: {<<: *paid_ward, ma_eaedc_reported_assistance_unit_membership: INCLUDED}
+    tax_units:
+      size: {members: &reported_family_1 [guardian1, ward1]}
+      members: {members: &reported_family_2 [guardian2, ward2]}
+    marital_units:
+      guardian1: {members: [guardian1]}
+      ward1: {members: [ward1]}
+      guardian2: {members: [guardian2]}
+      ward2: {members: [ward2]}
+    spm_units:
+      size: {members: *reported_family_1, ma_eaedc_living_arrangement: A, ma_eaedc_reported_assistance_unit_size: 2}
+      members: {members: *reported_family_2, ma_eaedc_living_arrangement: A}
+    households:
+      size: {members: *reported_family_1, state_code: {2026: MA}}
+      members: {members: *reported_family_2, state_code: {2026: MA}}
+  output:
+    # The report describes the family. $573.90 - $500 = $73.90.
+    ma_eaedc_assistance_unit_member: [true, true, true, true]
+    ma_eaedc: [73.90, 73.90]
+
+- name: A reported size, or two reported members, leave a carer and a mother of 70 without a unit each
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      carer1: &carer {age: {2026: 45}, is_ssi_eligible: false}
+      brother1: &cared_for
+        age: {2026: 30}
+        is_disabled: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        is_ssi_eligible: false
+      mother1: *elder
+      carer2: {<<: *carer, ma_eaedc_reported_assistance_unit_membership: INCLUDED}
+      brother2: *cared_for
+      mother2: {<<: *elder, ma_eaedc_reported_assistance_unit_membership: INCLUDED}
+    tax_units:
+      carer1: {members: [carer1, brother1]}
+      mother1: {members: [mother1]}
+      carer2: {members: [carer2, brother2]}
+      mother2: {members: [mother2]}
+    marital_units:
+      carer1: {members: [carer1]}
+      brother1: {members: [brother1]}
+      mother1: {members: [mother1]}
+      carer2: {members: [carer2]}
+      brother2: {members: [brother2]}
+      mother2: {members: [mother2]}
+    spm_units:
+      size: {members: &reported_carer_1 [carer1, brother1, mother1], ma_eaedc_living_arrangement: A, ma_eaedc_reported_assistance_unit_size: 1}
+      members: {members: &reported_carer_2 [carer2, brother2, mother2], ma_eaedc_living_arrangement: A}
+    households:
+      size: {members: *reported_carer_1, state_code: {2026: MA}}
+      members: {members: *reported_carer_2, state_code: {2026: MA}}
+  output:
+    # One person: $441.10 - $0. Two reported members share the two-person row,
+    # $573.90 - $0.
+    ma_eaedc_assistance_unit_member: [false, false, true, true, false, true]
+    ma_eaedc_standard_assistance: [441.10, 573.90]
+    ma_eaedc: [441.10, 573.90]
