@@ -7,17 +7,58 @@ class or_tanf_child_support_disregard(Variable):
     label = "Oregon TANF child support disregard"
     unit = USD
     definition_period = MONTH
-    reference = "https://oregon.public.law/rules/oar_461-145-0080"
+    reference = (
+        "https://ch461rules.odhs.oregon.gov/rules/461-001-0000.pdf#page=5",
+        "https://ch461rules.odhs.oregon.gov/rules/461-145-0080.pdf#page=1",
+    )
     defined_for = StateCode.OR
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states["or"].odhs.tanf
-        child_support_received = add(spm_unit, period, ["child_support_received"])
         person = spm_unit.members
-        age = person("age", period.this_year)
-        is_child = age < p.age_threshold.minor_child
-        num_children = spm_unit.sum(is_child)
+        year = period.this_year
+        age = person("monthly_age", period)
+        full_time_secondary_student = person("is_full_time_student", year) & person(
+            "is_in_secondary_school", year
+        )
+        ages = p.age_threshold
+        age_limit = where(
+            full_time_secondary_student, ages.secondary_student, ages.minor_child
+        )
+        marital_unit = person.marital_unit
+        household_id = person.household.reference_entity.members_entity_id
+        is_separated = person("is_separated", year)
+        couple_size = marital_unit.nb_persons()
+        lives_with_spouse = (
+            (couple_size == 2)
+            & (marital_unit.min(household_id) == marital_unit.max(household_id))
+            & ~marital_unit.any(is_separated)
+        )
+
+        is_parent = person("is_parent", year)
+        caretaker_status = person("or_tanf_caretaker_relative_status", period)
+        statuses = caretaker_status.possible_values
+        # Co-resident parenthood estimates primary responsibility when unknown.
+        is_caretaker = where(
+            caretaker_status == statuses.UNKNOWN,
+            is_parent,
+            caretaker_status == statuses.CARETAKER,
+        )
+        is_emancipated = person("or_tanf_is_legally_emancipated", period)
+        dependent_child = (
+            (age < age_limit) & ~lives_with_spouse & ~is_caretaker & ~is_emancipated
+        )
+        minor_parent = (age < ages.minor_child) & is_parent
+        eligible_recipient = dependent_child | minor_parent
+
+        reported = max_(person("child_support_received", period), 0)
+        allocation = person("or_tanf_support_for_person", period)
+        # OAR 461-145-0080(1) attributes support to its beneficiary.
+        # An allocation replaces the payee records for the entire unit.
+        allocated = spm_unit.any(allocation >= 0)
+        support = where(spm_unit.project(allocated), max_(allocation, 0), reported)
         disregard = p.income.child_support_disregard
-        max_disregard_by_children = num_children * disregard.per_child
-        max_disregard = min_(max_disregard_by_children, disregard.max)
-        return min_(child_support_received, max_disregard)
+        capped = spm_unit.sum(
+            where(eligible_recipient, min_(support, disregard.per_child), 0)
+        )
+        return min_(min_(capped, disregard.max), spm_unit.sum(reported))
