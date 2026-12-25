@@ -6,6 +6,8 @@ values:
   2023-01-01: 17_000
   2024-01-01: 18_000
   2025-01-01: 19_000
+  2026-01-01: 19_000
+  2027-01-01: 20_000
 metadata:
   unit: currency-USD
   period: year
@@ -15,5 +17,7 @@ metadata:
       href: https://www.legis.state.pa.us/WU01/LI/LI/US/PDF/2017/0/0043..PDF#page=9
     - title: IRS frequently asked questions on gift taxes, Annual Exclusion per Donee
       href: https://www.irs.gov/businesses/small-businesses-self-employed/frequently-asked-questions-on-gift-taxes
+    - title: IRS Rev. Proc. 2026-35, Annual Exclusion for Gifts
+      href: https://www.irs.gov/pub/irs-drop/rp-26-35.pdf#page=21
     - title: 2025 PA-40 instructions, line 10
       href: https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf#page=21

@@ -241,3 +241,43 @@
     pa_tax_deductions: [4_000, 4_000, 0]
     # PA-40 line 12. 46,000 * 0.0307 = 1,412.20 and 50,000 * 0.0307 = 1,535.
     pa_income_tax: [1_412.20, 1_412.20, 1_535]
+
+- name: PA ABLE deduction at the 2026 annual exclusion
+  period: 2026
+  absolute_error_margin: 0.002
+  input:
+    people:
+      a: {employment_income: 50_000, able_contributions_person: 18_999.99}
+      b: {employment_income: 50_000, able_contributions_person: 19_000}
+      c: {employment_income: 50_000, able_contributions_person: 19_000.01}
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+    households:
+      a: {members: [a], state_code: PA}
+      b: {members: [b], state_code: PA}
+      c: {members: [c], state_code: PA}
+  output:
+    # Section 304.2(b)(2). min(contribution, 19,000) per contributor.
+    pa_tax_deductions: [18_999.99, 19_000, 19_000]
+
+- name: PA ABLE deduction at the 2027 annual exclusion
+  period: 2027
+  absolute_error_margin: 0.002
+  input:
+    people:
+      a: {employment_income: 50_000, able_contributions_person: 19_999.99}
+      b: {employment_income: 50_000, able_contributions_person: 20_000}
+      c: {employment_income: 50_000, able_contributions_person: 20_000.01}
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+    households:
+      a: {members: [a], state_code: PA}
+      b: {members: [b], state_code: PA}
+      c: {members: [c], state_code: PA}
+  output:
+    # Section 304.2(b)(2). min(contribution, 20,000) per contributor.
+    pa_tax_deductions: [19_999.99, 20_000, 20_000]
