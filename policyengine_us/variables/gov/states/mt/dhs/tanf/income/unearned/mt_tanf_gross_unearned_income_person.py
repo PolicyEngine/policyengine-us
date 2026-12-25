@@ -19,4 +19,5 @@ class mt_tanf_gross_unearned_income_person(Variable):
     def formula(person, period, parameters):
         sources = parameters(period).gov.states.mt.dhs.tanf.income.sources
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        return where(receives_ssi, 0, add(person, period, sources.unearned))
+        excluded = receives_ssi | person("is_in_foster_care", period)
+        return where(excluded, 0, add(person, period, sources.unearned))
