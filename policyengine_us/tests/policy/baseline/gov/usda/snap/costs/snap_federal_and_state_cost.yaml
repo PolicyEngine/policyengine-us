@@ -321,3 +321,26 @@
     snap_state_supplement: 0
     snap_federal_cost: 0
     snap_state_cost: 0
+
+- name: An amount entered for SNAP holds no state top-up
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_1: {}
+      person_2: {}
+      person_3: {}
+    spm_units:
+      spm_unit_1: {members: [person_1], is_snap_eligible: true, snap_federal_allotment_before_eligibility: 49, snap: 300}
+      spm_unit_2: {members: [person_2], is_snap_eligible: true, snap_federal_allotment_before_eligibility: 11, snap: 300}
+      spm_unit_3: {members: [person_3], is_snap_eligible: true, snap_federal_allotment_before_eligibility: 23, md_snap_elderly_present: true, snap: 300}
+    households:
+      household_1: {members: [person_1], state_code: {2026: NJ}}
+      household_2: {members: [person_2], state_code: {2026: DC}}
+      household_3: {members: [person_3], state_code: {2026: MD}}
+  output:
+    # The model would raise $49 to $95, $11 to $30 and $23 to $50. A benefit of
+    # $300 is above all three minimums, so no state added to it.
+    snap_state_supplement: [0, 0, 0]
+    snap_state_cost: [0, 0, 0]
+    snap_federal_cost: [300, 300, 300]

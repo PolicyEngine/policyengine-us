@@ -28,11 +28,13 @@ class snap_state_supplement(Variable):
         federal_allotment = spm_unit(
             "snap_federal_allotment_before_eligibility", period
         )
-        # A regular benefit entered as an input counts as federal, all of it,
-        # unless it equals the calculated one, as in snap_emergency_allotment.
-        is_calculated = spm_unit("snap_normal_allotment", period) == allotment
-        top_up = is_calculated * max_(allotment - federal_allotment, 0)
+        # A benefit entered as an input counts as federal, all of it, unless it
+        # equals the calculated one, as in snap_emergency_allotment.
+        snap = spm_unit("snap", period)
+        snap_is_calculated = snap == spm_unit("snap_if_takes_up", period)
+        top_up_is_calculated = spm_unit("snap_normal_allotment", period) == allotment
+        top_up = top_up_is_calculated * max_(allotment - federal_allotment, 0)
         local_benefit = spm_unit("dc_snap_temporary_local_benefit", period)
         # A household that gets no SNAP gets no supplement.
-        supplement = min_(top_up + local_benefit, spm_unit("snap", period))
+        supplement = snap_is_calculated * min_(top_up + local_benefit, snap)
         return pays_supplement * supplement
