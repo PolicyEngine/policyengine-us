@@ -149,10 +149,13 @@
     people:
       parent:
         age: 40
+        person_id: 1
         employment_income: 36_000
         rental_income: -1_200
       child:
         age: 10
+        person_id: 2
+        parent_1_id: 1
         meets_ssi_disability_criteria: true
     tax_units:
       tax_unit:
