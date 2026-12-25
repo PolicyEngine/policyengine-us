@@ -82,11 +82,11 @@
       unit8:
         members: [person8]
   output:
-    # 8 U.S.C. 1612(a)(1)-(2): conditional entry (person6) and parole (person7)
-    # aren't exceptions. The default of five years since entry keeps the
+    # 8 USC 1612(a)(2)(F)(i): disabled conditional entrant person6 predates
+    # 1996. Parolee person7 entered in 2024 - 5 = 2019. Five years keeps the
     # refugee and the statuses like it (person2 to person5) within seven years.
-    is_ssi_qualified_noncitizen: [false, true, true, true, true, true, false, false, false]
-    is_ssi_eligible_individual: [false, true, true, true, true, true, false, false, false]
+    is_ssi_qualified_noncitizen: [false, true, true, true, true, true, true, false, false]
+    is_ssi_eligible_individual: [false, true, true, true, true, true, true, false, false]
 
 - name: The time-limited statuses end seven years after admission or grant
   period: 2026
@@ -494,3 +494,47 @@
   output:
     # 8 years >= 7, but 8 USC 1612(a)(2)(C) has no time limit.
     is_ssi_qualified_noncitizen: true
+
+- name: Blind refugee resident in 1996 qualifies in 1997
+  period: 1997
+  input:
+    immigration_status: REFUGEE
+    years_since_us_entry: 8
+    is_blind: true
+  output:
+    # 1997 - 8 = 1989, before August 22, 1996, despite 8 >= 7.
+    is_ssi_qualified_noncitizen: true
+
+- name: Disabled refugee resident in 1996 qualifies in 2002
+  period: 2002
+  input:
+    immigration_status: REFUGEE
+    years_since_us_entry: 8
+    meets_ssi_disability_criteria: true
+  output:
+    # 2002 - 8 = 1994, before August 22, 1996, despite 8 >= 7.
+    is_ssi_qualified_noncitizen: true
+
+- name: Blind qualified residents qualify through the August 1996 cutoff
+  period: 2026
+  input:
+    people:
+      later:
+        immigration_status: REFUGEE
+        years_since_us_entry: 29.35
+        is_blind: true
+      cutoff:
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+        years_since_us_entry: 29.36
+        is_blind: true
+      earlier:
+        immigration_status: REFUGEE
+        years_since_us_entry: 29.37
+        is_blind: true
+      unqualified:
+        immigration_status: UNDOCUMENTED
+        years_since_us_entry: 35
+        is_blind: true
+  output:
+    # 2026 - 1996.64 = 29.36 years or more, with federal qualified status.
+    is_ssi_qualified_noncitizen: [false, true, true, false]
