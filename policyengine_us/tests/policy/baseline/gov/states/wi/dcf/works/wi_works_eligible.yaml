@@ -452,16 +452,17 @@
   period: 2026-01
   input:
     people:
-      a: {age: 32, person_id: 1, social_security_disability: -0.01}
-      b: {age: 32, person_id: 2, social_security_disability: 0}
-      c: {age: 32, person_id: 3, social_security_disability: 0.01}
+      a: {age: 32, person_id: 1, ssi: 0, social_security_disability: {2026: -0.01}}
+      b: {age: 32, person_id: 2, ssi: 0, social_security_disability: {2026: 0}}
+      c: {age: 32, person_id: 3, ssi: 0, social_security_disability: {2026: 0.01}}
       x: {age: 5, parent_1_id: 1}
       y: {age: 5, parent_1_id: 2}
       z: {age: 5, parent_1_id: 3}
+    # Isolate the receipt test from federal income validation.
     spm_units:
-      a: {members: [a, x]}
-      b: {members: [b, y]}
-      c: {members: [c, z]}
+      a: {members: [a, x], wi_works_income_eligible: true}
+      b: {members: [b, y], wi_works_income_eligible: true}
+      c: {members: [c, z], wi_works_income_eligible: true}
     households:
       a: {members: [a, x], state_code: WI}
       b: {members: [b, y], state_code: WI}
