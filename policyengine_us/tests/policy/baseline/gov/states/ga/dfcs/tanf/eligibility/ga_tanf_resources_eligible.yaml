@@ -336,3 +336,39 @@
     # Sections 1505 and 1515. $0.99 + $67,499.09 - $65,000.08 - $1,500
     # = $1,000 in March. February has $999.99 and April has $1,000.01.
     ga_tanf_resources_eligible: {"2026-02": true, "2026-03": true, "2026-04": false}
+
+- name: A continuing recipient buys an ordinary car in March.
+  period: 2026-03
+  input:
+    state_code: {"2026": GA}
+    ga_tanf_vehicle_equity: {"2026-03": 8000, "2026-04": 8000}
+    ga_tanf_disregarded_vehicle_equity: {"2026-03": 8000, "2026-04": 0}
+    ga_tanf_largest_ordinary_vehicle_equity: {"2026-03": 0, "2026-04": 8000}
+  output:
+    # Section 1505. March counts $8,000 - $8,000 = $0.
+    # April counts $8,000 - $1,500 = $6,500 under section 1515.
+    ga_tanf_resources_eligible: {"2026-03": true, "2026-04": false}
+
+- name: Disability adaptations do not increase ordinary vehicle equity.
+  period: 2026-03
+  input:
+    state_code: {"2026": GA}
+    ga_tanf_vehicle_equity: {"2026-03": 2900}
+    ga_tanf_disregarded_vehicle_equity: {"2026-03": 500}
+    ga_tanf_largest_ordinary_vehicle_equity: {"2026-03": 2400}
+  output:
+    # Section 1515. $2,900 - $500 in adaptations - $1,500 = $900.
+    ga_tanf_resources_eligible: true
+
+- name: A new work vehicle does not displace an existing ordinary exclusion.
+  period: 2026-03
+  input:
+    state_code: {"2026": GA}
+    ga_tanf_vehicle_equity: {"2026-03": 6400, "2026-04": 6400}
+    ga_tanf_disregarded_vehicle_equity: {"2026-03": 4000, "2026-04": 0}
+    ga_tanf_largest_ordinary_vehicle_equity: {"2026-03": 2400, "2026-04": 2400}
+    ga_tanf_largest_work_vehicle_equity: {"2026-03": 0, "2026-04": 4000}
+  output:
+    # Sections 1505 and 1515. March counts $2,400 - $1,500 = $900.
+    # April counts $6,400 - $4,000 = $2,400, with only the work exclusion.
+    ga_tanf_resources_eligible: {"2026-03": true, "2026-04": false}

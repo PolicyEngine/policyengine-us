@@ -8,6 +8,9 @@ class ga_tanf_has_work_vehicle(Variable):
         "Georgia TANF assistance unit has a vehicle qualifying for the work exclusion"
     )
     documentation = (
+        "Use the unit's available share under section 1505, including deemed "
+        "resources. For continuing recipients omit newly acquired vehicles "
+        "until the following month. Exclude disability adaptations. "
         "Set this to true if the assistance unit has a vehicle qualifying "
         "for the work exclusion even though its available equity is zero."
     )

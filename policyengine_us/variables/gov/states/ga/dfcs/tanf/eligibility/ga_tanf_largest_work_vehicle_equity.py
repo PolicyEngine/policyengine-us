@@ -6,6 +6,9 @@ class ga_tanf_largest_work_vehicle_equity(Variable):
     entity = SPMUnit
     label = "Largest available equity of a work vehicle for Georgia TANF"
     documentation = (
+        "Use the unit's available share under section 1505, including deemed "
+        "resources. For continuing recipients omit newly acquired vehicles "
+        "until the following month. Exclude disability adaptations. "
         "Enter the highest nonnegative available equity among individual "
         "operable, nonexempt vehicles used to seek, accept or continue "
         "employment or to attend training or school in preparation for "

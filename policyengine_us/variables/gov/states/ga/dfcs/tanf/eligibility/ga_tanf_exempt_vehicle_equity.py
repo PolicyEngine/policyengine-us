@@ -6,6 +6,9 @@ class ga_tanf_exempt_vehicle_equity(Variable):
     entity = SPMUnit
     label = "Fully exempt vehicle equity for Georgia TANF"
     documentation = (
+        "Use the unit's available share under section 1505, including deemed "
+        "resources. For continuing recipients omit newly acquired vehicles "
+        "until the following month. Exclude disability adaptations. "
         "Sum the available nonnegative equity of vehicles used primarily as a "
         "dwelling or more than half the time to produce income. Include "
         "income-producing vehicles during temporary unemployment or inactivity. "
