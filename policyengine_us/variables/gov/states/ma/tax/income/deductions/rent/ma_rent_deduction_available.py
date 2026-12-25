@@ -58,15 +58,15 @@ class ma_rent_deduction_available(Variable):
             "ma_rent_deduction_spouse_amount_taken_known", period
         )
         couple_cap = p.cap.JOINT
+        verified_claim_reported = (
+            spouse_status == spouse_status.possible_values.VERIFIED_EXTERNAL_CLAIM
+        ) & spouse_amount_known
         spouse_amount_valid = (
-            spouse_amount_known
-            & np.isfinite(spouse_amount)
+            np.isfinite(spouse_amount)
             & (spouse_amount >= 0)
             & (spouse_amount <= couple_cap)
         )
-        external_claim_available = (
-            spouse_status == spouse_status.possible_values.VERIFIED_EXTERNAL_CLAIM
-        ) & spouse_amount_valid
+        external_claim_available = verified_claim_reported & spouse_amount_valid
         safe_spouse_amount = where(spouse_amount_valid, spouse_amount, 0)
         own_maximum = min_(p.share * qualified_rent, couple_cap - safe_spouse_amount)
         documentation = tax_unit("ma_rent_deduction_allocation_documentation", period)
@@ -78,12 +78,11 @@ class ma_rent_deduction_available(Variable):
             & external_claim_available
             & documentation_available
         )
-        spouse_claim_requires_allocation = external_claim_available & (
-            spouse_amount > p.cap.SEPARATE
+        # An impossible verified claim also contradicts an ordinary election.
+        conflicting_claim = verified_claim_reported & (
+            ~spouse_amount_valid | (spouse_amount > p.cap.SEPARATE)
         )
-        ordinary_available = (
-            election == elections.NO_ALTERNATIVE
-        ) & ~spouse_claim_requires_allocation
+        ordinary_available = (election == elections.NO_ALTERNATIVE) & ~conflicting_claim
         return expenses_available & (
             ~is_separate | ordinary_available | alternative_available
         )

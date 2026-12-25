@@ -866,3 +866,118 @@
   output:
     ma_rent_deduction: [3_000, 500]
     ma_rent_deduction_available: [true, true]
+
+# M.G.L. c. 62 §3(B)(a)(9): $4,001 exceeds the $4,000 couple cap.
+# Fall back to min(50% of $1,000, $2,000) = $500.
+- name: An impossible verified spouse claim conflicts with an ordinary election
+  period: 2025
+  input: &ordinary_claim
+    state_code: MA
+    filing_status: SEPARATE
+    is_tax_unit_head: true
+    rent: 1_000
+    ma_rent_deduction_qualifying_rent_paid: 6_000
+    ma_rent_deduction_qualifying_rent_paid_known: true
+    ma_rent_deduction_allocation_election: NO_ALTERNATIVE
+    ma_rent_deduction_spouse_amount_taken: 4_001
+    ma_rent_deduction_spouse_amount_taken_known: true
+    ma_rent_deduction_spouse_facts_status: VERIFIED_EXTERNAL_CLAIM
+  output:
+    ma_rent_deduction: 500
+    ma_rent_deduction_available: false
+
+# At or below the separate cap, min(50% of $6,000, $2,000) = $2,000.
+# Above it, even beyond the couple cap, use 50% of $1,000 = $500.
+- name: Ordinary elections at both 2023 spouse claim boundaries
+  period: 2023
+  input:
+    people: &payers
+      a: &payer
+        is_tax_unit_head: true
+        rent: 1_000
+        ma_rent_deduction_qualifying_rent_paid: 6_000
+        ma_rent_deduction_qualifying_rent_paid_known: true
+      b: *payer
+      c: *payer
+      d: *payer
+      e: *payer
+      f: *payer
+    tax_units:
+      first: &ordinary
+        members: [a]
+        filing_status: SEPARATE
+        ma_rent_deduction_allocation_election: NO_ALTERNATIVE
+        ma_rent_deduction_spouse_amount_taken_known: true
+        ma_rent_deduction_spouse_facts_status: VERIFIED_EXTERNAL_CLAIM
+        ma_rent_deduction_spouse_amount_taken: 1_999.99
+      second: {<<: *ordinary, members: [b], ma_rent_deduction_spouse_amount_taken: 2_000}
+      third: {<<: *ordinary, members: [c], ma_rent_deduction_spouse_amount_taken: 2_000.01}
+      fourth: {<<: *ordinary, members: [d], ma_rent_deduction_spouse_amount_taken: 3_999.99}
+      fifth: {<<: *ordinary, members: [e], ma_rent_deduction_spouse_amount_taken: 4_000}
+      sixth: {<<: *ordinary, members: [f], ma_rent_deduction_spouse_amount_taken: 4_000.01}
+    households: &homes
+      home1: {members: [a, b, c], state_code: MA}
+      home2: {members: [d, e, f], state_code: MA}
+  output:
+    ma_rent_deduction: [2_000, 2_000, 500, 500, 500, 500]
+    ma_rent_deduction_available: [true, true, false, false, false, false]
+
+# In 2022 the same comparison uses $1,500 and $3,000.
+# min(50% of $6,000, $1,500) = $1,500 or 50% of $1,000 = $500.
+- name: Ordinary elections at both 2022 spouse claim boundaries
+  period: 2022
+  input:
+    people: *payers
+    tax_units:
+      first: {<<: *ordinary, members: [a], ma_rent_deduction_spouse_amount_taken: 1_499.99}
+      second: {<<: *ordinary, members: [b], ma_rent_deduction_spouse_amount_taken: 1_500}
+      third: {<<: *ordinary, members: [c], ma_rent_deduction_spouse_amount_taken: 1_500.01}
+      fourth: {<<: *ordinary, members: [d], ma_rent_deduction_spouse_amount_taken: 2_999.99}
+      fifth: {<<: *ordinary, members: [e], ma_rent_deduction_spouse_amount_taken: 3_000}
+      sixth: {<<: *ordinary, members: [f], ma_rent_deduction_spouse_amount_taken: 3_000.01}
+    households: *homes
+  output:
+    ma_rent_deduction: [1_500, 1_500, 500, 500, 500, 500]
+    ma_rent_deduction_available: [true, true, false, false, false, false]
+
+# A negative amount cannot be an allowable deduction. Use 50% of $1,000 = $500.
+- name: A verified negative spouse claim contradicts an ordinary election
+  period: 2025
+  input:
+    <<: *ordinary_claim
+    ma_rent_deduction_spouse_amount_taken: -0.01
+  output:
+    ma_rent_deduction: 500
+    ma_rent_deduction_available: false
+
+# 50% of $3,500 = $1,750 exceeds $1,500, so use 50% of $1,000 = $500.
+- name: A 1750 allocation needs consent in 2022
+  period: 2022
+  input: &without_consent
+    <<: *ordinary_claim
+    ma_rent_deduction_qualifying_rent_paid: 3_500
+    ma_rent_deduction_allocation_election: ALTERNATIVE
+    ma_rent_deduction_allocation_documentation: MISSING_OR_INVALID
+    ma_rent_deduction_spouse_amount_taken: 1_000
+  output:
+    ma_rent_deduction: 500
+    ma_rent_deduction_available: false
+
+# min(50% of $3,500, $4,000 - $1,000) = $1,750 is below $2,000.
+- name: The same allocation needs no extra consent in 2023
+  period: 2023
+  input: *without_consent
+  output:
+    ma_rent_deduction: 1_750
+    ma_rent_deduction_available: true
+
+# Before the first modeled caps, documentation cannot certify a claim.
+- name: A signed allocation is unsupported before 2011
+  period: 2010
+  input:
+    <<: *without_consent
+    ma_rent_deduction_allocation_documentation: VERIFIED
+    ma_rent_deduction_qualifying_rent_paid: 8_000
+    ma_rent_deduction_spouse_amount_taken: 0
+  output:
+    ma_rent_deduction_available: false
