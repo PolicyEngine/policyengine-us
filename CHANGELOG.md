@@ -1,3 +1,11 @@
+## [2.275.11] - 2026-12-25
+
+### Fixed
+
+- Treat a filer as a non-itemizer when a reform leaves nothing that only itemizers can deduct, and compare what each choice really deducts when a reform replaces the itemized total.
+- Count all of the income of undocumented and similar ineligible household members for SNAP in Louisiana from August 1, 2026, including battered noncitizens and trafficking survivors.
+
+
 ## [2.275.10] - 2026-12-25
 
 ### Fixed
