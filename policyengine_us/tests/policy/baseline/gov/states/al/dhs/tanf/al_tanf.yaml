@@ -2,7 +2,7 @@
 # Reference: Ala. Admin. Code r. 660-2-2 (Income r. .30, effective 05/15/2022;
 # Payment Standard r. .31; Grant Computation r. .32)
 # https://admincode.legislature.state.al.us/api/chapter/660-2-2
-# Benefit = max(payment_standard - countable_income, 0)
+# Subtract rounded countable income and apply the $10 minimum.
 # Work expense deduction: the first 30% of gross earnings
 # Payment standards: $264 (1), $304 (2), $344 (3), $392 (4), $440 (5), $488 (6), etc.
 
@@ -304,6 +304,517 @@
     # Family of 2: payment standard = $304
     # Monthly unearned income: $304 (no deductions on unearned)
     # Countable income: $304
-    # $304 <= $304, eligible (tests <= boundary)
+    # Income equals the payment standard, so the unit is ineligible.
     # Benefit: $304 - $304 = $0
     al_tanf: 0
+
+- name: Full-month grants at and below the $10 minimum
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        pension_income: {2026: 3_528}
+      child: &five_year_old
+        age: {2026: 5}
+    spm_units: &two_person_spm
+      unit:
+        members: [parent, child]
+    tax_units: &two_person_tax
+      unit:
+        members: [parent, child]
+    households: &two_person_household
+      household:
+        members: [parent, child]
+        state_code: {2026: AL}
+    axes:
+      - - name: pension_income
+          period: 2026
+          count: 2
+          min: 3_528
+          max: 3_540
+  output:
+    # Annual pensions / 12 = $294 and $295. $304 minus those amounts
+    # gives $10 and $9. The regular monthly minimum is $10.
+    al_tanf_countable_income: [294, 295]
+    al_tanf: [10, 0]
+
+- name: Round the countable wage budget to whole dollars
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 1_212}
+      child: *five_year_old
+    spm_units: *two_person_spm
+    tax_units: *two_person_tax
+    households: *two_person_household
+  output:
+    # At an established job, $1,212 / 12 = $101. After the 30% work
+    # deduction, $70.70 rounds to $71. The grant is $304 - $71 = $233.
+    al_tanf_countable_earned_income: 70.70
+    al_tanf_countable_income: 70.70
+    al_tanf: 233
+
+- name: Round to whole dollars before applying the minimum
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        pension_income: {2026: 3_533.88}
+      child: *five_year_old
+    spm_units: *two_person_spm
+    tax_units: *two_person_tax
+    households: *two_person_household
+    axes:
+      - - name: pension_income
+          period: 2026
+          count: 2
+          min: 3_533.88
+          max: 3_534
+  output:
+    # Annual pensions / 12 = $294.49 and $294.50. Round to $294
+    # and $295. $304 minus those amounts gives $10 and $9.
+    al_tanf_countable_income: [294.49, 294.50]
+    al_tanf: [10, 0]
+
+- name: The full-month minimum is also a financial eligibility condition
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        pension_income: {2026: 3_528}
+      child: *five_year_old
+    spm_units: *two_person_spm
+    tax_units: *two_person_tax
+    households: *two_person_household
+    axes:
+      - - name: pension_income
+          period: 2026
+          count: 3
+          min: 3_528
+          max: 3_540
+  output:
+    # Monthly pensions of $294, $294.50, and $295 round to $294, $295, and $295.
+    # The $304 standard minus those amounts gives $10, $9, and $9.
+    # Only the first unit meets the $10 minimum for eligibility and payment.
+    al_tanf_countable_income: [294, 294.5, 295]
+    al_tanf: [10, 0, 0]
+    al_tanf_income_eligible: [true, false, false]
+    al_tanf_eligible: [true, false, false]
+
+- name: Round pension income after adding it across assistance-unit members
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        pension_income: {2026: 423}
+      child:
+        age: {2026: 5}
+        pension_income: {2026: 423}
+    spm_units: *two_person_spm
+    tax_units: *two_person_tax
+    households: *two_person_household
+  output:
+    # Two pensions of $423 / 12 = $35.25 total $70.50, which rounds to $71.
+    # The grant is $304 - $71 = $233.
+    al_tanf_countable_income: 70.5
+    al_tanf: 233
+
+- name: Negative countable income cannot raise the grant above the standard
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+      child: *five_year_old
+    spm_units:
+      unit:
+        members: [parent, child]
+        al_tanf_countable_income: {2026-01: -1.5}
+    tax_units: *two_person_tax
+    households: *two_person_household
+  output:
+    # $304 - round(-$1.50) = $305, capped at $304, which meets the $10 minimum.
+    al_tanf_income_eligible: true
+    al_tanf_eligible: true
+    al_tanf: 304
+
+- name: Split pensions totaling $294.50 round half up despite float32 noise
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        pension_income: {2026: 3_104.40}
+      child:
+        age: {2026: 5}
+        pension_income: {2026: 429.60}
+    spm_units: *two_person_spm
+    tax_units: *two_person_tax
+    households: *two_person_household
+  output:
+    # $3,104.40 / 12 + $429.60 / 12 = $258.70 + $35.80 = $294.50.
+    # Half-up rounding gives $295, leaving a $9 deficit below the $10 minimum.
+    al_tanf_countable_income: 294.5
+    al_tanf_income_eligible: false
+    al_tanf_eligible: false
+    al_tanf: 0
+
+- name: Round single-earner work deduction to cents before grant rounding
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 5_048.52}
+      child: *five_year_old
+    spm_units: *two_person_spm
+    tax_units: *two_person_tax
+    households: *two_person_household
+  output:
+    # Monthly wages = $420.71. 30% work deduction = $126.213 -> $126.21.
+    # Countable earned = $420.71 - $126.21 = $294.50 -> rounds to $295.
+    # $304 - $295 = $9, below the $10 minimum.
+    al_tanf_countable_earned_income: 294.5
+    al_tanf_countable_income: 294.5
+    al_tanf_income_eligible: false
+    al_tanf_eligible: false
+    al_tanf: 0
+
+- name: Round work deductions per adult earner before summing across earners
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 2_524.20}
+        pension_income: {2026: 480}
+      parent2:
+        age: {2026: 28}
+        employment_income_before_lsr: {2026: 2_524.32}
+      child: *five_year_old
+    spm_units:
+      unit:
+        members: [parent1, parent2, child]
+    tax_units:
+      unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: {2026: AL}
+  output:
+    # Earner 1: $210.35 * 30% = $63.105 -> $63.11.
+    # Earner 2: $210.36 * 30% = $63.108 -> $63.11.
+    # Total deduction = $126.22 (vs $126.21 if aggregated first).
+    # Countable earned = $420.71 - $126.22 = $294.49; plus $40 pension = $334.49.
+    # Rounds to $334 against 3-person standard $344 -> $10 grant.
+    al_tanf_countable_earned_income: 294.49
+    al_tanf_countable_income: 334.49
+    al_tanf_income_eligible: true
+    al_tanf_eligible: true
+    al_tanf: 10
+
+- name: Single and split pensions averaging $294.495 both round to $294
+  period: 2026-01
+  input:
+    people:
+      single_parent:
+        age: {2026: 30}
+        pension_income: {2026: 3_533.94}
+      single_child: *five_year_old
+      split_parent:
+        age: {2026: 30}
+        pension_income: {2026: 3_293.82}
+      split_child:
+        age: {2026: 5}
+        pension_income: {2026: 240.12}
+    spm_units:
+      single_unit:
+        members: [single_parent, single_child]
+      split_unit:
+        members: [split_parent, split_child]
+    tax_units:
+      single_unit:
+        members: [single_parent, single_child]
+      split_unit:
+        members: [split_parent, split_child]
+    households:
+      single_hh:
+        members: [single_parent, single_child]
+        state_code: {2026: AL}
+      split_hh:
+        members: [split_parent, split_child]
+        state_code: {2026: AL}
+  output:
+    # Both units average $294.495/mo, which rounds down to $294 -> $10 grant.
+    al_tanf_income_eligible: [true, true]
+    al_tanf_eligible: [true, true]
+    al_tanf: [10, 10]
+
+- name: High annual wages and childcare preserve half-cent work deduction rounding
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 49_157.40}
+      child: *five_year_old
+    spm_units:
+      unit:
+        members: [parent, child]
+        childcare_expenses: {2026: 30_876.24}
+    tax_units: *two_person_tax
+    households: *two_person_household
+  output:
+    # Monthly wages = $4,096.45; 30% work deduction = $1,228.935 -> $1,228.94.
+    # Childcare = $2,573.02. Countable earned = $294.49 -> rounds to $294 -> $10.
+    al_tanf_countable_earned_income: 294.49
+    al_tanf_countable_income: 294.49
+    al_tanf_income_eligible: true
+    al_tanf_eligible: true
+    al_tanf: 10
+
+- name: Repeating monthly wages and childcare preserve exact $294.50 and $294.499 boundaries
+  period: 2026-01
+  input:
+    people:
+      parent_inelig:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 40_000}
+      child_inelig: *five_year_old
+      parent_elig:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 18_000}
+      child_elig: *five_year_old
+    spm_units:
+      unit_inelig:
+        members: [parent_inelig, child_inelig]
+        childcare_expenses: {2026: 24_466}
+      unit_elig:
+        members: [parent_elig, child_elig]
+        childcare_expenses: {2026: 9_066.01}
+    tax_units:
+      unit_inelig:
+        members: [parent_inelig, child_inelig]
+      unit_elig:
+        members: [parent_elig, child_elig]
+    households:
+      hh_inelig:
+        members: [parent_inelig, child_inelig]
+        state_code: {2026: AL}
+      hh_elig:
+        members: [parent_elig, child_elig]
+        state_code: {2026: AL}
+  output:
+    # Unit 1: $40,000/12 - $1,000 - $24,466/12 = $294.50 -> rounds to $295 -> $0.
+    # Unit 2: $18,000/12 - $450 - $9,066.01/12 = $294.499167 -> rounds to $294 -> $10.
+    al_tanf_income_eligible: [false, true]
+    al_tanf_eligible: [false, true]
+    al_tanf: [0, 10]
+
+- name: Repeating monthly wages preserve half-cent work deduction rounding
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 5_031.40}
+        pension_income: {2026: 12}
+      child: *five_year_old
+    spm_units: *two_person_spm
+    tax_units: *two_person_tax
+    households: *two_person_household
+  output:
+    # Monthly wages = $5,031.40 / 12 = $419.283333; 30% deduction = $125.785 -> $125.79.
+    # Countable income = $419.283333 - $125.79 + $1 = $294.493333 -> rounds to $294 -> $10.
+    al_tanf_income_eligible: true
+    al_tanf_eligible: true
+    al_tanf: 10
+
+- name: High-dollar annual wages and childcare preserve exact cents at the $294.50 boundary
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 65_541.48}
+      child: *five_year_old
+    spm_units:
+      unit:
+        members: [parent, child]
+        childcare_expenses: {2026: 42_345}
+    tax_units: *two_person_tax
+    households: *two_person_household
+  output:
+    # $65,541.48 / 12 = $5,461.79; 30% work expense = $1,638.54; childcare = $3,528.75.
+    # Countable = $294.50 -> rounds up to $295 -> $304 - $295 = $9 < $10 -> $0.
+    al_tanf_income_eligible: false
+    al_tanf_eligible: false
+    al_tanf: 0
+
+- name: High-dollar annual wages and childcare just below $294.50 still pay $10
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 65_537.52}
+      child: *five_year_old
+    spm_units:
+      unit:
+        members: [parent, child]
+        childcare_expenses: {2026: 42_342.25}
+    tax_units: *two_person_tax
+    households: *two_person_household
+  output:
+    # $65,537.52 / 12 = $5,461.46; 30% work expense = $1,638.44; childcare = $3,528.520833.
+    # Countable = $294.499167 -> rounds down to $294 -> $304 - $294 = $10.
+    al_tanf_income_eligible: true
+    al_tanf_eligible: true
+    al_tanf: 10
+
+- name: High-dollar childcare preserves exact cents at the $294.50 boundary
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 98_673.60}
+      child: *five_year_old
+    spm_units:
+      unit:
+        members: [parent, child]
+        childcare_expenses: {2026: 65_537.52}
+    tax_units: *two_person_tax
+    households: *two_person_household
+  output:
+    # $98,673.60 / 12 = $8,222.80; 30% work expense = $2,466.84; childcare = $5,461.46.
+    # Countable = $294.50 -> rounds up to $295 -> $304 - $295 = $9 < $10 -> $0.
+    al_tanf_income_eligible: false
+    al_tanf_eligible: false
+    al_tanf: 0
+
+- name: High-dollar monthly earnings overrides preserve exact monthly cents at the $294.50 boundary
+  period: 2026-01
+  input:
+    people:
+      parent_inelig:
+        age: {2026: 30}
+        tanf_gross_earned_income:
+          2026-01: 8_223.27
+      child_inelig:
+        age: {2026: 5}
+      parent_elig:
+        age: {2026: 30}
+        tanf_gross_earned_income:
+          2026-01: 8_222.98
+      child_elig:
+        age: {2026: 5}
+    spm_units:
+      unit_inelig:
+        members: [parent_inelig, child_inelig]
+        childcare_expenses: {2026: 65_541.48}
+      unit_elig:
+        members: [parent_elig, child_elig]
+        childcare_expenses: {2026: 65_539.09}
+    tax_units:
+      unit_inelig:
+        members: [parent_inelig, child_inelig]
+      unit_elig:
+        members: [parent_elig, child_elig]
+    households:
+      hh_inelig:
+        members: [parent_inelig, child_inelig]
+        state_code: {2026: AL}
+      hh_elig:
+        members: [parent_elig, child_elig]
+        state_code: {2026: AL}
+  output:
+    # Unit 1: $8,223.27 - $2,466.98 - $5,461.79 = $294.50 -> rounds to $295 -> $0.
+    # Unit 2: $8,222.98 - $2,466.89 - $5,461.590833 = $294.499167 -> rounds to $294 -> $10.
+    al_tanf_income_eligible: [false, true]
+    al_tanf_eligible: [false, true]
+    al_tanf: [0, 10]
+
+- name: Annual tanf_gross_earned_income overrides preserve fractional-cent monthly shares
+  period: 2026-01
+  input:
+    people:
+      parent_elig:
+        age: {2026: 30}
+        tanf_gross_earned_income: {2026: 5_048.50}
+      child_elig:
+        age: {2026: 5}
+      parent_over:
+        age: {2026: 30}
+        tanf_gross_earned_income: {2026: 5_050.00}
+      child_over:
+        age: {2026: 5}
+      parent_high:
+        age: {2026: 30}
+        tanf_gross_earned_income: {2026: 40_000.00}
+      child_high:
+        age: {2026: 5}
+    spm_units:
+      unit_elig:
+        members: [parent_elig, child_elig]
+      unit_over:
+        members: [parent_over, child_over]
+        childcare_expenses: {2026: 1}
+      unit_high:
+        members: [parent_high, child_high]
+        childcare_expenses: {2026: 24_466}
+    households:
+      hh_elig:
+        members: [parent_elig, child_elig]
+        state_code: {2026: AL}
+      hh_over:
+        members: [parent_over, child_over]
+        state_code: {2026: AL}
+      hh_high:
+        members: [parent_high, child_high]
+        state_code: {2026: AL}
+  output:
+    # $5,048.50 / 12 = $420.708333 -> 30% deduction $126.21 -> $294.498333 -> $10 grant.
+    # $5,050.00 / 12 = $420.833333 -> $126.25 - $0.083333 = $294.50 -> $0 grant.
+    # $40,000.00 / 12 = $3,333.333333 -> $1,000.00 - $2,038.833333 = $294.50 -> $0 grant.
+    al_tanf: [10, 0, 0]
+
+- name: High-dollar annual tanf_gross_earned_income overrides preserve exact annual cents
+  period: 2026-01
+  input:
+    people:
+      parent_elig:
+        age: {2026: 30}
+        tanf_gross_earned_income: {2026: 98_311.40}
+      child_elig:
+        age: {2026: 5}
+      parent_over:
+        age: {2026: 30}
+        tanf_gross_earned_income: {2026: 98_304.31}
+      child_over:
+        age: {2026: 5}
+    spm_units:
+      unit_elig:
+        members: [parent_elig, child_elig]
+        childcare_expenses: {2026: 65_284.00}
+      unit_over:
+        members: [parent_over, child_over]
+        childcare_expenses: {2026: 65_278.99}
+    households:
+      hh_elig:
+        members: [parent_elig, child_elig]
+        state_code: {2026: AL}
+      hh_over:
+        members: [parent_over, child_over]
+        state_code: {2026: AL}
+  output:
+    al_tanf: [10, 0]
