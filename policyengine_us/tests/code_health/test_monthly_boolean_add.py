@@ -68,7 +68,6 @@ KNOWN = {
         ("nm_cdcc_eligible", "receives_tanf"),
         ("pa_ccw_eligible_child", "is_in_foster_care"),
         ("receives_medicaid_long_term_care_services", "is_in_medicaid_facility"),
-        ("tx_ceap_eligible", "is_snap_eligible"),
     },
 }
 
