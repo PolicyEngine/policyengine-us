@@ -1,0 +1,1 @@
+Corrected Texas TANF: income limits hold to a fraction of a cent, a disqualified immigrant parent's own needs come off that parent's income, SSI recipients' income is left out, a recipient's income is rounded down to the dollar before it lowers the grant, families receiving TANF can no longer get One-Time TANF, and SNAP counts the month's own Texas TANF grant.

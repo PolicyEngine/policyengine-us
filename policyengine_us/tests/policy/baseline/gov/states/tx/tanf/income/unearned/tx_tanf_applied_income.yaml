@@ -1,0 +1,137 @@
+# § 372.409(b): from the income of a parent whose immigration status disqualifies her,
+# Texas takes $120 of work expenses, support paid to people outside the home, and the
+# budgetary needs of the parent and of the members she supports outside the certified
+# group. It counts the rest as the children's unearned income. She gets no 90% deduction.
+- name: A former recipient's child is over the limit after the immigrant parent's own needs.
+  period: 2026-10
+  input:
+    people:
+      a_parent: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, employment_income: {2026: 6_600}}
+      a_child: &child {age: {2026: 3}}
+      b_parent: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 6_600}}
+      b_child: *child
+    tax_units:
+      a: {members: [a_parent, a_child]}
+      b: {members: [b_parent, b_child]}
+    spm_units:
+      a: {members: [a_parent, a_child], is_tanf_enrolled: {2026-08: true}}
+      b: {members: [b_parent, b_child], is_tanf_enrolled: {2026-08: true}}
+    households:
+      a: {members: [a_parent, a_child], state_code: {2026: TX}}
+      b: {members: [b_parent, b_child], state_code: {2026: TX}}
+  output:
+    # 550 - 120 - 313 = 117, above the child's $64.
+    # The citizen parent is certified: (550 - 120) * 0.1 = 43 and 336 - 43 = 293.
+    tx_tanf_countable_income: [117, 43]
+    tx_regular_tanf: [0, 293]
+
+- name: The immigrant parent's needs come off the income of recipients and new applicants alike.
+  period: 2026-10
+  input:
+    people:
+      a_parent: &immigrant_parent {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, employment_income: {2026: 5_400}}
+      a_child: &child_of_three {age: {2026: 3}}
+      b_parent: {<<: *immigrant_parent, tx_tanf_disregard_unavailable: true}
+      b_child: *child_of_three
+      c_parent: *immigrant_parent
+      c_child: *child_of_three
+    tax_units:
+      a: {members: [a_parent, a_child]}
+      b: {members: [b_parent, b_child]}
+      c: {members: [c_parent, c_child]}
+    spm_units:
+      a: {members: [a_parent, a_child], is_tanf_enrolled: true}
+      b: {members: [b_parent, b_child], is_tanf_enrolled: true}
+      c: {members: [c_parent, c_child]}
+    households:
+      a: {members: [a_parent, a_child], state_code: {2026: TX}}
+      b: {members: [b_parent, b_child], state_code: {2026: TX}}
+      c: {members: [c_parent, c_child], state_code: {2026: TX}}
+  output:
+    # 450 - 120 - 313 = 17, and 132 - 17 = 115.
+    tx_tanf_countable_income: [17, 17, 17]
+    tx_regular_tanf: [115, 115, 115]
+
+- name: The same rule applied before October 2026.
+  period: 2026-09
+  input:
+    people:
+      parent: *immigrant_parent
+      child: *child_of_three
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      household: {members: [parent, child], state_code: {2026: TX}}
+  output:
+    # The grant for one child was $130 until September: 130 - 17 = 113.
+    tx_regular_tanf: 113
+
+- name: The needs of a child on SSI come off too, but not those of a second immigrant parent.
+  period: 2026-10
+  input:
+    people:
+      a_parent: {<<: *immigrant_parent, employment_income: {2026: 9_600}}
+      a_child: *child_of_three
+      a_ssi_child: {age: {2026: 5}, receives_ssi: true}
+      b_parent: {<<: *immigrant_parent, employment_income: {2026: 5_760}}
+      b_second_parent: {<<: *immigrant_parent, employment_income: {2026: 0}}
+      b_child: *child_of_three
+    tax_units:
+      a: {members: &with_ssi_child [a_parent, a_child, a_ssi_child]}
+      b: {members: &two_immigrant_parents [b_parent, b_second_parent, b_child]}
+    spm_units:
+      a: {members: *with_ssi_child, is_tanf_enrolled: true}
+      b: {members: *two_immigrant_parents, is_tanf_enrolled: true}
+    households:
+      a: {members: *with_ssi_child, state_code: {2026: TX}}
+      b: {members: *two_immigrant_parents, state_code: {2026: TX}}
+  output:
+    # 800 - 120 - 650 = 30 with the needs of a parent and a child: 132 - 30 = 102.
+    # § 372.409(b)(4) adds a member who is outside the group "for any reason other than"
+    # citizenship, so the second parent adds nothing: 480 - 120 - 313 = 47 and 132 - 47 = 85.
+    tx_tanf_applied_income: [30, 0, 0, 47, 0, 0]
+    tx_regular_tanf: [102, 85]
+
+- name: Child support is the child's income, and support that the parent pays comes off.
+  period: 2026-10
+  input:
+    people:
+      a_parent: {<<: *immigrant_parent, child_support_received: {2026: 1_200}}
+      a_child: *child_of_three
+      b_parent: {<<: *immigrant_parent, employment_income: {2026: 6_000}, child_support_expense: {2026: 600}}
+      b_child: *child_of_three
+    tax_units:
+      a: {members: [a_parent, a_child]}
+      b: {members: [b_parent, b_child]}
+    spm_units:
+      a: {members: [a_parent, a_child], is_tanf_enrolled: true}
+      b: {members: [b_parent, b_child], is_tanf_enrolled: true}
+    households:
+      a: {members: [a_parent, a_child], state_code: {2026: TX}}
+      b: {members: [b_parent, b_child], state_code: {2026: TX}}
+  output:
+    # A-1326.2: child support is the children's income. 100 - 75 = 25, and 25 + 17 = 42.
+    # 500 - 120 - 50 - 313 = 17.
+    tx_tanf_countable_income: [42, 17]
+    tx_regular_tanf: [90, 115]
+
+- name: A citizen parent keeps the 90% deduction next to an immigrant parent.
+  period: 2026-10
+  input:
+    people:
+      citizen: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 2_640}}
+      immigrant: *immigrant_parent
+      child: *child_of_three
+    tax_units:
+      unit: {members: &mixed_couple [citizen, immigrant, child]}
+    spm_units:
+      unit: {members: *mixed_couple, is_tanf_enrolled: true}
+    households:
+      household: {members: *mixed_couple, state_code: {2026: TX}}
+  output:
+    # (220 - 120) * 0.1 = 10 and 450 - 120 - 313 = 17. The citizen and the child are
+    # certified: 336 - 27 = 309.
+    tx_tanf_countable_income: 27
+    tx_regular_tanf: 309

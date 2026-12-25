@@ -23619,6 +23619,46 @@ candidates:
     income may equal the recognizable needs amount but not exceed it by a cent" in tx_tanf_recognizable_needs_test.yaml
     pins the reading. Chapter 31 of the Human Resources Code was not read for this entry, because its page did not load
     as text. The sources'' text is not captured under source_conflicts/sources yet.'
+- id: us-tx:tanf-applied-income-noncitizen-dependents
+  program: tanf
+  years:
+    from: 2016
+    type: federal-fiscal
+  question: When Texas TANF counts the income of a parent who is disqualified for immigration status, do the needs taken
+    off that income include those of other family members who also fail the citizenship rules?
+  sources:
+  - kind: regulation
+    citation: 1 Tex. Admin. Code § 372.409(b)(4), effective September 1, 2009
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-409
+  - kind: manual
+    citation: Texas Works Handbook A-1362.1, revision 15-4, effective October 1, 2015
+    url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1360-determining-countable-income-special-household-situations
+  - kind: form
+    citation: Texas HHSC Form H1100, Addendum Income Worksheet (April 1999), page 1, Step 1, line 8
+    url: https://fhb.hhs.texas.gov/sites/default/files/documents/laws-regulations/forms/H1100/H1100.pdf#page=1
+  readings:
+    statute: Section 372.409(b)(4) takes off the budgetary needs of the parent and of each member the parent supports
+      "who is not included in the certified group for any reason other than failing to meet the eligibility requirement
+      in Division 3", which is citizenship. A second parent or a child who fails the citizenship rules adds nothing.
+    other: The handbook takes off the needs of the parent and of "other noncertified members in the home" whom the parent
+      supports, and leaves out a dependent "who is disqualified for a reason other than citizenship". The form has one
+      line for the needs of the noncertified dependents in the home and the disqualified parent. A second parent or a
+      child who fails the citizenship rules adds to the needs.
+  example: In October 2026, two parents who both lack an eligible immigration status and one citizen child receive TANF.
+    One parent earns $480 a month. Under the regulation, $480 - $120 - $313 = $47 counts and the child receives $132 - $47
+    = $85. Under the handbook, the needs are the $498 for two adults, nothing counts and the child receives $132.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/tx/tanf/income/unearned/tx_tanf_applied_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11337
+  state: ruled
+  note: 'Follows the regulation under "Regulations are law" in CONTRIBUTING.md. The entry starts in federal fiscal year
+    2016 because the handbook revision that it compares took effect on October 1, 2015. Both sources take off the needs of
+    a dependent who receives SSI. The case "The needs of a child on SSI come off too, but not those of a second immigrant
+    parent" in tx_tanf_applied_income.yaml pins the reading. The sources'' text is not captured under
+    source_conflicts/sources yet.'
 - id: us-ut:ccap-size-ten-special-needs-income-limit
   program: child-care-assistance
   years:

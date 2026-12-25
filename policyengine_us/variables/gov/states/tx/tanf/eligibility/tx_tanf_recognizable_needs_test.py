@@ -39,11 +39,9 @@ class tx_tanf_recognizable_needs_test(Variable):
             + additional_people * p.additional_person
         )
         # § 372.408(a)(2): countable income may equal the recognizable needs
-        # amount. Adding separately stored income components can put income of
-        # exactly that amount up to two storage steps over it.
-        limit = recognizable_needs.astype(countable_income.dtype)
-        tolerance = 2 * np.spacing(limit)
-        recipient_passes = countable_income <= limit.astype(float) + tolerance
+        # amount, a whole number of dollars. Income keeps its fractions of a cent,
+        # so any fraction above the amount fails.
+        recipient_passes = countable_income <= recognizable_needs
 
         budgetary_needs = spm_unit("tx_tanf_budgetary_needs", period)
         applicant_passes = countable_income < budgetary_needs * p.rate

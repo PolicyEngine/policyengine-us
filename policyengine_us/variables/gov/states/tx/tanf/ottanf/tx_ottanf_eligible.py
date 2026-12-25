@@ -9,6 +9,7 @@ class tx_ottanf_eligible(Variable):
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-2420-eligibility-requirements#A2421",
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-801",
+        "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-802",
     )
     defined_for = StateCode.TX
 
@@ -18,6 +19,7 @@ class tx_ottanf_eligible(Variable):
         #    (child, income, resources, immigration)
         # 2. Must be eligible for TANF grant of $10 or more
         # 3. Must meet one of four crisis criteria
+        # 4. Must not be receiving TANF now (§ 372.802(a)(4) and A-2411)
 
         # Regular TANF eligibility (child, income, resources, immigration)
         regular_tanf_eligible = spm_unit("tx_tanf_eligible", period)
@@ -33,4 +35,8 @@ class tx_ottanf_eligible(Variable):
         # Crisis criteria (user input)
         crisis = spm_unit("tx_ottanf_crisis_criteria", period)
 
-        return regular_tanf_eligible & eligible_for_min_grant & crisis
+        receives_tanf_now = spm_unit("is_tanf_enrolled", period)
+
+        return (
+            regular_tanf_eligible & eligible_for_min_grant & crisis & ~receives_tanf_now
+        )
