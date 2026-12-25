@@ -62,7 +62,12 @@ class fl_oss_eligible(Variable):
         has_track = program_track != program_track.possible_values.NONE
         is_protected = program_track == program_track.possible_values.PROTECTED
         track_valid = where(is_protected, p.protected.in_effect, has_track)
-        # FAC 65A-2.033(1): "receiving SSI checks" (Group 1).
+        # FAC 65A-2.033(1): "receiving SSI checks" (Group 1). A section
+        # 1619(a) payment is an SSI payment (20 CFR 416.261), so a person SSI
+        # disabled only through section 1619(a) qualifies here too. POMS SI
+        # 02302.010 B.2.b lists Florida among the States that do not
+        # supplement 1619(a) payments; the model follows the Florida rule
+        # (candidate us:ssi-state-supplement-section-1619a-recipients).
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         # FAC 65A-2.033(2): income within OSS income standard (Group 2).
         income_standard = person("fl_oss_income_standard", period)

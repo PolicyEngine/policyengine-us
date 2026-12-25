@@ -106,3 +106,44 @@
   output:
     # Per COMAR 07.03.17.09 and 8 USC 1641, must be citizen or qualified alien
     md_tca_eligible: false
+
+- name: Case 7, noncooperating applicant with a child is not eligible.
+  period: 2024-01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        is_tanf_enrolled: false
+        md_tca_child_support_noncooperation: true
+    households:
+      household:
+        state_code: MD
+  output:
+    # Cooperation with child support is a condition of eligibility at
+    # application (COMAR 07.03.03.10 A).
+    md_tca_eligible: false
+
+- name: Case 8, noncooperating recipient with a child stays eligible.
+  period: 2024-01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        is_tanf_enrolled: true
+        md_tca_child_support_noncooperation: true
+    households:
+      household:
+        state_code: MD
+  output:
+    # The grant is reduced instead (Md. Code, Human Services § 5-312(e)(2)).
+    md_tca_eligible: true

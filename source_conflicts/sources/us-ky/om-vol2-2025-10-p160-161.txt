@@ -1,0 +1,170 @@
+Source: https://web.archive.org/web/20251031003813/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=160
+Pages 160-161, fetched 2026-12-08, text extracted with pdftotext (poppler), reading order.
+
+Volume II
+Supplemental Nutrition Assistance Program
+MS 5200
+
+OMTL-681
+R. 10/1/25
+
+INCOME ELIGIBILITY SCALE
+
+(1)
+
+[Effective October 1, 2025, the income scale is:
+Household
+Size
+1
+2
+3
+4
+5
+6
+7
+8
+Each
+additional
+member
+
+Net Income
+$1,305
+$1,763
+$2,221
+$2,680
+$3,138
+$3,596
+$4,055
+$4,513
++$459
+
+130% Gross
+Income
+$1,696
+$2,292
+$2,888
+$3,483
+$4,079
+$4,675
+$5,271
+$5,867
++$596
+
+165% Gross
+Income
+$2,152
+$2,909
+$3,665
+$4,421
+$5,177
+$5,934
+$6,690
+$7,446
++$757
+
+200% Gross
+Income
+$2,610
+$3,526
+$4,442
+$5,360
+$6,276
+$7,192
+$8,110
+$9,026
++$918]
+
+The above gross income limit categories apply as follows:
+A.
+
+200% Federal Poverty Limit (FPL) – This applies to households meeting
+broad-based (expanded) categorical eligibility requirements.
+
+B.
+
+165% FPL – This applies to households that purchase and prepare meals with
+an elderly or disabled individual who is unable to purchase and prepare their
+own meals due to a disability. This income limit applies to the household
+members assisting the elderly or disabled individual, and not the elderly or
+disabled individual themselves.
+
+C.
+
+130% FPL - This applies to households not meeting the broad-based
+categorical eligibility requirements, such as households that lost eligibility due
+to lottery or gaming winnings.
+
+Determine allowable gross and net income as follows:
+A.
+
+[Do not impose a net income limit on households that are categorically eligible
+(CE) or expanded categorically eligible (ECE). Refer to MS 3160 to determine
+which households are deemed CE or ECE.
+
+B.
+
+Elderly and disabled individuals and their spouses who live with others are
+considered a separate household as outlined in MS 2020. Compare the income
+of other persons with whom the applicant lives to the maximum gross monthly
+income for elderly/disabled separate households.
+
+C.
+
+ECE households that do not contain an elderly or disabled member must meet
+the gross income eligibility standards as follows:
+1. Compare the gross monthly income to the gross allowable income for the
+appropriate household size.
+
+MS 5200
+
+(2)
+
+2. If the gross monthly income is more than the gross allowable income, the
+household is ineligible.
+3. If the gross monthly income is less than or equal to the gross allowable
+income, apply appropriate deductions.
+4. Net income limits may not be imposed on CE or ECE households; however,
+the net income is still used when calculating benefit allotments for ECE
+households.]
+a.
+
+If 30% of the net monthly income is greater than or equal to the
+maximum allotment for the household size, the household benefit
+allotment is calculated to zero, and the case will deny.
+
+b.
+
+If 30% of the net monthly income is less than the maximum allotment
+for the household size, the household will receive the calculated
+benefit amount.
+
+[For example: Household size:
+3
+Gross income:
+$ 3454.00
+Net income:
+$ 2763.00
+30% of Net:
+$ 829.00
+Maximum allotment: $ 785.00
+Eligible amount:
+$
+0.00
+Household size:
+Gross income:
+Net income:
+30% of Net:
+Maximum allotment:
+Eligible amount:
+
+5
+$ 3606.00
+$ 2885.00
+$ 865.00
+$ 1183.00
+$ 318.00]
+
+See MS 5800 for one and two-member households that meet income
+guidelines.
+
+

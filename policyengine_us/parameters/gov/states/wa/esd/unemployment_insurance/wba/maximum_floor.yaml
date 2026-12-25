@@ -1,0 +1,16 @@
+description: Washington sets the maximum weekly benefit amount at no less than this amount under the Unemployment Insurance program.
+
+values:
+  2004-01-04: 496
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Washington UI floor on the statewide maximum weekly benefit
+  reference:
+    - title: "RCW 50.20.120(3)(a) and (4)"
+      href: https://app.leg.wa.gov/rcw/default.aspx?cite=50.20.120
+    - title: "Washington ESD, 2026 average annual wage and benefit limits notice"
+      href: https://esd.wa.gov/about-us/news-release/2026/new-average-annual-wage-estimates-adjust-unemployment-insurance-and-paid-leave-benefits
+    - title: "Laws of 2005, ch. 133, § 3"
+      href: https://lawfilesext.leg.wa.gov/biennium/2005-06/Htm/Bills/Session%20Laws/House/2255.SL.htm

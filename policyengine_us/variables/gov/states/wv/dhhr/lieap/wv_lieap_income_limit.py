@@ -11,7 +11,7 @@ class wv_lieap_income_limit(Variable):
     definition_period = YEAR
     defined_for = StateCode.WV
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/8624#b_2_B",
+        "https://uscode.house.gov/us/usc/t42/s8624/#b-2-B",
         # FY2026 federal amounts, PDF pages 3,6
         "https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_IM2025-02_SMIStateTable_Att4.pdf#page=3",
         # FY2027 federal amounts, PDF pages 3,6

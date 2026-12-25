@@ -443,3 +443,28 @@
         state_code: DE
   output:
     de_pension_exclusion: [0, 22_000]
+
+- name: A capital loss limit of $0 takes no capital loss off eligible retirement income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      person:
+        age: 62
+        employment_income: 30_000
+        taxable_private_pension_income: 6_000
+        taxable_interest_income: 5_000
+        long_term_capital_gains: -10_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: DE
+  output:
+    # Pension 6,000 + interest 5,000, below the 12,500 cap.
+    de_pension_exclusion: 11_000
