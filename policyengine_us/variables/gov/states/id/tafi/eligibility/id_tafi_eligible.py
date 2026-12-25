@@ -59,7 +59,7 @@ class id_tafi_eligible(Variable):
         qualifying_child = child & ~married & ~receives_ssi
 
         months_until_due = spm_unit.members("id_tafi_months_until_due", period)
-        has_other_children = spm_unit.members("is_parent", period.this_year)
+        has_other_children = person("id_tafi_has_other_children", period)
         qualifying_pregnancy = (
             _pregnant_and_medically_unable_to_work(spm_unit, period)
             & (months_until_due >= 0)

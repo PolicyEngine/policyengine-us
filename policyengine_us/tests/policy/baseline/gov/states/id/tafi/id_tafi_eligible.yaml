@@ -425,3 +425,27 @@
   output:
     # The aunt counts by default ($309 - $0). Reported lack of care bars the second grant.
     id_tafi: [309, 0]
+
+- name: Archived pregnancy excludes a parent even without parent IDs
+  period: 2025-07
+  input:
+    people:
+      parent: {age: {2025: 40}, is_pregnant: {2025: true}, id_tafi_months_until_due: 2, id_tafi_medically_unable_to_work: true}
+      child: {age: {2025: 10}, ssi: 100}
+    families: {family: {members: [parent, child]}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2025: ID}}}
+  output:
+    # 2 <= 3, but one existing child bars pregnancy and SSI bars the child, leaving $0.
+    id_tafi: 0
+
+- name: An applicant reports a child living elsewhere
+  period: 2025-07
+  input:
+    age: {2025: 30}
+    state_code: {2025: ID}
+    is_pregnant: {2025: true}
+    id_tafi_has_other_children: true
+    id_tafi_months_until_due: 0
+    id_tafi_medically_unable_to_work: true
+  output: {id_tafi: 0}  # Due now, but one other child exceeds the permitted zero.
