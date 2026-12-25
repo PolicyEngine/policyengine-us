@@ -1,0 +1,42 @@
+description: Kansas DCF documents the intended family share for a band omitted from the 2015 child care schedule.
+metadata:
+  propagate_metadata_to_children: true
+  reference:
+    - title: Kansas DCF May 2015 implementation instructions, Child Care
+      href: https://content.dcf.ks.gov/ees/KEESM/Implem_Memo/2015_05_01_ccfpl_increase.html
+    - title: Kansas DCF May 2016 implementation instructions, Child Care correction note
+      href: https://content.dcf.ks.gov/ees/KEESM/Implem_Memo/2016_05_01_ccfpl_increase.html
+family_size:
+  description: Kansas specifies this family size for the corrected 2015 child care band.
+  values:
+    2015-05-01: 4
+  metadata:
+    unit: person
+    period: month
+    label: Kansas CCAP corrected 2015 band family size
+lower:
+  description: Kansas specifies this inclusive monthly income floor for the corrected 2015 child care band.
+  values:
+    2015-05-01: 1416
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Kansas CCAP corrected 2015 band inclusive monthly income floor
+upper:
+  description: Kansas specifies this inclusive monthly income ceiling for the corrected 2015 child care band.
+  values:
+    2015-05-01: 1451
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Kansas CCAP corrected 2015 band inclusive monthly income ceiling
+amount:
+  description: Kansas specifies this monthly deduction for the corrected 2015 child care band.
+  values:
+    2015-01-01: 0
+    2015-05-01: 27
+    2016-05-01: 0
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Kansas CCAP corrected 2015 band monthly deduction

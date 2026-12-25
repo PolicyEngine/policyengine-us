@@ -62,10 +62,13 @@ ND:
 NE:
   2015-10-01: true
   2016-05-21: false
-  # With a tax return for a full prior year of operation, actual costs
-  # replace the 49% even when lower. Without a tax return input, the
-  # model takes the larger of the two.
-  2020-07-04: true
+  # The agency's November 2019 options report is the oldest SNAP text found
+  # that allows actual costs when a tax return verifies the income. Its
+  # November 2018 report has only the 49%. The regulation adopted the rule on
+  # July 4, 2020, for a full prior year of operation, and there actual costs
+  # replace the 49% even when lower. The model has no tax return input, so it
+  # takes the larger of the two.
+  2019-11-01: true
 NH:
   2015-10-01: true
 NJ:
@@ -124,11 +127,15 @@ metadata:
       href: https://fns-prod.azureedge.us/sites/default/files/snap/13-State_Options-revised.pdf
     - title: USDA FNS SNAP State Options Report, 16th Edition (June 2024) - Treatment of Self-Employment Income
       href: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-16th-state-options-report-june24.pdf#page=10
+    - title: Oregon OAR 461-145-0930 - earlier versions, January 1, 2014 to February 18, 2022
+      href: https://ch461rules.odhs.oregon.gov/historical/461-145-0930_history.pdf
     - title: Oregon OAR 461-145-0930(4) - SNAP self-employment costs (July 1, 2023)
       href: https://ch461rules.odhs.oregon.gov/rules/461-145-0930.pdf
     - title: Nebraska 475 NAC Chapter 3 - Self-employment standard deduction (May 21, 2016)
       href: https://web.archive.org/web/20170207031304/http://www.sos.ne.gov/rules-and-regs/regsearch/Rules/Health_and_Human_Services_System/Title-475/Chapter-3.pdf#page=45
-    - title: Nebraska 475 NAC 3-002.04(B)(i) and (ii) - Self-employment expenses (July 4, 2020)
+    - title: Nebraska State Options Report LB171 for SNAP, November 2019, item 5
+      href: https://govdocs.nebraska.gov/epubs/H8075/B003-2019.pdf#page=7
+    - title: Nebraska 475 NAC 3-002.04(B)(i)(1) and (2) - Self-employment expenses (July 4, 2020)
       href: https://web.archive.org/web/20201023082641/https://www.nebraska.gov/rules-and-regs/regsearch/Rules/Health_and_Human_Services_System/Title-475/Chapter-3.pdf#page=34
     - title: Nebraska 475 NAC 3-002.04(B)(i) and (ii) - Self-employment expenses
       href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=37
