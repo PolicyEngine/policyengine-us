@@ -194,13 +194,16 @@
     # === Eligibility ===
     sc_ccap_eligible_child: [false, false, true, true]
 
-    # Family size 4, 85% SMI = $83,446/yr
+    # Family size 4, 85% SMI through September 2025 = $83,446/yr
     # 84,000 > 83,446 -> ineligible
-    sc_ccap_income_eligible: false
-    sc_ccap_eligible: false
+    sc_ccap_income_eligible:
+      2025-09: false
+    sc_ccap_eligible:
+      2025-09: false
 
     # === Benefit ===
-    sc_ccap: 0
+    sc_ccap:
+      2025-09: 0
 
 - name: Case 4, FFN provider care scenario.
   period: 2025

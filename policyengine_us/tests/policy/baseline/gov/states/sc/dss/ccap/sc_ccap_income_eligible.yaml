@@ -111,6 +111,19 @@
         members: [person1, person2]
         state_code: SC
   output:
-    # Family size 2, 85% SMI = $56,743/yr
+    # Family size 2, 85% SMI through September 2025 = $56,743/yr
     # 57,000 > 56,743 -> ineligible
-    sc_ccap_income_eligible: false
+    sc_ccap_income_eligible:
+      2025-09: false
+
+- name: Case 6, October 2025 state median income for a family of two.
+  period: 2025-10
+  input:
+    state_code:
+      2025: [SC, SC]
+    spm_unit_size:
+      2025: [2, 2]
+    sc_ccap_countable_income: [4_939, 4_940]
+  output:
+    # 85% x $102,542 x 0.68 / 12 = $4,939.11 from October 2025.
+    sc_ccap_income_eligible: [true, false]
