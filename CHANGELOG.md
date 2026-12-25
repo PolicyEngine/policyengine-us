@@ -1,3 +1,13 @@
+## [2.276.4] - 2026-12-25
+
+### Fixed
+
+- Use SNAP asset limits for D.C. TANF, POWER and General Assistance for Children, and count only the savings of each program's own unit.
+- Used each person's age in the payment month for New Mexico's SSI supplement, with annual age as a fallback when monthly age was omitted.
+- Counted cash lottery winnings, less allowed deductions, in the month received for Wyoming State Supplemental Payment eligibility.
+- Correct the source links for the Maryland Temporary Cash Assistance payment table, and note that since January 2025 the amount for each person beyond the 21st in a unit is inferred from the January 2025 table.
+
+
 ## [2.276.3] - 2026-12-25
 
 ### Fixed
