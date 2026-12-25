@@ -75,6 +75,20 @@ def _ssi_spouse_index(person, period):
     return person("ssi_co_resident_spouse_index", period.this_year)
 
 
+def ssi_abd_couple(person, period, *, separated=False):
+    """Co-resident ABD spouses, regardless of citizenship (416.414(b))."""
+    spouse = _ssi_spouse_index(person, period.this_year)
+    partner = np.maximum(spouse, 0)
+    abd = person("is_ssi_aged_blind_disabled", period.this_year)
+    pair = (spouse >= 0) & abd & abd[partner]
+    # Read the inputs directly. Living arrangement can depend on deeming.
+    facility = person("ssi_lives_in_medical_treatment_facility", period) & person(
+        "ssi_medicaid_pays_majority_of_care", period
+    )
+    split = facility != facility[partner]
+    return pair & (split if separated else ~split)
+
+
 def _ssi_eligible_apart_from_means(person, period):
     """Aged, blind or disabled and meeting SSI's citizenship condition.
 

@@ -1,0 +1,31 @@
+- name: One spouse in a Medicaid-funded facility separates two aged spouses for income deeming.
+  period: 2026-01
+  input:
+    people:
+      a: {age: 70}
+      b: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, pension_income: 18000, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      c: {age: 70, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      d: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, pension_income: 12000}
+      e: {age: 70}
+      f: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, pension_income: 18000, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      g: {age: 70}
+      h: {age: 68, immigration_status: UNDOCUMENTED, pension_income: 18000, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: false}
+    marital_units:
+      spouse_away: {members: [a, b]}
+      claimant_away: {members: [c, d]}
+      california: {members: [e, f]}
+      private_pay: {members: [g, h]}
+    tax_units:
+      spouse_away: {members: [a, b]}
+      claimant_away: {members: [c, d]}
+      california: {members: [e, f]}
+      private_pay: {members: [g, h]}
+    households:
+      spouse_away: {members: [a, b], state_code: TX}
+      claimant_away: {members: [c, d], state_code: TX}
+      california: {members: [e, f], state_code: CA}
+      private_pay: {members: [g, h], state_code: TX}
+  output:
+    # 416.414(b), 416.1160(a): own income zero, so 994 at home or 30
+    # in care. Without majority funding, 1,491 - (1,500 - 20) = 11.
+    ssi: [994, 0, 30, 0, 994, 0, 11, 0]
