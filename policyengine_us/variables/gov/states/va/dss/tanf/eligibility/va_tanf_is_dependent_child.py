@@ -19,6 +19,8 @@ class va_tanf_is_dependent_child(Variable):
     )
     reference = (
         "https://law.lis.virginia.gov/vacode/title63.2/chapter6/section63.2-602/",
+        "https://legacylis.virginia.gov/cgi-bin/legp604.exe?191+ful+CHAP0376",
+        "https://law.lis.virginia.gov/constitution/article4/section13/",
         "https://law.lis.virginia.gov/vacode/title63.2/chapter6/section63.2-607/",
     )
 
@@ -26,10 +28,14 @@ class va_tanf_is_dependent_child(Variable):
         year = period.this_year
         age = person("monthly_age", period)
         p = parameters(period).gov.states.va.dss.tanf.eligibility.age_limit
-        full_time_secondary = person("is_in_secondary_school", year) & person(
-            "is_full_time_student", year
-        )
-        age_eligible = age < where(full_time_secondary, p.student, p.non_student)
+        # 2019 Acts ch. 376, regular-session effective date under
+        # Virginia Constitution art. IV, section 13.
+        if period.start < (2019, 7, 1):
+            school_test = person("va_tanf_expected_to_finish_before_19", period)
+        else:
+            school_test = person("is_full_time_student", year)
+        student = person("is_in_secondary_school", year) & school_test
+        age_eligible = (age >= 0) & (age < where(student, p.student, p.non_student))
 
         first, second = co_resident_parent_indices(person, year)
         related = person("is_related_to_head_or_spouse", year)

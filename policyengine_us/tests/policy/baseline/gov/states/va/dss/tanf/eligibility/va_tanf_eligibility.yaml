@@ -514,3 +514,48 @@
     # 8 < 18 and one adult citizen under the earlier model rule.
     va_tanf_eligibility: true
     va_tanf_is_dependent_child: [false, true]
+
+- name: September 2004 student expected to finish senior year after turning 19
+  period: 2004-09
+  input:
+    <<: *historical
+    people:
+      parent: {age: {2004: 30}, immigration_status: {2004: CITIZEN}}
+      child:
+        age: {2004: 18}
+        immigration_status: {2004: CITIZEN}
+        is_in_secondary_school: {2004: true}
+        is_full_time_student: {2004: true}
+  # 18 is outside the ordinary limit and timely completion is not expected.
+  output: {va_tanf_eligibility: false}
+
+- name: The 2019 amendment replaces expected graduation with full-time attendance
+  period: 2019
+  input:
+    people:
+      adult: {age: 30}
+      late: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+      timely:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: false
+        va_tanf_expected_to_finish_before_19: {2019-06: true}
+    spm_units:
+      unit: {members: [adult, late, timely]}
+    households:
+      home: {members: [adult, late, timely], state_code: VA}
+  output:
+    # 18 < 19 only with timely completion in June or full-time study in July.
+    va_tanf_is_dependent_child:
+      2019-06: [false, false, true]
+      2019-07: [false, true, false]
+
+- name: Full-time student is too old on the first day of the month
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30}
+      child: {age: 19, is_in_secondary_school: true, is_full_time_student: true}
+  # 19 is not below 19. No qualifying child means $0.
+  output: {va_tanf_eligibility: false, va_tanf: 0}
