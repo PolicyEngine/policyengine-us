@@ -211,7 +211,7 @@
     # The June annual snapshot of $4,999 passes. July's $5,001 fails.
     id_tafi_resources_eligible: {2026-06: true, 2026-07: false}
 
-- name: July 2026 retains the $5,000 limit on countable resources
+- name: July 2026 assumes the unverified carry-forward of the $5,000 resource limit
   period: 2026-07
   input: {state_code: {2026: ID}, id_tafi_countable_real_estate_equity: 5_001}
   output: {id_tafi_resources_eligible: false}  # $0 cash + $5,001 countable equity > $5,000.
@@ -259,4 +259,15 @@
     axes: [[{name: bond_assets, index: 1, min: 99.99, max: 100.01, count: 3, period: 2025}]]
   output:
     # $4,300 + $100 + bonds + $500 = $4,999.99, $5,000 or $5,000.01.
+    id_tafi_resources_eligible: [true, true, false]
+
+- name: July 2026 assumed cap includes the final cent
+  period: 2026-07
+  input:
+    people: {parent: {age: {2026: 40}}, child: {age: {2026: 10}}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2026: ID}}}
+    axes: [[{name: id_tafi_countable_real_estate_equity, min: 4999.99, max: 5000.01, count: 3, period: 2026-07}]]
+  output:
+    # Assuming $5,000, zero cash plus $4,999.99 or $5,000 passes, $5,000.01 fails.
     id_tafi_resources_eligible: [true, true, false]

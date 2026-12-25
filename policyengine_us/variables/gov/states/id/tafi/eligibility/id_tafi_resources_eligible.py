@@ -24,6 +24,8 @@ class id_tafi_resources_eligible(Variable):
         return resources <= p.limit
 
     def formula_2021_07_01(spm_unit, period, parameters):
+        # From July 2026 §102 leaves countability to DHW. Carrying forward
+        # the archived resource cap is an unverified assumption.
         limit = parameters(period).gov.states.id.tafi.resources.limit
         monthly_cash = spm_unit("id_tafi_cash_assets", period)
         # A caretaker may apply for the children alone. The annual SPM
