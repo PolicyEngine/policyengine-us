@@ -259,12 +259,12 @@
   period: 2017-03
   input: &child_only_2017
     people:
-      parent: {age: 30, immigration_status: UNDOCUMENTED}
-      child: {age: 5, immigration_status: CITIZEN}
+      parent: {age: {2017: 30}, immigration_status: {2017: UNDOCUMENTED}}
+      child: {age: {2017: 5}, immigration_status: {2017: CITIZEN}}
     spm_units:
       family: {members: [parent, child]}
     households:
-      home: {members: [parent, child], state_code: OR}
+      home: {members: [parent, child], state_code: {2017: OR}}
   output: {or_tanf_payment_standard: 432}
 
 - name: April 2017 uses the child-only amount when proration begins

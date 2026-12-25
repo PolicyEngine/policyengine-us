@@ -357,12 +357,12 @@
   period: 2018-05
   input:
     people:
-      parent: {age: 30, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 4_800}
-      child: {age: 5, immigration_status: CITIZEN}
+      parent: {age: {2018: 30}, immigration_status: {2018: UNDOCUMENTED}, employment_income_before_lsr: {2018: 4_800}}
+      child: {age: {2018: 5}, immigration_status: {2018: CITIZEN}}
     spm_units:
       family: {members: [parent, child]}
     households:
-      home: {members: [parent, child], state_code: OR}
+      home: {members: [parent, child], state_code: {2018: OR}}
   output: {or_tanf: 128}
 
 - name: June 2019 excludes a parent receiving SSI
@@ -370,10 +370,10 @@
   period: 2019-06
   input:
     people:
-      parent: {age: 30, receives_ssi: true, ssi: 0}
-      child: {age: 5}
+      parent: {age: {2019: 30}, receives_ssi: true, ssi: 0}
+      child: {age: {2019: 5}}
     spm_units:
       family: {members: [parent, child]}
     households:
-      home: {members: [parent, child], state_code: OR}
+      home: {members: [parent, child], state_code: {2019: OR}}
   output: {or_tanf: 228}
