@@ -529,3 +529,182 @@
         state_code: TX
   output:
     wic_category: [NONE, POSTPARTUM, INFANT]
+
+# 7 CFR 246.2 and 42 U.S.C. 1786(b): infants are under one year, children have
+# had their first birthday but not their fifth, and postpartum women are up to
+# six months after the end of pregnancy. The cases below sit exactly on each
+# boundary.
+- name: Infant aged exactly 0.5 is still an infant, but the mother who is not breastfeeding is no longer postpartum
+  period: 2025
+  input:
+    people:
+      mother:
+        is_mother: true
+        age: 29
+      infant:
+        age: 0.5
+    families:
+      family:
+        members: [mother, infant]
+    spm_units:
+      spm_unit:
+        members: [mother, infant]
+  output:
+    wic_category: [NONE, INFANT]
+
+- name: Breastfeeding mother of an infant aged exactly 0.5 is still breastfeeding
+  period: 2025
+  input:
+    people:
+      mother:
+        is_mother: true
+        is_breastfeeding: true
+        age: 29
+      infant:
+        age: 0.5
+    families:
+      family:
+        members: [mother, infant]
+    spm_units:
+      spm_unit:
+        members: [mother, infant]
+  output:
+    wic_category: [BREASTFEEDING, INFANT]
+
+- name: Breastfeeding mother of a child aged exactly 1 is not breastfeeding for WIC, and the child is a child
+  period: 2025
+  input:
+    people:
+      mother:
+        is_mother: true
+        is_breastfeeding: true
+        age: 29
+      child:
+        age: 1
+    families:
+      family:
+        members: [mother, child]
+    spm_units:
+      spm_unit:
+        members: [mother, child]
+  output:
+    wic_category: [NONE, CHILD]
+
+- name: Children aged exactly 0.5, 1 and 5 are an infant, a child and not eligible
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 0.5
+      person2:
+        age: 1
+      person3:
+        age: 5
+  output:
+    wic_category: [INFANT, CHILD, NONE]
+
+- name: A foster infant cannot establish that a Georgia caregiver recently gave birth
+  period: 2026
+  input:
+    people:
+      caregiver:
+        age: 35
+        is_mother: true
+      own_child:
+        age: 3
+      foster_infant:
+        age: 0.2
+        is_in_foster_care: {2026-01: true}
+    tax_units:
+      tax_unit:
+        members: [caregiver, own_child, foster_infant]
+    families:
+      family:
+        members: [caregiver, own_child, foster_infant]
+    households:
+      household:
+        members: [caregiver, own_child, foster_infant]
+        state_code: GA
+  output:
+    wic_category: [NONE, CHILD, INFANT]
+
+- name: A midyear foster placement does not give the caregiver a postpartum WIC package
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      caregiver: {age: 35, is_mother: true, employment_income: 27_000}
+      own_child: {age: 3}
+      infant:
+        age: 0.2
+        is_in_foster_care: {2026-06: true}
+    tax_units:
+      family: {members: [caregiver, own_child, infant]}
+    families:
+      family: {members: [caregiver, own_child, infant]}
+    spm_units:
+      family: {members: [caregiver, own_child, infant]}
+    households:
+      home: {members: [caregiver, own_child, infant], state_code: GA}
+  output:
+    # The month before the placement, the infant is matched to the caregiver.
+    wic_category:
+      2026-05: [POSTPARTUM, CHILD, INFANT]
+      2026-06: [NONE, CHILD, INFANT]
+    wic_food_package:
+      2026-05: [POSTPARTUM_NON_BREASTFEEDING, CHILD_24_59_MONTHS, INFANT_AVERAGE]
+      2026-06: [NONE, CHILD_24_59_MONTHS, INFANT_AVERAGE]
+    is_wic_eligible:
+      2026-05: [true, true, true]
+      2026-06: [false, true, true]
+    wic:
+      2026-05: [76.76, 60.68, 187.45]
+      2026-06: [0, 60.56, 186.79]
+
+- name: A foster infant cannot establish that a South Carolina caregiver recently gave birth
+  period: 2026-01
+  input:
+    people:
+      caregiver: {age: 35, is_mother: true}
+      own_child: {age: 3}
+      foster_infant: {age: 0.2, is_in_foster_care: true}
+    tax_units:
+      tax_unit: {members: [caregiver, own_child, foster_infant]}
+    families:
+      family: {members: [caregiver, own_child, foster_infant]}
+    households:
+      household: {members: [caregiver, own_child, foster_infant], state_code: SC}
+  output:
+    # The federal definition turns on the woman's own pregnancy.
+    wic_category: [NONE, CHILD, INFANT]
+
+- name: A mother in foster care stays postpartum when her own infant is also in foster care
+  period: 2026-01
+  input:
+    people:
+      caregiver: {age: 45, is_mother: true}
+      foster_mother: {age: 16, is_mother: true, is_in_foster_care: true}
+      foster_infant: {age: 0.2, is_in_foster_care: true}
+    tax_units:
+      tax_unit: {members: [caregiver, foster_mother, foster_infant]}
+    families:
+      family: {members: [caregiver, foster_mother, foster_infant]}
+    households:
+      household: {members: [caregiver, foster_mother, foster_infant], state_code: GA}
+  output:
+    wic_category: [NONE, POSTPARTUM, INFANT]
+
+- name: An Oregon foster mother who breastfeeds her foster infant is breastfeeding
+  period: 2026-01
+  input:
+    people:
+      caregiver: {age: 35, is_breastfeeding: true}
+      foster_infant: {age: 0.2, is_in_foster_care: true}
+    tax_units:
+      tax_unit: {members: [caregiver, foster_infant]}
+    families:
+      family: {members: [caregiver, foster_infant]}
+    households:
+      household: {members: [caregiver, foster_infant], state_code: OR}
+  output:
+    wic_category: [BREASTFEEDING, INFANT]

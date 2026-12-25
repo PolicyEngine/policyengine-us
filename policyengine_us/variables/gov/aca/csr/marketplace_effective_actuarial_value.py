@@ -8,8 +8,8 @@ class marketplace_effective_actuarial_value(Variable):
     unit = "/1"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/cfr/text/45/156.140#b",
-        "https://www.law.cornell.edu/cfr/text/45/156.420#a",
+        "https://www.ecfr.gov/current/title-45/section-156.140#p-156.140(b)",
+        "https://www.ecfr.gov/current/title-45/section-156.420#p-156.420(a)",
     )
 
     def formula(tax_unit, period, parameters):
