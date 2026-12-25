@@ -1,5 +1,6 @@
 description: A household is eligible for the Limited Utility Allowance if it does
-  not have separate heating and cooling costs, but does have at least two other utilities.
+  not have separate heating and cooling costs, but does have at least two other utilities,
+  or one other than telephone where one_bill is true.
   Also known as the 'basic' utility allowance.
 AK_C:
   2010-01-01: 0

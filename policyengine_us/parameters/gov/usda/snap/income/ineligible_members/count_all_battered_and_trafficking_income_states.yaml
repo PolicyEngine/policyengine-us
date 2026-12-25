@@ -12,10 +12,12 @@ values:
   # prorated the income of "Qualified" noncitizens who weren't eligible (402-2, May
   # 1, 2016 to September 30, 2026) and listed battered noncitizens as qualified for
   # SNAP through January 31, 2026 (215-2B). From February 1, 2026 the SNAP list was
-  # on a new page, 215-2D, where permanent residents are the only noncitizens in the
-  # qualified group. So the SNAP list and the rule agree from that date. 402-2 still
-  # pointed to 215-2B, by then a General Assistance and TANF page that listed
-  # battered noncitizens without a dependent child. The model follows the SNAP page.
+  # on a new page, 215-2D. It names Cuban and Haitian entrants, Amerasians and
+  # citizens of the Freely Associated States as both qualified and eligible, and
+  # apart from them only permanent residents as qualified. So the SNAP list and the
+  # rule agree from that date. 402-2 still pointed to 215-2B, by then a General
+  # Assistance and TANF page that listed battered noncitizens without a dependent
+  # child. The model follows the SNAP page.
   # Trafficking survivors were listed as eligible through January 2026 and have the
   # same date.
   2026-02-01:

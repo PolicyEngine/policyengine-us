@@ -124,3 +124,220 @@
   output:
     is_snap_gross_test_full_income_count_alien:
       2026-12: false
+
+# Arkansas counts all of an undocumented member's income under the gross test only.
+# "The gross income pretest does not apply to households with ineligible documented
+# aliens" (SNAP Certification Manual 1621.6).
+- name: Arkansas counts all of an undocumented member's income under the gross test in 2024.
+  period: 2024
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: AR
+  output:
+    is_snap_gross_test_full_income_count_alien:
+      2024-01: true
+    is_snap_prorated_income_member:
+      2024-01: true
+
+- name: Arkansas still counts all of an undocumented member's income under the gross test in 2026.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: AR
+  output:
+    is_snap_gross_test_full_income_count_alien:
+      2026-01: true
+      2026-12: true
+    is_snap_prorated_income_member:
+      2026-01: true
+      2026-12: true
+
+# The section names neither DACA nor Temporary Protected Status. These members can
+# verify a status, so the model reads them as documented.
+- name: Arkansas prorates the income of a DACA recipient under both tests in 2024.
+  period: 2024
+  input:
+    immigration_status: DACA
+    meets_snap_work_requirements_person: true
+    state_code: AR
+  output:
+    is_snap_gross_test_full_income_count_alien:
+      2024-01: false
+    is_snap_prorated_income_member:
+      2024-01: true
+
+- name: Arkansas still prorates the income of a DACA recipient under both tests in 2026.
+  period: 2026
+  input:
+    immigration_status: DACA
+    meets_snap_work_requirements_person: true
+    state_code: AR
+  output:
+    is_snap_gross_test_full_income_count_alien:
+      2026-01: false
+      2026-12: false
+    is_snap_prorated_income_member:
+      2026-01: true
+      2026-12: true
+
+- name: Arkansas prorates the income of a member with Temporary Protected Status under both tests in 2024.
+  period: 2024
+  input:
+    immigration_status: TPS
+    meets_snap_work_requirements_person: true
+    state_code: AR
+  output:
+    is_snap_gross_test_full_income_count_alien:
+      2024-01: false
+    is_snap_prorated_income_member:
+      2024-01: true
+
+- name: Arkansas still prorates the income of a member with Temporary Protected Status under both tests in 2026.
+  period: 2026
+  input:
+    immigration_status: TPS
+    meets_snap_work_requirements_person: true
+    state_code: AR
+  output:
+    is_snap_gross_test_full_income_count_alien:
+      2026-01: false
+      2026-12: false
+    is_snap_prorated_income_member:
+      2026-01: true
+      2026-12: true
+
+- name: Arkansas prorates a conditional entrant's income under both tests.
+  period: 2026
+  input:
+    immigration_status: CONDITIONAL_ENTRANT
+    meets_snap_work_requirements_person: true
+    state_code: AR
+  output:
+    is_snap_gross_test_full_income_count_alien:
+      2026-12: false
+    is_snap_prorated_income_member:
+      2026-12: true
+
+- name: Arkansas prorates a battered noncitizen's income under both tests.
+  period: 2026
+  input:
+    immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+    meets_snap_work_requirements_person: true
+    state_code: AR
+  output:
+    is_snap_gross_test_full_income_count_alien:
+      2026-12: false
+    is_snap_prorated_income_member:
+      2026-12: true
+
+- name: Arkansas prorates the income of a permanent resident in the five-year wait under both tests.
+  period: 2026
+  input:
+    age: 40
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    years_since_us_entry: 2
+    meets_snap_work_requirements_person: true
+    state_code: AR
+  output:
+    is_snap_immigration_status_eligible:
+      2026-12: false
+    is_snap_gross_test_full_income_count_alien:
+      2026-12: false
+    is_snap_prorated_income_member:
+      2026-12: true
+
+- name: Arkansas leaves an undocumented ineligible student out of the gross test full count.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    is_snap_ineligible_student: true
+    state_code: AR
+  output:
+    is_snap_gross_test_full_income_count_alien:
+      2026-12: false
+    is_snap_prorated_income_member:
+      2026-12: false
+
+- name: Kansas has no separate gross test rule for an undocumented member.
+  period: 2026
+  input:
+    immigration_status: UNDOCUMENTED
+    meets_snap_work_requirements_person: true
+    state_code: KS
+  output:
+    is_snap_gross_test_full_income_count_alien:
+      2026-12: false
+    is_snap_prorated_income_member:
+      2026-12: false
+
+- name: North Carolina still counts all of the income of a member with Temporary Protected Status under the gross test.
+  period: 2026
+  input:
+    immigration_status: TPS
+    meets_snap_work_requirements_person: true
+    state_code: NC
+  output:
+    is_snap_gross_test_full_income_count_alien:
+      2026-01: true
+      2026-12: true
+    is_snap_prorated_income_member:
+      2026-01: true
+      2026-12: true
+
+- name: Arkansas prorates a trafficking survivor's income under both tests.
+  period: 2026
+  input:
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    meets_snap_work_requirements_person: true
+    state_code: AR
+  output:
+    is_snap_gross_test_full_income_count_alien:
+      2026-12: false
+    is_snap_prorated_income_member:
+      2026-12: true
+
+- name: Kansas and Arkansas households in one run each follow their own state's rule.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        meets_snap_work_requirements_person: true
+      person2:
+        age: 35
+        immigration_status: TPS
+        meets_snap_work_requirements_person: true
+      person3:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        meets_snap_work_requirements_person: true
+      person4:
+        age: 35
+        immigration_status: TPS
+        meets_snap_work_requirements_person: true
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+      tax_unit2:
+        members: [person3, person4]
+    spm_units:
+      spm_unit1:
+        members: [person1, person2]
+      spm_unit2:
+        members: [person3, person4]
+    households:
+      household1:
+        members: [person1, person2]
+        state_code: KS
+      household2:
+        members: [person3, person4]
+        state_code: AR
+  output:
+    # Only the undocumented member in Arkansas has a gross test full count.
+    is_snap_gross_test_full_income_count_alien: [false, false, true, false]
+    # Only the undocumented member in Kansas counts in full under both tests.
+    is_snap_prorated_income_member: [false, true, true, true]
