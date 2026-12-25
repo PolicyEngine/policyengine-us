@@ -15,6 +15,7 @@ class ms_hmw_other_coverage_ineligible(Variable):
     def formula(person, period, parameters):
         other_coverage_categories = [
             "is_ssi_recipient_for_medicaid",
+            "is_deemed_newborn_for_medicaid",
             "is_infant_for_medicaid",
             "is_young_child_for_medicaid",
             "is_older_child_for_medicaid",
