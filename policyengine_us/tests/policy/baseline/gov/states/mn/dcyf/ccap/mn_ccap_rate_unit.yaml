@@ -142,6 +142,7 @@
       preschooler:
         age: {2026: 5}
         is_in_k12_school: {2026: false}
+        mn_ccap_has_started_kindergarten: false
         childcare_hours_per_week: {2026: 30}
         mn_ccap_qualifying_hours_per_week: 30
         mn_ccap_weekly_schedule: true
@@ -151,6 +152,7 @@
       kindergartner:
         age: {2026: 5}
         is_in_k12_school: {2026: true}
+        mn_ccap_has_started_kindergarten: true
         childcare_hours_per_week: {2026: 30}
         mn_ccap_qualifying_hours_per_week: 30
         mn_ccap_weekly_schedule: true
@@ -159,6 +161,7 @@
       older_child:
         age: {2026: 6}
         is_in_k12_school: {2026: false}
+        mn_ccap_has_started_kindergarten: false
         childcare_hours_per_week: {2026: 30}
         mn_ccap_qualifying_hours_per_week: 30
         mn_ccap_weekly_schedule: true
@@ -220,6 +223,7 @@
       child:
         age: {2025: 5, 2026: 6}
         is_in_k12_school: {2025: false, 2026: false}
+        mn_ccap_has_started_kindergarten: {2025-12: false, 2026-01: false}
         childcare_hours_per_week: {2025: 30, 2026: 30}
         childcare_hours_per_day: {2025: 10, 2026: 10}
         mn_ccap_quality_rating: {2025-12: STAR_4, 2026-01: STAR_4}

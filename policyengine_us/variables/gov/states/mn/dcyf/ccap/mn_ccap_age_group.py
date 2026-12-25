@@ -38,17 +38,13 @@ class mn_ccap_age_group(Variable):
         is_family_boundary = (provider_type == MNCCAPProviderType.FAMILY_CHILD_CARE) | (
             provider_type == MNCCAPProviderType.LEGAL_NON_LICENSED
         )
-        center_age_group = p.center_months.calc(age_in_months)
-        preschool = MNCCAPAgeGroup.PRESCHOOL.index
-        school_age = MNCCAPAgeGroup.SCHOOL_AGE.index
-        started_kindergarten = person("mn_ccap_has_started_kindergarten", period)
-        center_payment_group = where(
-            center_age_group >= preschool,
-            where(started_kindergarten, school_age, preschool),
-            center_age_group,
-        )
-        return where(
+        group = where(
             is_family_boundary,
             p.family_months.calc(age_in_months),
-            center_payment_group,
+            p.center_months.calc(age_in_months),
         )
+        preschool = MNCCAPAgeGroup.PRESCHOOL.index
+        school_age = MNCCAPAgeGroup.SCHOOL_AGE.index
+        # Manual 9.24.6 applies the same payment transition to both classes.
+        started = person("mn_ccap_has_started_kindergarten", period)
+        return where(group >= preschool, where(started, school_age, preschool), group)

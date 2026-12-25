@@ -7,12 +7,22 @@ class mn_ccap_has_started_kindergarten(Variable):
     definition_period = MONTH
     label = "Minnesota CCAP child has started kindergarten"
     documentation = (
-        "Override the annual K-12 school proxy with the child's monthly status."
+        "Supply monthly status for early or delayed entry. By default assume "
+        "the child starts kindergarten in September of the year they are five."
     )
     defined_for = StateCode.MN
-    reference = "https://www.dhs.state.mn.us/main/groups/manuals/documents/pub/mndhs-063513.pdf#page=272"
+    reference = "https://www.dhs.state.mn.us/main/groups/manuals/documents/pub/mndhs-063513.pdf#page=327"
 
     def formula(person, period, parameters):
-        return person("is_in_k12_school", period.this_year) | person(
-            "is_adult", period.this_year
+        p = parameters(period).gov.states.mn.dcyf.ccap
+        age = person("age", period.this_year)
+        # Use age at the start of the year. A fractional age can place
+        # the fifth birthday before the preceding September. The Monday
+        # on or after September 1 always falls in the same payment month.
+        entry_month = p.rate_unit.kindergarten_month
+        entry_age = p.age_group.center_months.thresholds[-1] / MONTHS_IN_YEAR
+        months_since_entry = (period.start.month - entry_month) % MONTHS_IN_YEAR
+        age_at_entry = (
+            age + (period.start.month - 1 - months_since_entry) / MONTHS_IN_YEAR
         )
+        return age_at_entry >= entry_age
