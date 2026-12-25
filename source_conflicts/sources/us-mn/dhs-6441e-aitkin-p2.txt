@@ -1,0 +1,9 @@
+Source: https://edocs.dhs.state.mn.us/lfserver/Public/DHS-6441E-ENG#page=2
+PDF page 2, Aitkin County family child care rates. Decoded the numeric glyphs in the extracted text
+using A B C D E G H I K P for 1 8 5 . 0 7 6 3 4 2, respectively. The preschool LNL entry reads IDEI.
+
+             Infant  Toddler  Pre-School  School Age
+Weekly       185.00   175.00      170.00      150.00
+Hourly         5.13     5.00        5.00        5.00
+Full Day      40.00    40.00       35.00       35.00
+LNL/Hourly     3.33     3.15        3.03        2.70

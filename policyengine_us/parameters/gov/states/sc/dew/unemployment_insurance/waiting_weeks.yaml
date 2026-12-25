@@ -1,0 +1,29 @@
+description: South Carolina requires this number of unpaid waiting weeks before paying benefits under the Unemployment Insurance program.
+
+values:
+  # Waiting requirement restated in Act 146 of 2010.
+  2010-03-30: 1
+  # DEW waived the waiting week from the claim week ending March 21, 2020
+  # (weeks starting March 15, 2020) and restored it from the claim week
+  # ending June 19, 2021 (weeks starting June 13, 2021). The annual model
+  # reads January 1 values, so each year uses the rule that governed most
+  # of its weeks: the waiver in 2020 (about 42 of 52 weeks) and the
+  # waiting week in 2021 (about 29 of 52 weeks).
+  2020-01-01: 0
+  2021-01-01: 1
+
+metadata:
+  unit: week
+  period: year
+  label: South Carolina UI waiting weeks
+  reference:
+    - title: S.C. Code § 41-35-110(4)
+      href: https://www.scstatehouse.gov/code/t41c035.php
+    - title: South Carolina Executive Order 2020-11, Section 2(B)
+      href: https://governor.sc.gov/sites/governor/files/Documents/Executive-Orders/2020-03-19%20FINAL%20Executive%20Order%20No.%202020-11%20-%20Additional%20Emergency%20Measures%20%26%20Regulatory%20Relief%20re%20COVID-19.pdf#page=5
+    - title: South Carolina DEW How Unemployment Insurance Works
+      href: https://dew.sc.gov/individuals/how-unemployment-insurance-works
+    - title: South Carolina DEW Employer Changes FAQ
+      href: https://www.dew.sc.gov/sites/dew/files/Documents/Employer%20Changes%20FAQ.pdf#page=1
+    - title: South Carolina DEW Claimant Handbook
+      href: https://dew.sc.gov/sites/dew/files/Documents/ClaimantHandbook_Asof9.3.2025.pdf#page=10

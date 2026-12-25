@@ -8,8 +8,8 @@ class elective_deferral_limit(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/402#g",
-        "https://www.law.cornell.edu/uscode/text/26/414#v",
+        "https://uscode.house.gov/us/usc/t26/s402/#g",
+        "https://uscode.house.gov/us/usc/t26/s414/#v",
     )
 
     def formula(person, period, parameters):

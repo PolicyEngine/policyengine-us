@@ -1,0 +1,13 @@
+description: Illinois requires a claimant paid in an earlier benefit year to earn at least this multiple of the new weekly benefit amount, for work done since that year began, before receiving benefits in a later one under the Unemployment Insurance program.
+
+values:
+  # The rule covers benefit years that begin on or after this date.
+  1972-01-01: 3
+
+metadata:
+  unit: /1
+  period: year
+  label: Illinois UI requalifying pay multiple of the new weekly benefit amount
+  reference:
+    - title: 820 ILCS 405/607(B)
+      href: https://ftp.ilga.gov/ILCS/Ch%200820/Act%200405/082004050K607.html

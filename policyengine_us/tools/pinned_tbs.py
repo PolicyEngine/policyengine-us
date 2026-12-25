@@ -91,6 +91,9 @@ def _pin_pre_arpa_eitc(tbs):
     eitc.phase_out.start.brackets[0].amount.update(
         start=start, stop=stop, value=pre_arpa.childless_phase_out_start(start)
     )
+    eitc.phase_out.joint_bonus.brackets[0].amount.update(
+        start=start, stop=stop, value=pre_arpa.childless_joint_bonus(start)
+    )
 
 
 def _pin_pre_tcja_ctc(tbs):

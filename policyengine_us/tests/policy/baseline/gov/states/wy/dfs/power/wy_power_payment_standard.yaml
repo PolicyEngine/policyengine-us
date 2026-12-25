@@ -879,3 +879,47 @@
     wy_power_shelter_qualified: false
   output:
     wy_power_payment_standard: 742
+
+- name: Case 87, July 2026 shelter qualified, sizes 1 to 12.
+  period: 2026-07
+  input:
+    spm_unit_size: {2026: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+    state_code: {2026: [WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY]}
+    wy_power_shelter_qualified: [true, true, true, true, true, true, true, true, true, true, true, true]
+  output:
+    # Wyoming DFS Table II, July 1, 2026 - June 30, 2027, "Shelter Qualified
+    # Maximum Benefit" column:
+    # https://dfs.wyo.gov/wp-content/uploads/2026/07/Screenshot-2026-07-01-124104.png
+    wy_power_payment_standard: [533, 882, 939, 939, 999, 999, 1_057, 1_057, 1_057, 1_057, 1_057, 1_057]
+
+- name: Case 88, July 2026 shelter disqualified, sizes 1 to 12.
+  period: 2026-07
+  input:
+    spm_unit_size: {2026: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+    state_code: {2026: [WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY]}
+    wy_power_shelter_qualified: [false, false, false, false, false, false, false, false, false, false, false, false]
+  output:
+    # Same table, "Shelter Disqualified Maximum Benefit" column.
+    wy_power_payment_standard: [310, 563, 646, 646, 731, 731, 815, 815, 815, 815, 815, 815]
+
+- name: Case 89, every July 2025 shelter qualified standard still applies in June 2026.
+  period: 2026-06
+  input:
+    spm_unit_size: {2026: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+    state_code: {2026: [WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY]}
+    wy_power_shelter_qualified: [true, true, true, true, true, true, true, true, true, true, true, true]
+  output:
+    # Wyoming DFS Table II, July 1, 2025 - June 30, 2026, as listed at the top of
+    # this file.
+    wy_power_payment_standard: [512, 847, 902, 902, 959, 959, 1_015, 1_015, 1_015, 1_015, 1_015, 1_015]
+
+- name: Case 90, every July 2025 shelter disqualified standard still applies in June 2026.
+  period: 2026-06
+  input:
+    spm_unit_size: {2026: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+    state_code: {2026: [WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY]}
+    wy_power_shelter_qualified: [false, false, false, false, false, false, false, false, false, false, false, false]
+  output:
+    # Wyoming DFS Table II, July 1, 2025 - June 30, 2026, as listed at the top of
+    # this file.
+    wy_power_payment_standard: [298, 541, 620, 620, 702, 702, 783, 783, 783, 783, 783, 783]
