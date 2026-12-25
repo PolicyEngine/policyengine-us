@@ -26,5 +26,14 @@ class la_fitap_countable_income(Variable):
             unearned = add(
                 spm_unit, period, [name for name in sources if name not in excluded]
             )
+        # B-620-23 counts loan interest even when account interest is excluded.
+        if "interest_income" in excluded:
+            person = spm_unit.members
+            loan = person("la_fitap_loan_interest_income", period.this_year)
+            interest = person("interest_income", period.this_year)
+            unearned = (
+                unearned
+                + spm_unit.sum(np.clip(loan, 0, max_(interest, 0))) / MONTHS_IN_YEAR
+            )
         earned = add(spm_unit, period, ["la_fitap_earned_income_after_disregard"])
         return earned + unearned
