@@ -233,3 +233,20 @@
     # $1,370 minus income gives $1.01, $1 and $0.99. Only the first two pass.
     tn_ff_income_eligible: [true, true, false]
     tn_ff: [0, 0, 0]
+
+- name: Two 2020 wage earners share the household disregard under the existing calculation.
+  period: 2020-01
+  absolute_error_margin: 0.0002
+  input:
+    people:
+      parent: {age: {"2020": 30}, tanf_gross_earned_income: 582.15, tanf_gross_unearned_income: 217.31}
+      teen: {age: {"2020": 15}, tanf_gross_earned_income: 302.54}
+    spm_units:
+      family: {members: [parent, teen]}
+    households:
+      home: {members: [parent, teen], state_code: {"2020": TN}}
+  output:
+    # $582.15 + $302.54 + $217.31 - $150 = $952, above the $896 need standard.
+    tn_ff_countable_income: 952
+    tn_ff_income_eligible: false
+    tn_ff: 0
