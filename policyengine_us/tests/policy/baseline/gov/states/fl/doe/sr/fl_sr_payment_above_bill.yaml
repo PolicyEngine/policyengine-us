@@ -178,3 +178,22 @@
     fl_sr: [6_720, 6_720]
     fl_sr_payment_above_bill: [6_720, 0]
     household_child_care_subsidies: [0, 6_720]
+
+- name: The SPM expense keeps the copay when two earners have a small bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 21_600, weekly_hours_worked_before_lsr: 40}
+      partner: {age: 28, employment_income: 21_600, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20}
+    tax_units:
+      family: {members: [parent, partner, child]}
+    spm_units:
+      family: {members: [parent, partner, child], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 4_800, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, partner, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 4_992
+    # $4,800 - ($4,992 - $1,920) = $144 * 12, below the lower earner's wages.
+    spm_unit_capped_work_childcare_expenses: 1_728
