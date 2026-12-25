@@ -23,9 +23,5 @@ class nh_fanf(Variable):
     def formula_2021_12_17(spm_unit, period, parameters):
         p = parameters(period).gov.states.nh.dhhs.fanf
         benefit = nh_fanf.formula(spm_unit, period, parameters)
-        payment_standard = spm_unit("nh_fanf_payment_standard", period)
-        # Correct up to one float32 step at the scale of the payment
-        # standard before flooring, so exact dollar grants survive subtraction.
-        benefit = benefit.astype(np.float64) + np.spacing(payment_standard)
         grant = np.floor(benefit / p.grant_rounding_step) * p.grant_rounding_step
         return where(grant >= p.minimum_grant, grant, 0)

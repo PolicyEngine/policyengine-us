@@ -79,16 +79,17 @@
       2021-12: 4.50
       2022-01: 0
 
-- name: A ten-dollar grant with float32 noise in countable income
+- name: An exact ten-dollar grant from cent-valued earnings and care
   period: 2025-01
   absolute_error_margin: 0
   input:
     state_code: NH
     nh_fanf_eligible: true
     nh_fanf_payment_standard: 1_332.50
-    nh_fanf_countable_income: 1_322.500122
+    tanf_gross_earned_income: 2_645.20
+    nh_fanf_child_care_deduction: 0.10
   output:
-    # To the cent, 1,332.50 - 1,322.50 = 10. The extra fraction is float32 noise.
+    # 1,332.50 - (2,645.20 * 0.50 - 0.10) = 10 exactly.
     nh_fanf: 10
 
 - name: Recipient grants a fraction of a cent below a whole dollar
@@ -125,3 +126,83 @@
   output:
     # 1,332.50 - (-15) = 1,347.50, capped at 1,332.50 and floored to 1,332.
     nh_fanf: 1_332
+
+- name: Annual wages a cent above a whole-dollar grant boundary
+  period: 2025-12
+  input:
+    people:
+      parent: {age: {2025: 30}}
+      a: {age: {2025: 5}}
+      b: {age: {2025: 5}}
+      c: {age: {2025: 5}}
+      d: {age: {2025: 5}}
+      e: {age: {2025: 5}}
+      f: {age: {2025: 5}}
+      g: {age: {2025: 5}}
+    spm_units:
+      family: {members: [parent, a, b, c, d, e, f, g], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, a, b, c, d, e, f, g], state_code: {2025: NH}}
+    axes:
+      - - name: employment_income_before_lsr
+          period: 2025
+          count: 2
+          min: 64716.01
+          max: 64740.01
+  output:
+    # 54150 * 60% / 12 - wages / 24 gives 10.999583... and 9.999583...
+    # He-W 670.03(b). Floor to 10 and 9, then withhold the latter.
+    nh_fanf: [10, 0]
+
+- name: Supplied countable income around the minimum grant
+  period: 2026-03
+  input:
+    people:
+      person: {age: {2026: 30}}
+    households:
+      home: {members: [person], state_code: {2026: NH}}
+    spm_units:
+      family:
+        members: [person]
+        nh_fanf_eligible: true
+        nh_fanf_payment_standard: 1082
+    axes:
+      - - name: nh_fanf_countable_income
+          count: 3
+          min: 1071.99
+          max: 1072.01
+  output:
+    # 1082 minus income gives 10.01, 10 and 9.99. Only the first two pay.
+    nh_fanf: [10, 10, 0]
+
+- name: Genuine sub-cent fractions in supplied income reduce the whole-dollar grant
+  period: 2026-03
+  input:
+    people:
+      person: {age: {2026: 30}}
+    households:
+      home: {members: [person], state_code: {2026: NH}}
+    spm_units:
+      family:
+        members: [person]
+        nh_fanf_eligible: true
+        nh_fanf_payment_standard: 1082
+    axes:
+      - - name: nh_fanf_countable_income
+          count: 2
+          min: 1071.0001220703125
+          max: 1072.0001220703125
+  output:
+    # 1082 minus income gives just under 11 and just under 10.
+    nh_fanf: [10, 0]
+
+- name: An explicit fraction above the countable income for a ten-dollar grant
+  period: 2025-01
+  input:
+    state_code: NH
+    nh_fanf_eligible: true
+    nh_fanf_payment_standard: 1_332.50
+    nh_fanf_countable_income: 1_322.500122
+  output:
+    # 1,332.50 - 1,322.500122 = 9.999878. Floor to 9, below the minimum.
+    nh_fanf: 0
