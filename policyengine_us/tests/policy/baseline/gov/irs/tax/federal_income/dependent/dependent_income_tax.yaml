@@ -534,3 +534,48 @@
         state_code: TX
   output:
     dependent_standard_deduction: [0, 5_450, 5_450]
+
+- name: Taxable dependent care benefits count in income and in the standard deduction (2025)
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 50_000
+        is_tax_unit_head: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $6,000 plus $300 in box 10.
+        employment_income: 6_300
+        dependent_care_employer_benefits: 300
+        taxable_interest_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [parent, child, student]
+        filing_status: HEAD_OF_HOUSEHOLD
+        dependent_care_assistance_qualified_expenses: 3_000
+        tax_unit_childcare_expenses: 3_000
+    households:
+      household:
+        members: [parent, child, student]
+        state_code: TX
+  output:
+    # The student's own Form 2441 line 26 is $300 (no qualifying person).
+    # AGI: 6,000 + 300 + 5,000 = 11,300.
+    dependent_adjusted_gross_income: [0, 0, 11_300]
+    # Student: earned income 6,300 + 450 = 6,750. The child, with no income,
+    # has the 1,350 minimum.
+    dependent_standard_deduction: [0, 1_350, 6_750]
+    dependent_taxable_income: [0, 0, 4_550]
+    # Unearned income is the 5,000 of interest; 5,000 - 2 x 1,350 = 2,300 is
+    # taxed at the parent's rate (Form 8615).
+    dependent_unearned_income: [0, 0, 5_000]
+    dependent_net_unearned_income: [0, 0, 2_300]
+    # Parent's taxable income: 50,000 - 23,625 = 26,375, in the 12% bracket,
+    # as is the 2,300 on top. Tax: 12% x 2,300 + 10% x 2,250 = 276 + 225.
+    dependent_income_tax: [0, 0, 501]

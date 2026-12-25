@@ -19,8 +19,12 @@ class meets_eitc_identification_requirements(Variable):
     )
 
     def formula(person, period, parameters):
-        ssn_card_type = person("ssn_card_type", period)
-        ssn_card_types = ssn_card_type.possible_values
-        citizen = ssn_card_type == ssn_card_types.CITIZEN
-        non_citizen_valid_ead = ssn_card_type == ssn_card_types.NON_CITIZEN_VALID_EAD
-        return citizen | non_citizen_valid_ead
+        # Section 32(m) takes any number the Social Security Administration
+        # issued, unless it was issued under subclause (II) of section
+        # 205(c)(2)(B)(i): only so that the person could get a federally funded
+        # benefit. That is wider than section 24(h)(7), which the child tax
+        # credit, the education credits and the tip, overtime and senior
+        # deductions use. A number issued for another reason unrelated to work,
+        # such as a state benefit, passes here and fails there. No input says
+        # why a number was issued, so this counts only numbers valid for work.
+        return person("has_ssn_valid_for_work", period)

@@ -18,6 +18,10 @@ metadata:
     href: https://www.fna.usda.gov/sites/default/files/resource-files/2026-05-21-SUA-Table-FY26.xlsx
   - title: Wisconsin DHS Operations Memo 25-13 (FFY 2026 standard utility allowances effective October 1, 2025)
     href: https://www.dhs.wisconsin.gov/dms/memos/ops/dms-ops-2025-13.pdf#page=3
+  - title: Maryland DHS Action Transmittal 26-05 ($40 telephone allowance effective October 1, 2025)
+    href: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2026/26-05%20AT%20SNAP%20Mass%20Changes%20for%20October%202025.pdf#page=4
+  - title: Maryland DHS Action Transmittal 27-06 ($42 telephone allowance effective October 1, 2026)
+    href: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2027/27-%2006%20AT%20SNAP%20Mass%20Changes%20for%20October%202026.pdf#page=5
   - title: Maine SNAP Rule #244 Chart 8 (FFY 2026 phone only utility allowance, retroactive to October 1, 2025)
     href: https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2026-02/SNAP%20244P%20Rule%20Pages%20%28TC%29.pdf#page=8
   - title: Wisconsin DHS Operations Memo 26-30 (revised SUAs effective May 1, 2026)
@@ -320,15 +324,18 @@ MA:
   2024-10-01: 62
   2025-10-01: 64
 MD:
-  # Maryland SUA is effective January 1, not the federal fiscal year.
-  # The FNS FY2026 table footnotes Maryland as still effective January 1,
-  # so its FY2026 values take effect on 2026-01-01.
+  # Maryland's telephone allowance changes on October 1 from October 2026
+  # (Action Transmittal 27-06). The $41 for January to September 2026 is from
+  # USDA's fiscal 2026 table, whose footnote gives Maryland a January 1 start;
+  # Action Transmittal 26-05 lists $40 from October 1, 2025.
+  # Candidate: us-md:snap-telephone-allowance-2026
   2010-01-01: 0
   2017-10-01: 40
   2019-01-01: 40
   2021-01-01: 40
   2023-01-01: 40
   2026-01-01: 41
+  2026-10-01: 42
 ME:
   2010-01-01: 0
   2017-10-01: 45
