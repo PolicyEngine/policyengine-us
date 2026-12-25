@@ -2,9 +2,6 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi._ssi_state_supplement import (
     ssi_state_supplement,
 )
-from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_couple_total,
-)
 
 
 class mt_ssp(Variable):
@@ -20,7 +17,6 @@ class mt_ssp(Variable):
         "https://secure.ssa.gov/poms.nsf/lnx/0501415010DEN",
         "https://secure.ssa.gov/poms.nsf/lnx/0501320430#d",
         "https://www.ssa.gov/OP_Home/cfr20/416/416-2025.htm",
-        "https://secure.ssa.gov/poms.nsf/lnx/0502005030#g",
         "https://www.law.cornell.edu/cfr/text/20/416.261",
         "https://secure.ssa.gov/poms.nsf/lnx/0502302010#b",
     )
@@ -38,20 +34,10 @@ class mt_ssp(Variable):
         individual = where(in_medicaid_facility, 0, p.individual[category])
         couple = where(in_medicaid_facility, 0, p.couple[category])
         in_category_b = category == category.possible_values.CATEGORY_B_ASSISTED_LIVING
-        category_b_couple = person("ssi_couple_computation_applies", period) & (
-            _ssi_couple_total(person, period.this_year, in_category_b) > 0
-        )
-        # SI 02005.030 G.1 averages the individual rates in this mixed
-        # arrangement. Double each rate because the helper halves couple rates.
-        couple = where(category_b_couple, 2 * individual, couple)
         # NOTE: SI DEN01415.010 B.3 lets Montana pay a recipient it places
         # outside Montana while keeping legal custody. PolicyEngine assigns
         # state supplements by the household's state, and the host state's
         # supplement would also apply, so this exception is not modeled.
-        # NOTE: A joint couple with one spouse in category NONE splits half
-        # the other spouse's couple rate equally. SSA treats spouses who
-        # stop living together as individuals from the month after the change
-        # (20 CFR 416.1801(c); SI 00501.154), so they need separate marital units.
         # SI DEN01415.010 B.1: "Montana does not supplement 1619(a)
         # benefits." 20 CFR 416.261 makes this supplement a State option, and
         # POMS SI 02302.010 B.2.b lists Montana among the States that do not
@@ -64,6 +50,12 @@ class mt_ssp(Variable):
         # institutionalized throughout a month in a medical facility. A Title
         # XIX facility resident falls under the code D rule above, and other
         # medical facilities are not modeled.
+        # NOTE: The shared helper averages the spouses' couple rates, so a
+        # joint couple with one spouse outside a certified setting splits half
+        # the couple rate equally. SSA treats spouses who stop living together
+        # as individuals from the month after the change (20 CFR 416.1801(c);
+        # SI 00501.154), so such couples need separate marital units. The same
+        # average sets the rate of a spouse whose partner is in Category B.
         # NOTE: The federal couple computation reads only aged, blind or
         # disabled status, so a spouse who declines SSI or is otherwise
         # ineligible still makes the claim joint (issue 10138).

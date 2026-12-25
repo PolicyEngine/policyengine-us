@@ -1,1 +1,1 @@
-Exclude Category B assisted living residents from Montana's State Supplementary Payment and use the mixed-arrangement rate for their eligible spouses.
+Pay no Montana State Supplementary Payment to a Category B assisted living resident whose spouse is in a certified placement.

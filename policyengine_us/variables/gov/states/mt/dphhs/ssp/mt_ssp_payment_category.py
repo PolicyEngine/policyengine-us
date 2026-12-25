@@ -30,7 +30,8 @@ class mt_ssp_payment_category(Variable):
     license alone does not establish a resident's category. Use
     CATEGORY_B_ASSISTED_LIVING for the excluded resident (MCA 52-1-104(3)),
     even when a spouse in the same facility has a different certification.
-    Enter the spouse's category separately. Do not average the inputs.
+    Enter the spouse's category separately. Do not average the inputs. A joint
+    couple averages the two spouses' couple rates (SI 02005.030 G.1).
 
     Certified residents are in federal living arrangement A (SI DEN01415.010
     B.6.b), so leave the household-of-another inputs unset for them. A resident

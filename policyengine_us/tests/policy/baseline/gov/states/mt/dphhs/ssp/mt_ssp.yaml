@@ -250,10 +250,64 @@
         members: [certified, category_b]
         state_code: {2026: MT}
   output:
-    # SI 02005.030 G.1 and SI 01415.058 H.2.a: average the individual
-    # rates for the mixed arrangement, (94 + 0) / 2 = 47 per person.
+    # The couple rates average (193 + 0) / 2 = 96.50, or 48.25 each.
     # MCA 52-1-104(3) bars payment to the Category B resident.
-    mt_ssp: [47, 0]
+    mt_ssp: [48.25, 0]
+
+- name: Montana reduces the certified spouse's share for the Category B spouse's income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      certified:
+        age: {2026: 65}
+        mt_ssp_payment_category: ASSISTED_LIVING_OR_GROUP_OR_COMMUNITY_HOME
+      category_b:
+        age: {2026: 65}
+        mt_ssp_payment_category: CATEGORY_B_ASSISTED_LIVING
+        social_security_retirement: {2026: 18_696}
+    marital_units:
+      couple:
+        members: [certified, category_b]
+    tax_units:
+      unit:
+        members: [certified, category_b]
+    households:
+      household:
+        members: [certified, category_b]
+        state_code: {2026: MT}
+  output:
+    # 18,696 / 12 - 20 = 1,538, which is 47 above the couple SSI rate of
+    # 1,491. (96.50 - 47) / 2 = 24.75.
+    mt_ssp: [24.75, 0]
+
+- name: Montana certified spouse with income and a Category B spouse who is ineligible by immigration status.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      certified:
+        age: {2026: 65}
+        mt_ssp_payment_category: ASSISTED_LIVING_OR_GROUP_OR_COMMUNITY_HOME
+        social_security_retirement: {2026: 12_717}
+      category_b:
+        age: {2026: 65}
+        immigration_status: {2026: UNDOCUMENTED}
+        mt_ssp_payment_category: CATEGORY_B_ASSISTED_LIVING
+    marital_units:
+      couple:
+        members: [certified, category_b]
+    tax_units:
+      unit:
+        members: [certified, category_b]
+    households:
+      household:
+        members: [certified, category_b]
+        state_code: {2026: MT}
+  output:
+    # Paid alone: 12,717 / 12 - 20 = 1,039.75, which is 45.75 above 994, and
+    # 94 - 45.75 = 48.25.
+    mt_ssp: [48.25, 0]
 
 - name: Montana foster care couple at the combined income cutoff.
   period: 2026-01
