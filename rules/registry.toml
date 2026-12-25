@@ -4,7 +4,7 @@
 # each one refuses, which test or command runs it, and in which CI job.
 # The job "PR validation (lock, guard tests, lint, changelog)" and its copy for
 # drafts run two commands of the installed policyengine-core on every pull
-# request:
+# request, with --base-ref HEAD^1. To run them on your branch:
 #
 #   uv run --no-sync policyengine-core rules guard --base-ref origin/main
 #   uv run --no-sync policyengine-core check-formulas --base-ref origin/main
@@ -62,7 +62,7 @@ guard_test_globs = ["policyengine_us/tests/code_health/test_*.py"]
 ignore_jobs = [
   { job = "PackageCompatibility", reason = "Builds the release wheels, and installs and imports the package on each supported Python version." },
   { job = "Quick-Feedback", reason = "Runs the tests selected for the changed files, which the full suites run too, and measures coverage." },
-  { job = "Baseline", reason = "Runs the YAML tests of current policy." },
+  { job = "Baseline", reason = "Runs the YAML tests of current policy, of reforms and of the contributed HHS reforms." },
   { job = "HouseholdAPIPartners", reason = "Runs the YAML tests of the household API's partners." },
   { job = "Contrib", reason = "Runs the tests of contributed reforms." },
   { job = "PythonTests", reason = "Calls python-tests.yaml. The rules below name that file's job RestPython, which runs their tests." },
@@ -107,7 +107,7 @@ invocation = "rest_python_shards.py run"
 [[rule]]
 id = "us.formulas.military-retirement-readers"
 category = "formulas"
-statement = "Benefit formulas and benefit income lists count military_retirement_income, not military_retirement_pay alone, which leaves out a survivor's annuity. Files on the tax side and the exceptions the test lists may read the raw input."
+statement = "Outside the tax side, code and income lists don't name military_retirement_pay without the survivor annuities, and each dated list that counts pension income also counts military retirement, apart from the exceptions that the test records."
 rationale = "policyengine_us/tests/code_health/test_military_retirement_readers.py"
 scope = ["policyengine_us/**/*.py", "policyengine_us/parameters/**/*.yaml"]
 tier = "mechanical"
@@ -124,9 +124,9 @@ invocation = "rest_python_shards.py run"
 [[rule]]
 id = "us.formulas.monthly-boolean-add"
 category = "formulas"
-statement = "A yearly formula doesn't read a monthly yes/no variable for the whole year, which gives December alone. It uses any_month, or reads the month the rule names."
+statement = "A yearly formula doesn't read a monthly yes/no variable for the whole year, which gives December alone, apart from the reads that the test lists as staying for now. It uses any_month, or reads the month the rule names."
 rationale = "policyengine_us/tests/code_health/test_monthly_boolean_add.py"
-scope = ["policyengine_us/variables/**/*.py", "policyengine_us/reforms/**/*.py"]
+scope = ["policyengine_us/variables/**/*.py"]
 tier = "mechanical"
 status = "enforced"
 autofix = false
@@ -209,7 +209,7 @@ invocation = "rest_python_shards.py run"
 [[rule]]
 id = "us.formulas.no-group-variables-in-person-adds"
 category = "formulas"
-statement = "A person variable's adds and subtracts lists name no group variable, whose whole amount every member would receive, apart from the yes/no receipt variables and the known errors the test lists."
+statement = "A person variable's adds and subtracts lists name no group variable, whose whole amount every member would receive, apart from the yes/no receipt variables that the test lists."
 rationale = "policyengine_us/tests/code_health/test_no_group_variables_in_person_adds.py"
 scope = ["policyengine_us/variables/**/*.py", "policyengine_us/parameters/**/*.yaml"]
 tier = "mechanical"
@@ -228,7 +228,11 @@ id = "us.formulas.no-in-place-writes-to-cached-arrays"
 category = "formulas"
 statement = "A formula doesn't write into an array it read from another variable, because core returns the stored array itself. It builds a new array."
 rationale = "policyengine_us/tests/code_health/test_no_in_place_writes_to_cached_arrays.py"
-scope = ["policyengine_us/variables/**/*.py", "policyengine_us/reforms/**/*.py"]
+scope = [
+  "policyengine_us/variables/**/*.py",
+  "policyengine_us/reforms/**/*.py",
+  "policyengine_us/tools/**/*.py",
+]
 tier = "mechanical"
 status = "enforced"
 autofix = false
@@ -243,7 +247,7 @@ invocation = "rest_python_shards.py run"
 [[rule]]
 id = "us.formulas.non-refundable-credit-downstream-consumers"
 category = "formulas"
-statement = "State formulas and reforms don't use a non-refundable credit's applied amount outside its credit list, apart from the uses the test lists as reviewed."
+statement = "Outside the uses that the test lists as reviewed, no other state variable or reform file names a non-refundable credit's applied amount."
 rationale = "policyengine_us/tests/code_health/test_non_refundable_credit_downstream_consumers.py"
 scope = ["policyengine_us/variables/gov/states/**/*.py", "policyengine_us/reforms/**/*.py"]
 tier = "mechanical"
@@ -260,9 +264,9 @@ invocation = "rest_python_shards.py run"
 [[rule]]
 id = "us.formulas.reforms-state-defined-for"
 category = "formulas"
-statement = "A reform that replaces a variable with a defined_for test states the test again, or writes defined_for = None with the reason."
+statement = "A reform that replaces a variable that has defined_for assigns defined_for itself, because core doesn't copy it. None is accepted."
 rationale = "policyengine_us/tests/code_health/test_reforms_state_defined_for.py"
-scope = ["policyengine_us/reforms/**/*.py"]
+scope = ["policyengine_us/reforms/**/*.py", "policyengine_us/variables/**/*.py"]
 tier = "mechanical"
 status = "enforced"
 autofix = false
@@ -350,7 +354,7 @@ invocation = "rest_python_shards.py run"
 [[rule]]
 id = "us.parameters.parameter-folder-labels"
 category = "parameters"
-statement = "Every agency, state, territory and locality folder of the parameter tree has a label, in its README's first heading or its index.yaml."
+statement = "Every agency, state, territory and locality folder of the parameter tree has a label, in the first line of its README or in its index.yaml."
 rationale = "policyengine_us/tests/code_health/test_parameter_folder_labels.py"
 scope = ["policyengine_us/parameters/gov/**/*"]
 tier = "mechanical"
@@ -369,7 +373,7 @@ id = "us.parameters.parameter-yaml-keys"
 category = "parameters"
 statement = "A parameter file keeps reference and unit under metadata, and has no key that core ignores."
 rationale = "policyengine_us/tests/code_health/test_parameter_yaml_keys.py"
-scope = ["policyengine_us/parameters/**/*.yaml"]
+scope = ["policyengine_us/parameters/**/*.yaml", "policyengine_us/params_on_demand/**/*.yaml"]
 tier = "mechanical"
 status = "enforced"
 autofix = false
@@ -401,7 +405,7 @@ invocation = "rest_python_shards.py run"
 [[rule]]
 id = "us.parameters.snap-ineligible-member-state-lists"
 category = "parameters"
-statement = "A state is on at most one of the SNAP lists that say how much of an ineligible noncitizen's income counts, and leaves a list only where the test records why."
+statement = "A state is on at most one of the four SNAP lists that cover the same immigration statuses, and leaves any list of how an ineligible member's income counts only where the test records why."
 rationale = "policyengine_us/tests/code_health/test_snap_ineligible_member_state_lists.py"
 scope = ["policyengine_us/parameters/gov/usda/snap/income/ineligible_members/*.yaml"]
 tier = "mechanical"
@@ -507,7 +511,7 @@ id = "us.references.eitc-notebook-chart"
 category = "references"
 statement = "The charts stored in the EITC notebook show the values that the parameters give for the year in their titles."
 rationale = "policyengine_us/tests/code_health/test_eitc_notebook_chart.py"
-scope = ["docs/gov/irs/credits/eitc.ipynb"]
+scope = ["docs/gov/irs/credits/eitc.ipynb", "policyengine_us/parameters/gov/irs/credits/eitc/**/*.yaml"]
 tier = "mechanical"
 status = "enforced"
 autofix = false
@@ -522,7 +526,7 @@ invocation = "rest_python_shards.py run"
 [[rule]]
 id = "us.references.federal-tax-history-reference"
 category = "references"
-statement = "The TAXSIM comparison's reference generator covers every year from 2017 to 2026, and refuses changed calculator source, changed assumptions and an existing output file."
+statement = "The generator of the Tax-Calculator reference values covers every year from 2017 to 2026, and refuses changed calculator source, changed assumptions and an existing output file."
 rationale = "policyengine_us/tests/code_health/test_federal_tax_history_reference.py"
 scope = ["policyengine_us/tools/taxsim/generate_federal_tax_history_reference.py"]
 tier = "mechanical"
@@ -539,13 +543,9 @@ invocation = "rest_python_shards.py run"
 [[rule]]
 id = "us.references.known-dead-reference-urls"
 category = "references"
-statement = "The package and its documentation link to no URL on the list of known dead links."
+statement = "The package, its documentation and the stored source conflicts link to no URL on the list of known dead links."
 rationale = "policyengine_us/tests/code_health/test_known_dead_reference_urls.py"
-scope = [
-  "policyengine_us/**/*",
-  "docs/**/*",
-  "policyengine_us/tests/code_health/known_dead_reference_urls/*.toml",
-]
+scope = ["policyengine_us/**/*", "docs/**/*", "source_conflicts/**/*"]
 tier = "mechanical"
 status = "enforced"
 autofix = false
@@ -560,7 +560,7 @@ invocation = "rest_python_shards.py run"
 [[rule]]
 id = "us.references.la-source-captures"
 category = "references"
-statement = "Each stored Louisiana source page holds the whole text extracted from the official document, and its header names the document, the page and the extraction."
+statement = "Each Louisiana source page that the test lists holds the whole text extracted from the official document, and its header names the document, the page and the extraction."
 rationale = "policyengine_us/tests/code_health/test_la_source_captures.py"
 scope = ["source_conflicts/sources/us-la/*.txt"]
 tier = "mechanical"
@@ -594,9 +594,9 @@ invocation = "rest_python_shards.py run"
 [[rule]]
 id = "us.references.reference-urls"
 category = "references"
-statement = "Each reference entry links to exactly one URL, and a URL that a variable's documentation cites is also in its reference."
+statement = "A reference entry that holds a URL is that one URL alone, in variables, reforms and parameters, and a URL that a variable's documentation cites is also in its reference."
 rationale = "policyengine_us/tests/code_health/test_reference_urls.py"
-scope = ["policyengine_us/**/*.py"]
+scope = ["policyengine_us/**/*.py", "policyengine_us/parameters/**/*.yaml"]
 tier = "mechanical"
 status = "enforced"
 autofix = false
@@ -628,7 +628,7 @@ invocation = "rest_python_shards.py run"
 [[rule]]
 id = "us.references.source-capture-methods"
 category = "references"
-statement = "Each stored source page that the test lists names its URL and pages, holds the excerpts taken from it, and says what its text extraction lost."
+statement = "Each stored source page that the test lists names its source and holds the excerpts taken from it. Where the test records what the text extraction lost, the page's header says so."
 rationale = "policyengine_us/tests/code_health/test_source_capture_methods.py"
 scope = ["source_conflicts/sources/**/*"]
 tier = "mechanical"
@@ -645,7 +645,7 @@ invocation = "rest_python_shards.py run"
 [[rule]]
 id = "us.references.source-conflicts"
 category = "references"
-statement = "Code that follows one of two conflicting sources carries a marker for its entry in the shared source-conflict register, and the pinned copy, the candidates list and the stored sources are well formed."
+statement = "A source-conflict marker is well formed and names a registered entry that lists its file, each implementation that the register says cites its entry carries the marker, and no file's count of unmarked comments that read like a conflict changes. The pinned copy, the candidates list and the stored sources are well formed."
 rationale = "CONTRIBUTING.md#source-conflicts"
 scope = [
   "policyengine_us/variables/**/*",
@@ -722,7 +722,7 @@ id = "us.ci.make-test-matches-ci"
 category = "ci"
 statement = "make test runs the suites that CI runs, and never runs a whole policy folder in one process."
 rationale = "policyengine_us/tests/code_health/test_make_test_matches_ci.py"
-scope = ["Makefile", ".github/workflows/*.yaml"]
+scope = ["Makefile", ".github/workflows/*.yaml", ".github/actions/*/action.yaml"]
 tier = "mechanical"
 status = "enforced"
 autofix = false
@@ -756,7 +756,11 @@ id = "us.ci.pr-runner-budget"
 category = "ci"
 statement = "A pull request's jobs stay within the runner budget, and jobs that share a runner keep every check and every failure."
 rationale = "CLAUDE.md#test-design-and-ci-cost"
-scope = [".github/workflows/*.y*ml", ".github/actions/*/action.yaml"]
+scope = [
+  ".github/workflows/*.y*ml",
+  ".github/actions/*/action.yaml",
+  "policyengine_us/tests/rest_python_shards.py",
+]
 tier = "metric"
 status = "enforced"
 autofix = false
@@ -807,7 +811,12 @@ id = "us.ci.rest-python-groups"
 category = "ci"
 statement = "Each remaining Python test file runs in exactly one group and one CI shard, and any failed shard fails the run."
 rationale = "policyengine_us/tests/code_health/test_rest_python_groups.py"
-scope = ["Makefile", ".github/workflows/python-tests.yaml", "policyengine_us/tests/rest_python_shards.py"]
+scope = [
+  "Makefile",
+  ".github/workflows/python-tests.yaml",
+  ".github/workflows/push.yaml",
+  "policyengine_us/tests/rest_python_shards.py",
+]
 tier = "mechanical"
 status = "enforced"
 autofix = false
@@ -858,7 +867,7 @@ invocation = "rest_python_shards.py run"
 [[rule]]
 id = "us.partners.partner-notice"
 category = "partners"
-statement = "A pull request that changes partner tests sends at most one Slack notice a day, in one thread where possible."
+statement = "A pull request's first push that changes partner tests starts a Slack thread, and pushes in the next 24 hours reply in it. Without a bot token, a push in that time posts only when it changes a partner file that the last message didn't list."
 rationale = "policyengine_us/tests/code_health/test_partner_notice.py"
 scope = [".github/partner_notice.py", ".github/workflows/partner-api-impact-notice.yaml"]
 tier = "mechanical"
@@ -877,9 +886,9 @@ invocation = "rest_python_shards.py run"
 [[rule]]
 id = "us.format.ruff-format"
 category = "format"
-statement = "All Python files are formatted with ruff format."
+statement = "All Python files and notebooks are formatted with ruff format."
 rationale = "CLAUDE.md#project-requirements"
-scope = ["**/*.py"]
+scope = ["**/*.py", "**/*.ipynb"]
 tier = "mechanical"
 status = "enforced"
 autofix = true
@@ -989,8 +998,8 @@ rule = "core.formulas.current-law"
 path = "policyengine_us/variables/household/expense/childcare/childcare_expenses.py"
 function = "reported_childcare_expenses"
 finding = "simulation.supplied_current_law_value(name, period)"
-reason = "It uses the current-law value that the simulation was given, when it was given one."
-until = "The function reads the value with <entity>.current_law(variable, period), or this row says why it must stay a shared helper (https://github.com/PolicyEngine/policyengine-us/issues/13051)."
+reason = "It asks whether current law's values were supplied, because supplied values were already checked against this simulation's IDs."
+until = "The function no longer compares the two populations, because core's current_law call does, or this row says why it must stay a shared helper (https://github.com/PolicyEngine/policyengine-us/issues/13051)."
 
 [[include.exception]]
 rule = "core.formulas.current-law"
@@ -998,7 +1007,7 @@ path = "policyengine_us/variables/household/expense/childcare/childcare_expenses
 function = "reported_childcare_expenses"
 finding = "simulation.current_law_simulation()"
 reason = "It checks that the current-law copy holds the same SPM units before it subtracts their values."
-until = "The function reads the value with <entity>.current_law(variable, period), or this row says why it must stay a shared helper (https://github.com/PolicyEngine/policyengine-us/issues/13051)."
+until = "The function no longer compares the two populations, because core's current_law call does, or this row says why it must stay a shared helper (https://github.com/PolicyEngine/policyengine-us/issues/13051)."
 
 [[include.exception]]
 rule = "core.formulas.current-law"
