@@ -85,3 +85,23 @@
     or_tanf_child_support_disregard: {2026-08: 0}
     or_tanf_countable_income: {2026-08: 100}
     or_tanf_adjusted_income: {2026-08: 100}
+
+- name: Already-normalized supplied gross income does not gain phantom support
+  # Supplied pension = $1,200 / 12 = $100. No current payment, so $100 - $0 = $100.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        pension_income: 1200
+        child_support_received: -120
+        tanf_gross_unearned_income: {2026-08: 100}
+      child: {age: 7}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output:
+    or_tanf_child_support_disregard: {2026-08: 0}
+    or_tanf_countable_income: {2026-08: 100}
+    or_tanf_adjusted_income: {2026-08: 100}
