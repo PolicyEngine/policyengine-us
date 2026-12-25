@@ -477,3 +477,22 @@
     fl_tca_200_and_half_disregard_eligible: false
     fl_tca_countable_income: 241
     fl_tca: 0
+
+- name: One month of receipt does not carry over to the next months
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        tanf_gross_earned_income: 350
+        pre_subsidy_rent: {2026: 12_000}
+        fl_tca_received_cash_assistance: {2025-11: true}
+      child: {age: {2026: 10}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: FL}}
+  output:
+    # November is five months before April. $350 - $90 = $260 is above $241.
+    fl_tca_200_and_half_disregard_eligible: false
+    fl_tca: 0

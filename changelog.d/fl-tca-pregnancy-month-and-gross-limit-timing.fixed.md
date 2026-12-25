@@ -1,1 +1,1 @@
-Applied Florida Temporary Cash Assistance's ninth-month pregnancy rule and its physician-ordered work restriction exception, and moved the 2026 gross income limit update to April.
+Correct Florida Temporary Cash Assistance: pregnancy alone qualifies only from the ninth month, or the seventh with a physician's order, and pays for one person; full-time high school students' earnings don't count; receipt in the past four months allows the larger earnings disregard; an 18-year-old must attend school full time; and the 2026 gross income limit starts in April.

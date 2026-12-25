@@ -12,3 +12,7 @@ class fl_tca_received_cash_assistance(Variable):
         "Temporary Cash Assistance in the month. Excludes up-front diversion "
         "payments and TANF from other states."
     )
+
+    def formula(person, period, parameters):
+        # Without a formula, an entry would carry over to later months.
+        return person.filled_array(False)

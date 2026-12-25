@@ -16,3 +16,7 @@ class fl_tca_has_verified_pregnancy_work_restriction(Variable):
         "https://ffic.myflfamilies.com/manual/1410.pdf#page=62",
     )
     defined_for = StateCode.FL
+
+    def formula(person, period, parameters):
+        # Without a formula, an entry would carry over to later months.
+        return person.filled_array(False)

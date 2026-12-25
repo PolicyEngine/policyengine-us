@@ -4169,6 +4169,37 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows the state rule; verify report periods from 2022-10-01 through 2024-09-30.
+- id: us-fl:tca-student-earnings-school-level
+  program: tanf
+  years:
+    from: 2022
+    type: calendar
+  question: Which school levels and ages qualify a child for Florida TCA's exclusion of student earnings?
+  sources:
+  - kind: statute
+    citation: Florida Statutes section 414.095(11)(b)
+    url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0414/Sections/0414.095.html
+  - kind: regulation
+    citation: Fla. Admin. Code r. 65A-4.209(2)(a)
+    url: https://flrules.org/gateway/ruleNo.asp?id=65A-4.209
+  - kind: manual
+    citation: Florida DCF ESS Program Policy Manual section 2420.0363, PDF page 30
+    url: https://ffic.myflfamilies.com/manual/2400.pdf#page=30
+  readings:
+    statute: The child must attend high school or its equivalent and be age 19 or younger.
+    other: The rule and the manual also cover elementary and middle school. The manual words the age as under 19, which
+      is the limit for membership in the assistance group.
+  example: A 13-year-old who attends middle school full time and earns $100 a month has $100 counted under the statute
+    and nothing counted under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/fl/dcf/tanf/income/fl_tca_gross_earned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11485
+  state: open
+  note: The age limit for the exclusion is separate from the age limits for a minor child in section 414.0252(8). An excerpt
+    of the manual is in source_conflicts/sources/us-fl/.
 - id: us-fl:tca-gross-income-limit-rounding-and-equality
   program: tanf
   years:
