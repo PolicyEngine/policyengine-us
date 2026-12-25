@@ -339,7 +339,7 @@
 <p><code class="docutils literal notranslate"><span class="pre">medicaid_category</span></code> (<code class="docutils literal notranslate"><span class="pre">policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medicaid_category.py</span></code>) assigns each person the first coverage category they meet, in this order:</p>
 <ol class="arabic simple">
 <li><p>SSI recipient</p></li>
-<li><p>Infant, young child or older child</p></li>
+<li><p>Infant, young child or older child. An infant whose mother was eligible for and received Medicaid services, or CHIP pregnancy services with income within the state’s Medicaid limit for infants, for the date of birth (<code class="docutils literal notranslate"><span class="pre">mother_had_medicaid_at_birth</span></code>, an input that defaults to false) is in the infant category until age one at any income (42 CFR 435.117).</p></li>
 <li><p>Pregnant</p></li>
 <li><p>Parent or caretaker relative</p></li>
 <li><p>Young adult (ages 19-20)</p></li>
