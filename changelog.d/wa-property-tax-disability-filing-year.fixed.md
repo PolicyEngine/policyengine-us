@@ -1,0 +1,1 @@
+Use filing-year Social Security disability benefits when reported for Washington’s senior and disabled property tax exemption, retaining the collection-year default for people with only that year’s data.
