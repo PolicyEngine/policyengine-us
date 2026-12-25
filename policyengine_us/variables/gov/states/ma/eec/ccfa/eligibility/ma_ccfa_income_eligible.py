@@ -41,7 +41,7 @@ class ma_ccfa_income_eligible(Variable):
             spm_unit, period, parameters
         )
         year = period.this_year
-        size = spm_unit("spm_unit_size", year)
+        size = spm_unit("ma_ccfa_family_size", year)
         state = spm_unit.household("state_code_str", year)
         # Only the family that enters hhs_smi uses it, including an entered
         # zero. Every other family uses the table or the HHS estimate.

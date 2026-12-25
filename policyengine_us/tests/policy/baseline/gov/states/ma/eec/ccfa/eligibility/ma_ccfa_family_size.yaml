@@ -1,0 +1,115 @@
+- name: Only the dependent relative increases the October 2026 income limit.
+  # 606 CMR 10.02 and EEC FY2027 income eligibility table, 85% column.
+  # $120,000 / 12 = $10,000. Parent + child = 2 ($8,273).
+  # Adding a dependent relative gives 3 ($10,219), so only they pass.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 120_000}
+      child: {age: 3}
+      roommate: {age: 40}
+      caregiver: {age: 35, tax_unit_role_input: HEAD, employment_income_before_lsr: 120_000}
+      dependent: {age: 3, tax_unit_role_input: DEPENDENT}
+      relative: {age: 65, tax_unit_role_input: DEPENDENT, is_related_to_head_or_spouse: true}
+    tax_units:
+      applicant: {members: [parent, child]}
+      other: {members: [roommate]}
+      extended: {members: [caregiver, dependent, relative]}
+    spm_units:
+      shared: {members: [parent, child, roommate], ma_ccfa_enrolled: true}
+      extended: {members: [caregiver, dependent, relative], ma_ccfa_enrolled: true}
+    households:
+      first: {members: [parent, child, roommate], state_code: MA}
+      second: {members: [caregiver, dependent, relative], state_code: MA}
+  output:
+    ma_ccfa_countable_income:
+      2026-10: [10_000, 10_000]
+    ma_ccfa_income_eligible:
+      2026-10: [false, true]
+    ma_ccfa_family_size: [2, 3]
+
+- name: A shared child connects parents in separate tax units.
+  # 606 CMR 10.02. Two parents + one child = 3. A third filer and
+  # an unrelated dependent add zero. FY2027 85% limit = $10,219.
+  period: 2026
+  input:
+    people:
+      first: {age: 34, tax_unit_role_input: HEAD, person_id: 1}
+      second: {age: 35, person_id: 2}
+      child: {age: 3, tax_unit_role_input: DEPENDENT, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      roommate: {age: 50, person_id: 4}
+      unrelated: {age: 40, person_id: 5, tax_unit_role_input: DEPENDENT, is_related_to_head_or_spouse: false}
+    tax_units:
+      applicant: {members: [first, child, unrelated]}
+      coparent: {members: [second]}
+      other: {members: [roommate]}
+    spm_units:
+      family:
+        members: [first, second, child, roommate, unrelated]
+        ma_ccfa_enrolled: true
+        ma_ccfa_countable_income: {2026-10: 10_218.99, 2026-11: 10_219, 2026-12: 10_219.01}
+    households:
+      home: {members: [first, second, child, roommate, unrelated], state_code: MA}
+  output:
+    ma_ccfa_family_size: 3
+    ma_ccfa_income_eligible: {2026-10: true, 2026-11: true, 2026-12: false}
+
+- name: A roommate leaves the same limit as a parent and child living alone.
+  # 1 caregiver + 1 dependent child = 2 in both households.
+  # EEC FY2027 85% column, $8,273 minus one cent, exactly, plus one cent.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 3}
+      roommate: {age: 40}
+      caregiver: {age: 35}
+      dependent: {age: 3}
+    tax_units:
+      applicant: {members: [parent, child]}
+      other: {members: [roommate]}
+      alone: {members: [caregiver, dependent]}
+    spm_units:
+      shared:
+        members: [parent, child, roommate]
+        ma_ccfa_enrolled: true
+        ma_ccfa_countable_income: {2026-10: 8_272.99, 2026-11: 8_273, 2026-12: 8_273.01}
+      alone:
+        members: [caregiver, dependent]
+        ma_ccfa_enrolled: true
+        ma_ccfa_countable_income: {2026-10: 8_272.99, 2026-11: 8_273, 2026-12: 8_273.01}
+    households:
+      first: {members: [parent, child, roommate], state_code: MA}
+      second: {members: [caregiver, dependent], state_code: MA}
+  output:
+    ma_ccfa_family_size: [2, 2]
+    ma_ccfa_income_eligible:
+      2026-10: [true, true]
+      2026-11: [true, true]
+      2026-12: [false, false]
+
+- name: The family count applies from the first published table in October 2021.
+  # September HHS SMI for 3 = $125,335 x 0.84 x 0.85 / 12 > $6,322.01.
+  # FFY 2022 CCDF plan pp. 85-86, 85% for 1 parent + 1 child = $6,322.
+  period: 2021
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 3}
+      roommate: {age: 40}
+    tax_units:
+      applicant: {members: [parent, child]}
+      other: {members: [roommate]}
+    spm_units:
+      family:
+        members: [parent, child, roommate]
+        ma_ccfa_enrolled: true
+        ma_ccfa_countable_income:
+          2021-09: 6_322.01
+          2021-10: 6_322.01
+          2021-11: 6_322
+          2021-12: 6_321.99
+    households:
+      home: {members: [parent, child, roommate], state_code: MA}
+  output:
+    ma_ccfa_income_eligible: {2021-09: true, 2021-10: false, 2021-11: true, 2021-12: true}
