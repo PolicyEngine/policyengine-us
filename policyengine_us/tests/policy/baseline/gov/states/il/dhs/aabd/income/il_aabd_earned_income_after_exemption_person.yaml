@@ -116,3 +116,34 @@
     # c: (100 - 0.01 - 85) / 2 = 7.495. d: (80 - 20) / 2 = 30.
     # a has negative earnings. e and f are at their full-disregard thresholds.
     il_aabd_earned_income_after_exemption_person: [0, 27.5, 7.495, 30, 0, 0]
+
+- name: Cash deducts recognized child care before the self-employment schedule
+  period: 2025-12
+  input:
+    state_code: {"2025": IL}
+    age: {"2025": 55}
+    self_employment_income: {"2025": 720}
+    ssi: 25
+    il_aabd_child_care_expense_exemption: 7
+  output:
+    # SSI uses 25. Net profit = 720 / 12 - 7 = 53. (53 - 20) / 2 = 16.50.
+    il_aabd_earned_income_after_exemption_person: 16.50
+
+- name: Cash budgets qualifying rental profits and wages in separate households
+  period: 2025-12
+  input:
+    people:
+      owner:
+        rental_income: {"2025": 720}
+        ssi: 25
+        il_aabd_expense_exemption_person: 7
+      employee:
+        il_aabd_gross_earned_income: 60
+        ssi: 25
+        il_aabd_expense_exemption_person: 7
+    households:
+      first: {members: [owner], state_code: {"2025": IL}}
+      second: {members: [employee], state_code: {"2025": IL}}
+  output:
+    # SSI absorbs 25. Rental: (60 - 7 - 20) / 2. Wages: (60 - 20) / 2 - 7.
+    il_aabd_earned_income_after_exemption_person: [16.50, 13]
