@@ -24155,6 +24155,140 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows Virginia's regulation; verify the federal-fiscal-2024 report against the contemporaneous rule.
+- id: us-va:tanf-child-support-disregard
+  program: tanf
+  years:
+    from: 2008
+    type: calendar
+  question: What monthly child support disregard applies to Virginia TANF eligibility and payment from October 2008?
+  sources:
+  - kind: statute
+    citation: 2008 Virginia Appropriation Act (HB 30, Chapter 879), Item 340(B)
+    url: https://budget.lis.virginia.gov/item/2008/1/HB30/Chapter/1/340/
+  - kind: statute
+    citation: 2025 Virginia Appropriation Act (HB 1600, Chapter 725), Item 327(B)
+    url: https://budget.lis.virginia.gov/item/2025/1/HB1600/Chapter/1/327/
+  - kind: regulation
+    citation: 22VAC40-295-50(B)(23)
+    url: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/
+  - kind: manual
+    citation: Virginia TANF Manual, Chapter 300, Section 305.4, PDF page 61
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=61
+  readings:
+    statute: Disregard up to $100 of monthly child support in determining cash assistance eligibility and amounts.
+      The act doesn't leave out arrears.
+    other: The regulation disregards the first $50 of monthly child or spousal support. The manual applies the $100
+      only to current support.
+  example: In January 2011, $150 of monthly child support contributes $50 of income under the appropriation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/va/dss/tanf/income/deductions/child_support.yaml
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_child_support_disregard.py
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_countable_unearned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11493
+  state: unreviewed
+  note: The Virginia DSS 2010–2012 Strategic Plan, PDF page 116, dates the increase to October 1, 2008.
+- id: us-va:tanf-spousal-support-disregard
+  program: tanf
+  years:
+    from: 2008
+    type: calendar
+    note: From October 2008, when the child support disregard rose to $100.
+  question: Does Virginia TANF disregard any spousal support that is not paid under the same order as child support?
+  sources:
+  - kind: regulation
+    citation: 22VAC40-295-50(B)(23)
+    url: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/
+  - kind: statute
+    citation: 2025 Virginia Appropriation Act (HB 1600, Chapter 725), Item 327(B)
+    url: https://budget.lis.virginia.gov/item/2025/1/HB1600/Chapter/1/327/
+  - kind: manual
+    citation: Virginia TANF Manual, Chapter 300, Section 305.4, PDF pages 61 and 73-74
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=61
+  readings:
+    statute: The regulation still disregards the first $50 of monthly child or spousal support. The act raises the
+      amount to $100 for child support and says nothing about spousal support. Each dollar counts once, so the
+      family gets the larger of the two disregards.
+    other: The manual counts separate spousal support in full. Spousal support paid with child support shares the
+      $100 disregard.
+  example: In January 2026, a parent and child in Arlington with $60 of monthly alimony and no other income get $479
+    under the regulation and $429 under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/va/dss/tanf/income/deductions/child_or_spousal_support.yaml
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_child_support_disregard.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11493
+  state: open
+  note: Neither the regulation nor the act says how the two amounts combine. PolicyEngine gives the larger, never the
+    sum. PolicyEngine has recorded no ruling.
+- id: us-va:tanf-student-earnings-at-18
+  program: tanf
+  years:
+    from: 2019
+    type: calendar
+    note: From July 2019, the date of the oldest manual page found with this rule.
+  question: Does Virginia TANF disregard the earnings of a full-time secondary student who is 18?
+  sources:
+  - kind: statute
+    citation: Va. Code § 63.2-602(A)(1), as amended by 2019 Virginia Acts of Assembly, Chapter 376
+    url: https://legacylis.virginia.gov/cgi-bin/legp604.exe?191+ful+CHAP0376
+  - kind: regulation
+    citation: 22VAC40-295-50(D) and the definition of "Child" in 22VAC40-295-10
+    url: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/
+  - kind: manual
+    citation: Virginia TANF Manual, Chapter 300, Sections 305.1 and 305.3, PDF pages 32-33 and 51
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=32
+  readings:
+    statute: The statute makes a full-time secondary student who is 18 an eligible child and says nothing about
+      the student's earnings. The regulation, from 2004, disregards a student's earnings only under 18, although
+      its definition of a child already reached some students who are 18.
+    other: The manual disregards the earnings of an eligible child who is a student, and from age 18 until 19 it
+      requires full-time attendance.
+  example: In January 2026, a parent in Arlington whose 18-year-old attends secondary school full-time and earns
+    $1,000 a month gets $489 under the manual and $0 under the regulation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/va/dss/tanf/income/student_earnings_age_limit.yaml
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_earned_income_before_deductions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11493
+  state: ruled
+  note: The US + core session decided on December 25, 2026 to count wages at 18 under 22VAC40-295-50(D).
+    Chapter 376 changed child eligibility only. The regulation already recognized some 18-year-olds as
+    children in 22VAC40-295-10 and expressly limited the earnings disregard to students under 18.
+- id: us-va:tanf-student-earnings-without-relative
+  program: tanf
+  years:
+    from: 2004
+    type: calendar
+  question: Does Virginia TANF disregard the earnings of a student under 18 who does not live with a parent or relative?
+  sources:
+  - kind: regulation
+    citation: 22VAC40-295-50(D)
+    url: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/
+  - kind: manual
+    citation: Virginia TANF Manual, Chapter 300, Section 305.3, PDF page 51
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=51
+  readings:
+    statute: No statute settles it. The regulation leaves out only a student who is the head of household. It does
+      not define that term.
+    other: The manual disregards the earnings of an eligible child who is a student, and an eligible child lives with
+      a parent or relative.
+  example: In January 2026, a 17-year-old student in Arlington with a 19-year-old spouse who heads the household, and
+    a baby, earns $600 a month. The wages do not count under the regulation and count under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_earned_income_before_deductions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11493
+  state: open
+  note: PolicyEngine reads the head of household as the head of the student's own SPM unit. It has recorded no ruling.
 - id: us-va:tanf-up-standards-below-tanf
   program: tanf
   years:
