@@ -176,3 +176,173 @@
   output:
     # (500 - 90) - 1_200 / 12 = 410 - 100 = 310
     ms_tanf_countable_earned_income: 310
+
+- name: A full-time dependent student's earnings are excluded from countable income.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child1:
+        age: 16
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        employment_income_before_lsr: 2_400
+    spm_units:
+      unit:
+        members: [parent, child1]
+        spm_unit_cash_assets: 500
+    tax_units:
+      unit:
+        members: [parent, child1]
+    households:
+      household:
+        members: [parent, child1]
+        state_code: MS
+  output:
+    # The 16-year-old student's $2,400 / 12 = $200 in earnings is disregarded.
+    ms_tanf_countable_earned_income: 0
+    ms_tanf_countable_income: 0
+    # min(floor(0.60 * $460), $236) = $236.
+    ms_tanf: 236
+    people:
+      child1:
+        ms_tanf_gross_earned_income: 0
+
+- name: A dependent attending vocational school half-time has no countable wages.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      student:
+        age: 16
+        is_tax_unit_dependent: true
+        is_full_time_student: false
+        technical_institution_student: true
+        ms_tanf_attends_school_at_least_half_time: true
+        monthly_hours_worked: 60
+        employment_income_before_lsr: 12_000
+    tax_units:
+      unit: {members: [parent, student]}
+    spm_units:
+      unit: {members: [parent, student], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, student], state_code: MS}
+  output:
+    people:
+      student:
+        ms_tanf_gross_earned_income: 0
+    # The disregard removes all $12,000 / 12 = $1,000 from both tests.
+    ms_tanf_countable_income: 0
+    ms_tanf_income_eligible: true
+    ms_tanf_eligible: true
+    # min(floor(0.60 * $460), $236) = $236.
+    ms_tanf: 236
+
+- name: A full-time TANF dependent qualifies outside the parent's tax unit.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      student:
+        age: 16
+        is_tax_unit_dependent: false
+        is_full_time_student: true
+        employment_income_before_lsr: 12_000
+    tax_units:
+      parent_return: {members: [parent]}
+      student_return: {members: [student]}
+    spm_units:
+      unit: {members: [parent, student], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, student], state_code: MS}
+  output:
+    people:
+      student:
+        ms_tanf_gross_earned_income: 0
+    # The disregard removes all $12,000 / 12 = $1,000 from both tests.
+    ms_tanf_countable_income: 0
+    ms_tanf_income_eligible: true
+    ms_tanf_eligible: true
+    # min(floor(0.60 * $460), $236) = $236.
+    ms_tanf: 236
+
+- name: A minor parent who is the TANF payee has countable wages.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 17
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        ms_tanf_is_payee: true
+        employment_income_before_lsr: 12_000
+      child: {age: 1}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: MS}
+  output:
+    people:
+      parent:
+        ms_tanf_gross_earned_income: 1_000
+    # $12,000 / 12 = $1,000 gross and $1,000 - $90 = $910 net.
+    # $1,000 > $851 and $910 > $460, so neither test passes.
+    ms_tanf_countable_income: 910
+    ms_tanf_income_eligible: false
+    ms_tanf_eligible: false
+    ms_tanf: 0
+
+- name: Child care for a child outside the assistance unit is not deducted.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, ms_tanf_is_assistance_unit_member: true, tanf_gross_earned_income: 700}
+      child: {age: 5, ms_tanf_is_assistance_unit_member: true}
+      roommate: {age: 30, ms_tanf_is_assistance_unit_member: false}
+      roommate_child:
+        age: 5
+        ms_tanf_is_assistance_unit_member: false
+        pre_subsidy_childcare_expenses: 3_600
+    spm_units:
+      unit:
+        members: [parent, child, roommate, roommate_child]
+        spm_unit_cash_assets: 0
+        child_care_subsidies: 0
+    households:
+      home: {members: [parent, child, roommate, roommate_child], state_code: MS}
+  output:
+    # $700 - $90 = $610, above the $460 need standard for two.
+    ms_tanf_countable_income: 610
+    ms_tanf_income_eligible: false
+    ms_tanf: 0
+
+- name: The student disregard ends in the month of the eighteenth birthday.
+  period: 2026
+  input:
+    state_code: MS
+    age: 17
+    monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 18}
+    ms_tanf_is_payee: false
+    ms_tanf_attends_school_at_least_half_time: {2026-01: true, 2026-02: false, 2026-03: true}
+    tanf_gross_earned_income: {2026-01: 500, 2026-02: 500, 2026-03: 500}
+  output:
+    # January: 17 and at least half time. February: below half time. March: 18.
+    ms_tanf_gross_earned_income: {2026-01: 0, 2026-02: 500, 2026-03: 500}
+
+- name: Care for an adult outside the assistance unit is not deducted.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, ms_tanf_is_assistance_unit_member: true, tanf_gross_earned_income: 600}
+      child: {age: 5, ms_tanf_is_assistance_unit_member: true}
+      roommate: {age: 60, ms_tanf_is_assistance_unit_member: false, care_expenses: 1_200}
+    spm_units:
+      unit: {members: [parent, child, roommate], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child, roommate], state_code: MS}
+  output:
+    # $600 - $90 = $510. The roommate's $100 a month doesn't come off.
+    ms_tanf_countable_earned_income: 510

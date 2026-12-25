@@ -8,8 +8,10 @@ class dc_tanf_countable_resources(Variable):
     unit = USD
     definition_period = MONTH
     quantity_type = STOCK
+    defined_for = StateCode.DC
     reference = (
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.22#(b)(2)",
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-217.05#(a)(2)",
         "https://dhs.dc.gov/service/temporary-cash-assistance-needy-families-tanf",
         "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/service_content/attachments/DC%20TANF%20State%20Plan_Oct-2023.pdf#page=40",
     )
@@ -25,9 +27,9 @@ class dc_tanf_countable_resources(Variable):
             return assets
         person = spm_unit.members
         excluded = person("dc_tanf_receives_ssi", period) & ~person("is_parent", period)
+        excluded &= ~person("dc_gac_eligible_child", period)
         personal_assets = add(
             person, year, ["bank_account_assets", "stock_assets", "bond_assets"]
         )
+        assets = assets - spm_unit("dc_gac_countable_resources", period)
         return assets - spm_unit.sum(where(excluded, personal_assets, 0))
-
-    defined_for = StateCode.DC

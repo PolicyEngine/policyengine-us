@@ -31,10 +31,12 @@ class mo_tanf_non_parent_caretaker_countable_income(Variable):
         # participants (13 CSR 40-2.310(9)(D)).
         p = parameters(period).gov.states.mo.dss.tanf
         person = spm_unit.members
-        member = person("mo_tanf_non_parent_caretaker_budget_member", period)
-        earned = person("tanf_gross_earned_income", period)
-        # Mirrors mo_tanf_earned_income_deductions_person: a loss is not
-        # reduced further by the work expense.
+        # The new-spouse disregard covers a caretaker who marries while
+        # receiving assistance (RSMo 208.026(7)).
+        member = person("mo_tanf_non_parent_caretaker_budget_member", period) & ~person(
+            "mo_tanf_new_spouse_income_and_assets_disregarded", period
+        )
+        earned = person("mo_tanf_gross_earned_income_person", period)
         work_expense = min_(earned, p.earned_income_disregard.amount)
         net_earned = spm_unit.sum((earned - work_expense) * member)
         # The child care is the unit's deduction. Assumes the caretaker pays

@@ -206,3 +206,19 @@
     # Gross: max(1087-700, 0) = $387
     # Cash benefit: max(387-445, 0) = $0 (food subtraction floor hit)
     mn_mfip: 0
+
+- name: Disability insurance above the SSI maximum lowers the cash grant.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: {2026: 30}, is_disabled: {2026: true}, social_security_disability: {2026: 12_600}}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: {2026: MN}}
+  output:
+    # $1,050 - $994 = $56, and $1,114 - $56 - $453 = $605.
+    mn_mfip_countable_unearned_income: 56
+    mn_mfip: 605
