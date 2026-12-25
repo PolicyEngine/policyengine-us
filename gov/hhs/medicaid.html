@@ -386,6 +386,7 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">ADULT_PARENT_OR_PREGNANT</span></code>: pregnant adults, parents (<code class="docutils literal notranslate"><span class="pre">is_parent</span></code>), or co-resident demographic adult caretakers of a minor under age 19 in the same tax unit and household who has no co-resident linked parent.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">ADULT_OTHER</span></code>: all other adults ages 19 to 64.</p></li>
 </ol>
+<p><code class="docutils literal notranslate"><span class="pre">medicaid_non_ltss_cost_group</span></code> holds groups 3 to 7: the group a person would have without LTSS. <code class="docutils literal notranslate"><span class="pre">medicaid_cost_group</span></code> puts groups 1 and 2 over it. Washington’s Apple Health Expansion doesn’t cover LTSS, so <code class="docutils literal notranslate"><span class="pre">wa_apple_health_cost_if_enrolled</span></code> prices its adults by <code class="docutils literal notranslate"><span class="pre">medicaid_non_ltss_cost_group</span></code>.</p>
 </section>
 <section id="state-per-enrollee-anchors-ltss-and-non-ltss-medicare-dual-wraparound">
 <h3>State per-enrollee anchors, LTSS, and non-LTSS Medicare dual wraparound<a class="headerlink" href="#state-per-enrollee-anchors-ltss-and-non-ltss-medicare-dual-wraparound" title="Link to this heading">¶</a></h3>
