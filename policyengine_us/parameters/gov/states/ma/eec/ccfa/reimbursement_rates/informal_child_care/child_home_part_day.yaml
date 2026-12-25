@@ -1,0 +1,20 @@
+description: Massachusetts reimburses part-day informal child care in the child's home at these daily rates.
+values:
+  2023-07-01: 10.30
+  2024-07-01: 10.40
+  2025-07-01: 10.40
+  2026-07-01: 16.68
+
+metadata:
+  unit: currency-USD
+  period: day
+  label: Massachusetts CCFA part-day informal care in the child's home
+  reference:
+    - title: Fiscal Year 2024 Child Care Financial Assistance Daily Reimbursement Rates
+      href: https://www.mass.gov/doc/fiscal-year-2024-child-care-financial-assistance-daily-reimbursement-rates/download#page=2
+    - title: Fiscal Year 2025 Child Care Financial Assistance Daily Reimbursement Rates
+      href: https://www.mass.gov/doc/fiscal-year-2025-child-care-financial-assistance-daily-reimbursement-rates/download#page=2
+    - title: Fiscal Year 2026 Child Care Financial Assistance Daily Reimbursement Rates, original chart
+      href: https://www.mass.gov/doc/eecfy26-rate-increase-rate-chart/download#page=2
+    - title: Fiscal Year 2026 Child Care Financial Assistance Daily Reimbursement Rates, July 2026 update
+      href: https://www.mass.gov/doc/eecfy26-rate-increase-chart/download#page=2

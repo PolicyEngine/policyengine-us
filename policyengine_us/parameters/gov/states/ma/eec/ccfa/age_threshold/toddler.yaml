@@ -1,4 +1,4 @@
-description: Massachusetts defines toddlers as children older than infants up to this months after birth under the Child Care Financial Assistance program.
+description: Massachusetts classifies children from the infant age limit up to but excluding this age as toddlers for Child Care Financial Assistance.
 values:
   2020-01-01: 33
 
@@ -7,5 +7,5 @@ metadata:
   period: year
   label: Massachusetts CCFA toddler age limit
   reference:
-    - title: 606 CMR 7.10 Ratios, Group Sizes and Supervision of Children
-      href: https://www.law.cornell.edu/regulations/massachusetts/606-CMR-7-10
+    - title: 606 CMR 7.02 Definitions
+      href: https://www.mass.gov/doc/family-group-school-age-child-care-programs-606-cmr-7-0/download#page=5
