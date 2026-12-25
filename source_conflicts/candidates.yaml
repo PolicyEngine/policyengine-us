@@ -38166,8 +38166,8 @@ candidates:
     citation: Massachusetts 106 CMR 364.400(G)(2)(b) and (c), Rev. 1/2017
     url: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/olg%20docs/regulations/fs/364.pdf#page=14
   - kind: regulation
-    citation: 18 NYCRR 387.12(f)(3)(v)(b), New York State Register, December 7, 2022
-    url: https://dos.ny.gov/system/files/documents/2022/12/120722.pdf#page=47
+    citation: 18 NYCRR 387.12(f)(3)(v)(b), New York State Register, September 28, 2022
+    url: https://dos.ny.gov/system/files/documents/2022/09/092822.pdf#page=80
   - kind: regulation
     citation: 18 NYCRR 387.12(f)(3)(v)(b), New York State Register, October 21, 2026
     url: https://dos.ny.gov/system/files/documents/2026/10/102126.pdf#page=27
@@ -38191,4 +38191,4 @@ candidates:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/utility/limited/one_bill.yaml
     prs: []
   state: unreviewed
-  note: No statute is supplied. The federal words describe what the allowance covers and don't say how many bills a household must have. PolicyEngine follows the five states' texts, each from the oldest date found for it, so the rule can be older. Everywhere else it still asks for two bills. Louisiana's manual gives its basic allowance to "households that incur utility expenses which do not include heating or cooling costs" and doesn't say whether one bill is enough, so Louisiana keeps the two-bill rule.
+  note: No statute is supplied. The federal words describe what the allowance covers and don't say how many bills a household must have. PolicyEngine follows the five states' texts, each from the oldest date found for it, so the rule can be older. Everywhere else it still asks for two bills. Louisiana's manual gives its basic allowance to "households that incur utility expenses which do not include heating or cooling costs" and its chart gives the telephone standard only to a household without another bill. That may mean that one other bill is enough, but the manual gives no number, so Louisiana keeps the two-bill rule.
