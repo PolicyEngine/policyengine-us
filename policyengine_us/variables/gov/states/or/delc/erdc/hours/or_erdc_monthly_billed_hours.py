@@ -5,7 +5,6 @@ class or_erdc_monthly_billed_hours(Variable):
     value_type = float
     entity = Person
     definition_period = MONTH
-    set_input = None
     unit = "hour"
     label = "Oregon ERDC hours of care billed for the month"
     # One million hours is outside the range of a monthly bill and denotes

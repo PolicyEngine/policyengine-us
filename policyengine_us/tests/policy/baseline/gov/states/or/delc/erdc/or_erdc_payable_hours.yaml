@@ -130,3 +130,73 @@
     households: {home: {members: [parent, child], state_code: {2026: OR}}}
   output:
     or_erdc_payable_hours: [0, 50]
+
+- name: The wage of a spouse who is excused as disabled sets no earnings limit.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        or_erdc_applicable_minimum_wage: 15.55
+      spouse:
+        age: {2026: 30}
+        is_disabled: {2026: true}
+        employment_income: {2026: 600}
+        weekly_hours_worked_before_lsr: {2026: 5}
+        or_erdc_applicable_minimum_wage: 15.55
+      child:
+        age: {2026: 4}
+        or_erdc_monthly_billed_hours: 129
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+    households: {home: {members: [parent, spouse, child], state_code: {2026: OR}}}
+  output:
+    # The working parent earns 3,000 a month, above 40 * 4.3 * 15.55 = 2,674.60.
+    or_erdc_payable_hours: [0, 0, 129]
+
+- name: A minimum wage entered for the year holds in each month.
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 7_464}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: {2026: 15.55}
+      child:
+        age: {2026: 4}
+        or_erdc_monthly_billed_hours: 129
+    households: {home: {members: [parent, child], state_code: {2026: OR}}}
+  output:
+    or_erdc_payable_hours: [0, 50]
+
+- name: Negative wages set no limit without a minimum wage and count as zero with one.
+  period: 2026-11
+  input:
+    people:
+      parent_without:
+        age: {2026: 30}
+        employment_income: {2026: -1_000}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      child_without: {age: {2026: 4}, or_erdc_monthly_billed_hours: 129}
+      parent_with:
+        age: {2026: 30}
+        employment_income: {2026: -1_000}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: 15.55
+      child_with: {age: {2026: 4}, or_erdc_monthly_billed_hours: 129}
+    spm_units:
+      without: {members: [parent_without, child_without]}
+      with: {members: [parent_with, child_with]}
+    tax_units:
+      without: {members: [parent_without, child_without]}
+      with: {members: [parent_with, child_with]}
+    households:
+      without: {members: [parent_without, child_without], state_code: {2026: OR}}
+      with: {members: [parent_with, child_with], state_code: {2026: OR}}
+  output:
+    or_erdc_payable_hours: [0, 129, 0, 0]

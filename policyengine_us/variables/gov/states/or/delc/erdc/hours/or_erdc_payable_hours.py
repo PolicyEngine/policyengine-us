@@ -11,15 +11,20 @@ def get_or_erdc_hours_bought(person, period, p):
     minimum_wage = person("or_erdc_applicable_minimum_wage", period)
     # or_erdc_countable_earned_income drops the earnings of a caretaker under
     # 18. This limit is about the wage, so it reads the earnings themselves.
-    earnings = add(person, period, p.income.countable_income.earned_sources)
+    earned_sources = p.income.countable_income.earned_sources
+    earnings = max_(add(person, period, earned_sources), 0)
     weekly_hours = person("weekly_hours_worked_before_lsr", period.this_year)
     monthly_hours = weekly_hours * p.hours.authorized.weekly_to_monthly
     # Amounts are stored in single precision, so earnings equal to the minimum
     # wage can fall a few storage steps short of it.
     storage_steps = 1e-6
     minimum_earnings = minimum_wage * monthly_hours * (1 - storage_steps)
+    # As in or_erdc_caretaker_weekly_need_hours, leave out a second caretaker who
+    # is excused as unable to provide care.
     caretaker = person("is_tax_unit_head_or_spouse", period.this_year)
-    below_minimum_wage = caretaker & (earnings < minimum_earnings)
+    multiple_caretakers = person.spm_unit.sum(caretaker) > 1
+    excused = multiple_caretakers & person("is_disabled", period.this_year)
+    below_minimum_wage = caretaker & ~excused & (earnings < minimum_earnings)
     hours_bought = np.full(earnings.shape, np.inf)
     np.divide(earnings, minimum_wage, out=hours_bought, where=below_minimum_wage)
     # Reading through person.spm_unit gives each member the unit's lowest value.

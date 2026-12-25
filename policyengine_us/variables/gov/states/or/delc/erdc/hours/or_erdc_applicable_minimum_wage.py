@@ -6,6 +6,8 @@ class or_erdc_applicable_minimum_wage(Variable):
     entity = Person
     definition_period = MONTH
     unit = USD
+    # An hourly wage holds in every month, so a yearly entry isn't divided.
+    quantity_type = STOCK
     label = "Hourly minimum wage where the Oregon ERDC caretaker works"
     documentation = (
         "The Oregon minimum wage that applies at the caretaker's place of work. "

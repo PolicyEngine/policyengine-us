@@ -88,3 +88,22 @@
     # the charge is 600 / 12 = 50.
     or_erdc_allowable_child_care_cost: [473, 0, 50]
     or_erdc: [463, 0, 40]
+
+- name: A charge and hours entered for the year are spread over its months.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        or_erdc_eligible_child: true
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+        or_erdc_age_group: PRESCHOOL
+        or_erdc_monthly_care_hours: 215
+        or_erdc_monthly_billed_hours: {2026: 516}
+        or_erdc_monthly_billed_charge: {2026: 5_400}
+    households: {home: {members: [child], state_code: {2026: OR}}}
+  output:
+    # 516 / 12 = 43 hours at 11 = 473. 5,400 / 12 = 450 is below that.
+    or_erdc_maximum_monthly_rate: 473
+    or_erdc_allowable_child_care_cost: 450
