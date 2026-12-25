@@ -562,3 +562,18 @@
     head_start_qualifying_months: [12, 3, 12]
     # 11,313.96 * 3 / 12 and 11,313.96.
     head_start: [0, 2_828.49, 11_313.96]
+
+- name: Withholding only in March starts Head Start coverage in March
+  period: 2026
+  input:
+    state_code: VT
+    age: 4
+    snap: 0
+    ssi: 0
+    tanf: 0
+    is_head_start_income_eligible: false
+    tanf_grant_withheld: {2026-03: true}
+  output:
+    # 45 CFR 1302.12(j). March through December covers 12 - 3 + 1 = 10 months.
+    is_head_start_categorically_eligible: true
+    head_start_qualifying_months: 10

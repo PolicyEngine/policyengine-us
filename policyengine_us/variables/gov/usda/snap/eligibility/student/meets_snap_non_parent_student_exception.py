@@ -16,8 +16,8 @@ class meets_snap_non_parent_student_exception(Variable):
     def formula(person, period, parameters):
         # Exception 1: Under 18 or age 50 or older, in the month: the same age
         # that decides the other SNAP age rules, the monthly age if one was
-        # entered and the yearly age otherwise. The other exceptions are read
-        # for the year, as before.
+        # entered and the yearly age otherwise. Withheld TANF also uses the month.
+        # Other inputs use the year, as before.
         year = period.this_year
         age = person("age_in_month", period)
         p = parameters(period).gov.usda.snap.student
@@ -48,6 +48,8 @@ class meets_snap_non_parent_student_exception(Variable):
         # Exception 6: Receiving TANF benefits (part A of title IV)
         tanf = person("tanf_person", year)
         receives_tanf = (tanf > 0) | (add(person.spm_unit, year, ["receives_tanf"]) > 0)
+        # 7 CFR 273.2(j) counts grants withheld below the minimum.
+        receives_tanf |= person.spm_unit("tanf_grant_withheld", period)
 
         return (
             meets_age_exception

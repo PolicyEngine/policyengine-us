@@ -93,3 +93,57 @@
     meets_snap_non_parent_student_exception:
       2024-10: false
       2024-11: true
+
+- name: A withheld Reach Up grant counts for the SNAP student exception and resource exclusion
+  period: 2026-01
+  input:
+    people:
+      student:
+        age: 35
+        immigration_status: CITIZEN
+        is_full_time_college_student: true
+        taxable_pension_income: 7_332
+        pre_subsidy_rent: 3_696
+      child: {age: 13}
+      control:
+        age: 35
+        immigration_status: CITIZEN
+        taxable_pension_income: 7_332
+        pre_subsidy_rent: 3_696
+      sibling: {age: 13}
+    spm_units:
+      studying: {members: [student, child]}
+      comparison: {members: [control, sibling]}
+    households:
+      first: {members: [student, child], state_code: VT, county: WASHINGTON_COUNTY_VT}
+      second: {members: [control, sibling], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # Rule 2242(b)(1) withholds ($942 + $308) x .496 - $611 = $9.
+    # 7 CFR 273.2(j), 273.5(b)(3) and 273.8(e)(17) still count both units.
+    vt_reach_up: [0, 0]
+    meets_snap_non_parent_student_exception: [true, false, false, false]
+    is_snap_resource_excluded_person: [true, true, true, true]
+    # 7 CFR 273.10(e)(2)(ii)(A). $546 - ceil(.30 x $295) = $457.
+    snap_net_income: [295, 295]
+    snap: [457, 457]
+
+- name: Only the student in the unit with a withheld grant qualifies that month
+  period: 2026
+  input:
+    people:
+      first: {age: 35, is_full_time_college_student: true, ssi: 0}
+      second: {age: 35, is_full_time_college_student: true, ssi: 0}
+    spm_units:
+      vt: {members: [first], tanf: 0, tanf_grant_withheld: {2026-03: true}}
+      tx: {members: [second], tanf: 0}
+    households:
+      vermont: {members: [first], state_code: VT}
+      texas: {members: [second], state_code: TX}
+  output:
+    # 7 CFR 273.2(j). One month of withholding gives one month of receipt.
+    meets_snap_non_parent_student_exception:
+      2026-03: [true, false]
+      2026-04: [false, false]
+    is_snap_resource_excluded_person:
+      2026-03: [true, false]
+      2026-04: [false, false]

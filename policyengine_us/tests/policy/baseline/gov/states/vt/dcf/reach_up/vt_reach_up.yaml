@@ -1,5 +1,5 @@
 # Vermont TANF Benefit Calculation
-# Formula: Benefit = max(Payment Standard - Countable Income, 0)
+# Withhold below $10 from June 2019 and floor grants from February 2020.
 # Source: 33 V.S.A. Section 1103, Rule 2242
 
 - name: Eligible with no income
@@ -20,8 +20,8 @@
     vt_reach_up_payment_standard: 709
     vt_reach_up_countable_income: 487.5
   output:
-    # $709 - $487.50 = $221.50
-    vt_reach_up: 221.5
+    # $709 - $487.50 = $221.50, rounded down to $221.
+    vt_reach_up: 221
 
 - name: Ineligible
   period: 2024-01
@@ -43,3 +43,323 @@
   output:
     # max($709 - $800, 0) = $0
     vt_reach_up: 0
+
+- name: Round down the grant for an eight-person household
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 32
+        immigration_status: CITIZEN
+        pre_subsidy_rent: 7_200
+      child1:
+        age: 8
+      child2:
+        age: 9
+      child3:
+        age: 10
+      child4:
+        age: 11
+      child5:
+        age: 12
+      child6:
+        age: 13
+      child7:
+        age: 14
+    households:
+      home:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7]
+        state_code: VT
+        county: WASHINGTON_COUNTY_VT
+  output:
+    # $600 rent gives $400 housing and $90 special housing.
+    # ($2,458 + $400 + $90) x 0.496 = $1,462.208.
+    vt_reach_up_payment_standard: 1_462.208
+    vt_reach_up_countable_income: 0
+    vt_reach_up_eligible: true
+    # $1,462.208 - $0 rounds down to $1,462.
+    vt_reach_up: 1_462
+
+- name: Withhold a nine-dollar grant and keep the household eligible
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 32
+        immigration_status: CITIZEN
+        employment_income_before_lsr: 12_000
+        taxable_pension_income: 1_482
+        pre_subsidy_rent: 3_696
+      child:
+        age: 8
+    households:
+      home:
+        members: [parent, child]
+        state_code: VT
+        county: WASHINGTON_COUNTY_VT
+  output:
+    # ($942 + $308) x 0.496 = $620.
+    vt_reach_up_payment_standard: 620
+    # ($1,000 - $350) x 0.75 = $487.50. Pension adds $123.50.
+    vt_reach_up_countable_income: 611
+    vt_reach_up_eligible: true
+    # $620 - $611 = $9, below the $10 minimum.
+    vt_reach_up: 0
+
+- name: Pay ten dollars at the minimum and withhold grants below it
+  period: 2026-01
+  input:
+    age: 30
+    state_code: VT
+    immigration_status: CITIZEN
+    is_demographic_tanf_eligible:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+    vt_reach_up_payment_standard:
+      2026-01: 620
+      2026-02: 620
+      2026-03: 620
+      2026-04: 620
+    vt_reach_up_countable_income:
+      2026-01: 610
+      2026-02: 610.01
+      2026-03: 619
+      2026-04: 620
+  output:
+    vt_reach_up_eligible:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: false
+    vt_reach_up:
+      # The $10 difference is payable.
+      2026-01: 10
+      # The $9.99 difference rounds down to $9, below the minimum.
+      2026-02: 0
+      # The $1 difference is below the minimum.
+      2026-03: 0
+      # Income equals the payment standard.
+      2026-04: 0
+
+- name: Preserve an exact whole-dollar grant at the start of rounding
+  period: 2020-01
+  absolute_error_margin: 0.00001
+  input:
+    state_code: VT
+    vt_reach_up_eligible:
+      2020-01: true
+      2020-02: true
+    vt_reach_up_payment_standard:
+      2020-01: 1_024.50
+      2020-02: 1_024.20
+    vt_reach_up_countable_income:
+      2020-01: 404.25
+      2020-02: 404.20
+  output:
+    vt_reach_up:
+      # $1,024.50 - $404.25 = $620.25 before the documented rule.
+      2020-01: 620.25
+      # $1,024.20 - $404.20 = $620.00, despite float32 error.
+      2020-02: 620
+
+- name: Withhold a raw grant of 9.996 from the ordinary calculation
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 32
+        immigration_status: CITIZEN
+        taxable_pension_income: 7326
+        pre_subsidy_rent: 3708
+      child: {age: 8}
+    households:
+      home:
+        members: [parent, child]
+        state_code: VT
+        county: WASHINGTON_COUNTY_VT
+  output:
+    # ($942 + $309) x 0.496 - $610.50 = $9.996. Rule 2242 withholds $9.
+    vt_reach_up_eligible: true
+    vt_reach_up: 0
+
+- name: Floor a raw grant of 20.996 to 20
+  period: 2026-01
+  input:
+    state_code: VT
+    vt_reach_up_eligible: true
+    vt_reach_up_payment_standard: 620.496
+    vt_reach_up_countable_income: 599.50
+  output:
+    # $620.496 - $599.50 = $20.996. Drop the fraction under Rule 2242.
+    vt_reach_up: 20
+
+- name: Withhold from June 2019 before whole-dollar flooring begins
+  period: 2019-05
+  input:
+    state_code: VT
+    vt_reach_up_eligible: {2019-05: true, 2019-06: true, 2020-01: true}
+    vt_reach_up_payment_standard: {2019-05: 620, 2019-06: 620, 2020-01: 620}
+    vt_reach_up_countable_income: {2019-05: 611, 2019-06: 611, 2020-01: 611}
+  output:
+    # $620 - $611 = $9. Bulletin 19-04 withholds it from June onward.
+    vt_reach_up: {2019-05: 9, 2019-06: 0, 2020-01: 0}
+
+- name: Only a family receiving a parent share can receive the nine-dollar grant
+  period: 2026-01
+  input:
+    people:
+      first: {age: 30}
+      second: {age: 30}
+    spm_units:
+      ordinary:
+        members: [first]
+        vt_reach_up_eligible: true
+        vt_reach_up_payment_standard: 620
+        vt_reach_up_countable_income: 611
+        vt_reach_up_receives_parent_share: false
+      exception:
+        members: [second]
+        vt_reach_up_eligible: true
+        vt_reach_up_payment_standard: 620
+        vt_reach_up_countable_income: 611
+        vt_reach_up_receives_parent_share: true
+    households:
+      first_home: {members: [first], state_code: VT}
+      second_home: {members: [second], state_code: VT}
+  output:
+    # Rule 2242(b) withholds $620 - $611 = $9 only for the first family.
+    vt_reach_up: [0, 9]
+
+- name: Compare income before rounding and floor positive sub-dollar grants to zero
+  period: 2026-01
+  input:
+    age: 30
+    state_code: VT
+    immigration_status: CITIZEN
+    is_demographic_tanf_eligible:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+    vt_reach_up_payment_standard:
+      2026-01: 620
+      2026-02: 620
+      2026-03: 620
+      2026-04: 620
+      2026-05: 620.496
+    vt_reach_up_countable_income:
+      2026-01: 609.99
+      2026-02: 619.01
+      2026-03: 619.99
+      2026-04: 620.01
+      2026-05: 620.25
+  output:
+    # Rule 2240 compares income with the full standard, including $620.496.
+    vt_reach_up_eligible:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: false
+      2026-05: true
+    # Rule 2242 floors $10.01, $0.99, $0.01 and $0.246. April exceeds $620.
+    vt_reach_up:
+      2026-01: 10
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026-05: 0
+
+- name: A March parent share alone does not extend to April
+  period: 2026-03
+  input:
+    state_code: VT
+    vt_reach_up_eligible: {2026-03: true, 2026-04: true}
+    vt_reach_up_payment_standard: {2026-03: 620, 2026-04: 620}
+    vt_reach_up_countable_income: {2026-03: 611, 2026-04: 611}
+    vt_reach_up_receives_parent_share: {2026-03: true}
+  output:
+    # $620 - $611 = $9. Only March is exempt from the $10 minimum.
+    vt_reach_up: {2026-03: 9, 2026-04: 0}
+
+- name: Parent share applies only in the month entered
+  period: 2026-03
+  input:
+    people:
+      first: {age: 30}
+      second: {age: 30}
+    spm_units:
+      recipient:
+        members: [first]
+        vt_reach_up_eligible: {2026-03: true, 2026-04: true}
+        vt_reach_up_payment_standard: {2026-03: 620, 2026-04: 620}
+        vt_reach_up_countable_income: {2026-03: 611, 2026-04: 611}
+        vt_reach_up_receives_parent_share: {2026-03: true}
+      ordinary:
+        members: [second]
+        vt_reach_up_eligible: {2026-03: true, 2026-04: true}
+        vt_reach_up_payment_standard: {2026-03: 620, 2026-04: 620}
+        vt_reach_up_countable_income: {2026-03: 611, 2026-04: 611}
+    households:
+      first_home: {members: [first], state_code: VT}
+      second_home: {members: [second], state_code: VT}
+  output:
+    # Rule 2242(b) exempts only March's recipient. $620 - $611 = $9 < $10.
+    vt_reach_up: {2026-03: [9, 0], 2026-04: [0, 0]}
+
+- name: Pay the exact minimum before whole-dollar flooring
+  period: 2019-07
+  input:
+    people:
+      parent:
+        age: {2019: 35}
+        immigration_status: {2019: CITIZEN}
+        taxable_pension_income: {2019: 4_463.04}
+        pre_subsidy_rent: {2019: 1_080}
+      child: {age: {2019: 13}}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2019: VT}
+        county: {2019: WASHINGTON_COUNTY_VT}
+  output:
+    # Bulletin 19-04. ($680 + $90) x 0.496 - $371.92 = $10 exactly.
+    vt_reach_up_payment_standard: 381.92
+    vt_reach_up_countable_income: 371.92
+    vt_reach_up_eligible: true
+    vt_reach_up: 10
+
+- name: Preserve cents either side of the pre-flooring minimum
+  period: 2019-07
+  absolute_error_margin: 0.00005
+  input:
+    state_code: VT
+    vt_reach_up_eligible: {2019-07: true, 2019-08: true, 2019-09: true}
+    vt_reach_up_payment_standard: {2019-07: 381.92, 2019-08: 381.92, 2019-09: 381.92}
+    vt_reach_up_countable_income: {2019-07: 371.93, 2019-08: 371.92, 2019-09: 371.91}
+  output:
+    # $381.92 less income gives $9.99, $10 and $10.01. Withhold only $9.99.
+    vt_reach_up: {2019-07: 0, 2019-08: 10, 2019-09: 10.01}
+
+- name: Round monthly wages and the percentage disregard separately
+  period: 2026-01
+  input:
+    people:
+      first: {age: 35, immigration_status: CITIZEN, employment_income_before_lsr: 13_960.08, pre_subsidy_rent: 3_696}
+      child1: {age: 13}
+      second: {age: 35, immigration_status: CITIZEN, employment_income_before_lsr: 13_960, pre_subsidy_rent: 3_696}
+      child2: {age: 13}
+    spm_units:
+      a: {members: [first, child1]}
+      b: {members: [second, child2]}
+    households:
+      home1: {members: [first, child1], state_code: VT, county: WASHINGTON_COUNTY_VT}
+      home2: {members: [second, child2], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # P-2230A p. 3. $1,163.34 - $350 = $813.34, less $203.335 -> $203.34.
+    # $13,960 / 12 -> $1,163.33. $813.33 less $203.3325 -> $203.33.
+    vt_reach_up_countable_earned_income_person: [610, 0, 610, 0]
+    # ($942 + $308) x 0.496 - $610 = $10 for both families.
+    vt_reach_up: [10, 10]

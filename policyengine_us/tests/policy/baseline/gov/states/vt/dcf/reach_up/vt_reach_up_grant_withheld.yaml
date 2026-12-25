@@ -1,0 +1,49 @@
+- name: A student family taking up TANF has a withheld grant
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: CITIZEN
+        is_full_time_college_student: true
+        taxable_pension_income: 7_332
+        pre_subsidy_rent: 3_696
+      child: {age: 13}
+    households:
+      home: {members: [parent, child], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # Rule 2242(b)(1). ($942 + $308) x 0.496 - $611 = $9, withheld.
+    vt_reach_up: 0
+    vt_reach_up_grant_withheld: true
+
+- name: Distinguish withholding from declining TANF and receiving a parent share
+  period: 2026-01
+  input:
+    people:
+      a: {age: 35}
+      b: {age: 35}
+    spm_units:
+      applicant:
+        members: [a]
+        vt_reach_up_eligible: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: false}
+        vt_reach_up_payment_standard: {2026-01: 620, 2026-02: 620, 2026-03: 620, 2026-04: 620, 2026-05: 620}
+        vt_reach_up_countable_income: {2026-01: 610.01, 2026-02: 610, 2026-03: 609.99, 2026-04: 611, 2026-05: 620}
+        vt_reach_up_receives_parent_share: {2026-04: true}
+      declines:
+        members: [b]
+        takes_up_tanf_if_eligible: false
+        vt_reach_up_eligible: true
+        vt_reach_up_payment_standard: 620
+        vt_reach_up_countable_income: 611
+    households:
+      first: {members: [a], state_code: VT}
+      second: {members: [b], state_code: VT}
+  output:
+    # $620 less income gives $9.99, $10, $10.01, $9 (exempt), $0 (ineligible).
+    # The second family declines TANF even though $620 - $611 = $9.
+    vt_reach_up_grant_withheld:
+      2026-01: [true, false]
+      2026-02: [false, false]
+      2026-03: [false, false]
+      2026-04: [false, false]
+      2026-05: [false, false]

@@ -41,6 +41,9 @@ class is_head_start_categorically_eligible(Variable):
         ) | (add(person.spm_unit, period, list(HEAD_START_REPORTED_ASSISTANCE)) > 0)
         # A yearly read of a monthly flag would only check December.
         for month in period.get_subperiods(MONTH):
+            family_eligible = family_eligible | person.spm_unit(
+                "tanf_grant_withheld", month
+            )
             family_eligible = family_eligible | head_start_fanf_eligible(
                 person, month, parameters
             )
