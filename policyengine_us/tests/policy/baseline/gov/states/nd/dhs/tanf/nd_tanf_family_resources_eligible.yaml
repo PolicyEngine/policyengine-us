@@ -1,0 +1,240 @@
+- name: Two unmarried sisters with their own children share one lot equally.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+      b:
+        age: {"2026": 7}
+      c:
+        age: {"2026": 29}
+      d:
+        age: {"2026": 6}
+    marital_units:
+      m1:
+        members: [a]
+      m2:
+        members: [b]
+      m3:
+        members: [c]
+      m4:
+        members: [d]
+    tax_units:
+      first:
+        members: [a, b]
+      second:
+        members: [c, d]
+    spm_units:
+      together:
+        members: [a, b, c, d]
+    households:
+      home:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 18_000}
+  output:
+    # Each has $18,000 / 2 = $9,000, above $6,000 but below $15,000.
+    nd_tanf_resources_eligible:
+      2026-03: false
+      2026-04: true
+    nd_tanf_family_resources_eligible:
+      2026-03: [false, false]
+      2026-04: [true, true]
+
+- name: Each sister reaches the March two-person limit and then exceeds it by a cent.
+  period: 2026-03
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+      b:
+        age: {"2026": 7}
+      c:
+        age: {"2026": 29}
+      d:
+        age: {"2026": 6}
+    marital_units:
+      m1:
+        members: [a]
+      m2:
+        members: [b]
+      m3:
+        members: [c]
+      m4:
+        members: [d]
+    tax_units:
+      first:
+        members: [a, b]
+      second:
+        members: [c, d]
+    spm_units:
+      together:
+        members: [a, b, c, d]
+
+    households:
+      home:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+    axes:
+      - - name: household_other_real_estate_equity
+          period: "2026"
+          min: 11999.98
+          max: 12000.02
+          count: 3
+  output:
+    # $12000 / 2 = $6000. A two-cent change moves each share by one cent.
+    nd_tanf_family_resources_eligible: [true, true, true, true, false, false]
+    nd_tanf_resources_eligible: [true, true, false]
+
+- name: Each sister reaches the April two-person limit and then exceeds it by a cent.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+      b:
+        age: {"2026": 7}
+      c:
+        age: {"2026": 29}
+      d:
+        age: {"2026": 6}
+    marital_units:
+      m1:
+        members: [a]
+      m2:
+        members: [b]
+      m3:
+        members: [c]
+      m4:
+        members: [d]
+    tax_units:
+      first:
+        members: [a, b]
+      second:
+        members: [c, d]
+    spm_units:
+      together:
+        members: [a, b, c, d]
+
+    households:
+      home:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+    axes:
+      - - name: household_other_real_estate_equity
+          period: "2026"
+          min: 29999.98
+          max: 30000.02
+          count: 3
+  output:
+    # $30000 / 2 = $15000. A two-cent change moves each share by one cent.
+    nd_tanf_family_resources_eligible: [true, true, true, true, false, false]
+    nd_tanf_resources_eligible: [true, true, false]
+
+- name: Unequal ownership and personal cash affect only the owning family.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+        bank_account_assets: {"2026": 500.01}
+      b:
+        age: {"2026": 7}
+      c:
+        age: {"2026": 29}
+      d:
+        age: {"2026": 6}
+    marital_units:
+      m1:
+        members: [a]
+      m2:
+        members: [b]
+      m3:
+        members: [c]
+      m4:
+        members: [d]
+    tax_units:
+      first:
+        members: [a, b]
+        nd_tanf_family_real_estate_share: {"2026": 0.75}
+      second:
+        members: [c, d]
+    spm_units:
+      together:
+        members: [a, b, c, d]
+
+    households:
+      home:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 20_000}
+  output:
+    # 75% of $20,000 + $500.01 exceeds $15,000. The remaining $5,000 passes.
+    nd_tanf_family_resources_eligible: [false, true]
+    nd_tanf_resources_eligible: true
+
+- name: A share in one home leaves equal ownership in the next home unchanged.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+      b:
+        age: {"2026": 7}
+      c:
+        age: {"2026": 34}
+      d:
+        age: {"2026": 7}
+      e:
+        age: {"2026": 34}
+      f:
+        age: {"2026": 7}
+      g:
+        age: {"2026": 34}
+      h:
+        age: {"2026": 7}
+    marital_units:
+      ma:
+        members: [a]
+      mb:
+        members: [b]
+      mc:
+        members: [c]
+      md:
+        members: [d]
+      me:
+        members: [e]
+      mf:
+        members: [f]
+      mg:
+        members: [g]
+      mh:
+        members: [h]
+    tax_units:
+      first:
+        members: [a, b]
+        nd_tanf_family_real_estate_share: {"2026": 1}
+      second:
+        members: [c, d]
+      third:
+        members: [e, f]
+      fourth:
+        members: [g, h]
+    spm_units:
+      one:
+        members: [a, b, c, d]
+      two:
+        members: [e, f, g, h]
+    households:
+      sole_owner:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 18_000}
+      equal_owners:
+        members: [e, f, g, h]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 18_000}
+  output:
+    # $18,000 > $15,000. The other shares are $0, $9,000 and $9,000.
+    nd_tanf_family_resources_eligible: [false, true, true, true]
+    nd_tanf_resources_eligible: [true, true]

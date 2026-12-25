@@ -1,0 +1,66 @@
+from policyengine_us.model_api import *
+
+
+def family_heads(person, year):
+    # Use parent-child tax units as filing units. Spouses filing separately
+    # do not establish independent families under 75-02-01.2-63(6).
+    tax = person.tax_unit
+    unit = person.spm_unit.reference_entity.members_entity_id
+    tax_id = tax.reference_entity.members_entity_id
+    marriage = person.marital_unit
+    married_across_units = marriage.min(tax_id) != marriage.max(tax_id)
+    child = person("is_child", year)
+    return (
+        person("is_tax_unit_head", year)
+        & ~child
+        & tax.any(child)
+        & (tax.min(unit) == tax.max(unit))
+        & ~tax.any(married_across_units)
+    )
+
+
+def within_limit(cash, equity, size, p):
+    # Compare in cents at the inclusive limit. The table starts at one.
+    resources = np.round(cash.astype(np.float64) + equity, 2)
+    base = p.base[min_(max_(size, 1), 2).astype(int)]
+    return resources <= base + max_(size - 2, 0) * p.increment
+
+
+class nd_tanf_family_resources_eligible(Variable):
+    value_type = bool
+    entity = TaxUnit
+    label = "North Dakota TANF resource eligibility of a parent-child filing unit"
+    documentation = (
+        "Tests each independent parent-child tax unit in a shared SPM unit "
+        "against its own limit. The SPM unit still receives a single grant."
+    )
+    definition_period = MONTH
+    defined_for = StateCode.ND
+    reference = (
+        # N.D.A.C. 75-02-01.2-21, -22, -37, -40 and -63(6), PDF pages 17-19, 29-31, 42
+        "https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=17",
+        "https://www.nd.gov/dhs/policymanuals/40019/400_19_55_05_10.htm",
+    )
+
+    def formula(tax_unit, period, parameters):
+        p = parameters(period).gov.states.nd.dhs.tanf.resources.limit
+        person = tax_unit.members
+        year = period.this_year
+        head = family_heads(person, year)
+        spm = person.spm_unit
+        share = person.tax_unit("nd_tanf_family_real_estate_share", year)
+        reported = head & (share >= 0)
+        assigned = spm.sum(where(reported, share, 0))
+        remaining = spm.sum(head & ~reported)
+        equal = max_(1 - assigned, 0) / max_(remaining, 1)
+        fraction = where(reported, share, equal)
+        total = spm("nd_tanf_countable_real_estate_equity", period)
+        equity = tax_unit.sum(where(head, fraction * total, 0))
+
+        included = ~person("nd_tanf_receives_ssi", period)
+        assets = add(
+            person, year, ["bank_account_assets", "stock_assets", "bond_assets"]
+        )
+        cash = tax_unit.sum(where(included, assets, 0))
+        size = tax_unit.sum(included)
+        return tax_unit.any(head) & (size > 0) & within_limit(cash, equity, size, p)
