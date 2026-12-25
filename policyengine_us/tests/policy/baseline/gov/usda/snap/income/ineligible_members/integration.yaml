@@ -1043,9 +1043,10 @@
         state_code: TN
   output:
     snap_unit_size: 2
-    # $2,000 x 2/3, under both income tests.
-    snap_earned_income: 1_333.33
-    snap_gross_test_income: 1_333.33
+    # $2,000 x 2/3 = $1,333.33, under both income tests. Tennessee rounds to the
+    # nearest dollar at each step (Rule 1240-01-04-.17(3)).
+    snap_earned_income: 1_333
+    snap_gross_test_income: 1_333
 
 - name: Idaho counts all of a battered noncitizen's earnings from July 2026.
   period: 2026
