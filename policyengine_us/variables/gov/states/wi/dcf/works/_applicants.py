@@ -165,3 +165,42 @@ def other_parent_or_spouse(person, year, children, condition, *, outside_unit=Fa
     for parent, other in ((first, second), (second, first)):
         found[parent[children & matches(parent, other)]] = True
     return found
+
+
+def selected_coparents(person, period, children, candidates):
+    """Choose one of two linked applicants even across SPM units."""
+    year = period.this_year
+    first, second = custodial_parent_indices(person, year)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    shared = (
+        children
+        & (first >= 0)
+        & (second >= 0)
+        & candidates[first]
+        & candidates[second]
+        & (unit[first] != unit[second])
+    )
+    if not np.any(shared):
+        return candidates
+
+    # Use the same fewest-hours proxy as for parents in one unit.
+    # For equal hours prefer a unit containing their shared child.
+    # If both or neither contain one, use the stable parent ID.
+    hours = person.spm_unit("wi_works_unsubsidized_hours", period)
+    identifier = person("person_id", year)
+    with_child = np.zeros(person.count, dtype=bool)
+    for parent in (first, second):
+        with_child[parent[shared & (unit[parent] == unit)]] = True
+    selected = candidates.copy()
+    for parent, other in (
+        (first[shared], second[shared]),
+        (second[shared], first[shared]),
+    ):
+        tie = where(
+            with_child[parent] == with_child[other],
+            identifier[parent] > identifier[other],
+            with_child[other],
+        )
+        loses = (hours[parent] > hours[other]) | ((hours[parent] == hours[other]) & tie)
+        selected[parent[loses]] = False
+    return selected

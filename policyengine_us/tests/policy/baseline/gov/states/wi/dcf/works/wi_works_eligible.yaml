@@ -554,3 +554,43 @@
     # One existing position leaves zero additional placements, so $0 in both units.
     wi_works_eligible: [false, false]
     wi_works: [0, 0]
+
+- name: Nonmarital co-parents sharing an infant receive one CSJ across SPM units
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, person_id: 1}
+      coparent: {age: 30, person_id: 2}
+      infant: {age: 0, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [coparent]}
+      c: {members: [infant]}
+    spm_units:
+      a: {members: [parent, infant]}
+      b: {members: [coparent]}
+    households:
+      home: {members: [parent, coparent, infant], state_code: WI}
+  output:
+    # Two qualified parents bar CMC. One full CSJ pays 1 x $653 total.
+    wi_works: [653, 0]
+
+- name: Split parents use the lower hours even outside the child's unit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, person_id: 1, weekly_hours_worked_before_lsr: 30}
+      coparent: {age: 30, person_id: 2}
+      infant: {age: 0, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [coparent]}
+      c: {members: [infant]}
+    spm_units:
+      a: {members: [parent, infant]}
+      b: {members: [coparent]}
+    households:
+      home: {members: [parent, coparent, infant], state_code: WI}
+  output:
+    # min(30, 0) = 0 hours. Only the jobless parent receives 1 x $653.
+    wi_works: [0, 653]

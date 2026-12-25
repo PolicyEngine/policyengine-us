@@ -5,8 +5,6 @@ from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
     dependent_children,
     qualified_applicants,
 )
-
-
 from policyengine_us.variables.household.demographic.person._parent_links import (
     household_has_parent_ids,
 )
