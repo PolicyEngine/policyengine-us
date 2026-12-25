@@ -1,0 +1,11 @@
+description: New Hampshire FANF treats an applicant who received assistance in any of these previous months as a recipient for the income and resource tests.
+values:
+  2016-09-20: 6
+metadata:
+  unit: month
+  label: New Hampshire FANF prior receipt lookback
+  reference:
+    - title: N.H. Admin. Rules He-W 654.13(e) and He-W 656.06(a)(1)
+      href: https://gc.nh.gov/rules/state_agencies/he-w600.html
+    - title: N.H. Rulemaking Notice 2025-271 - He-W 654.13(e)(2)
+      href: https://gc.nh.gov/rules/register/2025/1204/2025-271%20IP%20Rule%20He-W%20654.13.pdf#page=1
