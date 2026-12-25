@@ -1,0 +1,22 @@
+- name: April-only unemployment receipt does not reduce January POWER
+  # January excludes $1,200 / 12 = $100, leaving $629 - $0 = $629.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        is_parent: true
+        is_incapable_of_self_care: true
+        unemployment_compensation: 1200
+        dc_power_receives_unemployment_compensation: {2026: false, 2026-04: true}
+      child: {age: 3, is_tax_unit_dependent: true}
+    spm_units:
+      unit: {members: [parent, child], dc_tanf: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      unit: {members: [parent, child], state_code: {2026: DC}}
+  output:
+    dc_power_has_disqualifying_benefits: {2026-01: false, 2026-04: true}
+    dc_tanf_countable_income: {2026-01: 0}
+    dc_power: {2026-01: 629, 2026-04: 0}
