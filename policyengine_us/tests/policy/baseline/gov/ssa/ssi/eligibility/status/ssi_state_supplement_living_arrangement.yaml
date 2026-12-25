@@ -756,7 +756,7 @@
     ssi: [0, 30]
     id_aabd: [0, 0]
 
-- name: A parent's high earnings end Wyoming's supplement as they would without the $30 limit
+- name: Wyoming counts actual SSI and excludes the parent's earnings
   period: 2026-03
   absolute_error_margin: 0.01
   input:
@@ -776,10 +776,10 @@
     households:
       home: {members: [parent, child], state_code: {2026: WY}}
   output:
-    # Without the limit, $1,443.50 is countable, so no SSI is payable, and Wyoming
-    # supplements only SSI recipients.
+    # No parental deeming: $30 - $0 = $30 SSI. With no other income,
+    # W.S. 42-2-103(d) gives the child the full $20.
     ssi: [0, 30]
-    wy_ssp: [0, 0]
+    wy_ssp: [0, 20]
 
 - name: Colorado counts the same shelter support as the SSI it assumes
   period: 2026-03

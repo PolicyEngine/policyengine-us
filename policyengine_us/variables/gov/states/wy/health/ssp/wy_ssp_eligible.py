@@ -16,9 +16,7 @@ class wy_ssp_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        receives_ssi = (person("ssi_before_combined_limit", period) > 0) | person(
-            "receives_ssi", period
-        )
+        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         earned_sources = parameters(period).gov.ssa.ssi.income.sources.earned
         ssp = parameters(period).gov.states.wy.health.ssp
         # W.S. 42-2-103(d) requires no other income in the month. The test
