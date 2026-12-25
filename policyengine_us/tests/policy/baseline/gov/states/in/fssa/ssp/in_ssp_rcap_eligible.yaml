@@ -448,3 +448,58 @@
     # Only January is below $2,000 in the first quarter. November is $0.01 over.
     # December wages less ($1,800 - $16 - $1,200) / 2 = $1,508, not $150.
     in_ssp_rcap_eligible: {2026-01: true, 2026-02: false, 2026-03: false, 2026-11: false, 2026-12: false}
+
+- name: Indiana RCAP permits accumulated savings through the individual maximum.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: {2026: 70}
+    state_code: IN
+    medicaid_enrolled: {2026: true}
+    in_resides_in_licensed_residential_facility: true
+    in_ssp_rcap_continuing: {2026-01: true, 2026-02: true, 2026-03: true}
+    bank_account_assets: {2026: 2_000}
+    in_ssp_rcap_countable_resources: {2026-01: 1_999.99, 2026-02: 2_000, 2026-03: 2_000.01}
+    ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994}
+  output:
+    # $49.35 x 365 / 12 - $994 = $507.06 until savings exceed $2,000.
+    in_ssp_rcap_eligible: {2026-01: true, 2026-02: true, 2026-03: false}
+    in_ssp_rcap: {2026-01: 507.06, 2026-02: 507.06, 2026-03: 0}
+
+- name: Indiana RCAP applies the continuing reserve maximum to co-resident spouses.
+  period: 2026-01
+  input:
+    people:
+      resident:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        in_ssp_rcap_continuing: {2026-01: true, 2026-02: true, 2026-03: true}
+        in_ssp_rcap_countable_resources: {2026-01: 1_499.99, 2026-02: 1_500, 2026-03: 1_500.01}
+        ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0}
+      spouse:
+        age: {2026: 70}
+        in_ssp_rcap_countable_resources: {2026-01: 1_500, 2026-02: 1_500, 2026-03: 1_500}
+    marital_units:
+      couple: {members: [resident, spouse]}
+    households:
+      home: {members: [resident, spouse], state_code: IN}
+  output:
+    # Add $1,500 to get $2,999.99, $3,000 and $3,000.01. Only the last exceeds the cap.
+    in_ssp_rcap_eligible:
+      2026-01: [true, false]
+      2026-02: [true, false]
+      2026-03: [false, false]
+
+- name: Indiana RCAP checks the county home ceiling against pension and SSI.
+  period: 2026-01
+  input:
+    age: {2026: 70}
+    state_code: IN
+    medicaid_enrolled: {2026: true}
+    in_resides_in_unlicensed_residential_facility: true
+    pension_income: {2026: 12_000}
+    ssi: {2026-01: 125.40, 2026-02: 125.41, 2026-03: 125.42}
+  output:
+    # $12,000 / 12 plus SSI puts income one cent below, at and above $1,125.41.
+    in_ssp_rcap_eligible: {2026-01: true, 2026-02: true, 2026-03: false}
