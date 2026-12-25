@@ -31,6 +31,52 @@
     # min(80,000, (1 + 1) * 39,200) = 78,400.
     co_collegeinvest_subtraction: 78_400
 
+- name: Joint filers who fund the same beneficiary enter that beneficiary once
+  period: 2026
+  input:
+    people:
+      first:
+        count_529_contribution_beneficiaries: 1
+        investment_in_529_plan_indv: 30_000
+      second:
+        investment_in_529_plan_indv: 30_000
+    tax_units:
+      unit:
+        members: [first, second]
+        filing_status: JOINT
+    households:
+      home:
+        members: [first, second]
+        state_code: CO
+  output:
+    # The joint limit applies jointly: min(30,000 + 30,000, 1 * 39,200) = 39,200.
+    co_collegeinvest_subtraction: 39_200
+
+- name: A dependent's beneficiary count does not raise the limit
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        count_529_contribution_beneficiaries: 1
+        investment_in_529_plan_indv: 30_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        count_529_contribution_beneficiaries: 1
+        investment_in_529_plan_indv: 5_000
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      home:
+        members: [parent, child]
+        state_code: CO
+  output:
+    # Only the parent's count applies: min(35,000, 1 * 26,200) = 26,200.
+    co_collegeinvest_subtraction: 26_200
+
 - name: Negative contributions cannot offset other Colorado subtractions
   period: 2026
   input:

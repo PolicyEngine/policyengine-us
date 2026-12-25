@@ -9,7 +9,11 @@ class co_collegeinvest_subtraction(Variable):
     documentation = (
         "The tax unit reports a total contribution and a beneficiary count, "
         "which defaults to one. Applying the combined limit can overstate the "
-        "subtraction when an uneven split puts one beneficiary over the limit."
+        "subtraction when an uneven split puts one beneficiary over the limit. "
+        "The joint limit applies to the couple together. A beneficiary funded "
+        "by both spouses counts once, so enter that beneficiary in "
+        "count_529_contribution_beneficiaries for one spouse only. A "
+        "dependent's count is left out."
     )
     definition_period = YEAR
     reference = (
@@ -25,6 +29,8 @@ class co_collegeinvest_subtraction(Variable):
         p = parameters(
             period
         ).gov.states.co.tax.income.subtractions.collegeinvest_contribution
-        beneficiaries = add(tax_unit, period, ["count_529_contribution_beneficiaries"])
+        beneficiaries = tax_unit_non_dep_add(
+            tax_unit, period, ["count_529_contribution_beneficiaries"]
+        )
         cap = p.max_amount[tax_unit("filing_status", period)] * max_(beneficiaries, 1)
         return min_(max_(investment_amount, 0), cap)
