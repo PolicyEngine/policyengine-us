@@ -293,3 +293,43 @@
         is_full_time_student: false
         vt_reach_up_full_time_secondary_student: true
   output: *grant
+
+- name: One child's monthly age leaves the adults in another family at their yearly ages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_parent: {age: 36, pre_subsidy_rent: 3_696}
+      first_child: {age: 10, monthly_age: 10.5}
+      # An unmarried couple and their child, with yearly ages only.
+      # The mother is in college and earns $9,600 / 12 = $800 a month.
+      second_mother:
+        age: 30
+        is_part_time_college_student: true
+        employment_income_before_lsr: 9_600
+      second_father: {age: 35, pre_subsidy_rent: 3_696}
+      second_child: {age: 8}
+    marital_units:
+      first_parent: {members: [first_parent]}
+      first_child: {members: [first_child]}
+      second_mother: {members: [second_mother]}
+      second_father: {members: [second_father]}
+      second_child: {members: [second_child]}
+    tax_units:
+      first: {members: [first_parent, first_child]}
+      second_mother: {members: [second_mother]}
+      second_father: {members: [second_father, second_child]}
+    spm_units:
+      first: {members: [first_parent, first_child], spm_unit_cash_assets: 0}
+      second: {members: [second_mother, second_father, second_child], spm_unit_cash_assets: 0}
+    households:
+      first: {members: [first_parent, first_child], state_code: VT, county: WASHINGTON_COUNTY_VT}
+      second: {members: [second_mother, second_father, second_child], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # At 30 the mother is no child, so Rule 2253(a)(16) doesn't leave out her wages.
+    vt_reach_up_dependent_child: [false, true, false, false, true]
+    # ($800 - $350) * 0.75 = $337.50.
+    vt_reach_up_countable_earned_income_person: [0, 0, 337.50, 0, 0]
+    # First: ($942 + $308) * 0.496 = $620.
+    # Second: ($1,236 + $308) * 0.496 - $337.50 = $428.324, as without the first family.
+    vt_reach_up: [620, 428.32]

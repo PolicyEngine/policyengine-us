@@ -24,8 +24,8 @@ class vt_reach_up_dependent_child(Variable):
 
 
 def _qualifies(person, period, child_limit, student_limit):
-    age = person("monthly_age", period)
-    previous_age = person("monthly_age", period.offset(-1))
+    age = person("age_in_month", period)
+    previous_age = person("age_in_month", period.offset(-1))
     # Rule 2221(b)-(c) includes the month the child reaches the limit.
     # An unchanged integer age alone does not identify a birthday month.
     minor = (age < child_limit) | ((age == child_limit) & (previous_age < child_limit))
