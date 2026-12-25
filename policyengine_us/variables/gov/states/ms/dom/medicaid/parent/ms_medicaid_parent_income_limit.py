@@ -36,8 +36,12 @@ class ms_medicaid_parent_income_limit(Variable):
             period
         ).gov.hhs.medicaid.eligibility.categories.parent.fpl_disregard
         capped_fpg = fpg(capped_size, state_group, period, parameters)
-        disregard = np.floor(annual_fpg * disregard_rate / MONTHS_IN_YEAR + 0.5)
-        capped_disregard = np.floor(capped_fpg * disregard_rate / MONTHS_IN_YEAR + 0.5)
+        # Every amount in Appendix A-3 fits this order: round the monthly guideline
+        # up to a whole dollar, then take five percent and round to the nearest.
+        monthly_fpg = np.ceil(annual_fpg / MONTHS_IN_YEAR)
+        capped_monthly_fpg = np.ceil(capped_fpg / MONTHS_IN_YEAR)
+        disregard = np.floor(monthly_fpg * disregard_rate + 0.5)
+        capped_disregard = np.floor(capped_monthly_fpg * disregard_rate + 0.5)
         monthly_limit = (
             monthly_limit
             + (size - capped_size) * published.income_limit.additional_person

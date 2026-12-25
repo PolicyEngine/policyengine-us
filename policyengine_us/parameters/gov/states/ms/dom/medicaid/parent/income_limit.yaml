@@ -245,8 +245,8 @@ additional_person:
     reference:
       - title: Mississippi Medicaid State Plan S14-1, additional incremental amount (effective January 1, 2014)
         href: https://www.medicaid.ms.gov/sites/dom/files/State%20Plan/Section-8-MAGI-updated-12.14.23.pdf#page=3
-      - title: Mississippi DOM Income Limits for Medicaid and CHIP Programs (effective March 1, 2026)
-        href: https://www.medicaid.ms.gov/sites/dom/files/Eligibility/MAGI%20Income%20Limits%202026.website%20version.pdf#page=1
+      - title: Mississippi DOM Eligibility Policy and Procedures Manual Appendix A-3, 2019 table, $78 added to the State Set Income Limit
+        href: https://www.medicaid.ms.gov/sites/dom/files/Eligibility%20Manual/Appendix%20A-3%20MAGI%20Income%20Limits.%202014%20to%20present.pdf#page=8
 max_household_size:
   description: Mississippi publishes verified parent Medicaid income limits through this household size in the source charts.
   # This bounds the verified table route, not legal household eligibility.

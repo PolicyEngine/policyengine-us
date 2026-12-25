@@ -103,6 +103,35 @@
         is_parent_for_medicaid_fc: true
         is_parent_for_medicaid: true
 
+# 2025 FPG for size 22 = $15,650 + 21 * $5,500 = $131,150, or $10,929.17 a month.
+# The state's order rounds that up to $10,930 before it takes 5%: $546.50, so $547.
+# The monthly ceiling is $775 + 14 * $78 + $547 = $2,414.
+- name: Mississippi size-22 parents at and one dollar above a ceiling set by the rounded monthly guideline
+  period: 2025
+  absolute_error_margin: 0.0000001
+  input:
+    people:
+      at_ceiling:
+        age: 30
+        medicaid_household_size: 22
+        # $2,414 * 12 / $131,150
+        medicaid_income_level: 0.220876859
+      above_ceiling:
+        age: 30
+        medicaid_household_size: 22
+        # $2,415 * 12 / $131,150
+        medicaid_income_level: 0.220968357
+    households:
+      home1:
+        members: [at_ceiling]
+        state_code: MS
+      home2:
+        members: [above_ceiling]
+        state_code: MS
+  output:
+    ms_medicaid_parent_income_limit: [0.220876859, 0.220876859]
+    is_parent_for_medicaid_fc: [true, false]
+
 # Check the largest tabulated size and two sizes above it together.
 # Size 20: $775 + 12 * $78 + $516 = $2,227; FPG $123,880.
 # Size 22: $775 + 14 * $78 + $564 = $2,431; FPG $135,240.
