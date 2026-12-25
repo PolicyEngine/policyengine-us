@@ -179,3 +179,16 @@
     # $839.01 exceeds the $839 Schedule I limit by $0.01.
     nj_wfnj_gross_income_eligible: false
     nj_wfnj: 0
+
+- name: Two incomes that add up to the Schedule I limit pass
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, pension_income: 13.80, social_security: 10_054.20}
+      child1: {age: 5}
+      child2: {age: 7}
+    households:
+      home: {members: [parent, child1, child2], state_code: NJ}
+  output:
+    # $1.15 + $837.85 = $839, stored as 839.00006.
+    nj_wfnj_gross_income_eligible: true

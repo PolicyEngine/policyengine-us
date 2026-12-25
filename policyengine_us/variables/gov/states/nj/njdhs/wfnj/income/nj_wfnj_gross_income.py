@@ -21,4 +21,8 @@ class nj_wfnj_gross_income(Variable):
             (earned + person("nj_wfnj_unearned_income", period)) * in_unit
         )
         # The initial test takes no earned income disregard (10:90-3.8(a)).
-        return own + deemed_income(spm_unit, period, earned)
+        return (
+            own
+            + spm_unit("nj_wfnj_child_support", period)
+            + deemed_income(spm_unit, period, earned)
+        )

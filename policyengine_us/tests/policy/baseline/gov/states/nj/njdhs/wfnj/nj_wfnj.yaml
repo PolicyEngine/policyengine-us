@@ -374,3 +374,89 @@
     nj_wfnj_payment_levels: [0, 425]
     nj_wfnj_eligible: [false, true]
     nj_wfnj: [0, 425]
+
+- name: Child support entered on an excluded parent counts for the child
+  period: 2026-01
+  input:
+    people:
+      a: {age: 30, immigration_status: UNDOCUMENTED, child_support_received: 3_600}
+      a1: {age: 5}
+      b: {age: 30, immigration_status: UNDOCUMENTED, child_support_received: 2_400}
+      b1: {age: 5}
+      b2: {age: 7}
+      c: {age: 30, receives_ssi: true, child_support_received: 2_400}
+      c1: {age: 5}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1, b2], state_code: NJ}
+      c: {members: [c, c1], state_code: NJ}
+  output:
+    # The first $100 for one child and $200 for two is disregarded.
+    # 214 - (300 - 100) = 14; 425 - (200 - 200) = 425; 214 - (200 - 100) = 114.
+    nj_wfnj_gross_income: [300, 200, 200]
+    nj_wfnj_deemed_income: [0, 0, 0]
+    nj_wfnj: [14, 425, 114]
+
+- name: Deeming reaches the right unit for spouses, students and adult children
+  period: 2026-01
+  input:
+    people:
+      # A spouse in another SPM unit.
+      a: {age: 30, person_id: 1}
+      a1: {age: 5, person_id: 2, parent_1_id: 1}
+      a_spouse: {age: 30, person_id: 3, immigration_status: UNDOCUMENTED, pension_income: 1_200}
+      # A student of 18.
+      b: {age: 45, person_id: 4, immigration_status: UNDOCUMENTED, pension_income: 1_200}
+      b1: {age: 18, person_id: 5, parent_1_id: 4, is_in_secondary_school: true, is_full_time_student: true}
+      # A dependent of 19 is not the child's parent.
+      c: {age: 45, person_id: 6}
+      c1: {age: 5, person_id: 7}
+      c2: {age: 19, person_id: 8, immigration_status: UNDOCUMENTED, is_tax_unit_dependent: true, pension_income: 1_200}
+      # A child without ids and a linked child in another unit.
+      d: {age: 40, person_id: 9, immigration_status: UNDOCUMENTED, pension_income: 1_200}
+      d1: {age: 5, person_id: 10}
+      d2: {age: 6, person_id: 11, parent_1_id: 9}
+    marital_units:
+      a: {members: [a, a_spouse]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      c2: {members: [c2]}
+      d: {members: [d]}
+      d1: {members: [d1]}
+      d2: {members: [d2]}
+    tax_units:
+      a: {members: [a, a1, a_spouse]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d1, d2]}
+    spm_units:
+      a: {members: [a, a1]}
+      a_spouse: {members: [a_spouse]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d1]}
+      d2: {members: [d2]}
+    households:
+      a: {members: [a, a1, a_spouse], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+      c: {members: [c, c1, c2], state_code: NJ}
+      d: {members: [d, d1, d2], state_code: NJ}
+  output:
+    # $100 deemed: 425 - 100 = 325 and 214 - 100 = 114.
+    nj_wfnj_deemed_income: [100, 0, 100, 0, 100, 100]
+    nj_wfnj: [325, 0, 114, 425, 114, 114]
