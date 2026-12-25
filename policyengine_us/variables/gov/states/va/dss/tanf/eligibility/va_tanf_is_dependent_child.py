@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
 
 
 class va_tanf_is_dependent_child(Variable):
@@ -8,11 +11,11 @@ class va_tanf_is_dependent_child(Variable):
     definition_period = MONTH
     defined_for = StateCode.VA
     documentation = (
-        "A co-resident adult or parent in the SPM unit stands in for a "
-        "qualifying caretaker. Supply this value for the month when a known "
-        "caretaker relationship, authorized placement or school status "
-        "differs from the available inputs. When supplying monthly_age, give it "
-        "for all unit members in that month."
+        "Use linked parents across SPM units in the same household. Otherwise "
+        "related adults in the same SPM unit approximate caretaker relatives. "
+        "Supply va_tanf_authorized_placement for other known arrangements. "
+        "Supply monthly_age or dependent-child overrides for every person "
+        "in the simulation for the month."
     )
     reference = (
         "https://law.lis.virginia.gov/vacode/title63.2/chapter6/section63.2-602/"
@@ -32,5 +35,10 @@ class va_tanf_is_dependent_child(Variable):
             | person("is_mother", year)
             | person("is_father", year)
         )
-        has_caretaker = person.spm_unit.sum(potential_caretaker) > potential_caretaker
-        return age_eligible & has_caretaker
+        first, second = co_resident_parent_indices(person, year)
+        with_parent = (first >= 0) | (second >= 0)
+        related = person("is_related_to_head_or_spouse", year)
+        relative = related & potential_caretaker
+        with_relative = related & (person.spm_unit.sum(relative) > relative)
+        placement = person("va_tanf_authorized_placement", period)
+        return age_eligible & (with_parent | with_relative | placement)

@@ -419,3 +419,54 @@
   output:
     # No qualifying child. The grant is $0.
     va_tanf: 0
+
+- name: Unrelated adult cannot act as caretaker
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30, is_tax_unit_head: true}
+      child: {age: 5, is_related_to_head_or_spouse: false}
+  output:
+    # No qualifying child. The grant is $0.
+    va_tanf: 0
+
+- name: An unrelated housemate does not satisfy the caretaker requirement
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30, person_id: 1, is_tax_unit_head: true}
+      child:
+        age: 8
+        person_id: 2
+        parent_1_id: 3
+        is_related_to_head_or_spouse: false
+  # No local parent or related caretaker. Zero qualifying children pay $0.
+  output: {va_tanf_eligibility: false, va_tanf: 0}
+
+- name: Authorized placement with an unrelated adult
+  period: 2026-01
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30}
+      child: {age: 5, is_related_to_head_or_spouse: false, va_tanf_authorized_placement: true}
+  output:
+    # One qualifying child. Arlington pays $489 - $0 = $489.
+    va_tanf: 489
+
+- name: Linked parent lives in the same home but in another SPM unit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1}
+      child: {age: 5, person_id: 2, parent_1_id: 1}
+    spm_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: VA}
+  output:
+    # One linked co-resident parent satisfies section 602(A)(3).
+    va_tanf_is_dependent_child: [false, true]
