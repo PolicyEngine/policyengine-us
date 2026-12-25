@@ -374,3 +374,54 @@
     mn_msa_net_income_eligible: [false, false, true]
     mn_msa_person: [0, 0, 0]
     mn_msa: 0
+
+- name: Both 2024 grandfathered standards apply to reported couples
+  period: 2024-01
+  input:
+    people:
+      a: {age: 72, ssi: 707.50, ssi_claim_is_joint: true, mn_msa_living_arrangement: COUPLE_LIVING_ALONE_PRE_1994}
+      b: {age: 70, ssi: 707.50, ssi_claim_is_joint: true, mn_msa_living_arrangement: COUPLE_LIVING_ALONE_PRE_1994}
+      c: {mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994}
+      d: {mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994}
+      housemate: {mn_msa_living_arrangement: INDIVIDUAL_LIVING_WITH_OTHERS}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      other: {members: [housemate]}
+    households:
+      alone: {members: [a, b], state_code: MN}
+      shared: {members: [c, d, housemate], state_code: MN}
+  output:
+    # House Research p. 6. Living alone pays ($1,521 - ($1,415 - $20)) / 2.
+    mn_msa_assistance_standard: [1521, 1521, 1270, 1270, 721]
+    mn_msa_person: [63, 63, 0, 0, 0]
+
+- name: Grandfathered living-alone rates follow the annual SSI increases
+  period: 2024-01
+  input:
+    people:
+      a:
+        mn_msa_living_arrangement: &rates
+          2023-12: COUPLE_LIVING_ALONE_PRE_1994
+          2024-01: COUPLE_LIVING_ALONE_PRE_1994
+          2024-12: COUPLE_LIVING_ALONE_PRE_1994
+          2025-01: COUPLE_LIVING_ALONE_PRE_1994
+          2025-12: COUPLE_LIVING_ALONE_PRE_1994
+          2026-01: COUPLE_LIVING_ALONE_PRE_1994
+      b:
+        mn_msa_living_arrangement: *rates
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: {2023: MN, 2024: MN, 2025: MN, 2026: MN}}
+  output:
+    # Before the first sourced rate the model falls back to the ordinary category.
+    mn_msa_payment_category:
+      2023-12: [COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE]
+    # § 256D.44 subd. 1. Add $1,450 - $1,415 = $35, then $1,491 - $1,450 = $41.
+    mn_msa_assistance_standard:
+      2024-01: [1521, 1521]
+      2024-12: [1521, 1521]
+      2025-01: [1556, 1556]
+      2025-12: [1556, 1556]
+      2026-01: [1597, 1597]

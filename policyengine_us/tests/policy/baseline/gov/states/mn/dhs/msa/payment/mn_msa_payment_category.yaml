@@ -208,7 +208,7 @@
     mn_msa_payment_category:
       [COUPLE_LIVING_WITH_OTHERS, COUPLE_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_ALONE]
 
-- name: A pre-1994 couple uses the published category from January 2026 and the living-alone category with a waiver.
+- name: A pre-1994 couple uses the January 2026 shared rate and the living-alone category with a waiver.
   period: 2026-01
   input:
     people:
@@ -231,7 +231,7 @@
         members: [person1, person2]
         state_code: {2025: MN, 2026: MN}
   output:
-    # The ordinary shared standard applies before the 2026 amount is available.
+    # The ordinary shared standard applies when the 2025 shared amount is unavailable.
     # The $1,321 grandfathered standard applies in January. The waiver
     # selects the $1,582 standard under subdivision 2 in February.
     mn_msa_payment_category:
