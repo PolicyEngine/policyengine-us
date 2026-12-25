@@ -1,0 +1,180 @@
+# Miami-Dade County, a 4-year-old in full-time licensed care, 20 days a month.
+# Florida pays the provider $28 * 20 = $560 a month less the family copay.
+# Wages of $43,200 are $3,600 a month, so the copay is 4%, $144. The payment is
+# $416 a month, $4,992 a year. The family owes its copay on a smaller bill too.
+
+- name: A bill of $400 a month leaves the family its copay.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 43200, weekly_hours_worked_before_lsr: 40}
+      partner: {age: 28, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20}
+    tax_units:
+      family: {members: [parent, partner, child]}
+    spm_units:
+      family: {members: [parent, partner, child], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 4_800}
+    households:
+      family: {members: [parent, partner, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 4_992
+    # $416 - ($400 - $144) = $160 a month goes to the provider above the bill.
+    fl_sr_payment_above_bill: 1_920
+    child_care_subsidies_above_provider_bills: 1_920
+    # $144 * 12
+    childcare_expenses: 1_728
+    # $4,800 - $1,728
+    household_child_care_subsidies: 3_072
+
+- name: A bill of $559 a month is one dollar under the scheduled rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 43200, weekly_hours_worked_before_lsr: 40}
+      partner: {age: 28, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20}
+    tax_units:
+      family: {members: [parent, partner, child]}
+    spm_units:
+      family: {members: [parent, partner, child], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 6_708}
+    households:
+      family: {members: [parent, partner, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 4_992
+    # $416 - ($559 - $144) = $1 a month.
+    fl_sr_payment_above_bill: 12
+    childcare_expenses: 1_728
+    # $6,708 - $1,728
+    household_child_care_subsidies: 4_980
+
+- name: A bill of $560 a month equals the scheduled rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 43200, weekly_hours_worked_before_lsr: 40}
+      partner: {age: 28, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20}
+    tax_units:
+      family: {members: [parent, partner, child]}
+    spm_units:
+      family: {members: [parent, partner, child], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 6_720}
+    households:
+      family: {members: [parent, partner, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 4_992
+    fl_sr_payment_above_bill: 0
+    childcare_expenses: 1_728
+    household_child_care_subsidies: 4_992
+
+- name: A bill of $561 a month is one dollar over the scheduled rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 43200, weekly_hours_worked_before_lsr: 40}
+      partner: {age: 28, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20}
+    tax_units:
+      family: {members: [parent, partner, child]}
+    spm_units:
+      family: {members: [parent, partner, child], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 6_732}
+    households:
+      family: {members: [parent, partner, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 4_992
+    fl_sr_payment_above_bill: 0
+    # $6,732 - $4,992 is the copay and the $1 a month over the scheduled rate.
+    childcare_expenses: 1_740
+    household_child_care_subsidies: 4_992
+
+- name: A charge entered as 0 credits the family with nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000, weekly_hours_worked_before_lsr: 40}
+      partner: {age: 28, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 0}
+    tax_units:
+      family: {members: [parent, partner, child]}
+    spm_units:
+      family: {members: [parent, partner, child], fl_sr_enrolled: false}
+    households:
+      family: {members: [parent, partner, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # At $2,500 a month the copay is waived, so the payment is $560 a month.
+    fl_sr: 6_720
+    fl_sr_payment_above_bill: 6_720
+    childcare_expenses: 0
+    household_child_care_subsidies: 0
+
+- name: With no bill entered the whole subsidy counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000, weekly_hours_worked_before_lsr: 40}
+      partner: {age: 28, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20}
+    tax_units:
+      family: {members: [parent, partner, child]}
+    spm_units:
+      family: {members: [parent, partner, child], fl_sr_enrolled: false}
+    households:
+      family: {members: [parent, partner, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 6_720
+    fl_sr_payment_above_bill: 0
+    childcare_expenses: 0
+    household_child_care_subsidies: 6_720
+
+- name: Only the eligible child's bill counts against the payment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000, weekly_hours_worked_before_lsr: 40}
+      partner: {age: 28, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 1_200}
+      older_child: {age: 14, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 10_800}
+    tax_units:
+      family: {members: [parent, partner, child, older_child]}
+    spm_units:
+      family: {members: [parent, partner, child, older_child], fl_sr_enrolled: false}
+    households:
+      family: {members: [parent, partner, child, older_child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 6_720
+    # $560 - $100 = $460 a month.
+    fl_sr_payment_above_bill: 5_520
+    # The 14-year-old's $900 a month is all left to the family.
+    childcare_expenses: 10_800
+    household_child_care_subsidies: 1_200
+
+- name: A charge of 0 and a missing charge differ in one run.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      free_parent: {age: 30, employment_income: 30_000, weekly_hours_worked_before_lsr: 40}
+      free_child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 0}
+      other_parent: {age: 30, employment_income: 30_000, weekly_hours_worked_before_lsr: 40}
+      other_child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20}
+    tax_units:
+      free: {members: [free_parent, free_child]}
+      other: {members: [other_parent, other_child]}
+    spm_units:
+      free: {members: [free_parent, free_child], fl_sr_enrolled: false}
+      other: {members: [other_parent, other_child], fl_sr_enrolled: false}
+    households:
+      free: {members: [free_parent, free_child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      other: {members: [other_parent, other_child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # At $2,500 a month a family of two is under 150% of the guideline, so the
+    # copay is waived.
+    fl_sr: [6_720, 6_720]
+    fl_sr_payment_above_bill: [6_720, 0]
+    household_child_care_subsidies: [0, 6_720]

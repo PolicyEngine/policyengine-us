@@ -1,1 +1,1 @@
-Calculate Florida School Readiness payments from each eligible child's scheduled reimbursement and subtract the family copay once.
+Pay Florida School Readiness providers the scheduled rate for eligible children's care less the family copay, and count as the family's subsidy only what covers its bill.
