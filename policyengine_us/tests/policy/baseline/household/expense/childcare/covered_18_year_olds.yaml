@@ -161,7 +161,7 @@
   absolute_error_margin: 0.01
   input:
     people:
-      adult: {age: 42}
+      adult: {age: 42, is_full_time_college_student: true}
       disabled_teen:
         age: 18
         is_tax_unit_dependent: true

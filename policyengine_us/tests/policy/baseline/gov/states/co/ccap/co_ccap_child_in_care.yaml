@@ -7,6 +7,7 @@
     people:
       parent:
         age: 35
+        is_full_time_college_student: true
       hours:
         age: 4
         is_tax_unit_dependent: true
@@ -57,6 +58,7 @@
     people:
       parent:
         age: 35
+        is_full_time_college_student: true
       child1:
         age: 3
         is_tax_unit_dependent: true
@@ -80,6 +82,7 @@
   period: 2026-01
   input:
     age: 4
+    co_ccap_child_activity_eligible: true
     is_tax_unit_dependent: true
     childcare_hours_per_day: 8
     state_code: TX

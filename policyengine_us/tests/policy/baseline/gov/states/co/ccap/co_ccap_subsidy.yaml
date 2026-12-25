@@ -11,6 +11,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       child:
         age: 4
         is_tax_unit_dependent: true
@@ -34,6 +35,7 @@
   input:
     state_code: CO
     age: 4
+    co_ccap_child_activity_eligible: true
     is_tax_unit_dependent: true
     pre_subsidy_childcare_expenses: 1_000
     after_school_expenses: 1_200
@@ -49,6 +51,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       child:
         age: 4
         is_tax_unit_dependent: true
@@ -75,6 +78,7 @@
   input:
     state_code: CO
     age: 4
+    co_ccap_child_activity_eligible: true
     is_tax_unit_dependent: true
     pre_subsidy_childcare_expenses: 12 * 1_000
     after_school_expenses: 12 * 1_200
@@ -93,6 +97,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       young_child:
         age: 3
         is_tax_unit_dependent: true
@@ -124,6 +129,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       young_child:
         age: 3
         is_tax_unit_dependent: true
@@ -155,6 +161,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       young_child:
         age: 3
         is_tax_unit_dependent: true
@@ -184,6 +191,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       young_child:
         age: 4
         is_tax_unit_dependent: true
@@ -213,6 +221,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       young_child:
         age: 4
         is_tax_unit_dependent: true
@@ -245,6 +254,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       young_child:
         age: 3
         is_tax_unit_dependent: true
@@ -306,7 +316,7 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: 30}
+      parent: {age: 30, is_full_time_college_student: true}
       young:
         age: 3
         is_tax_unit_dependent: false
@@ -337,7 +347,7 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: 30}
+      parent: {age: 30, is_full_time_college_student: true}
       young: {age: 3}
       teen: {age: 15}
     spm_units:
@@ -427,7 +437,7 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: 30}
+      parent: {age: 30, is_full_time_college_student: true}
       child:
         age: 3
         is_tax_unit_dependent: false
@@ -483,7 +493,7 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parent_a: {age: 30}
+      parent_a: {age: 30, is_full_time_college_student: true}
       young_a:
         age: 3
         is_tax_unit_dependent: true
@@ -494,7 +504,7 @@
         is_tax_unit_dependent: true
         pre_subsidy_childcare_expenses: 12_000
         co_ccap_child_has_authorized_care: {2026-09: true}
-      parent_b: {age: 30}
+      parent_b: {age: 30, is_full_time_college_student: true}
       young_b:
         age: 3
         is_tax_unit_dependent: true
@@ -525,6 +535,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
         monthly_age: {2026-01: 30}
       young:
         age: 3
@@ -556,3 +567,34 @@
       # Only the younger child reports a December age. The older child's
       # annual age of 13 still excludes that child's bill.
       2026-12: 758.53
+
+- name: One unit with a working and an inactive parent, beside a separate working family
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 30, person_id: 1, employment_income: 40_000, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      worker_child: {age: 3, person_id: 2, parent_1_id: 1, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 9_600}
+      idle: {age: 30, person_id: 3}
+      idle_child: {age: 3, person_id: 4, parent_1_id: 3, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 7_200}
+      neighbor: {age: 30, person_id: 5, employment_income: 40_000, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      neighbor_child_a: {age: 3, person_id: 6, parent_1_id: 5, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 9_600}
+      neighbor_child_b: {age: 3, person_id: 7, parent_1_id: 5, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 9_600}
+    tax_units:
+      working: {members: [worker, worker_child]}
+      not_working: {members: [idle, idle_child]}
+      next_door: {members: [neighbor, neighbor_child_a, neighbor_child_b]}
+    spm_units:
+      shared: {members: [worker, worker_child, idle, idle_child]}
+      next_door: {members: [neighbor, neighbor_child_a, neighbor_child_b]}
+    households:
+      home: {members: [worker, worker_child, idle, idle_child], state_code: CO}
+      next_door: {members: [neighbor, neighbor_child_a, neighbor_child_b], state_code: CO}
+  # The idle parent's child gets no care, so that child's $600 isn't paid and
+  # doesn't add the $15 fee for a second child in care. Both $800 bills are
+  # below the $958.53 county rate.
+  output:
+    co_ccap_child_eligible: [false, true, false, false, false, true, true]
+    co_ccap_children_in_care: [1, 2]
+    co_ccap_add_on_parent_fee: [0, 15]
+    co_ccap_reimbursement: [800, 1_600]

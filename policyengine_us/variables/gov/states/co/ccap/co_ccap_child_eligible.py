@@ -13,6 +13,8 @@ class co_ccap_child_eligible(Variable):
         # 8 CCR 1403-1 3.103(MM), 3.111(F) and 3.114(B)(1), PDF pages 8, 34-35, 61
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=8",
         "https://spl.cde.state.co.us/artemis/huserials/hu62510internet/hu62510202527internet.pdf#page=23",
+        # 8 CCR 1403-1 3.111(B)(1), PDF page 31
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=31",
     )
     definition_period = MONTH
     defined_for = StateCode.CO
@@ -44,4 +46,7 @@ class co_ccap_child_eligible(Variable):
         # Age-outs wait until redetermination. An authorization can override
         # inferred dependency, but custody still applies on the days of care.
         continuing = authorized & (custody != custody.possible_values.NOT_IN_CUSTODY)
-        return where(ongoing, continuing, age_eligible & in_custody)
+        # The county tests the caretakers' activity at application and
+        # redetermination, for each child it authorizes (3.111(B)(1), 3.132(A)).
+        activity = person("co_ccap_child_activity_eligible", period)
+        return where(ongoing, continuing, age_eligible & in_custody & activity)

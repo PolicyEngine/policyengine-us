@@ -252,6 +252,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       child:
         age: 3
         is_tax_unit_dependent: true
@@ -509,6 +510,8 @@
       parent:
         age:
           2028: 35
+        is_full_time_college_student:
+          2028: true
       child1:
         age:
           2028: 3
@@ -546,6 +549,8 @@
       parent:
         age:
           2028: 35
+        is_full_time_college_student:
+          2028: true
       child1:
         age:
           2028: 3

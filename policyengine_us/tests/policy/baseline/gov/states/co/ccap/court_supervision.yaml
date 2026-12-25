@@ -7,6 +7,7 @@
   input:
     state_code: [CO, CO, CO, CO, CO]
     age: [12, 13, 17, 18, 19]
+    co_ccap_child_activity_eligible: [true, true, true, true, true]
     is_tax_unit_dependent: [true, true, true, true, true]
     immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN]
     is_disabled: [false, false, false, false, false]
@@ -19,6 +20,7 @@
   input:
     state_code: [CO, CO]
     age: [12, 13]
+    co_ccap_child_activity_eligible: [true, true]
     is_tax_unit_dependent: [true, true]
     immigration_status: [CITIZEN, CITIZEN]
     is_disabled: [false, false]
@@ -31,6 +33,7 @@
   input:
     state_code: CO
     age: 15
+    co_ccap_child_activity_eligible: true
     is_tax_unit_dependent: false
     immigration_status: CITIZEN
     is_disabled: false
@@ -43,6 +46,7 @@
   input:
     state_code: [CO, CO, CO, CO]
     age: [12, 17, 18, 19]
+    co_ccap_child_activity_eligible: [true, true, true, true]
     is_tax_unit_dependent: [true, true, true, true]
     immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN]
     is_disabled: [false, true, true, true]
