@@ -14,7 +14,7 @@ class va_tanf_is_dependent_child(Variable):
         "Use linked parents across SPM units in the same household. Otherwise "
         "related adults in the same SPM unit approximate caretaker relatives. "
         "Supply va_tanf_authorized_placement for other known arrangements. "
-        "Supply monthly_age or dependent-child overrides for every person "
+        "Supply dependent-child overrides for every person "
         "in the simulation for the month."
     )
     reference = (
@@ -26,7 +26,7 @@ class va_tanf_is_dependent_child(Variable):
 
     def formula(person, period, parameters):
         year = period.this_year
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         p = parameters(period).gov.states.va.dss.tanf.eligibility.age_limit
         # 2019 Acts ch. 376, regular-session effective date under
         # Virginia Constitution art. IV, section 13.

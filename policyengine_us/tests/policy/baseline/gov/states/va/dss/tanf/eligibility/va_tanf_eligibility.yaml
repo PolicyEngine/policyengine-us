@@ -632,3 +632,30 @@
   output:
     # Only 17.99 < 18 without school and 18.99 < 19 with full-time school.
     va_tanf_is_dependent_child: [false, true, false, false, true, false, false]
+
+- name: A child's monthly age preserves the caretaker's age and another household's ages
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 30, is_mother: true}
+      child: {age: 8, monthly_age: 8}
+      other_mother: {age: 30, is_mother: true}
+      other_child: {age: 8}
+    spm_units:
+      group_one: {members: [mother, child]}
+      group_two: {members: [other_mother, other_child]}
+    families:
+      family_one: {members: [mother, child]}
+      family_two: {members: [other_mother, other_child]}
+    tax_units:
+      return_one: {members: [mother, child]}
+      return_two: {members: [other_mother, other_child]}
+    households:
+      home: {members: [mother, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      other_home: {members: [other_mother, other_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Virginia Code § 63.2-602(A): each child is 8 < 18 and lives with an adult parent.
+    va_tanf_is_dependent_child: [false, true, false, true]
+    va_tanf_eligibility: [true, true]
+    # VDSS § 304 Appendix 2, Group III: two people, $489 - $0 income = $489 each.
+    va_tanf: [489, 489]
