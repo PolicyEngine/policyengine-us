@@ -35,15 +35,12 @@
   output:
     # Family size 2, income 36,000/yr = 3,000/mo
     # 85% SMI family size 2 = $56,743/yr -> eligible
-    # Monthly income $3,000 >= $2,645 -> $6/wk copay tier
-    # Monthly copay = $6 * 1 child * (52/12) = $26.00
-    # Max weekly rate: Center C Urban FT Age 3 = $195/wk
-    # Monthly max = $195 * 52 / 12 = $845
-    # Monthly expenses = $10,000 / 12 = $833.33
-    # Uncapped = max(833.33 - 26, 0) = $807.33
-    # Monthly benefit = min(807.33, 845) = $807.33
-    # Annual benefit = $807.33 * 12 = $9,688
-    sc_ccap: 9_688
+    # At $3,000, the fee is $11/wk in January-September and $6/wk in October-December.
+    # Annual copay for one child = (9 * $11 + 3 * $6) * 52 / 12 = $507.
+    # The Urban Center C age-3 cap is $195 * 52 / 12 = $845 per month.
+    # Monthly expenses of $10,000 / 12 = $833.33 are below that cap.
+    # Annual benefit = $10,000 - $507 = $9,493.
+    sc_ccap: 9_493
 
 - name: Case 2, ineligible family gets zero.
   period: 2025
@@ -107,12 +104,12 @@
         members: [person1, person2]
         state_code: SC
   output:
-    # Family size 2, 36,000/yr = 3,000/mo -> $0 copay
-    # FFN, HT, school age = $18/wk -> max monthly = $78
-    # Annual max = $78 * 12 = $936
-    # Capped expense = min(5000/12, 78) = $78/mo
-    # Annual benefit = max(78 - 0, 0) * 12 = $936
-    sc_ccap: 936
+    # At $3,000, the fee is $11/wk in January-September and $6/wk in October-December.
+    # Annual copay for one child = (9 * $11 + 3 * $6) * 52 / 12 = $507.
+    # Half-time school-age FFN care is capped at $24 * 52 / 12 = $104 per month.
+    # Monthly expenses of $5,000 / 12 = $416.67 exceed the cap.
+    # Annual benefit = ($104 * 12) - $507 = $741.
+    sc_ccap: 741
 
 - name: Case 4, copay deducted from capped expense when expense exceeds max rate.
   period: 2025-01
@@ -128,3 +125,52 @@
     # Monthly expense 10_000 / 12 = 833.33 > monthly max -> capped = 433.33
     # Benefit = max(433.33 - 80, 0) = 353.33
     sc_ccap: 353.33
+
+- name: A continuing family of two uses the fee scale in force.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+        weekly_hours_worked: 30
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 30
+        sc_ccap_provider_type: CENTER
+        sc_ccap_quality_level: C
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        tanf: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: SC
+        sc_ccap_geography: URBAN
+    axes:
+      - - name: employment_income
+          count: 2
+          min: 31_728
+          max: 31_800
+          index: 0
+          period: 2026
+  output:
+    # Annual wages / 12 give $2,644 and $2,650.
+    sc_ccap_countable_income: [2_644, 2_650]
+    # In January, $2,644 is exempt and $2,650 is in the $6 tier.
+    # One child costs $6 * 52 / 12 = $26 per month in that tier.
+    # In October, both incomes are at or below the new $2,705 cutoff.
+    sc_ccap_copay:
+      2026-01: [0, 26]
+      2026-10: [0, 0]
+    # Urban Center C pays up to $213 * 52 / 12 = $923 per month.
+    # Cap the $1,000 monthly expense at $923, then subtract the copay.
+    sc_ccap: [923, 897]
