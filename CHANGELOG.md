@@ -1,3 +1,17 @@
+## [2.276.21] - 2026-12-25
+
+### Fixed
+
+- Count workers who meet the SSI disability criteria as disabled in California's 250% Working Disabled Program, and use the program's own disability test to decide whether a spouse's income counts.
+- Carry the Part D low-income subsidy into the next year for people the model finds eligible for a Medicare Savings Program in July through December, and read their savings program payments the same way whether entered in days, months, runs of months or a year.
+- Make Pennsylvania residents who receive only the State Supplementary Payment eligible for Medicaid.
+- Grow the SNAP limited utility allowances by household size (Arizona, North Carolina, Tennessee) and the single electricity, gas and water allowances by household size (Hawaii, Guam) after the last amount in the model, and give West Virginia households whose only utility bill is a phone the state's one-utility amount from October 2022.
+- Prorate the income of undocumented and similar ineligible household members under the SNAP gross income test in Kentucky.
+- Correct how SNAP counts the income of undocumented and similar ineligible household members in Indiana, Tennessee, Maine, Idaho and Utah: Indiana counts all of it under the gross income test only until April 2026 and under both tests since, Tennessee prorates it, Maine prorates it from April 5, 2026, and Utah (February 2026), Indiana (April 2026) and Idaho (July 2026) count all of the income of battered noncitizens and trafficking survivors.
+- Limited the SNAP student exception for caring for a child under six to one parent per child in California, Iowa, Kansas, Montana, Nevada, New Jersey, North Carolina, North Dakota, Oklahoma, South Dakota, Texas, Utah, Vermont, Washington, Wisconsin and Wyoming, and to one parent per household in Arkansas, Illinois, Kentucky and, until September 2026, Indiana.
+- Preserve each person’s taxpayer identification status in federal and state credits when households use both has_tin and has_itin.
+
+
 ## [2.276.20] - 2026-12-25
 
 ### Fixed
