@@ -277,3 +277,14 @@
     # Total = $467.32, cut to $467.30
     # December 1983, 3.5%: $483.6555, cut to $483.60
     ss_pia: 483.60
+
+- name: Average indexed earnings just below a dollar aren't rounded up
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 62
+    # Indexed earnings of $608,999 over 420 months
+    ss_aime: 1_449.9976
+  output:
+    # Cut to $1,449: 90% x $1,174 + 32% x $275 = $1,144.60
+    ss_pia: 1_144.60

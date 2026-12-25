@@ -30,12 +30,12 @@ class ss_pia(Variable):
     )
 
     def formula_1983(person, period, parameters):
-        minimum_age = parameters(period).gov.ssa.social_security.minimum_retirement_age
         year = period.start.year
+        tree = person.simulation.tax_benefit_system.parameters
         return basic_amounts(
-            person.simulation.tax_benefit_system.parameters,
+            tree,
             whole_dollar_aime(person("ss_aime", period)),
             person("ss_wep_reduction", period),
-            eligibility_years(person("birth_year", period), year, minimum_age),
+            eligibility_years(tree, person("birth_year", period), year),
             year,
         )

@@ -33,14 +33,12 @@ class ss_wep_reduction(Variable):
             return 0
         aime = whole_dollar_aime(person("ss_aime", period))
         years = person("years_of_substantial_earnings", period)
+        tree = person.simulation.tax_benefit_system.parameters
         eligibility_year = eligibility_years(
-            person("birth_year", period),
-            period.start.year,
-            p.minimum_retirement_age,
+            tree, person("birth_year", period), period.start.year
         )
         substantial_earnings_factor = p.wep.first_factor.calc(years)
         factor_reduction = np.zeros(len(aime))
-        tree = person.simulation.tax_benefit_system.parameters
         for cohort in np.unique(eligibility_year):
             bend_points, factors = cohort_formula(tree, int(cohort))
             factor_reduction = where(

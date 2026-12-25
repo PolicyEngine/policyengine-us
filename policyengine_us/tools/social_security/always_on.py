@@ -18,24 +18,36 @@ from .pia import compute_pia
 FIRST_SUPPORTED_YEAR = 1983
 
 
-def eligibility_years(birth_year, year, minimum_age):
+def eligibility_years(parameters, birth_year, year):
     """Year of turning 62, for each worker (42 U.S.C. 415(a)(3)(B)).
+
+    This is the first year in which the worker has reached the minimum
+    retirement age of that same year, so a later change to the age doesn't
+    move workers who are already eligible. ``parameters`` is the parameter
+    tree.
 
     A worker who is still younger can only become eligible earlier through
     disability or death, so the year asked for stands in for that year. A
     worker who turned 62 before 1983 is treated as one who did so in 1983.
     """
-    reaches_minimum_age = np.floor(np.asarray(birth_year) + minimum_age)
-    return np.clip(reaches_minimum_age, FIRST_SUPPORTED_YEAR, year).astype(int)
+    birth_year = np.asarray(birth_year)
+    minimum_age = parameters.gov.ssa.social_security.minimum_retirement_age
+    result = np.full(birth_year.shape, year, dtype=int)
+    for candidate in range(year, FIRST_SUPPORTED_YEAR - 1, -1):
+        reached = np.floor(birth_year + minimum_age(f"{candidate}-01-01"))
+        result = np.where(reached <= candidate, candidate, result)
+    return result
 
 
 def whole_dollar_aime(aime):
     """Cut AIME to the dollar (42 U.S.C. 415(b)(1)).
 
-    Rounding to the cent first keeps single-precision noise from taking a
-    dollar off an amount that is already whole.
+    Rounding to a tenth of a cent first keeps single-precision noise from
+    taking a dollar off an amount that is already whole. It is fine enough to
+    leave alone an average over 35 years of whole-dollar earnings, whose
+    fraction is never above 419/420.
     """
-    return np.floor(np.round(np.maximum(np.asarray(aime, dtype=float), 0), 2))
+    return np.floor(np.round(np.maximum(np.asarray(aime, dtype=float), 0), 3))
 
 
 def cohort_formula(parameters, eligibility_year):
