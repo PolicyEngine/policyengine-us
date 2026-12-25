@@ -10,7 +10,8 @@ class ar_tea_in_minor_parent_application(Variable):
         "applies for the two of them only, and leave it false for everybody else "
         "in the home. Her own parents and siblings then stay out of the "
         "assistance unit, and their income and resources don't count. Without "
-        "it, the application covers the whole family."
+        "it, the application covers the whole family. The oldest person entered "
+        "is taken as the parent."
     )
     definition_period = MONTH
     defined_for = StateCode.AR

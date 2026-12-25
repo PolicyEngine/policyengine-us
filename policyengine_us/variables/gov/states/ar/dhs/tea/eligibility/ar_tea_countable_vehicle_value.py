@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
+    outside_minor_parent_application,
+)
 
 
 class ar_tea_countable_vehicle_value(Variable):
@@ -14,7 +17,9 @@ class ar_tea_countable_vehicle_value(Variable):
         "of a parent or stepparent who lives with the child but is outside the "
         "unit, unless that parent receives SSI. When not entered, it is estimated "
         "from the household's vehicle count and total value as if all its vehicles "
-        "were worth the same, and is zero if the SPM unit shares its household."
+        "were worth the same, and is zero if the SPM unit shares its household or "
+        "if someone stays out of a minor parent's application, because the model "
+        "can't tell whose vehicles they are."
     )
     reference = (
         "https://codeofarrules.arkansas.gov/Rules/Rule?chapterID=186&levelType=section&partID=792&sectionID=52659&subChapterID=230&subPartID=7992&titleID=20",
@@ -30,4 +35,7 @@ class ar_tea_countable_vehicle_value(Variable):
         countable_vehicles = max_(vehicles - p.vehicle_exemption_count, 0)
         estimate = total_value / max_(vehicles, 1) * countable_vehicles
         unit_is_household = spm_unit.nb_persons() == household.nb_persons()
-        return where(unit_is_household, max_(estimate, 0), 0)
+        everyone_applies = ~spm_unit.any(
+            outside_minor_parent_application(spm_unit.members, period)
+        )
+        return where(unit_is_household & everyone_applies, max_(estimate, 0), 0)

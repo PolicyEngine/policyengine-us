@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
+    married_filer,
     parent_or_stepparent,
-    shown_as_married,
     under_age_limit,
 )
 
@@ -24,7 +24,7 @@ class ar_tea_gross_earned_income(Variable):
         # A married minor parent keeps her earnings, even when the child shows
         # only on her return.
         minor_head = person("ar_tea_minor_parent_is_head", period) | (
-            shown_as_married(person, period)
+            married_filer(person, period)
             & parent_or_stepparent(person, period, age_limit)
         )
         disregarded = p.income.disregards_child_earnings & child & ~minor_head

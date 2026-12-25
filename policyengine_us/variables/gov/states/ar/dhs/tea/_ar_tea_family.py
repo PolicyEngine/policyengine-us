@@ -34,47 +34,73 @@ def count_in_shared_units(person, mask):
     return np.bincount(group, weights=mask)[group]
 
 
-def files_a_return(person, period):
-    """Tax filers, and the oldest people on a return that shows no head.
+def files_a_return(person, period, couple):
+    """Tax filers, and those a return with only minors leaves unmarked.
 
-    The model never infers that a minor heads a return, so a return with only
-    minors has no head unless a run enters one.
+    The model never infers that a minor heads a return. Without a head, the
+    oldest person who isn't marked as the spouse files. So does the other half
+    of a filer's couple on the same return.
     """
     year = period.this_year
     age = person("monthly_age", period)
-    no_head = ~person.tax_unit.any(person("is_tax_unit_head", year))
-    oldest = age == person.tax_unit.max(age)
-    return person("is_tax_unit_head_or_spouse", year) | (no_head & oldest)
+    other = ~person("is_tax_unit_spouse", year)
+    oldest = other & (age == person.tax_unit.max(np.where(other, age, -np.inf)))
+    files = person("is_tax_unit_head_or_spouse", year) | (
+        without_head(person, year) & oldest
+    )
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    same_return = person.marital_unit.min(tax_unit) == person.marital_unit.max(tax_unit)
+    return files | (couple & same_return & person.marital_unit.any(files))
 
 
-def shown_as_married(person, period):
-    """Whether a filer's marriage shows, whatever their age.
+def without_head(person, year):
+    return ~person.tax_unit.any(person("is_tax_unit_head", year))
 
-    A two-person marital unit counts when both are filers, because a run without
-    marital units puts everybody in one. Only a married person files separately.
-    The federal parameters behind filing status are complete from 2015.
+
+def in_couple(person, period):
+    """Members of a two-person marital unit whom ids don't show as parent and child."""
+    marital_unit = person.marital_unit.reference_entity.members_entity_id
+    linked = np.zeros(person.count, dtype=bool)
+    for parent in co_resident_parent_indices(person, period):
+        linked |= (parent >= 0) & (marital_unit[parent] == marital_unit)
+    return (person.marital_unit.nb_persons() == 2) & ~person.marital_unit.any(linked)
+
+
+def married_filer(person, period):
+    """Tax filers whose marriage shows, whatever their age.
+
+    A couple shows in a two-person marital unit or as a return with a marked
+    spouse, and both halves count. Only a married person files separately. The
+    federal parameters behind filing status are complete from 2015.
     """
     year = period.this_year
-    filer = files_a_return(person, period)
-    couple = (person.marital_unit.nb_persons() == 2) & (
-        person.marital_unit.sum(filer) == 2
-    )
-    married = couple | person("is_tax_unit_spouse", year)
+    couple = in_couple(person, period)
+    files = files_a_return(person, period, couple)
+    married = couple | person.tax_unit.any(person("is_tax_unit_spouse", year))
     if period.start.year >= 2015:
         status = person.tax_unit("filing_status", year)
         married = married | (status == status.possible_values.SEPARATE)
-    return filer & married
+    return files & married
 
 
 def adult_filer(person, period, age_limit):
     """Tax filers who are adults, or minors who are married or approved heads."""
-    adult = (person("monthly_age", period) >= age_limit) & person(
-        "is_tax_unit_head_or_spouse", period.this_year
-    )
-    minor_head = files_a_return(person, period) & person(
-        "ar_tea_minor_parent_is_head", period
-    )
-    return adult | minor_head | shown_as_married(person, period)
+    year = period.this_year
+    filer = person("is_tax_unit_head_or_spouse", year)
+    adult = filer & (person("monthly_age", period) >= age_limit)
+    approved = person("ar_tea_minor_parent_is_head", period)
+    minor_head = approved & (filer | without_head(person, year))
+    return adult | minor_head | married_filer(person, period)
+
+
+def minor_applicant(person, period):
+    """The parent in an application for a minor parent and her child only.
+
+    She is the oldest person entered in it.
+    """
+    applies = person("ar_tea_in_minor_parent_application", period)
+    age = person("monthly_age", period)
+    return applies & (age == person.spm_unit.max(np.where(applies, age, -np.inf)))
 
 
 def outside_minor_parent_application(person, period):
@@ -131,7 +157,15 @@ def lives_with_parent_or_relative(person, period, age_limit):
     # counts whatever the flag says.
     parent = has_child_not_shown(person, period)
     with_parent = without_ids & (person.spm_unit.sum(parent) > parent)
-    return lives_with_linked_parent(person, period) | with_relative | with_parent
+    # An application for a minor parent and her child says whose child it is.
+    applies = person("ar_tea_in_minor_parent_application", period)
+    in_application = applies & ~minor_applicant(person, period)
+    return (
+        lives_with_linked_parent(person, period)
+        | with_relative
+        | with_parent
+        | in_application
+    )
 
 
 def linked_to_filer(person, period, filer):
@@ -168,6 +202,10 @@ def parent_or_stepparent(person, period, age_limit):
         | (
             adult_filer(person, period, age_limit)
             & (count_in_shared_units(person, presumed_children) > 0)
+        )
+        | (
+            minor_applicant(person, period)
+            & person.spm_unit.any(child & ~minor_applicant(person, period))
         )
     )
     # The model can pair a parent with their own parent or grown child on a

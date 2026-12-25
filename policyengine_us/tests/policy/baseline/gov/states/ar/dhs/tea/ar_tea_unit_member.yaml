@@ -552,3 +552,217 @@
       home: {members: [parent, baby], state_code: AR}
   output:
     ar_tea: 0
+
+# Two spouses and a baby: $204, whoever is older.
+- name: Married minors of 17 and 16 have a baby and no roles entered
+  period: 2026-01
+  input:
+    people:
+      husband: {age: 17}
+      wife: {age: 16}
+      baby: {age: 1}
+    tax_units:
+      t1: {members: [husband, wife, baby]}
+    marital_units:
+      m1: {members: [husband, wife]}
+      m2: {members: [baby]}
+    spm_units:
+      unit: {members: [husband, wife, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [husband, wife, baby], state_code: AR}
+  output:
+    ar_tea: 204
+
+# One spouse is marked as the head and the other isn't marked.
+- name: A married 17-year-old head has a 17-year-old spouse
+  period: 2026-01
+  input:
+    people:
+      husband: {age: 17, is_tax_unit_head: true}
+      wife: {age: 17}
+      baby: {age: 1}
+    tax_units:
+      t1: {members: [husband, wife, baby]}
+    marital_units:
+      m1: {members: [husband, wife]}
+      m2: {members: [baby]}
+    spm_units:
+      unit: {members: [husband, wife, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [husband, wife, baby], state_code: AR}
+  output:
+    ar_tea: 204
+
+# $1,500 x 80% = $1,200, above $513.
+- name: A 16-year-old husband of a 17-year-old earns 1500 dollars
+  period: 2026-01
+  input:
+    people:
+      husband: {age: 16, tanf_gross_earned_income: 1500}
+      wife: {age: 17, is_tax_unit_spouse: true}
+      baby: {age: 1}
+    tax_units:
+      t1: {members: [husband, wife, baby]}
+    marital_units:
+      m1: {members: [husband, wife]}
+      m2: {members: [baby]}
+    spm_units:
+      unit: {members: [husband, wife, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [husband, wife, baby], state_code: AR}
+  output:
+    ar_tea_countable_income: 1_200
+    ar_tea: 0
+
+# The marked spouse shows the marriage without marital units.
+- name: A marked spouse shows the marriage of two minors
+  period: 2026-01
+  input:
+    people:
+      husband: {age: 17, tanf_gross_earned_income: 1500}
+      wife: {age: 17, is_tax_unit_spouse: true}
+      baby: {age: 1}
+    tax_units:
+      t1: {members: [husband, wife, baby]}
+    spm_units:
+      unit: {members: [husband, wife, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [husband, wife, baby], state_code: AR}
+  output:
+    ar_tea_countable_income: 1_200
+    ar_tea: 0
+
+# A spouse isn't the other spouse's child.
+- name: A childless couple of 16 and 17 gets nothing
+  period: 2026-01
+  input:
+    people:
+      husband: {age: 16}
+      wife: {age: 17, is_tax_unit_spouse: true}
+    tax_units:
+      t1: {members: [husband, wife]}
+    marital_units:
+      m1: {members: [husband, wife]}
+    spm_units:
+      unit: {members: [husband, wife], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [husband, wife], state_code: AR}
+  output:
+    ar_tea: 0
+
+# The same without marital units.
+- name: A childless couple with a marked spouse gets nothing
+  period: 2026-01
+  input:
+    people:
+      husband: {age: 17}
+      wife: {age: 17, is_tax_unit_spouse: true}
+    tax_units:
+      t1: {members: [husband, wife]}
+    spm_units:
+      unit: {members: [husband, wife], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [husband, wife], state_code: AR}
+  output:
+    ar_tea: 0
+
+# Approved heads without a child don't qualify either.
+- name: A childless couple entered as minor parents who head a household gets nothing
+  period: 2026-01
+  input:
+    people:
+      husband: {age: 17, ar_tea_minor_parent_is_head: true}
+      wife: {age: 16, ar_tea_minor_parent_is_head: true}
+    tax_units:
+      t1: {members: [husband, wife]}
+    marital_units:
+      m1: {members: [husband, wife]}
+    spm_units:
+      unit: {members: [husband, wife], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [husband, wife], state_code: AR}
+  output:
+    ar_tea: 0
+
+# 8 U.S.C. 1613(b)(3) exempts Compact of Free Association residents: $162 for two.
+- name: COFA_RESIDENT doesn't wait five years
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: COFA_RESIDENT, years_since_us_entry: 2}
+      child: {age: 8, immigration_status: COFA_RESIDENT, years_since_us_entry: 2}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea: 162
+
+# 22 U.S.C. 7105(b)(1) treats trafficking victims as refugees: $162 for two.
+- name: T_STATUS_OR_PRIMA_FACIE_APPLICATION doesn't wait five years
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION, years_since_us_entry: 2}
+      child: {age: 8, immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION, years_since_us_entry: 2}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea: 162
+
+# The input says whose child the baby is: $162 for two.
+- name: A minor parent on her own return applies without parent ids
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 40, tanf_gross_earned_income: 2000}
+      daughter: {age: 16, ar_tea_in_minor_parent_application: true}
+      baby: {age: 1, ar_tea_in_minor_parent_application: true}
+    tax_units:
+      t1: {members: [grandmother]}
+      t2: {members: [daughter, baby]}
+    marital_units:
+      m1: {members: [grandmother]}
+      m2: {members: [daughter]}
+      m3: {members: [baby]}
+    spm_units:
+      unit: {members: [grandmother, daughter, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [grandmother, daughter, baby], state_code: AR}
+  output:
+    ar_tea_unit_member: [false, true, true]
+    ar_tea: 162
+
+# The model can't tell whose cars they are, so the estimate leaves them out.
+- name: A home's two cars don't count against a minor parent's application
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 40, person_id: 1}
+      daughter: {age: 16, person_id: 2, parent_1_id: 1, ar_tea_in_minor_parent_application: true}
+      baby: {age: 1, person_id: 3, parent_1_id: 2, ar_tea_in_minor_parent_application: true}
+    tax_units:
+      t1: {members: [grandmother, daughter, baby]}
+    marital_units:
+      m1: {members: [grandmother]}
+      m2: {members: [daughter]}
+      m3: {members: [baby]}
+    spm_units:
+      unit: {members: [grandmother, daughter, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [grandmother, daughter, baby], state_code: AR, household_vehicles_owned: 2, household_vehicles_value: 20_000}
+  output:
+    ar_tea_countable_vehicle_value: 0
+    ar_tea: 162
