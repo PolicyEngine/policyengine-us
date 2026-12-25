@@ -1,0 +1,13 @@
+- name: A business loss does not offset wages for the gross test
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: {2026: 12600}
+        self_employment_income_before_lsr: {2026: -1200}
+      child: {age: 5}
+    spm_units: {family: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: KY}}
+  # 12,600 / 12 + max(-1,200 / 12, 0) = 1,050 > 1,021.
+  output: {ky_ktap_income_eligible: false, ky_ktap: 0}

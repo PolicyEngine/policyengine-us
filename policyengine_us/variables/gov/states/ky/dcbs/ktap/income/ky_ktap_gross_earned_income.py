@@ -8,6 +8,7 @@ class ky_ktap_gross_earned_income(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
+        "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIII.pdf#page=155",
         # PDF pages 8, 13-14
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/13744/document.engrossed.pdf#page=8",
         # PDF pages 8, 13-14
@@ -27,5 +28,11 @@ class ky_ktap_gross_earned_income(Variable):
             (age < graduate_age_limit) & graduate
         )
         earnings = person("tanf_gross_earned_income", period)
+        # MS 2773 B.3: a loss from one business cannot offset other income.
+        for source in (
+            "self_employment_income_before_lsr",
+            "sstb_self_employment_income_before_lsr",
+        ):
+            earnings = earnings - min_(person(source, period), 0)
         # The TANF input is a monthly estimate. Round before adding members' earnings.
         return where(member & ~excluded, np.floor(earnings + 0.5), 0)
