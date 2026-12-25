@@ -2,7 +2,7 @@
 # https://le.utah.gov/xcode/Title59/Chapter10/C59-10-S104.1_2026010120250507.pdf
 # The basic federal single deduction is $15,750 in 2025 and $16,100 in 2026.
 # https://www.irs.gov/newsroom/working-families-tax-cuts-individuals-and-workers
-- name: supplied taxable income does not bypass statutory modified AGI
+- name: Case 1, supplied taxable income does not bypass statutory modified AGI.
   period: 2026
   input:
     state_code: UT
@@ -11,7 +11,7 @@
   output:
     ut_income_tax_exempt: false
 
-- name: 2026 Treasury interest subtraction brings income to the exemption limit
+- name: Case 2, 2026 Treasury interest subtraction brings income to the exemption limit.
   period: 2026
   input:
     age: 40
@@ -24,7 +24,7 @@
     ut_taxable_income: 16_100
     ut_income_tax_exempt: true
 
-- name: 2025 exemption uses federal AGI before the Treasury interest subtraction
+- name: Case 3, 2025 exemption uses federal AGI before the Treasury interest subtraction.
   period: 2025
   input:
     age: 40
@@ -37,7 +37,7 @@
     ut_taxable_income: 15_750
     ut_income_tax_exempt: false
 
-- name: 2026 nonreciprocal municipal bond interest addition makes tax due
+- name: Case 4, 2026 nonreciprocal municipal bond interest addition makes tax due.
   period: 2026
   input:
     age: 40
@@ -53,7 +53,7 @@
     ut_income_tax_before_non_refundable_credits: 55.952
   absolute_error_margin: 0.001
 
-- name: 2026 exemption excludes an equitable addition included in taxable income
+- name: Case 5, 2026 exemption excludes an equitable addition included in taxable income.
   period: 2026
   input:
     age: 40
@@ -66,7 +66,7 @@
     ut_income_tax_exempt: true
     ut_income_tax_before_non_refundable_credits: 0
 
-- name: 2026 exemption excludes an equitable subtraction included in taxable income
+- name: Case 6, 2026 exemption excludes an equitable subtraction included in taxable income.
   period: 2026
   input:
     age: 40
@@ -137,9 +137,10 @@
     ut_taxable_income: 45_000
     ut_income_tax_exempt: false
 
-# TC-40 Qualified Exempt Taxpayer Worksheet, lines 2-5. Line 3 uses Schedule 1-A, line 37.
+# TC-40 Qualified Exempt Taxpayer Worksheet, lines 2-5. Line 3 uses Schedule 1-A, line 37
+# in the 2025 instructions and line 43 in the 2026 draft dated December 22, 2026.
 # https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf#page=11
-# https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf
+# https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf#page=11
 # https://www.congress.gov/119/bills/hr1/BILLS-119hr1enr.pdf#page=88
 - name: Case 12, a single senior qualifies at the 2026 exemption limit.
   period: 2026
@@ -180,3 +181,44 @@
   output:
     # $21,751 > $15,750 + $6,000.
     ut_income_tax_exempt: false
+
+# 26 U.S.C. 151(d)(5)(C)(i) allows the senior deduction for "a taxable year beginning
+# before January 1, 2029".
+# https://uscode.house.gov/us/usc/t26/s151/#d-5-C
+- name: Case 16, a single senior with a $20,000 pension is exempt in 2028.
+  period: 2028
+  input:
+    age: 66
+    state_code: UT
+    taxable_pension_income: 20_000
+  output:
+    # $20,000 exceeds the basic standard deduction, but not that deduction + $6,000.
+    ut_income_tax_exempt: true
+
+- name: Case 17, the same senior is not exempt in 2029, after the senior deduction ends.
+  period: 2029
+  input:
+    age: 66
+    state_code: UT
+    taxable_pension_income: 20_000
+  output:
+    # $20,000 exceeds the basic standard deduction, and nothing is added to it.
+    ut_income_tax_exempt: false
+
+- name: Case 18, a 70-year-old whom somebody else claims as a dependent owes tax in 2029.
+  period: 2029
+  input:
+    age: 70
+    state_code: UT
+    claimed_as_dependent_on_another_return: true
+    taxable_pension_income: 7_000
+    # Sample amounts for a dependent. The 2029 amounts aren't published yet.
+    basic_standard_deduction: 1_400
+    standard_deduction: 3_600
+  output:
+    # $7,000 > $1,400. Tax is $7,000 × 4.45% − $3,600 × 6% = $311.50 − $216.
+    ut_income_tax_exempt: false
+    ut_income_tax_before_credits: 311.50
+    ut_taxpayer_credit: 216
+    ut_income_tax_before_non_refundable_credits: 95.50
+  absolute_error_margin: 0.001
