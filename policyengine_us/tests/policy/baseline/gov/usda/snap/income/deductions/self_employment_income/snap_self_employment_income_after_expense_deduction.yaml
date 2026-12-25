@@ -66,10 +66,9 @@
     self_employment_income_before_lsr: 24_000
     snap_self_employment_income_expense: 15_000
   output:
-    # Nebraska's November 2019 report allows actual costs with a tax return.
-    # Costs of $15,000 exceed 49% of $24,000 ($11,760).
-    snap_self_employment_expense_deduction: 15_000
-    snap_self_employment_income_after_expense_deduction: 9_000  # 24,000 - 15,000
+    # On January 1, only 49% of $24,000 ($11,760) applies.
+    snap_self_employment_expense_deduction: 11_760
+    snap_self_employment_income_after_expense_deduction: 12_240  # 24,000 - 11,760
 
 - name: NE SNAP self-employment deduction in 2021 with $15,000 in costs
   period: 2021

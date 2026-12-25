@@ -62,13 +62,13 @@ ND:
 NE:
   2015-10-01: true
   2016-05-21: false
-  # The agency's November 2019 options report is the oldest SNAP text found
-  # that allows actual costs when a tax return verifies the income. Its
-  # November 2018 report has only the 49%. The regulation adopted the rule on
-  # July 4, 2020, for a full prior year of operation, and there actual costs
-  # replace the 49% even when lower. The model has no tax return input, so it
-  # takes the larger of the two.
-  2019-11-01: true
+  # The regulation adopted a tax return rule on July 4, 2020. For a full
+  # prior year of operation, actual costs replace the 49% even when lower.
+  # The model has no tax return input, so it takes the larger of the two.
+  # The agency's November 2019 options report already described the practice
+  # (us-ne:snap-self-employment-actual-costs in
+  # source_conflicts/candidates.yaml).
+  2020-07-04: true
 NH:
   2015-10-01: true
 NJ:
