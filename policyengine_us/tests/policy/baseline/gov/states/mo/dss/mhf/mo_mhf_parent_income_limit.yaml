@@ -1,0 +1,56 @@
+# Missouri MAGI Appendix A, November 2020 revision (through March 31, 2021):
+# https://dssmanuals.mo.gov/family-mo-healthnet-magi/magi-appendix-a/
+# Annual ratios use the 2021 HHS guideline of $21,960 for three:
+# https://aspe.hhs.gov/POVERTY/figures-fed-reg.shtml
+
+- name: Missouri parent at January 2021 MHF limit is eligible
+  period: 2021
+  absolute_error_margin: 0.0000001
+  input:
+    people:
+      parent: {age: 34, employment_income: 4_704}
+      child1: {age: 5}
+      child2: {age: 7}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2]}
+    households:
+      household: {members: [parent, child1, child2], state_code: MO}
+  output:
+    # $392 * 12 / $21,960. Income exactly $392/month qualifies.
+    mo_mhf_parent_income_limit: [0.2142076503, 0.2142076503, 0.2142076503]
+    medicaid_parent_income_limit: [0.2142076503, 0.2142076503, 0.2142076503]
+    is_parent_for_medicaid: [true, false, false]
+
+- name: Missouri parent at $393 per month is above the January 2021 MHF limit
+  period: 2021
+  absolute_error_margin: 0.0000001
+  input:
+    people:
+      parent: {age: 34, employment_income: 4_716}
+      child1: {age: 5}
+      child2: {age: 7}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2]}
+    households:
+      household: {members: [parent, child1, child2], state_code: MO}
+  output:
+    mo_mhf_parent_income_limit: [0.2142076503, 0.2142076503, 0.2142076503]
+    is_parent_for_medicaid: [false, false, false]
+
+# Current Appendix A MHF/MPW MHF row, size 2 is $241/month:
+# https://dssmanuals.mo.gov/wp-content/uploads/2019/03/MAGIappendix-a.pdf#page=1
+- name: Missouri parent income limit remains the frozen dollar schedule in 2026
+  period: 2026
+  absolute_error_margin: 0.0000001
+  input:
+    people:
+      parent: {age: 34, employment_income: 2_892}
+      child: {age: 5}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: MO}
+  output:
+    # $241 * 12 / $21,640.
+    mo_mhf_parent_income_limit: [0.1336414048, 0.1336414048]
+    is_parent_for_medicaid: [true, false]
