@@ -526,25 +526,56 @@
     # 1,000 qualifies for 400 above 20% x 1,000 = 200.
     qualified_business_income_deduction: 400
 
-- name: Active QBI of 999.996 is below the minimum threshold
+- name: Active QBI of 999.996 rounds to cents
   period: 2026
   absolute_error_margin: 0.01
   input:
     taxable_income_less_qbid: 50_000
     qualified_business_income: 999.996
   output:
-    # Section 199A(i)(2)(A) requires at least 1,000. Take 20% x 999.996.
-    qualified_business_income_deduction: 199.9992
+    # 999.996 rounds to 1,000.00, raising about 200 to 400.
+    qualified_business_income_deduction: 400
 
-- name: Active QBI of 999.994 is below the minimum threshold
+- name: Active QBI of 999.994 rounds to cents
   period: 2026
   absolute_error_margin: 0.01
   input:
     taxable_income_less_qbid: 50_000
     qualified_business_income: 999.994
   output:
-    # Below 1,000, take 20% x 999.994.
+    # 999.994 rounds to 999.99, leaving 20% x 999.994.
     qualified_business_income_deduction: 199.9988
+
+- name: Joint active income of 590.10 and 409.90 reaches the minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        s_corp_income: 590.10
+      spouse:
+        s_corp_income: 409.90
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        taxable_income_less_qbid: 50_000
+  output:
+    # 590.10 + 409.90 = 1,000.00 active. The minimum exceeds 200.
+    qualified_business_income_deduction: 400
+
+- name: Schedule C profit of 1,000.00 after deductions reaches the minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    self_employment_income: 1_024.07
+    self_employment_tax_ald_person: 24.07
+    self_employed_pension_contribution_ald_person: 0
+    self_employed_health_insurance_ald_person: 0
+  output:
+    # 1,024.07 - 24.07 = 1,000.00 active. The minimum exceeds 200.
+    qualified_business_income_deduction: 400
 
 - name: No minimum before 2026
   period: 2025
