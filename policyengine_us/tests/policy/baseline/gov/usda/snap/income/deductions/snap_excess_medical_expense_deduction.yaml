@@ -356,7 +356,8 @@
     state_code: {2023: LA}
     other_medical_expenses: {2023: 600}
   output:
-    # LAC 67:III.1962.A, effective April 1, 2023.
+    # LAC 67:III.1962.A gives the start, April 1, 2023. The state's news
+    # release and USDA's fiscal 2023 Table F.4 give the $161.
     snap_excess_medical_expense_deduction:
       2023-03: 50 - 35
       2023-04: 161

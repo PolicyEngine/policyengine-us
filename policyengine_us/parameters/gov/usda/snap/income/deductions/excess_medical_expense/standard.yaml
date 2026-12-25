@@ -171,7 +171,8 @@ KY:
 LA:
   2010-01-01: 0
   2021-10-01: 0
-  # Louisiana's rule starts the $161 net standard on April 1, 2023.
+  # Louisiana's rule starts the standard on April 1, 2023. The state's news
+  # release and USDA's table give the net $161.
   2023-04-01:
     value: 161
     metadata:
