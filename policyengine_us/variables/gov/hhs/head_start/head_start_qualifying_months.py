@@ -93,6 +93,12 @@ class head_start_qualifying_months(Variable):
         # covers the year.
         whole_year = (
             ~categorical
+            # CalWORKs receipt covers the year. Withheld FANF counts below
+            # from the first eligible month, even without take-up.
+            | (
+                (person.household("state_code", period) == StateCode.CA)
+                & person.spm_unit("is_tanf_recipient_paid_or_withheld", period)
+            )
             | person("is_head_start_income_eligible", period)
             | person.household("is_homeless", period)
             | person("was_in_foster_care", period)
