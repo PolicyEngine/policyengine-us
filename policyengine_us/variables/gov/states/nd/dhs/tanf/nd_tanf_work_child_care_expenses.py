@@ -18,5 +18,12 @@ class nd_tanf_work_child_care_expenses(Variable):
         "assistance. Leave out costs that are reimbursed. The deduction applies "
         "only when the family gets no Child Care Assistance Program payment "
         "(nd_ccap) for the month. A family that chooses the TANF deduction "
-        "instead enters 0 in nd_ccap."
+        "instead enters 0 in nd_ccap. That entry sets nd_ccap to 0 for every family "
+        "in the run without an entry, so enter it for each of them. Before April "
+        "2026 the state capped the deduction at the CCAP rate, and the model "
+        "deducts nothing."
     )
+
+    def formula(spm_unit, period, parameters):
+        # Without a formula, an entry would carry over to later months.
+        return spm_unit.filled_array(0)

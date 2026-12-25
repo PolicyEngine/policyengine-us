@@ -5,6 +5,11 @@ class nd_tanf_receives_ssi(Variable):
     value_type = bool
     entity = Person
     label = "Left out of the North Dakota TANF household because of SSI"
+    documentation = (
+        "True with a positive SSI amount or a report of SSI receipt. The report "
+        "counts even if the amount is 0, because the model can't tell an entered "
+        "0 from a computed one. Enter this variable to correct it."
+    )
     definition_period = MONTH
     defined_for = StateCode.ND
     reference = (

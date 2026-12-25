@@ -8,7 +8,8 @@ class nd_tanf_ever_married(Variable):
     documentation = (
         "Enter this for a divorced person: the model has no input for divorce. "
         "Otherwise a current marriage, a separation, widowhood or a filing "
-        "status that needs a marriage shows it."
+        "status that needs a marriage shows it. An entry for one person sets everybody without an "
+        "entry to false, so enter it for each person in the run."
     )
     definition_period = MONTH
     defined_for = StateCode.ND

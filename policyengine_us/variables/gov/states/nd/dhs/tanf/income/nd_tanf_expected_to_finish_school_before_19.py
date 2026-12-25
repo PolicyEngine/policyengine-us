@@ -12,3 +12,7 @@ class nd_tanf_expected_to_finish_school_before_19(Variable):
     definition_period = MONTH
     defined_for = StateCode.ND
     reference = "https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=34"
+
+    def formula(person, period, parameters):
+        # Without a formula, an entry would carry over to later months.
+        return person.filled_array(False)

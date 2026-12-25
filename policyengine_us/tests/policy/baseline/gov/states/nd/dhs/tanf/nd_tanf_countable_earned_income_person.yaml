@@ -416,3 +416,16 @@
   output:
     # Only the 19-year-old's wages count: ($500 - $180) * 50% = $160.
     nd_tanf_countable_earned_income_person: [0, 0, 160]
+
+- name: An expected graduation entered for April doesn't carry over to May.
+  period: 2026
+  input:
+    state_code: ND
+    age: 18
+    is_in_secondary_school: true
+    is_full_time_student: true
+    nd_tanf_expected_to_finish_school_before_19: {2026-04: true}
+    tanf_gross_earned_income: {2026-04: 1_000, 2026-05: 1_000}
+  output:
+    # May counts ($1,000 - $270) * 50% = $365.
+    nd_tanf_countable_earned_income_person: {2026-04: 0, 2026-05: 365}

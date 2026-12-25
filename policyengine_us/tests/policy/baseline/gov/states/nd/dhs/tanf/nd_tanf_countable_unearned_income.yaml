@@ -291,7 +291,7 @@
     # $200 of general assistance, plus $325 of support in July.
     nd_tanf_countable_unearned_income: {2026-04: 200, 2026-05: 200, 2026-06: 200, 2026-07: 525}
 
-- name: Child support starts to count in April 2026.
+- name: The model counts child support from April 2026.
   period: 2026
   input:
     state_code: ND
@@ -334,3 +334,13 @@
   output:
     nd_tanf_countable_unearned_income: 0
     nd_tanf: 523
+
+- name: An exclusion entered for April doesn't carry over to May.
+  period: 2026
+  input:
+    state_code: ND
+    child_support_received: 2_400
+    nd_tanf_excluded_child_support: {2026-04: 200}
+  output:
+    # $2,400 / 12 = $200 a month.
+    nd_tanf_countable_unearned_income: {2026-04: 0, 2026-05: 200}

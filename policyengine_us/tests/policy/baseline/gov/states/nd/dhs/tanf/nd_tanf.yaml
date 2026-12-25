@@ -229,3 +229,18 @@
   output:
     # $739 - ($365 + $350 - $500) = $524. A $416 cap would give $440.
     nd_tanf: 524
+
+- name: Child care entered for April doesn't carry over to May or the next year.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 12_000}
+      child: {age: 8}
+    spm_units:
+      unit: {members: [parent, child], nd_tanf_work_child_care_expenses: {2026-04: 120}}
+    households:
+      home: {members: [parent, child], state_code: ND}
+  output:
+    # ($1,000 - $270) * 50% = $365. $739 - ($365 - $120) = $494 in April only.
+    nd_tanf: {2026-04: 494, 2026-05: 374}
+    nd_tanf_work_child_care_expenses: {2026-05: 0, 2027-01: 0}

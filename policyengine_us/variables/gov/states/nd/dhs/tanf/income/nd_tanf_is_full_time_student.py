@@ -10,7 +10,9 @@ class nd_tanf_is_full_time_student(Variable):
         "takes ages 5 to 17 as in school full-time unless is_in_k12_school or "
         "is_full_time_student says otherwise. This covers only the earnings rule: "
         "whether an 18-year-old counts as a child still depends on "
-        "is_in_secondary_school."
+        "is_in_secondary_school. An entry for one person sets everybody without an "
+        "entry to false, so enter it for each person in the run. "
+        "The same holds for the two yearly inputs."
     )
     definition_period = MONTH
     defined_for = StateCode.ND

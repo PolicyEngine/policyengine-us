@@ -12,7 +12,8 @@ class nd_tanf_resources_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nd.dhs.tanf.resources.limit
         # SSI recipients and their own assets stay out of the household
-        # (N.D.A.C. 75-02-01.2-37 and -40).
+        # (N.D.A.C. 75-02-01.2-37 and -40). The model doesn't know who owns the
+        # real estate, or assets entered only for the unit, so those still count.
         person = spm_unit.members
         ssi = person("nd_tanf_receives_ssi", period)
         own_assets = add(
