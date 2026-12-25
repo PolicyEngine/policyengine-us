@@ -30,12 +30,29 @@ class wa_wccc_max_monthly_reimbursement(Variable):
         day_type = person("wa_wccc_day_type", period)
         is_full_day = day_type == WAWCCCDayType.FULL_DAY
 
-        # The day type selects the full-time authorization. Centers treat
-        # partial days as half days.
+        # Without a reported authorization estimate the standard package.
+        # A projected schedule under WAC 110-15-0190(4) replaces it in full.
+        full = person("wa_wccc_authorized_full_day_units", period)
+        half = person("wa_wccc_authorized_half_day_units", period)
+        partial = person("wa_wccc_authorized_partial_day_units", period)
+        scheduled = (full >= 0) | (half >= 0) | (partial >= 0)
+
+        def schedule_amount(daily):
+            return (
+                max_(full, 0) * daily.FULL_DAY
+                + max_(half, 0) * daily.HALF_DAY
+                + max_(partial, 0) * daily.PARTIAL_DAY
+            )
+
         center_region = person.household("wa_wccc_center_region", period)
         center_age = person("wa_wccc_center_age_group", period)
         center_days = where(is_full_day, units.center_full_days, units.center_half_days)
-        center_monthly = rates.center[center_region][center_age][day_type] * center_days
+        center_rates = rates.center[center_region][center_age]
+        center_monthly = where(
+            scheduled,
+            schedule_amount(center_rates),
+            center_rates[day_type] * center_days,
+        )
 
         family_home_region = person.household("wa_wccc_region", period)
         family_home_age = person("wa_wccc_family_home_age_group", period)
@@ -54,12 +71,19 @@ class wa_wccc_max_monthly_reimbursement(Variable):
             family_home_rates[day_type] * units.family_home_full_days,
         )
 
+        family_home_monthly = where(
+            scheduled, schedule_amount(family_home_rates), family_home_monthly
+        )
+
+        authorized_hours = person("wa_wccc_authorized_hours", period)
         in_home_hours = where(
             is_full_day,
             units.in_home_relative_full_hours,
             units.in_home_relative_half_day_hours,
         )
-        in_home_monthly = rates.in_home_relative * in_home_hours
+        in_home_monthly = rates.in_home_relative * where(
+            authorized_hours >= 0, authorized_hours, in_home_hours
+        )
 
         provider_type = person("wa_wccc_provider_type", period)
         return select(

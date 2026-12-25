@@ -492,3 +492,48 @@
   output:
     # DCYF Region 1 preschool rates: 23 * $53.18 and 22 * $51.14.
     wa_wccc_max_monthly_reimbursement: [1223.14, 1125.08]
+
+- name: A part-time care schedule replaces the standard family-home package.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    age: {2026: 8}
+    state_code: {2026: WA}
+    county_str: {2026: ADAMS_COUNTY_WA}
+    wa_wccc_eligible_child: true
+    wa_wccc_provider_type: FAMILY_HOME
+    wa_wccc_day_type: PARTIAL_DAY
+    wa_wccc_authorized_partial_day_units: 22
+  output:
+    # WAC 110-15-0190(4): 22 four-hour days (88 hours) * $45.
+    wa_wccc_max_monthly_reimbursement: 990
+
+- name: Authorized infant schedules include zero, mixed units and a missing schedule.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      part: {wa_wccc_eligible_child: true, wa_wccc_day_type: HALF_DAY, wa_wccc_authorized_half_day_units: 10}
+      zero: {wa_wccc_eligible_child: true, wa_wccc_authorized_full_day_units: 0}
+      mixed: {wa_wccc_eligible_child: true, wa_wccc_authorized_full_day_units: 2, wa_wccc_authorized_half_day_units: 3}
+      infant: {wa_wccc_eligible_child: true, wa_wccc_provider_type: FAMILY_HOME, wa_wccc_day_type: PARTIAL_DAY}
+    households:
+      one: {members: [part, zero, mixed], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      two: {members: [infant], state_code: WA, county_str: ADAMS_COUNTY_WA}
+  output:
+    # 10 * $31.03, zero, 2 * $62.05 + 3 * $31.03, 22 * $36.92.
+    wa_wccc_max_monthly_reimbursement: [310.30, 0, 217.19, 812.24]
+
+- name: In-home authorization includes school-year contingency hours.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 8
+    state_code: WA
+    wa_wccc_eligible_child: true
+    wa_wccc_provider_type: IN_HOME_RELATIVE
+    wa_wccc_day_type: HALF_DAY
+    wa_wccc_authorized_hours: 165
+  output:
+    # WAC 110-15-0190(8),(10): (115 + 50) * $4.50.
+    wa_wccc_max_monthly_reimbursement: 742.50
