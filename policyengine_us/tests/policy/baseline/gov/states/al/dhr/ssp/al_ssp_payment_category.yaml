@@ -96,7 +96,7 @@
 - name: Level B without continuing September membership in 1986-09
   period: 1986-09
   input:
-    state_code: AL
+    state_code: {"1986": AL}
     al_ssp_care_setting: PRIVATE_HOME_IHC
     al_level_b_care: true
     al_ssp_grandfathered: true
@@ -106,7 +106,7 @@
 - name: Level B without continuing September membership in 1986-10
   period: 1986-10
   input:
-    state_code: AL
+    state_code: {"1986": AL}
     al_ssp_care_setting: PRIVATE_HOME_IHC
     al_level_b_care: true
     al_ssp_grandfathered: true

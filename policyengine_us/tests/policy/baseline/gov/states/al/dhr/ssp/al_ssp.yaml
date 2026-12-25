@@ -539,11 +539,11 @@
 - name: Published individual ceiling in 1995-12
   period: 1995-12
   input:
-    state_code: AL
-    age: 80
+    state_code: {"1995": AL}
+    age: {"1995": 80}
     al_ssp_care_setting: PRIVATE_HOME_IHC
     al_ssp_grandfathered: true
-    social_security_retirement: 28584
+    social_security_retirement: {"1995": 28584}
   output:
     al_ssp_gross_income_limit: 1374
 
@@ -561,22 +561,22 @@
 - name: Published individual ceiling in 2020-12
   period: 2020-12
   input:
-    state_code: AL
-    age: 80
+    state_code: {"2020": AL}
+    age: {"2020": 80}
     al_ssp_care_setting: PRIVATE_HOME_IHC
     al_ssp_grandfathered: true
-    social_security_retirement: 28584
+    social_security_retirement: {"2020": 28584}
   output:
     al_ssp_gross_income_limit: 0
 
 - name: Published individual ceiling in 2021-12
   period: 2021-12
   input:
-    state_code: AL
-    age: 80
+    state_code: {"2021": AL}
+    age: {"2021": 80}
     al_ssp_care_setting: PRIVATE_HOME_IHC
     al_ssp_grandfathered: true
-    social_security_retirement: 28584
+    social_security_retirement: {"2021": 28584}
   output:
     al_ssp_gross_income_limit: 2382
 
