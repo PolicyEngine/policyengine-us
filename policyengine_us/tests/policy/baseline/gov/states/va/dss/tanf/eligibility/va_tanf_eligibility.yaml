@@ -613,3 +613,22 @@
     # September 1 precedes September 30. October 1 is the first covered
     # month start under section 2502. Group III pays $465 - $0 = $465.
     va_tanf: {2021-09: 0, 2021-10: 465}
+
+- name: First-day ages on either side of each Virginia age limit
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 35, monthly_age: 35}
+      child1: {age: 17, monthly_age: 17.99}
+      child2: {age: 18, monthly_age: 18}
+      child3: {age: 18, monthly_age: 18.01}
+      child4: {age: 18, monthly_age: 18.99, is_in_secondary_school: true, is_full_time_student: true}
+      child5: {age: 19, monthly_age: 19, is_in_secondary_school: true, is_full_time_student: true}
+      child6: {age: 19, monthly_age: 19.01, is_in_secondary_school: true, is_full_time_student: true}
+    spm_units:
+      unit: {members: &age_members [adult, child1, child2, child3, child4, child5, child6]}
+    households:
+      home: {members: *age_members, state_code: VA}
+  output:
+    # Only 17.99 < 18 without school and 18.99 < 19 with full-time school.
+    va_tanf_is_dependent_child: [false, true, false, false, true, false, false]
