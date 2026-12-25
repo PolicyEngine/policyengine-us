@@ -13,7 +13,8 @@ class ssi_state_supplement_living_arrangement(Variable):
         "The federal living arrangement, except for a child whose $30 rate "
         "depends on private insurance. Medicaid doesn't pay most of that "
         "child's care, so the child keeps the arrangement that would apply "
-        "without the $30 limit."
+        "without the $30 limit. This assumes a private medical facility. "
+        "Public facilities can have different supplementation rules."
     )
     definition_period = MONTH
     possible_values = SSIFederalLivingArrangement
