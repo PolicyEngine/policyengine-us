@@ -1,3 +1,10 @@
+## [2.276.14] - 2026-12-25
+
+### Fixed
+
+- Round Washington State Family Assistance grants down to whole dollars with a $10 minimum, accept temporary protected status and limit the 19-20 year old pathway to secondary students who are full-time or have a disability, leave student earnings out of Washington cash assistance income, exclude full-time college students and SSI recipients from Refugee Cash Assistance, and count Refugee Cash Assistance as SNAP income.
+
+
 ## [2.276.13] - 2026-12-25
 
 ### Fixed
