@@ -361,3 +361,43 @@
     # above the $1,000 limit.
     mo_tanf_countable_resources: 1_001
     mo_tanf: 0
+
+- name: An aunt kept out by an undocumented minor mother keeps savings of $1,001 out too
+  period: 2026-01
+  input:
+    people:
+      aunt: {age: 40, mo_tanf_is_non_parent_caretaker: true, bank_account_assets: 1_001}
+      mother: {age: 16, person_id: 22, immigration_status: UNDOCUMENTED, is_tax_unit_dependent: true}
+      infant: {age: 0, parent_1_id: 22, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [aunt, mother, infant]}
+    spm_units:
+      unit: {members: [aunt, mother, infant]}
+    households:
+      home: {members: [aunt, mother, infant], state_code: MO}
+  output:
+    # A parent in the home keeps the aunt out of the grant, so her savings
+    # don't count. The infant alone gets $136.
+    mo_tanf_non_parent_caretaker_included: false
+    mo_tanf_countable_resources: 0
+    mo_tanf: 136
+
+- name: An aunt kept out by an undocumented minor mother keeps savings of $5,000 out too
+  period: 2026-01
+  input:
+    people:
+      aunt: {age: 40, mo_tanf_is_non_parent_caretaker: true, bank_account_assets: 5_000}
+      mother: {age: 16, person_id: 22, immigration_status: UNDOCUMENTED, is_tax_unit_dependent: true}
+      infant: {age: 0, parent_1_id: 22, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [aunt, mother, infant]}
+    spm_units:
+      unit: {members: [aunt, mother, infant]}
+    households:
+      home: {members: [aunt, mother, infant], state_code: MO}
+  output:
+    # A parent in the home keeps the aunt out of the grant, so her savings
+    # don't count. The infant alone gets $136.
+    mo_tanf_non_parent_caretaker_included: false
+    mo_tanf_countable_resources: 0
+    mo_tanf: 136
