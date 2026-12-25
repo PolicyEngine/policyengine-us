@@ -472,6 +472,8 @@
     people:
       student: {age: 18, is_in_secondary_school: true, is_full_time_student: true, child_support_received: 1200}
       spouse: {age: 20}
+    marital_units:
+      couple: {members: [student, spouse]}
     families:
       family: {members: [student, spouse], is_married: true}
     tax_units:
@@ -664,3 +666,50 @@
       2026-01: [49.99, 199.99]
       2026-02: [50, 200]
       2026-03: [50, 200]
+
+- name: Parent's nonresident spouse does not disqualify an unmarried student
+  # min($1,200 / 12, $50) = $50 for the student. The other home has $0.
+  period: 2026
+  input:
+    people:
+      student: {age: 18, is_in_secondary_school: true, is_full_time_student: true, child_support_received: 1200}
+      parent: {age: 40, is_tax_unit_spouse: true}
+      nonresident_spouse: {age: 42, is_tax_unit_head: true}
+    families:
+      family: {members: [parent, student]}
+      other: {members: [nonresident_spouse]}
+    marital_units:
+      a: {members: [student]}
+      b: {members: [parent]}
+      c: {members: [nonresident_spouse]}
+    tax_units:
+      unit: {members: [nonresident_spouse, parent, student], filing_status: JOINT}
+    spm_units:
+      unit: {members: [parent, student]}
+      other: {members: [nonresident_spouse]}
+    households:
+      home: {members: [parent, student], state_code: OR}
+      other: {members: [nonresident_spouse], state_code: OR}
+  output:
+    or_tanf_child_support_disregard: {2026-08: [50, 0]}
+
+- name: Married student lives with a legally married 17-year-old spouse in 2024
+  # The married student is ineligible, so $100 x 0 = $0.
+  period: 2024
+  input:
+    people:
+      student: {age: 18, is_in_secondary_school: true, is_full_time_student: true, child_support_received: 1200}
+      spouse: {age: 17}
+    marital_units:
+      couple: {members: [student, spouse]}
+    families:
+      family: {members: [student, spouse], is_married: true}
+    tax_units:
+      student_return: {members: [student], filing_status: SEPARATE}
+      spouse_unit: {members: [spouse], tax_unit_is_filer: false}
+    spm_units:
+      unit: {members: [student, spouse]}
+    households:
+      home: {members: [student, spouse], state_code: OR}
+  output:
+    or_tanf_child_support_disregard: {2024-08: 0}

@@ -29,28 +29,11 @@ class or_tanf_child_support_disregard(Variable):
         household_id = person.household.reference_entity.members_entity_id
         is_separated = person("is_separated", year)
         couple_size = marital_unit.nb_persons()
-        paired_with_spouse = (
+        lives_with_spouse = (
             (couple_size == 2)
             & (marital_unit.min(household_id) == marital_unit.max(household_id))
             & ~marital_unit.any(is_separated)
         )
-
-        # A married family with two unpaired, co-resident adults identifies
-        # the couple even when their tax units leave them unpaired.
-        family = person.family
-        adult = age >= ages.minor_child
-        married_family_couple = (
-            adult
-            & family("is_married", year)
-            & (family.sum(adult) == 2)
-            & family.all(~adult | (couple_size == 1))
-            & (
-                family.min(where(adult, household_id, np.inf))
-                == family.max(where(adult, household_id, -np.inf))
-            )
-            & ~family.any(adult & is_separated)
-        )
-        lives_with_spouse = paired_with_spouse | married_family_couple
 
         is_parent = person("is_parent", year)
         caretaker_status = person("or_tanf_caretaker_relative_status", period)
