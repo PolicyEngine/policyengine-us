@@ -431,3 +431,21 @@
   output:
     # $294.10 + $294.10 for the spouses and $441.10 for the sister.
     ma_eaedc: 1_029.30
+
+- name: Two spouses who both qualify live in a rest home that charges $10 a day
+  period: 2026-05
+  absolute_error_margin: 0.005
+  input:
+    people: {a: *elder, b: *elder}
+    tax_units:
+      couple: {members: &residents [a, b], filing_status: {2026: JOINT}}
+    marital_units:
+      couple: {members: *residents}
+    spm_units:
+      home: {members: *residents, ma_eaedc_living_arrangement: E, ma_eaedc_rest_home_daily_rate: 10}
+    households:
+      home: {members: *residents, state_code: {2026: MA}}
+  output:
+    # 704.435(A)(6): arrangement E is for an individual. Each spouse gets
+    # $72.80 + $10 x 7 x 4.333 = $376.11. $376.11 + $376.11 = $752.22.
+    ma_eaedc: 752.22

@@ -61,11 +61,11 @@ def adults_who_care_for(person, period, parameters, cared_for):
     p = parameters(period).gov.states.ma.dta.tcap.eaedc.age_threshold
     adult = person("age_in_month", period) >= p.caretaker
     head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
-    tax_unit = person.tax_unit.reference_entity.members_entity_id
-    cares = np.zeros(person.count, dtype=bool)
-    for row in group_member_indices(person.spm_unit):
-        cares |= (row >= 0) & cared_for[row] & (tax_unit[row] == tax_unit)
-    return adult & head_or_spouse & cares
+    # People with the same number share both a tax unit and an SPM unit.
+    unit = person.spm_unit.reference_entity
+    tax_unit_id = person.tax_unit.reference_entity.members_entity_id
+    home = tax_unit_id.astype(np.int64) * unit.count + unit.members_entity_id
+    return adult & head_or_spouse & np.isin(home, home[cared_for])
 
 
 def earned_income_parts(person, period, parameters):
@@ -114,6 +114,8 @@ def countable_income_with(person, period, parameters, others):
 
 def lowest_in_unit(person, candidate, amount):
     """The candidate with the lowest whole-cent amount in each SPM unit."""
+    if not np.any(candidate):
+        return candidate
     unit = person.spm_unit
     cents = where(candidate, np.rint(amount * 100), np.inf)
     lowest = candidate & (cents == unit.min(cents))

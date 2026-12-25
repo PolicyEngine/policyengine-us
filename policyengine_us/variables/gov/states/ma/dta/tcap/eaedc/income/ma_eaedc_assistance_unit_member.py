@@ -42,7 +42,8 @@ class ma_eaedc_assistance_unit_member(Variable):
         report = person("ma_eaedc_reported_assistance_unit_membership", period)
         family = person("ma_eaedc_caretaker_family_member", period)
         separate = person("ma_eaedc_separate_applicant", period)
-        # A reported size keeps every elderly or disabled applicant in one unit.
+        # A reported size above one keeps every elderly or disabled applicant in
+        # one unit.
         # Two or more reported members are the unit, without anyone else.
         included = report == report.possible_values.INCLUDED
         applicant = person("ma_eaedc_elderly_or_disabled_applicant", period)
