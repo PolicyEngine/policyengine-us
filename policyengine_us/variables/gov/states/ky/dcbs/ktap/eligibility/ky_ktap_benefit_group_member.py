@@ -21,7 +21,10 @@ class ky_ktap_benefit_group_member(Variable):
         year = period.this_year
         adult = person("is_adult", year)
         secondary = person("is_in_secondary_school", year)
-        caregiver = person("is_parent", year) | (adult & ~secondary)
+        linked_child = (person("co_resident_parent_1_index", year) >= 0) | (
+            person("co_resident_parent_2_index", year) >= 0
+        )
+        caregiver = person("is_parent", year) | (adult & ~secondary & ~linked_child)
         child = person("ky_ktap_is_child", period)
         excluded = (
             person("receives_ssi", period)

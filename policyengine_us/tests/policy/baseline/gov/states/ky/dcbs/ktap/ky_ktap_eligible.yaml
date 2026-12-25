@@ -31,3 +31,17 @@
     # Two payment members. Attributed income of $1,022 exceeds $1,021 by $1.
     ky_ktap_benefit_group_member: [true, true, false, false]
     ky_ktap_income_eligible: false
+
+- name: An adult sibling with a parent link stays outside the payment group after school
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      child: {age: 6, person_id: 2, parent_1_id: 1}
+      sibling: {age: 20, person_id: 3, parent_1_id: 1}
+    spm_units: {family: {members: [parent, child, sibling]}}
+    households: {home: {members: [parent, child, sibling], state_code: KY}}
+  output:
+    # One parent plus one qualifying child gives the two-person $293 maximum.
+    ky_ktap_benefit_group_member: [true, true, false]
+    ky_ktap: 293
