@@ -37143,6 +37143,35 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
   note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+- id: us-fl:school-readiness-2025-entry-limit
+  program: child-care-assistance
+  years:
+    from: 2025
+    to: 2025
+    type: calendar
+  question: Which initial income limit applied to Florida School Readiness from October 1 through December 20, 2025?
+  sources:
+  - kind: statute
+    citation: Florida Statutes section 1002.81(6), amended by chapter 2025-110, section 22, page 22
+    url: https://laws.flrules.org/2025/110#page=22
+  - kind: regulation
+    citation: Florida Administrative Code rule 6M-4.200(2)(b)3.a, 2021 version
+    url: https://www.flrules.org/gateway/readFile.asp?sid=0&tid=25234082&type=1&file=6M-4.200.doc
+  - kind: regulation
+    citation: Florida Administrative Code rule 6M-4.200, effective December 21, 2025
+    url: https://www.flrules.org/gateway/ruleno.asp?id=6M-4.200
+  readings:
+    statute: From October 1, family income may not exceed 55 percent of state median income adjusted for family size.
+    other: The earlier rule capped entry at 150 percent of the federal poverty level, subject to an 85 percent state median income ceiling. The December 21 amendment ended the discrepancy.
+  example: For three people in October, $3,800 per month is below $103,063 × 0.84 × 0.55 / 12 = $3,967.9255 but above $26,650 × 1.5 / 12 = $3,331.25.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/fl/doe/sr/eligibility/income/entry_smi_rate.yaml
+    - policyengine_us/variables/gov/states/fl/doe/sr/eligibility/is_fl_sr_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11460
+  state: unreviewed
 - id: us:eitc-qualifying-child-claimant-filing-exception
   program: eitc
   years:
