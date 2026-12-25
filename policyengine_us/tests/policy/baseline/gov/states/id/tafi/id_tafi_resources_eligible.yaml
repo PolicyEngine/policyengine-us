@@ -284,3 +284,36 @@
   output:
     # $4,211.74 + $769.20 + $19.05/$19.06/$19.07 = $4,999.99/$5,000/$5,000.01.
     id_tafi_resources_eligible: {2021-06: [true, true, false], 2021-07: [true, true, false]}
+
+- name: Ten people share one inclusive resource cap
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, bank_account_assets: 5000}
+      a: {age: 1}
+      b: {age: 2}
+      c: {age: 3}
+      d: {age: 4}
+      e: {age: 5}
+      f: {age: 6}
+      g: {age: 7}
+      h: {age: 8}
+      i: {age: 9}
+    spm_units: {unit: {members: [parent, a, b, c, d, e, f, g, h, i]}}
+    households: {home: {members: [parent, a, b, c, d, e, f, g, h, i], state_code: ID}}
+  output: {id_tafi: 309}  # $5,000 + 9 × $0 = $5,000, so $309 - $0.
+
+- name: Monthly child-only cash overrides annual child assets
+  period: 2025-01
+  input:
+    people:
+      aunt: {age: 40}
+      child: {age: 10, bank_account_assets: 6000, id_tafi_child_only_recipient: true}
+    spm_units: {unit: {members: [aunt, child], id_tafi_cash_assets: 0}}
+    households: {home: {members: [aunt, child], state_code: ID}}
+  output: {id_tafi_resources_eligible: true}  # The reported $0 replaces $6,000.
+
+- name: Negative monthly cash cannot offset countable equity
+  period: 2025-01
+  input: {state_code: {2025: ID}, id_tafi_cash_assets: -100, id_tafi_countable_real_estate_equity: 5001}
+  output: {id_tafi_resources_eligible: false}  # max(-$100, $0) + $5,001 exceeds $5,000.

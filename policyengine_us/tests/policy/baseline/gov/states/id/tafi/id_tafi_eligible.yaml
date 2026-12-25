@@ -472,3 +472,20 @@
     # June: $309 - $0 each. In July $53 > $0 blocks the first unit,
     # the second has zero qualifying children and the third still gets $309.
     id_tafi: {2026-06: [309, 309, 309], 2026-07: [0, 0, 309]}
+
+- name: No gestational month reported under the current rule
+  period: 2026-07
+  input:
+    age: {2026: 30}
+    state_code: {2026: ID}
+    is_pregnant: {2026: true}
+    id_tafi_medically_unable_to_work: true
+  output: {id_tafi: 0}  # No evidence of month 7 or later, so $0.
+
+- name: April 2022 secondary student is already 18
+  period: 2022-04
+  input:
+    people: {parent: {age: {2022: 38}}, student: {age: {2022: 18}, is_in_secondary_school: {2022: true}}}
+    spm_units: {unit: {members: [parent, student]}}
+    households: {home: {members: [parent, student], state_code: {2022: ID}}}
+  output: {id_tafi: 0}  # 18 is not below 18, leaving zero eligible children.
