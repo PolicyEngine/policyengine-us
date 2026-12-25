@@ -355,3 +355,77 @@
     or_child_care_subsidies: 16_560
     child_care_subsidies: 16_560
     childcare_expenses: 1_440
+
+- name: The first March update leaves February 2024 on the current guideline.
+  # ceil(20,440 x 2 / 12) = 3,407. Looking back to March 2023
+  # would wrongly deny 3,406.99 in February.
+  period: 2024-02
+  input:
+    state_code: {2024: OR}
+    spm_unit_size: {2024: 2}
+    or_erdc_countable_income: {2024-02: 3_406.99, 2024-03: 3_407, 2024-04: 3_407.01}
+  output:
+    or_erdc_income_eligible: {2024-02: true, 2024-03: false, 2024-04: false}
+
+- name: A continuing group of five must earn less than the filed March 2024 limit.
+  # DELC 11-2024, pp. 24-25, sets $8,803 instead of ceil(8,803.008).
+  # February still uses $8,804. At $8,803 - $0.01 the payment is
+  # $1,500 - $130 = $1,370. Equality and one cent above pay zero.
+  # In March 2025 Table 7 replaces $8,803 with $9,695.
+  period: 2024-03
+  input:
+    state_code: {2024: OR, 2025: OR}
+    spm_unit_size: {2024: 5, 2025: 5}
+    is_enrolled_in_ccdf: {2024: true, 2025: true}
+    or_erdc_countable_income:
+      2024-02: 8_803
+      2024-03: 8_803
+      2024-04: 8_802.99
+      2024-05: 8_803.01
+      2025-02: 8_803
+      2025-03: 8_803
+    or_erdc_allowable_child_care_cost: {2024-03: 1_500, 2024-04: 1_500, 2024-05: 1_500}
+    or_erdc_activity_eligible: {2024-03: true, 2024-04: true, 2024-05: true}
+    or_erdc_eligible_child: {2024-03: true, 2024-04: true, 2024-05: true}
+    is_ccdf_asset_eligible: {2024: true}
+  output:
+    or_erdc_income_eligible:
+      2024-02: true
+      2024-03: false
+      2024-04: true
+      2024-05: false
+      2025-02: false
+      2025-03: true
+    or_erdc: {2024-03: 0, 2024-04: 1_370, 2024-05: 0}
+
+- name: Table 7 supersedes the calculated limits for ongoing groups in March 2025.
+  # OEP-PT-25-004 p. 7. The old calculated cutoffs of $8,358,
+  # $11,283 and $11,533 are below $9,306, $12,564 and $12,843.
+  # A cent above each published limit fails even for enrolled groups.
+  period: 2025-03
+  input:
+    people:
+      a: {is_enrolled_in_ccdf: {2025: true}}
+      b: {is_enrolled_in_ccdf: {2025: true}}
+      c: {is_enrolled_in_ccdf: {2025: true}}
+    spm_units:
+      four:
+        members: [a]
+        spm_unit_size: {2025: 4}
+        or_erdc_countable_income: {2025-03: 8_358, 2025-04: 9_306.01}
+      seven:
+        members: [b]
+        spm_unit_size: {2025: 7}
+        or_erdc_countable_income: {2025-03: 11_283, 2025-04: 12_564.01}
+      eight:
+        members: [c]
+        spm_unit_size: {2025: 8}
+        or_erdc_countable_income: {2025-03: 11_533, 2025-04: 12_843.01}
+    households:
+      first: {members: [a], state_code: {2025: OR}}
+      second: {members: [b], state_code: {2025: OR}}
+      third: {members: [c], state_code: {2025: OR}}
+  output:
+    or_erdc_income_eligible:
+      2025-03: [true, true, true]
+      2025-04: [false, false, false]
