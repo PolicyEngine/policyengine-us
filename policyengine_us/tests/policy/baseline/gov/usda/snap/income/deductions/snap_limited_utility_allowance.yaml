@@ -440,7 +440,72 @@
       # Tennessee: 162 * 342.578 / 322.561 = 172.05.
       2027-10: [213, 550, 172]
 
-- name: IA water alone starts qualifying for the limited allowance
+- name: IA water alone gets the limited allowance when the model's limited allowances begin
+  period: 2021
+  input:
+    age: 40
+    state_code: IA
+    water_expense: 480
+  output:
+    snap_utility_allowance_type:
+      2021-09: IUA
+      2021-10: LUA
+    snap_utility_allowance:
+      2021-09: 0
+      2021-10: 270
+    snap_limited_utility_allowance:
+      2021-09: 0
+      2021-10: 270
+
+- name: TX water alone gets the limited allowance when the model's limited allowances begin
+  period: 2021
+  input:
+    age: 40
+    state_code: TX
+    water_expense: 480
+  output:
+    snap_utility_allowance_type:
+      2021-09: IUA
+      2021-10: LUA
+    snap_utility_allowance:
+      2021-09: 0
+      2021-10: 345
+    snap_limited_utility_allowance:
+      2021-09: 0
+      2021-10: 345
+
+- name: UT water alone gets the limited allowance when the model's limited allowances begin
+  period: 2021
+  input:
+    age: 40
+    state_code: UT
+    water_expense: 480
+  output:
+    snap_utility_allowance_type:
+      2021-09: IUA
+      2021-10: LUA
+    snap_utility_allowance:
+      2021-09: 0
+      2021-10: 274
+    snap_limited_utility_allowance:
+      2021-09: 0
+      2021-10: 274
+
+- name: IA water alone gets the limited allowance in October 2022
+  period: 2022
+  input:
+    age: 40
+    state_code: IA
+    water_expense: 480
+  output:
+    snap_utility_allowance_type:
+      2022-10: LUA
+    snap_utility_allowance:
+      2022-10: 274
+    snap_limited_utility_allowance:
+      2022-10: 274
+
+- name: IA water alone gets the limited allowance in October 2023
   period: 2023
   input:
     age: 40
@@ -448,16 +513,13 @@
     water_expense: 480
   output:
     snap_utility_allowance_type:
-      2023-10: IUA
-      2023-11: LUA
+      2023-10: LUA
     snap_utility_allowance:
-      2023-10: 0
-      2023-11: 277
+      2023-10: 277
     snap_limited_utility_allowance:
-      2023-10: 0
-      2023-11: 277
+      2023-10: 277
 
-- name: TX water alone starts qualifying for the limited allowance
+- name: TX water alone gets the limited allowance in September and October 2024
   period: 2024
   input:
     age: 40
@@ -465,16 +527,30 @@
     water_expense: 480
   output:
     snap_utility_allowance_type:
-      2024-09: IUA
+      2024-09: LUA
       2024-10: LUA
     snap_utility_allowance:
-      2024-09: 0
+      2024-09: 391
       2024-10: 390
     snap_limited_utility_allowance:
-      2024-09: 0
+      2024-09: 391
       2024-10: 390
 
-- name: UT water alone starts qualifying for the limited allowance
+- name: UT water alone gets the limited allowance in January 2025
+  period: 2025
+  input:
+    age: 40
+    state_code: UT
+    water_expense: 480
+  output:
+    snap_utility_allowance_type:
+      2025-01: LUA
+    snap_utility_allowance:
+      2025-01: 420
+    snap_limited_utility_allowance:
+      2025-01: 420
+
+- name: UT water alone gets the limited allowance in June 2026
   period: 2026
   input:
     age: 40
@@ -482,14 +558,41 @@
     water_expense: 480
   output:
     snap_utility_allowance_type:
-      2026-06: IUA
-      2026-07: LUA
+      2026-06: LUA
     snap_utility_allowance:
-      2026-06: 0
-      2026-07: 431
+      2026-06: 431
     snap_limited_utility_allowance:
-      2026-06: 0
-      2026-07: 431
+      2026-06: 431
+
+- name: UT worker with water alone and $500 of rent gets $217 a month
+  # Income after the earned income and standard deductions is 1,261.25 * 0.8 -
+  # 209 = 800. Shelter: 500 + 431 - 400 = 531. Net income: 800 - 531 = 269.
+  # SNAP: 298 - 0.3 * 269 = 217.30, or 217. Without the allowance it was 88.
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    people:
+      worker:
+        age: 40
+        employment_income: 15_135
+        pre_subsidy_rent: 6_000
+        water_expense: 480
+    spm_units:
+      spm_unit:
+        members: [worker]
+        takes_up_snap_if_eligible: true
+    households:
+      household:
+        members: [worker]
+        state_code: UT
+  output:
+    snap_utility_allowance:
+      2026-01: 431
+    snap_excess_shelter_expense_deduction:
+      2026-01: 531
+    snap:
+      2026-01: 217
+      2026-07: 217
 
 - name: Massachusetts and New York with water alone after heating deeming narrows
   period: 2026

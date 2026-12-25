@@ -14,13 +14,13 @@ LIMITED = Path(__file__).parents[4] / (
 @pytest.mark.parametrize(
     "region,start",
     [
-        ("IA", "2023-10-13"),
+        ("IA", "2014-01-01"),
         ("MA", "2017-01-01"),
         ("NY_NYC", "2022-10-01"),
         ("NY_NAS", "2022-10-01"),
         ("NY_ONY", "2022-10-01"),
-        ("TX", "2024-10-01"),
-        ("UT", "2026-07-01"),
+        ("TX", "2015-10-01"),
+        ("UT", "2020-03-01"),
     ],
 )
 def test_one_bill_start_date(region, start):

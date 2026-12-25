@@ -38,9 +38,9 @@ HI:
   2010-01-01: false
 IA:
   2010-01-01: false
-  # Employees' Manual 7-E allows any share of a listed expense: p. 48 in the
-  # October 13, 2023 edition, p. 57 in the February 13, 2026 edition.
-  2023-10-13: true
+  # 441 IAC 65.8(5) allows "some utility service" other than heating, air
+  # conditioning or telephone. The January 1, 2014 chapter is the oldest found.
+  2014-01-01: true
 ID:
   2010-01-01: false
 IL:
@@ -118,12 +118,14 @@ TN:
   2010-01-01: false
 TX:
   2010-01-01: false
-  # Texas Works Handbook A-1429.3.2 allows any non-phone utility.
-  2024-10-01: true
+  # Texas Works Handbook A-1429.3.2 allows any non-phone utility. Revision 15-4
+  # is the oldest found.
+  2015-10-01: true
 UT:
   2010-01-01: false
-  # Eligibility Manual 442-6 allows the WOHA for a non-phone utility.
-  2026-07-01: true
+  # Eligibility Manual 442-6 allows the WOHA for a non-phone utility. The page for
+  # March to September 2020 is the oldest found.
+  2020-03-01: true
 VA:
   2010-01-01: false
 VI:
@@ -147,7 +149,9 @@ metadata:
   reference:
   - title: 7 CFR 273.9(d)(6)(iii)(A)(3)
     href: https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(6)(iii)(A)(3)
-  - title: Iowa 441 IAC 65.8(5)
+  - title: Iowa 441 IAC 65.8(5), chapter of January 1, 2014
+    href: https://www.legis.iowa.gov/docs/iac/chapter/01-01-2014.441.65.pdf#page=4
+  - title: Iowa 441 IAC 65.8(5), chapter of February 19, 2025
     href: https://www.legis.iowa.gov/docs/iac/chapter/02-19-2025.441.65.pdf#page=3
   - title: Iowa Employees' Manual 7-E, page 48, revised October 13, 2023
     href: https://hhs.iowa.gov/media/3635/download#page=13
@@ -158,8 +162,12 @@ metadata:
   - title: 18 NYCRR 387.12(f)(3)(v)(b), New York State Register, September 28, 2022
     href: https://dos.ny.gov/system/files/documents/2022/09/092822.pdf#page=80
   - title: 18 NYCRR 387.12(f)(3)(v)(b), New York State Register, October 21, 2026
-    href: https://dos.ny.gov/system/files/documents/2026/10/102126.pdf#page=27
+    href: https://dos.ny.gov/system/files/documents/2026/10/102126.pdf#page=26
+  - title: Texas Works Handbook A-1429.3.2, Revision 15-4, effective October 1, 2015
+    href: https://web.archive.org/web/20220119202907/https://www.hhs.texas.gov/handbooks/texas-works-handbook/a-1420-types-deductions
   - title: Texas Works Handbook A-1429.3.2, Revision 24-4
     href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1420-types-deductions
-  - title: Utah Eligibility Manual 442-6
+  - title: Utah Eligibility Manual 442-6, March 1 to September 30, 2020
+    href: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_400/O442/O442-6_%283_1_20_to_9_30_20%29_Shelter_Cost_Deduction_SNAP.htm
+  - title: Utah Eligibility Manual 442-6, effective July 1, 2026
     href: https://jobs.utah.gov/infosource/eligibilitymanual/400_Income_Standards/442-6_Shelter_Cost_Deduction_-_SNAP.htm

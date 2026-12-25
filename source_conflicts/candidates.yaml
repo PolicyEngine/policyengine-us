@@ -38146,7 +38146,7 @@ candidates:
 - id: us:snap-limited-utility-allowance-one-bill
   program: snap
   years:
-    from: 2017
+    from: 2014
     type: calendar
   question: Must a household pay for two utilities to qualify for a limited allowance that covers at least two utilities?
   sources:
@@ -38154,7 +38154,10 @@ candidates:
     citation: 7 CFR 273.9(d)(6)(iii)(A)(3)
     url: https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(6)(iii)(A)(3)
   - kind: regulation
-    citation: Iowa 441 IAC 65.8(5)
+    citation: Iowa 441 IAC 65.8(5), chapter of January 1, 2014
+    url: https://www.legis.iowa.gov/docs/iac/chapter/01-01-2014.441.65.pdf#page=4
+  - kind: regulation
+    citation: Iowa 441 IAC 65.8(5), chapter of February 19, 2025
     url: https://www.legis.iowa.gov/docs/iac/chapter/02-19-2025.441.65.pdf#page=3
   - kind: manual
     citation: Iowa Employees' Manual 7-E, page 48, revised October 13, 2023
@@ -38170,12 +38173,18 @@ candidates:
     url: https://dos.ny.gov/system/files/documents/2022/09/092822.pdf#page=80
   - kind: regulation
     citation: 18 NYCRR 387.12(f)(3)(v)(b), New York State Register, October 21, 2026
-    url: https://dos.ny.gov/system/files/documents/2026/10/102126.pdf#page=27
+    url: https://dos.ny.gov/system/files/documents/2026/10/102126.pdf#page=26
+  - kind: manual
+    citation: Texas Works Handbook A-1429.3.2, Revision 15-4, effective October 1, 2015
+    url: https://web.archive.org/web/20220119202907/https://www.hhs.texas.gov/handbooks/texas-works-handbook/a-1420-types-deductions
   - kind: manual
     citation: Texas Works Handbook A-1429.3.2, Revision 24-4
     url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1420-types-deductions
   - kind: manual
-    citation: Utah Eligibility Manual 442-6
+    citation: Utah Eligibility Manual 442-6, March 1 to September 30, 2020
+    url: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_400/O442/O442-6_%283_1_20_to_9_30_20%29_Shelter_Cost_Deduction_SNAP.htm
+  - kind: manual
+    citation: Utah Eligibility Manual 442-6, effective July 1, 2026
     url: https://jobs.utah.gov/infosource/eligibilitymanual/400_Income_Standards/442-6_Shelter_Cost_Deduction_-_SNAP.htm
   - kind: manual
     citation: Louisiana manual B-650, sections B-654-2 to B-654-4, effective October 1, 2026, pages 6 and 7
