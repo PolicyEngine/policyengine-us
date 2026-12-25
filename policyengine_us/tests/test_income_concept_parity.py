@@ -460,7 +460,7 @@ FORMULA_READS = {
     "self_employment_income_behavioral_response": REMAINDER,
     "sstb_self_employment_income_behavioral_response": REMAINDER,
     "ut_dws_ssp": SPLITS,
-    "vt_aabd_ep": SPLITS,
+    "vt_aabd_ep": f"{SPLITS} and {RECEIPT}",
     "vt_aabd_federal": SPLITS,
     "wi_cts": RECEIPT,
     "wi_ssi_e": SPLITS,
@@ -544,6 +544,7 @@ RULED_READS = {
         "self_employment_income_before_lsr",
         "sstb_self_employment_income_before_lsr",
     },
+    "vt_aabd_ep": {"ssi", "ssi_if_takes_up"},
     "wi_cts": {"ssi", "wi_ssp_regular"},
 }
 # Ruled formulas that read a variable by a name they compute, in their own text

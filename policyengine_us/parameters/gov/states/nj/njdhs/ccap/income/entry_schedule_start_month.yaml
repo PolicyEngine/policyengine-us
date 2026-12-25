@@ -1,0 +1,29 @@
+description: This month starts a new federal poverty guideline year for New Jersey Child Care Assistance Program entry eligibility.
+values:
+  # Use the calendar-year guideline when an earlier adoption date is unverified.
+  2015-01-01: 1
+  # The schedules for 2018, 2020 and 2022 to 2026 say "Eff.: 3/1", and the
+  # FFY 2022-2024 plan dates the 2021 limits March 1. A packet of February 2019
+  # still prints the 2018 schedule.
+  2018-01-01: 3
+
+metadata:
+  unit: /1
+  label: New Jersey CCAP entry schedule start month
+  reference:
+    - title: New Jersey DHS 2018-2019 Income Eligibility Schedules, effective March 1, 2018 (county application packet, February 2019, p. 8)
+      href: https://www.bccap.org/wp-content/uploads/2019/02/NJCK-Application.pdf#page=8
+    - title: New Jersey DHS 2020-2021 Income Eligibility Schedules, effective March 1, 2020
+      href: https://programsforparents.org/wp-content/uploads/2020/03/FY2020-Income-Eligibility-Chart.pdf#page=1
+    - title: New Jersey FFY 2022-2024 Child Care and Development Fund State Plan, Section 3.1.3, p. 61
+      href: https://www.childcarenj.gov/ChildCareNJ/media/media_library/CCDF_State_Plan_for_New_Jersey_FFY22-24.pdf#page=61
+    - title: New Jersey DHS 2022-2023 Income Eligibility Schedules, effective March 1, 2022
+      href: https://programsforparents.org/wp-content/uploads/2022/03/Income-Eligibility3-1-22.pdf#page=1
+    - title: New Jersey DHS 2023-2024 Income Eligibility Schedules, effective March 1, 2023 (application packet, PDF p. 3)
+      href: https://www.4cspassaic.org/wp-content/uploads/2023/02/Subsidy-Application-English.pdf#page=3
+    - title: New Jersey DHS CC-229 2024-2025 Income Eligibility Schedules, effective March 1, 2024
+      href: https://www.rusouthernccrr.org/uploads/6/4/5/2/64529161/dfdi_24-02-03--_attachment_1_cc-229_fy2024_eligibility_schedule_-_85__smi.pdf#page=1
+    - title: New Jersey DFD Instruction 25-02-04, Income Eligibility and Copayment Schedules, effective March 1, 2025, p. 2
+      href: https://ccrnj.org/wp-content/uploads/2025/03/DFDI-25-02-04-2025-Income-Eligibility-and-Copay-Schedules.pdf#page=2
+    - title: New Jersey DHS CC-229 2026-2027 Income Eligibility Schedules, effective March 1, 2026
+      href: https://www.childcarenj.gov/ChildCareNJ/media/media_library/Income_Eligibility_Schedule.pdf#page=1

@@ -23505,6 +23505,49 @@ candidates:
   state: open
   note: 'PE-US follows the regulation; resolve the pending conflict with the information letter. Code not yet on
     main: tx_ssi_state_supplement.'
+- id: us-tx:tanf-recognizable-needs-equality
+  program: tanf
+  years:
+    from: 2027
+    type: federal-fiscal
+  question: Does a Texas TANF recipient family whose countable income equals the recognizable needs amount pass the
+    recognizable needs test?
+  sources:
+  - kind: regulation
+    citation: 1 Tex. Admin. Code § 372.408(a)(2), effective September 1, 2009
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-408
+  - kind: regulation
+    citation: 1 Tex. Admin. Code § 372.402, effective September 1, 2009
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-402
+  - kind: manual
+    citation: Texas Works Handbook A-1341, revision 21-3, effective July 1, 2021
+    url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1340-income-limits
+  - kind: form
+    citation: Texas HHSC Form H1101, TANF Worksheet (January 2008), page 3, Step 4, line 15
+    url: https://fhb.hhs.texas.gov/sites/default/files/documents/laws-regulations/forms/H1101/H1101.pdf#page=3
+  readings:
+    statute: Section 372.408(a)(2) passes a household whose income after deductions "is equal to or less than the
+      recognizable needs amount." Section 372.402 likewise requires countable income "at or below" the limits in
+      section 372.408. Income equal to the amount passes.
+    other: The handbook finds the household eligible "if an unmet need of one cent or more remains", and line 15 of
+      the form asks whether the household has an unmet need of one cent or more. Income equal to the amount leaves no
+      unmet need and fails.
+  example: In October 2026, two parents and two children who receive TANF have $1,751 of monthly wages. Countable income
+    is $1,751 - $120 - $1,400 = $231, the recognizable needs amount. The family receives $477 - $231 = $246 under the
+    regulation and nothing under the handbook and the form.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/tx/tanf/eligibility/tx_tanf_recognizable_needs_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11337
+  state: ruled
+  note: 'Follows the regulation under "Regulations are law" in CONTRIBUTING.md, as us-ks:tanf-resource-limit-equality
+    does. The entry starts in federal fiscal year 2027 because the model applies the published chart to recipients from
+    October 1, 2026. New applicants keep the earlier comparison, which this entry does not cover. The case "Recipient
+    income may equal the recognizable needs amount but not exceed it by a cent" in tx_tanf_recognizable_needs_test.yaml
+    pins the reading. Chapter 31 of the Human Resources Code was not read for this entry, because its page did not load
+    as text. The sources'' text is not captured under source_conflicts/sources yet.'
 - id: us-ut:ccap-size-ten-special-needs-income-limit
   program: child-care-assistance
   years:
@@ -24146,6 +24189,34 @@ candidates:
   note: Transmittal 71 (July 1, 2021) removed Appendix 3, so the agency schedule applied only in state fiscal year
     2021 (July 2020 to June 2021). The 7/20 Chapter 900, Appendix II, Example 6 (a TANF-UP household of four in Group II) uses the $499 TANF
     standard. Before July 2020 and from July 2021 the manual has one schedule for all units.
+- id: us-vt:aabd-ep-2025-full-care-couple-maximum
+  program: aabd-ep
+  years:
+    from: 2025
+    to: 2025
+    type: calendar
+  question: What is Vermont's 2025 full Essential Person payment maximum for an independently living couple?
+  sources:
+  - kind: instructions
+    citation: Vermont DCF Bulletin 25-04, P-2740B, PDF page 3
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/B25-04.pdf#page=3
+  - kind: instructions
+    citation: Vermont DCF Bulletin 25-26, P-2740B, PDF page 12
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/B25-26.pdf#page=12
+  readings:
+    statute: 33 V.S.A. § 1307 leaves the amount to agency determination. AABD Rule 2784(C) provides for a couple increment.
+    other: Bulletin 25-04 lists $1,731.25 in its schedule effective January 2025. Bulletin 25-26 lists $1,739.64 in its retrospective 2025 column.
+  example: At $1,600 in monthly countable income, the 2025 schedule pays $65.50 per spouse. The retrospective column would pay $69.50 per spouse.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/vt/dcf/aabd/ep/couple_increment.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11515
+  state: unreviewed
+  note: The model uses the schedule effective January 2025. Its $175.45 increment also yields both published 2025 partial maxima.
+    The full-care rows are captured in source_conflicts/sources/us-vt/aabd-ep-bulletin-25-04-p3.txt and
+    source_conflicts/sources/us-vt/aabd-ep-bulletin-25-26-p12.txt.
 - id: us-va:ui-new-employer-rate-2018-pool-charge
   program: unemployment-insurance
   years:
@@ -38302,3 +38373,30 @@ candidates:
     prs: []
   state: unreviewed
   note: No statute is supplied. The federal words describe what the allowance covers and don't say how many bills a household must have. PolicyEngine follows the five states' texts, each from the date of an older text that has the rule, so the rule can be older still. Iowa dropped its text from the administrative code on August 1, 2025 and keeps the rule in its manual. Everywhere else it still asks for two bills. Louisiana's manual gives its basic allowance to "households that incur utility expenses which do not include heating or cooling costs" and its chart gives the telephone standard only to a household without another bill. That may mean that one other bill is enough, but the manual gives no number, so Louisiana keeps the two-bill rule.
+- id: us-ks:ccap-size-11-may-2026-family-share
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+    note: Effective May 1, 2026.
+  question: Which family share applies at the printed start of the size-11 band above 180 percent of poverty?
+  sources:
+  - kind: instructions
+    citation: Kansas DCF May 2026 implementation memo, Child Care I
+    url: https://content.dcf.ks.gov/ees/KEESM/Implem_Memo/2026_05_01_ccfpl_increase.html
+  - kind: form
+    citation: Kansas KEESM Appendix F-1, May 2026, page 1, family size 11
+    url: https://content.dcf.ks.gov/ees/KEESM/Appendix/F-1MonthlyFamilyIncomeandFamilyShareDeductionSchedule.pdf#page=1
+  readings:
+    instructions: Applying the memo's 3 percent rate to the printed band start of $10,917.01 yields $327.5103, rounded to $328.
+    form: F-1 prints $309 through $10,917 and $327 from $10,917.01.
+  example: At $10,917.01 a family of eleven pays the printed $327. The calculated base of $10,914.01 times 3 percent gives $327.4203, rounded to $327.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ks/dcf/ccap/ks_ccap_family_share.py
+    - policyengine_us/parameters/gov/states/ks/dcf/ccap/family_share/size_11_180_bound.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11492
+  state: unreviewed
+  note: The model follows the printed fee and transition. Both readings come from agency publications.
