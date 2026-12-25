@@ -45,10 +45,11 @@ def receives_ssi_or_supplement(person, period):
 
 
 def children_in_home(person, period):
-    """Wards, wards with their siblings, and children who can get TAFDC.
+    """Wards, wards with their siblings, and TAFDC dependent children.
 
     A ward is an unrelated dependent child. A sibling or half-sibling shares a
-    reported parent with a ward.
+    reported parent with a ward. A TAFDC dependent child passes that program's
+    age, relationship and tax dependent tests. Income is not tested.
     """
     ward = person("ma_eaedc_eligible_dependent", period)
     first = person("parent_1_id", period.this_year)

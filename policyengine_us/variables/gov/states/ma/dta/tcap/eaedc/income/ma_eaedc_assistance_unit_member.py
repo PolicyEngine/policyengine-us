@@ -24,7 +24,8 @@ class ma_eaedc_assistance_unit_member(Variable):
         "A caretaker or a carer is an adult head or spouse of the tax unit of "
         "the person they care for. When there are several, take the one who "
         "gives the unit the lowest countable income. "
-        "The model pays one program and one category for each household. "
+        "The model pays one program for each household, and either the "
+        "caretaker family or the separate applicants. "
         "106 CMR 704.435(A)(1)(b) lets an EAEDC family live with a TAFDC unit "
         "that owes it no support, so wards beside a TAFDC family could have "
         "a grant of their own, which the model leaves out. "
@@ -58,8 +59,9 @@ class ma_eaedc_assistance_unit_member(Variable):
             income_if_alone(person, period, parameters),
             unit,
         )
-        # A child who can get TAFDC rules out the caretaker family. The wards
-        # stay the unit for the income test when nobody else can apply.
+        # A TAFDC dependent child rules out the caretaker family, whatever the
+        # income. The wards stay the unit for the income test when nobody else
+        # can apply.
         ward, children, tafdc_child = children_in_home(person, period)
         # Separate applicants are empty when the caretaker family pays as much.
         # Determine the category before applying individual membership reports.

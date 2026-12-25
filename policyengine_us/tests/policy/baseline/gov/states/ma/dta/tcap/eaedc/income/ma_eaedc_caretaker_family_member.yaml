@@ -245,7 +245,7 @@
     ma_eaedc_eligible_caretaker_family: true
     ma_eaedc: 441.10
 
-- name: A child who can get TAFDC leaves the elder to apply alone, with or without custody of the ward
+- name: A related child with $900 leaves the elder to apply alone, with or without custody of the ward
   period: 2026-05
   absolute_error_margin: 0.001
   input:
@@ -273,7 +273,8 @@
       one: {members: *one_5, state_code: {2026: MA}}
       two: {members: *two_5, state_code: {2026: MA}}
   output:
-    # The grandchild's $900 is above the $753 TAFDC standard for two people.
+    # The grandchild's $900 is above the $753 TAFDC standard for two people. A
+    # TAFDC dependent child still rules out the caretaker family.
     # The elder applies alone. $441.10 - $0 = $441.10.
     ma_tafdc: [0, 0]
     ma_eaedc_caretaker_family_member: [false, false, false, false, false, false]

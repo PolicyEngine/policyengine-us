@@ -16,11 +16,12 @@ class ma_eaedc_caretaker_family_member(Variable):
     defined_for = StateCode.MA
     documentation = (
         "The unrelated dependent children, their siblings and one caretaker, "
-        "when they qualify as a caretaker family. Nobody is a member when a "
-        "child in the home can get TAFDC, when a ward's custody is not shown "
-        "or when no ward can join. The caretaker can be the only member when "
-        "every ward and sibling gets SSI. A caretaker is counted unless "
-        "reported as excluded."
+        "when they qualify as a caretaker family. Nobody is a member when "
+        "another child in the home passes TAFDC's age, relationship and tax "
+        "dependent tests, even if income rules out a TAFDC grant. Nor is "
+        "anybody when a ward's custody is not shown or when no ward can join. "
+        "The caretaker can be the only member when every ward and sibling "
+        "gets SSI. A caretaker is counted unless reported as excluded."
     )
     # PDF pages 114-115
     reference = (
