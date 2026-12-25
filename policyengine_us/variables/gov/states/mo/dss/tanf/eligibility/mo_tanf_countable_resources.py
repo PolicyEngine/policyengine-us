@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
+)
 
 
 class mo_tanf_countable_resources(Variable):
@@ -41,9 +44,22 @@ class mo_tanf_countable_resources(Variable):
         # spouse can file separately.
         marked = person("mo_tanf_is_non_parent_caretaker", period.this_year)
         # A parent's or stepparent's savings count, so a couple whose unmarked
-        # spouse is a parent is not a caretaker couple.
-        parent = person("mo_tanf_is_parent_of_dependent_child", period.this_year)
-        with_parent = person.marital_unit.any((parent | member) & ~marked)
+        # spouse is a parent is not a caretaker couple. An unmarked head or
+        # spouse is presumed to be a parent of a child without parent ids, as
+        # in mo_tanf_non_parent_caretaker.
+        year = period.this_year
+        unknown_child = person("mo_tanf_dependent_child", period) & ~has_parent_ids(
+            person, year
+        )
+        presumed_parent = (
+            person("is_tax_unit_head_or_spouse", year)
+            & ~person("is_tax_unit_dependent", year)
+            & person.tax_unit.any(unknown_child)
+        )
+        parent = person("mo_tanf_is_parent_of_dependent_child", year)
+        with_parent = person.marital_unit.any(
+            (parent | member | presumed_parent) & ~marked
+        )
         marked_couple = person.marital_unit.any(marked) & ~with_parent
         # RSMo 208.026(7) disregards a new spouse's assets for six months.
         new_spouse = person("mo_tanf_new_spouse_income_and_assets_disregarded", period)
