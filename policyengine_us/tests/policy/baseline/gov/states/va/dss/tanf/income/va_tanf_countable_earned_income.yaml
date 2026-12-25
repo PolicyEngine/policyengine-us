@@ -936,3 +936,51 @@
     # ($500 - $209) * 0.8 = $232.80.
     va_tanf_gross_income: 500
     va_tanf_countable_earned_income: 232.80
+
+- name: An unmarried partner is not a parent or relative who qualifies an 18-year-old student
+  # The baby's ids name both parents. Two adults share the unit in each home.
+  # alone: $1,000 counts. ($1,000 - $209) x 0.8 = $632.80, above the $587 grant.
+  # parent: the student's own parent lives there too, so the wages don't count.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student: &partner_student
+        age: 18
+        person_id: 1
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 12_000
+      partner: {age: 20, person_id: 2}
+      baby: {age: 1, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      student2: {<<: *partner_student, person_id: 4}
+      partner2: {age: 20, person_id: 5}
+      baby2: {age: 1, person_id: 6, parent_1_id: 5, parent_2_id: 4}
+      grandparent: {age: 45, person_id: 7, is_household_head: true}
+    marital_units:
+      m1: {members: [student]}
+      m2: {members: [partner]}
+      m3: {members: [baby]}
+      m4: {members: [student2]}
+      m5: {members: [partner2]}
+      m6: {members: [baby2]}
+      m7: {members: [grandparent]}
+    tax_units:
+      alone: {members: [student, partner, baby]}
+      parent: {members: [student2, partner2, baby2, grandparent]}
+    spm_units:
+      alone: {members: [student, partner, baby]}
+      parent: {members: [student2, partner2, baby2, grandparent]}
+    households:
+      alone:
+        members: [student, partner, baby]
+        state_code: VA
+        county_str: ARLINGTON_COUNTY_VA
+      parent:
+        members: [student2, partner2, baby2, grandparent]
+        state_code: VA
+        county_str: ARLINGTON_COUNTY_VA
+  output:
+    va_tanf_gross_income: [1_000, 0]
+    va_tanf_countable_earned_income: [632.80, 0]
+    va_tanf_income_eligibility: [false, true]
