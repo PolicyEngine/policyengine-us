@@ -31,14 +31,14 @@ class va_ccsp_daily_mrr(Variable):
     def formula_2023_07_01(person, period, parameters):
         p = parameters(period).gov.states.va.dss.ccsp.maximum_reimbursement_rate
         year = period.this_year
-        region, county_indices = _provider_location(person, period, p.ready_region)
+        region, county = _provider_location(person, period, p.ready_region)
         is_center, age_group = _care_type(person, year)
         full_day_rate = where(
             is_center, p.center[region][age_group], p.family_day_home[region]
         )
         standard_center_rate = p.center_part_day[region][age_group]
         locality_rate = _local_center_part_day_rate(
-            p.center_part_day_locality, county_indices, age_group
+            p.center_part_day_locality, county, age_group
         )
         center_part_day_rate = where(
             locality_rate > 0, locality_rate, standard_center_rate
@@ -59,28 +59,23 @@ def _care_type(person, year):
 def _provider_location(person, period, ready_regions):
     year = period.this_year
     provider_county = person("va_ccsp_provider_county", period)
-    household_county = person.household("county", year)
+    household_county = person.household("county_str", year)
     household_region = person.household("va_ccsp_ready_region", year)
     known_provider_county = provider_county != County.UNKNOWN
-    county_indices = where(
-        known_provider_county, np.asarray(provider_county), np.asarray(household_county)
-    )
-    provider_region = ready_region_for_county(
-        provider_county.decode_to_str(), ready_regions
-    )
+    county = where(known_provider_county, provider_county.decode_to_str(), household_county)
+    provider_region = ready_region_for_county(county, ready_regions)
     region = household_region.possible_values.encode(
         where(known_provider_county, provider_region, household_region.decode())
     )
-    return region, county_indices
+    return region, county
 
 
-def _local_center_part_day_rate(rates, county_indices, age_group):
-    age_groups = age_group.possible_values
+def _local_center_part_day_rate(rates, county, age_group):
     # Zero marks cells that use the standard regional rate.
-    rates_by_county = np.zeros((len(County), len(age_groups)))
-    for county in rates:
-        for age in rates[county]:
-            rates_by_county[County[county].index, age_groups[age].index] = rates[
-                county
-            ][age]
-    return rates_by_county[county_indices, np.asarray(age_group)]
+    result = np.zeros(len(county))
+    for locality in rates:
+        in_locality = county == locality
+        for age in rates[locality]:
+            matches = in_locality & (age_group == age_group.possible_values[age])
+            result[matches] = rates[locality][age]
+    return result

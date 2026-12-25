@@ -277,3 +277,15 @@
   output:
     # Appendix F, North Central infant center, one part day × $59.
     va_ccsp_daily_mrr: 59
+
+- name: Household county string supplies the Arlington locality fallback.
+  period: 2024-01
+  input:
+    age: 3
+    childcare_hours_per_day: 4
+    va_ccsp_provider_type: CENTER
+    county_str: ARLINGTON_COUNTY_VA
+    state_code: VA
+  output:
+    # Appendix F, Arlington preschool, one part day × $49.
+    va_ccsp_daily_mrr: 49
