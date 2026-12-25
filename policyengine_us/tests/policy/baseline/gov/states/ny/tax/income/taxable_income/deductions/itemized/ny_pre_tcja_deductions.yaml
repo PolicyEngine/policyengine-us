@@ -85,3 +85,16 @@
     # NY Casualty: (15,000 - 100) - (100,000 * 0.10) = 4,900
     # Total: 5,000 + 0 + 12,000 + 2,000 + 4,900 = 23,900
     ny_itemized_deductions_max: 23_900
+
+- name: NY counts other limited expenses with employee expenses and tax preparation fees
+  period: 2026
+  input:
+    state_code: NY
+    employment_income: 100_000
+    unreimbursed_business_employee_expenses: 1_000
+    tax_preparation_fees: 500
+    other_limited_miscellaneous_deductions: 1_500
+  output:
+    misc_deduction: 0
+    # Form IT-196 lines 21 to 28: 1,000 + 500 + 1,500 - 2% * 100,000.
+    ny_misc_deduction: 1_000

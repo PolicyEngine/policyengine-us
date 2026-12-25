@@ -401,3 +401,485 @@
     section_199a_net_capital_gain: 0
   output:
     qualified_business_income_deduction: 20_000
+
+- name: Passive S corporation income earns only the ordinary deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 50_000
+    s_corp_income: 1000
+    passive_partnership_s_corp_income: 1000
+  output:
+    # Active QBI is zero. The ordinary deduction is 20% of 1,000.
+    qualified_business_income_deduction: 200
+
+- name: Minimum with 999 active and 501 passive
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    s_corp_income: 1500
+    passive_partnership_s_corp_income: 501
+  output:
+    # 1,500 - 501 = 999 active, so take 20% of 1,500.
+    qualified_business_income_deduction: 300
+
+- name: Minimum with 1000 active and 501 passive
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    s_corp_income: 1501
+    passive_partnership_s_corp_income: 501
+  output:
+    # 1,501 - 501 = 1,000 active. The minimum exceeds 300.20.
+    qualified_business_income_deduction: 400
+
+- name: Minimum with 1000 active and -500 passive
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    s_corp_income: 500
+    passive_partnership_s_corp_income: -500
+  output:
+    # 500 - (-500) = 1,000 active. The minimum exceeds 100.
+    qualified_business_income_deduction: 400
+
+- name: Joint minimum with 600 passive income from spouse
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        s_corp_income: 600
+      spouse:
+        s_corp_income: 600
+        passive_partnership_s_corp_income: 600
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        taxable_income_less_qbid: 50_000
+  output:
+    # Only 600 active, so take 20% of 1,200.
+    qualified_business_income_deduction: 240
+
+- name: Joint minimum with 0 passive income from spouse
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        s_corp_income: 600
+      spouse:
+        s_corp_income: 600
+        passive_partnership_s_corp_income: 0
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        taxable_income_less_qbid: 50_000
+  output:
+    # 600 + 600 active qualifies for the minimum above 240.
+    qualified_business_income_deduction: 400
+
+- name: SSTB halfway through phase-out with 0 passive income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 239_250
+    sstb_self_employment_income: 2_200
+    self_employment_tax_ald_person: 240
+    s_corp_income: 0
+    passive_partnership_s_corp_income: 0
+  output:
+    # (239,250 - 201,750) / 75,000 = 50%. Active (2,200 - 240) / 2 = 980.
+    # 1,960 x 50% x 20% x 50% after the wage limit.
+    qualified_business_income_deduction: 98
+
+- name: SSTB halfway through phase-out with 1100 passive income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 239_250
+    sstb_self_employment_income: 2_200
+    self_employment_tax_ald_person: 240
+    s_corp_income: 1100
+    passive_partnership_s_corp_income: 1100
+  output:
+    # (239,250 - 201,750) / 75,000 = 50%. Active (2,200 - 240) / 2 = 980.
+    # The SSTB bears all 240. (1,100 + 980) x 20% x 50% after the wage limit.
+    passive_qualified_business_income: 1_100
+    sstb_qualified_business_income: 1_960
+    qualified_business_income_deduction: 208
+
+- name: Direct QBI at the active threshold
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    qualified_business_income: 1_000
+  output:
+    # 1,000 qualifies for 400 above 20% x 1,000 = 200.
+    qualified_business_income_deduction: 400
+
+- name: Active QBI of 999.996 rounds to cents
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    qualified_business_income: 999.996
+  output:
+    # 999.996 rounds to 1,000.00, raising about 200 to 400.
+    qualified_business_income_deduction: 400
+
+- name: Active QBI of 999.994 rounds to cents
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    qualified_business_income: 999.994
+  output:
+    # 999.994 rounds to 999.99, leaving 20% x 999.994.
+    qualified_business_income_deduction: 199.9988
+
+- name: No minimum before 2026
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    s_corp_income: 1000
+    passive_partnership_s_corp_income: 1000
+  output:
+    # 20% x 1,000 = 200.
+    qualified_business_income_deduction: 200
+
+- name: Indexed minimum for a separate filer with 1030 active income
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SEPARATE
+    taxable_income_less_qbid: 50_000
+    s_corp_income: 1130
+    passive_partnership_s_corp_income: 100
+  output:
+    # 1,130 - 100 = 1,030 qualifies for 415 above 226.
+    qualified_business_income_deduction: 415
+
+- name: Indexed minimum with 1029 active income
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    s_corp_income: 1129
+    passive_partnership_s_corp_income: 100
+  output:
+    # 1,129 - 100 = 1,029 falls short. Take 20% of 1,129.
+    qualified_business_income_deduction: 225.8
+
+- name: Remove passive income before applying the legacy SSTB flag
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 239_250
+    business_is_sstb: true
+    s_corp_income: 2300
+    passive_partnership_s_corp_income: 250
+  output:
+    # (2,300 - 250) / 2 = 1,025 active, so the minimum applies. Halving only the
+    # total would leave 2,300 / 2 - 250 = 900 and 2,300 x 50% x 20% x 50% = 115.
+    qualified_business_income_deduction: 400
+
+- name: Unqualified passive income does not reduce direct QBI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    qualified_business_income: 1_000
+    partnership_s_corp_income_would_be_qualified: false
+    s_corp_income: 1000
+    passive_partnership_s_corp_income: 1000
+  output:
+    # 1,000 - 0 qualifies for 400 above 200.
+    qualified_business_income_deduction: 400
+
+- name: Passive estate income earns only the ordinary deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    estate_income: 1_000
+    estate_income_would_be_qualified: true
+    passive_estate_income: 1_000
+  output:
+    # 1,000 - 1,000 = 0 active, so take 20% of 1,000.
+    qualified_business_income_deduction: 200
+
+- name: Passive estate loss does not reduce active estate income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    estate_income: -500
+    estate_income_would_be_qualified: true
+    passive_estate_income: -1_500
+  output:
+    # -500 - (-1,500) = 1,000 active. The minimum exceeds 0.
+    qualified_business_income_deduction: 400
+
+- name: Farm rent earns only the ordinary deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    farm_rent_income: 1_000
+  output:
+    # All farm rent is passive, so 0 is active. Take 20% of 1,000.
+    qualified_business_income_deduction: 200
+
+- name: Rental income counts as active
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    rental_income: 1_000
+  output:
+    # None of the rent is entered as lacking material participation, so all
+    # 1,000 counts as active. The minimum exceeds 20% x 1,000 = 200.
+    qualified_business_income_deduction: 400
+
+- name: Rent without material participation earns only the ordinary deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 50_000
+    rental_income: 1_000
+    rental_income_without_material_participation: 1_000
+  output:
+    # 1,000 - 1,000 = 0 active, so take 20% x 1,000 = 200.
+    qualified_business_income_deduction: 200
+    # 50,000 + 1,000 - 16,100 standard deduction - 200.
+    taxable_income: 34_700
+
+- name: Rent from a rental the owner runs keeps the minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 50_000
+    rental_income: 1_000
+    rental_income_without_material_participation: 0
+  output:
+    # The section 469(h) test is met, so 1,000 is active, although section
+    # 469(c)(2) makes the rental passive. The minimum exceeds 200.
+    qualified_business_income_deduction: 400
+    # 50,000 + 1,000 - 16,100 standard deduction - 400.
+    taxable_income: 34_500
+
+- name: Minimum with 999 of active rent and 501 of other rent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    rental_income: 1_500
+    rental_income_without_material_participation: 501
+  output:
+    # 1,500 - 501 = 999 active, so take 20% x 1,500 = 300.
+    qualified_business_income_deduction: 300
+
+- name: Minimum with 1000 of active rent and 501 of other rent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    rental_income: 1_501
+    rental_income_without_material_participation: 501
+  output:
+    # 1,501 - 501 = 1,000 active. The minimum exceeds 20% x 1,501 = 300.20.
+    qualified_business_income_deduction: 400
+
+- name: Loss on a rental without material participation does not reduce active rent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    rental_income: 500
+    rental_income_without_material_participation: -500
+  output:
+    # 500 - (-500) = 1,000 active. The minimum exceeds 20% x 500 = 100.
+    qualified_business_income_deduction: 400
+
+- name: Rent that is not qualified does not reduce other active income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    s_corp_income: 1_000
+    rental_income: 1_000
+    rental_income_would_be_qualified: false
+    rental_income_without_material_participation: 1_000
+  output:
+    # The rent is in neither amount, so 1,000 - 0 = 1,000 active. The minimum
+    # exceeds 20% x 1,000 = 200.
+    qualified_business_income_deduction: 400
+
+- name: Large rent without material participation keeps the 20 percent deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    rental_income: 10_000
+    rental_income_without_material_participation: 10_000
+  output:
+    # 20% x 10,000 = 2,000, below the cap of 20% x 50,000 = 10,000.
+    qualified_business_income_deduction: 2_000
+
+- name: Rent entered for 2021 without material participation has no active part in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 0
+    rental_income:
+      2021: 50_000
+    rental_income_without_material_participation:
+      2021: 50_000
+  output:
+    # Both amounts grow at the same rate, so the active part is 0 and there is
+    # no minimum. The ordinary deduction is capped at 20% x 0 = 0.
+    qualified_business_income_deduction: 0
+
+- name: Passive loss of a business that is not qualified earns no minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    business_is_qualified: false
+    s_corp_income: -2_000
+    passive_partnership_s_corp_income: -2_000
+  output:
+    # Neither the total nor the passive loss counts, so 0 - 0 = 0 active.
+    qualified_business_income_deduction: 0
+
+- name: Passive income above the total leaves an active loss
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        s_corp_income: 100
+        passive_partnership_s_corp_income: 800
+      spouse:
+        s_corp_income: 1_200
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        taxable_income_less_qbid: 50_000
+  output:
+    # Head 100 - 800 = -700 active. -700 + 1,200 = 500, so take 20% of 1,300.
+    qualified_business_income_deduction: 260
+
+- name: Dependent's passive loss does not help the filer reach the minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        s_corp_income: 900
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        s_corp_income: -500
+        passive_partnership_s_corp_income: -500
+    tax_units:
+      unit:
+        members: [head, child]
+        taxable_income_less_qbid: 50_000
+  output:
+    # Only the head's 900 active counts, so take 20% of 900.
+    qualified_business_income_deduction: 180
+
+- name: Passive loss entered for 2024 is still all passive in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    s_corp_income:
+      2024: -50_000
+    passive_partnership_s_corp_income:
+      2024: -50_000
+  output:
+    # Both amounts grow at the same rate, so the active part is 0.
+    qualified_business_income_deduction: 0
+
+- name: Passive part of income outside the qualified list is left out
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.deductions.qbi.income_definition: [rental_income]
+    taxable_income_less_qbid: 50_000
+    rental_income: 500
+    s_corp_income: -2_000
+    passive_partnership_s_corp_income: -2_000
+  output:
+    # Only the 500 of rent is on the list, so take 20% of 500.
+    qualified_business_income_deduction: 100
+
+- name: Direct SSTB QBI is not reduced by passive income from another business
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    taxable_income_less_qbid: 50_000
+    sstb_qualified_business_income: 1_000
+    s_corp_income: 500
+    passive_partnership_s_corp_income: 500
+  output:
+    # The 1,000 of specified service income is active and the other 500 is not.
+    # The minimum exceeds 20% of 1,500 = 300.
+    qualified_business_income_deduction: 400
+
+- name: Fully phased out SSTB bears all SE tax beside S corporation income
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    sstb_self_employment_income: 253_900
+    s_corp_income: 4_000
+    rental_income: 73_100
+    rental_income_would_be_qualified: false
+    taxable_interest_income: 9_800
+    w2_wages_from_qualified_business: 1_000_000_000
+  output:
+    # Only 20% of 4,000 survives. The extra 42.97 saves 35% x 42.97.
+    qualified_business_income_deduction: 800
+    income_tax: 82_566.36
+
+- name: The minimum deduction and its income test are indexed in 2028
+  # 26 U.S.C. 199A(i): $1,000 plus an increase from a 2025 base, to the nearest
+  # $5: 1,000 x (186.74737 / 177.11375 - 1) = 54.39 -> 55, so $1,055. The $400
+  # deduction grows the same way: 400 x 0.054392 = 21.76 -> 20, so $420.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below:
+        s_corp_income: 1_050
+      at:
+        s_corp_income: 1_055
+    tax_units:
+      below_unit:
+        members: [below]
+        taxable_income_less_qbid: 50_000
+      at_unit:
+        members: [at]
+        taxable_income_less_qbid: 50_000
+  output:
+    # Below the test, 20% of 1,050. At the test, the minimum.
+    qualified_business_income_deduction: [210, 420]

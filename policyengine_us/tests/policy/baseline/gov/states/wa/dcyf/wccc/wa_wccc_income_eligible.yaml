@@ -208,3 +208,222 @@
     # Size 2 monthly limit at 65% SMI = $4,827.156.
     # Income $58,000/yr = $4,833.333/mo, above limit -> ineligible.
     wa_wccc_income_eligible: false
+
+- name: January reapplicants at and above 65% SMI
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        is_full_time_student: true
+        is_wccc_enrolled: true
+      spouse:
+        age: 31
+        is_tax_unit_head_or_spouse: true
+        is_full_time_student: true
+      child1: &january_child
+        age: 2
+        is_tax_unit_dependent: true
+        wa_wccc_provider_type: CENTER
+      child2: *january_child
+    spm_units:
+      unit:
+        members: &january_members [parent, spouse, child1, child2]
+        spm_unit_pre_subsidy_childcare_expenses: 28_800
+        snap: 0
+    tax_units:
+      tax:
+        members: *january_members
+    households:
+      home:
+        members: *january_members
+        state_code: WA
+        county_str: ADAMS_COUNTY_WA
+    axes:
+      - - name: employment_income
+          period: "2026"
+          index: 0
+          count: 2
+          min: 90_553.45
+          max: 90_566
+  output:
+    # $139,313 × 65% = $90,553.45. The inclusive limit accepts equality.
+    # $28,800 / 12 − $215 = $2,185. The cap is 2 × 23 × $56.14 = $2,582.44.
+    wa_wccc_income_eligible: [true, false]
+    wa_wccc_eligible: [true, false]
+    wa_wccc: [2_185, 0]
+
+- name: Four-person initial limit, one annual cent on either side
+  period: 2026-01
+  input: &initial_edges
+    people: &edge_people
+      parent: &edge_parent
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        is_full_time_student: true
+      spouse: *edge_parent
+      child1: *january_child
+      child2: *january_child
+    spm_units:
+      unit: &edge_unit
+        members: *january_members
+        snap: 0
+        is_snap_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 28_800
+    tax_units: &edge_tax
+      tax: {members: *january_members}
+    households:
+      home: &edge_home
+        members: *january_members
+        state_code: WA
+        county_str: ADAMS_COUNTY_WA
+    axes:
+      - - {name: employment_income, period: "2026", index: 0, count: 3, min: 83587.79, max: 83587.81}
+  output:
+    # $139,313 × 60% = $83,587.80 inclusive.
+    wa_wccc_income_eligible: [true, true, false]
+
+- name: Four-person reapplication, one annual cent on either side
+  period: 2026-01
+  input:
+    <<: *initial_edges
+    people:
+      <<: *edge_people
+      parent: {<<: *edge_parent, is_wccc_enrolled: true}
+    axes:
+      - - {name: employment_income, period: "2026", index: 0, count: 3, min: 90553.44, max: 90553.46}
+  output:
+    # $139,313 × 65% = $90,553.45. $28,800 / 12 - $215 = $2,185.
+    wa_wccc_income_eligible: [true, true, false]
+    wa_wccc_eligible: [true, true, false]
+    wa_wccc: [2185, 2185, 0]
+
+- name: Grace period, one annual cent on either side and a whole monthly dollar
+  period: 2026-01
+  input: &grace_edges
+    <<: *initial_edges
+    households:
+      home: {<<: *edge_home, is_homeless: true}
+    spm_units:
+      unit: {<<: *edge_unit, spm_unit_assets: 1500000, spm_unit_pre_subsidy_childcare_expenses: 12000}
+    axes:
+      - - {name: employment_income, period: "2026", index: 0, count: 7, min: 118416, max: 118416.06}
+  output:
+    # $139,313 × 85% = $118,416.05 exclusive. $12,000 / 12 = $1,000.
+    wa_wccc_income_eligible: [true, true, true, true, true, false, false]
+    wa_wccc_eligible: [true, true, true, true, true, false, false]
+    wa_wccc: [1000, 1000, 1000, 1000, 1000, 0, 0]
+
+- name: Two earners just above a supplied monthly limit
+  period: 2026-01
+  input:
+    people:
+      parent: {<<: *edge_parent, employment_income: 72183.41}
+      spouse: {<<: *edge_parent, employment_income: 30000.62}
+      child1: *january_child
+      child2: *january_child
+    tax_units: *edge_tax
+    households:
+      home: *edge_home
+    spm_units:
+      unit: {<<: *edge_unit, wa_wccc_smi_limit: 8515.33}
+  output:
+    # ($72,183.41 + $30,000.62) / 12 = $8,515.33583... > $8,515.33.
+    wa_wccc_income_eligible: false
+
+- name: Supplied initial income above the three-person limit
+  period: 2026-01
+  input:
+    state_code: {"2026": WA}
+    spm_unit_size: {"2026": 3}
+    wa_wccc_countable_income: 5851.15
+    is_snap_eligible: false
+    snap: 0
+  output:
+    # $139,313 × 0.84 × 60% / 12 = $5,851.146.
+    wa_wccc_income_eligible: false
+
+- name: SNAP receipt before the categorical route
+  period: 2024-10
+  input: &recipient
+    state_code: {"2024": WA, "2026": WA}
+    wa_wccc_countable_income: 7000
+    wa_wccc_smi_limit: 6000
+    snap: 100
+    is_snap_eligible: false
+  output:
+    # $7,000 > $6,000 and the November exception is not effective.
+    wa_wccc_income_eligible: false
+
+- name: SNAP receipt at the start of the categorical route
+  period: 2024-11
+  input: *recipient
+  output:
+    # $100 > $0 qualifies despite $7,000 > $6,000.
+    wa_wccc_income_eligible: true
+
+- name: Homeless SNAP recipient at the strict limit still qualifies through the standard route
+  period: 2026-01
+  input:
+    <<: *recipient
+    is_homeless: true
+    wa_wccc_smi_limit: 7000
+    wa_wccc_activity_eligible: true
+    wa_wccc_eligible_child: true
+    is_ccdf_asset_eligible: true
+  output:
+    # $7,000 = $7,000 fails HGP, but $100 SNAP qualifies.
+    wa_wccc_income_eligible: true
+    wa_wccc_eligible: true
+
+- name: SNAP eligibility without receipt
+  period: 2026-01
+  input:
+    <<: *recipient
+    snap: 0
+    is_snap_eligible: true
+  output:
+    # $7,000 > $6,000 but RCW 43.216.802(3) includes eligible units.
+    wa_wccc_income_eligible: true
+
+- name: State food assistance qualifies without federal SNAP
+  period: 2026-01
+  input:
+    <<: *recipient
+    snap: 0
+    wa_wccc_state_food_assistance: true
+  output:
+    # $7,000 > $6,000 but RCW 43.216.802(3) includes state assistance.
+    wa_wccc_income_eligible: true
+
+- name: Reported SNAP receipt without an allotment amount
+  period: 2026-01
+  input:
+    <<: *recipient
+    snap: 0
+    receives_snap: true
+  output:
+    # $7,000 > $6,000 but reported participation suffices under RCW 43.216.802(3).
+    wa_wccc_income_eligible: true
+
+- name: Zero and negative monthly incomes satisfy the initial test
+  period: 2026-01
+  input:
+    <<: *initial_edges
+    axes:
+      - - {name: wa_wccc_countable_income, index: 0, count: 2, min: -100, max: 0}
+  output:
+    # Both -$100 and $0 are below $139,313 × 60% / 12 = $6,965.65.
+    wa_wccc_income_eligible: [true, true]
+
+- name: Supplied monthly limit and income preserve sub-cent differences
+  period: 2026-01
+  input:
+    <<: *recipient
+    snap: 0
+    wa_wccc_smi_limit: 6000.001
+    wa_wccc_countable_income: 6000.002
+  output:
+    # $6,000.002 - $6,000.001 = $0.001 above the inclusive limit.
+    wa_wccc_income_eligible: false

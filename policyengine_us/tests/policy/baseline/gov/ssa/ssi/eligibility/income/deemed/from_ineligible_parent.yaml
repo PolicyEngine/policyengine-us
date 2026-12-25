@@ -41,8 +41,12 @@
       tax_unit:
         members: [james, tony, mother]
     marital_units:
-      marital_unit:
-        members: []
+      james:
+        members: [james]
+      tony:
+        members: [tony]
+      mother:
+        members: [mother]
   output:
     ssi_countable_income: [360, 360, 0] # 30 * 12
 

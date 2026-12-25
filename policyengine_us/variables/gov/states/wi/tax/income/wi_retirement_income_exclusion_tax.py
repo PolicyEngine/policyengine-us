@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wi.tax.income.wi_income_before_credits import (
+    wi_tax_from_taxable_income,
+)
 from policyengine_us.variables.gov.states.wi.tax.income.wi_standard_deduction import (
     wi_dependent_standard_deduction_limit,
     wi_standard_deduction_for_income,
@@ -58,21 +61,5 @@ class wi_retirement_income_exclusion_tax(Variable):
             0, taxinc - line16 + line17_offset - extra_standard_deduction
         )
 
-        statuses = fstatus.possible_values
-        p = parameters(period).gov.states.wi.tax.income
-        return select(
-            [
-                fstatus == statuses.SINGLE,
-                fstatus == statuses.JOINT,
-                fstatus == statuses.SURVIVING_SPOUSE,
-                fstatus == statuses.SEPARATE,
-                fstatus == statuses.HEAD_OF_HOUSEHOLD,
-            ],
-            [
-                p.rates.single.calc(exclusion_taxinc),
-                p.rates.joint.calc(exclusion_taxinc),
-                p.rates.joint.calc(exclusion_taxinc),
-                p.rates.separate.calc(exclusion_taxinc),
-                p.rates.head_of_household.calc(exclusion_taxinc),
-            ],
-        )
+        rates = parameters(period).gov.states.wi.tax.income.rates
+        return wi_tax_from_taxable_income(exclusion_taxinc, fstatus, rates)

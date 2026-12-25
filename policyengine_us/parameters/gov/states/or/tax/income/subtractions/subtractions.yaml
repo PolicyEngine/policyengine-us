@@ -20,8 +20,42 @@ metadata:
       href: https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2023.pdf#page=13
     - title: 2025 Oregon Income Tax Form OR-40 Instructions
       href: https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf#page=14
+    - title: 2025 Publication OR-17, page 70 (Schedule OR-ASC codes 390, 391 and 392)
+      href: https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf#page=70
+    - title: Oregon Laws 2026, chapter 142, sections 2 and 10(1) (vehicle loan interest)
+      href: https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orlaw0142.pdf#page=1
+    - title: 26 USC 224(h) (tips expire after 2028)
+      href: https://www.law.cornell.edu/uscode/text/26/224#h
+    - title: 26 USC 225(g) (overtime expires after 2028)
+      href: https://www.law.cornell.edu/uscode/text/26/225#g
 values:
   2020-01-01:
+    - or_federal_tax_liability_subtraction
+    - taxable_social_security
+    - us_govt_interest
+    - salt_refund_income
+    - or_federal_pension_subtraction
+    - or_other_subtractions
+  2025-01-01:
+    - or_federal_tax_liability_subtraction
+    - taxable_social_security
+    - us_govt_interest
+    - salt_refund_income
+    - or_federal_pension_subtraction
+    - or_other_subtractions
+    - tip_income_deduction
+    - overtime_income_deduction
+    - auto_loan_interest_deduction
+  2026-01-01:
+    - or_federal_tax_liability_subtraction
+    - taxable_social_security
+    - us_govt_interest
+    - salt_refund_income
+    - or_federal_pension_subtraction
+    - or_other_subtractions
+    - tip_income_deduction
+    - overtime_income_deduction
+  2029-01-01:
     - or_federal_tax_liability_subtraction
     - taxable_social_security
     - us_govt_interest

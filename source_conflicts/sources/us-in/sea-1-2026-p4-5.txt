@@ -1,0 +1,95 @@
+Source: https://iga.in.gov/pdf-documents/124/2026/senate/bills/SB0001/SB0001.05.ENRH.pdf#page=4
+Pages 4-5, fetched 2026-12-24, text extracted with pdftotext (poppler), reading order.
+PDF SHA256: 84ec0bca64a3b7c32195872d29917d16954bd5c2b252c04099fcafa92469562c
+
+4
+(d) Before November 1, 2018, the division shall submit a report in
+an electronic format under IC 5-14-6 to the legislative council
+concerning the projected total amounts that individuals receiving
+SNAP benefits would be required to repay over the period beginning
+January 1, 2018, and ending December 31, 2019, due to positive errors,
+in which individuals are approved for an amount in error and then are
+required to repay the amount. The projected total amounts must be
+based on the amounts that individuals receiving SNAP benefits have
+been required to repay over the period beginning January 1, 2018, and
+ending September 30, 2018, due to positive errors.
+SECTION 6. IC 12-14-30-9 IS ADDED TO THE INDIANA CODE
+AS A NEW SECTION TO READ AS FOLLOWS [EFFECTIVE JULY
+1, 2026]: Sec. 9. (a) An individual is not eligible to receive SNAP
+benefits unless the individual is a resident of the United States who
+meets at least one (1) of the following:
+(1) Is a citizen or national of the United States.
+(2) Is an alien lawfully admitted for permanent residence (as
+defined in 8 U.S.C. 1101(a)(20) as an immigrant (as defined in
+8 U.S.C. 1101(a)(15)), not including the following:
+(A) An alien visitor.
+(B) A tourist.
+(C) A diplomat.
+(D) A student.
+(E) Any other individual admitted temporarily without
+intent to abandon the individual's residence in a foreign
+country.
+(3) Is an alien who has been granted the status of Cuban or
+Haitian entrant, as set forth in Section 501(e) of the Refugee
+Education Assistance Act of 1980.
+(4) Is an individual lawfully residing in the United States in
+accordance with a Compact of Free Association under 8
+U.S.C. 1612(b)(2)(G).
+(b) The division shall verify that an individual is eligible for
+SNAP benefits under subsection (a) and 7 U.S.C. 2015(f) during
+enrollment and eligibility recertification by verifying citizenship or
+eligible alien status using the Social Security Administration
+database or the Systematic Alien Verification for Entitlements
+(SAVE) online service.
+(c) If the division is unable to verify eligibility under subsection
+(b), the division shall verify citizenship through an acceptable form
+of proof of citizenship or eligible alien status. An acceptable form
+of proof includes the following:
+SEA 1 — Concur
+
+5
+(1) A certified birth certificate.
+(2) United States passport.
+(3) United States Citizenship and Immigration Services
+documentation.
+The individual shall submit the documentation to the division
+required for verification under this subsection.
+(d) The division shall submit to the United States Department of
+Agriculture information concerning any household member for
+whom the division is unable to verify eligible citizenship or
+immigration status, regardless of whether the household member
+is applying to participate in SNAP as a member of the household.
+(e) Notwithstanding any option set forth in 7 CFR 273.11(c)(3),
+the division:
+(1) shall consider the entire income and financial resources of
+any individual determined to be ineligible to participate in
+SNAP under subsection (a) or 7 U.S.C. 2015(f) when
+determining the eligibility and benefit allotment of the
+household of which the individual is a member; and
+(2) may not prorate or exclude the income or financial
+resources of the ineligible individual.
+SECTION 7. IC 12-14-30-10 IS ADDED TO THE INDIANA
+CODE AS A NEW SECTION TO READ AS FOLLOWS
+[EFFECTIVE JULY 1, 2026]: Sec. 10. (a) As used in this section,
+"candy" means a preparation of sugar, honey, or other natural or
+artificial sweeteners in combination with chocolate, fruits, nuts, or
+other ingredients or flavorings in the form of bars, drops, or pieces.
+The term does not include any preparation requiring refrigeration.
+(b) As used in this section, "soft drink" means nonalcoholic
+beverages that contain natural or artificial sweeteners. The term
+does not include beverages that contain milk or milk products, soy,
+rice, or similar milk substitutes, or are exclusively naturally
+sweetened using natural vegetable or fruit juice.
+(c) A SNAP recipient may not use SNAP benefits to purchase
+candy or soft drinks.
+(d) If the office of the secretary determines that a waiver or
+authorization by a federal agency is needed to implement this
+section, the office of the secretary shall request the necessary
+waiver or authorization.
+SECTION 8. IC 12-15-1-24, AS AMENDED BY THE
+TECHNICAL CORRECTIONS BILL OF THE 2026 GENERAL
+ASSEMBLY, IS AMENDED TO READ AS FOLLOWS [EFFECTIVE
+JANUARY 1, 2027]: Sec. 24. (a) Except as required under federal law,
+SEA 1 — Concur
+
+

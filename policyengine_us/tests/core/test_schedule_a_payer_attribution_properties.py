@@ -33,7 +33,10 @@ Invariants, for every drawn return:
    Montana's 2017-2023 joint medical deduction do not depend on a
    dependent's own ordinary premiums within this input domain.
 3. Payer move: moving premiums from a filer to a dependent never raises any of
-   those amounts. The moved-back row has the drawn inputs, so it checks only
+   those amounts. New Mexico's medical care expense deduction is checked only
+   when the move leaves the federal choice to itemize alone: a filer who
+   switches to the standard deduction gets back the expenses that Schedule A
+   had taken (PIT-1 line 16), so the amount can rightly rise. The moved-back row has the drawn inputs, so it checks only
    that each return's result depends on its own inputs (determinism, no
    leakage between rows): it restores each amount to the cent.
 4. Labels: exchanging the head and spouse labels changes none of them, nor
@@ -184,6 +187,7 @@ def _tax_unit_amount(simulation, variable, year):
 
 def _assert_filer_amounts(cases, year):
     simulation, rows = _simulation(cases, year)
+    itemizes = _by_row(simulation.calculate("tax_unit_itemizes", year), rows)
     for variable in FILER_AMOUNTS[year]:
         values = _by_row(_tax_unit_amount(simulation, variable, year), rows)
         for state in STATES[year]:
@@ -196,7 +200,9 @@ def _assert_filer_amounts(cases, year):
                 )
                 # 3. Moving premiums to a dependent never raises the amount;
                 # the moved-back row repeats the drawn inputs (determinism).
-                assert values[(*key, "moved")] <= drawn + CENT, (variable, case)
+                same_choice = itemizes[(*key, "moved")] == itemizes[(*key, "drawn")]
+                if same_choice or variable != "nm_medical_care_expense_deduction":
+                    assert values[(*key, "moved")] <= drawn + CENT, (variable, case)
                 np.testing.assert_allclose(
                     values[(*key, "moved_back")], drawn, atol=CENT
                 )
@@ -218,6 +224,29 @@ def test_filers_count_only_their_own_premium_payments(cases):
         expected = max(0, filer_premiums - case["deduction"]) + sum(case["other"])
         assert value == pytest.approx(expected, abs=CENT), (variant, case)
     _assert_filer_amounts(cases, 2022)
+
+
+def test_payer_move_that_ends_federal_itemizing():
+    """Reported case: moving 10,000 of premiums ends itemizing. The New Mexico
+    deduction rises from 15% of the 2,250 floor to 15% of the 20,000 left."""
+    case = {
+        "joint": False,
+        "filers": 1,
+        "premiums": [20_000, 0],
+        "other": [0, 10_000],
+        "head_age": 45,
+        "income": 30_000,
+        "deduction": 0,
+        "mover": 0,
+        "moved": 10_000,
+        "receiver": 1,
+    }
+    simulation, rows = _assert_filer_amounts([case], 2024)
+    deduction = _by_row(
+        simulation.calculate("nm_medical_care_expense_deduction", 2024), rows
+    )
+    assert deduction[("NM", 0, "drawn")] == pytest.approx(337.50, abs=CENT)
+    assert deduction[("NM", 0, "moved")] == pytest.approx(3_000, abs=CENT)
 
 
 @settings(max_examples=8, deadline=None, derandomize=True)

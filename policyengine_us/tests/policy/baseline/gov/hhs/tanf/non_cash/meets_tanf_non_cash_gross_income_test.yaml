@@ -321,7 +321,7 @@
   output:
     meets_tanf_non_cash_gross_income_test: false
 
-# The Arkansas standards start with the April 4, 2025 emergency rule, so
+# The Arkansas standards start with the April 5, 2025 emergency rule, so
 # they first apply in May 2025. Annual inputs are spread evenly over the
 # months.
 - name: AR one person at $1,500 a month meets the 130% standard from May 2025
@@ -392,3 +392,268 @@
       2016: NY
   output:
     meets_tanf_non_cash_gross_income_test: true
+
+- name: A Massachusetts family exactly at 200% of the guideline passes, though rounding lifts its income
+  # 200% of $26,650 is $53,300 a year. A month is $4,441 and two-thirds of a dollar,
+  # which Massachusetts rounds to $4,442 for the benefit. The limit is
+  # tested with actual income.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: {2026: 53_300}, weekly_hours_worked_before_lsr: 40}
+      older: {age: 8, is_tax_unit_dependent: true}
+      younger: {age: 6, is_tax_unit_dependent: true}
+    spm_units:
+      spm_unit:
+        members: [parent, older, younger]
+        housing_cost: {2026: 18_000}
+        childcare_expenses: {2026: 12_000}
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [parent, older, younger]
+    households:
+      household:
+        members: [parent, older, younger]
+        state_code: MA
+  output:
+    snap_gross_income: 4_442
+    # 53,300 / 12
+    snap_gross_test_income: 4_441.6667
+    meets_tanf_non_cash_gross_income_test: true
+    is_snap_eligible: true
+
+# A household at the limit passes however many people earn the money. Each yearly
+# wage divided by 12 is stored in single precision, so these wages add up to
+# $4,441.6670 against a limit stored as $4,441.6665.
+
+- name: A Massachusetts family with two earners exactly at 200% of the guideline passes
+  # 12,000 + 41,300 = 53,300.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 40, employment_income: {2026: 12_000}, weekly_hours_worked_before_lsr: 40}
+      second: {age: 40, employment_income: {2026: 41_300}, weekly_hours_worked_before_lsr: 40}
+      child: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      spm_unit:
+        members: [first, second, child]
+        housing_cost: {2026: 18_000}
+        childcare_expenses: {2026: 12_000}
+        snap_utility_allowance: 0
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [first, second, child]
+    households:
+      household:
+        members: [first, second, child]
+        state_code: MA
+  output:
+    meets_tanf_non_cash_gross_income_test: true
+    # 4,442 - 888 - 209 - 1,000 = 2,345. 1,500 - 1,172.50 rounds to 328.
+    # Net 2,017, and 30% rounds up to 606. 785 - 606.
+    snap: 179
+
+- name: A Massachusetts family with three earners exactly at 200% of the guideline passes
+  # 9,000 + 10,500 + 33,800 = 53,300.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 40, employment_income: {2026: 9_000}, weekly_hours_worked_before_lsr: 40}
+      second: {age: 40, employment_income: {2026: 10_500}, weekly_hours_worked_before_lsr: 40}
+      third: {age: 40, employment_income: {2026: 33_800}, weekly_hours_worked_before_lsr: 40}
+    spm_units:
+      spm_unit:
+        members: [first, second, third]
+        housing_cost: {2026: 18_000}
+        childcare_expenses: {2026: 12_000}
+        snap_utility_allowance: 0
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [first, second, third]
+    households:
+      household:
+        members: [first, second, third]
+        state_code: MA
+  output:
+    meets_tanf_non_cash_gross_income_test: true
+    # 4,442 - 888 - 209 - 1,000 = 2,345. 1,500 - 1,172.50 rounds to 328.
+    # Net 2,017, and 30% rounds up to 606. 785 - 606.
+    snap: 179
+
+- name: A Massachusetts family with four earners exactly at 200% of the guideline passes
+  # 9,000 + 9,500 + 10,000 + 24,800 = 53,300. Four people have a higher limit, so the
+  # size of the SNAP unit is entered as three.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 40, employment_income: {2026: 9_000}, weekly_hours_worked_before_lsr: 40}
+      second: {age: 40, employment_income: {2026: 9_500}, weekly_hours_worked_before_lsr: 40}
+      third: {age: 40, employment_income: {2026: 10_000}, weekly_hours_worked_before_lsr: 40}
+      fourth: {age: 40, employment_income: {2026: 24_800}, weekly_hours_worked_before_lsr: 40}
+    spm_units:
+      spm_unit:
+        members: [first, second, third, fourth]
+        housing_cost: {2026: 18_000}
+        childcare_expenses: {2026: 12_000}
+        snap_utility_allowance: 0
+        tanf: 0
+        snap_unit_size: 3
+    tax_units:
+      tax_unit:
+        members: [first, second, third, fourth]
+    households:
+      household:
+        members: [first, second, third, fourth]
+        state_code: MA
+  output:
+    meets_tanf_non_cash_gross_income_test: true
+    # 4,442 - 888 - 209 - 1,000 = 2,345. 1,500 - 1,172.50 rounds to 328.
+    # Net 2,017, and 30% rounds up to 606. 785 - 606.
+    snap: 179
+
+- name: A Massachusetts family with two earners a cent a month over 200% of the guideline fails
+  # 12,000 + 41,300.12 is 12 cents a year over.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 40, employment_income: {2026: 12_000}, weekly_hours_worked_before_lsr: 40}
+      second: {age: 40, employment_income: {2026: 41_300.12}, weekly_hours_worked_before_lsr: 40}
+      child: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      spm_unit:
+        members: [first, second, child]
+        housing_cost: {2026: 18_000}
+        childcare_expenses: {2026: 12_000}
+        snap_utility_allowance: 0
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [first, second, child]
+    households:
+      household:
+        members: [first, second, child]
+        state_code: MA
+  output:
+    meets_tanf_non_cash_gross_income_test: false
+    snap: 0
+
+# Louisiana denies a household whose gross income "exceeds the limit by one
+# dollar or more" (B-640-SNAP, page 1). 200% of the guideline is $4,441.67 a
+# month for three people through September 2026 and $4,553.33 from October.
+
+- name: A Louisiana family 43 cents over 200% of the guideline passes
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      earner: {age: 40, employment_income: {2026: 53_305.20}, weekly_hours_worked_before_lsr: 40} # 4,442.10 a month
+      spouse: {age: 40, weekly_hours_worked_before_lsr: 40}
+      child: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      spm_unit:
+        members: [earner, spouse, child]
+        housing_cost: {2026: 18_000}
+        childcare_expenses: {2026: 12_000}
+        snap_utility_allowance: 0
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [earner, spouse, child]
+    households:
+      household:
+        members: [earner, spouse, child]
+        state_code: LA
+  output:
+    snap_gross_test_income: 4_442.10
+    meets_tanf_non_cash_gross_income_test: true
+    # 4,442.10 - 888.42 - 209 - 1,000 = 2,344.68. 1,500 - 1,172.34 = 327.66.
+    # Net 2,017, and 30% rounds up to 606. 785 - 606.
+    snap: 179
+
+- name: A Louisiana family 77 cents over 200% of the guideline in November 2026 passes
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      earner: {age: {2026: 40}, employment_income: {2026: 54_649.20}, weekly_hours_worked_before_lsr: {2026: 40}} # 4,554.10 a month
+      spouse: {age: {2026: 40}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      spm_unit:
+        members: [earner, spouse, child]
+        housing_cost: {2026: 18_000}
+        childcare_expenses: {2026: 12_000}
+        snap_utility_allowance: {2026-11: 0}
+        tanf: {2026-11: 0}
+    tax_units:
+      tax_unit:
+        members: [earner, spouse, child]
+    households:
+      household:
+        members: [earner, spouse, child]
+        state_code: {2026: LA}
+  output:
+    snap_gross_test_income: 4_554.10
+    meets_tanf_non_cash_gross_income_test: true
+    # 4,554.10 - 910.82 - 217 - 1,000 = 2,426.28. 1,500 - 1,213.14 = 286.86.
+    # Net 2,139, and 30% rounds up to 642. 808 - 642.
+    snap: 166
+
+- name: A Louisiana family 99 cents over 200% of the guideline passes
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      earner: {age: 40, employment_income: {2026: 53_311.88}, weekly_hours_worked_before_lsr: 40} # 53,300 + 12 x 0.99
+      spouse: {age: 40, weekly_hours_worked_before_lsr: 40}
+      child: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      spm_unit:
+        members: [earner, spouse, child]
+        housing_cost: {2026: 18_000}
+        childcare_expenses: {2026: 12_000}
+        snap_utility_allowance: 0
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [earner, spouse, child]
+    households:
+      household:
+        members: [earner, spouse, child]
+        state_code: LA
+  output:
+    meets_tanf_non_cash_gross_income_test: true
+
+- name: A Louisiana family exactly a dollar over 200% of the guideline fails
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      earner: {age: 40, employment_income: {2026: 53_312}, weekly_hours_worked_before_lsr: 40} # 53,300 + 12
+      spouse: {age: 40, weekly_hours_worked_before_lsr: 40}
+      child: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      spm_unit:
+        members: [earner, spouse, child]
+        housing_cost: {2026: 18_000}
+        childcare_expenses: {2026: 12_000}
+        snap_utility_allowance: 0
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [earner, spouse, child]
+    households:
+      household:
+        members: [earner, spouse, child]
+        state_code: LA
+  output:
+    meets_tanf_non_cash_gross_income_test: false
+    snap: 0

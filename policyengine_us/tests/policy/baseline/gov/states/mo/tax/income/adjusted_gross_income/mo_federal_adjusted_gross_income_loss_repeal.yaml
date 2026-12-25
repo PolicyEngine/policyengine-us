@@ -1,0 +1,80 @@
+# RSMo 143.121.1: Missouri adjusted gross income is "the taxpayer's federal
+# adjusted gross income subject to the modifications in this section". A reform
+# that takes loss_ald off gov.irs.ald.deductions ends the federal deduction for
+# business and capital losses, so Missouri's starting point no longer has one.
+
+- name: Current law subtracts a self-employment loss.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MO
+    employment_income: 50_000
+    self_employment_income: -10_000
+  output:
+    # 50,000 - 10,000 = 40,000.
+    adjusted_gross_income: 40_000
+    mo_federal_adjusted_gross_income: 40_000
+
+- name: After a repeal the same loss is not subtracted.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    state_code: MO
+    employment_income: 50_000
+    self_employment_income: -10_000
+  output:
+    # The wages, with nothing taken off.
+    adjusted_gross_income: 50_000
+    mo_federal_adjusted_gross_income: 50_000
+
+- name: After a repeal neither spouse's column has a loss.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    people:
+      head:
+        age: 45
+        employment_income: 40_000
+        long_term_capital_gains: -5_000
+      spouse:
+        age: 45
+        employment_income: 20_000
+        self_employment_income: -30_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MO
+  output:
+    # Each column is that spouse's wages: 40,000 + 20,000 = 60,000.
+    adjusted_gross_income: 60_000
+    mo_federal_adjusted_gross_income: [40_000, 20_000]
+
+- name: A loss that nets against the same person's gain still counts after a repeal.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    state_code: MO
+    employment_income: 40_000
+    long_term_capital_gains: 5_000
+    short_term_capital_gains: -2_000
+  output:
+    # The net gain, 5,000 - 2,000 = 3,000, is in gross income. The 2,000 loss
+    # is not part of loss_ald. 40,000 + 3,000 = 43,000.
+    adjusted_gross_income: 43_000
+    mo_federal_adjusted_gross_income: 43_000
+
+- name: A repeal changes nothing for a family without losses.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    state_code: MO
+    employment_income: 50_000
+  output:
+    mo_federal_adjusted_gross_income: 50_000

@@ -3,6 +3,7 @@
 - name: Case 1, eligible filer with $40,000 of taxable assessment at a 1% levy.
   period: 2022
   input:
+    state_code: WV
     wv_taxable_property_value: 40_000
     wv_sctc_eligible: true
     wv_sctc_property_tax_paid_on_covered_value: 200
@@ -12,6 +13,7 @@
 - name: Case 2, ineligible filer at the assessment cap receives no credit.
   period: 2022
   input:
+    state_code: WV
     wv_taxable_property_value: 20_000
     wv_sctc_eligible: false
     wv_sctc_property_tax_paid_on_covered_value: 200
@@ -21,6 +23,7 @@
 - name: Case 3, eligible filer with $7,000 of taxable assessment at a 1% levy.
   period: 2022
   input:
+    state_code: WV
     wv_taxable_property_value: 7_000
     wv_sctc_eligible: true
     wv_sctc_property_tax_paid_on_covered_value: 70
@@ -30,6 +33,7 @@
 - name: Case 4, ineligible filer below the assessment cap receives no credit.
   period: 2022
   input:
+    state_code: WV
     wv_taxable_property_value: 7_000
     wv_sctc_eligible: false
     wv_sctc_property_tax_paid_on_covered_value: 70

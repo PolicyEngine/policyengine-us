@@ -1,0 +1,30 @@
+- name: A minor who lives alone with a baby is the payee, and wages count.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, tanf_gross_earned_income: 1_000}
+      baby: {age: 1}
+    spm_units:
+      unit: {members: [parent, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, baby], state_code: MS}
+  output:
+    ms_tanf_is_payee: [true, false]
+    ms_tanf_gross_earned_income: [1_000, 0]
+    # $1,000 is above the $851 gross limit for two.
+    ms_tanf: 0
+
+- name: A student with an adult in the home is not the payee.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      student: {age: 16, tanf_gross_earned_income: 1_000}
+    spm_units:
+      unit: {members: [parent, student], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, student], state_code: MS}
+  output:
+    ms_tanf_is_payee: [false, false]
+    # The student's wages don't count: min(floor(0.60 * $460), $236) = $236.
+    ms_tanf: 236
