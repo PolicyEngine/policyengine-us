@@ -82,7 +82,10 @@ class ga_tanf_is_deprived_child(Variable):
         )
         # Chart 1319.1. Use immigration status as a proxy for work authorization.
         status = person("immigration_status", year)
-        authorized = status != status.possible_values.UNDOCUMENTED
+        applicant = status == status.possible_values.ASYLUM_APPLICANT
+        authorized = (status != status.possible_values.UNDOCUMENTED) & (
+            ~applicant | person("has_asylum_application_employment_authorization", year)
+        )
         connected = authorized & (works_enough | earned_enough | receives_benefits)
 
         # Section 1315 tests each child's own parents, including parents
