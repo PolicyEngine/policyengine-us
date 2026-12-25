@@ -18,10 +18,20 @@ LOOKBACK_DEFLATOR = (
 
 def index_at(index, instant):
     """The index at ``instant``, held at its first value before the series
-    begins, as policyengine-core holds an uprating index."""
+    begins, as policyengine-core holds an uprating index.
+
+    A reform can leave the series undefined after it begins (a national total
+    set to None). There is no index to deflate by then, so refuse rather than
+    fall back to the first value.
+    """
     value = index(instant)
+    if value is not None:
+        return value
     # ``values_list`` runs from the latest instant to the earliest.
-    return index.values_list[-1].value if value is None else value
+    first = index.values_list[-1]
+    if str(instant) < first.instant_str:
+        return first.value
+    raise ValueError(f"{index.name} is undefined at {instant}.")
 
 
 class medicare_irmaa_magi_two_years_prior(Variable):
@@ -103,11 +113,19 @@ class medicare_irmaa_magi_two_years_prior(Variable):
 
         def provided(variable, population):
             holder = simulation.get_holder(variable)
-            value = holder.get_array(prior_period, simulation.branch_name)
-            if value is None and variable == "section_911_excluded_income":
+            branch_name = simulation.branch_name
+            # A neutralized variable reads as its default. Otherwise count only
+            # an entered value: a stored value may have been calculated, so the
+            # result would depend on what was calculated first.
+            if (
+                holder.variable.is_neutralized
+                or prior_period in holder.get_input_periods(branch_name)
+            ):
+                return holder.get_array(prior_period, branch_name)
+            if variable == "section_911_excluded_income":
                 # Defaults to the stacking amount, as its formula does.
                 return provided("foreign_earned_income_exclusion", population)
-            return population.empty_array() if value is None else value
+            return population.empty_array()
 
         magi = provided("adjusted_gross_income", tax_unit)
         for variable in TAX_UNIT_ADDITIONS:

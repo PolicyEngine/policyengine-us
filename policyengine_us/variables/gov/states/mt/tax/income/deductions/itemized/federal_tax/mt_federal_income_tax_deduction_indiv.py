@@ -11,6 +11,8 @@ class mt_federal_income_tax_deduction_indiv(Variable):
         # MT Code § 15-30-2131 (2021) (1)(b)
         # 2022 Form 2 instructions, Itemized Deductions Schedule, line 4
         "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2022_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=33",
+        # List of federal income taxes (PDF page 23)
+        "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2022_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=23",
     )
     unit = USD
     defined_for = "mt_married_filing_separately_on_same_return_eligible"
@@ -26,8 +28,12 @@ class mt_federal_income_tax_deduction_indiv(Variable):
         # deduction cannot be arbitrarily allocated. Without each spouse's
         # federal withholding, attribute the couple's federal income tax by
         # each spouse's share of federal adjusted gross income, then cap it.
+        # The repayment of excess advance premium tax credit comes out: it is
+        # not on Montana's list of federal income taxes.
         federal_income_tax = max_(
-            person.tax_unit("income_tax_before_refundable_credits", period), 0
+            person.tax_unit("income_tax_before_refundable_credits", period)
+            - person.tax_unit("excess_advance_ptc_repayment", period),
+            0,
         )
         share = person("mt_federal_income_tax_deduction_share", period)
         filing_status = person.tax_unit(

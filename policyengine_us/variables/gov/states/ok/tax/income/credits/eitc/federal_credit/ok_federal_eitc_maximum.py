@@ -7,8 +7,11 @@ class ok_federal_eitc_maximum(Variable):
     label = "Maximum federal EITC for the Oklahoma EITC computation"
     definition_period = YEAR
     reference = (
-        # Oklahoma Statutes 68 O.S. Section 2357.43
-        "https://law.justia.com/codes/oklahoma/title-68/section-68-2357-43/",
+        # 68 O.S. 2357.43
+        "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=407197",
+        # 2026 Form 511-EIC, 2020 EIC table
+        # PDF pages 4-5
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-EIC.pdf#page=4",
     )
     unit = USD
     defined_for = StateCode.OK

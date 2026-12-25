@@ -11,7 +11,7 @@ class dc_tanf_work_requirement_exempt(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.dc.dhs.tanf.work_requirement.work_exempted
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         # (1) Eligible child who are not the head of an assistance unit can exempt
         eligible_child = person("dc_pap_eligible_child", period)
         # (2) Single parent works more than 30 hours per week (modeled in work requirements)
