@@ -596,3 +596,26 @@
     is_tax_unit_head: [false, true, false]
     is_tax_unit_spouse: [false, false, true]
     tax_unit_married: true
+
+- name: A 20-year-old in secondary school meets the student age test and is not paired as the spouse.
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 50
+      student:
+        age: 20
+        is_in_secondary_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    marital_units:
+      parent_marital_unit:
+        members: [parent]
+      student_marital_unit:
+        members: [student]
+  output:
+    # 26 USC 152(f)(2) counts a full-time student at any school, so the
+    # under-24 student limit applies.
+    is_tax_unit_spouse: [false, false]
+    is_tax_unit_dependent: [false, true]

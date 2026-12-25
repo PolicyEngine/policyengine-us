@@ -1,0 +1,46 @@
+- name: Case 1, a 17-year-old is taken to be in school full time.
+  period: 2026
+  input:
+    age: 17
+  output:
+    is_full_time_student: true
+
+- name: Case 2, an 18-year-old with no school input is not a full-time student.
+  period: 2026
+  input:
+    age: 18
+  output:
+    is_full_time_student: false
+
+- name: Case 3, an 18-year-old in secondary school is a full-time student.
+  period: 2026
+  input:
+    age: 18
+    is_in_secondary_school: true
+  output:
+    is_full_time_student: true
+
+- name: Case 4, secondary school counts at any age.
+  period: 2026
+  input:
+    age: 20
+    is_in_secondary_school: true
+  output:
+    is_full_time_student: true
+
+- name: Case 5, an explicit part-time input overrides secondary school attendance.
+  period: 2026
+  input:
+    age: 18
+    is_in_secondary_school: true
+    is_full_time_student: false
+  output:
+    is_full_time_student: false
+
+- name: Case 6, a full-time college student is a full-time student.
+  period: 2026
+  input:
+    age: 19
+    is_full_time_college_student: true
+  output:
+    is_full_time_student: true

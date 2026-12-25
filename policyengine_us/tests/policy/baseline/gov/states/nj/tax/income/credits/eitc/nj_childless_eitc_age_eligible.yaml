@@ -322,14 +322,14 @@
   output:
     nj_childless_eitc_age_eligible: false
 
-- name: In 2021 a 23-year-old full-time student fails the federal student minimum age of 24.
+- name: In 2021 a 23-year-old full-time college student fails the federal student minimum age of 24.
   period: 2021
   absolute_error_margin: 0
   input:
     people:
       person1:
         age: 23
-        is_full_time_student: true
+        is_full_time_college_student: true
     households:
       household:
         members: [person1]

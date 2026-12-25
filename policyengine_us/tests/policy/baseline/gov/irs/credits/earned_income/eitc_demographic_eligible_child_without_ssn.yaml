@@ -43,7 +43,7 @@
       filer:
         age: 20
         is_tax_unit_head: true
-        is_full_time_student: true
+        is_full_time_college_student: true
         is_eitc_qualifying_child: false
         ssn_card_type: CITIZEN
       child:
@@ -82,7 +82,7 @@
       filer:
         age: 20
         is_tax_unit_head: true
-        is_full_time_student: true
+        is_full_time_college_student: true
         is_eitc_qualifying_child: false
         ssn_card_type: CITIZEN
       child:

@@ -162,7 +162,7 @@ def build_situation(households, year, students=True):
                 if h.get("explicit_head")
                 else {}
             ),
-            "is_full_time_student": {year: students and h["head_student"]},
+            "is_full_time_college_student": {year: students and h["head_student"]},
             "employment_income": {year: h["wages"]},
             "unemployment_compensation": {year: h["unemployment"]},
             "taxable_interest_income": {year: h["interest"]},
@@ -177,7 +177,9 @@ def build_situation(households, year, students=True):
             spouse = f"spouse_{i}"
             people[spouse] = {
                 "age": {year: spouse_h["age"]},
-                "is_full_time_student": {year: students and spouse_h["student"]},
+                "is_full_time_college_student": {
+                    year: students and spouse_h["student"]
+                },
                 "employment_income": {year: spouse_h["wages"]},
                 "ssn_card_type": {
                     year: "CITIZEN" if spouse_h["ssn"] else "OTHER_NON_CITIZEN"

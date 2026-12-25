@@ -428,6 +428,50 @@
     # line 4b, combines both spouses' amounts on a joint return).
     co_eitc: 229.5
 
+- name: Colorado EITC covers a childless ITIN filer aged 19 in secondary school in 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 19
+        employment_income: 8_000
+        is_in_secondary_school: true
+        is_tax_unit_head: true
+        has_tin: true
+        ssn_card_type: OTHER_NON_CITIZEN
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    spm_units:
+      spm_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: CO
+  output:
+    # A secondary school student is not a specified student (IRC
+    # 32(n)(1)(C)), so the 2021 federal minimum age of 19 applies.
+    # 8,000 x 15.3% phase-in = 1,224, below the 1,502 maximum and before
+    # the 11,610 phase-out start; Colorado's 2021 match is 10%.
+    co_eitc: 122.4
+
+- name: A 19-year-old Colorado ITIN filer attends college for five months after high school in 2021.
+  period: 2021
+  input:
+    age: 19
+    state_code: CO
+    employment_income: 8_000
+    ssn_card_type: OTHER_NON_CITIZEN
+    has_tin: true
+    is_in_secondary_school: true
+    is_full_time_college_student: true
+  output:
+    # The ITIN calculation uses the federal specified-student minimum of 24.
+    co_eitc: 0
+
 - name: Colorado uses the federal age floor for half-time specified students
   # Colorado matches the federal credit under C.R.S. 39-22-123.5.
   # IRC 32(n)(1)(B) sets age 24 for specified students and 18 for qualified youth.
