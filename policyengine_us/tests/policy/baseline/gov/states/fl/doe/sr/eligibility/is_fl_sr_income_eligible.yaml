@@ -520,3 +520,27 @@
   output:
     # 103_063 * 0.84 * 0.85 / 12 = 6_132.2485, inclusive.
     is_fl_sr_income_eligible: [true, true, false]
+
+- name: Full-time copay one cent below, at and above the modeled bracket
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8}
+      sibling1: {age: 8}
+      sibling2: {age: 9}
+    spm_units:
+      family: {members: *four, fl_sr_enrolled: true, fl_sr_smi: {"2026-01": 9_000}}
+    households:
+      home: {members: *four, state_code: FL}
+    axes:
+      - - name: fl_sr_countable_income
+          period: "2026-01"
+          min: 4_950.89
+          max: 4_950.91
+          count: 3
+  output:
+    # 9_000 * 0.5501 = 4_950.90. Below it, 4_950.89 * 4% = 198.0356.
+    # At and above it, 4_950.90 and 4_950.91 * 6% = 297.054 and 297.0546.
+    fl_sr_copay: [198.0356, 297.054, 297.0546]
