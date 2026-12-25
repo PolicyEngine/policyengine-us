@@ -1,0 +1,583 @@
+- name: Nonexempt vacant land puts an applicant over the resource limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        bank_account_assets: 0
+        ia_fip_available_real_estate_equity: 3_000
+      child:
+        age: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: IA
+  output:
+    # IAC 441-41.26(1)(a), (e), and (o): $0 cash + $3,000 equity > $2,000.
+    ia_fip_resources_eligible: false
+    ia_fip: 0
+
+- name: A December Iowa FIP recipient reapplies in January
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        bank_account_assets:
+          2026: 3_000
+        ia_fip_is_recipient: {2025-12: true}
+      child:
+        age: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2025-12: true
+          2026-01: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: IA
+  output:
+    # IAC 441-41.26(1)(e): $3,000 cash <= $5,000 for a prior-month recipient.
+    ia_fip_resources_eligible: true
+    # IAC 441-41.27 and 41.28(2): $361 for two people - $0 income = $361.
+    ia_fip: 361
+
+- name: A cash-only applicant qualifies at the limit
+  period: 2026-01
+  input:
+    state_code: IA
+    bank_account_assets: 2_000
+    is_tanf_enrolled: false
+  output:
+    # $2,000 <= $2,000.
+    ia_fip_resources_eligible: true
+
+- name: A cash-only applicant fails one dollar above the limit
+  period: 2026-01
+  input:
+    state_code: IA
+    bank_account_assets: 2_001
+    is_tanf_enrolled: false
+  output:
+    # $2,001 > $2,000.
+    ia_fip_resources_eligible: false
+
+- name: A cash-only current recipient qualifies at the limit
+  period: 2026-01
+  input:
+    state_code: IA
+    bank_account_assets: 5_000
+    is_tanf_enrolled: true
+  output:
+    # $5,000 <= $5,000.
+    ia_fip_resources_eligible: true
+
+- name: A cash-only current recipient fails one dollar above the limit
+  period: 2026-01
+  input:
+    state_code: IA
+    bank_account_assets: 5_001
+    is_tanf_enrolled: true
+  output:
+    # $5,001 > $5,000.
+    ia_fip_resources_eligible: false
+
+- name: June 2025 applicant with countable vacant land
+  period: 2025-06
+  input:
+    state_code: {2025: IA}
+    ia_fip_available_real_estate_equity: 3_000
+  output:
+    # $0 cash + $3,000 equity > $2,000.
+    ia_fip_resources_eligible: false
+
+- name: June 2025 applicant was an Iowa FIP recipient in May
+  period: 2025-06
+  input:
+    state_code: {2025: IA}
+    bank_account_assets: {2025: 3_000}
+    ia_fip_is_recipient: {2025-05: true}
+  output:
+    # $3,000 cash <= $5,000 for a prior-month Iowa recipient.
+    ia_fip_resources_eligible: true
+
+- name: December Nebraska TANF does not qualify as Iowa FIP
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: 3_000}
+      child: {age: 5}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: {2025-12: true, 2026-01: false}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: NE, 2026: IA}
+  output:
+    # $3,000 cash > $2,000 because neither member received Iowa FIP.
+    ia_fip_resources_eligible: false
+    ia_fip: 0
+
+- name: A previous recipient who left the unit does not raise its limit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: 3_000}
+      child: {age: 5}
+      former_member:
+        age: 35
+        ia_fip_is_recipient: {2025-12: true}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: {2025-12: true, 2026-01: false}
+      other_unit: {members: [former_member]}
+    households:
+      home: {members: [parent, child, former_member], state_code: IA}
+  output:
+    # Family: $3,000 > $2,000. Other unit: $0 <= $5,000.
+    ia_fip_resources_eligible: [false, true]
+    ia_fip: [0, 0]
+
+- name: A member's prior Iowa FIP grant was withheld under the minimum-payment rule
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2025: 30, 2026: 30}
+        bank_account_assets: {2026: 3_000}
+        # $4,224 / 12 = $352 in December.
+        pension_income: {2025: 4_224, 2026: 0}
+        ia_fip_is_recipient: {2025-12: true}
+      child: {age: {2025: 5, 2026: 5}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: {2025-12: true, 2026-01: false}
+        receives_tanf: {2025-12: false}
+    households:
+      home: {members: [parent, child], state_code: {2025: IA, 2026: IA}}
+  output:
+    # December grant: $361 - $352 = $9, below the $10 minimum in 441-45.26, so
+    # Iowa pays nothing. The member is still a recipient, and $3,000 <= $5,000.
+    ia_fip_payment_standard: {2025-12: 361}
+    ia_fip_countable_income: {2025-12: 352, 2026-01: 0}
+    ia_fip_resources_eligible: true
+    # Full monthly grant: $361 - $0.
+    ia_fip: {2025-12: 9, 2026-01: 361}
+
+- name: A member's prior Iowa FIP grant was withheld under the rounding rule
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2025: 30, 2026: 30}
+        bank_account_assets: {2026: 3_000}
+        # $4,327.20 / 12 = $360.60 in December.
+        pension_income: {2025: 4_327.20, 2026: 0}
+        ia_fip_is_recipient: {2025-12: true}
+      child: {age: {2025: 5, 2026: 5}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: {2025-12: true, 2026-01: false}
+        receives_tanf: {2025-12: false}
+    households:
+      home: {members: [parent, child], state_code: {2025: IA, 2026: IA}}
+  output:
+    # December grant: $361 - $360.60 = $0.40, which is $0 in whole dollars under
+    # 441-45.27. The member is still a recipient, and $3,000 <= $5,000.
+    ia_fip_payment_standard: {2025-12: 361}
+    ia_fip_countable_income: {2025-12: 360.60, 2026-01: 0}
+    ia_fip_resources_eligible: true
+    ia_fip: {2025-12: 0.40, 2026-01: 361}
+
+- name: Iowa FIP status two months earlier does not raise the applicant limit
+  period: 2026-01
+  input:
+    state_code: IA
+    bank_account_assets: 3_000
+    ia_fip_is_recipient: {2025-11: true}
+  output:
+    # $3,000 cash > $2,000 because there was no December Iowa FIP status.
+    ia_fip_resources_eligible: false
+
+- name: Fair-market listing exempts vacant land
+  period: 2026-01
+  input:
+    state_code: IA
+    ia_fip_available_real_estate_equity: 3_000
+    ia_fip_exempt_real_estate_equity: 3_000
+  output:
+    # $3,000 available - $3,000 exempt = $0 <= $2,000.
+    ia_fip_resources_eligible: true
+
+- name: Exclude a life estate and property earning fair-market income
+  period: 2026-01
+  input:
+    state_code: IA
+    ia_fip_available_real_estate_equity: 6_500
+    ia_fip_exempt_real_estate_equity: 4_500
+  output:
+    # $6,500 - $3,000 life estate - $1,500 income-producing = $2,000.
+    ia_fip_resources_eligible: true
+
+- name: Count self-employment real estate equity above the exemption
+  period: 2026-01
+  input:
+    state_code: IA
+    ia_fip_available_real_estate_equity: 12_001
+    ia_fip_exempt_real_estate_equity: 10_000
+  output:
+    # $12,001 - $10,000 exempt capital equity = $2,001 > $2,000.
+    ia_fip_resources_eligible: false
+
+- name: Reported household equity can be unavailable
+  period: 2026-01
+  input:
+    state_code: IA
+    household_other_real_estate_equity: 3_000
+    ia_fip_available_real_estate_equity: 0
+  output:
+    # The member cannot control the property, so $0 is available.
+    ia_fip_resources_eligible: true
+
+- name: Count a roommate's land only in the roommate's unit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      roommate: {age: 35, ia_fip_available_real_estate_equity: 3_000}
+    spm_units:
+      family: {members: [parent, child]}
+      unrelated: {members: [roommate]}
+    households:
+      home: {members: [parent, child, roommate], state_code: IA}
+  output:
+    # The family owns $0 <= $2,000. The roommate owns $3,000 > $2,000.
+    ia_fip_resources_eligible: [true, false]
+    ia_fip_eligible: [true, false]
+    ia_fip: [361, 0]
+
+- name: Attribute joint equity according to each owner's share
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, ia_fip_available_real_estate_equity: 1_600}
+      child: {age: 5}
+      roommate: {age: 35, ia_fip_available_real_estate_equity: 2_400}
+    spm_units:
+      family: {members: [parent, child]}
+      unrelated: {members: [roommate]}
+    households:
+      home: {members: [parent, child, roommate], state_code: IA}
+  output:
+    # Family: 40% of $4,000 = $1,600. Roommate: 60% = $2,400.
+    ia_fip_resources_eligible: [true, false]
+
+- name: Cash securities and land at exactly the applicant limit
+  period: 2026-01
+  input:
+    state_code: IA
+    bank_account_assets: 1_157.81
+    stock_assets: 285.17
+    ia_fip_available_real_estate_equity: 557.02
+  output:
+    # $1,157.81 + $285.17 + $557.02 = $2,000.00.
+    ia_fip_resources_eligible: true
+
+- name: Cash securities and land one cent above the applicant limit
+  period: 2026-01
+  input:
+    state_code: IA
+    bank_account_assets: 1_157.81
+    stock_assets: 285.17
+    ia_fip_available_real_estate_equity: 557.03
+  output:
+    # $1,157.81 + $285.17 + $557.03 = $2,000.01 > $2,000.00.
+    ia_fip_resources_eligible: false
+
+- name: Large exempt equity preserves a cent of countable equity
+  period: 2026-01
+  input:
+    state_code: IA
+    ia_fip_available_real_estate_equity: 302_000.01
+    ia_fip_exempt_real_estate_equity: 300_000
+  output:
+    # $302,000.01 - $300,000.00 = $2,000.01 > $2,000.00.
+    ia_fip_resources_eligible: false
+
+- name: Underwater land cannot offset countable cash
+  period: 2026-01
+  input:
+    state_code: IA
+    bank_account_assets: 2_001
+    ia_fip_available_real_estate_equity: -100
+  output:
+    # $2,001 cash + $0 countable equity > $2,000.
+    ia_fip_resources_eligible: false
+
+- name: An overdrawn account cannot offset countable real estate
+  period: 2026-01
+  input:
+    state_code: IA
+    bank_account_assets: -100
+    ia_fip_available_real_estate_equity: 2_001
+  output:
+    # $0 available cash + $2,001 land > $2,000.
+    ia_fip_resources_eligible: false
+
+- name: Land becomes exempt when listed at fair market value in February
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        ia_fip_available_real_estate_equity:
+          2026-01: 3_000
+          2026-02: 3_000
+          2026-03: 3_000
+        ia_fip_exempt_real_estate_equity: {2026-02: 3_000}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    # January: $3,000 > $2,000. February: $3,000 - $3,000 = $0 <= $2,000.
+    # March: Delisted, $3,000 > $2,000. April: No available equity, $0 <= $2,000.
+    ia_fip_resources_eligible:
+      2026-01: false
+      2026-02: true
+      2026-03: false
+      2026-04: true
+    ia_fip: {2026-01: 0, 2026-02: 361, 2026-03: 0, 2026-04: 361}
+
+- name: Employees' Manual 4-D, canceled November 1 and reapplies November 5
+  period: 2025-11
+  input:
+    people:
+      parent:
+        age: {2025: 30}
+        bank_account_assets: {2025: 3_000}
+        ia_fip_is_recipient: {2025-10: true}
+      child: {age: {2025: 5}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: {2025: IA, 2026: IA}}
+  output:
+    # October is the month before the month of application: $3,000 <= $5,000.
+    ia_fip_resources_eligible: true
+    ia_fip: 361
+
+- name: Employees' Manual 4-D, canceled November 1 and reapplies December 2
+  period: 2025-12
+  input:
+    people:
+      parent:
+        age: {2025: 30}
+        bank_account_assets: {2025: 3_000}
+        ia_fip_is_recipient: {2025-10: true}
+      child: {age: {2025: 5}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: {2025: IA, 2026: IA}}
+  output:
+    # The unit received no FIP in November: $3,000 > $2,000.
+    ia_fip_resources_eligible: false
+    ia_fip: 0
+
+- name: Employees' Manual 4-D, applies November 26 and is tested for December
+  period: 2025-12
+  input:
+    people:
+      parent:
+        age: {2025: 30}
+        bank_account_assets: {2025: 3_000}
+        ia_fip_is_recipient: {2025-10: true}
+      child: {age: {2025: 5}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+        ia_fip_months_since_application: {2025-12: 1}
+    households:
+      home: {members: [parent, child], state_code: {2025: IA, 2026: IA}}
+  output:
+    # October is the month before the November application: $3,000 <= $5,000.
+    ia_fip_resources_eligible: true
+    ia_fip: 361
+
+- name: Receipt in the month of application alone does not raise the limit
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        bank_account_assets: {2026: 3_000}
+        ia_fip_is_recipient: {2026-01: true}
+      child: {age: {2026: 5}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+        ia_fip_months_since_application: {2026-02: 1}
+    households:
+      home: {members: [parent, child], state_code: {2025: IA, 2026: IA}}
+  output:
+    # The unit applied in January, and no member was a recipient in December.
+    ia_fip_resources_eligible: false
+    ia_fip: 0
+
+- name: Returning applicant at exactly the recipient limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        bank_account_assets: {2026: 5_000}
+        ia_fip_is_recipient: {2025-12: true}
+      child: {age: 5}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: {2025: IA, 2026: IA}}
+  output:
+    # $5,000.00 <= $5,000.00.
+    ia_fip_resources_eligible: true
+    ia_fip: 361
+
+- name: Returning applicant one cent above the recipient limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        bank_account_assets: {2026: 5_000.01}
+        ia_fip_is_recipient: {2025-12: true}
+      child: {age: 5}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: {2025: IA, 2026: IA}}
+  output:
+    # $5,000.01 > $5,000.00.
+    ia_fip_resources_eligible: false
+    ia_fip: 0
+
+- name: The Iowa flag alone marks a current recipient
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        bank_account_assets: {2026: 3_000}
+        ia_fip_is_recipient: {2026-01: true}
+      child: {age: 5}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: {2025: IA, 2026: IA}}
+  output:
+    # $3,000 <= $5,000 for a current recipient.
+    ia_fip_resources_eligible: true
+    ia_fip: 361
+
+- name: Count the equity of a parent in the unit whose needs are left out
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: UNDOCUMENTED
+        ia_fip_available_real_estate_equity: 3_000
+      child: {age: 5}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: {2025: IA, 2026: IA}}
+  output:
+    # 441-41.26(2)"b" counts the parent's resources: $3,000 > $2,000.
+    # The model adds up every member's equity. It does not take the parent's needs
+    # out of the payment standard.
+    ia_fip_resources_eligible: false
+    ia_fip: 0
+
+- name: Units that applied in different months are each tested on their own month
+  period: 2026-02
+  input:
+    people:
+      parent_a:
+        age: {2026: 30}
+        bank_account_assets: {2026: 3_000}
+        ia_fip_is_recipient: {2025-12: true}
+      child_a: {age: {2026: 5}}
+      parent_b:
+        age: {2026: 30}
+        bank_account_assets: {2026: 3_000}
+        ia_fip_is_recipient: {2025-12: true}
+      child_b: {age: {2026: 5}}
+      parent_c:
+        age: {2026: 30}
+        bank_account_assets: {2026: 3_000}
+        ia_fip_is_recipient: {2025-11: true}
+      child_c: {age: {2026: 5}}
+    spm_units:
+      # Applied in January, February and December.
+      unit_a:
+        members: [parent_a, child_a]
+        ia_fip_months_since_application: {2026-02: 1}
+      unit_b:
+        members: [parent_b, child_b]
+      unit_c:
+        members: [parent_c, child_c]
+        ia_fip_months_since_application: {2026-02: 2}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: {2026: IA}}
+      home_b: {members: [parent_b, child_b], state_code: {2026: IA}}
+      home_c: {members: [parent_c, child_c], state_code: {2026: IA}}
+  output:
+    # The tests read December, January and November. Only unit B has no
+    # recipient in its month, so $3,000 > $2,000 for unit B.
+    ia_fip_resources_eligible: [true, false, true]
+    ia_fip: [361, 0, 361]
+
+- name: Co-owners add up and one member's excess exemption stays with that member
+  period: 2026-01
+  input:
+    people:
+      first: {ia_fip_available_real_estate_equity: 1_000}
+      second: {ia_fip_available_real_estate_equity: 1_000.01}
+      third:
+        ia_fip_available_real_estate_equity: 200
+        ia_fip_exempt_real_estate_equity: 500
+    spm_units:
+      unit: {members: [first, second, third]}
+    households:
+      home: {members: [first, second, third], state_code: IA}
+  output:
+    # $1,000 + $1,000.01 + $0 = $2,000.01 > $2,000.
+    ia_fip_resources_eligible: false
