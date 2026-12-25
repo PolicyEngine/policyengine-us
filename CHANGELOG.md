@@ -1,3 +1,10 @@
+## [2.275.9] - 2026-12-25
+
+### Fixed
+
+- Covered both reduced-price school meal copays statewide in Georgia from July 2024 through June 2027, as the state budget pays them.
+
+
 ## [2.275.8] - 2026-12-25
 
 ### Fixed
