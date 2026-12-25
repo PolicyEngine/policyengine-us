@@ -375,7 +375,9 @@
   output:
     is_emergency_medicaid_eligible: false
 
-# 42 USC 1396a(xx) and California LAO reports 5146 and 5210.
+# 42 USC 1396a(xx). California extended the requirement to state-funded
+# Medi-Cal in Chapter 27 of 2026 (SB 164), as described in LAO report 5210.
+# LAO report 5146 covers the January proposal and discusses emergency care.
 # At $0 income and 0 < 80 monthly hours, an enrolled adult loses
 # full coverage in 2027 but can still qualify for emergency care.
 - name: California enrollee before the work requirement starts.

@@ -12,7 +12,9 @@ class is_emergency_medicaid_eligible(Variable):
         "https://www.law.cornell.edu/cfr/text/42/435.406",
         # 42 USC 1396a(xx), added by section 71119.
         "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm",
+        # Chapter 27 of 2026 (SB 164), enacted budget.
         "https://lao.ca.gov/Publications/Report/5210",
+        # January proposal and restricted-scope Medi-Cal.
         "https://lao.ca.gov/Publications/Report/5146",
     )
 
