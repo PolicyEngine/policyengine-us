@@ -1,0 +1,20 @@
+- name: No earnings
+  period: 2026
+  input: {state_code: KY, ky_ui_base_period_wages: 33_550, ky_ui_gross_weekly_earnings: 0}
+  output: {ky_ui_weekly_payable: 400}
+- name: Official partial benefit example
+  period: 2026
+  input: {state_code: KY, ky_ui_base_period_wages: 33_550, ky_ui_gross_weekly_earnings: 100}
+  output:
+    # Claimant Guide p. 29: $400 - round(80% * $100) = $320.
+    ky_ui_weekly_payable: 320
+- name: Earnings just below week threshold
+  period: 2026
+  input: {state_code: KY, ky_ui_base_period_wages: 33_550, ky_ui_gross_weekly_earnings: 499}
+  output:
+    # $499 < 1.25 * $400; $400 - round(0.8 * $499) = $1.
+    ky_ui_weekly_payable: 1
+- name: Earnings at week threshold
+  period: 2026
+  input: {state_code: KY, ky_ui_base_period_wages: 33_550, ky_ui_gross_weekly_earnings: 500}
+  output: {ky_ui_weekly_payable: 0}

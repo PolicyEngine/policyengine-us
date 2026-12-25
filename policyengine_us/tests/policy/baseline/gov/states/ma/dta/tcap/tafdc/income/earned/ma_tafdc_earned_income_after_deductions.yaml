@@ -17,3 +17,35 @@
     state_code: MA
   output:
     ma_tafdc_earned_income_after_deductions: 0
+
+# 106 CMR 704.275(B)(3): the dependent care deduction is not applied to income
+# from a renter, roomer, or boarder. It reduces only other earned income after
+# the $200 work expense deduction.
+
+- name: Roomer income only, the dependent care deduction does not apply
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    roomer_income: 9_600
+    ma_tafdc_dependent_care_deduction: 600
+    state_code: MA
+  output:
+    # Net roomer income: $800 x 75% = $600 a month, $7,200 a year.
+    # $7,200 - $200 x 12 = $4,800. No other earned income, so the $600
+    # dependent care deduction does not apply.
+    ma_tafdc_earned_income_after_deductions: 4_800
+
+- name: Wages and roomer income, the dependent care deduction is limited to the wages
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    employment_income_before_lsr: 3_600
+    roomer_income: 9_600
+    ma_tafdc_dependent_care_deduction: 2_400
+    state_code: MA
+  output:
+    # Gross earned income: $3,600 + $7,200 = $10,800.
+    # Wages after the work expense deduction: $3,600 - $2,400 = $1,200, so
+    # $1,200 of the $2,400 dependent care deduction applies.
+    # $10,800 - $2,400 - $1,200 = $7,200.
+    ma_tafdc_earned_income_after_deductions: 7_200

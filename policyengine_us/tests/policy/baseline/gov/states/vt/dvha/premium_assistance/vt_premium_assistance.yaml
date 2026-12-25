@@ -208,10 +208,12 @@
   output:
     vt_premium_assistance: 0
 
-# ---- Ineligible: 2025 off-year ----
+# ---- 2025 Vermont premium reduction ----
 
-- name: Case 8, 2025 off-year before the program is in effect yields no VPA.
-  # in_effect is false before 2026 -> not eligible -> VPA = 0 (REQ-8).
+- name: Case 8, a Vermont enrollee at 250% FPL receives premium assistance in 2025.
+  # DVHA Marketplace Report, Figure 4 and footnote 10. At 37_650 / 15_060
+  # = 250% FPL, VPA = 37_650 * (4% - 2.5%) = 564.75.
+  # The remaining premium is 10_000 - 8_494 = 1_506.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -222,16 +224,16 @@
     tax_units:
       tax_unit:
         members: [person1]
-        aca_magi: 39_125
-        aca_magi_fraction: 2.50
+        aca_magi: 37_650
+        aca_fpg: 15_060
         slcsp: 10_000
-        aca_ptc: 5_000
+        aca_ptc: 8_494
     households:
       household:
         members: [person1]
         state_code: VT
   output:
-    vt_premium_assistance: 0
+    vt_premium_assistance: 564.75
 
 # ---- Zero SLCSP: no benchmark premium exists -> residual cap is 0 ----
 
@@ -603,8 +605,9 @@
     vt_premium_assistance: 287.28
 
 - name: Case 16, PY2027 140% FPL VPA equals income times 1.5%.
-  # 22_344 / 15_960 = 1.40; federal 3.23% + (0.07 / 0.17) * 1.07% = 3.670588%:
-  # aca_ptc = 10_000 - 820.1562 = 9_179.8438. VPA = 0.015 * 22_344 = 335.16.
+  # 22_344 / 15_960 = 1.40; federal 3.23% + (0.07 / 0.17) * 1.07% = 3.670588%,
+  # rounded to 3.67%: aca_ptc = 10_000 - 820.0248 = 9_179.98. VPA = 0.015 *
+  # 22_344 = 335.16.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -624,7 +627,7 @@
         members: [person1]
         state_code: VT
   output:
-    aca_ptc: 9_179.8438
+    aca_ptc: 9_179.98
     vt_premium_assistance: 335.16
 
 - name: Case 17, PY2027 250% FPL VPA equals income times 1.5%.
@@ -654,7 +657,7 @@
 
 - name: Case 18, PY2027 $1 below 300% FPL is eligible.
   # 47_879 / 15_960 = 2.999937, truncated to 2.99; federal 8.66% + 0.98 * 1.56%
-  # = 10.1888%: aca_ptc = 10_000 - 4_878.2956 = 5_121.7044.
+  # = 10.1888%, rounded to 10.19%: aca_ptc = 10_000 - 4_878.8701 = 5_121.13.
   # VPA = 0.015 * 47_879 = 718.185.
   period: 2027
   absolute_error_margin: 0.01
@@ -675,7 +678,7 @@
         members: [person1]
         state_code: VT
   output:
-    aca_ptc: 5_121.7044
+    aca_ptc: 5_121.13
     vt_premium_assistance_eligible: true
     vt_premium_assistance: 718.185
 

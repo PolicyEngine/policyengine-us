@@ -1,0 +1,17 @@
+description: Nevada requires wages in at least this many of the four base period quarters for monetary eligibility under the Unemployment Insurance program.
+
+values:
+  # NRS 612.375(1)(d)(2): wages paid "In each of at least three of the four
+  # quarters in the person's base period". The section history line shows no
+  # amendment after 1995, so this text was in force by 2000-01-01.
+  2000-01-01: 3
+
+metadata:
+  unit: int
+  period: year
+  label: Nevada UI minimum base period quarters with wages
+  reference:
+    - title: NRS 612.375(1)(d)(2)
+      href: https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec375
+    - title: DETR Unemployment Insurance Claimant Handbook (May 2025), section 7.2
+      href: https://web.archive.org/web/20250815135603id_/https://detr.nv.gov/content/media/DETR_250032_001_Claimant_Handbook_EN_v2_F.pdf#page=7

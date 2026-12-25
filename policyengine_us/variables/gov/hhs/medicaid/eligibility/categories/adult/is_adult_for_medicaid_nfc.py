@@ -7,8 +7,8 @@ class is_adult_for_medicaid_nfc(Variable):
     label = "Medicaid adult non-financial criteria"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/cfr/text/42/435.119",
-        "https://www.law.cornell.edu/uscode/text/42/1396a#a_10_A_i_VIII",
+        "https://www.ecfr.gov/current/title-42/section-435.119",
+        "https://uscode.house.gov/us/usc/t42/s1396a/#a-10-A-i-VIII",
         "https://dssmanuals.mo.gov/family-mo-healthnet-magi/1865-000-00/1865-020-00/",
     )
 

@@ -10,8 +10,8 @@ class employer_total_additional_state_payroll_tax(Variable):
         "state unemployment insurance, from aggregate employer inputs. For "
         "programs where the law caps the employer's deduction from wages and "
         "the employer pays what it does not deduct, it applies the person's "
-        "state_payroll_premium_deduction_share to the whole payroll, as if "
-        "the employer deducts the same share for everyone."
+        "state_payroll_premium_deduction_share to the whole payroll. Supply "
+        "the common share or a covered-wage-weighted share for that program."
     )
     definition_period = YEAR
     unit = USD
@@ -47,11 +47,8 @@ class employer_total_additional_state_payroll_tax(Variable):
             + (1 - deducted) * co_p.employee_rate * co_wages
         )
 
-        dc = parameters(
-            period
-        ).gov.states.dc.tax.payroll.paid_leave.employer_rate * person(
-            "employer_total_dc_paid_leave_taxable_wages", period
-        )
+        dc_wages = person("employer_total_dc_paid_leave_taxable_wages", period)
+        dc = person("dc_employer_paid_leave_tax_rate", period) * max_(0, dc_wages)
 
         de_p = parameters(period).gov.states.de.tax.payroll.paid_leave
         de_full_coverage_rate = (
@@ -83,6 +80,15 @@ class employer_total_additional_state_payroll_tax(Variable):
                 0,
             )
             + (1 - deducted) * ma_employee_rate * ma_wages
+        )
+
+        md_p = parameters(period).gov.states.md.tax.payroll.famli
+        md_wages = max_(person("employer_total_md_famli_taxable_wages", period), 0)
+        md_employer_share = where(
+            headcount >= md_p.employer_headcount_threshold, 1 - md_p.employee_share, 0
+        )
+        md = md_p.total_rate * md_wages * md_employer_share + person(
+            "employer_total_md_famli_employer_pickup", period
         )
 
         me_p = parameters(period).gov.states.me.tax.payroll.paid_leave
@@ -145,6 +151,7 @@ class employer_total_additional_state_payroll_tax(Variable):
                 state_code == StateCode.DC,
                 state_code == StateCode.DE,
                 state_code == StateCode.MA,
+                state_code == StateCode.MD,
                 state_code == StateCode.ME,
                 state_code == StateCode.MN,
                 state_code == StateCode.NJ,
@@ -153,6 +160,6 @@ class employer_total_additional_state_payroll_tax(Variable):
                 state_code == StateCode.VT,
                 state_code == StateCode.WA,
             ],
-            [ca, co, dc, de, ma, me, mn, nj, or_tax, ri, vt, wa],
+            [ca, co, dc, de, ma, md, me, mn, nj, or_tax, ri, vt, wa],
             default=0,
         )

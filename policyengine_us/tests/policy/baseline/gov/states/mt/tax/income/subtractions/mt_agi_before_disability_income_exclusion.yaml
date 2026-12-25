@@ -1,0 +1,64 @@
+- name: Single filer's federal adjusted gross income sets the reduction.
+  period: 2022
+  input:
+    state_code: MT
+    age: 60
+    retired_on_total_disability: true
+    disability_benefits: 5_200
+    taxable_interest_income: 12_000
+  output:
+    # Worksheet lines 5-8: federal AGI 5,200 + 12,000 = 17,200, with no
+    # Montana additions or other subtractions (the interest exemption starts
+    # at age 65).
+    mt_agi_before_disability_income_exclusion: 17_200
+    # Lines 9-11: 17,200 - 15,000 = 2,200; 5,200 - 2,200 = 3,000.
+    mt_disability_income_exclusion_person: 3_000
+    mt_disability_income_exclusion: 3_000
+    mt_subtractions: 3_000
+
+- name: Other Montana subtractions lower the income that reduces the exclusion.
+  period: 2022
+  input:
+    state_code: MT
+    age: 60
+    retired_on_total_disability: true
+    disability_benefits: 5_200
+    taxable_interest_income: 12_000
+    salt_refund_income: 1_000
+  output:
+    # Worksheet lines 5-8: federal AGI 5,200 + 12,000 + 1,000 = 18,200, less
+    # the 1,000 state tax refund subtraction = 17,200.
+    mt_agi_before_disability_income_exclusion: 17_200
+    # 17,200 - 15,000 = 2,200; 5,200 - 2,200 = 3,000.
+    mt_disability_income_exclusion_person: 3_000
+    # 1,000 refund + 3,000 exclusion.
+    mt_subtractions: 4_000
+
+- name: Spouses' combined income sets the reduction.
+  period: 2022
+  input:
+    people:
+      head:
+        age: 60
+        is_tax_unit_head: true
+        retired_on_total_disability: true
+        disability_benefits: 5_200
+      spouse:
+        age: 50
+        is_tax_unit_spouse: true
+        employment_income: 10_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    # Former MCA 15-30-2110(10): the limit uses the spouses' combined
+    # adjusted gross income, 5,200 + 10,000 = 15,200.
+    mt_agi_before_disability_income_exclusion: 15_200
+    # 15,200 - 15,000 = 200; 5,200 - 200 = 5,000 for the head, and the
+    # spouse is not eligible.
+    mt_disability_income_exclusion_person: [5_000, 0]
+    mt_disability_income_exclusion: 5_000

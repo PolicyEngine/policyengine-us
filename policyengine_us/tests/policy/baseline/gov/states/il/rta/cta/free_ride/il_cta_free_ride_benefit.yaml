@@ -15,6 +15,7 @@
   period: 2023-01
   input:
     il_cta_free_ride_eligible: true
+    state_code: IL
   output:
     il_cta_free_ride_benefit: 75
 
@@ -22,5 +23,6 @@
   period: 2023-01
   input:
     il_cta_free_ride_eligible: false
+    state_code: IL
   output:
     il_cta_free_ride_benefit: 0
