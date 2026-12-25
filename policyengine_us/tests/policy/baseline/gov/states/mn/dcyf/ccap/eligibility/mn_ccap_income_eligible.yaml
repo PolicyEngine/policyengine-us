@@ -353,3 +353,24 @@
   output:
     # DHS-6413N p. 6: round(120958.32 * .67) = 81042, .85 * 120958.32 > 95000.
     mn_ccap_income_eligible: [true, true, false, true]
+
+- name: Renewal uses the October schedule from the month of the change.
+  period: 2026-10
+  input:
+    people:
+      a: {age: {2026: 30}}
+      b: {age: {2026: 30}}
+      c: {age: {2026: 30}}
+    spm_units:
+      below: {members: [a], spm_unit_size: {2026: 3}, mn_ccap_countable_income: {2026: 83259.99}, mn_ccap_enrolled: {2026-09: true, 2026-10: true}, mn_ccap_at_redetermination: {2026-09: true, 2026-10: true}}
+      exact: {members: [b], spm_unit_size: {2026: 3}, mn_ccap_countable_income: {2026: 83260}, mn_ccap_enrolled: {2026-09: true, 2026-10: true}, mn_ccap_at_redetermination: {2026-09: true, 2026-10: true}}
+      above: {members: [c], spm_unit_size: {2026: 3}, mn_ccap_countable_income: {2026: 83260.01}, mn_ccap_enrolled: {2026-09: true, 2026-10: true}, mn_ccap_at_redetermination: {2026-09: true, 2026-10: true}}
+    households:
+      one: {members: [a], state_code: {2026: MN}}
+      two: {members: [b], state_code: {2026: MN}}
+      three: {members: [c], state_code: {2026: MN}}
+  output:
+    # DHS-6413N and O: $81,042 rises to round(round(147939 * .84) * .67) = $83,260.
+    mn_ccap_income_eligible:
+      2026-09: [false, false, false]
+      2026-10: [true, true, false]
