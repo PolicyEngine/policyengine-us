@@ -10,4 +10,4 @@ class nj_ccap_reported_representative_income(Variable):
     # Zero is a valid report. A negative value requests the estimate.
     default_value = -1
     defined_for = StateCode.NJ
-    reference = "https://www.childcarenj.gov/ChildCareNJ/media/media_library/CCDF_State_Plan_for_New_Jersey_FFY25-27.pdf#page=38"
+    reference = "https://www.childcarenj.gov/ChildCareNJ/media/media_library/CCDF_State_Plan_for_New_Jersey_FFY25-27.pdf#page=26"

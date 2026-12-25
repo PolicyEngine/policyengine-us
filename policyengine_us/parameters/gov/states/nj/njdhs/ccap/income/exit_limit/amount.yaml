@@ -6,123 +6,153 @@ metadata:
   period: year
   label: New Jersey CCAP annual exit limit by family size
   reference:
-    - title: "New Jersey FFY 2019-2021 CCDF State Plan, Section 3.1.3 #page 102-103"
-      href: https://www.childcarenj.gov/getattachment/Resources/Reports/Child-Care-and-Development-Fund-%28CCDF%29-Plan-for-NJ-FFY-2019-2021.pdf?lang=en-US#page=102
-    - title: DOJ May 2017 median family income table, New Jersey column for four and additional person footnote
-      href: https://www.justice.gov/ust/eo/bapcpa/20170501/bci_data/median_income_table.htm
-    - title: New Jersey FFY 2025-2027 CCDF State Plan, Section 2.2.4
-      href: https://www.childcarenj.gov/ChildCareNJ/media/media_library/CCDF_State_Plan_for_New_Jersey_FFY25-27.pdf#page=26
-    - title: DOJ Census Bureau Median Family Income, May 2023 table
-      href: https://www.justice.gov/ust/eo/bapcpa/20230515/bci_data/median_income_table.htm
-    - title: New Jersey DHS CC-198 Notification of Change Form, December 2025
-      href: https://bergencountynj.gov/wp-content/uploads/2025/12/CC-198-Notification-of-Change-Form.pdf#page=1
-    - title: New Jersey DHS Child Care Assistance Program Important Information, 2025-2026 income limits at 85% SMI
-      href: https://www.childcarenj.gov/Parents/CCAP/ImportantInfo
-    - title: New Jersey DHS CC-229 Income Eligibility Schedules for Publicly Subsidized Child Care Assistance or Services
+    - title: New Jersey DHS 2018-2019 Income Eligibility Schedules, effective March 1, 2018 (county application packet, February 2019, p. 8)
+      href: https://www.bccap.org/wp-content/uploads/2019/02/NJCK-Application.pdf#page=8
+    - title: New Jersey DHS 2020-2021 Income Eligibility Schedules, effective March 1, 2020
+      href: https://programsforparents.org/wp-content/uploads/2020/03/FY2020-Income-Eligibility-Chart.pdf#page=1
+    - title: New Jersey FFY 2022-2024 CCDF State Plan, Section 3.1.3, p. 61 (monthly limits effective March 1, 2021)
+      href: https://www.childcarenj.gov/ChildCareNJ/media/media_library/CCDF_State_Plan_for_New_Jersey_FFY22-24.pdf#page=61
+    - title: DOJ Census Bureau Median Family Income, November 2020 table
+      href: https://www.justice.gov/ust/eo/bapcpa/20201101/bci_data/median_income_table.htm
+    - title: New Jersey DHS 2022-2023 Income Eligibility Schedules, effective March 1, 2022
+      href: https://programsforparents.org/wp-content/uploads/2022/03/Income-Eligibility3-1-22.pdf#page=1
+    - title: New Jersey DHS 2023-2024 Income Eligibility Schedules, effective March 1, 2023 (application packet, PDF p. 3)
+      href: https://www.4cspassaic.org/wp-content/uploads/2023/02/Subsidy-Application-English.pdf#page=3
+    - title: New Jersey DHS CC-229 2024-2025 Income Eligibility Schedules, effective March 1, 2024
+      href: https://www.rusouthernccrr.org/uploads/6/4/5/2/64529161/dfdi_24-02-03--_attachment_1_cc-229_fy2024_eligibility_schedule_-_85__smi.pdf#page=1
+    - title: New Jersey DHS CC-229 2025-2026 Income Eligibility Schedules, effective March 1, 2025
+      href: https://ccrnj.org/wp-content/uploads/2025/03/CC-229-FY2025-Eligibility-Schedule_Effective-March-2025.pdf#page=1
+    - title: New Jersey DFD Instruction 25-02-04, Income Eligibility and Copayment Schedules, effective March 1, 2025, p. 2
+      href: https://ccrnj.org/wp-content/uploads/2025/03/DFDI-25-02-04-2025-Income-Eligibility-and-Copay-Schedules.pdf#page=2
+    - title: New Jersey DHS CC-229 2026-2027 Income Eligibility Schedules, effective March 1, 2026
       href: https://www.childcarenj.gov/ChildCareNJ/media/media_library/Income_Eligibility_Schedule.pdf#page=1
 
-# Despite the "$/Month" heading, the 2018 plan lists annual amounts
-# for sizes one through five. The fifth adds 85% of the DOJ increment.
-# The 2024 amounts are 85% of the DOJ table cited by the state plan.
-# CC-198 confirms the exit amounts by December 2025. The March checklist
-# dates entry only, so retain the prior exit limits until December.
+# The amounts are the "Prior to Exit" column of the state's schedules. Each
+# schedule takes effect on March 1.
+# The 2021 schedule was not found. Its amounts are 85% of the DOJ table of
+# November 2020, which the FFY 2022-2024 plan names on p. 61, in whole dollars
+# like the other schedules: .85 * 71,064, 87,432, 111,046 and 132,708. They
+# agree with the monthly limits printed there, such as 5,034 * 12 = 60,408.
+# No schedule was found for March 2019 through February 2020, or before March
+# 2018. The first null keeps the 2018 amounts from applying before that month.
+# Every schedule lists twelve sizes. The sizes left out here equal the largest
+# listed amount plus the increment for each additional person.
 brackets:
   - threshold:
+      2015-01-01: null
       2018-03-01: 1
-      2019-01-01: null
-      2024-03-01: 1
+      2019-03-01: null
+      2020-03-01: 1
     amount:
-      2018-03-01: 53_493.05
-      2019-01-01: null
-      2024-03-01: 71_313.30
-      2025-12-01: 69_567
+      2015-01-01: null
+      2018-03-01: 53_493
+      2019-03-01: null
+      2020-03-01: 58_194
+      2021-03-01: 60_404
+      2022-03-01: 61_150
+      2023-03-01: 64_023
+      2024-03-01: 71_313
+      2025-03-01: 69_567
       2026-03-01: 72_197
   - threshold:
+      2015-01-01: null
       2018-03-01: 2
-      2019-01-01: null
-      2024-03-01: 2
+      2019-03-01: null
+      2020-03-01: 2
     amount:
-      2018-03-01: 64_009.25
-      2019-01-01: null
-      2024-03-01: 84_197.60
-      2025-12-01: 84_962
+      2015-01-01: null
+      2018-03-01: 64_009
+      2019-03-01: null
+      2020-03-01: 69_912
+      2021-03-01: 74_317
+      2022-03-01: 75_234
+      2023-03-01: 78_769
+      2024-03-01: 84_198
+      2025-03-01: 84_962
       2026-03-01: 88_516
   - threshold:
+      2015-01-01: null
       2018-03-01: 3
-      2019-01-01: null
-      2024-03-01: 3
+      2019-03-01: null
+      2020-03-01: 3
     amount:
-      2018-03-01: 79_607.60
-      2019-01-01: null
+      2015-01-01: null
+      2018-03-01: 79_608
+      2019-03-01: null
+      2020-03-01: 89_039
+      2021-03-01: 94_389
+      2022-03-01: 95_554
+      2023-03-01: 100_042
       2024-03-01: 104_159
-      2025-12-01: 108_303
+      2025-03-01: 108_303
       2026-03-01: 113_577
   - threshold:
+      2015-01-01: null
       2018-03-01: 4
-      2019-01-01: null
-      2024-03-01: 4
+      2019-03-01: null
+      2020-03-01: 4
     amount:
-      2018-03-01: 97_653.10  # 85% of 114,886
-      2019-01-01: null
-      2024-03-01: 132_183.50
-      2025-12-01: 134_671
+      2015-01-01: null
+      2018-03-01: 97_653
+      2019-03-01: null
+      2020-03-01: 109_645
+      2021-03-01: 112_802
+      2022-03-01: 114_193
+      2023-03-01: 119_558
+      2024-03-01: 132_184
+      2025-03-01: 134_671
       2026-03-01: 139_244
   - threshold:
-      2018-03-01: 5
-      2019-01-01: null
-      2024-03-01: null
-      2025-12-01: 5
+      2015-01-01: null
+      2025-03-01: 5
     amount:
-      2018-03-01: 104_793.10
-      2019-01-01: null
-      2024-03-01: null
-      2025-12-01: 143_086
+      2015-01-01: null
+      2025-03-01: 143_086
       2026-03-01: 148_679
   - threshold:
-      2024-03-01: null
-      2025-12-01: 6
+      2015-01-01: null
+      2025-03-01: 6
     amount:
-      2024-03-01: null
-      2025-12-01: 151_501
+      2015-01-01: null
+      2025-03-01: 151_501
       2026-03-01: 158_114
   - threshold:
-      2024-03-01: null
-      2025-12-01: 7
+      2015-01-01: null
+      2025-03-01: 7
     amount:
-      2024-03-01: null
-      2025-12-01: 159_916
+      2015-01-01: null
+      2025-03-01: 159_916
       2026-03-01: 167_549
   - threshold:
-      2024-03-01: null
-      2025-12-01: 8
+      2015-01-01: null
+      2025-03-01: 8
     amount:
-      2024-03-01: null
-      2025-12-01: 168_331
+      2015-01-01: null
+      2025-03-01: 168_331
       2026-03-01: 176_984
   - threshold:
-      2024-03-01: null
-      2025-12-01: 9
+      2015-01-01: null
+      2025-03-01: 9
     amount:
-      2024-03-01: null
-      2025-12-01: 176_746
+      2015-01-01: null
+      2025-03-01: 176_746
       2026-03-01: 186_419
   - threshold:
-      2024-03-01: null
-      2025-12-01: 10
+      2015-01-01: null
+      2025-03-01: 10
     amount:
-      2024-03-01: null
-      2025-12-01: 185_161
+      2015-01-01: null
+      2025-03-01: 185_161
       2026-03-01: 195_854
-  # The 2025 schedule lists family sizes through 10.
   - threshold:
-      2024-03-01: null
+      2015-01-01: null
       2026-03-01: 11
     amount:
-      2024-03-01: null
+      2015-01-01: null
       2026-03-01: 205_289
   - threshold:
-      2024-03-01: null
+      2015-01-01: null
       2026-03-01: 12
     amount:
-      2024-03-01: null
+      2015-01-01: null
       2026-03-01: 214_724

@@ -120,7 +120,7 @@
       # (214_724 + 9_435) / 12 = 18_679.92
       2026-03: 18_679.92
 
-- name: The March 2024 exit limit uses the SMI series cited by New Jersey.
+- name: The March 2024 exit limit is the state's printed amount.
   period: 2024-03
   absolute_error_margin: 0.01
   input:
@@ -139,6 +139,63 @@
         members: [parent, child]
         state_code: {2024: NJ}
   output:
-    # 99_056 * 0.85 / 12 = 7_016.47. 83_000 / 12 = 6_916.67.
-    nj_ccap_smi: 7_016.47
+    # 84_198 / 12 = 7_016.50. 83_000 / 12 = 6_916.67.
+    nj_ccap_smi: 7_016.50
     nj_ccap_income_eligible: true
+
+- name: Each March schedule for families of one to four and of twelve.
+  period: 2018-03
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2018: [NJ, NJ, NJ, NJ, NJ]
+      2020: [NJ, NJ, NJ, NJ, NJ]
+      2021: [NJ, NJ, NJ, NJ, NJ]
+      2022: [NJ, NJ, NJ, NJ, NJ]
+      2023: [NJ, NJ, NJ, NJ, NJ]
+      2024: [NJ, NJ, NJ, NJ, NJ]
+      2025: [NJ, NJ, NJ, NJ, NJ]
+    spm_unit_size:
+      2018: [1, 2, 3, 4, 12]
+      2020: [1, 2, 3, 4, 12]
+      2021: [1, 2, 3, 4, 12]
+      2022: [1, 2, 3, 4, 12]
+      2023: [1, 2, 3, 4, 12]
+      2024: [1, 2, 3, 4, 12]
+      2025: [1, 2, 3, 4, 12]
+  output:
+    nj_ccap_smi:
+      # 53_493, 64_009, 79_608, 97_653 and 154_773, each / 12.
+      2018-03: [4_457.75, 5_334.08, 6_634.00, 8_137.75, 12_897.75]
+      # 58_194, 69_912, 89_039, 109_645 and 170_845, each / 12.
+      2020-03: [4_849.50, 5_826.00, 7_419.92, 9_137.08, 14_237.08]
+      # 85% of 71_064, 87_432, 111_046 and 132_708, in whole dollars: 60_404,
+      # 74_317, 94_389 and 112_802. Twelve: 112_802 + 8 * 7_650 = 174_002.
+      2021-03: [5_033.67, 6_193.08, 7_865.75, 9_400.17, 14_500.17]
+      # 61_150, 75_234, 95_554, 114_193 and 175_393, each / 12.
+      2022-03: [5_095.83, 6_269.50, 7_962.83, 9_516.08, 14_616.08]
+      # 64_023, 78_769, 100_042, 119_558 and 186_878, each / 12.
+      2023-03: [5_335.25, 6_564.08, 8_336.83, 9_963.17, 15_573.17]
+      # 71_313, 84_198, 104_159, 132_184 and 199_504, each / 12.
+      2024-03: [5_942.75, 7_016.50, 8_679.92, 11_015.33, 16_625.33]
+      # 69_567, 84_962, 108_303, 134_671 and 201_991, each / 12.
+      2025-03: [5_797.25, 7_080.17, 9_025.25, 11_222.58, 16_832.58]
+
+- name: The federal estimate fills the months without a state schedule.
+  period: 2018-02
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2018: NJ, 2019: NJ, 2020: NJ}
+    spm_unit_size: {2018: 4, 2019: 4, 2020: 4}
+  output:
+    nj_ccap_smi:
+      # HHS four-person median of October 2017: 110_206 * 0.85 / 12.
+      2018-02: 7_806.26
+      # The 2018 schedule runs through February 2019: 97_653 / 12.
+      2018-03: 8_137.75
+      2019-02: 8_137.75
+      # HHS medians of October 2018 and 2019: 113_350 and 118_440.
+      2019-03: 8_028.96
+      2020-02: 8_389.50
+      # 109_645 / 12.
+      2020-03: 9_137.08

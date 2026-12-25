@@ -11,7 +11,8 @@ class nj_ccap_smi(Variable):
     defined_for = StateCode.NJ
     reference = (
         "https://www.childcarenj.gov/ChildCareNJ/media/media_library/Income_Eligibility_Schedule.pdf#page=1",
-        "https://www.childcarenj.gov/Parents/CCAP/ImportantInfo",
+        "https://ccrnj.org/wp-content/uploads/2025/03/CC-229-FY2025-Eligibility-Schedule_Effective-March-2025.pdf#page=1",
+        "https://ccrnj.org/wp-content/uploads/2025/03/DFDI-25-02-04-2025-Income-Eligibility-and-Copay-Schedules.pdf#page=2",
         "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-98/subpart-C/section-98.20#p-98.20(a)(2)(i)",
         "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-98/subpart-C/section-98.21#p-98.21(a)(1)(i)",
         "https://www.childcarenj.gov/ChildCareNJ/media/media_library/CCDF_State_Plan_for_New_Jersey_FFY25-27.pdf#page=35",

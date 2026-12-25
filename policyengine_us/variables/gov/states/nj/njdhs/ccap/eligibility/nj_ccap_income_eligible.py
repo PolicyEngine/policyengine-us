@@ -10,7 +10,7 @@ class nj_ccap_income_eligible(Variable):
     defined_for = StateCode.NJ
     reference = (
         "https://www.childcarenj.gov/ChildCareNJ/media/media_library/Income_Eligibility_Schedule.pdf#page=1",
-        "https://bergencountynj.gov/wp-content/uploads/2025/04/NJ-Child-Care-Assistance-Program-English-Application-4-25.pdf#page=1",
+        "https://ccrnj.org/wp-content/uploads/2025/03/DFDI-25-02-04-2025-Income-Eligibility-and-Copay-Schedules.pdf#page=2",
         "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-98/subpart-C/section-98.21#p-98.21(a)(1)(i)",
         "https://uscode.house.gov/us/usc/t42/s9858n/#4-B",
         "https://www.childcarenj.gov/ChildCareNJ/media/media_library/CCDF_State_Plan_for_New_Jersey_FFY25-27.pdf#page=24",
@@ -31,5 +31,9 @@ class nj_ccap_income_eligible(Variable):
         initial_limit = monthly_fpg * p.fpl_rate.initial_eligibility
         enrolled = spm_unit("nj_ccap_enrolled", period)
         exit_limit = spm_unit("nj_ccap_smi", period)
-        income_limit = where(enrolled, exit_limit, min_(initial_limit, exit_limit))
+        # The federal ceiling also binds applicants. Without a state table the
+        # exit limit is an estimate, which can fall below the entry limit.
+        if p.exit_limit.amount.thresholds:
+            initial_limit = min_(initial_limit, exit_limit)
+        income_limit = where(enrolled, exit_limit, initial_limit)
         return countable_income <= income_limit

@@ -8,7 +8,7 @@ class nj_ccap_representative_income(Variable):
     definition_period = MONTH
     unit = USD
     defined_for = StateCode.NJ
-    reference = "https://www.childcarenj.gov/ChildCareNJ/media/media_library/CCDF_State_Plan_for_New_Jersey_FFY25-27.pdf#page=38"
+    reference = "https://www.childcarenj.gov/ChildCareNJ/media/media_library/CCDF_State_Plan_for_New_Jersey_FFY25-27.pdf#page=26"
 
     def formula(spm_unit, period, parameters):
         reported = spm_unit("nj_ccap_reported_representative_income", period)
