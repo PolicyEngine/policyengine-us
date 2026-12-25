@@ -59,9 +59,10 @@ POPULATION = "calibration.gov.census.populations.total"
 # Fixed values, not scaled ones: the constructor applies a reform twice.
 REFORMED_AGI_TOTAL = 3e13
 REFORMED_POPULATION = 4e8
-# The only variable that uprates by this national total is rental_income, so
-# re-pointing it to CPI-U leaves the total's per-capita series unused, and a
-# full rebuild never creates the series.
+# The only variables that uprate by this national total are rental_income and
+# rental_income_without_material_participation, so re-pointing both to CPI-U
+# leaves the total's per-capita series unused, and a full rebuild never creates
+# the series.
 RENTAL_INCOME_TOTAL = "calibration.gov.irs.soi.rental_income"
 RENTAL_INCOME_PER_CAPITA = f"{RENTAL_INCOME_TOTAL}_per_capita"
 REFORMED_RENTAL_INCOME_TOTAL = 1e12
@@ -88,6 +89,15 @@ class rental_income_uprated_by_prices(Variable):
 
 
 rental_income_uprated_by_prices.__name__ = "rental_income"
+
+
+class rental_income_without_participation_uprated_by_prices(Variable):
+    uprating = CPI_U
+
+
+rental_income_without_participation_uprated_by_prices.__name__ = (
+    "rental_income_without_material_participation"
+)
 
 
 class rental_income_with_a_formula(Variable):
@@ -123,6 +133,7 @@ class VariableAndModifierReform(Reform):
         self.neutralize_variable("snap")
         self.update_variable(derived_reform_test_income)
         self.update_variable(rental_income_uprated_by_prices)
+        self.update_variable(rental_income_without_participation_uprated_by_prices)
         self.modify_parameters(set_population_from_2031)
 
 
@@ -583,7 +594,7 @@ SOI = RENTAL_INCOME_TOTAL.rpartition(".")[0]
         (RENTAL_INCOME_TOTAL, COMBINED_REFORM, False),
         (SOI, {}, True),
     ],
-    ids=["total, user kept", "total, user moved to CPI-U", "node above, user kept"],
+    ids=["total, users kept", "total, users moved to CPI-U", "node above, users kept"],
 )
 def test_a_marker_on_a_total_or_above_is_judged_on_the_reformed_system(
     marked, reform, raises, monkeypatch
@@ -592,7 +603,7 @@ def test_a_marker_on_a_total_or_above_is_judged_on_the_reformed_system(
     in the tree derivation copies, so the per-capita step judges it against
     what the reformed system uprates by. While ``rental_income`` uprates by
     its total, derivation raises there. ``COMBINED_REFORM`` moves the total's
-    only user to CPI-U, so derivation goes ahead and builds no rental-income
+    only users to CPI-U, so derivation goes ahead and builds no rental-income
     series."""
     node = system.parameters.get_child(marked)
     monkeypatch.setattr(
@@ -608,7 +619,8 @@ def test_a_marker_on_a_total_or_above_is_judged_on_the_reformed_system(
     else:
         derived = system.derive_reform_system(reform)
         assert not has_parameter(derived, RENTAL_INCOME_PER_CAPITA)
-        assert derived.variables["rental_income"].uprating == CPI_U
+        for name in ("rental_income", "rental_income_without_material_participation"):
+            assert derived.variables[name].uprating == CPI_U
     assert system.can_derive_reform_systems()
 
 
@@ -804,7 +816,7 @@ def test_derived_parameters_match_a_full_rebuild(combined_systems):
     assert derived_parameters == rebuilt_parameters
     assert root_attributes(derived) == root_attributes(rebuilt)
     # Guards: the default system builds the per-capita series that the
-    # re-pointed variable no longer uses; the full rebuild does not. The
+    # re-pointed variables no longer use; the full rebuild does not. The
     # structural reform's parameter edit took effect. The bracket update
     # marked the bracket modified.
     assert has_parameter(system, RENTAL_INCOME_PER_CAPITA)

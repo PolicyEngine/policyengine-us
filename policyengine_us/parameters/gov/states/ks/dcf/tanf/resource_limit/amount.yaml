@@ -1,12 +1,31 @@
 description: Kansas limits resources to this amount under the Temporary Assistance for Needy Families program.
 
 values:
+  # Unverified: no source has been found for the limit before July 2001.
   1997-03-01: 3_000
+  # The Databook's tables give $2,000 as of July 2001, 2006 and 2012. Its use up
+  # to September 2014 follows from Revision 69, which raises the limit to $2,250.
+  2001-07-01: 2_000
+  2014-10-01: 2_250
+  2021-10-01: 2_500
+  2022-10-01: 2_750
+  2024-10-01: 3_000
 
 metadata:
   unit: currency-USD
   period: month
   label: Kansas TANF resource limit
   reference:
-    - title: KEESM 5000 - Resources, including 5110 Resource Limitation
-      href: https://content.dcf.ks.gov/ees/keesm/current/keesm5000.htm
+    - title: KEESM 5110 - TANF resource limit
+      href: https://content.dcf.ks.gov/ees/keesm/current/keesm5000.htm#5110
+    # Printed pages 72 (Table I.C.1) and 222 (Table L8).
+    - title: Urban Institute Welfare Rules Databook, State TANF Policies as of July 2012, Tables I.C.1 and L8
+      href: https://www.urban.org/sites/default/files/publication/24276/412973-Welfare-Rules-Databook-State-TANF-Policies-as-of-July--.PDF
+    - title: KEESM Revision 69 Summary of Changes - TANF resource limit
+      href: https://content.dcf.ks.gov/ees/KEESM/SOC_Rev_69_10-14.html
+    - title: KEESM Revision 104 Summary of Changes - TANF resource limit
+      href: https://content.dcf.ks.gov/EES/KEESM/SOC_Rev_104_10-21.html
+    - title: KEESM Revision 107 Summary of Changes - TANF resource limit
+      href: https://content.dcf.ks.gov/ees/keesm/SOC_Rev_107_10-22.html
+    - title: KEESM Revision 117 Summary of Changes - TANF resource limit
+      href: https://content.dcf.ks.gov/ees/keesm/SOC_Rev_117_10_24.html

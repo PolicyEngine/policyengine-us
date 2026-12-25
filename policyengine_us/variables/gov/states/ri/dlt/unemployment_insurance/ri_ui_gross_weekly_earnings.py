@@ -2,7 +2,11 @@ from policyengine_us.model_api import *
 
 
 class ri_ui_gross_weekly_earnings(Variable):
-    """Direct input that PolicyEngine cannot derive from annual data."""
+    documentation = """
+    Gross earnings in a week of unemployment. The model applies this one weekly
+    amount to every week, the waiting week included. This is a direct input
+    that PolicyEngine cannot derive from annual data.
+    """
 
     value_type = float
     entity = Person

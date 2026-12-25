@@ -213,3 +213,72 @@
         filing_status: SINGLE
   output:
     flat_refundable_credit: 1_400  # 0.2 * (5_000 + 2_000)
+
+- name: Farm operations income counts toward the earnings credit
+  # 26 U.S.C. 32(c)(2)(A)(ii) and 1402(a) count farm profit.
+  period: 2026
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.refundable_credit_conversion.refundable_credit_conversion
+  input:
+    gov.contrib.refundable_credit_conversion.in_effect: true
+    gov.contrib.refundable_credit_conversion.earnings_credit.use_earnings_credit: true
+    gov.contrib.refundable_credit_conversion.earnings_credit.rate: 0.1
+    gov.contrib.refundable_credit_conversion.earnings_credit.cap: 20_000
+    age: 22
+    farm_operations_income: 15_000
+    state_code: TX
+  output:
+    flat_refundable_credit: 1_500  # 0.1 * 15_000
+
+- name: Farm loss nets against wages, and a larger loss stops at zero
+  period: 2026
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.refundable_credit_conversion.refundable_credit_conversion
+  input:
+    gov.contrib.refundable_credit_conversion.in_effect: true
+    gov.contrib.refundable_credit_conversion.earnings_credit.use_earnings_credit: true
+    gov.contrib.refundable_credit_conversion.earnings_credit.rate: 0.1
+    gov.contrib.refundable_credit_conversion.earnings_credit.cap: 20_000
+    people:
+      small_loss:
+        age: 35
+        employment_income: 15_000
+        farm_operations_income: -5_000
+      large_loss:
+        age: 35
+        employment_income: 15_000
+        farm_operations_income: -20_000
+      joint_farmer:
+        age: 35
+        farm_operations_income: -20_000
+      joint_worker:
+        age: 35
+        employment_income: 15_000
+    tax_units:
+      small_loss_unit:
+        members: [small_loss]
+      large_loss_unit:
+        members: [large_loss]
+      # A loss does not reduce the other spouse's earnings.
+      joint_unit:
+        members: [joint_farmer, joint_worker]
+        filing_status: JOINT
+  output:
+    # 0.1 * (15_000 - 5_000); max(15_000 - 20_000, 0); 0.1 * (0 + 15_000)
+    flat_refundable_credit: [1_000, 0, 1_500]
+
+- name: Partner's self-employment earnings count, not the rest of partnership income
+  # Schedule K-1 box 14 is part of partnership_income, not on top of it.
+  period: 2026
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.refundable_credit_conversion.refundable_credit_conversion
+  input:
+    gov.contrib.refundable_credit_conversion.in_effect: true
+    gov.contrib.refundable_credit_conversion.earnings_credit.use_earnings_credit: true
+    gov.contrib.refundable_credit_conversion.earnings_credit.rate: 0.1
+    gov.contrib.refundable_credit_conversion.earnings_credit.cap: 20_000
+    age: 35
+    partnership_income: 18_000
+    partnership_self_employment_net_earnings: 12_000
+  output:
+    flat_refundable_credit: 1_200  # 0.1 * 12_000

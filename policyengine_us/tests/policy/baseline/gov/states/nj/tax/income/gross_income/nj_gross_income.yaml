@@ -291,3 +291,21 @@
         state_code: NJ
   output:
     nj_gross_income: [0, 0]
+
+- name: Seven incomes with cents add to within a fraction of a cent
+  period: 2025
+  absolute_error_margin: 0.003
+  input:
+    state_code: NJ
+    age: 40
+    employment_income: 19_610.55
+    taxable_interest_income: 62.72
+    dividend_income: 91.71
+    taxable_pension_income: 67.71
+    taxable_ira_distributions: 71.39
+    taxable_roth_conversions: 70.46
+    taxable_401k_distributions: 25.46
+  output:
+    # 19,610.55 + 62.72 + 91.71 + 67.71 + 71.39 + 70.46 + 25.46 = 20,000.00.
+    # Rounded to 32 bits after each addition, the total is 20,000.0059.
+    nj_gross_income: 20_000
