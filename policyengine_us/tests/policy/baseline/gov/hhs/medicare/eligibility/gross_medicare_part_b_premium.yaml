@@ -2185,3 +2185,46 @@
     # MAGI 403,000, at the top tier: $560.50 (85%) a month
     # MAGI 2,000,000, far above every threshold: $560.50 (85%) a month
     gross_medicare_part_b_premium: [1_978.8, 6_330, 6_330, 6_726, 6_726]
+
+- name: 2026 separate filer who lived apart from their spouse throughout 2024.
+  period: 2026
+  input:
+    people:
+      beneficiary:
+        age: 66
+      spouse:
+        age: 61
+    marital_units:
+      couple:
+        members: [beneficiary, spouse]
+    tax_units:
+      beneficiary_return:
+        members: [beneficiary]
+        filing_status: SEPARATE
+        cohabitating_spouses: true
+        medicare_irmaa_magi_two_years_prior: 120_000
+        medicare_irmaa_lived_apart_all_tax_year: true
+      spouse_return:
+        members: [spouse]
+        filing_status: SEPARATE
+        cohabitating_spouses: true
+    households:
+      household:
+        members: [beneficiary, spouse]
+  output:
+    # 90 FR 52066: the individual schedule applies to the 2024 return,
+    # even though the spouses now live together. $284.10 per month times 12.
+    gross_medicare_part_b_premium: [3_409.20, 0]
+
+- name: 2026 separate filer who lived with their spouse for part of 2024.
+  period: 2026
+  input:
+    age: 66
+    filing_status: SEPARATE
+    cohabitating_spouses: false
+    medicare_irmaa_magi_two_years_prior: 120_000
+    medicare_irmaa_lived_apart_all_tax_year: false
+  output:
+    # 90 FR 52067: the separate-return schedule applies to the 2024 return,
+    # even though the spouses now live apart. $649.20 per month times 12.
+    gross_medicare_part_b_premium: 7_790.40

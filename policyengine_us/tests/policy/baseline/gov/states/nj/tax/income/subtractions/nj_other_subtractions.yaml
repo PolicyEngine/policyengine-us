@@ -10,10 +10,10 @@
         state_code: NJ
   output:
     nj_other_subtractions: 0
-    nj_agi_subtractions: 0
+    nj_subtractions: 0
     nj_total_income: 50_000
 
-- name: Case 2, nj_other_subtractions increases nj_agi_subtractions
+- name: Case 2, nj_other_subtractions increases nj_subtractions
   period: 2024
   input:
     people:
@@ -26,5 +26,5 @@
         state_code: NJ
   output:
     nj_other_subtractions: 2_000
-    nj_agi_subtractions: 2_000
+    nj_subtractions: 2_000
     nj_total_income: 48_000

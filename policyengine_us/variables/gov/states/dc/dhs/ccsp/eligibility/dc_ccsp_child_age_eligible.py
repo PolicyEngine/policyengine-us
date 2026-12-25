@@ -15,7 +15,7 @@ class dc_ccsp_child_age_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.dc.dhs.ccsp
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         is_disabled = person("is_disabled", period)
         court_supervision = (
             person("is_under_court_supervision", period.this_year)

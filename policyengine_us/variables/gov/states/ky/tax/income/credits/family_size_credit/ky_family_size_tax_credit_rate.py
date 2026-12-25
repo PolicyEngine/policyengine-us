@@ -19,4 +19,6 @@ class ky_family_size_tax_credit_rate(Variable):
         income = tax_unit("ky_modified_agi", period)
         threshold = tax_unit("ky_family_size_tax_credit_threshold", period)
         p = parameters(period).gov.states.ky.tax.income.credits.family_size
-        return p.rate.calc(income / threshold, right=True)
+        # Float32 can put an exact upper limit above the scale's cutoff.
+        ratio = income.astype(np.float64) / threshold
+        return p.rate.calc(ratio, right=True)
