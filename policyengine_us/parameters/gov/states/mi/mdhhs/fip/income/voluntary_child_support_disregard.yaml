@@ -1,0 +1,15 @@
+description: Michigan disregards up to this amount of the group's voluntary child support in the Family Independence Program budgets.
+
+values:
+  0001-01-01: 0
+  2023-01-01: 50
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Michigan FIP voluntary child support disregard
+  reference:
+    - title: Michigan DHHS Bridges Eligibility Manual 518 - FIP/RCA/SDA Income Budgeting
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/518.pdf#page=2
+    - title: "Michigan DHHS Bridges Eligibility Manual 520 - Computing the FIP/RCA/SDA Budget #page 3-4"
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/520.pdf#page=3

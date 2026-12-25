@@ -743,3 +743,33 @@
     ctc_individual_maximum: [0, 4_320]
     me_dependent_exemption_credit_amount_person: [0, 0]
     me_fairness_credit_qualifying_children: 0
+
+- name: Maine doesn't count a child without a TIN under the bill, though no card type is entered
+  period: 2026
+  reforms: policyengine_us.reforms.congress.afa.afa_other_dependent_credit.afa_other_dependent_credit
+  input:
+    gov.contrib.congress.afa.in_effect: true
+    people:
+      parent:
+        age: 35
+        employment_income: 32_000
+      no_tin:
+        age: 4
+        is_tax_unit_dependent: true
+        has_tin: false
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, no_tin, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, no_tin, child]
+        state_code: ME
+  output:
+    me_section_24_dependent: [false, false, true]
+    # $310 for one dependent.
+    me_dependent_exemption_credit: 310
+    me_fairness_credit_qualifying_children: 1

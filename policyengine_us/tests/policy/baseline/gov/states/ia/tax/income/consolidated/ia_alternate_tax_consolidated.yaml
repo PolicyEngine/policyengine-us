@@ -126,7 +126,7 @@
     ia_income_tax_consolidated: [860.70, 0]
     ia_income_tax_before_refundable_credits: [800.70, 0]
 
-- name: A filer whose spouse files no return cannot use the alternate tax
+- name: A filer whose spouse has no return in the model uses the alternate tax when the spouse's income is entered
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -136,10 +136,55 @@
     employment_income: 33_000
     ia_nonfiling_spouse_modified_income: 2_000
   output:
-    # ($33,000 - $17,350) × 3.8% = $594.70, less $60 of credits.
+    # ($33,000 - $17,350) × 3.8% = $594.70 of regular tax.
+    ia_regular_tax_consolidated: 594.70
+    # ($35,000 - $32,000) × 4.3% = $129. The filer's share is $129 × 33 / 35 = $121.63.
+    ia_alternate_tax_consolidated: 121.63
+    # $121.63 - $60 of credits.
+    ia_income_tax_before_refundable_credits: 61.63
+
+- name: A filer whose spouse's income isn't reported can't use the alternate tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 66
+    filing_status: SEPARATE
+    employment_income: 33_000
+  output:
     ia_alternate_tax_consolidated: 0
-    ia_income_tax_consolidated: 594.70
+    # ($33,000 - $17,350) × 3.8% = $594.70, less $60 of credits.
     ia_income_tax_before_refundable_credits: 534.70
+
+- name: A filer pays regular tax when the couple's alternate tax is higher
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 66
+    filing_status: SEPARATE
+    employment_income: 33_000
+    ia_nonfiling_spouse_modified_income: 30_000
+  output:
+    # ($63,000 - $32,000) × 4.3% = $1,333, over the regular tax of $594.70.
+    # The filer's share is $1,333 × 33 / 63 = $698.24.
+    ia_alternate_tax_consolidated: 698.24
+    ia_income_tax_before_refundable_credits: 534.70
+
+- name: A filer whose spouse had no income pays the whole alternate tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 66
+    filing_status: SEPARATE
+    employment_income: 33_000
+    ia_nonfiling_spouse_modified_income: 0
+  output:
+    # ($33,000 - $32,000) × 4.3% = $43, and $60 of credits cover it.
+    ia_alternate_tax_consolidated: 43
+    ia_income_tax_consolidated: 43
+    ia_income_tax_before_refundable_credits: 0
 
 - name: Separate filers split the alternate tax by the unrounded income ratio
   period: 2025

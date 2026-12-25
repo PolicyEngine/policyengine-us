@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.tax.income._separate_filers import (
+    separate_filer_spouse_income,
     separate_filers,
 )
 
@@ -25,12 +26,21 @@ class ia_income_tax_consolidated(Variable):
         tax = where(alt_tax_eligible, smaller_tax, reg_tax)
 
         separate, spouse = separate_filers(tax_unit, period)
-        combined_alt_tax = alt_tax + alt_tax[spouse]
-        combined_reg_tax = reg_tax + reg_tax[spouse]
+        paired = spouse != np.arange(tax_unit.count)
+        spouse_income = separate_filer_spouse_income(tax_unit, period, spouse)
+        reported = np.isfinite(spouse_income)
+        # A spouse with no return in the model brings income but no regular tax.
+        # Their share of the alternate tax follows the income ratio.
+        income = tax_unit("ia_modified_income", period)
+        spouse_ratio = where(reported, spouse_income, 0) / where(income == 0, 1, income)
+        spouse_alt_tax = where(paired, alt_tax[spouse], alt_tax * spouse_ratio)
+        spouse_reg_tax = where(paired, reg_tax[spouse], 0)
+        combined_alt_tax = alt_tax + spouse_alt_tax
+        combined_reg_tax = reg_tax + spouse_reg_tax
         use_alternate = (
             alt_tax_eligible
             & alt_tax_eligible[spouse]
-            & (spouse != np.arange(tax_unit.count))
+            & reported
             & (combined_alt_tax > 0)
             & (combined_alt_tax < combined_reg_tax)
         )

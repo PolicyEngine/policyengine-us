@@ -54,6 +54,19 @@ def separate_filer_carries_loss(tax_unit, period):
     return separate & (elects | tax_unit.any(separate_head & couple_elects))
 
 
+def separate_filer_spouse_income(tax_unit, period, spouse):
+    """Return the spouse's modified income, infinite when nobody reported it.
+
+    A linked separate return gives it. Otherwise it is the amount entered for
+    a spouse with no return in the model.
+    """
+    return np.where(
+        spouse != np.arange(tax_unit.count),
+        tax_unit("ia_modified_income", period)[spouse],
+        tax_unit("ia_nonfiling_spouse_modified_income", period),
+    )
+
+
 def separate_filer_income_limits(tax_unit, period, parameters, spouse):
     """Return own modified income, its limit, and whether the couple qualifies.
 
@@ -66,11 +79,7 @@ def separate_filer_income_limits(tax_unit, period, parameters, spouse):
     individual_limit = np.where(senior, limits.single_elderly, limits.single_nonelderly)
     combined_limit = np.where(senior, limits.other_elderly, limits.other_nonelderly)
     income = tax_unit("ia_modified_income", period)
-    spouse_income = np.where(
-        spouse != np.arange(tax_unit.count),
-        income[spouse],
-        tax_unit("ia_nonfiling_spouse_modified_income", period),
-    )
+    spouse_income = separate_filer_spouse_income(tax_unit, period, spouse)
     couple_qualifies = (
         income + spouse_income <= combined_limit
     ) & ~separate_filer_carries_loss(tax_unit, period)

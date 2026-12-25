@@ -8,13 +8,14 @@ class ia_nonfiling_spouse_modified_income(Variable):
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.IA
+    # PDF pages 7, 12
     reference = "https://revenue.iowa.gov/media/4435/download?inline#page=7"
     documentation = (
         "Enter the spouse's net income from all sources, including Iowa's "
         "add-backs, when there is no linked separate return. Enter zero if "
         "the spouse had no income. The default represents unreported income. "
-        "The amount counts for the low-income exemption and tax reduction. It "
-        "does not make the filer eligible for the alternate tax, which needs "
-        "both spouses' separate returns in the model."
+        "The amount counts for the low-income exemption, the tax reduction and "
+        "the alternate tax. The alternate tax is refused when it is not "
+        "reported. The model takes the spouse's own regular tax to be zero."
     )
     default_value = np.inf
