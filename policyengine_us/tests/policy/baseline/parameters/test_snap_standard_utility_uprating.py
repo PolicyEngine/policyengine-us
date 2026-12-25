@@ -86,6 +86,9 @@ def test_published_amounts_stay_and_later_years_grow(encoded, parameter):
         ("WI", "2026-04-30", 553),
         ("WI", "2026-05-01", 870),
         ("WI", "2026-09-30", 870),
+        # Wisconsin: DHS Operations Memo 26-32, page 3. Growing from $870
+        # would give $901.
+        ("WI", "2026-10-01", 930),
     ],
 )
 def test_amounts_that_change_off_the_usual_date(region, date, amount):
@@ -93,24 +96,36 @@ def test_amounts_that_change_off_the_usual_date(region, date, amount):
 
 
 @pytest.mark.parametrize(
-    "region, amount",
+    "region, before, after",
     [
+        # Maryland Action Transmittals 26-05, page 4, and 27-06, page 5.
+        ("MD", 572, 592),
         # Oregon Transmittal OEP-PT-26-033, page 3.
-        ("OR", 533),
+        ("OR", 515, 533),
         # Pennsylvania SNAP Handbook, chapter 560, Appendix A.
-        ("PA", 887),
+        ("PA", 857, 887),
     ],
 )
-def test_growth_matches_amounts_states_published_for_fy2027(region, amount):
-    assert STANDARD.main.children[region]("2026-10-01") == amount
-
-
-def test_growth_method_matches_maryland_amount_for_fy2027():
-    # Maryland Action Transmittals 26-05, page 4 ($572), and 27-06, page 5
-    # ($592). The file has both amounts, so this checks the method alone.
-    maryland = STANDARD.main.children["MD"]
+def test_growth_method_matches_amounts_states_published_for_fy2027(
+    region, before, after
+):
+    # The file has both amounts, so this checks the method alone.
+    parameter = STANDARD.main.children[region]
+    assert parameter("2025-10-01") == before
+    assert parameter("2026-10-01") == after
     growth = SNAP.uprating("2026-10-01") / SNAP.uprating("2025-10-01")
-    assert round(maryland("2025-10-01") * growth) == maryland("2026-10-01")
+    assert round(before * growth) == after
+
+
+def test_north_carolina_limited_allowance_agrees_across_both_files():
+    """limited/main.yaml repeats North Carolina's one-person amount."""
+    limited = SNAP.income.deductions.utility.limited
+    one = limited.by_household_size.amount.children["NC"].children["1"]
+    # limited/main.yaml has $331 for October 2022, where the by-size file has
+    # $339. The model reads only the by-size file for North Carolina.
+    for year in range(2023, 2027):
+        date = f"{year}-10-01"
+        assert limited.main.children["NC"](date) == one(date)
 
 
 def test_household_size_states_agree_across_both_files():
