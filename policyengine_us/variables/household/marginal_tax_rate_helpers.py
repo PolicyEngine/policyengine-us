@@ -104,6 +104,13 @@ def prepare_perturbation(simulation, period, increments) -> Perturbation:
         if variable not in period_input_variables:
             variable = PRE_RESPONSE_INPUTS.get(variable, variable)
         raised_values[variable] = simulation.calculate(variable, period) + increment
+    if "capital_gains" in increments and "long_term_capital_gains" in increments:
+        # Raising both can turn a missing total into a nonzero amount or
+        # bring an entered loss to zero. Keep each person's original choice
+        # of total or components while measuring the tax on the rise.
+        responses["uses_entered_capital_gains"] = simulation.person(
+            "uses_entered_capital_gains", period
+        )
     return Perturbation(input_variables, responses, raised_values)
 
 
