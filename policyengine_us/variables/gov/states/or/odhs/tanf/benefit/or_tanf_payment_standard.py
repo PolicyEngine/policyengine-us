@@ -18,7 +18,7 @@ class or_tanf_payment_standard(Variable):
         p = parameters(period).gov.states["or"].odhs.tanf
         size = spm_unit("spm_unit_size", period.this_year)
         max_size = p.maximum_need_group_size
-        size_capped = min_(size, max_size)
+        size_capped = np.clip(size, 1, max_size)
         additional_people = max_(size - max_size, 0)
         base_amount = p.payment_standard.amount[size_capped]
         additional_amount = additional_people * p.payment_standard.additional_person

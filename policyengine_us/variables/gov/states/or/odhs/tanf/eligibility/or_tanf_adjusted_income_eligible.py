@@ -28,7 +28,9 @@ class or_tanf_adjusted_income_eligible(Variable):
             spm_unit("spm_unit_size", period.this_year),
         )
         max_size = p.maximum_need_group_size
-        size_capped = min_(size, max_size)
+        # The group size is 0 when nobody is left in the group, and for units
+        # in other states. The table starts at one person.
+        size_capped = np.clip(size, 1, max_size)
         additional_people = max_(size - max_size, 0)
 
         adjusted_income = spm_unit("or_tanf_adjusted_income", period)

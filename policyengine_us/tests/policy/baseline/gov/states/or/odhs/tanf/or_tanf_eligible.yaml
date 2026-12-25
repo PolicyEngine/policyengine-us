@@ -600,3 +600,89 @@
   output:
     or_tanf_eligible: true
     or_tanf: 432
+
+- name: A group of nobody gets nothing and raises no error
+  period: 2026-01
+  input:
+    people:
+      ssi_parent: {age: 35, receives_ssi: true}
+      ssi_child: {age: 8, receives_ssi: true}
+      ssi_adult: {age: 40, receives_ssi: true}
+      or_parent: {age: 30}
+      or_child: {age: 5}
+      wa_parent: {age: 30}
+      wa_child: {age: 5}
+    marital_units:
+      ssi_parent: {members: [ssi_parent]}
+      ssi_child: {members: [ssi_child]}
+      ssi_adult: {members: [ssi_adult]}
+      or_parent: {members: [or_parent]}
+      or_child: {members: [or_child]}
+      wa_parent: {members: [wa_parent]}
+      wa_child: {members: [wa_child]}
+    tax_units:
+      ssi_family: {members: [ssi_parent, ssi_child]}
+      ssi_single: {members: [ssi_adult]}
+      or_family: {members: [or_parent, or_child]}
+      wa_family: {members: [wa_parent, wa_child]}
+    spm_units:
+      ssi_family: {members: [ssi_parent, ssi_child]}
+      ssi_single: {members: [ssi_adult]}
+      or_family: {members: [or_parent, or_child]}
+      wa_family: {members: [wa_parent, wa_child]}
+    households:
+      ssi_family: {members: [ssi_parent, ssi_child], state_code: OR}
+      ssi_single: {members: [ssi_adult], state_code: OR}
+      or_family: {members: [or_parent, or_child], state_code: OR}
+      wa_family: {members: [wa_parent, wa_child], state_code: WA}
+  output:
+    # The SSI recipients leave the need group (OAR 461-110-0530), so nobody is
+    # left to pay. The Oregon family of two gets the $432 standard.
+    or_tanf_need_group_size: [0, 0, 2, 0]
+    or_tanf_countable_income_eligible: [true, true, true, false]
+    or_tanf_adjusted_income_eligible: [true, true, true, false]
+    or_tanf_eligible: [false, false, true, false]
+    or_tanf: [0, 0, 432, 0]
+
+- name: A group of nobody gets nothing before the ten-dollar minimum too
+  period: 2021-01
+  input:
+    people:
+      ssi_parent: {age: 35, receives_ssi: true}
+      ssi_child: {age: 8, receives_ssi: true}
+      ssi_adult: {age: 40, receives_ssi: true}
+      or_parent: {age: 30}
+      or_child: {age: 5}
+      wa_parent: {age: 30}
+      wa_child: {age: 5}
+    marital_units:
+      ssi_parent: {members: [ssi_parent]}
+      ssi_child: {members: [ssi_child]}
+      ssi_adult: {members: [ssi_adult]}
+      or_parent: {members: [or_parent]}
+      or_child: {members: [or_child]}
+      wa_parent: {members: [wa_parent]}
+      wa_child: {members: [wa_child]}
+    tax_units:
+      ssi_family: {members: [ssi_parent, ssi_child]}
+      ssi_single: {members: [ssi_adult]}
+      or_family: {members: [or_parent, or_child]}
+      wa_family: {members: [wa_parent, wa_child]}
+    spm_units:
+      ssi_family: {members: [ssi_parent, ssi_child]}
+      ssi_single: {members: [ssi_adult]}
+      or_family: {members: [or_parent, or_child]}
+      wa_family: {members: [wa_parent, wa_child]}
+    households:
+      ssi_family: {members: [ssi_parent, ssi_child], state_code: OR}
+      ssi_single: {members: [ssi_adult], state_code: OR}
+      or_family: {members: [or_parent, or_child], state_code: OR}
+      wa_family: {members: [wa_parent, wa_child], state_code: WA}
+  output:
+    # The SSI recipients leave the need group (OAR 461-110-0530), so nobody is
+    # left to pay. The Oregon family of two gets the $432 standard.
+    or_tanf_need_group_size: [0, 0, 2, 0]
+    or_tanf_countable_income_eligible: [true, true, true, false]
+    or_tanf_adjusted_income_eligible: [true, true, true, false]
+    or_tanf_eligible: [false, false, true, false]
+    or_tanf: [0, 0, 432, 0]
