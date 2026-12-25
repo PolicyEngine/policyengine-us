@@ -62,3 +62,275 @@
   output:
     # min($425, $489 - $488.5) = min($425, $0.5) = $0.5
     me_tanf: 0.5
+
+- name: Case 6, one adult and two children when the October 2025 amounts start.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+      older_child:
+        age: 8
+        is_tax_unit_dependent: true
+        social_security: 12_480  # $1,040/month (YEAR variable)
+      younger_child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, older_child, younger_child]
+    tax_units:
+      tax_unit:
+        members: [parent, older_child, younger_child]
+    households:
+      household:
+        members: [parent, older_child, younger_child]
+        state_code: ME
+  output:
+    # Rule 125A, PDF page 2, size 3
+    me_tanf_standard_of_need: {2025-09: 1_030, 2025-10: 1_052}
+    me_tanf_maximum_benefit: {2025-09: 895, 2025-10: 917}
+    # September: $1,040 > $1,030. October: min($917, $1,052 - $1,040) = $12
+    me_tanf_income_eligible: {2025-09: false, 2025-10: true}
+    me_tanf: {2025-09: 0, 2025-10: 12}
+
+- name: Case 7, one adult and two children when the October 2026 amounts start.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+      older_child:
+        age: 8
+        is_tax_unit_dependent: true
+        social_security: 12_480  # $1,040/month (YEAR variable)
+      younger_child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, older_child, younger_child]
+    tax_units:
+      tax_unit:
+        members: [parent, older_child, younger_child]
+    households:
+      household:
+        members: [parent, older_child, younger_child]
+        state_code: ME
+  output:
+    # Rule 125A, PDF page 2, then Rule 127A, PDF page 4, size 3
+    me_tanf_standard_of_need: {2026-09: 1_052, 2026-10: 1_078}
+    me_tanf_maximum_benefit: {2026-09: 917, 2026-10: 943}
+    # September: min($917, $1,052 - $1,040) = $12
+    # October: min($943, $1,078 - $1,040) = $38
+    me_tanf: {2026-09: 12, 2026-10: 38}
+
+- name: Case 8, the income of a caretaker on SSI does not reduce the child's grant.
+  period: 2026
+  input:
+    people:
+      caretaker:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        receives_ssi: {2026-10: true}
+        social_security: 4_800  # $400/month (YEAR variable)
+        employment_income_before_lsr: 6_000  # $500/month (YEAR variable)
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: ME
+  output:
+    me_tanf_assistance_unit_size: {2026-10: 1}
+    me_tanf_child_only: {2026-10: true}
+    # Chapter IV, Section E(4) counts the income of people in the assistance
+    # group. The child has none.
+    me_tanf_countable_income: {2026-10: 0}
+    # Rule 127A, PDF page 4, child only, size 1: min($267, $303 - $0) = $267
+    me_tanf_standard_of_need: {2026-10: 303}
+    me_tanf_maximum_benefit: {2026-10: 267}
+    me_tanf: {2026-10: 267}
+
+- name: Case 9, child support paid to a caretaker on SSI reduces the child's grant.
+  period: 2026
+  input:
+    people:
+      caretaker:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        receives_ssi: {2026-10: true}
+        child_support_received: 3_600  # $300/month (YEAR variable)
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: ME
+  output:
+    # Child support is the child's income: $300 - $50 = $250
+    me_tanf_countable_income: {2026-10: 250}
+    # min($267, $303 - $250) = $53
+    me_tanf: {2026-10: 53}
+
+- name: Case 10, a child's own income above the child-only standard of need.
+  period: 2026
+  input:
+    people:
+      caretaker:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        receives_ssi: {2026-10: true}
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        social_security: 4_200  # $350/month (YEAR variable)
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: ME
+  output:
+    # $350 > $303
+    me_tanf_countable_income: {2026-10: 350}
+    me_tanf_income_eligible: {2026-10: false}
+    me_tanf: {2026-10: 0}
+
+- name: Case 11, a child on SSI leaves the unit and the parent keeps the adult-included amounts.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+      child_on_ssi:
+        age: 8
+        is_tax_unit_dependent: true
+        receives_ssi: {2026-10: true}
+        social_security: 4_800  # $400/month (YEAR variable)
+      younger_child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child_on_ssi, younger_child]
+    tax_units:
+      tax_unit:
+        members: [parent, child_on_ssi, younger_child]
+    households:
+      household:
+        members: [parent, child_on_ssi, younger_child]
+        state_code: ME
+  output:
+    me_tanf_assistance_unit_size: {2026-10: 2}
+    me_tanf_child_only: {2026-10: false}
+    me_tanf_countable_income: {2026-10: 0}
+    # Rule 127A, PDF page 4, adult included, size 2: min($705, $805 - $0) = $705
+    me_tanf_standard_of_need: {2026-10: 805}
+    me_tanf_maximum_benefit: {2026-10: 705}
+    me_tanf: {2026-10: 705}
+
+- name: Case 12, child-only amounts on both sides of October 2020.
+  period: 2020
+  input:
+    people:
+      caretaker:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        receives_ssi: {2020-09: true, 2020-10: true}
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: ME
+  output:
+    # Child only, size 1: Rule 118A, PDF page 128, then Rule 121A, PDF page 2
+    me_tanf_standard_of_need: {2020-09: 209, 2020-10: 212}
+    me_tanf_maximum_benefit: {2020-09: 173, 2020-10: 176}
+    me_tanf: {2020-09: 173, 2020-10: 176}
+
+- name: Case 13, no grant when everyone receives SSI.
+  period: 2026
+  input:
+    people:
+      caretaker:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        receives_ssi: {2026-10: true}
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        receives_ssi: {2026-10: true}
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: ME
+  output:
+    me_tanf_assistance_unit_size: {2026-10: 0}
+    me_tanf_standard_of_need: {2026-10: 0}
+    me_tanf_maximum_benefit: {2026-10: 0}
+    me_tanf: {2026-10: 0}
+
+- name: Case 14, child-only amounts in January 2015.
+  period: 2015
+  input:
+    people:
+      caretaker:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        receives_ssi: {2015-01: true}
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: ME
+  output:
+    me_tanf_child_only: {2015-01: true}
+    # State Plan effective January 1, 2015, PDF page 24, adult not included,
+    # size 1: min($138, $174 - $0) = $138
+    me_tanf_standard_of_need: {2015-01: 174}
+    me_tanf_maximum_benefit: {2015-01: 138}
+    me_tanf: {2015-01: 138}

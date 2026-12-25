@@ -1,0 +1,16 @@
+description: Maine limits the age of a dependent child in full-time secondary school to below this threshold under the Temporary Assistance for Needy Families program.
+
+values:
+  1997-06-12: 21
+
+metadata:
+  unit: year
+  period: year
+  label: Maine TANF full-time secondary student age limit
+  reference:
+    - title: 10-144 C.M.R. Chapter 331, Chapter II, Section A(2)
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-07/TANF%20124A%20Rule%20Pages%20%28Clean%29_0.pdf#page=2
+    - title: 22 M.R.S. § 3762(3)(B)(4)
+      href: https://legislature.maine.gov/statutes/22/title22sec3762.pdf#page=3
+    - title: Maine Public Law 1997, Chapter 530, Part A, Section 16
+      href: https://legislature.maine.gov/ros/LOM/LOM118th/LOM525to557-06.htm

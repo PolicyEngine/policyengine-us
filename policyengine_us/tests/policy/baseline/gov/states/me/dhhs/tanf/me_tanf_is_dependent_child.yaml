@@ -1,0 +1,137 @@
+# Maine TANF Dependent Child Tests
+# Source: 10-144 C.M.R. Chapter 331, Chapter II, Section A(2)(b): "Aged 18 and
+# enrolled as a full-time student in a high school or an equivalent instruction
+# alternative"
+
+- name: Case 1, a parent aged 18 in school part time beside one who doesn't say.
+  period: 2026
+  input:
+    people:
+      parent_on_ssi_1: {age: 30, ssi: {2026-10: 1_000}}
+      part_time_parent_1: {age: 18, is_in_secondary_school: true, is_full_time_student: false}
+      child_1: {age: 1}
+      parent_on_ssi_2: {age: 30, ssi: {2026-10: 1_000}}
+      parent_who_does_not_say_2: {age: 18, is_in_secondary_school: true}
+      child_2: {age: 1}
+      parent_on_ssi_3: {age: 30, ssi: {2026-10: 1_000}}
+      full_time_parent_3: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+      child_3: {age: 1}
+    spm_units:
+      part_time:
+        members: [parent_on_ssi_1, part_time_parent_1, child_1]
+        spm_unit_cash_assets: 0
+      not_given:
+        members: [parent_on_ssi_2, parent_who_does_not_say_2, child_2]
+        spm_unit_cash_assets: 0
+      full_time:
+        members: [parent_on_ssi_3, full_time_parent_3, child_3]
+        spm_unit_cash_assets: 0
+    households:
+      household:
+        members: [parent_on_ssi_1, part_time_parent_1, child_1, parent_on_ssi_2, parent_who_does_not_say_2, child_2, parent_on_ssi_3, full_time_parent_3, child_3]
+        state_code: ME
+  output:
+    # One person's answer doesn't change another's.
+    me_tanf_is_dependent_child: {2026-10: [false, false, true, false, true, true, false, true, true]}
+    # Rule 127A, PDF page 4, size 2: adult included, then child only
+    me_tanf_standard_of_need: {2026-10: [805, 579, 579]}
+    me_tanf_maximum_benefit: {2026-10: [705, 509, 509]}
+    me_tanf: {2026-10: [705, 509, 509]}
+
+- name: Case 2, a part-time answer applies only to its own year.
+  period: 2026
+  input:
+    people:
+      dated_2026: {age: 18, is_in_secondary_school: true, is_full_time_student: {2026: false}}
+      dated_2025: {age: 18, is_in_secondary_school: true, is_full_time_student: {2025: false}}
+      full_time: {age: 18, is_in_secondary_school: true, is_full_time_student: {2026: true}}
+    households:
+      household:
+        members: [dated_2026, dated_2025, full_time]
+        state_code: ME
+  output:
+    me_tanf_is_dependent_child: {2026-10: [false, true, true]}
+
+- name: Case 3, an axis gives one person's answer.
+  period: 2026
+  input:
+    people:
+      swept: {age: 18, is_in_secondary_school: true}
+      not_given: {age: 18, is_in_secondary_school: true}
+    households:
+      household:
+        members: [swept, not_given]
+        state_code: ME
+    axes:
+      - - {name: is_full_time_student, min: 0, max: 1, count: 2, period: 2026}
+  output:
+    me_tanf_is_dependent_child: {2026-10: [false, true, true, true]}
+
+- name: Case 4, one person's answer leaves another's default alone at 19.
+  period: 2026
+  input:
+    people:
+      # In a K-12 school, so full time by default
+      not_given: {age: 19, is_in_secondary_school: true, is_in_k12_school: true}
+      part_time: {age: 19, is_in_secondary_school: true, is_in_k12_school: true, is_full_time_student: false}
+      younger_child: {age: 8, is_full_time_student: true}
+    households:
+      household:
+        members: [not_given, part_time, younger_child]
+        state_code: ME
+  output:
+    me_tanf_is_dependent_child: {2026-10: [true, false, true]}
+
+- name: Case 5, students before the federal age limits start in July 2010.
+  period: 2010
+  input:
+    people:
+      part_time: {age: 18, is_in_secondary_school: true, is_full_time_student: false}
+      not_given: {age: 18, is_in_secondary_school: true}
+      full_time: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+    households:
+      household:
+        members: [part_time, not_given, full_time]
+        state_code: ME
+  output:
+    me_tanf_is_dependent_child: {2010-06: [false, true, true]}
+
+- name: Case 6, an answer for October is blank, whoever else answers.
+  period: 2026
+  input:
+    people:
+      parent_on_ssi_1: {age: 30, ssi: {2026-10: 700}, is_full_time_student: {2026: false}}
+      october_yes_1: {age: 18, is_in_secondary_school: true, is_full_time_student: {2026-10: true}}
+      child_1: {age: 1}
+      parent_on_ssi_2: {age: 30, ssi: {2026-10: 700}}
+      october_no_2: {age: 18, is_in_secondary_school: true, is_full_time_student: {2026-10: false}}
+      child_2: {age: 1}
+    spm_units:
+      october_yes:
+        members: [parent_on_ssi_1, october_yes_1, child_1]
+        spm_unit_cash_assets: 0
+      october_no:
+        members: [parent_on_ssi_2, october_no_2, child_2]
+        spm_unit_cash_assets: 0
+    households:
+      household:
+        members: [parent_on_ssi_1, october_yes_1, child_1, parent_on_ssi_2, october_no_2, child_2]
+        state_code: ME
+  output:
+    # As for the student in Case 1 who doesn't say
+    me_tanf_is_dependent_child: {2026-10: [false, true, true, false, true, true]}
+    me_tanf: {2026-10: [509, 509]}
+
+- name: Case 7, an answer for January counts for the year.
+  period: 2026
+  input:
+    people:
+      january_no: {age: 18, is_in_secondary_school: true, is_full_time_student: {2026-01: false}}
+      january_yes: {age: 18, is_in_secondary_school: true, is_full_time_student: {2026-01: true}}
+      not_given: {age: 18, is_in_secondary_school: true}
+    households:
+      household:
+        members: [january_no, january_yes, not_given]
+        state_code: ME
+  output:
+    me_tanf_is_dependent_child: {2026-10: [false, true, true]}

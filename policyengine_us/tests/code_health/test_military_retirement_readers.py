@@ -86,8 +86,8 @@ PENSION_EXCEPTIONS = {
         {"2013-11-01"},
         "10-144 CMR Chapter 331, III.B (effective November 30, 2025) includes "
         "pensions and annuities but excludes income of children outside the "
-        "assistance unit. me_tanf_countable_unearned_income.py sums the whole "
-        "SPM unit.",
+        "assistance unit. me_tanf_countable_unearned_income.py leaves out only "
+        "SSI recipients, not other people outside the unit.",
     ),
     "gov/states/ms/dom/wd/eligibility/income/sources/unearned.yaml": PensionException(
         {"1999-07-01"},

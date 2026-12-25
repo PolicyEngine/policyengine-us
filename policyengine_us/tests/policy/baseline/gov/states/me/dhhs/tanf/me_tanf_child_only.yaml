@@ -1,0 +1,87 @@
+# Maine TANF Child-Only Assistance Unit Tests
+# SSI recipients leave the unit. The child-only rates apply when an adult
+# leaves and no adult remains.
+# Source: 10-144 C.M.R. Chapter 331, Chapter II, Sections A(2) and F(1)(a)
+
+- name: Case 1, who receives SSI.
+  period: 2026
+  input:
+    people:
+      caretaker_1: {age: 30, receives_ssi: {2026-10: true}}
+      child_1: {age: 8}
+      caretaker_2: {age: 30, ssi: {2026-10: 600}}
+      child_2: {age: 8}
+      parent_3: {age: 30}
+      child_on_ssi_3: {age: 8, receives_ssi: {2026-10: true}}
+      child_3: {age: 5}
+      parent_on_ssi_4: {age: 30, receives_ssi: {2026-10: true}}
+      other_parent_4: {age: 30}
+      child_4: {age: 8}
+      parent_5: {age: 30}
+      child_5: {age: 8}
+      child_6: {age: 8}
+    spm_units:
+      caretaker_reports_ssi:
+        members: [caretaker_1, child_1]
+      caretaker_has_an_ssi_amount:
+        members: [caretaker_2, child_2]
+      child_on_ssi:
+        members: [parent_3, child_on_ssi_3, child_3]
+      one_of_two_parents_on_ssi:
+        members: [parent_on_ssi_4, other_parent_4, child_4]
+      nobody_on_ssi:
+        members: [parent_5, child_5]
+      no_adult_to_remove:
+        members: [child_6]
+    households:
+      household:
+        members: [caretaker_1, child_1, caretaker_2, child_2, parent_3, child_on_ssi_3, child_3, parent_on_ssi_4, other_parent_4, child_4, parent_5, child_5, child_6]
+        state_code: ME
+  output:
+    me_tanf_assistance_unit_size: {2026-10: [1, 1, 2, 2, 2, 1]}
+    me_tanf_child_only: {2026-10: [true, true, false, false, false, false]}
+
+- name: Case 2, students living with a caretaker on SSI.
+  period: 2026
+  input:
+    people:
+      caretaker_1: {age: 30, receives_ssi: {2026-10: true}}
+      student_1: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+      caretaker_2: {age: 30, receives_ssi: {2026-10: true}}
+      student_2: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+      caretaker_3: {age: 30, receives_ssi: {2026-10: true}}
+      student_3: {age: 21, is_in_secondary_school: true, is_full_time_student: true}
+      caretaker_4: {age: 30, receives_ssi: {2026-10: true}}
+      student_4: {age: 20, is_in_secondary_school: true, is_full_time_student: false}
+      caretaker_5: {age: 30, receives_ssi: {2026-10: true}}
+      non_student_5: {age: 17}
+      caretaker_6: {age: 30, receives_ssi: {2026-10: true}}
+      non_student_6: {age: 18}
+      caretaker_7: {age: 30, receives_ssi: {2026-10: true}}
+      student_7: {age: 18, is_in_secondary_school: true}
+    spm_units:
+      full_time_age_18:
+        members: [caretaker_1, student_1]
+      full_time_age_20:
+        members: [caretaker_2, student_2]
+      full_time_age_21:
+        members: [caretaker_3, student_3]
+      part_time_age_20:
+        members: [caretaker_4, student_4]
+      non_student_age_17:
+        members: [caretaker_5, non_student_5]
+      non_student_age_18:
+        members: [caretaker_6, non_student_6]
+      age_18_full_time_not_given:
+        members: [caretaker_7, student_7]
+    households:
+      household:
+        members: [caretaker_1, student_1, caretaker_2, student_2, caretaker_3, student_3, caretaker_4, student_4, caretaker_5, non_student_5, caretaker_6, non_student_6, caretaker_7, student_7]
+        state_code: ME
+  output:
+    # A full-time secondary student is a child until 21. Others are until 18.
+    # Secondary school counts as full time under 19, as in the federal age test.
+    me_tanf_assistance_unit_size: {2026-10: [1, 1, 1, 1, 1, 1, 1]}
+    me_tanf_child_only: {2026-10: [true, true, false, false, true, false, true]}
+    # Rule 127A, PDF page 4, size 1: $267 child only, $448 adult included
+    me_tanf_maximum_benefit: {2026-10: [267, 267, 448, 448, 267, 448, 267]}

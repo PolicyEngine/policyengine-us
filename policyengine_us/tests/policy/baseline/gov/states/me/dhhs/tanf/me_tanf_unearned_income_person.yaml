@@ -1,0 +1,25 @@
+# Maine TANF Unearned Income Per Person Tests
+# Source: 10-144 C.M.R. Chapter 331, Chapter IV, Sections D(7) and E(4)
+
+- name: Case 1, a loss stops at zero for each person.
+  period: 2025-01
+  input:
+    people:
+      parent: {age: 30, social_security: 3_600}  # $300/month
+      other_parent: {age: 32, rental_income: -4_800}  # -$400/month
+      # $200/month of Social Security less a $50/month loss
+      child: {age: 8, social_security: 2_400, rental_income: -600}
+      # Child support is counted separately.
+      grandparent: {age: 60, rental_income: -1_200, child_support_received: 2_400}
+      person_on_ssi: {age: 5, social_security: 1_200, receives_ssi: true}
+    spm_units:
+      spm_unit:
+        members: [parent, other_parent, child, grandparent, person_on_ssi]
+    households:
+      household:
+        members: [parent, other_parent, child, grandparent, person_on_ssi]
+        state_code: ME
+  output:
+    me_tanf_unearned_income_person: [300, 0, 150, 0, 0]
+    # $300 + $150 + $200 of child support - $50 = $600
+    me_tanf_countable_unearned_income: 600

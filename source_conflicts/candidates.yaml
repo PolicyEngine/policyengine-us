@@ -36716,3 +36716,61 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
   note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+- id: us-me:tanf-secondary-student-age-limit
+  program: tanf
+  years:
+    from: 1997
+    type: calendar
+  question: Does Maine's TANF extension for full-time secondary students include a student who is already 21, or end on the 21st birthday?
+  sources:
+  - kind: statute
+    citation: 22 M.R.S. section 3762(3)(B)(4) (PDF page 3)
+    url: https://legislature.maine.gov/statutes/22/title22sec3762.pdf#page=3
+  - kind: regulation
+    citation: 10-144 C.M.R. chapter 331, Chapter II, section A(2)(c) (PDF page 2)
+    url: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-07/TANF%20124A%20Rule%20Pages%20%28Clean%29_0.pdf#page=2
+  readings:
+    statute: Covers "needy children, 19 to 21 years of age, who are in full-time attendance in secondary school", which could take in a student aged 21.
+    other: Such a student may receive assistance "until they graduate or become 21 years old, whichever comes first".
+  example: In October 2026 a caretaker on SSI lives with a child aged 8 and a full-time secondary student aged 21, with no other income. The maximum grant is $705 if the student is an adult in the unit and $509 on the child-only chart if the student is a child.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/me/dhhs/tanf/dependent_child_age_limit/student.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11104
+  state: unreviewed
+  note: The code ends the extension at the 21st birthday, as the rule does, because the statute's words don't settle whether age 21 is included. Both quotations come from reviews of pull request 11104. The sources still need capturing and checking.
+- id: us-me:tanf-standard-of-need-fixed-differential
+  program: tanf
+  years:
+    from: 2017
+    to: 2020
+    type: calendar
+  question: Which standard of need applies in the months when Maine's printed TANF charts don't keep the difference between the standard of need and the maximum payment that the statute fixes?
+  sources:
+  - kind: statute
+    citation: 22 M.R.S. section 3769-C(1)(C) and (D), enacted by 2017 Public Law, chapter 284, section NNNNNNN-11 (PDF page 424)
+    url: https://lldc.mainelegislature.org/Open/Laws/2017/2017_PL_c284.pdf#page=424
+  - kind: regulation
+    citation: 10-144 C.M.R. chapter 331, Appendix, Maximum Benefit and Standard of Need chart, Rule 118A (PDF page 128)
+    url: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf#page=128
+  - kind: plan
+    citation: Maine TANF State Plan 2021, Attachment A (PDF page 29)
+    url: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/Maine%20TANF%20State%20Plan%202021.pdf#page=29
+  - kind: plan
+    citation: Maine TANF State Plan of October 31, 2017, Attachment A, "Max. Gap" column (PDF pages 29-30)
+    url: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/documents/ofi/reports/2017/TANF-State-Plan-10-31-17.pdf#page=29
+  readings:
+    statute: From October 1, 2017, and again each October, the department "shall increase the standard of need to maintain the same differential between the maximum payment and the standard of need that was in effect on January 1, 2017". For four children with no adult that was $141 ($649 less $508), so the need is $762 from October 2018 and $779 from October 2019. For each person past eight it was $35 ($159 less $124), so the need grows by $183 from October 2017.
+    other: The 2021 plan prints a need of $891 for four children from October 2018. The plan and Rule 118A print $908 from October 2019 to May 2020 and $779 from June 2020. The maximums are $621, $638 and $638. The 2021 plan prints $184 for each person past eight from October 2017, with a maximum of $148.
+  example: In October 2019 a caretaker on SSI lives with four children, one of whom gets $270 a month in Social Security. The grant is $638 with a need of $908 and $509 with a need of $779.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/me/dhhs/tanf/standard_of_need/child_only_amount.yaml
+    - policyengine_us/parameters/gov/states/me/dhhs/tanf/standard_of_need/additional_person.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11104
+  state: unreviewed
+  note: The code uses the printed amounts until this is ruled on. They look like misprints. $891 is $750 plus the $141 difference, where the maximum rose by $12, and $908 is $891 plus the next year's $17 rise. The 2017 plan prints $189 for each person past eight, and $184 once. In every other cell of both charts from November 2013 to October 2026 the difference stays the same. The sources still need capturing.

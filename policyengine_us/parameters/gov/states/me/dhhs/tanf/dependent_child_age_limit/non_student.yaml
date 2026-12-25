@@ -1,0 +1,12 @@
+description: Maine limits the age of a dependent child outside full-time secondary school to below this threshold under the Temporary Assistance for Needy Families program.
+
+values:
+  1997-06-12: 18
+
+metadata:
+  unit: year
+  period: year
+  label: Maine TANF non-student child age limit
+  reference:
+    - title: 10-144 C.M.R. Chapter 331, Chapter II, Section A(2)
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-07/TANF%20124A%20Rule%20Pages%20%28Clean%29_0.pdf#page=2

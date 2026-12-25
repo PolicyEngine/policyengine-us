@@ -100,3 +100,85 @@
   output:
     # At least one citizen (child), so immigration eligible
     me_tanf_eligible: true
+
+- name: Case 8, nobody is left in the unit when everyone receives SSI.
+  period: 2026
+  input:
+    people:
+      caretaker_1: {age: 30, is_tax_unit_head_or_spouse: true, ssi: {2026-10: 700}}
+      child_on_ssi_1: {age: 8, is_tax_unit_head_or_spouse: false, ssi: {2026-10: 600}}
+      caretaker_2: {age: 30, is_tax_unit_head_or_spouse: true, ssi: {2026-10: 700}}
+      child_2: {age: 8, is_tax_unit_head_or_spouse: false}
+    spm_units:
+      everyone_on_ssi:
+        members: [caretaker_1, child_on_ssi_1]
+      caretaker_on_ssi:
+        members: [caretaker_2, child_2]
+    tax_units:
+      tax_unit_1:
+        members: [caretaker_1, child_on_ssi_1]
+      tax_unit_2:
+        members: [caretaker_2, child_2]
+    households:
+      household:
+        members: [caretaker_1, child_on_ssi_1, caretaker_2, child_2]
+        state_code: ME
+  output:
+    me_tanf_assistance_unit_size: {2026-10: [0, 1]}
+    # Neither unit has income or assets, so only the size differs.
+    me_tanf_income_eligible: {2026-10: [true, true]}
+    me_tanf_eligible: {2026-10: [false, true]}
+
+- name: Case 9, a part-time student aged 18 is not a dependent child.
+  period: 2026
+  input:
+    people:
+      caretaker_1: {age: 40, ssi: {2026-10: 700}}
+      part_time_student_1: {age: 18, is_in_secondary_school: true, is_full_time_student: false}
+      caretaker_2: {age: 40, ssi: {2026-10: 700}}
+      full_time_student_2: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+      caretaker_3: {age: 40, ssi: {2026-10: 700}}
+      pregnant_part_time_student_3: {age: 18, is_in_secondary_school: true, is_full_time_student: false, is_pregnant: true}
+    spm_units:
+      part_time:
+        members: [caretaker_1, part_time_student_1]
+      full_time:
+        members: [caretaker_2, full_time_student_2]
+      pregnant:
+        members: [caretaker_3, pregnant_part_time_student_3]
+    households:
+      household:
+        members: [caretaker_1, part_time_student_1, caretaker_2, full_time_student_2, caretaker_3, pregnant_part_time_student_3]
+        state_code: ME
+  output:
+    # 10-144 C.M.R. Chapter 331, Chapter II, Section A(2)(b)
+    is_demographic_tanf_eligible: {2026-10: [1, 1, 1]}
+    me_tanf_eligible: {2026-10: [false, true, true]}
+    # Rule 127A, PDF page 4, size 1: child only, then adult included
+    me_tanf: {2026-10: [0, 267, 448]}
+
+- name: Case 10, a full-time student aged 19 or 20 beside a part-time student aged 18.
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 40}
+      part_time_student_1: {age: 18, is_in_secondary_school: true, is_full_time_student: false}
+      full_time_student_1: {age: 19, is_in_secondary_school: true, is_full_time_student: true}
+      caretaker_on_ssi_2: {age: 40, ssi: {2026-10: 700}}
+      part_time_student_2: {age: 18, is_in_secondary_school: true, is_full_time_student: false}
+      full_time_student_2: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+    spm_units:
+      parent:
+        members: [parent_1, part_time_student_1, full_time_student_1]
+      caretaker_on_ssi:
+        members: [caretaker_on_ssi_2, part_time_student_2, full_time_student_2]
+    households:
+      household:
+        members: [parent_1, part_time_student_1, full_time_student_1, caretaker_on_ssi_2, part_time_student_2, full_time_student_2]
+        state_code: ME
+  output:
+    # The full-time student is a dependent child until 21 (Chapter II, Section
+    # A(2)(c)), so the unit has one.
+    me_tanf_eligible: {2026-10: [true, true]}
+    # Rule 127A, PDF page 4, adult included, sizes 3 and 2
+    me_tanf: {2026-10: [943, 705]}
