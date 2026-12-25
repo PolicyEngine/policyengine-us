@@ -32425,6 +32425,28 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11766
   state: ruled
   note: Federal statute-first rule applies. The screen anchors the CSRA to the couple's first continuous period of institutionalization under 42 U.S.C. section 1396r-5(c)(1)(A)-(B).
+- id: us-ky:ssp-income-equal-to-standard
+  program: ssp
+  question: Does a Kentucky State Supplementation applicant meet the income test when income exactly equals the payment standard?
+  sources:
+  - kind: regulation
+    citation: 921 KAR 2:015 section 4(1)(b), PDF page 2
+    url: https://apps.legislature.ky.gov/law/kar/downloads/docs/15376/document.engrossed.pdf#page=2
+  - kind: manual
+    citation: Kentucky CHFS Operation Manual Volume V, MS 2000 D, PDF page 40
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=40
+  readings:
+    regulation: The applicant must have "insufficient income to meet the payment standards" and therefore fails the test at equality.
+    other: The manual accepts income "equal to or less than" the payment standard.
+  example: In January 2026 a personal care home resident with $616 of other income and $994 of SSI meets the $1,610 standard exactly. Both readings give a zero payment. The manual does not establish a separate allowance at zero payment.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/ky/dcbs/ssp/ky_ssp_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11477
+  state: unreviewed
+  note: The model follows the regulation by requiring a positive shortfall for eligibility and gives no personal needs allowance at equality. The choice remains unreviewed.
 - id: us-ky:medicaid-ltss-spousal-refusal-premarital-only
   program: medicaid-ltss
   years:
