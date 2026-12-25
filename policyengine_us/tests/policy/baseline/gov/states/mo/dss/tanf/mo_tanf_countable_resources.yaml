@@ -484,3 +484,47 @@
     # The unmarked mother is presumed to be the child's parent.
     mo_tanf_countable_resources: 1_001
     mo_tanf: 0
+
+- name: An unpaid caretaker's spouse on a separate return keeps savings out
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 55, mo_tanf_is_non_parent_caretaker: true, immigration_status: UNDOCUMENTED}
+      grandfather: {age: 56, bank_account_assets: 1_500}
+      grandchild: {age: 6, parent_1_id: 99, is_tax_unit_dependent: true}
+    tax_units:
+      return_1: {members: [grandmother, grandchild]}
+      return_2: {members: [grandfather]}
+    marital_units:
+      marital_1: {members: [grandmother, grandfather]}
+      marital_2: {members: [grandchild]}
+    spm_units:
+      unit: {members: [grandmother, grandfather, grandchild]}
+    households:
+      home: {members: [grandmother, grandfather, grandchild], state_code: MO}
+  output:
+    # Neither grandparent is in the grant. The child alone gets $136.
+    mo_tanf_countable_resources: 0
+    mo_tanf: 136
+
+- name: The savings of a parent married to a marked caretaker still count
+  period: 2026-01
+  input:
+    people:
+      wife: {age: 40, mo_tanf_is_non_parent_caretaker: true}
+      father: {age: 41, person_id: 22, bank_account_assets: 1_001}
+      child: {age: 6, parent_1_id: 22, is_tax_unit_dependent: true}
+    tax_units:
+      return_1: {members: [wife, child]}
+      return_2: {members: [father]}
+    marital_units:
+      marital_1: {members: [wife, father]}
+      marital_2: {members: [child]}
+    spm_units:
+      unit: {members: [wife, father, child]}
+    households:
+      home: {members: [wife, father, child], state_code: MO}
+  output:
+    # 13 CSR 40-2.310(3) lists parents. $1,001 is above the $1,000 limit.
+    mo_tanf_countable_resources: 1_001
+    mo_tanf: 0
