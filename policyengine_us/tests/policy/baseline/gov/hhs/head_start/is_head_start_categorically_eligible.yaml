@@ -295,6 +295,33 @@
     # All 12 months precede the July 2017 standard.
     is_head_start_categorically_eligible: false
 
+- name: TANF abolition removes the modeled FANF route but preserves reported receipt
+  period: 2026
+  input:
+    gov.hhs.tanf.abolish_tanf: true
+    people:
+      first: {age: 4, ssi: 0, receives_ssi: false}
+      second: {age: 4, ssi: 0, receives_ssi: false}
+    spm_units:
+      modeled:
+        members: [first]
+        nh_fanf_eligible: {2026-03: true}
+        snap: 0
+        receives_tanf: false
+        receives_snap: false
+      reported:
+        members: [second]
+        nh_fanf_eligible: {2026-03: true}
+        snap: 0
+        receives_tanf: true
+        receives_snap: false
+    households:
+      one: {members: [first], state_code: NH}
+      two: {members: [second], state_code: NH}
+  output:
+    # Zero modeled TANF months for both. Only the second family reports receipt.
+    is_head_start_categorically_eligible: [false, true]
+
 - name: Only months with a FANF standard count toward Head Start
   period: 2017
   input:

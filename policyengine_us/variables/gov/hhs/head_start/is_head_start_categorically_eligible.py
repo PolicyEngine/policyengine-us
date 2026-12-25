@@ -9,7 +9,8 @@ HEAD_START_REPORTED_ASSISTANCE = ("receives_tanf", "receives_ssi", "receives_sna
 
 def head_start_fanf_eligible(person, month, parameters):
     # RSA 167:77-g. The modeled payment standard starts in July 2017.
-    if month.start < (2017, 7, 1):
+    # Abolition removes modeled TANF eligibility, not reported receipt.
+    if month.start < (2017, 7, 1) or parameters(month).gov.hhs.tanf.abolish_tanf:
         return False
     return person.spm_unit("nh_fanf_eligible", month)
 
