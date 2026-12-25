@@ -11,11 +11,8 @@ class fl_tca_has_verified_pregnancy_work_restriction(Variable):
         "restriction from work activities during this pregnancy."
     )
     reference = (
-        "https://www.flsenate.gov/Laws/Statutes/2025/414.095",
-        "https://ffic.myflfamilies.com/manual/1410.pdf#page=61",
+        "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0414/Sections/0414.095.html",
+        # PDF pages 62-63
+        "https://ffic.myflfamilies.com/manual/1410.pdf#page=62",
     )
     defined_for = StateCode.FL
-
-    def formula(person, period, parameters):
-        # A verified order applies to the months supplied for that pregnancy.
-        return person.filled_array(False)

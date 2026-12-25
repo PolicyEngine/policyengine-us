@@ -285,34 +285,96 @@
     fl_tca_eligible: false
     fl_tca: 0
 
-- name: Ninth-month pregnancy qualifies in January 2010
-  period: 2010-01
+- name: The other parent is not in a pregnancy-only group
+  period: 2026-04
   input:
-    state_code: {"2010": FL}
-    age: {"2010": 30}
-    is_pregnant: {"2010": true}
-    current_pregnancy_month: 9
-    pre_subsidy_rent: {"2010": 12_000}
+    people:
+      applicant: &applicant
+        age: {2026: 30}
+        is_pregnant: {2026: true}
+        current_pregnancy_month: 7
+        fl_tca_has_verified_pregnancy_work_restriction: true
+        pre_subsidy_rent: {2026: 12_000}
+      other_parent: {age: {2026: 30}}
+      undocumented_applicant:
+        <<: *applicant
+        immigration_status: {2026: UNDOCUMENTED}
+      citizen_parent: {age: {2026: 30}}
+    spm_units:
+      qualifies: {members: [applicant, other_parent]}
+      nobody_left: {members: [undocumented_applicant, citizen_parent]}
+    households:
+      a: {members: [applicant, other_parent], state_code: {2026: FL}}
+      b: {members: [undocumented_applicant, citizen_parent], state_code: {2026: FL}}
   output:
-    # Month 9 qualifies and $12,000 / 12 = $1,000 shelter costs.
-    # Tier I pays $180 - $0 = $180.
-    fl_tca_eligible: true
-    fl_tca: 180
+    # One person at tier I gets $180, not the $241 for two. The second
+    # applicant fails the citizenship rule, so nobody is in that group.
+    fl_tca_eligible: [true, false]
+    fl_tca: [180, 0]
+    fl_tca_assistance_group_size: [1, 2]
 
-- name: January 2010 pregnancy eligibility still counts earned and unearned income
-  period: 2010-01
+- name: A pregnancy-only group uses the one-person gross income limit
+  period: 2026-04
   input:
-    state_code: {"2010": FL}
-    age: {"2010": 30}
-    is_pregnant: {"2010": true}
-    current_pregnancy_month: 9
-    pre_subsidy_rent: {"2010": 12_000}
-    employment_income_before_lsr: {"2010": 12_000}
-    interest_income: {"2010": 1_200}
+    people:
+      applicant:
+        age: {2026: 30}
+        is_pregnant: {2026: true}
+        current_pregnancy_month: 9
+      other_parent: {age: {2026: 30}}
+    spm_units:
+      unit: {members: [applicant, other_parent], fl_tca_gross_income: 2_500}
+    households:
+      home: {members: [applicant, other_parent], state_code: {2026: FL}}
   output:
-    # $12,000 / 12 + $1,200 / 12 = $1,100 gross income.
-    # $1,100 - $90 = $1,010 exceeds the $180 payment standard.
-    fl_tca_gross_income: 1_100
-    fl_tca_countable_income: 1_010
-    fl_tca_eligible: false
-    fl_tca: 0
+    # $15,960 * 1.85 / 12 = $2,460.50 for one person. Two would have $3,336.17.
+    fl_tca_gross_income_eligible: false
+
+- name: Without a gestational month pregnancy alone does not qualify
+  period: 2026
+  input:
+    state_code: FL
+    age: 30
+    is_pregnant: true
+    pre_subsidy_rent: 12_000
+    current_pregnancy_month: {2026-02: -1, 2026-04: 8, 2026-05: 9}
+    fl_tca_has_verified_pregnancy_work_restriction: {2026-05: true}
+  output:
+    fl_tca: {2026-01: 0, 2026-02: 0, 2026-04: 0, 2026-05: 180}
+
+- name: An 18-year-old must attend secondary school full time
+  period: 2026-04
+  input:
+    people:
+      parent_a: &parent {age: {2026: 30}, pre_subsidy_rent: {2026: 12_000}}
+      part_time: {age: {2026: 18}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: false}}
+      parent_b: *parent
+      full_time: {age: {2026: 18}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}}
+      parent_c: *parent
+      aged_19: {age: {2026: 19}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}}
+    spm_units:
+      a: {members: [parent_a, part_time]}
+      b: {members: [parent_b, full_time]}
+      c: {members: [parent_c, aged_19]}
+    households:
+      a: {members: [parent_a, part_time], state_code: {2026: FL}}
+      b: {members: [parent_b, full_time], state_code: {2026: FL}}
+      c: {members: [parent_c, aged_19], state_code: {2026: FL}}
+  output:
+    fl_tca_eligible: [false, true, false]
+    fl_tca: [0, 241, 0]
+
+- name: The Florida school input reaches the age test
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 35}, pre_subsidy_rent: {2026: 12_000}}
+      child: {age: {2026: 18}, fl_tca_is_full_time_high_school_student: true, tanf_gross_earned_income: 600}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: FL}}
+  output:
+    # The student's $600 is excluded, so $241 - $0 = $241.
+    fl_tca_eligible: true
+    fl_tca: 241
