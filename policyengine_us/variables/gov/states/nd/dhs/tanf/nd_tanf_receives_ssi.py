@@ -8,7 +8,9 @@ class nd_tanf_receives_ssi(Variable):
     documentation = (
         "True with a positive SSI amount or a report of SSI receipt. The report "
         "counts even if the amount is 0, because the model can't tell an entered "
-        "0 from a computed one. Enter this variable to correct it."
+        "0 from a computed one. Enter this variable to correct it. An entry for "
+        "one person sets everybody without an entry to false, so enter it for "
+        "each person in the run."
     )
     definition_period = MONTH
     defined_for = StateCode.ND
