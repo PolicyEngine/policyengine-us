@@ -837,3 +837,40 @@
     # CTC 1 x 1,750 + WFC 4% x 9,480 = 379.20; income 22,000 is under
     # the 31,950 phase-out threshold. Main gives 0.
     mn_child_and_working_families_credits: 2_129.20
+
+- name: 2025 head of household with a younger child and a qualifying older child, every Schedule M1CWFC component
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 40_000
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+      person3:
+        age: 18
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: MN
+  output:
+    eitc_earned_income: 40_000
+    adjusted_gross_income: 40_000
+    mn_wfc_eligible: true
+    mn_cwfc_qualifying_older_children: 1
+    # Lines 3-6: 4% x 9,480 = 379.20, plus 1,000 for one qualifying older child.
+    mn_cwfc_wfc_amount: 1_379.20
+    # Lines 7-8: the 10-year-old qualifies, the 18-year-old does not: 1 x 1,750.
+    mn_cwfc_ctc_amount: 1_750
+    # Line 9: 1,379.20 + 1,750.
+    mn_cwfc_maximum: 3_129.20
+    # Lines 10-14: 12% x (40,000 - 31,950) = 12% x 8,050.
+    mn_cwfc_phase_out: 966
+    # Line 15: 3,129.20 - 966.
+    mn_child_and_working_families_credits: 2_163.20

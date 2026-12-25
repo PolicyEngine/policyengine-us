@@ -257,9 +257,8 @@ MA:
   2023-10-01: 0
   2025-10-01: 0
 MD:
-  # Maryland SUA is effective January 1, not the federal fiscal year.
-  # The FNS FY2026 table footnotes Maryland as still effective January 1,
-  # so its FY2026 values take effect on 2026-01-01.
+  # Maryland sets only standard, limited and telephone allowances (Action
+  # Transmittals 26-05 and 27-06).
   2010-01-01: 0
   2019-01-01: 0
   2021-01-01: 0

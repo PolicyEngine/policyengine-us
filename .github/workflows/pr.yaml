@@ -1,114 +1,46 @@
 name: Pull request
+# The full set of tests, for a pull request that is ready for review. A draft
+# skips every job here and runs draft-checks.yaml instead, so this workflow's
+# run on a draft ends "skipped", never "success". Merging relies on that: main
+# has no required checks, and a pull request may merge only when this
+# workflow's latest run at its head commit succeeded.
 on:
   pull_request:
     branches: [main]
-    # Draft and ready PRs both run CI, once per commit. Marking a draft ready,
-    # or a PR draft, leaves the commit unchanged, so neither starts a run.
-    types: [opened, synchronize, reopened]
+    # Marking a draft ready starts the full set. Turning a ready pull request
+    # back into a draft starts nothing, so its full run carries on until the
+    # next push, or until it is marked ready again. That is how to run the full
+    # set on a draft.
+    # Leave `labeled` out: adding any label to a ready pull request would
+    # cancel its full run, or put a skipped run on top of a green one. A push
+    # and marking a draft ready, seconds apart, can do the same, because GitHub
+    # may start them in either order (CONTRIBUTING.md says how to avoid it and
+    # how to get the full run back).
+    types: [opened, synchronize, reopened, ready_for_review]
 # Concurrency: auto-cancels previous runs when new commits are pushed
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+# No more than a pull request from a fork gets, so a job that needs more fails
+# on every pull request and not only on a fork's. Called workflows get this too.
+permissions:
+  actions: read
+  contents: read
 jobs:
   ReleaseLock:
     name: PR validation (lock, guard tests, lint, changelog)
+    # Every other job needs this one, directly or through another, so a draft
+    # skips them all. Any new job without `needs` must repeat this condition. A
+    # job condition with always() or !cancelled() would run on a draft anyway.
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - name: Checkout repo
+        uses: actions/checkout@v6
         with:
           fetch-depth: 2
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.14"
-      - name: Install uv
-        uses: astral-sh/setup-uv@v8.1.0
-        with:
-          version: "0.13.4"
-      # Keep collecting independent results after a failure; failed steps
-      # still fail the job, and cancellation stops the remaining checks.
-      - name: Check committed registry lock
-        run: python .github/release_lock.py --committed
-      - name: Rehearse the release version refresh
-        if: ${{ !cancelled() }}
-        run: python .github/release_lock.py --rehearse
-      - name: Test guard without importing the country model
-        if: ${{ !cancelled() }}
-        env:
-          RELEASE_LOCK_REAL_UV: "1"
-        run: python -m unittest discover -s .github/tests -p 'test_release_*.py' -v
-      - name: Install lint dependencies
-        if: ${{ !cancelled() }}
-        id: lint-install
-        run: uv sync --locked --extra dev
-      - name: Test system certificate trust guard
-        if: ${{ !cancelled() && steps.lint-install.outcome == 'success' }}
-        run: uv run --no-sync python -m unittest discover -s .github/tests -p test_system_ca.py -v
-      - name: Check formatting
-        if: ${{ !cancelled() && steps.lint-install.outcome == 'success' }}
-        run: uv run --no-sync ruff format --check .
-      - name: Check changed changelog fragments
-        if: ${{ !cancelled() }}
-        shell: bash
-        env:
-          PR_HEAD_REF: ${{ github.head_ref }}
-        run: |
-          set -euo pipefail
-
-          valid_count=0
-          invalid=0
-
-          while IFS= read -r fragment; do
-            if [ "$fragment" = "changelog.d/.gitkeep" ]; then
-              continue
-            fi
-
-            if [[ "$fragment" =~ ^changelog\.d/[^/]+\.(breaking|added|changed|fixed|removed)\.md$ ]]; then
-              valid_count=$((valid_count + 1))
-            else
-              echo "::error file=${fragment}::Invalid changelog fragment path. Use changelog.d/<name>.<type>.md, where <type> is one of: breaking, added, changed, fixed, removed."
-              invalid=1
-            fi
-          done < <(
-            git diff --name-only --diff-filter=ACMR \
-              HEAD^1 \
-              HEAD \
-              -- changelog.d
-          )
-
-          if [ "$invalid" -ne 0 ]; then
-            exit 1
-          fi
-
-          if [ "$valid_count" -eq 0 ]; then
-            echo "::error::No valid changelog fragment found. Add one like: changelog.d/${PR_HEAD_REF}.fixed.md"
-            exit 1
-          fi
-      - name: Validate changelog.d tree
-        if: ${{ !cancelled() }}
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          # Tree-state guard: fragments at invalid paths (type subdirectories,
-          # missing .<type>. suffix) are silently ignored by towncrier and
-          # bump_version.py, so their entries never reach CHANGELOG.md (#9149).
-          # The changed-files check above only sees files touched by the PR;
-          # this step keeps the whole tree clean so strays cannot accumulate.
-          invalid=0
-          while IFS= read -r f; do
-            if [ "$f" = "changelog.d/.gitkeep" ]; then
-              continue
-            fi
-            if [[ ! "$f" =~ ^changelog\.d/[^/]+\.(breaking|added|changed|fixed|removed)\.md$ ]]; then
-              echo "::error file=${f}::Fragment at an invalid path (towncrier will ignore it). Use changelog.d/<name>.<type>.md at the top level; no type subdirectories."
-              invalid=1
-            fi
-          done < <(git ls-files -- changelog.d)
-
-          if [ "$invalid" -ne 0 ]; then
-            exit 1
-          fi
+      - name: Validate the pull request
+        uses: ./.github/actions/pr-validation
   PackageCompatibility:
     name: Package and compatibility
     needs: ReleaseLock
@@ -168,86 +100,15 @@ jobs:
     needs: ReleaseLock
     name: Quick Feedback (Selective Tests + Coverage)
     runs-on: ubuntu-latest
-    env:
-      SELECTIVE_TEST_MAX_TARGETS: 25
-      # Keep Quick Feedback's total scope bounded. Selected locations run
-      # sequentially, with contrib/reform folders split one file per process
-      # like the Full Suite CRFB shard. Above this limit, the runner narrows
-      # to directly changed files (or defers to the full suite jobs).
-      SELECTIVE_TEST_MAX_FILES: 100
-      PYTEST_ADDOPTS: "--durations=25 -p no:unraisableexception -p no:threadexception"
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
         with:
           fetch-depth: 10
-      - name: Update system certificate authorities
-        id: system-ca
-        uses: ./.github/actions/setup-system-ca
-      - name: Fetch base branch
-        run: git fetch origin ${{ github.base_ref }} --depth=1000
-      - name: Set up Python
-        uses: actions/setup-python@v6
+      - name: Run the tests for changed files
+        uses: ./.github/actions/selective-tests
         with:
-          python-version: 3.14
-      - name: Install uv
-        uses: astral-sh/setup-uv@v8.1.0
-        with:
-          version: "0.13.4"
-      - name: Resolve latest compatible PolicyEngine Core
-        run: uv lock --upgrade-package policyengine-core
-      - name: Install dependencies
-        run: uv sync --locked --extra dev
-      - name: Turn off default branching
-        shell: bash
-        run: ./update_itemization.sh
-      - name: Run selective tests based on changed files
-        env:
-          PYTHONUNBUFFERED: 1
-          GITHUB_EVENT_NAME: ${{ github.event_name }}
-          GITHUB_BASE_REF: ${{ github.base_ref }}
-        run: |
-          echo "Running selective tests based on changed files..."
-          uv run --no-sync python policyengine_us/tests/run_selective_tests.py --base-branch ${{ github.base_ref }} --coverage
-      - name: Generate coverage report
-        id: coverage
-        if: always()
-        run: |
-          echo "📊 Coverage Report"
-          echo "=================="
-          # Show files below 100% coverage (won't fail CI)
-          uv run --no-sync coverage report --fail-under=0 --skip-covered --skip-empty || echo "No coverage data available."
-
-          # Count files below 100%
-          TOTAL_FILES=$(uv run --no-sync coverage report --skip-covered --skip-empty 2>/dev/null | grep -E "^[a-zA-Z].*\.py " | wc -l || echo "0")
-
-          if [ "$TOTAL_FILES" -gt "0" ]; then
-            echo ""
-            echo "⚠️  $TOTAL_FILES file(s) have less than 100% coverage"
-            echo "Consider adding tests to improve coverage."
-          else
-            echo ""
-            echo "✅ All files have 100% coverage!"
-          fi
-
-          # Generate XML for Codecov
-          uv run --no-sync coverage xml || echo "No coverage data to generate XML report."
-          # Expose whether we have coverage for later steps
-          if [ -f coverage.xml ]; then
-            echo "has_coverage=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "has_coverage=false" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Upload coverage to Codecov
-        if: ${{ always() && steps.coverage.outputs.has_coverage == 'true' }}
-        uses: codecov/codecov-action@v6
-        with:
-          files: ./coverage.xml
-          fail_ci_if_error: false
-          flags: unittests
-          name: codecov-umbrella
-          token: ${{ secrets.CODECOV_TOKEN }}
-          verbose: true
+          codecov-token: ${{ secrets.CODECOV_TOKEN }}
   Baseline:
     name: Baseline tests
     needs: ReleaseLock

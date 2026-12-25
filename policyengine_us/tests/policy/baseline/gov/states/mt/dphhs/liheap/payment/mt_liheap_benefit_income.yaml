@@ -109,7 +109,7 @@
       spm_unit:
         members: [person1, person2]
         snap: 0
-        tanf: 6_900
+        mt_tanf: {2026-03: 575}
     households:
       household:
         members: [person1, person2]
@@ -143,7 +143,7 @@
       spm_unit:
         members: [person1, person2, person3]
         snap: 0
-        tanf: 6_900
+        mt_tanf: {2027-03: 575}
     tax_units:
       tax_unit1:
         members: [person1, person2]
@@ -275,3 +275,134 @@
   output:
     mt_liheap_categorical_eligibility: SSI_TANF
     mt_liheap_benefit_income: 29_004
+
+# Section 3.11, pp. 32–33. The parent clears the five-year wait in April.
+# Four children receive assistance in January–March and the parent joins
+# them in April–December. The October unit has five members. Its standard
+# is 35% x ($14,580 + 4 x $5,140) / 12 = $1,024.92, rounded to $1,025.
+- name: Case 9, a November application uses the October TANF unit after its size changes.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        mt_tanf_us_entry_date: "2021-04-01"
+        mt_tanf_qualified_status_date: "2021-04-01"
+        mt_tanf_qualifying_quarters: 40
+        ssi: 0
+      child1: {age: 10, ssi: 0}
+      child2: {age: 8, ssi: 0}
+      child3: {age: 7, ssi: 0}
+      child4: {age: 4, ssi: 0}
+    spm_units:
+      unit:
+        members: [parent, child1, child2, child3, child4]
+        mt_liheap_application_month: 11
+        mt_tanf: {2026-10: 100}
+        snap: 0
+    households:
+      unit: {members: [parent, child1, child2, child3, child4], state_code: MT}
+  output:
+    mt_tanf_assistance_unit_size: {2026-03: 4, 2026-04: 5, 2026-10: 5}
+    mt_liheap_categorical_eligibility: SSI_TANF
+    mt_liheap_benefit_income: 12_300
+
+# In November 2026 the 2026–2027 season uses the $994 individual rate.
+# The October recipient contributes $994 x 12 = $11,928.
+- name: Case 10, October SSI uses the standard for the season starting in October.
+  period: 2026
+  input:
+    state_code: MT
+    age: 30
+    mt_liheap_application_month: 11
+    ssi: {2026-10: 100}
+    snap: 0
+    mt_tanf: 0
+  output:
+    mt_liheap_categorical_eligibility: SSI_TANF
+    mt_liheap_benefit_income: 11_928
+
+# Section 3.11, pp. 32–33. Verified October TANF establishes receipt
+# despite zero modeled benefits. The two-person standard is $575 x 12.
+- name: Case 11, reported October TANF counts for a November application.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 8, ssi: 0}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        mt_liheap_application_month: 11
+        receives_tanf: {2026-10: true, 2026-11: false}
+        mt_tanf: 0
+        snap: 0
+    households:
+      unit: {members: [parent, child], state_code: MT}
+  output:
+    mt_liheap_benefit_income: 6_900
+    mt_liheap_categorical_eligibility: SSI_TANF
+
+# The parent finishes the five-year wait on November 1. In October only
+# the four children count. 35% x ($14,580 + 3 x $5,140) / 12 = $875.
+- name: Case 12, the November addition of a parent leaves October's four-person standard intact.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        mt_tanf_qualified_status_date: "2021-11-01"
+        mt_tanf_qualifying_quarters: {2026-10: 40, 2026-11: 40}
+        ssi: 0
+      child1: {age: 10, ssi: 0}
+      child2: {age: 8, ssi: 0}
+      child3: {age: 7, ssi: 0}
+      child4: {age: 4, ssi: 0}
+    spm_units:
+      unit:
+        members: [parent, child1, child2, child3, child4]
+        mt_liheap_application_month: 11
+        mt_tanf: {2026-10: 100}
+        snap: 0
+    households:
+      unit: {members: [parent, child1, child2, child3, child4], state_code: MT}
+  output:
+    mt_tanf_assistance_unit_size: {2026-10: 4, 2026-11: 5}
+    mt_liheap_categorical_eligibility: SSI_TANF
+    mt_liheap_benefit_income: 10_500
+
+# FFY2027. One SSI recipient gives $994 x 12 = $11,928, or 55% of
+# $21,640 for two. District 10 pays $531 x 0.87 = $461.97, rounded to $462.
+- name: Case 13, a November application uses the same heating season for SSI and the final award.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      recipient: {age: 68, ssi: {2026-10: 100}}
+      spouse: {age: 66, ssi: 0}
+    marital_units:
+      couple: {members: [recipient, spouse]}
+    spm_units:
+      unit:
+        members: [recipient, spouse]
+        mt_liheap_application_month: 11
+        heating_type: NATURAL_GAS
+        heating_expense: 900
+        mt_liheap_dwelling_type: SINGLE_FAMILY
+        mt_tanf: 0
+        snap: 0
+    households:
+      unit:
+        members: [recipient, spouse]
+        state_code: MT
+        county: FLATHEAD_COUNTY_MT
+        bedrooms: 1
+  output:
+    mt_liheap_benefit_income: 11_928
+    mt_liheap: 462
+    mt_liheap_multiplier: 0.87
+    mt_liheap_income_limit: 47_234

@@ -8,8 +8,8 @@ class basic_standard_deduction(Variable):
     definition_period = YEAR
     unit = USD
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/63#c_2",
-        "https://www.law.cornell.edu/uscode/text/26/63#c_5",
+        "https://uscode.house.gov/us/usc/t26/s63/#c-2",
+        "https://uscode.house.gov/us/usc/t26/s63/#c-5",
         # Standard Deduction Worksheet for Dependents: "Use this worksheet
         # only if someone can claim you, or your spouse if filing jointly,
         # as a dependent."
