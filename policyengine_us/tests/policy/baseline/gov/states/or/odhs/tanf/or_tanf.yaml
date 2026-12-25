@@ -320,3 +320,34 @@
     or_tanf_payment_standard: {2026-10: 228, 2026-11: 228}
     or_tanf_eligible: {2026-10: false, 2026-11: true}
     or_tanf: {2026-10: 0, 2026-11: 15}
+
+- name: A nonparent caretaker who stays out of the group leaves a child-only grant
+  # OAR 461-110-0530 leaves out a caretaker who "chooses not to be included in
+  # the need group". One child in a home of two gets $228.
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 60, immigration_status: CITIZEN, or_tanf_excluded_caretaker: true}
+      child: {age: 8, immigration_status: CITIZEN}
+    spm_units:
+      family: {members: [grandmother, child]}
+    households:
+      home: {members: [grandmother, child], state_code: OR}
+  output:
+    or_tanf_need_group_size: 1
+    or_tanf: 228
+
+- name: The pension of a caretaker who stays out of the group does not reduce the grant
+  # Her $300 a month leaves with her. The child still gets $228.
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 60, immigration_status: CITIZEN, or_tanf_excluded_caretaker: true, pension_income: 3_600}
+      child: {age: 8, immigration_status: CITIZEN}
+    spm_units:
+      family: {members: [grandmother, child]}
+    households:
+      home: {members: [grandmother, child], state_code: OR}
+  output:
+    or_tanf_countable_income: 0
+    or_tanf: 228
