@@ -1,7 +1,5 @@
-description: South Dakota excludes this share of earned income from countable income under the Child Care Assistance program.
+description: South Dakota excludes this share of earned income when calculating the family co-payment under the Child Care Assistance program.
 
-# A 4% standard deduction is allowed from all earned and self-employment income
-# before determining gross monthly countable income (Subsidy Manual, Section 5).
 values:
   2026-08-01: 0.04
 
@@ -10,5 +8,5 @@ metadata:
   period: year
   label: South Dakota CCA earned income disregard
   reference:
-    - title: South Dakota Child Care Assistance Subsidy Manual, Section 5 Calculating Earned Income from Employment
-      href: https://web.archive.org/web/20251031171652/https://dss.sd.gov/docs/childcare/assistance/Subsidy_Manual.pdf#page=12
+    - title: ARSD 67:47:01:05.01, Adjustment to gross earned income
+      href: https://sdlegislature.gov/api/Rules/Rule/67:47:01:05.01.html?all=true
