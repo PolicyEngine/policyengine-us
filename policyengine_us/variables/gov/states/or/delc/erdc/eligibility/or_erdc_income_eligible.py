@@ -8,10 +8,6 @@ class or_erdc_income_eligible(Variable):
     entity = SPMUnit
     definition_period = MONTH
     label = "Eligible for Oregon ERDC based on income"
-    documentation = (
-        "Starting in March 2024, the March poverty guideline and state median "
-        "income apply through February of the following year."
-    )
     defined_for = StateCode.OR
     reference = (
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0050"
@@ -27,11 +23,10 @@ class or_erdc_income_eligible(Variable):
         capped_size = clip(size, 2, p.max_group_size)
         state_group = spm_unit.household("state_group_str", period.this_year)
         state = spm_unit.household("state_code_str", period.this_year)
-        # Read both income standards at the start of the Oregon program year.
         month = period.start.month
         update_month = p.income.limit_update_month or month
         months_since_update = (month - update_month) % MONTHS_IN_YEAR
-        limit_date = period.start.offset(-months_since_update, MONTH)
+        limit_date = period.first_month.start.offset(-months_since_update, MONTH)
         monthly_fpg = (
             fpg(capped_size, state_group, limit_date, parameters) / MONTHS_IN_YEAR
         )
@@ -42,6 +37,11 @@ class or_erdc_income_eligible(Variable):
             np.ceil(monthly_fpg * p.income.fpl_rate.ongoing),
             np.ceil(monthly_smi * p.income.smi_rate.ongoing),
         )
+        published_limits = getattr(
+            p.income, "published_ongoing_limits", [0] * (p.max_group_size - 1)
+        )
+        published_limit = np.asarray(published_limits)[capped_size - 2]
+        ongoing_limit = where(published_limit > 0, published_limit, ongoing_limit)
         return expanded_child_welfare | (
             countable_income < where(enrolled, ongoing_limit, initial_limit)
         )
