@@ -128,7 +128,7 @@
     snap: [457, 457]
 
 - name: Only the student in the unit with a withheld grant qualifies that month
-  period: 2026-03
+  period: 2026
   input:
     people:
       first: {age: 35, is_full_time_college_student: true, ssi: 0}
