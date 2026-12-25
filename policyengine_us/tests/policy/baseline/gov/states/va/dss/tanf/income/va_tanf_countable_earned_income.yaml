@@ -354,7 +354,7 @@
       nonstudent:
         age:
           2026: 17
-        is_full_time_student:
+        is_in_k12_school:
           2026: false
         employment_income_before_lsr:
           2026: 3_600
@@ -655,7 +655,7 @@
       parent: {age: 39}
       teen:
         age: 16
-        is_full_time_student: false
+        is_in_k12_school: false
         employment_income_before_lsr: 12_000
   output:
     # $12,000 / 12 = $1,000 gross. ($1,000 - $209) * 0.8 = $632.80,
@@ -694,6 +694,75 @@
     va_tanf_countable_earned_income: 72.80
     # $587 - $72.80 = $514.20, rounded down to $514.
     va_tanf: 514
+
+- name: A 16-year-old counts as a student beside a sibling whose school status is entered
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income_before_lsr: 6_000}
+      older:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 12_000
+      younger: {age: 16, employment_income_before_lsr: 2_400}
+    spm_units:
+      family: {members: [parent, older, younger]}
+    households:
+      home:
+        members: [parent, older, younger]
+        state_code: {2026: VA}
+        county_str: {2026: ARLINGTON_COUNTY_VA}
+  output:
+    # Only the parent's $6,000 / 12 = $500 counts. ($500 - $209) * 0.8 = $232.80.
+    va_tanf_gross_income: 500
+    va_tanf_countable_earned_income: 232.80
+    # $587 - $232.80 = $354.20, rounded down to $354.
+    va_tanf: 354
+
+- name: An 18-year-old full-time college student has countable wages
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39}
+      student:
+        age: 18
+        is_full_time_college_student: true
+        employment_income_before_lsr: 12_000
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: VA}}
+  output:
+    # At 18 the rule needs secondary school. $12,000 / 12 = $1,000 gross.
+    # ($1,000 - $209) * 0.8 = $632.80.
+    va_tanf_gross_income: 1_000
+    va_tanf_countable_earned_income: 632.80
+
+- name: A 17-year-old student with an adult spouse qualifies when nobody is the named head
+  period: 2026-01
+  input:
+    people:
+      student: {age: 17, employment_income_before_lsr: 12_000}
+      spouse: {age: 18}
+      child: {age: 1}
+    marital_units:
+      couple: {members: [student, spouse]}
+      child_unit: {members: [child]}
+    spm_units:
+      family: {members: [student, spouse, child]}
+    households:
+      home:
+        members: [student, spouse, child]
+        state_code: {2026: VA}
+        county_str: {2026: ARLINGTON_COUNTY_VA}
+  output:
+    # The spouse is the unit's only adult, so the student is not its head.
+    va_tanf_gross_income: 0
+    va_tanf_countable_earned_income: 0
+    va_tanf: 587
 
 - name: A 17-year-old student whose 17-year-old spouse is the household head qualifies
   period: 2026-01

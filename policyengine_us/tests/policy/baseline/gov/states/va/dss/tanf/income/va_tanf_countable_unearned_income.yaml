@@ -426,3 +426,19 @@
     # 3: a negative amount takes nothing from the $100 of support. $100 + $60 - $100 = $60.
     # 4: a negative collection does not raise the $100. $150 - $100 = $50.
     va_tanf_countable_unearned_income: [50, 60, 60, 50]
+
+- name: Support on top of DCSE collections leaves no disregard for spousal support
+  period: 2026-01
+  input:
+    state_code: [VA, VA]
+    county_str: [ARLINGTON_COUNTY_VA, ARLINGTON_COUNTY_VA]
+    child_support_received: [2_400, 2_400]
+    alimony_income: [1_200, 1_200]
+    va_tanf_child_support_ineligible_for_disregard: [200, 200]
+    va_tanf_spousal_support_paid_with_child_support: [0, 100]
+  output:
+    # The DCSE payment to the family has used the month's disregard.
+    # $2,400 / 12 + $1,200 / 12 = $300 counts, whichever order the alimony is under.
+    va_tanf_child_support_disregard: [0, 0]
+    va_tanf_gross_income: [300, 300]
+    va_tanf_countable_unearned_income: [300, 300]

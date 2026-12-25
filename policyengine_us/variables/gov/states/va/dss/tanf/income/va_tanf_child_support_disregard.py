@@ -11,9 +11,8 @@ def support_disregard(spm_unit, period, parameters, reserved=0):
     amount, never the sum.
     """
     p = parameters(period).gov.states.va.dss.tanf.income.deductions
-    received = spm_unit("va_tanf_child_support_received", period)
+    child_support = max_(spm_unit("va_tanf_child_support_received", period), 0)
     counts_in_full = spm_unit("va_tanf_child_support_ineligible_for_disregard", period)
-    child_support = max_(received - max_(counts_in_full, 0), 0)
     spousal_support = max_(add(spm_unit, period, ["alimony_income"]), 0)
     same_order = spm_unit("va_tanf_spousal_support_paid_with_child_support", period)
     shares_child_cap = min_(max_(same_order, 0), spousal_support)
@@ -24,7 +23,9 @@ def support_disregard(spm_unit, period, parameters, reserved=0):
         child_support + spousal_support,
         max_(p.child_or_spousal_support - reserved, 0),
     )
-    return max_(under_act, under_regulation)
+    # With support paid on top of DCSE collections, DCSE's own payment to the
+    # family has already used the month's disregard.
+    return where(counts_in_full > 0, 0, max_(under_act, under_regulation))
 
 
 class va_tanf_child_support_disregard(Variable):

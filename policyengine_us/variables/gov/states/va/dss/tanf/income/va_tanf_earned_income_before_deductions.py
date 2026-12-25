@@ -10,10 +10,11 @@ def _sum_after_student_disregard(spm_unit, period, parameters, earnings):
     age = person("monthly_age", period)
     head = person("is_household_head", period.this_year)
     relative = person("va_tanf_lives_with_parent_or_relative", period)
-    # Under 18, the regulation leaves out only the head of household. A student
-    # who lives with another adult, a spouse included, or with the named head
-    # is not the head. At 18, the manual covers the student as an eligible
-    # child, who must live with a parent or relative.
+    # Under 18, the regulation leaves out only the head of household. It does
+    # not define the term, so this reads it as the head of the student's own
+    # unit: a unit with another adult, a spouse included, or with the named
+    # head has someone else as its head. At 18, the manual covers the student
+    # as an eligible child, who must live with a parent or relative.
     can_head = person("is_adult", period.this_year) | head
     someone_else_heads = person.spm_unit.sum(can_head) - can_head > 0
     disregard = (

@@ -17,9 +17,9 @@ class va_tanf_is_qualifying_student(Variable):
     documentation = (
         "Supply monthly status when school enrollment or attendance is known. "
         "Otherwise, any student under 18 counts, part-time or full-time. The "
-        "model takes ages 5 to 17 as in school unless is_full_time_student or "
-        "is_in_k12_school says otherwise. At age 18 the student must attend "
-        "secondary school or equivalent training full-time."
+        "model takes ages 5 to 17 as in school unless is_in_k12_school says "
+        "otherwise. At age 18 the student must attend secondary school or "
+        "equivalent training full-time."
     )
 
     def formula(person, period, parameters):
@@ -27,4 +27,5 @@ class va_tanf_is_qualifying_student(Variable):
         age = person("monthly_age", period)
         secondary = person("is_in_secondary_school", year)
         full_time = person("is_full_time_student", year)
-        return where(age < 18, secondary | full_time, secondary & full_time)
+        any_school = secondary | full_time | person("is_in_k12_school", year)
+        return where(age < 18, any_school, secondary & full_time)

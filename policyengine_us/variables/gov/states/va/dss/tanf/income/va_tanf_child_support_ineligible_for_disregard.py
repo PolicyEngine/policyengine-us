@@ -11,7 +11,8 @@ class va_tanf_child_support_ineligible_for_disregard(Variable):
     documentation = (
         "Part of the month's child support that is paid directly to the "
         "family on top of what DCSE collects for it. The payment from DCSE "
-        "already uses the month's disregard, so this part counts in full. "
+        "already uses the month's disregard, so this part counts in full, "
+        "and so does any other support that month. "
         "Do not include other arrears: the Appropriation Act and the "
         "regulation disregard child support without leaving them out."
     )
