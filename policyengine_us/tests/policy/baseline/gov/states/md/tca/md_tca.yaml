@@ -221,3 +221,112 @@
     # Grant = $575 - $563 = $12, at least the $10 minimum
     # Benefit = $12 * (1 - 0.25) = $9
     md_tca: 9
+
+- name: Case 12, a parent and child with no income in December 2025.
+  period: 2025-12
+  input:
+    people:
+      parent: {age: {2025: 40}}
+      child: {age: {2025: 5}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2025: MD}
+  output:
+    # FIA IM 25-12, PDF page 3: the two-person standard is $596.
+    md_tca: 596
+
+- name: Case 13, a parent and child with no income in January 2026.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      child: {age: {2026: 5}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # FIA IM 26-13, PDF page 3: the two-person standard is $612.
+    md_tca: 612
+
+- name: Case 14, the January 2026 grant at the $10 minimum.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      child: {age: {2026: 5}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        md_tca_countable_income: 602.99
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # $602.99 rounds down to $602 (COMAR 07.03.03.13 E(1)). $612 - $602 = $10.
+    md_tca_income_eligible: true
+    md_tca: 10
+
+- name: Case 15, a January 2026 grant of $9 is not paid.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      child: {age: {2026: 5}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        md_tca_countable_income: 603
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # $612 - $603 = $9, below the $10 minimum (COMAR 07.03.03.13 E(2)).
+    md_tca_income_eligible: true
+    md_tca: 0
+
+- name: Case 16, income equal to the January 2026 standard.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      child: {age: {2026: 5}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        md_tca_countable_income: 612
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # $612 does not exceed $612, and $612 - $612 = $0.
+    md_tca_income_eligible: true
+    md_tca: 0
+
+- name: Case 17, income $1 above the January 2026 standard.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      child: {age: {2026: 5}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        md_tca_countable_income: 613
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    md_tca_income_eligible: false
+    md_tca: 0

@@ -3778,6 +3778,34 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12121
   state: ruled
   note: The code follows § 51-107(h), the reading DOES's published threshold reflects, and the weekly benefit file cites (h) at the rounding line. The eligibility file caps high-quarter wages for the 1.5 × test at 26 × the maximum weekly benefit ($11,544 at the $444 maximum), the amount needed for the maximum when rounding down. Reading the 2016 re-enactment of (b)(1) as controlling over the older (h) would round up instead. The code computes benefits from 2017, the first calendar year after the maximum weekly benefit parameter starts on October 1, 2016.
+- id: us-dc:tanf-resource-limit-equality
+  program: tanf
+  years:
+    from: 2026
+    to: 2027
+    type: federal-fiscal
+  question: Does a D.C. TANF unit with resources exactly at the SNAP limit qualify?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 4-217.05(a)(2)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-217.05#(a)(2)
+  - kind: plan
+    citation: DC TANF State Plan effective October 1, 2026, PDF page 39
+    url: https://dhs.dc.gov/sites/default/files/2026-09/DC%20TANF%20State%20Plan_October%202026_Final.pdf#page=39
+  readings:
+    statute: The Code permits the maximum SNAP resources for a household composed of the TANF unit members.
+    other: The plan says "Less than the SNAP Resource Limit", which excludes the limit itself.
+  example: A parent aged 60 with $4,500 and a child with $250 meet the $4,750 limit in October 2026.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/dc/dhs/tanf/eligibility/dc_tanf_resources_eligible.py
+    - policyengine_us/variables/gov/states/dc/dhs/gac/eligibility/dc_gac_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12978
+  state: ruled
+  note: The Code controls at equality. The plan lists the FY 2026 figure of $4,500 and then says
+    "These amounts are updated annually". That figure does not conflict with the Code or fix the FY 2027 amount.
 - id: us-de:eitc-refundable-option-start-year
   program: income-tax
   years:
@@ -7606,6 +7634,102 @@ candidates:
   state: open
   note: The model treats the earlier branch list as inclusive and counts Space Force pay under the armed forces
     category. The General Assembly pages did not expose the earlier code or enrolled act for verification.
+- id: us-in:tanf-continuing-grant-income-limit
+  program: tanf
+  years:
+    from: 2011
+    type: calendar
+  question: What income does Indiana compare with the poverty guideline for ongoing families whose regular TANF grant falls to zero?
+  sources:
+  - kind: statute
+    citation: IC 12-14-2-5.1(c), 2026 Indiana Code, as amended by P.L.103-2023, SEC. 13, effective July 1, 2024
+    url: https://iga.in.gov/ic/2026/Title_12.html
+  - kind: statute
+    citation: IC 12-14-2-5.1(b)-(c) before July 1, 2024, as reproduced in the 2019 Franklin Township Emergency Assistance Eligibility Standards, PDF page 45
+    url: https://www.in.gov/townships/fun/files/2019-Eligibility-Standards.pdf#page=45
+  - kind: manual
+    citation: Indiana DFR Program Policy Manual, section 3450.35.05, PDF page 42
+    url: https://www.in.gov/fssa/dfr/files/3400.pdf#page=42
+  - kind: plan
+    citation: Indiana TANF State Plan Renewal effective January 1, 2023, Solely-State Funded Cash Assistance Minimum Grants, PDF page 27
+    url: https://www.in.gov/fssa/dfr/files/TANF-State-Plan-Renewal-eff-Jan-1-2023.pdf#page=27
+  - kind: plan
+    citation: Indiana 2026 TANF State Plan Renewal Draft, Solely-State Funded Cash Assistance Minimum Grants, PDF page 30
+    url: https://www.in.gov/dA/ca19d2287e/Indiana-TANF-State-Plan_Renewal.pdf?language_id=1#page=30
+  readings:
+    statute: The published statute text conditions ongoing TANF services and the working-family minimum on gross family income below the federal income poverty level.
+    other: DFR compares countable income with the poverty guideline and keeps eligible ongoing families at a minimum or zero grant when payment income reaches the grant limit.
+  example: A family of two with gross monthly wages of $2,825 in March 2026 can pass the $1,804 limit after earnings disregards but exceeds that limit on gross wages.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/tanf/eligibility/in_tanf_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11350
+  state: ruled
+  note: Statute first. Subsection (c)(2) of the current text requires that "the family's gross income is less than one hundred percent (100%) of the federal income poverty level". That covers the working-family minimum. For families without earnings, who keep eligibility at zero cash, the model rests on subsection (b), whose text was seen only in the 2019 reproduction, from before July 1, 2024. The statute names no monthly rounding, so the model uses DFR's published monthly standard ($1,804 for two from March 2026), which DFR rounds up. The plans date the minimum grant to October 1, 2011. No source seen dates zero-cash eligibility, so the model starts it then too.
+- id: us-in:tanf-minimum-grant-payment-boundary
+  program: tanf
+  years:
+    from: 2011
+    type: calendar
+  question: Does the Indiana TANF minimum grant apply when payment income equals the maximum grant?
+  sources:
+  - kind: manual
+    citation: Indiana DFR Program Policy Manual, section 3450.35.05, PDF pages 41–42
+    url: https://www.in.gov/fssa/dfr/files/3400.pdf#page=41
+  - kind: plan
+    citation: Indiana TANF State Plan Renewal effective January 1, 2023, Solely-State Funded Cash Assistance Minimum Grants, PDF page 27
+    url: https://www.in.gov/fssa/dfr/files/TANF-State-Plan-Renewal-eff-Jan-1-2023.pdf#page=27
+  - kind: plan
+    citation: Indiana 2026 TANF State Plan Renewal Draft, Solely-State Funded Cash Assistance Minimum Grants, PDF page 30
+    url: https://www.in.gov/dA/ca19d2287e/Indiana-TANF-State-Plan_Renewal.pdf?language_id=1#page=30
+  - kind: statute
+    citation: IC 12-14-2-5.1(c)(1), 2026 Indiana Code, as amended by P.L.103-2023, SEC. 13, effective July 1, 2024
+    url: https://iga.in.gov/ic/2026/Title_12.html
+  - kind: statute
+    citation: IC 12-14-2-5.1(c) before July 1, 2024, as reproduced in the 2019 Franklin Township Emergency Assistance Eligibility Standards, PDF page 45
+    url: https://www.in.gov/townships/fun/files/2019-Eligibility-Standards.pdf#page=45
+  readings:
+    statute: The current text applies when "the family's applicable income is greater than the maximum benefit amount specified in IC 12-14-1-1.7". The text before July 1, 2024 required family income greater than recognized need under section 5.
+    other: The manual includes equality of adjusted net income and adjusted needs. Both plans require countable income above the maximum benefit.
+  example: At $1,636 in wages, 25% is exactly the $409 two-person maximum in November 2026. The model pays $10 and a strict payment comparison would pay $0.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/tanf/eligibility/in_tanf_minimum_grant_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11350
+  state: ruled
+  note: The section says "applicable income" and doesn't define it. In the example gross wages of $1,636 and countable income of $1,516 both exceed $409, and only payment income equals it. The statute grants a minimum above the maximum benefit and doesn't forbid one at it, so DFR's manual, "equals or exceeds", fills that gap. It is the instruction that caseworkers apply; the plans summarize the program for the federal agency.
+- id: us-in:tanf-minimum-grant-cause-of-zero-grant
+  program: tanf
+  years:
+    from: 2011
+    type: calendar
+  question: Must a participating caretaker's earnings be what reduces the regular Indiana TANF grant to zero before the $10 minimum grant applies?
+  sources:
+  - kind: statute
+    citation: IC 12-14-2-5.1(c)(3), 2026 Indiana Code, as amended by P.L.103-2023, SEC. 13, effective July 1, 2024
+    url: https://iga.in.gov/ic/2026/Title_12.html
+  - kind: manual
+    citation: Indiana DFR Program Policy Manual, section 3450.35.05, PDF pages 41-42
+    url: https://www.in.gov/fssa/dfr/files/3400.pdf#page=41
+  - kind: plan
+    citation: Indiana TANF State Plan Renewal effective January 1, 2023, Solely-State Funded Cash Assistance Minimum Grants, PDF page 27
+    url: https://www.in.gov/fssa/dfr/files/TANF-State-Plan-Renewal-eff-Jan-1-2023.pdf#page=27
+  readings:
+    statute: The minimum grant applies when "a parent or essential person receiving assistance has employment earnings", whatever else lowers the grant.
+    other: The manual and the state plan give the minimum grant only when a participating caretaker's earnings are what reduces the grant to zero.
+  example: A parent and child in November 2026 with $409 of other income and $4 of wages have payment income of $410, above the $409 maximum. The statute gives $10. The other reading gives $0, because the other income alone reaches the maximum.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/tanf/eligibility/in_tanf_minimum_grant_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11350
+  state: ruled
+  note: Statute first. The quoted text is in force from July 1, 2024. The model uses the same test from October 2011, when the plans date the minimum grant. The wording on earnings before July 1, 2024 was not checked. 470 IAC 10.3 could not be read.
 - id: us-in:rcap-unlicensed-facility-per-diem
   program: ssi-state-supplement
   years:
@@ -11663,6 +11787,83 @@ candidates:
     prs: []
   state: unreviewed
   note: Verify annual applicability, especially the small-repayment example after federal deduction changes.
+- id: us-mi:fip-earned-income-disregard-cap
+  program: tanf
+  years:
+    from: 2023
+    type: calendar
+  question: Does Michigan FIP deduct $200 for each earner, or no more than each earner's own countable earnings?
+  sources:
+  - kind: plan
+    citation: Michigan TANF State Plan effective January 1, 2017, PDF page 6
+    url: https://www.michigan.gov/-/media/Project/Websites/mdhhs/Folder1/Folder33/TANF_State_Plan_2017.pdf#page=6
+  - kind: manual
+    citation: Michigan Bridges Eligibility Manual 518, page 5
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/518.pdf#page=5
+  - kind: manual
+    citation: Michigan Bridges Eligibility Manual 520, lines C4 and D4, pages 3-4
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/520.pdf#page=3
+  readings:
+    plan: Deduct up to $200 from each person's earnings, so the disregard can't exceed that person's countable earnings, as BEM 518 also says.
+    other: Read BEM 520 lines C4 and D4 literally and deduct $200 for each earner from the group's total.
+  example: Two earners with $500 and $50 a month have $240 of qualifying earnings and $150 of issuance earnings under the plan and BEM 518, and $120 and $75 under the literal worksheet.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/mi/mdhhs/fip/income/_budget.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11446
+  state: ruled
+- id: us-mi:fip-real-property-assessed-value
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Does Michigan FIP compare the assessed or fair market value of countable real property with its asset limit?
+  sources:
+  - kind: statute
+    citation: 2026 Michigan Public Act 21, section 686(3), PDF page 158
+    url: https://www.legislature.mi.gov/documents/2025-2026/publicact/pdf/2026-PA-0021.pdf#page=158
+  - kind: manual
+    citation: Michigan Bridges Eligibility Manual 400, November 1, 2026, page 35
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/400.pdf#page=35
+  readings:
+    statute: Compare the assessed value of countable property with the limit.
+    other: Compare the property's fair market value with the limit.
+  example: Property assessed at $150,000 with a $300,000 fair market value passes the statutory limit and fails under the manual's valuation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mi/mdhhs/fip/eligibility/mi_fip_countable_real_property.py
+    - policyengine_us/variables/gov/states/mi/mdhhs/fip/eligibility/mi_fip_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11446
+  state: ruled
+- id: us-mi:fip-real-property-limit-inclusivity
+  program: tanf
+  years:
+    from: 2017
+    to: 2019
+    type: calendar
+  question: Does Michigan FIP disqualify a family whose assessed property equals the limit?
+  sources:
+  - kind: statute
+    citation: 2016 Michigan Public Act 268, section 686(3), PDF page 154
+    url: https://www.legislature.mi.gov/documents/2015-2016/publicact/pdf/2016-PA-0268.pdf#page=154
+  - kind: plan
+    citation: Michigan TANF State Plan effective January 1, 2017, PDF page 6
+    url: https://www.michigan.gov/-/media/Project/Websites/mdhhs/Folder1/Folder33/TANF_State_Plan_2017.pdf#page=6
+  readings:
+    statute: Disqualify only if the assessed value is higher than the limit.
+    other: Require assessed value below the limit under the 2017 plan.
+  example: A family with $200,000 in assessed property in January 2017 passes under the statute and fails under the plan.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mi/mdhhs/fip/eligibility/mi_fip_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11446
+  state: ruled
 - id: us-mi:household-resources-dependent-amounts
   program: income-tax
   years:
@@ -14506,6 +14707,71 @@ candidates:
   note: The 2024 table's offsets (246, 492 and 369) equal 1.2% of that year's brackets exactly, so only 2025 differs,
     by 20 to 40 cents per return starting at the first bracket threshold. PE-US applies the marginal rates to the
     brackets. The tests in mt_taxable_income.yaml expect the statutory amounts.
+- id: us:roth-ira-magi-social-security
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+    note: The model applies the Roth IRA income limit from 2026. The law and the worksheet differ in earlier years too.
+  question: Is taxable Social Security in the modified AGI for the Roth IRA limit figured before or after the traditional IRA deduction?
+  sources:
+  - kind: statute
+    citation: 26 USC 408A(c)(3)(B)(i)
+    url: https://www.law.cornell.edu/uscode/text/26/408A#c_3_B_i
+  - kind: regulation
+    citation: 26 CFR 1.408A-3, A-5
+    url: https://www.law.cornell.edu/cfr/text/26/1.408A-3
+  - kind: instructions
+    citation: IRS Publication 590-A (2025), Worksheet 2-1, line 1 (PDF page 41)
+    url: https://www.irs.gov/pub/irs-pdf/p590a.pdf#page=41
+  readings:
+    statute: Section 408A(c)(3)(B)(i) determines adjusted gross income "in the same manner as under section 219(g)(3)", which disregards the IRA deduction. The regulation uses the same measure and disregards only conversions. Taxable benefits are figured before the deduction.
+    other: Worksheet 2-1 starts from the adjusted gross income on the return and adds the IRA deduction back. The taxable benefits in that income were figured after the deduction, so they can be lower.
+  example: In 2026 a separate filer who lived with their spouse has $4,000 of wages, $8,000 of benefits and a $3,000 traditional IRA deduction, and asks for a $1,000 Roth contribution. Under the statute, taxable benefits are $6,800, modified AGI is $10,800 and the Roth contribution is $0. Under the worksheet they are $4,250, $8,250 and $700.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/household/expense/retirement/roth_ira_magi.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11333
+  state: ruled
+  note: Follows the statute and the regulation under the statute-first rule in CONTRIBUTING.md.
+- id: us:ira-phase-out-surviving-spouse
+  program: income-tax
+  years:
+    from: 2015
+    type: tax
+  question: Does a qualifying surviving spouse use the joint income range or the lower range for the Roth IRA contribution limit and the traditional IRA deduction?
+  sources:
+  - kind: statute
+    citation: 26 USC 408A(c)(3)(B)(ii)
+    url: https://www.law.cornell.edu/uscode/text/26/408A#c_3
+  - kind: statute
+    citation: 26 USC 219(g)(3)(B)
+    url: https://uscode.house.gov/us/usc/t26/s219/#g-3-B
+  - kind: regulation
+    citation: 26 CFR 1.408A-3, A-3
+    url: https://www.law.cornell.edu/cfr/text/26/1.408A-3
+  - kind: guidance
+    citation: IRS Notice 2025-67 (PDF pages 4-5)
+    url: https://www.irs.gov/pub/irs-drop/n-25-67.pdf#page=4
+  - kind: instructions
+    citation: IRS Publication 590-A (2025), Worksheet 2-2 (PDF page 43)
+    url: https://www.irs.gov/pub/irs-pdf/p590a.pdf#page=43
+  readings:
+    statute: The joint amount is for "a taxpayer filing a joint return" and the lower amount for "any other taxpayer". The regulation puts an individual "who is not married" on the lower range. A qualifying surviving spouse doesn't file a joint return.
+    other: The notice and the publication give a qualifying surviving spouse the joint range.
+  example: In 2026 a surviving spouse aged 40 with $200,000 of modified AGI may contribute $7,500 to a Roth IRA under the IRS publications and $0 under the text.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/irs/gross_income/retirement_contributions/roth_ira/phase_out/start.yaml
+    - policyengine_us/parameters/gov/irs/gross_income/retirement_contributions/roth_ira/phase_out/width.yaml
+    - policyengine_us/parameters/gov/irs/ald/ira/phase_out/start.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11333
+  state: unreviewed
+  note: The Roth range keeps the joint amounts that the IRS publishes, as the traditional IRA range already does.
 - id: us-mt:surviving-spouse-standard-deduction
   program: income-tax
   years:
@@ -18522,11 +18788,26 @@ candidates:
 - id: us-oh:rss-couple-income-standard
   program: ssi-state-supplement
   years:
-    from: 2026
+    from: 2016
     type: calendar
-  question: Is an Ohio RSS couple's pooled countable income tested against the SSI couple rate that OAC 5160:1-5-01(E)(2)
-    cites, or against twice the $1,800 RSS income standard?
+  question: Which ceiling applies to pooled Ohio RSS couple income from January 2016, and how is the payment
+    calculated below it? Does the $2,600 couple standard continue after the July 2023 individual increase?
   sources:
+  - kind: guidance
+    citation: Ohio Medicaid Eligibility Procedure Letter 102, p. 1 (January 2016)
+    url: https://dam.assets.ohio.gov/image/upload/medicaid.ohio.gov/About%20Us/PoliciesGuidelines/MEPL/MEPL-ResidentialSupplementGuidelines.pdf#page=1
+  - kind: plan
+    citation: Ohio Medicaid state plan amendment OH-16-003, p. 4
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/OH/OH-16-003.pdf#page=4
+  - kind: regulation
+    citation: OAC 5160:1-5-01(E)(2) and (G)(1), effective December 14, 2020, pp. 3–4
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5160/1/5/5160%241-5-01_20201214.pdf#page=3
+  - kind: guidance
+    citation: Ohio Medicaid Eligibility Procedure Letter 175, p. 1 (July 2023)
+    url: https://dam.assets.ohio.gov/image/upload/medicaid.ohio.gov/About%20Us/PoliciesGuidelines/MEPL/MEPL-175.pdf#page=1
+  - kind: plan
+    citation: Ohio Medicaid state plan amendment OH-23-0028, pp. 13–14
+    url: https://www.medicaid.gov/sites/default/files/2023-10/OH-23-0028.pdf#page=13
   - kind: regulation
     citation: OAC 5160:1-5-01(B)(2), (E)(2) and (G)(1)
     url: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-5-01
@@ -18538,7 +18819,10 @@ candidates:
       appropriate couple income standard as defined in rule 5160:1-3-03.5", which is "the current supplemental security
       income (SSI) benefit rate for a couple".
     other: 5160:1-5-01(B)(2) defines a single RSS income standard, the allowable fee plus the personal needs allowance
-      ($1,800), and the model applies it to each spouse.
+      ($1,300 through June 2023 and $1,800 from July 2023), and the model applies it to each spouse.
+      MEPL 102 gives a $2,600 couple standard from January 2016. MEPL 175 raises the individual standard
+      without specifying a couple amount. The approved plan amendment OH-23-0028 gives couples $2,600. The January
+      2016 edition of 5160:1-5-01 already pointed to the SSI couple rate while MEPL 102 printed $2,600.
   example: 'Integration Case 1: both spouses are approved and their only income is $1,491 of SSI. The SSI couple
     standard leaves them at the standard and ineligible; twice the RSS standard pays each (3,600 - 1,491) / 2 =
     1,054.50.'
@@ -18549,8 +18833,13 @@ candidates:
     - policyengine_us/variables/gov/states/oh/dbh/rss/oh_rss.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10164
+    - https://github.com/PolicyEngine/policyengine-us/pull/11430
   state: unreviewed
-  note: The model compares pooled countable income with twice the RSS income standard (NOTE in oh_rss_countable_income.py);
+  note: At $2,600 pooled monthly countable income, each spouse receives $1,300 - $1,300 = $0 in June 2023
+    and $1,800 - $1,300 = $500 in July. Both a $2,600 ceiling and the $1,371 SSI couple rate exclude
+    that July payment, and a $2,600 standard pays each spouse half of $2,600 less the pooled income. PR 11430 leaves
+    couples from July 2023 as a named limit for a separate fix. The model compares pooled countable income with twice the RSS income standard
+    (NOTE in oh_rss_countable_income.py);
     integration.yaml Cases 1 and 8 pin it. Read literally, (E)(2) makes a couple whose only income is SSI ineligible.
 - id: us-oh:rss-one-eligible-spouse-income-standard
   program: ssi-state-supplement
@@ -28589,6 +28878,48 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11130
   state: open
   note: PolicyEngine follows the regulation. Before pull request 11130 the model passed every undocumented Massachusetts resident at every age. No source read for this candidate names a federal law that requires the coverage, or says whether Massachusetts claims federal match for it. A regulation that flatly contradicts its statute goes to the project lead (CONTRIBUTING.md, "Source conflicts").
+- id: us-wi:school-property-credit-lookup-tables
+  program: school-property-tax-credit
+  years:
+    from: 2021
+    to: 2025
+    type: tax
+  question: Does the school property tax credit use the statutory percentage of actual qualified expenses or the filing instructions' lookup tables?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. 71.07(9)(a)4 and (b), official chapter 71, PDF page 52
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/71.pdf#page=52
+  - kind: statute
+    citation: 2021–22 Wis. Stat. 71.07(9)(a)4 and (b), PDF pages 48–49
+    url: https://docs.legis.wisconsin.gov/2021/statutes/statutes/71.pdf#page=48
+  - kind: instructions
+    citation: 2021 Form 1 instructions, renter table, PDF page 18
+    url: https://www.revenue.wi.gov/TaxForms2021/2021-Form1-inst.pdf#page=18
+  - kind: instructions
+    citation: 2022 Form 1 instructions, renter table, PDF page 19
+    url: https://www.revenue.wi.gov/TaxForms2022/2022-Form1-inst.pdf#page=19
+  - kind: instructions
+    citation: 2023 Form 1 instructions, renter table, PDF page 20
+    url: https://www.revenue.wi.gov/TaxForms2023/2023-Form1-inst.pdf#page=20
+  - kind: instructions
+    citation: 2024 Form 1 instructions, renter table, PDF page 19
+    url: https://www.revenue.wi.gov/TaxForms2024/2024-Form1-inst.pdf#page=19
+  - kind: instructions
+    citation: 2025 Form 1 instructions, lines 16a and 16b, PDF pages 18-20
+    url: https://www.revenue.wi.gov/TaxForms2025/2025-Form1-inst.pdf#page=18
+  readings:
+    statute: Apply 12 percent to qualified property taxes plus 20 percent of qualified rent with heat and 25 percent without heat, subject to the statutory ceiling and tax liability.
+    other: Use the instructions' owner and renter lookup tables, whose expense bands can differ from the exact statutory percentage.
+  example: With ample liability and no prior credits, $6,000 of rent without heat gives $180 under the statute and $182 in every renter table from 2021 through 2025. The same rent with heat gives $144 under the statute and $145 in those tables. In 2025, $1,000 of owner taxes gives $120 under the statute and $122 in the owner table.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wi/tax/income/credits/property_tax/wi_property_tax_credit_potential.py
+    - policyengine_us/parameters/gov/states/wi/tax/income/credits/property_tax/rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11003
+  state: ruled
+  note: The exact percentage is retained under the statute-first rule. Section 71.06(3) authorizes taxable-income tax tables before credits, not school-credit expense tables. Relevant official text and rows are captured in source_conflicts/sources/us-wi/school-property-credit-statute-2025.txt and school-property-credit-instructions-2025.txt. Source-derived cases are in the variable-named school-credit potential YAML file. Registration and markers follow the post-merge process in CONTRIBUTING.md; no unregistered marker is added here.
 - id: us-mt:tanf-five-year-bar-calendar-anniversary
   program: tanf
   years:

@@ -6,6 +6,10 @@ class mi_fip_earned_income_after_deductions_for_benefit_person(Variable):
     entity = Person
     label = "Michigan FIP earned income after deductions for benefit per person"
     unit = USD
+    documentation = (
+        "One person's amount before the group worksheet drops cents. From 2023 "
+        "the budget uses mi_fip_countable_earned_income_for_benefit instead."
+    )
     definition_period = MONTH
     defined_for = StateCode.MI
     reference = (
@@ -16,8 +20,11 @@ class mi_fip_earned_income_after_deductions_for_benefit_person(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.mi.mdhhs.fip.income.disregard
 
-        # Get gross earned income for this person
-        gross_earned = person("tanf_gross_earned_income", period)
+        # Gross earned income that counts for this person
+        counts = person("mi_fip_is_in_financial_group", period) & ~person(
+            "mi_fip_is_exempt_student_earner", period
+        )
+        gross_earned = person("tanf_gross_earned_income", period) * counts
 
         # BEM 518 Page 5 - "Issuance Earned Income Disregard"
         # BEM 520 Section D - Issuance Test (for benefit calculation)
