@@ -18,7 +18,7 @@ class nj_ccap_income_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nj.njdhs.ccap.income
-        countable_income = spm_unit("nj_ccap_countable_income", period)
+        countable_income = spm_unit("nj_ccap_representative_income", period)
         if period.start.month < p.entry_schedule_start_month:
             year = period.this_year
             size = spm_unit("spm_unit_size", year)
