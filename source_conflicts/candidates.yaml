@@ -24214,7 +24214,7 @@ candidates:
     - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_earned_income_before_deductions.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11493
-  state: open
+  state: ruled
   note: The US + core session decided on December 25, 2026 to count wages at 18 under 22VAC40-295-50(D).
     Chapter 376 changed child eligibility only. The regulation already recognized some 18-year-olds as
     children in 22VAC40-295-10 and expressly limited the earnings disregard to students under 18.
