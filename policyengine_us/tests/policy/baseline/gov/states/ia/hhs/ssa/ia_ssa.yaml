@@ -2958,10 +2958,10 @@
     # pension is neither combined nor deemed (the spouse is aged, so at home
     # the couple's income would be combined: 2,106, below the two-person
     # 2,164). person1's own income is (3,277 - 20 - 65) / 2 = 1,596, at least
-    # the one-person 1,596. person2's 2,106 comes from SSI's federal deeming,
-    # which does not yet apply 20 CFR 416.1163(f)(5) (issue 10455).
+    # the one-person 1,596. person2 is on the $30 rate, so person1's wages are
+    # not deemed to them (20 CFR 416.1163(f)(5)): 520 - 20 = 500, with no SSI.
     ia_ssa_smme_spousal_deeming_applies: [false, false]
-    ia_ssa_smme_countable_income: [1_596, 2_106]
+    ia_ssa_smme_countable_income: [1_596, 500]
     ia_ssa: [1, 0]
 
 - name: Case 97, an aged spouse is not an ineligible spouse, so an SMME applicant working above the SGA level is budgeted as a couple.

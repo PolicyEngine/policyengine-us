@@ -1,0 +1,354 @@
+# 20 CFR 416.1163(f)(5): when the $30 facility rate applies to the claimant, an
+# ineligible spouse's income is not deemed, and only the claimant's own
+# countable income reduces the payment. 2026 monthly federal benefit rates:
+# $994 individual, $1,491 couple, so the deeming threshold is $497. person1 is
+# the claimant; person2, aged 60 and not disabled, is an ineligible spouse.
+
+- name: Case 1, claimant on the $30 rate with no income, spouse at home with a $1,200 pension.
+  # $30 - $0. With deeming it would be $30 - ($1,200 - $20), so $0.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 60
+        pension_income:
+          2026: 14_400
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    is_ssi_spousal_deeming_applies_monthly: [false, false]
+    ssi_income_deemed_from_ineligible_spouse_monthly: [0, 0]
+    ssi_countable_income_monthly: [0, 0]
+    ssi: [30, 0]
+
+- name: Case 2, claimant on the $30 rate with $40 of Social Security keeps only their own income in the budget.
+  # $30 - ($40 - $20) = $10.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement:
+          2026: 480
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 60
+        pension_income:
+          2026: 14_400
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    is_ssi_spousal_deeming_applies_monthly: [false, false]
+    ssi_countable_income_monthly: [20, 0]
+    ssi: [10, 0]
+
+- name: Case 3, claimant on the $30 rate whose own income exceeds it is still paid nothing.
+  # $60 - $20 = $40, which is more than $30.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement:
+          2026: 720
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 60
+        pension_income:
+          2026: 14_400
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    ssi_countable_income_monthly: [40, 0]
+    uncapped_ssi: [-10, 0]
+    ssi: [0, 0]
+
+- name: Case 4, claimant on the $30 rate, spouse at home with a $500 pension.
+  # $500 is above the $497 threshold, but nothing is deemed at the $30 rate.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 60
+        pension_income:
+          2026: 6_000
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    is_ssi_spousal_deeming_applies_monthly: [false, false]
+    ssi_countable_income_monthly: [0, 0]
+    ssi: [30, 0]
+
+- name: Case 5, claimant on the $30 rate, spouse at home with $3,000 of wages.
+  # With deeming, ($3,000 - $20 - $65) / 2 = $1,457.50 would count.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 60
+        employment_income:
+          2026: 36_000
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    ssi_countable_income_monthly: [0, 0]
+    ssi: [30, 0]
+
+- name: Case 6, both spouses at home, a $500 pension is still deemed.
+  # $1,491 - ($500 - $20) = $1,011, limited by 416.1163(e)(2) to $994 - $0.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+      person2:
+        age: 60
+        pension_income:
+          2026: 6_000
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    is_ssi_spousal_deeming_applies_monthly: [true, false]
+    ssi_countable_income_monthly: [480, 0]
+    ssi: [994, 0]
+
+- name: Case 7, a stay that Medicaid does not pay for leaves the $30 rate and (f)(5) out.
+  # $1,491 - ($1,200 - $20) = $311.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_lives_in_medical_treatment_facility: true
+      person2:
+        age: 60
+        pension_income:
+          2026: 14_400
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    is_ssi_spousal_deeming_applies_monthly: [true, false]
+    ssi_countable_income_monthly: [1_180, 0]
+    ssi: [311, 0]
+
+- name: Case 8, deeming stops with the first month the $30 rate applies.
+  # The $30 rate applies from March. January and February pay
+  # $1,491 - $1,180 = $311, and the other ten months pay $30:
+  # 2 x $311 + 10 x $30 = $922. Countable income is 2 x $1,180 = $2,360.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_lives_in_medical_treatment_facility:
+          2026-01: false
+          2026-02: false
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        ssi_medicaid_pays_majority_of_care:
+          2026-01: false
+          2026-02: false
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      person2:
+        age: 60
+        pension_income:
+          2026: 14_400
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    is_ssi_spousal_deeming_applies_monthly:
+      2026-02: [true, false]
+      2026-03: [false, false]
+    ssi_countable_income_monthly:
+      2026-02: [1_180, 0]
+      2026-03: [0, 0]
+    ssi_countable_income: [2_360, 0]
+    ssi:
+      2026-02: [311, 0]
+      2026-03: [30, 0]
+      2026: [922, 0]
+
+- name: Case 9, a couple who are both eligible, one on the $30 rate, are each paid on their own income.
+  # 416.414(b)(3): $30 - ($40 - $20) = $10 and $994 - ($800 - $20) = $214.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement:
+          2026: 480
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 70
+        social_security_retirement:
+          2026: 9_600
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    is_ssi_spousal_deeming_applies_monthly: [false, false]
+    ssi_countable_income_monthly: [20, 780]
+    ssi: [10, 214]
+
+- name: Case 10, a couple who are both eligible and both on the $30 rate share their countable income.
+  # 416.414(b)(2): ($60 - ($40 - $20)) / 2 = $20 each.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 70
+        social_security_retirement:
+          2026: 480
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    is_ssi_spousal_deeming_applies_monthly: [false, false]
+    ssi_countable_income_monthly: [10, 10]
+    ssi: [20, 20]
