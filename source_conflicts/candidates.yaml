@@ -13937,10 +13937,10 @@ candidates:
     citation: MCA 15-30-2120(3)(c)
     url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
   - kind: instructions
-    citation: 2019 Montana Form 2 Instructions, Worksheet A and example 6 (PDF page 16)
+    citation: 2019 Montana Form 2 Instructions, Montana EITC Reduction Worksheet and example 6 (PDF page 16)
     url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2019_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=16
   - kind: instructions
-    citation: 2024 Montana Form 2 Instructions, Worksheet A and example 4 (PDF pages 17–18)
+    citation: 2024 Montana Form 2 Instructions, Worksheet B and example 4 (PDF pages 17–18)
     url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=17
   - kind: instructions
     citation: 2025 Montana Form 2 Instructions, line 15, Worksheet A and example 4 (PDF pages 14–15)
@@ -13949,7 +13949,7 @@ candidates:
     statute: Section 15-30-2318 applies the federal credit match and reduces it for section 501(d) agricultural
       organization dividends included in federal EITC earned income. The 2019 version of section 15-30-2117(2)
       exempts qualifying military pay from income tax. Section 15-30-2120(3)(c) subtracts it from taxable income.
-    other: Form 2 Worksheet A prorates the credit by the share of earned income that remains after excluding
+    other: The Form 2 reduction worksheet prorates the credit by the share of earned income that remains after excluding
       exempt active-duty military pay.
   example: The 2019 joint example assumes $25,000 of exempt military pay, $5,000 of other wages and a $2,000
     federal EITC. The statutory credit is $60 and Form 2 reports $10. The 2024 and 2025 joint examples assume
@@ -13962,7 +13962,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/mt/tax/income/credits/eitc/mt_eitc.py
     prs: []
-  state: ruled
+  state: unreviewed
 - id: us-mt:elderly-credit-homestead-costs
   program: income-tax
   years:
