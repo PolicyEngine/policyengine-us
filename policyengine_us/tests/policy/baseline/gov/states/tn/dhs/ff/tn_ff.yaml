@@ -172,3 +172,64 @@
     # $1,370 - $1,359.25 = $10.75, which rounds down to the $10 payment minimum.
     tn_ff_countable_income: 1_359.25
     tn_ff: 10
+
+- name: One cent on either side of the payment standard for two people.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: {"2026": 30}}
+      child: {age: {"2026": 5}}
+    spm_units:
+      family: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: {"2026": TN}}
+    axes:
+      - - name: tanf_gross_unearned_income
+          count: 3
+          min: 1026.99
+          max: 1027.01
+          index: 0
+  output:
+    # $1,370 minus income gives $343.01, $343 and $342.99 before the cap and rounding.
+    tn_ff: [343, 343, 342]
+
+- name: One cent on either side of the minimum grant for two people.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: {"2026": 30}}
+      child: {age: {"2026": 5}}
+    spm_units:
+      family: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: {"2026": TN}}
+    axes:
+      - - name: tanf_gross_unearned_income
+          count: 3
+          min: 1359.99
+          max: 1360.01
+          index: 0
+  output:
+    # $1,370 minus income gives $10.01, $10 and $9.99 before rounding and the $10 minimum.
+    tn_ff: [10, 10, 0]
+
+- name: One cent on either side of the minimum deficit for two people.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: {"2026": 30}}
+      child: {age: {"2026": 5}}
+    spm_units:
+      family: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: {"2026": TN}}
+    axes:
+      - - name: tanf_gross_unearned_income
+          count: 3
+          min: 1368.99
+          max: 1369.01
+          index: 0
+  output:
+    # $1,370 minus income gives $1.01, $1 and $0.99. Only the first two pass.
+    tn_ff_income_eligible: [true, true, false]
+    tn_ff: [0, 0, 0]
