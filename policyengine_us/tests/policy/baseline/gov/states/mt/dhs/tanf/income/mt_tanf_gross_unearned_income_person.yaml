@@ -1,0 +1,95 @@
+# Montana TANF 501-1, pp. 2 and 7. Recurring pensions count unless
+# the recipient receives SSI. Each $3,600 annual payment is $300/month.
+- name: A surviving parent's SBP payments count only in the month without SSI.
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: 35
+        is_disabled: true
+        ssi:
+          2025-01: 500
+          2025-02: 0
+        military_retirement_pay_survivors:
+          2025: 3_600
+      child:
+        age: 4
+    households:
+      household:
+        members: [parent, child]
+        state_code: MT
+  output:
+    mt_tanf_countable_income:
+      2025-01: 0
+      2025-02: 300
+
+- name: A surviving parent's civilian pension counts only without SSI.
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: 35
+        is_disabled: true
+        ssi:
+          2025-01: 500
+          2025-02: 0
+        pension_income:
+          2025: 3_600
+      child:
+        age: 4
+    households:
+      household:
+        members: [parent, child]
+        state_code: MT
+  output:
+    mt_tanf_countable_income:
+      2025-01: 0
+      2025-02: 300
+
+- name: SSI excludes the parent's Social Security in one family and the child's in another.
+  period: 2025-01
+  input:
+    people:
+      parent1:
+        age: 35
+        is_disabled: true
+        ssi: 500
+        social_security: 3_600
+      child1:
+        age: 4
+      parent2:
+        age: 40
+        ssi: 0
+        military_retirement_pay: 3_600
+      child2:
+        age: 8
+        ssi: 0
+        receives_ssi: true
+        social_security: 3_600
+    spm_units:
+      unit1:
+        members: [parent1, child1]
+      unit2:
+        members: [parent2, child2]
+    households:
+      household1:
+        members: [parent1, child1]
+        state_code: MT
+      household2:
+        members: [parent2, child2]
+        state_code: MT
+  output:
+    # Both Social Security payments are excluded. Only parent2's retired pay counts.
+    mt_tanf_gross_unearned_income_person: [0, 0, 300, 0]
+    mt_tanf_gross_unearned_income: [0, 300]
+
+- name: Only positive SSI amounts trigger the exclusion when the flag is false.
+  period: 2025-01
+  input:
+    state_code: [MT, MT, MT]
+    receives_ssi: [false, false, false]
+    ssi: [-0.01, 0, 0.01]
+    pension_income: [3_600, 3_600, 3_600]
+  output:
+    # $3,600 / 12 = $300 for each nonpositive amount.
+    mt_tanf_gross_unearned_income_person: [300, 300, 0]
