@@ -35,6 +35,7 @@
       person3:
         parent_1_id: 1
         parent_2_id: 2
+        wy_power_both_parents_natural_or_adoptive: true
         age: 8
     spm_units:
       spm_unit:
@@ -128,6 +129,7 @@
       person3:
         parent_1_id: 1
         parent_2_id: 2
+        wy_power_both_parents_natural_or_adoptive: true
         age: 15
       person4:
         age: 12

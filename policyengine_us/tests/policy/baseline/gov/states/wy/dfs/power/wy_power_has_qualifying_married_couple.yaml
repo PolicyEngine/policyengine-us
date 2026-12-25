@@ -4,7 +4,7 @@
     people:
       first: {age: 40, person_id: 1, tanf_gross_earned_income: 1500}
       second: {age: 39, person_id: 2}
-      child: {parent_1_id: 1, parent_2_id: 2, age: 18, is_in_secondary_school: true, is_full_time_student: false}
+      child: {parent_1_id: 1, parent_2_id: 2, wy_power_both_parents_natural_or_adoptive: true, age: 18, is_in_secondary_school: true, is_full_time_student: false}
     marital_units:
       spouses: {members: [first, second]}
       child: {members: [child]}
@@ -27,7 +27,7 @@
     people:
       first: {age: 40, person_id: 1, tanf_gross_earned_income: 1600}
       second: {age: 39, person_id: 2}
-      child: {parent_1_id: 1, parent_2_id: 2, age: 17, is_parent: true}
+      child: {parent_1_id: 1, parent_2_id: 2, wy_power_both_parents_natural_or_adoptive: true, age: 17, is_parent: true}
     marital_units:
       spouses: {members: [first, second]}
       child: {members: [child]}
@@ -50,7 +50,7 @@
     people:
       first: {age: 40, person_id: 1, tanf_gross_earned_income: 1600}
       second: {age: 39, person_id: 2}
-      child: {parent_1_id: 1, parent_2_id: 2, age: 17, wy_power_emancipated: true}
+      child: {parent_1_id: 1, parent_2_id: 2, wy_power_both_parents_natural_or_adoptive: true, age: 17, wy_power_emancipated: true}
     marital_units:
       spouses: {members: [first, second]}
       child: {members: [child]}
@@ -73,7 +73,7 @@
     people:
       first: {age: 40, person_id: 1, tanf_gross_earned_income: 1500}
       second: {age: 39, person_id: 2}
-      child: {parent_1_id: 1, parent_2_id: 2, age: 18, wy_power_full_time_high_school: true, wy_power_graduates_before_19: false}
+      child: {parent_1_id: 1, parent_2_id: 2, wy_power_both_parents_natural_or_adoptive: true, age: 18, wy_power_full_time_high_school: true, wy_power_graduates_before_19: false}
     marital_units:
       spouses: {members: [first, second]}
       child: {members: [child]}
@@ -96,7 +96,7 @@
     people:
       first: {age: 40, person_id: 1, tanf_gross_earned_income: 1500}
       second: {age: 39, person_id: 2}
-      child: {parent_1_id: 1, parent_2_id: 2, age: 18, wy_power_full_time_high_school: true, wy_power_graduates_before_19: true}
+      child: {parent_1_id: 1, parent_2_id: 2, wy_power_both_parents_natural_or_adoptive: true, age: 18, wy_power_full_time_high_school: true, wy_power_graduates_before_19: true}
     marital_units:
       spouses: {members: [first, second]}
       child: {members: [child]}
@@ -119,7 +119,7 @@
     people:
       first: {age: 40, person_id: 1, tanf_gross_earned_income: 1500}
       second: {age: 39, person_id: 2}
-      child: {parent_1_id: 1, parent_2_id: 2, age: 19, wy_power_full_time_high_school: true}
+      child: {parent_1_id: 1, parent_2_id: 2, wy_power_both_parents_natural_or_adoptive: true, age: 19, wy_power_full_time_high_school: true}
     marital_units:
       spouses: {members: [first, second]}
       child: {members: [child]}
@@ -134,4 +134,53 @@
     wy_power_has_qualifying_married_couple: false
     wy_power_earned_income_disregard: 600
     wy_power_countable_earned_income: 900
+    wy_power_income_eligible: true
+
+- name: A nonadoptive stepparent ID alone cannot establish a common child.
+  period: 2026-01
+  input:
+    people:
+      first: {age: 40, person_id: 1, tanf_gross_earned_income: 1600}
+      second: {age: 39, person_id: 2}
+      child: {parent_1_id: 1, parent_2_id: 2, age: 8}
+      sibling: {age: 10, parent_1_id: 2}
+    marital_units:
+      spouses: {members: [first, second]}
+      child: {members: [child]}
+      sibling: {members: [sibling]}
+    spm_units:
+      unit:
+        members: [first, second, child, sibling]
+        wy_power_shelter_qualified: true
+    households:
+      home: {members: [first, second, child, sibling], state_code: WY}
+  output:
+    # Rule §§6 and 9: $1600 - $600 = $1000, compared with $902.
+    wy_power_has_qualifying_married_couple: false
+    wy_power_earned_income_disregard: 600
+    wy_power_countable_earned_income: 1000
+    wy_power_income_eligible: false
+
+- name: The unit can supply a confirmed couple when parent IDs are unavailable.
+  period: 2026-01
+  input:
+    people:
+      first: {age: 40, person_id: 1, tanf_gross_earned_income: 1600}
+      second: {age: 39, person_id: 2}
+      child: {age: 8}
+    marital_units:
+      spouses: {members: [first, second]}
+      child: {members: [child]}
+    spm_units:
+      unit:
+        members: [first, second, child]
+        wy_power_shelter_qualified: true
+        wy_power_has_qualifying_married_couple: true
+    households:
+      home: {members: [first, second, child], state_code: WY}
+  output:
+    # Rule §§6 and 9: $1600 - $1200 = $400, compared with $902.
+    wy_power_has_qualifying_married_couple: true
+    wy_power_earned_income_disregard: 1200
+    wy_power_countable_earned_income: 400
     wy_power_income_eligible: true

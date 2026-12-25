@@ -15,10 +15,10 @@ class wy_power_has_qualifying_married_couple(Variable):
     )
     documentation = (
         "Both spouses and their common dependent child must be in the "
-        "assistance unit. The default uses parent IDs and marital units and "
-        "requires full-time high school and expected graduation before 19 at age 18. Set this flag "
-        "explicitly when the parent IDs are missing or include a stepparent "
-        "who is not an adoptive parent."
+        "assistance unit. Confirm both natural or adoptive relationships "
+        "on the child. At 18, full-time high school and expected graduation "
+        "before 19 are required. Supply the unit flag directly if links "
+        "or other necessary facts are missing."
     )
     defined_for = StateCode.WY
 
@@ -43,6 +43,8 @@ class wy_power_has_qualifying_married_couple(Variable):
         )
         child_in_common = (
             dependent_child
+            & person("wy_power_both_parents_natural_or_adoptive", period)
+            & (first != second)
             & (first >= 0)
             & (second >= 0)
             & (unit[first] == unit)
