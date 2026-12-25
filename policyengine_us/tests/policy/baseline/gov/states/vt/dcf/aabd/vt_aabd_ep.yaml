@@ -633,3 +633,24 @@
   output:
     vt_aabd_ep_is_spouse: [false, false, false]
     vt_aabd_ep: [91.5, 91.5, 0]
+
+- name: Age attainment in July with a supplied birth month.
+  period: 2026
+  input:
+    state_code: VT
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    vt_aabd_ep_level:
+      2026-06: FULL
+      2026-07: FULL
+      2026-08: FULL
+    vt_aabd_federal: 0
+    # Rule 2785 requires a separate resource finding before SSI starts.
+    vt_aabd_ep_passes_state_resource_test: true
+  output:
+    # Full standard is 1,491 + 105.80. Floor after subtracting 0 then 994.
+    vt_aabd_ep:
+      2026-06: 0
+      2026-07: 1596
+      2026-08: 602

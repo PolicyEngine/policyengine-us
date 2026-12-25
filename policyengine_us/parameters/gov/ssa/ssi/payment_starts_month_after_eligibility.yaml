@@ -1,0 +1,13 @@
+description: The Social Security Administration starts Supplemental Security Income payments in the month after initial eligibility.
+values:
+  1975-01-01: false
+  # First full month for applications filed on or after August 22, 1996.
+  1996-09-01: true
+metadata:
+  unit: bool
+  label: SSI payment starts the month after initial eligibility
+  reference:
+    - title: 42 U.S.C. 1382(c)(7) and effective date of 1996 amendment, Pub. L. 104-193 § 204(a), (d), 110 Stat. 2188
+      href: https://www.law.cornell.edu/uscode/text/42/1382#c_7
+    - title: 20 CFR § 416.501
+      href: https://www.ecfr.gov/current/title-20/section-416.501

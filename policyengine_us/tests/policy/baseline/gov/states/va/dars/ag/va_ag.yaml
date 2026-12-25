@@ -621,3 +621,18 @@
     # https://www.dss.virginia.gov/media/vdss/licensing/documents/assisted-living-facilities/additional-resources/ARC2026_ag_rate_letter.pdf
     # Grants: 2,217 - 990 = 1,227 each; third adult 2,217 - 1,980 = 237.
     va_ag: [1_227, 1_227, 237]
+
+- name: Age attainment in July with a supplied birth month.
+  period: 2026
+  input:
+    state_code: VA
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    va_ag_certified: true
+  output:
+    # Attains 65 on July 14, one month before the first SSI payment.
+    va_ag_eligible:
+      2026-06: false
+      2026-07: true
+      2026-08: true

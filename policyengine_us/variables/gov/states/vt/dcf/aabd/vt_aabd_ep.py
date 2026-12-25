@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_age_reached,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
     _ssi_spouse_index,
@@ -30,6 +33,7 @@ class vt_aabd_ep(Variable):
         # household members.
         abd_eligible = (
             person("is_ssi_aged_blind_disabled", period.this_year)
+            & ssi_age_reached(person, period, parameters)
             & (independent | (other & spouse))
             & person("vt_aabd_ep_resources_eligible", period)
             & ~person("is_incarcerated", period)
