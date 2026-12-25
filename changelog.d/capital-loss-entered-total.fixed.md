@@ -1,1 +1,1 @@
-Count capital gains and losses entered as a single total in net investment income and Mississippi adjusted gross income.
+Count capital gains and losses entered as a single total in net investment income, Mississippi adjusted gross income, Michigan household resources, Wisconsin homestead credit losses and Oregon retirement income credit losses. Preserve each filer’s total or components when measuring the marginal tax rate on capital gains.
