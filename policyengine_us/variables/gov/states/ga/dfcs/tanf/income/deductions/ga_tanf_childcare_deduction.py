@@ -35,17 +35,17 @@ class ga_tanf_childcare_deduction(Variable):
         childcare_expenses = truncate_monthly_amount(
             spm_unit("childcare_expenses", period)
         )
-        adult_care_expenses = spm_unit.sum(
-            truncate_monthly_amount(person("care_expenses", period))
-        )
-
         # PAMMS 1615: "$200 monthly for each child under the age of two"
         # and "$175 monthly for each individual age two or above"
         # PAMMS 1605: Childcare is an earned income deduction applied
         # in order after work expense
-        # Calculate max deduction per care recipient based on age
-        care_recipient = dependent | incapacitated_adult
-        care_deduction_person = p.childcare.calc(limit_age) * care_recipient
-        total_care_deduction = spm_unit.sum(care_deduction_person)
-
-        return min_(childcare_expenses + adult_care_expenses, total_care_deduction)
+        # The family reports one child care bill, but each incapacitated
+        # adult has a separate bill and cannot share a limit (PAMMS 1615).
+        child_limit = spm_unit.sum(
+            p.childcare.calc(limit_age) * (dependent & ~incapacitated_adult)
+        )
+        adult_expenses = truncate_monthly_amount(person("care_expenses", period))
+        adult_deduction = spm_unit.sum(
+            min_(adult_expenses, p.childcare.calc(age)) * incapacitated_adult
+        )
+        return min_(childcare_expenses, child_limit) + adult_deduction
