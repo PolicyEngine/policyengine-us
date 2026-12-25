@@ -171,7 +171,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_pre_subsidy_childcare_expenses: 12_000
     households:
       household:
         members: [person1, person2]
@@ -206,7 +205,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_pre_subsidy_childcare_expenses: 12_000
     households:
       household:
         members: [person1, person2]
@@ -241,7 +239,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_pre_subsidy_childcare_expenses: 12_000
         nj_ccap_enrolled: true
     households:
       household:
@@ -721,8 +718,12 @@
     # Rates: infant FT base = 366.67; preschool FT base = 291.57; school age FT base = 274.96
     nj_ccap_maximum_weekly_benefit: [0, 0, 366.67, 291.57, 274.96]
 
-    # CC-230 (02/25), p. 1: 1_587.69 + 1_262.50 + 1_190.56 - 125 = 3_915.75.
-    nj_ccap: 3_915.75
+    # max annual = (366.67 + 291.57 + 274.96) * 52 = 933.20 * 52 = 48_526.40
+    # annual copay = 50_000 * 0.03 = 1_500
+    # uncapped = max(30_000 - 1_500, 0) = 28_500
+    # annual benefit = min(28_500, 48_526.40) = 28_500
+    # monthly = 28_500 / 12 = 2_375
+    nj_ccap: 2_375
 
 # === Activity requirement: hours exactly at boundary ===
 
@@ -857,7 +858,8 @@
     # Toddler (24 mo) FT base center = 326.56
     nj_ccap_maximum_weekly_benefit: [0, 326.56]
 
-    # CC-230 (02/25), p. 1: min(18_000 / 12, 1_414.00) - 0 = 1_414.00.
+    # CC-230 (02/25), p. 1 prints 1_414.00 a month.
+    # min(18_000 / 12, 1_414.00) - 0 = 1_414.00
     nj_ccap: 1_414.00
 
 # === Mixed copay: 1 FT + 1 PT at 201%+ with second child PT ===
@@ -896,7 +898,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4]
-        spm_unit_pre_subsidy_childcare_expenses: 12_000
         nj_ccap_enrolled: true
     households:
       household:
@@ -997,7 +998,8 @@
     # Approved home FT infant = 139.39
     nj_ccap_maximum_weekly_benefit: [0, 139.39]
 
-    # CC-230 (02/25), p. 3: min(8_000 / 12, 603.56) - 0 = 603.56.
+    # CC-230 (02/25), p. 3 prints 603.56 a month.
+    # min(8_000 / 12, 603.56) - 0 = 603.56
     nj_ccap: 603.56
 
 # === Redetermination activity threshold (20 hours) ===

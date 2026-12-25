@@ -4,21 +4,8 @@ from policyengine_us.variables.gov.states.nj.njdhs.ccap.nj_ccap_provider_type im
 )
 
 
-class nj_ccap_maximum_weekly_benefit(Variable):
-    value_type = float
-    entity = Person
-    unit = USD
-    label = "New Jersey CCAP maximum weekly benefit per child"
-    definition_period = MONTH
-    defined_for = "nj_ccap_eligible_child"
-    reference = "https://www.childcarenj.gov/ChildCareNJ/media/media_library/Max_CC_Payment_Rates.pdf#page=1"
-
-    def formula(person, period, parameters):
-        rates = parameters(period).gov.states.nj.njdhs.ccap.rates
-        return get_nj_ccap_provider_rate(person, period, rates)
-
-
-def get_nj_ccap_provider_rate(person, period, rates):
+def nj_ccap_provider_rate(person, period, rates):
+    """The rate in one set of CC-230 tables for each child's provider and age."""
     provider_type = person("nj_ccap_provider_type", period)
     time_category = person("nj_ccap_time_category", period)
     age_group = person("nj_ccap_age_group", period)
@@ -44,3 +31,17 @@ def get_nj_ccap_provider_rate(person, period, rates):
         ],
         default=center_rate,
     )
+
+
+class nj_ccap_maximum_weekly_benefit(Variable):
+    value_type = float
+    entity = Person
+    unit = USD
+    label = "New Jersey CCAP maximum weekly benefit per child"
+    definition_period = MONTH
+    defined_for = "nj_ccap_eligible_child"
+    reference = "https://www.childcarenj.gov/ChildCareNJ/media/media_library/Max_CC_Payment_Rates.pdf#page=1"
+
+    def formula(person, period, parameters):
+        rates = parameters(period).gov.states.nj.njdhs.ccap.rates
+        return nj_ccap_provider_rate(person, period, rates)
