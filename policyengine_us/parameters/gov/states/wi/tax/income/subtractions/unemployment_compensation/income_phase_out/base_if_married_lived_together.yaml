@@ -1,0 +1,16 @@
+description: Wisconsin uses this unemployment compensation subtraction phase-out base for married nonjoint filers who lived with their spouse at any time during the tax year.
+values:
+  2021-01-01: 0
+metadata:
+  unit: currency-USD
+  period: year
+  label: Wisconsin unemployment compensation phase-out base for married nonjoint filers who lived together
+  reference:
+    - title: Wisconsin Statutes 71.05(6)(b)8
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/71/i/05/6/b/8
+    - title: 26 USC 85(b)(3) as in effect on December 31, 1985 (1986 amendment note)
+      href: https://uscode.house.gov/us/usc/119-118/t26/s85/
+    - title: 2021 Wisconsin Form 1 Schedule SB instructions, unemployment compensation worksheet
+      href: https://www.revenue.wi.gov/TaxForms2021/2021-ScheduleSB-inst.pdf#page=3
+    - title: 2026 Wisconsin Form 1 Schedule SB instructions, unemployment compensation worksheet
+      href: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleSB-Inst.pdf#page=1

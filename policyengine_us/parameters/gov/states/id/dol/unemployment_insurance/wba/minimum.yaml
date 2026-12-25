@@ -1,0 +1,12 @@
+description: Idaho limits the weekly benefit amount to at least this amount under the Unemployment Insurance program.
+metadata:
+  unit: currency-USD
+  period: year
+  label: Idaho UI minimum weekly benefit amount
+  reference:
+    - title: Idaho Code § 72-1367
+      href: https://legislature.idaho.gov/statutesrules/idstat/Title72/T72CH13/SECT72-1367/
+    - title: Idaho DOL Administrative Order No. 648
+      href: https://www.labor.idaho.gov/wp-content/uploads/publications/Admin/AO-648-Min-WBA-Memo-Final.pdf#page=1
+values:
+  2020-12-30: 72

@@ -1,0 +1,10 @@
+description: New Mexico requires wages in at least this many base-period quarters under the Unemployment Insurance program.
+values:
+  2011-07-01: 2
+metadata:
+  unit: quarter
+  period: year
+  label: New Mexico UI required quarters with wages
+  reference:
+    - title: "NMSA 1978 §§ 51-1-4(B)(1), 51-1-5(A)(5) #page 8,15"
+      href: https://nmonesource.com/nmos/nmsa/en/4425/1/document.do#page=8

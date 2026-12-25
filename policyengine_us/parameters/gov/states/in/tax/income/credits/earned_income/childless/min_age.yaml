@@ -3,7 +3,7 @@ metadata:
   unit: float
   label: Indiana EITC minimum age for childless eligibility
   reference:
-    - title: Indiana General Assembly Laws
+    - title: IC 6-3.1-21 (2021 Indiana Code)
       href: https://iga.in.gov/laws/2021/ic/titles/6#6-3.1-21
 values:
   2021-01-01: 25
