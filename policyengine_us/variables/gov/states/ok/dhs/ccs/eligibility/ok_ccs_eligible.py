@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ok.dhs.ccs.eligibility.ok_ccs_certified_assets import (
     certifications,
 )
+from policyengine_us.variables.gov.states.ok.dhs.ccs.eligibility.ok_ccs_financial_exemption import (
+    income_and_asset_exempt,
+)
 
 
 class ok_ccs_eligible(Variable):
@@ -39,14 +42,7 @@ class ok_ccs_eligible(Variable):
         eligible_child = person("ok_ccs_eligible_child", period)
         exemption = person("ok_ccs_financial_exemption", period)
         exemption_type = exemption.possible_values
-        income_and_asset_exempt = spm_unit.any(
-            eligible_child
-            & (
-                person("is_in_foster_care", period)
-                | (exemption == exemption_type.ADOPTED_FROM_FOSTER_CARE)
-                | (exemption == exemption_type.NONPARENT_CARETAKER)
-            )
-        )
+        exempt = income_and_asset_exempt(spm_unit, period)
         asset_waiver = spm_unit.any(
             eligible_child
             & (exemption == exemption_type.PROTECTIVE_SERVICES_ASSET_WAIVER)
@@ -58,6 +54,6 @@ class ok_ccs_eligible(Variable):
         return (
             spm_unit.any(eligible_child)
             & activity_eligible
-            & (predetermined | income_eligible | income_and_asset_exempt)
-            & (within_asset_limit | income_and_asset_exempt | asset_waiver)
+            & (predetermined | income_eligible | exempt)
+            & (within_asset_limit | exempt | asset_waiver)
         )

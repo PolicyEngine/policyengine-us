@@ -506,3 +506,24 @@
     # family stays eligible (45 CFR 98.21(a)(1)). It keeps the $210 copayment
     # set at approval: 12 x $31.50 - $210 = $168.
     ok_ccs: {2027-02: 168, 2027-05: 168}
+
+- name: Case 18, a family refused in February 2027 gets nothing in March.
+  period: 2027-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent_2027
+      child:
+        <<: *child_2027
+        ok_ccs_star_level: {2027-02: STAR_3, 2027-03: STAR_3}
+    spm_units:
+      family:
+        members: [parent, child]
+        ok_ccs_certified_assets: {2027-02: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+    households:
+      family: {members: [parent, child], state_code: {2027: OK}}
+  output:
+    # $55,200 / 12 = $4,600 is over the $3,008 to enter, so no approval starts.
+    # The $4,649 limit within an approval would have paid $378 - $223 = $155.
+    ok_ccs: {2027-02: 0, 2027-03: 0}

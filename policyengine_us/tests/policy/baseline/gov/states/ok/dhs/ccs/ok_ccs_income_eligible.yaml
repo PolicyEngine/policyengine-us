@@ -328,3 +328,61 @@
       2027-05: [true, false, false]
       2028-01: [true, false, false]
       2028-02: [false, true, false]
+
+- name: Case 18, a family over the limit when it applies or renews stays ineligible afterwards.
+  period: 2027-03
+  input:
+    people:
+      parent_1: {age: {2027: 31}}
+      child_1: {age: {2027: 4}}
+      parent_2: {age: {2026: 30, 2027: 31}}
+      child_2: {age: {2026: 3, 2027: 4}}
+    spm_units:
+      refused:
+        members: [parent_1, child_1]
+        ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_countable_income: {2027-02: 4_000, 2027-03: 4_000, 2027-10: 4_000, 2027-11: 3_008}
+      failed_renewal:
+        members: [parent_2, child_2]
+        ok_ccs_enrolled: {2027-10: true}
+        ok_ccs_certified_assets: {2026-10: 0, 2027-10: 0}
+        ok_ccs_countable_income: {2026-10: 4_000, 2027-02: 4_000, 2027-03: 4_000, 2027-10: 4_000, 2027-11: 4_000}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: {2027: OK}}
+      household_2: {members: [parent_2, child_2], state_code: {2026: OK, 2027: OK}}
+  output:
+    # $4,000 is over $3,008 to enter in February and $3,829 to renew in October,
+    # so neither month starts an approval, although $4,000 is under the $4,649
+    # limit within one. The second family's October 2026 approval ($4,000 <=
+    # $4,649) lasts until its renewal. A refused family can enter at $3,008.
+    ok_ccs_income_eligible:
+      2027-02: [false, true]
+      2027-03: [false, true]
+      2027-10: [false, false]
+      2027-11: [true, false]
+
+- name: Case 19, a family approved with no income test keeps the limit within an approval.
+  period: 2027-05
+  input:
+    people:
+      parent_1: {age: {2027: 31}}
+      child_1: {age: {2027: 4}}
+      parent_2: {age: {2027: 31}}
+      child_2: {age: {2027: 4}, ok_ccs_financial_exemption: {2027-02: NONPARENT_CARETAKER, 2027-05: NONE}}
+    spm_units:
+      tanf:
+        members: [parent_1, child_1]
+        is_tanf_enrolled: {2027-02: true, 2027-05: false}
+        ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_countable_income: {2027-02: 4_000, 2027-05: 4_000}
+      caretaker:
+        members: [parent_2, child_2]
+        ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_countable_income: {2027-02: 4_000, 2027-05: 4_000}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: {2027: OK}}
+      household_2: {members: [parent_2, child_2], state_code: {2027: OK}}
+  output:
+    # TANF and the caretaker exemption waive the income test in February. Once
+    # they end, $4,000 <= $4,649 for the rest of the approval.
+    ok_ccs_income_eligible: {2027-05: [true, true]}

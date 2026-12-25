@@ -14,7 +14,8 @@ class ok_ccs_enrolled(Variable):
         "with no approval recorded in ok_ccs_certified_assets in the last 12. "
         "In the later months of an approval, the family stays eligible up to "
         "the Appendix C-4 limit, 85% of the state median income (45 CFR "
-        "98.21(a)(1)). Enter each application or renewal month in "
+        "98.21(a)(1)), if it qualified in the month it applied or renewed. "
+        "Enter each application or renewal month in "
         "ok_ccs_certified_assets."
     )
     defined_for = StateCode.OK

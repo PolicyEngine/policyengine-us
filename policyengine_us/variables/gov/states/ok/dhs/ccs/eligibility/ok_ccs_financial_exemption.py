@@ -27,3 +27,18 @@ class ok_ccs_financial_exemption(Variable):
         "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/child-care-services/ACF-118%20CCDF%20FFY%202025-2027%202%20Amendment%20For%20Oklahoma.pdf#page=23",
         "https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol1/pdf/CFR-2025-title45-vol1-sec98-20.pdf",
     )
+
+
+def income_and_asset_exempt(spm_unit, period):
+    """Return families whose eligible child waives the income and asset tests."""
+    person = spm_unit.members
+    exemption = person("ok_ccs_financial_exemption", period)
+    exemption_type = exemption.possible_values
+    return spm_unit.any(
+        person("ok_ccs_eligible_child", period)
+        & (
+            person("is_in_foster_care", period)
+            | (exemption == exemption_type.ADOPTED_FROM_FOSTER_CARE)
+            | (exemption == exemption_type.NONPARENT_CARETAKER)
+        )
+    )
