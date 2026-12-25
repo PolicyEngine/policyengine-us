@@ -1,1 +1,1 @@
-Counted available vehicle equity by assistance unit and month, applied vehicle exemptions and exclusions, and prevented overdrafts from offsetting Georgia TANF resources.
+Counted available vehicle equity by assistance unit and month for Georgia TANF, applied vehicle exemptions and exclusions, and prevented a negative cash total from offsetting countable vehicle equity.
