@@ -1,0 +1,19 @@
+description: Semi-elasticity of subsidized ACA Marketplace take-up with respect to the statutory net benchmark Silver premium as a share of MAGI.
+documentation: >-
+  Controls the log-survival (exit) and complement-survival (entry) response
+  of subsidized ACA Marketplace enrollment to changes in the tax unit's
+  statutory benchmark net Silver premium share of MAGI,
+  s = max(0, aca_ptc_slcsp - aca_ptc_before_filing_gate) / max(aca_magi, aca_fpg, 1),
+  relative to the stored reference-year share (aca_take_up_reference_net_premium_share).
+  A value of 3.5 corresponds to roughly a 3.5% relative decline in take-up per
+  1 percentage-point increase in net Silver premium share of MAGI, consistent
+  with Finkelstein, Hendren, and Shepard (2019) when combined with the
+  co-share and zero-premium terms.
+values:
+  0000-01-01: 3.5
+metadata:
+  unit: /1
+  label: ACA take-up net premium share semi-elasticity
+  reference:
+    - title: "Finkelstein, Hendren, and Shepard, Subsidizing Health Insurance for Low-Income Adults: Evidence from Massachusetts, American Economic Review 109(4), 2019"
+      href: https://doi.org/10.1257/aer.20171455

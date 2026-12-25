@@ -70,11 +70,14 @@ Optional `household_chunks` provides arbitrary integer labels in
 partitions are skipped, including when chunks outnumber households.
 
 Exact calculation additionally requires every dependency to be local to a
-household. The current model has four formulas that reduce across every unit
-in the simulation: the Medicaid state reductions
-`medicaid_slcsp_state_average_cost_index` and `medicaid_slcsp_state_denominator`,
-and the rankers `household_income_decile` and `spm_unit_income_decile`, which
-call `MicroSeries.decile_rank` and would rank within the chunk. The helper
+household. The current model has five formulas that reduce across every unit
+in the simulation: the Medicaid state and state-by-cell reductions
+`medicaid_slcsp_relative_cost_index`, `medicaid_slcsp_state_average_cost_index`,
+and `medicaid_slcsp_state_denominator` (household-chunked `medicaid_cost`
+requires `medicaid_slcsp_relative_cost_index` to be precomputed and stored on
+the full dataset), and the rankers `household_income_decile` and
+`spm_unit_income_decile`, which call `MicroSeries.decile_rank` and would rank
+within the chunk. The helper
 rejects these at calculation time, including indirect dependencies such as
 `income_decile`, branches and reform baselines. The check runs in Core's
 period-consistency hook, just before a formula would run, so it adds no frames
