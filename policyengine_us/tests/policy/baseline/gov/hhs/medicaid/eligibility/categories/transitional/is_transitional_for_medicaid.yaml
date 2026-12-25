@@ -1,0 +1,623 @@
+# 2026 FPG = 15,960 + 2 * 5,680 = 27,320. Alabama has no adult group.
+# Parent ceiling = ceil(27,320 * .18 / 12) * 12 = 4,920.
+# Annual cost = 5,874.84 * (16,486 / 15,474) * (13,082 / 12,442) = 6,581.01.
+# One month = 548.42, six = 3,290.51. Regular FMAP pays 72.63% of
+# the unrounded half-year cost (2,389.89), leaving 900.61 to the state.
+- name: Only the Alabama parent reporting six months receives the extension.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent: {age: 30, employment_income: 5_400, medicaid_transitional_coverage_months: 6}
+      first: {age: 7}
+      second: {age: 10}
+      other: {age: 30, employment_income: 5_400}
+      third: {age: 7}
+      fourth: {age: 10}
+    tax_units:
+      one: {members: [parent, first, second]}
+      two: {members: [other, third, fourth]}
+    households:
+      one: {members: [parent, first, second], state_code: AL}
+      two: {members: [other, third, fourth], state_code: AL}
+  output:
+    medicaid_category: [TRANSITIONAL, OLDER_CHILD, OLDER_CHILD, NONE, OLDER_CHILD, OLDER_CHILD]
+    medicaid_group: [NON_EXPANSION_ADULT, CHILD, CHILD, NONE, CHILD, CHILD]
+    people:
+      parent:
+        is_transitional_for_medicaid: true
+        is_medicaid_eligible: true
+        medicaid_cost_if_enrolled: 6_581.01
+        medicaid_cost: 3_290.51
+        medicaid_federal_cost: 2_389.89
+        medicaid_state_cost: 900.61
+      other:
+        medicaid_transitional_coverage_months: 0
+        is_transitional_for_medicaid: false
+        medicaid_cost: 0
+
+- name: AL parent earning $4919.99 reporting 6 months.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 4919.99
+        medicaid_transitional_coverage_months: 6
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: AL}
+  output:
+    medicaid_category: [PARENT, OLDER_CHILD, OLDER_CHILD]
+    people:
+      parent:
+        medicaid_cost: 6581.01
+
+- name: AL parent earning $4920 reporting 6 months.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 4920
+        medicaid_transitional_coverage_months: 6
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: AL}
+  output:
+    medicaid_category: [PARENT, OLDER_CHILD, OLDER_CHILD]
+    people:
+      parent:
+        medicaid_cost: 6581.01
+
+- name: AL parent earning $4920.01 reporting 6 months.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 4920.01
+        medicaid_transitional_coverage_months: 6
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: AL}
+  output:
+    medicaid_category: [TRANSITIONAL, OLDER_CHILD, OLDER_CHILD]
+    people:
+      parent:
+        medicaid_cost: 3290.51
+
+- name: AL parent earning $4920.01 without reported months.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 4920.01
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: AL}
+  output:
+    medicaid_category: [NONE, OLDER_CHILD, OLDER_CHILD]
+    people:
+      parent:
+        medicaid_cost: 0
+
+- name: AL parent earning $5400 reporting a negative month count.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 5400
+        medicaid_transitional_coverage_months: -1
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: AL}
+  output:
+    medicaid_category: [NONE, OLDER_CHILD, OLDER_CHILD]
+    people:
+      parent:
+        medicaid_cost: 0
+
+- name: AL parent earning $5400 reporting 0 months.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 5400
+        medicaid_transitional_coverage_months: 0
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: AL}
+  output:
+    medicaid_category: [NONE, OLDER_CHILD, OLDER_CHILD]
+    people:
+      parent:
+        medicaid_cost: 0
+
+- name: AL parent earning $5400 reporting 1 month.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 5400
+        medicaid_transitional_coverage_months: 1
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: AL}
+  output:
+    medicaid_category: [TRANSITIONAL, OLDER_CHILD, OLDER_CHILD]
+    people:
+      parent:
+        medicaid_cost: 548.42
+
+- name: AL parent earning $5400 reporting 12 months.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 5400
+        medicaid_transitional_coverage_months: 12
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: AL}
+  output:
+    medicaid_category: [TRANSITIONAL, OLDER_CHILD, OLDER_CHILD]
+    people:
+      parent:
+        medicaid_cost: 6581.01
+
+- name: AL parent earning $5400 reporting 14 months.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 5400
+        medicaid_transitional_coverage_months: 14
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: AL}
+  output:
+    medicaid_category: [TRANSITIONAL, OLDER_CHILD, OLDER_CHILD]
+    people:
+      parent:
+        medicaid_cost: 6581.01
+
+- name: AL parent earning $5400 reporting 6 months with the extension removed.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 5400
+        medicaid_transitional_coverage_months: 6
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: AL}
+    gov.hhs.medicaid.eligibility.categories.covered:
+      - is_pregnant_for_medicaid
+      - is_deemed_newborn_for_medicaid
+      - is_infant_for_medicaid
+      - is_young_child_for_medicaid
+      - is_older_child_for_medicaid
+      - is_or_child_for_medicaid_expansion_chip
+      - is_parent_for_medicaid
+      - is_former_foster_youth_for_medicaid
+      - is_adult_for_medicaid
+      - is_young_adult_for_medicaid
+      - is_ssi_recipient_for_medicaid
+      - is_optional_senior_or_disabled_for_medicaid
+      - is_medically_needy_for_medicaid
+      - is_working_disabled_buy_in_for_medicaid
+      - is_medicaid_1115_mec_adult
+  output:
+    medicaid_category: [NONE, OLDER_CHILD, OLDER_CHILD]
+    people:
+      parent:
+        medicaid_cost: 0
+        is_transitional_for_medicaid: true
+
+# OH parent ceiling = 2,163 * 12 = 25,956. Adult ceiling =
+# ceil(27,320 * 1.38 / 12) * 12 = 37,704. Six months of 6,000 = 3,000.
+- name: OH parent earning $25955.99 reporting 6 months.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 25955.99
+        medicaid_transitional_coverage_months: 6
+        medicaid_cost_if_enrolled: 6_000
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: OH}
+  output:
+    medicaid_category: [PARENT, OLDER_CHILD, OLDER_CHILD]
+    people:
+      parent:
+        medicaid_cost: 6000
+
+- name: OH parent earning $25956 reporting 6 months.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 25956
+        medicaid_transitional_coverage_months: 6
+        medicaid_cost_if_enrolled: 6_000
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: OH}
+  output:
+    medicaid_category: [PARENT, OLDER_CHILD, OLDER_CHILD]
+    people:
+      parent:
+        medicaid_cost: 6000
+
+- name: OH parent earning $25956.01 reporting 6 months.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 25956.01
+        medicaid_transitional_coverage_months: 6
+        medicaid_cost_if_enrolled: 6_000
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: OH}
+  output:
+    medicaid_category: [ADULT, OLDER_CHILD, OLDER_CHILD]
+    people:
+      parent:
+        medicaid_cost: 6000
+
+- name: OH parent earning $30000 reporting 6 months.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 30000
+        medicaid_transitional_coverage_months: 6
+        medicaid_cost_if_enrolled: 6_000
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: OH}
+  output:
+    medicaid_category: [ADULT, OLDER_CHILD, OLDER_CHILD]
+    people:
+      parent:
+        medicaid_cost: 6000
+
+- name: OH parent earning $37703.99 reporting 6 months.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 37703.99
+        medicaid_transitional_coverage_months: 6
+        medicaid_cost_if_enrolled: 6_000
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: OH}
+  output:
+    medicaid_category: [ADULT, OLDER_CHILD, OLDER_CHILD]
+    people:
+      parent:
+        medicaid_cost: 6000
+
+- name: OH parent earning $37704 reporting 6 months.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 37704
+        medicaid_transitional_coverage_months: 6
+        medicaid_cost_if_enrolled: 6_000
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: OH}
+  output:
+    medicaid_category: [ADULT, OLDER_CHILD, OLDER_CHILD]
+    people:
+      parent:
+        medicaid_cost: 6000
+
+- name: OH parent earning $37704.01 reporting 6 months.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 37704.01
+        medicaid_transitional_coverage_months: 6
+        medicaid_cost_if_enrolled: 6_000
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: OH}
+  output:
+    medicaid_category: [TRANSITIONAL, OLDER_CHILD, OLDER_CHILD]
+    people:
+      parent:
+        medicaid_cost: 3000
+
+- name: OH parent earning $37704.01 without reported months.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 37704.01
+        medicaid_cost_if_enrolled: 6_000
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: OH}
+  output:
+    medicaid_category: [NONE, OLDER_CHILD, OLDER_CHILD]
+    people:
+      parent:
+        medicaid_cost: 0
+
+# 45,000 / 27,320 = 1.647. Annual Medicaid eligibility blocks the credit.
+- name: OH parent earning $45000 without reported months.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 45000
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: OH}
+  output:
+    medicaid_category: [NONE, OLDER_CHILD, OLDER_CHILD]
+    people:
+      parent:
+        is_aca_ptc_eligible: true
+
+- name: OH parent earning $45000 reporting 6 months.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 45000
+        medicaid_transitional_coverage_months: 6
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: OH}
+  output:
+    medicaid_category: [TRANSITIONAL, OLDER_CHILD, OLDER_CHILD]
+    people:
+      parent:
+        is_aca_ptc_eligible: false
+
+# 2019 AL ceiling = ceil((12,490 + 2 * 4,420) * .18 / 12) * 12 = 3,840.
+- name: AL parent earning $3839.99 reporting 6 months.
+  period: 2019
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 3839.99
+        medicaid_transitional_coverage_months: 6
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: AL}
+  output:
+    medicaid_category: [PARENT, OLDER_CHILD, OLDER_CHILD]
+
+- name: AL parent earning $3840 reporting 6 months.
+  period: 2019
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 3840
+        medicaid_transitional_coverage_months: 6
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: AL}
+  output:
+    medicaid_category: [PARENT, OLDER_CHILD, OLDER_CHILD]
+
+- name: AL parent earning $3840.01 reporting 6 months.
+  period: 2019
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 3840.01
+        medicaid_transitional_coverage_months: 6
+      first: {age: 7}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: AL}
+  output:
+    medicaid_category: [TRANSITIONAL, OLDER_CHILD, OLDER_CHILD]
+
+- name: Section 1925 model coverage in AL in 2014.
+  period: 2014
+  input:
+    state_code: AL
+    medicaid_transitional_coverage_months: 6
+  output:
+    is_transitional_for_medicaid: false
+
+- name: Section 1925 model coverage in DC in 2015.
+  period: 2015
+  input:
+    state_code: DC
+    medicaid_transitional_coverage_months: 6
+  output:
+    is_transitional_for_medicaid: true
+
+- name: Section 1925 model coverage in PR in 2026.
+  period: 2026
+  input:
+    state_code: PR
+    medicaid_transitional_coverage_months: 6
+  output:
+    is_transitional_for_medicaid: false
+
+- name: Entered medically needy status takes precedence.
+  period: 2026
+  input:
+    state_code: AL
+    age: 30
+    is_medically_needy_for_medicaid: true
+    medicaid_transitional_coverage_months: 6
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+
+- name: Massachusetts spenddown keeps the full year of coverage.
+  period: 2026
+  input:
+    # Existing spenddown case 1. 12,000 - 6,000 = 6,000 countable.
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    is_in_medicaid_medically_needy_category: true
+    is_adult_for_medicaid: false
+    is_optional_senior_or_disabled_for_medicaid: false
+    ssi_countable_income: 12_000
+    medicaid_medically_needy_medical_expenses: 6_000
+    ssi_countable_resources: 1_000
+    state_code: MA
+    medicaid_transitional_coverage_months: 6
+    medicaid_cost_if_enrolled: 6_000
+  output:
+    is_medically_needy_for_medicaid: true
+    medicaid_category: MEDICALLY_NEEDY
+    medicaid_cost: 6_000
+
+- name: Spending groups split at 19 and full-year state routes keep all twelve months.
+  period: 2026
+  input:
+    people:
+      minor:
+        age: 18
+        medicaid_category: TRANSITIONAL
+        medicaid_transitional_coverage_months: 6
+        medicaid_cost_if_enrolled: 6_000
+      adult:
+        age: 19
+        medicaid_category: TRANSITIONAL
+        medicaid_transitional_coverage_months: 6
+        medicaid_cost_if_enrolled: 6_000
+      california:
+        age: 20
+        medicaid_category: TRANSITIONAL
+        medicaid_transitional_coverage_months: 6
+        medicaid_cost_if_enrolled: 6_000
+        ca_ffyp_eligible: true
+      illinois:
+        age: 30
+        medicaid_category: TRANSITIONAL
+        medicaid_transitional_coverage_months: 6
+        medicaid_cost_if_enrolled: 6_000
+        il_hbi_eligible: true
+      rhode_island:
+        age: 30
+        medicaid_category: TRANSITIONAL
+        medicaid_transitional_coverage_months: 6
+        medicaid_cost_if_enrolled: 6_000
+        ri_medicaid_state_funded_postpartum_eligible: true
+    households:
+      home: {members: [minor, adult], state_code: AL}
+      ca: {members: [california], state_code: CA}
+      il: {members: [illinois], state_code: IL}
+      ri: {members: [rhode_island], state_code: RI}
+  output:
+    # 6,000 * 6/12 = 3,000 unless another route pays for the year.
+    medicaid_cost: [3000, 3000, 6000, 6000, 6000]
+    medicaid_group: [CHILD, NON_EXPANSION_ADULT, NON_EXPANSION_ADULT, NON_EXPANSION_ADULT, NON_EXPANSION_ADULT]

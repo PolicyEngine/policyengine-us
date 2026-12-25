@@ -18,6 +18,7 @@ class MedicaidCategory(Enum):
     HEALTHIER_MISSISSIPPI_WAIVER = "Healthier Mississippi Waiver"
     OPTIONAL_TARGETED_CHILD = "Optional targeted low-income child"
     FORMER_FOSTER_YOUTH = "Former foster youth"
+    TRANSITIONAL = "Transitional medical assistance"
 
 
 class medicaid_category(Variable):
@@ -94,6 +95,10 @@ class medicaid_category(Variable):
         variable_to_category["ms_hmw_eligible"] = (
             MedicaidCategory.HEALTHIER_MISSISSIPPI_WAIVER
         )
+        if "is_transitional_for_medicaid" in categories:
+            variable_to_category["is_transitional_for_medicaid"] = (
+                MedicaidCategory.TRANSITIONAL
+            )
 
         return select(
             [person(variable, period) for variable in variable_to_category.keys()],

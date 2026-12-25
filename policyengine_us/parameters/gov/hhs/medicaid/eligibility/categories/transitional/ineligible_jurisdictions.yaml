@@ -1,0 +1,19 @@
+description: Transitional Medicaid applies only in the 50 states and the District of Columbia, excluding these jurisdictions.
+values:
+  2015-01-01:
+    - AA
+    - AE
+    - AP
+    - GU
+    - MP
+    - PR
+    - PW
+    - VI
+
+metadata:
+  unit: list
+  period: year
+  label: Transitional Medicaid ineligible jurisdictions
+  reference:
+    - title: 42 U.S.C. § 1396r-6(c)(2)
+      href: https://uscode.house.gov/us/usc/t42/s1396r-6/
