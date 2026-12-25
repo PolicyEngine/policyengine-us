@@ -454,3 +454,24 @@
     # 5,000 * 12 < 88,516 and exceeds 2 * 21,640. CC-236: 5,000 * 5%.
     nj_ccap_income_eligible: true
     nj_ccap_copay: 250
+
+- name: The March 2018 DOJ schedule covers large applicant families.
+  period: 2018-04
+  input:
+    state_code: {2018: NJ}
+    spm_unit_size: {2018: 16}
+    nj_ccap_countable_income: {2018-02: 12750, 2018-03: 12750, 2018-04: 12750}
+  output:
+    # 12,750 * 12 = 153,000 < 153,880 < .85 * (114,886 + 12 * 8,400).
+    # February entry = 2 * (16,240 + 14 * 4,180) = 149,520.
+    nj_ccap_income_eligible: {2018-04: true, 2018-02: false, 2018-03: true}
+
+- name: March 2018 exit extension for a family of sixteen.
+  period: 2018-03
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2018: NJ}
+    spm_unit_size: {2018: 16}
+  output:
+    # DOJ May 2017: .85 * (114,886 + 12 * 8,400) / 12 = 15,277.7583.
+    nj_ccap_smi: 15_277.7583

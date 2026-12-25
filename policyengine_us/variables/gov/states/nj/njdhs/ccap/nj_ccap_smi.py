@@ -28,7 +28,24 @@ class nj_ccap_smi(Variable):
         size = spm_unit("spm_unit_size", period.this_year)
         state = spm_unit.household("state_code_str", period.this_year)
         annual_smi = smi(size, state, instant_str, parameters)
-        return annual_smi * p.smi_exit / MONTHS_IN_YEAR
+        fallback = annual_smi * p.smi_exit / MONTHS_IN_YEAR
+        # The March 2018 schedule is verified for sizes four and up.
+        # Return to the calendar-year fallback for the next unverified year.
+        if (
+            year == 2018
+            and month
+            >= parameters(
+                period
+            ).gov.states.nj.njdhs.ccap.income.entry_schedule_start_month
+        ):
+            table = parameters(period).gov.states.nj.njdhs.ccap.income.exit_limit
+            base_size = table.amount.thresholds[-1]
+            annual = (
+                table.amount.calc(size)
+                + max_(size - base_size, 0) * table.additional_person
+            )
+            return where(size >= base_size, annual / MONTHS_IN_YEAR, fallback)
+        return fallback
 
     def formula_2024_03_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.nj.njdhs.ccap.income.exit_limit

@@ -1,5 +1,7 @@
 description: New Jersey increases the annual Child Care Assistance Program exit limit by this amount per person above the largest listed family size.
 values:
+  2018-03-01: 7_140  # 85% of 8,400
+  2019-01-01: null
   2024-03-01: 8_415
   2026-03-01: 9_435
 
@@ -8,6 +10,10 @@ metadata:
   period: year
   label: New Jersey CCAP annual exit limit increment per additional family member
   reference:
+    - title: New Jersey FFY 2019-2021 CCDF State Plan, Section 3.1.3, pp. 102-103
+      href: https://www.childcarenj.gov/getattachment/Resources/Reports/Child-Care-and-Development-Fund-%28CCDF%29-Plan-for-NJ-FFY-2019-2021.pdf?lang=en-US#page=103
+    - title: DOJ May 2017 median family income table, New Jersey column for four and additional person footnote
+      href: https://www.justice.gov/ust/eo/bapcpa/20170501/bci_data/median_income_table.htm
     - title: DOJ Census Bureau Median Family Income, May 2023 table, $9,900 per person above four
       href: https://www.justice.gov/ust/eo/bapcpa/20230515/bci_data/median_income_table.htm
     - title: New Jersey DHS Child Care Assistance Program Important Information, 2025-2026 income limits at 85% SMI
