@@ -1426,7 +1426,7 @@ programs:
         parameter_prefix: gov.states.oh.odjfs.liheap
         notes: Regular heating only, including the PIPP Plus reduction for households marked as enrolled; payment coefficients after 2023 are estimates from workbook covers and published benefit ranges, so no full benefit year is verified. Ohio has no regular cooling payment, and cooling help comes only through the Summer Crisis Program and weatherization; crisis and weatherization assistance are out of scope.
       - state: OK
-        status: partial
+        status: complete
         name: Oklahoma LIHEAP
         full_name: Oklahoma Low Income Home Energy Assistance Program
         variable: ok_liheap
@@ -1434,7 +1434,7 @@ programs:
         verified_years: "2025-2027"
         notes: FY2025-FY2027 regular winter heating only, using the Appendix C-7-A payment matrix. Summer cooling is listed separately; crisis, weatherization and equipment assistance are out of scope.
       - state: OK
-        status: partial
+        status: complete
         name: Oklahoma LIHEAP cooling
         full_name: Oklahoma Low Income Home Energy Assistance Program summer cooling
         variable: ok_liheap_cooling
@@ -1542,7 +1542,7 @@ programs:
         verified_years: "2026"
         notes: FY2026 one-time electric cooling subsidy from the heating point schedule with electric fuel points, including electricity paid through rent, under a current-year poverty guideline income limit, paid once a year although FY2026 ran spring and summer rounds. Air conditioners and crisis assistance are out of scope.
       - state: LA
-        status: partial
+        status: complete
         name: Louisiana LIHEAP
         full_name: Louisiana Low Income Home Energy Assistance Program
         variable: la_liheap
@@ -1550,7 +1550,7 @@ programs:
         verified_years: "2026"
         notes: FY2026 regular heating-season benefit from the energy burden matrix, including the $100 priority supplement. The cooling-season benefit is listed separately; crisis and weatherization assistance are out of scope.
       - state: LA
-        status: partial
+        status: complete
         name: Louisiana LIHEAP cooling
         full_name: Louisiana Low Income Home Energy Assistance Program cooling assistance
         variable: la_liheap_cooling
@@ -1976,7 +1976,7 @@ programs:
         full_name: New Mexico SSI state supplement
         variable: nm_ssi_state_supplement
       - state: NV
-        status: partial
+        status: complete
         name: Nevada OSS
         full_name: Nevada Optional State Supplementation
         variable: nv_oss
@@ -2120,7 +2120,7 @@ programs:
           microsimulation pays no RSS; PASS and specialized work-expense
           exclusions are not modeled.
       - state: NY
-        status: partial
+        status: complete
         name: New York SSP
         full_name: New York State Supplement Program
         variable: ny_ssp
@@ -2129,6 +2129,8 @@ programs:
         notes: Models 2026 living alone, living with others and congregate care supplements with
           downstate premiums, plus the medical facility personal needs allowance. Grandfathered
           mandatory payments are not modeled.
+          The 90-day wait for new recipients and the first-full-month start (18 NYCRR 398-4.1) are not applied,
+          so a short stay on the program can be overpaid.
       - state: RI
         status: partial
         name: Rhode Island SSP
@@ -2152,7 +2154,7 @@ programs:
           care supplements. Out-of-state placements, historical mandatory supplements and claim
           administration are not modeled.
       - state: UT
-        status: partial
+        status: complete
         name: Utah SSP
         full_name: Utah State Supplemental Payment
         variable: ut_ssp
