@@ -1,0 +1,15 @@
+description: Indiana provides an exemption for each qualifying adopted dependent child, if this is true.
+values:
+  2021-01-01: false
+  2022-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Indiana adopted child exemption in effect
+  reference:
+    - title: Indiana Income Tax Information Bulletin 117, Extra Exemption for Adopted Children (starting in 2022 under SEA 2-2022(ss))
+      href: https://www.in.gov/dor/files/ib117.pdf#page=5
+    - title: 2022 IT-40 Income Tax Form Instruction Booklet, 2022 Changes (a new $3,000 exemption for qualifying adopted children)
+      href: https://forms.in.gov/Download.aspx?id=15430#page=3
+    - title: 2021 Schedule 3, Exemptions (no adopted child exemption line)
+      href: https://forms.in.gov/Download.aspx?id=15126#page=1

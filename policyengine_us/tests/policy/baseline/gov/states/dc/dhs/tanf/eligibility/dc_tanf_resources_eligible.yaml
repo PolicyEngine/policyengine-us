@@ -8,14 +8,15 @@
     dc_tanf_resources_eligible: true
 
 
-- name: Households including a person who is monthly_age 60 or older and having resources exceeding $3,000 are ineligible.
+- name: A person aged 60 with $3,001 qualifies under the January 2021 SNAP limit.
   period: 2021-01
   input:
     state_code: DC
     monthly_age: 60
     bank_account_assets: 3_001
   output:
-    dc_tanf_resources_eligible: false
+    # $3,500 - $3,001 = $499 below the limit.
+    dc_tanf_resources_eligible: true
 
 
 - name: Households including a person who is under monthly_age 60 and having resources not exceeding $2,000 are eligible.
@@ -27,11 +28,111 @@
   output:
     dc_tanf_resources_eligible: true
 
-- name: Households including a person who is under monthly_age 60 and having resources exceeding $2,000 are ineligible.
+- name: A person aged 59 with $2,001 qualifies under the January 2021 SNAP limit.
   period: 2021-01
   input:
     state_code: DC
     monthly_age: 59
     bank_account_assets: 2_001
   output:
+    # $2,250 - $2,001 = $249 below the limit.
+    dc_tanf_resources_eligible: true
+
+- name: Three accounts totaling exactly $4,750 pass
+  period: 2026-10
+  input:
+    age: {2026: 60}
+    state_code: {2026: DC}
+    bank_account_assets: {2026: 4218.49}
+    stock_assets: {2026: 460.64}
+    bond_assets: {2026: 70.87}
+  output:
+    # $4,218.49 + $460.64 + $70.87 = $4,750.00, which meets the limit.
+    dc_tanf_resources_eligible: true
+
+- name: Three accounts totaling $4,750.01 fail
+  period: 2026-10
+  input:
+    age: {2026: 60}
+    state_code: {2026: DC}
+    bank_account_assets: {2026: 4218.49}
+    stock_assets: {2026: 460.64}
+    bond_assets: {2026: 70.88}
+  output:
+    # $4,218.49 + $460.64 + $70.88 = $4,750.01, one cent over the limit.
     dc_tanf_resources_eligible: false
+
+- name: Disabled member resource limit in 2022-09
+  period: 2022-09
+  input:
+    people:
+      person_3600: {age: {2022: 40}, is_disabled: {2022: true}, bank_account_assets: {2022: 3600}}
+      person_3750: {age: {2022: 40}, is_disabled: {2022: true}, bank_account_assets: {2022: 3750}}
+      person_3751: {age: {2022: 40}, is_disabled: {2022: true}, bank_account_assets: {2022: 3751}}
+    spm_units:
+      unit_3600: {members: [person_3600]}
+      unit_3750: {members: [person_3750]}
+      unit_3751: {members: [person_3751]}
+    households:
+      home_3600: {members: [person_3600], state_code: {2022: DC}}
+      home_3750: {members: [person_3750], state_code: {2022: DC}}
+      home_3751: {members: [person_3751], state_code: {2022: DC}}
+  output:
+    # $3,600 is $150 below $3,750. The limit passes and $1 more fails.
+    dc_tanf_resources_eligible: [true, true, false]
+
+- name: Standard resource limit in 2022-09
+  period: 2022-09
+  input:
+    people:
+      person_2500: {age: {2022: 59}, is_disabled: {2022: false}, bank_account_assets: {2022: 2500}}
+      person_2501: {age: {2022: 59}, is_disabled: {2022: false}, bank_account_assets: {2022: 2501}}
+    spm_units:
+      unit_2500: {members: [person_2500]}
+      unit_2501: {members: [person_2501]}
+    households:
+      home_2500: {members: [person_2500], state_code: {2022: DC}}
+      home_2501: {members: [person_2501], state_code: {2022: DC}}
+  output:
+    # $2,500 meets the cap. $2,501 exceeds it by $1.
+    dc_tanf_resources_eligible: [true, false]
+
+- name: Standard resource limit in 2026-10
+  period: 2026-10
+  input:
+    people:
+      person_3000: {age: {2026: 59}, is_disabled: {2026: false}, bank_account_assets: {2026: 3000}}
+      person_3001: {age: {2026: 59}, is_disabled: {2026: false}, bank_account_assets: {2026: 3001}}
+    spm_units:
+      unit_3000: {members: [person_3000]}
+      unit_3001: {members: [person_3001]}
+    households:
+      home_3000: {members: [person_3000], state_code: {2026: DC}}
+      home_3001: {members: [person_3001], state_code: {2026: DC}}
+  output:
+    # At age 59, $3,000 passes and $3,000 + $1 fails.
+    dc_tanf_resources_eligible: [true, false]
+
+- name: A unit with only a General Assistance for Children child has no TANF savings
+  period: 2026-10
+  input:
+    people:
+      child:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+        bank_account_assets: {2026: 9_000}
+    spm_units:
+      unit: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: DC}}
+  output:
+    # Nobody is left in the TANF unit, so $9,000 - $9,000 = $0 counts. Nobody
+    # can get TANF either.
+    dc_tanf_assistance_unit_size: 0
+    dc_tanf_countable_resources: 0
+    dc_tanf_resources_eligible: true
+    dc_tanf: 0
+    # The child's $9,000 is over GAC's $3,000 limit.
+    dc_gac_resources_eligible: false
+    dc_gac: 0

@@ -1,11 +1,10 @@
 description: Delaware provides this aged additional personal credit amount to the head and spouse of a filing unit based on their age.
 metadata:
   type: single_amount
-  unit: year
-  threshold_unit: currency-USD
-  amount_unit: year  
+  threshold_unit: year
+  amount_unit: currency-USD
   period: year
-  label: Delaware additional aged personal credits age eligibility 
+  label: Delaware aged personal credit amount
   reference:
     - title: PIT-RES_TY22_2022-02_Instruction Line 26b.
       href: https://revenuefiles.delaware.gov/2022/PIT-RES_TY22_2022-02_Instructions.pdf#page=8
