@@ -38345,3 +38345,30 @@ candidates:
     prs: []
   state: unreviewed
   note: No statute is supplied. The federal words describe what the allowance covers and don't say how many bills a household must have. PolicyEngine follows the five states' texts, each from the date of an older text that has the rule, so the rule can be older still. Iowa dropped its text from the administrative code on August 1, 2025 and keeps the rule in its manual. Everywhere else it still asks for two bills. Louisiana's manual gives its basic allowance to "households that incur utility expenses which do not include heating or cooling costs" and its chart gives the telephone standard only to a household without another bill. That may mean that one other bill is enough, but the manual gives no number, so Louisiana keeps the two-bill rule.
+- id: us-ks:ccap-size-11-may-2026-family-share
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+    note: Effective May 1, 2026.
+  question: Which family share applies at the printed start of the size-11 band above 180 percent of poverty?
+  sources:
+  - kind: instructions
+    citation: Kansas DCF May 2026 implementation memo, Child Care I
+    url: https://content.dcf.ks.gov/ees/KEESM/Implem_Memo/2026_05_01_ccfpl_increase.html
+  - kind: form
+    citation: Kansas KEESM Appendix F-1, May 2026, page 1, family size 11
+    url: https://content.dcf.ks.gov/ees/KEESM/Appendix/F-1MonthlyFamilyIncomeandFamilyShareDeductionSchedule.pdf#page=1
+  readings:
+    instructions: Applying the memo's 3 percent rate to the printed band start of $10,917.01 yields $327.5103, rounded to $328.
+    form: F-1 prints $309 through $10,917 and $327 from $10,917.01.
+  example: At $10,917.01 a family of eleven pays the printed $327. The calculated base of $10,914.01 times 3 percent gives $327.4203, rounded to $327.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ks/dcf/ccap/ks_ccap_family_share.py
+    - policyengine_us/parameters/gov/states/ks/dcf/ccap/family_share/size_11_180_bound.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11492
+  state: unreviewed
+  note: The model follows the printed fee and transition. Both readings come from agency publications.
