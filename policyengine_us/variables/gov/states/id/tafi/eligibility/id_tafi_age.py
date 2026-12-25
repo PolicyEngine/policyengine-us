@@ -5,11 +5,11 @@ class id_tafi_age(Variable):
     value_type = float
     entity = Person
     label = "Age in the Idaho TAFI eligibility month"
-    documentation = "Age for the eligibility month. 999 uses annual age."
+    documentation = "Age for the eligibility month. 999 uses monthly_age, which defaults to annual age."
     definition_period = MONTH
     default_value = 999.0
 
 
 def age_in_tafi_month(person, period):
     age = person("id_tafi_age", period)
-    return where(age == id_tafi_age.default_value, person("age", period.this_year), age)
+    return where(age == id_tafi_age.default_value, person("monthly_age", period), age)

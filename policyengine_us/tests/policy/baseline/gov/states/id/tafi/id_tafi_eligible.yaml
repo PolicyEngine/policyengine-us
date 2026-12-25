@@ -388,3 +388,19 @@
     spm_units: {unit: {members: [adult, child]}}
     households: {home: {members: [adult, child], state_code: {2026: ID}}}
   output: {id_tafi_eligible: false, id_tafi: 0}  # Age 10 passes, but zero caretakers yields $0.
+
+- name: Monthly age precedes annual age unless the TAFI age is supplied
+  period: 2026-06
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      child:
+        age: {2026: 18}
+        monthly_age: {2026-06: 17, 2026-07: 17}
+        id_tafi_age: {2026-07: 18}
+        id_tafi_caretaker_status: {2026-06: PRESENT, 2026-07: PRESENT}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2026: ID}}}
+  output:
+    # June 17 < 18 pays $309 - $0. July's reported 18 fails the cutoff.
+    id_tafi: {2026-06: 309, 2026-07: 0}
