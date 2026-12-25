@@ -146,3 +146,17 @@
     household_tax: 68_758.03
     household_net_income: 131_241.97
 
+
+- name: Metro SHS and Multnomah PFA both apply without entering federal SALT
+  period: 2026
+  input:
+    state_code: OR
+    county_str: MULTNOMAH_COUNTY_OR
+    in_metro_district_or: true
+    filing_status: SINGLE
+    or_taxable_income: 200_000
+  output:
+    or_metro_shs_tax: 720  # (200,000 - 128,000) × 1%
+    or_multnomah_pfa_tax: 1_125  # (200,000 - 125,000) × 1.5%
+    local_income_tax_before_refundable_credits: 1_845  # 720 + 1,125
+    local_income_tax: 0  # Both are excluded to avoid a SALT cycle.
