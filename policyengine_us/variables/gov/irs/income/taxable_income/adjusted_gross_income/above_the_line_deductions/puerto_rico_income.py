@@ -10,4 +10,4 @@ class puerto_rico_income(Variable):
         "Income generated in Puerto Rico by any individual who is a bona fide resident."
     )
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/933"
+    reference = "https://uscode.house.gov/us/usc/t26/s933/"

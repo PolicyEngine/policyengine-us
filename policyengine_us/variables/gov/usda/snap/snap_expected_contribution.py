@@ -9,9 +9,9 @@ class snap_expected_contribution(Variable):
     label = "SNAP expected food contribution"
     unit = USD
     reference = (
-        "https://www.law.cornell.edu/uscode/text/7/2017#a",
+        "https://uscode.house.gov/us/usc/t7/s2017/#a",
         # 7 CFR 273.10(e)(2)(ii)(A)(1).
-        "https://www.law.cornell.edu/cfr/text/7/273.10#e_2_ii_A_1",
+        "https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(2)(ii)(A)(1)",
     )
 
     def formula(spm_unit, period, parameters):

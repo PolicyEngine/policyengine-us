@@ -7,20 +7,29 @@ values:
   2023-01-01: 3_100
   2024-01-01: 3_300
   2025-01-01: 3_400
+  # MCL 206.30(3)(a) and (7): $1,800 * (FY 2025 CPI-U / FY 1999 CPI-U).
+  # $1,800 * 319.996583 / 165.5 = $3,480.33, rounded to the nearest $100.
+  2026-01-01: 3_500
 
 metadata:
   period: year
   unit: currency-USD
   uprating:
+    # Generic inflation proxy for future years; the statutory calculation
+    # uses prior state fiscal-year CPI-U relative to FY 1998-1999.
     parameter: gov.irs.uprating
     rounding:
-      type: downwards
+      type: nearest
       interval: 100
   label: Michigan disabled exemption base amount
   reference:
   # Legal code specified $1,800.
-  - title: Michigan Legal Code Section 206.30 - (3)(a)
+  - title: Michigan Compiled Laws 206.30(3)(a), (7) and (12)(c)
     href: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-30
+  - title: Bureau of Labor Statistics, CPI-U U.S. City Average (not seasonally adjusted)
+    href: https://www.bls.gov/regions/northeast/data/consumerpriceindex_us_table.htm
+  - title: Michigan State Budget Office, definition of fiscal year
+    href: https://www.michigan.gov/budget/glossary-of-terms
   - title: Michigan Taxpayer's Guide 2022 - page 12
     href: https://www.legislature.mi.gov/Publications/TaxpayerGuide.pdf#page=12
   # 2021 manual contains values dating to 2017.
@@ -30,5 +39,5 @@ metadata:
     href: https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2023/BOOK_MI-1040.pdf#page=3
   - title: Michigan 2024 Individual Income Tax Instructions
     href: https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2024/MI-1040-Instructions.pdf#page=13
-  - title: Michigan 2025 Income Tax Withholding Guide (Form 446)
-    href: https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/SUW/TY2025/446_Withholding-Guide_2025.pdf#page=2
+  - title: Michigan Treasury, Tax Year 2025 Information
+    href: https://www.michigan.gov/taxes/iit/tax-guidance/tax-year-info/tax-year-2025-guidance

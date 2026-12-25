@@ -9,8 +9,8 @@ class estate_tax(Variable):
     definition_period = YEAR
     defined_for = "is_deceased"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/2001#b",
-        "https://www.law.cornell.edu/uscode/text/26/2010#d",
+        "https://uscode.house.gov/us/usc/t26/s2001/#b",
+        "https://uscode.house.gov/us/usc/t26/s2010/#d",
     )
 
     def formula(person, period, parameters):

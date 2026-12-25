@@ -4,7 +4,7 @@
 # Adult-included only (minimum family size 2)
 # Work incentive: $150 flat + 33% for continuing, $90 for new applicants
 # Child support passthrough: first $50 not counted
-# Benefit = (Need Standard - Countable Income) * (Size 2 Max / Size 2 Need)
+# Benefit = (Need Standard - Countable Income) * (Size 2 Max / Size 2 Need), capped at the unit maximum
 # Size 2 ratio for 2026: $821 / $1,908 = 0.4303
 
 - name: Single parent with 2 children, $800 earned income (continuing)
@@ -173,7 +173,6 @@
 
 - name: Large family (size 10)
   period: 2026-01
-  absolute_error_margin: 1
   input:
     people:
       adult:
@@ -208,12 +207,12 @@
         members: [adult, child1, child2, child3, child4, child5, child6, child7, child8, child9]
         state_code: AK
   output:
-    # Family size 10: need = $3,835
-    # Benefit: ($3,835 - $0) * ($821 / $1,908) = $3,835 * 0.4303 = $1,650.17
-    ak_atap_need_standard: 3_835
+    # The modeled grant ($3,833 × $821 / $1,908) exceeds the
+    # AS 47.27.025(b)(2) maximum of $821 + 8 × $102 = $1,637.
+    ak_atap_need_standard: 3_833
     ak_atap_maximum_payment: 1_637
     ak_atap_eligible: true
-    ak_atap: 1_650
+    ak_atap: 1_637
 
 - name: Gross income passes 185% test but net income fails need standard test
   period: 2026-01
@@ -285,7 +284,7 @@
 
 - name: Two-parent household with both earners
   period: 2026-01
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       adult1:
@@ -308,19 +307,18 @@
         members: [adult1, adult2, child1]
         state_code: AK
   output:
-    # Family size 3: 185% limit = $3,975, need = $2,149
-    # Max payment: 1 dependent = $821 + (1-1)*$102 = $821
+    # Both parents can work, so only one counts with the child (size 2).
+    # Both parents' earnings count.
     # Adult1 earned: $300, deduction = $150 + ($300-$150)*0.33 = $199.50, countable = $100.50
     # Adult2 earned: $200, deduction = $150 + ($200-$150)*0.33 = $166.50, countable = $33.50
     # Total countable earned: $100.50 + $33.50 = $134
-    # Gross $500 < $3,975 ✓
-    # Countable $134 < $2,149 ✓
-    # Benefit: ($2,149 - $134) * ($821 / $1,908) = $2,015 * 0.4303 = $867.05
-    ak_atap_gross_income_limit: 3_975
-    ak_atap_need_standard: 2_149
+    # Gross $500 < $1,908 * 1.85 = $3,529.80 ✓
+    # Benefit: ($1,908 - $134) * ($821 / $1,908) = $763.34, below $821.
+    ak_atap_gross_income_limit: 3_529.80
+    ak_atap_need_standard: 1_908
     ak_atap_maximum_payment: 821
     ak_atap_countable_earned_income: 134
     ak_atap_gross_income_eligible: true
     ak_atap_net_income_eligible: true
     ak_atap_eligible: true
-    ak_atap: 867
+    ak_atap: 763.34
