@@ -8,7 +8,7 @@
       home: {members: [ages_only, baby_1], state_code: {2026: ND}}
   output:
     nd_tanf_is_minor_parent: [true, false]
-    # (,000 - 70) * 50% = 65. Main pays the same: 36 - 65 = 71.
+    # ($1,000 - $270) * 50% = $365. Main pays the same: $536 - $365 = $171.
     nd_tanf_countable_earned_income_person: [365, 0]
     nd_tanf: 171
 
@@ -35,7 +35,7 @@
       home: {members: [grandmother, mother, baby], state_code: {2026: ND}}
   output:
     nd_tanf_is_minor_parent: [false, true, false]
-    # 62 - 65 = 97.
+    # $962 - $365 = $597.
     nd_tanf: 597
 
 - name: A student of 16 with a younger sister and a parent is not a minor parent.
@@ -50,3 +50,22 @@
   output:
     nd_tanf_is_minor_parent: [false, false, false]
     nd_tanf: 962
+
+- name: A minor who heads their own tax unit with a child is a minor parent.
+  period: 2026-04
+  input:
+    people:
+      grandmother: {age: {2026: 40}, tax_unit_role_input: {2026: HEAD}}
+      mother: {age: {2026: 17}, tax_unit_role_input: {2026: HEAD}, tanf_gross_earned_income: 1_000}
+      baby: {age: {2026: 0}, tax_unit_role_input: {2026: DEPENDENT}}
+    tax_units:
+      first: {members: [grandmother]}
+      second: {members: [mother, baby]}
+    spm_units:
+      unit: {members: [grandmother, mother, baby]}
+    households:
+      home: {members: [grandmother, mother, baby], state_code: {2026: ND}}
+  output:
+    nd_tanf_is_minor_parent: [false, true, false]
+    # ($1,000 - $270) * 50% = $365.
+    nd_tanf_countable_earned_income_person: [0, 365, 0]
