@@ -86,3 +86,24 @@
     co_tanf_need_standard: 3_972
     co_tanf_grant_standard: 4_368
     co_tanf: 4_368
+
+- name: Full-time college cannot establish full-time attendance in a secondary program.
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 35, person_id: 1}
+      college: {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, is_in_k12_school: false, is_full_time_college_student: true, employment_income: 1_200}
+      parent_b: {age: 35, person_id: 3}
+      both: {age: 18, person_id: 4, parent_1_id: 3, is_in_secondary_school: true, is_in_k12_school: false, is_full_time_college_student: true, co_tanf_secondary_attendance: FULL_TIME, employment_income: 1_200}
+    spm_units:
+      a: {members: [parent_a, college]}
+      b: {members: [parent_b, both]}
+    households:
+      a: {members: [parent_a, college], state_code: CO}
+      b: {members: [parent_b, both], state_code: CO}
+  output:
+    # July 2025 pp. 6, 49, 51. Only B qualifies. Need = 12 x ($357, $331).
+    # Count $100 x 12 in A and disregard all $1,200 in B.
+    co_tanf_count_children: [0, 1]
+    co_tanf_need_standard: [4_284, 3_972]
+    co_tanf_countable_gross_earned_income: [1_200, 0]

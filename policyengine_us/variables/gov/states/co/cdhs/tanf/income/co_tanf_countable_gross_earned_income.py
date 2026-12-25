@@ -41,9 +41,12 @@ class co_tanf_countable_gross_earned_income(Variable):
         full_time_college = person("is_full_time_college_student", period)
         part_time_college = person("is_part_time_college_student", period)
         in_school = secondary | full_time_college | part_time_college
-        full_time_student = full_time_college | (
-            secondary & person("is_full_time_student", period)
+        attendance = person("co_tanf_secondary_attendance", period)
+        status = attendance.possible_values
+        full_time_secondary = (attendance == status.FULL_TIME) | (
+            (attendance == status.UNKNOWN) & person("is_full_time_student", period)
         )
+        full_time_student = full_time_college | (secondary & full_time_secondary)
 
         # Zero is the default for missing hours and cannot establish
         # part-time employment for a student reporting earnings.

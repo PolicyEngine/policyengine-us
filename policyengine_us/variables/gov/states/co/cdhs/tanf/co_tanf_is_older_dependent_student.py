@@ -23,7 +23,16 @@ class co_tanf_is_older_dependent_student(Variable):
         age = person("age", period)
         adult = person("is_adult", period)
         secondary = person("is_in_secondary_school", period)
-        full_time = person("is_full_time_student", period)
+        attendance = person("co_tanf_secondary_attendance", period)
+        status = attendance.possible_values
+        # The general flag can come entirely from full-time college attendance.
+        inferred = person("is_full_time_student", period) & (
+            ~person("is_full_time_college_student", period)
+            | person("is_in_k12_school", period)
+        )
+        full_time = (attendance == status.FULL_TIME) | (
+            (attendance == status.UNKNOWN) & inferred
+        )
         older_student = (
             adult & (age < p.dependent_student_age_limit) & secondary & full_time
         )
