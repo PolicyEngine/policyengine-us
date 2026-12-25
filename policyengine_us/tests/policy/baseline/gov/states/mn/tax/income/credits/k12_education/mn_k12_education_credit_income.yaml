@@ -1,0 +1,98 @@
+# For 2021 and 2022, Schedule M1ED tests household income: adjusted gross income
+# plus Social Security and other items (issue 12823). From 2023 it tests
+# adjusted gross income.
+
+- name: 2021 income adds the untaxed Social Security
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 8
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 30_000
+        tax_unit_social_security_for_taxability: 20_000
+        tax_unit_taxable_social_security: 5_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # 30,000 + (20,000 - 5,000) = 45,000.
+    mn_k12_education_credit_income: 45_000
+
+- name: 2022 income adds the untaxed Social Security
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 8
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 30_000
+        tax_unit_social_security_for_taxability: 20_000
+        tax_unit_taxable_social_security: 5_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # 30,000 + (20,000 - 5,000) = 45,000.
+    mn_k12_education_credit_income: 45_000
+
+- name: 2023 income is adjusted gross income
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 8
+        is_in_k12_school: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 30_000
+        tax_unit_social_security_for_taxability: 20_000
+        tax_unit_taxable_social_security: 5_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # The untaxed 15,000 no longer counts.
+    mn_k12_education_credit_income: 30_000
+
+- name: 2022 income leaves out a dependent child's own benefits
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 10_000
+      child:
+        age: 8
+        is_in_k12_school: true
+        social_security_survivors: 28_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # The child's benefits are the child's income, as in federal AGI.
+    mn_k12_education_credit_income: 10_000
