@@ -6,6 +6,8 @@ metadata:
   period: year
   label: Indiana Over 65 Credit amount
   reference:
+    - title: "Senate Enrolled Act 1 (2025), SEC. 84 (IC 6-1.1-51.3-1) and SEC. 243 #page 142,342"
+      href: https://iga.in.gov/pdf-documents/124/2025/senate/bills/SB0001/SB0001.05.ENRH.pdf#page=142
     - title: Monroe County Auditor | Over 65
       href: https://www.in.gov/counties/monroe/Departments/auditor/over-65/
     - title: Indiana Department of Local Government Finance | Legislation Affecting Deductions and Exemptions

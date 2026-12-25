@@ -8,8 +8,11 @@
     ny_taxable_income: 27_900 # <$161,550
     ny_main_income_tax: 1_202
   output:
-    ny_supplemental_tax: 22.278
-    # 2021 NY Form IT-201 Instructions Tax computation worksheet 1 
+    ny_supplemental_tax: 21.79
+    # 2021 NY Form IT-201 Instructions Tax computation worksheet 1: line 3
+    # 27,900 x 5.97% = 1,665.63; line 5 463.63; line 7 .0470; line 8 21.79.
+    # Tax Law 601(d-2)(1)(A)(iv): taxable income under $43,000 uses the
+    # 5.97% proviso, not the $474 incremental benefit.
 
 - name: Unit test 2 for 2021 New York supplemental tax married filing jointly and qualifying surviving spouse
   absolute_error_margin: 0.1
@@ -371,3 +374,96 @@
     # For AGI > $25M, supplemental tax = (taxable_income * 10.9%) - main_tax
     # = 26_000_000 * 0.109 - 2_600_000 = 234_000
     ny_supplemental_tax: 234_000
+
+- name: 2024 head of household, taxable income below the first table row (worksheet 12)
+  # Tax Law 601(d-4)(2)(A)(iv) proviso: taxable income under $107,650, so the
+  # supplemental tax is (6% x taxable income - table tax) x phase-in fraction.
+  # 2024 IT-201-I worksheet 12: line 3 5,868.00; line 4 5,130.38; line 5 737.62;
+  # line 7 2,350 / 50,000 = .0470; line 8 34.67.
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    state_code: NY
+    filing_status: HEAD_OF_HOUSEHOLD
+    ny_agi: 110_000
+    ny_taxable_income: 97_800
+    ny_main_income_tax: 5_130.38
+  output:
+    ny_supplemental_tax: 34.67
+
+- name: 2024 joint, taxable income below the first table row (worksheet 1)
+  # Tax Law 601(d-4)(1)(A)(iv) proviso: taxable income under $27,900.
+  # 2024 IT-201-I worksheet 1: line 3 20,000 x 5.5% = 1,100.00; line 4
+  # 686 + 4.5% x 2,850 = 814.25; line 5 285.75; line 7 12,350 / 50,000 = .2470;
+  # line 8 70.58.
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    state_code: NY
+    filing_status: JOINT
+    ny_agi: 120_000
+    ny_taxable_income: 20_000
+    ny_main_income_tax: 814.25
+  output:
+    ny_supplemental_tax: 70.58
+
+- name: 2024 head of household, taxable income in the first table row keeps the fixed benefit
+  # Tax Law 601(d-4)(2)(A)(i): $107,650-$269,300, recapture base $0,
+  # incremental benefit $787; phase-in fraction 2,350 / 50,000. Main tax, from
+  # the brackets: 512 + 218.25 + 170.625 + 86,750 x 5.5% + 350 x 6% = 5,693.125.
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    state_code: NY
+    filing_status: HEAD_OF_HOUSEHOLD
+    ny_agi: 110_000
+    ny_taxable_income: 108_000
+  output:
+    ny_main_income_tax: 5_693.125
+    ny_supplemental_tax: 36.989
+
+- name: 2026 head of household, taxable income below the first table row, main tax calculated
+  # Main tax on 105,393.63, from the brackets: 499.20 + 213.40 + 167.375
+  # + 84,493.63 x 5.4% = 5,442.63. Tax Law 601(d-5)(2)(A)(iv):
+  # (105,393.63 x 5.9% - 5,442.63) x (117,593.63 - 107,650) / 50,000 = 154.24.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    state_code: NY
+    filing_status: HEAD_OF_HOUSEHOLD
+    ny_agi: 117_593.63
+    ny_taxable_income: 105_393.63
+  output:
+    ny_main_income_tax: 5_442.63
+    ny_supplemental_tax: 154.24
+
+- name: 2024 separate filer, taxable income below the first table row, main tax calculated
+  # Main tax on 80,000, from the brackets: 340 + 144 + 115.50 + 66,100 x 5.5%
+  # = 4,235. Tax Law 601(d-4)(3)(A)(iv): (80,000 x 6% - 4,235)
+  # x (120,000 - 107,650) / 50,000 = 565 x .247 = 139.555.
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    state_code: NY
+    filing_status: SEPARATE
+    ny_agi: 120_000
+    ny_taxable_income: 80_000
+  output:
+    ny_main_income_tax: 4_235
+    ny_supplemental_tax: 139.555
+
+- name: 2024 joint, taxable income of exactly $27,900 takes the table's amount
+  # The proviso covers taxable income "less than" $27,900, so at $27,900 the
+  # first row's $333 applies. The proviso would give 27,900 x 5.5% - 1,202
+  # = 332.50. AGI is $50,000 over the floor, so the fraction is 1. Main tax,
+  # from the brackets: 686 + 290.25 + 225.75 = 1,202.
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    state_code: NY
+    filing_status: JOINT
+    ny_agi: 157_650
+    ny_taxable_income: 27_900
+  output:
+    ny_main_income_tax: 1_202
+    ny_supplemental_tax: 333

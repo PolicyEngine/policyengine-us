@@ -1,0 +1,14 @@
+description: Massachusetts requires base-period wages of at least this multiple of the weekly benefit rate for monetary eligibility under the Unemployment Insurance program.
+
+values:
+  1995-01-01: 30
+
+metadata:
+  unit: /1
+  period: year
+  label: Massachusetts UI monetary eligibility weekly benefit multiplier
+  reference:
+    - title: Mass. Gen. Laws ch. 151A, § 24(a)
+      href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section24
+    - title: Massachusetts DUA Board of Review Decision 352-N42M-L6F5 (January 21, 2026)
+      href: https://www.mass.gov/doc/board-of-review-decision-352-n42m-l6f5/download#page=4

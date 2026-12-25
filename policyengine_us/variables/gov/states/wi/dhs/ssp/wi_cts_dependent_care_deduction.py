@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    get_minors_childcare_charge,
+)
 
 
 class wi_cts_dependent_care_deduction(Variable):
@@ -21,4 +24,5 @@ class wi_cts_dependent_care_deduction(Variable):
             p.care_young_limit,
             p.care_other_limit,
         )
-        return min_(max_(person("pre_subsidy_childcare_expenses", period), 0), limit)
+        charge = get_minors_childcare_charge(person, period)
+        return min_(max_(charge, 0), limit)
