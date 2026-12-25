@@ -16,20 +16,20 @@
   input:
     people:
       before:
-        immigration_status: LEGAL_PERMANENT_RESIDENT
-        az_tanf_continuous_residence_start: "1996-08-21"
-        az_tanf_qualified_entry_date: "1997-09-01"
+        immigration_status: {1997: LEGAL_PERMANENT_RESIDENT}
+        az_tanf_continuous_residence_start: {1997: "1996-08-21"}
+        az_tanf_qualified_entry_date: {1997: "1997-09-01"}
       cutoff:
-        immigration_status: LEGAL_PERMANENT_RESIDENT
-        az_tanf_continuous_residence_start: "1996-08-22"
-        az_tanf_qualified_entry_date: "1997-09-01"
+        immigration_status: {1997: LEGAL_PERMANENT_RESIDENT}
+        az_tanf_continuous_residence_start: {1997: "1996-08-22"}
+        az_tanf_qualified_entry_date: {1997: "1997-09-01"}
       after:
-        immigration_status: LEGAL_PERMANENT_RESIDENT
-        az_tanf_continuous_residence_start: "1996-08-23"
-        az_tanf_qualified_entry_date: "1997-09-01"
+        immigration_status: {1997: LEGAL_PERMANENT_RESIDENT}
+        az_tanf_continuous_residence_start: {1997: "1996-08-23"}
+        az_tanf_qualified_entry_date: {1997: "1997-09-01"}
     households:
-      first: {members: [before], state_code: AZ}
-      second: {members: [cutoff, after], state_code: AZ}
+      first: {members: [before], state_code: {1997: AZ}}
+      second: {members: [cutoff, after], state_code: {1997: AZ}}
   output:
     # One month in status is less than 60 months for both later entrants.
     az_tanf_immigration_eligible: [true, false, false]

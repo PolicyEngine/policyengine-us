@@ -36,12 +36,13 @@
   period: 2026-10
   input:
     people:
-      first: {age: 35, is_parent: true}
-      second: {age: 34, is_parent: true}
+      first: {age: {2026: 35}, is_parent: {2026: true}}
+      second: {age: {2026: 34}, is_parent: {2026: true}}
       child:
-        age: 5
+        age: {2026: 5}
         az_tanf_child_has_parental_deprivation: {"2026-10": true}
+    tax_units: {tax: {members: [first, second, child]}}
     spm_units: {family: {members: [first, second, child]}}
-    households: {home: {members: [first, second, child], state_code: AZ}}
+    households: {home: {members: [first, second, child], state_code: {2026: AZ}}}
   output:
     az_tanf_dependent_child: [false, false, true]
