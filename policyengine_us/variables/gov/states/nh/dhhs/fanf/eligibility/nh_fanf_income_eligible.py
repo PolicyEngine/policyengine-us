@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.fanf.income.nh_fanf_countable_income import (
+    fanf_countable_income,
+)
 
 
 class nh_fanf_income_eligible(Variable):
@@ -15,7 +18,13 @@ class nh_fanf_income_eligible(Variable):
     defined_for = StateCode.NH
 
     def formula(spm_unit, period, parameters):
-        countable_income = spm_unit("nh_fanf_countable_income_for_eligibility", period)
+        countable_income = fanf_countable_income(
+            spm_unit,
+            period,
+            parameters,
+            "nh_fanf_countable_income_for_eligibility",
+            "nh_fanf_countable_earned_income_for_eligibility",
+        )
         payment_standard = spm_unit("nh_fanf_payment_standard", period)
         # RSA 167:79 III(e) and FAM 611.01: net income must be less than
         # the payment standard.

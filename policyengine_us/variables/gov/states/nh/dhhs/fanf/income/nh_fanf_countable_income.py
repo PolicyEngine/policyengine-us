@@ -1,32 +1,90 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 
 # A yearly amount in cents is a whole number of these shares of a dollar a month.
 SHARES_PER_DOLLAR = 100 * MONTHS_IN_YEAR
-# How far 32-bit storage of the yearly and the monthly amount can move a share.
-MAX_STORAGE_STEPS = 4
 
 
-def fanf_amount(values):
-    # Recover the monthly share of the yearly amount before parts are added up,
-    # so that storage error can't move a family across the strict income limit
-    # or the grant floor. This never rounds to monthly cents. An amount more
-    # than a few storage steps from a share keeps its own value.
-    wide = values.astype(np.float64)
-    shares = np.round(wide * SHARES_PER_DOLLAR) / SHARES_PER_DOLLAR
-    step = np.spacing(np.abs(values).astype(np.float32)).astype(np.float64)
-    return where(np.abs(shares - wide) <= MAX_STORAGE_STEPS * step, shares, wide)
+def stored_cents(amounts):
+    # Amounts are stored in 32 bits. Below $131,072 that is off by less than
+    # half a cent, so the nearest cent is the true one. The count is exact.
+    return np.round(amounts.astype(np.float64) * 100)
 
 
-def fanf_income_sum(spm_unit, period, name):
-    return spm_unit.sum(fanf_amount(spm_unit.members(name, period)))
+def entered_amount(amounts):
+    # The cent that storage turns into this monthly amount or, for an entry for
+    # the year, the twelfth of a cent. An amount with neither keeps its value.
+    wide = amounts.astype(np.float64)
+    entered = wide
+    for shares in (SHARES_PER_DOLLAR, 100):
+        nearest = np.round(wide * shares) / shares
+        entered = where(nearest.astype(amounts.dtype) == amounts, nearest, entered)
+    return entered
 
 
-def fanf_total_income(spm_unit, period, earned):
-    unearned = fanf_income_sum(spm_unit, period, "tanf_gross_unearned_income")
+def is_left_out(population, period, name):
+    # An entry for one family fills the whole run. Everyone without an entry
+    # gets the default, -0.0, which differs from an entered zero.
+    amounts = population(name, period)
+    has_entry = has_input_for_period(population.simulation, name, period)
+    return has_entry & (amounts == 0) & np.signbit(amounts)
+
+
+def fanf_gross_income(person, period, parameters, name):
+    # Add up whole cents of each source's stored amount and divide by twelve
+    # last, so that storage error can't move a family across the strict income
+    # limit or the grant floor.
+    p = parameters(period).gov.hhs.tanf.cash.income.sources
+    sources = p.earned if name == "tanf_gross_earned_income" else p.unearned
+    cents = calculated = size = parts = np.zeros(person.count)
+    for source in sources:
+        if person.entity.get_variable(source).definition_period == MONTH:
+            amounts, months = person(source, period), 1
+        else:
+            amounts, months = person(source, period.this_year), MONTHS_IN_YEAR
+        cents = cents + stored_cents(amounts) * (MONTHS_IN_YEAR / months)
+        monthly = amounts.astype(np.float64) / months
+        calculated = calculated + monthly
+        size = size + np.abs(monthly)
+        parts = parts + (monthly != 0)
+    # Someone can enter the total itself. Storage moves a calculated total by
+    # at most one 32-bit step for each source: half a step for the source's
+    # monthly amount and half a step for adding it. A total that is further
+    # from its sources was entered.
+    total = person(name, period)
+    storage_error = parts * np.spacing(size.astype(np.float32))
+    is_calculated = np.abs(total - calculated) <= storage_error
+    return where(
+        is_calculated | is_left_out(person, period, name),
+        cents / SHARES_PER_DOLLAR,
+        entered_amount(total),
+    )
+
+
+def fanf_income_sum(spm_unit, period, parameters, name):
+    return spm_unit.sum(fanf_gross_income(spm_unit.members, period, parameters, name))
+
+
+def fanf_total_income(spm_unit, period, parameters, earned):
+    unearned = fanf_income_sum(
+        spm_unit, period, parameters, "tanf_gross_unearned_income"
+    )
     # Remove double-precision residue from the disregard and deductions
     # well below the precision of the float32 monthly sources. Supplied
     # countable totals bypass this calculation and retain their full value.
     return np.round(earned + unearned, 10)
+
+
+def fanf_countable_income(spm_unit, period, parameters, name, earned_name):
+    # A family without an entry keeps its own income when another family in the
+    # run enters countable income.
+    income = spm_unit(name, period)
+    left_out = is_left_out(spm_unit, period, name)
+    if not left_out.any():
+        return income
+    earned = spm_unit(earned_name, period)
+    own_income = fanf_total_income(spm_unit, period, parameters, earned)
+    return where(left_out, own_income, income)
 
 
 class nh_fanf_countable_income(Variable):
@@ -35,6 +93,8 @@ class nh_fanf_countable_income(Variable):
     label = "New Hampshire FANF countable income"
     unit = USD
     definition_period = MONTH
+    # Keep omitted entries numerically zero but distinct from an entered zero.
+    default_value = -0.0
     reference = (
         "https://www.dhhs.nh.gov/sr_htm/html/sr_97-03_dated_02_97.htm",
         "https://www.dhhs.nh.gov/fam_htm/newfam.htm",
@@ -48,4 +108,4 @@ class nh_fanf_countable_income(Variable):
 
     def formula(spm_unit, period, parameters):
         earned = spm_unit("nh_fanf_countable_earned_income", period)
-        return fanf_total_income(spm_unit, period, earned)
+        return fanf_total_income(spm_unit, period, parameters, earned)

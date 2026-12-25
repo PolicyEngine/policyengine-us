@@ -227,3 +227,55 @@
     nh_fanf_income_eligible: [true, false, false]
     # 1,057.50 - (13,986.74 / 12 * 0.50 + 125.05) = 349.67, rounded down.
     nh_fanf: [349, 0, 0]
+
+- name: Applicants with a care bill less a large subsidy, a cent below and at the payment standard
+  period: 2024-09
+  input:
+    people:
+      parent: {age: {2024: 31}}
+      child: {age: {2024: 4}}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {2024: 12_092.16}
+        child_care_subsidies: {2024: 12_000}
+    households:
+      home: {members: [parent, child], state_code: {2024: NH}}
+    axes:
+      - - name: employment_income_before_lsr
+          period: 2024
+          count: 2
+          min: 15_445.19
+          max: 15_445.20
+  output:
+    # The family pays 12,092.16 - 12,000 = 92.16 a year, or 7.68 a month.
+    # 15,445.20 / 12 * 0.80 - 7.68 = 1,022, which is the standard.
+    nh_fanf_income_eligible: [true, false]
+    # 1,022 - (15,445.19 / 12 * 0.50 - 7.68) = 386.13, rounded down to 386.
+    nh_fanf: [386, 0]
+
+- name: Entered income for the eligibility test counts next to a family with only yearly wages
+  period: 2026-09
+  input:
+    people:
+      first: {age: {2026: 31}}
+      first_child: {age: {2026: 4}}
+      second: {age: {2026: 31}, employment_income_before_lsr: {2026: 16_230}}
+      second_child: {age: {2026: 4}}
+    tax_units:
+      first_tax_unit: {members: [first, first_child]}
+      second_tax_unit: {members: [second, second_child]}
+    spm_units:
+      first_family:
+        members: [first, first_child]
+        is_tanf_enrolled: false
+        nh_fanf_countable_income_for_eligibility: {2026-09: 1_081.99}
+      second_family: {members: [second, second_child], is_tanf_enrolled: false}
+    households:
+      first_home: {members: [first, first_child], state_code: {2026: NH}}
+      second_home: {members: [second, second_child], state_code: {2026: NH}}
+  output:
+    # 1,081.99 < 1,082. The second family has no entry and keeps its wages:
+    # 16,230 / 12 * 0.80 = 1,082, which isn't below the standard.
+    nh_fanf_income_eligible: [true, false]

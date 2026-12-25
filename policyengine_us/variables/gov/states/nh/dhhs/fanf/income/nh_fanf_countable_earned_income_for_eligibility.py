@@ -30,7 +30,9 @@ class nh_fanf_countable_earned_income_for_eligibility(Variable):
         # NOTE: is_tanf_enrolled stands in for receipt in the previous 6 months,
         # so a former recipient who applies again gets the 20% rate here.
         p = parameters(period).gov.states.nh.dhhs.fanf.income.earned_income_disregard
-        gross_earned = fanf_income_sum(spm_unit, period, "tanf_gross_earned_income")
+        gross_earned = fanf_income_sum(
+            spm_unit, period, parameters, "tanf_gross_earned_income"
+        )
         is_enrolled = spm_unit("is_tanf_enrolled", period)
         disregard_rate = where(is_enrolled, p.recipient_rate, p.applicant_rate)
         after_disregard = gross_earned * (1 - disregard_rate)

@@ -10,6 +10,8 @@ class nh_fanf_countable_income_for_eligibility(Variable):
     label = "New Hampshire FANF countable income for eligibility determination"
     unit = USD
     definition_period = MONTH
+    # Keep omitted entries numerically zero but distinct from an entered zero.
+    default_value = -0.0
     reference = (
         "https://gc.nh.gov/rules/state_agencies/he-w600.html",
         "https://www.dhhs.nh.gov/fam_htm/html/603_01_earned_income_disregards_eid_fam.htm",
@@ -24,4 +26,4 @@ class nh_fanf_countable_income_for_eligibility(Variable):
 
     def formula(spm_unit, period, parameters):
         earned = spm_unit("nh_fanf_countable_earned_income_for_eligibility", period)
-        return fanf_total_income(spm_unit, period, earned)
+        return fanf_total_income(spm_unit, period, parameters, earned)
