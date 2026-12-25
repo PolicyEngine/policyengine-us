@@ -13,8 +13,8 @@ class in_tanf_minimum_grant_eligible(Variable):
         "someone in the unit. The model knows a grown son or daughter from "
         "parent_1_id or parent_2_id, or as an 18-year-old tax unit dependent. "
         "Otherwise enter in_tanf_is_nonrecipient for them. It knows an "
-        "18-year-old dependent as a parent only from own_children_in_household "
-        "or their child's parent id."
+        "18-year-old dependent, or anyone under 18, as a parent only from "
+        "own_children_in_household or their child's parent id."
     )
     definition_period = MONTH
     defined_for = "in_tanf_eligible"

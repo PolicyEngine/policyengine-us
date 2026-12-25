@@ -10,8 +10,10 @@ class in_tanf_income_eligible(Variable):
         "https://iar.iga.in.gov/code/2026/470/10.3#470-10.3-4",
         # PDF pages 41-42
         "https://www.in.gov/fssa/dfr/files/3400.pdf#page=41",
-        # IC 12-14-2-5.1
+        # IC 12-14-2-5.1(c)
         "https://iga.in.gov/ic/2026/Title_12.html",
+        # IC 12-14-2-5.1(b), as reproduced in 2019
+        "https://www.in.gov/townships/fun/files/2019-Eligibility-Standards.pdf#page=45",
     )
     defined_for = StateCode.IN
 

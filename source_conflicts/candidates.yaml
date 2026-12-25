@@ -7565,7 +7565,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11350
   state: ruled
-  note: Statute first. Subsection (c)(2) of the current text requires that "the family's gross income is less than one hundred percent (100%) of the federal income poverty level". The 2019 reproduction shows the text before July 1, 2024. The statute names no monthly rounding, so the model uses DFR's published monthly standard ($1,804 for two from March 2026), which DFR rounds up. The plans date the minimum grant to October 1, 2011. No source seen dates zero-cash eligibility, so the model starts it then too.
+  note: Statute first. Subsection (c)(2) of the current text requires that "the family's gross income is less than one hundred percent (100%) of the federal income poverty level". That covers the working-family minimum. For families without earnings, who keep eligibility at zero cash, the model rests on subsection (b), whose text was seen only in the 2019 reproduction, from before July 1, 2024. The statute names no monthly rounding, so the model uses DFR's published monthly standard ($1,804 for two from March 2026), which DFR rounds up. The plans date the minimum grant to October 1, 2011. No source seen dates zero-cash eligibility, so the model starts it then too.
 - id: us-in:tanf-minimum-grant-payment-boundary
   program: tanf
   years:
@@ -7627,7 +7627,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11350
   state: ruled
-  note: Statute first. The quoted text is in force from July 1, 2024. The model uses the same test from October 2011, when the plans date the minimum grant. 470 IAC 10.3 could not be read.
+  note: Statute first. The quoted text is in force from July 1, 2024. The model uses the same test from October 2011, when the plans date the minimum grant. The wording on earnings before July 1, 2024 was not checked. 470 IAC 10.3 could not be read.
 - id: us-in:rcap-unlicensed-facility-per-diem
   program: ssi-state-supplement
   years:
