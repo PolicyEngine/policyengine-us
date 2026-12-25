@@ -22,6 +22,12 @@ class aca_magi(Variable):
         "the tax family. Exclude that dependent before flooring the total at zero."
     )
 
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Whole percentages of the poverty line can fall between adjacent
+        # float32 values. Keep supplied ACA MAGI precise enough to compare cents.
+        self.dtype = np.float64
+
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
         dependent = ~person("is_aca_filer", period)
