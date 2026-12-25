@@ -1,7 +1,5 @@
 # nj_ccap: SPMUnit, float, MONTH
-# Per-child benefit = max(0, weekly_rate * 52/12 - copay_share)
-# Total benefit = min(sum of per-child rates * 52/12, max(expenses - copay, 0))
-# Follows pattern: benefit = min(actual_expenses - copay, max_reimbursement)
+# Benefit = max(min(monthly expenses, sum of the monthly rates) - copay, 0)
 #
 # 2026 FPG: first_person = 15_960, additional = 5_680
 #   Family of 2: 21_640; Family of 3: 27_320
@@ -106,11 +104,9 @@
         state_code: NJ
   output:
     # FPL ratio = 15_000/21_640 = 0.693 -> copay waived ($0)
-    # max weekly = 291.57 (center FT base preschool); annual = 15_161.64
-    # uncapped = max(25_000 - 0, 0) = 25_000
-    # annual benefit = min(25_000, 15_161.64) = 15_161.64
-    # monthly = 15_161.64 / 12 = 1_263.47
-    nj_ccap: 1_263.47
+    # CC-230 (02/25), p. 1 prints 1_262.50 a month.
+    # min(25_000 / 12, 1_262.50) - 0 = 1_262.50
+    nj_ccap: 1_262.50
 
 - name: Case 4, zero expenses gives zero benefit.
   period: 2026-01
@@ -223,11 +219,106 @@
     childcare_attending_days_per_month: 20
     nj_ccap_eligible: true
     nj_ccap_copay: 100
-    nj_ccap_maximum_weekly_benefit: 200
+    nj_ccap_maximum_monthly_benefit: 866.67
     spm_unit_pre_subsidy_childcare_expenses: 20_000
     state_code: NJ
   output:
-    # Max monthly = 200 * 52 / 12 = 866.67
+    # The maximum is entered as 866.67 a month.
     # Monthly expense 20_000 / 12 = 1_666.67 > monthly max -> capped = 866.67
     # Benefit = max(866.67 - 100, 0) = 766.67
     nj_ccap: 766.67
+
+- name: Full-time infant uses the published March and April 2026 monthly rates.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 25, immigration_status: CITIZEN, is_full_time_student: true}
+      infant:
+        age: 0
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 35
+        nj_ccap_provider_type: LICENSED_CENTER
+        nj_ccap_grow_nj_kids_rating: NONE
+    spm_units:
+      family: {members: [parent, infant], spm_unit_pre_subsidy_childcare_expenses: 24_000}
+    households:
+      home: {members: [parent, infant], state_code: NJ}
+  output:
+    # The bill is 24_000 / 12 = 2_000 a month and the copay is 0.
+    # CC-230 (02/25 and 03/26), p. 1: 1_587.69 in March and 1_591.66 in April.
+    nj_ccap: {2026-03: 1_587.69, 2026-04: 1_591.66}
+    # 3 * 1_587.69 + 9 * 1_591.66 = 19_088.01
+    nj_child_care_subsidies: 19_088.01
+
+- name: February 2025 converts the weekly rate and March uses the monthly chart.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    state_code: NJ
+    age: 0
+    childcare_hours_per_week: 30
+    nj_ccap_eligible: true
+    nj_ccap_eligible_child: true
+    nj_ccap_copay: 0
+    nj_ccap_maximum_weekly_benefit: {2025-02: 200, 2025-03: 200}
+    spm_unit_pre_subsidy_childcare_expenses: 24_000
+  output:
+    # February: 200 * 52 / 12 = 866.67. March CC-230, p. 1: 1_587.69.
+    nj_ccap: {2025-02: 866.67, 2025-03: 1_587.69}
+
+- name: April 2026 adds the infant and part-time camp rates of children in care.
+  period: 2026-04
+  absolute_error_margin: 0.005
+  input:
+    people:
+      infant: {age: {2026: 0}, childcare_hours_per_week: {2026: 30}, nj_ccap_eligible_child: true}
+      camper: {age: {2026: 7}, childcare_hours_per_week: {2026: 29}, nj_ccap_provider_type: ACA_SUMMER_CAMP, nj_ccap_eligible_child: true}
+      not_in_care: {age: {2026: 7}, nj_ccap_eligible_child: true}
+      ineligible: {age: {2026: 14}, childcare_hours_per_week: {2026: 30}, nj_ccap_eligible_child: false}
+    spm_units:
+      family:
+        members: [infant, camper, not_in_care, ineligible]
+        nj_ccap_eligible: true
+        nj_ccap_copay: 0
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36_000}
+    households:
+      home: {members: [infant, camper, not_in_care, ineligible], state_code: {2026: NJ}}
+  output:
+    # April CC-230, pp. 1 and 4: 1_591.66 + 626.61 = 2_218.27.
+    nj_ccap: 2_218.27
+
+- name: A bill below the rate limits the payment and the family's relief.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: &parent {age: 25, immigration_status: CITIZEN, weekly_hours_worked_before_lsr: 40, employment_income: 30_000}
+      infant_a: &infant
+        age: 0
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 35
+        nj_ccap_provider_type: LICENSED_CENTER
+        nj_ccap_grow_nj_kids_rating: NONE
+      parent_b: *parent
+      infant_b: *infant
+    spm_units:
+      a: {members: [parent_a, infant_a], spm_unit_pre_subsidy_childcare_expenses: 300}
+      b: {members: [parent_b, infant_b], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    tax_units:
+      a: {members: [parent_a, infant_a]}
+      b: {members: [parent_b, infant_b]}
+    households:
+      a: {members: [parent_a, infant_a], state_code: NJ}
+      b: {members: [parent_b, infant_b], state_code: NJ}
+  output:
+    # CC-236 (03/26), p. 1: 30_000 * 0.04 / 12 = 100 in April.
+    nj_ccap_copay: {2026-04: [100, 100]}
+    # Bills of 25 and 1_000 a month: max(25 - 100, 0) and 1_000 - 100.
+    nj_ccap: {2026-04: [0, 900]}
+    # January and February copays are 30_000 * 0.02 / 12 = 50.
+    # 2 * 50 + 10 * 100 = 1_100 stays with the second family.
+    childcare_expenses: [300, 1_100]
+    household_child_care_subsidies: [0, 10_900]
