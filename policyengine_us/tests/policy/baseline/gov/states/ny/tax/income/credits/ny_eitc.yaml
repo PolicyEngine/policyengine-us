@@ -369,3 +369,58 @@
   output:
     eitc: 765
     ny_eitc: 0
+
+- name: 2021 IT-215 Worksheet A counts excess care benefits like wages in NYC
+  period: 2021
+  input:
+    people:
+      head: {age: 30, employment_income: 33500, dependent_care_employer_benefits: 10500}
+      spouse: {age: 30, employment_income: 23000}
+      child: {age: 10, is_tax_unit_dependent: true}
+      head2: {age: 30, employment_income: 33500, dependent_care_employer_benefits: 5000}
+      spouse2: {age: 30, employment_income: 23000}
+      child2: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [head, spouse, child], dependent_care_assistance_qualified_expenses: 10500}
+      second: {members: [head2, spouse2, child2], dependent_care_assistance_qualified_expenses: 10500}
+    households:
+      first: {members: [head, spouse, child], state_code: NY, in_nyc: true}
+      second: {members: [head2, spouse2, child2], state_code: NY, in_nyc: true}
+  output:
+    # 56,500 less the federal exclusion. A-022 restores 5,500 only for the first.
+    adjusted_gross_income: [46000, 51500]
+    eitc_earned_income: [46000, 51500]
+    ny_recomputed_federal_agi: [51500, 51500]
+    ny_agi: [51500, 51500]
+    # Both exceed Pub. 596's 48,108 joint one-child limit. All shares are zero.
+    ny_eitc: [0, 0]
+    ny_supplemental_eitc: [0, 0]
+    nyc_eitc: [0, 0]
+
+- name: 2021 A-022 increases earnings during the credit phase-in
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    state_code: NY
+    age: 35
+    eitc_child_count: 1
+    eitc_earned_income: 5000
+    adjusted_gross_income: 5000
+    dependent_care_assistance_exclusion: 6000
+    ny_income_tax_before_credits: 0
+  output:
+    # IT-215 Worksheet A adds 6,000 - 5,000. 6,000 x 34% x 30% = 612.
+    ny_eitc: 612
+
+- name: 2021 A-022 raises AGI above the one-child limit even with lower earnings
+  period: 2021
+  input:
+    state_code: NY
+    age: 35
+    eitc_child_count: 1
+    eitc_earned_income: 20000
+    adjusted_gross_income: 40000
+    dependent_care_assistance_exclusion: 8000
+  output:
+    # 40,000 + (8,000 - 5,000) = 43,000 exceeds 42,158 for a single filer.
+    ny_eitc: 0

@@ -9,8 +9,8 @@ def get_ny_recomputed_branch(tax_unit, period, keep_reported_tax_and_eitc=False)
 
     New York matches federal credits computed with line 19a (the IT-213 and
     IT-215 recomputations). Line 19a is federal AGI as reported plus the Form
-    IT-558 additions, of which the model has one, A-003, the 2020 federal
-    charitable deduction for non-itemizers. Nothing else on the federal
+    IT-558 additions, including the 2020 charitable deduction for
+    non-itemizers and the 2021 dependent care adjustment. Nothing else on the federal
     return is recomputed, so the branch sets adjusted gross income to line
     19a and keeps each unit's federal itemization choice. The deduction is
     zero in the branch, which already counts it in adjusted gross income.
@@ -24,7 +24,7 @@ def get_ny_recomputed_branch(tax_unit, period, keep_reported_tax_and_eitc=False)
     deduction for state and local taxes.
     """
     deduction = tax_unit("charitable_contributions_ald", period)
-    if not deduction.any():
+    if not deduction.any() and not tax_unit("ny_dependent_care_addback", period).any():
         return None
     overrides = {
         "adjusted_gross_income": tax_unit("ny_recomputed_federal_agi", period),
@@ -50,9 +50,9 @@ class ny_recomputed_federal_agi(Variable):
         "Federal adjusted gross income as reported, plus the Form IT-558 "
         "addition adjustments and less its subtraction adjustments (Form "
         "IT-201 line 19a). New York AGI, the credits and the itemized "
-        "deduction floors and limitation start from it. The adjustment "
-        "modeled is A-003: the 2020 federal charitable deduction for "
-        "non-itemizers (IRC 62(a)(22)), which New York did not adopt."
+        "deduction floors and limitation start from it. The additions are "
+        "A-003 (2020 charitable deduction for non-itemizers) and A-022 "
+        "(2021 dependent care exclusion above the pre-ARPA limit)."
     )
     definition_period = YEAR
     reference = (
@@ -60,8 +60,13 @@ class ny_recomputed_federal_agi(Variable):
         "https://www.tax.ny.gov/pdf/2020/inc/it201i_2020.pdf#page=16",
         # 2020 IT-558 instructions, addition A-003.
         "https://www.tax.ny.gov/pdf/2020/inc/it558i_2020.pdf#page=2",
+        "https://www.tax.ny.gov/pdf/2021/inc/it558i_2021.pdf#page=3",  # A-022
     )
     # Not limited to New York: its readers are, and New York City residents
     # are New York residents.
 
-    adds = ["adjusted_gross_income", "charitable_contributions_ald"]
+    adds = [
+        "adjusted_gross_income",
+        "charitable_contributions_ald",
+        "ny_dependent_care_addback",
+    ]
