@@ -154,3 +154,39 @@
   output:
     # 6 x 20 days x $0.50 = $60.
     az_ccap_copay: 60
+
+- name: The FFY 2026 waiver starts after three chargeable children only on Transitional Child Care.
+  period: 2025-10
+  input:
+    people:
+      foster: {age: 3, childcare_attending_days_per_month: 20, is_in_foster_care: true}
+      a: &attending {age: 3, childcare_attending_days_per_month: 20}
+      b: *attending
+      c: {<<: *attending, childcare_attending_days_per_month: 10}
+      d: *attending
+      e: *attending
+      f: *attending
+      g: *attending
+      h: *attending
+    spm_units:
+      transitional:
+        members: &tcc [foster, a, b, c, d]
+        az_ccap_transitional_child_care: true
+        az_ccap_fee_level: 1
+        az_ccap_copay_exempt: false
+        az_ccap_activity_eligible: true
+        az_ccap_income_eligible: true
+      ordinary:
+        members: &ordinary [e, f, g, h]
+        az_ccap_transitional_child_care: false
+        az_ccap_fee_level: 1
+        az_ccap_copay_exempt: false
+        az_ccap_activity_eligible: true
+        az_ccap_income_eligible: true
+    households:
+      first: {members: *tcc, state_code: AZ}
+      second: {members: *ordinary, state_code: AZ}
+  output:
+    # Foster care is exempt. The first three remaining children pay
+    # (20 + 20 + 10) x $0.50 = $25. Ordinary care costs 4 x 20 x $0.50.
+    az_ccap_copay: [25, 40]
