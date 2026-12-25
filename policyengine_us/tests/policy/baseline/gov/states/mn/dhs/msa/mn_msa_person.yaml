@@ -672,3 +672,28 @@
     mn_msa_net_income_eligible: [true, true]
     mn_msa_person: [63, 63]
     mn_msa: 126
+
+- name: Social Security does not reduce the grandfathered community SSI supplement
+  period: 2026-01
+  input:
+    people:
+      a:
+        age: 72
+        ssi_claim_is_joint: true
+        ssi: 655.50
+        social_security: 2400
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE_PRE_1994
+      b:
+        age: 70
+        ssi_claim_is_joint: true
+        ssi: 655.50
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE_PRE_1994
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: MN}
+  output:
+    # § 256D.435 subds. 1 and 5. ($1,597 - ($1,491 - $20)) / 2 = $63.
+    mn_msa_net_income_eligible: [true, true]
+    mn_msa_person: [63, 63]
+    mn_msa: 126

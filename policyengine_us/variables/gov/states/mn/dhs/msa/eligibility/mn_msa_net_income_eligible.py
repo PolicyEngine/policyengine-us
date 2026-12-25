@@ -61,11 +61,15 @@ class mn_msa_net_income_eligible(Variable):
             ],
         )
 
-        # SSI track: count FBR as unearned, apply $20 once at AU level for
-        # couples (matches mn_msa_person.py SSI track formula).
+        # § 256D.435 subds. 1 and 5. For grandfathered community couples
+        # the FBR replaces actual income, even when housing changes the rate.
+        grandfathered = LA.is_grandfathered(person("mn_msa_living_arrangement", period))
+        couple_unearned = where(
+            grandfathered, 0, _ssi_couple_total(person, period.this_year, raw_unearned)
+        )
         couple_ssi_countable = max_(
             _ssi_couple_total(person, period.this_year, ssi_fbr)
-            + _ssi_couple_total(person, period.this_year, raw_unearned)
+            + couple_unearned
             - disregard,
             0,
         )

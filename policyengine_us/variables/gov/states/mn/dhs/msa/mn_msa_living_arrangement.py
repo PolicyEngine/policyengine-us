@@ -16,8 +16,13 @@ class MNMSALivingArrangement(Enum):
         return (
             (arrangement == cls.COUPLE_LIVING_ALONE)
             | (arrangement == cls.COUPLE_LIVING_WITH_OTHERS)
-            | (arrangement == cls.COUPLE_LIVING_ALONE_PRE_1994)
-            | (arrangement == cls.COUPLE_LIVING_WITH_OTHERS_PRE_1994)
+            | cls.is_grandfathered(arrangement)
+        )
+
+    @classmethod
+    def is_grandfathered(cls, arrangement):
+        return (arrangement == cls.COUPLE_LIVING_ALONE_PRE_1994) | (
+            arrangement == cls.COUPLE_LIVING_WITH_OTHERS_PRE_1994
         )
 
 
