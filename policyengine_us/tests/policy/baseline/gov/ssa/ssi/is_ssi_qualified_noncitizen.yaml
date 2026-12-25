@@ -458,3 +458,39 @@
   output:
     # 8 U.S.C. 1612(a)(2)(C). The last person has no qualified status.
     is_ssi_qualified_noncitizen: [true, true, true, true, false]
+
+- name: A refugee veteran remains eligible eight years after admission in 1997
+  period: 1997
+  input:
+    age: 70
+    is_veteran: true
+    immigration_status: REFUGEE
+    years_since_us_entry: 8
+    ssi_qualifying_quarters_earnings: 8
+  output:
+    # 8 years >= 7, but 8 USC 1612(a)(2)(C) has no time limit.
+    is_ssi_qualified_noncitizen: true
+
+- name: A refugee veteran remains eligible eight years after admission in 2001
+  period: 2001
+  input:
+    age: 70
+    is_veteran: true
+    immigration_status: REFUGEE
+    years_since_us_entry: 8
+    ssi_qualifying_quarters_earnings: 8
+  output:
+    # 8 years >= 7, but 8 USC 1612(a)(2)(C) has no time limit.
+    is_ssi_qualified_noncitizen: true
+
+- name: A refugee veteran remains eligible eight years after admission in 2002
+  period: 2002
+  input:
+    age: 70
+    is_veteran: true
+    immigration_status: REFUGEE
+    years_since_us_entry: 8
+    ssi_qualifying_quarters_earnings: 8
+  output:
+    # 8 years >= 7, but 8 USC 1612(a)(2)(C) has no time limit.
+    is_ssi_qualified_noncitizen: true

@@ -64,12 +64,10 @@ class is_ssi_qualified_noncitizen(Variable):
     )
 
     def formula(person, period, parameters):
-        # NOTE: the military test's age limits start on January 20, 2001, so
-        # years before 2002 leave that exception out.
         qualified, meets_exception = _status_and_exception(person, period, parameters)
         return qualified & meets_exception
 
-    def formula_2002(person, period, parameters):
+    def formula_1997(person, period, parameters):
         qualified, meets_exception = _status_and_exception(person, period, parameters)
         # 8 USC 1612(a)(2)(C): veterans, active-duty members, and their
         # spouses and dependent children, in any qualified status.
