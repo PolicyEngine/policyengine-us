@@ -88,18 +88,18 @@ NV:
 NY_NAS:
   2010-01-01: false
   # 18 NYCRR 387.12(f)(3)(v)(b) allows one or more non-phone utilities.
-  # The notice that restates this took effect on December 11, 2022.
-  2022-12-11: true
+  # The oldest notice found with these words took effect on October 1, 2022.
+  2022-10-01: true
 NY_NYC:
   2010-01-01: false
   # 18 NYCRR 387.12(f)(3)(v)(b) allows one or more non-phone utilities.
-  # The notice that restates this took effect on December 11, 2022.
-  2022-12-11: true
+  # The oldest notice found with these words took effect on October 1, 2022.
+  2022-10-01: true
 NY_ONY:
   2010-01-01: false
   # 18 NYCRR 387.12(f)(3)(v)(b) allows one or more non-phone utilities.
-  # The notice that restates this took effect on December 11, 2022.
-  2022-12-11: true
+  # The oldest notice found with these words took effect on October 1, 2022.
+  2022-10-01: true
 OH:
   2010-01-01: false
 OK:
@@ -155,8 +155,8 @@ metadata:
     href: https://hhs.iowa.gov/media/3997/download#page=62
   - title: Massachusetts 106 CMR 364.400(G)(2)(b) and (c), Rev. 1/2017
     href: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/olg%20docs/regulations/fs/364.pdf#page=14
-  - title: 18 NYCRR 387.12(f)(3)(v)(b), New York State Register, December 7, 2022
-    href: https://dos.ny.gov/system/files/documents/2022/12/120722.pdf#page=47
+  - title: 18 NYCRR 387.12(f)(3)(v)(b), New York State Register, September 28, 2022
+    href: https://dos.ny.gov/system/files/documents/2022/09/092822.pdf#page=80
   - title: 18 NYCRR 387.12(f)(3)(v)(b), New York State Register, October 21, 2026
     href: https://dos.ny.gov/system/files/documents/2026/10/102126.pdf#page=27
   - title: Texas Works Handbook A-1429.3.2, Revision 24-4
