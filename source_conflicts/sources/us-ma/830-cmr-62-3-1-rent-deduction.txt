@@ -1,0 +1,8 @@
+Source: https://www.mass.gov/regulations/830-CMR-6231-rent-deduction
+Retrieved: 2026-11-30
+SHA-256 (retrieved HTML): d43dc3f1f4405b6105e726ed0bbd00a1c3c3ac5c798cdaa92f589d820af895d8
+Extraction: Pandoc 3.1.11.1 (--from=html --to=plain --wrap=none), excerpted from section (1).
+
+830 CMR 62.3.1(1), General (excerpt)
+
+For taxable years beginning on or after January 1, 2001, the maximum deduction shall not exceed $3,000.
