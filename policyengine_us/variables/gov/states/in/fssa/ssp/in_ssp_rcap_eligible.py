@@ -49,7 +49,7 @@ class in_ssp_rcap_eligible(Variable):
 
         spouse = _ssi_spouse_index(person, year)
         lives_with_spouse = spouse >= 0
-        own_resources = person("ssi_countable_resources", year).astype(float)
+        own_resources = person("in_ssp_rcap_countable_resources", period).astype(float)
         resources = own_resources + where(
             lives_with_spouse, own_resources[max_(spouse, 0)], 0
         )

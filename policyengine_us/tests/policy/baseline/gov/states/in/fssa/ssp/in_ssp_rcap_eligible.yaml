@@ -383,3 +383,44 @@
     # With $900 expenses, $1,200 - $42 = $1,158 and $1,600 - $342 = $1,258.
     in_ssp_rcap_excess_income: [32.59, 0]
     in_ssp_rcap_eligible: [false, true]
+
+- name: Indiana RCAP counts nonexempt second residence equity.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 0}
+        second_residence_value: {2026: 5000}
+      exempt:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        ssi: {2026-01: 0}
+        second_residence_value: {2026: 5000}
+        in_ssp_rcap_second_home_exempt: {2026-01: true}
+    households:
+      home_owner: {members: [owner], state_code: IN}
+      home_exempt: {members: [exempt], state_code: IN}
+  output:
+    # Debt-free equity is $5,000. The exempt property contributes zero.
+    in_ssp_rcap_eligible: [false, true]
+    in_ssp_rcap: [0, 1501.06]
+
+- name: Indiana RCAP deducts debt secured by the second home.
+  period: 2026-01
+  input:
+    age: {2026: 70}
+    state_code: IN
+    medicaid_enrolled: {2026: true}
+    in_resides_in_licensed_residential_facility: true
+    second_residence_value: {2026: 5_000}
+    second_home_mortgage_balance: {2026: 3_001}
+    ssi: {2026-01: 0}
+  output:
+    # $5,000 - $3,001 = $1,999 < $2,000.
+    in_ssp_rcap_countable_resources: 1_999
+    in_ssp_rcap_eligible: true
