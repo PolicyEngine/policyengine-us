@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.head_start.is_head_start_categorically_eligible import (
     HEAD_START_ASSISTANCE_AMOUNTS,
     HEAD_START_REPORTED_ASSISTANCE,
+    head_start_fanf_eligible,
 )
 
 
@@ -36,7 +37,7 @@ class head_start_qualifying_months(Variable):
     default_value = MONTHS_IN_YEAR
     documentation = (
         "Twelve, unless the family qualifies for Head Start categorically and "
-        "only through assistance the model measures by month (SNAP, SSI, or "
+        "only through assistance the model measures by month (SNAP, SSI, New Hampshire FANF eligibility, or "
         "reported SNAP, TANF or SSI receipt). Then it counts the months from "
         "the family's first month of that assistance through December. A child "
         "whom a program determines eligible stays eligible while participating, "
@@ -113,12 +114,12 @@ class head_start_qualifying_months(Variable):
         # Count from the first month with any monthly assistance.
         months = np.zeros(person.count, dtype=int)
         for index, month in enumerate(period.get_subperiods(MONTH)):
-            assisted = np.zeros(person.count, dtype=bool)
+            assisted = head_start_fanf_eligible(person, month, parameters)
             for program in monthly_programs:
                 assisted = assisted | (add(person.spm_unit, month, [program]) > 0)
             months = where((months == 0) & assisted, MONTHS_IN_YEAR - index, months)
         # Categorical eligibility needs a positive total across the programs
-        # or reported receipt in December, so the loop finds a first month for
+        # or a qualifying flag, so the loop finds a first month for
         # every family that qualifies through them. A family it finds none for
         # keeps the year.
         return where(whole_year | (months == 0), MONTHS_IN_YEAR, months)
