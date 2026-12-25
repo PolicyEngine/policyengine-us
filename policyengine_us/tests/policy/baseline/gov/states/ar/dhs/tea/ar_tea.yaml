@@ -486,3 +486,18 @@
       home: {members: [parent, child], state_code: {2022: AR}}
   output:
     ar_tea: 81
+
+# §§ 502-403 and 502-909(a). The child was already 18 in December.
+# No qualifying child in January means a $0 grant.
+- name: A parent's December monthly age preserves the child's previous yearly age
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2025: 39, 2026: 40}, monthly_age: {2025-12: 39}}
+      child: {age: {2025: 18, 2026: 19}}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea: 0
