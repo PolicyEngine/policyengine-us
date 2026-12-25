@@ -11,6 +11,62 @@
 # unreviewed.
 version: 1
 candidates:
+- id: us-ia:fip-secondary-school-completion-deadline
+  program: tanf
+  years:
+    from: 2010
+    type: calendar
+  question: Can an 18-year-old qualify if the school expects completion after the nineteenth birthday but within that birthday month?
+  sources:
+  - kind: statute
+    citation: Iowa Code section 239B.1(3), page 1
+    url: https://www.legis.iowa.gov/docs/code/239B.1.pdf#page=1
+  - kind: manual
+    citation: Iowa HHS Employees' Manual 4-C, page 144 (PDF page 149)
+    url: https://hhs.iowa.gov/media/3968/download#page=149
+  readings:
+    statute: The student must reasonably be expected to complete secondary school or its equivalent before reaching age 19.
+    other: The manual accepts expected completion later in the nineteenth-birthday month if the birthday is after the first day.
+  example: A full-time student turns 19 on May 2 and expects to complete school on May 23. With no other child, the family is ineligible under the statute. The manual accepts the student's completion date.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/dhs/fip/eligibility/ia_fip_is_child.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11398
+  state: ruled
+- id: us-ms:tanf-grants-after-2021-increase
+  program: tanf
+  years:
+    from: 2021
+    to: 2024
+    type: calendar
+  question: How did Mississippi calculate TANF grants from April 2021 through November 2024 while the older need table and higher statutory maximum applied?
+  sources:
+  - kind: statute
+    citation: Signed Senate Bill 2759, sections 1 and 2
+    url: https://billstatus.ls.state.ms.us/documents/2021/html/SB/2700-2799/SB2759SG.htm
+  - kind: manual
+    citation: July 2019 TANF Policy Manual, PDF pages 458–459 and 887–888
+    url: https://www.mdhs.ms.gov/wp-content/uploads/2019/07/TANF-Manual-Revised_7.19.pdf#page=458
+  - kind: guidance
+    citation: MDHS April 2021 announcement of higher TANF payments
+    url: https://www.mdhs.ms.gov/post/historic-tanf-increase-delivered-to-mississippi-tanf-recipients-beginning-today/
+  - kind: regulation
+    citation: Mississippi Administrative Code, TANF Tables I and II, revised December 1, 2024, PDF pages 969–970
+    url: https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=969
+  readings:
+    statute: SB 2759 raised the first person's monthly maximum from $110 to $200 and left grant calculation to MDHS rules. The manual sets the ordinary grant at 60% of the deficit, rounded down and capped at the legal maximum.
+    other: MDHS announced $260 in April and May 2021 for a three-person family previously paid $170. That amount exceeds the $220 obtained by applying the deficit rule to the older $368 need standard with no countable income. The announcement gives no partial-payment calculation.
+  example: Two people in April 2021 with $110 net income and $293 need receive $109 under the published deficit rule. Three people with $50 net income had $190 under that rule, so they were paid the older $170 maximum in March 2021. They receive $190 in April under the deficit rule or $260 when paid the new maximum.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/ms/dhs/tanf/ms_tanf.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11472
+  state: open
+  note: From April 2021 through November 2024, PolicyEngine pays the new maximum to every case that the older maximum would have capped, and applies the ordinary rule to the others. The announcement substantiates the April and May 2021 payments for a three-person family that "received the maximum amount". The rest of the transition rule is inferred.
 - id: us-ca:expectant-parent-payment-residential-rate
   program: foster-care
   years:
@@ -3819,6 +3875,34 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12121
   state: ruled
   note: The code follows § 51-107(h), the reading DOES's published threshold reflects, and the weekly benefit file cites (h) at the rounding line. The eligibility file caps high-quarter wages for the 1.5 × test at 26 × the maximum weekly benefit ($11,544 at the $444 maximum), the amount needed for the maximum when rounding down. Reading the 2016 re-enactment of (b)(1) as controlling over the older (h) would round up instead. The code computes benefits from 2017, the first calendar year after the maximum weekly benefit parameter starts on October 1, 2016.
+- id: us-dc:tanf-resource-limit-equality
+  program: tanf
+  years:
+    from: 2026
+    to: 2027
+    type: federal-fiscal
+  question: Does a D.C. TANF unit with resources exactly at the SNAP limit qualify?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 4-217.05(a)(2)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-217.05#(a)(2)
+  - kind: plan
+    citation: DC TANF State Plan effective October 1, 2026, PDF page 39
+    url: https://dhs.dc.gov/sites/default/files/2026-09/DC%20TANF%20State%20Plan_October%202026_Final.pdf#page=39
+  readings:
+    statute: The Code permits the maximum SNAP resources for a household composed of the TANF unit members.
+    other: The plan says "Less than the SNAP Resource Limit", which excludes the limit itself.
+  example: A parent aged 60 with $4,500 and a child with $250 meet the $4,750 limit in October 2026.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/dc/dhs/tanf/eligibility/dc_tanf_resources_eligible.py
+    - policyengine_us/variables/gov/states/dc/dhs/gac/eligibility/dc_gac_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12978
+  state: ruled
+  note: The Code controls at equality. The plan lists the FY 2026 figure of $4,500 and then says
+    "These amounts are updated annually". That figure does not conflict with the Code or fix the FY 2027 amount.
 - id: us-de:eitc-refundable-option-start-year
   program: income-tax
   years:
@@ -4186,6 +4270,63 @@ candidates:
     pay alone for 2022 and 2023, as those years' instructions did. The SB 219 fiscal note (assumption 4) counts "1,337
     survivors receiving a military pension" in Delaware. The Axiom corpus holds none of these texts, so captures of
     1106(b)(3) and both years' Line 6 pages are in source_conflicts/sources/us-de/.
+- id: us-de:poc-october-2026-income-limits
+  program: purchase-of-care
+  years:
+    from: 2027
+    to: 2027
+    type: program
+    note: October 1, 2026 through September 30, 2027.
+  question: Which FPL limits apply to Delaware Purchase of Care applications and income redeterminations from October 2026?
+  sources:
+  - kind: statute
+    citation: 85 Del. Laws ch. 324, section 178, printed page 181 (PDF page 184)
+    url: https://legis.delaware.gov/SessionLaws/Chapter/GetPdfDocument?fileAttachmentId=657814#page=184
+  - kind: manual
+    citation: DSS Purchase of Care Provider Handbook, sections 11003.9.1 and 11004.13, pages 80 and 106
+    url: https://dhss.delaware.gov/wp-content/uploads/sites/2/dss/pdf/PurchaseofCareProviderHandbook_FINAL1_25_2023.pdf#page=80
+  - kind: guidance
+    citation: DSS Child Care Assistance, Eligibility for Child Care Support and Purchase of Care Income Limits
+    url: https://dhss.delaware.gov/dss/division-of-social-services/child-care-assistance/
+  readings:
+    statute: Section 178 raises the application limit to 225% of FPL and the upper limit at redetermination to 325% of FPL on October 1, 2026. The dated DSS income table gives the same percentages.
+    other: The handbook gives a 185% application limit and a 200% phase-out ceiling. The DSS eligibility narrative still describes a phase-out starting at 200%, even though its dated table gives a 225% application limit.
+  example: A family of two applying in October 2026 with monthly countable income of $4,059 meets the 225% limit in the Act and DSS table. The handbook's 185% limit applied to the $1,804 monthly poverty guideline would give $3,337 after whole-dollar rounding.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/de/dss/poc/income/fpl_rate/initial_eligibility.yaml
+    - policyengine_us/parameters/gov/states/de/dss/poc/income/fpl_rate/redetermination.yaml
+    - policyengine_us/variables/gov/states/de/dss/poc/eligibility/de_poc_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11564
+  state: ruled
+- id: us-de:poc-october-2026-phase-out-start
+  program: purchase-of-care
+  years:
+    from: 2027
+    to: 2027
+    type: program
+    note: October 1, 2026 through September 30, 2027.
+  question: Where does the Delaware Purchase of Care phase-out begin at redetermination?
+  sources:
+  - kind: statute
+    citation: 85 Del. Laws ch. 324, section 178, printed page 181 (PDF page 184)
+    url: https://legis.delaware.gov/SessionLaws/Chapter/GetPdfDocument?fileAttachmentId=657814#page=184
+  - kind: guidance
+    citation: DSS Child Care Assistance, Eligibility for Child Care Support
+    url: https://dhss.delaware.gov/dss/division-of-social-services/child-care-assistance/
+  readings:
+    statute: Section 178 says “from 300 to 325 percent of the FPL”. Does 300% describe the former ceiling or a lower bound?
+    other: The DSS eligibility narrative describes a phase-out from 200% to 325% of FPL.
+  example: For two people, $5,000 exceeds 200% of $1,804 ($3,608) but falls below 300% ($5,412). It meets the common 325% maximum ($5,863). The income test does not track phase-out history.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/de/dss/poc/eligibility/de_poc_income_eligible.py
+  prs:
+  - https://github.com/PolicyEngine/policyengine-us/pull/11564
+  state: unreviewed
 - id: us-de:snap-child-support-exclusion
   program: snap
   years:
@@ -4210,6 +4351,93 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows the state rule; verify report periods from 2022-10-01 through 2024-09-30.
+- id: us-fl:tca-student-earnings-school-level
+  program: tanf
+  years:
+    from: 2022
+    type: calendar
+  question: Which school levels and ages qualify a child for Florida TCA's exclusion of student earnings?
+  sources:
+  - kind: statute
+    citation: Florida Statutes section 414.095(11)(b)
+    url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0414/Sections/0414.095.html
+  - kind: regulation
+    citation: Fla. Admin. Code r. 65A-4.209(2)(a)
+    url: https://flrules.org/gateway/ruleNo.asp?id=65A-4.209
+  - kind: manual
+    citation: Florida DCF ESS Program Policy Manual section 2420.0363, PDF page 30
+    url: https://ffic.myflfamilies.com/manual/2400.pdf#page=30
+  readings:
+    statute: The child must attend high school or its equivalent and be age 19 or younger.
+    other: The rule and the manual also cover elementary and middle school. The manual words the age as under 19, which
+      is the limit for membership in the assistance group.
+  example: A 13-year-old who attends middle school full time and earns $100 a month has $100 counted under the statute
+    and nothing counted under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/fl/dcf/tanf/income/fl_tca_gross_earned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11485
+  state: open
+  note: The age limit for the exclusion is separate from the age limits for a minor child in section 414.0252(8). An excerpt
+    of the manual is in source_conflicts/sources/us-fl/.
+- id: us-fl:tca-disregard-recent-receipt
+  program: tanf
+  years:
+    from: 2022
+    type: calendar
+  question: Does receipt of Florida TCA in one of the past four months, without current enrollment, allow the $200 and one-half earned income disregard?
+  sources:
+  - kind: statute
+    citation: Florida Statutes section 414.095(11)(a)
+    url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0414/Sections/0414.095.html
+  - kind: manual
+    citation: Florida DCF ESS Program Policy Manual section 2420.0315, PDF page 28
+    url: https://ffic.myflfamilies.com/manual/2400.pdf#page=28
+  readings:
+    statute: The person must be a current participant in the program, or eligible to participate without the disregard.
+    other: DCF allows the disregard to a person who was eligible for and received TCA in one of the past four months.
+  example: A parent with one child, $350 in monthly wages and $1,000 in rent received TCA in December 2025 and isn't enrolled in April 2026. DCF's reading pays $166. Counting only current enrollment pays $0.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/fl/dcf/tanf/income/fl_tca_200_and_half_disregard_eligible_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11485
+  state: open
+  note: The statute doesn't say what makes a participant current, so PE-US follows the agency's reading. It matters only when fl_tca_received_cash_assistance is entered for an earlier month.
+- id: us-fl:tca-gross-income-limit-rounding-and-equality
+  program: tanf
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Does Florida TCA apply 185% of the monthly poverty guideline as an inclusive ceiling, or use the published whole-dollar limit or a strict comparison?
+  sources:
+  - kind: statute
+    citation: Florida Statutes section 414.085(1)(a)
+    url: https://www.flsenate.gov/Laws/Statutes/2025/414.085
+  - kind: manual
+    citation: Florida DCF ESS Policy Manual Appendix A-5, page 1, April 2026 eligibility standards
+    url: https://ffic.myflfamilies.com/manual/essfiles/30441.pdf#page=1
+  - kind: manual
+    citation: Florida DCF ESS Policy Manual section 2620.0109.02, page 13 (PDF page 20)
+    url: https://ffic.myflfamilies.com/manual/2600.pdf#page=20
+  - kind: guidance
+    citation: Florida DCF Temporary Cash Assistance, Eligibility Rules, Income and Deductions
+    url: https://www.myflfamilies.com/services/public-assistance/temporary-cash-assistance
+  readings:
+    statute: Section 414.085(1)(a) accepts gross income equal to or less than 185% of the federal poverty level. The monthly limit is 185% of the annual guideline divided by 12.
+    other: Appendix A-5 lists April 2026 whole-dollar limits of $2,461 for one person and $3,337 for two. The manual accepts equality at the published standard. DCF's public summary describes a strict comparison to 185%.
+  example: A two-person assistance group with $3,337 monthly gross income passes the Appendix A-5 limit and fails the statutory limit of $21,640 times 1.85 divided by 12 ($3,336.166...). A one-person group with $2,460.50 passes the statutory limit at equality.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/fl/dcf/tanf/eligibility/fl_tca_gross_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11485
+  state: ruled
 - id: us-de:tanf-need-standard-rounding
   program: tanf
   years:
@@ -4249,6 +4477,75 @@ candidates:
   note: The model uses the table, which states the amounts that the agency applies, for its sizes and months. It uses the
     percentages for other months and for more than ten people. The October 2026 COLA administrative notice was not found
     and may settle the question. An excerpt of the table is in source_conflicts/sources/us-de/.
+- id: us-de:tanf-student-child-age
+  program: tanf
+  years:
+    from: 2015
+    to: 2026
+    type: calendar
+  question: Can an 18-year-old secondary school student be the child who qualifies a family for Delaware TANF?
+  sources:
+  - kind: statute
+    citation: 31 Del. C. § 505(1)
+    url: https://delcode.delaware.gov/title31/c005/index.html#505
+  - kind: regulation
+    citation: 16 Del. Admin. Code, Delaware Social Services Manual §§ 3027 and 3027.1, PDF pp. 37-38
+    url: https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/3000.pdf#page=37
+  - kind: regulation
+    citation: 16 Del. Admin. Code, Delaware Social Services Manual § 4004.6, PDF p. 6
+    url: https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/4000.pdf#page=6
+  - kind: guidance
+    citation: DHSS TANF web page, eligibility
+    url: https://dhss.delaware.gov/dss/division-of-social-services/temporary-assistance-for-needy-families-tanf/
+  readings:
+    statute: Section 505(1) grants assistance with respect to a child or children under the age of 18.
+    other: The Department also accepts an 18-year-old secondary school student who will graduate before age 19, and it
+      leaves dependent children's wages out of income.
+  example: A parent whose only child is an 18-year-old student gets nothing under the statute and a grant under the manual.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/de/dhss/tanf/eligibility/de_tanf_eligible.py
+    - policyengine_us/variables/gov/states/de/dhss/tanf/eligibility/de_tanf_is_dependent_child.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11425
+    - https://github.com/PolicyEngine/policyengine-us/pull/11396
+  state: open
+  note: The model follows the regulation until there is a ruling, on which families qualify and on whose wages count. The
+    captured clause is in source_conflicts/sources/us-de/. The rest of section 505 was not read.
+- id: us-de:tanf-income-equal-to-limit
+  program: tanf
+  years:
+    from: 2015
+    to: 2027
+    type: federal-fiscal
+  question: Does a Delaware TANF family qualify when its income exactly equals the gross or net income limit?
+  sources:
+  - kind: regulation
+    citation: 16 Del. Admin. Code 4000, sections 4008 and 4008.1.1, PDF pages 11-12
+    url: https://regulations.delaware.gov/api/AdminCode/title16/4000/e3ad16a9-edc5-4935-a97b-fb9e2ca33b12#page=11
+  - kind: plan
+    citation: Delaware TANF State Plan, October 2023 to September 2026, PDF pages 6-7
+    url: https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/06/Delaware-TANF-State-Plan-2023-2026.pdf#page=6
+  - kind: guidance
+    citation: DHSS TANF web page, Income Limits and Payment Amounts, effective October 1, 2026 through September 30, 2027
+    url: https://dhss.delaware.gov/dss/division-of-social-services/temporary-assistance-for-needy-families-tanf/
+  readings:
+    statute: No statute sets the test. The general rules of section 4008 and the State Plan require income below the limits.
+    other: Single steps of section 4008.1.1 and the State Plan exhibits deny a family whose income exceeds the limit, and
+      the web table calls its limits maximums.
+  example: A family of four with exactly $3,817 of gross income in October 2026 fails under the general rule and passes
+    if the table's amount is a maximum.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/de/dhss/tanf/eligibility/de_tanf_gross_income_eligible.py
+    - policyengine_us/variables/gov/states/de/dhss/tanf/eligibility/de_tanf_net_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11425
+  state: open
+  note: The model requires income below every limit, as the general rule says. The denial steps do not say that a family
+    at the limit qualifies.
 - id: us-de:tanf-ten-person-payment-standard
   program: tanf
   years:
@@ -4293,8 +4590,8 @@ candidates:
     above eight and has the same form as section 4007.2. The October 2026 COLA administrative notice was not found and
     may settle the question. The October 2022 notice (A-07-2022, PDF page 7) lists every size to 18, and each amount
     equals the per-person rule. The $1 may be a rounding effect, since each web amount is the earlier standard times
-    1.2, rounded down, and $69 times 1.2 is $82.80. https://github.com/PolicyEngine/policyengine-us/pull/11425 proposes
-    the web table's amount. Excerpts of both documents are in source_conflicts/sources/us-de/.
+    1.2, rounded down, and $69 times 1.2 is $82.80. An earlier version of
+    https://github.com/PolicyEngine/policyengine-us/pull/11425 proposed the web table's amount. Excerpts of both documents are in source_conflicts/sources/us-de/.
 - id: us-fl:liheap-energy-in-unsubsidized-rent
   program: liheap
   years:
@@ -7747,6 +8044,102 @@ candidates:
   state: open
   note: The model treats the earlier branch list as inclusive and counts Space Force pay under the armed forces
     category. The General Assembly pages did not expose the earlier code or enrolled act for verification.
+- id: us-in:tanf-continuing-grant-income-limit
+  program: tanf
+  years:
+    from: 2011
+    type: calendar
+  question: What income does Indiana compare with the poverty guideline for ongoing families whose regular TANF grant falls to zero?
+  sources:
+  - kind: statute
+    citation: IC 12-14-2-5.1(c), 2026 Indiana Code, as amended by P.L.103-2023, SEC. 13, effective July 1, 2024
+    url: https://iga.in.gov/ic/2026/Title_12.html
+  - kind: statute
+    citation: IC 12-14-2-5.1(b)-(c) before July 1, 2024, as reproduced in the 2019 Franklin Township Emergency Assistance Eligibility Standards, PDF page 45
+    url: https://www.in.gov/townships/fun/files/2019-Eligibility-Standards.pdf#page=45
+  - kind: manual
+    citation: Indiana DFR Program Policy Manual, section 3450.35.05, PDF page 42
+    url: https://www.in.gov/fssa/dfr/files/3400.pdf#page=42
+  - kind: plan
+    citation: Indiana TANF State Plan Renewal effective January 1, 2023, Solely-State Funded Cash Assistance Minimum Grants, PDF page 27
+    url: https://www.in.gov/fssa/dfr/files/TANF-State-Plan-Renewal-eff-Jan-1-2023.pdf#page=27
+  - kind: plan
+    citation: Indiana 2026 TANF State Plan Renewal Draft, Solely-State Funded Cash Assistance Minimum Grants, PDF page 30
+    url: https://www.in.gov/dA/ca19d2287e/Indiana-TANF-State-Plan_Renewal.pdf?language_id=1#page=30
+  readings:
+    statute: The published statute text conditions ongoing TANF services and the working-family minimum on gross family income below the federal income poverty level.
+    other: DFR compares countable income with the poverty guideline and keeps eligible ongoing families at a minimum or zero grant when payment income reaches the grant limit.
+  example: A family of two with gross monthly wages of $2,825 in March 2026 can pass the $1,804 limit after earnings disregards but exceeds that limit on gross wages.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/tanf/eligibility/in_tanf_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11350
+  state: ruled
+  note: Statute first. Subsection (c)(2) of the current text requires that "the family's gross income is less than one hundred percent (100%) of the federal income poverty level". That covers the working-family minimum. For families without earnings, who keep eligibility at zero cash, the model rests on subsection (b), whose text was seen only in the 2019 reproduction, from before July 1, 2024. The statute names no monthly rounding, so the model uses DFR's published monthly standard ($1,804 for two from March 2026), which DFR rounds up. The plans date the minimum grant to October 1, 2011. No source seen dates zero-cash eligibility, so the model starts it then too.
+- id: us-in:tanf-minimum-grant-payment-boundary
+  program: tanf
+  years:
+    from: 2011
+    type: calendar
+  question: Does the Indiana TANF minimum grant apply when payment income equals the maximum grant?
+  sources:
+  - kind: manual
+    citation: Indiana DFR Program Policy Manual, section 3450.35.05, PDF pages 41–42
+    url: https://www.in.gov/fssa/dfr/files/3400.pdf#page=41
+  - kind: plan
+    citation: Indiana TANF State Plan Renewal effective January 1, 2023, Solely-State Funded Cash Assistance Minimum Grants, PDF page 27
+    url: https://www.in.gov/fssa/dfr/files/TANF-State-Plan-Renewal-eff-Jan-1-2023.pdf#page=27
+  - kind: plan
+    citation: Indiana 2026 TANF State Plan Renewal Draft, Solely-State Funded Cash Assistance Minimum Grants, PDF page 30
+    url: https://www.in.gov/dA/ca19d2287e/Indiana-TANF-State-Plan_Renewal.pdf?language_id=1#page=30
+  - kind: statute
+    citation: IC 12-14-2-5.1(c)(1), 2026 Indiana Code, as amended by P.L.103-2023, SEC. 13, effective July 1, 2024
+    url: https://iga.in.gov/ic/2026/Title_12.html
+  - kind: statute
+    citation: IC 12-14-2-5.1(c) before July 1, 2024, as reproduced in the 2019 Franklin Township Emergency Assistance Eligibility Standards, PDF page 45
+    url: https://www.in.gov/townships/fun/files/2019-Eligibility-Standards.pdf#page=45
+  readings:
+    statute: The current text applies when "the family's applicable income is greater than the maximum benefit amount specified in IC 12-14-1-1.7". The text before July 1, 2024 required family income greater than recognized need under section 5.
+    other: The manual includes equality of adjusted net income and adjusted needs. Both plans require countable income above the maximum benefit.
+  example: At $1,636 in wages, 25% is exactly the $409 two-person maximum in November 2026. The model pays $10 and a strict payment comparison would pay $0.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/tanf/eligibility/in_tanf_minimum_grant_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11350
+  state: ruled
+  note: The section says "applicable income" and doesn't define it. In the example gross wages of $1,636 and countable income of $1,516 both exceed $409, and only payment income equals it. The statute grants a minimum above the maximum benefit and doesn't forbid one at it, so DFR's manual, "equals or exceeds", fills that gap. It is the instruction that caseworkers apply; the plans summarize the program for the federal agency.
+- id: us-in:tanf-minimum-grant-cause-of-zero-grant
+  program: tanf
+  years:
+    from: 2011
+    type: calendar
+  question: Must a participating caretaker's earnings be what reduces the regular Indiana TANF grant to zero before the $10 minimum grant applies?
+  sources:
+  - kind: statute
+    citation: IC 12-14-2-5.1(c)(3), 2026 Indiana Code, as amended by P.L.103-2023, SEC. 13, effective July 1, 2024
+    url: https://iga.in.gov/ic/2026/Title_12.html
+  - kind: manual
+    citation: Indiana DFR Program Policy Manual, section 3450.35.05, PDF pages 41-42
+    url: https://www.in.gov/fssa/dfr/files/3400.pdf#page=41
+  - kind: plan
+    citation: Indiana TANF State Plan Renewal effective January 1, 2023, Solely-State Funded Cash Assistance Minimum Grants, PDF page 27
+    url: https://www.in.gov/fssa/dfr/files/TANF-State-Plan-Renewal-eff-Jan-1-2023.pdf#page=27
+  readings:
+    statute: The minimum grant applies when "a parent or essential person receiving assistance has employment earnings", whatever else lowers the grant.
+    other: The manual and the state plan give the minimum grant only when a participating caretaker's earnings are what reduces the grant to zero.
+  example: A parent and child in November 2026 with $409 of other income and $4 of wages have payment income of $410, above the $409 maximum. The statute gives $10. The other reading gives $0, because the other income alone reaches the maximum.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/tanf/eligibility/in_tanf_minimum_grant_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11350
+  state: ruled
+  note: Statute first. The quoted text is in force from July 1, 2024. The model uses the same test from October 2011, when the plans date the minimum grant. The wording on earnings before July 1, 2024 was not checked. 470 IAC 10.3 could not be read.
 - id: us-in:rcap-unlicensed-facility-per-diem
   program: ssi-state-supplement
   years:
@@ -11962,6 +12355,83 @@ candidates:
     prs: []
   state: unreviewed
   note: Verify annual applicability, especially the small-repayment example after federal deduction changes.
+- id: us-mi:fip-earned-income-disregard-cap
+  program: tanf
+  years:
+    from: 2023
+    type: calendar
+  question: Does Michigan FIP deduct $200 for each earner, or no more than each earner's own countable earnings?
+  sources:
+  - kind: plan
+    citation: Michigan TANF State Plan effective January 1, 2017, PDF page 6
+    url: https://www.michigan.gov/-/media/Project/Websites/mdhhs/Folder1/Folder33/TANF_State_Plan_2017.pdf#page=6
+  - kind: manual
+    citation: Michigan Bridges Eligibility Manual 518, page 5
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/518.pdf#page=5
+  - kind: manual
+    citation: Michigan Bridges Eligibility Manual 520, lines C4 and D4, pages 3-4
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/520.pdf#page=3
+  readings:
+    plan: Deduct up to $200 from each person's earnings, so the disregard can't exceed that person's countable earnings, as BEM 518 also says.
+    other: Read BEM 520 lines C4 and D4 literally and deduct $200 for each earner from the group's total.
+  example: Two earners with $500 and $50 a month have $240 of qualifying earnings and $150 of issuance earnings under the plan and BEM 518, and $120 and $75 under the literal worksheet.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/mi/mdhhs/fip/income/_budget.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11446
+  state: ruled
+- id: us-mi:fip-real-property-assessed-value
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Does Michigan FIP compare the assessed or fair market value of countable real property with its asset limit?
+  sources:
+  - kind: statute
+    citation: 2026 Michigan Public Act 21, section 686(3), PDF page 158
+    url: https://www.legislature.mi.gov/documents/2025-2026/publicact/pdf/2026-PA-0021.pdf#page=158
+  - kind: manual
+    citation: Michigan Bridges Eligibility Manual 400, November 1, 2026, page 35
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/400.pdf#page=35
+  readings:
+    statute: Compare the assessed value of countable property with the limit.
+    other: Compare the property's fair market value with the limit.
+  example: Property assessed at $150,000 with a $300,000 fair market value passes the statutory limit and fails under the manual's valuation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mi/mdhhs/fip/eligibility/mi_fip_countable_real_property.py
+    - policyengine_us/variables/gov/states/mi/mdhhs/fip/eligibility/mi_fip_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11446
+  state: ruled
+- id: us-mi:fip-real-property-limit-inclusivity
+  program: tanf
+  years:
+    from: 2017
+    to: 2019
+    type: calendar
+  question: Does Michigan FIP disqualify a family whose assessed property equals the limit?
+  sources:
+  - kind: statute
+    citation: 2016 Michigan Public Act 268, section 686(3), PDF page 154
+    url: https://www.legislature.mi.gov/documents/2015-2016/publicact/pdf/2016-PA-0268.pdf#page=154
+  - kind: plan
+    citation: Michigan TANF State Plan effective January 1, 2017, PDF page 6
+    url: https://www.michigan.gov/-/media/Project/Websites/mdhhs/Folder1/Folder33/TANF_State_Plan_2017.pdf#page=6
+  readings:
+    statute: Disqualify only if the assessed value is higher than the limit.
+    other: Require assessed value below the limit under the 2017 plan.
+  example: A family with $200,000 in assessed property in January 2017 passes under the statute and fails under the plan.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mi/mdhhs/fip/eligibility/mi_fip_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11446
+  state: ruled
 - id: us-mi:household-resources-dependent-amounts
   program: income-tax
   years:
@@ -13545,14 +14015,19 @@ candidates:
   pe_us:
     follows: gap-fill
     code:
+    - policyengine_us/parameters/gov/usda/snap/student/child_care_claim_cap/per_child.yaml
     - policyengine_us/parameters/gov/usda/snap/student/child_care_claim_cap/per_household.yaml
     - policyengine_us/variables/gov/usda/snap/eligibility/student/meets_snap_parent_exception.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9380
+    - https://github.com/PolicyEngine/policyengine-us/pull/13072
   state: unreviewed
   note: PE-US applies Missouri's one-adult-per-household cap from 2025, a start date the parameter's comment calls
-    a modeling choice, and keeps the uncapped federal reading in other states (child_care_claim_cap/per_household.yaml,
-    meets_snap_parent_exception.py). Verify whether the manual permissibly fills the federal silence.
+    a modeling choice. The same question applies to the other states whose texts limit the claim to one per household
+    (child_care_claim_cap/per_household.yaml) or one per child (child_care_claim_cap/per_child.yaml). States with
+    no limit in either file keep the uncapped federal reading (meets_snap_parent_exception.py). Arkansas's manual
+    doesn't say whether a second parent could claim a second young child; the model allows one claim per household
+    there. Verify whether the manual permissibly fills the federal silence.
 - id: us-mo:wftc-investment-income-boundary
   program: income-tax
   years:
@@ -13751,6 +14226,65 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12915
   state: ruled
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. The Division's own FAQ (https://labor.mo.gov/faqs/knowledge-base/how-eligibility-determined-0) also asks for ten times for "wages earned out of the State of Missouri". The model tests the pay entered, and mo_ui tells users to put this pay in the any-work input. On a combined-wage claim, mo_ui tells users to count the other states' wages as insured, which is the model's reading of 20 C.F.R. § 616.8(a). RSMo § 288.340.6(1)(a) lets the Division agree with another state's agency to treat its wages as insured work; no agreement that covers this test was found. Case 11 of mo_ui_meets_requalifying_test.yaml pins the statute reading.
+- id: us-mo:tanf-dependent-child-birthday-month
+  program: tanf
+  years:
+    from: 2010
+    type: calendar
+  question: Does the cash grant include the month a child reaches the statutory age limit?
+  sources:
+  - kind: statute
+    citation: RSMo §208.040.1(1)
+    url: https://revisor.mo.gov/main/OneSection.aspx?section=208.040
+    capture: source_conflicts/sources/us-mo/rsmo-208-040-age-excerpt.txt
+    sha256: 971f8cedcebf3239d64bc0731f099df7d6075a2cefa3135bbc00e6626d000665
+  - kind: instructions
+    citation: DSS Manual §0205.020.00
+    url: https://dssmanuals.mo.gov/temporary-assistance-case-management/0205-020-00/
+    capture: source_conflicts/sources/us-mo/dss-ta-0205-020-00-age-excerpt.txt
+    sha256: dfdf44639dae40b9d20f31c09f3c44e511f817774127e36405e7d0f19596dcc2
+  readings:
+    statute: Apply the attained-age limits. A nonstudent must be under 18 and a qualifying student under 19.
+    other: Pay through the month a nonstudent turns 18 or a qualifying student turns 19.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mo/dss/tanf/assistance_unit/mo_tanf_dependent_child.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11449
+  state: unreviewed
+  note: The model applies the statutory limits to monthly age. The manual describes payment months, which may differ from
+    eligibility at attained age. A qualifying student at monthly age 18 and her needy caretaker get $234 at zero countable
+    income. At monthly age 19, the model excludes the child and pays $0.
+- id: us-mo:tanf-part-time-secondary-student
+  program: tanf
+  years:
+    from: 2010
+    type: calendar
+  question: Can an 18-year-old who attends secondary school part time be a dependent child?
+  sources:
+  - kind: statute
+    citation: RSMo §208.040.1(1)
+    url: https://revisor.mo.gov/main/OneSection.aspx?section=208.040
+    capture: source_conflicts/sources/us-mo/rsmo-208-040-age-excerpt.txt
+    sha256: 971f8cedcebf3239d64bc0731f099df7d6075a2cefa3135bbc00e6626d000665
+  - kind: instructions
+    citation: DSS Manual §0205.015.00
+    url: https://dssmanuals.mo.gov/temporary-assistance-case-management/0205-015-00/
+  readings:
+    statute: Only a full-time student counts at 18.
+    other: A student who attends at least half time also counts if they regularly work part time, are available for and
+      actively seek part-time work, or have a verified physical disability that prevents full-time school or part-time work.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mo/dss/tanf/assistance_unit/mo_tanf_dependent_child.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11449
+  state: unreviewed
+  note: The manual's reading comes from a review of the page and has no capture. 13 CSR 40-2.325(1)(A) has not been read.
+    If it counts these students as full-time, the model should too. A parent and an 18-year-old student who attends half
+    time and works part time get $0 at zero countable income under the statute and $234 under the manual.
 - id: us-ms:salt-cap-state-income-tax
   program: income-tax
   years:
@@ -14805,6 +15339,71 @@ candidates:
   note: The 2024 table's offsets (246, 492 and 369) equal 1.2% of that year's brackets exactly, so only 2025 differs,
     by 20 to 40 cents per return starting at the first bracket threshold. PE-US applies the marginal rates to the
     brackets. The tests in mt_taxable_income.yaml expect the statutory amounts.
+- id: us:roth-ira-magi-social-security
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+    note: The model applies the Roth IRA income limit from 2026. The law and the worksheet differ in earlier years too.
+  question: Is taxable Social Security in the modified AGI for the Roth IRA limit figured before or after the traditional IRA deduction?
+  sources:
+  - kind: statute
+    citation: 26 USC 408A(c)(3)(B)(i)
+    url: https://www.law.cornell.edu/uscode/text/26/408A#c_3_B_i
+  - kind: regulation
+    citation: 26 CFR 1.408A-3, A-5
+    url: https://www.law.cornell.edu/cfr/text/26/1.408A-3
+  - kind: instructions
+    citation: IRS Publication 590-A (2025), Worksheet 2-1, line 1 (PDF page 41)
+    url: https://www.irs.gov/pub/irs-pdf/p590a.pdf#page=41
+  readings:
+    statute: Section 408A(c)(3)(B)(i) determines adjusted gross income "in the same manner as under section 219(g)(3)", which disregards the IRA deduction. The regulation uses the same measure and disregards only conversions. Taxable benefits are figured before the deduction.
+    other: Worksheet 2-1 starts from the adjusted gross income on the return and adds the IRA deduction back. The taxable benefits in that income were figured after the deduction, so they can be lower.
+  example: In 2026 a separate filer who lived with their spouse has $4,000 of wages, $8,000 of benefits and a $3,000 traditional IRA deduction, and asks for a $1,000 Roth contribution. Under the statute, taxable benefits are $6,800, modified AGI is $10,800 and the Roth contribution is $0. Under the worksheet they are $4,250, $8,250 and $700.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/household/expense/retirement/roth_ira_magi.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11333
+  state: ruled
+  note: Follows the statute and the regulation under the statute-first rule in CONTRIBUTING.md.
+- id: us:ira-phase-out-surviving-spouse
+  program: income-tax
+  years:
+    from: 2015
+    type: tax
+  question: Does a qualifying surviving spouse use the joint income range or the lower range for the Roth IRA contribution limit and the traditional IRA deduction?
+  sources:
+  - kind: statute
+    citation: 26 USC 408A(c)(3)(B)(ii)
+    url: https://www.law.cornell.edu/uscode/text/26/408A#c_3
+  - kind: statute
+    citation: 26 USC 219(g)(3)(B)
+    url: https://uscode.house.gov/us/usc/t26/s219/#g-3-B
+  - kind: regulation
+    citation: 26 CFR 1.408A-3, A-3
+    url: https://www.law.cornell.edu/cfr/text/26/1.408A-3
+  - kind: guidance
+    citation: IRS Notice 2025-67 (PDF pages 4-5)
+    url: https://www.irs.gov/pub/irs-drop/n-25-67.pdf#page=4
+  - kind: instructions
+    citation: IRS Publication 590-A (2025), Worksheet 2-2 (PDF page 43)
+    url: https://www.irs.gov/pub/irs-pdf/p590a.pdf#page=43
+  readings:
+    statute: The joint amount is for "a taxpayer filing a joint return" and the lower amount for "any other taxpayer". The regulation puts an individual "who is not married" on the lower range. A qualifying surviving spouse doesn't file a joint return.
+    other: The notice and the publication give a qualifying surviving spouse the joint range.
+  example: In 2026 a surviving spouse aged 40 with $200,000 of modified AGI may contribute $7,500 to a Roth IRA under the IRS publications and $0 under the text.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/irs/gross_income/retirement_contributions/roth_ira/phase_out/start.yaml
+    - policyengine_us/parameters/gov/irs/gross_income/retirement_contributions/roth_ira/phase_out/width.yaml
+    - policyengine_us/parameters/gov/irs/ald/ira/phase_out/start.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11333
+  state: unreviewed
+  note: The Roth range keeps the joint amounts that the IRS publishes, as the traditional IRA range already does.
 - id: us-mt:surviving-spouse-standard-deduction
   program: income-tax
   years:
@@ -15903,6 +16502,63 @@ candidates:
   state: ruled
   note: PE-US counts tax_unit_stillborn_children without a dependency test, following section 57-38-30.3(2)(p).
     The 2021 to 2024 schedules carry the same condition on page 2 (line 5 in 2021 and 2022, line 8 from 2023).
+- id: us-nd:tanf-child-care-cap
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Does North Dakota cap the TANF deduction for qualifying child care at the CCAP maximum from April 1, 2026?
+  sources:
+  - kind: regulation
+    citation: N.D. Admin. Code 75-02-01.2-53(4), PDF page 39
+    url: https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=39
+  - kind: manual
+    citation: North Dakota TANF Policy Manual 400-19-55-30-10, Child Care
+    url: https://www.nd.gov/dhs/policymanuals/40019/400_19_55_30_10.htm
+  - kind: guidance
+    citation: North Dakota TANF Release 26.1, April 1, 2026, PDF pages 1 and 51
+    url: https://www.nd.gov/dhs/policymanuals/40019/MLs/2026/TANF%20Release%2026.1%20Effective%204.1.2026.pdf
+  readings:
+    statute: Deduct the actual qualifying out-of-pocket cost when CCAP does not pay for the care.
+    other: Limit the deduction to the CCAP maximum under the sentence retained in the live manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nd/dhs/tanf/nd_tanf.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11403
+  state: ruled
+  note: The amended regulation and Release 26.1 remove the cap effective April 1, 2026. The TANF case "From April 2026 the child care deduction has no CCAP cap." pins the regulation's reading. The manual excerpt is in source_conflicts/sources/us-nd/tanf-manual-400-19-55-30-10.txt.
+- id: us-nd:tanf-co-resident-minor-parent-earnings
+  program: tanf
+  years:
+    from: 2010
+    type: calendar
+  question: Are the earnings of a full-time student who is a minor parent and lives with their own parent excluded?
+  sources:
+  - kind: regulation
+    citation: N.D. Admin. Code § 75-02-01.2-45(1)(a), p. 33
+    url: https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=33
+  - kind: manual
+    citation: North Dakota TANF Manual 400-19-55-15-30, Student Earned Income Treatment
+    url: https://www.nd.gov/dhs/policymanuals/40019/400_19_55_15_30.htm
+  - kind: manual
+    citation: North Dakota TANF Manual 400-19-55-15-30, June 2010 edition
+    url: https://www.nd.gov/dhs/policymanuals/40019/Archive%20Documents/2016%20-%20ML3482/400_19_55_15_30%20ML%203482.htm
+  readings:
+    statute: No statute resolves the question. The regulation excepts all minor parents from the student earnings exclusion.
+    other: The manual excludes the earnings of a full-time student who is a minor parent and lives with their own parent.
+  example: A never-married 17-year-old who lives with their parent and infant and earns $1,000 in April has $365
+    countable under the regulation and $0 under the manual.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/nd/dhs/tanf/income/nd_tanf_countable_earned_income_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11403
+  state: unreviewed
+  note: The regulation expressly excepts minor parents with no residence condition. The manual supplies the never-married
+    part of the definition in the absence of an earnings-specific definition in the regulation.
 - id: us-ne:claim-of-right-obsolete-revenue-ruling
   program: income-tax
   years:
@@ -17104,6 +17760,32 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12193
   state: open
   note: Project lead ruling pending. The regulation dates from 2003 (R.2003 d.276) and states no limit. PE-US has no election-pay input; callers leave excluded pay out of nj_ui_gross_weekly_earnings under the law in force for the representative claimed week, and include the board's pay once its compensation to the worker exceeds the limit. Section 43:21-19(m)(2) defines remuneration "as used in this subsection", that is, for whether a week counts as unemployment, and section 43:21-3(b) reduces the payment by any remuneration, exempting only self-employment pay. So below the limit, excluding board pay from the payment rests on the regulation, the NJDOL calculator and the act's synopsis rather than on section 43:21-3(b).
+- id: us-nj:wfnj-schedule-i-income-at-limit
+  program: tanf
+  years:
+    from: 2024
+    to: 2026
+    type: federal-fiscal
+  question: Does an applicant with income equal to the Schedule I maximum pass the initial Work First New Jersey TANF income test?
+  sources:
+  - kind: regulation
+    citation: N.J.A.C. 10:90-3.2(a), PDF page 85
+    url: https://www.nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=85
+  - kind: plan
+    citation: Draft New Jersey TANF State Plan FFY 2024-2026, PDF page 22
+    url: https://www.nj.gov/humanservices/notices/documents/public-notices/Draft%20New%20Jersey%20State%20Plan%20for%20Temporary%20Assistance%20for%20Needy%20Families%20(TANF)%20FFY%202024%20-%20FFY%202026.pdf#page=22
+  readings:
+    regulation: The initial income test passes when income is equal to or less than the Schedule I maximum.
+    other: The draft plan says income must be less than the Schedule I maximum.
+  example: A three-person unit with $839 in monthly income passes under the regulation and fails under the draft plan.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nj/njdhs/wfnj/eligibility/nj_wfnj_gross_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11456
+  state: ruled
+  note: The binding regulation controls over the draft plan.
 - id: us-nm:ccap-income-ceilings
   program: child-care-assistance
   years:
@@ -17388,6 +18070,42 @@ candidates:
     nm_additional_2021_income_rebate.py, nm_supplemental_2021_income_rebate.py, nm_deduction_for_certain_dependents_eligible.py,
     nm_cdcc_eligible.py, nm_medical_expense_credit.py). Ruled in October 2026 to follow the per-spouse gap-fill;
     verify which listed credits and rebates share that treatment.'
+- id: us-nm:child-income-tax-credit-agi-rounding
+  program: income-tax
+  years:
+    from: 2023
+    to: 2026
+    type: tax
+  question: Does the child income tax credit use federal adjusted gross income at cent precision or the rounded
+    whole-dollar amount entered on PIT-1, line 9?
+  sources:
+  - kind: statute
+    citation: NMSA 7-2-2(A) and 7-2-18.34(B), Chapter 7 PDF pp. 282 and 394
+    url: https://nmonesource.com/nmos/nmsa/en/4340/1/document.do#page=394
+  - kind: instructions
+    citation: 2025 PIT-1 instructions, p. PIT-1-21, whole-dollar rounding
+    url: https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf#page=21
+  - kind: instructions
+    citation: 2025 PIT-RC instructions, pp. RC-10 and RC-11, line 25 worksheet and Table 4
+    url: https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf#page=10
+  - kind: instructions
+    citation: FYI-109, 2026 Inflation Adjustments, p. 3, PIT-1 line 9 and child credit table
+    url: https://realfile.tax.newmexico.gov/FYI-109.pdf#page=3
+  readings:
+    statute: Compare federal adjusted gross income at cent precision against the statutory endpoints.
+      In 2025, $75,000.25 is over $75,000 and gives $106 per qualifying child.
+    other: Round adjusted gross income to whole dollars on PIT-1, then use the line 9 amount in the
+      credit worksheet. In 2025, $75,000.25 rounds to $75,000 and gives $212 per qualifying child.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/nm/tax/income/credits/ctc/amount.yaml
+    - policyengine_us/variables/gov/states/nm/tax/income/credits/nm_ctc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11321
+  state: ruled
+  note: The 2023 through 2025 filing packets round PIT-1 to whole dollars and use line 9 in the credit
+    worksheet. The 2026 bulletin also uses PIT-1 line 9 and gives whole-dollar ranges.
 - id: us-nm:snap-bbce-net-income-test
   program: snap
   years:
@@ -18821,11 +19539,26 @@ candidates:
 - id: us-oh:rss-couple-income-standard
   program: ssi-state-supplement
   years:
-    from: 2026
+    from: 2016
     type: calendar
-  question: Is an Ohio RSS couple's pooled countable income tested against the SSI couple rate that OAC 5160:1-5-01(E)(2)
-    cites, or against twice the $1,800 RSS income standard?
+  question: Which ceiling applies to pooled Ohio RSS couple income from January 2016, and how is the payment
+    calculated below it? Does the $2,600 couple standard continue after the July 2023 individual increase?
   sources:
+  - kind: guidance
+    citation: Ohio Medicaid Eligibility Procedure Letter 102, p. 1 (January 2016)
+    url: https://dam.assets.ohio.gov/image/upload/medicaid.ohio.gov/About%20Us/PoliciesGuidelines/MEPL/MEPL-ResidentialSupplementGuidelines.pdf#page=1
+  - kind: plan
+    citation: Ohio Medicaid state plan amendment OH-16-003, p. 4
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/OH/OH-16-003.pdf#page=4
+  - kind: regulation
+    citation: OAC 5160:1-5-01(E)(2) and (G)(1), effective December 14, 2020, pp. 3–4
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5160/1/5/5160%241-5-01_20201214.pdf#page=3
+  - kind: guidance
+    citation: Ohio Medicaid Eligibility Procedure Letter 175, p. 1 (July 2023)
+    url: https://dam.assets.ohio.gov/image/upload/medicaid.ohio.gov/About%20Us/PoliciesGuidelines/MEPL/MEPL-175.pdf#page=1
+  - kind: plan
+    citation: Ohio Medicaid state plan amendment OH-23-0028, pp. 13–14
+    url: https://www.medicaid.gov/sites/default/files/2023-10/OH-23-0028.pdf#page=13
   - kind: regulation
     citation: OAC 5160:1-5-01(B)(2), (E)(2) and (G)(1)
     url: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-5-01
@@ -18837,7 +19570,10 @@ candidates:
       appropriate couple income standard as defined in rule 5160:1-3-03.5", which is "the current supplemental security
       income (SSI) benefit rate for a couple".
     other: 5160:1-5-01(B)(2) defines a single RSS income standard, the allowable fee plus the personal needs allowance
-      ($1,800), and the model applies it to each spouse.
+      ($1,300 through June 2023 and $1,800 from July 2023), and the model applies it to each spouse.
+      MEPL 102 gives a $2,600 couple standard from January 2016. MEPL 175 raises the individual standard
+      without specifying a couple amount. The approved plan amendment OH-23-0028 gives couples $2,600. The January
+      2016 edition of 5160:1-5-01 already pointed to the SSI couple rate while MEPL 102 printed $2,600.
   example: 'Integration Case 1: both spouses are approved and their only income is $1,491 of SSI. The SSI couple
     standard leaves them at the standard and ineligible; twice the RSS standard pays each (3,600 - 1,491) / 2 =
     1,054.50.'
@@ -18848,8 +19584,13 @@ candidates:
     - policyengine_us/variables/gov/states/oh/dbh/rss/oh_rss.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10164
+    - https://github.com/PolicyEngine/policyengine-us/pull/11430
   state: unreviewed
-  note: The model compares pooled countable income with twice the RSS income standard (NOTE in oh_rss_countable_income.py);
+  note: At $2,600 pooled monthly countable income, each spouse receives $1,300 - $1,300 = $0 in June 2023
+    and $1,800 - $1,300 = $500 in July. Both a $2,600 ceiling and the $1,371 SSI couple rate exclude
+    that July payment, and a $2,600 standard pays each spouse half of $2,600 less the pooled income. PR 11430 leaves
+    couples from July 2023 as a named limit for a separate fix. The model compares pooled countable income with twice the RSS income standard
+    (NOTE in oh_rss_countable_income.py);
     integration.yaml Cases 1 and 8 pin it. Read literally, (E)(2) makes a couple whose only income is SSI ineligible.
 - id: us-oh:rss-one-eligible-spouse-income-standard
   program: ssi-state-supplement
@@ -24622,6 +25363,42 @@ candidates:
   note: The text supports both readings, so the administering agency's reading decides (CONTRIBUTING.md, Source
     conflicts). PE-US takes 100 percent of the credit on the federal return, with the (c)5 expense limits, and applies
     the current federal cdcc_rate, as Schedule WI-2441 does.
+- id: us-wa:rca-approved-full-time-education
+  program: refugee-cash-assistance
+  years:
+    from: 2023
+    type: calendar
+  question: Can a person still qualify for Washington RCA while in full-time college under a DSHS-approved employability plan?
+  sources:
+  - kind: regulation
+    citation: WAC 388-400-0030(2)(c), page 1
+    url: https://app.leg.wa.gov/WAC/default.aspx?cite=388-400-0030&pdf=true
+  - kind: regulation
+    citation: WAC 388-466-0120(2)(d) and (3)(d), page 1
+    url: https://app.leg.wa.gov/WAC/default.aspx?cite=388-466-0120&pdf=true
+  - kind: regulation
+    citation: 45 CFR 400.53(a)(4)
+    url: https://www.ecfr.gov/current/title-45/subtitle-B/chapter-IV/part-400/subpart-E/section-400.53
+  - kind: regulation
+    citation: 45 CFR 400.81(b)
+    url: https://www.ecfr.gov/current/title-45/subtitle-B/chapter-IV/part-400/subpart-F/section-400.81
+  - kind: guidance
+    citation: Washington DSHS Refugee Cash Assistance, eligibility
+    url: https://www.dshs.wa.gov/family-food-and-housing-services/cash-assistance/refugee-cash-assistance
+  readings:
+    statute: Read the general full-time higher education exclusions in the WAC and 45 CFR 400.53(a)(4) as applying to every student.
+    other: Read 45 CFR 400.81(b) as the specific rule for approved professional relicensing and apply the DSHS approved-plan
+      exception when the monthly educational activity qualifies under the plan.
+  example: An otherwise eligible refugee working for $100 per month receives $450 under the approved-plan reading while
+    attending qualifying full-time relicensing training. The general student exclusion alone gives $0.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/wa/dshs/rca/eligibility/wa_rca_excluded_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11408
+    - https://github.com/PolicyEngine/policyengine-us/pull/11494
+  state: unreviewed
 - id: us-wi:age-65-exemption-claimable-filer
   program: income-tax
   years:
@@ -25493,6 +26270,37 @@ candidates:
   note: 'PE-US keeps WV out of requires_income_below_limit, so income equal to the SSI rate qualifies. This assumes
     the group is the 42 CFR 435.210 group of section 1902(a)(10)(A)(ii)(I); West Virginia''s state plan page for the
     group was not checked. The archived 2013 manual pairs the same two wordings (§ 16.7.H and § 10.23.C).'
+- id: us-wv:senior-modification-529-contribution
+  program: income-tax
+  years:
+    from: 2014
+    type: tax
+  question: Does a deductible 529 contribution reduce the income available for the senior or disability deduction?
+  sources:
+  - kind: statute
+    citation: W. Va. Code 11-21-12(c)(9)
+    url: https://code.wvlegislature.gov/11-21-12/
+  - kind: statute
+    citation: W. Va. Code 11-21-12a
+    url: https://code.wvlegislature.gov/11-21-12a/
+  - kind: form
+    citation: 2025 Schedule M, line 39 and line 47 box (c), PDF pp. 5-6
+    url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=5
+  readings:
+    statute: Section 11-21-12(c)(9) reduces the cap only for subdivisions (1), (2) and (5) through (8).
+      Section 11-21-12a expressly allows college savings payments in addition to subsection (c) deductions.
+    other: Subtracting every amount on lines 35 through 46 would remove the line 39 payment from box (c).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wv/tax/income/subtractions/senior_citizen_disability/wv_senior_citizen_disability_deduction_person.py
+    - policyengine_us/parameters/gov/states/wv/tax/income/subtractions/senior_citizen_disability_deduction/excluded_income_sources.yaml
+    prs: []
+  state: ruled
+  note: The statute controls. The form is consistent with it because box (c) asks for income and line 39
+    records a payment. The model deducts contributions in the payment year without an optional carryforward.
+    The line 39 excerpt is in it140-schedule-m-2025-p5.txt
+    (SHA256 5eab4e4a20194f3ff0ada9171a50e955f9ec55268ac53dfa2036bb7f9901fae2).
 - id: us-wv:senior-modification-excluded-line-range
   program: income-tax
   years:
@@ -25501,6 +26309,12 @@ candidates:
     type: tax
   question: Does the senior-modification income base exclude Schedule M lines 35-46 or lines 35-48?
   sources:
+  - kind: statute
+    citation: W. Va. Code 11-21-12(c)(9)
+    url: https://code.wvlegislature.gov/11-21-12/
+  - kind: statute
+    citation: W. Va. Code 11-21-12a
+    url: https://code.wvlegislature.gov/11-21-12a/
   - kind: form
     citation: 2025 Schedule M (form)
     url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=6
@@ -25508,19 +26322,137 @@ candidates:
     citation: 2025 IT-140 instructions, PDF p. 29
     url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=29
   readings:
-    statute: No statutory reading supplied; the form excludes lines 35-46.
+    statute: Section 11-21-12a preserves the separate line 39 deduction. The form uses lines 35-46 for income.
     other: The instructions retain lines 35-48, while their worked example uses 35-46.
   pe_us:
-    follows: unknown
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/wv/tax/income/subtractions/senior_citizen_disability/wv_senior_citizen_disability_deduction_person.py
     - policyengine_us/parameters/gov/states/wv/tax/income/subtractions/senior_citizen_disability_deduction/excluded_income_sources.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10082
-  state: unreviewed
-  note: 'PE-US follows the form and worked example: box (c) excludes the person''s own amounts on 2025 Schedule
-    M lines 35-46, and the list holds lines 36, 38 and 39 (wv_senior_citizen_disability_deduction_person.py, excluded_income_sources.yaml).
-    Verify the stale range and resulting amount difference.'
+  state: ruled
+  note: The model follows the form and worked example for the line range. It removes military pay (36)
+    and state tax refunds (38) before the cap. Section 11-21-12(c)(9) names neither. Below $8,000 this
+    avoids counting the same income twice. Between $8,000 and $8,000 plus those receipts, the form can
+    give a smaller deduction than the statutory list alone. For line 39 the model follows section
+    11-21-12a and deducts the contribution separately.
+- id: us-wv:works-minor-earnings-school-enrollment
+  program: tanf
+  years:
+    from: 1999
+    type: calendar
+    note: The 1999 act dropped the school condition. It passed March 13, 1999, in effect ninety days from passage.
+  question: Does WV WORKS leave out the earnings of a dependent child under 18 who is out of school?
+  sources:
+  - kind: statute
+    citation: W. Va. Code § 9-9-3(j)(2) ("Earnings of minor children")
+    url: https://code.wvlegislature.gov/9-9-3/
+  - kind: statute
+    citation: 1997 Enrolled Senate Bill 430, § 9-9-3(h) ("earnings of minor children in school"), superseded
+    url: https://www.wvlegislature.gov/Bill_Text_HTML/1997_SESSIONS/RS/signed_bills/senate/SB430%20ENR_signed.pdf
+  - kind: statute
+    citation: 1999 Enrolled Senate Bill 455, § 9-9-3(h)(2) ("Earnings of minor children")
+    url: https://code.wvlegislature.gov/signed_bills/1999/1999-RS-SB455-ENR_signed.pdf
+  - kind: statute
+    citation: W. Va. Code § 9-2-6(2) (department policies must be "not inconsistent with state law")
+    url: https://code.wvlegislature.gov/9-2-6/
+  - kind: manual
+    citation: West Virginia Income Maintenance Manual, Chapter 4, § 4.5.2.A, p. 119 (PDF p. 583)
+    url: https://bfa.wv.gov/media/40020/download?inline#page=583
+  - kind: plan
+    citation: West Virginia FFY 2024 TANF State Plan (October 1, 2024 to September 30, 2026), p. 6 ("Earnings of minor
+      dependent children")
+    url: https://bfa.wv.gov/media/39875/download?inline#page=6
+  - kind: plan
+    citation: West Virginia FFY 2027 TANF State Plan, posted as a draft, p. 5
+    url: https://bfa.wv.gov/media/40015/download?inline#page=5
+  readings:
+    statute: Leave out the earnings of every dependent child under 18, in school or not.
+    other: Leave out the earnings of a child or parent under 18 only when enrolled in secondary school or equivalent.
+  example: In January 2026 a parent has no income and a 17-year-old who has left school earns $800 a month. Under
+    the statute countable income is $0 and the two-person grant is $480. Under the manual's enrollment condition the
+    $800 exceeds the $786 gross limit and the grant is $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wv/dhhr/works/income/earned/wv_works_gross_earned_income.py
+    - policyengine_us/variables/gov/states/wv/dhhr/works/income/earned/wv_works_in_secondary_school.py
+    - policyengine_us/variables/gov/states/wv/dhhr/works/eligibility/wv_works_has_specified_relative.py
+    - policyengine_us/variables/gov/states/wv/dhhr/works/eligibility/wv_works_is_emancipated.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11552
+  state: ruled
+  note: The model uses the manual's rule only to also leave out the earnings of parents under 18 who are enrolled. It
+    counts the earnings of an out-of-school parent under 18 who heads a household and of a married minor. That part
+    rests on the state plan ("minor dependent children") and the manual, not on the statute, because "minor children" could
+    cover them and § 9-9-3(k) defines "Minor child head of household" as "an emancipated minor under the age of eighteen
+    years". A 17-year-old parent alone with a baby who earns $400 a month gets $240 if the earnings count and $480 if
+    they don't. A 17-year-old parent who lives with her own parent is a dependent child, so her earnings are left out.
+    The manual excerpt is in source_conflicts/sources/us-wv/wv-works-student-earnings-2026-p119.txt. It is the 2026 edition;
+    earlier editions weren't checked.
+- id: us-wv:works-net-income-equal-to-payment-standard
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Does net income exactly equal to the maximum WV WORKS benefit pass the net income screen?
+  sources:
+  - kind: statute
+    citation: W. Va. Code § 9-9-6(d) (family income "is below the income test levels established by the department")
+    url: https://code.wvlegislature.gov/9-9-6/
+  - kind: manual
+    citation: West Virginia Income Maintenance Manual § 4.5.3.B, step 9, p. 123 (PDF p. 587)
+    url: https://bfa.wv.gov/media/40020/download?inline#page=587
+  - kind: manual
+    citation: West Virginia Income Maintenance Manual § 18.22.4.B, step 3, p. 177 (PDF p. 1586), Employment Assistance
+      Program
+    url: https://bfa.wv.gov/media/40020/download?inline#page=1586
+  - kind: agency-practice
+    citation: Board of Review decision 26-BOR-1101, conclusion of law 1 (net income "could not exceed" $480)
+    url: https://oig.wv.gov/media/39523/download?inline
+  readings:
+    statute: Net income must be below the maximum benefit, so equality fails.
+    other: Step 9 denies a group whose income "exceeds" the maximum and passes one whose income is "less than" it. It
+      doesn't mention equality. The decision's "could not exceed" would let equality pass.
+  example: In January 2026 a parent and child with $480 a month of pension income are ineligible under the statute
+    and eligible under the decision's wording. The grant is $0 either way.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wv/dhhr/works/eligibility/wv_works_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11552
+  state: ruled
+  note: The manual's Employment Assistance Program step compares income with the same maximum and makes a group whose income
+    "equals or exceeds" it ineligible. Equality wasn't at issue in the decision, where income was $559. The model applies
+    the test to cent-rounded income in every year it covers; earlier manual editions weren't checked.
+- id: us-wv:works-gross-income-equal-to-standard-of-need
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Does gross income exactly equal to the standard of need pass the WV WORKS gross income screen?
+  sources:
+  - kind: statute
+    citation: W. Va. Code § 9-9-6(d) (family income "is below the income test levels established by the department")
+    url: https://code.wvlegislature.gov/9-9-6/
+  - kind: manual
+    citation: West Virginia Income Maintenance Manual § 4.5.3.A, step 4, p. 122 (PDF p. 586)
+    url: https://bfa.wv.gov/media/40020/download?inline#page=586
+  readings:
+    statute: Income must be below the test levels, so gross income equal to the standard of need fails.
+    other: Step 4 passes income "equal to or less than" the standard of need.
+  example: In January 2026 a parent and child with $786 a month of wages have $471.60 of countable income. Under
+    the manual the $8.40 grant is raised to $35. Under the statute's "below" the grant is $0.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/wv/dhhr/works/eligibility/wv_works_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11552
+  state: open
+  note: The pull request leaves the gross screen as it was, so equality passes. Earlier manual editions weren't checked.
 - id: us-wv:zero-exemption-return-500-allowance
   program: income-tax
   years:
@@ -27453,6 +28385,50 @@ candidates:
     ($7,280, $10,930 and $12,140), so the $24,250 is the one cell the stated method doesn't produce. The model applies the formula as the
     statute and 423.773(d)(2)(ii) state it, from the statute's 2006 amount of $20,000. The difference reaches only
     couples whose countable resources fall within $10 to $20 of the limit.
+- id: us:part-d-lis-deemed-period-over-one-year
+  program: medicare-part-d-low-income-subsidy
+  years:
+    from: 2006
+    type: calendar
+  question: Can deemed eligibility for the Part D low-income subsidy that starts in July through December last through
+    the end of the next calendar year, up to 18 months, when the statute limits determinations to one year?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1395w-114(a)(3)(B)(ii) and (v)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap7-subchapXVIII-partD-subpart2-sec1395w-114.pdf#page=3
+  - kind: regulation
+    citation: 42 CFR 423.773(c)(2), as amended at 75 FR 19825, effective June 7, 2010
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol3/pdf/CFR-2025-title42-vol3-part423-subpartP.pdf#page=3
+  - kind: regulation
+    citation: 42 CFR 423.773(c)(2) before that amendment (October 1, 2009 edition)
+    url: https://www.govinfo.gov/content/pkg/CFR-2009-title42-vol3/pdf/CFR-2009-title42-vol3-sec423-773.pdf#page=2
+  - kind: manual
+    citation: Medicare Prescription Drug Benefit Manual, chapter 13, sections 40.2.2 and 40.2.5, PDF pp. 16-17
+    url: https://www.cms.gov/medicare/prescription-drug-coverage/prescriptiondrugcovcontra/downloads/chapter-13-premium-and-cost-sharing-subsidies-for-low-income-individuals-v09-14-2018.pdf#page=16
+  readings:
+    statute: Clause (ii) says determinations take effect in "the month in which the individual applies" and last "for
+      a period specified by the Secretary, but not to exceed 1 year." If that covers people treated as eligible under
+      clause (v), who don't apply, a July 2025 deeming ends by June 2026.
+    other: The regulation deems a person found eligible between July 1 and December 31 "eligible for the remainder
+      of the calendar year and the following calendar year." The version before June 7, 2010 said "for a period up to
+      one year", while CMS's manual already used the July rule.
+  example: A Texan in a Medicare Savings Program in July 2025 has 2026 income over the subsidy's limit. The regulation
+    pays the subsidy through December 2026, $1,254 at the 2026 average. A one-year limit from July 2025 would end it
+    after June 2026, $627.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/hhs/medicare/part_d/low_income_subsidy/part_d_lis_deemed_in_second_half.py
+    - policyengine_us/variables/gov/hhs/medicare/part_d/low_income_subsidy/part_d_lis_deemed_eligible.py
+    prs: []
+  state: unreviewed
+  note: The two texts can be read together. Clause (ii) times a determination from an application, and clause (v) lets
+    CMS treat Medicaid beneficiaries as eligible with no application. The 2010 preamble (75 FR 19716-19717) also describes
+    a second deeming for the next calendar year, which would last 12 months. Under "Regulations are law" in CONTRIBUTING.md
+    the regulation binds unless it flatly contradicts the statute. For deemings before June 7, 2010 the model
+    still applies the July rule to Medicaid, SSI and reported savings program payments, which follows the manual over
+    the regulation then in force. Savings program eligibility without a dated payment carries over only for deemings
+    from that date.
 - id: us:recovery-rebate-joint-claimable-spouse
   program: recovery-rebate-credit
   years:
@@ -28968,6 +29944,72 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11130
   state: open
   note: PolicyEngine follows the regulation. Before pull request 11130 the model passed every undocumented Massachusetts resident at every age. No source read for this candidate names a federal law that requires the coverage, or says whether Massachusetts claims federal match for it. A regulation that flatly contradicts its statute goes to the project lead (CONTRIBUTING.md, "Source conflicts").
+- id: us-mn:mfip-dependent-care-deduction-order
+  program: mfip
+  years:
+    from: 2026
+    type: calendar
+  question: Does Minnesota subtract dependent care costs before or after the MFIP earned income disregard in the initial income test?
+  sources:
+  - kind: statute
+    citation: Minnesota Statutes section 142G.16, subdivision 1(b)(2), PDF page 1
+    url: https://www.revisor.mn.gov/statutes/2025/cite/142G.16/pdf#page=1
+  - kind: manual
+    citation: Minnesota Combined Manual 0018, MFIP initial income test
+    url: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&RevisionSelectionMethod=LatestReleased&dDocName=cm_0018
+  readings:
+    statute: The instruction to deduct dependent care costs from gross earned income puts the deduction before the earned income disregard.
+    other: The manual lists the earned income disregard first and the dependent care deduction third, after allocations.
+  example: With $265 monthly wages and $200 in dependent care for an eight-year-old, the $175 capped deduction leaves $12.50 countable earnings under the model's statutory reading or $0 under the manual's order. With $150 in countable child support, initial countable income is $162.50 or $150. Both orders give $511 in monthly cash.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dcyf/mfip/income/earned/mn_mfip_countable_earned_income_for_eligibility.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11368
+  state: open
+- id: us-wi:school-property-credit-lookup-tables
+  program: school-property-tax-credit
+  years:
+    from: 2021
+    to: 2025
+    type: tax
+  question: Does the school property tax credit use the statutory percentage of actual qualified expenses or the filing instructions' lookup tables?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. 71.07(9)(a)4 and (b), official chapter 71, PDF page 52
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/71.pdf#page=52
+  - kind: statute
+    citation: 2021–22 Wis. Stat. 71.07(9)(a)4 and (b), PDF pages 48–49
+    url: https://docs.legis.wisconsin.gov/2021/statutes/statutes/71.pdf#page=48
+  - kind: instructions
+    citation: 2021 Form 1 instructions, renter table, PDF page 18
+    url: https://www.revenue.wi.gov/TaxForms2021/2021-Form1-inst.pdf#page=18
+  - kind: instructions
+    citation: 2022 Form 1 instructions, renter table, PDF page 19
+    url: https://www.revenue.wi.gov/TaxForms2022/2022-Form1-inst.pdf#page=19
+  - kind: instructions
+    citation: 2023 Form 1 instructions, renter table, PDF page 20
+    url: https://www.revenue.wi.gov/TaxForms2023/2023-Form1-inst.pdf#page=20
+  - kind: instructions
+    citation: 2024 Form 1 instructions, renter table, PDF page 19
+    url: https://www.revenue.wi.gov/TaxForms2024/2024-Form1-inst.pdf#page=19
+  - kind: instructions
+    citation: 2025 Form 1 instructions, lines 16a and 16b, PDF pages 18-20
+    url: https://www.revenue.wi.gov/TaxForms2025/2025-Form1-inst.pdf#page=18
+  readings:
+    statute: Apply 12 percent to qualified property taxes plus 20 percent of qualified rent with heat and 25 percent without heat, subject to the statutory ceiling and tax liability.
+    other: Use the instructions' owner and renter lookup tables, whose expense bands can differ from the exact statutory percentage.
+  example: With ample liability and no prior credits, $6,000 of rent without heat gives $180 under the statute and $182 in every renter table from 2021 through 2025. The same rent with heat gives $144 under the statute and $145 in those tables. In 2025, $1,000 of owner taxes gives $120 under the statute and $122 in the owner table.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wi/tax/income/credits/property_tax/wi_property_tax_credit_potential.py
+    - policyengine_us/parameters/gov/states/wi/tax/income/credits/property_tax/rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11003
+  state: ruled
+  note: The exact percentage is retained under the statute-first rule. Section 71.06(3) authorizes taxable-income tax tables before credits, not school-credit expense tables. Relevant official text and rows are captured in source_conflicts/sources/us-wi/school-property-credit-statute-2025.txt and school-property-credit-instructions-2025.txt. Source-derived cases are in the variable-named school-credit potential YAML file. Registration and markers follow the post-merge process in CONTRIBUTING.md; no unregistered marker is added here.
 - id: us-mt:tanf-five-year-bar-calendar-anniversary
   program: tanf
   years:
@@ -29403,6 +30445,45 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11740
   state: ruled
   note: Statute-first rule applies. Apply the statutory initial calculation before any fair-hearing revision or court order; court and fair-hearing CSRA revisions remain unmodeled.
+- id: us-or:erdc-copay-band-endpoints
+  program: erdc
+  years:
+    from: 2024
+    type: calendar
+  question: Which ERDC copay applies where Oregon's printed income bands overlap or leave gaps?
+  sources:
+  - kind: regulation
+    citation: OAR 414-175-0050(3)(b)(A), March 2026
+    url: https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0050
+  - kind: rulemaking
+    citation: Oregon Early Learning Council meeting packet, February 25, 2026, PDF pages 85–86
+    url: https://www.oregon.gov/delc/Documents/Early%20Learning%20Council%20Meeting%20Packet%2002.25.26.pdf#page=85
+  - kind: regulation
+    citation: DELC 11-2024, OAR 414-175-0050(3)(b), PDF pages 25–26
+    url: https://secure.sos.state.or.us/oard/viewReceiptPDF.action?filingRsn=56628#page=25
+  readings:
+    regulation: The adopted size-two table ends the $40 band at $34,057.99 and starts the $100 band at $4,058. Literal endpoints place $4,058 in both bands and leave some earlier incomes unassigned.
+    other: The Council draft ends the $40 band at $4,057.99. Using each printed lower endpoint up to the next one assigns every income to one band.
+  example: In March 2026 a two-person group pays $40 at $4,057.99 and $100 at $4,058 under the lower-endpoint reading.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/or/delc/erdc/copay/size_2.yaml
+    - policyengine_us/parameters/gov/states/or/delc/erdc/copay/size_3.yaml
+    - policyengine_us/parameters/gov/states/or/delc/erdc/copay/size_4.yaml
+    - policyengine_us/parameters/gov/states/or/delc/erdc/copay/size_7.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11551
+  state: unreviewed
+  note: >-
+    The model uses size_2.yaml lines 40–49. It extends the preceding band through
+    the March 2024 gaps of $5,849.01–$5,849.99 (size_4.yaml line 52, $60)
+    and $3,944.01–$3,944.99 (size_7.yaml line 24, $0), and the March 2025
+    gaps of $4,967–$4,996.99 (size_3.yaml line 53, $50) and
+    $4,054.01–$4,054.99 (size_7.yaml line 25, $0).
+    The size-two threshold, size-four and size-three lower endpoint and
+    size-seven cents cases in or_erdc_copay.yaml exercise these choices.
+    The effect of the April 2024 correction remains unverified.
 - id: us-or:federal-tax-subtraction-ptc-repayment
   program: income-tax
   years:
@@ -37108,3 +38189,58 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
   note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+- id: us-fl:school-readiness-2025-entry-limit
+  program: child-care-assistance
+  years:
+    from: 2025
+    to: 2025
+    type: calendar
+  question: Which initial income limit applied to Florida School Readiness from October 1 through December 20, 2025?
+  sources:
+  - kind: statute
+    citation: Florida Statutes section 1002.81(6), amended by chapter 2025-110, section 22, page 22
+    url: https://laws.flrules.org/2025/110#page=22
+  - kind: regulation
+    citation: Florida Administrative Code rule 6M-4.200(2)(b)3.a, 2021 version
+    url: https://www.flrules.org/gateway/readFile.asp?sid=0&tid=25234082&type=1&file=6M-4.200.doc
+  - kind: regulation
+    citation: Florida Administrative Code rule 6M-4.200, effective December 21, 2025
+    url: https://www.flrules.org/gateway/ruleno.asp?id=6M-4.200
+  readings:
+    statute: From October 1, family income may not exceed 55 percent of state median income adjusted for family size.
+    other: The earlier rule capped entry at 150 percent of the federal poverty level, subject to an 85 percent state median income ceiling. The December 21 amendment ended the discrepancy.
+  example: For three people in October, $3,800 per month is below $103,063 × 0.84 × 0.55 / 12 = $3,967.9255 but above $26,650 × 1.5 / 12 = $3,331.25.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/fl/doe/sr/eligibility/income/entry_smi_rate.yaml
+    - policyengine_us/variables/gov/states/fl/doe/sr/eligibility/is_fl_sr_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11460
+  state: unreviewed
+- id: us:eitc-qualifying-child-claimant-filing-exception
+  program: eitc
+  years:
+    from: 2015
+    type: tax
+  question: Is a person barred from the earned income tax credit as a parent's qualifying child when the parent is not required to file and files no return, or files only for a refund of withheld or estimated tax?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 32(c)(1)(B)
+    url: https://uscode.house.gov/us/usc/t26/s32/#c-1-B
+  - kind: guidance
+    citation: IRS Publication 596 (2025), Rule 10 (PDF page 16)
+    url: https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=16
+  readings:
+    statute: Subparagraph (B) bars "the qualifying child of a taxpayer". Neither it nor section 152(c) states an exception for a taxpayer who is not required to file.
+    other: Publication 596 says a person is not the qualifying child of another taxpayer if that person "isn't required to file an income tax return" and either files none or files only to get a refund of income tax withheld or estimated tax paid.
+  example: In 2025 a single 22-year-old full-time student with $5,700 of wages and a child lives with a parent who is not required to file and files only for a refund of withheld tax. The credit is 34% of $5,700, or $1,938, with the exception and $0 without it.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/household/demographic/person/is_qualifying_child_of_another_taxpayer.py
+    - policyengine_us/variables/gov/irs/credits/earned_income/eligibility/eitc_demographic_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13037
+  state: unreviewed
+  note: The statute doesn't say whether a person who needn't file is a "taxpayer" here, so the model follows the IRS's reading. It applies the exception only when dependent_claimant_filing_exception is entered as true. Only the 2025 edition of Publication 596 was read for this entry. The editions for 2015 to 2024 were not, and the model applies the exception in those years too. PolicyEngine has recorded no ruling.
