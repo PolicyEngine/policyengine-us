@@ -8,9 +8,8 @@ class ky_ktap_dependent_care_disregard(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://apps.legislature.ky.gov/law/kar/titles/921/002/016/",
-        # PDF pages 162-163
-        "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIII.pdf#page=162",
+        "https://apps.legislature.ky.gov/law/kar/downloads/docs/13744/document.engrossed.pdf#page=9",
+        "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIII.pdf#page=164",
     )
     defined_for = StateCode.KY
 
@@ -18,17 +17,14 @@ class ky_ktap_dependent_care_disregard(Variable):
         # NOTE: Full-time/part-time distinction not modeled.
         p = parameters(period).gov.states.ky.dcbs.ktap.income.deductions
         person = spm_unit.members
-        is_dependent = person("is_tax_unit_dependent", period)
-        incapacitated_adult = person("is_adult", period.this_year) & person(
-            "is_incapable_of_self_care", period.this_year
-        )
-        age = person("age", period.this_year)
+        member = person("ky_ktap_benefit_group_member", period)
+        age = person("monthly_age", period)
         # Children use their age-based rate per 921 KAR 2:016 Section
         # 5(3)(b)2; the older-age zero-out reflects children aging out of
         # care. Incapacitated adults are capped one by one in
         # ky_ktap_incapacitated_adult_care_disregard. Child care expenses are
         # a unit total, so the children's caps are summed.
-        is_child_care_recipient = is_dependent & ~incapacitated_adult
+        is_child_care_recipient = member & person("ky_ktap_is_child", period)
         child_caps = spm_unit.sum(p.dependent_care.calc(age) * is_child_care_recipient)
         childcare_expenses = spm_unit("childcare_expenses", period)
         child_care_disregard = min_(childcare_expenses, child_caps)

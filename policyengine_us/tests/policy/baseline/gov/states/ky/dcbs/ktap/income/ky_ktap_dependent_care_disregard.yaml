@@ -441,3 +441,61 @@
     ky_ktap_ineligible_without_child_care_disregard: true
     # Child care: min(300, 175 cap for age 5) = 175
     ky_ktap_dependent_care_disregard: 175
+
+- name: Care for the sole SSI child gives no deduction
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 8_400}
+      child:
+        age: {2026: 5}
+        receives_ssi: true
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      family:
+        members: [parent, child]
+        childcare_expenses: {2026: 1_200}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KY}
+  output:
+    # MS 2840 B.1 excludes care for a child outside the payment group.
+    # min($1,200 / 12, $0) = $0. July income is $700 - $175 = $525 > $481.
+    ky_ktap_dependent_care_disregard: 0
+    ky_ktap_countable_income: 525
+    ky_ktap_eligible: false
+    ky_ktap: 0
+
+- name: Wages rounding to a tie allow care against just one parent
+  period: 2024-07
+  input:
+    people:
+      parent1:
+        age: {2024: 35}
+        tanf_gross_earned_income: 300.10
+        unemployment_compensation: {2024: 6_360}
+      parent2:
+        age: {2024: 35}
+        tanf_gross_earned_income: 300.20
+      child:
+        age: {2024: 5}
+        is_tax_unit_dependent: {2024: true}
+    spm_units:
+      family:
+        members: [parent1, parent2, child]
+        childcare_expenses: {2024: 2_100}
+    households:
+      home:
+        members: [parent1, parent2, child]
+        state_code: {2024: KY}
+  output:
+    # $300 + $300 + $530 = $1,130 <= $1,169 gross.
+    # MS 2840 B.2.c permits one parent to deduct the $175 care cost.
+    # max($300 - $175 - $175, 0) + ($300 - $175) + $530 = $655 > $631.
+    ky_ktap_income_eligible: true
+    ky_ktap_countable_income: 655
+    ky_ktap_eligible: false
+    ky_ktap: 0

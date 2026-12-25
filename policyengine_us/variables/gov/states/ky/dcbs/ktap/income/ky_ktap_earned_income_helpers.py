@@ -2,16 +2,11 @@ from policyengine_us.model_api import *
 
 
 def ky_ktap_dependent_care_share(person, period):
-    """Each member's share of the unit's dependent care disregard.
-
-    Per MS 2840 B.2.c, the disregard applies to only one parent's income, so
-    it goes to the member with the most gross earnings (split evenly on ties).
-    """
+    """Assign the deduction to one earner per group under MS 2840 B.2.c."""
     gross_earned = person("ky_ktap_gross_earned_income", period)
-    max_earned = person.spm_unit.max(gross_earned)
-    is_recipient = (gross_earned == max_earned) & (gross_earned > 0)
-    n_recipients = person.spm_unit.sum(is_recipient * 1.0)
-    return where(n_recipients > 0, is_recipient / max_(n_recipients, 1), 0)
+    # Rank within each unit so even a tie after rounding has one recipient.
+    rank = person.get_rank(person.spm_unit, -gross_earned, gross_earned > 0)
+    return rank == 0
 
 
 def ky_ktap_countable_earnings(gross_earned, dependent_care, p, period):
