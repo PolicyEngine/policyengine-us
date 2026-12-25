@@ -562,9 +562,10 @@ class update_eligibility_and_neutralize_daily_subsidy(Reform):
 
 class read_snap_now_and_change_more_from_2026(Reform):
     """Makes two variables that Head Start and free meals need not calculate
-    read SNAP, which raises for Puerto Rico. From 2026 only, it also changes
-    Head Start eligibility and the tier and abolishes the paid daily
-    subsidy."""
+    read SNAP, which raises for the Puerto Rico home in
+    puerto_rico_and_georgia(): its SNAP region doesn't exist. From 2026 only,
+    it also changes Head Start eligibility and the tier and abolishes the paid
+    daily subsidy."""
 
     def apply(self):
         class is_early_head_start_eligible(Variable):
@@ -943,11 +944,12 @@ def puerto_rico_and_georgia():
     four-year-old and a schoolchild. The Georgia family reports SNAP from
     October.
 
-    Puerto Rico has no SNAP region, so calculating its SNAP raises. No
-    family supplies SNAP amounts, which would give Puerto Rico a supplied
-    zero, so a value these families calculate without raising reads no
-    SNAP for Puerto Rico. Each household takes the contiguous school meal
-    rates and a $21,000 guideline, which Puerto Rico would otherwise lack.
+    The Puerto Rico home has a SNAP region that doesn't exist, so
+    calculating its SNAP raises. No family supplies SNAP amounts, which
+    would give Puerto Rico a supplied zero, so a value these families
+    calculate without raising reads no SNAP for Puerto Rico. Each household
+    takes the contiguous school meal rates and a $21,000 guideline, which
+    Puerto Rico would otherwise lack.
     """
     people, units, households = {}, {}, {}
     for state in ["PR", "GA"]:
@@ -965,6 +967,7 @@ def puerto_rico_and_georgia():
             "members": members,
             "state_code": {YEAR: state},
             "state_group_str": {YEAR: "CONTIGUOUS_US"},
+            "snap_region_str": {YEAR: "NONE" if state == "PR" else "CONTIGUOUS_US"},
         }
     return {"people": people, "spm_units": units, "households": households}
 
@@ -1220,8 +1223,9 @@ SNAP_FROM_OCTOBER = {month: 100 * (month == f"{YEAR}-10") for month in MONTHS}
 
 
 def puerto_rico_and_georgia_since_2024(snap, receipt=None):
-    """The Puerto Rico and Georgia families, declaring their states for 2024
-    as well, so that SNAP for a 2024 month raises in Puerto Rico. The
+    """The Puerto Rico and Georgia families, declaring their states and SNAP
+    regions for 2024 as well. The Puerto Rico home's SNAP region doesn't
+    exist in either year, so that SNAP for a 2024 month raises there too. The
     Georgia family takes the SNAP and the reported receipt given by month,
     and the Puerto Rico family zero and false for the same months."""
     situation = puerto_rico_and_georgia()
@@ -1235,10 +1239,10 @@ def puerto_rico_and_georgia_since_2024(snap, receipt=None):
             unit["receives_snap"] = {
                 month: value and state == "GA" for month, value in receipt.items()
             }
-        situation["households"][f"{state}_home"]["state_code"] = {
-            YEAR - 1: state,
-            YEAR: state,
-        }
+        home = situation["households"][f"{state}_home"]
+        for variable in ["state_code", "snap_region_str"]:
+            value = home[variable][YEAR]
+            home[variable] = {YEAR - 1: value, YEAR: value}
     return situation
 
 
