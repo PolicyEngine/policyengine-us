@@ -130,8 +130,9 @@ def test_household_size_states_agree_across_both_files():
         # Arizona's $208 for fiscal 2027 is published and stored.
         # 208 * 342.578 / 333.952 = 213.37.
         (LIMITED_BY_SIZE, "AZ", 5, 201, 208, 213),
-        # 474 * 333.952 / 322.561 = 490.74; 474 * 342.578 / 322.561 = 503.42.
-        (LIMITED_BY_SIZE, "NC", 3, 474, 491, 503),
+        # 518 * 333.952 / 322.561 = 536.29; 518 * 342.578 / 322.561 = 550.15.
+        # From the published 536: 536 * 342.578 / 333.952 = 549.84.
+        (LIMITED_BY_SIZE, "NC", 4, 518, 536, 550),
         # 162 * 333.952 / 322.561 = 167.72; 162 * 342.578 / 322.561 = 172.05.
         (LIMITED_BY_SIZE, "TN", 4, 162, 168, 172),
         # 376 * 333.952 / 322.561 = 389.28; 376 * 342.578 / 322.561 = 399.33.
@@ -156,12 +157,26 @@ def test_amounts_by_household_size_grow(node, region, size, fy2026, fy2027, fy20
 
 
 @pytest.mark.parametrize(
-    "size, amount", [(1, 406), (2, 446), (3, 491), (4, 536), (5, 584), (10, 584)]
+    "size, before, after",
+    [
+        (1, 392, 406),
+        (2, 431, 446),
+        (3, 474, 491),
+        (4, 518, 536),
+        (5, 564, 584),
+        (10, 564, 584),
+    ],
 )
-def test_limited_growth_matches_north_carolina_fy2027(size, amount):
-    # North Carolina FNS 360, Change #04-2026, page 1.
+def test_growth_method_matches_north_carolina_limited_amounts_for_fy2027(
+    size, before, after
+):
+    # North Carolina FNS 360, Change #04-2026, page 1. The growth is worked out
+    # here, so this checks the method whether or not the file has the amounts.
     parameter = LIMITED_BY_SIZE.children["NC"].children[str(size)]
-    assert parameter("2026-10-01") == amount
+    assert parameter("2025-10-01") == before
+    assert parameter("2026-10-01") == after
+    growth = SNAP.uprating("2026-10-01") / SNAP.uprating("2025-10-01")
+    assert round(before * growth) == after
 
 
 @pytest.mark.parametrize(

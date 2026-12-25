@@ -645,8 +645,10 @@
 
 # Hawaii and Guam amounts by household size. After the last amount they grow
 # with the June CPI-U (322.561 for fiscal 2026, 333.952 for 2027, 342.578 for
-# 2028), each rounded to the nearest dollar before they are added.
-- name: Hawaii and Guam electricity, gas and water amounts rise in October 2026
+# 2028), each rounded to the nearest dollar before they are added. Hawaii has
+# one allowance for electricity and gas together (Hawaii Administrative Rules
+# 17-676-73), so its household pays for electricity and water only.
+- name: Hawaii and Guam single-utility amounts rise in October 2026
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -654,17 +656,17 @@
     snap_utility_region_str: [HI, GU]
     spm_unit_size: [3, 1]
     pre_subsidy_electricity_expense: [1_200, 1_200]
-    gas_expense: [240, 240]
+    gas_expense: [0, 240]
     water_expense: [240, 240]
   output:
     snap_individual_utility_allowance:
-      # Hawaii: 376 + 376 + 83. Guam: 193 + 37 + 39.
-      2026-09: [835, 269]
+      # Hawaii: 376 + 83. Guam: 193 + 37 + 39.
+      2026-09: [459, 269]
       # Hawaii: 376 * 333.952 / 322.561 = 389.28 and 83 * 333.952 / 322.561 =
-      # 85.93, so 389 + 389 + 86. Guam: 199.82, 38.31 and 40.38, so 200 + 38 + 40.
-      2026-10: [864, 278]
+      # 85.93, so 389 + 86. Guam: 199.82, 38.31 and 40.38, so 200 + 38 + 40.
+      2026-10: [475, 278]
 
-- name: Hawaii and Guam electricity, gas and water amounts rise in October 2027
+- name: Hawaii and Guam single-utility amounts rise in October 2027
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -672,14 +674,14 @@
     snap_utility_region_str: [HI, GU]
     spm_unit_size: [3, 1]
     pre_subsidy_electricity_expense: [1_200, 1_200]
-    gas_expense: [240, 240]
+    gas_expense: [0, 240]
     water_expense: [240, 240]
   output:
     snap_individual_utility_allowance:
-      2027-09: [864, 278]
+      2027-09: [475, 278]
       # Hawaii: 376 * 342.578 / 322.561 = 399.33 and 83 * 342.578 / 322.561 =
-      # 88.15, so 399 + 399 + 88. Guam: 204.98, 39.30 and 41.42, so 205 + 39 + 41.
-      2027-10: [886, 285]
+      # 88.15, so 399 + 88. Guam: 204.98, 39.30 and 41.42, so 205 + 39 + 41.
+      2027-10: [487, 285]
 
 # West Virginia gives its One Utility Standard to a household with one utility
 # bill, and a landline or cell phone bill counts (Income Maintenance Manual,
