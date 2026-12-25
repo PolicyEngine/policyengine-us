@@ -1,0 +1,100 @@
+description: Massachusetts determines this weekly benefit amount from high-quarter wages when average weekly wages are at or below the statutory threshold under the Unemployment Insurance program.
+
+brackets:
+  - threshold:
+      2026-01-01: 300.00
+    amount:
+      2026-01-01: 14
+  - threshold:
+      2026-01-01: 304.00
+    amount:
+      2026-01-01: 15
+  - threshold:
+      2026-01-01: 326.00
+    amount:
+      2026-01-01: 16
+  - threshold:
+      2026-01-01: 347.00
+    amount:
+      2026-01-01: 17
+  - threshold:
+      2026-01-01: 369.00
+    amount:
+      2026-01-01: 18
+  - threshold:
+      2026-01-01: 391.00
+    amount:
+      2026-01-01: 19
+  - threshold:
+      2026-01-01: 412.00
+    amount:
+      2026-01-01: 20
+  - threshold:
+      2026-01-01: 434.00
+    amount:
+      2026-01-01: 21
+  - threshold:
+      2026-01-01: 456.00
+    amount:
+      2026-01-01: 22
+  - threshold:
+      2026-01-01: 477.00
+    amount:
+      2026-01-01: 23
+  - threshold:
+      2026-01-01: 499.00
+    amount:
+      2026-01-01: 24
+  - threshold:
+      2026-01-01: 521.00
+    amount:
+      2026-01-01: 25
+  - threshold:
+      2026-01-01: 542.00
+    amount:
+      2026-01-01: 26
+  - threshold:
+      2026-01-01: 574.00
+    amount:
+      2026-01-01: 27
+  - threshold:
+      2026-01-01: 616.00
+    amount:
+      2026-01-01: 28
+  - threshold:
+      2026-01-01: 658.00
+    amount:
+      2026-01-01: 29
+  - threshold:
+      2026-01-01: 700.00
+    amount:
+      2026-01-01: 30
+  - threshold:
+      2026-01-01: 742.00
+    amount:
+      2026-01-01: 31
+  - threshold:
+      2026-01-01: 784.00
+    amount:
+      2026-01-01: 32
+  - threshold:
+      2026-01-01: 826.00
+    amount:
+      2026-01-01: 33
+  - threshold:
+      2026-01-01: 858.01
+    amount:
+      2026-01-01: 34
+
+metadata:
+  type: single_amount
+  threshold_unit: currency-USD
+  amount_unit: currency-USD
+  threshold_period: year
+  period: week
+  label: Massachusetts UI low-wage weekly benefit table
+  reference:
+    - title: M.G.L. c. 151A, § 29(a)
+      href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151a/Section29
+    - title: "Massachusetts UI Modernization Application, M.G.L. c. 151A, § 29(a) #page 16-17"
+      href: https://oui.doleta.gov/unemploy/pdf/approved_applications/MA2-3.pdf#page=16

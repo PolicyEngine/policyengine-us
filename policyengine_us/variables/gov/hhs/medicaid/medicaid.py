@@ -7,5 +7,5 @@ class medicaid(Variable):
     label = "Medicaid"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/42/1396a"
+    reference = "https://uscode.house.gov/us/usc/t42/s1396a/"
     adds = ["medicaid_cost"]
