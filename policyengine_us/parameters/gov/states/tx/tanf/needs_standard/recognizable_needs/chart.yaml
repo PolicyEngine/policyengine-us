@@ -127,15 +127,3 @@ max_listed_size:
     reference:
       - title: Texas Works Handbook C-111, TANF budgetary allowances effective October 1, 2026
         href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-110-tanf
-
-minimum_unmet_need:
-  description: Texas requires at least this amount of unmet need to pass the recognizable needs test.
-  values:
-    2026-10-01: 0.01
-  metadata:
-    unit: currency-USD
-    period: month
-    label: Texas TANF minimum unmet recognizable need
-    reference:
-      - title: Texas Works Handbook A-1341, Income Limits and Eligibility Tests
-        href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1340-income-limits

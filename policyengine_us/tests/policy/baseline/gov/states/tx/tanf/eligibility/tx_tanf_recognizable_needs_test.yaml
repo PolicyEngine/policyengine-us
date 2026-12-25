@@ -53,7 +53,7 @@
     # Recognizable needs = 824 * 0.25 = 206
     # Income (200) < recognizable needs (206) → Pass
 
-- name: Two-parent recipient unit of four fails at the chart standard.
+- name: Two-parent recipient unit of four passes at the chart standard.
   period: 2026-11
   input:
     people:
@@ -79,11 +79,12 @@
         county_str: {2026: HARRIS_COUNTY_TX}
   output:
     # Part B income is 21,012 / 12 - 120 - 1,400 = 231.
-    # The $231 chart standard leaves no unmet need, so the grant is $0.
-    tx_tanf_recognizable_needs_test: false
-    tx_regular_tanf: 0
+    # § 372.408(a)(2) passes income "equal to or less than" the $231 chart standard.
+    # C-111 maximum grant: 477 - 231 = 246.
+    tx_tanf_recognizable_needs_test: true
+    tx_regular_tanf: 246
 
-- name: Two-parent recipient unit of five fails at the chart standard.
+- name: Two-parent recipient unit of five passes at the chart standard.
   period: 2026-11
   input:
     people:
@@ -111,40 +112,42 @@
         county_str: {2026: HARRIS_COUNTY_TX}
   output:
     # Part B income is 21,456 / 12 - 120 - 1,400 = 268.
-    # The $268 chart standard leaves no unmet need, so the grant is $0.
-    tx_tanf_recognizable_needs_test: false
-    tx_regular_tanf: 0
+    # § 372.408(a)(2) passes income "equal to or less than" the $268 chart standard.
+    # C-111 maximum grant: 553 - 268 = 285.
+    tx_tanf_recognizable_needs_test: true
+    tx_regular_tanf: 285
 
-- name: Recipients need at least one cent of unmet recognizable needs.
+- name: Recipient income may equal the recognizable needs amount but not exceed it by a cent.
   period: 2026-10
   input:
     people:
-      exact_cent: {}
-      under_cent: {}
+      at_amount: {}
+      over_by_cent: {}
     spm_units:
-      exact_cent:
-        members: [exact_cent]
+      at_amount:
+        members: [at_amount]
         is_tanf_enrolled: true
         tx_tanf_assistance_unit_size: 4
         tx_tanf_caretaker_type: CARETAKER_WITH_SECOND_PARENT
         tx_tanf_budgetary_needs: 925
-        tx_tanf_countable_income: 230.99
-      under_cent:
-        members: [under_cent]
+        tx_tanf_countable_income: 231
+      over_by_cent:
+        members: [over_by_cent]
         is_tanf_enrolled: true
         tx_tanf_assistance_unit_size: 4
         tx_tanf_caretaker_type: CARETAKER_WITH_SECOND_PARENT
         tx_tanf_budgetary_needs: 925
-        tx_tanf_countable_income: 230.995
+        tx_tanf_countable_income: 231.01
     households:
-      exact_cent:
-        members: [exact_cent]
+      at_amount:
+        members: [at_amount]
         state_code: {2026: TX}
-      under_cent:
-        members: [under_cent]
+      over_by_cent:
+        members: [over_by_cent]
         state_code: {2026: TX}
   output:
-    # The $231 chart standard leaves $0.01 and $0.005 of unmet need.
+    # § 372.408(a)(2) passes income "equal to or less than" the $231 chart standard.
+    # $231 equals it and $231.01 exceeds it.
     tx_tanf_recognizable_needs_test: [true, false]
 
 - name: Two earners leave exactly one cent of unmet need.
@@ -199,7 +202,7 @@
     tx_tanf_recognizable_needs_test: true
     tx_tanf_eligible: true
 
-- name: Two earners leave just under one cent of unmet need.
+- name: Two earners pass with less than one cent of unmet need and fail above the chart standard.
   period: 2026-10
   input:
     people:
@@ -207,42 +210,50 @@
       p2: {age: {2026: 28}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 20_891.88}}
       c1: {age: {2026: 10}}
       c2: {age: {2026: 8}}
+      p3: {age: {2026: 30}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 2_640}}
+      p4: {age: {2026: 28}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 20_892.01}}
+      c3: {age: {2026: 10}}
+      c4: {age: {2026: 8}}
     spm_units:
-      unit: {members: *earners, is_tanf_enrolled: true}
+      below: {members: *earners, is_tanf_enrolled: true}
+      above: {members: &earners_above [p3, p4, c3, c4], is_tanf_enrolled: true}
     households:
-      household: {members: *earners, state_code: {2026: TX}}
+      below: {members: *earners, state_code: {2026: TX}}
+      above: {members: *earners_above, state_code: {2026: TX}}
   output:
     # A-1425.3: (2,640.03 / 12 - 120) * 0.1 + 20,891.88 / 12 - 120 - 1,400
-    # = 230.99025. C-111 and A-1341: 231 - 230.99025 = 0.00975 < 0.01.
-    tx_tanf_recognizable_needs_test: false
-    tx_regular_tanf: 0
+    # = 230.99025, below the $231 chart standard in § 372.408(a)(2).
+    # C-111 maximum grant: 477 - 230.99025 = 246.00975, or 246.01.
+    # (2,640 / 12 - 120) * 0.1 + 20,892.01 / 12 - 120 - 1,400 = 231.0008, above it.
+    tx_tanf_recognizable_needs_test: [true, false]
+    tx_regular_tanf: [246.01, 0]
 
-- name: Supplied income on either side of the last eligible cent for size sixteen.
+- name: Supplied income on either side of the recognizable needs amount for size sixteen.
   period: 2026-10
   input:
     people:
       below: {}
+      fraction: {}
       at: {}
       above: {}
-      fraction: {}
     spm_units:
       below: &large
         members: [below]
         is_tanf_enrolled: true
         tx_tanf_assistance_unit_size: 16
         tx_tanf_caretaker_type: CARETAKER_WITH_SECOND_PARENT
-        tx_tanf_countable_income: 648.98
-      at: {<<: *large, members: [at], tx_tanf_countable_income: 648.99}
-      above: {<<: *large, members: [above], tx_tanf_countable_income: 649}
+        tx_tanf_countable_income: 648.99
       fraction: {<<: *large, members: [fraction], tx_tanf_countable_income: 648.9901}
+      at: {<<: *large, members: [at], tx_tanf_countable_income: 649}
+      above: {<<: *large, members: [above], tx_tanf_countable_income: 649.01}
     households:
       below: {members: [below], state_code: {2026: TX}}
+      fraction: {members: [fraction], state_code: {2026: TX}}
       at: {members: [at], state_code: {2026: TX}}
       above: {members: [above], state_code: {2026: TX}}
-      fraction: {members: [fraction], state_code: {2026: TX}}
   output:
-    # C-111 and A-1341: 606 + 43 - 0.01 = 648.99 maximum income.
-    tx_tanf_recognizable_needs_test: [true, true, false, false]
+    # C-111: 606 + 43 = 649. § 372.408(a)(2) passes income "equal to or less than" it.
+    tx_tanf_recognizable_needs_test: [true, true, true, false]
 
 - name: September still uses the earlier recognizable needs formula.
   period: 2026-09
@@ -263,7 +274,7 @@
     # Before the October chart, 925 * 0.25 = 231.25 > 231.
     tx_tanf_recognizable_needs_test: true
 
-- name: Mixed income leaves exactly one cent of need or just less after a cent of extra annual rent.
+- name: Mixed income passes at the chart standard and fails after a cent of extra annual rent.
   period: 2026-10
   input:
     people:
@@ -272,11 +283,11 @@
         is_tax_unit_head_or_spouse: {2026: true}
         employment_income: {2026: 3_641}
         interest_income: {2026: 851}
-        rental_income: {2026: 1_700.78}
+        rental_income: {2026: 1_700.90}
       parent: &parent {age: {2026: 28}, is_tax_unit_head_or_spouse: {2026: true}}
       child1: &older {age: {2026: 10}}
       child2: &younger {age: {2026: 8}}
-      earner_extra: {<<: *mixed_income, rental_income: {2026: 1_700.79}}
+      earner_extra: {<<: *mixed_income, rental_income: {2026: 1_700.91}}
       parent_extra: *parent
       child3: *older
       child4: *younger
@@ -287,8 +298,35 @@
       exact: {members: *exact, state_code: {2026: TX}}
       extra: {members: *extra, state_code: {2026: TX}}
   output:
-    # A-1425.3: (3,641 / 12 - 120) * 0.10 + (851 + 1,700.78) / 12 = 230.99.
-    # C-111 and A-1341: 231 - 230.99 = 0.01. Another 0.01 / 12 leaves less.
-    # The model retains cents in the grant: 477 - 230.99 = 246.01.
+    # A-1425.3: (3,641 / 12 - 120) * 0.10 + (851 + 1,700.90) / 12 = 231.
+    # § 372.408(a)(2) passes income equal to the $231 chart standard. Another
+    # 0.01 / 12 exceeds it. C-111 maximum grant: 477 - 231 = 246.
     tx_tanf_recognizable_needs_test: [true, false]
-    tx_regular_tanf: [246.01, 0]
+    tx_regular_tanf: [246, 0]
+
+- name: Wages and four kinds of unearned income a cent below the chart standard pass.
+  period: 2026-10
+  input:
+    people:
+      p1:
+        age: {2026: 30}
+        is_tax_unit_head_or_spouse: {2026: true}
+        employment_income: {2026: 1_999}
+        survivor_benefits: {2026: 1_031.24}
+        veterans_benefits: {2026: 433.42}
+        alimony_income: {2026: 481.54}
+        miscellaneous_income: {2026: 769.78}
+      p2: {age: {2026: 28}, is_tax_unit_head_or_spouse: {2026: true}}
+      c1: {age: {2026: 10}}
+      c2: {age: {2026: 8}}
+    spm_units:
+      unit: {members: &five_sources [p1, p2, c1, c2], is_tanf_enrolled: true}
+    households:
+      household: {members: *five_sources, state_code: {2026: TX}}
+  output:
+    # A-1425.3: (1,999 / 12 - 120) * 0.10 = 4.6583.
+    # (1,031.24 + 433.42 + 481.54 + 769.78) / 12 = 2,715.98 / 12 = 226.3317.
+    # 4.6583 + 226.3317 = 230.99, below the $231 chart standard in § 372.408(a)(2).
+    # The model retains cents in the grant: 477 - 230.99 = 246.01.
+    tx_tanf_recognizable_needs_test: true
+    tx_regular_tanf: 246.01

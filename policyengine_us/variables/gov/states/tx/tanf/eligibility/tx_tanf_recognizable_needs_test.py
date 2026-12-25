@@ -7,6 +7,8 @@ class tx_tanf_recognizable_needs_test(Variable):
     label = "Meets Texas TANF recognizable needs test"
     definition_period = MONTH
     reference = (
+        "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-408",
+        "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-402",
         "https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1340-income-limits",
         "https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-110-tanf",
         "https://fhb.hhs.texas.gov/sites/default/files/documents/laws-regulations/forms/H1101/H1101.pdf#page=3",
@@ -36,12 +38,11 @@ class tx_tanf_recognizable_needs_test(Variable):
             chart.amount[caretaker_type][listed_size]
             + additional_people * p.additional_person
         )
-        # Adding separately stored income components can put an exact
-        # one-cent gap one storage step over the A-1341 income limit.
-        limit = (recognizable_needs - chart.minimum_unmet_need).astype(
-            countable_income.dtype
-        )
-        tolerance = min_(np.spacing(limit), chart.minimum_unmet_need / 2)
+        # § 372.408(a)(2): countable income may equal the recognizable needs
+        # amount. Adding separately stored income components can put income of
+        # exactly that amount up to two storage steps over it.
+        limit = recognizable_needs.astype(countable_income.dtype)
+        tolerance = 2 * np.spacing(limit)
         recipient_passes = countable_income <= limit.astype(float) + tolerance
 
         budgetary_needs = spm_unit("tx_tanf_budgetary_needs", period)

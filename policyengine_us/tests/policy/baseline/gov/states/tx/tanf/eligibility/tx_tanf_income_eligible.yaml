@@ -83,8 +83,26 @@
     households: &tx_household
       household: {members: *four_people, state_code: {2026: TX}}
   output:
-    # October receipt means Part B only. $231 - $2,772 / 12 = $0 of unmet need.
+    # October receipt means Part B only. $2,772 / 12 = $231, the C-111 chart amount.
+    # § 372.408(a)(2) passes income "equal to or less than" that amount.
+    # C-111 maximum grant: $477 - $231 = $246.
     is_tanf_enrolled: false
+    tx_tanf_income_eligible: true
+    tx_regular_tanf: 246
+
+- name: Prior-month TANF receipt with one more cent of annual interest fails the recipient chart.
+  period: 2026-11
+  input:
+    people:
+      <<: *interest_household
+      p1: {age: {2026: 30}, is_tax_unit_head_or_spouse: {2026: true}, interest_income: {2026: 2_772.01}}
+    spm_units:
+      unit:
+        members: *four_people
+        receives_tanf: {2026-10: true, 2026-11: false}
+    households: *tx_household
+  output:
+    # $2,772.01 / 12 = $231.0008, above the $231 chart amount.
     tx_tanf_income_eligible: false
     tx_regular_tanf: 0
 
@@ -105,6 +123,23 @@
     tx_tanf_budgetary_needs_test: false
     tx_tanf_countable_income: 190
     tx_tanf_income_eligible: true
+
+- name: Enrollment entered for October counts as recent receipt in November.
+  period: 2026-11
+  input:
+    people: *wage_household
+    spm_units:
+      unit:
+        members: *four_people
+        is_tanf_enrolled: {2026-10: true, 2026-11: false}
+    households: *tx_household
+  output:
+    # A-1341 applies the budgetary test only to households "who have not received TANF
+    # in the last four months", so October enrollment requires only Part B.
+    # $20,520 / 12 - $120 = $1,590. 90% * $1,590 = $1,431, capped at $1,400.
+    # $1,590 - $1,400 = $190, below $231. C-111 maximum grant: $477 - $190 = $287.
+    tx_tanf_is_continuing_recipient: true
+    tx_regular_tanf: 287
 
 - name: Receipt five months ago falls outside the recipient lookback.
   period: 2026-11

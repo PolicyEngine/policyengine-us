@@ -17,7 +17,10 @@ class tx_tanf_is_continuing_recipient(Variable):
     def formula_2026_10_01(spm_unit, period, parameters):
         is_recipient = spm_unit("is_tanf_enrolled", period)
         for months_ago in range(1, 5):
-            is_recipient = is_recipient | spm_unit(
-                "receives_tanf", period.offset(-months_ago)
+            month = period.offset(-months_ago)
+            is_recipient = (
+                is_recipient
+                | spm_unit("is_tanf_enrolled", month)
+                | spm_unit("receives_tanf", month)
             )
         return is_recipient
