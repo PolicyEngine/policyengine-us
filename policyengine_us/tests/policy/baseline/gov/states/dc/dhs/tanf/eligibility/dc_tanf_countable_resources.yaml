@@ -46,3 +46,23 @@
       unit: {members: [adult], state_code: {2026: DC}}
   output:
     dc_tanf_countable_resources: 700
+
+- name: A grandmother on SSI does not own the adult daughter's TANF resources
+  # $4,800 - $1,900 = $2,900, within the limit. With $0 income the grant is $629.
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent0: {age: {2026: 30}, ssi: {2026-04: 0}, is_parent: {2026: true}, weekly_hours_worked: {2026: 30}, bank_account_assets: {2026: 2900}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      child0: {age: {2026: 8}, ssi: {2026-04: 0}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      grandmother0: {age: {2026: 68}, ssi: {2026-04: 0}, is_parent: {2026: true}, receives_ssi: {2026-04: true}, person_id: {2026: 1}, bank_account_assets: {2026: 1900}}
+    spm_units:
+      family0: {members: [grandmother0, parent0, child0], is_tanf_enrolled: {2026-04: false}}
+    tax_units:
+      grandparent0: {members: [grandmother0]}
+      family0: {members: [parent0, child0]}
+    households:
+      family0: {members: [grandmother0, parent0, child0], state_code: {2026: DC}}
+  output:
+    dc_tanf_countable_resources: 2900
+    dc_tanf: 629

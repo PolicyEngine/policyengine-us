@@ -26,7 +26,9 @@ class dc_tanf_countable_resources(Variable):
         ):
             return assets
         person = spm_unit.members
-        excluded = person("dc_tanf_receives_ssi", period) & ~person("is_parent", period)
+        excluded = person("dc_tanf_receives_ssi", period) & ~person(
+            "dc_tanf_is_deemed_parent", period
+        )
         excluded &= ~person("dc_gac_eligible_child", period)
         personal_assets = add(
             person, year, ["bank_account_assets", "stock_assets", "bond_assets"]

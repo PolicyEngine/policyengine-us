@@ -43,10 +43,14 @@
       a: {age: {2026: 30}, is_parent: {2026: true}, receives_ssi: true, dc_tanf_gross_unearned_income: 503.99}
       b: {age: {2026: 30}, is_parent: {2026: true}, receives_ssi: true, dc_tanf_gross_unearned_income: 504}
       c: {age: {2026: 30}, is_parent: {2026: true}, receives_ssi: true, dc_tanf_gross_unearned_income: 504.01}
-      x: {age: {2026: 3}}
-      y: {age: {2026: 3}}
-      z: {age: {2026: 3}}
+      x: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+      y: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+      z: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
     spm_units:
+      below: {members: [a, x]}
+      equal: {members: [b, y]}
+      above: {members: [c, z]}
+    tax_units:
       below: {members: [a, x]}
       equal: {members: [b, y]}
       above: {members: [c, z]}

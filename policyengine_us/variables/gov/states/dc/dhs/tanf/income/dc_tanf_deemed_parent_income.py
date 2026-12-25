@@ -21,9 +21,7 @@ class dc_tanf_deemed_parent_income(Variable):
 
     # The first one-person payment amount is available in October 2016.
     def formula_2016_10_01(person, period, parameters):
-        excluded_parent = person("dc_tanf_receives_ssi", period) & person(
-            "is_parent", period
-        )
+        excluded_parent = person("dc_tanf_is_deemed_parent", period)
         p = parameters(period).gov.states.dc.dhs.tanf
         earnings = max_(
             person("dc_tanf_gross_earned_income", period)
