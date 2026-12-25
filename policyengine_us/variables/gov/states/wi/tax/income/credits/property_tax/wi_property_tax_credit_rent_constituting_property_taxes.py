@@ -6,7 +6,9 @@ def school_credit_rent_payers(tax_unit, period):
     filing_status = tax_unit("filing_status", period)
     joint = filing_status == filing_status.possible_values.JOINT
     joint_spouse = tax_unit.project(joint) & person("is_tax_unit_spouse", period)
-    return person("is_tax_unit_head", period) | joint_spouse
+    # A sole filer pays their own rent even when no adult head is inferred.
+    sole_filer = tax_unit.project(tax_unit.nb_persons() == 1)
+    return sole_filer | person("is_tax_unit_head", period) | joint_spouse
 
 
 class wi_property_tax_credit_rent_constituting_property_taxes(Variable):

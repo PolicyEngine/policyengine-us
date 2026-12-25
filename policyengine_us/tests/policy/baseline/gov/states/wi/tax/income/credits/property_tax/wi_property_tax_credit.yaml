@@ -125,3 +125,25 @@
   output:
     wi_property_tax_credit_potential: [149.99976, 150, 150, 299.99976, 300, 300, 299.9997, 300, 300, 299.976]
     wi_property_tax_credit: [149.99976, 150, 150, 299.99976, 300, 300, 299.9997, 300, 300, 0]
+
+# Wis. Stat. 71.07(9)(a)4 and (b). The sole payer contributes all $6,000.
+# Without heat, 25% × $6,000 = $1,500 and 12% × $1,500 = $180.
+# Unknown heat uses the 20% fallback, giving $1,200 × 12% = $144.
+- name: Sole filers can claim their own qualified rent on either side of age 18
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: [WI, WI, WI]
+    age: [17, 17, 18]
+    filing_status: [SINGLE, SINGLE, SINGLE]
+    rent: [6000, 6000, 6000]
+    wi_property_tax_credit_rent_with_heat: [0, -1, 0]
+    wi_property_tax_credit_rent_without_heat: [6000, -1, 6000]
+    wi_income_tax_before_credits: [1000, 1000, 1000]
+    wi_itemized_deduction_credit: [0, 0, 0]
+    wi_childcare_expense_credit: [0, 0, 0]
+  output:
+    wi_property_tax_credit_rent_inputs_available: [true, false, true]
+    wi_property_tax_credit_rent_constituting_property_taxes: [1500, 1200, 1500]
+    wi_property_tax_credit_potential: [180, 144, 180]
+    wi_property_tax_credit: [180, 144, 180]
