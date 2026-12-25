@@ -9,7 +9,8 @@ class ak_ccap_certification_start_date(Variable):
     documentation = (
         "Supply the start date of the active certification for each month to "
         "apply its income and contribution schedule. Update it at renewal. "
-        "Without a date, the model uses the schedule at the start of the month."
+        "This is the certification start, not a separate filing date for an "
+        "early renewal. Without a date, the schedule defaults to month start."
     )
     definition_period = MONTH
     set_input = set_input_dispatch_by_period
