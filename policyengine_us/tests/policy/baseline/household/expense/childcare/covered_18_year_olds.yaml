@@ -1,0 +1,209 @@
+# State child care programs that cover an 18-year-old who can't care for
+# themselves or is under court supervision, in families with no one under 18.
+- name: Vermont pays toward an 18-year-old's bill, and deductions don't see the rest
+  period: 2023
+  absolute_error_margin: 0.05
+  input:
+    people:
+      adult: {age: 42}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 20
+        vt_ccfap_provider_type: LICENSED_CENTER
+        vt_ccfap_state_rate: 1_812  # $151 a week
+    spm_units:
+      unit:
+        members: [adult, teen]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+        spm_unit_pre_subsidy_childcare_expenses: 10_400
+    households:
+      household: {members: [adult, teen], state_code: VT}
+  output:
+    pre_subsidy_childcare_expenses: [0, 10_400]
+    # $151 * 52 = $7,852, below the $200 weekly charge.
+    child_care_subsidies: 7_852
+    # Deductions outside child care read this.
+    childcare_expenses: 0
+
+- name: Vermont, household benefits count the subsidy up to an 18-year-old's bill
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      adult: {age: 42}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 20
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit:
+        members: [adult, teen]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+        spm_unit_pre_subsidy_childcare_expenses: 5_200
+    households:
+      household: {members: [adult, teen], state_code: VT}
+  output:
+    # Vermont pays the state rate even above the provider's charge.
+    child_care_subsidies: 10_608
+    household_child_care_subsidies: 5_200
+
+- name: Vermont, a bill shows that an 18-year-old with no reported hours is in care
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      adult: {age: 42}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        immigration_status: CITIZEN
+        vt_ccfap_provider_type: LICENSED_CENTER
+        vt_ccfap_state_rate: 1_812  # $151 a week
+    spm_units:
+      unit:
+        members: [adult, teen]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+        spm_unit_pre_subsidy_childcare_expenses: 10_400
+    households:
+      household: {members: [adult, teen], state_code: VT}
+  output:
+    child_care_subsidies: 7_852
+
+- name: Vermont, no bill and no reported hours draws nothing for an 18-year-old
+  period: 2026
+  input:
+    people:
+      adult: {age: 42}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        immigration_status: CITIZEN
+        vt_ccfap_provider_type: LICENSED_CENTER
+        vt_ccfap_state_rate: 1_812
+    spm_units:
+      unit:
+        members: [adult, teen]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+        spm_unit_pre_subsidy_childcare_expenses: 0
+    households:
+      household: {members: [adult, teen], state_code: VT}
+  output:
+    child_care_subsidies: 0
+
+- name: Montana pays toward an 18-year-old's charge, up to its rate
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 42}
+      teen:
+        age: 18
+        is_under_court_supervision: true
+        immigration_status: CITIZEN
+        mt_ccap_max_rate: 700
+    spm_units:
+      unit:
+        members: [adult, teen]
+        mt_ccap_eligible: true
+        mt_ccap_copay: 50
+        spm_unit_pre_subsidy_childcare_expenses: 7_200  # $600 a month
+    households:
+      household: {members: [adult, teen], state_code: MT}
+  output:
+    # min($600, $700) - $50
+    mt_ccap: 550
+
+- name: Nebraska puts the whole bill on the 18-year-old it covers
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 42}
+      disabled_teen:
+        age: 18
+        is_disabled: true
+        ne_dhhs_has_special_needs: true
+        immigration_status: CITIZEN
+      supervised_teen:
+        age: 18
+        is_under_court_supervision: true
+        immigration_status: CITIZEN
+    spm_units:
+      unit:
+        members: [adult, disabled_teen, supervised_teen]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_family_fee: 0
+        spm_unit_pre_subsidy_childcare_expenses: 7_200  # $600 a month
+    households:
+      household: {members: [adult, disabled_teen, supervised_teen], state_code: NE}
+  output:
+    pre_subsidy_childcare_expenses: [0, 300, 300]
+    # 392 NAC 1-001.04(A) counts care past age 12 as child care only for a
+    # child with a special need, and the CCDF plan doesn't extend the age limit
+    # for court supervision. So the $600 is all for the disabled teen.
+    ne_child_care_subsidy_eligible_child: [false, true, false]
+    ne_child_care_subsidy: 600
+
+- name: Colorado pays the part of the bill for the 18-year-old it covers
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 42}
+      disabled_teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        immigration_status: CITIZEN
+      delayed_teen:
+        age: 18
+        is_tax_unit_dependent: true
+        has_developmental_delay: true
+        immigration_status: CITIZEN
+    spm_units:
+      unit:
+        members: [adult, disabled_teen, delayed_teen]
+        co_ccap_eligible: true
+        co_ccap_parent_fee: 4
+        spm_unit_pre_subsidy_childcare_expenses: 7_200  # $600 a month
+    households:
+      household: {members: [adult, disabled_teen, delayed_teen], state_code: CO}
+  output:
+    co_ccap_child_eligible: [false, true, false]
+    # $600 / 2 - $4
+    co_ccap_subsidy: 296
+
+- name: The federal child care credit still skips an 18-year-old's bill
+  period: 2026
+  input:
+    people:
+      adult: {age: 42, employment_income: 60_000, is_tax_unit_head: true}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+    tax_units:
+      tax_unit: {members: [adult, teen]}
+    spm_units:
+      unit:
+        members: [adult, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      household: {members: [adult, teen], state_code: TX}
+  output:
+    # Texas reads the whole bill, whoever is in care.
+    childcare_expenses: 6_000
+    tax_unit_childcare_expenses: 0
+    cdcc: 0

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.chip.chip_federal_share import enhanced_fmap
 
 
 class medicaid_federal_share(Variable):
@@ -8,7 +9,8 @@ class medicaid_federal_share(Variable):
     documentation = (
         "Federal medical assistance percentage applied to this enrollee's "
         "Medicaid expenditures. Uses the ACA expansion FMAP for expansion "
-        "adults (42 U.S.C. 1396d(y)) and the state's regular FMAP for all "
+        "adults (42 U.S.C. 1396d(y)), the enhanced CHIP match for optional "
+        "targeted children (42 U.S.C. 1397ee(b)(1)) and regular FMAP for all "
         "other enrollment groups (42 U.S.C. 1396d(b)). Title XIX pays only "
         "for an enrollee in a Medicaid group who meets the federal "
         "immigration test. 42 U.S.C. 1396b(v)(1) bars payment for "
@@ -40,6 +42,7 @@ class medicaid_federal_share(Variable):
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396d",
+        "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section1397ee&num=0&edition=prelim",
         "https://www.law.cornell.edu/uscode/text/42/1396b#v",
         "https://www.law.cornell.edu/uscode/text/8/1611",
         "https://www.law.cornell.edu/uscode/text/8/1613",
@@ -71,8 +74,8 @@ class medicaid_federal_share(Variable):
             [
                 no_federal_medicaid_match,
                 category == categories.ADULT,
-                category != categories.NONE,
+                category == categories.OPTIONAL_TARGETED_CHILD,
             ],
-            [0, p.expansion_fmap, regular_fmap],
-            default=0,
+            [0, p.expansion_fmap, enhanced_fmap(regular_fmap)],
+            default=regular_fmap,
         )
