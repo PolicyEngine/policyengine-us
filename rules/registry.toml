@@ -19,7 +19,8 @@
 # - renaming a file or job that this registry names means changing it here.
 #
 # The second checks formulas against the shared rules that the [[include]] table
-# names. It fails a pull request that adds a finding to its base branch's.
+# names. It fails a pull request that has more findings of a rule than its base
+# branch.
 #
 # The fields, and what each shared rule accepts, are described in core:
 # https://github.com/PolicyEngine/policyengine-core/tree/master/docs/engineering/skills
@@ -113,7 +114,7 @@ invocation = "rest_python_shards.py run"
 [[rule]]
 id = "us.formulas.military-retirement-readers"
 category = "formulas"
-statement = "Outside gov/irs and tax folders, code reads military_retirement_income, not military_retirement_pay, and an income list names military_retirement_pay only together with the survivor annuities. Each dated list that counts pension income also counts military retirement. The test records the exceptions."
+statement = "Outside gov/irs and tax folders, code reads military_retirement_income, not military_retirement_pay, an income list names military_retirement_pay only together with the survivor annuities, and each dated list that counts pension income also counts military retirement. The test records the exceptions."
 rationale = "policyengine_us/tests/code_health/test_military_retirement_readers.py"
 scope = ["policyengine_us/**/*.py", "policyengine_us/parameters/**/*.yaml"]
 tier = "mechanical"
@@ -253,7 +254,7 @@ invocation = "rest_python_shards.py run"
 [[rule]]
 id = "us.formulas.non-refundable-credit-downstream-consumers"
 category = "formulas"
-statement = "No state variable or reform file names a non-refundable credit's applied amount, apart from the uses that the test lists as reviewed. It reads the credit's amount before the tax limit (`*_potential`)."
+statement = "No state variable or reform file names a non-refundable credit's applied amount, apart from the uses that the test lists as reviewed and a reform that replaces or neutralizes the credit. It reads the credit's amount before the tax limit (`*_potential`)."
 rationale = "policyengine_us/tests/code_health/test_non_refundable_credit_downstream_consumers.py"
 scope = ["policyengine_us/variables/gov/states/**/*.py", "policyengine_us/reforms/**/*.py"]
 tier = "mechanical"
@@ -657,7 +658,7 @@ invocation = "rest_python_shards.py run"
 [[rule]]
 id = "us.references.source-conflicts"
 category = "references"
-statement = "A source-conflict marker is well formed and names a registered entry that lists its file, each implementation that the register says cites its entry carries the marker, and each file's count of unmarked comments that read like a conflict is the one that the test records. The pinned copy matches its pin, the candidates list is well formed and holds no private details, and the stored sources hold no bot-check script or visitor's address."
+statement = "A source-conflict marker is well formed and names a registered entry that lists its file, each implementation that the register says cites its entry carries the marker, and, in each file without a marker, the count of comments that read like a conflict is the one that the test records. The pinned copy matches its pin, the candidates list is well formed and holds no private details, and the stored sources hold no bot-check script or visitor's address."
 rationale = "CONTRIBUTING.md#source-conflicts"
 scope = [
   "policyengine_us/variables/**/*",
@@ -954,8 +955,9 @@ workflow = ".github/workflows/pr.yaml"
 job = "ReleaseLock"
 invocation = "policyengine-core check-formulas"
 
-# Each remaining read of current law other than
-# <entity>.current_law(variable, period) and simulation.compares_with_current_law.
+# Each remaining read of current law in a formula, or in a function that a formula
+# calls, other than <entity>.current_law(variable, period) and
+# simulation.compares_with_current_law.
 # Delete a row together with its read: a row that matches nothing fails the
 # check. A row without a function covers its whole file.
 [[include.exception]]
