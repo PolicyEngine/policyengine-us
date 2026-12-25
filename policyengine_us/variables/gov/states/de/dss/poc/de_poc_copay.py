@@ -44,6 +44,11 @@ class de_poc_copay(Variable):
                 start |= ~spm_unit("de_poc_enrolled", month)
             if month in renewals:
                 start |= spm_unit("de_poc_at_redetermination", month)
+            # A start in an earlier year may have no income entered, which reads
+            # as $0. It then says nothing about the initial fee, so skip it
+            # unless that month's fee was entered.
+            if month.start.year < period.start.year and month not in supplied:
+                start &= spm_unit("de_poc_countable_income", month) > 0
             if not np.any(ongoing & start):
                 continue
             initial = (
