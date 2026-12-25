@@ -86,11 +86,14 @@
         state_code: SC
   output:
     # Monthly countable = 56,744 / 12 = 4,728.667
-    # Monthly 85% SMI = 4,728.618
+    # Monthly 85% SMI through September 2025 = 4,728.618
     # 4,728.667 > 4,728.618 -> ineligible
-    sc_ccap_income_eligible: false
-    sc_ccap_eligible: false
-    sc_ccap: 0
+    sc_ccap_income_eligible:
+      2025-09: false
+    sc_ccap_eligible:
+      2025-09: false
+    sc_ccap:
+      2025-09: 0
 
 - name: Case 3, zero income family.
   period: 2025

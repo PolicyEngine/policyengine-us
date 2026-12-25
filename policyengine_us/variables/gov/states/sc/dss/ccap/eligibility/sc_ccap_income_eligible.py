@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.hhs_smi import smi
 
 
 class sc_ccap_income_eligible(Variable):
@@ -15,5 +16,8 @@ class sc_ccap_income_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.sc.dss.ccap.income
         countable_income = spm_unit("sc_ccap_countable_income", period)
-        smi = spm_unit("hhs_smi", period)
-        return countable_income <= smi * p.smi_rate
+        size = spm_unit("spm_unit_size", period)
+        state = spm_unit.household("state_code_str", period)
+        # The state median income changes each October, so read the month's.
+        monthly_smi = smi(size, state, period, parameters) / MONTHS_IN_YEAR
+        return countable_income <= monthly_smi * p.smi_rate
