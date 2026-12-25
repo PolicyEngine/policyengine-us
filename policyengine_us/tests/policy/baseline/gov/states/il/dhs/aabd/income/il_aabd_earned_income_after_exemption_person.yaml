@@ -138,7 +138,7 @@
         ssi: 25
         il_aabd_expense_exemption_person: 7
       employee:
-        il_aabd_gross_earned_income: 60
+        employment_income: {"2025": 720}
         ssi: 25
         il_aabd_expense_exemption_person: 7
     households:
@@ -147,3 +147,18 @@
   output:
     # SSI absorbs 25. Rental: (60 - 7 - 20) / 2. Wages: (60 - 20) / 2 - 7.
     il_aabd_earned_income_after_exemption_person: [16.50, 13]
+
+- name: Cash uses the blind schedule on net self-employment profits around 85
+  period: 2025-12
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      a: {is_blind: true, ssi: 25, self_employment_income: {"2025": 1103.88}, il_aabd_child_care_expense_exemption: 7}
+      b: {is_blind: true, ssi: 25, self_employment_income: {"2025": 1104}, il_aabd_child_care_expense_exemption: 7}
+      c: {is_blind: true, ssi: 25, self_employment_income: {"2025": 1104.12}, il_aabd_child_care_expense_exemption: 7}
+    households:
+      home: {members: [a, b, c], state_code: {"2025": IL}}
+  output:
+    # SSI uses 25. Monthly profit less 7 gives 84.99, 85 and 85.01.
+    # Section 113.120 counts half the excess over 85.
+    il_aabd_earned_income_after_exemption_person: [0, 0, 0.005]
