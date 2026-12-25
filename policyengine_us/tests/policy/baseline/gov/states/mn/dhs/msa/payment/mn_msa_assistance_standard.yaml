@@ -425,3 +425,42 @@
       2025-01: [1556, 1556]
       2025-12: [1556, 1556]
       2026-01: [1597, 1597]
+
+- name: Federal arrangement B pays both shared couples at their respective rates
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &grandfathered
+        age: {2026: 72}
+        ssi_claim_is_joint: {2026: true}
+        ssi: 497
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+      b: *grandfathered
+      c: &ordinary
+        age: {2026: 70}
+        ssi_claim_is_joint: {2026: true}
+        ssi: 497
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS
+      d: *ordinary
+      e: {age: {2026: 40}, ssi: 0}
+      f: {age: {2026: 40}, ssi: 0}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      other1: {members: [e]}
+      other2: {members: [f]}
+    spm_units:
+      first: {members: [a, b, e]}
+      second: {members: [c, d, f]}
+    households:
+      first: {members: [a, b, e], state_code: {2026: MN}}
+      second: {members: [c, d, f], state_code: {2026: MN}}
+  output:
+    # DHS 0020.21 and 0029.06.03. $994 - $20 = $974 countable.
+    # ($1,321 - $974) / 2 = $173.50 each. ($1,058 - $974) / 2 = $42 each.
+    mn_msa_net_income_eligible: [true, true, true, true, true, true]
+    mn_msa_person: [173.50, 173.50, 42, 42, 0, 0]
+    mn_msa: [347, 84]

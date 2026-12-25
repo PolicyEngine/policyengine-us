@@ -214,12 +214,20 @@
     people:
       person1:
         mn_msa_living_arrangement:
+          2023-12: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+          2024-01: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+          2024-12: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+          2025-01: COUPLE_LIVING_WITH_OTHERS_PRE_1994
           2025-12: COUPLE_LIVING_WITH_OTHERS_PRE_1994
           2026-01: COUPLE_LIVING_WITH_OTHERS_PRE_1994
           2026-02: COUPLE_LIVING_WITH_OTHERS_PRE_1994
         mn_msa_hcbs_waiver_eligible: {2026-02: true}
       person2:
         mn_msa_living_arrangement:
+          2023-12: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+          2024-01: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+          2024-12: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+          2025-01: COUPLE_LIVING_WITH_OTHERS_PRE_1994
           2025-12: COUPLE_LIVING_WITH_OTHERS_PRE_1994
           2026-01: COUPLE_LIVING_WITH_OTHERS_PRE_1994
           2026-02: COUPLE_LIVING_WITH_OTHERS_PRE_1994
@@ -229,12 +237,16 @@
     households:
       household:
         members: [person1, person2]
-        state_code: {2025: MN, 2026: MN}
+        state_code: {2023: MN, 2024: MN, 2025: MN, 2026: MN}
   output:
     # The ordinary shared standard applies when the 2025 shared amount is unavailable.
     # The $1,321 grandfathered standard applies in January. The waiver
     # selects the $1,582 standard under subdivision 2 in February.
     mn_msa_payment_category:
+      2023-12: [COUPLE_LIVING_WITH_OTHERS, COUPLE_LIVING_WITH_OTHERS]
+      2024-01: [COUPLE_LIVING_WITH_OTHERS_PRE_1994, COUPLE_LIVING_WITH_OTHERS_PRE_1994]
+      2024-12: [COUPLE_LIVING_WITH_OTHERS_PRE_1994, COUPLE_LIVING_WITH_OTHERS_PRE_1994]
+      2025-01: [COUPLE_LIVING_WITH_OTHERS, COUPLE_LIVING_WITH_OTHERS]
       2025-12: [COUPLE_LIVING_WITH_OTHERS, COUPLE_LIVING_WITH_OTHERS]
       2026-01: [COUPLE_LIVING_WITH_OTHERS_PRE_1994, COUPLE_LIVING_WITH_OTHERS_PRE_1994]
       2026-02: [COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE]
