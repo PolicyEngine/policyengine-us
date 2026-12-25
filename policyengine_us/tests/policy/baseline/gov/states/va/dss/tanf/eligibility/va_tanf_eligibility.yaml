@@ -582,3 +582,34 @@
     va_tanf:
       2026-01: [0, 489]
       2026-02: [489, 489]
+
+- name: Refugee-equivalent parole can waive the bar only during covered months
+  period: 2023
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30}
+      child:
+        age: 8
+        immigration_status: PAROLED_ONE_YEAR
+        years_since_us_entry: 1
+        va_tanf_refugee_equivalent_parole: {2023-01: true, 2023-02: false}
+  output:
+    # 1 < 5. Only January has a waiver, so $489 - $0 in January and $0 in February.
+    va_tanf: {2023-01: 489, 2023-02: 0}
+
+- name: A parole determination cannot precede the federal humanitarian exception
+  period: 2021
+  input:
+    <<: *arlington_family
+    people:
+      parent: {age: 30}
+      child:
+        age: 8
+        immigration_status: PAROLED_ONE_YEAR
+        years_since_us_entry: 0.1
+        va_tanf_refugee_equivalent_parole: {2021-09: true, 2021-10: true}
+  output:
+    # September 1 precedes September 30. October 1 is the first covered
+    # month start under section 2502. Group III pays $465 - $0 = $465.
+    va_tanf: {2021-09: 0, 2021-10: 465}

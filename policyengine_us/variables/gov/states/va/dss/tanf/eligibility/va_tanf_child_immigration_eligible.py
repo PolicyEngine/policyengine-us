@@ -30,9 +30,13 @@ class va_tanf_child_immigration_eligible(Variable):
         citizen = status == statuses.CITIZEN
         qualified = person("is_citizen_or_legal_immigrant", year) & ~citizen
         exempt_status = _exempt_status(status)
-        exempt_status |= (status == statuses.PAROLED_ONE_YEAR) & person(
-            "va_tanf_refugee_equivalent_parole", period
-        )
+        # The federal list sets the first possible coverage date. Virginia
+        # needs an individual determination even after that date.
+        federal = parameters(period).gov.hhs.tanf
+        if "PAROLED_ONE_YEAR" in federal.bar_exempt_immigration_statuses:
+            exempt_status |= (status == statuses.PAROLED_ONE_YEAR) & person(
+                "va_tanf_refugee_equivalent_parole", period
+            )
         # VDSS 201.7(A)(2)(c): adjustment to permanent residence retains
         # the original exemption. Only inspect earlier supplied statuses.
         resident = status == statuses.LEGAL_PERMANENT_RESIDENT
@@ -46,7 +50,7 @@ class va_tanf_child_immigration_eligible(Variable):
                             person("immigration_status", prior)
                         )
         years_in_us = person("years_since_us_entry", year)
-        waiting_period = parameters(period).gov.hhs.tanf.five_year_bar_years
+        waiting_period = federal.five_year_bar_years
 
         served = qualified & person("va_tanf_qualifying_military_service", period)
         linked_parent_served = _parent_served(person, year, served)

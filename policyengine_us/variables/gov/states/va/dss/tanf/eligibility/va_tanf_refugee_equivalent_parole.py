@@ -12,7 +12,9 @@ class va_tanf_refugee_equivalent_parole(Variable):
         "during parole, including qualifying Ukrainian parolees under section "
         "401 and qualifying Afghan parolees under section 2502. Check the "
         "applicable admission window, family provisions and term of parole. "
-        "Ordinary parole does not qualify."
+        "For principal Ukrainian parolees the admission window runs from "
+        "February 24, 2022 through September 30, 2024. Ordinary parole does "
+        "not qualify. Supply false for months outside the covered term."
     )
     reference = (
         "https://www.govinfo.gov/content/pkg/PLAW-117publ128/html/PLAW-117publ128.htm",
