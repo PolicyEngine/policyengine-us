@@ -16,8 +16,8 @@ class wy_power_student_earnings_exempt(Variable):
     documentation = (
         "A dependent full-time high school student under 18 who lives with a "
         "caretaker relative and is not a parent qualifies. The default infers "
-        "care from a named co-resident parent and uses the annual secondary "
-        "school and full-time student inputs. Set this flag for the "
+        "care from a named co-resident parent and uses the monthly high school "
+        "attendance determination. Set this flag for the "
         "month when those inputs miss the facts, such as care by a nonparent "
         "relative, a parent who does not provide care, a change in attendance "
         "or parenthood."
@@ -28,9 +28,7 @@ class wy_power_student_earnings_exempt(Variable):
         year = period.this_year
         first, second = co_resident_parent_indices(person, year)
         lives_with_caretaker = (first >= 0) | (second >= 0)
-        full_time_high_school = person("is_in_secondary_school", year) & person(
-            "is_full_time_student", year
-        )
+        full_time_high_school = person("wy_power_full_time_high_school", period)
         return (
             (person("monthly_age", period) < 18)
             & full_time_high_school
