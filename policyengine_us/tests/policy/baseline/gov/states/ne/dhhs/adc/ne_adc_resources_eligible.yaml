@@ -84,3 +84,49 @@
     spm_unit_size: 2
     ne_adc_resources_eligible: false
     # Resources ($6,001) > Limit ($6,000) -> false
+
+- name: Liquid accounts plus nonexempt equity meet the exact cap
+  period: 2026
+  input:
+    state_code: NE
+    age: 30
+    bank_account_assets: 2_286.12
+    stock_assets: 404.84
+    bond_assets: 1_308.04
+    household_other_real_estate_equity: 1
+  output:
+    # $2,286.12 + $404.84 + $1,308.04 + $1 = $4,000.00.
+    ne_adc_resources_eligible: true
+
+- name: Combined cash and real estate exceed the cap by one cent
+  period: 2026
+  input:
+    state_code: NE
+    spm_unit_size: 2
+    spm_unit_cash_assets: 3_500.25
+    household_other_real_estate_equity: 2_499.76
+  output:
+    # $3,500.25 + $2,499.76 = $6,000.01 > $6,000.
+    ne_adc_resources_eligible: false
+
+- name: Shared household equity counts only for the unit that can access it
+  period: 2026
+  input:
+    people:
+      renter: {age: 30}
+      owner: {age: 31}
+    spm_units:
+      renter_unit:
+        members: [renter]
+        ne_adc_countable_real_estate_equity: 0
+      owner_unit:
+        members: [owner]
+        ne_adc_countable_real_estate_equity: 7_000
+    households:
+      home:
+        members: [renter, owner]
+        state_code: NE
+        household_other_real_estate_equity: 7_000
+  output:
+    # At the $4,000 cap, the renter has $0 and the owner has $7,000.
+    ne_adc_resources_eligible: [true, false]
