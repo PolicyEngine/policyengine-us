@@ -3,6 +3,7 @@ description: Person-level income sources that count as earned income for SNAP
 values:
   2009-01-01:
     - employment_income
+    - snap_farm_operations_income
     # Self-employment income after the expense deduction is computed at the
     # SPM unit level and attributed to members in snap_earned_income and
     # snap_gross_test_income.
