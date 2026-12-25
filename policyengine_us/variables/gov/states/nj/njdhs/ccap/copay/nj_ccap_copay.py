@@ -18,7 +18,7 @@ class nj_ccap_copay(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nj.njdhs.ccap.copay
-        countable_income = spm_unit("nj_ccap_countable_income", period)
+        countable_income = spm_unit("nj_ccap_representative_income", period)
         fpg = spm_unit("spm_unit_fpg", period)
         fpl_ratio = where(fpg > 0, countable_income / fpg, 0)
 

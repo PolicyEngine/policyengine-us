@@ -16,7 +16,7 @@ class va_tanf_countable_earned_income(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        gross_earnings = add(spm_unit, period, ["tanf_gross_earned_income"])
+        gross_earnings = spm_unit("va_tanf_earned_income_before_deductions", period)
         unit_size = spm_unit("spm_unit_size", period.this_year)
         p = parameters(period).gov.states.va.dss.tanf.income.deductions.earned
         # Step 1: Apply the standard deduction, which is the SNAP standard
