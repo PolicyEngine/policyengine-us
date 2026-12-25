@@ -2,9 +2,10 @@ description: Oklahoma limits adjusted monthly income to this amount, by househol
 # The limit is the top of the highest family share copayment band in
 # Appendix C-4 for each family size; income above it closes the case.
 # Households larger than ten use the ten-person threshold.
-# From February 2027 these limits apply only to families approved earlier, until
-# they renew. Other families use the shares in smi_rate/ until the state prints
-# a new Appendix C-4.
+# From February 2027 these limits, 85% of the state median income, apply only in
+# the months after an approval or renewal, for up to 12 months (45 CFR
+# 98.21(a)(1)). To enter or renew, families use the shares in smi_rate/ until the
+# state prints a new Appendix C-4.
 metadata:
   type: single_amount
   threshold_unit: person

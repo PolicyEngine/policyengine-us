@@ -483,3 +483,26 @@
     # The top copayment band for two starts at $3,093 and charges $223.
     # 12 * $31.50 - $223 = $155.
     ok_ccs: [155, 0]
+
+- name: Case 17, a raise in the middle of an approval does not end the subsidy.
+  period: 2027-05
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent_2027
+      child:
+        <<: *child_2027
+        ok_ccs_star_level: {2027-02: STAR_3, 2027-05: STAR_3}
+    spm_units:
+      family:
+        members: [parent, child]
+        ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_countable_income: {2027-02: 2_900, 2027-05: 4_000}
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+    households:
+      family: {members: [parent, child], state_code: {2027: OK}}
+  output:
+    # $2,900 <= $3,008 to enter. $4,000 <= $4,649, 85% of the median, so the
+    # family stays eligible (45 CFR 98.21(a)(1)). It keeps the $210 copayment
+    # set at approval: 12 x $31.50 - $210 = $168.
+    ok_ccs: {2027-02: 168, 2027-05: 168}

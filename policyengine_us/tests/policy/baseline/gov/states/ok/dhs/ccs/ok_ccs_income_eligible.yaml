@@ -290,3 +290,41 @@
   output:
     # December 2027 is month 12 of the approval. January 2028 is month 13.
     ok_ccs_income_eligible: {2027-12: true, 2028-01: false}
+
+- name: Case 17, a family approved in February 2027 stays eligible up to 85 percent of the median.
+  period: 2027-05
+  input:
+    people:
+      parent_1: {age: {2027: 31, 2028: 32}}
+      child_1: {age: {2027: 4, 2028: 5}}
+      parent_2: {age: {2027: 31, 2028: 32}}
+      child_2: {age: {2027: 4, 2028: 5}}
+      parent_3: {age: {2027: 31, 2028: 32}}
+      child_3: {age: {2027: 4, 2028: 5}}
+    spm_units:
+      at_limit:
+        members: [parent_1, child_1]
+        ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_countable_income: {2027-02: 2_900, 2027-05: 4_649, 2028-01: 4_649, 2028-02: 4_649}
+      above_limit:
+        members: [parent_2, child_2]
+        ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_countable_income: {2027-02: 2_900, 2027-05: 4_650, 2028-01: 4_650, 2028-02: 3_008}
+      no_approval:
+        members: [parent_3, child_3]
+        ok_ccs_countable_income: {2027-02: 2_900, 2027-05: 4_000, 2028-01: 4_000, 2028-02: 4_000}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: {2027: OK, 2028: OK}}
+      household_2: {members: [parent_2, child_2], state_code: {2027: OK, 2028: OK}}
+      household_3: {members: [parent_3, child_3], state_code: {2027: OK, 2028: OK}}
+  output:
+    # $2,900 is under the $3,008 to enter. In the later months of the approval
+    # the limit is 85%: $96,528 x 0.68 x 0.85 / 12 = $4,649 (45 CFR 98.21(a)(1)).
+    # The family with no recorded approval is tested against $3,008 every month.
+    # February 2028 is month 13, so each family must qualify again at 55%. The
+    # model projects that limit, so these incomes are far from it.
+    ok_ccs_income_eligible:
+      2027-02: [true, true, true]
+      2027-05: [true, false, false]
+      2028-01: [true, false, false]
+      2028-02: [false, true, false]
