@@ -8,3 +8,7 @@ class vt_reach_up_receives_parent_share(Variable):
     definition_period = MONTH
     defined_for = StateCode.VT
     reference = "https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/2200-Reach-Up.pdf#page=56"
+
+    def formula(spm_unit, period, parameters):
+        # A reported payment exempts only the month of receipt.
+        return False

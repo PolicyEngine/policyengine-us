@@ -271,3 +271,40 @@
       2026-03: 0
       2026-04: 0
       2026-05: 0
+
+- name: A March parent share alone does not extend to April
+  period: 2026-03
+  input:
+    state_code: VT
+    vt_reach_up_eligible: {2026-03: true, 2026-04: true}
+    vt_reach_up_payment_standard: {2026-03: 620, 2026-04: 620}
+    vt_reach_up_countable_income: {2026-03: 611, 2026-04: 611}
+    vt_reach_up_receives_parent_share: {2026-03: true}
+  output:
+    # $620 - $611 = $9. Only March is exempt from the $10 minimum.
+    vt_reach_up: {2026-03: 9, 2026-04: 0}
+
+- name: Parent share applies only in the month entered
+  period: 2026-03
+  input:
+    people:
+      first: {age: 30}
+      second: {age: 30}
+    spm_units:
+      recipient:
+        members: [first]
+        vt_reach_up_eligible: {2026-03: true, 2026-04: true}
+        vt_reach_up_payment_standard: {2026-03: 620, 2026-04: 620}
+        vt_reach_up_countable_income: {2026-03: 611, 2026-04: 611}
+        vt_reach_up_receives_parent_share: {2026-03: true}
+      ordinary:
+        members: [second]
+        vt_reach_up_eligible: {2026-03: true, 2026-04: true}
+        vt_reach_up_payment_standard: {2026-03: 620, 2026-04: 620}
+        vt_reach_up_countable_income: {2026-03: 611, 2026-04: 611}
+    households:
+      first_home: {members: [first], state_code: VT}
+      second_home: {members: [second], state_code: VT}
+  output:
+    # Rule 2242(b) exempts only March's recipient. $620 - $611 = $9 < $10.
+    vt_reach_up: {2026-03: [9, 0], 2026-04: [0, 0]}
