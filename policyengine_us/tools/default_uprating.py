@@ -113,6 +113,8 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     # EAEDC uses verified equity balances and approved facility rates.
     "ma_eaedc_reported_non_home_equity",
     "ma_eaedc_rest_home_daily_rate",
+    # Mississippi TANF compares a reported equity balance with a fixed limit.
+    "ms_tanf_reported_real_estate_equity",
     # 42 U.S.C. § 1396r-5(c)(1)(A): the institutionalization resource snapshot
     # is legally fixed at the start of continuous institutionalization and must
     # not be uprated by AGI across calendar years.
@@ -122,12 +124,16 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     # calendar-year boundaries without AGI uprating absent a qualifying revision.
     "nm_medicaid_ltss_prior_csra_award",
     "nm_medicaid_ltss_prior_csra_award_precision_residual",
+    # ORC 4141.01(R)(1): "the average weekly wage determined for the previous
+    # benefit year" is a fact about a past claim.
+    "oh_ui_prior_average_weekly_wage",
     # Keep each Oklahoma CCS certification at its reported nominal amount.
     "ok_ccs_certified_assets",
     # A claimant's unemployment insurance history: the weekly benefit amount set
     # for the prior benefit year and the wages earned since it began are facts,
     # e.g. Ala. Code § 25-4-77(a)(6), "the weekly benefit amount established for
     # the individual in the preceding benefit year". No index may move them.
+    "ca_ui_high_quarter_wages_in_prior_benefit_year",
     "unemployment_insurance_insured_wages_since_prior_benefit_year",
     "unemployment_insurance_prior_weekly_benefit_amount",
     "unemployment_insurance_wages_since_prior_benefit_year",

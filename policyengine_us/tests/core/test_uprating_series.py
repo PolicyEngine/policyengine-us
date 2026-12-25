@@ -107,6 +107,7 @@ EXPECTED = {
     "spm_unit_pre_subsidy_childcare_expenses": CPI_U_LESS_FOOD_AND_ENERGY,
     "after_school_expenses": CPI_U_LESS_FOOD_AND_ENERGY,
     "care_and_support_costs": CPI_U,
+    "care_and_support_payments_from_tax_filer": CPI_U,
     "qualified_tuition_expenses": CPI_U_LESS_FOOD_AND_ENERGY,
     "k12_tuition_and_fees": CPI_U_LESS_FOOD_AND_ENERGY,
     "pre_subsidy_electricity_expense": CPI_U,

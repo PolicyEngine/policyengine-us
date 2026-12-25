@@ -378,3 +378,33 @@
     il_tanf_assistance_unit_size: 1
     il_tanf_countable_earned_income_for_grant_calculation: 284.50
     il_tanf: 65
+
+- name: Excluded parent diversion leaves out a dependent in foster care
+  period: 2026-10
+  input:
+    people:
+      parent:
+        <<: *recent_lpr_parent
+        employment_income: {2026: 7200}
+      citizen_child: *citizen_child
+      foster_child:
+        <<: *citizen_child
+        is_in_foster_care: true
+    households:
+      household:
+        members: &with_foster_child [parent, citizen_child, foster_child]
+        state_code: *illinois
+    spm_units:
+      unit:
+        members: *with_foster_child
+    tax_units:
+      unit:
+        members: *with_foster_child
+  output:
+    # PM 10-04-02 diverts for a child "for whom the person is responsible". Reading
+    # PM 09-02-00 (only parents are responsible for a child's support) to leave out
+    # this foster child, whom no parent link ties to the parent, is an interpretation.
+    # Only the parent's share counts: $631 / 2 = $315.50.
+    il_tanf_assistance_unit_size: 1
+    il_tanf_countable_earned_income_for_grant_calculation: 284.5 # $600 - $315.50
+    il_tanf: 65 # Floor($350 - $284.50)
