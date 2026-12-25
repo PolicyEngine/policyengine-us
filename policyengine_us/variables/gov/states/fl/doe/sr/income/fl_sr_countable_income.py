@@ -46,6 +46,12 @@ class fl_sr_countable_income(Variable):
             )
             if not yearly:
                 amount = amount * MONTHS_IN_YEAR
+            # Storing an amount in 32 bits moves it a fraction of a cent. Count
+            # whole cents, so the family total is exact. From $131,072 two
+            # cents can share a stored amount: count the lower one.
+            cents = np.round(amount, 2)
+            lower = cents - 0.01
+            amount = where(lower.astype(np.float32) == amount, lower, cents)
             exclude_for_student = qualifying_student & (source in earned_sources)
             annual_income += where(is_adult & ~exclude_for_student, amount, 0)
         return spm_unit.sum(annual_income) / MONTHS_IN_YEAR
