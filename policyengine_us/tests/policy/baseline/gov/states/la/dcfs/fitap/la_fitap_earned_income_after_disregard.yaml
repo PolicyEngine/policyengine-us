@@ -89,3 +89,41 @@
     la_fitap:
       2026-06: 196
       2026-07: 0
+
+- name: Annual FITAP with five eligible uses before January and six thereafter
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 28
+        employment_income_before_lsr: 14_400
+        la_fitap_earned_income_disregard_months_used:
+          2026-01: 5
+          2026-02: 6
+          2026-03: 6
+          2026-04: 6
+          2026-05: 6
+          2026-06: 6
+          2026-07: 6
+          2026-08: 6
+          2026-09: 6
+          2026-10: 6
+          2026-11: 6
+          2026-12: 6
+      child:
+        age: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: LA
+  output:
+    # B-651-3. January uses month six. $376 - ($14,400 / 12 - $120 - $900) = $196.
+    # February through December each have $1,080 > $376. Annual total $196 + 11 x $0.
+    tanf_if_takes_up: 196
