@@ -12,6 +12,6 @@ class ky_ktap_payment_maximum(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ky.dcbs.ktap.benefit
-        unit_size = spm_unit("spm_unit_size", period)
-        capped_size = min_(unit_size, p.max_unit_size)
-        return p.payment_maximum[capped_size]
+        unit_size = spm_unit("ky_ktap_benefit_group_size", period)
+        capped_size = np.clip(unit_size, 1, p.max_unit_size)
+        return where(unit_size > 0, p.payment_maximum[capped_size], 0)

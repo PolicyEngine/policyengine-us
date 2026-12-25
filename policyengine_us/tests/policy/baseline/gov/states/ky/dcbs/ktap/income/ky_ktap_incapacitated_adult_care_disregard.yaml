@@ -188,3 +188,30 @@
         state_code: TX
   output:
     ky_ktap_incapacitated_adult_care_disregard: 0
+
+- name: Only an incapacitated adult receiving K-TAP generates a care deduction
+  period: 2026-07
+  input:
+    people:
+      adult1:
+        age: {2026: 35}
+        is_incapable_of_self_care: {2026: true}
+        care_expenses: {2026: 1_200}
+        receives_ssi: true
+      child1: {age: {2026: 5}}
+      adult2:
+        age: {2026: 35}
+        is_incapable_of_self_care: {2026: true}
+        care_expenses: {2026: 1_200}
+        receives_ssi: false
+      child2: {age: {2026: 5}}
+    spm_units:
+      first: {members: [adult1, child1]}
+      second: {members: [adult2, child2]}
+    households:
+      home1: {members: [adult1, child1], state_code: {2026: KY}}
+      home2: {members: [adult2, child2], state_code: {2026: KY}}
+  output:
+    # 921 KAR 2:016 Section 5(3)(b)1.b excludes the SSI recipient.
+    # The second adult receives min($1,200 / 12, $175) = $100.
+    ky_ktap_incapacitated_adult_care_disregard: [0, 100]

@@ -815,7 +815,7 @@
     ky_ktap_countable_earned_income: 0
     ky_ktap_countable_unearned_income: 0
     ky_ktap_countable_income: 0
-    # Gross income $0 < $973 limit (526 * 1.85 = 973.1)
+    # Gross income $0 is below the published $974 limit.
     ky_ktap_income_eligible: true
     # Assets $0 <= $2,000 limit
     ky_ktap_resource_eligible: true
@@ -855,11 +855,24 @@
     ky_ktap_countable_earned_income: 5_120.64
     ky_ktap_countable_unearned_income: 0
     ky_ktap_countable_income: 5_120.64
-    # Gross income: $600/mo < $851 limit (460 * 1.85 = 851)
+    # Gross income of $600 per month is below the published $851 limit.
     ky_ktap_income_eligible: true
     # Assets $500 <= $2,000 limit
     ky_ktap_resource_eligible: true
-    ky_ktap_eligible: true
+    # $320.16 < $460 in January–April; $480 > $460 in May–December.
+    ky_ktap_eligible:
+      2022-01: true
+      2022-02: true
+      2022-03: true
+      2022-04: true
+      2022-05: false
+      2022-06: false
+      2022-07: false
+      2022-08: false
+      2022-09: false
+      2022-10: false
+      2022-11: false
+      2022-12: false
     # Months 1-4: deficit = $460 - $320.16 = $139.84
     #   benefit = min(0.55*$139.84, $225) = $76.912
     # Months 5-12: deficit = max($460 - $480, 0) = $0, benefit = $0
@@ -996,8 +1009,7 @@
         state_code: KY
   output:
     # Gross income: $700/mo
-    # Limit: 526 * 1.85 = $973.1/mo = $11,677/yr
-    # $700/mo < $973.1 limit -> eligible
+    # $700 per month is below the published $974 limit.
     ky_ktap_income_eligible: true
 
 - name: Case 45, pre-2023 income ineligible above limit.
@@ -1022,8 +1034,7 @@
         state_code: KY
   output:
     # Gross income: $1,000/mo
-    # Limit: 526 * 1.85 = $973.1/mo = $11,677/yr
-    # $1,000/mo > $973.1 limit -> ineligible
+    # $1,000 per month exceeds the published $974 limit.
     ky_ktap_income_eligible: false
 
 ###############################################################################
@@ -1095,3 +1106,130 @@
     #   benefit = min(0.55*$380, $225) = min($209, $225) = $209
     # Annual: 4*223.652 + 8*209 = 2,566.608
     ky_ktap: 2_566.608
+
+- name: Three people at the published 2022 gross ceiling qualify on gross income
+  period: 2022-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 11_688
+      child_1:
+        age: 5
+      child_2:
+        age: 8
+    spm_units:
+      family:
+        members: [parent, child_1, child_2]
+    households:
+      home:
+        members: [parent, child_1, child_2]
+        state_code: KY
+  output:
+    # $11,688 / 12 = $974, the published three-person limit.
+    ky_ktap_income_eligible: true
+
+- name: The historical gross test excludes the first fifty dollars of child support
+  period: 2022-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 10_212
+        child_support_received: 600
+      child:
+        age: 5
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: KY
+  output:
+    # $851 wages + $50 support - $50 exclusion = $851, the two-person limit.
+    ky_ktap_income_eligible: true
+
+- name: Pregnancy alone does not meet the child-in-home requirement in January 2023
+  period: 2023-01
+  input:
+    age: 30
+    is_pregnant: true
+    state_code: KY
+  output:
+    # Zero qualifying children means ineligible even with $0 countable income.
+    ky_ktap_eligible: false
+    ky_ktap: 0
+
+- name: Historical countable income at the standard of need yields a zero grant
+  period: 2022-01
+  input:
+    people:
+      parent:
+        age: 30
+        unemployment_compensation: 5_520
+      child:
+        age: 5
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: KY
+  output:
+    # $5,520 / 12 = $460. The two-person need deficit is $460 - $460 = $0.
+    ky_ktap_countable_income: 460
+    ky_ktap: 0
+    ky_ktap_eligible: false
+
+- name: The higher gross limit starts with the March 2023 payment month
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 11_400
+      child:
+        age: 5
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: KY
+  output:
+    # $11,400 / 12 = $950, above February's $851 and below March's $1,021.
+    ky_ktap_income_eligible:
+      2023-02: false
+      2023-03: true
+
+- name: The former child definition required a sixteen-year-old to attend school or graduate
+  period: 2023-01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 16
+        ky_ktap_has_high_school_diploma:
+          2023-02: true
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: KY
+  output:
+    # No eligible child in January. The diploma qualifies the child in February.
+    # With $0 countable income in February, the two-person maximum is $225.
+    ky_ktap_eligible:
+      2023-01: false
+      2023-02: true
+      2023-04: true
+    ky_ktap:
+      2023-01: 0
+      2023-02: 225
+      2023-04: 450
