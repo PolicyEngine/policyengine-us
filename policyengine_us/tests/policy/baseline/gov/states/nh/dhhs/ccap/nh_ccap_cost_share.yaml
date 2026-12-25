@@ -2,15 +2,15 @@
 # Weekly family cost share based on income relative to FPG.
 # He-C 6910.18, Table 6910.19
 #
-# 2025 FPG family of 3: 15,650 + 5,500*2 = $26,650/year = $2,220.83/month
+# July 2025 FPG family of 3: 15,650 + 5,500*2 = $26,650/year = $2,220.83/month
 # Step 1: <= 100% FPG ($2,220.83/mo) → $0/week
 # Step 2: > 100% to <= 138% FPG ($3,064.75/mo) → $5/week
 # Step 3: > 138% FPG → 7% * monthly income / 4.33
 #
-# 2025 FPG family of 2: 15,650 + 5,500 = $21,150/year = $1,762.50/month
-# 2025 FPG family of 1: $15,650/year = $1,304.17/month
+# January 2025 uses the 2024 guidelines of $20,440 for two and $25,820 for three.
+# July 2025 FPG family of 1: $15,650/year = $1,304.17/month
 
-- name: Case 1, income at 80% FPG, step 1, $0 cost share.
+- name: Case 1, income at about 82.59% FPG, step 1, $0 cost share.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -33,7 +33,7 @@
   output:
     nh_ccap_cost_share: 0
 
-- name: Case 2, income at 120% FPG, step 2, $5 cost share.
+- name: Case 2, income at about 123.86% FPG, step 2, $5 cost share.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -57,7 +57,7 @@
   output:
     nh_ccap_cost_share: 5
 
-- name: Case 3, income at 200% FPG, step 3, 7% cost share.
+- name: Case 3, income at about 206.44% FPG, step 3, 7% cost share.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -131,7 +131,7 @@
 
 # --- Edge Cases ---
 
-- name: Case 6, income just above 100% FPG, transitions from step 1 to step 2.
+- name: Case 6, income $723 above 100% FPG, transitions from step 1 to step 2.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -153,7 +153,7 @@
   output:
     nh_ccap_cost_share: 5
 
-- name: Case 7, income just above 138% FPG, transitions from step 2 to step 3.
+- name: Case 7, income $992.80 above 138% FPG, transitions from step 2 to step 3.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
