@@ -52,10 +52,12 @@ The fourth step reads the same inputs and parameters as the role formulas, so
 the units it builds agree with the inferred tax roles in the years the inputs
 are dated for: a couple sent without marriage information is a couple for SSI
 and Medicaid as well as for tax, and
-a parent's adult child who meets the age test is neither. When anyone in a
-situation supplies a role, student or age input for a year, Core gives everyone
-else that variable's default for the year instead of running its formula, and
-the fourth step reads the same defaults. The fourth step checks the years the
+a parent's adult child who meets the age test is neither. Before marital
+pairing, the model fills missing roles for lone adults and children as
+described under [Tax-unit roles](#tax-unit-roles). When anyone supplies a
+role, student or age input for a year, Core gives people still missing that
+input its default for the year instead of running its formula. The fourth
+step reads those defaults. The fourth step checks the years the
 inputs are dated for, so a payload dated for a year other
 than the simulation's default input year pairs the same couple. Under a reform,
 it uses the reform's dependent age limits.
@@ -263,6 +265,28 @@ tax unit has a supplied role, `is_tax_unit_head` and `is_tax_unit_spouse`
 follow it and `is_tax_unit_dependent` covers everyone else. Explicitly set
 `is_tax_unit_head`, `is_tax_unit_spouse` or `is_tax_unit_dependent` inputs
 still take precedence.
+
+In household situations, an input for one person affects everyone in that
+year, even in another household. The model fills two gaps before Core applies
+defaults. A null value leaves a gap. An explicit false settles only that flag.
+
+- If anyone supplies `is_tax_unit_head`, the only adult in a unit without a
+  head becomes its head if their head flag is missing, they are not marked
+  as a spouse and nobody in the unit has a specified `tax_unit_role_input`.
+- If anyone supplies `is_tax_unit_dependent`, a child under 18 missing that
+  flag becomes a dependent if someone else in the unit is an adult, a head
+  or explicitly marked as a nondependent. This skips heads, spouses and
+  people with a specified `tax_unit_role_input`. Enter false for a minor
+  who files alone and true for each adult dependent.
+
+An `is_child` input overrides the age test. Age 18 is the model's cutoff for
+inferring these roles. [26 USC 152(c)](https://www.law.cornell.edu/uscode/text/26/152)
+also allows some older children to qualify. With two or more adults the
+model leaves a missing head unresolved when another unit supplies a head.
+Supply the roles of both adults, including any spouse. These rules skip
+datasets, flat inputs and sweeps over age, monthly age, child status or roles.
+They do not restore complete `tax_unit_role_input` roles overridden by another
+unit's head or dependent flags.
 
 Without supplied roles, a unit falls back to age ordering. The oldest adult is
 the head, skipping adults input as tax-unit dependents unless every adult in
