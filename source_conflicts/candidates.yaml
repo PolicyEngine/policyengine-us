@@ -23505,6 +23505,49 @@ candidates:
   state: open
   note: 'PE-US follows the regulation; resolve the pending conflict with the information letter. Code not yet on
     main: tx_ssi_state_supplement.'
+- id: us-tx:tanf-recognizable-needs-equality
+  program: tanf
+  years:
+    from: 2027
+    type: federal-fiscal
+  question: Does a Texas TANF recipient family whose countable income equals the recognizable needs amount pass the
+    recognizable needs test?
+  sources:
+  - kind: regulation
+    citation: 1 Tex. Admin. Code § 372.408(a)(2), effective September 1, 2009
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-408
+  - kind: regulation
+    citation: 1 Tex. Admin. Code § 372.402, effective September 1, 2009
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-402
+  - kind: manual
+    citation: Texas Works Handbook A-1341, revision 21-3, effective July 1, 2021
+    url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1340-income-limits
+  - kind: form
+    citation: Texas HHSC Form H1101, TANF Worksheet (January 2008), page 3, Step 4, line 15
+    url: https://fhb.hhs.texas.gov/sites/default/files/documents/laws-regulations/forms/H1101/H1101.pdf#page=3
+  readings:
+    statute: Section 372.408(a)(2) passes a household whose income after deductions "is equal to or less than the
+      recognizable needs amount." Section 372.402 likewise requires countable income "at or below" the limits in
+      section 372.408. Income equal to the amount passes.
+    other: The handbook finds the household eligible "if an unmet need of one cent or more remains", and line 15 of
+      the form asks whether the household has an unmet need of one cent or more. Income equal to the amount leaves no
+      unmet need and fails.
+  example: In October 2026, two parents and two children who receive TANF have $1,751 of monthly wages. Countable income
+    is $1,751 - $120 - $1,400 = $231, the recognizable needs amount. The family receives $477 - $231 = $246 under the
+    regulation and nothing under the handbook and the form.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/tx/tanf/eligibility/tx_tanf_recognizable_needs_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11337
+  state: ruled
+  note: 'Follows the regulation under "Regulations are law" in CONTRIBUTING.md, as us-ks:tanf-resource-limit-equality
+    does. The entry starts in federal fiscal year 2027 because the model applies the published chart to recipients from
+    October 1, 2026. New applicants keep the earlier comparison, which this entry does not cover. The case "Recipient
+    income may equal the recognizable needs amount but not exceed it by a cent" in tx_tanf_recognizable_needs_test.yaml
+    pins the reading. Chapter 31 of the Human Resources Code was not read for this entry, because its page did not load
+    as text. The sources'' text is not captured under source_conflicts/sources yet.'
 - id: us-ut:ccap-size-ten-special-needs-income-limit
   program: child-care-assistance
   years:
