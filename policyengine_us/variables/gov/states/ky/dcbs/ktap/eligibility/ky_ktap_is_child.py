@@ -18,15 +18,15 @@ class ky_ktap_is_child(Variable):
         age = person("monthly_age", period)
         student = person("ky_ktap_is_full_time_secondary_student", period)
         graduate = person("ky_ktap_has_high_school_diploma", period)
-        p = parameters(period).gov
-        limit = p.hhs.tanf.cash.eligibility.age_limit
-        former_limit = p.states.ky.dcbs.ktap.eligibility.former_non_student_age_limit
+        p = parameters(period).gov.states.ky.dcbs.ktap.eligibility
         return (
-            (age < former_limit)
-            | ((age < limit.student) & student)
-            | ((age < limit.non_student) & graduate)
+            (age < p.former_non_student_age_limit)
+            | ((age < p.student_age_limit) & student)
+            | ((age < p.graduate_age_limit) & graduate)
         )
 
+    # Monthly periods use the law at the first of the month. April is the
+    # first modeled month, pending confirmation of DCBS treatment in March.
     def formula_2023_03_16(person, period, parameters):
         age = person("monthly_age", period)
         student = person("ky_ktap_is_full_time_secondary_student", period)

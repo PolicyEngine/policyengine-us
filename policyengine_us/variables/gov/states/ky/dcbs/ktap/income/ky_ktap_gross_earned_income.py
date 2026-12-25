@@ -22,7 +22,7 @@ class ky_ktap_gross_earned_income(Variable):
         member = person("ky_ktap_benefit_group_member", period)
         p = parameters(period).gov
         deductions = p.states.ky.dcbs.ktap.income.deductions
-        graduate_age_limit = p.hhs.tanf.cash.eligibility.age_limit.non_student
+        graduate_age_limit = p.states.ky.dcbs.ktap.eligibility.graduate_age_limit
         excluded = ((age < deductions.student_earnings_age_limit) & attends_school) | (
             (age < graduate_age_limit) & graduate
         )

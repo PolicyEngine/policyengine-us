@@ -1,0 +1,37 @@
+- name: Historical child and graduate limits before the federal age parameters start
+  period: 1998-01
+  input:
+    people:
+      younger: {age: 5}
+      graduate:
+        age: 17
+        ky_ktap_has_high_school_diploma: true
+        tanf_gross_earned_income: 100
+      older_graduate:
+        age: 18
+        ky_ktap_has_high_school_diploma: true
+      student: {age: 18, is_in_secondary_school: true}
+      older_student: {age: 19, is_in_secondary_school: true}
+    households:
+      home:
+        members: [younger, graduate, older_graduate, student, older_student]
+        state_code: KY
+  output:
+    # Former section 1(5) requires age < 16, graduate < 18 or student < 19.
+    ky_ktap_is_child: [true, true, false, true, false]
+    # Section 5(2) excludes the graduate's $100 at age 17.
+    ky_ktap_gross_earned_income: [0, 0, 0, 0, 0]
+
+- name: March 16 amendment first applies at the April monthly instant
+  period: 2023
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 16, is_in_secondary_school: false}
+    spm_units: {family: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: KY}}
+  output:
+    # At 16 without school or a diploma, no qualifying child on March 1.
+    # On April 1, 16 < 18 and $0 countable gives the two-person $450 maximum.
+    ky_ktap_is_child: {2023-03: [false, false], 2023-04: [false, true]}
+    ky_ktap: {2023-03: 0, 2023-04: 450}
