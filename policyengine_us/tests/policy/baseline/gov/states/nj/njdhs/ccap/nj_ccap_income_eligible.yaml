@@ -510,3 +510,36 @@
   output:
     # Only 7,000.01 > the supplied 7,000 monthly limit.
     nj_ccap_income_eligible: [true, true, false]
+
+- name: Use the 2025 exit table from the first documented month.
+  period: 2025-04
+  input:
+    state_code: {2025: NJ}
+    spm_unit_size: {2025: 2}
+    nj_ccap_enrolled: {2025-04: true, 2025-11: true, 2025-12: true}
+    age: {2025: 30}
+    employment_income: {2025: 84_500}
+  output:
+    # DOJ: .85 * 99,056 = 84,197.60 < 84,500 < CC-198's 84,962.
+    nj_ccap_income_eligible: {2025-04: false, 2025-11: false, 2025-12: true}
+
+- name: The fifth member receives the March 2024 DOJ increment.
+  period: 2024-03
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2024: NJ}
+    spm_unit_size: {2024: 5}
+  output:
+    # (155,510 + 9,900) * .85 / 12 = 11,716.54167.
+    nj_ccap_smi: 11_716.54
+
+- name: The March 2024 schedule replaces the federal estimate.
+  period: 2024-03
+  input:
+    state_code: {2024: NJ}
+    spm_unit_size: {2024: 2}
+    nj_ccap_enrolled: {2024-02: true, 2024-03: true}
+    nj_ccap_countable_income: {2024-02: 6900, 2024-03: 6900}
+  output:
+    # 6,810 < 6,900 < .85 * 99,056 / 12 = 7,016.47.
+    nj_ccap_income_eligible: {2024-02: false, 2024-03: true}

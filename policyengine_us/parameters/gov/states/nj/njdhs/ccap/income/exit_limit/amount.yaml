@@ -22,25 +22,26 @@ metadata:
       href: https://www.childcarenj.gov/ChildCareNJ/media/media_library/Income_Eligibility_Schedule.pdf#page=1
 
 # The 2024 amounts are 85% of the DOJ table cited by the state plan.
-# The March 2025 start is inferred from the entry schedule.
+# CC-198 confirms the exit amounts by December 2025. The March checklist
+# dates entry only, so retain the prior exit limits until December.
 brackets:
   - threshold:
       2024-03-01: 1
     amount:
       2024-03-01: 71_313.30
-      2025-03-01: 69_567
+      2025-12-01: 69_567
       2026-03-01: 72_197
   - threshold:
       2024-03-01: 2
     amount:
       2024-03-01: 84_197.60
-      2025-03-01: 84_962
+      2025-12-01: 84_962
       2026-03-01: 88_516
   - threshold:
       2024-03-01: 3
     amount:
       2024-03-01: 104_159
-      2025-03-01: 108_303
+      2025-12-01: 108_303
       2026-03-01: 113_577
   - threshold:
       # Only the four-person amount and extension are verified for 2018.
@@ -51,49 +52,49 @@ brackets:
       2018-03-01: 97_653.10  # 85% of 114,886
       2019-01-01: null
       2024-03-01: 132_183.50
-      2025-03-01: 134_671
+      2025-12-01: 134_671
       2026-03-01: 139_244
   - threshold:
       2024-03-01: null
-      2025-03-01: 5
+      2025-12-01: 5
     amount:
       2024-03-01: null
-      2025-03-01: 143_086
+      2025-12-01: 143_086
       2026-03-01: 148_679
   - threshold:
       2024-03-01: null
-      2025-03-01: 6
+      2025-12-01: 6
     amount:
       2024-03-01: null
-      2025-03-01: 151_501
+      2025-12-01: 151_501
       2026-03-01: 158_114
   - threshold:
       2024-03-01: null
-      2025-03-01: 7
+      2025-12-01: 7
     amount:
       2024-03-01: null
-      2025-03-01: 159_916
+      2025-12-01: 159_916
       2026-03-01: 167_549
   - threshold:
       2024-03-01: null
-      2025-03-01: 8
+      2025-12-01: 8
     amount:
       2024-03-01: null
-      2025-03-01: 168_331
+      2025-12-01: 168_331
       2026-03-01: 176_984
   - threshold:
       2024-03-01: null
-      2025-03-01: 9
+      2025-12-01: 9
     amount:
       2024-03-01: null
-      2025-03-01: 176_746
+      2025-12-01: 176_746
       2026-03-01: 186_419
   - threshold:
       2024-03-01: null
-      2025-03-01: 10
+      2025-12-01: 10
     amount:
       2024-03-01: null
-      2025-03-01: 185_161
+      2025-12-01: 185_161
       2026-03-01: 195_854
   # The 2025 schedule lists family sizes through 10.
   - threshold:
