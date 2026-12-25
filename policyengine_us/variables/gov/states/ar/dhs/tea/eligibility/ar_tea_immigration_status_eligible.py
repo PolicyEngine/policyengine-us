@@ -12,6 +12,8 @@ class ar_tea_immigration_status_eligible(Variable):
         "people with a military connection. Residents under a Compact of Free "
         "Association and trafficking victims don't wait either (8 U.S.C. "
         "1613(b)(3); 22 U.S.C. 7105(b)(1)). "
+        "Arkansas also names permanent residents with 40 qualifying quarters, "
+        "but 8 U.S.C. 1613 does not exempt them, so they wait. "
         "years_since_us_entry counts the years, and the wait is over when it "
         "isn't entered."
     )
@@ -19,7 +21,7 @@ class ar_tea_immigration_status_eligible(Variable):
     defined_for = StateCode.AR
     reference = (
         # 20 CAR § 502-407(a)(4).
-        "https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F20CARpt502.pdf",
+        "https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F20CARpt502.pdf#page=67",
         "https://uscode.house.gov/us/usc/t8/s1613/",
         "https://uscode.house.gov/us/usc/t22/s7105/",
     )
