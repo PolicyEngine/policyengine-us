@@ -9,7 +9,9 @@ class ia_chip_premium(Variable):
     documentation = (
         "Annual Iowa Hawki (separate CHIP) premium paid by the tax unit. "
         "Per-child monthly premium capped at a family maximum, tiered by "
-        "the tax unit's income as a fraction of the federal poverty line."
+        "the tax unit's income as a fraction of the federal poverty line. "
+        "The exemption for American Indian and Alaska Native children "
+        "(42 CFR 457.535) is not modeled."
     )
     definition_period = YEAR
     defined_for = StateCode.IA
