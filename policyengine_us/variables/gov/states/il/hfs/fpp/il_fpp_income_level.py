@@ -11,12 +11,15 @@ class il_fpp_income_level(Variable):
     reference = (
         "https://www.dhs.state.il.us/page.aspx?item=146077",
         "https://hfs.illinois.gov/medicalclients/familyplanning.html",
+        "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-G/section-435.603",
+        "https://uscode.house.gov/us/usc/t26/s36B/",
     )
     defined_for = StateCode.IL
 
     def formula(person, period, parameters):
-        # Only the applicant's income is counted (not household income)
-        income = person("adjusted_gross_income_person", period)
+        # IDHS MR #22.28 and 42 CFR 435.603(k) use the applicant's own
+        # Medicaid MAGI, not household income or unmodified AGI.
+        income = person("medicaid_magi_person", period)
 
         # Fixed household size of 2 per IL FPP policy
         p = parameters(period).gov.states.il.hfs.fpp.eligibility
