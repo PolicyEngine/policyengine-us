@@ -20,20 +20,26 @@ class wa_pte_combined_disposable_income(Variable):
         p = parameters(
             period
         ).gov.states.wa.dor.property_tax_exemption.senior_disabled.income
-        # RCW 84.36.383(2) requires combining the claimant's, spouse's, and
-        # each occupying cotenant's disposable income. AGI (and the other
-        # tax-unit-level sources) already excludes dependents because
-        # irs_gross_income masks them out at the person level. Non-tax-unit
-        # cotenants come in through wa_pte_cotenant_disposable_income.
-        # Person-level income add-backs (pension, military pay, veterans
-        # benefits) and medical deductions are summed across all tax-unit
-        # members. The statute (RCW 84.36.383(2) and (7)) restricts these
-        # to amounts of the claimant and spouse/domestic partner only, but
-        # we don't filter dependents at the moment.
-        own_income = add(tax_unit, period, p.sources)
+        # RCW 84.36.383(2), (7) and WAC 458-16A-120(2) count the
+        # claimant, spouse/domestic partner and occupying cotenants.
+        # Use non-dependent tax-unit members as the claimant/spouse proxy
+        # for person-level sources; cotenant income is reported separately.
+        person = tax_unit.members
+        not_dependent = ~person("is_tax_unit_dependent", period)
+        own_income = 0
+        for source in p.sources:
+            if tax_unit.entity.get_variable(source).entity.is_person:
+                own_income += tax_unit.sum(
+                    where(not_dependent, person(source, period), 0)
+                )
+            else:
+                own_income += add(tax_unit, period, [source])
         cotenant_income = tax_unit("wa_pte_cotenant_disposable_income", period)
         income = own_income + cotenant_income
-        itemized = add(tax_unit, period, p.deductions.sources)
+        # RCW 84.36.383(2) limits deductions to claimant/spouse payments.
+        itemized = tax_unit.sum(
+            where(not_dependent, add(person, period, p.deductions.sources), 0)
+        )
         # ESSB 6162 (RCW 84.36.383(14)) lets the claimant elect the standard
         # deduction in place of the itemized medical basket. The per-claimant
         # amount applies once, plus an additional amount if filing jointly
