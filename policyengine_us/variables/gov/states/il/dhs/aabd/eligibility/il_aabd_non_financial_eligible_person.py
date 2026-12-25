@@ -44,10 +44,4 @@ class il_aabd_non_financial_eligible_person(Variable):
         otherwise_eligible = il_aabd_non_financial_eligible_person.formula(
             person, period, parameters
         )
-        status = person.spm_unit("il_aabd_institutional_status", period)
-        # Status D identifies an individual only in a one-person unit.
-        only_member = person.spm_unit.nb_persons() == 1
-        reported_resident = only_member & (status == status.possible_values.D)
-        # Use the monthly incarceration flag for confinement through the fiscal month.
-        incarcerated = person("is_incarcerated", period) | reported_resident
-        return otherwise_eligible & ~incarcerated
+        return otherwise_eligible & ~person("il_aabd_incarcerated_full_month", period)

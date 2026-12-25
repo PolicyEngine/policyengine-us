@@ -114,6 +114,17 @@
     il_aabd_non_financial_eligible_person: false
     il_aabd_person: 0
 
+- name: Admission on fiscal day 15 preserves the eligible month
+  period: 2026-01
+  input:
+    <<: *singleton
+    # Status D records the placement. The person was not in custody the full month.
+    is_incarcerated: false
+  output:
+    il_aabd_non_financial_eligible_person: true
+    # PM 03-23-01 preserves the first-day entitlement of 655 - 0.
+    il_aabd_person: 655
+
 - name: May 1988 precedes the first full month under the May 13 amendment
   period: 1988-05
   input: *singleton
@@ -129,3 +140,14 @@
     # Full-month custody excludes all 655 of otherwise payable need.
     il_aabd_non_financial_eligible_person: false
     il_aabd_person: 0
+
+- name: A partial fiscal month overrides a current custody report
+  period: 2026-01
+  input:
+    <<: *singleton
+    is_incarcerated: true
+    il_aabd_incarcerated_full_month: false
+  output:
+    # PM 03-23-01. Eligible on day one, so 655 - 0 remains payable.
+    il_aabd_non_financial_eligible_person: true
+    il_aabd_person: 655
