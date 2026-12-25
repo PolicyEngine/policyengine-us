@@ -507,8 +507,8 @@
     phone_expense: 480
   output:
     snap_utility_allowance_type:
-      2022-12: SUA
+      2022-09: SUA
     snap_utility_allowance:
-      2022-12: 1_002
+      2022-09: 852
     snap_limited_utility_allowance:
-      2022-12: 0
+      2022-09: 0
