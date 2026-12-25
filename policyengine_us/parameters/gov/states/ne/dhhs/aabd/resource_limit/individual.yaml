@@ -1,10 +1,12 @@
 description: Nebraska limits available monthly resources to this amount for one-member Aid to the Aged, Blind, or Disabled grant units.
 values:
-  2022-06-06: 2_000
+  2021-01-01: 2_000
 metadata:
   unit: currency-USD
   period: month
   label: Nebraska AABD individual resource limit
   reference:
+    - title: Prior Title 469 AABD manual (PDF p. 73)
+      href: https://dhhs.ne.gov/Documents/Title-469-Complete.pdf#page=73
     - title: 469 NAC Chapter 2, Eligibility Requirements, § 009.09(C)(i) (p. 26)
       href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/469%20NAC%202%20%2806-06-2022%29.pdf#page=26
