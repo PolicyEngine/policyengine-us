@@ -1,4 +1,4 @@
-description: Alaska, Delaware, Georgia, Iowa, Nebraska, Oklahoma, Oregon, South Carolina, South Dakota, and Wyoming require at least one allowable business cost for the simplified SNAP self-employment deduction. Other states default to false where no such condition is recorded.
+description: Alaska, Delaware, Georgia, Iowa, Nebraska, Oklahoma, Oregon, South Carolina, South Dakota, and Wyoming require at least one allowable business cost for the simplified SNAP self-employment deduction. Other states are false, either because no such condition was found or because it isn't modeled yet (Arizona).
 AK:
   # The manual clarified that a business must have expenses but need not prove them.
   2011-01-03: true
@@ -7,6 +7,9 @@ AL:
 AR:
   2015-10-01: false
 AZ:
+  # Arizona's 40% share needs one verified expense from November 1, 2012
+  # (FAA6.J.10, captured April 26, 2026). It isn't modeled here, because the
+  # share seems to change to 55% without the condition in mid-2026.
   2015-10-01: false
 CA:
   2015-10-01: false
@@ -17,7 +20,8 @@ CT:
 DC:
   2015-10-01: false
 DE:
-  # The household must claim or verify costs of producing income.
+  # The household must provide and verify that it has business costs, but
+  # need not verify all of them.
   2005-10-10: true
 FL:
   2015-10-01: false
@@ -96,7 +100,8 @@ SC:
   2009-03-01: true
 SD:
   # The business must report an allowable expense. The oldest revision
-  # found gives only April 2007.
+  # found gives only April 2007. The model applies one cost flag to the
+  # entire SPM unit.
   2007-04-01: true
 TN:
   2015-10-01: false
@@ -119,7 +124,9 @@ WV:
 WY:
   2015-10-01: false
   # One relevant expense must be verified. The oldest capture found
-  # dates from December 29, 2015, so the rule may be older.
+  # dates from December 29, 2015, so the rule may be older. The false row
+  # for 2015 is a placeholder: no text was found that gives the share
+  # without a cost. The model applies one cost flag to the entire SPM unit.
   2015-12-29: true
 metadata:
   propagate_metadata_to_children: true
@@ -136,7 +143,7 @@ metadata:
       href: https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(b)(3)
     - title: Alaska Food Stamp Manual 605-2 D(3), example on lack of business expenses
       href: http://dpaweb.hss.state.ak.us/manuals/fs/605/rlt7164.htm
-    - title: Alaska Food Stamp Manual 605-2 D(3)(c), January 2026
+    - title: Alaska SNAP Manual 605-2 D(3)(c), Transmittal 2026-01, April 1, 2026
       href: http://dpaweb.hss.state.ak.us/manuals/fs/605/605-2_d.htm
     - title: Delaware 9 DE Reg. 564, DSSM 9074.2, October 2005
       href: https://archive.regulations.delaware.gov/register/october2005/final/9%20DE%20Reg%20564%2010-01-05.htm

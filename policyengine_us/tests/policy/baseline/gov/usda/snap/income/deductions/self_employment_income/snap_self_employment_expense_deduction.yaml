@@ -315,7 +315,7 @@
     snap_self_employment_expense_deduction: 0
     snap_self_employment_income_after_expense_deduction: 24_000
 
-- name: Nebraska still allows 49% without a cost on January 1, 2016
+- name: The model backdates Nebraska's 49% rate, so 2016 has no cost condition
   period: 2016
   input:
     state_code: NE

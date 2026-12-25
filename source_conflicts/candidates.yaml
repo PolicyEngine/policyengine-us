@@ -1326,6 +1326,47 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows the manual; obtain its version effective on 2010-01-01 to confirm historical overlap.
+- id: us-ar:snap-ineligible-noncitizen-income
+  program: snap
+  years:
+    from: 2018
+    type: federal-fiscal
+  question: Under the gross income test, does Arkansas count all of the income of a member with DACA, Temporary Protected Status or conditional entry who is ineligible for SNAP, as USDA's State Options Reports list, or all but a pro rata share, as its manual says for documented members?
+  sources:
+  - kind: manual
+    citation: Arkansas DHS SNAP Certification Manual 1620 and 1621.6 (dated January 1, 2014), in 016.20.13 Ark. Code R. 008
+    url: https://www.law.cornell.edu/regulations/arkansas/016-20-13-Ark-Code-R-008
+  - kind: manual
+    citation: "Arkansas DHS SNAP Certification Manual 1621.6 (dated February 1, 2020) #page 68"
+    url: https://humanservices.arkansas.gov/wp-content/uploads/Supplemental-Nutrition-Assistance-Program-Policy-Manual4.11.22.pdf#page=68
+  - kind: manual
+    citation: Arkansas DHS SNAP Certification Manual 1621.6 (dated April 1, 2026), Emergency Rule E2026-1, printed page 222 of 316 (PDF page 210)
+    url: https://codeofarrules.arkansas.gov/Rules/EmergencyDocument?ruleID=137
+  - kind: manual
+    citation: "Arkansas DHS SNAP Certification Manual 1621.6 (dated July 1, 2026) #page 67"
+    url: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Policy-Manual-07.01.2026.pdf#page=67
+  - kind: guidance
+    citation: "USDA SNAP State Options Report, 15th Edition (policy options in effect as of October 1, 2022) #page 15"
+    url: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-15th-state-options-report-october23.pdf#page=15
+  - kind: guidance
+    citation: "USDA SNAP State Options Report, 16th Edition (as of October 1, 2023) #page 15"
+    url: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-16th-state-options-report-june24.pdf#page=15
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(3)
+    url: https://www.law.cornell.edu/cfr/text/7/273.11#c_3
+  readings:
+    state-manual: '1621.6, July 1, 2026: "Households with an ineligible alien who is undocumented (meaning, unable, or unwilling to verify immigrations status), as described in SNAP 1620, must meet the gross income pretest to participate in SNAP." "The gross income pretest does not apply to households with ineligible documented aliens. The income for ineligible aliens will be prorated across all household members including the ineligible aliens when determining eligibility." The editions of 2014, 2020 and April 2026 make the same split.'
+    usda-report: 'The 15th Edition lists Arkansas under "Count all for gross income test, then count all but a prorated share for net income test" for the income of ineligible noncitizens who would have been ineligible before PRWORA, with no split by documents. The 16th Edition lists it under the same option.'
+  example: In January 2026 an Arkansas household has one member with Temporary Protected Status who earns $2,700 a month and two citizens. The gross income test counts $1,800 of the earnings under the state's manual and $2,700 under USDA's reports. The gross income limit for two is $2,292.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/gross_test_full_count_undocumented_only_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/gross_test_full_count_states.yaml
+    - policyengine_us/variables/gov/usda/snap/income/ineligible_members/is_snap_gross_test_full_income_count_alien.py
+    prs: []
+  state: unreviewed
+  note: No statute is supplied. 7 CFR 273.11(c)(3)(i) lets a state choose either method for these statuses, and PolicyEngine follows the state's manual over the federal reports. Both sources count all of an undocumented member's income under the gross income test. Section 1621.6 does not say which group DACA recipients, people with Temporary Protected Status or conditional entrants are in. Treating them as documented, because they can verify a status, is a reading of the text. The July 1, 2026 manual lists conditional entrants among its named alien statuses (page 60), apart from undocumented aliens (page 57). The 17th Edition does not cover this option. Captures of the texts are source_conflicts/sources/us-ar/016-20-13-008-snap-manual-1621-6-2014.txt, source_conflicts/sources/us-ar/snap-manual-1621-6-2026-07-p67.txt and source_conflicts/sources/us/snap-state-options-15th-edition-p15.txt.
 - id: us-ar:sra-no-copay-threshold
   program: child-care-assistance
   years:
@@ -9814,6 +9855,53 @@ candidates:
     who does not materially participate counts as unearned income, with losses floored at zero (snap_farm_rent_income.py,
     income/sources/unearned.yaml). Verify the Kansas memo and its reported federal clearance, and identify the underlying
     statutory rule; the formula cites 7 U.S.C. 2014(d)(9) for the loss rule.'
+- id: us-ks:snap-ineligible-noncitizen-income
+  program: snap
+  years:
+    from: 2018
+    type: federal-fiscal
+  question: Does Kansas count all of the income of a member with DACA, Temporary Protected Status or conditional entry who is ineligible for SNAP, as USDA's State Options Reports list, or all but a pro rata share, as its manual says for ineligible noncitizens who have immigration documents?
+  sources:
+  - kind: statute
+    citation: K.S.A. 39-709(c)(1)(D)
+    url: https://ksrevisor.gov/statutes/chapters/ch39/039_007_0009.html
+  - kind: manual
+    citation: Kansas Economic and Employment Services Manual (KEESM) 2143.4 (December 2026)
+    url: https://content.dcf.ks.gov/EES/KEESM/Current/keesm2143.htm
+  - kind: manual
+    citation: Kansas Economic and Employment Services Manual (KEESM) 4212.2 and 4212.3 (December 2026)
+    url: https://content.dcf.ks.gov/EES/KEESM/Current/keesm4212.htm
+  - kind: guidance
+    citation: KEESM Revision 50, Summary of Changes (effective October 1, 2011)
+    url: https://content.dcf.ks.gov/ees/KEESM/SOC_Rev_50_special.html
+  - kind: guidance
+    citation: KEESM Revision 123 implementation memo (December 23, 2025)
+    url: https://content.dcf.ks.gov/EES/KEESM/Implem_Memo/2025_12_23_KEESM_rev_123.html
+  - kind: regulation
+    citation: 8 CFR 236.21(c), deferred action for DACA recipients
+    url: https://www.law.cornell.edu/cfr/text/8/236.21
+  - kind: guidance
+    citation: "USDA SNAP State Options Report, 15th Edition (policy options in effect as of October 1, 2022) #page 15"
+    url: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-15th-state-options-report-october23.pdf#page=15
+  - kind: guidance
+    citation: "USDA SNAP State Options Report, 16th Edition (as of October 1, 2023) #page 15"
+    url: https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-16th-state-options-report-june24.pdf#page=15
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(3)
+    url: https://www.law.cornell.edu/cfr/text/7/273.11#c_3
+  readings:
+    state-text: 'K.S.A. 39-709(c)(1)(D), on "Non-citizen individuals who are unable or unwilling to provide qualifying immigrant documentation": "The gross non-exempt earned and unearned income and resources of disqualified individuals shall be counted in its entirety as available to the remaining household members." KEESM 4212.2, on other ineligible noncitizens: "A pro rata share of the income of such excluded persons shall be considered available to the remaining household members".'
+    usda-report: 'The 15th Edition lists Kansas under "Count all" for the income and deductions of ineligible noncitizens who would have been ineligible before PRWORA, with no split by documents. The 14th and 16th Editions list it under the same option.'
+  example: In January 2026 a Kansas household has one member with Temporary Protected Status who earns $2,000 a month and two citizens. SNAP counts $1,333.33 of the earnings under the state's text and $2,000 under USDA's reports.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_undocumented_only_income_states.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_income_states.yaml
+    - policyengine_us/variables/gov/usda/snap/income/ineligible_members/is_snap_prorated_income_member.py
+    prs: []
+  state: unreviewed
+  note: 7 CFR 273.11(c)(3)(i) lets a state choose either method for these statuses, and PolicyEngine follows the state's statute and manual over the federal reports. Both sources count all of an undocumented member's income, since KEESM 2143.4 includes "persons who are not in the country legally" among those unable to provide documents. The Revision 123 memo lists people with Temporary Protected Status, conditional entrants and "Undocumented non-citizens" as ineligible and prorates ineligible noncitizens' income, then counts all of it for "Those unable or unwilling to provide immigration documentation". No Kansas text found names DACA recipients. Revision 50 prorates the income of "Persons who are in the country legally and have provided immigrant documentation". DACA recipients have documents. Whether they are in the country legally for this purpose is open, because 8 CFR 236.21(c)(1) gives them no right to remain, while (c)(3) treats them as lawfully present for one federal rule. Prorating their income is a reading of the text. The 17th Edition does not cover this option. Captures of the texts are source_conflicts/sources/us-ks/ksa-39-709-c-1.txt, source_conflicts/sources/us-ks/keesm-2143-4-2026-12.txt, source_conflicts/sources/us-ks/keesm-4212-2026-12.txt, source_conflicts/sources/us-ks/keesm-revision-50-summary-2011-10.txt, source_conflicts/sources/us-ks/keesm-revision-123-memo-2025-12.txt and source_conflicts/sources/us/snap-state-options-15th-edition-p15.txt.
 - id: us-ks:surviving-spouse-head-of-household-exemption
   program: income-tax
   years:
@@ -23417,6 +23505,49 @@ candidates:
   state: open
   note: 'PE-US follows the regulation; resolve the pending conflict with the information letter. Code not yet on
     main: tx_ssi_state_supplement.'
+- id: us-tx:tanf-recognizable-needs-equality
+  program: tanf
+  years:
+    from: 2027
+    type: federal-fiscal
+  question: Does a Texas TANF recipient family whose countable income equals the recognizable needs amount pass the
+    recognizable needs test?
+  sources:
+  - kind: regulation
+    citation: 1 Tex. Admin. Code § 372.408(a)(2), effective September 1, 2009
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-408
+  - kind: regulation
+    citation: 1 Tex. Admin. Code § 372.402, effective September 1, 2009
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-402
+  - kind: manual
+    citation: Texas Works Handbook A-1341, revision 21-3, effective July 1, 2021
+    url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1340-income-limits
+  - kind: form
+    citation: Texas HHSC Form H1101, TANF Worksheet (January 2008), page 3, Step 4, line 15
+    url: https://fhb.hhs.texas.gov/sites/default/files/documents/laws-regulations/forms/H1101/H1101.pdf#page=3
+  readings:
+    statute: Section 372.408(a)(2) passes a household whose income after deductions "is equal to or less than the
+      recognizable needs amount." Section 372.402 likewise requires countable income "at or below" the limits in
+      section 372.408. Income equal to the amount passes.
+    other: The handbook finds the household eligible "if an unmet need of one cent or more remains", and line 15 of
+      the form asks whether the household has an unmet need of one cent or more. Income equal to the amount leaves no
+      unmet need and fails.
+  example: In October 2026, two parents and two children who receive TANF have $1,751 of monthly wages. Countable income
+    is $1,751 - $120 - $1,400 = $231, the recognizable needs amount. The family receives $477 - $231 = $246 under the
+    regulation and nothing under the handbook and the form.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/tx/tanf/eligibility/tx_tanf_recognizable_needs_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11337
+  state: ruled
+  note: 'Follows the regulation under "Regulations are law" in CONTRIBUTING.md, as us-ks:tanf-resource-limit-equality
+    does. The entry starts in federal fiscal year 2027 because the model applies the published chart to recipients from
+    October 1, 2026. New applicants keep the earlier comparison, which this entry does not cover. The case "Recipient
+    income may equal the recognizable needs amount but not exceed it by a cent" in tx_tanf_recognizable_needs_test.yaml
+    pins the reading. Chapter 31 of the Human Resources Code was not read for this entry, because its page did not load
+    as text. The sources'' text is not captured under source_conflicts/sources yet.'
 - id: us-ut:ccap-size-ten-special-needs-income-limit
   program: child-care-assistance
   years:
@@ -23685,7 +23816,7 @@ candidates:
     - policyengine_us/parameters/gov/usda/snap/income/ineligible_members/count_all_battered_and_trafficking_income_states.yaml
     prs: []
   state: unreviewed
-  note: No statute is supplied. 7 CFR 273.11(c)(3)(i) lets a state choose either method for battered noncitizens. PolicyEngine follows the manual through January 2026 and counts all of the income from February 1, 2026. The SNAP list was then on 215-2D, where permanent residents are the only noncitizens in the qualified group, and it names battered noncitizens only as people since approved as permanent residents. That agrees with the regulation. 402-2 kept pointing to 215-2B until September 30, 2026, by then a page for General Assistance and TANF that said a battered noncitizen "qualifies as long as they do NOT have a dependent child". PolicyEngine follows the SNAP page, so prorating the income of a battered noncitizen without a dependent child from February to September 2026 is arguable. From October 1, 2026 215-2B lists only Cuban and Haitian entrants, citizens of the Freely Associated States and permanent residents as qualified, and 402-2 counts "the full amount of income" of an ineligible noncitizen who isn't qualified. PolicyEngine gives trafficking survivors the same date. The manual listed them as eligible through January 2026, and 215-2D lists them only once they are permanent residents. The manual also listed conditional entrants as qualified through January 2026, but PolicyEngine counts all of their income in every year, as the regulation says. Captures of the texts are source_conflicts/sources/us-ut/r986-900-902-1-o-2015.txt, dws-manual-402-2-2016-05.txt, dws-manual-215-2b-2024-08.txt, dws-manual-215-2d-2026-02.txt, dws-manual-215-2d-2026-03.txt, dws-manual-215-2b-2026-02.txt, dws-manual-215-2b-2026-10.txt and dws-manual-402-2-2026-12.txt in the same folder.
+  note: No statute is supplied. 7 CFR 273.11(c)(3)(i) lets a state choose either method for battered noncitizens. PolicyEngine follows the manual through January 2026 and counts all of the income from February 1, 2026. The SNAP list was then on 215-2D. It names Cuban and Haitian entrants, Amerasians and citizens of the Freely Associated States as both qualified and eligible, and apart from them only permanent residents as qualified. It mentions battered noncitizens only as people since approved as permanent residents. That agrees with the regulation. 402-2 kept pointing to 215-2B until September 30, 2026, by then a page for General Assistance and TANF that said a battered noncitizen "qualifies as long as they do NOT have a dependent child". PolicyEngine follows the SNAP page, so prorating the income of a battered noncitizen without a dependent child from February to September 2026 is arguable. From October 1, 2026 215-2B lists only Cuban and Haitian entrants, citizens of the Freely Associated States and permanent residents as qualified, and 402-2 counts "the full amount of income" of an ineligible noncitizen who isn't qualified. PolicyEngine gives trafficking survivors the same date. The manual listed them as eligible through January 2026, and 215-2D lists them only once they are permanent residents. The manual also listed conditional entrants as qualified through January 2026, but PolicyEngine counts all of their income in every year, as the regulation says. Captures of the texts are source_conflicts/sources/us-ut/r986-900-902-1-o-2015.txt, dws-manual-402-2-2016-05.txt, dws-manual-215-2b-2024-08.txt, dws-manual-215-2d-2026-02.txt, dws-manual-215-2d-2026-03.txt, dws-manual-215-2b-2026-02.txt, dws-manual-215-2b-2026-10.txt and dws-manual-402-2-2026-12.txt in the same folder.
 - id: us-ut:taxpayer-credit-income-tax-paid-and-reported
   program: income-tax
   years:
@@ -24058,6 +24189,34 @@ candidates:
   note: Transmittal 71 (July 1, 2021) removed Appendix 3, so the agency schedule applied only in state fiscal year
     2021 (July 2020 to June 2021). The 7/20 Chapter 900, Appendix II, Example 6 (a TANF-UP household of four in Group II) uses the $499 TANF
     standard. Before July 2020 and from July 2021 the manual has one schedule for all units.
+- id: us-vt:aabd-ep-2025-full-care-couple-maximum
+  program: aabd-ep
+  years:
+    from: 2025
+    to: 2025
+    type: calendar
+  question: What is Vermont's 2025 full Essential Person payment maximum for an independently living couple?
+  sources:
+  - kind: instructions
+    citation: Vermont DCF Bulletin 25-04, P-2740B, PDF page 3
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/B25-04.pdf#page=3
+  - kind: instructions
+    citation: Vermont DCF Bulletin 25-26, P-2740B, PDF page 12
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/B25-26.pdf#page=12
+  readings:
+    statute: 33 V.S.A. § 1307 leaves the amount to agency determination. AABD Rule 2784(C) provides for a couple increment.
+    other: Bulletin 25-04 lists $1,731.25 in its schedule effective January 2025. Bulletin 25-26 lists $1,739.64 in its retrospective 2025 column.
+  example: At $1,600 in monthly countable income, the 2025 schedule pays $65.50 per spouse. The retrospective column would pay $69.50 per spouse.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/vt/dcf/aabd/ep/couple_increment.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11515
+  state: unreviewed
+  note: The model uses the schedule effective January 2025. Its $175.45 increment also yields both published 2025 partial maxima.
+    The full-care rows are captured in source_conflicts/sources/us-vt/aabd-ep-bulletin-25-04-p3.txt and
+    source_conflicts/sources/us-vt/aabd-ep-bulletin-25-26-p12.txt.
 - id: us-va:ui-new-employer-rate-2018-pool-charge
   program: unemployment-insurance
   years:
@@ -36887,6 +37046,18 @@ candidates:
   - kind: manual
     citation: "Arkansas SNAP Certification Manual, Appendix AA, Broad Based Categorical Eligibility"
     url: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Appendices-10.01.2026.pdf#page=80
+  - kind: manual
+    citation: "Arkansas SNAP Certification Manual (July 1, 2026), sections 1910, 1919, 1920.2, 5200 and 7524.1 #page 103,105,214,339"
+    url: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Policy-Manual-07.01.2026.pdf#page=103
+  - kind: guidance
+    citation: "Arkansas DHS, Quick Reference, SNAP Eligibility, October 2025 to September 2026, items 5 and 8"
+    url: https://humanservices.arkansas.gov/wp-content/uploads/Quick-Reference-SNAP-Eligibility-Chart-FY2026.pdf#page=2
+  - kind: statute
+    citation: "Ark. Code 20-76-115, as amended by Act 675 of 2023, section 1"
+    url: https://www.arkleg.state.ar.us/Acts/FTPDocument?path=%2FACTS%2F2023R%2FPublic%2F&file=675.pdf&ddBienniumSession=2023%2F2023R
+  - kind: statute
+    citation: 7 U.S.C. 2014(a)-(b), eligible households
+    url: https://www.law.cornell.edu/uscode/text/7/2014
   - kind: regulation
     citation: "7 CFR 273.2(j)(2), categorical eligibility"
     url: https://www.ecfr.gov/current/title-7/section-273.2
@@ -36894,8 +37065,9 @@ candidates:
     citation: "7 CFR 273.9(a), income eligibility standards"
     url: https://www.ecfr.gov/current/title-7/section-273.9
   readings:
-    net-test: "Appendix AA: \"While households may meet the BBCE resource limit, they will still need to meet all other financial and non-financial eligibility rules to receive SNAP benefits.\""
-    no-net-test: "Appendix AA confers BBCE with the TANF-funded service and sets no net condition for becoming BBCE. Its sentence binds households already BBCE, and 7 CFR 273.9(a) frees categorically eligible households from the net standard."
+    net-test: "Appendix AA: \"While households may meet the BBCE resource limit, they will still need to meet all other financial and non-financial eligibility rules to receive SNAP benefits.\" Section 7524.1: \"All households, except categorically eligible households, must meet the net income eligibility standards\", and 1920.2 limits that exception to SSI and listed TEA benefits: other TANF-funded benefits \"will not confer categorical eligibility\". The Quick Reference, issued after BBCE began, gives the $5,500 BBCE resource limit and still requires \"a net income at or below 100% of the federal poverty guidelines\"."
+    no-net-test: "Appendix AA says the TANF-funded brochure makes households \"categorically eligible for SNAP\" and sets income limits of 130% and 165% of poverty, with no net condition for becoming BBCE. Section 1919 names only receipt of the TANF or MOE benefit, and Ark. Code 20-76-115 limits gross income and assets without mentioning net income. The net test binds households already BBCE, and 7 CFR 273.9(a) frees categorically eligible households from the net standard."
+  example: In January 2026 a three-person BBCE household without an elderly or disabled member, with gross income of $2,709, all unearned, and net income of $2,500 against the $2,221 net standard, is denied under the net-test reading and gets $785 - 30% of $2,500 = $35 under the other.
   pe_us:
     follows: statute
     code:
@@ -36904,7 +37076,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
-  note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. Arkansas began BBCE by emergency rule 016.28.25-002E, effective April 5, 2025 (the manual exhibit says April 4); PolicyEngine's BBCE parameters take effect from May 2025, the first full month, with no net test."
+  note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. Arkansas's manual and Quick Reference apply the net test to BBCE households, but no Arkansas text found makes it a condition of BBCE. Appendix AA applies the BBCE resource limit in deciding an application (\"Client applies July 2025 with $5200 in resources, the 12 months start in July 2025\"), so BBCE does not wait for certification under the regular rules. On these texts the state may deny households that PolicyEngine pays; no record of its practice was found. Arkansas began BBCE by emergency rule 016.28.25-002E, effective April 5, 2025 (the manual exhibit says April 4 and the June 19, 2025 legislative agenda April 8); PolicyEngine's BBCE parameters take effect from May 2025, the first full month, with no net test."
 - id: us-id:snap-bbce-net-income-test
   program: snap
   years:
@@ -38143,6 +38315,91 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/13037
   state: unreviewed
   note: The statute doesn't say whether a person who needn't file is a "taxpayer" here, so the model follows the IRS's reading. It applies the exception only when dependent_claimant_filing_exception is entered as true. Only the 2025 edition of Publication 596 was read for this entry. The editions for 2015 to 2024 were not, and the model applies the exception in those years too. PolicyEngine has recorded no ruling.
+- id: us:snap-limited-utility-allowance-one-bill
+  program: snap
+  years:
+    from: 2014
+    type: calendar
+  question: Must a household pay for two utilities to qualify for a limited allowance that covers at least two utilities?
+  sources:
+  - kind: regulation
+    citation: 7 CFR 273.9(d)(6)(iii)(A)(3)
+    url: https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(6)(iii)(A)(3)
+  - kind: regulation
+    citation: Iowa 441 IAC 65.8(5), chapter of January 1, 2014
+    url: https://www.legis.iowa.gov/docs/iac/chapter/01-01-2014.441.65.pdf#page=4
+  - kind: regulation
+    citation: Iowa 441 IAC 65.8(5), chapter of February 19, 2025
+    url: https://www.legis.iowa.gov/docs/iac/chapter/02-19-2025.441.65.pdf#page=3
+  - kind: manual
+    citation: Iowa Employees' Manual 7-E, page 48, revised October 13, 2023
+    url: https://hhs.iowa.gov/media/3635/download#page=13
+  - kind: manual
+    citation: Iowa Employees' Manual 7-E, page 57, revised February 13, 2026
+    url: https://hhs.iowa.gov/media/3997/download#page=62
+  - kind: regulation
+    citation: Massachusetts 106 CMR 364.400(G)(2)(b) and (c), Rev. 1/2017
+    url: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/olg%20docs/regulations/fs/364.pdf#page=14
+  - kind: regulation
+    citation: 18 NYCRR 387.12(f)(3)(v)(b), New York State Register, September 28, 2016
+    url: https://dos.ny.gov/system/files/documents/2019/11/092816.pdf#page=90
+  - kind: regulation
+    citation: 18 NYCRR 387.12(f)(3)(v)(b), New York State Register, October 21, 2026
+    url: https://dos.ny.gov/system/files/documents/2026/10/102126.pdf#page=26
+  - kind: manual
+    citation: Texas Works Handbook A-1429.3.2, Revision 15-4, effective October 1, 2015
+    url: https://web.archive.org/web/20220119202907/https://www.hhs.texas.gov/handbooks/texas-works-handbook/a-1420-types-deductions
+  - kind: manual
+    citation: Texas Works Handbook A-1429.3.2, Revision 24-4
+    url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1420-types-deductions
+  - kind: manual
+    citation: Utah Eligibility Manual 442-6, March 1 to September 30, 2020
+    url: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_400/O442/O442-6_%283_1_20_to_9_30_20%29_Shelter_Cost_Deduction_SNAP.htm
+  - kind: manual
+    citation: Utah Eligibility Manual 442-6, effective July 1, 2026
+    url: https://jobs.utah.gov/infosource/eligibilitymanual/400_Income_Standards/442-6_Shelter_Cost_Deduction_-_SNAP.htm
+  - kind: manual
+    citation: Louisiana manual B-650, sections B-654-2 to B-654-4, effective October 1, 2026, pages 6 and 7
+    url: https://public.powerdms.com/LADCFS/documents/398997#page=6
+  readings:
+    federal-regulation: The federal regulation says the allowance "must include expenses for at least two utilities". Reading this as a household eligibility test requires two bills.
+    states: Iowa, Massachusetts, New York, Texas and Utah apply the minimum to the costs covered by the standard. One non-phone utility qualifies a household without heating or cooling costs.
+  example: In October 2024 a Texas household paying only for water gets the $390 basic allowance under the handbook and a $0 individual allowance under a two-bill test.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/usda/snap/income/deductions/shelter/snap_utility_allowance_type.py
+    - policyengine_us/parameters/gov/usda/snap/income/deductions/utility/limited/one_bill.yaml
+    prs: []
+  state: unreviewed
+  note: No statute is supplied. The federal words describe what the allowance covers and don't say how many bills a household must have. PolicyEngine follows the five states' texts, each from the date of an older text that has the rule, so the rule can be older still. Iowa dropped its text from the administrative code on August 1, 2025 and keeps the rule in its manual. Everywhere else it still asks for two bills. Louisiana's manual gives its basic allowance to "households that incur utility expenses which do not include heating or cooling costs" and its chart gives the telephone standard only to a household without another bill. That may mean that one other bill is enough, but the manual gives no number, so Louisiana keeps the two-bill rule.
+- id: us-ks:ccap-size-11-may-2026-family-share
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+    note: Effective May 1, 2026.
+  question: Which family share applies at the printed start of the size-11 band above 180 percent of poverty?
+  sources:
+  - kind: instructions
+    citation: Kansas DCF May 2026 implementation memo, Child Care I
+    url: https://content.dcf.ks.gov/ees/KEESM/Implem_Memo/2026_05_01_ccfpl_increase.html
+  - kind: form
+    citation: Kansas KEESM Appendix F-1, May 2026, page 1, family size 11
+    url: https://content.dcf.ks.gov/ees/KEESM/Appendix/F-1MonthlyFamilyIncomeandFamilyShareDeductionSchedule.pdf#page=1
+  readings:
+    instructions: Applying the memo's 3 percent rate to the printed band start of $10,917.01 yields $327.5103, rounded to $328.
+    form: F-1 prints $309 through $10,917 and $327 from $10,917.01.
+  example: At $10,917.01 a family of eleven pays the printed $327. The calculated base of $10,914.01 times 3 percent gives $327.4203, rounded to $327.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ks/dcf/ccap/ks_ccap_family_share.py
+    - policyengine_us/parameters/gov/states/ks/dcf/ccap/family_share/size_11_180_bound.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11492
+  state: unreviewed
+  note: The model follows the printed fee and transition. Both readings come from agency publications.
 - id: us-ia:snap-self-employment-cost-condition
   program: snap
   years:
@@ -38153,6 +38410,9 @@ candidates:
   - kind: regulation
     citation: 441 IAC 65.29(1), rulemaking ARC 0148C
     url: https://www.legis.iowa.gov/docs/aco/arc/0148C.pdf
+  - kind: regulation
+    citation: ARC 9310C, rescinding and replacing 441 IAC chapter 65, effective August 1, 2025
+    url: https://www.legis.iowa.gov/docs/aco/arc/9310C.pdf
   - kind: manual
     citation: Iowa Employees' Manual 7-I, page 59, July 27, 2012
     url: https://web.archive.org/web/20150907190625/http://dhs.iowa.gov/sites/default/files/7-I.pdf#page=62
@@ -38160,7 +38420,7 @@ candidates:
     citation: Iowa Employees' Manual 7-I, page 68, October 9, 2026
     url: https://hhs.iowa.gov/media/4001/download#page=72
   readings:
-    statute: 441 IAC 65.29(1) provides a 40% deduction without addressing households with no business expenses.
+    statute: From August 1, 2012 through July 31, 2025, 441 IAC 65.29(1) provided a 40% deduction without addressing households with no business expenses. The chapter that replaced it on August 1, 2025 has no self-employment deduction rule.
     other: The manual requires the client to state that there are allowable business expenses.
   example: With $24,000 in gross income and no costs, the manual allows $0 instead of $9,600.
   pe_us:
@@ -38169,4 +38429,4 @@ candidates:
     - policyengine_us/parameters/gov/usda/snap/income/deductions/self_employment/standard_deduction_requires_cost.yaml
     prs: []
   state: unreviewed
-  note: PolicyEngine follows the manual where the rule is silent. The condition accompanied the 40% deduction from August 1, 2012.
+  note: PolicyEngine follows the manual where the rule is silent. The condition accompanied the 40% deduction from August 1, 2012. Since August 1, 2025, only the manual states the 40% deduction and its condition.
