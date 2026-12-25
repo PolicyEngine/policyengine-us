@@ -551,6 +551,9 @@ candidates:
   - kind: statute
     citation: Ala. Code §40-18-15(a)(2)
     url: https://alison.legislature.state.al.us/code-of-alabama?section=40-18-15
+  - kind: regulation
+    citation: Ala. Admin. Code r. 810-3-15-.03(1)
+    url: https://admincode.legislature.state.al.us/api/chapter/810-3-15#page=3
   - kind: statute
     citation: 26 U.S.C. 163(h)(4)(C)
     url: https://uscode.house.gov/us/usc/t26/s163/#h-4-C
@@ -568,7 +571,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/al/tax/income/deductions/itemized/al_investment_interest.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13113
   state: unreviewed
 - id: us-al:ira-deduction-income-limit
   program: income-tax
