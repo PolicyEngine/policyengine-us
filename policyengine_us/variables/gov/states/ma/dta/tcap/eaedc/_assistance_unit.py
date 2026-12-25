@@ -31,6 +31,19 @@ def meets_status_rule(person, period):
     return status != status.possible_values.UNDOCUMENTED
 
 
+def receives_ssi_or_supplement(person, period):
+    """Whether a person gets SSI or the State Supplement this month.
+
+    106 CMR 704.250 says that "All income of any member of the household" who
+    receives either one is "never countable".
+    """
+    return (
+        (person("ssi", period) > 0)
+        | person("receives_ssi", period)
+        | (person("ma_state_supplement", period) > 0)
+    )
+
+
 def children_in_home(person, period):
     """Wards, wards with their siblings, and children who can get TAFDC.
 
