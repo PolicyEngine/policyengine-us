@@ -776,3 +776,91 @@
     social_security_retirement: 216.01
   output:
     al_ssp: 0
+
+- name: Published 1995 reduced couple rate gives the wife the odd dollar
+  period: 1995-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        social_security_retirement: 5748
+      husband:
+        age: 81
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    al_ssp_gross_income_limit: [1832.04, 1832.04]
+    al_ssp: [60, 59]
+
+- name: Reduced 2021 grant on annual wages of 15152.04
+  period: 2021-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+    employment_income: 15152.04
+  output:
+    al_ssp_gross_income_limit: 1588.02
+    al_ssp_eligible: true
+    al_ssp: 1
+
+- name: Reduced 2021 grant on annual wages of 15152.15
+  period: 2021-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+    employment_income: 15152.15
+  output:
+    al_ssp_gross_income_limit: 1588.02
+    al_ssp_eligible: true
+    al_ssp: 1
+
+- name: Reduced 2021 grant on annual wages of 15152.16
+  period: 2021-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+    employment_income: 15152.16
+  output:
+    al_ssp_gross_income_limit: 1588.02
+    al_ssp_eligible: false
+    al_ssp: 0
+
+- name: Reduced 2021 grant on annual wages of 15152.17
+  period: 2021-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+    employment_income: 15152.17
+  output:
+    al_ssp_gross_income_limit: 1588.02
+    al_ssp_eligible: false
+    al_ssp: 0

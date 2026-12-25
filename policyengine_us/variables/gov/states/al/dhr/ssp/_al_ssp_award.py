@@ -71,18 +71,23 @@ def _non_ssi_award(person, period, parameters, standard):
     fbr = ssi_living_arrangement_amount(
         person, period, parameters, where(couple, p.couple, p.individual)
     )
-    countable = person("al_ssp_countable_income", period)
+    chart = parameters(period).gov.states.al.dhr.ssp
+    published = where(couple, chart.reduced_couple_fbr, chart.reduced_individual_fbr)
+    arrangement = person("ssi_federal_living_arrangement", period)
+    reduced = arrangement == arrangement.possible_values.ANOTHER_PERSONS_HOUSEHOLD
+    fbr = where(reduced & (published > 0), published, fbr)
+    countable = person("al_ssp_countable_income", period).astype(np.float64)
     excess = max_(countable - fbr, 0)
     single_excess = where(excess % 1 == 0.5, np.ceil(excess), excess)
     single_award = np.floor(standard - single_excess + 0.5)
 
     # An odd whole dollar of couple excess gives the wife the extra dollar.
-    # Use member order when both spouses have the same sex.
+    # Section 12120(C) supplies no tie-break for spouses of the same sex.
     male = person("is_male", period)
-    round_up = where(male == male[spouse], np.arange(person.count) < spouse, ~male)
+    husband = male & ~male[spouse]
     couple_award = standard - excess / 2
     odd_dollar = excess % 2 == 1
-    couple_award = np.floor(couple_award + where(odd_dollar & ~round_up, 0, 0.5))
+    couple_award = np.floor(couple_award + where(odd_dollar & husband, 0, 0.5))
 
     gross = _gross_income_cents(person, period, parameters)
     gross = gross + where(couple, gross[spouse], 0)
