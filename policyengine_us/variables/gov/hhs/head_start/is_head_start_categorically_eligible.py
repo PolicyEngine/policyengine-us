@@ -7,6 +7,14 @@ HEAD_START_ASSISTANCE_AMOUNTS = ("tanf", "ssi", "snap")
 HEAD_START_REPORTED_ASSISTANCE = ("receives_tanf", "receives_ssi", "receives_snap")
 
 
+def head_start_fanf_eligible(person, month, parameters):
+    # RSA 167:77-g. The modeled payment standard starts in July 2017.
+    # Abolition removes modeled TANF eligibility, not reported receipt.
+    if month.start < (2017, 7, 1) or parameters(month).gov.hhs.tanf.abolish_tanf:
+        return False
+    return person.spm_unit("nh_fanf_eligible", month)
+
+
 class is_head_start_categorically_eligible(Variable):
     value_type = bool
     entity = Person
@@ -27,9 +35,14 @@ class is_head_start_categorically_eligible(Variable):
             "was_in_foster_care", period
         )
 
-        # Family-level: family eligible for public assistance (aggregated at spm_unit)
+        # A family can be eligible for New Hampshire FANF with a zero cash grant.
         family_eligible = (
             add(person.spm_unit, period, list(HEAD_START_ASSISTANCE_AMOUNTS)) > 0
         ) | (add(person.spm_unit, period, list(HEAD_START_REPORTED_ASSISTANCE)) > 0)
+        # A yearly read of a monthly flag would only check December.
+        for month in period.get_subperiods(MONTH):
+            family_eligible = family_eligible | head_start_fanf_eligible(
+                person, month, parameters
+            )
 
         return family_eligible | person_eligible
