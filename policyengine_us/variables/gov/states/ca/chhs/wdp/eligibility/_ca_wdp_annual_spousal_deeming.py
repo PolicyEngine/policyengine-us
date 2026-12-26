@@ -32,6 +32,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parental_deem
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
+    household_member_indices,
     linked_child_count,
     unlinked_parent,
 )
@@ -90,47 +91,106 @@ def _is_unmarried_child(person, period, parameters):
     )
 
 
+def _total_on_spouses_other_return(person, period, values):
+    """Add up the values of the spouse's tax unit, if it isn't this one.
+
+    Everyone in the tax unit gets the total.
+    """
+    spouse = _ssi_spouse_index(person, period)
+    safe_spouse = np.maximum(spouse, 0)
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    files_apart = (spouse >= 0) & (tax_unit[safe_spouse] != tax_unit)
+    total = person.tax_unit.sum(values)
+    return person.tax_unit.max(where(files_apart, total[safe_spouse], 0))
+
+
 def _support_for_children(person, period, is_child):
     """Return the child support that adults get for the children at home.
 
     It is unearned income "to the child", not to the adult who receives it
     (POMS SI 00830.420 B.1).
     """
-    has_child = person.tax_unit.any(is_child) | (
-        linked_child_count(person, period, is_child) > 0
+    has_child = (
+        person.tax_unit.any(is_child)
+        | (_total_on_spouses_other_return(person, period, is_child) > 0)
+        | (linked_child_count(person, period, is_child) > 0)
     )
     support = max_(0, _in_cents(person, period, ["child_support_received"]))
     return where(has_child & ~is_child, support, 0)
 
 
-def _share_of_own_children(person, period, is_child):
+def _grown_people_who_may_be_own_children(person, period, is_child):
+    """Count the grown people at home who could be each couple's children.
+
+    They have no parent ids and are younger than the older of the two spouses.
+    own_children_in_household has no age limit, so it can count them too.
+    """
+    spouse = _ssi_spouse_index(person, period)
+    age = person("age", period)
+    couples_age = max_(age, where(spouse >= 0, age[np.maximum(spouse, 0)], 0))
+    is_grown = ~is_child & ~has_parent_ids(person, period)
+    own_index = np.arange(person.count)
+    number = np.zeros(person.count)
+    for member in household_member_indices(person):
+        safe = np.maximum(member, 0)
+        number += (
+            (member >= 0)
+            & (member != own_index)
+            & (member != spouse)
+            & is_grown[safe]
+            & (age[safe] < couples_age)
+        )
+    return number
+
+
+def _numbers_of_own_children(person, period, is_child):
     """Return the fewest and the most own children among those without ids.
 
     Without parent ids, own_children_in_household can say that not every child
-    of the tax unit is the couple's. It doesn't say which one isn't, or whether
-    two adults count the same children. If no count is entered, all are theirs.
+    of the tax unit is the couple's. It doesn't say which one isn't, whether
+    two adults count the same children, or whether it counts a grown person at
+    home. If no count is entered, all are theirs.
+
+    The number is infinite for a child whom the count doesn't leave open.
     """
     without_ids = is_child & ~has_parent_ids(person, period)
-    number = max_(1, person.tax_unit.sum(without_ids))
+    children = person.tax_unit.sum(without_ids)
     counted = max_(
         0,
         person("own_children_in_household", period)
         - linked_child_count(person, period),
     )
-    most = person.tax_unit.sum(counted)
-    is_counted = without_ids & (most > 0)
+    grown = _grown_people_who_may_be_own_children(person, period, is_child)
+    minors = max_(0, counted - grown)
+    # A spouse can file separately, and children can be on both returns.
+    spouse = _ssi_spouse_index(person, period)
+    spouses_minors = where(spouse >= 0, minors[np.maximum(spouse, 0)], 0)
+    fewest = max_(
+        0,
+        person.tax_unit.max(max_(minors, spouses_minors))
+        - _total_on_spouses_other_return(person, period, without_ids),
+    )
+    most = max_(
+        person.tax_unit.sum(counted),
+        person.tax_unit.max(_ssi_couple_total(person, period, counted)),
+    )
     return [
-        where(is_counted, min_(1, count / number), 1)
-        for count in (person.tax_unit.max(counted), most)
+        where(without_ids & (most > 0) & (number < children), number, np.inf)
+        for number in (fewest, most)
     ]
 
 
-def _child_allocations(person, month, parameters, is_applicant, share):
+def _child_allocations(
+    person, month, parameters, is_applicant, own_children, best_reading
+):
     """Return the month's allocation for each child who isn't an applicant.
 
     MC 338, section II: "DO NOT include children on SSI/SSP or children
     eligible for the 250 Percent Program." SSI's own step also leaves out a
     disabled child who gets no SSI.
+
+    If the count of own children doesn't cover every child, at best the couple's
+    are those with the largest allocations, and at worst those with the smallest.
     """
     year = month.this_year
     is_ineligible = person("is_ssi_ineligible_child", month)
@@ -139,29 +199,45 @@ def _child_allocations(person, month, parameters, is_applicant, share):
     )
     if year.start.year >= FIRST_MODELED_YEAR and is_disabled.any():
         is_ineligible = is_ineligible | (is_disabled & ~_receives_ssi_ssp(person, year))
-    return share * ssi_child_allocation(
+    allocations = ssi_child_allocation(
         person, month, parameters, is_ineligible & ~is_applicant
     )
+    is_open = np.isfinite(own_children)
+    if not is_open.any():
+        return allocations
+    # Everybody else has rank -1 and keeps their allocation.
+    rank = person.get_rank(
+        person.tax_unit,
+        -allocations if best_reading else allocations,
+        condition=is_open,
+    )
+    return where(rank < own_children, allocations, 0)
 
 
 def _receives_ssi_ssp(person, period):
     return add(person, period, ["ssi", "ca_state_supplement_person"]) > 0
 
 
-def _less_support(person, allocations, total, support, is_child, best_reading):
+def _less_support(person, month, allocations, total, support, is_child, best_reading):
     """Take the support that the children get off the sum of their allocations.
 
     MC 338, section II, lines 3 and 4. The entry of an adult who receives it
     doesn't say for which child. At best it is for the other child with the
-    smallest allocation. At worst it lowers the allocations of all.
+    smallest allocation, or for one whose allocation isn't in the sum. At worst
+    it lowers the allocations of all.
     """
     limit = total
     if best_reading:
         has_none = is_child & (allocations <= 0)
         smallest = person.tax_unit.min(where(allocations > 0, allocations, np.inf))
-        limit = where(
-            person.tax_unit.sum(has_none) - has_none > 0, 0, min_(total, smallest)
+        others = _total_on_spouses_other_return(person, month, is_child)
+        others_allocations = _total_on_spouses_other_return(person, month, allocations)
+        can_be_for_another = (
+            (person.tax_unit.sum(has_none) - has_none > 0)
+            | ((others > 0) & (person.tax_unit.sum(is_child) + others > 1))
+            | (person.tax_unit.sum(allocations) + others_allocations > total + 0.01)
         )
+        limit = where(can_be_for_another, 0, min_(total, smallest))
     return total - min_(support, limit)
 
 
@@ -191,7 +267,7 @@ def _ineligible_spouse_income(
     support,
     is_child,
     is_applicant,
-    share,
+    own_children,
     best_reading,
 ):
     """Return what is left of the spouse's yearly unearned and earned income.
@@ -221,14 +297,39 @@ def _ineligible_spouse_income(
                 person, month, parameters, student_earnings, deemor=True
             ),
         )
-        each = _child_allocations(person, month, parameters, is_applicant, share)
+        each = _child_allocations(
+            person, month, parameters, is_applicant, own_children, best_reading
+        )
         total = ssi_spousal_child_allocation_total(person, month, each)
         allocations = _less_support(
-            person, each, total, support, is_child, best_reading
+            person, month, each, total, support, is_child, best_reading
         )
         total_unearned += max_(0, unearned_left - allocations)
         total_earned += max_(0, after_exclusion - max_(0, allocations - unearned_left))
     return np.round(total_unearned, 2), np.round(total_earned, 2)
+
+
+def _parents_at_home(person, period, child):
+    """Return the parents of each worker under 18, one row for each worker.
+
+    They are those who live with the child, and their spouses, whatever tax
+    units they file in. The last item is the number of workers under 18 who
+    share the parents: "If more than one child is applying, the allocation is
+    prorated between the children" (MC 338 B, line 17).
+    """
+    own = np.flatnonzero(child)
+    first, second = co_resident_parent_indices(person, period)
+    unlinked = unlinked_parent(person, period)
+    parents = np.sort(
+        _allocation_parent_rows(person, period, own, first, second, unlinked), axis=1
+    )
+    safe_parents = np.maximum(parents, 0)
+    # The rows are sorted, so a parent found twice follows their own row.
+    is_repeated = np.diff(parents, axis=1, prepend=-1) == 0
+    counts = (parents >= 0) & ~is_repeated & ~person("is_child", period)[safe_parents]
+    children = np.bincount(parents[counts], minlength=person.count)
+    children = max_(1, where(counts, children[safe_parents], 0).max(axis=1))
+    return own, safe_parents, counts, children
 
 
 def _income_from_parents(
@@ -241,31 +342,22 @@ def _income_from_parents(
     is_child,
     is_applicant,
     child,
-    share,
+    parents_at_home,
+    own_children,
     stops_deeming,
     best_reading,
 ):
     """Return each worker under 18's yearly income from the parents.
 
     MC 338 B, section I: the siblings' allocations, one set of exclusions and
-    the SSI rate for one parent or for two come off the parents' income. The
-    parents are those who live with the child, and their spouses, whatever tax
-    units they file in. SSI's own deemed amount is zero for a child it doesn't
-    find disabled, so the steps are repeated here.
+    the SSI rate for one parent or for two come off the parents' income. SSI's
+    own deemed amount is zero for a child it doesn't find disabled, so the steps
+    are repeated here.
 
     Child support that a parent receives is the child's own income. If there
     are other children at home, at best it is for one of them.
     """
-    own = np.flatnonzero(child)
-    first, second = co_resident_parent_indices(person, period)
-    unlinked = unlinked_parent(person, period)
-    parents = np.sort(
-        _allocation_parent_rows(person, period, own, first, second, unlinked), axis=1
-    )
-    safe_parents = np.maximum(parents, 0)
-    # The rows are sorted, so a parent found twice follows their own row.
-    is_repeated = np.diff(parents, axis=1, prepend=-1) == 0
-    counts = (parents >= 0) & ~is_repeated & ~person("is_child", period)[safe_parents]
+    own, safe_parents, counts, children = parents_at_home
 
     def total(values):
         return where(counts, values[safe_parents], 0).sum(axis=1)
@@ -274,9 +366,12 @@ def _income_from_parents(
     parents_support[own] = total(support)
     allocations = np.zeros(person.count)
     for month in period.get_subperiods(MONTH):
-        each = _child_allocations(person, month, parameters, is_applicant, share)
+        each = _child_allocations(
+            person, month, parameters, is_applicant, own_children, best_reading
+        )
         allocations += _less_support(
             person,
+            month,
             each,
             ssi_parental_child_allocation_total(person, month, child, each),
             parents_support / MONTHS_IN_YEAR,
@@ -288,10 +383,6 @@ def _income_from_parents(
         parents_support = where(
             person.tax_unit.sum(is_child) - is_child > 0, 0, parents_support
         )
-    # "If more than one child is applying, the allocation is prorated between
-    # the children" (line 17).
-    children = np.bincount(parents[counts], minlength=person.count)
-    children = max_(1, where(counts, children[safe_parents], 0).max(axis=1))
     parents_unearned = total(unearned)
     countable_income = _apply_ssi_exclusions(
         max_(0, total(earned) - max_(0, allocations - parents_unearned)),
@@ -311,6 +402,42 @@ def _income_from_parents(
         + (1 - disregard) * parents_support[own]
     )
     return income
+
+
+def _property_is_open(person, period, parameters, child, parents_at_home):
+    """Whether the property passes this model's limit, but not worksheet MC 338 C.
+
+    The worksheet takes "the property limit for one person if there is no spouse
+    or for two persons if there is a spouse" and says: "Do not consider the
+    property of any other family members in the home." A child under 18 has the
+    limit for one, and what the parents have above their own limit counts as the
+    child's. The limit of ca_wdp_asset_eligible grows with the tax unit, as in
+    the table of letter 25-14.
+    """
+    p = parameters(period).gov.states.ca.chhs.wdp.eligibility.asset
+    own_property = np.asarray(
+        person("ssi_countable_resources", period), dtype=np.float64
+    )
+    has_spouse = _ssi_spouse_index(person, period) >= 0
+    counted = _ssi_couple_total(person, period, own_property)
+    limit = where(has_spouse, p.two_people, p.base)
+    if parents_at_home is not None:
+        own, safe_parents, counts, children = parents_at_home
+        parents_property = where(counts, own_property[safe_parents], 0).sum(axis=1)
+        parents_limit = where(counts.sum(axis=1) > 1, p.two_people, p.base)
+        counted, limit = counted.copy(), limit.copy()
+        counted[own] = (
+            own_property[own] + max_(0, parents_property - parents_limit) / children
+        )
+        limit[own] = p.base
+    return person("ca_wdp_asset_eligible", period) & (counted > limit)
+
+
+def _is_anyone_in_family(person, period, condition):
+    """Whether it holds for anyone in the tax unit, or in the spouse's."""
+    return person.tax_unit.any(condition) | (
+        _total_on_spouses_other_return(person, period, condition) > 0
+    )
 
 
 def _spousal_deeming_applies(person, period, parameters, spouse_income):
@@ -495,8 +622,9 @@ def _earlier_income_tests(person, period, parameters):
     """Return the 250% test and the SSI/SSP test without the shared budget.
 
     These results stand for a person whose entries leave the answer of the
-    worksheets open. They count the spouse's income in the 250% test only,
-    without allocations, and no income of the parents.
+    worksheets open, or whose property is between the two readings of the limit.
+    They count the spouse's income in the 250% test only, without allocations,
+    and no income of the parents.
     """
     personal_income = person("ca_wdp_countable_income", period)
     spouse_income = (
@@ -588,9 +716,12 @@ def ca_wdp_income_tests(person, period, parameters):
 
     Some entries leave open whose income an amount is, whose child someone is,
     whether a worker under 18 is in school or whether a benefit is for a
-    disability. Then the tests run with the
-    reading that is best for the worker and with the one that is worst. If the
-    two disagree, the earlier results stand.
+    disability. Then the tests run with the reading that is best for the worker
+    and with the one that is worst. If the two disagree, the earlier results
+    stand. They also stand if the property is above the limit of worksheet
+    MC 338 C and within this model's limit. If one applicant's answer is open,
+    the earlier results stand for the whole family. Otherwise, a family could
+    lose a member's earlier result without getting the lawful one of another.
     """
     p = parameters(period).gov
     sources = p.ssa.ssi.income.sources
@@ -691,11 +822,25 @@ def ca_wdp_income_tests(person, period, parameters):
     ]
     both_apply = (spouse >= 0) & applies & applies[safe_spouse]
     poverty_limits, ssi_ssp_limits = _income_limits(person, period, parameters)
-    fewest_own, most_own = _share_of_own_children(person, period, is_child)
+    fewest_own, most_own = _numbers_of_own_children(person, period, is_child)
     possible_disability_income = _possible_disability_income(person, period, parameters)
+    # Before FIRST_MODELED_YEAR the model has no property limit.
+    has_property_limit = period.start.year >= FIRST_MODELED_YEAR
+    deems_from_parents = has_property_limit and child.any()
+    parents_at_home = (
+        _parents_at_home(person, period, child) if deems_from_parents else None
+    )
+    property_is_open = has_property_limit & applies
+    if property_is_open.any():
+        property_is_open = applies & _property_is_open(
+            person, period, parameters, child, parents_at_home
+        )
 
     def income_tests(best_reading, from_parents):
-        """Test the worker's own application and the couple's."""
+        """Test the worker's own application and the couple's.
+
+        Also return whether the spouse's income counts in the worker's own.
+        """
         spouse_unearned, spouse_earned = _ineligible_spouse_income(
             person,
             period,
@@ -745,29 +890,47 @@ def ca_wdp_income_tests(person, period, parameters):
         )
         own_ssi_ssp, couple_ssi_ssp = is_income_below(0 * earned, ssi_ssp_limits)
         couple_passes = couple_250_percent & couple_ssi_ssp
-        return couple_passes | own_250_percent, couple_passes | own_ssi_ssp
+        return (
+            couple_passes | own_250_percent,
+            couple_passes | own_ssi_ssp,
+            counts_spouse,
+        )
 
     def settled_tests(from_parents_at_worst, from_parents_at_best):
-        """Keep the earlier results if the two readings disagree."""
-        worst = income_tests(False, from_parents_at_worst)
-        best = income_tests(True, from_parents_at_best)
-        is_open = (worst[0] & worst[1]) != (best[0] & best[1])
-        if not is_open.any():
-            return worst
-        earlier = _earlier_income_tests(person, period, parameters)
-        return [where(is_open, was, now) for was, now in zip(earlier, worst)]
+        """Keep the earlier results if the answer is open.
 
-    passes_250_percent, passes_ssi_ssp = settled_tests(0, 0)
-    if period.start.year < FIRST_MODELED_YEAR or not child.any():
-        return passes_250_percent, passes_ssi_ssp
-    stops_deeming = _receives_ssi_ssp(person, period) | (
-        applies
-        & passes_250_percent
-        & passes_ssi_ssp
-        & person("ca_wdp_asset_eligible", period)
-    )
+        Also return who passes for sure and who may pass.
+        """
+        *worst, counts_at_worst = income_tests(False, from_parents_at_worst)
+        *best, counts_at_best = income_tests(True, from_parents_at_best)
+        passes_at_worst, passes_at_best = worst[0] & worst[1], best[0] & best[1]
+        passes_at_both = passes_at_worst & passes_at_best
+        # If the spouse's income counts at worst only, a number of children in
+        # between can bring the limit for two with less of that income.
+        may_pass = (
+            passes_at_worst | passes_at_best | (counts_at_worst != counts_at_best)
+        )
+        is_open = (may_pass & ~passes_at_both) | property_is_open
+        results = worst
+        if is_open.any():
+            is_open |= _is_anyone_in_family(person, period, applies & is_open)
+            earlier = _earlier_income_tests(person, period, parameters)
+            results = [where(is_open, was, now) for was, now in zip(earlier, worst)]
+        return (
+            results,
+            passes_at_both & ~property_is_open,
+            may_pass,
+        )
 
-    def from_parents(share, best_reading):
+    results, passes_for_sure, may_pass = settled_tests(0, 0)
+    if not deems_from_parents:
+        return results
+    receives_ssi_ssp = _receives_ssi_ssp(person, period)
+    may_participate = applies & person("ca_wdp_asset_eligible", period)
+
+    def from_parents(own_children, best_reading):
+        # A parent whose own answer is open may be in the program or not.
+        passes = may_pass if best_reading else passes_for_sure
         return _income_from_parents(
             person,
             period,
@@ -777,14 +940,16 @@ def ca_wdp_income_tests(person, period, parameters):
             is_child,
             applies & is_child,
             child,
-            share,
-            stops_deeming,
+            parents_at_home,
+            own_children,
+            receives_ssi_ssp | (may_participate & passes),
             best_reading,
         )
 
     # If the count of own children doesn't cover every child, the worker may be
     # someone else's, and nothing is deemed.
-    return settled_tests(
+    results, _, _ = settled_tests(
         from_parents(fewest_own, False),
-        where(fewest_own < 1, 0, from_parents(most_own, True)),
+        where(np.isfinite(fewest_own), 0, from_parents(most_own, True)),
     )
+    return results

@@ -24,7 +24,10 @@ class ca_wdp_income_eligible(Variable):
         "for, whose child a person is, whether a person under 18 is in school "
         "or whether the person's own benefits are for a disability, and the "
         "answer depends on it, the test counts the spouse's whole income "
-        "instead, and none of the parents'."
+        "instead, and none of the parents'. The same holds if the property is "
+        "above the limit of worksheet MC 338 C for one person or two and within "
+        "the limit of ca_wdp_asset_eligible. An open answer of one applicant "
+        "counts for the whole tax unit, and for a spouse in another one."
     )
     reference = (
         "https://www.dhcs.ca.gov/services/working-disabled-program/",
@@ -32,6 +35,7 @@ class ca_wdp_income_eligible(Variable):
         "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/MC20338.pdf#page=2",
         "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/MC2033820instr.pdf#page=2",
         "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/c01-26.pdf#page=8",
+        "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/c01-26.pdf#page=10",
         "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/c00-16.pdf#page=13",
         "https://www.ecfr.gov/current/title-20/section-416.1161#p-416.1161(a)(10)",
         "https://www.ecfr.gov/current/title-20/section-416.1163",

@@ -25,13 +25,17 @@ class ca_wdp_ssi_ssp_income_eligible(Variable):
         "child an amount is for, whose child a person is, whether a person under "
         "18 is in school or whether the person's own benefits are for a "
         "disability, and the answer depends on it, the test counts only this "
-        "person's own income instead."
+        "person's own income instead. The same holds if the property is above "
+        "the limit of worksheet MC 338 C for one person or two and within the "
+        "limit of ca_wdp_asset_eligible. An open answer of one applicant counts "
+        "for the whole tax unit, and for a spouse in another one."
     )
     reference = (
         "https://www.dhcs.ca.gov/services/working-disabled-program/",
         "https://my.dpss.lacounty.gov/public/en/home/epolicy/program/medi-cal/non-magi/250-percent-wdp.html",
         "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/MC2033820A.pdf#page=1",
         "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/c01-26.pdf#page=8",
+        "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/c01-26.pdf#page=10",
         "https://stgenssa.sccgov.org/debs/program_handbooks/medi-cal/assets/26250WDP/ElgCriteria.htm",
         "https://www.cdss.ca.gov/Portals/9/CAPI/CAPI_Regulations-Accessible.pdf#page=45",
         "https://cdss.ca.gov/Portals/13/SHD/ParaRegIndex/SSI%20Monthly%20Payment%20Amounts%202026.pdf",
