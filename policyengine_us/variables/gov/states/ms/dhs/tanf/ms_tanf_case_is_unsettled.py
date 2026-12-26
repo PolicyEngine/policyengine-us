@@ -19,6 +19,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     co_resident_parent_indices,
     group_member_indices,
     linked_child_count,
+    unlinked_parent,
 )
 
 
@@ -165,8 +166,7 @@ def is_one_of_two_sets(person, period):
     """A child next to another one whose parents here are other people.
 
     The manual makes two cases, and the model makes one. A parent under 18 and the
-    child share a case. The children of a couple aren't two sets here, although the
-    manual makes two cases if the couple has no common child (PDF page 457).
+    child share a case. ``is_split_couple`` looks at the children of a couple.
     """
     year = period.this_year
     under_18 = person("ms_tanf_meets_child_age_limit", period)
@@ -194,12 +194,147 @@ def is_one_of_two_sets(person, period):
     return is_open
 
 
+def income_above_need(person, period, parameters):
+    """A person's countable income less the need the person adds.
+
+    Above 0, leaving the person out raises the grant. Otherwise it lowers the grant or
+    leaves it as it is. Child support that is entered on a parent, but is for a child,
+    isn't the parent's income. It counts with or without the parent.
+    """
+    p = parameters(period).gov.states.ms.dhs.tanf
+    earned = person("tanf_gross_earned_income", period)
+    is_entered_on_child, _, _ = whom_child_support_can_be_for(
+        person, period, person("ms_tanf_is_family_member", period)
+    )
+    support = person("child_support_received", period)
+    return (
+        max_(earned - p.income.deductions.work_expense, 0)
+        + person("tanf_gross_unearned_income", period)
+        - where(is_entered_on_child, 0, support)
+        - p.need_standard.additional_person
+    )
+
+
+def is_split_couple(person, period, parameters):
+    """A parent whose husband or wife isn't in the same case by the manual.
+
+    The couple has no common child under 18 here, and the ids of a child name only one
+    of the two. If both have children, the manual makes two cases (PDF page 457), and
+    the model makes one, which pays less. That is right only if one parent and this
+    parent's children are all left out. Otherwise the husband or wife is a stepparent.
+    The manual leaves a stepparent out (PDF page 263), and the model doesn't. So the
+    grant is too low if the stepparent's income is above the need the stepparent adds,
+    and too high if it isn't, or if nobody else is in the case.
+
+    The case is open unless leaving others out, for example for SSI, moves the grant
+    toward the one by law.
+    """
+    year = period.this_year
+    related = person("is_related_to_head_or_spouse", year)
+    under_18 = related & person("ms_tanf_meets_child_age_limit", period)
+    first, second = co_resident_parent_indices(person, year)
+    spouse = person("ssi_co_resident_spouse_index", year)
+    above_need = income_above_need(person, period, parameters)
+    belongs = person("ms_tanf_is_family_member", period) & ~person(
+        "ms_tanf_receives_ssi", period
+    )
+    # Without an eligible status, a person's income counts in part.
+    has_income = (person("tanf_gross_earned_income", period) > 0) | (
+        person("tanf_gross_unearned_income", period) > 0
+    )
+    counts = belongs & (person("is_citizen_or_legal_immigrant", year) | has_income)
+    has_child = linked_child_count(person, year, under_18) > 0
+    has_common_child = (
+        linked_child_count(person, year, under_18 & (first >= 0) & (second >= 0)) > 0
+    )
+    # The parent, or a child of the parent, counts.
+    set_counts = counts | (linked_child_count(person, year, under_18 & counts) > 0)
+    left_out = related & ~belongs
+    raises_grant = person.spm_unit.sum(where(left_out, above_need, 0)) > 0
+    is_too_low = set_counts & (above_need[spouse] > 0)
+    return (
+        has_child
+        & (spouse >= 0)
+        & ~has_common_child
+        & where(
+            has_child[spouse],
+            set_counts & set_counts[spouse] & ~raises_grant,
+            counts[spouse] & (is_too_low != raises_grant),
+        )
+    )
+
+
+def lacks_an_adult(person, period, parameters):
+    """A child next to a child on SSI, without a parent or an adult relative here.
+
+    By the manual, there is no grant without a parent or another adult relative (PDF
+    page 259), and the model pays one. So the case is open if leaving out the child on
+    SSI raises that grant. It is open, too, if a parent under 18 lives here, because
+    that parent's case is another one.
+    """
+    year = period.this_year
+    related = person("is_related_to_head_or_spouse", year)
+    belongs = person("ms_tanf_is_family_member", period)
+    under_18 = person("ms_tanf_meets_child_age_limit", period)
+    child_on_ssi = related & under_18 & person("ms_tanf_receives_ssi", period)
+    is_parent = person("is_parent", year)
+    first, second = co_resident_parent_indices(person, year)
+    # Without both ids, a parent whose children no id names can be the parent.
+    has_both_ids = (person("parent_1_id", year) != 0) & (
+        person("parent_2_id", year) != 0
+    )
+    has_no_parent_here = (
+        (first < 0)
+        & (second < 0)
+        & ~is_parent
+        & (has_both_ids | ~person.spm_unit.any(unlinked_parent(person, year)))
+    )
+    above_need = income_above_need(person, period, parameters)
+    raises_grant = person.spm_unit.sum(where(child_on_ssi, above_need, 0)) > 0
+    return (
+        related
+        & under_18
+        & ~child_on_ssi
+        & has_no_parent_here
+        & ~person.spm_unit.any((related | belongs) & ~under_18)
+        & person.spm_unit.any(child_on_ssi)
+        & (raises_grant | person.spm_unit.any(is_parent & under_18))
+    )
+
+
+def is_pregnancy_alone(person, period, parameters):
+    """A parent who joins by the ids, if only a pregnancy qualifies the family.
+
+    No child here has an eligible status. By the manual, an adult belongs to a case as
+    the parent of a child who is in it or on SSI (PDF page 192). So there is no grant,
+    and the model pays a pregnant adult. The parent who joins brings that grant if she
+    is the pregnant one. Otherwise the parent raises it if the parent's income isn't
+    above the need the parent adds.
+    """
+    year = period.this_year
+    belongs = person("ms_tanf_is_family_member", period)
+    joins = belongs & ~person("is_related_to_head_or_spouse", year)
+    pregnant = belongs & person("is_pregnant", year)
+    eligible_child = (
+        belongs
+        & person("ms_tanf_meets_child_age_limit", period)
+        & person("is_citizen_or_legal_immigrant", year)
+    )
+    return (
+        joins
+        & (pregnant | (income_above_need(person, period, parameters) <= 0))
+        & person.spm_unit.any(pregnant)
+        & ~person.spm_unit.any(eligible_child)
+    )
+
+
 class ms_tanf_case_is_unsettled(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Mississippi TANF case that the entries leave open"
     documentation = (
-        "True in four cases in which the entries don't settle the grant by law. "
+        "True in seven cases in which the entries, or this model's rules, don't "
+        "settle the grant by law. "
         "Every relative with an eligible status then counts, with all income, also "
         "on SSI, and a high school student of 18 counts as a child. It isn't true "
         "for every such family: a stepparent, for example, looks like a parent. "
@@ -226,22 +361,42 @@ class ms_tanf_case_is_unsettled(Variable):
         "both can work, the case is open while one of them has 100 hours a month or "
         "more. Without an entry for the hours, it isn't open. (4) Two sets of children "
         "have different parents here, because the model makes one case of them and "
-        "the manual makes two."
+        "the manual makes two. That holds for a couple with a child each and no common "
+        "child, too, unless one of the two and this parent's children are all left out, "
+        "for example for SSI, or leaving somebody out raises the grant. (5) The ids "
+        "show a stepparent who counts. By law, a stepparent isn't in the case. So the "
+        "grant is too low if the stepparent's income is above the need the stepparent "
+        "adds, and too high if it isn't or if nobody else is in the case. It is true "
+        "unless leaving others out works against that. (6) A child lives with a child on "
+        "SSI and without a parent or an adult relative. By law, there is no grant. It is "
+        "true if leaving out the child on SSI raises the grant, or if a parent under 18 "
+        "lives there, too. (7) No child has an eligible status, somebody is pregnant, "
+        "and the ids bring in a parent who is marked as not related: the pregnant one, "
+        "or one whose income isn't above the need this parent adds. By law, there is no "
+        "grant."
     )
     definition_period = MONTH
     defined_for = StateCode.MS
     reference = (
         "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=152",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=228",
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=192",
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=259",
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=263",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=456",
         "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=482",
     )
 
-    def formula(spm_unit, period, parameters):
+    def formula_2015(spm_unit, period, parameters):
+        # The model works out these grants from 2015 on. Before that, limits that this
+        # formula reads have no value.
         person = spm_unit.members
         return spm_unit.any(
             child_support_is_open(person, period, parameters)
             | parents_are_open(person, period, parameters)
             | work_is_open(person, period, parameters)
             | is_one_of_two_sets(person, period)
+            | is_split_couple(person, period, parameters)
+            | lacks_an_adult(person, period, parameters)
+            | is_pregnancy_alone(person, period, parameters)
         )

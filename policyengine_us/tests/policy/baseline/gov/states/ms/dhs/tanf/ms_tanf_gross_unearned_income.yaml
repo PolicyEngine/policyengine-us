@@ -372,10 +372,12 @@
       other_home: {members: [mother, stepfather, son, stepdaughter], state_code: MS}
   output:
     # Home 1: $3,600 / 12 = $300, and floor(0.60 * ($460 - $300)) = $96.
-    # Home 2: the id of the child on SSI names the stepfather, so the mother's $300
-    # is for her son. Three people are in the case: floor(0.60 * ($581 - $300)) = $168.
+    # Home 2: the id of the child on SSI names the stepfather, so the mother's $300 is for her
+    # son. By law, a couple with a child each makes two cases (page 457 of the PDF): $96 for the
+    # mother and her son, and $200 for the stepfather. The model makes one. So the case is open,
+    # and all four count: floor(0.60 * ($702 - $300)) = $241.
     ms_tanf_gross_unearned_income: [300, 0, 300, 0, 0, 0]
-    ms_tanf: [96, 168]
+    ms_tanf: [96, 241]
 
 - name: Child support on a parent keeps a child of 18 on SSI in the case.
   period: 2026-01
@@ -1125,6 +1127,8 @@
   output:
     # Home 1: 12 years apart. The $540 can be the minor's own or for the child, so both
     # count, and it is above the $460 need for two.
-    # Home 2: 11 years apart, too close for a parent. The $540 is the minor's own.
-    ms_tanf_gross_unearned_income: [540, 0, 0, 0]
-    ms_tanf: [0, 200]
+    # Home 2: 11 years apart, too close for a parent. By law, a child without a parent must live
+    # with another adult relative (page 259 of the PDF). So there is no grant. The minor's $540
+    # keeps the case open, and both count here, too.
+    ms_tanf_gross_unearned_income: [540, 0, 540, 0]
+    ms_tanf: [0, 0]
