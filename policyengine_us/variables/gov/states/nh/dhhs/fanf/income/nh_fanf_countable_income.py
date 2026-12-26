@@ -4,6 +4,12 @@ from policyengine_us.tools.general import has_input_for_period
 # A yearly amount in cents is a whole number of these shares of a dollar a month.
 SHARES_PER_DOLLAR = 100 * MONTHS_IN_YEAR
 
+# A person's profits and losses from these sources count together.
+SELF_EMPLOYMENT_SOURCES = (
+    "self_employment_income_before_lsr",
+    "sstb_self_employment_income_before_lsr",
+)
+
 
 def stored_cents(amounts):
     # Amounts are stored in 32 bits. Below $131,072 that is off by less than
@@ -34,20 +40,29 @@ def fanf_gross_income(person, period, parameters, name):
     # Add up whole cents of each source's stored amount and divide by twelve
     # last, so that storage error can't move a family across the strict income
     # limit or the grant floor.
+    # He-W 654.01(b)-(c) and 654.02(a): a loss counts as zero and isn't
+    # subtracted from other income. The rules don't say whether two businesses
+    # of one person offset each other. Here they do, because He-W 601.04(n)
+    # defines self-employment earnings as one amount for the individual.
     p = parameters(period).gov.hhs.tanf.cash.income.sources
     sources = p.earned if name == "tanf_gross_earned_income" else p.unearned
-    cents = calculated = size = parts = np.zeros(person.count)
+    cents = business_cents = np.zeros(person.count)
+    calculated = size = parts = np.zeros(person.count)
     for source in sources:
         if person.entity.get_variable(source).definition_period == MONTH:
             amounts, months = person(source, period), 1
         else:
             amounts, months = person(source, period.this_year), MONTHS_IN_YEAR
-        cents = cents + stored_cents(amounts) * (MONTHS_IN_YEAR / months)
+        source_cents = stored_cents(amounts) * (MONTHS_IN_YEAR / months)
+        if source in SELF_EMPLOYMENT_SOURCES:
+            business_cents = business_cents + source_cents
+        else:
+            cents = cents + max_(source_cents, 0)
         monthly = amounts.astype(np.float64) / months
         calculated = calculated + monthly
         size = size + np.abs(monthly)
         parts = parts + (monthly != 0)
-    own_total = cents / SHARES_PER_DOLLAR
+    own_total = (cents + max_(business_cents, 0)) / SHARES_PER_DOLLAR
     total = person(name, period)
     if has_input_for_period(person.simulation, name, period):
         # An entered total keeps its value, however close it is to the sources.

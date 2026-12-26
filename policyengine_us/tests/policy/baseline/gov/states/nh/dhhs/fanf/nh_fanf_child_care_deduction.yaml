@@ -335,3 +335,26 @@
     nh_fanf_child_care_deduction: [100, 150]
     # 1,082 - (188.4996 - 100) = 993.50 and 1,082 - (188.50 - 150) = 1,043.50.
     nh_fanf: [993, 1_043]
+
+- name: A business loss does not make full-time wages part-time
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age: {2026: 31}
+        employment_income_before_lsr: {2026: 4_800}
+        self_employment_income_before_lsr: {2026: -600}
+      child: {age: {2026: 4}}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        childcare_expenses: {2026: 1_800}  # $150/month
+    households:
+      home: {members: [parent, child], state_code: {2026: NH}}
+  output:
+    # He-W 654.01(b)-(c): the loss counts as zero, so the parent earns $400 a
+    # month, more than $377.
+    nh_fanf_child_care_deduction: 150
+    # 1,082 - (400 * 0.50 - 150) = 1,032.
+    nh_fanf: 1_032

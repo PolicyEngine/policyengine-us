@@ -279,3 +279,25 @@
     # 1,081.99 < 1,082. The second family has no entry and keeps its wages:
     # 16,230 / 12 * 0.80 = 1,082, which isn't below the standard.
     nh_fanf_income_eligible: [true, false]
+
+- name: Applicants with a business loss and wages a cent below and at the payment standard
+  period: 2026-09
+  input:
+    people:
+      parent: {age: {2026: 31}, self_employment_income_before_lsr: {2026: -6_000}}
+      child: {age: {2026: 4}}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: {2026: NH}}
+    axes:
+      - - name: employment_income_before_lsr
+          period: 2026
+          count: 2
+          min: 16_229.99
+          max: 16_230
+  output:
+    # The loss counts as zero. 16,230 / 12 * 0.80 = 1,082, the standard.
+    nh_fanf_income_eligible: [true, false]
+    # 1,082 - 16,229.99 / 24 = 405.75, rounded down to 405.
+    nh_fanf: [405, 0]

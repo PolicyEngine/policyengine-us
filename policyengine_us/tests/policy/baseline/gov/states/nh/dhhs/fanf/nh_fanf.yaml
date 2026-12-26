@@ -720,3 +720,108 @@
     # 44,360 * 0.60 / 12 = 2,218, and 2,218 - 4,416 * 0.50 = 10. A twelfth of
     # the yearly sources is 4,416.0008, which would leave 9.9996 and no grant.
     nh_fanf: 10
+
+- name: Wages and a business loss of a family that received FANF in December
+  period: 2026-06
+  input:
+    people:
+      parent:
+        age: {2026: 32}
+        employment_income_before_lsr: {2026: 30_000}
+        self_employment_income_before_lsr: {2026: -9_600}
+      child: {age: {2026: 8}}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: {2025-12: true, 2026: false}
+    households:
+      home: {members: [parent, child], state_code: {2026: NH}}
+  output:
+    # He-W 654.01(b)-(c): the loss counts as zero and isn't subtracted from other
+    # income. 30,000 / 12 * 0.50 = 1,250, which isn't below 1,082.
+    nh_fanf: {2026-01: 0, 2026-06: 0, 2026-07: 0}
+
+- name: Wages, a business loss and savings of a family that received FANF in May
+  period: 2025-09
+  input:
+    people:
+      parent:
+        age: {2025: 33}
+        is_disabled: {2025: true}
+        employment_income_before_lsr: {2025: 27_704.16}
+        self_employment_income_before_lsr: {2025: -9_600}
+      child: {age: {2025: 6}}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_cash_assets: {2025: 3_000}
+        is_tanf_enrolled: {2025: false, 2025-05: true, 2025-06: false}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: NH}
+        household_vehicles_value: {2025: 8_000}
+  output:
+    # The loss counts as zero. 27,704.16 / 12 * 0.50 = 1,154.34, which isn't
+    # below 21,150 * 0.60 / 12 = 1,057.50.
+    nh_fanf: {2025-04: 0, 2025-05: 0, 2025-09: 0, 2025-11: 0}
+
+- name: A profit and a loss from two businesses of one parent
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age: {2026: 32}
+        employment_income_before_lsr: {2026: 12_000}
+        sstb_self_employment_income_before_lsr: {2026: 10_000}
+      child: {age: {2026: 4}}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: NH}}
+    axes:
+      - - name: self_employment_income_before_lsr
+          period: 2026
+          count: 2
+          min: -16_000
+          max: -6_000
+  output:
+    # The rules don't say whether two businesses offset each other. The model
+    # adds them up, because He-W 601.04(n) defines these earnings as one amount.
+    # 10,000 - 16,000 is a loss, so zero: 1,082 - 12,000 / 24 = 582.
+    # 10,000 - 6,000 = 4,000: 1,082 - 16,000 / 24 = 415.33.
+    nh_fanf: [582, 415]
+
+- name: Wages of one parent and a business loss of the other
+  period: 2026-09
+  input:
+    people:
+      first: {age: {2026: 35}, employment_income_before_lsr: {2026: 24_000}}
+      second: {age: {2026: 34}, self_employment_income_before_lsr: {2026: -6_000}}
+      child: {age: {2026: 5}}
+    spm_units:
+      family: {members: [first, second, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [first, second, child], state_code: {2026: NH}}
+  output:
+    # He-W 654.02(b)(4) adds up the parents' net earnings. The second parent's
+    # are zero. 27,320 * 0.60 / 12 = 1,366, and 1,366 - 24,000 / 24 = 366.
+    nh_fanf: 366
+
+- name: Wages and a loss from rent
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age: {2026: 32}
+        employment_income_before_lsr: {2026: 24_000}
+        rental_income: {2026: -6_000}
+      child: {age: {2026: 4}}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: NH}}
+  output:
+    # He-W 654.04(b)(7) subtracts the costs from the rent. By He-W 654.02(a) a
+    # negative result is zero. 1,082 - 24,000 / 24 = 82.
+    nh_fanf: 82
