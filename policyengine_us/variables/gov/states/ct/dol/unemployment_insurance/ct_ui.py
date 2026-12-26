@@ -225,7 +225,8 @@ class ct_ui(Variable):
     - Maximum: with a start date entered, the test uses at most
       5 x $703 = $3,515 for September 2023 and 5 x $721 = $3,605 from
       October 1, 2023. A December 2023 start therefore uses $721 even
-      in a 2023 run. Payment in 2024 still uses up to $721 for both.
+      in a 2023 run. The claims with weekly earnings described above keep the
+      January 1 result instead. Payment in 2024 still uses up to $721 for both.
 
     Not modeled: a claim whose benefit year spans two calendar years (no
     balance or prior payments carry across January 1, and each period pays at the

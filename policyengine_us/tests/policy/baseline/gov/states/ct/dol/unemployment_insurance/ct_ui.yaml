@@ -290,6 +290,42 @@
     ct_ui_meets_requalifying_test: true
     ct_ui: 14420
 
+- name: Claim from last year with 25 full payments and one of $653 before, $50 left
+  period: 2024
+  input:
+    state_code: CT
+    ct_ui_high_quarter_wages: 22_000
+    ct_ui_second_high_quarter_wages: 22_000
+    ct_ui_base_period_wages: 44_000
+    weeks_unemployed: 1
+    unemployment_insurance_benefit_year_start_day: -197
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3_590
+  output:
+    # The claim began on June 18, 2023, at 703 a week. 3,590 reaches 5 x 703 = 3,515.
+    # The year's maximum is 26 x 703 = 18,278, and 25 x 703 + 653 = 18,228 is paid.
+    # The law pays the last 50. No input holds what is left
+    # (PolicyEngine/policyengine-us#12887), so the model pays a full week.
+    ct_ui_meets_requalifying_test: true
+    ct_ui: 721
+
+- name: Claim from last year with 24 full payments and one of $653 before, $753 left
+  period: 2024
+  input:
+    state_code: CT
+    ct_ui_high_quarter_wages: 22_000
+    ct_ui_second_high_quarter_wages: 22_000
+    ct_ui_base_period_wages: 44_000
+    weeks_unemployed: 1
+    unemployment_insurance_benefit_year_start_day: -197
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 3_590
+  output:
+    # The same entries as in the case before. 24 x 703 + 653 = 17,525 is paid, so
+    # 753 is left and the law pays 703 for the week.
+    ct_ui_meets_requalifying_test: true
+    ct_ui: 721
+
 - name: Benefit year start day 274 in 2023 with 8 weeks claimed
   period: 2023
   input:

@@ -187,7 +187,8 @@ class me_ui(Variable):
     require 8 x $649 = $5,192. The benefit year begins on the Sunday of the
     week of filing. So a claim with a start on Sunday, May 31, 2026 can have
     been filed that day or from June 1. The inputs don't show which, and
-    where it matters the claim keeps the January 1 result.
+    where it matters the claim keeps the January 1 result. So do the claims
+    with weekly earnings described above.
 
     Not modeled: alternate and extended base periods; nonmonetary eligibility
     and disqualifications; seasonal-employer limits; denials of benefits based
