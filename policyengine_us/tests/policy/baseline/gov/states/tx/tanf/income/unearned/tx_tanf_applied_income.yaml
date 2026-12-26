@@ -137,7 +137,8 @@
     tx_regular_tanf: 309
 
 # § 372.403 counts the income of the certified group, of a child's parents and
-# stepparents, and of a few others, but not of a grandparent or an aunt.
+# stepparents, and of a few others. An aunt is not one of them. A grandparent is one
+# only as the parent of an unmarried minor parent.
 - name: Without parent ids, an adult with an own return is counted as before.
   period: 2026-10
   input:
@@ -253,3 +254,188 @@
     # The marital unit shows the marriage: 500 - 120 - 313 = 67 and 336 - 67 = 269.
     tx_tanf_applied_income: [0, 0, 67]
     tx_regular_tanf: 269
+
+- name: A mother and her adult daughter in one marital unit are not a couple.
+  period: 2026-10
+  input:
+    people:
+      mother: {<<: *citizen_mother, person_id: {2026: 71}, parent_1_id: {2026: 73}}
+      child: {<<: *citizen_child, person_id: {2026: 72}, parent_1_id: {2026: 71}}
+      grandmother: {<<: *immigrant_grandmother, person_id: {2026: 73}}
+    tax_units:
+      mother: {members: [mother, child]}
+      grandmother: {members: [grandmother]}
+    marital_units:
+      two_generations: {members: [mother, grandmother]}
+      child: {members: [child]}
+    spm_units:
+      all: {members: [mother, child, grandmother], is_tanf_enrolled: true}
+    households:
+      all: {members: [mother, child, grandmother], state_code: {2026: TX}}
+  output:
+    # The id shows a grandmother, not a stepparent. Her wages don't count.
+    tx_tanf_applied_income: [0, 0, 0]
+    tx_regular_tanf: 336
+
+# § 372.403(5) counts the income of "parents living with an unmarried minor parent
+# recipient", and § 372.409(e) takes the same amounts off it as for a disqualified parent.
+- name: The income of an unmarried mother's parent counts if the mother is 17.
+  period: 2026-10
+  input:
+    people:
+      a_mother: &minor_mother {age: {2026: 17}, is_tax_unit_head_or_spouse: {2026: true}, is_tax_unit_dependent: {2026: false}, person_id: {2026: 81}, parent_1_id: {2026: 83}}
+      a_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 82}, parent_1_id: {2026: 81}}
+      a_grandmother: {<<: *immigrant_grandmother, person_id: {2026: 83}, employment_income: {2026: 30_000}}
+      b_mother: {<<: *minor_mother, person_id: {2026: 84}, parent_1_id: {2026: 86}}
+      b_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 85}, parent_1_id: {2026: 84}}
+      b_grandmother: {<<: *immigrant_grandmother, person_id: {2026: 86}, employment_income: {2026: 0}, pension_income: {2026: 12_000}}
+      c_mother: {<<: *minor_mother, person_id: {2026: 87}, parent_1_id: {2026: 89}}
+      c_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 88}, parent_1_id: {2026: 87}}
+      c_grandmother: {<<: *immigrant_grandmother, person_id: {2026: 89}, employment_income: {2026: 6_000}}
+    tax_units:
+      a: {members: [a_mother, a_baby]}
+      a_other: {members: [a_grandmother]}
+      b: {members: [b_mother, b_baby]}
+      b_other: {members: [b_grandmother]}
+      c: {members: [c_mother, c_baby]}
+      c_other: {members: [c_grandmother]}
+    spm_units:
+      a: {members: &minor_mother_a [a_mother, a_baby, a_grandmother], is_tanf_enrolled: true}
+      b: {members: &minor_mother_b [b_mother, b_baby, b_grandmother], is_tanf_enrolled: true}
+      c: {members: &minor_mother_c [c_mother, c_baby, c_grandmother], is_tanf_enrolled: true}
+    households:
+      a: {members: *minor_mother_a, state_code: {2026: TX}}
+      b: {members: *minor_mother_b, state_code: {2026: TX}}
+      c: {members: *minor_mother_c, state_code: {2026: TX}}
+  output:
+    # 2,500 - 120 - 313 = 2,067 and 1,000 - 313 = 687, above the limit of 163.
+    # 500 - 120 - 313 = 67 and 336 - 67 = 269.
+    tx_tanf_applied_income: [0, 0, 2_067, 0, 0, 687, 0, 0, 67]
+    tx_regular_tanf: [0, 0, 269]
+
+- name: The income of a mother's parent does not count if the mother is 18 or married.
+  period: 2026-10
+  input:
+    people:
+      a_mother: {<<: *minor_mother, age: {2026: 18}, person_id: {2026: 91}, parent_1_id: {2026: 93}}
+      a_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 92}, parent_1_id: {2026: 91}}
+      a_grandmother: {<<: *immigrant_grandmother, person_id: {2026: 93}, employment_income: {2026: 30_000}}
+      b_mother: {<<: *minor_mother, person_id: {2026: 94}, parent_1_id: {2026: 96}}
+      b_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 95}, parent_1_id: {2026: 94}, parent_2_id: {2026: 97}}
+      b_grandmother: {<<: *immigrant_grandmother, person_id: {2026: 96}, employment_income: {2026: 30_000}}
+      b_husband: {age: {2026: 19}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 97}}
+    tax_units:
+      a: {members: [a_mother, a_baby]}
+      a_other: {members: [a_grandmother]}
+      b: {members: [b_mother, b_husband, b_baby]}
+      b_other: {members: [b_grandmother]}
+    marital_units:
+      a_mother: {members: [a_mother]}
+      a_baby: {members: [a_baby]}
+      a_grandmother: {members: [a_grandmother]}
+      b_couple: {members: [b_mother, b_husband]}
+      b_baby: {members: [b_baby]}
+      b_grandmother: {members: [b_grandmother]}
+    spm_units:
+      a: {members: &mother_of_18 [a_mother, a_baby, a_grandmother], is_tanf_enrolled: true}
+      b: {members: &married_minor [b_mother, b_baby, b_grandmother, b_husband], is_tanf_enrolled: true}
+    households:
+      a: {members: *mother_of_18, state_code: {2026: TX}}
+      b: {members: *married_minor, state_code: {2026: TX}}
+  output:
+    # A-1365: "Minor parent budgeting procedures are not used when determining
+    # eligibility for married minor parents." 425 is for two parents and one child.
+    tx_tanf_applied_income: [0, 0, 0, 0, 0, 0, 0]
+    tx_regular_tanf: [336, 425]
+
+- name: A return does not show whose child it lists if another adult lives in the home.
+  period: 2026-10
+  input:
+    people:
+      a_mother: *citizen_mother
+      a_grandmother: *immigrant_grandmother
+      a_child: *citizen_child
+      b_mother: *immigrant_parent
+      b_child: *citizen_child
+      b_partner: &citizen_partner {age: {2026: 33}, is_tax_unit_head_or_spouse: {2026: true}}
+      c_mother: {<<: *immigrant_parent, person_id: {2026: 101}}
+      c_child: {<<: *citizen_child, person_id: {2026: 102}, parent_1_id: {2026: 101}, parent_2_id: {2026: 103}}
+      c_partner: {<<: *citizen_partner, person_id: {2026: 103}}
+      d_grandmother: {<<: *immigrant_grandmother, employment_income: {2026: 6_600}}
+      d_mother: {age: {2026: 30}, is_tax_unit_head_or_spouse: {2026: false}, is_tax_unit_dependent: {2026: true}}
+      d_child: *citizen_child
+    tax_units:
+      a: {members: [a_mother]}
+      a_other: {members: [a_grandmother, a_child]}
+      b: {members: [b_mother, b_child]}
+      b_other: {members: [b_partner]}
+      c: {members: [c_mother, c_child]}
+      c_other: {members: [c_partner]}
+      d: {members: &one_return [d_grandmother, d_mother, d_child]}
+    spm_units:
+      a: {members: &grandmother_claims [a_mother, a_grandmother, a_child], is_tanf_enrolled: true}
+      b: {members: &partner_without_ids [b_mother, b_child, b_partner], is_tanf_enrolled: true}
+      c: {members: &partner_with_ids [c_mother, c_child, c_partner], is_tanf_enrolled: true}
+      d: {members: *one_return, is_tanf_enrolled: true}
+    households:
+      a: {members: *grandmother_claims, state_code: {2026: TX}}
+      b: {members: *partner_without_ids, state_code: {2026: TX}}
+      c: {members: *partner_with_ids, state_code: {2026: TX}}
+      d: {members: *one_return, state_code: {2026: TX}}
+  output:
+    # Without ids, the filer may be the child's parent or a grandparent, so the 90%
+    # deduction stays, as for an adult with an own return.
+    # a: (1,000 - 120) * 0.1 = 88 and 336 - 88 = 248. By law 336.
+    # b: (450 - 120) * 0.1 = 33 and 336 - 33 = 303. By law as in c if he is the father.
+    # c: the ids name both parents. 450 - 120 - 313 = 17 and 336 - 17 = 319.
+    # d: (550 - 120) * 0.1 = 43 and 132 - 43 = 89. By law 336 for the mother and child.
+    tx_tanf_applied_income: [0, 0, 0, 0, 0, 0, 17, 0, 0, 0, 0, 0]
+    tx_regular_tanf: [248, 303, 319, 89]
+
+- name: An immigrant mother's income does not end the grant of her sister's family.
+  period: 2026-10
+  input:
+    people:
+      a_mother: *citizen_mother
+      a_child: *citizen_child
+      a_sister: &immigrant_sister {age: {2026: 32}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, employment_income: {2026: 12_000}}
+      a_cousin: &cousin {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+      b_mother: {<<: *citizen_mother, person_id: {2026: 111}}
+      b_child: {<<: *citizen_child, person_id: {2026: 112}, parent_1_id: {2026: 111}}
+      b_sister: {<<: *immigrant_sister, person_id: {2026: 113}}
+      b_cousin: {<<: *cousin, person_id: {2026: 114}, parent_1_id: {2026: 113}}
+      c_mother: {<<: *citizen_mother, person_id: {2026: 121}}
+      c_child: {<<: *citizen_child, person_id: {2026: 122}, parent_1_id: {2026: 121}, parent_2_id: {2026: 128}}
+      c_sister: {<<: *immigrant_sister, person_id: {2026: 123}}
+      c_cousin: {<<: *cousin, person_id: {2026: 124}, parent_1_id: {2026: 123}, parent_2_id: {2026: 129}}
+      # A couple with a child from before and a child together is one family.
+      d_mother: {<<: *citizen_mother, person_id: {2026: 131}}
+      d_child: {<<: *citizen_child, person_id: {2026: 132}, parent_1_id: {2026: 131}, parent_2_id: {2026: 133}}
+      d_father: {<<: *immigrant_sister, person_id: {2026: 133}}
+      d_older_child: {<<: *cousin, person_id: {2026: 134}, parent_1_id: {2026: 133}, parent_2_id: {2026: 139}}
+    tax_units:
+      a: {members: [a_mother, a_child]}
+      a_other: {members: [a_sister, a_cousin]}
+      b: {members: [b_mother, b_child]}
+      b_other: {members: [b_sister, b_cousin]}
+      c: {members: [c_mother, c_child]}
+      c_other: {members: [c_sister, c_cousin]}
+      d: {members: [d_mother, d_child]}
+      d_other: {members: [d_father, d_older_child]}
+    spm_units:
+      a: {members: &sisters_a [a_mother, a_child, a_sister, a_cousin], is_tanf_enrolled: true}
+      b: {members: &sisters_b [b_mother, b_child, b_sister, b_cousin], is_tanf_enrolled: true}
+      c: {members: &sisters_c [c_mother, c_child, c_sister, c_cousin], is_tanf_enrolled: true}
+      d: {members: &one_family [d_mother, d_child, d_father, d_older_child], is_tanf_enrolled: true}
+    households:
+      a: {members: *sisters_a, state_code: {2026: TX}}
+      b: {members: *sisters_b, state_code: {2026: TX}}
+      c: {members: *sisters_c, state_code: {2026: TX}}
+      d: {members: *one_family, state_code: {2026: TX}}
+  output:
+    # The model has one certified group per home: 388 for a parent and two children.
+    # a to c: by law the citizen and her child are a group of their own, with 336. The
+    # 90% deduction stays: 388 - 88 = 300.
+    # d: 1,000 - 120 - 313 = 567, above the limit of 188.
+    tx_tanf_applied_income: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 567, 0]
+    tx_regular_tanf: [300, 300, 300, 0]

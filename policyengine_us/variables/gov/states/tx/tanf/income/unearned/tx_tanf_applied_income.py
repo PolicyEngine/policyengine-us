@@ -11,8 +11,9 @@ class tx_tanf_applied_income(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        # Subsection (b) for a parent and (d) for a stepparent, which take off the
-        # same amounts, in force since September 1, 2009.
+        # Subsection (b) for a parent, (d) for a stepparent and (e) for the parent of an
+        # unmarried minor parent, which take off the same amounts, in force since
+        # September 1, 2009.
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-409",
         # A-1362.1.
         "https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1360-determining-countable-income-special-household-situations",
