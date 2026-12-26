@@ -12,7 +12,11 @@ class ne_liheap_active_partnership_s_corp_income(Variable):
     reference = "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=28"
 
     def formula(person, period, parameters):
-        # 475 NAC 3-002.04(B) counts each self-employment source separately.
+        # We keep losses separate across businesses. FY2026 475 NAC
+        # 3-002.04(B)(i), p. 44, says "for each source of self-employment".
+        # The July 28, 2026 text drops that phrase. 7 CFR 273.11(a)(2)(i)
+        # could allow netting, but the farm-only offset in (a)(2)(ii)
+        # and 475 NAC 3-002.04(B)(iv), p. 38, supports separate treatment.
         partnership = max_(person("partnership_income", period), 0)
         s_corp = max_(person("s_corp_income", period), 0)
         total = partnership + s_corp

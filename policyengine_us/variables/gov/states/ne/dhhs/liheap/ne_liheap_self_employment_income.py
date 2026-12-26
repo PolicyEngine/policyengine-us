@@ -22,8 +22,9 @@ class ne_liheap_self_employment_income(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        # Each source is counted on its own, so a loss in one business does not
-        # offset another. Only a farm loss offsets other income; see
+        # We interpret the farm exception to preclude offsetting losses
+        # between other businesses (see ne_liheap_active_partnership_s_corp_income).
+        # For the offset against other income see
         # ne_liheap_farm_loss. The inputs are already net of business expenses,
         # so no further deduction is taken. They are tax figures: they deduct
         # depreciation, which 7 CFR 273.11(b)(2)(iii) disallows, and Nebraska's
