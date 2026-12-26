@@ -54,9 +54,16 @@ class wy_lieap_countable_income(Variable):
             max_(earned - support_paid, 0),
             0,
         )
+        gifts = max_(cents("financial_assistance"), 0)
         unearned = 0
         for source in p.unearned_sources:
-            unearned = unearned + max_(cents(source), 0)
+            amount = max_(cents(source), 0)
+            if source == "strike_benefits":
+                # Rule 8(a)(ii)(D) applies to all gifts to this person.
+                gift = min_(amount, max_(cents("tax_exempt_strike_benefits"), 0))
+                gifts += gift
+                amount -= gift
+            unearned = unearned + amount
         # Rules 8(a)(ii)(U) exempt "Medicare deducted from SSA", and plan section
         # 1.9 counts Social Security excluding the Medicare deduction.
         # medicare_part_b_premium is zero for a person who is not enrolled and
@@ -66,7 +73,6 @@ class wy_lieap_countable_income(Variable):
         # These are thresholds, not deductions. Annualization assumes
         # constant monthly receipts; interest and gifts are assessed separately.
         interest = max_(cents("interest_income"), 0)
-        gifts = max_(cents("financial_assistance"), 0)
         countable_interest = where(
             interest > np.floor(p.interest_monthly_threshold * MONTHS_IN_YEAR * 100),
             interest,

@@ -2735,3 +2735,24 @@
         state_code: WY
   output:
     wy_lieap: 1_011.65
+
+# Rule 8(a)(ii)(D) exempts up to $30 monthly, annualized here to $360.
+# Combine both gifts before testing the limit. The last two units retain
+# ordinary strike pay and cap the gift at the amount actually received.
+- name: Case 170, identified strike gifts share the annual gift exemption.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: [WY, WY, WY, WY, WY, WY, WY]
+    age: [40, 40, 40, 40, 40, 40, 40]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN]
+    employment_income: [14_600, 14_600, 14_600, 14_600, 14_600, 14_600, 14_600]
+    strike_benefits: [359.99, 360, 360.01, 240, 240, 440, 240]
+    tax_exempt_strike_benefits: [359.99, 360, 360.01, 240, 240, 240, 500]
+    financial_assistance: [0, 0, 0, 120, 120.01, 0, 0]
+    ssi: [0, 0, 0, 0, 0, 0, 0]
+    heating_type: [PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE]
+    bottled_gas_expense: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000]
+  output:
+    wy_lieap_countable_income: [14_600, 14_600, 14_960.01, 14_600, 14_960.01, 14_800, 14_600]
+    wy_lieap: [1_102.80, 1_102.80, 1_011.65, 1_102.80, 1_011.65, 1_011.65, 1_102.80]
