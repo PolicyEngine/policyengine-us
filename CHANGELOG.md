@@ -1,3 +1,10 @@
+## [2.281.5] - 2026-12-26
+
+### Changed
+
+- Record the state plans and manual that pay Missouri renters with heat in the rent 16% of annual rent, and note that the model follows the regulation at 8%.
+
+
 ## [2.281.4] - 2026-12-26
 
 ### Fixed
