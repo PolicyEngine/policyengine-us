@@ -13,10 +13,12 @@ class ny_non_magi_daca_medicaid_eligible(Variable):
         "https://www.cms.gov/files/document/ny-1332-waiver_updated-application12182023.pdf#page=24",
     )
     documentation = """
-    New York Social Services Law § 366(1)(g) directs MAGI-eligible
-    applicants to the Essential Plan. DACA recipients in a blind or
-    disabled group under § 366(1)(c)(2) can receive state-funded Medicaid
-    when the Essential Plan cannot cover them.
+    New York Social Services Law § 366(1)(g) directs only MAGI-eligible
+    DACA recipients to the Essential Plan. Blind or disabled adults may
+    qualify for state-funded Medicaid under § 366(1)(c)(2). For these
+    adults, checking the Essential Plan first follows New York’s waiver
+    application (pages 24–25), which proposes moving all income-eligible
+    DACA applicants who meet the plan’s other criteria.
     """
 
     def formula(person, period, parameters):
