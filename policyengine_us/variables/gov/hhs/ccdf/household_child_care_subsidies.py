@@ -13,7 +13,8 @@ class household_child_care_subsidies(Variable):
         "Child care subsidies up to the family's pre-subsidy bill for child "
         "care and after-school care. A payment above a provider's bill goes "
         "to that provider, not the family, and pays none of another "
-        "provider's bill. With no bill recorded, the whole subsidy counts."
+        "provider's bill. With no bill recorded, the whole subsidy counts. In "
+        "Florida, none counts when the charge is entered as 0."
     )
     unit = USD
     reference = (
@@ -59,4 +60,8 @@ class household_child_care_subsidies(Variable):
             )
         )
         kept_by_providers = max_(above_bills - after_school_paid, 0)
-        return where(bill > 0, min_(subsidies - kept_by_providers, bill), subsidies)
+        # A charge entered as 0 leaves no bill either. Florida's provider still
+        # collects its payment, which is all above the bill.
+        in_florida = spm_unit.household("state_code", period) == StateCode.FL
+        without_bill = where(in_florida, subsidies - above_bills, subsidies)
+        return where(bill > 0, min_(subsidies - kept_by_providers, bill), without_bill)
