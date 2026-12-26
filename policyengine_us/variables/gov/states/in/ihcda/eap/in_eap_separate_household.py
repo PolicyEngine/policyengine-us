@@ -19,14 +19,40 @@ class in_eap_separate_household(Variable):
     def formula(spm_unit, period, parameters):
         # Section 3.2 makes everyone in the residence one household. The PY2025 manual
         # counts roommates but not boarders, and the inputs cannot tell the two apart, so
-        # through PY2025 each SPM unit stands alone.
-        p = parameters(period).gov.states["in"].ihcda.eap.eligibility
-        # Section 3.3 leaves out foster children and gives no age. A youth aged 18 or over
-        # in foster care who has an SPM unit alone in someone else's home can be a foster
-        # child or a roommate. That unit stands alone until an input tells the two apart.
+        # through PY2025 each SPM unit stands alone. From PY2026 all SPM units of a home
+        # stand alone in two kinds of homes, until an input settles them.
+        p = parameters(period).gov.states["in"].ihcda.eap
         person = spm_unit.members
-        adult = person("age", period) >= p.adult_age
+        age = person("age", period)
+        adult = age >= p.eligibility.adult_age
+        # 1. Section 3.3 leaves out foster children and gives no age. A youth aged 18 or
+        # over in foster care who has an SPM unit alone in someone else's home can be a
+        # foster child or a roommate.
         foster = person("is_in_foster_care", period.first_month)
-        foster_youth_unit = spm_unit.all(foster) & spm_unit.any(adult)
-        hosted = spm_unit.household.any(adult & ~foster)
-        return (not p.boarder_counted) | (foster_youth_unit & hosted)
+        foster_youth = adult & person.spm_unit.all(foster)
+        foster_home = spm_unit.household.any(foster_youth) & spm_unit.household.any(
+            adult & ~foster
+        )
+        # 2. Section 3.2 counts a live-in caregiver of an elderly or disabled person, but
+        # not the stipend for the care. An adult who has earnings and is in another SPM
+        # unit than such a person can be a caregiver or a roommate, whose earnings count.
+        # qualified_medicaid_waiver_payments marks the stipend of a caregiver, so it
+        # settles who its recipient is.
+        stipend_known = person("qualified_medicaid_waiver_payments", period) > 0
+        unsettled = ~stipend_known & ~person("in_eap_excluded_person", period)
+        earner = (person("employment_income", period) > 0) | (
+            person("self_employment_income", period) > 0
+        )
+        possible_caregiver = unsettled & adult & earner
+        disabled = (
+            person("is_disabled", period)
+            | (person("social_security_disability", period) > 0)
+            | any_month(person, period, ["ssi", "receives_ssi"])
+        )
+        elderly = age >= p.benefit.vulnerability.elderly_age
+        may_need_care = unsettled & (elderly | disabled)
+        in_other_units = person.household.sum(may_need_care) > person.spm_unit.sum(
+            may_need_care
+        )
+        caregiver_home = spm_unit.household.any(possible_caregiver & in_other_units)
+        return (not p.eligibility.boarder_counted) | foster_home | caregiver_home

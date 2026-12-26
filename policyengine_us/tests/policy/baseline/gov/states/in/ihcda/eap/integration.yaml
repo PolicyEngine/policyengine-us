@@ -427,6 +427,8 @@
 
 - name: Case 14, PY2027 roommate's wages put the household over the income limit.
   # Household 1: $40,000 + $30,000 = $70,000 is above the three-person limit of $55,950.
+  # A guest of under three months, whom Section 3.3 leaves out, has the same inputs as
+  # this roommate. The family would then get the $250 of household 2.
   # Household 2, the same parent and child on their own, does not move: $40,000 is within
   # the two-person limit of $45,292, and $10,000 for three months is above $8,492: 2 + 3
   # + 1 + 2 = 8 points x $25 + $50 = $250.
@@ -790,7 +792,8 @@
   # Household 3 has a roommate of the same age who is not in secondary school. Section 4.4
   # (page 27) counts the income of an ineligible member: $45,000 + $2,000 = $47,000 is
   # above $45,292. Each student has an own tax unit: the wages of a dependent student
-  # would not count anyway.
+  # would not count anyway. An exchange student at a college, who has the same inputs as
+  # this roommate, also counts, and without the student the family would get $250.
   period: 2027
   input:
     people:
@@ -969,8 +972,8 @@
   # Household 3, a foster youth aged 19 who lives alone, does not move: $2,000 for three
   # months is within $4,329: 9 + 3 + 1 = 13 points x $25 + $125 = $450.
   # Household 4 does not move. The manual does not say whether a foster youth aged 18 or
-  # over is a foster child or a roommate. The youth's SPM unit stands alone, so the adult
-  # is one person and $36,000 is above the limit of $34,635.
+  # over is a foster child or a roommate. The SPM units of the home stand alone, so the
+  # adult is one person and $36,000 is above the limit of $34,635.
   period: 2027
   input:
     people:
@@ -1149,9 +1152,12 @@
   # Household 1: a Medicaid waiver pays the caregiver's $28,000. Two people with $20,000:
   # $5,000 for three months is within $5,661: 9 + 3 + 1 + 2 (aged 80) = 15 points x $25 +
   # $125 = $500.
-  # Household 2 has a roommate with the same wages and no such pay: $48,000 is above the
-  # two-person limit of $45,292. A caregiver with a stipend from another payer gets the
-  # same result, because no input marks that stipend.
+  # Household 2 has the same wages without that input. The adult can be a roommate, and
+  # $48,000 is above the two-person limit of $45,292, or a caregiver with a stipend from
+  # another payer, and the home gets $500. Until an input tells the two apart, the SPM
+  # units stand alone and the award does not move: one person with $20,000. $5,000 for
+  # three months is between $4,329 and $6,494: 5 + 3 + 1 + 2 = 11 points x $25 + $100 =
+  # $375.
   # Household 3: the caregiver also earns $12,000 elsewhere: $32,000. $8,000 for three
   # months is between $5,661 and $8,492: 5 + 3 + 1 + 2 = 11 points x $25 + $100 = $375.
   # Household 4: a daughter in the same SPM unit is paid $36,000 to care for her mother,
@@ -1238,13 +1244,13 @@
         members: [mother4, daughter4]
         state_code: IN
   output:
-    in_eap_household_size: [2, 2, 2, 2, 2, 2, 2]
-    in_eap_income: [20_000, 20_000, 48_000, 48_000, 32_000, 32_000, 12_000]
-    in_eap: [500, 0, 0, 0, 375, 0, 500]
+    in_eap_household_size: [2, 2, 1, 1, 2, 2, 2]
+    in_eap_income: [20_000, 20_000, 20_000, 28_000, 32_000, 32_000, 12_000]
+    in_eap: [500, 0, 375, 0, 375, 0, 500]
 
-- name: Case 28, PY2027 SPM unit of a foster youth aged 18 or over stands alone and a roommate's does not.
+- name: Case 28, PY2027 SPM units stand alone where a foster youth aged 18 or over has one of them.
   # Section 3.3 (page 23) leaves out foster children and gives no age. Until an input tells
-  # a foster child from a roommate, the youth's SPM unit is a household of its own.
+  # a foster child from a roommate, each SPM unit of the home is a household of its own.
   # Household 1: the youth pays the bills. $2,000 for three months is within $4,329: 9 + 3 +
   # 1 = 13 points x $25 + $125 = $450. The other adult has no bill.
   # Household 2: both pay. The other adult's $7,500 for three months is above $6,494: 2 + 3
@@ -1340,7 +1346,7 @@
         members: [youth4, other_youth4]
         state_code: IN
   output:
-    in_eap_separate_household: [false, true, false, true, false, false, false, false, false]
+    in_eap_separate_household: [true, true, true, true, false, false, false, false, false]
     in_eap_household_size: [1, 1, 1, 1, 2, 2, 2, 2, 2]
     in_eap: [0, 450, 200, 450, 200, 0, 0, 325, 0]
 
@@ -1476,3 +1482,163 @@
     in_eap_separate_household: [true, true]
     in_eap_income: [20_000, 28_000]
     in_eap: [300, 175]
+
+- name: Case 31, PY2027 SPM units stand alone where an earner can be a live-in caregiver or a roommate.
+  # Section 3.2 (pages 21-22) counts a roommate's income but not the stipend of a live-in
+  # caregiver of "an elderly or disabled applicant". Until an input tells the two apart,
+  # all SPM units of such a home stand alone.
+  # Household 1: an adult with disability benefits and one with self-employment income.
+  # One person with $20,000: $5,000 for three months is between $4,329 and $6,494: 5 + 3 +
+  # 1 + 2 = 11 points x $25 + $100 = $375.
+  # Household 2: the other adult has no earnings, so no caregiver's stipend. Two people
+  # with $20,000 + $14,000 = $34,000, within $45,292. $8,500 for three months is above
+  # $8,492: 2 + 3 + 1 + 2 = 8 points x $25 + $50 = $250.
+  # Household 3: nobody is left out while the SPM units stand alone, so the retiree and
+  # the foster child are two people with $36,000. $9,000 for three months is above $8,492:
+  # 2 + 3 + 1 + 2 = 8 points x $25 + $50 = $250.
+  # Household 4: the person aged 80 lives in a nursing home and does not count, so nobody
+  # in the home is elderly or disabled. Two roommates with $14,000 + $10,000 = $24,000:
+  # $6,000 for three months is between $5,661 and $8,492: 5 + 3 + 1 = 9 points x $25 +
+  # $100 = $325.
+  period: 2027
+  input:
+    people:
+      disabled_adult1:
+        age: 40
+        social_security_disability: 20_000
+        medicare_part_b_premium: 0
+        ssi: 0
+      earner1:
+        age: 45
+        self_employment_income: 28_000
+      retiree2:
+        age: 80
+        social_security_retirement: 20_000
+        medicare_part_b_premium: 0
+        ssi: 0
+      roommate2:
+        age: 45
+        survivor_benefits: 14_000
+      retiree3:
+        age: 80
+        social_security_retirement: 36_000
+        medicare_part_b_premium: 0
+        ssi: 0
+      foster_child3:
+        age: 9
+        is_in_foster_care: true
+      earner3:
+        age: 45
+        employment_income: 28_000
+      earner4:
+        age: 45
+        employment_income: 14_000
+      roommate4:
+        age: 50
+        survivor_benefits: 10_000
+      nursing_home_resident4:
+        age: 80
+        is_in_medicaid_facility: true
+        ssi: 0
+    spm_units:
+      disabled_adult_unit1:
+        members: [disabled_adult1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      earner_unit1:
+        members: [earner1]
+        heating_type: NATURAL_GAS
+      retiree_unit2:
+        members: [retiree2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      roommate_unit2:
+        members: [roommate2]
+        heating_type: NATURAL_GAS
+      retiree_unit3:
+        members: [retiree3, foster_child3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      earner_unit3:
+        members: [earner3]
+        heating_type: NATURAL_GAS
+      earner_unit4:
+        members: [earner4]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      roommate_unit4:
+        members: [roommate4]
+        heating_type: NATURAL_GAS
+      resident_unit4:
+        members: [nursing_home_resident4]
+        heating_type: NATURAL_GAS
+    households:
+      household1:
+        members: [disabled_adult1, earner1]
+        state_code: IN
+      household2:
+        members: [retiree2, roommate2]
+        state_code: IN
+      household3:
+        members: [retiree3, foster_child3, earner3]
+        state_code: IN
+      household4:
+        members: [earner4, roommate4, nursing_home_resident4]
+        state_code: IN
+  output:
+    in_eap_separate_household: [true, true, false, false, true, true, false, false, false]
+    in_eap_household_size: [1, 1, 2, 2, 2, 1, 2, 2, 2]
+    in_eap: [375, 0, 250, 0, 250, 0, 325, 0, 0]
+
+- name: Case 32, PY2027 stay of one month in a hospital is not an absence.
+  # Section 3.3 (page 22) leaves out members who are "out of the household for three (3)
+  # months or longer".
+  # Household 1: a spouse in a medical facility in January only. Two people with $36,000:
+  # $200 as household 4 of Case 23.
+  # Household 2: the same stay from January to March. One person is left, and $36,000 is
+  # above $34,635.
+  period: 2027
+  input:
+    people:
+      adult1:
+        age: 45
+        employment_income: 36_000
+      spouse1:
+        age: 44
+        is_in_medicaid_facility:
+          2027-01: true
+      adult2:
+        age: 45
+        employment_income: 36_000
+      spouse2:
+        age: 44
+        is_in_medicaid_facility:
+          2027-01: true
+          2027-02: true
+          2027-03: true
+    spm_units:
+      unit1:
+        members: [adult1, spouse1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit2:
+        members: [adult2, spouse2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      household1:
+        members: [adult1, spouse1]
+        state_code: IN
+      household2:
+        members: [adult2, spouse2]
+        state_code: IN
+  output:
+    in_eap_excluded_person: [false, false, false, true]
+    in_eap_household_size: [2, 1]
+    in_eap: [200, 0]

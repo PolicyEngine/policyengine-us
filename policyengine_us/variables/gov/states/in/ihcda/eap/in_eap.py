@@ -78,19 +78,16 @@ class in_eap(Variable):
         # Everyone in the residence is one household (Section 3.2), and a household
         # gets one heating award and one electric payment (Section 8.11). Each goes to
         # the SPM unit that pays the largest bill for it. For heat, a unit with a bill
-        # comes before a unit whose heat is in its rent. A unit that stands alone, as in
-        # in_eap_household_size, has awards of its own.
+        # comes before a unit whose heat is in its rent. Units that stand alone, as in
+        # in_eap_household_size, have awards of their own.
         separate = spm_unit("in_eap_separate_household", period)
-        in_residence = ~spm_unit.project(separate)
         eligible = spm_unit("in_eap_eligible", period)
         pays_heating = eligible & heating_burden
         gets_heating = where(
             separate,
             pays_heating,
             pays_largest_bill(
-                spm_unit,
-                pays_heating & ~separate,
-                where(heat_in_rent, 0, heating_expense),
+                spm_unit, pays_heating, where(heat_in_rent, 0, heating_expense)
             ),
         )
         income_points = select(
@@ -106,9 +103,7 @@ class in_eap(Variable):
         # The residence has one dwelling type. An omitted type reads as single-family,
         # which has the most points, so another type reported by any unit decides.
         reported_points = p.benefit.dwelling_points[dwelling]
-        residence_points = spm_unit.household.min(
-            where(in_residence, spm_unit.project(reported_points), np.inf)
-        )
+        residence_points = spm_unit.household.min(spm_unit.project(reported_points))
         dwelling_points = where(separate, reported_points, residence_points)
         # Section 8.4 awards zero dwelling points whenever heat is included in rent.
         dwelling_points = where(heat_in_rent, 0, dwelling_points)
@@ -141,7 +136,7 @@ class in_eap(Variable):
         vulnerable = where(
             separate,
             spm_unit.any(vulnerable_member),
-            spm_unit.household.any(vulnerable_member & in_residence),
+            spm_unit.household.any(vulnerable_member),
         )
         points = (
             income_points
@@ -161,7 +156,7 @@ class in_eap(Variable):
         gets_electric = where(
             separate,
             pays_electric,
-            pays_largest_bill(spm_unit, pays_electric & ~separate, electricity_expense),
+            pays_largest_bill(spm_unit, pays_electric, electricity_expense),
         )
         electric = (
             select(

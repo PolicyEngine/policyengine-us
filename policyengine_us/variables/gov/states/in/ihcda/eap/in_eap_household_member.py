@@ -18,41 +18,17 @@ class in_eap_household_member(Variable):
 
     def formula(person, period, parameters):
         # Section 3.2 lists everyone living in the residence, and "any roommates or
-        # housemates must be counted as household members" even when unrelated. SPM units
-        # that stand alone are in in_eap_separate_household. Guests of under three months,
-        # whom Section 3.3 leaves out, have no input. January status stands in for status
-        # at application.
+        # housemates must be counted as household members" even when unrelated. Guests of
+        # under three months, whom Section 3.3 leaves out, have no input.
         p = parameters(period).gov.states["in"].ihcda.eap.eligibility
-        month = period.first_month
         adult = person("age", period) >= p.adult_age
-        # Section 3.3 leaves out foster children and foreign exchange students. No input
-        # names an exchange student: a secondary school student who is neither a citizen
-        # nor a qualified noncitizen can be one, or can be a relative or a roommate. Such
-        # students are left out only when no one else is in their SPM unit.
-        foster = person("is_in_foster_care", month)
-        exchange_student = person("is_in_secondary_school", period) & ~person(
-            "is_citizen_or_legal_immigrant", period
-        )
-        exchange_unit = person.spm_unit.all(exchange_student)
-        # Section 3.3 also leaves out adults who live in a correctional facility, a
-        # hospital, a nursing home or a group home.
-        facilities = [
-            "is_incarcerated",
-            "is_in_medicaid_facility",
-            "is_in_residential_care_facility",
-            "ssi_lives_in_medical_treatment_facility",
-        ]
-        in_facility = (add(person, month, facilities) > 0) | person(
-            "in_out_of_home_care_facility", period
-        )
-        left_out = (foster & ~adult) | exchange_unit | (adult & in_facility)
+        left_out = person("in_eap_excluded_person", period)
         # They are left out of someone else's household. Without another adult in the
-        # home, or in an SPM unit that stands alone, they are the household.
+        # home, or through PY2025 in the SPM unit, they are the household.
         host = adult & ~left_out
         separate = person.spm_unit("in_eap_separate_household", period)
-        hosted = where(
-            separate,
-            person.spm_unit.any(host),
-            person.household.any(host & ~separate),
-        )
-        return ~(left_out & hosted)
+        hosted = where(separate, person.spm_unit.any(host), person.household.any(host))
+        # From PY2026 the inputs do not settle who belongs to a home whose SPM units
+        # stand alone, so nobody is left out there.
+        settled = ~separate | (not p.boarder_counted)
+        return ~(left_out & hosted & settled)

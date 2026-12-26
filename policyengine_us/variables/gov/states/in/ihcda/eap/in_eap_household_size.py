@@ -16,8 +16,8 @@ class in_eap_household_size(Variable):
 
     def formula(spm_unit, period, parameters):
         # Section 3.2 counts everyone in the residence, so this adds up all of its SPM
-        # units: unrelated roommates are in separate units. The units that stand alone
-        # are in in_eap_separate_household. Changes in residence during the
+        # units: unrelated roommates are in separate units. The homes whose units stand
+        # alone are in in_eap_separate_household. Changes in residence during the
         # three-month budget period are not modeled. Citizenship is approximated by the
         # existing qualified-status flag; SSN/document verification is not modeled.
         # Section 3.2 counts reported pregnancies through PY2026 only.
@@ -28,5 +28,4 @@ class in_eap_household_size(Variable):
         pregnancies = person("current_pregnancies", period) * p.unborn_child_counted
         counted = member * (qualified + pregnancies)
         separate = spm_unit("in_eap_separate_household", period)
-        residence = spm_unit.household.sum(counted * ~spm_unit.project(separate))
-        return where(separate, spm_unit.sum(counted), residence)
+        return where(separate, spm_unit.sum(counted), spm_unit.household.sum(counted))

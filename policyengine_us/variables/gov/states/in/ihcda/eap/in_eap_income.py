@@ -49,14 +49,13 @@ class in_eap_income(Variable):
             other = other + max_(in_cents(person(source, period)), 0)
         # Section 3.2 does not count the stipend that a live-in caregiver receives for
         # the care. The input marks the part of the wages that a Medicaid waiver pays for
-        # the care of someone in the same home. Other stipends have no input. In an SPM
-        # unit that stands alone the pay still counts: the caregiver and the person cared
-        # for can be in two units, and each could then get a full award.
+        # the care of someone in the same home. Other stipends have no input. Where SPM
+        # units stand alone the pay still counts: the caregiver and the person cared for
+        # can be in two units, and each could then get a full award.
         separate = spm_unit("in_eap_separate_household", period)
-        in_residence = ~spm_unit.project(separate)
         wages = max_(in_cents(person("employment_income", period)), 0)
         waiver_pay = in_cents(person("qualified_medicaid_waiver_payments", period))
-        care_stipend = min_(max_(waiver_pay, 0), wages) * in_residence
+        care_stipend = min_(max_(waiver_pay, 0), wages) * ~spm_unit.project(separate)
         other = (other - care_stipend) * counted
         # Child SSA benefits count despite the general under-18 exclusion. Section 6.1
         # (page 55) counts the Social Security check net of the Medicare Part B and
@@ -74,10 +73,9 @@ class in_eap_income(Variable):
         # cannot all be distinguished from existing inputs.
         support = max_(in_cents(person("child_support_expense", period)), 0)
         # Section 3.2 counts a roommate's income as household income, so this adds up
-        # the members of every SPM unit in the residence, except the units that stand
+        # the members of every SPM unit in the residence, except where the units stand
         # alone, as in in_eap_household_size.
         member = person("in_eap_household_member", period)
         amount = member * (other + ssa - support)
-        residence = spm_unit.household.sum(amount * in_residence)
-        income = where(separate, spm_unit.sum(amount), residence)
+        income = where(separate, spm_unit.sum(amount), spm_unit.household.sum(amount))
         return max_(np.round(income, 2), 0)
