@@ -494,3 +494,119 @@
     # The spouse isn't a child, so the couple has no credit of 622.
     nm_ctc_qualifying_children: 0
     nm_ctc: 0
+
+# Only someone who "is not a dependent of another individual" gets the credit
+# (2023 HB547, section 9(A)). The other spouse still gets half of the joint one.
+
+- name: 2024 separate returns of 19 and 17, another return claims the younger spouse
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 19
+        employment_income: 30_000
+      child:
+        age: 1
+      younger_spouse:
+        age: 17
+        employment_income: 5_000
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      older_return:
+        members: [older_spouse, child]
+        filing_status: SEPARATE
+        adjusted_gross_income: 30_000
+      younger_return:
+        members: [younger_spouse]
+        filing_status: SEPARATE
+        adjusted_gross_income: 5_000
+    marital_units:
+      couple:
+        members: [older_spouse, younger_spouse]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [older_spouse, child, younger_spouse]
+        state_code: NM
+  output:
+    nm_ctc_qualifying_children: [1, 0]
+    # 35,000 together: half of 414 for the older spouse only.
+    nm_ctc: [207, 0]
+
+- name: 2024 separate returns of 19 and 17, nobody else claims the younger spouse
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 19
+        employment_income: 30_000
+      child:
+        age: 1
+      younger_spouse:
+        age: 17
+        employment_income: 5_000
+    tax_units:
+      older_return:
+        members: [older_spouse, child]
+        filing_status: SEPARATE
+        adjusted_gross_income: 30_000
+      younger_return:
+        members: [younger_spouse]
+        filing_status: SEPARATE
+        adjusted_gross_income: 5_000
+    marital_units:
+      couple:
+        members: [older_spouse, younger_spouse]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [older_spouse, child, younger_spouse]
+        state_code: NM
+  output:
+    nm_ctc_qualifying_children: [1, 0]
+    # 35,000 together: half of 414 for each spouse.
+    nm_ctc: [207, 207]
+
+# New Mexico's working families credit doesn't need a Social Security number
+# (2021 HB291, section 2), but the model leaves children without one out of it.
+# Such a return keeps the roles of the model.
+
+- name: 2024 joint return of spouses of 19 and 17 with a child, nobody has a Social Security number
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 19
+        employment_income: 35_000
+        ssn_card_type: NONE
+      younger_spouse:
+        age: 17
+        ssn_card_type: NONE
+      child:
+        age: 1
+        ssn_card_type: NONE
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse, child]
+        filing_status: JOINT
+        adjusted_gross_income: 35_000
+    marital_units:
+      couple:
+        members: [older_spouse, younger_spouse]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [older_spouse, younger_spouse, child]
+        state_code: NM
+  output:
+    # The model counts the spouse as a child.
+    nm_ctc_qualifying_children: 2
+    # No tax, less the credit of 2 x 414 and the low-income rebate of 44. By law
+    # the credit is 414 and the working families credit 839.12, so -1,297.12.
+    nm_income_tax: -872

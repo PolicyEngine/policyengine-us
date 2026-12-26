@@ -108,6 +108,12 @@ class nm_ctc(Variable):
         # spouse who is not a dependent may still claim it (PIT-RC: "your
         # spouse may still qualify to claim rebates or credits").
         every_filer_dependent = tax_unit("every_filer_is_dependent_elsewhere", period)
+        # The model marks a spouse under 18 as a dependent, so the line above
+        # misses one who files separately and can be claimed on another return.
+        claimed_spouse = tax_unit.any(
+            minor_spouses_with_joint_amounts(tax_unit, period)
+            & tax_unit.members("claimable_as_dependent_on_another_return", period)
+        )
         # NMSA 7-2-18.34(G) awards half of the hypothetical joint credit.
         agi, children = _separate_filer_basis(
             tax_unit, period, parameters, separate, agi, children
@@ -115,4 +121,5 @@ class nm_ctc(Variable):
         p = parameters(period).gov.states.nm.tax.income.credits.ctc
         amount = p.amount.calc(agi, right=True) * children
         denominator = where(separate, 2, 1)
-        return where(every_filer_dependent, 0, amount / denominator)
+        no_credit = every_filer_dependent | claimed_spouse
+        return where(no_credit, 0, amount / denominator)

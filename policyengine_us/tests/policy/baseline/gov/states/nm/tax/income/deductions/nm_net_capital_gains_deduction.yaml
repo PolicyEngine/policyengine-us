@@ -2314,6 +2314,33 @@
     nm_net_capital_gains_deduction: 0
     nm_ctc_qualifying_children: 0
 
+- name: 2024 a claimed minor without a Social Security number who works keeps the roles of the model
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      minor:
+        age: 17
+        employment_income: 15_000
+        long_term_capital_gains: 5_000
+        claimed_as_dependent_on_another_return: true
+        ssn_card_type: NONE
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+    households:
+      household:
+        members: [minor]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    # 20,000 - 14,600 - 2,500 = 2,900. 1.7% of it, less the low-income rebate of
+    # 89. By law there is no exemption or rebate, but a deduction of 2,000, so
+    # 1.7% x 3,400 = 57.80.
+    nm_income_tax: -39.70
+
 # Separate returns of 19 and 17 with a child. With both adjusted gross incomes
 # entered, each spouse gets half of the joint deduction and half of the joint
 # child income tax credit.

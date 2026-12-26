@@ -132,6 +132,17 @@ def filers_marked_as_dependents(tax_unit, period):
     agi_entered = has_input_for_period(
         tax_unit.simulation, "adjusted_gross_income", period
     )
+    # New Mexico's working families credit also goes to a taxpayer who would be
+    # eligible "but for the identification number requirement" (2021 HB291,
+    # section 2), but the model leaves children without a number out of it. A
+    # claimed filer without one has the lower limit for no children, and the
+    # model still gives them an exemption and a rebate above it. Settling such a
+    # return could move its state tax further from the law.
+    child = ~(filer | named) & person("is_eitc_qualifying_child", period)
+    claimed = unseen & person("claimable_as_dependent_on_another_return", period)
+    no_number = tax_unit.any(
+        (child | claimed) & ~person("eitc_identification_accepted", period)
+    )
     filers = tax_unit.sum(filer | named)
     settled = (
         agi_entered
@@ -139,6 +150,7 @@ def filers_marked_as_dependents(tax_unit, period):
         & where(joint, filers == 2, (filers == 1) & ~separate)
         & (~claimable | full_deduction)
         & ~left_out
+        & ~no_number
     )
     # A larger deduction must not lower a state tax that is already too low.
     # It can't where the standard deduction covers all income. On a return
