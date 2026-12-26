@@ -83,6 +83,7 @@ class la_ccap_activity_eligible(Variable):
         # 2 x $63,336 / 2^24 = $0.0076, under a cent for any hours up to 168.
         allowance = half_storage_step(usual_hours) * weeks * gov.dol.minimum_wage
         annual_pay = 0
+        has_loss = False
         for source in p.income.wage_sources + p.income.self_employment_sources:
             if source in PRE_RESPONSE_INPUTS:
                 pay = amount_before_response(
@@ -93,6 +94,7 @@ class la_ccap_activity_eligible(Variable):
             # A loss counts as no pay, so it does not reduce the pay from
             # other work. Hours are not split by source, so the hours spent
             # in the losing business still raise the minimum.
+            has_loss = has_loss | (pay < 0)
             pay = max_(pay, 0)
             annual_pay = annual_pay + pay
             allowance = allowance + half_storage_step(pay)
@@ -100,17 +102,24 @@ class la_ccap_activity_eligible(Variable):
         # 160 hours a month, and rate x hours can have a fraction of a cent.
         minimum_pay = usual_hours * weeks * gov.dol.minimum_wage
         meets_wage_floor = annual_pay >= minimum_pay - allowance
-        # Where the inputs do not show whether an adult is the spouse, a
-        # business loss still offsets that adult's other business income.
+        # In two groups a business loss still offsets the adult's other business
+        # income, because the inputs do not settle the case. In the first, they
+        # do not show who is in the household. In the second, an adult with a
+        # loss works less than twice the required hours in all, so neither kind
+        # of work need have the required hours.
+        # la_ccap_minimum_wage_weekly_hours settles the second.
+        required = spm_unit.project(required_hours)
+        unclear_home = spm_unit.project(spm_unit.any(possible_spouse))
+        unclear_hours = has_loss & (usual_hours < 2 * required)
         wages = add(person, year, p.income.wage_sources).astype(float)
         business = max_(add(person, year, p.income.self_employment_sources), 0)
         gap = wages + business - hours.astype(float) * weeks * gov.dol.minimum_wage
         meets_wage_floor = where(
-            possible_spouse, np.round(gap, 2) >= 0, meets_wage_floor
+            unclear_home | unclear_hours, np.round(gap, 2) >= 0, meets_wage_floor
         )
         estimated_hours = where(meets_wage_floor, hours, 0)
         countable_hours = where(verified_hours >= 0, verified_hours, estimated_hours)
-        meets_work_requirement = countable_hours >= spm_unit.project(required_hours)
+        meets_work_requirement = countable_hours >= required
         meets = meets_work_requirement | student | disabled
         failing_adults = spm_unit.sum(is_head_or_spouse & ~meets)
         # §509.A.5.b waives the requirement for homeless parents.

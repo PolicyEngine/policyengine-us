@@ -15,7 +15,8 @@ class la_ccap_minimum_wage_weekly_hours(Variable):
         "than the minimum wage, such as a farm that loses money, beside another "
         "that pays enough: annual totals do not say which hours were paid. Leave "
         "unset to estimate qualifying hours from annual earnings, weeks worked, "
-        "and usual weekly hours."
+        "and usual weekly hours. With less than twice the required hours in all, "
+        "the estimate takes a business loss off other business earnings."
     )
     default_value = -1
     defined_for = StateCode.LA

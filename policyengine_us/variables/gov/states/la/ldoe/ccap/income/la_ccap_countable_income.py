@@ -1,7 +1,6 @@
 from policyengine_us.model_api import *
 
-# Income of these kinds counts only for an adult who is known to be the head of
-# household or the spouse.
+# These kinds count only for an adult with the role HEAD_OR_SPOUSE.
 KNOWN_SPOUSE_SOURCES = (
     "sstb_self_employment_income",
     "partnership_self_employment_net_earnings",
@@ -25,6 +24,8 @@ class la_ccap_countable_income(Variable):
         # tracked separately at the moment.
         role = person("la_ccap_household_role", period)
         roles = role.possible_values
+        is_head_or_spouse = role == roles.HEAD_OR_SPOUSE
+        possible_spouse = role == roles.POSSIBLE_SPOUSE
         # §509.A.3.a counts gross earnings. Wages cannot be negative, but a
         # business or farm that loses money yields zero gross earnings. Its
         # loss cannot offset wages or another business's earnings, so each
@@ -33,24 +34,31 @@ class la_ccap_countable_income(Variable):
         self_employment = 0
         for source in p.self_employment_sources:
             self_employment = self_employment + max_(person(source, period), 0)
-        # Where the inputs do not show whether an adult is the spouse, such as an
-        # unmarried partner or a relative with a tax return of their own, count
-        # wages and the net of the other kinds of business income.
+        # LAC 28:CLXV.509.A.3.b counts enumerated recurring unearned income of
+        # all household members.
+        unearned = add(person, period, p.unearned_sources)
+        # If the inputs do not show who is in the household, count every adult
+        # with wages and the net of self-employment and farm income, but count at
+        # least the full income of a parent whom ids name, who is in the
+        # household whatever the others are. Where the inputs show every adult's
+        # place, the full income is never the lower one.
+        unclear_home = spm_unit.project(spm_unit.any(possible_spouse))
+        is_known = is_head_or_spouse | (
+            (role == roles.OTHER_MEMBER)
+            & person("is_child", period.this_year)
+            & ~unclear_home
+        )
+        full_income = spm_unit.sum(
+            (wages + self_employment) * is_head_or_spouse + unearned * is_known
+        )
         other_sources = [
             source
             for source in p.self_employment_sources
             if source not in KNOWN_SPOUSE_SOURCES
         ]
         net_self_employment = max_(add(person, period, other_sources), 0)
-        earned = select(
-            [role == roles.HEAD_OR_SPOUSE, role == roles.POSSIBLE_SPOUSE],
-            [wages + self_employment, wages + net_self_employment],
-            default=0,
+        net_income = spm_unit.sum(
+            (wages + net_self_employment) * (is_head_or_spouse | possible_spouse)
+            + unearned * (role != roles.NON_MEMBER)
         )
-        countable_earned = spm_unit.sum(earned)
-        # LAC 28:CLXV.509.A.3.b counts enumerated recurring unearned income of
-        # all household members.
-        unearned = spm_unit.sum(
-            add(person, period, p.unearned_sources) * (role != roles.NON_MEMBER)
-        )
-        return countable_earned + unearned
+        return max_(full_income, net_income)
