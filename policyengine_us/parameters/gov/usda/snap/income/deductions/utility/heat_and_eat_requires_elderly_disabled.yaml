@@ -6,7 +6,8 @@ description: The Department of Agriculture requires an elderly or disabled SNAP 
 # state administrative implementation dates are not modeled here.
 # On a data file without any heating or cooling input, this limit is switched
 # off (snap_utility_allowance_type), unless a household's rent and bills show
-# no heating or cooling cost of its own. For all others, changing this value
+# no heating or cooling cost of its own. That test starts later, in the month of
+# heat_and_eat_reads_rent_and_bills. For all others, changing this value
 # there gives exactly $0, which is not an estimate of the limit's effect.
 values:
   0000-01-01: false

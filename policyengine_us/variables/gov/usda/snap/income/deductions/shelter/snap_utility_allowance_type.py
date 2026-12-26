@@ -21,6 +21,8 @@ FUELS = [
     "coal_expense",
     "other_heating_fuel_expense",
 ]
+# What a person or a tax unit pays for heat.
+OWN_HEATING_COSTS = ["heating_expense_person", "heating_expenses"]
 
 
 def missing_heating_cooling_data(simulation):
@@ -36,7 +38,8 @@ def shows_no_heating_or_cooling_cost(spm_unit, period):
     """Whether a household's rent and bills show no heating or cooling cost
     apart from its rent, on a file without heating or cooling inputs. A bill for
     electricity or a heating fuel leaves the question open, and the answer is
-    then false. A fuel whose bill the file does not hold stays unseen."""
+    then false. An entered heating cost counts like a bill. A fuel whose bill the
+    file does not hold stays unseen, and so does a flat charge."""
 
     def file_holds(bills):
         # Bills of another year say nothing about this one.
@@ -46,7 +49,8 @@ def shows_no_heating_or_cooling_cost(spm_unit, period):
         )
 
     # Another family in the home may share its bill, so count that one too.
-    pays_bill = spm_unit.project(add(spm_unit, period, ELECTRICITY + FUELS) > 0)
+    costs = ELECTRICITY + FUELS + OWN_HEATING_COSTS
+    pays_bill = spm_unit.project(add(spm_unit, period, costs) > 0)
     no_bill = ~spm_unit.household.any(pays_bill)
     utilities_in_rent = ~spm_unit.household("tenant_pays_utilities", period)
     # Heat in the rent leaves cooling open, and cooling runs on electricity.
@@ -78,20 +82,26 @@ class snap_utility_allowance_type(Variable):
         "bills show no heating or cooling cost of its own. For all others "
         "the 2025 limit is switched off and repealing it there gives exactly "
         "$0. That is not an estimate of its effect. To compare a reform with "
-        "its baseline, set a heating or cooling input on both. Three kinds of "
+        "its baseline, set a heating or cooling input on both. The rent and "
+        "bills count from the month in heat_and_eat_reads_rent_and_bills on, "
+        "April 2026, because a household that was on SNAP before the 2025 limit "
+        "loses the allowance only at its next recertification. Three kinds of "
         "household count as showing no such cost. The file shows no bill for "
-        "electricity or a heating fuel in their home, and "
+        "electricity or a heating fuel and no heating cost in their home, and "
         "tenant_pays_utilities is false; or heat_expense_included_in_rent is "
         "true and the file holds electricity bills for the year; or the file "
         "holds electricity and all six heating fuel bills for the year. This is "
         "an assumption. A household that pays for a fuel whose bill the file "
-        "does not hold, such as firewood, can lose an allowance that the law "
-        "gives it. To prevent that, supply that bill or has_heating_expense."
+        "does not hold, such as firewood, or a flat charge for heating or "
+        "cooling beside its rent, can lose an allowance that the law gives it. "
+        "To prevent that, supply that bill, heating_expense_person, "
+        "has_heating_expense or has_cooling_expense."
     )
     definition_period = MONTH
     reference = (
         "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(6)(iii)(A)(3)",
         "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(6)(iii)(D)(1)",
+        "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(6)(iii)(D)(2)",
         "https://www.law.cornell.edu/uscode/text/7/2014#e_6_C_ii_I",
         "https://www.law.cornell.edu/uscode/text/7/2014#e_6_C_iv_I",
         "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm",
@@ -112,8 +122,10 @@ class snap_utility_allowance_type(Variable):
         if p.heat_and_eat_requires_elderly_disabled:
             keeps_sua = spm_unit("has_snap_elderly_disabled_member", period)
             if missing_heating_cooling_data(spm_unit.simulation):
-                keeps_sua = keeps_sua | ~shows_no_heating_or_cooling_cost(
-                    spm_unit, period
+                # Those already on SNAP lose the allowance at a recertification.
+                keeps_sua = keeps_sua | ~(
+                    p.heat_and_eat_reads_rent_and_bills
+                    & shows_no_heating_or_cooling_cost(spm_unit, period)
                 )
             deemed_sua = always_sua & keeps_sua
         sua_is_defined = p.standard.active[region].astype(bool)

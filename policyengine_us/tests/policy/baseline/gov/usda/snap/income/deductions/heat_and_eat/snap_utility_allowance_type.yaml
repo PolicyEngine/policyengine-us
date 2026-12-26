@@ -268,18 +268,21 @@
     tenant_pays_utilities: false
   output:
     snap_utility_allowance_type:
-      2026-01: NONE
+      2026-03: SUA
+      2026-04: NONE
       2026-10: NONE
-    # January: 1,250 x 0.8 - 209 = 791. Rent 400.50 - 791 / 2 = 5.
+    # April: 1,250 x 0.8 - 209 = 791. Rent 400.50 - 791 / 2 = 5.
     # October: 1,000 - 217 = 783. Rent 400.50 - 783 / 2 = 9.
     snap_excess_shelter_expense_deduction:
-      2026-01: 5
+      2026-04: 5
       2026-10: 9
     snap:
       # 298 - 236 (30% of 786 = 235.80, rounded up).
-      2026-01: 62
+      2026-04: 62
       # 306 - 233 (30% of 774 = 232.20, rounded up).
       2026-10: 73
+      # The test starts in April: 3 x 261 + 6 x 62 + 3 x 73.
+      2026: 1_374
 
 - name: Data file, the same renter paying its own utilities keeps the allowance
   period: 2026
@@ -288,10 +291,11 @@
     <<: *utilities_in_rent
     tenant_pays_utilities: true
   output:
-    snap_utility_allowance_type: SUA
+    snap_utility_allowance_type:
+      2026-04: SUA
     snap:
       # 400.50 + 663 - 395.50 = 668. 791 - 668 = 123. 298 - 37.
-      2026-01: 261
+      2026-04: 261
 
 - name: Data file, the same renter with heat in the rent and no electricity bill
   period: 2026
@@ -302,9 +306,10 @@
     heat_expense_included_in_rent: true
     pre_subsidy_electricity_expense: 0
   output:
-    snap_utility_allowance_type: NONE
+    snap_utility_allowance_type:
+      2026-04: NONE
     snap:
-      2026-01: 62
+      2026-04: 62
 
 # The electricity bill can include the air conditioner. The file does not say.
 - name: Data file, heat in the rent and an electricity bill keep the allowance
@@ -314,9 +319,10 @@
     <<: *heat_in_rent
     pre_subsidy_electricity_expense: 1_200
   output:
-    snap_utility_allowance_type: SUA
+    snap_utility_allowance_type:
+      2026-04: SUA
     snap:
-      2026-01: 261
+      2026-04: 261
 
 - name: Data file, the same renter with utilities in the rent and a phone bill
   period: 2026
@@ -325,9 +331,10 @@
     <<: *utilities_in_rent
     phone_expense: 360
   output:
-    snap_utility_allowance_type: IUA
+    snap_utility_allowance_type:
+      2026-04: IUA
     snap_utility_allowance:
-      2026-01: 20
+      2026-04: 20
 
 - name: Data file, utilities in the rent of an older renter keep the deemed allowance
   period: 2026
@@ -335,7 +342,8 @@
     <<: *utilities_in_rent
     age: 60
   output:
-    snap_utility_allowance_type: SUA
+    snap_utility_allowance_type:
+      2026-04: SUA
 
 - name: Data file, utilities in the rent before and after the 2025 limit
   period: 2025
@@ -347,7 +355,67 @@
   output:
     snap_utility_allowance_type:
       2025-07: [SUA, SUA]
-      2025-08: [NONE, SUA]
+      # A household that was on SNAP before the limit keeps the allowance until its
+      # next recertification. The file does not hold that date, so nobody loses it
+      # in 2025.
+      2025-08: [SUA, SUA]
+      2025-12: [SUA, SUA]
+
+- name: Data file, utilities in the rent before and after the test starts
+  period: 2026
+  input:
+    _dataset_inputs: true
+    age: [40, 40]
+    state_code: [CA, CA]
+    tenant_pays_utilities: [false, true]
+  output:
+    snap_utility_allowance_type:
+      2026-01: [SUA, SUA]
+      2026-03: [SUA, SUA]
+      2026-04: [NONE, SUA]
+      2026-12: [NONE, SUA]
+
+# This renter was on SNAP before the limit and is recertified in November 2025. The
+# law gives 9 x 247 + 261 + 2 x 62 = 2,608. A test that started with the limit would
+# give 7 x 247 + 2 x 53 + 3 x 62 = 2,021, so the deemed allowance is closer.
+- name: Data file, utilities in the rent for all of 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *utilities_in_rent
+  output:
+    snap:
+      # 1,250 x 0.8 - 204 = 796. 400.50 + 645 - 398 = 647.50. 292 - 45.
+      2025-08: 247
+      # 791 - 668 = 123. 298 - 37.
+      2025-11: 261
+      # 9 x 247 + 3 x 261.
+      2025: 3_006
+
+# The same renter with a recertification in September 2026. The law gives 8 x 261 + 62
+# + 3 x 73 = 2,369. The entries are those of a renter who applied after the limit,
+# for whom $777 is right, so both get $1,374. An entered allowance settles it.
+- name: Data file, utilities in the rent and a recertification in September 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *utilities_in_rent
+  output:
+    snap: 1_374
+
+- name: Data file, an entered allowance settles the recertification in September 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *utilities_in_rent
+    snap_utility_allowance_type:
+      2026-04: SUA
+      2026-05: SUA
+      2026-06: SUA
+      2026-07: SUA
+      2026-08: SUA
+  output:
+    snap: 2_369
 
 # No bill, a gas bill that can heat or cook, then wood that heats beside the heat
 # in the rent.
@@ -362,7 +430,8 @@
     gas_expense: [0, 300, 0]
     wood_expense: [0, 0, 300]
   output:
-    snap_utility_allowance_type: [NONE, SUA, SUA]
+    snap_utility_allowance_type:
+      2026-04: [NONE, SUA, SUA]
 
 # The file holds electricity and all six fuel bills. The first household has none
 # of them, the last only pays for cooking fuel, and each of the others has one.
@@ -381,7 +450,8 @@
     other_heating_fuel_expense: [0, 0, 0, 0, 0, 0, 0, 600, 0]
     cooking_fuel_expense: [0, 0, 0, 0, 0, 0, 0, 0, 240]
   output:
-    snap_utility_allowance_type: [NONE, SUA, SUA, SUA, SUA, SUA, SUA, SUA, IUA]
+    snap_utility_allowance_type:
+      2026-04: [NONE, SUA, SUA, SUA, SUA, SUA, SUA, SUA, IUA]
 
 # This file holds no propane, oil, wood, coal or other fuel bills, so it cannot
 # say that the first household pays for no heat.
@@ -394,7 +464,8 @@
     pre_subsidy_electricity_expense: [0, 1_200]
     gas_expense: [0, 0]
   output:
-    snap_utility_allowance_type: [SUA, SUA]
+    snap_utility_allowance_type:
+      2026-04: [SUA, SUA]
 
 # utilities_included_in_rent can stand for furniture or water. In the second
 # household, tenant_pays_utilities and the gas bill contradict each other.
@@ -408,7 +479,8 @@
     tenant_pays_utilities: [true, false]
     gas_expense: [0, 600]
   output:
-    snap_utility_allowance_type: [SUA, SUA]
+    snap_utility_allowance_type:
+      2026-04: [SUA, SUA]
 
 # Two renters who share a home and are separate SNAP households. The first one
 # pays the electricity and gas bills. The second one may pay a share of them.
@@ -460,7 +532,8 @@
         members: [person_1, person_2]
         state_code: CA
   output:
-    snap_utility_allowance_type: [SUA, SUA]
+    snap_utility_allowance_type:
+      2026-04: [SUA, SUA]
 
 # This renter pays for heat in 2026 and moves to a home with utilities in the rent
 # in 2027. The bills of 2027 say nothing about 2026.
@@ -480,7 +553,7 @@
     other_heating_fuel_expense: {2027: 0}
   output:
     snap_utility_allowance_type:
-      2026-01: SUA
+      2026-04: SUA
       2026-10: SUA
     # 9 x 261 + 3 x 279.
     snap: 3_186
@@ -499,10 +572,104 @@
     other_heating_fuel_expense: 0
   output:
     snap_utility_allowance_type:
-      2026-01: NONE
+      2026-04: NONE
       2026-10: NONE
-    # 9 x 62 + 3 x 73.
-    snap: 777
+    # 3 x 261 + 6 x 62 + 3 x 73.
+    snap: 1_374
+
+# Three renters who enter a heating cost of their own. It counts like a bill, so each
+# keeps the allowance, which the law gives for a heating cost apart from the rent.
+- name: Data file, utilities in the rent and an own heating cost
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *utilities_in_rent
+    heating_expense_person: 240
+  output:
+    snap_utility_allowance_type:
+      2026-04: SUA
+      2026-10: SUA
+    # 9 x 261 + 3 x 279.
+    snap: 3_186
+
+- name: Data file, heat in the rent, no electricity bill and an own heating cost
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *heat_in_rent
+    heating_expense_person: 240
+  output:
+    snap_utility_allowance_type:
+      2026-04: SUA
+      2026-10: SUA
+    snap: 3_186
+
+- name: Data file, seven bills of zero and an own heating cost
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *utilities_in_rent
+    tenant_pays_utilities: true
+    pre_subsidy_electricity_expense: 0
+    gas_expense: 0
+    bottled_gas_expense: 0
+    fuel_oil_expense: 0
+    wood_expense: 0
+    coal_expense: 0
+    other_heating_fuel_expense: 0
+    heating_expense_person: 240
+  output:
+    snap_utility_allowance_type:
+      2026-04: SUA
+      2026-10: SUA
+    snap: 3_186
+
+# The heating cost of a tax unit counts too.
+- name: Data file, utilities in the rent and a heating cost of the tax unit in Michigan
+  period: 2026
+  input:
+    _dataset_inputs: true
+    age: [40, 40]
+    state_code: [MI, MI]
+    tenant_pays_utilities: [false, false]
+    heating_expenses: [240, 0]
+  output:
+    snap_utility_allowance_type:
+      2026-04: [SUA, NONE]
+
+# Two renters with the same entries: utilities in the rent and no bill. The landlord
+# charges the first a flat rate for cooling beside the rent, which the file does not
+# show, and the law gives $3,186. The second pays the rent only, and the law gives
+# $777. The file cannot tell them apart until it holds a cooling or heating input.
+- name: Data file, utilities in the rent and a flat charge for cooling that the file does not show
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &flat_charge
+    <<: *utilities_in_rent
+  output:
+    snap_utility_allowance_type:
+      2026-04: NONE
+    snap: 1_374
+
+- name: Data file, the same entries without a flat charge
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *flat_charge
+  output:
+    snap_utility_allowance_type:
+      2026-04: NONE
+    snap: 1_374
+
+- name: Data file, a cooling input settles the flat charge
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *flat_charge
+    has_cooling_expense: true
+  output:
+    snap_utility_allowance_type: SUA
+    snap: 3_186
 
 # Two renters with the same entries: heat in the rent, no electricity bill and a
 # propane bill. The first runs an extra heater on it, so the allowance and $3,186
@@ -515,7 +682,8 @@
     <<: *heat_in_rent
     bottled_gas_expense: 360
   output:
-    snap_utility_allowance_type: SUA
+    snap_utility_allowance_type:
+      2026-04: SUA
     snap: 3_186
 
 - name: Data file, the same entries with propane that only cooks
@@ -524,7 +692,8 @@
   input:
     <<: *heat_in_rent_and_propane
   output:
-    snap_utility_allowance_type: SUA
+    snap_utility_allowance_type:
+      2026-04: SUA
     snap: 3_186
 
 - name: Data file, a heating input settles the propane that only cooks
@@ -542,7 +711,8 @@
 # Two renters with the same entries: utilities in the rent and no bill. The first
 # also buys firewood, which the file does not hold, and the second does not. Before
 # this rule, main gave both $3,438. That was right for the first, who now loses
-# $2,709, the largest loss for 2026. For the second, $729 is right.
+# $2,037, the largest loss for 2026. For the second, $729 is right, and $1,401 is
+# closer to it.
 - name: Data file, utilities in the rent and firewood that the file does not hold
   period: 2026
   absolute_error_margin: 0.01
@@ -552,19 +722,20 @@
     employment_income_before_lsr: 15_090
     rent: 4_680
   output:
-    snap_utility_allowance_type: NONE
-    # January: 1,257.50 x 0.8 - 209 = 797. Rent 390 is under 797 / 2.
+    snap_utility_allowance_type:
+      2026-04: NONE
+    # April: 1,257.50 x 0.8 - 209 = 797. Rent 390 is under 797 / 2.
     # October: 1,006 - 217 = 789. Rent 390 is under 789 / 2.
     snap_excess_shelter_expense_deduction:
-      2026-01: 0
+      2026-04: 0
       2026-10: 0
     snap:
       # 298 - 240 (30% of 797 = 239.10, rounded up).
-      2026-01: 58
+      2026-04: 58
       # 306 - 237 (30% of 789 = 236.70, rounded up).
       2026-10: 69
-      # 9 x 58 + 3 x 69.
-      2026: 729
+      # 3 x 282 + 6 x 58 + 3 x 69.
+      2026: 1_401
 
 - name: Data file, the same entries without firewood
   period: 2026
@@ -572,8 +743,9 @@
   input:
     <<: *connecticut_utilities_in_rent
   output:
-    snap_utility_allowance_type: NONE
-    snap: 729
+    snap_utility_allowance_type:
+      2026-04: NONE
+    snap: 1_401
 
 - name: Data file, the firewood bill settles it
   period: 2026
@@ -598,15 +770,16 @@
 
 # The same with heat in the rent and no electricity bill. Before this rule, main
 # gave both $3,186. That was right for the first, who buys firewood that the file
-# does not hold. For the second, $777 is right.
+# does not hold. For the second, $777 is right. Both get $1,374 now.
 - name: Data file, heat in the rent and firewood that the file does not hold
   period: 2026
   absolute_error_margin: 0.01
   input:
     <<: *heat_in_rent
   output:
-    snap_utility_allowance_type: NONE
-    snap: 777
+    snap_utility_allowance_type:
+      2026-04: NONE
+    snap: 1_374
 
 - name: Data file, the same entries with heat in the rent and no firewood
   period: 2026
@@ -614,8 +787,9 @@
   input:
     <<: *heat_in_rent
   output:
-    snap_utility_allowance_type: NONE
-    snap: 777
+    snap_utility_allowance_type:
+      2026-04: NONE
+    snap: 1_374
 
 - name: Data file, a heating input settles the firewood beside heat in the rent
   period: 2026
@@ -638,8 +812,10 @@
     <<: *heat_in_rent
     state_code: MA
   output:
-    snap_utility_allowance_type: NONE
-    snap: 777
+    snap_utility_allowance_type:
+      2026-04: NONE
+    # 3 x 283 + 6 x 62 + 3 x 73.
+    snap: 1_440
 
 - name: Data file, the same entries in Massachusetts and no cooking gas
   period: 2026
@@ -647,8 +823,9 @@
   input:
     <<: *massachusetts_heat_in_rent
   output:
-    snap_utility_allowance_type: NONE
-    snap: 777
+    snap_utility_allowance_type:
+      2026-04: NONE
+    snap: 1_440
 
 - name: Data file, a gas bill and a heating input settle the cooking gas
   period: 2026

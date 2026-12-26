@@ -1,0 +1,31 @@
+description: The utility allowance under the Supplemental Nutrition Assistance Program reads the rent and bills of households without an elderly or disabled member, on a data file without any heating or cooling input, if this is true.
+
+# The 2025 limit (heat_and_eat_requires_elderly_disabled) applies at once to new
+# applicants. Households that were already on SNAP lose the allowance at the
+# latest at their next recertification. California waits for it, beginning on
+# November 1, 2025, and takes nothing away during a certification period. That
+# period cannot exceed 12 months for households without an elderly or disabled
+# member. The model holds no certification dates.
+# With one twelfth of these households recertified in each month from November
+# 2025 to October 2026, April 2026 is the first start with which five of them come
+# closer to the lawful amount for 2026 for each one that ends further from it:
+# those of November to August come closer, most of September and October end
+# further away. Before April, the deemed allowance stays for all, as it does for
+# all of 2025. Other states get the same start.
+values:
+  0000-01-01: false
+  2026-04-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: SNAP heat-and-eat SUA reads rent and bills on a data file
+  reference:
+    - title: USDA memo of August 29, 2025, Treatment of Energy Assistance Payments (on North Carolina's site), pages 2-3
+      href: https://www.ncdhhs.gov/efs-fnsep-14-2025a2/download?attachment=#page=2
+    - title: California All County Letter 25-68, Implementation and Automation of SUAS Changes
+      href: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2025/25-68.pdf#page=7
+    - title: California, H.R. 1 and CalFresh, Frequently Asked Questions (changes beginning November 1, 2025)
+      href: https://www.cdss.ca.gov/benefits-services/food-nutrition-services/calfresh/frequently-asked-questions
+    - title: 7 CFR 273.10(f) - Certification periods
+      href: https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(f)

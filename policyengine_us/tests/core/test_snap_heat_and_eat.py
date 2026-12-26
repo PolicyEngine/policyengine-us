@@ -63,7 +63,7 @@ def dataset(year=2026, state=6, **expenses):
     return Dataset.from_dataframe(pd.DataFrame(columns), time_period=year)
 
 
-def allowances(simulation, month="2026-01"):
+def allowances(simulation, month="2026-04"):
     return (
         simulation.calculate("snap_utility_allowance_type", month)
         .decode_to_str()
