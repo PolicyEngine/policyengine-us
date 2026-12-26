@@ -1004,3 +1004,132 @@
   output:
     dependent_care_assistance_exclusion: 4_000
     mn_cdcc: 0
+
+# 2015 Schedule M1CD, line 9: the smaller of the table amount and the amount
+# from line 9 of federal Form 2441, at every income.
+- name: Minnesota dependent care credit in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 35
+        employment_income: 24_000
+      child1a:
+        age: 5
+      parent2:
+        age: 35
+        employment_income: 24_000
+      child2a:
+        age: 5
+      parent3:
+        age: 35
+        employment_income: 30_000
+      child3a:
+        age: 5
+      child3b:
+        age: 6
+      parent4:
+        age: 35
+        employment_income: 45_000
+      child4a:
+        age: 5
+      child4b:
+        age: 6
+    tax_units:
+      unit1:
+        members: [parent1, child1a]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3_000
+      unit2:
+        members: [parent2, child2a]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 2_000
+      unit3:
+        members: [parent3, child3a, child3b]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 6_000
+      unit4:
+        members: [parent4, child4a, child4b]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 6_000
+    households:
+      home1:
+        members: [parent1, child1a]
+        state_code: MN
+      home2:
+        members: [parent2, child2a]
+        state_code: MN
+      home3:
+        members: [parent3, child3a, child3b]
+        state_code: MN
+      home4:
+        members: [parent4, child4a, child4b]
+        state_code: MN
+  output:
+    # 30% of 3,000 is 900, above 720; 30% of 2,000; 27% of 6,000 is
+    # 1,620, above 1,440 - 13 * 36; nothing above 39,400.
+    mn_cdcc: [720, 600, 972, 0]
+
+- name: Minnesota dependent care credit in 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 35
+        employment_income: 24_000
+      child1a:
+        age: 5
+      parent2:
+        age: 35
+        employment_income: 24_000
+      child2a:
+        age: 5
+      parent3:
+        age: 35
+        employment_income: 30_000
+      child3a:
+        age: 5
+      child3b:
+        age: 6
+      parent4:
+        age: 35
+        employment_income: 45_000
+      child4a:
+        age: 5
+      child4b:
+        age: 6
+    tax_units:
+      unit1:
+        members: [parent1, child1a]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3_000
+      unit2:
+        members: [parent2, child2a]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 2_000
+      unit3:
+        members: [parent3, child3a, child3b]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 6_000
+      unit4:
+        members: [parent4, child4a, child4b]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 6_000
+    households:
+      home1:
+        members: [parent1, child1a]
+        state_code: MN
+      home2:
+        members: [parent2, child2a]
+        state_code: MN
+      home3:
+        members: [parent3, child3a, child3b]
+        state_code: MN
+      home4:
+        members: [parent4, child4a, child4b]
+        state_code: MN
+  output:
+    # As in 2015, but 12 steps above 25,860: 1,440 - 12 * 36.
+    mn_cdcc: [720, 600, 1_008, 0]

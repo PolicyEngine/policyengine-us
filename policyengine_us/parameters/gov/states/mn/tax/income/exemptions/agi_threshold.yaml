@@ -12,6 +12,18 @@ metadata:
   breakdown:
   - filing_status
   reference:
+  - title: 2015 Minnesota Schedule M1M, Worksheet for Line 2, step 3
+    href: https://web.archive.org/web/20161215065750/http://www.revenue.state.mn.us/Forms_and_Instructions/m1m_15.pdf#page=4
+  - title: 2016 Minnesota Schedule M1M, Worksheet for Line 2, step 3
+    href: https://web.archive.org/web/20171025233202/http://www.revenue.state.mn.us/Forms_and_Instructions/m1m_16.pdf#page=4
+  - title: 2017 Minnesota Schedule M1M, Worksheet for Line 2, step 3
+    href: https://web.archive.org/web/20180729072039/http://www.revenue.state.mn.us/Forms_and_Instructions/m1m_17.pdf#page=4
+  - title: 2018 Minnesota M1 form instructions, Worksheet for Line 5, step 8
+    href: https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_inst_18.pdf#page=11
+  - title: 2019 Minnesota M1 form instructions, Worksheet for Line 5, step 5
+    href: https://www.revenue.state.mn.us/sites/default/files/2024-01/m1_inst_19.pdf#page=13
+  - title: 2020 Minnesota M1 form instructions, Worksheet for Line 5, step 5
+    href: https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_inst_20.pdf#page=13
   - title: Minnesota Statutes 290.0121 DEPENDENT EXEMPTION. Subd. 2.Disallowed exemption amount.
     href: https://www.revisor.mn.gov/statutes/cite/290.0121#stat.290.0121.2
   - title: Minnesota Statutes, 290.0121 Subd. 3.Inflation adjustment.
@@ -35,6 +47,12 @@ metadata:
 
 JOINT:
   values:
+    2015-01-01: 276_050
+    2016-01-01: 277_300
+    2017-01-01: 279_500
+    2018-01-01: 285_050
+    2019-01-01: 291_950
+    2020-01-01: 296_750
     2021-01-01: 299_750
     2022-01-01: 309_050
     2023-01-01: 330_950
@@ -44,6 +62,12 @@ JOINT:
     2027-01-01: 378_600
 HEAD_OF_HOUSEHOLD:
   values:
+    2015-01-01: 230_050
+    2016-01-01: 231_050
+    2017-01-01: 232_900
+    2018-01-01: 237_550
+    2019-01-01: 243_300
+    2020-01-01: 247_300
     2021-01-01: 249_800
     2022-01-01: 257_550
     2023-01-01: 275_800
@@ -53,6 +77,12 @@ HEAD_OF_HOUSEHOLD:
     2027-01-01: 315_500
 SURVIVING_SPOUSE:
   values:
+    2015-01-01: 276_050
+    2016-01-01: 277_300
+    2017-01-01: 279_500
+    2018-01-01: 285_050
+    2019-01-01: 291_950
+    2020-01-01: 296_750
     2021-01-01: 299_750
     2022-01-01: 309_050
     2023-01-01: 330_950
@@ -62,6 +92,12 @@ SURVIVING_SPOUSE:
     2027-01-01: 378_600
 SINGLE:
   values:
+    2015-01-01: 184_000
+    2016-01-01: 184_850
+    2017-01-01: 186_350
+    2018-01-01: 190_050
+    2019-01-01: 194_650
+    2020-01-01: 197_850
     2021-01-01: 199_850
     2022-01-01: 206_050
     2023-01-01: 220_650
@@ -71,6 +107,12 @@ SINGLE:
     2027-01-01: 252_400
 SEPARATE:
   values:
+    2015-01-01: 138_025
+    2016-01-01: 138_650
+    2017-01-01: 139_750
+    2018-01-01: 142_525
+    2019-01-01: 145_975
+    2020-01-01: 148_375
     2021-01-01: 149_875
     2022-01-01: 154_525
     2023-01-01: 165_475

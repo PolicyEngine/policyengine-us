@@ -162,3 +162,80 @@
   output:
     # 30,600 + 2 * 1,600 = 33,800
     mn_standard_deduction: 33_800
+
+# Standard deduction tables: 2018, 2019 and 2020 Form M1 instructions, page 11.
+# 2015 to 2017: Schedule M1M, worksheet for line 1, steps 13 to 16.
+- name: Minnesota standard deduction by filing status in 2015
+  period: 2015
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN, MN]
+    filing_status: [SINGLE, JOINT, HEAD_OF_HOUSEHOLD, SEPARATE, SURVIVING_SPOUSE, SINGLE, JOINT]
+    aged_blind_count: [0, 0, 0, 0, 0, 1, 2]
+    adjusted_gross_income: [50_000, 50_000, 50_000, 50_000, 50_000, 50_000, 50_000]
+  output:
+    # The last two add 1,550 and 2 * 1,250.
+    mn_standard_deduction: [6_300, 12_600, 9_250, 6_300, 12_600, 7_850, 15_100]
+
+- name: Minnesota standard deduction by filing status in 2016
+  period: 2016
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN, MN]
+    filing_status: [SINGLE, JOINT, HEAD_OF_HOUSEHOLD, SEPARATE, SURVIVING_SPOUSE, SINGLE, JOINT]
+    aged_blind_count: [0, 0, 0, 0, 0, 1, 2]
+    adjusted_gross_income: [50_000, 50_000, 50_000, 50_000, 50_000, 50_000, 50_000]
+  output:
+    # The last two add 1,550 and 2 * 1,250.
+    mn_standard_deduction: [6_300, 12_600, 9_300, 6_300, 12_600, 7_850, 15_100]
+
+- name: Minnesota standard deduction by filing status in 2017
+  period: 2017
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN, MN]
+    filing_status: [SINGLE, JOINT, HEAD_OF_HOUSEHOLD, SEPARATE, SURVIVING_SPOUSE, SINGLE, JOINT]
+    aged_blind_count: [0, 0, 0, 0, 0, 1, 2]
+    adjusted_gross_income: [50_000, 50_000, 50_000, 50_000, 50_000, 50_000, 50_000]
+  output:
+    # The last two add 1,550 and 2 * 1,250.
+    mn_standard_deduction: [6_350, 12_700, 9_350, 6_350, 12_700, 7_900, 15_200]
+
+- name: Minnesota standard deduction by filing status in 2018
+  period: 2018
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN, MN]
+    filing_status: [SINGLE, JOINT, HEAD_OF_HOUSEHOLD, SEPARATE, SURVIVING_SPOUSE, SINGLE, JOINT]
+    aged_blind_count: [0, 0, 0, 0, 0, 1, 2]
+    adjusted_gross_income: [50_000, 50_000, 50_000, 50_000, 50_000, 50_000, 50_000]
+  output:
+    # The last two add 1,600 and 2 * 1,300.
+    mn_standard_deduction: [6_500, 13_000, 9_550, 6_500, 13_000, 8_100, 15_600]
+
+- name: Minnesota standard deduction by filing status in 2019
+  period: 2019
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN, MN]
+    filing_status: [SINGLE, JOINT, HEAD_OF_HOUSEHOLD, SEPARATE, SURVIVING_SPOUSE, SINGLE, JOINT]
+    aged_blind_count: [0, 0, 0, 0, 0, 1, 2]
+    adjusted_gross_income: [50_000, 50_000, 50_000, 50_000, 50_000, 50_000, 50_000]
+  output:
+    # The last two add 1,650 and 2 * 1,300.
+    mn_standard_deduction: [12_200, 24_400, 18_350, 12_200, 24_400, 13_850, 27_000]
+
+- name: Minnesota standard deduction by filing status in 2020
+  period: 2020
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN, MN]
+    filing_status: [SINGLE, JOINT, HEAD_OF_HOUSEHOLD, SEPARATE, SURVIVING_SPOUSE, SINGLE, JOINT]
+    aged_blind_count: [0, 0, 0, 0, 0, 1, 2]
+    adjusted_gross_income: [50_000, 50_000, 50_000, 50_000, 50_000, 50_000, 50_000]
+  output:
+    # The last two add 1,650 and 2 * 1,300.
+    mn_standard_deduction: [12_400, 24_800, 18_650, 12_400, 24_800, 14_050, 27_400]
+
+- name: The 2018 standard deduction does not fall with income
+  period: 2018
+  input:
+    state_code: [MN, MN]
+    filing_status: [SINGLE, JOINT]
+    adjusted_gross_income: [700_000, 700_000]
+  output:
+    mn_standard_deduction: [6_500, 13_000]

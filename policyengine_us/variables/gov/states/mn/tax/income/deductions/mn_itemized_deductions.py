@@ -21,6 +21,8 @@ class mn_itemized_deductions(Variable):
         # instructions (every expense allowed as an other miscellaneous one)
         # PDF pages 1, 8-9
         "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1sa-26.pdf#page=1",
+        # 2018 Schedule M1SA, Worksheet for Line 28, steps 12-17
+        "https://www.revenue.state.mn.us/sites/default/files/2021-11/m1sa_18.pdf#page=8",
     )
     defined_for = StateCode.MN
 
@@ -61,8 +63,14 @@ class mn_itemized_deductions(Variable):
         federal_educator_expenses = tax_unit(
             "itemized_educator_expense_deduction", period
         )
+        # From 2018 Minnesota keeps miscellaneous deductions that federal law
+        # suspends (2018 M1SA lines 19-24; Minn. Stat. 290.0122, subd. 7).
+        federal_misc = tax_unit("misc_deduction", period)
+        mn_misc = tax_unit("mn_misc_deduction", period)
         mn_itm_deds = (
             itm_deds_less_salt
+            - federal_misc
+            + mn_misc
             - federal_casualty_loss
             + mn_casualty_loss
             - federal_medical
@@ -119,4 +127,10 @@ class mn_itemized_deductions(Variable):
             excess_agi = max_(0, agi - lower_reduction_threshold)
             main_reduction_amount = lower_reduction_rate * excess_agi
             reduction = min_(alternate_reduction_amount, main_reduction_amount)
+            if p.reduction.limited_to_standard_deduction:
+                # 2018 Minn. Stat. 290.0131, subd. 12(a), and M1SA line 28
+                # worksheet, steps 12-17: the reduction stops at the
+                # standard deduction.
+                standard_deduction = tax_unit("mn_standard_deduction", period)
+                reduction = min_(reduction, max_(0, mn_itm_deds - standard_deduction))
         return max_(0, mn_itm_deds - reduction)

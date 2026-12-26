@@ -13085,6 +13085,109 @@ candidates:
   note: The difference arises only when earned income plus the additional amount exceeds the clause (3) amount and the
     filer or spouse is aged or blind. A qualifying relative's gross income limit rules out most aged cases, which
     leaves blind qualifying children.
+- id: us-mn:dependent-standard-deduction-aged-blind-amount-2018
+  program: income-tax
+  years:
+    from: 2018
+    to: 2018
+    type: tax
+  question: Does an aged or blind filer whom another taxpayer can claim as a dependent add the aged and blind amounts to
+    the limited standard deduction in 2018, as 26 U.S.C. 63(c) did in the version that Minnesota applied?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.993, paragraph (a), clause (2) (2019 edition)
+    url: https://www.revisor.mn.gov/statutes/2019/cite/290.993
+  - kind: statute
+    citation: 26 U.S.C. 63(c)(1), (3) and (5) (2016 edition)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2016-title26/html/USCODE-2016-title26-subtitleA-chap1-subchapB-partI-sec63.htm
+  - kind: instructions
+    citation: 2018 Form M1 instructions, Line 4, Dependents, page 10
+    url: https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_inst_18.pdf#page=10
+  readings:
+    statute: Section 290.993 computes the 2018 tax under the Internal Revenue Code as amended through December 16, 2016.
+      Section 63(c)(5) of that Code limits only "the basic standard deduction", to the greater of $1,050 or earned income
+      plus $350. The additional amount for age or blindness, $1,600 for a single filer in 2018, comes on top.
+    other: The instructions give a dependent the greater of $1,050 or earned income plus $350, up to the standard deduction
+      for the filing status and situation. They do not add the amount for age or blindness.
+  example: In 2018, a blind single filer whom a parent can claim, with $3,000 of earned income, deducts $3,350 + $1,600,
+    or $4,950, under the statute, and $3,350 under the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/deductions/mn_standard_deduction.py
+    prs: []
+  state: open
+  note: The two agree once earned income plus $350 reaches the full standard deduction with the added amounts. The entry
+    for 2021 and later covers section 290.0123, which replaced this rule in 2019.
+- id: us-mn:federal-changes-for-2017
+  program: income-tax
+  years:
+    from: 2017
+    to: 2017
+    type: tax
+  question: Do Minnesota's 2017 itemized deductions follow the federal changes that Congress made after the 2017 forms
+    were written, as mortgage insurance premiums and the 7.5% medical expense floor?
+  sources:
+  - kind: statute
+    citation: Laws 2019, 1st Spec. Sess., ch. 6, art. 1, sec. 10 (Minn. Stat. 290.01, subd. 19, paragraph (f), and its
+      effective date)
+    url: https://www.revisor.mn.gov/laws/2019/1/Session+Law/Chapter/6/
+  - kind: statute
+    citation: 26 U.S.C. 163(h)(3)(E)(iv) (2018 edition)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2018-title26/html/USCODE-2018-title26-subtitleA-chap1-subchapB-partVI-sec163.htm
+  - kind: statute
+    citation: 26 U.S.C. 213(f)(2) (2018 edition)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2018-title26/html/USCODE-2018-title26-subtitleA-chap1-subchapB-partVII-sec213.htm
+  - kind: form
+    citation: 2017 Schedule M1NC, line 12
+    url: https://web.archive.org/web/20181123182519/http://www.revenue.state.mn.us/Forms_and_Instructions/m1nc_17.pdf#page=1
+  readings:
+    statute: Paragraph (f) puts the Internal Revenue Code as amended through December 31, 2018 in effect for tax years
+      after 1996, back to the federal effective dates, except for 2018 under section 290.993. Congress allowed mortgage
+      insurance premiums paid in 2017 and set the medical floor at 7.5% for 2017.
+    other: The 2017 forms came out before the 2019 law. They follow the Code as of December 16, 2016, and the schedule
+      adds the premiums back.
+  example: A single homeowner with $85,000 of wages, $9,000 of mortgage interest, $6,000 of property taxes and $1,200 of
+    premiums in 2017 deducts $16,200 under the statute and $15,000 under the original schedule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/deductions/mn_itemized_deductions.py
+    - policyengine_us/variables/gov/states/mn/tax/income/deductions/mn_medical_expense_deduction.py
+    prs: []
+  state: open
+  note: The entry covers tax year 2017 alone.
+- id: us-mn:amt-employee-expenses-2019-2020
+  program: income-tax
+  years:
+    from: 2019
+    to: 2020
+    type: tax
+  question: Does Minnesota's alternative minimum tax subtract all unreimbursed employee expenses, or only those above 2%
+    of adjusted gross income?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.091, subd. 2(a)(vi) (2019 edition)
+    url: https://www.revisor.mn.gov/statutes/2019/cite/290.091#stat.290.091.2
+  - kind: form
+    citation: 2019 Schedule M1MT, line 14
+    url: https://www.revenue.state.mn.us/sites/default/files/2023-01/m1mt_19.pdf#page=1
+  - kind: form
+    citation: 2020 Schedule M1MT, line 14
+    url: https://www.revenue.state.mn.us/sites/default/files/2023-02/m1mt_20.pdf#page=1
+  readings:
+    statute: The statute subtracts "the amount allowable as a Minnesota itemized deduction under section 290.0122,
+      subdivision 7", which is the amount above 2% of adjusted gross income.
+    other: The 2019 and 2020 schedules take line 20 of Schedule M1SA, the expenses before the 2% reduction. The 2021
+      schedule takes line 23, after it.
+  example: A filer with $100,000 of adjusted gross income and $5,000 of job expenses in 2019 subtracts $3,000 under the
+    statute and $5,000 under the schedule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/amt/mn_amt_taxable_income.py
+    prs: []
+  state: open
 - id: us-mn:marriage-credit-earned-income-state-subtractions
   program: income-tax
   years:

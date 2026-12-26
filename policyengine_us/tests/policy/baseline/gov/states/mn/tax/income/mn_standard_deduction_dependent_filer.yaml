@@ -196,3 +196,20 @@
     state_code: MN
   output:
     mn_standard_deduction: 5_400
+
+# Through 2018, 26 U.S.C. 63(c)(5) (2016) limits only the basic amount: to the
+# greater of 1,050 or earned income plus 350 in 2018. The amount for age or
+# blindness (1,600) comes on top.
+- name: 2018 dependent filers use the federal limit of 2016
+  period: 2018
+  input:
+    state_code: [MN, MN, MN, MN, MN]
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE, JOINT]
+    aged_blind_count: [0, 0, 0, 1, 0]
+    adjusted_gross_income: [2_000, 5_000, 20_000, 5_000, 30_000]
+    head_or_spouse_is_dependent_elsewhere: [true, true, true, true, true]
+    standard_deduction_worksheet_earned_income: [500, 5_000, 20_000, 3_000, 30_000]
+  output:
+    # max(1,050, 850); 5,000 + 350; the 6,500 limit; 3,350 + 1,600; the
+    # 13,000 limit of a joint return.
+    mn_standard_deduction: [1_050, 5_350, 6_500, 4_950, 13_000]

@@ -13,6 +13,7 @@ class mn_cdcc(Variable):
         "of qualifying individuals."
     )
     reference = (
+        "https://www.revisor.mn.gov/statutes/2015/cite/290.067#stat.290.067.2",
         "https://www.revisor.mn.gov/statutes/2017/cite/290.067#stat.290.067.1",
         "https://www.revisor.mn.gov/laws/2017/1/1/",
         "https://www.revenue.state.mn.us/sites/default/files/2018-11/m1cd_18.pdf#page=3",
@@ -73,6 +74,9 @@ class mn_cdcc(Variable):
         smaller_of_expenses_and_reduced_credit = min_(
             pre_phaseout_amount, phaseout_amount
         )
+        if period.start.year < 2017:
+            # Subdivision 2 then limited the credit at every income.
+            return smaller_of_expenses_and_reduced_credit
         return where(
             agi > p.phaseout_threshold,
             smaller_of_expenses_and_reduced_credit,

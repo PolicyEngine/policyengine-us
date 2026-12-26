@@ -6,6 +6,12 @@ metadata:
   amount_unit: /1
   label: Minnesota WFC phaseout rate by number of children
   reference:
+  - title: 2016 Minnesota Statutes, section 290.0671
+    href: https://www.revisor.mn.gov/statutes/2016/cite/290.0671#stat.290.0671.1
+  - title: 2018 Minnesota Statutes, section 290.0671
+    href: https://www.revisor.mn.gov/statutes/2018/cite/290.0671#stat.290.0671.1
+  - title: 2019 Minnesota Statutes, section 290.0671
+    href: https://www.revisor.mn.gov/statutes/2019/cite/290.0671#stat.290.0671.1
   - title: 2021 Minnesota Statutes, section 290.0671
     href: https://www.revisor.mn.gov/statutes/2021/cite/290.0671
   - title: 2022 Minnesota Statutes, section 290.0671
@@ -15,16 +21,24 @@ brackets:
   - threshold:
       2021-01-01: 0
     amount:
+      2015-01-01: 0.0201
+      2019-01-01: 0.02
       2021-01-01: 0.02
   - threshold:
       2021-01-01: 1
     amount:
+      2015-01-01: 0.0602
+      2019-01-01: 0.06
       2021-01-01: 0.06
   - threshold:
       2021-01-01: 2
     amount:
+      2015-01-01: 0.1082
+      2019-01-01: 0.105
       2021-01-01: 0.105
   - threshold:
       2021-01-01: 3
     amount:
+      2015-01-01: 0.1082
+      2019-01-01: 0.105
       2021-01-01: 0.105

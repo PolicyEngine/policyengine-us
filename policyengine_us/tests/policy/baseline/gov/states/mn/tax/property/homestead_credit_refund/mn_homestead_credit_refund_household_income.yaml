@@ -403,3 +403,24 @@
     # Subtraction: min(20,000, 80,000, 2 x 7,500 = 15,000) = 15,000.
     # 80,000 - 15,000 = 65,000.
     mn_homestead_credit_refund_household_income: 65_000
+
+# 2018 Form M1PR, line 31: "If you (or your spouse if filing a joint return)
+# are age 65 or older or are disabled enter $4,150".
+# https://www.revenue.state.mn.us/sites/default/files/2018-11/m1pr_18.pdf
+- name: A 2018 homeowner aged 66 subtracts that year's exemption amount
+  period: 2018
+  input:
+    people:
+      person1:
+        age: 66
+        employment_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    # 30,000 - 4,150
+    mn_homestead_credit_refund_household_income: 25_850

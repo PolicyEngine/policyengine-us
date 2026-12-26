@@ -545,7 +545,8 @@
 # M1SA line 26 step 6 and Form M1 line 4 use the same thresholds.
 # At one cent above, float32 AGI advances by 1/64 (joint) or 1/128
 # (separate). Subtract 3% of that step from 1,000. The change is below
-# half a storage step at the model's backdated standard deduction bases.
+# half a storage step at the standard deduction amounts: 24,400 and 12,200
+# for 2019, 24,800 and 12,400 for 2020 (Form M1 instructions, page 11).
 # At $100 above, both deductions fall by 0.03 * 100 = 3.
 - name: Minnesota limits both deductions for joint and separate returns in 2019
   period: 2019
@@ -557,7 +558,7 @@
     interest_deduction: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
   output:
     mn_itemized_deductions: [1000, 1000, 999.99953125, 997, 1000, 1000, 999.999765625, 997]
-    mn_standard_deduction: [25050, 25050, 25050, 25047, 12525, 12525, 12525, 12522]
+    mn_standard_deduction: [24400, 24400, 24400, 24397, 12200, 12200, 12200, 12197]
 
 - name: Minnesota limits both deductions for joint and separate returns in 2020
   period: 2020
@@ -569,7 +570,7 @@
     interest_deduction: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
   output:
     mn_itemized_deductions: [1000, 1000, 999.99953125, 997, 1000, 1000, 999.999765625, 997]
-    mn_standard_deduction: [25050, 25050, 25050, 25047, 12525, 12525, 12525, 12522]
+    mn_standard_deduction: [24800, 24800, 24800, 24797, 12400, 12400, 12400, 12397]
 
 - name: Minnesota keeps the 2021 joint and separate thresholds
   period: 2021
@@ -593,7 +594,8 @@
   output:
     # 3% of 55,350 and 27,675 gives 1,660.50 and 830.25, below both caps.
     mn_itemized_deductions: [8339.50, 9169.75]
-    mn_standard_deduction: [23389.50, 11694.75]
+    # 24,400 - 1,660.50 and 12,200 - 830.25.
+    mn_standard_deduction: [22739.50, 11369.75]
 
 - name: Higher income joint and separate filers use the 2020 thresholds
   period: 2020
@@ -605,4 +607,162 @@
   output:
     # 3% of 52,150 and 26,075 gives 1,564.50 and 782.25, below both caps.
     mn_itemized_deductions: [8435.50, 9217.75]
-    mn_standard_deduction: [23485.50, 11742.75]
+    # 24,800 - 1,564.50 and 12,400 - 782.25.
+    mn_standard_deduction: [23235.50, 11617.75]
+
+# 2018 Schedule M1SA: line 8 adds uncapped property taxes, line 13 adds
+# mortgage interest without insurance premiums, and the worksheet for line 28
+# takes 3% of income above 190,050 (95,025 for separate returns).
+- name: Minnesota allows uncapped property taxes but no mortgage insurance in 2018
+  period: 2018
+  input:
+    state_code: [MN, MN]
+    filing_status: [SINGLE, SINGLE]
+    employment_income: [85_000, 85_000]
+    real_estate_taxes: [11_200, 11_200]
+    deductible_mortgage_interest: [9_000, 9_000]
+    mortgage_insurance_premiums: [1_200, 0]
+  output:
+    mn_property_tax_deduction: [11_200, 11_200]
+    # 11,200 + 9,000 with or without 1,200 of premiums.
+    mn_itemized_deductions: [20_200, 20_200]
+
+- name: Minnesota reduces a homeowner's 2018 itemized deductions above 190,050
+  period: 2018
+  absolute_error_margin: 0.004
+  input:
+    state_code: [MN, MN]
+    filing_status: [SINGLE, SINGLE]
+    employment_income: [240_000, 190_050]
+    real_estate_taxes: [10_294, 10_294]
+    deductible_mortgage_interest: [16_000, 16_000]
+  output:
+    # 26,294 - 0.03 * (240,000 - 190,050) = 26,294 - 1,498.50. At 190,050
+    # nothing comes off.
+    mn_itemized_deductions: [24795.50, 26_294]
+
+- name: Minnesota reduces itemized deductions from the first dollar above 190,050 or 95,025 in 2018
+  period: 2018
+  absolute_error_margin: 0.002
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN, MN, MN, MN, MN]
+    filing_status: [JOINT, JOINT, JOINT, JOINT, JOINT, SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE]
+    adjusted_gross_income: [190049.99, 190050, 190050.01, 190051, 190150, 95024.99, 95025, 95025.01, 95026, 95125]
+    interest_deduction: [20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000]
+  output:
+    # 3% of 0.01 is 0.0003, of 1 is 0.03 and of 100 is 3.
+    mn_itemized_deductions: [20000, 20000, 20000, 19999.97, 19997, 20000, 20000, 20000, 19999.97, 19997]
+
+- name: Every filing status uses its 2018 threshold
+  period: 2018
+  input:
+    state_code: [MN, MN, MN, MN, MN]
+    filing_status: [SINGLE, JOINT, HEAD_OF_HOUSEHOLD, SURVIVING_SPOUSE, SEPARATE]
+    adjusted_gross_income: [200_050, 200_050, 200_050, 200_050, 105_025]
+    interest_deduction: [30_000, 30_000, 30_000, 30_000, 30_000]
+  output:
+    # 30,000 - 0.03 * 10,000
+    mn_itemized_deductions: [29_700, 29_700, 29_700, 29_700, 29_700]
+
+# Schedule M1M, line 1: 186,350 for 2017, 184,850 for 2016 and 184,000 for
+# 2015, or half of that for separate returns.
+- name: Every filing status uses its 2017 threshold
+  period: 2017
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN]
+    filing_status: [SINGLE, JOINT, HEAD_OF_HOUSEHOLD, SURVIVING_SPOUSE, SEPARATE, SINGLE]
+    adjusted_gross_income: [196_350, 196_350, 196_350, 196_350, 103_175, 186_350]
+    interest_deduction: [30_000, 30_000, 30_000, 30_000, 30_000, 30_000]
+  output:
+    # 30,000 - 0.03 * 10,000. At 186,350 nothing comes off.
+    mn_itemized_deductions: [29_700, 29_700, 29_700, 29_700, 29_700, 30_000]
+
+- name: Joint and separate filers use the 2016 threshold
+  period: 2016
+  input:
+    state_code: [MN, MN]
+    filing_status: [JOINT, SEPARATE]
+    adjusted_gross_income: [194_850, 102_425]
+    interest_deduction: [30_000, 30_000]
+  output:
+    # Both are 10,000 above.
+    mn_itemized_deductions: [29_700, 29_700]
+
+- name: Joint and separate filers use the 2015 threshold
+  period: 2015
+  input:
+    state_code: [MN, MN]
+    filing_status: [JOINT, SEPARATE]
+    adjusted_gross_income: [194_000, 102_000]
+    interest_deduction: [30_000, 30_000]
+  output:
+    # Both are 10,000 above.
+    mn_itemized_deductions: [29_700, 29_700]
+
+- name: A 2017 homeowner with vehicle taxes and income above 186,350
+  period: 2017
+  absolute_error_margin: 0.004
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    employment_income: 240_000
+    real_estate_taxes: 10_000
+    mn_personal_property_taxes: 405
+    deductible_mortgage_interest: 16_000
+  output:
+    # 26,405 - 0.03 * (240,000 - 186,350) = 26,405 - 1,609.50
+    mn_itemized_deductions: 24795.50
+
+# 2018 Minn. Stat. 290.0131, subd. 12(a), and Schedule M1SA, worksheet for
+# line 28, steps 12-17: through 2018 the reduction stops at the standard
+# deduction (6,500 single and 13,000 joint in 2018).
+- name: The 2018 reduction stops at the standard deduction
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN, MN, MN]
+    filing_status: [SINGLE, SINGLE, SINGLE, JOINT, JOINT]
+    adjusted_gross_income: [473_000, 474_000, 478_000, 800_000, 200_050]
+    interest_deduction: [15_000, 15_000, 15_000, 28_000, 10_000]
+  output:
+    # 15,000 - 0.03 * 282,950 = 6,511.50 stays above 6,500. The next two would
+    # fall to 6,481.50 and 6,361.50, and the fourth to 9,701.50. The fifth is
+    # below 13,000 from the start, so nothing comes off.
+    mn_itemized_deductions: [6511.50, 6_500, 6_500, 13_000, 10_000]
+
+- name: The 2017 reduction stops at the standard deduction
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN]
+    filing_status: [SINGLE, SINGLE]
+    adjusted_gross_income: [474_000, 490_000]
+    interest_deduction: [15_000, 15_000]
+  output:
+    # 15,000 - 0.03 * 287,650 = 6,370.50 stays above 6,350, and
+    # 15,000 - 0.03 * 303,650 = 5,890.50 does not.
+    mn_itemized_deductions: [6370.50, 6_350]
+
+- name: From 2019 the reduction can go below the standard deduction
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    filing_status: SINGLE
+    adjusted_gross_income: 478_000
+    interest_deduction: 15_000
+  output:
+    # 15,000 - 0.03 * (478,000 - 194,650)
+    mn_itemized_deductions: 6499.50
+
+- name: Job expenses above 2% of income enter Minnesota's 2018 itemized deductions
+  period: 2018
+  input:
+    state_code: [MN, MN]
+    filing_status: [SINGLE, SINGLE]
+    employment_income: [60_000, 60_000]
+    deductible_mortgage_interest: [9_000, 9_000]
+    unreimbursed_business_employee_expenses: [4_000, 0]
+  output:
+    # 9,000 + (4,000 - 0.02 * 60,000)
+    mn_itemized_deductions: [11_800, 9_000]

@@ -1,14 +1,22 @@
 description: Minnesota excludes these federal interest components from its itemized deductions.
 values:
   1900-01-01: []
-  # Section 290.0122 expressly excludes premiums from 2019.
-  2019-01-01:
+  # Minnesota computed the 2018 tax under the Internal Revenue Code as of
+  # December 16, 2016, which allows no premiums paid after 2016. Schedule
+  # M1SA has no line for them. Section 290.0122 excludes them from 2019.
+  2018-01-01:
     - deductible_mortgage_insurance_premiums
 metadata:
   unit: list
   period: year
   label: Minnesota disallowed federal interest components
   reference:
+    - title: Minnesota Statutes 290.993, paragraph (a), clause (2), tax year 2018
+      href: https://www.revisor.mn.gov/statutes/2019/cite/290.993
+    - title: 26 U.S.C. 163(h)(3)(E)(iv), 2016 edition
+      href: https://www.govinfo.gov/content/pkg/USCODE-2016-title26/html/USCODE-2016-title26-subtitleA-chap1-subchapB-partVI-sec163.htm
+    - title: 2018 Minnesota Schedule M1SA, lines 9 to 13
+      href: https://www.revenue.state.mn.us/sites/default/files/2021-11/m1sa_18.pdf#page=1
     - title: Minnesota Statutes 290.0122, subdivision 5(3)
       href: https://www.revisor.mn.gov/statutes/cite/290.0122#stat.290.0122.5
     - title: Minnesota 2019 First Special Session Laws, chapter 6, article 1, section 16

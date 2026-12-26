@@ -1,0 +1,60 @@
+# Whole returns of families with refundable credits, by the state's forms.
+- name: Minnesota income tax of a 2018 homeowner with two children
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 41_150
+        real_estate_taxes: 5_900
+        deductible_mortgage_interest: 13_980
+      child_a:
+        age: 5
+      child_b:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child_a, child_b]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child_a, child_b]
+        state_code: MN
+  output:
+    # 41,150 - 19,880 - 3 * 4,150 = 8,820, and 5.35% of it.
+    mn_income_tax_before_refundable_credits: 471.87
+    # 11% * 19,130 - 10.82% * (41,150 - 26,360). The state's table gives 504.
+    mn_wfc: 504.02
+    mn_income_tax: -32.15
+
+- name: Minnesota income tax of a 2015 homeowner with two children in child care
+  period: 2015
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 45_000
+        real_estate_taxes: 4_000
+        deductible_mortgage_interest: 9_000
+      child_a:
+        age: 5
+      child_b:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child_a, child_b]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 6_000
+    households:
+      household:
+        members: [parent, child_a, child_b]
+        state_code: MN
+  output:
+    # 45,000 - 13,000 - 3 * 4,000 = 20,000, and 5.35% of it.
+    mn_income_tax_before_refundable_credits: 1_070
+    # Both credits have ended: the first at about 44,368 and the second at 39,400.
+    mn_wfc: 0
+    mn_cdcc: 0
+    mn_income_tax: 1_070
