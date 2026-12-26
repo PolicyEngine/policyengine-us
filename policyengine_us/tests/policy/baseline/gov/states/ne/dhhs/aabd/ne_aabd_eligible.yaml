@@ -299,3 +299,58 @@
     ssi: {2026-01: 0, 2026-02: 0}
   output:
     ne_aabd: {2026-01: 0, 2026-02: 564}
+
+- name: Joint balances a cent below and above the ceiling across months
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: {2026: 65}
+        bank_account_assets: {2026: 1245.39}
+        ssi: {2026-01: 0, 2026-02: 0}
+      second:
+        age: {2026: 66}
+        ne_aabd_monthly_resources: {2026-01: 1754.60, 2026-02: 1754.62}
+        ssi: {2026-01: 0, 2026-02: 0}
+    marital_units:
+      pair: {members: [first, second]}
+    tax_units:
+      joint: {members: [first, second]}
+    spm_units:
+      unit: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: {2026: NE}}
+  output:
+    ne_aabd_eligible: {2026-01: [true, true], 2026-02: [false, false]}
+    ne_aabd: {2026-01: [443.5, 443.5], 2026-02: [0, 0]}
+
+- name: Blind student and nonstudent with the same adjudicated monthly income
+  period: 2026-01
+  input:
+    people:
+      student:
+        age: {2026: 19}
+        is_blind: {2026: true}
+        is_full_time_student: {2026: true}
+        ne_aabd_monthly_unearned_income: 120
+        ssi: 0
+      nonstudent:
+        age: {2026: 20}
+        is_blind: {2026: true}
+        is_full_time_student: {2026: false}
+        ne_aabd_monthly_unearned_income: 120
+        ssi: 0
+    marital_units:
+      a: {members: [student]}
+      b: {members: [nonstudent]}
+    tax_units:
+      a: {members: [student]}
+      b: {members: [nonstudent]}
+    spm_units:
+      a: {members: [student]}
+      b: {members: [nonstudent]}
+    households:
+      a: {members: [student], state_code: {2026: NE}}
+      b: {members: [nonstudent], state_code: {2026: NE}}
+  output:
+    ne_aabd: [464, 464]
