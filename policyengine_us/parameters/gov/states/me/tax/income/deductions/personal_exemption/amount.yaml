@@ -25,6 +25,8 @@ metadata:
       href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/ind_tax_rate_sched_2025.pdf
     - title: 2025 Instructions for Form 1040ME - Line 18
       href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf#page=6
+    - title: 2026 Maine Individual Income Tax Rates (Maine Revenue Services, revised May 20, 2026) - Personal Exemption
+      href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf#page=1
 values:
   2018-01-01: 4_150
   2021-01-01: 4_300
@@ -32,3 +34,6 @@ values:
   2023-01-01: 4_700
   2024-01-01: 5_000
   2025-01-01: 5_150
+  # 2026 rate schedule: cost-of-living adjustment 1.279 x $4,150 = 5,307.85,
+  # rounded down to a multiple of $50 (36 MRSA 5403).
+  2026-01-01: 5_300
