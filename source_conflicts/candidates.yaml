@@ -504,6 +504,37 @@ candidates:
     no published federal approval, refusal or finding on HB 302, so the condition for $490 isn''t shown to be met. A
     department notice of a higher 2027 maximum would reopen this. The model doesn''t yet apply the yearly increase in
     any year, so its amounts after 2027 follow neither reading.'
+- id: us-al:2021-recomputed-eitc-amounts
+  program: income-tax
+  years:
+    from: 2021
+    to: 2021
+    type: tax
+  question: Does Alabama recompute the earned income credit using the indexed 2021 amounts or the 2020 tables?
+  sources:
+  - kind: statute
+    citation: Alabama Act 2022-37 §1
+    url: https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2022RS/PrintFiles/HB231-Enr.pdf#page=2
+  - kind: statute
+    citation: 26 USC §32(j)
+    url: https://www.law.cornell.edu/uscode/text/26/32#j
+  - kind: guidance
+    citation: Rev. Proc. 2020-45 §3.07(1)
+    url: https://www.irs.gov/pub/irs-drop/rp-20-45.pdf#page=10
+  - kind: worksheet
+    citation: 2021 Alabama Form 40 Federal Income Tax Deduction Worksheet, Part II, line 8b
+    url: https://www.revenue.alabama.gov/wp-content/uploads/2022/06/21f40abk.pdf#page=20
+  readings:
+    statute: Apply the Code in effect on December 31, 2020, including its inflation adjustments for 2021.
+    other: Use the 2020 EIC worksheets and tables with 2021 income.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/tools/pinned_tbs.py
+    - policyengine_us/variables/gov/states/al/tax/income/deductions/federal_income_tax/al_federal_income_tax_deduction.py
+    prs: []
+  state: unreviewed
+
 - id: us-al:federal-tax-deduction-credit-list
   program: income-tax
   years:
