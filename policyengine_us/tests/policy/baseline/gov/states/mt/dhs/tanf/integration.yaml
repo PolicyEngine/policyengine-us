@@ -87,7 +87,7 @@
     # Final TANF = max(575 - 212.50, 0) = 362.50
     mt_tanf: 575 - 212.50
 
-- name: Case 3, household ineligible due to missing work requirement.
+- name: Case 3, countable income exceeds the benefit standard.
   period: 2024-01
   absolute_error_margin: 0.1
   input:
@@ -130,7 +130,7 @@
     mt_tanf_resources_eligible: true
     mt_tanf_meets_work_requirements: false
     mt_tanf_eligible: false
-    # Final TANF = 0 (ineligible due to work requirement)
+    # Countable income of $600 exceeds $493, so the grant is $0.
     mt_tanf: 0
 
 - name: Case 4, two-parent household with eligible earnings gets difference between standard payment and countable income.

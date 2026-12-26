@@ -110,3 +110,185 @@
     # https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF302-1Jan012018.pdf
     mt_tanf_eligible: false
     mt_tanf: 0
+
+- name: Applicant without wages or hours.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 3}
+      person3: {age: 7}
+    tax_units:
+      unit: {members: [person1, person2, person3]}
+    spm_units:
+      unit: {members: [person1, person2, person3]}
+    households:
+      unit: {members: [person1, person2, person3], state_code: MT}
+  output:
+    mt_tanf_assistance_unit_size: 3
+    mt_tanf_meets_work_requirements: false
+    mt_tanf: 725
+
+- name: Enrolled parent with ten hours and no wages.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 30, weekly_hours_worked: 10}
+      person2: {age: 3}
+      person3: {age: 7}
+    tax_units:
+      unit: {members: [person1, person2, person3]}
+    spm_units:
+      unit: {members: [person1, person2, person3], is_tanf_enrolled: true}
+    households:
+      unit: {members: [person1, person2, person3], state_code: MT}
+  output:
+    mt_tanf_assistance_unit_size: 3
+    mt_tanf_meets_work_requirements: false
+    mt_tanf: 725
+
+- name: Parent with thirty hours and no wages.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 30, weekly_hours_worked: 30}
+      person2: {age: 3}
+      person3: {age: 7}
+    tax_units:
+      unit: {members: [person1, person2, person3]}
+    spm_units:
+      unit: {members: [person1, person2, person3]}
+    households:
+      unit: {members: [person1, person2, person3], state_code: MT}
+  output:
+    mt_tanf_assistance_unit_size: 3
+    mt_tanf_meets_work_requirements: true
+    mt_tanf: 725
+
+- name: Two parents without paid work.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 30, is_tax_unit_head_or_spouse: true}
+      person2: {age: 32, is_tax_unit_head_or_spouse: true}
+      person3: {age: 4}
+    tax_units:
+      unit: {members: [person1, person2, person3]}
+    spm_units:
+      unit: {members: [person1, person2, person3]}
+    households:
+      unit: {members: [person1, person2, person3], state_code: MT}
+  output:
+    mt_tanf_assistance_unit_size: 3
+    mt_tanf_meets_work_requirements: false
+    mt_tanf: 725
+
+- name: A grown son outside the case has no hours requirement.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 42, is_tax_unit_head_or_spouse: true, employment_income_before_lsr: 10_800, weekly_hours_worked: 30}
+      person2: {age: 3, is_tax_unit_dependent: true}
+      person3: {age: 20, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [person1, person2, person3]}
+    spm_units:
+      unit: {members: [person1, person2, person3], childcare_expenses: 1_800}
+    households:
+      unit: {members: [person1, person2, person3], state_code: MT}
+  output:
+    mt_tanf_assistance_unit_size: 2
+    mt_tanf_meets_work_requirements: true
+    # $575 - (($900 - $200) x 75% - $150 care) = $200.
+    mt_tanf: 200
+
+- name: Without care expenses the two-person case exceeds the income limit.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 42, is_tax_unit_head_or_spouse: true, employment_income_before_lsr: 10_800, weekly_hours_worked: 30}
+      person2: {age: 3, is_tax_unit_dependent: true}
+      person3: {age: 20, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [person1, person2, person3]}
+    spm_units:
+      unit: {members: [person1, person2, person3]}
+    households:
+      unit: {members: [person1, person2, person3], state_code: MT}
+  output:
+    mt_tanf_assistance_unit_size: 2
+    mt_tanf_meets_work_requirements: true
+    # $525 exceeds the two-person benefit standard of $493.
+    mt_tanf: 0
+
+- name: A grown son lives with two younger siblings.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 42, is_tax_unit_head_or_spouse: true, employment_income_before_lsr: 10_800, weekly_hours_worked: 30}
+      person2: {age: 3, is_tax_unit_dependent: true}
+      person3: {age: 7, is_tax_unit_dependent: true}
+      person4: {age: 20, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [person1, person2, person3, person4]}
+    spm_units:
+      unit: {members: [person1, person2, person3, person4]}
+    households:
+      unit: {members: [person1, person2, person3, person4], state_code: MT}
+  output:
+    mt_tanf_assistance_unit_size: 3
+    mt_tanf_meets_work_requirements: true
+    # $725 - ($900 - $200) x 75% = $200.
+    mt_tanf: 200
+
+- name: A parent receiving SSI is outside the child-only case.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 30, ssi: 800}
+      person2: {age: 5}
+    tax_units:
+      unit: {members: [person1, person2]}
+    spm_units:
+      unit: {members: [person1, person2]}
+    households:
+      unit: {members: [person1, person2], state_code: MT}
+  output:
+    mt_tanf_assistance_unit_size: 1
+    mt_tanf_meets_work_requirements: true
+    mt_tanf: 425
+
+- name: Pregnant applicant without wages.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 28, is_pregnant: true}
+    tax_units:
+      unit: {members: [person1]}
+    spm_units:
+      unit: {members: [person1]}
+    households:
+      unit: {members: [person1], state_code: MT}
+  output:
+    mt_tanf_assistance_unit_size: 1
+    mt_tanf_meets_work_requirements: false
+    mt_tanf: 425
+
+- name: Income above the gross limit still prevents payment.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 30, employment_income_before_lsr: 18_000}
+      person2: {age: 3}
+      person3: {age: 7}
+    tax_units:
+      unit: {members: [person1, person2, person3]}
+    spm_units:
+      unit: {members: [person1, person2, person3]}
+    households:
+      unit: {members: [person1, person2, person3], state_code: MT}
+  output:
+    mt_tanf_assistance_unit_size: 3
+    mt_tanf_meets_work_requirements: false
+    # $1,500 exceeds the three-person gross limit of $1,465.
+    mt_tanf: 0
