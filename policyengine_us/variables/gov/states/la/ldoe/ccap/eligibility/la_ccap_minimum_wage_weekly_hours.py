@@ -11,8 +11,12 @@ class la_ccap_minimum_wage_weekly_hours(Variable):
     documentation = (
         "Average weekly hours of employment and self-employment paid at or above "
         "the federal minimum wage for the month's activity assessment. Enter zero "
-        "if no hours qualify. Leave unset to estimate qualifying hours from annual "
-        "earnings, weeks worked, and usual weekly hours."
+        "if no hours qualify. Enter the hours when one job or business pays less "
+        "than the minimum wage, such as a farm that loses money, beside another "
+        "that pays enough: annual totals do not say which hours were paid. Leave "
+        "unset to estimate qualifying hours from annual earnings, weeks worked, "
+        "and usual weekly hours. With less than twice the required hours in all, "
+        "the estimate takes a business loss off other business earnings."
     )
     default_value = -1
     defined_for = StateCode.LA

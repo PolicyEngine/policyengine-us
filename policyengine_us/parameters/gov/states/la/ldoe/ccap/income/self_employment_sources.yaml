@@ -3,6 +3,9 @@ values:
   2022-02-01:
     - self_employment_income
     - farm_operations_income
+    - sstb_self_employment_income
+    # A partner's earnings for work (Schedule K-1 box 14).
+    - partnership_self_employment_net_earnings
 
 metadata:
   unit: list
@@ -11,3 +14,5 @@ metadata:
   reference:
     - title: LAC 28:CLXV.509.A.3.a (Bulletin 139), gross earnings
       href: https://www.doa.la.gov/media/043btqeh/28v165.docx
+    - title: LDOE CCAP Income Guidebook (May 3, 2023), self-employed adults include sole proprietors, independent contractors and partners
+      href: https://doe.louisiana.gov/docs/default-source/child-care-providers/ccap-income-guidebook-v1-0-5-3-23.pdf?sfvrsn=6da56018_6#page=3

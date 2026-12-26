@@ -125,6 +125,50 @@
   output:
     la_ccap_countable_income: 5_000
 
+- name: Case 8, a farm loss does not offset another business's earnings.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        self_employment_income: {2026: 48_000}  # $4,000/month.
+        farm_operations_income: {2026: -12_000}  # Loss floors at zero.
+      person2:
+        age: {2026: 4}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: LA}
+  output:
+    la_ccap_countable_income: 4_000
+
+- name: Case 9, service business and partnership earnings count.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        sstb_self_employment_income: {2026: 12_000}  # $1,000/month.
+      person2:
+        age: {2026: 28}
+        partnership_self_employment_net_earnings: {2026: 6_000}  # $500/month.
+      person3:
+        age: {2026: 4}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2026: LA}
+  output:
+    la_ccap_countable_income: 1_500
+
 - name: Case 7, a loss-only earner has zero countable earned income.
   period: 2026-01
   absolute_error_margin: 0.01

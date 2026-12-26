@@ -505,3 +505,664 @@
     la_ccap: {2026-02: [0, 924], 2026-03: [924, 0]}
     la_ccap_activity_eligible: {2026-02: [false, true], 2026-03: [true, false]}
     la_ccap_minimum_wage_weekly_hours: {2026-03: [-1, -1, -1, -1]}
+
+- name: A farm loss takes no pay from a business that pays the minimum wage.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    <<: *activity_household
+    people:
+      parent:
+        age: {2026: 30}
+        # The hours are not split by source, so all 40 count at the pay of
+        # $34,000, above 40 x 52 x $7.25 = $15,080. The net $14,000 is not.
+        weekly_hours_worked_before_lsr: {2026: 40}
+        self_employment_income: {2026: 34_000}
+        farm_operations_income: {2026: -20_000}
+      child: *activity_toddler
+  output:
+    <<: *activity_passes
+    # $34,000 / 12, in the $0 copay band.
+    la_ccap_countable_income: 2_833.33
+
+- name: Pay beside a loss is compared with the wage floor to the cent.
+  period: 2026-02
+  input:
+    # 40 x 52 x $7.25 = $15,080. The $1,000 farm loss changes nothing.
+    people:
+      first_parent:
+        <<: &loss_worker
+          age: {2026: 30}
+          weekly_hours_worked_before_lsr: {2026: 40}
+          farm_operations_income: {2026: -1_000}
+        self_employment_income: {2026: 15_079.99}
+      first_child: *activity_toddler
+      second_parent:
+        <<: *loss_worker
+        self_employment_income: {2026: 15_080}
+      second_child: *activity_toddler
+      third_parent:
+        <<: *loss_worker
+        self_employment_income: {2026: 15_080.01}
+      third_child: *activity_toddler
+    <<: &three_families
+      tax_units:
+        first: {members: [first_parent, first_child]}
+        second: {members: [second_parent, second_child]}
+        third: {members: [third_parent, third_child]}
+      spm_units:
+        first: {members: [first_parent, first_child]}
+        second: {members: [second_parent, second_child]}
+        third: {members: [third_parent, third_child]}
+      households:
+        first: {members: [first_parent, first_child], state_code: {2026: LA}}
+        second: {members: [second_parent, second_child], state_code: {2026: LA}}
+        third: {members: [third_parent, third_child], state_code: {2026: LA}}
+  output: &first_fails
+    la_ccap_activity_eligible: [false, true, true]
+    la_ccap: [0, 924, 924]
+
+- name: At 20 hours, pay beside a loss counts once the qualifying hours are entered.
+  period: 2026-02
+  input:
+    # 20 x 52 x $7.25 = $7,540. The farm that loses $1,000 may hold some of the
+    # 20 hours, so without the entry the loss still lowers the pay.
+    people:
+      first_parent:
+        <<: &part_time_loss_worker
+          age: {2026: 30}
+          weekly_hours_worked_before_lsr: {2026: 20}
+          self_employment_income: {2026: 7_540}
+          farm_operations_income: {2026: -1_000}
+      first_child: *activity_toddler
+      second_parent:
+        <<: *part_time_loss_worker
+        la_ccap_minimum_wage_weekly_hours: {2026-02: 20}
+      second_child: *activity_toddler
+      third_parent:
+        <<: *part_time_loss_worker
+        la_ccap_minimum_wage_weekly_hours: {2026-02: 16}
+      third_child: *activity_toddler
+    <<: *three_families
+  output:
+    la_ccap_activity_eligible: [false, true, false]
+    la_ccap: [0, 924, 0]
+
+- name: Service business and partnership earnings survive a loss in another business.
+  period: 2026-02
+  input:
+    # Each parent earns $17,000, above 20 x 52 x $7.25 = $7,540, and loses
+    # $12,000 elsewhere.
+    people:
+      service_owner: &service_owner_with_loss
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        sstb_self_employment_income: {2026: 17_000}
+        self_employment_income: {2026: -12_000}
+        la_ccap_minimum_wage_weekly_hours: {2026-02: 20}
+      first_child: *activity_toddler
+      partner: &partner_with_loss
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        partnership_self_employment_net_earnings: {2026: 17_000}
+        farm_operations_income: {2026: -12_000}
+        la_ccap_minimum_wage_weekly_hours: {2026-02: 20}
+      second_child: *activity_toddler
+    <<: &owner_and_partner
+      tax_units:
+        first: {members: [service_owner, first_child]}
+        second: {members: [partner, second_child]}
+      spm_units:
+        first: {members: [service_owner, first_child]}
+        second: {members: [partner, second_child]}
+      households:
+        first: {members: [service_owner, first_child], state_code: {2026: LA}}
+        second: {members: [partner, second_child], state_code: {2026: LA}}
+  output:
+    la_ccap_activity_eligible: [true, true]
+    # $17,000 / 12 = $1,416.67 is in the $0 copay band.
+    la_ccap: [924, 924]
+
+- name: Without the entry of qualifying hours, a loss still lowers the pay of the same owner and partner.
+  period: 2026-02
+  input:
+    # $17,000 - $12,000 is under $7,540.
+    people:
+      service_owner:
+        <<: *service_owner_with_loss
+        la_ccap_minimum_wage_weekly_hours: {2026-02: -1}
+      first_child: *activity_toddler
+      partner:
+        <<: *partner_with_loss
+        la_ccap_minimum_wage_weekly_hours: {2026-02: -1}
+      second_child: *activity_toddler
+    <<: *owner_and_partner
+  output:
+    la_ccap_activity_eligible: [false, false]
+    la_ccap: [0, 0]
+
+- name: From twice the required hours, a loss lowers no pay unless the qualifying hours are entered.
+  period: 2026-02
+  input:
+    # $34,000 - $20,000 is under 39.9 x 52 x $7.25 = $15,042.30. Below 40 hours,
+    # neither the business nor the farm need have the 20 required hours. The
+    # third parent works 25 of the 40 hours on the farm.
+    people:
+      first_parent:
+        <<: &business_and_farm
+          age: {2026: 33}
+          weekly_hours_worked_before_lsr: {2026: 40}
+          self_employment_income: {2026: 34_000}
+          farm_operations_income: {2026: -20_000}
+        weekly_hours_worked_before_lsr: {2026: 39.9}
+      first_child: *activity_toddler
+      second_parent: *business_and_farm
+      second_child: *activity_toddler
+      third_parent:
+        <<: *business_and_farm
+        la_ccap_minimum_wage_weekly_hours: {2026-02: 15}
+      third_child: *activity_toddler
+    <<: *three_families
+  output:
+    la_ccap_activity_eligible: [false, true, false]
+    la_ccap: [0, 924, 0]
+
+- name: High earnings beside a loss pass the wage floor and fail the income limit.
+  period: 2026-02
+  input:
+    # $60,000 / 12 = $5,000 of gross earnings. The two-person limit is
+    # 85% x 68% x $98,137 / 12 = $4,726.93.
+    people:
+      first_parent:
+        <<: &high_earner
+          age: {2026: 30}
+          weekly_hours_worked_before_lsr: {2026: 20}
+          la_ccap_minimum_wage_weekly_hours: {2026-02: 20}
+          farm_operations_income: {2026: -55_000}
+        self_employment_income: {2026: 60_000}
+      first_child: *activity_toddler
+      second_parent:
+        <<: *high_earner
+        sstb_self_employment_income: {2026: 60_000}
+      second_child: *activity_toddler
+      third_parent:
+        <<: *high_earner
+        partnership_self_employment_net_earnings: {2026: 60_000}
+      third_child: *activity_toddler
+    <<: *three_families
+  output:
+    la_ccap_activity_eligible: [true, true, true]
+    la_ccap_countable_income: [5_000, 5_000, 5_000]
+    la_ccap: [0, 0, 0]
+
+- name: Cents from wages and a business add up to the wage floor.
+  period: 2026-02
+  input:
+    # $3,770.00 + $3,769.99 = $7,539.99, $3,770.01 + $3,769.99 = $7,540.00
+    # and $3,770.02 + $3,769.99 = $7,540.01, beside 20 x 52 x $7.25 = $7,540.
+    people:
+      first_parent:
+        <<: &two_sources
+          age: {2026: 30}
+          weekly_hours_worked_before_lsr: {2026: 20}
+          self_employment_income: {2026: 3_769.99}
+        employment_income: {2026: 3_770}
+      first_child: *activity_toddler
+      second_parent:
+        <<: *two_sources
+        employment_income: {2026: 3_770.01}
+      second_child: *activity_toddler
+      third_parent:
+        <<: *two_sources
+        employment_income: {2026: 3_770.02}
+      third_child: *activity_toddler
+    <<: *three_families
+  output: *first_fails
+
+- name: Pay half a cent below the wage floor fails.
+  period: 2026-02
+  input:
+    # 20.25 x 50 x $7.25 = $7,340.625, so $7,340.62 is below the minimum
+    # wage and $7,340.63 is above it.
+    people:
+      first_parent:
+        <<: &quarter_hour_worker
+          age: {2026: 30}
+          weekly_hours_worked_before_lsr: {2026: 20.25}
+          weeks_worked: {2026: 50}
+        employment_income: {2026: 7_340.62}
+      first_child: *activity_toddler
+      second_parent:
+        <<: *quarter_hour_worker
+        employment_income: {2026: 7_340.63}
+      second_child: *activity_toddler
+      third_parent:
+        <<: *quarter_hour_worker
+        employment_income: {2026: 7_340.64}
+      third_child: *activity_toddler
+    <<: *three_families
+  output: *first_fails
+
+- name: A labor supply response with a fraction of a cent keeps the rate of pay.
+  period: 2026-02
+  input:
+    <<: *activity_household
+    people:
+      parent:
+        age: {2026: 30}
+        # 40 x 52 x $7.25 = $15,080. A 1.37% cut gives 39.452 hours and
+        # $14,873.404, still $7.25 per hour.
+        weekly_hours_worked_before_lsr: {2026: 40}
+        weekly_hours_worked_behavioural_response: {2026: -0.548}
+        employment_income_before_lsr: {2026: 15_080}
+        labor_supply_behavioral_response: {2026: -206.596}
+        employment_income_behavioral_response: {2026: -206.596}
+      child: *activity_toddler
+  output: *activity_passes
+
+- name: Exactly the minimum wage for 160 hours a month qualifies.
+  period: 2026-02
+  input:
+    # 160 x 12 / 52 = 36.923... hours a week.
+    # 160 x 12 x $7.25 = $13,920. The first parent is one cent below.
+    people:
+      first_parent:
+        <<: &monthly_hours_worker
+          age: {2026: 30}
+          weekly_hours_worked_before_lsr: {2026: 36.9230769230769}
+        employment_income: {2026: 13_919.99}
+      first_child: *activity_toddler
+      second_parent:
+        <<: *monthly_hours_worker
+        employment_income: {2026: 13_920}
+      second_child: *activity_toddler
+      third_parent:
+        <<: *monthly_hours_worker
+        employment_income: {2026: 13_920.01}
+      third_child: *activity_toddler
+    <<: *three_families
+  output: *first_fails
+
+- name: Exactly the minimum wage with a fraction of a cent qualifies.
+  period: 2026-02
+  input:
+    # 20.5 x 49 x $7.25 = $7,282.625. The first parent is half a cent below.
+    people:
+      first_parent:
+        <<: &half_hour_worker
+          age: {2026: 30}
+          weekly_hours_worked_before_lsr: {2026: 20.5}
+          weeks_worked: {2026: 49}
+        employment_income: {2026: 7_282.62}
+      first_child: *activity_toddler
+      second_parent:
+        <<: *half_hour_worker
+        employment_income: {2026: 7_282.625}
+      second_child: *activity_toddler
+      third_parent:
+        <<: *half_hour_worker
+        employment_income: {2026: 7_282.63}
+      third_child: *activity_toddler
+    <<: *three_families
+  output: *first_fails
+
+- name: Exactly the minimum wage for 180 hours a month qualifies beside a farm loss.
+  period: 2026-02
+  input:
+    # 180 x 12 / 52 = 41.538... hours a week.
+    # 180 x 12 x $7.25 = $15,660. The $2,000 loss changes nothing.
+    people:
+      first_parent:
+        <<: &monthly_hours_owner
+          age: {2026: 30}
+          weekly_hours_worked_before_lsr: {2026: 41.5384615384615}
+          farm_operations_income: {2026: -2_000}
+        self_employment_income: {2026: 15_659.99}
+      first_child: *activity_toddler
+      second_parent:
+        <<: *monthly_hours_owner
+        self_employment_income: {2026: 15_660}
+      second_child: *activity_toddler
+      third_parent:
+        <<: *monthly_hours_owner
+        self_employment_income: {2026: 15_660.01}
+      third_child: *activity_toddler
+    <<: *three_families
+  output: *first_fails
+
+- name: A labor supply response does not move pay across the minimum wage.
+  period: 2026-02
+  input:
+    # 47.31 x 52 x $7.25 = $17,835.87. Hours and pay fall by 1%, and the
+    # first parent starts one cent below the minimum wage.
+    people:
+      first_parent:
+        <<: &one_percent_response
+          age: {2026: 30}
+          weekly_hours_worked_before_lsr: {2026: 47.31}
+          weekly_hours_worked_behavioural_response: {2026: -0.4731}
+          labor_supply_behavioral_response: {2026: -178.3587}
+          employment_income_behavioral_response: {2026: -178.3587}
+        employment_income_before_lsr: {2026: 17_835.86}
+      first_child: *activity_toddler
+      second_parent:
+        <<: *one_percent_response
+        employment_income_before_lsr: {2026: 17_835.87}
+      second_child: *activity_toddler
+      third_parent:
+        <<: *one_percent_response
+        employment_income_before_lsr: {2026: 17_835.88}
+      third_child: *activity_toddler
+    <<: *three_families
+  output: *first_fails
+
+- name: Exactly the minimum wage qualifies at 20, 87.12 and 100 hours a week, and a cent less fails.
+  period: 2026-02
+  input:
+    # Hours x 52 x $7.25: 20 hours = $7,540, 87.12 hours = $32,844.24 and
+    # 100 hours = $37,700.
+    people:
+      below_20:
+        <<: &works_20
+          age: {2026: 33}
+          weekly_hours_worked_before_lsr: {2026: 20}
+        employment_income: {2026: 7_539.99}
+      child_1: *activity_toddler
+      exact_20:
+        <<: *works_20
+        employment_income: {2026: 7_540}
+      child_2: *activity_toddler
+      below_87:
+        <<: &works_87
+          age: {2026: 33}
+          weekly_hours_worked_before_lsr: {2026: 87.12}
+        employment_income: {2026: 32_844.23}
+      child_3: *activity_toddler
+      exact_87:
+        <<: *works_87
+        employment_income: {2026: 32_844.24}
+      child_4: *activity_toddler
+      below_100:
+        <<: &works_100
+          age: {2026: 33}
+          weekly_hours_worked_before_lsr: {2026: 100}
+        employment_income: {2026: 37_699.99}
+      child_5: *activity_toddler
+      exact_100:
+        <<: *works_100
+        employment_income: {2026: 37_700}
+      child_6: *activity_toddler
+    tax_units:
+      family_1: {members: [below_20, child_1]}
+      family_2: {members: [exact_20, child_2]}
+      family_3: {members: [below_87, child_3]}
+      family_4: {members: [exact_87, child_4]}
+      family_5: {members: [below_100, child_5]}
+      family_6: {members: [exact_100, child_6]}
+    spm_units:
+      family_1: {members: [below_20, child_1]}
+      family_2: {members: [exact_20, child_2]}
+      family_3: {members: [below_87, child_3]}
+      family_4: {members: [exact_87, child_4]}
+      family_5: {members: [below_100, child_5]}
+      family_6: {members: [exact_100, child_6]}
+    households:
+      family_1: {members: [below_20, child_1], state_code: {2026: LA}}
+      family_2: {members: [exact_20, child_2], state_code: {2026: LA}}
+      family_3: {members: [below_87, child_3], state_code: {2026: LA}}
+      family_4: {members: [exact_87, child_4], state_code: {2026: LA}}
+      family_5: {members: [below_100, child_5], state_code: {2026: LA}}
+      family_6: {members: [exact_100, child_6], state_code: {2026: LA}}
+  output:
+    la_ccap_activity_eligible: [false, true, false, true, false, true]
+    # $37,700 / 12 = $3,141.67 is in the $0 copay band, so each pays $924.
+    la_ccap: [0, 924, 0, 924, 0, 924]
+
+- name: Two sources of pay add up to the minimum wage at 87.12 hours a week.
+  period: 2026-02
+  input:
+    # 87.12 x 52 x $7.25 = $32,844.24 = $16,400.04 + $16,444.20. The first
+    # parent earns one cent less and the third one cent more.
+    people:
+      first_parent:
+        <<: &long_hours_two_sources
+          age: {2026: 33}
+          weekly_hours_worked_before_lsr: {2026: 87.12}
+          self_employment_income: {2026: 16_444.20}
+        employment_income: {2026: 16_400.03}
+      first_child: *activity_toddler
+      second_parent:
+        <<: *long_hours_two_sources
+        employment_income: {2026: 16_400.04}
+      second_child: *activity_toddler
+      third_parent:
+        <<: *long_hours_two_sources
+        employment_income: {2026: 16_400.05}
+      third_child: *activity_toddler
+    <<: *three_families
+  output: *first_fails
+
+- name: Sixteen paid hours beside nine unpaid farm hours fail with and without the entry.
+  period: 2026-02
+  input:
+    # Works 25 hours a week: 16 in a business with $12,000 of profit
+    # ($14.42 an hour) and 9 on a farm that loses $4,000. Only 16 hours
+    # qualify, so the rule gives $0. The first parent enters 25 hours and the
+    # two amounts, the same as the parent with 21 paid hours below. Below 40
+    # hours the loss lowers the pay in the estimate, and $12,000 - $4,000 is
+    # under 25 x 52 x $7.25 = $9,425. The second parent also enters the 16 hours.
+    people:
+      without_entry:
+        <<: &profit_and_farm_loss
+          age: {2026: 33}
+          weekly_hours_worked_before_lsr: {2026: 25}
+          self_employment_income: {2026: 12_000}
+          farm_operations_income: {2026: -4_000}
+      first_child: *activity_toddler
+      with_entry:
+        <<: *profit_and_farm_loss
+        la_ccap_minimum_wage_weekly_hours: {2026-02: 16}
+      second_child: *activity_toddler
+    <<: &two_families
+      tax_units:
+        first: {members: [without_entry, first_child]}
+        second: {members: [with_entry, second_child]}
+      spm_units:
+        first: {members: [without_entry, first_child]}
+        second: {members: [with_entry, second_child]}
+      households:
+        first: {members: [without_entry, first_child], state_code: {2026: LA}}
+        second: {members: [with_entry, second_child], state_code: {2026: LA}}
+  output:
+    la_ccap_activity_eligible: [false, false]
+    la_ccap: [0, 0]
+
+- name: Twenty-one paid hours beside four unpaid farm hours need the entry of qualifying hours.
+  period: 2026-02
+  input:
+    # Works 25 hours a week: 21 in a business with $12,000 of profit
+    # ($10.99 an hour) and 4 on a farm that loses $4,000. The 21 hours
+    # qualify, so the rule gives $924. The first parent enters 25 hours and
+    # the two amounts. The second parent also enters the 21 hours.
+    people:
+      without_entry: *profit_and_farm_loss
+      first_child: *activity_toddler
+      with_entry:
+        <<: *profit_and_farm_loss
+        la_ccap_minimum_wage_weekly_hours: {2026-02: 21}
+      second_child: *activity_toddler
+    <<: *two_families
+  output:
+    la_ccap_activity_eligible: [false, true]
+    la_ccap: [0, 924]
+
+- name: At 120 hours a month, pay beside a farm loss counts once the qualifying hours are entered.
+  period: 2026-02
+  input:
+    # 120 x 12 / 52 = 27.692... hours a week.
+    # 120 x 12 x $7.25 = $10,440.
+    people:
+      without_entry:
+        <<: &monthly_part_time_owner
+          age: {2026: 30}
+          weekly_hours_worked_before_lsr: {2026: 27.6923076923077}
+          self_employment_income: {2026: 10_440}
+          farm_operations_income: {2026: -2_000}
+      first_child: *activity_toddler
+      with_entry:
+        <<: *monthly_part_time_owner
+        la_ccap_minimum_wage_weekly_hours: {2026-02: 27.6923076923077}
+      second_child: *activity_toddler
+    <<: *two_families
+  output:
+    la_ccap_activity_eligible: [false, true]
+    la_ccap: [0, 924]
+
+- name: With a special needs child, a loss lowers no pay from 30 hours.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    # The household needs 15 hours a week, and twice that is 30. $14,000 -
+    # $5,000 is under 29.9 x 52 x $7.25 = $11,272.30. The special needs rate is
+    # $52.92 x 22 days = $1,164.24, with no copay.
+    people:
+      without_entry:
+        <<: &special_needs_parent
+          age: {2026: 33}
+          self_employment_income: {2026: 14_000}
+          farm_operations_income: {2026: -5_000}
+        weekly_hours_worked_before_lsr: {2026: 29.9}
+      first_child:
+        <<: &special_needs_toddler
+          <<: *activity_toddler
+          has_individualized_education_program: {2026: true}
+      with_entry:
+        <<: *special_needs_parent
+        weekly_hours_worked_before_lsr: {2026: 30}
+      second_child: *special_needs_toddler
+    <<: *two_families
+  output:
+    la_ccap_activity_eligible: [false, true]
+    la_ccap: [0, 1_164.24]
+
+- name: Twenty-five hours a week miss the 30-hour minimum in 2016.
+  period: 2016
+  input:
+    # All 25 hours are paid above the minimum wage. The minimum was 30 hours
+    # from January 20, 2016. The December 20, 2016 rule lowered it to 20.
+    people:
+      parent:
+        age: {2016: 34}
+        weekly_hours_worked_before_lsr: {2016: 25}
+        la_ccap_minimum_wage_weekly_hours: {2016: 25}
+        self_employment_income: {2016: 16_000}
+        farm_operations_income: {2016: -9_000}
+      child:
+        age: {2016: 2}
+        childcare_hours_per_week: {2016: 40}
+        pre_subsidy_childcare_expenses: {2016: 15_600}
+    spm_units: {family: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2016: LA}}}
+  output:
+    la_ccap_activity_eligible: {2016-02: false, 2016-11: false, 2016-12: false}
+    la_ccap: 0
+
+- name: Twenty-five hours a week meet the 20-hour minimum from January 2017.
+  period: 2017-01
+  input:
+    people:
+      parent:
+        age: {2017: 34}
+        weekly_hours_worked_before_lsr: {2017: 25}
+        la_ccap_minimum_wage_weekly_hours: {2017: 25}
+        self_employment_income: {2017: 16_000}
+        farm_operations_income: {2017: -9_000}
+      child:
+        age: {2017: 2}
+        childcare_hours_per_week: {2017: 40}
+        pre_subsidy_childcare_expenses: {2017: 15_600}
+    spm_units: {family: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2017: LA}}}
+  output:
+    la_ccap_activity_eligible: true
+
+- name: Eighteen hours a week miss the 30-hour minimum of a special needs household in 2016.
+  period: 2016
+  input:
+    # The January 2016 rule has no lower number of hours for special needs
+    # households. The December 20, 2016 rule added the 15 hours.
+    people:
+      parent:
+        age: {2016: 34}
+        weekly_hours_worked_before_lsr: {2016: 18}
+        employment_income: {2016: 16_000}
+      child:
+        age: {2016: 2}
+        childcare_hours_per_week: {2016: 40}
+        pre_subsidy_childcare_expenses: {2016: 15_600}
+        has_individualized_education_program: {2016: true}
+    spm_units: {family: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2016: LA}}}
+  output:
+    la_ccap_activity_eligible: {2016-02: false, 2016-12: false}
+    la_ccap: 0
+
+- name: Eighteen hours a week meet the 15-hour minimum of a special needs household from January 2017.
+  period: 2017-01
+  input:
+    people:
+      parent:
+        age: {2017: 34}
+        weekly_hours_worked_before_lsr: {2017: 18}
+        employment_income: {2017: 16_000}
+      child:
+        age: {2017: 2}
+        childcare_hours_per_week: {2017: 40}
+        pre_subsidy_childcare_expenses: {2017: 15_600}
+        has_individualized_education_program: {2017: true}
+    spm_units: {family: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2017: LA}}}
+  output:
+    la_ccap_activity_eligible: true
+
+- name: Sixteen hours of a job beside nine that pay too little need the entry of qualifying hours.
+  period: 2026-02
+  input:
+    # Works 25 hours a week and loses no money: 16 hours at $15, or $12,480 a
+    # year, and 9 hours at $6, or $2,808. Only 16 hours qualify, so the rule
+    # gives $0. The first parent enters 25 hours and $15,288, the same as the
+    # parent with 21 paid hours below, so the estimate passes: $15,288 is above
+    # 25 x 52 x $7.25 = $9,425. The second parent also enters the 16 hours.
+    people:
+      without_entry:
+        <<: &two_jobs
+          age: {2026: 33}
+          weekly_hours_worked_before_lsr: {2026: 25}
+          employment_income: {2026: 15_288}
+      first_child: *activity_toddler
+      with_entry:
+        <<: *two_jobs
+        la_ccap_minimum_wage_weekly_hours: {2026-02: 16}
+      second_child: *activity_toddler
+    <<: *two_families
+  output:
+    la_ccap_activity_eligible: [true, false]
+    la_ccap: [924, 0]
+
+- name: Twenty-one hours of a job beside four that pay too little qualify with and without the entry.
+  period: 2026-02
+  input:
+    # Works 25 hours a week and loses no money: 21 hours at $13, or $14,196 a
+    # year, and 4 hours at $5.25, or $1,092, also $15,288 in all. The 21 hours
+    # qualify, so the rule gives $924.
+    people:
+      without_entry: *two_jobs
+      first_child: *activity_toddler
+      with_entry:
+        <<: *two_jobs
+        la_ccap_minimum_wage_weekly_hours: {2026-02: 21}
+      second_child: *activity_toddler
+    <<: *two_families
+  output:
+    la_ccap_activity_eligible: [true, true]
+    la_ccap: [924, 924]
