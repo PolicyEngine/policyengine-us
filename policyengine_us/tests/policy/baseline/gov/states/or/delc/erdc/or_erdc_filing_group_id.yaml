@@ -769,6 +769,77 @@
     or_erdc_caretaker_weekly_need_hours: [40, 0]
     or_erdc: [1_000, 0]
 
+- name: A grandmother and a mother who both have a disability and work keep their care hours.
+  # OAR 414-175-0023(1)(a): both caretakers work, so neither needs the excuse
+  # in (1)(b)(A). At most 30 of their hours overlap, which gives full-time
+  # care. $1,200 + $900 = $2,100 for three pays nothing.
+  period: 2026-02
+  input:
+    people:
+      grandmother: {age: {2026: 50}, is_disabled: {2026: true}, employment_income: {2026: 14_400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      daughter: {age: {2026: 22}, is_disabled: {2026: true}, employment_income: {2026: 10_800}, weekly_hours_worked_before_lsr: {2026: 30}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}}
+      child: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+    tax_units:
+      one: {members: [grandmother, daughter, child]}
+    spm_units:
+      unit: {members: [grandmother, daughter, child]}
+    households:
+      home: {members: [grandmother, daughter, child], state_code: {2026: OR}}
+  output:
+    or_erdc_filing_group_id: [1, 1, 1]
+    or_erdc_caretaker: [true, true, false]
+    or_erdc_caretaker_weekly_need_hours: 30
+    or_erdc: 1_000
+
+- name: Married parents who both have a disability and work keep their care hours.
+  # Their own 40 and 30 hours count, and the hours of the uncle, who files
+  # alone, don't. $800 + $700 = $1,500 for three pays nothing.
+  period: 2026-02
+  input:
+    people:
+      mother: {age: {2026: 35}, is_disabled: {2026: true}, employment_income: {2026: 9_600}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      father: {age: {2026: 36}, is_disabled: {2026: true}, employment_income: {2026: 8_400}, weekly_hours_worked_before_lsr: {2026: 30}, own_children_in_household: {2026: 1}}
+      child: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+      uncle: {age: {2026: 30}, employment_income: {2026: 10_800}, weekly_hours_worked_before_lsr: {2026: 40}}
+    tax_units:
+      one: {members: [mother, father, child]}
+      two: {members: [uncle]}
+    marital_units:
+      couple: {members: [mother, father]}
+      child: {members: [child]}
+      uncle: {members: [uncle]}
+    spm_units:
+      unit: {members: [mother, father, child, uncle]}
+    households:
+      home: {members: [mother, father, child, uncle], state_code: {2026: OR}}
+  output:
+    or_erdc_filing_group_id: [1, 1, 1, 0]
+    or_erdc_caretaker_weekly_need_hours: 30
+    or_erdc: 1_000
+
+- name: A student parent with a disability who files a return and reports no work hours keeps care.
+  # Worker guide, page 435: school hours count too, and they aren't tracked.
+  # Her sister's 40 hours stand in for them. The mother alone is the
+  # caretaker, and her pension of $10,800 / 12 = $900 for two pays nothing.
+  period: 2026-02
+  input:
+    people:
+      mother: {age: {2026: 30}, is_disabled: {2026: true}, is_full_time_college_student: {2026: true}, pension_income: {2026: 10_800}, own_children_in_household: {2026: 1}}
+      child: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+      sister: {age: {2026: 28}, employment_income: {2026: 14_400}, weekly_hours_worked_before_lsr: {2026: 40}}
+    tax_units:
+      one: {members: [mother, child]}
+      two: {members: [sister]}
+    spm_units:
+      unit: {members: [mother, child, sister]}
+    households:
+      home: {members: [mother, child, sister], state_code: {2026: OR}}
+  output:
+    or_erdc_filing_group_id: [1, 1, 0]
+    or_erdc_caretaker: [true, false, false]
+    or_erdc_caretaker_weekly_need_hours: 40
+    or_erdc: 1_000
+
 - name: A married couple whose counts cover the child they list are both parents.
   # First two homes: the count of a grandmother of 60 then means the mother, so
   # she stays out, with and without work. $1,500 x 2 = $3,000 for three pays

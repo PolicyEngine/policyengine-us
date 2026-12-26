@@ -29,8 +29,9 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
         # mother's return, may report no work hours. The same guide also counts
         # class hours (p. 435) and study time (p. 438), and they aren't
         # tracked. So a parent who isn't a filer and studies, or reports no
-        # hours, doesn't lower the need. The activity test still decides
-        # whether she is available to provide care.
+        # hours, doesn't lower the need. Nor does a student with a disability
+        # who files a return and reports no work hours. The activity test still
+        # decides whether she is available to provide care.
         year = period.this_year
         filer = person("is_tax_unit_head_or_spouse", year)
         student = (
@@ -44,21 +45,23 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
         unable_to_care = person("is_disabled", year)
         excused = unable_to_care & (weekly_hours == 0) & (unit.sum(is_caretaker) > 1)
         caretaker = is_caretaker & ~excused
-        hours_known = caretaker & (filer | ((weekly_hours > 0) & ~student))
+        unable_student = student & unable_to_care & (weekly_hours == 0)
+        hours_known = caretaker & (
+            (filer & ~unable_student) | ((weekly_hours > 0) & ~student)
+        )
 
         def lowest_hours(counted_caretaker):
             # OAR 414-175-0023(1)(b)(A) excuses a second caretaker who is unable
             # to provide adequate care (proxied by disability, mirroring
             # or_erdc_activity_eligible); drop them from the overlap minimum so
             # a non-working excused caretaker does not collapse the need to
-            # zero. The excuse is only for a second caretaker, so a lone
-            # disabled caretaker is still counted.
-            multiple_caretakers = unit.sum(counted_caretaker) > 1
-            counted_caretaker = counted_caretaker & ~(
-                multiple_caretakers & unable_to_care
-            )
+            # zero. The excuse is only for a second caretaker. When everyone
+            # counted has a disability, nobody is dropped, so two who both work
+            # keep their hours and a lone one is still counted.
+            able = counted_caretaker & ~unable_to_care
+            counted_caretaker = where(unit.any(able), able, counted_caretaker)
             # Non-caretakers and caretakers left out get infinity so they never
-            # lower the need; if every caretaker is left out, fall back to zero.
+            # lower the need; if nobody is counted, fall back to zero.
             has_counted_caretaker = spm_unit.sum(counted_caretaker) > 0
             lowest_caretaker_hours = spm_unit.min(
                 where(counted_caretaker, weekly_hours, np.inf)

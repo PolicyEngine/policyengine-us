@@ -1,1 +1,1 @@
-Correct Oregon ERDC filing group size, countable income, income eligibility, monthly copays, monthly benefits and annual child care subsidies for families sharing a home.
+Correct Oregon ERDC filing group size, countable income, income eligibility, monthly copays, monthly benefits and annual child care subsidies for families sharing a home, and for married parents who both have a disability when at least one of them works.
