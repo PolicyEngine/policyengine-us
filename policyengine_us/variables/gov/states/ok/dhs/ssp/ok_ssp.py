@@ -61,8 +61,18 @@ class ok_ssp(Variable):
         # used for the children's TANF when the spouse is not in the grant,
         # as does OAC 317:35-5-42(l)(3). That part is not modeled, so all of the spouse's income counts.
         in_tanf = person("ok_ssp_included_in_tanf_benefit", period.this_year)
-        ineligible_spouse = ineligible_spouse & ~in_tanf[np.maximum(spouse, 0)]
+        spouse_in_tanf = ineligible_spouse & in_tanf[np.maximum(spouse, 0)]
+        ineligible_spouse = ineligible_spouse & ~spouse_in_tanf
         own = person("ok_ssp_own_countable_income", period)
+        # Federal SSI can include half a couple's benefit even when the
+        # spouse is in TANF. For the individual test in (c)(4)(B)(ii),
+        # count at most the SSI needed to reach the individual federal rate.
+        without_ssi = own - person("ssi", period)
+        own = where(
+            spouse_in_tanf,
+            min_(own, max_(without_ssi, ssi.individual)),
+            own,
+        )
         combined = person("ok_ssp_countable_income", period)
         standard = where(
             joint,
