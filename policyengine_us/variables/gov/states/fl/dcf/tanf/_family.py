@@ -95,13 +95,16 @@ def entries_fit_other_families(
 
     ``student`` is a full-time high school student of 19, and ``leaves`` are the
     people whom the entries seem to show outside the group. The entries fit more
-    than one family in three cases:
+    than one family in four cases:
 
     - Child support is entered on somebody who can receive it for others, and it
-      can be for a child who stays and for a child who leaves. A grown parent on
-      SSI who lives with a parent of their own can be such a child.
+      can be for a child who stays and for a child who leaves. A grown parent who
+      lives with a parent of their own can be such a child, and so can a grown
+      child of the person who has the entry.
     - An adult who stays may be neither a parent nor the only caretaker, and the
       adult or somebody who leaves has income, or the adult is pregnant.
+    - The only adult, apart from grown children, receives SSI and has a benefit
+      that can be for a minor child.
     - The minor children can belong to two families, and the model has one group
       for an SPM unit.
     """
@@ -124,26 +127,33 @@ def entries_fit_other_families(
     own_support = ~is_parent & np.where(
         minor_child, ~can_have_child, ids_show_sibling(person, period, minor_child)
     )
-    for_one_who_stays = (spm_unit.sum(child_stays) > child_stays) | (
-        child_stays & ~is_parent
-    )
-    # Support past 18 can be for a grown parent on SSI (section 743.07(2)), and for
-    # that parent's own child, whoever receives it. Another parent whom a minor
-    # child's id names isn't the grown parent's own parent.
+    # Support past 18 can be for a grown parent (section 743.07(2)), and for that
+    # parent's own child, whoever receives it. Another parent whom a minor child's
+    # id names isn't the grown parent's own parent.
     oldest_other = spm_unit.max(np.where(named, -np.inf, age))
-    grown_parent = receives_ssi & ~minor_child & is_parent
+    grown_parent = ~minor_child & is_parent
     grown_parent &= has_parent_at_home(person, period) | (
         oldest_other - age >= YOUNGEST_PARENT_AGE
     )
+    parent_stays = grown_parent & stays
+    for_one_who_stays = (
+        (spm_unit.sum(child_stays) > child_stays)
+        | (child_stays & ~is_parent)
+        | (spm_unit.sum(parent_stays) > parent_stays)
+    )
+    # Support on a parent can be for a grown child whom parent ids show.
+    sibling_leaves = leaves & ~minor_child & ~student & ~receives_ssi
     for_one_who_leaves = (
         (spm_unit.sum(child_leaves) > child_leaves)
         | ((child_leaves | grown_child) & ~is_parent)
-        | spm_unit.any(grown_parent)
+        | spm_unit.any(grown_parent & receives_ssi)
+        | (linked_child_count(person, period, sibling_leaves) > 0)
     )
     unclear_support = support & ~own_support & for_one_who_stays & for_one_who_leaves
 
     # Adults. A child count can mean a grown child if one lives in the home.
-    # Two adults of similar age are taken for the parents if nobody is marked.
+    # Two adults of similar age on one tax return are taken for the parents if
+    # nobody is marked.
     adult = ~minor_child & (stays | receives_ssi)
     youngest = spm_unit.min(np.where(adult, age, np.inf))
     counts_minors = is_parent & (age - youngest < YOUNGEST_PARENT_AGE)
@@ -158,14 +168,33 @@ def entries_fit_other_families(
         age - youngest_possible < YOUNGEST_PARENT_AGE
     )
     nobody_marked = ~spm_unit.any(adult & is_parent)
+    one_return = person.tax_unit.sum(possible) == spm_unit.sum(possible)
     taken_for_parent = possible & (
-        (spm_unit.sum(possible) == 1) | (nobody_marked & similar_age)
+        (spm_unit.sum(possible) == 1) | (nobody_marked & similar_age & one_return)
     )
     shown = named | counts_minors | married | (spm_unit.sum(adult) == 1)
     unclear_adult = adult & stays & ~shown & ~taken_for_parent
     changes_income = spm_unit.any((leaves & (income != 0)) | support)
     unclear = (unclear_adult | (stays & ~legal)) & (
         (income != 0) | changes_income | person("fl_tca_pregnancy_eligible", period)
+    )
+
+    # Benefits. They belong to the person they are for (DCF 1820.0903). Social
+    # Security for disability or retirement is the adult's own. The model stores
+    # amounts in 32 bits, so the difference is rounded.
+    benefit = person("survivor_benefits", year) + person("veterans_benefits", year)
+    benefit += np.round(
+        person("social_security", year)
+        - person("social_security_disability", year)
+        - person("social_security_retirement", year)
+    )
+    oldest = spm_unit.max(np.where(minor_child, -np.inf, age))
+    same_generation = ~minor_child & (oldest - age < YOUNGEST_PARENT_AGE)
+    unclear_benefit = (
+        receives_ssi
+        & same_generation
+        & (spm_unit.sum(same_generation) == 1)
+        & (benefit > 0)
     )
 
     # Families. A minor parent and her child are in one family with her parent.
@@ -187,5 +216,5 @@ def entries_fit_other_families(
     return (
         spm_unit.any(minor_child)
         & spm_unit.any(stays & legal)
-        & (spm_unit.any(unclear_support | unclear) | two_families)
+        & (spm_unit.any(unclear_support | unclear | unclear_benefit) | two_families)
     )

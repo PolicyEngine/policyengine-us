@@ -17,8 +17,9 @@ class fl_tca_minor_child(Variable):
     of the month ages out in the birthday month itself. Enter monthly_age to
     show the birthday month and social_security_birth_day for a birthday on
     the first. A full-time student who shares a two-person marital unit is
-    married and so isn't a minor child. The model doesn't check divorce,
-    emancipation or the marriage of anybody else.
+    married and so isn't a minor child. Nobody else who shares one gets the
+    month of the birthday. The model doesn't check divorce, emancipation or the
+    marriage of anybody else.
     """
     defined_for = StateCode.FL
 
@@ -34,13 +35,16 @@ class fl_tca_minor_child(Variable):
         was_under_limit = person("age_in_month", period.last_month) < age_limit
         entered = person("medicaid_ltss_monthly_age_explicit_marker", period)
         born_on_first = person("social_security_birth_day", period.this_year) == 1
-        birthday_month = (
-            was_under_limit & (entered | (period.start.month > 1)) & ~born_on_first
-        )
         # Section 414.0252(8): a minor child isn't married. Without marital
         # units, the model can pair a grown child with the tax unit head as a
-        # couple, but not one who is a full-time student.
-        married = (person.marital_unit.nb_persons() == 2) & person(
-            "is_full_time_student", period.this_year
+        # couple, but not one who is a full-time student. Nobody in a couple gets
+        # the extra month.
+        couple = person.marital_unit.nb_persons() == 2
+        birthday_month = (
+            was_under_limit
+            & (entered | (period.start.month > 1))
+            & ~born_on_first
+            & ~couple
         )
+        married = couple & person("is_full_time_student", period.this_year)
         return (under_limit | birthday_month) & ~married

@@ -132,3 +132,37 @@
     # d: the unmarried student is a minor child, $241 - $0 = $241.
     fl_tca_minor_child: [false, false, false, false, false, false, false, true]
     fl_tca: [0, 180, 0, 241]
+
+- name: A married person does not get the month of the 18th birthday
+  period: 2026
+  input:
+    people:
+      wife_a: &wife_aged_17
+        age: {2026: 17}
+        monthly_age: {2026-03: 17, 2026-04: 18, 2026-05: 18}
+        social_security_birth_day: {2026: 17}
+        is_full_time_student: {2026: false}
+      husband_a: &husband_aged_20 {age: {2026: 20}, pre_subsidy_rent: {2026: 12_000}}
+      wife_b:
+        <<: *wife_aged_17
+        is_full_time_student: {2026: true}
+      husband_b: *husband_aged_20
+    marital_units:
+      a: {members: [wife_a, husband_a]}
+      b: {members: [wife_b, husband_b]}
+    tax_units:
+      a: {members: [wife_a, husband_a]}
+      b: {members: [wife_b, husband_b]}
+    spm_units:
+      a: {members: [wife_a, husband_a]}
+      b: {members: [wife_b, husband_b]}
+    households:
+      a: {members: [wife_a, husband_a], state_code: {2026: FL}}
+      b: {members: [wife_b, husband_b], state_code: {2026: FL}}
+  output:
+    # Section 414.0252(8): a minor child "does not include anyone who is married or
+    # divorced", so by law neither couple gets anything in any month.
+    # a: without marital units, the model can pair a grown child with the tax unit
+    # head as a couple. So it only checks the marriage of a full-time student, and
+    # it still pays for the wife who isn't one through March.
+    fl_tca: {2026-03: [241, 0], 2026-04: [0, 0], 2026-05: [0, 0]}

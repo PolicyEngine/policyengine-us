@@ -44,17 +44,23 @@ class fl_tca_is_in_filing_unit(Variable):
     with a minor child of her own, and a relative who qualifies because of
     pregnancy. Everybody else in the SPM unit stays in, because the model can't
     tell which other adults are parents.
-    Nobody is left out if the entries also fit a family with another grant:
+    In four cases the entries also fit a family with another grant, and nobody
+    is left out:
     - Support is entered on somebody who can get it for others, and it can be
       for a child who stays or for one who is left out. Enter it on each child
       it is for. If a student of 19 or a grown child has support of their own,
-      also enter parent ids for them and each minor child. If a grown parent on
-      SSI lives with a parent of their own, any support can be for the grown
-      parent. If it is, enter fl_tca_monthly_unearned_income for each person.
+      also enter parent ids for them and each minor child. If a grown parent
+      lives with a parent of their own, support can be for the grown parent. If
+      it is, enter this variable and fl_tca_monthly_unearned_income for each
+      person.
     - Somebody has income, and an adult who stays may not be a parent. Enter
       parent ids for each minor child, with parent_2_id if both parents live
-      in the home. Two adults less than 13 years apart are taken for the
-      parents if nobody is marked as one.
+      in the home. Two adults less than 13 years apart on one tax return are
+      taken for the parents if nobody is marked as one.
+    - The only adult, apart from grown children, receives SSI and has a benefit
+      that can be a child's. Enter a child's benefit on the child. If it is the
+      adult's own, enter this variable for each person. Social Security that is
+      entered as disability or retirement benefits is taken for the adult's own.
     - The minor children can belong to two families. Enter parent ids for each.
       If they show two families, still nobody is left out, because the model
       has one group for an SPM unit.
