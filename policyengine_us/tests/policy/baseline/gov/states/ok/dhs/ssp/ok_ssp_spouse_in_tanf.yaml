@@ -912,7 +912,7 @@
   output:
     ok_ssp: [480, 480]
 
-- name: Case 35, only the child receives TANF and no spouse income funds the grant.
+- name: Case 35, reporting only the child preserves the allocation and maximum SSP.
   period: 2026
   input:
     people:
@@ -938,7 +938,8 @@
         members: [claimant, spouse, child]
         state_code: OK
   output:
-    ok_ssp: [0, 0, 0]
+    # 1_014 + (1_200 - 498 - 65) / 2 = 1_332.50, below 1_532 - 40.
+    ok_ssp: [480, 0, 0]
 
 - name: Case 36, child outside TANF qualifies for the allocation.
   period: 2026
@@ -976,7 +977,8 @@
         social_security_retirement: 12_408
       spouse:
         age: 40
-        employment_income: 14_400
+        # 350 monthly is below Schedule IX-A's two-person gross limit of 923.
+        employment_income: 4_200
         ok_ssp_included_in_tanf_benefit: true
       child:
         age: 10
@@ -994,9 +996,10 @@
         members: [claimant, spouse, child]
         state_code: OK
   output:
+    # Ignore spouse earnings. The individual gap is 1_034 - (1_034 - 20) = 20.
     ok_ssp: [240, 0, 0]
 
-- name: Case 38, SSI counts spouse wages without an allocation for the child in TANF.
+- name: Case 38, the child entry leaves SSI at the individual rate less countable income.
   period: 2026
   input:
     people:
@@ -1019,11 +1022,12 @@
         members: [claimant, spouse, child]
         state_code: OK
   output:
-    # 780 + (1_200 - 65) / 2 = 1_347.50. SSI fills the gap to 1_491.
-    ssi: [1_722, 0, 0]
+    # SSI is (994 - 780) * 12. SSP counts 994 + (1_200 - 498 - 65) / 2
+    # = 1_312.50, leaving more than 40.
+    ssi: [2_568, 0, 0]
     ok_ssp: [480, 0, 0]
 
-- name: Case 39, countable income leaves six dollars a month without a child allocation.
+- name: Case 39, retaining the child allocation restores the maximum SSP.
   period: 2026
   input:
     people:
@@ -1046,10 +1050,10 @@
         members: [claimant, spouse, child]
         state_code: OK
   output:
-    # 1_532 - (962 + (1_193 - 65) / 2) = 6 per month.
-    ok_ssp: [72, 0, 0]
+    # 962 + 32 SSI + (1_193 - 498 - 65) / 2 = 1_309, below 1_532 - 40.
+    ok_ssp: [480, 0, 0]
 
-- name: Case 40, only the child outside TANF receives an allocation.
+- name: Case 40, both child allocations remain when one child is reported.
   period: 2026
   input:
     people:
@@ -1075,9 +1079,10 @@
         members: [claimant, spouse, child, sibling]
         state_code: OK
   output:
+    # 994 + (1_700 - 2 * 498 - 65) / 2 = 1_313.50, below 1_532 - 40.
     ok_ssp: [480, 0, 0, 0]
 
-- name: Case 41, grandparents report a grandchild in TANF without parent links.
+- name: Case 41, the grandchild allocation remains without parent links.
   period: 2026
   input:
     people:
@@ -1100,9 +1105,10 @@
         members: [claimant, spouse, grandchild]
         state_code: OK
   output:
+    # As in Case 38, countable income is 1_312.50.
     ok_ssp: [480, 0, 0]
 
-- name: Case 42, a brother in TANF has no allocation against the mother's wages.
+- name: Case 42, the brother's allocation remains in parental deeming.
   period: 2026
   input:
     people:
@@ -1131,30 +1137,152 @@
         members: [mother, claimant, brother]
         state_code: OK
   output:
+    # (2_300 - 498 - 85) / 2 = 858.50, below the 994 parent allowance.
+    # No income is deemed. SSI of 994 leaves the full 40 monthly SSP.
     ok_ssp: [0, 480, 0]
 
-- name: Case 43, the Oklahoma TANF entry leaves Texas SSI unchanged.
+- name: Case 43, four children reported in TANF retain their allocations.
   period: 2026
   input:
     people:
       claimant:
-        age: 66
-        social_security_retirement: 9_600
+        person_id: 1
+        age: 69
+        social_security_retirement: 12_480
       spouse:
-        age: 40
-        employment_income: 14_400
-      child:
+        person_id: 2
+        age: 41
+        employment_income: 13_080
+        weekly_hours_worked: 32
+      child_1:
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        age: 4
+        ok_ssp_included_in_tanf_benefit: true
+      child_2:
+        person_id: 4
+        parent_1_id: 1
+        parent_2_id: 2
+        age: 6
+        ok_ssp_included_in_tanf_benefit: true
+      child_3:
+        person_id: 5
+        parent_1_id: 1
+        parent_2_id: 2
+        age: 8
+        ok_ssp_included_in_tanf_benefit: true
+      child_4:
+        person_id: 6
+        parent_1_id: 1
+        parent_2_id: 2
         age: 10
         ok_ssp_included_in_tanf_benefit: true
     marital_units:
-      unit_1: {members: [claimant, spouse]}
-      unit_2: {members: [child]}
+      couple: {members: [claimant, spouse]}
+      child_1_unit: {members: [child_1]}
+      child_2_unit: {members: [child_2]}
+      child_3_unit: {members: [child_3]}
+      child_4_unit: {members: [child_4]}
     families:
-      family: {members: [claimant, spouse, child]}
+      family: {members: [claimant, spouse, child_1, child_2, child_3, child_4]}
+    tax_units:
+      tax_unit: {members: [claimant, spouse, child_1, child_2, child_3, child_4]}
+    spm_units:
+      unit:
+        members: [claimant, spouse, child_1, child_2, child_3, child_4]
+        childcare_expenses: 2_400
     households:
       home:
-        members: [claimant, spouse, child]
-        state_code: TX
+        members: [claimant, spouse, child_1, child_2, child_3, child_4]
+        state_code: OK
+        household_vehicles_value: 0
   output:
-    # The child allocation remains, so SSI pays (994 - 780) * 12.
-    ssi: [2568, 0, 0]
+    # Four allocations of 498 absorb 1_090 of wages. 1_532 - 1_020 exceeds 40.
+    ok_ssp: [480, 0, 0, 0, 0, 0]
+
+- name: Case 44, a disabled claimant keeps full SSI when the spouse and two children are reported.
+  period: 2026
+  input:
+    people:
+      claimant:
+        person_id: 1
+        age: 41
+        meets_ssi_disability_criteria: true
+      spouse:
+        person_id: 2
+        age: 39
+        employment_income: 13_500
+        weekly_hours_worked: 32
+        ok_ssp_included_in_tanf_benefit: true
+      child_1:
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        age: 5
+        ok_ssp_included_in_tanf_benefit: true
+      child_2:
+        person_id: 4
+        parent_1_id: 1
+        parent_2_id: 2
+        age: 8
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      child_1_unit: {members: [child_1]}
+      child_2_unit: {members: [child_2]}
+    families:
+      family: {members: [claimant, spouse, child_1, child_2]}
+    tax_units:
+      tax_unit: {members: [claimant, spouse, child_1, child_2]}
+    spm_units:
+      unit:
+        members: [claimant, spouse, child_1, child_2]
+        childcare_expenses: 2_400
+    households:
+      home:
+        members: [claimant, spouse, child_1, child_2]
+        state_code: OK
+        household_vehicles_value: 0
+  output:
+    # 1_125 - 2 * (1_491 - 994) = 131, below the federal deeming threshold.
+    # SSI pays 994 monthly. The individual SSP gap is 1_034 - 994 = 40.
+    ssi: [11_928, 0, 0, 0]
+    ok_ssp: [480, 0, 0, 0]
+
+- name: Case 45, a child entry preserves the maximum supplement for a working family.
+  period: 2026
+  input:
+    people:
+      claimant:
+        person_id: 1
+        age: 68
+        social_security_retirement: 9_120
+      spouse:
+        person_id: 2
+        age: 43
+        employment_income: 14_220
+      child_1:
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        age: 9
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      child_1_unit: {members: [child_1]}
+    families:
+      family: {members: [claimant, spouse, child_1]}
+    tax_units:
+      tax_unit: {members: [claimant, spouse, child_1]}
+    spm_units:
+      unit:
+        members: [claimant, spouse, child_1]
+    households:
+      home:
+        members: [claimant, spouse, child_1]
+        state_code: OK
+        household_vehicles_value: 0
+  output:
+    # 740 + 254 SSI + (1_185 - 498 - 65) / 2 = 1_305, below 1_532 - 40.
+    ok_ssp: [480, 0, 0]

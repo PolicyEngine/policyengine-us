@@ -23,7 +23,6 @@ class ssi_ineligible_child_allocation_monthly(Variable):
     )
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/cfr/text/20/416.1142#a_1",
         "https://www.ecfr.gov/current/title-20/section-416.1163#p-416.1163(b)",
         "https://www.ecfr.gov/current/title-20/section-416.1161#p-416.1161(c)",
         "https://www.ecfr.gov/current/title-20/section-416.1165#p-416.1165(b)",
@@ -57,11 +56,9 @@ def ssi_child_allocation(
         ineligible_child = person("is_ssi_ineligible_child", period)
     # 416.1163(b) excludes children receiving public income maintenance.
     if receives_public_assistance is None:
-        # TANF is public income maintenance under 416.1142(a)(1).
-        in_oklahoma = person.household("state_code", period.this_year) == StateCode.OK
         receives_public_assistance = person(
             "ssi_receives_public_income_maintenance", period
-        ) | (in_oklahoma & person("ok_ssp_included_in_tanf_benefit", period.this_year))
+        )
     allocated = ineligible_child & ~receives_public_assistance
     if base_amount is None:
         rates = parameters(period).gov.ssa.ssi.amount

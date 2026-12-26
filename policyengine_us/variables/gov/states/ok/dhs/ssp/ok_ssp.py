@@ -58,9 +58,10 @@ class ok_ssp(Variable):
         # Under (c)(5)(B)(i), the spouse's and children's income counts for
         # TANF and none is deemed to the recipient. Calculated TANF depends
         # on SSP, so use reported inclusion.
-        # NOTE: (c)(5)(B)(ii) also leaves out the part of a spouse's income
-        # used for the children's TANF when the spouse is not in the grant,
-        # as does OAC 317:35-5-42(l)(3). That part is not modeled, so all of the spouse's income counts.
+        # Reported inclusion can change payments before 2026 as well.
+        # Limitation: (c)(5)(B)(ii) and OAC 317:35-5-42(l)(3) exclude income
+        # used for a child-only grant. We lack that amount, so this report
+        # keeps the child allocation and counts the spouse's income as usual.
         in_tanf = person("ok_ssp_included_in_tanf_benefit", period.this_year)
         spouse_in_tanf = ineligible_spouse & in_tanf[np.maximum(spouse, 0)]
         ineligible_spouse = ineligible_spouse & ~spouse_in_tanf
