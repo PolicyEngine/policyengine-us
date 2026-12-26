@@ -1,1 +1,1 @@
-Delay Medicaid work requirement denials and coverage losses in 2027 for states using a grace period or implementation exemption.
+Delay Medicaid work requirement denials and coverage losses in 2027 for states using a grace period or implementation exemption. From 2027, Colorado's Old Age Pension and state supplement no longer count a spouse or parent as on Medicaid in the months before a first application.
