@@ -6,8 +6,7 @@ description: Ohio sets this payment reduction per federal poverty percentage poi
 # sheet or interior award table verifies those assumptions. The 2026 value is
 # from the full FY2026 matrix workbook (sheet PAYMENTS): credits of 31% at 50%
 # of poverty (F142) and 29% at 150% (F146), so (31% - 29%) / 100 x the $950
-# propane winter cost = 0.19 (see the intercept). It carries into 2027 until
-# Ohio issues a final FY2027 matrix.
+# propane winter cost = 0.19 (see the intercept). The 2027 estimate uses this slope.
 values:
   2021-01-01: 0.9813
   2023-01-01: 1.33

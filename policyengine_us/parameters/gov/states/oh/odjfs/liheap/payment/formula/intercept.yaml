@@ -12,9 +12,9 @@ description: Ohio sets this payment formula intercept under the Home Energy Assi
 # cell C38) = 304. The workbook writes the same product as 329.2594 (D155) x a
 # 0.9233 propane cost ratio (D5), because an electric utility's winter cost of
 # $1,028.94 is now the highest. Stated against propane, as in 2023, the bulk
-# fuel ratio stays 1 and coal and wood stay 0.6. The accepted FY2027 plan, item
-# 2.5, uses this matrix until Ohio issues a final FY2027 one, so the 2026 value
-# carries into 2027.
+# fuel ratio stays 1 and coal and wood stay 0.6. The accepted FY2027 plan,
+# item 2.5, submits the prior matrix "assuming Ohio's LIHEAP funding level
+# remains the same". Carrying FY2026 payments into 2027 is an estimate.
 values:
   2021-01-01: 593.2133
   2023-01-01: 731.5

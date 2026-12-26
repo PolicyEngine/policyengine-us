@@ -2,7 +2,7 @@
 # page 8 counties, pages 9-11 formula/tables, pages 16 and 20 terminal 150+ rows.
 # 2024-2025 use coefficients estimated from draft covers; 2026 uses the full FY2026
 # matrix workbook (OH_BenefitMatrix_2027.xlsx on the LIHEAP Clearinghouse), carried
-# to 2027 until Ohio issues a final FY2027 matrix. Cases without oh_pipp_plus_enrolled are non-PIPP awards. Every case gives
+# to 2027 as an estimate. Cases without oh_pipp_plus_enrolled are non-PIPP awards. Every case gives
 # heating_type. Case 11 uses the explicit .5523 gas factor: printed amounts are
 # 334 and 579 instead.
 - name: Case 1, published ordinary fuel amounts are not capped at a small reported heating bill.
@@ -223,8 +223,8 @@
     heating_expense: [1]
   output:
     oh_liheap: [285]
-# 15,960 / 2026 FPG 15,960 = 100%: 304 - 19 = 285. The FY2027 plan uses the FY2026
-# matrix until a final FY2027 one is issued.
+# 15,960 / 2026 FPG 15,960 = 100%: 304 - 19 = 285. The FY2027 estimate
+# carries forward the FY2026 matrix assuming unchanged funding.
 - name: Case 7, the 2027 payment carries the 2026 coefficients forward with the lagged 2026 poverty guideline.
   period: 2027
   input:

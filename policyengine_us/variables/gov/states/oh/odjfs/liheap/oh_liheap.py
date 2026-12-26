@@ -52,7 +52,7 @@ class oh_liheap(Variable):
         # terminal row 150+; eligibility can extend to 175%, but payments stop
         # decreasing at 150%. The 2024-2025 coefficients are estimates from the
         # draft covers. The 2026 coefficients are from the full FY2026 matrix
-        # and carry into 2027 until Ohio issues a final FY2027 matrix.
+        # and carry into 2027 as an estimate assuming unchanged funding.
         # The FY2026 workbook's income tables (3A and 3B) list households of
         # eight or more by percent of state median income; the formula uses
         # percent of poverty for every size.
