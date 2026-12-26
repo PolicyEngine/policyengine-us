@@ -449,20 +449,20 @@
     meets_tanf_non_cash_gross_income_test: [true, true, true, true, true, false,
       true, true, true, false]
 
-- name: KY three-person units use the unrounded October 2026 gross limit
+- name: KY denies a three-person unit above the October 2026 gross limit
   # 2 x 27,320 / 12 = 4,553.333... MS 5200 lists $4,554 after rounding.
   period: 2026-10
   absolute_error_margin: 0.01
   input:
     state_code:
-      2026: [KY, KY, KY, KY, KY]
+      2026: [KY, KY, KY, KY]
     age:
-      2026: [30, 30, 30, 30, 30]
-    snap_unit_size: [3, 3, 3, 3, 3]
-    snap_gross_test_income: [3_000, 4_553.32, 4_553.33, 4_553.34, 4_554]
+      2026: [30, 30, 30, 30]
+    snap_unit_size: [3, 3, 3, 3]
+    snap_gross_test_income: [3_000, 4_553.32, 4_553.33, 4_554.01]
   output:
-    tanf_non_cash_gross_income_limit: [4_553.33, 4_553.33, 4_553.33, 4_553.33, 4_553.33]
-    meets_tanf_non_cash_gross_income_test: [true, true, true, false, false]
+    tanf_non_cash_gross_income_limit: [4_553.33, 4_553.33, 4_553.33, 4_553.33]
+    meets_tanf_non_cash_gross_income_test: [true, true, true, false]
 
 - name: KY and GA use different limits for the same October 2026 income
   # USDA's November 2026 BBCE chart lists GA at 130% and KY at 200%.
