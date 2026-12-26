@@ -18,6 +18,7 @@ EXPENSE_SOURCES = {
 # Deductions that count only the head's and spouse's expenses, so a
 # dependent's expense leaves nothing unallocated.
 FILER_ONLY_DEDUCTIONS = (
+    "charitable_deduction",
     "wagering_losses_deduction",
     "itemized_educator_expense_deduction",
 )

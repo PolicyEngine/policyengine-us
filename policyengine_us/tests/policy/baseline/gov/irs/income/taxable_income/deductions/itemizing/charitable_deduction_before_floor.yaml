@@ -146,3 +146,42 @@
     salt: 5_000
     charitable_deduction_before_floor: 30_000
     charitable_deduction: 30_000
+
+- name: Delaware allocates the sole filer gift to the spouse who gave it
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000}
+      spouse: {age: 39, employment_income: 70_000, charitable_cash_donations: 30_000}
+      dependent: {age: 75, charitable_cash_donations: 30_000}
+    marital_units:
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+    tax_units:
+      unit: {members: [head, spouse, dependent]}
+    households:
+      home: {members: [head, spouse, dependent], state_name: DE}
+  output:
+    # PIT-RES line 13 allocates identifiable gifts before income proration.
+    charitable_deduction: 30_000
+    de_itemized_deductions_indv: [0, 30_000, 0]
+    de_income_tax: 5_767
+
+- name: Delaware allocates both filers’ gifts to their donors
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000, charitable_cash_donations: 10_000}
+      spouse: {age: 39, employment_income: 70_000, charitable_cash_donations: 20_000}
+      dependent: {age: 75, charitable_cash_donations: 6_000}
+    marital_units:
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+    tax_units:
+      unit: {members: [head, spouse, dependent]}
+    households:
+      home: {members: [head, spouse, dependent], state_name: DE}
+  output:
+    # PIT-RES line 13 allocates identifiable gifts before income proration.
+    charitable_deduction: 30_000
+    de_itemized_deductions_indv: [10_000, 20_000, 0]
