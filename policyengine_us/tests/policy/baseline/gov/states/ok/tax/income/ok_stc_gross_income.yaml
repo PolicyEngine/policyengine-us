@@ -79,3 +79,34 @@
     ok_stc: [40, 40]
     # The property tax credit counts the deferral: 30,000 > 12,000.
     ok_ptc: [0, 0]
+
+- name: OK sales tax credit gross income counts a dependent's taxable care benefits that box 10 doesn't hold
+  # Form 538-S counts income "whether the income was taxable or not", such as
+  # "a dependent care reimbursement account".
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 70
+        is_tax_unit_head: true
+        taxable_pension_income: 51_000
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 3_500
+        # Last year's benefits used this year (Form 2441 lines 13 and 26).
+        taxable_dependent_care_benefits_reported: 2_000
+        traditional_ira_contributions: 5_500
+    tax_units:
+      tax_unit:
+        members: [claimant, student]
+    households:
+      household:
+        members: [claimant, student]
+        state_code: OK
+  output:
+    traditional_ira_deduction: [0, 5_500]
+    # 51,000 + 3,500 + 2,000 - 5,500 = 51,000, above the 50,000 limit.
+    ok_stc_gross_income: 51_000
+    ok_stc: 0

@@ -344,3 +344,100 @@
     # 5,500.00 + 1,234.58 + 143,265.42 = 150,000.00,
     # not below the cutoff, so all 6,000 is taxable.
     taxable_unemployment_compensation: [0, 6_000]
+
+- name: Case 11, wages, a 401(k) deferral and interest without care benefits add up to $150,000.00.
+  period: 2020
+  absolute_error_margin: 0.02
+  input:
+    people:
+      person1:
+        age: 46
+        employment_income: 52_000
+      person2:
+        age: 21
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 80_000.01
+        traditional_401k_contributions: 1_000.02
+        taxable_interest_income: 71_000.01
+        unemployment_compensation: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      person1:
+        members: [person1]
+      person2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 80,000.01 - 1,000.02 + 71,000.01 = 150,000.00, not below the cutoff.
+    taxable_unemployment_compensation: [0, 6_000]
+    dependent_adjusted_gross_income: [0, 156_000]
+
+- name: Case 12, one cent more in the 401(k) makes it $149,999.99.
+  period: 2020
+  absolute_error_margin: 0.02
+  input:
+    people:
+      person1:
+        age: 46
+        employment_income: 52_000
+      person2:
+        age: 21
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 80_000.01
+        traditional_401k_contributions: 1_000.03
+        taxable_interest_income: 71_000.01
+        unemployment_compensation: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      person1:
+        members: [person1]
+      person2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 80,000.01 - 1,000.03 + 71,000.01 = 149,999.99, below the cutoff.
+    taxable_unemployment_compensation: [0, 0]
+
+- name: Case 13, wages and two kinds of dividends add up to $150,000.00.
+  period: 2020
+  absolute_error_margin: 0.02
+  input:
+    people:
+      person1:
+        age: 46
+        employment_income: 52_000
+      person2:
+        age: 21
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 22_668.01
+        qualified_dividend_income: 55_341.88
+        non_qualified_dividend_income: 71_990.11
+        unemployment_compensation: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      person1:
+        members: [person1]
+      person2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 22,668.01 + 55,341.88 + 71,990.11 = 150,000.00, not below the cutoff.
+    taxable_unemployment_compensation: [0, 6_000]

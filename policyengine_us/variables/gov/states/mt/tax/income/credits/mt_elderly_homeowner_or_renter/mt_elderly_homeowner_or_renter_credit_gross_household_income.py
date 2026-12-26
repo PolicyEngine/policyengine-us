@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
     PERSON_ABOVE_THE_LINE_DEDUCTIONS,
 )
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
+    dependent_line_1e,
+)
 
 
 class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
@@ -60,8 +63,13 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         # remain with the filer under the existing convention.
         own_deductions = add(person, period, deduction_variables)
         is_dependent = person("is_tax_unit_dependent", period)
+        # dependent_gross_income leaves out the dependent's own taxable care
+        # benefits (Form 1040 line 1e). Their federal AGI holds them, and
+        # their IRA deduction can come out of them.
         dependent_income = is_dependent * (
-            person("dependent_gross_income", period) - own_deductions
+            person("dependent_gross_income", period)
+            + dependent_line_1e(person, period, parameters)
+            - own_deductions
         )
         # The income above counts only the taxable portion of Social
         # Security: a filer's in federal AGI (irs_gross_income counts people

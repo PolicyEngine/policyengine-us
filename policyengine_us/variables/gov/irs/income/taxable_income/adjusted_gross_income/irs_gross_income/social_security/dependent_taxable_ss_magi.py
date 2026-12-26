@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
     dependent_line_1e,
 )
+from policyengine_us.variables.household.expense.retirement._ira_supplied_contributions import (
+    _is_supplied,
+)
 
 # Gross income sources whose losses loss_ald deducts from gross income.
 BUSINESS_LOSS_SOURCES = [
@@ -37,6 +40,37 @@ PERSON_ABOVE_THE_LINE_DEDUCTIONS = {
 }
 
 
+def amount_in_whole_cents(person, period, parameters, name):
+    """A person's amount in whole cents, in 64 bits.
+
+    An entered amount counts as entered. Wages after payroll deductions, and
+    sums such as dividends, are worked out again from their parts, each in
+    whole cents, because 32 bits can move a calculated amount by a cent. The
+    result is used only if it is within five cents of the calculated amount,
+    so a reform that changes the calculation keeps its own amount.
+    """
+    amount = np.round(np.float64(person(name, period)), 2)
+    if _is_supplied(person.simulation, name, period):
+        return amount
+
+    def total(names):
+        return sum(
+            amount_in_whole_cents(person, period, parameters, part) for part in names
+        )
+
+    if name == "irs_employment_income":
+        wages = total(["employment_income"]) - total(["pre_tax_contributions"])
+        parts = max_(0, wages) + total(["md_famli_employer_pickup"])
+    elif name == "pre_tax_contributions":
+        parts = total(parameters(period).gov.irs.gross_income.pre_tax_contributions)
+    else:
+        adds = person.simulation.tax_benefit_system.get_variable(name).adds
+        if not isinstance(adds, (list, tuple)):
+            return amount
+        parts = total(adds)
+    return where(np.abs(parts - amount) < 0.05, np.round(parts, 2), amount)
+
+
 def dependent_income_and_deductions(person, period, parameters, whole_cents=False):
     """A dependent's own-return income before above-the-line deductions, and
     the person-level above-the-line deductions to subtract from it.
@@ -46,8 +80,8 @@ def dependent_income_and_deductions(person, period, parameters, whole_cents=Fals
     IRC 86(b)(2) requires. It also leaves out taxable dependent care benefits
     (Form 1040 line 1e), which callers add with dependent_line_1e.
 
-    With whole_cents, each source is rounded to the cent and added in 64
-    bits, for callers that compare the income with a limit.
+    With whole_cents, each source comes from amount_in_whole_cents and is
+    added in 64 bits, for callers that compare the income with a limit.
     """
     p = parameters(period).gov.irs
     sources = p.gross_income.sources
@@ -75,7 +109,7 @@ def dependent_income_and_deductions(person, period, parameters, whole_cents=Fals
                 continue
             amount = add(person, period, [component])
             if whole_cents:
-                amount = np.round(np.float64(amount), 2)
+                amount = amount_in_whole_cents(person, period, parameters, component)
             if deduct_losses and component in BUSINESS_LOSS_SOURCES:
                 business_income += max_(0, amount)
                 business_loss += max_(0, -amount)
@@ -109,7 +143,16 @@ def dependent_income_and_deductions(person, period, parameters, whole_cents=Fals
                 0, person("non_sch_d_capital_gains", period)
             )
         if whole_cents:
-            capital_gains = np.round(np.float64(capital_gains), 2)
+            capital_gains = amount_in_whole_cents(
+                person, period, parameters, "capital_gains"
+            )
+            if net_distributions:
+                capital_gains = capital_gains + max_(
+                    0,
+                    amount_in_whole_cents(
+                        person, period, parameters, "non_sch_d_capital_gains"
+                    ),
+                )
         income += max_(capital_gains, -loss_limit)
 
     if parameters(period).gov.contrib.ubi_center.basic_income.taxable:

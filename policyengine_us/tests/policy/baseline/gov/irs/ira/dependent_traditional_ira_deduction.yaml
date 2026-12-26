@@ -525,6 +525,39 @@
         is_tax_unit_dependent: true
         employment_income: 5_500
         dependent_care_employer_benefits: 2_000
+        traditional_ira_contributions: 5_000
+      brother:
+        age: 15
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+    tax_units:
+      tax_unit:
+        members: [parent, student, brother]
+    households:
+      household:
+        members: [parent, student, brother]
+        state_code: TX
+  output:
+    # The $5,000 does not take out all of 3,500 + 2,000, so the income depends
+    # on what the benefits paid for. The deduction stays at box 1 wages.
+    dependent_traditional_ira_deduction: [0, 3_500, 0]
+
+- name: With the same brother, an IRA contribution that takes out all wages and benefits settles the income, 2025
+  # Benefits taxable: 3,500 + 2,000 - 5,500 = 0. Benefits excluded: the
+  # compensation is 3,500, and 3,500 - 3,500 = 0. AGI is the same.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
         traditional_ira_contributions: 5_500
       brother:
         age: 15
@@ -538,8 +571,45 @@
         members: [parent, student, brother]
         state_code: TX
   output:
-    # Box 1 wages: 5,500 - 2,000.
-    dependent_traditional_ira_deduction: [0, 3_500, 0]
+    dependent_adjusted_gross_income: [0, 0, 0]
+    income_driven_repayment_dependent_adjusted_gross_income: [0, 0, 0]
+
+- name: With the same brother, interest and Social Security are figured on the same income either way, 2025
+  # 14,000 + 24,000 / 2 - 25,000 = 1,000, and half of it is taxable. AGI:
+  # 14,000 + 500, whether the benefits are taxable or excluded.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 18
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        traditional_ira_contributions: 5_500
+        taxable_interest_income: 14_000
+        social_security_survivors: 24_000
+      brother:
+        age: 15
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+    tax_units:
+      tax_unit:
+        members: [parent, student, brother]
+    households:
+      household:
+        members: [parent, student, brother]
+        state_code: TX
+  output:
+    dependent_taxable_ss_magi: [0, 14_000, 0]
+    dependent_taxable_social_security: [0, 500, 0]
+    dependent_adjusted_gross_income: [0, 14_500, 0]
+    # The student must file, so 14,000 + 24,000 joins the parent's 65,000.
+    medicaid_magi: 103_000
 
 - name: With the same brother, a reported line 26 of $2,000 is IRA compensation, 2025
   period: 2025
@@ -664,3 +734,162 @@
         state_code: TX
   output:
     dependent_traditional_ira_deduction: [0, 6_930]
+
+- name: A child under 13 at home and a workplace plan change nothing when the IRA takes out all compensation, 2025
+  # IRC 21(e)(5) and Treas. Reg. 1.21-1(b)(5) can make a dependent's own
+  # child under 13 their qualifying person. Modified AGI is far below the
+  # single phaseout, so the deduction is 5,500 in full.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        traditional_ira_contributions: 5_500
+        ira_active_participant: true
+      child:
+        age: 2
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, student, child]
+    households:
+      household:
+        members: [parent, student, child]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 5_500, 0]
+    dependent_adjusted_gross_income: [0, 0, 0]
+
+- name: Wages, a 401(k) deferral and interest add up to one cent below the end of the phaseout, 2025
+  # 90,000.02 - 1,000.08 + 0.05 = 88,999.99. Reduction: 7,000 x 9,999.99 /
+  # 10,000 = 6,999.993, rounded down to 6,990. The 10 left rises to the 200 of
+  # IRC 219(g)(2)(B), because the income is below 89,000.
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 46
+        is_tax_unit_head: true
+        employment_income: 52_000
+      student:
+        age: 21
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 90_000.02
+        traditional_401k_contributions: 1_000.08
+        taxable_interest_income: 0.05
+        traditional_ira_contributions: 7_000
+        ira_active_participant: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 200]
+    dependent_adjusted_gross_income: [0, 88_799.99]
+
+- name: With one cent less in the 401(k), the income reaches the end of the phaseout, 2025
+  # 90,000.02 - 1,000.07 + 0.05 = 89,000.00.
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 46
+        is_tax_unit_head: true
+        employment_income: 52_000
+      student:
+        age: 21
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 90_000.02
+        traditional_401k_contributions: 1_000.07
+        taxable_interest_income: 0.05
+        traditional_ira_contributions: 7_000
+        ira_active_participant: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 0]
+    dependent_adjusted_gross_income: [0, 89_000]
+
+- name: An entered box 1 wage total counts as entered in the phaseout, 2025
+  # 88,999.95 + 0.05 = 89,000.00. The gross wage less the deferral would be one
+  # cent lower.
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 46
+        is_tax_unit_head: true
+        employment_income: 52_000
+      student:
+        age: 21
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 90_000.02
+        traditional_401k_contributions: 1_000.08
+        irs_employment_income: 88_999.95
+        taxable_interest_income: 0.05
+        traditional_ira_contributions: 7_000
+        ira_active_participant: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    dependent_traditional_ira_deduction: [0, 0]
+    dependent_adjusted_gross_income: [0, 89_000]
+
+- name: A supplied taxable amount counts even with a sibling who can't care for herself, 2025
+  # The supplied taxable benefits settle what the benefits paid for. Wages and
+  # benefits are 3,000 + 1,000, and the 4,000 deduction takes out both.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 46
+        is_tax_unit_head: true
+        employment_income: 52_000
+      student:
+        age: 21
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 3_000
+        taxable_dependent_care_benefits: 1_000
+        traditional_ira_contributions: 4_000
+      sister:
+        age: 14
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+    tax_units:
+      tax_unit:
+        members: [parent, student, sister]
+    households:
+      household:
+        members: [parent, student, sister]
+        state_code: MD
+  output:
+    dependent_traditional_ira_deduction: [0, 4_000, 0]
+    dependent_adjusted_gross_income: [0, 0, 0]

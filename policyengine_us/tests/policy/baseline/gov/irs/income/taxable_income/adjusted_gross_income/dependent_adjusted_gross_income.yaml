@@ -346,3 +346,188 @@
     # 13,000 + 24,000 / 2 = 25,000, the base amount.
     dependent_taxable_ss_magi: [0, 13_000, 0]
     dependent_taxable_social_security: [0, 0, 0]
+
+- name: 2025, with a toddler who could be the student's own child, line 1e waits for a reported line 26
+  # Treas. Reg. 1.21-1(b)(5) makes a child under 13 the custodial parent's
+  # qualifying person if the parents live apart and provide over half of the
+  # child's support. The benefits could then be excluded, even though the
+  # parent is a dependent. No input holds who provides the child's support.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 18
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $13,000 plus $1,000 in box 10.
+        employment_income: 14_000
+        dependent_care_employer_benefits: 1_000
+        social_security_survivors: 24_000
+      toddler:
+        age: 2
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, student, toddler]
+    households:
+      household:
+        members: [parent, student, toddler]
+        state_code: TX
+  output:
+    # 13,000 + 24,000 / 2 = 25,000, the base amount.
+    dependent_taxable_ss_magi: [0, 13_000, 0]
+    dependent_taxable_social_security: [0, 0, 0]
+
+- name: 2025, the same for the student's own toddler whom the other parent claims on another return
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+        person_id: 1
+      student:
+        age: 18
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        person_id: 2
+        # Box 1 wages of $13,000 plus $1,000 in box 10.
+        employment_income: 14_000
+        dependent_care_employer_benefits: 1_000
+        social_security_survivors: 24_000
+      toddler:
+        age: 2
+        person_id: 3
+        parent_1_id: 2
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+      toddler_unit:
+        members: [toddler]
+    households:
+      household:
+        members: [parent, student, toddler]
+        state_code: TX
+  output:
+    dependent_taxable_ss_magi: [0, 13_000, 0]
+    dependent_taxable_social_security: [0, 0, 0]
+
+- name: 2025, with the same toddler and a reported line 26 of zero, the benefits are excluded
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+        person_id: 1
+      student:
+        age: 18
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        person_id: 2
+        # Box 1 wages of $13,000 plus $1,000 in box 10.
+        employment_income: 14_000
+        dependent_care_employer_benefits: 1_000
+        # All $1,000 paid for the toddler's care.
+        taxable_dependent_care_benefits_reported: 0
+        social_security_survivors: 24_000
+      toddler:
+        age: 2
+        person_id: 3
+        parent_1_id: 2
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+      toddler_unit:
+        members: [toddler]
+    households:
+      household:
+        members: [parent, student, toddler]
+        state_code: TX
+  output:
+    dependent_taxable_social_security: [0, 0, 0]
+    dependent_adjusted_gross_income: [0, 13_000, 0]
+
+- name: 2025, with the same toddler and a reported line 26 of $1,000, the benefits count
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+        person_id: 1
+      student:
+        age: 18
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        person_id: 2
+        # Box 1 wages of $13,000 plus $1,000 in box 10.
+        employment_income: 14_000
+        dependent_care_employer_benefits: 1_000
+        taxable_dependent_care_benefits_reported: 1_000
+        social_security_survivors: 24_000
+      toddler:
+        age: 2
+        person_id: 3
+        parent_1_id: 2
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+      toddler_unit:
+        members: [toddler]
+    households:
+      household:
+        members: [parent, student, toddler]
+        state_code: TX
+  output:
+    # 14,000 + 24,000 / 2 - 25,000 = 1,000, and half of it is taxable.
+    dependent_taxable_ss_magi: [0, 14_000, 0]
+    dependent_taxable_social_security: [0, 500, 0]
+    dependent_adjusted_gross_income: [0, 14_500, 0]
+
+- name: 2025, a young brother is not the student's child, so the student's benefits are taxable
+  # The brother's parent id names the parent. IRC 152(b)(1): a dependent is
+  # "treated as having no dependents".
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+        person_id: 1
+      student:
+        age: 18
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        person_id: 2
+        # Box 1 wages of $13,000 plus $1,000 in box 10.
+        employment_income: 14_000
+        dependent_care_employer_benefits: 1_000
+        social_security_survivors: 24_000
+      brother:
+        age: 8
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, student, brother]
+    households:
+      household:
+        members: [parent, student, brother]
+        state_code: TX
+  output:
+    dependent_taxable_ss_magi: [0, 14_000, 0]
+    dependent_taxable_social_security: [0, 500, 0]
+    dependent_adjusted_gross_income: [0, 14_500, 0]

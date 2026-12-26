@@ -191,3 +191,131 @@
     # 2,000 - 2,000 - 300 = -300. This is an adjustment, not a loss.
     educator_expense_ald_person: [0, 300]
     mt_elderly_homeowner_or_renter_credit_gross_household_income: [20_000, -300]
+
+# 2023 MT instructions p.51, line 1: the income "starts with the Federal
+# Adjusted Gross Income of each member of the household". A dependent's federal
+# AGI holds their taxable dependent care benefits (Form 1040 line 1e).
+- name: A dependent's taxable care benefits count before the IRA deduction that takes them out
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      claimant:
+        age: 70
+        is_tax_unit_dependent: false
+        taxable_pension_income: 36_000
+        real_estate_taxes: 3_000
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $3,500 plus $2,000 in box 10.
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        traditional_ira_contributions: 5_500
+    tax_units:
+      tax_unit:
+        members: [claimant, student]
+        income_tax_refundable_credits: 0
+    households:
+      household:
+        members: [claimant, student]
+        state_name: MT
+  output:
+    # Student's AGI: 3,500 + 2,000 - 5,500 = 0.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [36_000, 0]
+    # 36,000 - 12,600 = 23,400, times .05 = 1,170. 3,000 - 1,170 = 1,830,
+    # capped at 1,150. From 35,000 to 37,500 the credit is 40%.
+    mt_elderly_homeowner_or_renter_credit: [460, 0]
+
+- name: With an IRA contribution of the box 1 wages, a dependent's taxable care benefits stay in income
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      claimant:
+        age: 70
+        is_tax_unit_dependent: false
+        taxable_pension_income: 36_000
+        real_estate_taxes: 3_000
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $3,500 plus $2,000 in box 10.
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        traditional_ira_contributions: 3_500
+    tax_units:
+      tax_unit:
+        members: [claimant, student]
+        income_tax_refundable_credits: 0
+    households:
+      household:
+        members: [claimant, student]
+        state_name: MT
+  output:
+    # 3,500 + 2,000 - 3,500.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [36_000, 2_000]
+    # 38,000 - 12,600 = 25,400, times .05 = 1,270. 3,000 - 1,270 = 1,730,
+    # capped at 1,150. From 37,501 to 40,000 the credit is 30%.
+    mt_elderly_homeowner_or_renter_credit: [345, 0]
+
+- name: One cent more in the IRA than the box 1 wages comes out of the taxable care benefits
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      claimant:
+        age: 70
+        is_tax_unit_dependent: false
+        taxable_pension_income: 36_000
+        real_estate_taxes: 3_000
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $3,500 plus $2,000 in box 10.
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        traditional_ira_contributions: 3_500.01
+    tax_units:
+      tax_unit:
+        members: [claimant, student]
+        income_tax_refundable_credits: 0
+    households:
+      household:
+        members: [claimant, student]
+        state_name: MT
+  output:
+    # 3,500 + 2,000 - 3,500.01.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [36_000, 1_999.99]
+    mt_elderly_homeowner_or_renter_credit: [345, 0]
+
+- name: Without care benefits, a dependent's IRA deduction takes out the wages alone
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      claimant:
+        age: 70
+        is_tax_unit_dependent: false
+        taxable_pension_income: 36_000
+        real_estate_taxes: 3_000
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 5_500
+        traditional_ira_contributions: 5_500
+    tax_units:
+      tax_unit:
+        members: [claimant, student]
+        income_tax_refundable_credits: 0
+    households:
+      household:
+        members: [claimant, student]
+        state_name: MT
+  output:
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [36_000, 0]
+    mt_elderly_homeowner_or_renter_credit: [460, 0]

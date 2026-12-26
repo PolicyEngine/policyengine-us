@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
+    linked_child_count,
+)
 from policyengine_us.variables.household.income.person.dependent_care_employer_benefits import (
     form_2441_line_15,
     form_2441_part_iii_line_15,
@@ -6,6 +10,29 @@ from policyengine_us.variables.household.income.person.dependent_care_employer_b
 from policyengine_us.variables.household.expense.retirement._ira_supplied_contributions import (
     _is_supplied,
 )
+
+
+def may_have_own_qualifying_person(person, period, parameters):
+    """Whether someone in the home could be a dependent's own qualifying person.
+
+    IRC 152(b)(1) treats a dependent as having no dependents, so a dependent
+    can exclude benefits only for the care of:
+    - someone who can't care for themselves, because IRC 21(b)(1)(B)
+      disregards IRC 152(b)(1), and 21(b)(1)(C) covers a spouse;
+    - their own child under 13, if the child gets over half of their support
+      from parents who are divorced, separated or living apart (IRC 21(e)(5);
+      Treas. Reg. 1.21-1(b)(5)).
+    No input holds whose care the benefits pay for, or how much of a child's
+    support comes from the parents. A child with parent ids belongs to the
+    parents they name. Without ids, the child can be the person's own.
+    """
+    p = parameters(period).gov.irs.credits.cdcc.eligibility
+    child = person("age", period) < p.child_age
+    possible = person("is_incapable_of_self_care", period) | (
+        child & ~has_parent_ids(person, period)
+    )
+    others = person.household.sum(possible) > possible.astype(int)
+    return others | (linked_child_count(person, period, child) > 0)
 
 
 def dependent_line_1e(person, period, parameters):
@@ -17,11 +44,13 @@ def dependent_line_1e(person, period, parameters):
     the filing status. The filing status in turn depends on the measures that
     read the amount here.
 
-    One group differs. Someone in the home who can't care for themselves can
-    be the dependent's own qualifying person: IRC 21(b)(1)(B) disregards IRC
-    152(b)(1), and 21(b)(1)(C) covers a spouse. Benefits for their care can
-    be excluded, and the model does not figure that exclusion. Until line 26
-    is reported, the amount here is zero for such a household.
+    One group differs. If someone in the home could be the dependent's own
+    qualifying person, the benefits may be excluded, and the model does not
+    figure that exclusion. Until line 26 is reported or the taxable amount is
+    supplied, the amount here is zero for such a dependent, unless their IRA
+    deduction takes out the benefits and all their other compensation. Their
+    adjusted gross income is then the same whether the benefits are excluded
+    or taxable.
     """
     name = "taxable_dependent_care_benefits"
     if name not in parameters(period).gov.irs.gross_income.sources:
@@ -30,9 +59,22 @@ def dependent_line_1e(person, period, parameters):
     if _is_supplied(person.simulation, name, period):
         amount = person.simulation.get_array(name, period)
     if amount is None:
-        incapable = person("is_incapable_of_self_care", period)
-        may_exclude = person.household.sum(incapable) > incapable.astype(int)
-        computed = where(may_exclude, 0, form_2441_line_15(person, period))
+        received = form_2441_line_15(person, period)
+        unsettled = person.filled_array(False)
+        if np.any(received > 0):
+            unsettled = (received > 0) & may_have_own_qualifying_person(
+                person, period, parameters
+            )
+        if np.any(unsettled):
+            # Imported here because that module reads this one.
+            from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.above_the_line_deductions.ira.dependent_traditional_ira_deduction import (
+                ira_deduction_takes_out_compensation,
+            )
+
+            unsettled = unsettled & ~ira_deduction_takes_out_compensation(
+                person, period, parameters, received
+            )
+        computed = where(unsettled, 0, received)
         reported = person("taxable_dependent_care_benefits_reported", period)
         amount = where(reported >= 0, reported, computed)
     return np.round(np.float64(max_(amount, 0)), 2)
