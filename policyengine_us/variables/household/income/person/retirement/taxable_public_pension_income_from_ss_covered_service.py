@@ -23,7 +23,9 @@ class taxable_public_pension_income_from_ss_covered_service(Variable):
         "plan because Minn. Stat. 290.0132, subd. 34(c)(4) has no coverage test. "
         "For 2023 and 2024, leave out a federal, legislators, State Patrol or "
         "police and fire pension until the person is also receiving Social "
-        "Security benefits for that service. Still include a pension under "
-        "Minn. Stat. chapter 353, 353E, 354 or 354A if the worker was never "
-        "a basic member because only a former basic member can qualify."
+        "Security benefits for that service. In those years, former basic "
+        "members of plans under Minn. Stat. chapter 353, 353E, 354 or 354A "
+        "also leave out the covered share until they receive Social Security "
+        "benefits for that service. If you were never a basic member of such "
+        "a plan, enter its entire pension in every year."
     )
