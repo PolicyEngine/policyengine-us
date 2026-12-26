@@ -16,10 +16,9 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 # Grade 5, the first grade that can be in a middle school, starts at 10. Not
 # parameterized because this is an imputation rather than a policy rule.
 MIDDLE_SCHOOL_AGE = 10
-# School is required from 6 to 16 in New Jersey (N.J.S.A. 18A:38-25). Of the ages
-# that is_in_k12_school takes as in school by default (5 to 17), a child can be
-# out of school at these.
-NOT_YET_REQUIRED_AGE = 5
+# School is required from 6 to 16 in New Jersey (N.J.S.A. 18A:38-25). A younger
+# child, or one of 16 or 17, can be out of school.
+REQUIRED_AGE = 6
 LEAVING_AGE = 16
 ADULT_AGE = 18
 
@@ -45,7 +44,9 @@ class nj_wfnj_family_settled(Variable):
       also need a child whose ids name both. Ids can also name a stepparent, so
       each of a married couple needs the count, without stepchildren. Without
       these entries, one adult or a couple with children is enough if neither
-      gets SSI and the rules can only raise the grant. A child who is or can be a
+      gets SSI and the rules can only raise the grant. Each child also has to be on
+      a tax return of one of these adults, or an id or count has to show their
+      parent, because a stranger can have the other entries. A child who is or can be a
       parent leaves the family open if they get SSI, because the model doesn't
       count their income for their own child, or if no adult here can be their
       parent. Parent ids for every child show whose child each one is.
@@ -57,8 +58,8 @@ class nj_wfnj_family_settled(Variable):
       is_full_time_student is entered for somebody, it has to be true for the pupil.
       Entered for one child, is_in_k12_school is false for all people without an
       entry. So it shows a school leaver only if it is false for everybody in the
-      unit, the child who earns is at least 16, and nobody else in the unit is 5, 16
-      or 17, because false can be meant for that other child.
+      unit, the child who earns is at least 16, and nobody else in the unit is under
+      6, or 16 or 17, because false can be meant for that other child.
 
     Where other facts show all this, enter true for the months. Before 2015, when
     the model's amounts for the program start, this is false.
@@ -127,8 +128,16 @@ class nj_wfnj_family_settled(Variable):
         all_or_none = ~(
             spm_unit.any(child & with_ids) & spm_unit.any(child & ~with_ids)
         )
+        # An adult and a child on separate tax returns can be strangers. Then the
+        # child has no parent or relative here and gets no grant.
+        tax_unit = person.tax_unit.reference_entity.members_entity_id
+        first_return = person.spm_unit.max(where(child, -1, tax_unit))
+        last_return = person.spm_unit.min(where(child, np.inf, tax_unit))
+        on_adults_return = (tax_unit == first_return) | (tax_unit == last_return)
+        may_be_strangers = spm_unit.any(child & (parents == 0) & ~on_adults_return)
         may_raise = (
             one_home
+            & ~may_be_strangers
             & all_or_none
             & spm_unit.any(child)
             & ((adults == 1) | ((adults == 2) & one_couple & no_parent_and_child))
@@ -176,9 +185,7 @@ class nj_wfnj_family_settled(Variable):
         # False on school can be meant for another child whom the law doesn't
         # require to be in school.
         old_enough_to_leave = age >= LEAVING_AGE
-        may_be_out = (old_enough_to_leave & (age < ADULT_AGE)) | (
-            (age >= NOT_YET_REQUIRED_AGE) & (age < NOT_YET_REQUIRED_AGE + 1)
-        )
+        may_be_out = (age < REQUIRED_AGE) | (old_enough_to_leave & (age < ADULT_AGE))
         others_may_be_out = person.spm_unit.sum(may_be_out) > may_be_out
         left_school = (
             old_enough_to_leave

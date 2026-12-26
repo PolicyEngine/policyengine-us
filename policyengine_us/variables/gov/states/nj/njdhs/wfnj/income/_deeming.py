@@ -1,6 +1,13 @@
 import numpy as np
 
-from policyengine_us.model_api import MONTHS_IN_YEAR, WEEKS_IN_YEAR, add, max_, min_
+from policyengine_us.model_api import (
+    MONTHS_IN_YEAR,
+    WEEKS_IN_YEAR,
+    add,
+    has_input_for_period,
+    max_,
+    min_,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
@@ -29,19 +36,26 @@ def yearly(amount, parts_of_a_cent=1):
 def whole_cents(person, period, total, sources):
     """The yearly amount of a monthly ``total``, to the cent.
 
-    It adds up the yearly amounts of the ``sources``, each rounded to the cent.
-    From $131,072 a year, 32 bits can't tell every cent apart. Where something is
-    entered for the month itself, the two differ by a cent a month or more, and
-    twelve times the month's amount counts.
+    An amount entered for the month itself counts twelve times, however close it
+    is to a twelfth of the year's. Without one, this adds up the yearly amounts of
+    the ``sources``, each rounded to the cent. From $131,072 a year, 32 bits can't
+    tell every cent apart.
     """
     by_month = yearly(person(total, period))
+    if has_input_for_period(person.simulation, total, period):
+        return by_month
     by_year = np.zeros(person.count)
     for source in sources:
         amount = add(person, period.this_year, [source])
         by_year = by_year + np.round(amount.astype(np.float64), 2)
+    return by_entries(by_year, by_month)
+
+
+def by_entries(from_entries, by_month):
+    """What the entries add up to, unless the model works out another amount."""
     cent_a_month = 0.01 * MONTHS_IN_YEAR
-    same = np.isclose(by_year, by_month, rtol=1e-6, atol=cent_a_month)
-    return np.where(same, by_year, by_month)
+    same = np.isclose(from_entries, by_month, rtol=1e-6, atol=cent_a_month)
+    return np.where(same, from_entries, by_month)
 
 
 def gross_earned(person, period, parameters):
@@ -51,12 +65,27 @@ def gross_earned(person, period, parameters):
 
 
 def gross_unearned(person, period, parameters):
-    """Yearly unearned income without child support, in whole cents."""
+    """Yearly unearned income without child support, in whole cents.
+
+    The total can be entered for the month, and so can each of its two parts.
+    """
+    total = "nj_wfnj_unearned_income"
+    by_month = yearly(person(total, period))
+    if has_input_for_period(person.simulation, total, period):
+        return by_month
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
-    others = [source for source in sources if source != "child_support_received"]
-    return whole_cents(
-        person, period, "nj_wfnj_unearned_income", [*others, "workers_compensation"]
+    federal = whole_cents(person, period, "tanf_gross_unearned_income", sources)
+    compensation = whole_cents(
+        person,
+        period,
+        "nj_wfnj_monthly_workers_compensation",
+        ["workers_compensation"],
     )
+    # The federal list has child support too.
+    support = whole_cents(
+        person, period, "child_support_received", ["child_support_received"]
+    )
+    return by_entries(federal + compensation - support, by_month)
 
 
 def known_couple(person, year):
