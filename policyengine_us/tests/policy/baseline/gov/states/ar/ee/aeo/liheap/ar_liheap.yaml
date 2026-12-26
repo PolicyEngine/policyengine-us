@@ -599,3 +599,272 @@
     ar_liheap_eligible: [true, true]
     ar_liheap_matrix_amount: [0, 0]
     ar_liheap: [0, 0]
+
+# FY2026 size one: the chart's monthly limit is $2,347. Social Security 31_200 less Part B
+# 2_434.80 is 28_765.20. Another medical deduction of 595.19, 595.20 and 595.21 leaves 28_170.01,
+# 28_170.00 and 28_169.99, or 2_347.501, 2_347.50 and 2_347.499 a month, which round to 2_348,
+# 2_348 and 2_347 (FFY 2026 manual page 49). The Natural Gas row 2130-2347 pays 68 for 1&2.
+- name: Case 21, a medical deduction taken from Social Security brings a retiree under the income limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [AR, AR, AR]
+    age: [70, 70, 70]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN]
+    ssi: [0, 0, 0]
+    ar_tea: [0, 0, 0]
+    social_security: [31_200, 31_200, 31_200]
+    medicare_part_b_premium: [2_434.8, 2_434.8, 2_434.8]
+    ar_liheap_other_medical_deductions: [595.19, 595.2, 595.21]
+    is_medicaid_eligible: [false, false, false]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [900, 900, 900]
+  output:
+    ar_liheap_countable_income: [28_176, 28_176, 28_164]
+    ar_liheap: [0, 0, 68]
+
+# FFY 2027 row 0-69, column 1&2. The household heats mainly with electricity, has a propane
+# heater, and asks for its whole winter benefit on propane: 437 in place of 266. Summer pays
+# electric benefits only (FFY 2026 manual section 2.1, page 20), so the cooling grant stays 266.
+- name: Case 22, a request to be paid on propane changes the winter benefit and not the summer grant.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [AR, AR]
+    age: [45, 45]
+    immigration_status: [CITIZEN, CITIZEN]
+    ssi: [0, 0]
+    ar_tea: [0, 0]
+    heating_type: [ELECTRICITY, ELECTRICITY]
+    pre_subsidy_electricity_expense: [1_800, 1_800]
+    bottled_gas_expense: [600, 600]
+    ar_liheap_requested_secondary_heating_type: [NONE, PROPANE]
+  output:
+    ar_liheap: [266, 437]
+    ar_liheap_cooling: [266, 266]
+
+# 31_200.01 - 2_434.80 - 595.21 = 28_170.00. The monthly 2_347.50
+# rounds up to 2_348, above the one-person limit of 2_347.
+- name: Case 23, a retiree at exactly half a dollar above the monthly limit gets no winter payment.
+  period: 2026
+  input:
+    state_code: AR
+    age: 70
+    immigration_status: CITIZEN
+    ssi: 0
+    ar_tea: 0
+    social_security: 31_200.01
+    medicare_part_b_premium: 2_434.80
+    ar_liheap_other_medical_deductions: 595.21
+    is_medicaid_eligible: false
+    heating_type: NATURAL_GAS
+    gas_expense: 900
+  output:
+    ar_liheap_countable_income: 28_176
+    ar_liheap: 0
+
+# Sections 4.8.1 and 6.1. The FY2027 propane row for zero income pays
+# 437 for one person. Neither a request alone nor an unrelated bill suffices.
+- name: Case 24, free wood and a paid secondary propane heater qualify for winter assistance.
+  period: 2027
+  input:
+    state_code: [AR, AR, AR]
+    age: [45, 45, 45]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN]
+    ssi: [0, 0, 0]
+    ar_tea: [0, 0, 0]
+    heating_type: [WOOD, WOOD, WOOD]
+    wood_expense: [0, 0, 0]
+    bottled_gas_expense: [600, 0, 600]
+    ar_liheap_requested_secondary_heating_type: [PROPANE, PROPANE, NATURAL_GAS]
+  output:
+    ar_liheap_eligible: [true, false, false]
+    ar_liheap: [437, 0, 0]
+
+- name: Case 25, explicit denial of heating costs overrides the requested propane bill.
+  period: 2027
+  input:
+    state_code: AR
+    age: 45
+    immigration_status: CITIZEN
+    ssi: 0
+    ar_tea: 0
+    heating_type: WOOD
+    wood_expense: 0
+    bottled_gas_expense: 600
+    ar_liheap_requested_secondary_heating_type: PROPANE
+    has_heating_expense: false
+  output:
+    ar_liheap_eligible: false
+    ar_liheap: 0
+
+# Section 4.8.2, figures 7 and 8. The heating exception is independent of cooling.
+- name: Case 26, winter propane assistance depends on the uncovered balance.
+  period: 2027
+  input:
+    state_code: [AR, AR, AR, AR, AR]
+    age: [45, 45, 45, 45, 45]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN]
+    ssi: [0, 0, 0, 0, 0]
+    ar_tea: [0, 0, 0, 0, 0]
+    heating_type: [WOOD, WOOD, WOOD, WOOD, WOOD]
+    bottled_gas_expense: [600, 600, 600, 600, 600]
+    ar_liheap_requested_secondary_heating_type: [PROPANE, PROPANE, PROPANE, PROPANE, PROPANE]
+    receives_housing_assistance: [true, true, true, true, false]
+    hud_utility_allowance: [599.99, 600, 600.01, 600, 600]
+    ar_liheap_subsidy_cannot_apply_to_electric_bill: [false, true, false, false, false]
+    ar_liheap_subsidy_cannot_apply_to_heating_bill: [false, false, false, true, false]
+  output:
+    ar_liheap: [437, 0, 0, 437, 437]
+
+- name: Case 27, an allowance covering gas and electricity prevents a winter gas grant.
+  period: 2026
+  input:
+    state_code: AR
+    age: 45
+    immigration_status: CITIZEN
+    ssi: 0
+    ar_tea: 0
+    employment_income_before_lsr: 22_880
+    heating_type: NATURAL_GAS
+    gas_expense: 900
+    pre_subsidy_electricity_expense: 1_500
+    hud_utility_allowance: 2_400
+    receives_housing_assistance: true
+  output:
+    ar_liheap: 0
+    ar_liheap_cooling: 0
+
+# FFY2026 Appendix B, page 145. The tenant pays a separate propane vendor.
+- name: Case 28, subsidized gas heat in rent leaves a separately billed propane burden.
+  period: 2027
+  input:
+    state_code: [AR, AR]
+    age: [45, 45]
+    immigration_status: [CITIZEN, CITIZEN]
+    ssi: [0, 0]
+    ar_tea: [0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    rent: [6_000, 6_000]
+    heat_expense_included_in_rent: [true, true]
+    receives_housing_assistance: [true, true]
+    bottled_gas_expense: [600, 600]
+    hud_utility_allowance: [0, 600]
+    ar_liheap_requested_secondary_heating_type: [PROPANE, PROPANE]
+  output:
+    ar_liheap: [437, 0]
+
+- name: Case 29, only a billed secondary fuel replaces the electric heating grant.
+  period: 2027
+  input:
+    state_code: [AR, AR, AR]
+    age: [45, 45, 45]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN]
+    ssi: [0, 0, 0]
+    ar_tea: [0, 0, 0]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY]
+    pre_subsidy_electricity_expense: [1_800, 1_800, 1_800]
+    bottled_gas_expense: [0, 0, 0.01]
+    ar_liheap_requested_secondary_heating_type: [PROPANE, SOLAR, PROPANE]
+  output:
+    ar_liheap: [266, 266, 437]
+
+- name: Case 30, an electric restriction applies to electric heat.
+  period: 2027
+  input:
+    state_code: AR
+    age: 45
+    immigration_status: CITIZEN
+    ssi: 0
+    ar_tea: 0
+    heating_type: ELECTRICITY
+    pre_subsidy_electricity_expense: 1_800
+    receives_housing_assistance: true
+    hud_utility_allowance: 1_800
+    ar_liheap_subsidy_cannot_apply_to_electric_bill: true
+  output:
+    ar_liheap: 266
+
+- name: Case 31, a directly entered heating bill exceeds the allowance.
+  period: 2027
+  input:
+    state_code: AR
+    age: 45
+    immigration_status: CITIZEN
+    ssi: 0
+    ar_tea: 0
+    heating_type: NATURAL_GAS
+    receives_housing_assistance: true
+    heating_expense: 900
+    hud_utility_allowance: 100
+  output:
+    ar_liheap: 339
+
+- name: Case 32, an entered electric bill leaves an uncovered balance.
+  period: 2027
+  input:
+    state_code: AR
+    age: 45
+    immigration_status: CITIZEN
+    ssi: 0
+    ar_tea: 0
+    heating_type: NATURAL_GAS
+    receives_housing_assistance: true
+    gas_expense: 900
+    electricity_expense: 1_500
+    hud_utility_allowance: 1_000
+  output:
+    ar_liheap: 339
+
+- name: Case 33, both seasons count a heating bill entered separately.
+  period: 2027
+  input:
+    state_code: AR
+    age: 45
+    immigration_status: CITIZEN
+    ssi: 0
+    ar_tea: 0
+    heating_type: NATURAL_GAS
+    receives_housing_assistance: true
+    heating_expense: 900
+    pre_subsidy_electricity_expense: 1_500
+    has_cooling_expense: true
+    hud_utility_allowance: 2_000
+  output:
+    ar_liheap: 339
+    ar_liheap_cooling: 266
+
+- name: Case 34, the gas charge already included in heating counts once.
+  period: 2027
+  input:
+    state_code: AR
+    age: 45
+    immigration_status: CITIZEN
+    ssi: 0
+    ar_tea: 0
+    heating_type: NATURAL_GAS
+    receives_housing_assistance: true
+    heating_expense: 900
+    gas_expense: 600
+    hud_utility_allowance: 900
+  output:
+    ar_liheap: 0
+
+- name: Case 35, denying separate heating costs retains the gas grant through rent.
+  period: 2027
+  input:
+    state_code: AR
+    age: 45
+    immigration_status: CITIZEN
+    ssi: 0
+    ar_tea: 0
+    heating_type: NATURAL_GAS
+    rent: 6_000
+    heat_expense_included_in_rent: true
+    receives_housing_assistance: false
+    bottled_gas_expense: 600
+    ar_liheap_requested_secondary_heating_type: PROPANE
+    has_heating_expense: false
+  output:
+    ar_liheap_has_secondary_heating_bill: false
+    ar_liheap: 339

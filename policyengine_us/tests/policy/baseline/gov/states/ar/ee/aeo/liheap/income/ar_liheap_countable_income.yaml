@@ -1014,3 +1014,45 @@
         state_code: AR
   output:
     ar_liheap_countable_income: 9_600
+
+# FFY 2026 manual 4.7.3 (p50): "The Subgrantee must not count medical deductions as income when a
+# household member is receiving SSA (retirement or disability) or Railroad Retirement and is not
+# eligible for Medicaid." Part D premium withheld: 45 x 12 = 540. 29400-2434.80-540=26425.20;
+# MCI 2202.10 rounds to 2202; x12=26424. The Medicaid-eligible member keeps Case 8's 26964. The
+# third member's 540 comes out of Railroad Retirement: 15600-2434.80-540=12625.20; MCI 1052.10
+# rounds to 1052; x12=12624.
+- name: Case 35, other medical deductions from Social Security and Railroad Retirement are not counted unless the member is eligible for Medicaid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [AR, AR, AR]
+    age: [70, 70, 70]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN]
+    ssi: [0, 0, 0]
+    ar_tea: [0, 0, 0]
+    social_security: [29_400, 29_400, 0]
+    railroad_benefits: [0, 0, 15_600]
+    medicare_part_b_premium: [2_434.8, 2_434.8, 2_434.8]
+    ar_liheap_other_medical_deductions: [540, 540, 540]
+    is_medicaid_eligible: [false, true, false]
+  output:
+    ar_liheap_countable_income: [26_424, 26_964, 12_624]
+
+# Boundary: deductions above the benefit floor it at 0 and do not reduce a pension.
+# max(3000-2434.80-1200,0)=0; pension 12000; MCI 1000.
+- name: Case 36, medical deductions larger than Social Security do not offset a pension.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: AR
+    age: 70
+    immigration_status: CITIZEN
+    ssi: 0
+    ar_tea: 0
+    social_security: 3_000
+    medicare_part_b_premium: 2_434.8
+    ar_liheap_other_medical_deductions: 1_200
+    is_medicaid_eligible: false
+    pension_income: 12_000
+  output:
+    ar_liheap_countable_income: 12_000

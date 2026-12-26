@@ -10,7 +10,14 @@ class ar_liheap_eligible(Variable):
     # Plan question 1.4 and sections 2.1-2.3: no categorical income bypass or
     # asset test; direct or indirect heating burden required.
     # PDF pages 5, 9-10
-    reference = "https://liheapch.acf.gov/docs/2026/state-plans/AR_Plan_2026.pdf#page=5"
+    reference = (
+        "https://liheapch.acf.gov/docs/2026/state-plans/AR_Plan_2026.pdf#page=5",
+        # Manual sections 4.8.1-4.8.2 and 6.1.
+        # PDF pages 54-56, 73, 145
+        "https://liheapch.acf.gov/docs/2026/manuals/AR_Manual_2026.pdf#page=54",
+        # FFY 2025 manual, PDF pages 63, 78
+        "https://liheapch.acf.gov/docs/2025/manuals/AR_Manual_2025.pdf#page=63",
+    )
 
     def formula(spm_unit, period, parameters):
         size = spm_unit("ar_liheap_household_size", period)
@@ -27,14 +34,26 @@ class ar_liheap_eligible(Variable):
         # a verified excess charge. The general responsibility flag cannot
         # substitute for this surcharge. Unsubsidized rent needs no extra bill.
         rent_responsibility = ~subsidized | (expense > 0)
-        # A direct bill or obligation counts through has_heating_expense, which
-        # defaults to a positive primary-fuel bill with heat not in rent. An
-        # explicit false (for example, a bill fully reimbursed through a utility
-        # allowance, FY2026 plan item 2.3, page 10) is respected. Verification
-        # is not modeled.
-        heating_responsibility = where(heat_in_rent, rent_responsibility, has_expense)
+        # Appendix B (page 145) recognizes a separately billed source even
+        # when the landlord supplies the primary heat. Only an explicit denial
+        # overrides that bill, since the default flag checks primary heat alone.
+        secondary_bill = spm_unit("ar_liheap_has_secondary_heating_bill", period)
+        heating_responsibility = (
+            where(heat_in_rent, rent_responsibility, has_expense) | secondary_bill
+        )
+        covered = spm_unit("ar_liheap_utility_bills_covered", period)
+        restricted = spm_unit("ar_liheap_subsidy_cannot_apply_to_heating_bill", period)
+        # Section 4.8.2 applies to the bill receiving the winter grant.
+        secondary = spm_unit("ar_liheap_requested_secondary_heating_type", period)
+        electric = fuel.possible_values.ELECTRICITY
+        electric_grant = where(secondary_bill, secondary == electric, fuel == electric)
+        restricted = restricted | (
+            electric_grant
+            & spm_unit("ar_liheap_subsidy_cannot_apply_to_electric_bill", period)
+        )
         return (
-            (size > 0)
+            (~subsidized | ~covered | restricted)
+            & (size > 0)
             & (income <= income_limit)
             & (fuel != fuel.possible_values.NONE)
             & heating_responsibility

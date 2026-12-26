@@ -1,6 +1,6 @@
 # Arkansas summer regular (cooling) eligibility: FY2026 plan sections 3.1-3.3 (pp12-13)
-# and FFY 2025 manual section 2.1 (p29, "Only electric benefits are available during the
-# Summer Program").
+# and FFY 2026 manual section 2.1 (p20, "Only electric benefits are available during the
+# Summer Program") and sections 4.8-4.8.3 (pp54-56).
 
 # Boundary: the FY2026 size-one limit is MCI 2_347 (x12 = 28_164) and is inclusive.
 # 28_164 is eligible and falls in the 2130-2347 row, which pays 60 for 1&2; 28_164.12 is
@@ -23,12 +23,12 @@
     ar_liheap_cooling: [60, 0]
 
 # A bill payer needs its own electric bill, since Arkansas's energy burden is a utility bill the
-# household receives and summer pays electric benefits only. It also needs a cooling cost: a
-# PolicyEngine convention with no Arkansas source, not part of Arkansas's energy-burden rule.
-# Full-time Arkansas minimum wage (11 x 40 x 52 = 22_880; x 0.8 = 18_304; MCI 1_525) puts each
-# household in the FY2026 1510-1569 row, 77 for 1&2. No cooling cost, or no electric bill,
-# gives no summer grant.
-- name: Case 2, a cooling cost and an electric bill are both required.
+# household receives (manual 4.8.1 p54, plan 3.3) and summer pays electric benefits only. No Arkansas
+# text asks for a cooling cost. Full-time Arkansas minimum wage (11 x 40 x 52 = 22_880; x 0.8 =
+# 18_304; MCI 1_525) puts each household in the FY2026 1510-1569 row, 77 for 1&2. No electric
+# bill gives no summer grant.
+# The second household was false and 0, now true and 77: it has the bill and no reported cooling cost.
+- name: Case 2, an electric bill is required and a cooling cost is not.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -42,8 +42,8 @@
     has_cooling_expense: [true, false, true]
     pre_subsidy_electricity_expense: [1_800, 1_800, 0]
   output:
-    ar_liheap_cooling_eligible: [true, false, false]
-    ar_liheap_cooling: [77, 0, 0]
+    ar_liheap_cooling_eligible: [true, true, false]
+    ar_liheap_cooling: [77, 77, 0]
 
 # With no income both households pass the income test (0 <= limit), so only the qualified
 # member requirement separates them: an undocumented adult alone has household size 0.
@@ -147,7 +147,7 @@
 # Manual section 4.8.2: a household in subsidized housing that receives a utility bill and is
 # not reimbursed may be eligible. Case 2's first worker (MCI 1_525, a cooling cost and an
 # electric bill) also receives housing assistance and still gets the FY2026 1510-1569 cell, 77
-# for 1&2: the subsidy exclusion applies only to the utilities-in-rent route.
+# for 1&2: there is no reimbursement for the bill.
 - name: Case 7, a subsidized household with its own electric bill receives the summer grant.
   period: 2026
   absolute_error_margin: 0.01
@@ -173,3 +173,128 @@
   output:
     ar_liheap_cooling_eligible: true
     ar_liheap_cooling: 77
+
+# Manual section 4.8.2 (p55): in subsidized housing, a reimbursed utility bill shows a burden when
+# the subsidy "does not cover the entire utility bill or cannot be applied toward the utility
+# expense eligible for a LIHEAP benefit". Case 2's worker (MCI 1_525, 77 for 1&2) pays a gas bill
+# of 900 and an electric bill of 1_500, 2_400 in all.
+# 1. A utility allowance of $145 a month (x12 = 1_740) leaves 660 uncovered: a burden, so 77,
+#    although the allowance is above the electric bill alone.
+# 2. An allowance of 2_399.99 leaves a cent uncovered: a burden, so 77.
+# 3-4. An allowance of 2_400 or 2_400.01 covers every bill. The household has a burden only if the
+#    allowance cannot be applied to the electric bill. Neither reports that restriction, so both get 0.
+# 5. The first household in public housing: 77.
+# 6-7. An electric bill of a cent is a bill and pays 77. With none, summer pays nothing.
+- name: Case 8, an applicable allowance must leave some part of the total utility bills unpaid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [AR, AR, AR, AR, AR, AR, AR]
+    age: [45, 45, 45, 45, 45, 45, 45]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN]
+    ssi: [0, 0, 0, 0, 0, 0, 0]
+    ar_tea: [0, 0, 0, 0, 0, 0, 0]
+    employment_income_before_lsr: [22_880, 22_880, 22_880, 22_880, 22_880, 22_880, 22_880]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [900, 900, 900, 900, 900, 900, 900]
+    pre_subsidy_electricity_expense: [1_500, 1_500, 1_500, 1_500, 1_500, 0.01, 0]
+    hud_utility_allowance: [1_740, 2_399.99, 2_400, 2_400.01, 1_740, 0, 0]
+    receives_housing_assistance: [true, true, true, true, false, true, true]
+    is_in_public_housing: [false, false, false, false, true, false, false]
+  output:
+    ar_liheap_cooling_eligible: [true, true, false, false, true, true, false]
+    ar_liheap_cooling: [77, 77, 0, 0, 77, 77, 0]
+
+- name: Case 8a, an allowance that cannot pay the electric bill leaves a burden under section 4.8.2.
+  period: 2026
+  input:
+    state_code: AR
+    age: 45
+    immigration_status: CITIZEN
+    employment_income: 22_880
+    ssi: 0
+    ar_tea: 0
+    receives_housing_assistance: true
+    gas_expense: 900
+    pre_subsidy_electricity_expense: 1_500
+    hud_utility_allowance: 2_400
+    ar_liheap_subsidy_cannot_apply_to_electric_bill: true
+  output:
+    ar_liheap_cooling_eligible: true
+    ar_liheap_cooling: 77
+
+# FY2027 size two: the chart prints a monthly limit of $3,217 (x12 = 38_604), and the manual
+# rounds monthly countable income to the nearest dollar (FFY 2026 page 49). Two earners' wages add up to
+# 48_262.49, 48_262.50 and 48_262.51; less the 20% disregard and over 12 months that is 3_217.499,
+# 3_217.50 and 3_217.501, which round to 3_217, 3_218 and 3_218. The 2461-3217 row pays 66 for 1&2.
+- name: Case 9, two earners with only an electric bill at the FY2027 income limit.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 45, immigration_status: CITIZEN, ssi: 0, employment_income: 25_000.24}
+      person2: {age: 44, immigration_status: CITIZEN, ssi: 0, employment_income: 23_262.25}
+      person3: {age: 45, immigration_status: CITIZEN, ssi: 0, employment_income: 25_000.25}
+      person4: {age: 44, immigration_status: CITIZEN, ssi: 0, employment_income: 23_262.25}
+      person5: {age: 45, immigration_status: CITIZEN, ssi: 0, employment_income: 25_000.26}
+      person6: {age: 44, immigration_status: CITIZEN, ssi: 0, employment_income: 23_262.25}
+    spm_units:
+      spm_unit1: {members: [person1, person2], ar_tea: 0, pre_subsidy_electricity_expense: 1_800}
+      spm_unit2: {members: [person3, person4], ar_tea: 0, pre_subsidy_electricity_expense: 1_800}
+      spm_unit3: {members: [person5, person6], ar_tea: 0, pre_subsidy_electricity_expense: 1_800}
+    households:
+      household1: {members: [person1, person2], state_code: AR}
+      household2: {members: [person3, person4], state_code: AR}
+      household3: {members: [person5, person6], state_code: AR}
+  output:
+    ar_liheap_countable_income: [38_604, 38_616, 38_616]
+    ar_liheap_income_limit: [38_604, 38_604, 38_604]
+    ar_liheap_cooling_eligible: [true, false, false]
+    ar_liheap_cooling: [66, 0, 0]
+
+# The split changes but 48_262.50 x 80% / 12 still rounds up to 3_218.
+- name: Case 10, unequal wages at the same half-dollar boundary exceed the monthly limit.
+  period: 2027
+  input:
+    people:
+      first: {age: 45, immigration_status: CITIZEN, ssi: 0, employment_income: 8_100.37}
+      second: {age: 44, immigration_status: CITIZEN, ssi: 0, employment_income: 40_162.13}
+    spm_units:
+      unit: {members: [first, second], ar_tea: 0, pre_subsidy_electricity_expense: 1_510}
+    households:
+      home: {members: [first, second], state_code: AR}
+  output:
+    ar_liheap_countable_income: 38_616
+    ar_liheap_cooling_eligible: false
+    ar_liheap_cooling: 0
+
+- name: Case 11, two units share one allowance against both electric bills.
+  period: 2026
+  input:
+    people:
+      first: {age: 45, immigration_status: CITIZEN, ssi: 0}
+      second: {age: 45, immigration_status: CITIZEN, ssi: 0}
+    spm_units:
+      one: {members: [first], ar_tea: 0, pre_subsidy_electricity_expense: 1_500, receives_housing_assistance: true, has_cooling_expense: true}
+      two: {members: [second], ar_tea: 0, pre_subsidy_electricity_expense: 1_500, receives_housing_assistance: true, has_cooling_expense: true}
+    households:
+      home: {members: [first, second], state_code: AR, hud_utility_allowance: 2_400}
+  output:
+    ar_liheap_cooling: [242, 242]
+
+- name: Case 12, a restriction on electric heat also applies to cooling.
+  period: 2027
+  input:
+    state_code: AR
+    age: 45
+    immigration_status: CITIZEN
+    ssi: 0
+    ar_tea: 0
+    heating_type: ELECTRICITY
+    pre_subsidy_electricity_expense: 1_800
+    receives_housing_assistance: true
+    hud_utility_allowance: 1_800
+    has_cooling_expense: true
+    ar_liheap_subsidy_cannot_apply_to_heating_bill: true
+  output:
+    ar_liheap_cooling: 266
