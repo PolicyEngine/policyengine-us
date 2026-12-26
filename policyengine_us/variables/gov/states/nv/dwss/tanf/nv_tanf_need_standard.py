@@ -12,7 +12,7 @@ class nv_tanf_need_standard(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nv.dwss.tanf
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("nv_tanf_standard_unit_size", period)
         max_explicit_size = p.max_unit_size
 
         # For sizes <= 8, use explicit table values
