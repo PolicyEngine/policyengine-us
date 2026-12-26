@@ -995,3 +995,166 @@
         state_code: OK
   output:
     ok_ssp: [240, 0, 0]
+
+- name: Case 38, SSI counts spouse wages without an allocation for the child in TANF.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 9_600
+      spouse:
+        age: 40
+        employment_income: 14_400
+      child:
+        age: 10
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      unit_1: {members: [claimant, spouse]}
+      unit_2: {members: [child]}
+    families:
+      family: {members: [claimant, spouse, child]}
+    households:
+      home:
+        members: [claimant, spouse, child]
+        state_code: OK
+  output:
+    # 780 + (1_200 - 65) / 2 = 1_347.50. SSI fills the gap to 1_491.
+    ssi: [1_722, 0, 0]
+    ok_ssp: [480, 0, 0]
+
+- name: Case 39, countable income leaves six dollars a month without a child allocation.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 11_784
+      spouse:
+        age: 64
+        employment_income: 14_316
+      child:
+        age: 10
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      unit_1: {members: [claimant, spouse]}
+      unit_2: {members: [child]}
+    families:
+      family: {members: [claimant, spouse, child]}
+    households:
+      home:
+        members: [claimant, spouse, child]
+        state_code: OK
+  output:
+    # 1_532 - (962 + (1_193 - 65) / 2) = 6 per month.
+    ok_ssp: [72, 0, 0]
+
+- name: Case 40, only the child outside TANF receives an allocation.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 9_600
+      spouse:
+        age: 40
+        employment_income: 20_400
+      child:
+        age: 10
+        ok_ssp_included_in_tanf_benefit: true
+      sibling:
+        age: 8
+    marital_units:
+      unit_1: {members: [claimant, spouse]}
+      unit_2: {members: [child]}
+      unit_3: {members: [sibling]}
+    families:
+      family: {members: [claimant, spouse, child, sibling]}
+    households:
+      home:
+        members: [claimant, spouse, child, sibling]
+        state_code: OK
+  output:
+    ok_ssp: [480, 0, 0, 0]
+
+- name: Case 41, grandparents report a grandchild in TANF without parent links.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 9_600
+      spouse:
+        age: 60
+        employment_income: 14_400
+      grandchild:
+        age: 8
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      unit_1: {members: [claimant, spouse]}
+      unit_2: {members: [grandchild]}
+    families:
+      family: {members: [claimant, spouse, grandchild]}
+    households:
+      home:
+        members: [claimant, spouse, grandchild]
+        state_code: OK
+  output:
+    ok_ssp: [480, 0, 0]
+
+- name: Case 42, a brother in TANF has no allocation against the mother's wages.
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 40
+        person_id: 1
+        employment_income: 27_600
+      claimant:
+        age: 8
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+      brother:
+        age: 10
+        person_id: 3
+        parent_1_id: 1
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      unit_1: {members: [mother]}
+      unit_2: {members: [claimant]}
+      unit_3: {members: [brother]}
+    families:
+      family: {members: [mother, claimant, brother]}
+    households:
+      home:
+        members: [mother, claimant, brother]
+        state_code: OK
+  output:
+    ok_ssp: [0, 480, 0]
+
+- name: Case 43, the Oklahoma TANF entry leaves Texas SSI unchanged.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 66
+        social_security_retirement: 9_600
+      spouse:
+        age: 40
+        employment_income: 14_400
+      child:
+        age: 10
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      unit_1: {members: [claimant, spouse]}
+      unit_2: {members: [child]}
+    families:
+      family: {members: [claimant, spouse, child]}
+    households:
+      home:
+        members: [claimant, spouse, child]
+        state_code: TX
+  output:
+    # The child allocation remains, so SSI pays (994 - 780) * 12.
+    ssi: [2568, 0, 0]
