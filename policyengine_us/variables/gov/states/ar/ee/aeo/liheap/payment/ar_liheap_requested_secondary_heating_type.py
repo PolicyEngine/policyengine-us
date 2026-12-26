@@ -19,8 +19,8 @@ class ar_liheap_requested_secondary_heating_type(Variable):
         "that fuel's matrix. NONE (the default) or UNSPECIFIED means no such "
         "request, so the primary fuel in heating_type sets the benefit. A "
         "request to split the benefit between two suppliers does not change the "
-        "amount and is not entered here. The household is assumed to have a "
-        "bill or account for the secondary source."
+        "amount and is not entered here. A solar request or a request without "
+        "a positive bill leaves the grant on the primary schedule."
     )
     reference = (
         # FFY 2026 manual sections 2.1, 6.1 and 7.1.1.
