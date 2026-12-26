@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.hhs.cca._minor_parent_application import (
+    adults_yearly_income,
+    is_within_fpg_limit,
+)
 
 
 class ia_cca_income_eligible(Variable):
@@ -44,4 +48,19 @@ class ia_cca_income_eligible(Variable):
         # ceiling, including its 85% MFI cap, is applied where it has effect:
         # as the copay-mechanism dispatch boundary in ia_cca_in_exit_tier.
         income_limit = where(enrolled, exit_limit, initial_limit)
-        return countable_income <= income_limit
+        # If parent ids show who applies, use the guideline in effect for
+        # Iowa's July-to-June year and compare to the cent.
+        within_fpg_limit = is_within_fpg_limit(
+            spm_unit,
+            period,
+            parameters,
+            adults_yearly_income(spm_unit, period, parameters),
+            spm_unit("spm_unit_size", period.this_year),
+            where(enrolled, exit_fpl_rate, initial_fpl_rate),
+        )
+        within_smi_limit = countable_income <= spm_unit("ia_cca_smi", period)
+        return where(
+            spm_unit("ia_cca_minor_parent_is_known", period),
+            within_fpg_limit & (enrolled | within_smi_limit),
+            countable_income <= income_limit,
+        )

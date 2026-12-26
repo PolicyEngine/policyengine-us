@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.hhs.cca._minor_parent_application import (
+    is_in_adults_care,
+)
 
 
 class ia_cca_children_in_care(Variable):
@@ -11,8 +14,5 @@ class ia_cca_children_in_care(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        is_eligible_child = person("ia_cca_eligible_child", period)
         # A child is in care if they have childcare hours scheduled.
-        # `childcare_hours_per_week` is YEAR-defined.
-        in_care = person("childcare_hours_per_week", period.this_year) > 0
-        return spm_unit.sum(is_eligible_child & in_care)
+        return spm_unit.sum(is_in_adults_care(person, period))

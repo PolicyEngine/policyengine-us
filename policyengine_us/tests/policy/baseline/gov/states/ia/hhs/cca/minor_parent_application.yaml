@@ -1,0 +1,1716 @@
+# Who applies for Iowa child care when a minor parent lives with an adult parent.
+# IAC 441-170.1: a parent is the parent of the child receiving assistance.
+# IAC 441-170.2(1)"d"(13) and (14), from January 1, 2027: a minor's earnings are
+# excluded unless the minor is the parent on the application, and the income of
+# the parents with whom a teen parent resides is excluded.
+# Iowa HHS Employees' Manual 13-G, pages 55 to 57: a minor parent's family is the
+# minor and the minor's children.
+# Care is 5 days x 2 half-day units x 52 / 12 = 43.33 units a month. The July
+# 2026 fee chart sets the fee for each unit.
+
+- name: A teen parent's wages don't count when only a younger sibling is in care.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 38_400
+        weekly_hours_worked_before_lsr: 40
+      teen:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 18_000
+        is_full_time_student: true
+      sibling:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [sibling]
+      marital_unit_4:
+        members: [baby]
+    families:
+      family:
+        members: [adult, teen, sibling, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, teen, sibling, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, teen, sibling, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, teen, sibling, baby]
+        state_code: IA
+  output:
+    # The adult is the parent on the application: 38_400 / 12 = 3_200.
+    # The fee for four people at 3_200 is level G: 1.45 x 43.33 = 62.83.
+    # 9_600 / 12 - 62.83 = 737.17
+    ia_cca_countable_income: 3_200
+    ia_cca: 737.17
+
+- name: A 16-year-old parent out of school doesn't count when only a sibling is in care.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 50_400
+        weekly_hours_worked_before_lsr: 40
+      teen:
+        person_id: 2
+        age: 16
+        parent_1_id: 1
+        employment_income: 9_600
+        is_full_time_student: false
+        self_employment_income: 3_600
+      sibling:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [sibling]
+      marital_unit_4:
+        members: [baby]
+    families:
+      family:
+        members: [adult, teen, sibling, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, teen, sibling, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, teen, sibling, baby]
+        spm_unit_assets: 0
+        ia_cca_enrolled: true
+    households:
+      household:
+        members: [adult, teen, sibling, baby]
+        state_code: IA
+  output:
+    # 50_400 / 12 = 4_200, without the teen's (9_600 + 3_600) / 12 = 1_100.
+    # The fee for four people at 4_200 is level Q: 3.95 x 43.33 = 171.17.
+    # 9_600 / 12 - 171.17 = 628.83
+    ia_cca_countable_income: 4_200
+    ia_cca: 628.83
+
+- name: A teen without a child doesn't count when a younger sibling is in care.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 38_400
+        weekly_hours_worked_before_lsr: 40
+      teen:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 18_000
+        is_full_time_student: true
+      sibling:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [sibling]
+    families:
+      family:
+        members: [adult, teen, sibling]
+    tax_units:
+      tax_unit:
+        members: [adult, teen, sibling]
+    spm_units:
+      spm_unit:
+        members: [adult, teen, sibling]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, teen, sibling]
+        state_code: IA
+  output:
+    # 38_400 / 12 = 3_200. No minor parent lives here.
+    # The fee for three people at 3_200 is level N: 3.20 x 43.33 = 138.67.
+    # 9_600 / 12 - 138.67 = 661.33
+    ia_cca_countable_income: 3_200
+    ia_cca: 661.33
+
+- name: Only the teen parent's income counts when the teen's baby is in care.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 38_400
+        weekly_hours_worked_before_lsr: 40
+      teen:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 18_000
+        is_full_time_student: true
+      sibling:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [sibling]
+      marital_unit_4:
+        members: [baby]
+    families:
+      family:
+        members: [adult, teen, sibling, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, teen, sibling, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, teen, sibling, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, teen, sibling, baby]
+        state_code: IA
+  output:
+    # The teen is the parent on the application: 18_000 / 12 = 1_500. The adult's
+    # 3_200 is excluded, and the family is the teen and the baby.
+    # The fee for two people at 1_500 is level A: 0. 9_600 / 12 = 800
+    ia_cca_in_minor_parent_family: [false, true, false, true]
+    ia_cca: 800
+
+- name: A teen parent with a baby in care pays no fee when the adult earns 25,200.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 25_200
+        weekly_hours_worked_before_lsr: 40
+      teen:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 19_800
+        is_full_time_student: true
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [baby]
+    families:
+      family:
+        members: [adult, teen, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, teen, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, teen, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, teen, baby]
+        state_code: IA
+  output:
+    # 19_800 / 12 = 1_650. The first fee for two people starts at 1_804.
+    # 9_600 / 12 = 800
+    ia_cca: 800
+
+- name: A teen parent's fee depends on the teen's income and a family of two.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 25_200
+        weekly_hours_worked_before_lsr: 40
+      teen:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 27_600
+        is_full_time_student: true
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [baby]
+    families:
+      family:
+        members: [adult, teen, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, teen, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, teen, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, teen, baby]
+        state_code: IA
+  output:
+    # 27_600 / 12 = 2_300.
+    # The fee for two people at 2_300 is level J: 2.20 x 43.33 = 95.33.
+    # 9_600 / 12 - 95.33 = 704.67
+    ia_cca: 704.67
+
+- name: A teen parent out of school who works 20 hours has no need for service.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 25_200
+        weekly_hours_worked_before_lsr: 40
+      teen:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 9_600
+        is_full_time_student: false
+        weekly_hours_worked_before_lsr: 20
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [baby]
+    families:
+      family:
+        members: [adult, teen, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, teen, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, teen, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, teen, baby]
+        state_code: IA
+  output:
+    # The parent of the child in care needs full-time school or 32 hours of work
+    # (IAC 441-170.2(2)"d"). The adult's 40 hours don't replace the teen's.
+    ia_cca: 0
+
+- name: A teen parent of a disabled baby needs 28 hours of work and has the higher limit.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 25_200
+        weekly_hours_worked_before_lsr: 40
+      teen:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 36_000
+        is_full_time_student: false
+        weekly_hours_worked_before_lsr: 30
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+        is_disabled: true
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [baby]
+    families:
+      family:
+        members: [adult, teen, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, teen, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, teen, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, teen, baby]
+        state_code: IA
+  output:
+    # 36_000 is below 200% x 21_640 = 43_280 and above 160% x 21_640 = 34_624.
+    # The fee for two people at 3_000 is level T: 4.70 x 43.33 = 203.67.
+    # 9_600 / 12 - 203.67 = 596.33
+    ia_cca: 596.33
+
+- name: Two teen parents both count and make a family of three.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 60_000
+        weekly_hours_worked_before_lsr: 40
+      mother:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 12_000
+        is_full_time_student: true
+      father:
+        person_id: 5
+        age: 17
+        employment_income: 9_000
+        is_full_time_student: true
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+        parent_2_id: 5
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [mother]
+      marital_unit_3:
+        members: [father]
+      marital_unit_4:
+        members: [baby]
+    families:
+      family:
+        members: [adult, mother, father, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, mother, father, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, mother, father, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, mother, father, baby]
+        state_code: IA
+  output:
+    # (12_000 + 9_000) / 12 = 1_750. The fee for three people is level A: 0.
+    # 9_600 / 12 = 800
+    ia_cca_in_minor_parent_family: [false, true, true, true]
+    ia_cca: 800
+
+- name: A teen father who only says he has a child joins the mother's application.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 40
+      mother:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 12_000
+        is_full_time_student: true
+      father:
+        person_id: 5
+        age: 17
+        employment_income: 18_000
+        is_full_time_student: true
+        own_children_in_household: 1
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [mother]
+      marital_unit_3:
+        members: [father]
+      marital_unit_4:
+        members: [baby]
+    families:
+      family:
+        members: [adult, mother, father, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, mother, father, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, mother, father, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, mother, father, baby]
+        state_code: IA
+  output:
+    # (12_000 + 18_000) / 12 = 2_500.
+    # The fee for three people at 2_500 is level E: 0.95 x 43.33 = 41.17.
+    # 9_600 / 12 - 41.17 = 758.83
+    ia_cca_in_minor_parent_family: [false, true, true, true]
+    ia_cca: 758.83
+
+- name: Enrolled teen parents over 225% of the guideline pay a share of the cost.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 60_000
+        weekly_hours_worked_before_lsr: 40
+      mother:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 30_000
+        is_full_time_student: true
+      father:
+        person_id: 5
+        age: 17
+        employment_income: 33_000
+        is_full_time_student: true
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+        parent_2_id: 5
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [mother]
+      marital_unit_3:
+        members: [father]
+      marital_unit_4:
+        members: [baby]
+    families:
+      family:
+        members: [adult, mother, father, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, mother, father, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, mother, father, baby]
+        spm_unit_assets: 0
+        ia_cca_enrolled: true
+    households:
+      household:
+        members: [adult, mother, father, baby]
+        state_code: IA
+  output:
+    # 63_000 is between 225% x 27_320 = 61_470 and 250% x 27_320 = 68_300.
+    # 63_000 / 12 = 5_250. The exit fee for three people is level A: 33%.
+    # 67% x 9_600 / 12 = 536
+    ia_cca: 536
+
+- name: A baby and a younger sibling in care are on two applications.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 38_400
+        weekly_hours_worked_before_lsr: 40
+      teen:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 18_000
+        is_full_time_student: true
+      sibling:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [sibling]
+      marital_unit_4:
+        members: [baby]
+    families:
+      family:
+        members: [adult, teen, sibling, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, teen, sibling, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, teen, sibling, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, teen, sibling, baby]
+        state_code: IA
+  output:
+    # The adult applies for the sibling: 737.17, as when only the sibling is in
+    # care. The teen applies for the baby: 800, as when only the baby is.
+    # 737.17 + 800 = 1_537.17
+    ia_cca_countable_income: 3_200
+    ia_cca_minor_parent_benefit: 800
+    ia_cca: 1537.17
+
+- name: Free care for the sibling doesn't change the teen parent's application.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 38_400
+        weekly_hours_worked_before_lsr: 40
+      teen:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 18_000
+        is_full_time_student: true
+      sibling:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        childcare_hours_per_week: 30
+        childcare_days_per_week: 5
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [sibling]
+      marital_unit_4:
+        members: [baby]
+    families:
+      family:
+        members: [adult, teen, sibling, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, teen, sibling, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, teen, sibling, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, teen, sibling, baby]
+        state_code: IA
+  output:
+    # The result is the same as without the sibling's care: 9_600 / 12 = 800
+    ia_cca: 800
+
+- name: Free care for the baby doesn't change the adult's application.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 38_400
+        weekly_hours_worked_before_lsr: 40
+      teen:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 18_000
+        is_full_time_student: true
+      sibling:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+        childcare_hours_per_week: 30
+        childcare_days_per_week: 5
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [sibling]
+      marital_unit_4:
+        members: [baby]
+    families:
+      family:
+        members: [adult, teen, sibling, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, teen, sibling, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, teen, sibling, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, teen, sibling, baby]
+        state_code: IA
+  output:
+    # One child is on the application, so the fee is 1.45 x 43.33 = 62.83.
+    # 9_600 / 12 - 62.83 = 737.17
+    ia_cca: 737.17
+
+- name: A teen who reports one child doesn't count when the sibling in care names the adult.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 38_400
+        weekly_hours_worked_before_lsr: 40
+      teen:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 18_000
+        is_full_time_student: true
+        own_children_in_household: 1
+      sibling:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+      baby:
+        person_id: 4
+        age: 1
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [sibling]
+      marital_unit_4:
+        members: [baby]
+    families:
+      family:
+        members: [adult, teen, sibling, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, teen, sibling, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, teen, sibling, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, teen, sibling, baby]
+        state_code: IA
+  output:
+    # The child in care is the adult's, so 38_400 / 12 = 3_200.
+    # 9_600 / 12 - 1.45 x 43.33 = 737.17
+    ia_cca_countable_income: 3_200
+    ia_cca: 737.17
+
+- name: A teen who is entered as a parent doesn't count when the sibling in care names the adult.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 38_400
+        weekly_hours_worked_before_lsr: 40
+      teen:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 18_000
+        is_full_time_student: true
+        is_parent: true
+      sibling:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+      baby:
+        person_id: 4
+        age: 1
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [sibling]
+      marital_unit_4:
+        members: [baby]
+    families:
+      family:
+        members: [adult, teen, sibling, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, teen, sibling, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, teen, sibling, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, teen, sibling, baby]
+        state_code: IA
+  output:
+    # The child in care is the adult's, so 38_400 / 12 = 3_200.
+    # 9_600 / 12 - 1.45 x 43.33 = 737.17
+    ia_cca_countable_income: 3_200
+    ia_cca: 737.17
+
+- name: Without parent ids the wages of a teen with a child still count.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 38_400
+        weekly_hours_worked_before_lsr: 40
+      teen:
+        person_id: 2
+        age: 17
+        employment_income: 18_000
+        is_full_time_student: true
+        own_children_in_household: 1
+      sibling:
+        person_id: 3
+        age: 4
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+      baby:
+        person_id: 4
+        age: 1
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [sibling]
+      marital_unit_4:
+        members: [baby]
+    families:
+      family:
+        members: [adult, teen, sibling, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, teen, sibling, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, teen, sibling, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, teen, sibling, baby]
+        state_code: IA
+  output:
+    # Nothing shows whose child is in care. The result stays:
+    # (38_400 + 18_000) / 12 = 4_700
+    ia_cca_countable_income: 4_700
+    ia_cca: 0
+
+- name: In December 2026 a student parent's wages are excluded and the adult's count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 38_400
+        weekly_hours_worked_before_lsr: 40
+      teen:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 18_000
+        is_full_time_student: true
+      sibling:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [sibling]
+      marital_unit_4:
+        members: [baby]
+    families:
+      family:
+        members: [adult, teen, sibling, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, teen, sibling, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, teen, sibling, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, teen, sibling, baby]
+        state_code: IA
+  output:
+    # Through 2026 the model excludes a full-time student's earnings through
+    # age 18. The result stays: 38_400 / 12 = 3_200, and
+    # 9_600 / 12 - 1.45 x 43.33 = 737.17
+    ia_cca_countable_income:
+      2026-12: 3_200
+    ia_cca:
+      2026-12: 737.17
+
+- name: A teen parent who earns 34,624.00 is at the limit for two people.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 25_200
+        weekly_hours_worked_before_lsr: 40
+      teen:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 34_624.00
+        is_full_time_student: true
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [baby]
+    families:
+      family:
+        members: [adult, teen, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, teen, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, teen, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, teen, baby]
+        state_code: IA
+  output:
+    # Limits change on July 1, so January 2027 uses the 2026 guideline:
+    # 160% x 21_640 = 34_624.00
+    # The fee for two people at 2_885.33 is level S: 4.45 x 43.33 = 192.83.
+    # 9_600 / 12 - 192.83 = 607.17
+    ia_cca: 607.17
+
+- name: A teen parent who earns 34,624.01 is a cent above the limit for two people.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 25_200
+        weekly_hours_worked_before_lsr: 40
+      teen:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 34_624.01
+        is_full_time_student: true
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [baby]
+    families:
+      family:
+        members: [adult, teen, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, teen, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, teen, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, teen, baby]
+        state_code: IA
+  output:
+    # Limits change on July 1, so January 2027 uses the 2026 guideline:
+    # 160% x 21_640 = 34_624.00
+    ia_cca: 0
+
+- name: Two teen parents who earn 43,712.00 are at the limit for three people.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 25_200
+        weekly_hours_worked_before_lsr: 40
+      mother:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 21_856.34
+        is_full_time_student: true
+      father:
+        person_id: 5
+        age: 17
+        employment_income: 21_855.66
+        is_full_time_student: true
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+        parent_2_id: 5
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [mother]
+      marital_unit_3:
+        members: [father]
+      marital_unit_4:
+        members: [baby]
+    families:
+      family:
+        members: [adult, mother, father, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, mother, father, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, mother, father, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, mother, father, baby]
+        state_code: IA
+  output:
+    # Limits change on July 1, so January 2027 uses the 2026 guideline:
+    # 160% x 27_320 = 43_712.00
+    # The fee for three people at 3_642.67 is level S: 4.45 x 43.33 = 192.83.
+    # 9_600 / 12 - 192.83 = 607.17
+    ia_cca: 607.17
+
+- name: Two teen parents who earn 43,712.01 are a cent above the limit for three people.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 25_200
+        weekly_hours_worked_before_lsr: 40
+      mother:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 21_856.34
+        is_full_time_student: true
+      father:
+        person_id: 5
+        age: 17
+        employment_income: 21_855.67
+        is_full_time_student: true
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+        parent_2_id: 5
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [mother]
+      marital_unit_3:
+        members: [father]
+      marital_unit_4:
+        members: [baby]
+    families:
+      family:
+        members: [adult, mother, father, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, mother, father, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, mother, father, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, mother, father, baby]
+        state_code: IA
+  output:
+    # Limits change on July 1, so January 2027 uses the 2026 guideline:
+    # 160% x 27_320 = 43_712.00
+    ia_cca: 0
+
+- name: Two parents who earn 61,888.00 are at the limit when a sibling is in care.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 30_900.34
+        weekly_hours_worked_before_lsr: 40
+      spouse:
+        person_id: 6
+        age: 39
+        employment_income: 30_987.66
+        weekly_hours_worked_before_lsr: 40
+      teen:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 18_000
+        is_full_time_student: true
+      sibling:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        parent_2_id: 6
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+    marital_units:
+      marital_unit_1:
+        members: [adult, spouse]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [sibling]
+      marital_unit_4:
+        members: [baby]
+    families:
+      family:
+        members: [adult, spouse, teen, sibling, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, spouse, teen, sibling, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, spouse, teen, sibling, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, spouse, teen, sibling, baby]
+        state_code: IA
+  output:
+    # Limits change on July 1, so January 2027 uses the 2026 guideline:
+    # 160% x 38_680 = 61_888.00
+    # The fee for five people at 5_157.33 is level S: 4.45 x 43.33 = 192.83.
+    # 9_600 / 12 - 192.83 = 607.17
+    ia_cca_income_eligible: true
+    ia_cca: 607.17
+
+- name: Two parents who earn 61,888.01 are a cent above the limit when a sibling is in care.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 30_900.34
+        weekly_hours_worked_before_lsr: 40
+      spouse:
+        person_id: 6
+        age: 39
+        employment_income: 30_987.67
+        weekly_hours_worked_before_lsr: 40
+      teen:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 18_000
+        is_full_time_student: true
+      sibling:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        parent_2_id: 6
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+    marital_units:
+      marital_unit_1:
+        members: [adult, spouse]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [sibling]
+      marital_unit_4:
+        members: [baby]
+    families:
+      family:
+        members: [adult, spouse, teen, sibling, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, spouse, teen, sibling, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, spouse, teen, sibling, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, spouse, teen, sibling, baby]
+        state_code: IA
+  output:
+    # Limits change on July 1, so January 2027 uses the 2026 guideline:
+    # 160% x 38_680 = 61_888.00
+    ia_cca_income_eligible: false
+    ia_cca: 0
+
+- name: An enrolled family that earns 96,700.00 is at the limit when a sibling is in care.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 96_700.00
+        weekly_hours_worked_before_lsr: 40
+      spouse:
+        person_id: 6
+        age: 39
+        is_full_time_student: true
+      teen:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 18_000
+        is_full_time_student: true
+      sibling:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        parent_2_id: 6
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+    marital_units:
+      marital_unit_1:
+        members: [adult, spouse]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [sibling]
+      marital_unit_4:
+        members: [baby]
+    families:
+      family:
+        members: [adult, spouse, teen, sibling, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, spouse, teen, sibling, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, spouse, teen, sibling, baby]
+        spm_unit_assets: 0
+        ia_cca_enrolled: true
+    households:
+      household:
+        members: [adult, spouse, teen, sibling, baby]
+        state_code: IA
+  output:
+    # Limits change on July 1, so January 2027 uses the 2026 guideline:
+    # 250% x 38_680 = 96_700.00
+    # 96_700 / 12 = 8_058.33. The exit fee for five people is level C: 60%.
+    # 40% x 9_600 / 12 = 320
+    ia_cca_income_eligible: true
+    ia_cca: 320
+
+- name: An enrolled family that earns 96,700.01 is a cent above the limit when a sibling is in care.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 96_700.01
+        weekly_hours_worked_before_lsr: 40
+      spouse:
+        person_id: 6
+        age: 39
+        is_full_time_student: true
+      teen:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 18_000
+        is_full_time_student: true
+      sibling:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        parent_2_id: 6
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+    marital_units:
+      marital_unit_1:
+        members: [adult, spouse]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [sibling]
+      marital_unit_4:
+        members: [baby]
+    families:
+      family:
+        members: [adult, spouse, teen, sibling, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, spouse, teen, sibling, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, spouse, teen, sibling, baby]
+        spm_unit_assets: 0
+        ia_cca_enrolled: true
+    households:
+      household:
+        members: [adult, spouse, teen, sibling, baby]
+        state_code: IA
+  output:
+    # Limits change on July 1, so January 2027 uses the 2026 guideline:
+    # 250% x 38_680 = 96_700.00
+    ia_cca_income_eligible: false
+    ia_cca: 0
+
+- name: Adults over the January limit get no help for a sibling when a teen works full time.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 43_800
+        weekly_hours_worked_before_lsr: 40
+      teen:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 12_000
+        is_full_time_student: false
+      sibling:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [sibling]
+    families:
+      family:
+        members: [adult, teen, sibling]
+    tax_units:
+      tax_unit:
+        members: [adult, teen, sibling]
+    spm_units:
+      spm_unit:
+        members: [adult, teen, sibling]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, teen, sibling]
+        state_code: IA
+  output:
+    # The ids show that the adult applies, so the teen's wages don't count.
+    # Limits change on July 1, so January 2027 uses the 2026 guideline:
+    # 160% x 27_320 = 43_712, below 43_800
+    ia_cca_countable_income: 3_650
+    ia_cca: 0
+
+- name: Without parent ids the same family keeps the model's January limit.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 43_800
+        weekly_hours_worked_before_lsr: 40
+      teen:
+        person_id: 2
+        age: 17
+        employment_income: 12_000
+        is_full_time_student: false
+      sibling:
+        person_id: 3
+        age: 4
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [sibling]
+    families:
+      family:
+        members: [adult, teen, sibling]
+    tax_units:
+      tax_unit:
+        members: [adult, teen, sibling]
+    spm_units:
+      spm_unit:
+        members: [adult, teen, sibling]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, teen, sibling]
+        state_code: IA
+  output:
+    # The child in care may be the teen's, so the result stays. The model uses
+    # a projected 2027 guideline from January.
+    # The fee for three people at 3_650 is level S: 4.45 x 43.33 = 192.83.
+    # 9_600 / 12 - 192.83 = 607.17
+    ia_cca_countable_income: 3_650
+    ia_cca: 607.17
+
+- name: Three households in one run each follow their own child in care.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult_1:
+        person_id: 1
+        age: 40
+        employment_income: 38_400
+        weekly_hours_worked_before_lsr: 40
+      teen_1:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 18_000
+        is_full_time_student: true
+      sibling_1:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+      baby_1:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+      adult_2:
+        person_id: 1
+        age: 40
+        employment_income: 38_400
+        weekly_hours_worked_before_lsr: 40
+      teen_2:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 18_000
+        is_full_time_student: true
+      sibling_2:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+      baby_2:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+      adult_3:
+        person_id: 1
+        age: 40
+        employment_income: 38_400
+        weekly_hours_worked_before_lsr: 40
+      teen_3:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 18_000
+        is_full_time_student: true
+      sibling_3:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+      baby_3:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult_1]
+      marital_unit_2:
+        members: [teen_1]
+      marital_unit_3:
+        members: [sibling_1]
+      marital_unit_4:
+        members: [baby_1]
+      marital_unit_5:
+        members: [adult_2]
+      marital_unit_6:
+        members: [teen_2]
+      marital_unit_7:
+        members: [sibling_2]
+      marital_unit_8:
+        members: [baby_2]
+      marital_unit_9:
+        members: [adult_3]
+      marital_unit_10:
+        members: [teen_3]
+      marital_unit_11:
+        members: [sibling_3]
+      marital_unit_12:
+        members: [baby_3]
+    families:
+      family_1:
+        members: [adult_1, teen_1, sibling_1, baby_1]
+      family_2:
+        members: [adult_2, teen_2, sibling_2, baby_2]
+      family_3:
+        members: [adult_3, teen_3, sibling_3, baby_3]
+    tax_units:
+      tax_unit_1:
+        members: [adult_1, teen_1, sibling_1, baby_1]
+      tax_unit_2:
+        members: [adult_2, teen_2, sibling_2, baby_2]
+      tax_unit_3:
+        members: [adult_3, teen_3, sibling_3, baby_3]
+    spm_units:
+      spm_unit_1:
+        members: [adult_1, teen_1, sibling_1, baby_1]
+        spm_unit_assets: 0
+      spm_unit_2:
+        members: [adult_2, teen_2, sibling_2, baby_2]
+        spm_unit_assets: 0
+      spm_unit_3:
+        members: [adult_3, teen_3, sibling_3, baby_3]
+        spm_unit_assets: 0
+    households:
+      household_1:
+        members: [adult_1, teen_1, sibling_1, baby_1]
+        state_code: IA
+      household_2:
+        members: [adult_2, teen_2, sibling_2, baby_2]
+        state_code: IA
+      household_3:
+        members: [adult_3, teen_3, sibling_3, baby_3]
+        state_code: IA
+  output:
+    # Only the sibling, only the baby, and both. Each result is the same as in
+    # the household's own case above.
+    ia_cca: [737.17, 800, 1_537.17]

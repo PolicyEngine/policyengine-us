@@ -39705,3 +39705,54 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11492
   state: unreviewed
   note: The model follows the printed fee and transition. Both readings come from agency publications.
+- id: us-ia:cca-child-aged-18-family-member
+  program: child-care-assistance
+  years:
+    from: 2027
+    type: calendar
+  question: Do the wages of an 18-year-old child who lives with the parents count in the family's income?
+  sources:
+  - kind: regulation
+    citation: IAC 441-170.2(1)"c", "d"(13) and "e"(2), effective January 1, 2027, pages 3 and 4
+    url: https://www.legis.iowa.gov/docs/iac/chapter/441.170.pdf#page=4
+  - kind: manual
+    citation: Iowa HHS Employees' Manual 13-G, pages 55 and 57 (PDF pages 60 and 62), revised December 25, 2026
+    url: https://hhs.iowa.gov/media/3816/download#page=60
+  readings:
+    regulation: The family includes the parents "and children who reside in the same household", without an age. Only the earnings of a minor are excluded, so an 18-year-old's wages count. The separate exclusion for full-time students through age 18 ended with ARC 0773D.
+    manual: The family includes "children under the age of 18, or under the age of 19 if the child has special needs", and only the income of people in the family size counts. So an 18-year-old's wages don't count, and the family is one person smaller.
+  example: In January 2027 a parent earns $1,700 a month, a full-time student aged 18 earns $1,500 and a four-year-old is in care. Under the regulation $3,200 counts for three people. Under the manual $1,700 counts for two people.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/hhs/cca/ia_cca_countable_income.py
+    - policyengine_us/parameters/gov/states/ia/hhs/cca/income/minor_student_age.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12913
+  state: unreviewed
+  note: The model follows the regulation. Through 2026 the regulation excluded a full-time student's earnings through age 18, so the two readings differed only for family size and for 18-year-olds out of school.
+- id: us-ia:cca-income-limit-table-rounding
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: state-fiscal
+    note: Effective July 1, 2026.
+  question: Is the monthly income limit the exact percentage of the federal poverty level or the rounded amount in the manual's table?
+  sources:
+  - kind: regulation
+    citation: IAC 441-170.2(1)"a", effective January 1, 2027, page 2
+    url: https://www.legis.iowa.gov/docs/iac/chapter/441.170.pdf#page=2
+  - kind: manual
+    citation: Iowa HHS Employees' Manual 13-G, page 161 (PDF page 166), revised December 25, 2026
+    url: https://hhs.iowa.gov/media/3816/download#page=166
+  readings:
+    regulation: Income cannot exceed a percentage of the federal poverty level for the family size. The regulation has no rounding step.
+    manual: The table rounds the monthly poverty level up to the dollar and then rounds each percentage of it to the dollar.
+  example: For two people, 160 percent of $21,640 divided by 12 is $2,885.33. The table has $2,886.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/hhs/cca/eligibility/ia_cca_income_eligible.py
+    prs: []
+  state: unreviewed
+  note: The model applies the percentages without rounding. The difference is less than one dollar a month at the initial limit for basic care.
