@@ -27,3 +27,187 @@
     state_code: IL
   output:
     il_aabd_person: 0
+
+- name: A spouse's cash grant uses excess income up to the other spouse's non-SSI income.
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: 70
+        immigration_status: CITIZEN
+        ssi: 700
+        social_security: 1_500
+        il_aabd_need_standard_person: 655
+      second:
+        age: 70
+        immigration_status: CITIZEN
+        ssi: 0
+        social_security: 6_300
+        il_aabd_need_standard_person: 655
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # Own countable income is 700 + 125 - 25 = 800 and 525 - 25 = 500.
+    # WAG 11-02-07-e caps the first spouse's 800 - 655 = 145 of excess
+    # at 125 of non-SSI income. The second spouse gets 655 - (500 + 125).
+    il_aabd_countable_income: [800, 500]
+    il_aabd_budgeted_income: [800, 625]
+    il_aabd_person: [0, 30]
+    il_aabd: 30
+
+- name: Approve the higher-income spouse as a zero-grant case
+  period: 2026-01
+  input: &couple
+    people:
+      first: &first
+        age: 70
+        immigration_status: CITIZEN
+        ssi: 0
+        il_aabd_countable_income: 675
+        il_aabd_need_standard_person: 655
+      second: &second
+        <<: *first
+        il_aabd_countable_income: 630
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # WAG 11-02-07-e, example 3. Transfer 675 - 655 = 20.
+    # The second spouse gets 655 - (630 + 20) = 5. Both cases qualify.
+    il_aabd_budgeted_income: [675, 650]
+    il_aabd_person: [0, 5]
+    il_aabd_eligible_person: [true, true]
+
+- name: Diversion leaves the recipient below the community minimum
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      first: *first
+      second: {<<: *second, il_aabd_countable_income: 634.50}
+  output:
+    # PM 11-02-00. 655 - (634.50 + 20) = 0.50, below the $1 minimum.
+    il_aabd_budgeted_income: [675, 654.50]
+    il_aabd_person: [0, 0]
+    il_aabd_eligible_person: [false, false]
+
+- name: Diversion leaves the recipient exactly the community minimum
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      first: *first
+      second: {<<: *second, il_aabd_countable_income: 634}
+  output:
+    # PM 11-02-00. 655 - (634 + 20) = 1, so both cases qualify.
+    il_aabd_budgeted_income: [675, 654]
+    il_aabd_person: [0, 1]
+    il_aabd_eligible_person: [true, true]
+
+- name: SSI-only excess does not qualify the higher-income spouse for a zero grant
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      first: {<<: *first, ssi: 700}
+      second: *second
+  output:
+    # WAG 11-02-07-e. All 675 of countable income is SSI (700 - 25).
+    # No income is transferred. The second spouse gets 655 - 630 = 25.
+    il_aabd_budgeted_income: [675, 630]
+    il_aabd_person: [0, 25]
+    il_aabd_eligible_person: [false, true]
+
+- name: Cent-valued diversion leaves exactly the community minimum
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &cent_couple
+    people:
+      first: &cent_first
+        age: 70
+        ssi: 0
+        il_aabd_non_financial_eligible_person: true
+        il_aabd_countable_income: 675
+        il_aabd_need_standard_person: 655.10
+      second: {<<: *cent_first, il_aabd_countable_income: 634.20}
+    marital_units: {couple: {members: [first, second]}}
+    spm_units: {unit: {members: [first, second], il_aabd_asset_value_eligible: true}}
+    households: {home: {members: [first, second], state_code: {2012: IL, 2026: IL}}}
+  output:
+    # PM 11-02-00. 675 - 655.10 = 19.90, leaving 655.10 - 634.20 - 19.90 = 1.
+    il_aabd_budgeted_income: [675, 654.10]
+    il_aabd_eligible_person: [true, true]
+    il_aabd_person: [0, 1]
+
+- name: May 2012 precedes the modeled spouse formula
+  period: 2012-05
+  absolute_error_margin: 0.001
+  input: *cent_couple
+  output: {il_aabd_budgeted_income: [675, 634.20]}
+
+- name: June 2012 is the first modeled spouse transfer month
+  period: 2012-06
+  absolute_error_margin: 0.001
+  input: *cent_couple
+  output: {il_aabd_budgeted_income: [675, 654.10]}
+
+- name: Separately filing spouses with equal countable incomes budget independently
+  period: 2026-01
+  input:
+    <<: *cent_couple
+    people:
+      first: {<<: *cent_first, il_aabd_need_standard_person: 655}
+      second: {<<: *cent_first, il_aabd_need_standard_person: 700}
+    tax_units:
+      first_return: {members: [first], filing_status: SEPARATE}
+      second_return: {members: [second], filing_status: SEPARATE}
+  output:
+    il_aabd_budgeted_income: [675, 675]
+    il_aabd_eligible_person: [false, true]
+    il_aabd_person: [0, 25]
+
+- name: Two couples finish one cent below and above the community minimum
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      a: *cent_first
+      b: {<<: *cent_first, il_aabd_countable_income: 634.21}
+      c: *cent_first
+      d: {<<: *cent_first, il_aabd_countable_income: 634.19}
+    marital_units:
+      ab: {members: [a, b]}
+      cd: {members: [c, d]}
+    spm_units:
+      ab: {members: [a, b], il_aabd_asset_value_eligible: true}
+      cd: {members: [c, d], il_aabd_asset_value_eligible: true}
+    households:
+      ab: {members: [a, b], state_code: IL, county_str: COOK_COUNTY_IL}
+      cd: {members: [c, d], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # 655.10 - 19.90 - (634.21 or 634.19) = 0.99 or 1.01.
+    il_aabd_eligible_person: [false, false, true, true]
+    il_aabd_person: [0, 0, 0, 1.01]
+
+- name: A supplied spouse budget sets the shortfall
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    <<: *cent_couple
+    people:
+      first: {<<: *cent_first, il_aabd_budgeted_income: 675}
+      second: {<<: *cent_first, il_aabd_countable_income: 634.20, il_aabd_budgeted_income: 653.10}
+  output:
+    # 655.10 - 653.10 = 2.
+    il_aabd_person: [0, 2]

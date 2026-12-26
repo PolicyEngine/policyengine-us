@@ -39402,6 +39402,32 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
   note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+- id: us-il:aabd-2026-grant-adjustment
+  program: aabd
+  years:
+    from: 2026
+    type: calendar
+  question: Which monthly grant adjustment applies to Illinois AABD community budgets from January 2026?
+  sources:
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 113.253(a) and (b), August 2025 source note
+    url: https://www.ilga.gov/commission/jcar/admincode/089/089001130D02530R.html
+  - kind: guidance
+    citation: "IDHS MR #26.02, Grant Adjustment Increase"
+    url: https://www.dhs.state.il.us/page.aspx?item=174668
+  readings:
+    regulation: The published August 2025 text lists $788.90.
+    other: IDHS implemented $816.90 on January 1, 2026.
+  example: With a $57.25 personal allowance and no shelter or utility costs, monthly need is $846.15 or $874.15. For spouses with $902.15 and $800 of countable income, diversion leaves $0 or $46.15 of cash.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/il/dhs/aabd/payment/grant_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11458
+    - https://github.com/PolicyEngine/policyengine-us/pull/10086
+  state: unreviewed
+  note: The model carries the 2025 rate forward. The review of PR 11458 reports both amounts. Verify the current regulation and implementation date before resolving the difference.
 - id: us-fl:school-readiness-2025-entry-limit
   program: child-care-assistance
   years:
