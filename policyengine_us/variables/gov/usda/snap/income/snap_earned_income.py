@@ -27,6 +27,8 @@ def counted_earned_income(spm_unit, period, share, rounding):
     )
     each_income = rounding.each_income
     person_each_income = spm_unit.project(each_income)
+    is_counted_whole = share == 1
+    is_only_self_employed = gross_self_employment == spm_unit.project(unit_gross)
     # Where each amount rounds, each member's part of self-employment income does.
     counted_by_person = (
         spm_unit.project(unit_net / where(unit_gross > 0, unit_gross, 1))
@@ -37,10 +39,18 @@ def counted_earned_income(spm_unit, period, share, rounding):
     counted_self_employment = where(
         each_income == KEEP_CENTS,
         counted_self_employment,
-        spm_unit.sum(round_snap_amount(counted_by_person, person_each_income)),
+        spm_unit.sum(
+            round_snap_amount(
+                counted_by_person,
+                person_each_income,
+                is_counted_whole & is_only_self_employed,
+            )
+        ),
     )
     total = (
-        spm_unit.sum(round_snap_amount(employment * share, person_each_income))
+        spm_unit.sum(
+            round_snap_amount(employment * share, person_each_income, is_counted_whole)
+        )
         + counted_self_employment
     )
     return max_(round_snap_amount(total, rounding.amount), 0)

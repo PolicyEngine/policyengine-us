@@ -1,4 +1,4 @@
-description: "States use this method to round a household's monthly income and deductions under the Supplemental Nutrition Assistance Program: 0 keeps cents and rounds only net income, 1 rounds each amount to the nearest dollar, and 2 drops the cents of each amount."
+description: "States use this method to round a household's monthly income and deductions under the Supplemental Nutrition Assistance Program: 0 keeps cents and rounds only net income, 1 rounds each amount to the nearest dollar, 2 drops the cents of each amount, and 3 rounds each amount to the nearest cent."
 # 7 CFR 273.10(e)(1)(ii) lets a state (A) "Round down each income and allotment
 # calculation that ends in 1 through 49 cents and round up each calculation that
 # ends in 50 through 99 cents" or (B) use the rounding procedure of its cash
@@ -9,11 +9,12 @@ description: "States use this method to round a household's monthly income and d
 #    checked (no comment below).
 # 1: round half up. Each step rounds to the nearest dollar, 50 cents up.
 # 2: drop cents. Each step drops its cents.
+# 3: count cents. Each step rounds to the nearest cent, and net income keeps its cents.
 # The other files in this folder list the states whose rules differ at one step.
 # In every state, 30 percent of net income then rounds up to a whole dollar.
 #
 # Each value is the state's current rule, applied to every year, except where a
-# change is dated. Where a comment says net income keeps its cents, the model still
+# change is dated. Where a comment on a 0 says net income keeps its cents, the model still
 # rounds net income first. That can move a benefit by $1 a month.
 AK:
   2005-01-01: 0
@@ -53,8 +54,9 @@ FL:
   # Until October 20, 2026: "With the exception of the benefit reduction, cents
   # resulting from budget calculations are retained at each level". The rule no
   # longer mentions cents. The state's manual (2410.0601) still rounds only 30
-  # percent of net income, so net income keeps its cents.
-  2005-01-01: 0
+  # percent of net income, so net income keeps its cents. An average rounds "to the
+  # nearest cent" (2410.0600).
+  2005-01-01: 3
 GA:
   # "In Steps 1-10 leave amounts in dollars and cents." Step 12 rounds net
   # income "up or down to the nearest dollar".
@@ -221,6 +223,8 @@ metadata:
       href: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-603
     - title: Florida DCF ESS Program Policy Manual, chapter 2400, passages 2410.0600 and 2410.0601
       href: https://ffic.myflfamilies.com/manual/2400.pdf#page=24
+    - title: Florida DCF ESS Program Policy Manual, chapter 2600, passages 2610.0105 and 2610.0106.01
+      href: https://ffic.myflfamilies.com/manual/2600.pdf#page=9
     - title: Georgia SNAP Policy Manual 3610, Completing the Budget
       href: https://pamms.dhs.ga.gov/dfcs/snap/3610/
     - title: Illinois IDHS WAG 13-02-00, Computing Gross and Net Monthly Income

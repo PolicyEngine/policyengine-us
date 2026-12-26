@@ -1,0 +1,21 @@
+description: These states limit broad-based categorical eligibility to households with gross income below the limit, and leave out a household exactly at it, under the Supplemental Nutrition Assistance Program.
+# In the other states a household exactly at the limit passes. Their wording wasn't
+# checked, except Florida's: its manual (2610.0104.03) denies income "equal to" the
+# limit too, and the model doesn't apply that.
+values:
+  2014-01-01:
+    # "The countable income (see OAR 461-140-0010) is less than 200 percent of the
+    # federal poverty level". Every version since January 1, 2014 says "less than",
+    # with 185 percent before 2022.
+    - OR
+metadata:
+  unit: list
+  period: month
+  label: States whose SNAP BBCE needs gross income below the limit
+  reference:
+    - title: Oregon OAR 461-135-0505(2)(a)(C)(ii), effective April 8, 2025
+      href: https://ch461rules.odhs.oregon.gov/rules/461-135-0505.pdf#page=3
+    - title: "Oregon OAR 461-135-0505, earlier versions from January 1, 2014 #page 3-50"
+      href: https://ch461rules.odhs.oregon.gov/historical/461-135-0505_history.pdf#page=50
+    - title: Oregon Programs Eligibility Notebook, Broad Based Categorical Eligibility, July 2026
+      href: https://www.oregon.gov/odhs/benefits/open/open-2026-07.pdf#page=212

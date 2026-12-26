@@ -574,3 +574,254 @@
     snap_net_income: 777
     # 30% is 233.10, which rounds up to 234. 808 - 234.
     snap: 574
+
+# Florida keeps the cents of net income. Only 30 percent of it, "the dollar and cent
+# amount", rounds up (ESS manual 2410.0601).
+
+- name: A homeless Florida family's net income keeps its 20 cents
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 18_198}, weekly_hours_worked_before_lsr: {2026: 40}}
+      older: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      younger: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      spm_unit:
+        members: [parent, older, younger]
+        housing_cost: {2026: 240}
+        snap_utility_allowance: {2026-11: 0}
+        tanf: {2026-11: 0}
+    tax_units: &one_parent_tax_units
+      tax_unit:
+        members: [parent, older, younger]
+    households:
+      household:
+        members: [parent, older, younger]
+        state_code: {2026: FL}
+        is_homeless: {2026: true}
+  output:
+    # 1,516.50 - 303.30 - 217 - 206
+    snap_net_income: 790.20
+    # 30% is 237.06, which rounds up to 238. 808 - 238.
+    snap: 570
+
+- name: A Florida family's net income keeps its 20 cents
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 20_508}, weekly_hours_worked_before_lsr: {2026: 40}}
+      older: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      younger: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+    spm_units: &one_parent_unit
+      spm_unit:
+        members: [parent, older, younger]
+        housing_cost: {2026: 0}
+        snap_utility_allowance: {2026-11: 0}
+        tanf: {2026-11: 0}
+    tax_units: *one_parent_tax_units
+    households: &florida
+      household:
+        members: [parent, older, younger]
+        state_code: {2026: FL}
+  output:
+    # 1,709 - 341.80 - 217
+    snap_net_income: 1_150.20
+    # 30% is 345.06, which rounds up to 346. 808 - 346.
+    snap: 462
+
+- name: A Florida family's net income keeps its 60 cents
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 20_604}, weekly_hours_worked_before_lsr: {2026: 40}}
+      older: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      younger: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+    spm_units: *one_parent_unit
+    tax_units: *one_parent_tax_units
+    households: *florida
+  output:
+    # 1,717 - 343.40 - 217
+    snap_net_income: 1_156.60
+    # 30% is 346.98, which rounds up to 347. 808 - 347.
+    snap: 461
+
+- name: A Florida family's monthly average rounds to the nearest cent
+  # "round the resulting amount to the nearest cent" (2410.0600).
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 16_221.80}, weekly_hours_worked_before_lsr: {2026: 40}}
+      older: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      younger: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      spm_unit:
+        members: [parent, older, younger]
+        housing_cost: {2026: 10_800}
+        snap_utility_allowance: {2026-11: 0}
+        tanf: {2026-11: 0}
+    tax_units: *one_parent_tax_units
+    households: *florida
+  output:
+    # 16,221.80 / 12 = 1,351.8167
+    snap_earned_income: 1_351.82
+    # 1,351.82 - 270.36 - 217 = 864.46. 900 - 432.23 = 467.77.
+    snap_net_income: 396.69
+    # 30% is 119.007, so 119.01, which rounds up to 120. 808 - 120.
+    snap: 688
+
+- name: A Florida family without cents in its net income keeps its benefit
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 40}}
+      older: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      younger: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+    spm_units: *one_parent_unit
+    tax_units: *one_parent_tax_units
+    households: *florida
+  output:
+    # 1,700 - 340 - 217
+    snap_net_income: 1_143
+    # 30% is 342.90, which rounds up to 343. 808 - 343.
+    snap: 465
+
+- name: Texas still rounds the same family's net income
+  # Form H1801, item 14.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 20_508}, weekly_hours_worked_before_lsr: {2026: 40}}
+      older: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      younger: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+    spm_units: *one_parent_unit
+    tax_units: *one_parent_tax_units
+    households:
+      household:
+        members: [parent, older, younger]
+        state_code: {2026: TX}
+  output:
+    # 1,150.20
+    snap_net_income: 1_150
+    # 30% is 345. 808 - 345.
+    snap: 463
+
+# Maryland drops cents "before and after each calculation" (SNAP Manual 213.6).
+
+- name: A Maryland family earning a cent a year less than $2,049 a month
+  # 24,587.99 / 12 = 2,048.999.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: {2026: 24_587.99}, weekly_hours_worked_before_lsr: 40}
+      older: {age: 9, is_tax_unit_dependent: true}
+      younger: {age: 5, is_tax_unit_dependent: true}
+    spm_units: &maryland_unit
+      spm_unit:
+        members: [parent, older, younger]
+        housing_cost: {2026: 0}
+        snap_utility_allowance: 0
+        tanf: 0
+    tax_units: *one_parent_tax_units
+    households: &maryland
+      household:
+        members: [parent, older, younger]
+        state_code: MD
+  output:
+    snap_earned_income: 2_048
+    # 2,048 - 409 - 209
+    snap_net_income: 1_430
+    # 30% is 429. 785 - 429.
+    snap: 356
+
+- name: A Maryland family earning $2,049 a month
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: {2026: 24_588}, weekly_hours_worked_before_lsr: 40}
+      older: {age: 9, is_tax_unit_dependent: true}
+      younger: {age: 5, is_tax_unit_dependent: true}
+    spm_units: *maryland_unit
+    tax_units: *one_parent_tax_units
+    households: *maryland
+  output:
+    snap_earned_income: 2_049
+    # 2,049 - 409 - 209
+    snap_net_income: 1_431
+    # 30% is 429.30, which rounds up to 430. 785 - 430.
+    snap: 355
+
+- name: A Maryland grandparent's three whole amounts add up to a whole number of dollars
+  # 35,172 / 12 = 2,931, 28,611.60 / 12 = 2,384.30 and 3,932.44 / 12 = 327.70, so
+  # 2,931 + 2,384 + 327. No cents are left to drop.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: {2026: 68}, pension_income: {2026: 35_172}, social_security: {2026: 28_611.60}, interest_income: {2026: 3_932.44}, snap_allowable_medical_expenses: {2026: 0}, ssi: {2026-06: 0}}
+      child_1: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      child_3: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+      child_4: {age: {2026: 12}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      spm_unit:
+        members: [grandparent, child_1, child_2, child_3, child_4]
+        housing_cost: {2026: 36_000}
+        childcare_expenses: {2026: 10_800}
+        snap_utility_allowance: {2026-06: 0}
+        tanf: {2026-06: 0}
+    tax_units:
+      tax_unit:
+        members: [grandparent, child_1, child_2, child_3, child_4]
+    households:
+      household:
+        members: [grandparent, child_1, child_2, child_3, child_4]
+        state_code: {2026: MD}
+  output:
+    snap_unearned_income: 5_642
+    # 5,642 - 261 - 900 = 4,481. 3,000 - 2,240 = 760.
+    snap_net_income: 3_721
+    # 30% is 1,116.30, which rounds up to 1,117. 1,183 - 1,117.
+    snap: 66
+
+- name: Five sixths of a Maryland earner's pay is a whole number of dollars
+  # The earner isn't eligible, so 5 of 6 shares of the pay count (7 CFR
+  # 273.11(c)(2)(ii)). 79,358.40 / 12 = 6,613.20, and five sixths of it is 5,511.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      earner: {age: {2026: 40}, employment_income: {2026: 79_358.40}, immigration_status: {2026: UNDOCUMENTED}, weekly_hours_worked_before_lsr: {2026: 40}}
+      spouse: {age: {2026: 38}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child_1: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      child_3: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+      child_4: {age: {2026: 12}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      spm_unit:
+        members: [earner, spouse, child_1, child_2, child_3, child_4]
+        housing_cost: {2026: 43_200}
+        childcare_expenses: {2026: 8_640}
+        snap_utility_allowance: {2026-06: 0}
+        tanf: {2026-06: 0}
+    tax_units:
+      tax_unit:
+        members: [earner, spouse, child_1, child_2, child_3, child_4]
+    households:
+      household:
+        members: [earner, spouse, child_1, child_2, child_3, child_4]
+        state_code: {2026: MD}
+  output:
+    snap_earned_income: 5_511
+    # 35 of 36 parts of the costs count: 700 of 720, and 3,500 of 3,600.
+    # 5,511 - 1,102 - 261 - 700 = 3,448. 3,500 - 1,724 is over the cap of 744.
+    snap_net_income: 2_704
+    # 30% is 811.20, which rounds up to 812. 1,183 - 812.
+    snap: 371

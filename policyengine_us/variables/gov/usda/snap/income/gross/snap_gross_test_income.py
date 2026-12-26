@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.usda.snap.income.gross.snap_gross_income_help
     recounted_gross_income,
 )
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
+    ROUND_TO_CENTS,
     keep_cents,
     snap_rounding,
 )
@@ -41,5 +42,9 @@ class snap_gross_test_income(Variable):
 
         # 7 USC 2014(c) bars a household whose income exceeds the limit. One
         # whose actual income is at the limit doesn't, though rounding two of
-        # its amounts up can add a dollar.
-        return min_(tested(rounding), tested(keep_cents(rounding)))
+        # its amounts up can add a dollar. Where amounts round to the nearest
+        # cent, actual income counts: two that round down can hide a cent.
+        actual = tested(keep_cents(rounding))
+        return where(
+            rounding.amount == ROUND_TO_CENTS, actual, min_(tested(rounding), actual)
+        )

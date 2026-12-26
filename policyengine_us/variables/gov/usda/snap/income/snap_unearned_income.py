@@ -21,24 +21,30 @@ def counted_unearned_income(spm_unit, period, parameters, share, rounding):
     each_income = rounding.each_income
     if np.any(each_income != KEEP_CENTS):
         person_each_income = spm_unit.project(each_income)
-        # Add what rounding each source changes, unless the person's total was
-        # entered directly. An entered total rounds once, as one amount.
+        # Add up the rounded sources, unless the person's total was entered
+        # directly. An entered total rounds once, as one amount.
         calculated_total = calculated_unearned_income(person, period, parameters)
-        change = 0
+        is_counted_whole = share == 1
+        rounded_total = 0
         for source in p.unearned:
             amount = add(person, period, [source]) * share
             if source == "interest_income":
                 # Interest that the state excludes isn't in the person's total.
                 amount = amount * ~excludes_account_interest(person, period, parameters)
-            rounded = round_snap_amount(amount, person_each_income)
-            change = change + (rounded - amount)
+            rounded_total = rounded_total + round_snap_amount(
+                amount, person_each_income, is_counted_whole
+            )
         by_person = where(
-            is_calculated(person_total, calculated_total), by_person + change, by_person
+            is_calculated(person_total, calculated_total)
+            & (person_each_income != KEEP_CENTS),
+            rounded_total,
+            round_snap_amount(by_person, person_each_income, is_counted_whole),
         )
-        for source in p.unearned_spm_unit:
-            amount = add(spm_unit, period, [source])
-            by_unit = by_unit + (round_snap_amount(amount, each_income) - amount)
-        by_person = round_snap_amount(by_person, person_each_income)
+        rounded_by_unit = sum(
+            round_snap_amount(add(spm_unit, period, [source]), each_income)
+            for source in p.unearned_spm_unit
+        )
+        by_unit = where(each_income == KEEP_CENTS, by_unit, rounded_by_unit)
     return round_snap_amount(spm_unit.sum(by_person) + by_unit, rounding.amount)
 
 

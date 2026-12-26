@@ -47,8 +47,8 @@ class meets_tanf_non_cash_net_income_test(Variable):
         # The state's BBCE net test uses the federal SNAP net standard: the
         # FNS table built per 7 CFR 273.9(a)(3)(ii), including the separately
         # rounded-up increment above eight persons. It is compared against
-        # the whole-dollar rounded net income; a raw ratio would deny
-        # households exactly at the published standard.
+        # net income in dollars, as the net income test counts it; a raw
+        # ratio would deny households exactly at the published standard.
         limit = snap_monthly_income_standard(spm_unit, period, parameters, net_limit)
         # Either the net limit doesn't apply or they pass it.
         return ~net_limit_applies | ~exceeds_snap_limit(net_income, limit)

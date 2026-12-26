@@ -304,6 +304,23 @@
     # 1,000 - 200 - 209 = 591, and 30% rounds up to 178. 785 - 178.
     snap: [577, 607]
 
+- name: One person's three amounts, each without its cents, add up to a whole number of dollars
+  # 35,172 / 12 = 2,931, 28,611.60 / 12 = 2,384.30 and 3,932.44 / 12 = 327.70. Ohio
+  # doesn't count interest, so its person has dividends instead.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    age: {2026: [68, 68, 68, 68]}
+    pension_income: {2026: [35_172, 35_172, 35_172, 35_172]}
+    social_security: {2026: [28_611.60, 28_611.60, 28_611.60, 28_611.60]}
+    interest_income: {2026: [3_932.44, 3_932.44, 3_932.44, 0]}
+    dividend_income: {2026: [0, 0, 0, 3_932.44]}
+    ssi: {2026-06: [0, 0, 0, 0]}
+    state_code: {2026: [IL, MD, MI, OH]}
+  output:
+    # 2,931 + 2,384 + 327
+    snap_unearned_income: [5_642, 5_642, 5_642, 5_642]
+
 # Only the child is eligible, so a third of each adult's income counts in the next
 # three cases (7 CFR 273.11(c)(2)(ii)). Illinois drops cents. SNAP is 298 less 30%
 # of net income, rounded up.

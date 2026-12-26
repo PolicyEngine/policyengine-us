@@ -277,6 +277,308 @@
   output:
     meets_tanf_non_cash_gross_income_test: true
 
+# Oregon's categorical eligibility needs countable income that "is less than 200
+# percent of the federal poverty level" (OAR 461-135-0505(2)(a)(C)(ii)), so income at
+# the limit fails. The limit is $3,525 a month for two people in January 2026 and
+# $5,500 for four from March 2026 (OAR 461-155-0180(6)).
+- name: An Oregon parent and child a cent a month over 200% of the guideline get no SNAP
+  # 42,300.12 / 12 = 3,525.01. Oregon rounds it to $3,525, which isn't below $3,525.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: {2026: 42_300.12}, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, is_tax_unit_dependent: true}
+    spm_units: &oregon_two
+      spm_unit:
+        members: [parent, child]
+        housing_cost: {2026: 18_000}
+        childcare_expenses: {2026: 12_000}
+        snap_utility_allowance: 0
+        tanf: 0
+    tax_units: &oregon_two_tax_units
+      tax_unit:
+        members: [parent, child]
+    households: &oregon_two_households
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    snap_gross_income: 3_525
+    meets_tanf_non_cash_gross_income_test: false
+    snap: 0
+
+- name: An Oregon parent and child a dollar a month under 200% of the guideline get SNAP
+  # 42,288 / 12 = 3,524.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: {2026: 42_288}, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, is_tax_unit_dependent: true}
+    spm_units: *oregon_two
+    tax_units: *oregon_two_tax_units
+    households: *oregon_two_households
+  output:
+    meets_tanf_non_cash_gross_income_test: true
+    # 3,524 - 705 - 209 - 1,000 = 1,610. 1,500 - 805 = 695.
+    # Net 915, and 30% rounds up to 275. 546 - 275.
+    snap: 271
+
+- name: An Oregon family of four earning $66,001 a year gets no SNAP
+  # 66,001 / 12 = 5,500.08. Oregon rounds it to $5,500, which isn't below $5,500.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      earner: {age: {2026: 35}, employment_income: {2026: 66_001}, weekly_hours_worked_before_lsr: {2026: 40}}
+      spouse: {age: {2026: 35}, weekly_hours_worked_before_lsr: {2026: 40}}
+      older: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      younger: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+    spm_units: &oregon_four
+      spm_unit:
+        members: [earner, spouse, older, younger]
+        housing_cost: {2026: 24_000}
+        childcare_expenses: {2026: 12_000}
+        snap_utility_allowance: {2026-06: 0}
+        tanf: {2026-06: 0}
+    tax_units: &oregon_four_tax_units
+      tax_unit:
+        members: [earner, spouse, older, younger]
+    households: &oregon_four_households
+      household:
+        members: [earner, spouse, older, younger]
+        state_code: {2026: OR}
+  output:
+    snap_gross_income: 5_500
+    meets_tanf_non_cash_gross_income_test: false
+    snap: 0
+
+- name: An Oregon family of four earning $65,988 a year gets SNAP
+  # 65,988 / 12 = 5,499.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      earner: {age: {2026: 35}, employment_income: {2026: 65_988}, weekly_hours_worked_before_lsr: {2026: 40}}
+      spouse: {age: {2026: 35}, weekly_hours_worked_before_lsr: {2026: 40}}
+      older: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      younger: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+    spm_units: *oregon_four
+    tax_units: *oregon_four_tax_units
+    households: *oregon_four_households
+  output:
+    meets_tanf_non_cash_gross_income_test: true
+    # 5,499 - 1,100 - 223 - 1,000 = 3,176. 2,000 - 1,588 = 412.
+    # Net 2,764, and 30% rounds up to 830. 994 - 830.
+    snap: 164
+
+- name: Four people in Oregon and Washington within a cent a year of 200% of the guideline
+  # The limit is $66,000 a year. Oregon's rule needs less than that. Washington's
+  # limit still includes a household at it.
+  period: 2026-06
+  input:
+    age: {2026: [40, 40, 40, 40]}
+    employment_income: {2026: [65_999.99, 66_000, 66_000.01, 66_000]}
+    snap_unit_size: [4, 4, 4, 4]
+    state_code: {2026: [OR, OR, OR, WA]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false, false, true]
+
+- name: Two earners in Oregon within a cent a year of 200% of the guideline
+  # 31,234.56 and 34,765.43, 34,765.44 or 34,765.45, for $65,999.99, $66,000 and
+  # $66,000.01 a year.
+  period: 2026-06
+  input:
+    people:
+      first_under: {age: {2026: 40}, employment_income: {2026: 31_234.56}}
+      second_under: {age: {2026: 40}, employment_income: {2026: 34_765.43}}
+      first_at: {age: {2026: 40}, employment_income: {2026: 31_234.56}}
+      second_at: {age: {2026: 40}, employment_income: {2026: 34_765.44}}
+      first_over: {age: {2026: 40}, employment_income: {2026: 31_234.56}}
+      second_over: {age: {2026: 40}, employment_income: {2026: 34_765.45}}
+    spm_units:
+      under: {members: [first_under, second_under], snap_unit_size: 4}
+      at: {members: [first_at, second_at], snap_unit_size: 4}
+      over: {members: [first_over, second_over], snap_unit_size: 4}
+    households:
+      under: {members: [first_under, second_under], state_code: {2026: OR}}
+      at: {members: [first_at, second_at], state_code: {2026: OR}}
+      over: {members: [first_over, second_over], state_code: {2026: OR}}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false, false]
+
+- name: Three people in Oregon whose income rounds down to below the limit still pass
+  # 200% is 54,640 / 12 = $4,553.33, and the rule prints $4,554. $4,553.40 rounds to
+  # $4,553 and $4,553.50 to $4,554.
+  period: 2026-06
+  input:
+    age: {2026: [40, 40]}
+    employment_income: {2026: [54_640.80, 54_642]}
+    snap_unit_size: [3, 3]
+    state_code: {2026: [OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
+- name: Two people in Oregon at 200% of the guideline, below the limit that the rule prints
+  # 43,280 / 12 = $3,606.67 is exactly 200%, and the rule prints $3,607.
+  period: 2026-06
+  input:
+    age: {2026: [40, 40]}
+    employment_income: {2026: [43_280, 43_290]}
+    snap_unit_size: [2, 2]
+    state_code: {2026: [OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
+- name: Three people in Oregon in 2024, when the rule rounded 200% of the guideline to $4,303
+  # 200% is 51,640 / 12 = $4,303.33. 51,635.99 is a cent a year below 12 x 4,303.
+  # 51,641 / 12 = $4,303.42 rounds to $4,303, which isn't below $4,303.
+  period: 2024-06
+  input:
+    age: {2024: [40, 40, 40]}
+    employment_income: {2024: [51_635.99, 51_636, 51_641]}
+    snap_unit_size: [3, 3, 3]
+    state_code: {2024: [OR, OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false, false]
+
+- name: Four people in Oregon in 2025, when the rule rounded 200% of the guideline up to $5,359
+  # 200% is 64,300 / 12 = $5,358.33. 64,301 / 12 = $5,358.42 rounds to $5,358.
+  period: 2025-06
+  input:
+    age: {2025: [40, 40]}
+    employment_income: {2025: [64_301, 64_308]}
+    snap_unit_size: [4, 4]
+    state_code: {2025: [OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
+- name: An Oregon family of three earning $51,641 a year in 2024 gets no SNAP
+  period: 2024-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2024: 35}, employment_income: {2024: 51_641}, weekly_hours_worked_before_lsr: {2024: 40}}
+      older: {age: {2024: 9}, is_tax_unit_dependent: {2024: true}}
+      younger: {age: {2024: 4}, is_tax_unit_dependent: {2024: true}}
+    spm_units:
+      spm_unit:
+        members: [parent, older, younger]
+        housing_cost: {2024: 21_600}
+        childcare_expenses: {2024: 12_000}
+        snap_utility_allowance: {2024-06: 0}
+        tanf: {2024-06: 0}
+    tax_units:
+      tax_unit:
+        members: [parent, older, younger]
+    households:
+      household:
+        members: [parent, older, younger]
+        state_code: {2024: OR}
+  output:
+    snap_gross_income: 4_303
+    snap: 0
+
+# Above eight people the rule prints an amount to add for each more, rounded up. So the
+# limit is above the exact 200%, and a household exactly at 200% is still below it.
+- name: Nine people in Oregon in 2024 are below the limit until it is reached
+  # 8,787 + 897 = $9,684, and the exact 200% is $9,683.33. 116,196 / 12 = 9,683.
+  period: 2024-06
+  input:
+    age: {2024: [40, 40]}
+    employment_income: {2024: [116_196, 116_208]}
+    snap_unit_size: [9, 9]
+    state_code: {2024: [OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
+- name: Eleven people in Oregon in 2025 at exactly 200% of the guideline are below the limit
+  # 9,025 + 3 x 917 = $11,776, and the exact 200% is 141,300 / 12 = $11,775.
+  period: 2025-06
+  input:
+    age: {2025: [40, 40]}
+    employment_income: {2025: [141_300, 141_312]}
+    snap_unit_size: [11, 11]
+    state_code: {2025: [OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
+- name: Ten people in Oregon at exactly 200% of the guideline are below the limit
+  # 9,287 + 2 x 947 = $11,181, and the exact 200% is 134,160 / 12 = $11,180.
+  # 134,165 / 12 = $11,180.42, which rounds to $11,180. 134,172 / 12 = $11,181.
+  period: 2026-06
+  input:
+    age: {2026: [40, 40, 40]}
+    employment_income: {2026: [134_160, 134_165, 134_172]}
+    snap_unit_size: [10, 10, 10]
+    state_code: {2026: [OR, OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, true, false]
+
+- name: An Oregon family of ten earning $134,160 a year keeps its SNAP
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      earner: {age: {2026: 40}, employment_income: {2026: 134_160}, weekly_hours_worked_before_lsr: {2026: 40}}
+      spouse: {age: {2026: 38}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child_1: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+      child_2: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+      child_3: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}}
+      child_4: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      child_5: {age: {2026: 11}, is_tax_unit_dependent: {2026: true}}
+      child_6: {age: {2026: 13}, is_tax_unit_dependent: {2026: true}}
+      child_7: {age: {2026: 15}, is_tax_unit_dependent: {2026: true}}
+      child_8: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      spm_unit:
+        members: [earner, spouse, child_1, child_2, child_3, child_4, child_5, child_6, child_7, child_8]
+        housing_cost: {2026: 30_000}
+        childcare_expenses: {2026: 24_000}
+        snap_utility_allowance: {2026-06: 0}
+        tanf: {2026-06: 0}
+    tax_units:
+      tax_unit:
+        members: [earner, spouse, child_1, child_2, child_3, child_4, child_5, child_6, child_7, child_8]
+    households:
+      household:
+        members: [earner, spouse, child_1, child_2, child_3, child_4, child_5, child_6, child_7, child_8]
+        state_code: {2026: OR}
+  output:
+    snap_gross_income: 11_180
+    # 11,180 - 2,236 - 299 - 2,000 = 6,645. 2,500 is less than half of it.
+    # 30% rounds up to 1,994. The most for ten people is 2,225. 2,225 - 1,994.
+    snap: 231
+
+- name: Income entered at Oregon's limit fails, and a dollar below it passes
+  period: 2026-06
+  input:
+    snap_gross_test_income: [5_499, 5_500]
+    snap_unit_size: [4, 4]
+    state_code: {2026: [OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
+- name: Two earners in Florida five cents a year over half of the limit each are over it
+  # 2 x 33,000.05 is 10 cents a year over 200% of the guideline for four. Each average
+  # rounds to $2,750 a month, but the test counts actual income.
+  period: 2026-11
+  input:
+    people:
+      first_at: {age: {2026: 40}, employment_income: {2026: 33_000}}
+      second_at: {age: {2026: 40}, employment_income: {2026: 33_000}}
+      first_over: {age: {2026: 40}, employment_income: {2026: 33_000.05}}
+      second_over: {age: {2026: 40}, employment_income: {2026: 33_000.05}}
+    spm_units:
+      at: {members: [first_at, second_at], snap_unit_size: 4}
+      over: {members: [first_over, second_over], snap_unit_size: 4}
+    households:
+      at: {members: [first_at, second_at], state_code: {2026: FL}}
+      over: {members: [first_over, second_over], state_code: {2026: FL}}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
 # Arkansas BBCE (SNAP Certification Manual Appendix AA): 130% of the poverty
 # guideline for regular households and 165% for aged or disabled households.
 # In January 2027 the standard uses the 2026 guidelines: 130% x 15,960 / 12

@@ -1,0 +1,22 @@
+description: These states print the gross income limit of broad-based categorical eligibility to the nearest dollar, and the other states in gross_below_limit_states.yaml round it up, under the Supplemental Nutrition Assistance Program.
+values:
+  2014-01-01: []
+  2019-03-01:
+    # $3,288 for three people, where 185 percent is $3,288.38. From October 2019 the
+    # rule prints $3,289.
+    - OR
+  2019-10-01: []
+  2024-03-01:
+    # $4,303 for three people, where 200 percent is $4,303.33. From March 2025 the rule
+    # rounds up again: $5,359 for four people, where 200 percent is $5,358.33.
+    - OR
+  2025-03-01: []
+metadata:
+  unit: list
+  period: month
+  label: States printing the SNAP BBCE gross income limit to the nearest dollar
+  reference:
+    - title: "Oregon OAR 461-155-0180, earlier versions, tables in force from March 2019 to September 2019 and from March 2024 to February 2025 #page 11,15,74,78,82,86"
+      href: https://ch461rules.odhs.oregon.gov/historical/461-155-0180_history.pdf#page=15
+    - title: Oregon OAR 461-155-0180(6), version effective November 12, 2026
+      href: https://ch461rules.odhs.oregon.gov/rules/461-155-0180.pdf

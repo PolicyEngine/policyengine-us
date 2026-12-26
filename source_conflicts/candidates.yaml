@@ -38769,10 +38769,45 @@ candidates:
     code:
     - policyengine_us/variables/gov/usda/snap/eligibility/meets_snap_gross_income_test.py
     - policyengine_us/variables/gov/usda/snap/eligibility/meets_snap_net_income_test.py
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_below_limit_states.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12825
   state: ruled
-  note: Follows the federal statute in every state. The code already compared this way. It was found while checking the states' rounding rules. The statute doesn't cover Oregon's 200 percent limit, which is the state's own. The model lets income exactly at that limit pass too, so that one test applies in every state.
+  note: Follows the federal statute in every state. The code already compared this way. It was found while checking the states' rounding rules. The statute doesn't cover Oregon's 200 percent limit, which is the state's own. There income has to be below the limit, as the state's rule says. Whether income that rounds up to the limit is below it is us-or:snap-bbce-limit-rounded-income.
+- id: us-or:snap-bbce-limit-rounded-income
+  program: snap
+  years:
+    from: 2014
+    type: calendar
+  question: Oregon's broad-based categorical eligibility for SNAP needs countable income below 200 percent of the poverty guideline. Is a household below it if its actual income is up to 50 cents a month under the limit and rounds to it?
+  sources:
+  - kind: regulation
+    citation: Oregon OAR 461-135-0505(2)(a)(C)(ii), effective April 8, 2025 (PDF page 3)
+    url: https://ch461rules.odhs.oregon.gov/rules/461-135-0505.pdf#page=3
+  - kind: regulation
+    citation: Oregon OAR 461-155-0180(6), version effective November 12, 2026
+    url: https://ch461rules.odhs.oregon.gov/rules/461-155-0180.pdf
+  - kind: regulation
+    citation: Oregon OAR 461-160-0060(3)(a), effective July 1, 2023
+    url: https://ch461rules.odhs.oregon.gov/rules/461-160-0060.pdf#page=1
+  - kind: manual
+    citation: Oregon Programs Eligibility Notebook, July 2026, SNAP benefit calculation (PDF pages 271 and 274)
+    url: https://www.oregon.gov/odhs/benefits/open/open-2026-07.pdf#page=271
+  readings:
+    actual: The categorical eligibility rule needs countable income that "is less than 200 percent of the federal poverty level" and doesn't mention rounding. The rounding rule is titled "Use of Rounding in Calculating Benefit Amount", and the notebook says "The 200 percent categorical eligibility income test is not part of this calculation."
+    rounded: The rounding rule applies "when income and deductions are calculated". The notebook's budget calls its first line, the income that the system rounds, "The amount used to compare to BBCE." Income that rounds to the limit is then not below it.
+  example: A family of four with $65,995.20 of wages in 2026 has $5,499.60 a month from March. That is below the $5,500 limit, and rounds to $5,500.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_below_limit_states.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_limit_to_nearest_dollar_states.yaml
+    - policyengine_us/variables/gov/hhs/tanf/non_cash/meets_tanf_non_cash_gross_income_test.py
+    - policyengine_us/variables/gov/usda/snap/income/gross/snap_gross_income_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: open
+  note: The model compares the lower of rounded and actual income with the limit, so this family passes. Income at the limit, or rounded down to it, fails under both readings. OAR 461-155-0180 prints the limit in whole dollars. Where it rounds the exact percentage up, as for three people in 2026 ($4,553.33, printed as $4,554), actual income of $4,553.50 to $4,553.99 is below the printed limit and rounds to it. The model still denies that household, as it did before. Above eight people the rule adds a rounded amount for each more, so its limit is above the exact percentage, and the model lets income up to the exact percentage pass. For eleven people in 2026 the rule's limit is $12,128 and the exact percentage is $12,126.67. The model still denies income of $12,127, which is below the rule's limit under both readings.
 - id: us-oh:snap-deduction-rounding
   program: snap
   years:
