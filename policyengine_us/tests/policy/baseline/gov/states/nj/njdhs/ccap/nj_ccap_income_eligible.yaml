@@ -1076,3 +1076,123 @@
     nj_ccap:
       2026-01: [495.02, 0]
       2026-02: [495.02, 0]
+
+- name: Wages of 262144 and 131072 dollars around the 2024 exit limit for four people.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2024: 34}, employment_income: {2024: 262144}, weekly_hours_worked_before_lsr: {2024: 40}}
+      b: {age: {2024: 35}, self_employment_income: {2024: -129960}, weekly_hours_worked_before_lsr: {2024: 40}}
+      c: {age: {2024: 0}, is_tax_unit_dependent: {2024: true}, immigration_status: {2024: CITIZEN}, childcare_hours_per_week: {2024: 40}, nj_ccap_provider_type: &center1 {2024-01: LICENSED_CENTER, 2024-02: LICENSED_CENTER, 2024-03: LICENSED_CENTER, 2024-04: LICENSED_CENTER, 2024-05: LICENSED_CENTER, 2024-06: LICENSED_CENTER, 2024-07: LICENSED_CENTER, 2024-08: LICENSED_CENTER, 2024-09: LICENSED_CENTER, 2024-10: LICENSED_CENTER, 2024-11: LICENSED_CENTER, 2024-12: LICENSED_CENTER}}
+      d: {age: {2024: 34}, employment_income: {2024: 262144}, interest_income: {2024: 0.01}, weekly_hours_worked_before_lsr: {2024: 40}}
+      e: {age: {2024: 35}, self_employment_income: {2024: -129960}, weekly_hours_worked_before_lsr: {2024: 40}}
+      f: {age: {2024: 0}, is_tax_unit_dependent: {2024: true}, immigration_status: {2024: CITIZEN}, childcare_hours_per_week: {2024: 40}, nj_ccap_provider_type: *center1}
+      g: {age: {2024: 34}, employment_income: {2024: 262144}, interest_income: {2024: 0.02}, weekly_hours_worked_before_lsr: {2024: 40}}
+      h: {age: {2024: 35}, self_employment_income: {2024: -129960}, weekly_hours_worked_before_lsr: {2024: 40}}
+      i: {age: {2024: 0}, is_tax_unit_dependent: {2024: true}, immigration_status: {2024: CITIZEN}, childcare_hours_per_week: {2024: 40}, nj_ccap_provider_type: *center1}
+      j: {age: {2024: 34}, employment_income: {2024: 131072}, weekly_hours_worked_before_lsr: {2024: 40}}
+      k: {age: {2024: 35}, employment_income: {2024: 1111.99}, weekly_hours_worked_before_lsr: {2024: 40}}
+      l: {age: {2024: 0}, is_tax_unit_dependent: {2024: true}, immigration_status: {2024: CITIZEN}, childcare_hours_per_week: {2024: 40}, nj_ccap_provider_type: *center1}
+      m: {age: {2024: 34}, employment_income: {2024: 131072}, weekly_hours_worked_before_lsr: {2024: 40}}
+      n: {age: {2024: 35}, employment_income: {2024: 1112}, weekly_hours_worked_before_lsr: {2024: 40}}
+      o: {age: {2024: 0}, is_tax_unit_dependent: {2024: true}, immigration_status: {2024: CITIZEN}, childcare_hours_per_week: {2024: 40}, nj_ccap_provider_type: *center1}
+      p: {age: {2024: 34}, employment_income: {2024: 131072}, weekly_hours_worked_before_lsr: {2024: 40}}
+      q: {age: {2024: 35}, employment_income: {2024: 1112.01}, weekly_hours_worked_before_lsr: {2024: 40}}
+      r: {age: {2024: 0}, is_tax_unit_dependent: {2024: true}, immigration_status: {2024: CITIZEN}, childcare_hours_per_week: {2024: 40}, nj_ccap_provider_type: *center1}
+    tax_units:
+      low: {members: [a, b, c]}
+      high: {members: [d, e, f]}
+      higher: {members: [g, h, i]}
+      small_low: {members: [j, k, l]}
+      small_equal: {members: [m, n, o]}
+      small_high: {members: [p, q, r]}
+    households:
+      low: {members: [a, b, c], state_code: {2024: NJ}}
+      high: {members: [d, e, f], state_code: {2024: NJ}}
+      higher: {members: [g, h, i], state_code: {2024: NJ}}
+      small_low: {members: [j, k, l], state_code: {2024: NJ}}
+      small_equal: {members: [m, n, o], state_code: {2024: NJ}}
+      small_high: {members: [p, q, r], state_code: {2024: NJ}}
+    spm_units:
+      low: {members: [a, b, c], spm_unit_size: {2024: 4}, nj_ccap_enrolled: &enrolled1 {2024-01: true, 2024-02: true, 2024-03: true, 2024-04: true, 2024-05: true, 2024-06: true, 2024-07: true, 2024-08: true, 2024-09: true, 2024-10: true, 2024-11: true, 2024-12: true}, spm_unit_pre_subsidy_childcare_expenses: {2024: 12000}}
+      high: {members: [d, e, f], spm_unit_size: {2024: 4}, nj_ccap_enrolled: *enrolled1, spm_unit_pre_subsidy_childcare_expenses: {2024: 12000}}
+      higher: {members: [g, h, i], spm_unit_size: {2024: 4}, nj_ccap_enrolled: *enrolled1, spm_unit_pre_subsidy_childcare_expenses: {2024: 12000}}
+      small_low: {members: [j, k, l], spm_unit_size: {2024: 4}, nj_ccap_enrolled: *enrolled1, spm_unit_pre_subsidy_childcare_expenses: {2024: 12000}}
+      small_equal: {members: [m, n, o], spm_unit_size: {2024: 4}, nj_ccap_enrolled: *enrolled1, spm_unit_pre_subsidy_childcare_expenses: {2024: 12000}}
+      small_high: {members: [p, q, r], spm_unit_size: {2024: 4}, nj_ccap_enrolled: *enrolled1, spm_unit_pre_subsidy_childcare_expenses: {2024: 12000}}
+  output:
+    # CC-229 (02/24): the exit limit for four is 132184 from March 1, 2024, and
+    # was 119558 before. 262144 - 129960 = 132184, and 131072 + 1112 = 132184.
+    # 262144 stands for 262144.00 or 262144.01, but not for 262143.99.
+    # Plan p. 41, 3% from August: 12000 / 12 - 132184 * 3% / 12 = 669.54.
+    nj_ccap:
+      2024-01: &none1 [0, 0, 0, 0, 0, 0]
+      2024-02: *none1
+      2024-03: &before1 [1000, 0, 0, 1000, 1000, 0]
+      2024-04: *before1
+      2024-05: *before1
+      2024-06: *before1
+      2024-07: *before1
+      2024-08: &after1 [669.54, 0, 0, 669.54, 669.54, 0]
+      2024-09: *after1
+      2024-10: *after1
+      2024-11: *after1
+      2024-12: *after1
+
+- name: Losses of 262144 and 131072 dollars around the 2024 exit limit for four people.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2024: 34}, employment_income: {2024: 131000}, interest_income: {2024: 131000}, weekly_hours_worked_before_lsr: {2024: 40}}
+      b: {age: {2024: 35}, employment_income: {2024: 131000}, self_employment_income: {2024: -262144}, interest_income: {2024: 1328}, weekly_hours_worked_before_lsr: {2024: 40}}
+      c: {age: {2024: 0}, is_tax_unit_dependent: {2024: true}, immigration_status: {2024: CITIZEN}, childcare_hours_per_week: {2024: 40}, nj_ccap_provider_type: &center2 {2024-01: LICENSED_CENTER, 2024-02: LICENSED_CENTER, 2024-03: LICENSED_CENTER, 2024-04: LICENSED_CENTER, 2024-05: LICENSED_CENTER, 2024-06: LICENSED_CENTER, 2024-07: LICENSED_CENTER, 2024-08: LICENSED_CENTER, 2024-09: LICENSED_CENTER, 2024-10: LICENSED_CENTER, 2024-11: LICENSED_CENTER, 2024-12: LICENSED_CENTER}}
+      d: {age: {2024: 34}, employment_income: {2024: 131000}, interest_income: {2024: 131000}, weekly_hours_worked_before_lsr: {2024: 40}}
+      e: {age: {2024: 35}, employment_income: {2024: 131000}, self_employment_income: {2024: -262144}, interest_income: {2024: 1328.02}, weekly_hours_worked_before_lsr: {2024: 40}}
+      f: {age: {2024: 0}, is_tax_unit_dependent: {2024: true}, immigration_status: {2024: CITIZEN}, childcare_hours_per_week: {2024: 40}, nj_ccap_provider_type: *center2}
+      g: {age: {2024: 34}, employment_income: {2024: 131000}, interest_income: {2024: 1255.99}, weekly_hours_worked_before_lsr: {2024: 40}}
+      h: {age: {2024: 35}, employment_income: {2024: 131000}, self_employment_income: {2024: -131072}, weekly_hours_worked_before_lsr: {2024: 40}}
+      i: {age: {2024: 0}, is_tax_unit_dependent: {2024: true}, immigration_status: {2024: CITIZEN}, childcare_hours_per_week: {2024: 40}, nj_ccap_provider_type: *center2}
+      j: {age: {2024: 34}, employment_income: {2024: 131000}, interest_income: {2024: 1256}, weekly_hours_worked_before_lsr: {2024: 40}}
+      k: {age: {2024: 35}, employment_income: {2024: 131000}, self_employment_income: {2024: -131072}, weekly_hours_worked_before_lsr: {2024: 40}}
+      l: {age: {2024: 0}, is_tax_unit_dependent: {2024: true}, immigration_status: {2024: CITIZEN}, childcare_hours_per_week: {2024: 40}, nj_ccap_provider_type: *center2}
+      m: {age: {2024: 34}, employment_income: {2024: 131000}, interest_income: {2024: 1256.01}, weekly_hours_worked_before_lsr: {2024: 40}}
+      n: {age: {2024: 35}, employment_income: {2024: 131000}, self_employment_income: {2024: -131072}, weekly_hours_worked_before_lsr: {2024: 40}}
+      o: {age: {2024: 0}, is_tax_unit_dependent: {2024: true}, immigration_status: {2024: CITIZEN}, childcare_hours_per_week: {2024: 40}, nj_ccap_provider_type: *center2}
+    tax_units:
+      equal: {members: [a, b, c]}
+      high: {members: [d, e, f]}
+      small_low: {members: [g, h, i]}
+      small_equal: {members: [j, k, l]}
+      small_high: {members: [m, n, o]}
+    households:
+      equal: {members: [a, b, c], state_code: {2024: NJ}}
+      high: {members: [d, e, f], state_code: {2024: NJ}}
+      small_low: {members: [g, h, i], state_code: {2024: NJ}}
+      small_equal: {members: [j, k, l], state_code: {2024: NJ}}
+      small_high: {members: [m, n, o], state_code: {2024: NJ}}
+    spm_units:
+      equal: {members: [a, b, c], spm_unit_size: {2024: 4}, nj_ccap_enrolled: &enrolled2 {2024-01: true, 2024-02: true, 2024-03: true, 2024-04: true, 2024-05: true, 2024-06: true, 2024-07: true, 2024-08: true, 2024-09: true, 2024-10: true, 2024-11: true, 2024-12: true}, spm_unit_pre_subsidy_childcare_expenses: {2024: 12000}}
+      high: {members: [d, e, f], spm_unit_size: {2024: 4}, nj_ccap_enrolled: *enrolled2, spm_unit_pre_subsidy_childcare_expenses: {2024: 12000}}
+      small_low: {members: [g, h, i], spm_unit_size: {2024: 4}, nj_ccap_enrolled: *enrolled2, spm_unit_pre_subsidy_childcare_expenses: {2024: 12000}}
+      small_equal: {members: [j, k, l], spm_unit_size: {2024: 4}, nj_ccap_enrolled: *enrolled2, spm_unit_pre_subsidy_childcare_expenses: {2024: 12000}}
+      small_high: {members: [m, n, o], spm_unit_size: {2024: 4}, nj_ccap_enrolled: *enrolled2, spm_unit_pre_subsidy_childcare_expenses: {2024: 12000}}
+  output:
+    # CC-229 (02/24): 394328 - 262144 = 132184, and 263256 - 131072 = 132184.
+    # A loss of 262144.01 has the same 32-bit number as one of 262144, so the
+    # first family above the limit here is two cents above it.
+    # Plan p. 41, 3% from August: 12000 / 12 - 132184 * 3% / 12 = 669.54.
+    nj_ccap:
+      2024-01: &none2 [0, 0, 0, 0, 0]
+      2024-02: *none2
+      2024-03: &before2 [1000, 0, 1000, 1000, 0]
+      2024-04: *before2
+      2024-05: *before2
+      2024-06: *before2
+      2024-07: *before2
+      2024-08: &after2 [669.54, 0, 669.54, 669.54, 0]
+      2024-09: *after2
+      2024-10: *after2
+      2024-11: *after2
+      2024-12: *after2

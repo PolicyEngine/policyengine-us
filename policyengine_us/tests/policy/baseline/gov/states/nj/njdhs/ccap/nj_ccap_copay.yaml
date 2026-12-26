@@ -3,7 +3,8 @@
 # Copay percentage depends on FPL tier, care type (FT/PT), and child count (1 or 2+).
 # Third+ child = $0 additional.
 #
-# 2026 FPG family of 2: 21_640; family of 4: 33_000; family of 5: 38_680
+# 2025 FPG family of 2: 21_150; of 3: 26_650; of 4: 32_150; of 5: 37_650
+# (January and February 2026 use it: the schedules change on March 1)
 # Copay rates (CC-236 06/24, reinstatement era effective Aug 1, 2024):
 #   0-1.0: 0% (waived)
 #   1.0001-2.0: first child FT 2%, PT 1%; second child FT +1%, PT +0.5%
@@ -42,8 +43,8 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    # FPG family of 2: 21_640
-    # FPL ratio = 20_000 / 21_640 = 0.924 -> below 100% -> $0 copay
+    # FPG family of 2: 21_150
+    # FPL ratio = 20_000 / 21_150 = 0.946 -> below 100% -> $0 copay
     nj_ccap_copay: 0
 
 - name: Case 2, one child FT at 101-200% FPL.
@@ -73,7 +74,7 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    # FPG family of 2: 21_640; FPL ratio = 31_000/21_640 = 1.4326
+    # FPG family of 2: 21_150; FPL ratio = 31_000/21_150 = 1.4657
     # 1 child FT at 101-200% FPL -> 2%
     # monthly copay = 31_000 * 0.02 / 12 = 51.67
     nj_ccap_copay: 51.67
@@ -115,7 +116,7 @@
         members: [person1, person2, person3, person4]
         state_code: NJ
   output:
-    # FPG family of 4: 33_000; FPL ratio = 55_000/33_000 = 1.667
+    # FPG family of 4: 32_150; FPL ratio = 55_000/32_150 = 1.711
     # 2 children both FT at 101-200% -> first child 2% + second child 1% = 3%
     # copay = 55_000 * 0.03 / 12 = 137.50
     nj_ccap_copay: 137.50
@@ -150,7 +151,7 @@
         members: [person1, person2, person3]
         state_code: NJ
   output:
-    # FPG family of 3: 27_320; FPL ratio = 40_000/27_320 = 1.464
+    # FPG family of 3: 26_650; FPL ratio = 40_000/26_650 = 1.501
     # 1 child PT at 101-200% -> 1%
     # monthly copay = 40_000 * 0.01 / 12 = 33.33
     nj_ccap_copay: 33.33
@@ -186,7 +187,7 @@
         members: [person1, person2, person3]
         state_code: NJ
   output:
-    # FPG family of 3: 27_320; FPL ratio = 70_000/27_320 = 2.562
+    # FPG family of 3: 26_650; FPL ratio = 70_000/26_650 = 2.627
     # 1 child FT at 201%+ -> 3%
     # monthly copay = 70_000 * 0.03 / 12 = 175
     nj_ccap_copay: 175
@@ -229,7 +230,7 @@
         members: [person1, person2, person3, person4]
         state_code: NJ
   output:
-    # FPG family of 4: 33_000; FPL ratio = 80_000/33_000 = 2.424
+    # FPG family of 4: 32_150; FPL ratio = 80_000/32_150 = 2.488
     # 2 children both FT at 201%+ -> first child 3% + second child 2% = 5%
     # copay = 80_000 * 0.05 / 12 = 333.33
     nj_ccap_copay: 333.33
@@ -271,7 +272,7 @@
         members: [person1, person2, person3, person4]
         state_code: NJ
   output:
-    # FPG family of 4: 33_000; FPL ratio = 61_000/33_000 = 1.848
+    # FPG family of 4: 32_150; FPL ratio = 61_000/32_150 = 1.897
     # 1 FT + 1 PT at 101-200% -> first child FT 2% + second child PT 0.5% = 2.5%
     # monthly copay = 61_000 * 0.025 / 12 = 127.08
     nj_ccap_copay: 127.08
@@ -321,7 +322,7 @@
         members: [person1, person2, person3, person4, person5]
         state_code: NJ
   output:
-    # FPG family of 5: 38_680; FPL ratio = 91_000/38_680 = 2.352
+    # FPG family of 5: 37_650; FPL ratio = 91_000/37_650 = 2.417
     # 3 children all FT at 201%+ -> first child 3% + second child 2% + third child 0% = 5%
     # copay = 91_000 * 0.05 / 12 = 379.17
     nj_ccap_copay: 379.17
@@ -364,7 +365,7 @@
         members: [person1, person2, person3, person4]
         state_code: NJ
   output:
-    # FPG family of 4: 33_000; FPL ratio = 80_000/33_000 = 2.424
+    # FPG family of 4: 32_150; FPL ratio = 80_000/32_150 = 2.488
     # 1 FT + 1 PT at 201%+ -> first child FT 3% + second child PT 1% = 4%
     # copay = 80_000 * 0.04 / 12 = 266.67
     nj_ccap_copay: 266.67
@@ -432,7 +433,7 @@
         state_code: NJ
   output:
     # Copay scales with children actually attending care, not just those
-    # eligible. FPG family of 3 = 27_320; FPL ratio = 31_000/27_320 = 1.134.
+    # eligible. FPG family of 3 = 26_650; FPL ratio = 31_000/26_650 = 1.163.
     # 1 child FT in care at 101-200% FPL -> first child FT rate 2%.
     # monthly copay = 31_000 * 0.02 / 12 = 51.67
     nj_ccap_copay: 51.67
@@ -471,7 +472,7 @@
         members: [parent, kid_in_care, kid_not_in_care]
         state_code: NJ
   output:
-    # FPG family of 3 = 27_320; FPL ratio = 40_000/27_320 = 1.464.
+    # FPG family of 3 = 26_650; FPL ratio = 40_000/26_650 = 1.501.
     # Only one attending child (PT) -> first child PT rate 1%.
     # monthly copay = 40_000 * 0.01 / 12 = 33.33
     nj_ccap_copay: 33.33
@@ -667,3 +668,149 @@
     # Plan p. 26: temporary increases do not affect eligibility or copayments.
     # CC-236, 4%: 12000 / 12 - 60000 * 4% / 12 = 800.
     nj_ccap: {2026-03: 800, 2026-04: 800}
+
+- name: Three people keep the upper copay rate of the 2024 schedule until March 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2025: 34}, employment_income: {2025: 35302.60}, weekly_hours_worked_before_lsr: {2025: 40}}
+      b: {age: {2025: 35}, employment_income: {2025: 18000.06}, weekly_hours_worked_before_lsr: {2025: 40}}
+      c: {age: {2025: 0}, is_tax_unit_dependent: {2025: true}, immigration_status: {2025: CITIZEN}, childcare_hours_per_week: {2025: 40}, nj_ccap_provider_type: &center3 {2025-01: LICENSED_CENTER, 2025-02: LICENSED_CENTER, 2025-03: LICENSED_CENTER}}
+    tax_units:
+      family: {members: [a, b, c]}
+    households:
+      family: {members: [a, b, c], state_code: {2025: NJ}}
+    spm_units:
+      family: {members: [a, b, c], spm_unit_size: {2025: 3}, nj_ccap_enrolled: {2025-01: true, 2025-02: true, 2025-03: false}, spm_unit_pre_subsidy_childcare_expenses: {2025: 12000}}
+  output:
+    # DFDI 25-02-04, p. 2: copayments follow the CC-229 of 2025 from March 1.
+    # Until then 53302.66 / 25820 = 2.064, so 3% (plan p. 41):
+    # 12000 / 12 - 53302.66 * 3% / 12 = 866.7434.
+    # In March an applicant with 53302.66 is above the entry limit of 53300.
+    nj_ccap: {2025-01: 866.74, 2025-02: 866.74, 2025-03: 0}
+
+- name: Four people around the upper copay bracket of the 2025 and 2026 schedules.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2026: 34}, employment_income: {2026: 65000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      b: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: &center4 {2026-01: LICENSED_CENTER, 2026-02: LICENSED_CENTER, 2026-03: LICENSED_CENTER}}
+      c: {age: {2026: 34}, employment_income: {2026: 34303.21}, weekly_hours_worked_before_lsr: {2026: 40}}
+      d: {age: {2026: 35}, employment_income: {2026: 30000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      e: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: *center4}
+      f: {age: {2026: 34}, employment_income: {2026: 34303.22}, weekly_hours_worked_before_lsr: {2026: 40}}
+      g: {age: {2026: 35}, employment_income: {2026: 30000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      h: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: *center4}
+      i: {age: {2026: 34}, employment_income: {2026: 60000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      j: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: *center4}
+    tax_units:
+      upper: {members: [a, b]}
+      below: {members: [c, d, e]}
+      start: {members: [f, g, h]}
+      usual: {members: [i, j]}
+    households:
+      upper: {members: [a, b], state_code: {2026: NJ}}
+      below: {members: [c, d, e], state_code: {2026: NJ}}
+      start: {members: [f, g, h], state_code: {2026: NJ}}
+      usual: {members: [i, j], state_code: {2026: NJ}}
+    spm_units:
+      upper: {members: [a, b], spm_unit_size: {2026: 4}, nj_ccap_enrolled: &enrolled4 {2026-01: true, 2026-02: true, 2026-03: true}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      below: {members: [c, d, e], spm_unit_size: {2026: 4}, nj_ccap_enrolled: *enrolled4, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      start: {members: [f, g, h], spm_unit_size: {2026: 4}, nj_ccap_enrolled: *enrolled4, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      usual: {members: [i, j], spm_unit_size: {2026: 4}, nj_ccap_enrolled: *enrolled4, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+  output:
+    # January and February: the 2025 guideline for four is 32150, so the upper
+    # bracket starts at 2.0001 * 32150 = 64303.215. Plan p. 41, 3% and 2%:
+    # 1000 - 65000 * 3% / 12 = 837.50. 1000 - 64303.21 * 2% / 12 = 892.8280.
+    # 1000 - 64303.22 * 3% / 12 = 839.2420. 1000 - 60000 * 2% / 12 = 900.
+    # From March 1, the guideline is 33000. All four pay 4% (CC-236 03/26):
+    # 65000 * 4% / 12 = 216.6667. 64303.21 * 4% / 12 = 214.3440.
+    nj_ccap:
+      2026-01: [837.50, 892.83, 839.24, 900]
+      2026-02: [837.50, 892.83, 839.24, 900]
+      2026-03: [783.33, 785.66, 785.66, 800]
+
+- name: Monthly income entered around the upper copay bracket of the 2025 schedule in February 2026.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2026: 34}, weekly_hours_worked_before_lsr: {2026: 40}}
+      b: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: &center5 {2026-02: LICENSED_CENTER}}
+      c: {age: {2026: 34}, weekly_hours_worked_before_lsr: {2026: 40}}
+      d: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: *center5}
+      e: {age: {2026: 34}, weekly_hours_worked_before_lsr: {2026: 40}}
+      f: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: *center5}
+      g: {age: {2026: 34}, weekly_hours_worked_before_lsr: {2026: 40}}
+      h: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: *center5}
+    tax_units:
+      below: {members: [a, b]}
+      start: {members: [c, d]}
+      usual: {members: [e, f]}
+      reported: {members: [g, h]}
+    households:
+      below: {members: [a, b], state_code: {2026: NJ}}
+      start: {members: [c, d], state_code: {2026: NJ}}
+      usual: {members: [e, f], state_code: {2026: NJ}}
+      reported: {members: [g, h], state_code: {2026: NJ}}
+    spm_units:
+      below: {members: [a, b], spm_unit_size: {2026: 4}, nj_ccap_enrolled: &enrolled5 {2026-02: true}, nj_ccap_countable_income: {2026-02: 5358.60}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      start: {members: [c, d], spm_unit_size: {2026: 4}, nj_ccap_enrolled: *enrolled5, nj_ccap_countable_income: {2026-02: 5358.61}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      usual: {members: [e, f], spm_unit_size: {2026: 4}, nj_ccap_enrolled: *enrolled5, nj_ccap_countable_income: {2026-02: 5000}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      reported: {members: [g, h], spm_unit_size: {2026: 4}, nj_ccap_enrolled: *enrolled5, nj_ccap_countable_income: {2026-02: 5000}, nj_ccap_reported_representative_income: {2026-02: 5416.67}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+  output:
+    # The upper bracket starts at 2.0001 * 32150 / 12 = 5358.6013 a month.
+    # Plan p. 41, 2%: 1000 - 5358.60 * 2% = 892.8280. 1000 - 5000 * 2% = 900.
+    # 3%: 1000 - 5358.61 * 3% = 839.2417. 1000 - 5416.67 * 3% = 837.4999.
+    nj_ccap: [892.83, 839.24, 900, 837.50]
+
+- name: Income entered for the year around the upper copay bracket for eight people in February 2025.
+  period: 2025-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2025: 34}, weekly_hours_worked_before_lsr: {2025: 40}}
+      b: {age: {2025: 0}, is_tax_unit_dependent: {2025: true}, immigration_status: {2025: CITIZEN}, childcare_hours_per_week: {2025: 40}, nj_ccap_provider_type: &center6 {2025-02: LICENSED_CENTER}}
+      c: {age: {2025: 34}, weekly_hours_worked_before_lsr: {2025: 40}}
+      d: {age: {2025: 0}, is_tax_unit_dependent: {2025: true}, immigration_status: {2025: CITIZEN}, childcare_hours_per_week: {2025: 40}, nj_ccap_provider_type: *center6}
+    tax_units:
+      below: {members: [a, b]}
+      start: {members: [c, d]}
+    households:
+      below: {members: [a, b], state_code: {2025: NJ}}
+      start: {members: [c, d], state_code: {2025: NJ}}
+    spm_units:
+      below: {members: [a, b], spm_unit_size: {2025: 8}, nj_ccap_enrolled: &enrolled6 {2025-02: true}, nj_ccap_countable_income: {2025: 105445.27}, spm_unit_pre_subsidy_childcare_expenses: {2025: 12000}}
+      start: {members: [c, d], spm_unit_size: {2025: 8}, nj_ccap_enrolled: *enrolled6, nj_ccap_countable_income: {2025: 105445.29}, spm_unit_pre_subsidy_childcare_expenses: {2025: 12000}}
+  output:
+    # The 2024 guideline for eight is 52720, so the upper bracket starts at
+    # 2.0001 * 52720 = 105445.272. Plan p. 41:
+    # 1000 - 105445.27 * 2% / 12 = 824.2579. 1000 - 105445.29 * 3% / 12 = 736.3868.
+    nj_ccap: [824.26, 736.39]
+
+- name: A temporary increase after an entered month around the start of the upper copay bracket.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2026: 34}, employment_income: {2026: 90000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      b: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: &center7 {2026-03: LICENSED_CENTER, 2026-04: LICENSED_CENTER, 2026-05: LICENSED_CENTER}}
+      c: {age: {2026: 34}, employment_income: {2026: 90000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      d: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: *center7}
+    tax_units:
+      low: {members: [a, b]}
+      high: {members: [c, d]}
+    households:
+      low: {members: [a, b], state_code: {2026: NJ}}
+      high: {members: [c, d], state_code: {2026: NJ}}
+    spm_units:
+      low: {members: [a, b], spm_unit_size: {2026: 5}, nj_ccap_enrolled: &enrolled7 {2026-03: true, 2026-04: true, 2026-05: true}, nj_ccap_countable_income: {2026-03: 6446.98, 2026-05: 6446.98}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      high: {members: [c, d], spm_unit_size: {2026: 5}, nj_ccap_enrolled: *enrolled7, nj_ccap_countable_income: {2026-03: 6446.99, 2026-05: 6446.99}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+  output:
+    # April has wages of 90000 / 12 = 7500, more than the income entered for the
+    # months before and after. Plan p. 26: temporary increases do not affect
+    # copayments. The upper bracket starts at 2.0001 * 38680 / 12 = 6446.9890.
+    # CC-236, 4%: 1000 - 6446.98 * 4% = 742.1208. 5%: 1000 - 6446.99 * 5% = 677.6505.
+    nj_ccap: {2026-04: [742.12, 677.65]}

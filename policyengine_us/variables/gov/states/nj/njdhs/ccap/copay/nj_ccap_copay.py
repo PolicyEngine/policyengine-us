@@ -1,7 +1,12 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nj.njdhs.ccap.eligibility.nj_ccap_income_eligible import (
+    before_new_schedule,
     representative_income_cents,
+    schedule_guideline,
     supplied,
+)
+from policyengine_us.variables.gov.states.nj.njdhs.ccap.nj_ccap_countable_income import (
+    entered_income_cents,
 )
 from policyengine_us.variables.gov.states.nj.njdhs.ccap.nj_ccap_time_category import (
     NJCCAPTimeCategory,
@@ -17,14 +22,23 @@ class nj_ccap_copay(Variable):
     defined_for = StateCode.NJ
     reference = (
         "https://www.childcarenj.gov/ChildCareNJ/media/media_library/Copayment_Schedule.pdf#page=1",
+        "https://ccrnj.org/wp-content/uploads/2025/03/DFDI-25-02-04-2025-Income-Eligibility-and-Copay-Schedules.pdf#page=2",
         "https://www.childcarenj.gov/ChildCareNJ/media/media_library/CCDF_State_Plan_for_New_Jersey_FFY25-27.pdf#page=40",
     )
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nj.njdhs.ccap.copay
         countable_income = spm_unit("nj_ccap_representative_income", period)
-        fpg = spm_unit("spm_unit_fpg", period)
-        fpl_ratio = where(fpg > 0, countable_income / fpg, 0)
+        # Copayments follow the income schedule, which changes on March 1
+        # (DFDI 25-02-04, p. 2). So January and February use its guideline too.
+        guideline = schedule_guideline(spm_unit, period, parameters)
+        guideline_cents = guideline * 100
+        if before_new_schedule(period, parameters):
+            entered = entered_income_cents(countable_income)
+            fpl_ratio = where(guideline > 0, entered / guideline_cents, 0)
+        else:
+            fpg = spm_unit("spm_unit_fpg", period)
+            fpl_ratio = where(fpg > 0, countable_income / fpg, 0)
         if not (
             supplied(spm_unit, "nj_ccap_representative_income", period)
             or supplied(spm_unit, "nj_ccap_countable_income", period)
@@ -35,9 +49,7 @@ class nj_ccap_copay(Variable):
             annual, use_monthly = representative_income_cents(
                 spm_unit, period, parameters
             )
-            annual_fpg = spm_unit("spm_unit_fpg", period.this_year)
-            annual_fpg_cents = annual_fpg.astype(np.float64) * 100
-            annual_ratio = where(annual_fpg > 0, annual / annual_fpg_cents, 0)
+            annual_ratio = where(guideline > 0, annual / guideline_cents, 0)
             fpl_ratio = where(use_monthly, fpl_ratio, annual_ratio)
 
         person = spm_unit.members

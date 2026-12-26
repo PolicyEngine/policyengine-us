@@ -24,8 +24,29 @@ def cents(amount):
     # From $131,072, several whole cents can share one 32-bit number. Take the
     # lowest, so that a family at a limit never counts as above it.
     value = amount.astype(np.float64)
-    lowest = np.ceil((value - np.spacing(np.abs(amount)) / 2) * 100)
+    # Go half way to the next number below. At a power of two such as $262,144,
+    # it is nearer than the next number above.
+    stored = amount.astype(np.float32)
+    below = np.nextafter(stored, np.float32(-np.inf)).astype(np.float64)
+    lowest = np.ceil((stored.astype(np.float64) + below) / 2 * 100)
+    # The cent has to convert back to the stored number. From $4,194,304, a cent
+    # exactly half way can belong to the number below.
+    converts_back = (lowest / 100).astype(np.float32) == stored
+    lowest = where(converts_back, lowest, lowest + 1)
     return min_(np.rint(value * 100), lowest)
+
+
+def entered_income_cents(monthly):
+    # Recover the yearly cents behind a monthly amount that someone entered. An
+    # amount entered for the year is stored in 32 bits before and after the
+    # division by 12, so one month can stand for two yearly amounts a cent
+    # apart. Take the lower one, as cents() does.
+    nearest = np.rint(monthly.astype(np.float64) * MONTHS_IN_YEAR * 100)
+    lower = (nearest - 1) / 100
+    from_year = lower.astype(np.float32) / MONTHS_IN_YEAR
+    from_month = (lower / MONTHS_IN_YEAR).astype(np.float32)
+    shared = (from_year == monthly) | (from_month == monthly)
+    return where(shared, nearest - 1, nearest)
 
 
 def annual_income_cents(spm_unit, period, parameters):

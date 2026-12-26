@@ -15,6 +15,24 @@ def supplied(spm_unit, name, period):
     )
 
 
+def before_new_schedule(period, parameters):
+    # The state's schedules for income limits and copayments change on March 1.
+    p = parameters(period).gov.states.nj.njdhs.ccap.income
+    return period.start.month < p.entry_schedule_start_month
+
+
+def schedule_guideline(spm_unit, period, parameters):
+    # Until the new schedule starts, the guideline of the year before applies.
+    year = period.this_year
+    if before_new_schedule(period, parameters):
+        size = spm_unit("spm_unit_size", year)
+        state_group = spm_unit.household("state_group_str", year)
+        guideline = fpg(size, state_group, year, parameters, year_lag=1)
+    else:
+        guideline = spm_unit("spm_unit_fpg", year)
+    return guideline.astype(np.float64)
+
+
 def representative_income_cents(spm_unit, period, parameters):
     # In the month of a temporary increase, the representative income is that of
     # the month before. So take the yearly cents of that month. A report has
@@ -51,14 +69,8 @@ class nj_ccap_income_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nj.njdhs.ccap.income
-        year = period.this_year
-        if period.start.month < p.entry_schedule_start_month:
-            size = spm_unit("spm_unit_size", year)
-            state_group = spm_unit.household("state_group_str", year)
-            guideline = fpg(size, state_group, year, parameters, year_lag=1)
-        else:
-            guideline = spm_unit("spm_unit_fpg", year)
-        initial_limit = guideline.astype(np.float64) * p.fpl_rate.initial_eligibility
+        guideline = schedule_guideline(spm_unit, period, parameters)
+        initial_limit = guideline * p.fpl_rate.initial_eligibility
         enrolled = spm_unit("nj_ccap_enrolled", period)
         limit_entered = supplied(spm_unit, "nj_ccap_smi", period)
         if limit_entered:
