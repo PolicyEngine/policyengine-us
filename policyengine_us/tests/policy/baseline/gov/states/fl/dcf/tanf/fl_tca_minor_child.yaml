@@ -1,0 +1,134 @@
+# The rent of $12,000 a year is $1,000 a month, so tier I pays a parent and one
+# child $241 (Appendix A-5).
+# Rule 65A-4.207(2), F.A.C.: a child qualifies "through the month of the child's
+# 18th birthday, or through the month of the child's 19th birthday" if in
+# secondary school full time, "unless born on the first day of the month".
+
+- name: A child who turns 18 in April counts through April unless born on the first
+  period: 2026
+  input:
+    people:
+      parent_a: &parent_at_18 {age: {2026: 38}, pre_subsidy_rent: {2026: 12_000}}
+      born_on_15: &turns_18
+        age: {2026: 17}
+        monthly_age: {2026-03: 17, 2026-04: 18, 2026-05: 18}
+        social_security_birth_day: {2026: 15}
+      parent_b: *parent_at_18
+      born_on_1:
+        <<: *turns_18
+        social_security_birth_day: {2026: 1}
+    tax_units:
+      a: {members: [parent_a, born_on_15]}
+      b: {members: [parent_b, born_on_1]}
+    spm_units:
+      a: {members: [parent_a, born_on_15]}
+      b: {members: [parent_b, born_on_1]}
+    households:
+      a: {members: [parent_a, born_on_15], state_code: {2026: FL}}
+      b: {members: [parent_b, born_on_1], state_code: {2026: FL}}
+  output:
+    fl_tca: {2026-03: [241, 241], 2026-04: [241, 0], 2026-05: [0, 0]}
+
+- name: A full-time student who turns 19 in April counts through April unless born on the first
+  period: 2026
+  input:
+    people:
+      parent_a: &parent_at_19 {age: {2026: 38}, pre_subsidy_rent: {2026: 12_000}}
+      born_on_15: &turns_19
+        age: {2026: 18}
+        monthly_age: {2026-03: 18, 2026-04: 19, 2026-05: 19}
+        social_security_birth_day: {2026: 15}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+      parent_b: *parent_at_19
+      born_on_1:
+        <<: *turns_19
+        social_security_birth_day: {2026: 1}
+    tax_units:
+      a: {members: [parent_a, born_on_15]}
+      b: {members: [parent_b, born_on_1]}
+    spm_units:
+      a: {members: [parent_a, born_on_15]}
+      b: {members: [parent_b, born_on_1]}
+    households:
+      a: {members: [parent_a, born_on_15], state_code: {2026: FL}}
+      b: {members: [parent_b, born_on_1], state_code: {2026: FL}}
+  output:
+    fl_tca: {2026-03: [241, 241], 2026-04: [241, 0], 2026-05: [0, 0]}
+
+- name: Monthly ages show a January birthday and yearly ages do not
+  period: 2026
+  input:
+    people:
+      parent_a: &parent_in_january {age: {2025: 37, 2026: 38}, pre_subsidy_rent: {2026: 12_000}}
+      monthly_ages:
+        age: {2025: 17, 2026: 18}
+        monthly_age: {2025-12: 17, 2026-01: 18, 2026-02: 18}
+      parent_b: *parent_in_january
+      yearly_ages: {age: {2025: 17, 2026: 18}}
+    tax_units:
+      a: {members: [parent_a, monthly_ages]}
+      b: {members: [parent_b, yearly_ages]}
+    spm_units:
+      a: {members: [parent_a, monthly_ages]}
+      b: {members: [parent_b, yearly_ages]}
+    households:
+      a: {members: [parent_a, monthly_ages], state_code: {2026: FL}}
+      b: {members: [parent_b, yearly_ages], state_code: {2026: FL}}
+  output:
+    # A yearly age of 18 says nothing about the month, so it stays 18 all year.
+    fl_tca: {2026-01: [241, 0], 2026-02: [0, 0]}
+
+- name: A married student of 18 is not a minor child
+  period: 2026-04
+  input:
+    people:
+      husband_a: &husband_aged_24 {age: {2026: 24}, pre_subsidy_rent: {2026: 12_000}}
+      wages: &pregnant_wife_aged_18
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        is_pregnant: {2026: true}
+        current_pregnancy_month: 9
+        employment_income_before_lsr: {2026: 5_040}
+      husband_b: *husband_aged_24
+      no_wages:
+        <<: *pregnant_wife_aged_18
+        employment_income_before_lsr: {2026: 0}
+      husband_c: *husband_aged_24
+      not_pregnant: &student_aged_18
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+      parent: {age: {2026: 40}, pre_subsidy_rent: {2026: 12_000}}
+      unmarried: *student_aged_18
+    marital_units:
+      a: {members: [husband_a, wages]}
+      b: {members: [husband_b, no_wages]}
+      c: {members: [husband_c, not_pregnant]}
+      d: {members: [parent]}
+      e: {members: [unmarried]}
+    tax_units:
+      a: {members: [husband_a, wages]}
+      b: {members: [husband_b, no_wages]}
+      c: {members: [husband_c, not_pregnant]}
+      d: {members: [parent, unmarried]}
+    spm_units:
+      a: {members: [husband_a, wages]}
+      b: {members: [husband_b, no_wages]}
+      c: {members: [husband_c, not_pregnant]}
+      d: {members: [parent, unmarried]}
+    households:
+      a: {members: [husband_a, wages], state_code: {2026: FL}}
+      b: {members: [husband_b, no_wages], state_code: {2026: FL}}
+      c: {members: [husband_c, not_pregnant], state_code: {2026: FL}}
+      d: {members: [parent, unmarried], state_code: {2026: FL}}
+  output:
+    # Section 414.0252(8): a minor child "does not include anyone who is
+    # married". So the couples have no child, and only a pregnancy qualifies,
+    # with a group of one (DCF 1420.1001 and 2220.0410.01).
+    # a: $5,040 / 12 = $420. $420 - $90 = $330 is above $180.
+    # b: $180 - $0 = $180. c: no child and no pregnancy.
+    # d: the unmarried student is a minor child, $241 - $0 = $241.
+    fl_tca_minor_child: [false, false, false, false, false, false, false, true]
+    fl_tca: [0, 180, 0, 241]

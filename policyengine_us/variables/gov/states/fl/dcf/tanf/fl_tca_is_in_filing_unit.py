@@ -1,0 +1,110 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
+    can_be_parent,
+    entries_fit_other_families,
+    ids_show_other_relative,
+    lives_with_own_parent,
+)
+from policyengine_us.variables.gov.states.fl.dcf.tanf.income._rounding import (
+    sum_monthly_averages,
+)
+
+
+class fl_tca_is_in_filing_unit(Variable):
+    value_type = bool
+    entity = Person
+    label = "Needs and income count for Florida TCA"
+    definition_period = MONTH
+    reference = (
+        "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-4-208",
+        # PDF pages 24 to 29
+        "https://ffic.myflfamilies.com/manual/2200.pdf#page=24",
+        "https://ffic.myflfamilies.com/manual/2200.pdf#page=25",
+        "https://ffic.myflfamilies.com/manual/2200.pdf#page=26",
+        "https://ffic.myflfamilies.com/manual/2200.pdf#page=27",
+        "https://ffic.myflfamilies.com/manual/2200.pdf#page=28",
+        "https://ffic.myflfamilies.com/manual/2200.pdf#page=29",
+        # PDF page 26
+        "https://ffic.myflfamilies.com/manual/2600.pdf#page=26",
+    )
+    documentation = """
+    False for an SSI recipient, and for a full-time high school student of 19
+    who lives with a minor child and is an older brother or sister. The entries
+    show that in two steps. First, a parent id names somebody in the home, or
+    the student is a dependent on a tax return with a minor child and the filer
+    is at least 18 years older. Second, no minor child in the home can be the
+    student's own: the student was under 13 when each was born, or the student
+    and each child have a parent id. Any other student of 19, and a married one,
+    can be a parent and stays in.
+    Also false for a grandmother, a grown brother or sister, or an aunt or uncle
+    who lives with a parent of each minor child. Only parent ids show that:
+    enter parent_1_id for each minor child and for the child's parent. The
+    mother of a parent who is a minor child stays in, and so does a grandmother
+    with a minor child of her own, and a relative who qualifies because of
+    pregnancy. Everybody else in the SPM unit stays in, because the model can't
+    tell which other adults are parents.
+    Nobody is left out if the entries also fit a family with another grant:
+    - Support is entered on somebody who can get it for others, and it can be
+      for a child who stays or for one who is left out. Enter it on each child
+      it is for. If a student of 19 or a grown child has support of their own,
+      also enter parent ids for them and each minor child.
+    - Somebody has income, and an adult who stays may not be a parent. Enter
+      parent ids for each minor child, with parent_2_id if both parents live
+      in the home. Two adults less than 13 years apart are taken for the
+      parents if nobody is marked as one.
+    - The minor children can belong to two families. Enter parent ids for each.
+      If they show two families, still nobody is left out, because the model
+      has one group for an SPM unit.
+    Entering this variable for everybody settles any other family.
+    With no minor child, the student can be the father of an unborn child, whose
+    income counts (DCF 2220.0410.01). An entry for one person sets everybody
+    without an entry to false, so enter it for each person in the run.
+    """
+    defined_for = StateCode.FL
+
+    def formula(person, period, parameters):
+        p = parameters(period).gov.states.fl.dcf.tanf.income.disregard
+        # Rule 65A-4.208(5)(a): an SSI recipient is in neither group.
+        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        # Rule 65A-4.208(2)(c): only minor siblings are in the group.
+        minor_child = person("fl_tca_minor_child", period)
+        married = person.marital_unit.nb_persons() == 2
+        payee = person("fl_tca_is_payee", period)
+        in_school = (person("age_in_month", period) < p.student_max_age + 1) & person(
+            "fl_tca_is_full_time_high_school_student", period
+        )
+        student = in_school & ~minor_child
+        # A filer who was a minor when the student was born can be a partner.
+        adult_age = parameters(
+            period
+        ).gov.hhs.tanf.cash.eligibility.age_limit.non_student
+        older_student = (
+            student
+            & ~payee
+            & person.spm_unit.any(minor_child)
+            & lives_with_own_parent(person, period, adult_age)
+            & ~can_be_parent(person, period, minor_child)
+            & ~married
+        )
+        # Rule 65A-4.208(4)(b)1: a relative other than a parent can be in the
+        # group only if "the mother or legal father does not live in the home".
+        # The income of a minor parent's own parent counts until the minor turns
+        # 18, or 19 in high school (DCF 2620.0206.04). Somebody who qualifies
+        # because of pregnancy is eligible herself (section 414.095(2)(b)5).
+        other_relative = (
+            ~minor_child
+            & ids_show_other_relative(person, period, minor_child)
+            & ~person("fl_tca_pregnancy_eligible", period)
+        )
+        leaves = receives_ssi | older_student | other_relative
+        # The income that counts if nobody is left out: all but the wages of a
+        # student who isn't a payee (section 414.095(11)(b)).
+        sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
+        unearned = sum_monthly_averages(
+            person, period, "tanf_gross_unearned_income", sources
+        )
+        earned = person("fl_tca_monthly_earned_income", period)
+        income = unearned + where(in_school & ~payee, 0, earned)
+        return ~leaves | entries_fit_other_families(
+            person, period, minor_child, student, receives_ssi, leaves, income
+        )

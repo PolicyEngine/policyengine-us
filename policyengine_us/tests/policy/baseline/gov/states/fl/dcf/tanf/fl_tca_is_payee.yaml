@@ -84,5 +84,299 @@
       home: {members: [parent, sister, student], state_code: {2026: FL}}
   output:
     fl_tca_is_payee: [true, false, false]
-    # The student's wages don't count, so three people get $303.
+    # The student files alone and no parent id is entered, so nothing shows
+    # whether the student is the child's brother or parent. The student stays
+    # in the group, and the wages don't count: $303 - $0 = $303. A brother of 19
+    # isn't in the group (rule 65A-4.208(2)(c), F.A.C.). With a parent id the
+    # grant is $241 (see fl_tca_assistance_group_size.yaml).
     fl_tca: 303
+
+- name: A birthday month does not turn a parent into a child
+  period: 2026
+  input:
+    people:
+      mother_a: &mother_marked {age: {2026: 26}, own_children_in_household: {2026: 1}, pre_subsidy_rent: {2026: 12_000}}
+      born_on_13: &father_marked
+        age: {2026: 18}
+        monthly_age: {2026-03: 18, 2026-04: 19, 2026-05: 19}
+        social_security_birth_day: {2026: 13}
+        own_children_in_household: {2026: 1}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 6_120}
+      child_a: &child_of_two {age: {2026: 2}}
+      mother_b: *mother_marked
+      born_on_1:
+        <<: *father_marked
+        social_security_birth_day: {2026: 1}
+      child_b: *child_of_two
+      mother_c: {age: {2026: 26}, person_id: {2026: 1}, pre_subsidy_rent: {2026: 12_000}}
+      named_by_id:
+        <<: *father_marked
+        own_children_in_household: {2026: 0}
+        person_id: {2026: 2}
+      child_c: {age: {2026: 2}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      wife_d: *mother_marked
+      husband_d:
+        <<: *father_marked
+        own_children_in_household: {2026: 0}
+      child_d: *child_of_two
+    marital_units:
+      mother_a: {members: [mother_a]}
+      father_a: {members: [born_on_13]}
+      child_a: {members: [child_a]}
+      mother_b: {members: [mother_b]}
+      father_b: {members: [born_on_1]}
+      child_b: {members: [child_b]}
+      mother_c: {members: [mother_c]}
+      father_c: {members: [named_by_id]}
+      child_c: {members: [child_c]}
+      couple_d: {members: [wife_d, husband_d]}
+      child_d: {members: [child_d]}
+    tax_units:
+      a: {members: [mother_a, child_a]}
+      a_father: {members: [born_on_13]}
+      b: {members: [mother_b, child_b]}
+      b_father: {members: [born_on_1]}
+      c: {members: [mother_c, child_c]}
+      c_father: {members: [named_by_id]}
+      d: {members: [wife_d, husband_d, child_d]}
+    spm_units:
+      a: {members: [mother_a, born_on_13, child_a]}
+      b: {members: [mother_b, born_on_1, child_b]}
+      c: {members: [mother_c, named_by_id, child_c]}
+      d: {members: [wife_d, husband_d, child_d]}
+    households:
+      a: {members: [mother_a, born_on_13, child_a], state_code: {2026: FL}}
+      b: {members: [mother_b, born_on_1, child_b], state_code: {2026: FL}}
+      c: {members: [mother_c, named_by_id, child_c], state_code: {2026: FL}}
+      d: {members: [wife_d, husband_d, child_d], state_code: {2026: FL}}
+  output:
+    # Rule 65A-4.209(2)(a), F.A.C., leaves out the wages of a student "whose needs
+    # are included in the benefit as a minor child not as a parent". Rule
+    # 65A-4.207(2) extends a child's eligibility, not the exclusion of a parent's
+    # wages. $6,120 / 12 = $510. $510 - $90 = $420 is above the $303 for three.
+    # At 18, in March, the model takes an unmarried father who lives with an
+    # adult for a child, so it leaves out his wages. A husband isn't one.
+    fl_tca_countable_earned_income:
+      2026-03: [0, 0, 0, 420]
+      2026-04: [420, 420, 420, 420]
+      2026-05: [420, 420, 420, 420]
+    fl_tca:
+      2026-03: [303, 303, 303, 0]
+      2026-04: [0, 0, 0, 0]
+      2026-05: [0, 0, 0, 0]
+
+- name: A birthday month does not turn the filer of the child's return into a child
+  period: 2026
+  input:
+    people:
+      mother_a: {age: {2026: 26}, pre_subsidy_rent: {2026: 12_000}}
+      father: &student_who_turns_19
+        age: {2026: 18}
+        monthly_age: {2026-03: 18, 2026-04: 19, 2026-05: 19}
+        social_security_birth_day: {2026: 13}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 6_120}
+      child_a: {age: {2026: 2}}
+      mother_b: {age: {2026: 40}, pre_subsidy_rent: {2026: 12_000}}
+      brother: *student_who_turns_19
+      child_b: {age: {2026: 8}}
+    tax_units:
+      a: {members: [father, child_a]}
+      a_mother: {members: [mother_a]}
+      b: {members: [mother_b, brother, child_b]}
+    spm_units:
+      a: {members: [mother_a, father, child_a]}
+      b: {members: [mother_b, brother, child_b]}
+    households:
+      a: {members: [mother_a, father, child_a], state_code: {2026: FL}}
+      b: {members: [mother_b, brother, child_b], state_code: {2026: FL}}
+  output:
+    # $6,120 / 12 = $510. $510 - $90 = $420 is above the $303 for three.
+    # a: the father heads the return with the child. From the month in which he
+    # turns 19, he isn't "included in the benefit as a minor child" (rule
+    # 65A-4.209(2)(a), F.A.C.), and his wages count. In March, at 18, the model
+    # takes him for a child, because he lives with an adult.
+    # b: the brother is a child through April (rule 65A-4.207(2)), and his wages
+    # don't count. In May he is out of the group, which leaves $241 for two.
+    fl_tca:
+      2026-03: [303, 303]
+      2026-04: [0, 303]
+      2026-05: [0, 241]
+
+- name: A pregnant student who applies for herself is the payee
+  period: 2026-04
+  input:
+    people:
+      aged_19: &pregnant_student
+        age: {2026: 19}
+        is_pregnant: {2026: true}
+        current_pregnancy_month: 9
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 5_040}
+        pre_subsidy_rent: {2026: 12_000}
+      aged_18:
+        <<: *pregnant_student
+        age: {2026: 18}
+      no_wages:
+        <<: *pregnant_student
+        employment_income_before_lsr: {2026: 0}
+      parent: {age: {2026: 40}}
+      aged_17:
+        <<: *pregnant_student
+        age: {2026: 17}
+    tax_units:
+      a: {members: [aged_19]}
+      b: {members: [aged_18]}
+      c: {members: [no_wages]}
+      d: {members: [parent, aged_17]}
+    spm_units:
+      a: {members: [aged_19]}
+      b: {members: [aged_18]}
+      c: {members: [no_wages]}
+      d: {members: [parent, aged_17]}
+    households:
+      a: {members: [aged_19], state_code: {2026: FL}}
+      b: {members: [aged_18], state_code: {2026: FL}}
+      c: {members: [no_wages], state_code: {2026: FL}}
+      d: {members: [parent, aged_17], state_code: {2026: FL}}
+  output:
+    # Rule 65A-4.209(2)(a), F.A.C.: the student whose wages don't count is one
+    # "whose needs are included in the benefit as a minor child not as a parent".
+    # $5,040 / 12 = $420. $420 - $90 = $330 is above the $180 for one person.
+    # The 17-year-old is a child in her parent's group: $241 - $0 = $241.
+    fl_tca_is_payee: [true, true, true, true, false]
+    fl_tca: [0, 0, 180, 241]
+
+- name: A married student with a child is a payee
+  period: 2026-04
+  input:
+    people:
+      husband_a: &husband {age: {2026: 24}, pre_subsidy_rent: {2026: 12_000}}
+      wife_aged_19: &student_of_couple
+        age: {2026: 19}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 6_000}
+      child_a: &child_of_couple {age: {2026: 3}}
+      husband_b: *husband
+      wife_aged_18:
+        <<: *student_of_couple
+        age: {2026: 18}
+      child_b: *child_of_couple
+      parent: {age: {2026: 40}, pre_subsidy_rent: {2026: 12_000}}
+      student_aged_18:
+        <<: *student_of_couple
+        age: {2026: 18}
+      child_c: *child_of_couple
+    marital_units:
+      couple_a: {members: [husband_a, wife_aged_19]}
+      child_a: {members: [child_a]}
+      couple_b: {members: [husband_b, wife_aged_18]}
+      child_b: {members: [child_b]}
+      parent: {members: [parent]}
+      student: {members: [student_aged_18]}
+      child_c: {members: [child_c]}
+    tax_units:
+      a: {members: [husband_a, wife_aged_19, child_a]}
+      b: {members: [husband_b, wife_aged_18, child_b]}
+      c: {members: [parent, student_aged_18, child_c]}
+    spm_units:
+      a: {members: [husband_a, wife_aged_19, child_a]}
+      b: {members: [husband_b, wife_aged_18, child_b]}
+      c: {members: [parent, student_aged_18, child_c]}
+    households:
+      a: {members: [husband_a, wife_aged_19, child_a], state_code: {2026: FL}}
+      b: {members: [husband_b, wife_aged_18, child_b], state_code: {2026: FL}}
+      c: {members: [parent, student_aged_18, child_c], state_code: {2026: FL}}
+  output:
+    # A minor child "does not include anyone who is married" (section
+    # 414.0252(8)). $6,000 / 12 = $500. $500 - $90 = $410 is above the $303 for
+    # three. The unmarried student's wages don't count: $303 - $0 = $303.
+    fl_tca_is_payee: [true, true, false, true, true, false, true, false, false]
+    fl_tca: [0, 0, 303]
+
+- name: The income of a pregnant applicant's husband counts when he is a student
+  period: 2026-04
+  input:
+    people:
+      wife_a: &pregnant_applicant
+        age: {2026: 22}
+        is_pregnant: {2026: true}
+        current_pregnancy_month: 9
+        pre_subsidy_rent: {2026: 12_000}
+      benefits: &student_husband
+        age: {2026: 19}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        survivor_benefits: {2026: 1_200}
+      wife_b: *pregnant_applicant
+      wages:
+        <<: *student_husband
+        survivor_benefits: {2026: 0}
+        employment_income_before_lsr: {2026: 5_040}
+      applicant_c: *pregnant_applicant
+      unmarried_father: *student_husband
+      wife_d: *pregnant_applicant
+      no_student: {age: {2026: 19}, survivor_benefits: {2026: 1_200}}
+    marital_units:
+      a: {members: [wife_a, benefits]}
+      b: {members: [wife_b, wages]}
+      c: {members: [applicant_c]}
+      father: {members: [unmarried_father]}
+      d: {members: [wife_d, no_student]}
+    tax_units:
+      a: {members: [wife_a, benefits]}
+      b: {members: [wife_b, wages]}
+      c: {members: [applicant_c]}
+      father: {members: [unmarried_father]}
+      d: {members: [wife_d, no_student]}
+    spm_units:
+      a: {members: [wife_a, benefits]}
+      b: {members: [wife_b, wages]}
+      c: {members: [applicant_c, unmarried_father]}
+      d: {members: [wife_d, no_student]}
+    households:
+      a: {members: [wife_a, benefits], state_code: {2026: FL}}
+      b: {members: [wife_b, wages], state_code: {2026: FL}}
+      c: {members: [applicant_c, unmarried_father], state_code: {2026: FL}}
+      d: {members: [wife_d, no_student], state_code: {2026: FL}}
+  output:
+    # DCF 2220.0414.05 counts the income of the husband who lives in the home,
+    # and DCF 2220.0410.01 the income of an unborn child's father. Neither is in
+    # the group, so the standard is $180 for one person.
+    # Benefits of $1,200 / 12 = $100: $180 - $100 = $80.
+    # Wages of $5,040 / 12 = $420: $420 - $90 = $330 is above $180.
+    fl_tca: [80, 0, 80, 80]
+
+- name: The only adult who lives with a minor child is the payee
+  period: 2026-04
+  input:
+    people:
+      brother: &brother_aged_19
+        age: {2026: 19}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        pre_subsidy_rent: {2026: 12_000}
+      sister_a: &sister_aged_16 {age: {2026: 16}}
+      brother_on_same_return: *brother_aged_19
+      sister_b: *sister_aged_16
+    tax_units:
+      brother: {members: [brother]}
+      sister: {members: [sister_a]}
+      b: {members: [brother_on_same_return, sister_b]}
+    spm_units:
+      a: {members: [brother, sister_a]}
+      b: {members: [brother_on_same_return, sister_b]}
+    households:
+      a: {members: [brother, sister_a], state_code: {2026: FL}}
+      b: {members: [brother_on_same_return, sister_b], state_code: {2026: FL}}
+  output:
+    # Section 414.095(14)(j): the payee is "the caretaker relative with whom a
+    # minor child resides". No other adult lives here. The model includes the
+    # caretaker, which section 414.095(4) leaves open: $241 - $0 = $241 for two.
+    fl_tca_is_payee: [true, false, true, false]
+    fl_tca: [241, 241]

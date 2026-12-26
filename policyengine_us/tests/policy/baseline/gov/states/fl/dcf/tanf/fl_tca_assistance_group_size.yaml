@@ -1,0 +1,330 @@
+# The rent of $12,000 a year is $1,000 a month. Tier I pays $180 for one person,
+# $241 for two and $303 for three (Appendix A-5).
+
+- name: A student of 19 is outside the group of a parent and a younger sister
+  period: 2026-04
+  input:
+    people:
+      parent_a: &parent_of_siblings {age: {2026: 43}, pre_subsidy_rent: {2026: 12_000}}
+      sister_a: &sister_of_siblings {age: {2026: 7}}
+      aged_19: &student_of_siblings
+        age: {2026: 19}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 6_600}
+        survivor_benefits: {2026: 1_200}
+      parent_b: *parent_of_siblings
+      sister_b: *sister_of_siblings
+      aged_18:
+        <<: *student_of_siblings
+        age: {2026: 18}
+    tax_units:
+      a: {members: [parent_a, sister_a, aged_19]}
+      b: {members: [parent_b, sister_b, aged_18]}
+    spm_units:
+      a: {members: [parent_a, sister_a, aged_19]}
+      b: {members: [parent_b, sister_b, aged_18]}
+    households:
+      a: {members: [parent_a, sister_a, aged_19], state_code: {2026: FL}}
+      b: {members: [parent_b, sister_b, aged_18], state_code: {2026: FL}}
+  output:
+    # Rule 65A-4.208(2)(c) includes "minor siblings". At 19 the student isn't
+    # one, so neither the student's needs nor income count: $241 - $0 = $241.
+    # At 18 the student is one. The wages don't count, but the benefits of
+    # $1,200 / 12 = $100 do: $303 - $100 = $203.
+    fl_tca_assistance_group_size: [2, 3]
+    fl_tca: [241, 203]
+
+- name: An SSI recipient is outside the group
+  period: 2026-04
+  input:
+    people:
+      ssi_parent: {age: {2026: 32}, ssi: 400, employment_income_before_lsr: {2026: 3_000}, pre_subsidy_rent: {2026: 12_000}}
+      child_a: &child_aged_8 {age: {2026: 8}}
+      parent_b: &working_parent {age: {2026: 32}, employment_income_before_lsr: {2026: 3_000}, pre_subsidy_rent: {2026: 12_000}}
+      child_b: *child_aged_8
+      parent_c: *working_parent
+      ssi_child: {age: {2026: 8}, receives_ssi: true}
+      ssi_parent_d: {age: {2026: 32}, ssi: 400, pre_subsidy_rent: {2026: 12_000}}
+      ssi_child_d: {age: {2026: 8}, ssi: 400}
+    tax_units:
+      a: {members: [ssi_parent, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, ssi_child]}
+      d: {members: [ssi_parent_d, ssi_child_d]}
+    spm_units:
+      a: {members: [ssi_parent, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, ssi_child]}
+      d: {members: [ssi_parent_d, ssi_child_d]}
+    households:
+      a: {members: [ssi_parent, child_a], state_code: {2026: FL}}
+      b: {members: [parent_b, child_b], state_code: {2026: FL}}
+      c: {members: [parent_c, ssi_child], state_code: {2026: FL}}
+      d: {members: [ssi_parent_d, ssi_child_d], state_code: {2026: FL}}
+  output:
+    # Rule 65A-4.208(5)(a) keeps SSI recipients out. DCF 2220.0409 leaves out
+    # their needs and income, and lets a parent qualify when the only child
+    # receives SSI.
+    # Wages are $3,000 / 12 = $250. Less $200, half of the other $50 counts: $25.
+    # a: the child alone, $180 - $0 = $180.
+    # b: parent and child, $241 - $25 = $216.
+    # c: the parent alone, $250 - $90 = $160 is below $180, so $180 - $25 = $155.
+    # d: nobody is left.
+    fl_tca: [180, 216, 155, 0]
+
+- name: A student of 19 who files alone can be the child's parent
+  period: 2026-04
+  input:
+    people:
+      wife_250: &older_parent {age: {2026: 26}, pre_subsidy_rent: {2026: 12_000}}
+      husband_250: &student_with_250
+        age: {2026: 19}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        survivor_benefits: {2026: 3_000}
+      child_a: &child_of_student {age: {2026: 2}}
+      wife_310: *older_parent
+      husband_310: &student_with_310
+        <<: *student_with_250
+        survivor_benefits: {2026: 3_720}
+      child_b: *child_of_student
+      wife_0: *older_parent
+      husband_0: &student_without_income
+        <<: *student_with_250
+        survivor_benefits: {2026: 0}
+      child_c: *child_of_student
+      mother_250: *older_parent
+      father_250: *student_with_250
+      child_d: *child_of_student
+      mother_310: *older_parent
+      father_310: *student_with_310
+      child_e: *child_of_student
+      mother_0: *older_parent
+      father_0: *student_without_income
+      child_f: *child_of_student
+    marital_units:
+      couple_a: {members: [wife_250, husband_250]}
+      couple_b: {members: [wife_310, husband_310]}
+      couple_c: {members: [wife_0, husband_0]}
+      mother_d: {members: [mother_250]}
+      father_d: {members: [father_250]}
+      mother_e: {members: [mother_310]}
+      father_e: {members: [father_310]}
+      mother_f: {members: [mother_0]}
+      father_f: {members: [father_0]}
+      child_a: {members: [child_a]}
+      child_b: {members: [child_b]}
+      child_c: {members: [child_c]}
+      child_d: {members: [child_d]}
+      child_e: {members: [child_e]}
+      child_f: {members: [child_f]}
+    tax_units:
+      a: {members: [wife_250, child_a]}
+      a_student: {members: [husband_250]}
+      b: {members: [wife_310, child_b]}
+      b_student: {members: [husband_310]}
+      c: {members: [wife_0, child_c]}
+      c_student: {members: [husband_0]}
+      d: {members: [mother_250, child_d]}
+      d_student: {members: [father_250]}
+      e: {members: [mother_310, child_e]}
+      e_student: {members: [father_310]}
+      f: {members: [mother_0, child_f]}
+      f_student: {members: [father_0]}
+    spm_units:
+      a: {members: [wife_250, husband_250, child_a]}
+      b: {members: [wife_310, husband_310, child_b]}
+      c: {members: [wife_0, husband_0, child_c]}
+      d: {members: [mother_250, father_250, child_d]}
+      e: {members: [mother_310, father_310, child_e]}
+      f: {members: [mother_0, father_0, child_f]}
+    households:
+      a: {members: [wife_250, husband_250, child_a], state_code: {2026: FL}}
+      b: {members: [wife_310, husband_310, child_b], state_code: {2026: FL}}
+      c: {members: [wife_0, husband_0, child_c], state_code: {2026: FL}}
+      d: {members: [mother_250, father_250, child_d], state_code: {2026: FL}}
+      e: {members: [mother_310, father_310, child_e], state_code: {2026: FL}}
+      f: {members: [mother_0, father_0, child_f], state_code: {2026: FL}}
+  output:
+    # Rule 65A-4.208(2)(b) includes the parents. A student who files alone, or is
+    # married to the child's parent, isn't shown to be an older brother, so the
+    # student's needs and benefits count.
+    # $3,000 / 12 = $250: $303 - $250 = $53. $3,720 / 12 = $310 is above $303.
+    fl_tca_assistance_group_size: [3, 3, 3, 3, 3, 3]
+    fl_tca: [53, 0, 303, 53, 0, 303]
+
+- name: A filer who is not 18 years older than a student of 19 can be a partner
+  period: 2026-04
+  input:
+    people:
+      parent_250: {age: {2026: 26}, pre_subsidy_rent: {2026: 12_000}}
+      student_250: &student_on_return
+        age: {2026: 19}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        survivor_benefits: {2026: 3_000}
+      child_a: &shared_child {age: {2026: 2}}
+      parent_0: {age: {2026: 26}, pre_subsidy_rent: {2026: 12_000}}
+      student_b: &student_on_return_without_income
+        <<: *student_on_return
+        survivor_benefits: {2026: 0}
+      child_b: *shared_child
+      parent_aged_24: {age: {2026: 24}, pre_subsidy_rent: {2026: 12_000}}
+      student_c: *student_on_return_without_income
+      child_c: *shared_child
+      parent_aged_37: {age: {2026: 37}, pre_subsidy_rent: {2026: 12_000}}
+      student_d: *student_on_return_without_income
+      child_d: &child_too_old_for_student {age: {2026: 8}}
+      parent_aged_36: {age: {2026: 36}, pre_subsidy_rent: {2026: 12_000}}
+      student_e: *student_on_return_without_income
+      child_e: *child_too_old_for_student
+    tax_units:
+      a: {members: [parent_250, student_250, child_a]}
+      b: {members: [parent_0, student_b, child_b]}
+      c: {members: [parent_aged_24, student_c, child_c]}
+      d: {members: [parent_aged_37, student_d, child_d]}
+      e: {members: [parent_aged_36, student_e, child_e]}
+    spm_units:
+      a: {members: [parent_250, student_250, child_a]}
+      b: {members: [parent_0, student_b, child_b]}
+      c: {members: [parent_aged_24, student_c, child_c]}
+      d: {members: [parent_aged_37, student_d, child_d]}
+      e: {members: [parent_aged_36, student_e, child_e]}
+    households:
+      a: {members: [parent_250, student_250, child_a], state_code: {2026: FL}}
+      b: {members: [parent_0, student_b, child_b], state_code: {2026: FL}}
+      c: {members: [parent_aged_24, student_c, child_c], state_code: {2026: FL}}
+      d: {members: [parent_aged_37, student_d, child_d], state_code: {2026: FL}}
+      e: {members: [parent_aged_36, student_e, child_e], state_code: {2026: FL}}
+  output:
+    # Rule 65A-4.208(2)(b) includes both parents, and nothing shows that the
+    # student isn't one. a: $3,000 / 12 = $250 and $303 - $250 = $53.
+    # b, c: $303 - $0 = $303.
+    # d: 37 - 19 = 18, so the filer is taken for the student's parent, and the
+    # student was 11 when the child of 8 was born: $241 for two.
+    # e: 36 - 19 = 17, so the filer can be a partner, and the student stays in.
+    fl_tca_assistance_group_size: [3, 3, 3, 2, 3]
+    fl_tca: [53, 303, 303, 241, 303]
+
+- name: A student of 19 stays in the group if a small child can be the student's own
+  period: 2026-04
+  input:
+    people:
+      parent_a: &parent_of_student {age: {2026: 45}, pre_subsidy_rent: {2026: 12_000}}
+      student_a: &student_with_benefits
+        age: {2026: 19}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        survivor_benefits: {2026: 3_720}
+      aged_1: {age: {2026: 1}}
+      parent_b: *parent_of_student
+      student_b:
+        <<: *student_with_benefits
+        survivor_benefits: {2026: 0}
+      also_aged_1: {age: {2026: 1}}
+      parent_c: *parent_of_student
+      student_c: *student_with_benefits
+      aged_6: {age: {2026: 6}}
+      parent_d: *parent_of_student
+      student_d: *student_with_benefits
+      aged_7: {age: {2026: 7}}
+      parent_e: &parent_with_person_id {age: {2026: 45}, person_id: {2026: 1}, pre_subsidy_rent: {2026: 12_000}}
+      student_e: &student_with_parent_id
+        <<: *student_with_benefits
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+      sister_with_id: {age: {2026: 1}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      parent_f: *parent_with_person_id
+      student_f: *student_with_parent_id
+      child_without_id: {age: {2026: 1}, person_id: {2026: 3}}
+    tax_units:
+      a: {members: [parent_a, student_a, aged_1]}
+      b: {members: [parent_b, student_b, also_aged_1]}
+      c: {members: [parent_c, student_c, aged_6]}
+      d: {members: [parent_d, student_d, aged_7]}
+      e: {members: [parent_e, student_e, sister_with_id]}
+      f: {members: [parent_f, student_f, child_without_id]}
+    spm_units:
+      a: {members: [parent_a, student_a, aged_1]}
+      b: {members: [parent_b, student_b, also_aged_1]}
+      c: {members: [parent_c, student_c, aged_6]}
+      d: {members: [parent_d, student_d, aged_7]}
+      e: {members: [parent_e, student_e, sister_with_id]}
+      f: {members: [parent_f, student_f, child_without_id]}
+    households:
+      a: {members: [parent_a, student_a, aged_1], state_code: {2026: FL}}
+      b: {members: [parent_b, student_b, also_aged_1], state_code: {2026: FL}}
+      c: {members: [parent_c, student_c, aged_6], state_code: {2026: FL}}
+      d: {members: [parent_d, student_d, aged_7], state_code: {2026: FL}}
+      e: {members: [parent_e, student_e, sister_with_id], state_code: {2026: FL}}
+      f: {members: [parent_f, student_f, child_without_id], state_code: {2026: FL}}
+  output:
+    # $3,720 / 12 = $310, above $303 and $241.
+    # a: if the student is the mother, her benefits count (rule 65A-4.208(1) and
+    # (2)(b)), so the grant is $0. b: the model counts three people, $303. The
+    # rule leaves out the grandmother or the older sister and gives $241.
+    # c: 19 - 6 = 13, so the student can still be the parent.
+    # d: 19 - 7 = 12, so the student is an older child and outside the group.
+    # e: both ids name the parent, so the two are siblings: $241.
+    # f: the child has no parent id, so the child can be the student's.
+    fl_tca_assistance_group_size: [3, 3, 3, 2, 2, 3]
+    fl_tca: [0, 303, 0, 241, 241, 0]
+
+- name: A married student of 19 with a parent id stays in the group on a separate return
+  period: 2026-04
+  input:
+    people:
+      husband: {age: {2026: 26}, person_id: {2026: 1}, pre_subsidy_rent: {2026: 12_000}}
+      wife:
+        age: {2026: 19}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 4}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+      child: {age: {2026: 2}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      mother_of_wife: {age: {2026: 45}, person_id: {2026: 4}}
+    marital_units:
+      couple: {members: [husband, wife]}
+      child: {members: [child]}
+      mother_of_wife: {members: [mother_of_wife]}
+    tax_units:
+      husband_and_child: {members: [husband, child]}
+      wife: {members: [wife]}
+      mother_of_wife: {members: [mother_of_wife]}
+    spm_units:
+      family: {members: [husband, wife, child]}
+      mother_of_wife: {members: [mother_of_wife]}
+    households:
+      home: {members: [husband, wife, child, mother_of_wife], state_code: {2026: FL}}
+  output:
+    # The ids name the wife's mother and the child's father, but not the child's
+    # mother. The wife is married, so she isn't taken for an older sister: $303
+    # for three.
+    fl_tca_assistance_group_size: [3, 1]
+    fl_tca: [303, 0]
+
+- name: A parent id shows that a student of 19 who files alone is an older brother
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 40}, person_id: {2026: 1}, pre_subsidy_rent: {2026: 12_000}}
+      sister: {age: {2026: 8}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      student:
+        age: {2026: 19}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+    tax_units:
+      family_return: {members: [parent, sister]}
+      own_return: {members: [student]}
+    spm_units:
+      unit: {members: [parent, sister, student]}
+    households:
+      home: {members: [parent, sister, student], state_code: {2026: FL}}
+  output:
+    # At 19 he isn't one of the "minor siblings" of rule 65A-4.208(2)(c), so two
+    # people are left: $241 - $0 = $241.
+    fl_tca_assistance_group_size: 2
+    fl_tca: 241
