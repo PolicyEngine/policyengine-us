@@ -13,6 +13,8 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 # Not parameterized because this is an imputation rather than a policy rule.
 MIN_YEARS_OLDER = 12
 MAX_YEARS_OLDER = 50
+# Two adults further apart in age may be a parent and a grown child.
+MAX_YEARS_BETWEEN_SPOUSES = 15
 
 
 def yearly(amount, parts_of_a_cent=1):
@@ -24,6 +26,17 @@ def yearly(amount, parts_of_a_cent=1):
     """
     parts = 100 * parts_of_a_cent
     return np.round(amount.astype(np.float64) * MONTHS_IN_YEAR * parts) / parts
+
+
+def close_in_age(person, year):
+    """Whether the ages in a marital unit are close enough for a couple.
+
+    Without entered marital units, the model pairs the two oldest adults of a tax
+    unit, who can be a grandparent and a parent.
+    """
+    age = person("age", year)
+    marital = person.marital_unit
+    return marital.max(age) - marital.min(age) <= MAX_YEARS_BETWEEN_SPOUSES
 
 
 def presumed_parents(person, year):
@@ -55,10 +68,13 @@ def counted_parents(person, year, children, families, on_ssi):
 
     - they and their spouse are the only adults in the child's tax unit or SPM
       unit who aren't tax dependents,
-    - they are at most 50 years older than the child, and
-    - nobody else in the home is 12 to 50 years older than the child and gets
-      no SSI. An SPM unit with children (``families``) of its own is another
-      family, and its members don't stand in the way.
+    - they are at most 50 years older than the child and at least 12 years
+      older than each child without ids in their SPM unit, and
+    - nobody else in the home is 12 to 50 years older than the child. An SPM
+      unit with children (``families``) of its own is another family, and its
+      members don't stand in the way.
+
+    Two people more than 15 years apart in age don't count as spouses here.
 
     An aunt, or a grandparent in that age range, who raises a child alone looks
     like a parent. ``is_grandparent_raising_grandchild`` or the id of a parent
@@ -76,12 +92,16 @@ def counted_parents(person, year, children, families, on_ssi):
 
     marital = person.marital_unit
     couple = marital.reference_entity.members_entity_id
+    is_couple = close_in_age(person, year)
     home = person.household.reference_entity.members_entity_id
-    lives_with_partner = marital.min(home) == marital.max(home)
+    lives_with_partner = is_couple & (marital.min(home) == marital.max(home))
     tax_unit = person.tax_unit.reference_entity.members_entity_id
     spm_unit = person.spm_unit.reference_entity.members_entity_id
-    heads_tax_unit = person.tax_unit.sum(adult) <= marital.sum(adult)
-    heads_spm_unit = person.spm_unit.sum(adult) <= marital.sum(adult)
+    adults_in_couple = np.where(is_couple, marital.sum(adult), adult)
+    heads_tax_unit = person.tax_unit.sum(adult) <= adults_in_couple
+    heads_spm_unit = person.spm_unit.sum(adult) <= adults_in_couple
+    oldest_child = person.spm_unit.max(np.where(unnamed, age, 0))
+    old_enough_for_all = age - oldest_child >= MIN_YEARS_OLDER
     has_family = person.spm_unit.any(families)
     ssi_home = person.household.any(on_ssi)
 
@@ -100,14 +120,14 @@ def counted_parents(person, year, children, families, on_ssi):
             & old_enough
             & same_spm_unit
             & entered[other]
-            & (couple != couple[other])
+            & ~(is_couple & (couple == couple[other]))
         )
-        possible = (
-            here & old_enough & not_too_old & ~on_ssi & (same_spm_unit | ~has_family)
-        )
+        possible = here & old_enough & not_too_old & (same_spm_unit | ~has_family)
         in_couple = np.where(lives_with_partner, marital.sum(possible), possible)
         by_age = by_age | (
             here
+            & old_enough_for_all
+            & old_enough
             & not_too_old
             & unnamed[other]
             & (
@@ -134,8 +154,9 @@ def deeming_pairs(person, period):
 
     ``counted_parents`` says which SSI recipients count as parents of children
     without ids. Their income counts for a spouse if either of the two is a
-    parent or pregnant. Other relatives don't belong in a parent's unit
-    (10:90-2.7(a)1ii). The model leaves them in, but without this income.
+    parent or pregnant, and if the two are at most 15 years apart. Other
+    relatives don't belong in a parent's unit (10:90-2.7(a)1ii). The model
+    leaves them in, but without this income.
     """
     year = period.this_year
     unit = person.spm_unit.reference_entity.members_entity_id
@@ -165,7 +186,10 @@ def deeming_pairs(person, period):
     lives_with_partner = marital.min(home) == marital.max(home)
     partner_unit = marital.max(np.where(in_unit, unit, -1))
     spouse = (
-        (ineligible | (on_ssi & marital.any(parent_or_pregnant)))
+        (
+            ineligible
+            | (on_ssi & close_in_age(person, year) & marital.any(parent_or_pregnant))
+        )
         & lives_with_partner
         & (partner_unit >= 0)
     )

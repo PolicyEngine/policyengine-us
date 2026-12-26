@@ -558,6 +558,168 @@
     # 300 >= 214; 425 - 300 = 125 three times; 214 - 100 = 114; 425 - 0.
     nj_wfnj: [0, 125, 125, 125, 114, 425]
 
+- name: Without entries, a brother, a sister or a grandparent beside the mother isn't the parent
+  period: 2026-01
+  input:
+    people:
+      a: {age: 20, receives_ssi: true, social_security: 3_600}
+      a1: {age: 12}
+      b: {age: 19, receives_ssi: true, social_security: 3_600}
+      b1: {age: 8}
+      # Old enough for the younger child only.
+      c: {age: 20, receives_ssi: true, social_security: 3_600}
+      c1: {age: 12}
+      c2: {age: 5}
+      # Twelve years older than the child, so the parent by age.
+      d: {age: 20, receives_ssi: true, social_security: 3_600}
+      d1: {age: 8}
+      # A grandmother and the baby's mother both get SSI.
+      e: {age: 45, receives_ssi: true, social_security: 3_600}
+      e1: {age: 18, receives_ssi: true}
+      e2: {age: 0}
+      # The same, the grandmother claims the child and the mother files alone.
+      f: {age: 50, receives_ssi: true, social_security: 3_600}
+      f1: {age: 25, receives_ssi: true}
+      f2: {age: 5}
+      # Unmarried parents who both get SSI. An entry for each shows it.
+      g: {age: 40, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
+      g1: {age: 38, receives_ssi: true, own_children_in_household: 1}
+      g2: {age: 5}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      c2: {members: [c2]}
+      d: {members: [d]}
+      d1: {members: [d1]}
+      e: {members: [e]}
+      e1: {members: [e1]}
+      e2: {members: [e2]}
+      f: {members: [f]}
+      f1: {members: [f1]}
+      f2: {members: [f2]}
+      g: {members: [g]}
+      g1: {members: [g1]}
+      g2: {members: [g2]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d1]}
+      e: {members: [e, e1, e2]}
+      f: {members: [f, f2]}
+      f1: {members: [f1]}
+      g: {members: [g, g2]}
+      g1: {members: [g1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d1]}
+      e: {members: [e, e1, e2]}
+      f: {members: [f, f1, f2]}
+      g: {members: [g, g1, g2]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+      c: {members: [c, c1, c2], state_code: NJ}
+      d: {members: [d, d1], state_code: NJ}
+      e: {members: [e, e1, e2], state_code: NJ}
+      f: {members: [f, f1, f2], state_code: NJ}
+      g: {members: [g, g1, g2], state_code: NJ}
+  output:
+    nj_wfnj_deemed_income: [0, 0, 0, 300, 0, 0, 300]
+    # One child gets up to $214 and two get $425. 300 >= 214.
+    nj_wfnj: [214, 214, 425, 0, 214, 214, 0]
+
+- name: Without marital units, a grandmother on SSI isn't the mother's spouse
+  period: 2026-01
+  input:
+    people:
+      a: {age: 66, receives_ssi: true, social_security: 3_600}
+      a1: {age: 30}
+      a2: {age: 7}
+    tax_units:
+      a: {members: [a, a1, a2]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+  output:
+    # The mother and the child, without the grandmother's income.
+    nj_wfnj: 425
+
+- name: Without marital units, a grandmother of 50 on SSI isn't the mother's spouse
+  period: 2026-01
+  input:
+    people:
+      a: {age: 50, receives_ssi: true, social_security: 3_600}
+      a1: {age: 30}
+      a2: {age: 7}
+    tax_units:
+      a: {members: [a, a1, a2]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+  output:
+    # The mother and the child, without the grandmother's income.
+    nj_wfnj: 425
+
+- name: Without marital units, a grown son on SSI isn't the parent's spouse
+  period: 2026-01
+  input:
+    people:
+      a: {age: 60}
+      a1: {age: 30, receives_ssi: true, social_security: 3_600}
+      a2: {age: 8}
+    tax_units:
+      a: {members: [a, a1, a2]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+  output:
+    # The parent and the child, without the son's income.
+    nj_wfnj: 425
+
+- name: Without marital units, adults 15 years apart are a couple
+  period: 2026-01
+  input:
+    people:
+      a: {age: 55, receives_ssi: true, social_security: 3_600}
+      a1: {age: 40}
+      a2: {age: 8}
+    tax_units:
+      a: {members: [a, a1, a2]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+  output:
+    # 425 - 300
+    nj_wfnj: 125
+
+- name: Parent ids show that adults 16 years apart are the parents
+  period: 2026-01
+  input:
+    people:
+      a: {age: 56, person_id: 1, receives_ssi: true, social_security: 3_600}
+      a1: {age: 40, person_id: 2}
+      a2: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      a: {members: [a, a1, a2]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+  output:
+    # 425 - 300
+    nj_wfnj: 125
+
 - name: Entries decide whether an SSI recipient is the parent
   period: 2026-01
   input:
