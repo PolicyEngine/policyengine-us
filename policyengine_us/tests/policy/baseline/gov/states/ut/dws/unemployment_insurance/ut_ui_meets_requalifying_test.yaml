@@ -508,7 +508,7 @@
     ut_ui_weekly_payable: 240
     ut_ui: 960
 
-- name: Case 19, the $806 maximum sets the test, exactly there and one cent short.
+- name: Case 19, both wages clear six times the earlier maximum.
   period: 2026
   input:
     people:
@@ -534,13 +534,15 @@
     # An incomplete entry, as Case 5. Each was paid 22,000 in October to December
     # 2024, 11,000 from January 1 to February 15, 2025, and the rest in October to
     # December 2025. floor(22,000 / 26) - 5 = 841, capped at 806, so the test needs 6
-    # x 806 = 4,836, not 5,046. 33,000 = 1.5 x 22,000. Maximum = 806 x floor(8,910 /
+    # x min(777, 806) = 4,662. 33,000 = 1.5 x 22,000. Maximum = 806 x floor(8,910 /
     # 806) = 806 x 11 = 8,866; 4 x 806 = 3,224.
-    ut_ui_meets_requalifying_test: [true, false]
-    ut_ui_monetarily_eligible: [true, false]
+    # Without the prior amount, 4835.99 >= 6 x 777 = 4662.
+    # Benefit = 3224 (4 x 806).
+    ut_ui_meets_requalifying_test: [true, true]
+    ut_ui_monetarily_eligible: [true, true]
     ut_ui_weekly_benefit_amount: [806, 806]
-    ut_ui_maximum_benefit_amount: [8_866, 0]
-    ut_ui: [3_224, 0]
+    ut_ui_maximum_benefit_amount: [8_866, 8866]
+    ut_ui: [3_224, 3224]
 
 - name: Case 20, carry-over only, the history keeps the same dollars in 2027.
   period: 2027
@@ -1468,6 +1470,8 @@
     # Each person repeats the claimant of the case named beside them, with the earlier
     # year marked in both inputs. The result is the same. Cases 5, 6 and 19 are
     # incomplete entries, and those of Cases 14 and 25 can't happen, as those cases say.
+    # Without the prior amount, 4835.99 >= 6 x 777 = 4662.
+    # Benefit = 3224 (4 x 806).
     ut_ui_meets_requalifying_test:
       - true # Case 1
       - false # Case 2
@@ -1485,7 +1489,7 @@
       - false # Case 15
       - true # Case 18
       - true # Case 19, person1
-      - false # Case 19, person2
+      - true # Case 19, person2
       - false # Case 24
       - true # Case 25, person1
       - false # Case 25, person2
@@ -1506,7 +1510,7 @@
       - false # Case 15
       - true # Case 18
       - true # Case 19, person1
-      - false # Case 19, person2
+      - true # Case 19, person2
       - false # Case 24
       - true # Case 25, person1
       - false # Case 25, person2
@@ -1527,7 +1531,7 @@
       - 0 # Case 15
       - 960 # Case 18
       - 3_224 # Case 19, person1
-      - 0 # Case 19, person2
+      - 3224 # Case 19, person2
       - 0 # Case 24
       - 1_200 # Case 25, person1
       - 0 # Case 25, person2
@@ -3268,3 +3272,20 @@
       - 1_222
       - 8_866
     ut_ui: [184, 14, 3_220, 184, 14, 3_220, 184, 14, 3_220]
+
+- name: Missing prior weekly amount at the highest possible threshold in 2026
+  period: 2026
+  input:
+    state_code: UT
+    ut_ui_high_quarter_wages: [22100, 22100, 22100]
+    ut_ui_base_period_wages: [34800, 34800, 34800]
+    ut_ui_quarters_with_wages: [2, 2, 2]
+    unemployment_insurance_has_prior_benefit_year: [true, true, true]
+    weeks_unemployed: [10, 10, 10]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true, true]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [4661.99, 4662, 4700]
+  output:
+    # 6 x 777 = 4662. The claim year maximum does not raise the test.
+    ut_ui_meets_requalifying_test: [false, true, true]
+    # 9 x 806 = 7254.
+    ut_ui: [0, 7254, 7254]

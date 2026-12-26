@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_prior_weekly_amount import (
+    meets_prior_amount_test,
+)
 
 
 class id_ui_meets_requalifying_test(Variable):
@@ -15,8 +18,8 @@ class id_ui_meets_requalifying_test(Variable):
 
     A claimant not paid in the prior benefit year, the default, meets the test
     whatever the other inputs say. The amount multiplied is the prior year's,
-    not the new claim's. A claimant who was paid had a weekly benefit amount,
-    so a prior amount of zero fails the test. Pay from any work counts, so the
+    not the new claim's. If the earlier amount is missing, use the
+    highest maximum in force before this calendar year. Pay from any work counts, so the
     test reads the larger of the insured-wages and any-work inputs. Amounts
     are compared in whole cents. id_ui says what to enter.
     """
@@ -38,9 +41,8 @@ class id_ui_meets_requalifying_test(Variable):
                 "unemployment_insurance_insured_wages_since_prior_benefit_year", period
             ),
         )
-        # Multiply before rounding, so that no rounding error is multiplied.
-        threshold = p.requalifying_wba_multiple * prior_wba.astype(np.float64)
-        threshold_cents = np.round(threshold * 100).astype(int)
-        pay_cents = np.round(pay.astype(np.float64) * 100).astype(int)
-        has_requalified = (threshold_cents > 0) & (pay_cents >= threshold_cents)
+        maximum = parameters.gov.states.id.dol.unemployment_insurance.wba.maximum
+        has_requalified = meets_prior_amount_test(
+            pay, p.requalifying_wba_multiple, prior_wba, maximum, period.start.year
+        )
         return ~paid_in_prior_benefit_year | has_requalified

@@ -902,17 +902,19 @@
     # behind but no earlier year marked, an incomplete entry, so there is no test. Two
     # thirds of 50 is 33.33, so each week pays 480 - 34 = 446, and 14 x 446 = 6,244 is
     # held to the maximum of 18,000 / 3 = 6,000.
+    # Without the prior amount, 2200 >= 3 x 631 = 1893.
+    # Benefit = 6000 (capped at 18000 / 3).
     nv_ui_meets_requalifying_test:
       - true
       - false
       - true
       - false
-      - false
+      - true
       - true
       - false
       - true
       - false
-      - false
+      - true
       - true
       - true
       - true
@@ -921,32 +923,32 @@
       - false
       - true
       - false
+      - true
+      - true
       - false
       - true
       - false
       - true
-      - false
-      - false
       - true
       - true
       - true
-    nv_ui_weekly_benefit_amount: [480, 0, 480, 0, 0, 480, 0, 480, 0, 0, 480, 480, 480]
-    nv_ui_weekly_payable: [446, 0, 446, 0, 0, 446, 0, 446, 0, 0, 446, 446, 446]
+    nv_ui_weekly_benefit_amount: [480, 0, 480, 0, 480, 480, 0, 480, 0, 480, 480, 480, 480]
+    nv_ui_weekly_payable: [446, 0, 446, 0, 446, 446, 0, 446, 0, 446, 446, 446, 446]
     nv_ui_maximum_benefit_amount:
       - 6_000
       - 0
       - 6_000
       - 0
-      - 0
+      - 6000
       - 6_000
       - 0
       - 6_000
       - 0
-      - 0
+      - 6000
       - 6_000
       - 6_000
       - 6_000
-    nv_ui: [6_000, 0, 6_000, 0, 0, 6_000, 0, 6_000, 0, 0, 6_000, 6_000, 6_000]
+    nv_ui: [6_000, 0, 6_000, 0, 6000, 6_000, 0, 6_000, 0, 6000, 6_000, 6_000, 6_000]
 
 - name: Case 26, other wages and weekly earnings do not change the threshold.
   period: 2026
@@ -1221,21 +1223,23 @@
     # last two entered their pay only as insured wages. The seventh is paid $50 a week
     # from a covered job while claiming, 700 of the 2,200, as in Case 25. The eighth
     # earned 99.99 before filing and 400 a week in the 3 weeks after it. 5 x 28 = 140.
+    # Without the prior amount, 2200 >= 3 x 631 = 1893.
+    # Benefit = 140 (5 x 28).
     nv_ui_meets_requalifying_test:
       - true
       - true
       - false
       - false
       - false
-      - false
-      - true
-      - false
       - true
       - true
       - false
+      - true
+      - true
       - false
       - false
       - false
+      - true
       - true
       - false
     nv_ui_monetarily_eligible:
@@ -1244,15 +1248,15 @@
       - false
       - false
       - false
-      - false
-      - true
-      - false
       - true
       - true
       - false
+      - true
+      - true
       - false
       - false
       - false
+      - true
       - true
       - false
     nv_ui_weekly_benefit_amount:
@@ -1261,7 +1265,7 @@
       - 0
       - 0
       - 0
-      - 0
+      - 28
       - 480
       - 0
       - 28
@@ -1269,10 +1273,10 @@
       - 0
       - 0
       - 0
-      - 0
+      - 28
       - 480
       - 0
-    nv_ui: [140, 140, 0, 0, 0, 0, 6_000, 0, 140, 140, 0, 0, 0, 0, 6_000, 0]
+    nv_ui: [140, 140, 0, 0, 0, 140, 6_000, 0, 140, 140, 0, 0, 0, 140, 6_000, 0]
 
 - name: Case 28, claimants above again, with the earlier year marked in both inputs.
   period: 2026
@@ -1719,54 +1723,56 @@
     # incomplete entry. They earned 3,150 and 2,100 after the base period, which is 3 x
     # 1,050 and 3 x 700. The last two have no base-period wages. They earned 1,499.99
     # and 1,500 for uncovered work in October 2025 to January 2026.
+    # Without the prior amount, 3150 or 2100 >= 3 x 631 = 1893.
+    # Benefit = 140 (5 x 28).
     nv_ui_meets_requalifying_test:
       - true
       - false
       - true
-      - false
-      - false
-      - false
       - true
       - true
       - false
       - true
+      - true
       - false
-      - false
+      - true
+      - true
+      - true
       - false
       - true
     nv_ui_monetarily_eligible:
       - true
       - false
       - true
-      - false
-      - false
+      - true
+      - true
       - false
       - false
       - true
       - false
       - true
+      - true
+      - true
       - false
       - false
-      - false
-      - false
-    nv_ui_weekly_benefit_amount: [16, 0, 631, 0, 0, 0, 0, 16, 0, 631, 0, 0, 0, 0]
-    nv_ui_weekly_payable: [16, 0, 531, 0, 0, 0, 0, 16, 0, 531, 0, 0, 0, 0]
+    nv_ui_weekly_benefit_amount: [16, 0, 631, 28, 28, 0, 0, 16, 0, 631, 28, 28, 0, 0]
+    nv_ui_weekly_payable: [16, 0, 531, 28, 28, 0, 0, 16, 0, 531, 28, 28, 0, 0]
     nv_ui_maximum_benefit_amount:
       - 141
       - 0
       - 16_406
-      - 0
-      - 0
+      - 350
+      - 350
       - 0
       - 0
       - 141
       - 0
       - 16_406
+      - 350
+      - 350
       - 0
       - 0
-      - 0
-      - 0
-    nv_ui: [141, 0, 16_406, 0, 0, 0, 0, 141, 0, 16_406, 0, 0, 0, 0]
+    nv_ui: [141, 0, 16_406, 140, 140, 0, 0, 141, 0, 16_406, 140, 140, 0, 0]
 
 - name: Case 30, an earlier amount above the maximum of the January before.
   period: 2026
@@ -2955,8 +2961,10 @@
     # benefit is paid. The fifth, with the wages of Case 16, earned 1,500, entered only
     # as insured pay. The sixth, with the wages of Case 31's second, earned 48; at 100 a
     # week it would be paid 631 - 67 = 564. The seventh is a cent below 1,500. The last
-    # two leave out the earlier amount, so they fail with 1,500 and with 1,500 + 10 x 50
+    # two leave out the earlier amount, so they fail with 1,500 but pass with 1,500 + 10 x 50
     # = 2,000.
+    # Without the prior amount, 2000 >= 3 x 631 = 1893.
+    # Benefit = 4460 (10 x 446).
     nv_ui_meets_requalifying_test:
       - true
       - false
@@ -2966,16 +2974,16 @@
       - true
       - false
       - false
+      - true
+      - true
       - false
       - true
       - false
       - true
-      - false
-      - true
       - true
       - false
       - false
-      - false
+      - true
     nv_ui_monetarily_eligible:
       - false
       - false
@@ -2985,7 +2993,7 @@
       - true
       - false
       - false
-      - false
+      - true
       - false
       - false
       - true
@@ -2994,7 +3002,7 @@
       - true
       - false
       - false
-      - false
+      - true
     nv_ui_weekly_benefit_amount:
       - 0
       - 0
@@ -3004,7 +3012,7 @@
       - 631
       - 0
       - 0
-      - 0
+      - 480
       - 0
       - 0
       - 480
@@ -3013,7 +3021,7 @@
       - 631
       - 0
       - 0
-      - 0
+      - 480
     nv_ui_weekly_payable:
       - 0
       - 0
@@ -3023,7 +3031,7 @@
       - 564
       - 0
       - 0
-      - 0
+      - 446
       - 0
       - 0
       - 446
@@ -3032,7 +3040,7 @@
       - 564
       - 0
       - 0
-      - 0
+      - 446
     nv_ui_maximum_benefit_amount:
       - 0
       - 0
@@ -3042,7 +3050,7 @@
       - 8_000
       - 0
       - 0
-      - 0
+      - 6000
       - 0
       - 0
       - 6_000
@@ -3051,8 +3059,8 @@
       - 8_000
       - 0
       - 0
-      - 0
-    nv_ui: [0, 0, 6_000, 0, 0, 0, 0, 0, 0, 0, 0, 6_000, 0, 0, 0, 0, 0, 0]
+      - 6000
+    nv_ui: [0, 0, 6_000, 0, 0, 0, 0, 0, 4460, 0, 0, 6_000, 0, 0, 0, 0, 0, 4460]
 
 - name: Case 36, the 2027 maximum, and an earlier amount set in July 2026.
   period: 2027
@@ -3716,3 +3724,19 @@
       - 8_500
       - 8_500
     nv_ui: [2_400, 2_400, 17_082, 17_082, 17_082, 5, 5, 5]
+
+- name: Missing prior weekly amount at the highest possible threshold in 2026
+  period: 2026
+  input:
+    state_code: NV
+    nv_ui_high_quarter_wages: [10000, 10000, 10000]
+    nv_ui_base_period_wages: [40000, 40000, 40000]
+    nv_ui_quarters_with_wages: [4, 4, 4]
+    weeks_unemployed: [10, 10, 10]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true, true]
+    unemployment_insurance_wages_since_prior_benefit_year: [1892.99, 1893, 4000]
+  output:
+    # 3 x 631 = 1893. The claim year maximum does not raise the test.
+    nv_ui_meets_requalifying_test: [false, true, true]
+    # 10 x 400 = 4000.
+    nv_ui: [0, 4000, 4000]

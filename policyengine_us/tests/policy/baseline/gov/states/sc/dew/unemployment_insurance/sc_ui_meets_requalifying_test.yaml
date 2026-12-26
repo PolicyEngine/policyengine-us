@@ -231,11 +231,11 @@
     unemployment_insurance_received_in_prior_benefit_year: true
     unemployment_insurance_insured_wages_since_prior_benefit_year: 3_200
   output:
-    # An incomplete entry: a paid year has a weekly benefit amount. 8 x 0 = 0 must
-    # not pass every claimant.
-    sc_ui_meets_requalifying_test: false
-    sc_ui_monetarily_eligible: false
-    sc_ui: 0
+    # Without the prior amount, 3200 >= 8 x 350 = 2800.
+    # Benefit = 2000 (10 x 200 where base wages qualify).
+    sc_ui_meets_requalifying_test: true
+    sc_ui_monetarily_eligible: true
+    sc_ui: 2000
 
 - name: Case 12, wages from after the base period count.
   period: 2026
@@ -915,6 +915,8 @@
   output:
     # Each person repeats the claimant of the case named beside them, with
     # the earlier year marked in both inputs. The result is the same.
+    # Without the prior amount, 3200 >= 8 x 350 = 2800.
+    # Benefit = 2000 (10 x 200 where base wages qualify).
     sc_ui_meets_requalifying_test:
       - true # Case 1
       - false # Case 2
@@ -922,7 +924,7 @@
       - false # Case 4, person1
       - true # Case 4, person2
       - true # Case 10
-      - false # Case 11
+      - true # Case 11
       - true # Case 12
       - true # Case 13
       - false # Case 14
@@ -940,7 +942,7 @@
       - false # Case 4, person1
       - true # Case 4, person2
       - true # Case 10
-      - false # Case 11
+      - true # Case 11
       - true # Case 12
       - true # Case 13
       - false # Case 14
@@ -958,7 +960,7 @@
       - 0 # Case 4, person1
       - 2_500 # Case 4, person2
       - 2_000 # Case 10
-      - 0 # Case 11
+      - 2000 # Case 11
       - 2_000 # Case 12
       - 1_000 # Case 13
       - 0 # Case 14
@@ -1252,37 +1254,39 @@
     # from any work. That is 250 over the 25% x 350 = 87.50 disregard, so a week pays
     # 100, and 10 x 100 = 1,000. The fourth has no base-period wages after May 2025 and
     # leaves out the prior amount, an incomplete entry, so the $12,000 that one employer
-    # paid in January-March 2026 can't meet the test. The fifth and sixth earned $1,200
+    # paid in January-March 2026 meets the test. The fifth and sixth earned $1,200
     # in January-March 2025 and $800 in April-May 2025, below the $4,455 minimum, and
     # 2,800 = 8 x 350 or 2,500 in January-March 2026. The seventh has their base period
     # and the fourth's later pay and missing prior amount. The last two have no
     # base-period wages, so they fail the base-period tests. They earned 336 or 335.99
     # as the first two did and $400 a week from the same excluded sales, 11 x 400 =
     # 4,400.
+    # Without the prior amount, 12000 >= 8 x 350 = 2800.
+    # Benefit = 2000 (10 x 200 where base wages qualify).
     sc_ui_meets_requalifying_test:
       - true
       - false
       - false
+      - true
+      - true
+      - false
+      - true
+      - true
       - false
       - true
       - false
       - false
       - true
-      - false
       - true
       - false
-      - false
-      - false
       - true
-      - false
-      - false
       - true
       - false
     sc_ui_monetarily_eligible:
       - true
       - false
       - false
-      - false
+      - true
       - false
       - false
       - false
@@ -1291,7 +1295,7 @@
       - true
       - false
       - false
-      - false
+      - true
       - false
       - false
       - false
@@ -1316,8 +1320,8 @@
       - 46
       - 42
       - 42
-    sc_ui_weekly_payable: [100, 0, 0, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0]
-    sc_ui: [1_000, 0, 0, 0, 0, 0, 0, 0, 0, 1_000, 0, 0, 0, 0, 0, 0, 0, 0]
+    sc_ui_weekly_payable: [100, 0, 0, 200, 0, 0, 0, 0, 0, 100, 0, 0, 200, 0, 0, 0, 0, 0]
+    sc_ui: [1_000, 0, 0, 2000, 0, 0, 0, 0, 0, 1_000, 0, 0, 2000, 0, 0, 0, 0, 0]
 
 - name: Case 32, a missing prior amount with high wages, and a cent short of 8 x $350.
   period: 2026
@@ -1365,11 +1369,28 @@
     # in the base period, so the weekly benefit amount is 200 and base-period wages of
     # 8,800 pass the base-period tests. One covered employer paid the first $70,400 in
     # January-May 2026. That entry leaves out the prior amount, so it is incomplete, and
-    # no other amount takes its place: 70,400 = 8 x 8,800. The second had a prior amount
+    # 70,400 exceeds 8 x 350. The second had a prior amount
     # of 350 and one covered employer paid 2,799.99 in January-May 2026, a cent below 8
     # x 350 = 2,800.
-    sc_ui_meets_requalifying_test: [false, false, false, false]
-    sc_ui_monetarily_eligible: [false, false, false, false]
+    # Without the prior amount, 70400 >= 8 x 350 = 2800.
+    # Benefit = 2000 (10 x 200 where base wages qualify).
+    sc_ui_meets_requalifying_test: [true, false, true, false]
+    sc_ui_monetarily_eligible: [true, false, true, false]
     sc_ui_weekly_benefit_amount: [200, 200, 200, 200]
-    sc_ui_weekly_payable: [0, 0, 0, 0]
-    sc_ui: [0, 0, 0, 0]
+    sc_ui_weekly_payable: [200, 0, 200, 0]
+    sc_ui: [2000, 0, 2000, 0]
+
+- name: Missing prior weekly amount at the highest possible threshold in 2026
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: [6240, 6240, 6240]
+    sc_ui_base_period_wages: [18720, 18720, 18720]
+    weeks_unemployed: [9, 9, 9]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true, true]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [2799.99, 2800, 4200]
+  output:
+    # 8 x 350 = 2800. The claim year maximum does not raise the test.
+    sc_ui_meets_requalifying_test: [false, true, true]
+    # 8 x 240 = 1920.
+    sc_ui: [0, 1920, 1920]

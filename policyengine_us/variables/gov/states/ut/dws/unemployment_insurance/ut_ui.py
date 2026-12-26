@@ -90,7 +90,8 @@ class ut_ui(Variable):
       it, unless the claim itself was canceled (R994-403-102a(2)).
     - Weekly benefit amounts: the model compares the prior amount entered with
       the new one it computes. Enter the full prior amount, before any cut for
-      earnings. If you leave it at zero, the model uses the new amount. That is
+      earnings. If you leave it at zero, the model uses the lower of the new amount
+      and the highest maximum in force before this calendar year. That is
       the model's choice, and it can make the test too strict but never too
       easy. If the state corrected an amount, enter the corrected one, or the
       corrected wages behind the new one; the law does not settle that case, so

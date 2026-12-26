@@ -134,11 +134,11 @@
     unemployment_insurance_received_in_prior_benefit_year: true
     unemployment_insurance_wages_since_prior_benefit_year: 5_000
   output:
-    # An incomplete entry: a paid benefit year has a weekly benefit amount. 8 x 0 =
-    # 0 must not pass every claimant.
-    ak_ui_meets_requalifying_test: false
-    ak_ui_monetarily_eligible: false
-    ak_ui: 0
+    # Without the prior amount, 5000 >= 8 x 370 = 2960.
+    # Benefit = 1044 (9 x 116).
+    ak_ui_meets_requalifying_test: true
+    ak_ui_monetarily_eligible: true
+    ak_ui: 1044
 
 - name: Case 7, a new weekly benefit amount below the prior one does not lower the test.
   period: 2026
@@ -971,26 +971,28 @@
     # 1,984 or 1,983.99, against 8 x 248 = 1,984. The third entered only insured wages,
     # 1,984. The fourth's larger total is 1,500, though 1,000 + 1,500 would pass. The
     # fifth needs 8 x 370 = 2,960. The sixth left out the earlier amount, an incomplete
-    # entry, and fails. The weekly earnings are self-employment on top of that pay,
+    # entry, and passes. The weekly earnings are self-employment on top of that pay,
     # below the 204.67 a week at which a WBA of 116 pays nothing. 120 a week pays 116 -
     # 0.75 x 70 = 63.50, rounded up to 64, and 33 x 64 = 2,112 is held to 18 x 116 =
     # 2,088. The fifth and sixth have quarters of 3,000, 3,000, 3,000 and 1,500, the
     # last two of them earned since the earlier year began. 10,500 / 3,000 = 3.5 gives
     # 26 weeks. 100 a week pays 120 - 0.75 x 50 = 82.50, rounded up to 83, and 38 x 83 =
     # 3,154 is held to 26 x 120 = 3,120.
+    # Without the prior amount, 5200 >= 8 x 370 = 2960.
+    # Benefit = 3120 (capped at 26 x 120).
     ak_ui_meets_requalifying_test:
       - true
       - false
       - true
       - false
       - true
-      - false
+      - true
       - true
       - false
       - true
       - false
       - true
-      - false
+      - true
       - true
       - true
       - true
@@ -1006,13 +1008,13 @@
       - true
       - false
       - true
-      - false
+      - true
       - true
       - false
       - true
       - false
       - true
-      - false
+      - true
       - true
       - true
       - true
@@ -1028,13 +1030,13 @@
       - 116
       - 0
       - 120
-      - 0
+      - 120
       - 116
       - 0
       - 116
       - 0
       - 120
-      - 0
+      - 120
       - 116
       - 116
       - 116
@@ -1050,13 +1052,13 @@
       - 64
       - 0
       - 83
-      - 0
+      - 83
       - 64
       - 0
       - 64
       - 0
       - 83
-      - 0
+      - 83
       - 64
       - 64
       - 64
@@ -1072,13 +1074,13 @@
       - 2_088
       - 0
       - 3_120
-      - 0
+      - 3120
       - 2_088
       - 0
       - 2_088
       - 0
       - 3_120
-      - 0
+      - 3120
       - 2_088
       - 2_088
       - 2_088
@@ -1094,13 +1096,13 @@
       - 2_088
       - 0
       - 3_120
-      - 0
+      - 3120
       - 2_088
       - 0
       - 2_088
       - 0
       - 3_120
-      - 0
+      - 3120
       - 2_088
       - 2_088
       - 2_088
@@ -1325,26 +1327,28 @@
     # entered only insured wages, 1,984. The last two also entered only insured wages:
     # 1,983.99 against 1,984, and Case 13's 2,960 against 8 x 370, which pays 9 x 56 =
     # 504.
+    # Without the prior amount, 5000 >= 8 x 370 = 2960.
+    # Benefit = 630 (9 x 70 where base wages qualify).
     ak_ui_meets_requalifying_test:
       - true
       - false
       - false
-      - false
-      - true
-      - false
-      - false
-      - false
-      - true
-      - false
       - true
       - true
       - false
       - false
+      - true
+      - true
       - false
+      - true
       - true
       - false
       - false
+      - true
+      - true
       - false
+      - false
+      - true
       - true
       - false
       - true
@@ -1352,7 +1356,7 @@
       - true
       - false
       - false
-      - false
+      - true
       - false
       - false
       - false
@@ -1363,7 +1367,7 @@
       - true
       - false
       - false
-      - false
+      - true
       - false
       - false
       - false
@@ -1375,7 +1379,7 @@
       - 370
       - 0
       - 0
-      - 0
+      - 370
       - 0
       - 0
       - 0
@@ -1386,7 +1390,7 @@
       - 370
       - 0
       - 0
-      - 0
+      - 370
       - 0
       - 0
       - 0
@@ -1398,7 +1402,7 @@
       - 70
       - 0
       - 0
-      - 0
+      - 70
       - 0
       - 0
       - 0
@@ -1409,7 +1413,7 @@
       - 70
       - 0
       - 0
-      - 0
+      - 70
       - 0
       - 0
       - 0
@@ -1417,7 +1421,7 @@
       - 0
       - 0
       - 56
-    ak_ui: [630, 0, 0, 0, 0, 0, 0, 0, 0, 0, 504, 630, 0, 0, 0, 0, 0, 0, 0, 0, 0, 504]
+    ak_ui: [630, 0, 0, 630, 0, 0, 0, 0, 0, 0, 504, 630, 0, 0, 630, 0, 0, 0, 0, 0, 0, 504]
 
 - name: Case 33, claimants above again, with the earlier year marked in both inputs.
   period: 2026
@@ -1635,10 +1639,12 @@
     # Each person repeats the claimant of the case named beside them, with the earlier
     # year marked in both inputs. The result is the same. Case 12's pay and Case 19's
     # wage record are wrong on purpose here too.
+    # Without the prior amount, 5000 >= 8 x 370 = 2960.
+    # Benefit = 1044 (9 x 116).
     ak_ui_meets_requalifying_test:
       - true # Case 1
       - false # Case 2
-      - false # Case 6
+      - true # Case 6
       - false # Case 7
       - true # Case 8
       - true # Case 9
@@ -1659,7 +1665,7 @@
     ak_ui_monetarily_eligible:
       - true # Case 1
       - false # Case 2
-      - false # Case 6
+      - true # Case 6
       - false # Case 7
       - true # Case 8
       - true # Case 9
@@ -1680,7 +1686,7 @@
     ak_ui:
       - 1_044 # Case 1
       - 0 # Case 2
-      - 0 # Case 6
+      - 1044 # Case 6
       - 0 # Case 7
       - 1_044 # Case 8
       - 1_044 # Case 9
@@ -2605,7 +2611,7 @@
         members: [person1, person2, person3, person4, person5, person6]
         state_code: AK
   output:
-    # The first left out the earlier amount, an incomplete entry, and fails. From
+    # The first left out the earlier amount but passes. From
     # October 2025 on the first two were each paid 2,600 for covered work and 27,400 for
     # other work, 30,000 in all. That is above 8 x any other number they enter: 8 x
     # 2,600 = 20,800, 8 x 2,500 = 20,000 and 8 x 1,250 = 10,000. So reading one of those
@@ -2615,11 +2621,13 @@
     # 441. The third had base-period wages of only 190 and 10, too low for a claim, and
     # is a cent short of 8 x 370 = 2,960. Wages below the prior amount do not lower the
     # test.
-    ak_ui_meets_requalifying_test: [false, true, false, false, true, false]
-    ak_ui_monetarily_eligible: [false, true, false, false, true, false]
-    ak_ui_weekly_benefit_amount: [0, 56, 0, 0, 56, 0]
-    ak_ui_weekly_payable: [0, 49, 0, 0, 49, 0]
-    ak_ui: [0, 441, 0, 0, 441, 0]
+    # Without the prior amount, 30000 >= 8 x 370 = 2960.
+    # Benefit = 441 (9 x 49).
+    ak_ui_meets_requalifying_test: [true, true, false, true, true, false]
+    ak_ui_monetarily_eligible: [true, true, false, true, true, false]
+    ak_ui_weekly_benefit_amount: [56, 56, 0, 56, 56, 0]
+    ak_ui_weekly_payable: [49, 49, 0, 49, 49, 0]
+    ak_ui: [441, 441, 0, 441, 441, 0]
 
 - name: Case 39, a prior amount of 470, the 2027 maximum, needs 3,760.
   period: 2028
@@ -3288,16 +3296,18 @@
         state_code: AK
   output:
     # The first spouse is marked in both inputs and the second only as paid. Neither
-    # entered the earlier amount, an incomplete entry, so both fail. The allowance, 48,
+    # entered the earlier amount, an incomplete entry, so both use the cap. The allowance, 48,
     # is no substitute: 5,000 is above 8 x 48 = 384.
-    ak_ui_meets_requalifying_test: [false, false, true, true]
-    ak_ui_monetarily_eligible: [false, false, false, false]
-    ak_ui_weekly_benefit_amount: [0, 0, 0, 0]
-    ak_ui_dependent_allowance: [0, 0, 0, 0]
-    ak_ui_max_weeks: [0, 0, 0, 0]
-    ak_ui_weekly_payable: [0, 0, 0, 0]
-    ak_ui_maximum_benefit_amount: [0, 0, 0, 0]
-    ak_ui: [0, 0, 0, 0]
+    # Without the prior amount, 5000 >= 8 x 370 = 2960.
+    # Benefit = 1476 (9 x (116 + 48), cap 18 x 164).
+    ak_ui_meets_requalifying_test: [true, true, true, true]
+    ak_ui_monetarily_eligible: [true, true, false, false]
+    ak_ui_weekly_benefit_amount: [116, 116, 0, 0]
+    ak_ui_dependent_allowance: [48, 48, 0, 0]
+    ak_ui_max_weeks: [18, 18, 0, 0]
+    ak_ui_weekly_payable: [164, 164, 0, 0]
+    ak_ui_maximum_benefit_amount: [2952, 2952, 0, 0]
+    ak_ui: [1476, 1476, 0, 0]
 
 - name: Case 49, weekly earnings a cent below and above a limit that rounds down.
   period: 2026
@@ -3831,3 +3841,33 @@
     ak_ui_weekly_payable: [114, 114, 108, 114, 114, 108]
     ak_ui_maximum_benefit_amount: [1_824, 1_824, 1_944, 1_824, 1_824, 1_944]
     ak_ui: [1_026, 1_026, 972, 1_026, 1_026, 972]
+
+- name: Missing prior weekly amount at the highest possible threshold in 2026
+  period: 2026
+  input:
+    state_code: AK
+    ak_ui_high_quarter_wages: [7500, 7500, 7500]
+    ak_ui_base_period_wages: [12500, 12500, 12500]
+    ak_ui_quarters_with_wages: [2, 2, 2]
+    weeks_unemployed: [14, 14, 14]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true, true]
+    unemployment_insurance_wages_since_prior_benefit_year: [2959.99, 2960, 4000]
+  output:
+    # 8 x 370 = 2960. The claim year maximum does not raise the test.
+    ak_ui_meets_requalifying_test: [false, true, true]
+    # 13 x 136 = 1768.
+    ak_ui: [0, 1768, 1768]
+
+- name: Missing prior weekly amount at the highest possible threshold in 2027
+  period: 2027
+  input:
+    state_code: AK
+    ak_ui_high_quarter_wages: [7500, 7500, 7500]
+    ak_ui_base_period_wages: [12500, 12500, 12500]
+    ak_ui_quarters_with_wages: [2, 2, 2]
+    weeks_unemployed: [14, 14, 14]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true, true]
+    unemployment_insurance_wages_since_prior_benefit_year: [2959.99, 2960, 4000]
+  output:
+    # 8 x 370 = 2960. The claim year maximum does not raise the test.
+    ak_ui_meets_requalifying_test: [false, true, true]
