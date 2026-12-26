@@ -1,3 +1,14 @@
+## [2.281.0] - 2026-12-26
+
+### Added
+
+- Add the federal and state shares of SNAP benefit costs, with the state share by payment error rate that starts in fiscal year 2030, and include SNAP in `federal_benefit_cost` and `state_benefit_cost`.
+
+### Changed
+
+- Clarified why users should enter military retirement pay and survivor benefit payments separately instead of entering the total.
+
+
 ## [2.280.2] - 2026-12-26
 
 ### Changed

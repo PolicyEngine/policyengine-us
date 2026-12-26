@@ -1,1 +1,0 @@
-Add the federal and state shares of SNAP benefit costs, with the state share by payment error rate that starts in fiscal year 2030, and include SNAP in `federal_benefit_cost` and `state_benefit_cost`.
