@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
+    _apply_ssi_exclusions_monthly,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
     _ssi_spouse_index,
@@ -13,9 +16,15 @@ class ok_ssp(Variable):
     unit = USD
     reference = (
         "https://www.law.cornell.edu/regulations/oklahoma/OAC-340-15-1-5",
+        # The same rule as proposed in OKDHS circulation WF 22-15.
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2022-perms/22-15%20Circulation.pdf#page=12",
         "https://www.law.cornell.edu/regulations/oklahoma/OAC-340-15-1-4",
         "https://www.law.cornell.edu/regulations/oklahoma/OAC-340-15-1-2",
         "https://www.oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/eligibility-and-countable-income/countable-income-and-resources/determination-of-countable-income-for-individuals-categorically-.html",
+    )
+    documentation = (
+        "When an ineligible spouse's needs are included in a TANF benefit, "
+        "Oklahoma ignores that spouse's income and uses the individual standard."
     )
     defined_for = "ok_ssp_eligible"
 
@@ -47,7 +56,44 @@ class ok_ssp(Variable):
             & ~eligible[np.maximum(spouse, 0)]
             & ~apart[np.maximum(spouse, 0)]
         )
+        # OAC 340:15-1-5(c)(4)(B)(ii): OKDHS "does not consider the spouse's
+        # income" and uses the individual standard when the spouse is in TANF.
+        # Under (c)(5)(B)(i), the spouse's and children's income counts for
+        # TANF and none is deemed to the recipient. Calculated TANF depends
+        # on SSP, so use reported inclusion.
+        # Reported inclusion can change payments before 2026 as well.
+        # Limitation: (c)(5)(B)(ii) and OAC 317:35-5-42(l)(3) exclude income
+        # used for a child-only grant. We lack that amount, so this report
+        # keeps the child allocation and counts the spouse's income as usual.
+        in_tanf = person("ok_ssp_included_in_tanf_benefit", period.this_year)
+        spouse_in_tanf = ineligible_spouse & in_tanf[np.maximum(spouse, 0)]
+        ineligible_spouse = ineligible_spouse & ~spouse_in_tanf
         own = person("ok_ssp_own_countable_income", period)
+        # Under (c)(4)(B)(ii), count only the claimant's individual SSI.
+        # A couple share can exceed it. Use federal earnings here because
+        # Oklahoma counts pretax premiums that SSI excludes (SI 00820.102C.2).
+        earned = max_(
+            person("ssi_earned_income", period)
+            - person("ssi_blind_or_disabled_working_student_exclusion_monthly", period),
+            0,
+        )
+        unearned = (
+            person("ssi_unearned_income", period)
+            + person(
+                "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period
+            )
+            + person("ssi_in_kind_support_and_maintenance_monthly", period)
+        )
+        federal_income = _apply_ssi_exclusions_monthly(
+            earned, unearned, parameters, period
+        )
+        individual_ssi = max_(ssi.individual - federal_income, 0)
+        paid_ssi = person("ssi", period)
+        own = where(
+            spouse_in_tanf,
+            own - paid_ssi + min_(paid_ssi, individual_ssi),
+            own,
+        )
         combined = person("ok_ssp_countable_income", period)
         standard = where(
             joint,
