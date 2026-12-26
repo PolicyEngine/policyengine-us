@@ -580,3 +580,63 @@
     regular_child_care_charges_providers_absorb: 0
     childcare_expenses: 14_000
     spm_unit_capped_work_childcare_expenses: 14_000
+
+- name: Colorado, SNAP for a family outside CCCAP that reports no subsidy
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 30_000
+        rent: 9_600
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_000
+        co_ccap_eligible: true
+        co_ccap_parent_fee: 1_518
+        child_care_subsidies: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code: CO
+  output:
+    # 7 CFR 273.9(d)(4) deducts what the family pays, here the whole bill.
+    # Before this rule, the model gave $11,502.40 and $4,989.
+    # A family in CCCAP whose real fee uses up the payment has the same entries.
+    # Its right amounts are $11,502.40 and $4,989 (next case).
+    childcare_expenses: 14_000
+    snap: 6_108
+
+- name: Colorado, SNAP for a family in CCCAP whose fee uses up the payment
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 30_000
+        rent: 9_600
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_000
+        co_ccap_eligible: true
+        co_ccap_parent_fee: 1_518
+        co_child_care_subsidies: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code: CO
+  output:
+    # CCCAP bars the $2,497.60 above the county rate, so the family owes
+    # $11,502.40. Entering 0 here, and not in the total, says that.
+    childcare_expenses: 11_502.40
+    snap: 4_989
