@@ -1,1 +1,0 @@
-Corrected Washington Working Connections Child Care for families whose income is within a cent of a limit, for income limits before October 2021, which follow the federal poverty guideline, and for parents through age 21 in high school equivalency training, who owe no copayment.
