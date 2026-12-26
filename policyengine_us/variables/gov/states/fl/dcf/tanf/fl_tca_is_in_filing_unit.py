@@ -35,7 +35,8 @@ class fl_tca_is_in_filing_unit(Variable):
     is at least 18 years older. Second, no minor child in the home can be the
     student's own: the student was under 13 when each was born, or the student
     and each child have a parent id. Any other student of 19, and a married one,
-    can be a parent and stays in.
+    can be a parent and stays in. So does a student who qualifies because of her
+    own pregnancy.
     Also false for a grandmother, a grown brother or sister, or an aunt or uncle
     who lives with a parent of each minor child. Only parent ids show that:
     enter parent_1_id for each minor child and for the child's parent. The
@@ -47,7 +48,9 @@ class fl_tca_is_in_filing_unit(Variable):
     - Support is entered on somebody who can get it for others, and it can be
       for a child who stays or for one who is left out. Enter it on each child
       it is for. If a student of 19 or a grown child has support of their own,
-      also enter parent ids for them and each minor child.
+      also enter parent ids for them and each minor child. If a grown parent on
+      SSI lives with a parent of their own, any support can be for the grown
+      parent. If it is, enter fl_tca_monthly_unearned_income for each person.
     - Somebody has income, and an adult who stays may not be a parent. Enter
       parent ids for each minor child, with parent_2_id if both parents live
       in the home. Two adults less than 13 years apart are taken for the
@@ -55,7 +58,7 @@ class fl_tca_is_in_filing_unit(Variable):
     - The minor children can belong to two families. Enter parent ids for each.
       If they show two families, still nobody is left out, because the model
       has one group for an SPM unit.
-    Entering this variable for everybody settles any other family.
+    Entering this variable for everybody settles who is in the group.
     With no minor child, the student can be the father of an unborn child, whose
     income counts (DCF 2220.0410.01). An entry for one person sets everybody
     without an entry to false, so enter it for each person in the run.
@@ -74,6 +77,9 @@ class fl_tca_is_in_filing_unit(Variable):
             "fl_tca_is_full_time_high_school_student", period
         )
         student = in_school & ~minor_child
+        # Somebody who qualifies because of pregnancy is eligible herself (section
+        # 414.095(2)(b)5).
+        pregnant = person("fl_tca_pregnancy_eligible", period)
         # A filer who was a minor when the student was born can be a partner.
         adult_age = parameters(
             period
@@ -81,6 +87,7 @@ class fl_tca_is_in_filing_unit(Variable):
         older_student = (
             student
             & ~payee
+            & ~pregnant
             & person.spm_unit.any(minor_child)
             & lives_with_own_parent(person, period, adult_age)
             & ~can_be_parent(person, period, minor_child)
@@ -89,12 +96,11 @@ class fl_tca_is_in_filing_unit(Variable):
         # Rule 65A-4.208(4)(b)1: a relative other than a parent can be in the
         # group only if "the mother or legal father does not live in the home".
         # The income of a minor parent's own parent counts until the minor turns
-        # 18, or 19 in high school (DCF 2620.0206.04). Somebody who qualifies
-        # because of pregnancy is eligible herself (section 414.095(2)(b)5).
+        # 18, or 19 in high school (DCF 2620.0206.04).
         other_relative = (
             ~minor_child
             & ids_show_other_relative(person, period, minor_child)
-            & ~person("fl_tca_pregnancy_eligible", period)
+            & ~pregnant
         )
         leaves = receives_ssi | older_student | other_relative
         # The income that counts if nobody is left out: all but the wages of a

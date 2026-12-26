@@ -34,8 +34,11 @@ class fl_tca_monthly_unearned_income(Variable):
     relative who is left out, or on a grown person on SSI, is that person's own
     only if the person and each minor child in the unit have a parent id. Mark a
     young parent with a child count or a parent id. Then the support is taken
-    for the children. Enter other income of a child, such as Social Security, on
-    the child. If fl_tca_is_in_filing_unit is entered, support for children in
+    for the children. If a grown parent on SSI lives with a parent of their own,
+    any support can also be for the grown parent, so nobody is left out. If it
+    is, enter this variable for each person. Enter other income of a child, such
+    as Social Security, on the child. If fl_tca_is_in_filing_unit is entered, and
+    the person or a child outside the unit receives SSI, support for children in
     and outside the unit is divided into equal parts, and only the parts of the
     minor children in the unit count.
     """

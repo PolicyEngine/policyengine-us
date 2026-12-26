@@ -98,7 +98,8 @@ def entries_fit_other_families(
     than one family in three cases:
 
     - Child support is entered on somebody who can receive it for others, and it
-      can be for a child who stays and for a child who leaves.
+      can be for a child who stays and for a child who leaves. A grown parent on
+      SSI who lives with a parent of their own can be such a child.
     - An adult who stays may be neither a parent nor the only caretaker, and the
       adult or somebody who leaves has income, or the adult is pregnant.
     - The minor children can belong to two families, and the model has one group
@@ -126,8 +127,18 @@ def entries_fit_other_families(
     for_one_who_stays = (spm_unit.sum(child_stays) > child_stays) | (
         child_stays & ~is_parent
     )
-    for_one_who_leaves = (spm_unit.sum(child_leaves) > child_leaves) | (
-        (child_leaves | grown_child) & ~is_parent
+    # Support past 18 can be for a grown parent on SSI (section 743.07(2)), and for
+    # that parent's own child, whoever receives it. Another parent whom a minor
+    # child's id names isn't the grown parent's own parent.
+    oldest_other = spm_unit.max(np.where(named, -np.inf, age))
+    grown_parent = receives_ssi & ~minor_child & is_parent
+    grown_parent &= has_parent_at_home(person, period) | (
+        oldest_other - age >= YOUNGEST_PARENT_AGE
+    )
+    for_one_who_leaves = (
+        (spm_unit.sum(child_leaves) > child_leaves)
+        | ((child_leaves | grown_child) & ~is_parent)
+        | spm_unit.any(grown_parent)
     )
     unclear_support = support & ~own_support & for_one_who_stays & for_one_who_leaves
 

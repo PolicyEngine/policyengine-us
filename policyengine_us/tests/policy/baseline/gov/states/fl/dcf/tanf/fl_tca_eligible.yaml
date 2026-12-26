@@ -451,3 +451,27 @@
     # The student's $600 is excluded, so $241 - $0 = $241.
     fl_tca_eligible: true
     fl_tca: 241
+
+- name: A child alone in an SPM unit lives with a parent whom a parent id names in the household
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 36}, person_id: {2026: 1}, ssi: 400}
+      child: {age: {2026: 8}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      child_of_somebody_elsewhere: {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 9}}
+    tax_units:
+      a: {members: [parent, child]}
+      b: {members: [child_of_somebody_elsewhere]}
+    spm_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      alone: {members: [child_of_somebody_elsewhere]}
+    households:
+      a: {members: [parent, child], state_code: {2026: FL}}
+      b: {members: [child_of_somebody_elsewhere], state_code: {2026: FL}}
+  output:
+    # Section 414.095(2)(a)4: "A minor child must reside with a parent or
+    # parents". The parent on SSI is outside the group (rule 65A-4.208(5)(a)). The
+    # child is alone in it, without rent: $95 in Tier III, or $1,140 a year.
+    # The other child has nobody at home.
+    fl_tca: [0, 95, 0]

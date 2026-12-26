@@ -54,12 +54,13 @@
     # Rule 65A-4.208(4)(b)1: a relative other than a parent can be in the group
     # only if "the mother or legal father does not live in the home". Only the
     # income of the filing unit counts (rule 65A-4.208(1)).
-    # a: the child is alone in the group. $2,400 / 12 = $200 is above $180.
+    # a: $2,400 / 12 = $200 in support can be the mother's own or the child's, so
+    # nobody is left out: $303 - $200 - $1,200 / 12 = $3 is below the $10 minimum.
     # b: $180 - $0 = $180.
     # c: mother and child, $241 - $0 = $241.
     # d: the same. The grandmother's $12,000 / 12 = $1,000 doesn't count.
     # e: the mother and the baby receive SSI, so nobody is left.
-    fl_tca_is_in_filing_unit: [false, false, true, false, false, true, false, true, true, false, true, true, false, false, false]
+    fl_tca_is_in_filing_unit: [true, true, true, false, false, true, false, true, true, false, true, true, false, false, false]
     fl_tca: [0, 180, 241, 241, 0]
 
 - name: Without parent ids a grandmother can be the small child's own parent
@@ -475,3 +476,75 @@
     # stays in: $303 for three.
     fl_tca_is_in_filing_unit: [true, true, true, true]
     fl_tca: [303, 0]
+
+- name: A pregnant student who turns 19 stays in the group in the ninth month
+  period: 2026
+  input:
+    people:
+      parent_a: &parent_aged_44 {age: {2026: 44}, person_id: {2026: 1}, pre_subsidy_rent: {2026: 9_600}}
+      child_a: &child_aged_9 {age: {2026: 9}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      pregnant_student: &turns_19_on_december_1
+        age: {2026: 18}
+        monthly_age: {2026-11: 18, 2026-12: 19}
+        social_security_birth_day: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        is_pregnant: {2026: true}
+        current_pregnancy_month: {2026-11: 8, 2026-12: 9}
+      parent_b: *parent_aged_44
+      child_b: *child_aged_9
+      student_b:
+        <<: *turns_19_on_december_1
+        is_pregnant: {2026: false}
+        current_pregnancy_month: {2026-11: 0, 2026-12: 0}
+    tax_units:
+      a: {members: [parent_a, child_a, pregnant_student]}
+      b: {members: [parent_b, child_b, student_b]}
+    spm_units:
+      a: {members: [parent_a, child_a, pregnant_student]}
+      b: {members: [parent_b, child_b, student_b]}
+    households:
+      a: {members: [parent_a, child_a, pregnant_student], state_code: {2026: FL}}
+      b: {members: [parent_b, child_b, student_b], state_code: {2026: FL}}
+  output:
+    # Born on the first, the students are no minor children in December (rule
+    # 65A-4.207(2)).
+    # a: in the ninth month she qualifies herself (section 414.095(2)(b)5), so
+    # she stays in: $303 for three, or 12 x $303 = $3,636 a year.
+    # b: without a pregnancy the student is outside the group in December: $241,
+    # or 11 x $303 + $241 = $3,574 a year.
+    fl_tca:
+      2026-11: [303, 303]
+      2026-12: [303, 241]
+      2026: [3_636, 3_574]
+
+- name: Two adults of similar age are taken for the parents of a child on SSI until an id names one parent
+  period: 2026-04
+  input:
+    people:
+      parent_a: {age: {2026: 37}, pre_subsidy_rent: {2026: 9_600}}
+      partner_a: &partner_with_200 {age: {2026: 29}, social_security_survivors: {2026: 2_400}}
+      child_a: {age: {2026: 6}, ssi: 400}
+      parent_b: {age: {2026: 37}, person_id: {2026: 1}, pre_subsidy_rent: {2026: 9_600}}
+      partner_b:
+        <<: *partner_with_200
+        person_id: {2026: 2}
+      child_b: {age: {2026: 6}, person_id: {2026: 3}, parent_1_id: {2026: 1}, ssi: 400}
+    tax_units:
+      a: {members: [parent_a, partner_a, child_a]}
+      b: {members: [parent_b, partner_b, child_b]}
+    spm_units:
+      a: {members: [parent_a, partner_a, child_a]}
+      b: {members: [parent_b, partner_b, child_b]}
+    households:
+      a: {members: [parent_a, partner_a, child_a], state_code: {2026: FL}}
+      b: {members: [parent_b, partner_b, child_b], state_code: {2026: FL}}
+  output:
+    # $2,400 / 12 = $200. The child on SSI isn't in the group.
+    # a: if both are the child's parents, $241 - $200 = $41 is right. If only the
+    # older one is, the right amount is $180. The entries fit both families.
+    # b: the id names one parent. The other can still be the second parent, so
+    # nobody is left out: $303 - $200 = $103.
+    fl_tca: [41, 103]
