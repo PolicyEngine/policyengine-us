@@ -100,8 +100,8 @@
     il_aabd_gross_earned_income: 85
     il_aabd_expense_exemption_person: 10
   output:
-    # 85 - 25 = 60. Subtract 20 + 40 / 2, then 10 of job expenses = 10.
-    il_hbi_senior_countable_income: 10
+    # 85 - (20 + 60 / 2) - 25 - 10 = 0.
+    il_hbi_senior_countable_income: 0
 
 - name: HBIS applies the ordinary expense after both disability schedule thresholds
   period: 2025-12
@@ -118,6 +118,20 @@
       first: {members: [a, b, c], state_code: {"2025": IL}}
       second: {members: [d, e, f], state_code: {"2025": IL}}
   output:
-    # After 25 + 20, half of the next cent counts. At 105, (80 - 20) / 2
-    # less 10 is 20. The last cent below counts half and the next counts fully.
-    il_hbi_senior_countable_income: [0, 0, 0.005, 19.995, 20, 20.01]
+    # The flat exemption covers the remainder near 45. Near 105, subtract 50, 25 and 10.
+    il_hbi_senior_countable_income: [0, 0, 0, 19.99, 20, 20.01]
+
+- name: HBIS counts half the wages above 70 and uses the blind schedule when applicable
+  period: 2026-01
+  input:
+    people:
+      first: {age: 70, employment_income: 840, il_aabd_expense_exemption_person: 0}
+      second: {age: 70, employment_income: 852, il_aabd_expense_exemption_person: 0}
+      blind: {age: 70, is_blind: true, employment_income: 2400, il_aabd_expense_exemption_person: 0}
+    households:
+      a: {members: [first], state_code: IL}
+      b: {members: [second], state_code: IL}
+      c: {members: [blind], state_code: IL}
+  output:
+    # (70 or 71 - 20) / 2 - 25. For the blind senior, (200 - 85) / 2 - 25.
+    il_hbi_senior_countable_income: [0, 0.50, 32.50]

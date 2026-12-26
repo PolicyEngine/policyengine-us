@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 
 
-def countable_earnings(person, period, flat_disregard, blind, exemption):
+def earnings_after_schedule(person, period, blind, exemption):
     earnings = person("il_aabd_gross_earned_income", period)
     expenses = person("il_aabd_expense_exemption_person", period)
     # Sections 113.131(d) and 113.133(d)-(e) apply the schedule to net
@@ -17,13 +17,19 @@ def countable_earnings(person, period, flat_disregard, blind, exemption):
         max_(profits, 0), where(profits >= earnings, expenses, min_(care, expenses))
     )
     wage_expenses = expenses - profit_expenses
-    after_flat = max_(earnings - profit_expenses - flat_disregard, 0)
+    # Sections 113.120(b) and 120.362(b) use gross wages and net profits.
+    basis = max_(earnings - profit_expenses, 0)
     disregard = where(
         blind,
-        exemption.blind.calc(after_flat),
-        exemption.elderly_or_disabled.calc(after_flat),
+        exemption.blind.calc(basis),
+        exemption.elderly_or_disabled.calc(basis),
     )
-    return max_(after_flat - disregard - wage_expenses, 0)
+    return basis - disregard, wage_expenses
+
+
+def countable_earnings(person, period, flat_disregard, blind, exemption):
+    remaining, wage_expenses = earnings_after_schedule(person, period, blind, exemption)
+    return max_(remaining - flat_disregard - wage_expenses, 0)
 
 
 class il_aabd_earned_income_after_exemption_person(Variable):

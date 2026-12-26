@@ -390,5 +390,5 @@
     il_aabd_gross_earned_income: 85
     il_aabd_expense_exemption_person: 10
   output:
-    # 85 - 25 = 60. Subtract 20 + 40 / 2, then 10 of job expenses = 10.
-    il_hbwd_countable_earned_income: 10
+    # 85 - (20 + 60 / 2) - 25 - 10 = 0.
+    il_hbwd_countable_earned_income: 0

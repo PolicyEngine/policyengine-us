@@ -25,7 +25,7 @@
     state_code: IL
   output:
     il_aabd_earned_income_after_exemption_person: 50 
-    # 125 - 25 - 20 = 80  0.5*60 = 30 80-30 = 50 
+    # 125 - (20 + 0.5 x 60) - 25 = 50.
 
 - name: Case 3, disabled, some income. 
   absolute_error_margin: 0.5 
@@ -39,8 +39,8 @@
     is_ssi_disabled: true
     state_code: IL
   output:
-    il_aabd_earned_income_after_exemption_person: 25
-    # 95 - 25 - 20 = 50  0.5*50 = 25  50-25 = 25
+    il_aabd_earned_income_after_exemption_person: 20
+    # 95 - (20 + 0.5 x 60) - 25 = 20.
 
 - name: Case 4, blind, some income.  
   absolute_error_margin: 0.5
@@ -54,8 +54,8 @@
     is_ssi_disabled: false
     state_code: IL
   output:
-    il_aabd_earned_income_after_exemption_person: 7.75 
-    # 125 - 25 - 85 = 15  0.5*15 = 7.75 
+    il_aabd_earned_income_after_exemption_person: 0
+    # (125 - 85) / 2 = 20, fully covered by the flat exemption.
 
 - name: Case 4, blind, some income, and 1 expense exemption.  
   absolute_error_margin: 0.5
@@ -69,8 +69,8 @@
     is_ssi_disabled: false
     state_code: IL
   output:
-    # (125 - 25 - 85) x 0.5 - 1 = 6.5.
-    il_aabd_earned_income_after_exemption_person: 6.5
+    # max((125 - 85) / 2 - 25 - 1, 0) = 0.
+    il_aabd_earned_income_after_exemption_person: 0
 
 - name: Cash applies the earned disregard before employment expenses.
   period: 2025-12
@@ -112,10 +112,10 @@
     # The wage remainder is max(25 - max(unearned, 0), 0) for each client.
     il_aabd_flat_exemption_excess_over_unearned_income: [25, 25, 0.01, 0, 0, 0]
     il_aabd_countable_unearned_income: [0, 0, 0, 0, 0.01, 35]
-    # b: (100 - 25 - 20) / 2 = 27.5.
-    # c: (100 - 0.01 - 85) / 2 = 7.495. d: (80 - 20) / 2 = 30.
+    # b: 100 - 50 - 25 = 25.
+    # c: (100 - 85) / 2 - 0.01 = 7.49. d: (80 - 20) / 2 = 30.
     # a has negative earnings. e and f are at their full-disregard thresholds.
-    il_aabd_earned_income_after_exemption_person: [0, 27.5, 7.495, 30, 0, 0]
+    il_aabd_earned_income_after_exemption_person: [0, 25, 7.49, 30, 0, 0]
 
 - name: Cash deducts recognized child care before the self-employment schedule
   period: 2025-12

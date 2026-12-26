@@ -181,3 +181,18 @@
     il_hbwd_asset_eligible: true
     il_hbwd_eligible: false
     # Age < 16 → ineligible despite meeting other criteria
+
+- name: HBWD uses the disability schedule for a blind worker above the income limit
+  period: 2026-01
+  input:
+    state_code: IL
+    age: 40
+    immigration_status: CITIZEN
+    is_blind: true
+    employment_income: 72_000
+    il_aabd_expense_exemption_person: 657
+  output:
+    il_hbwd_countable_income: 5_268 # 6,000 - 50 - 25 - 657
+    il_hbwd_income_eligible: false
+    il_hbwd_eligible: false
+    is_medicaid_eligible: false

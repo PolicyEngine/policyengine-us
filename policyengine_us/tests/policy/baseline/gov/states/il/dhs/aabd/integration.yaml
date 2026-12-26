@@ -218,17 +218,17 @@
     il_aabd_gross_earned_income: 2_000
     ssi: 0 # computed by PE US
     il_aabd_countable_unearned_income: 0 
-    # (2,000 - 25 - 85) x 0.5 - (87.55 withholding + 124 payroll tax).
-    il_aabd_earned_income_after_exemption_person: 733.45
+    # (2,000 - 85) x 0.5 - 25 - (87.55 withholding + 124 payroll tax).
+    il_aabd_earned_income_after_exemption_person: 720.95
     il_aabd_personal_allowance: 62.43
     il_aabd_grant_amount: 764.9
     il_aabd_need_standard_person: 827.33 # 764.9 + 62.43
-    il_aabd_countable_income: 733.45
+    il_aabd_countable_income: 720.95
     il_aabd_non_financial_eligible_person: true
     il_aabd_financial_eligible_person: true
     il_aabd_eligible_person: true
-    il_aabd_person: 93.88 # 827.33 - 733.45
-    il_aabd: 93.88
+    il_aabd_person: 106.38 # 827.33 - 720.95
+    il_aabd: 106.38
 
 - name: Integration 5, an eligible person, $800 monthly income.
   period: 2024-01
@@ -258,16 +258,16 @@
     il_aabd_child_care_expense_exemption: 0
     il_aabd_gross_earned_income: 800
     il_aabd_countable_unearned_income: 0
-    il_aabd_earned_income_after_exemption_person: 267.25 # (800 - 25 - 85) x 0.5 - 77.75
+    il_aabd_earned_income_after_exemption_person: 254.75 # (800 - 85) x 0.5 - 25 - 77.75
     il_aabd_personal_allowance: 62.43
     il_aabd_grant_amount: 764.9
     il_aabd_need_standard_person: 827.33 # 764.9 + 62.43
-    il_aabd_countable_income: 267.25
+    il_aabd_countable_income: 254.75
     il_aabd_non_financial_eligible_person: true
     il_aabd_financial_eligible_person: true
     il_aabd_eligible_person: true
-    il_aabd_person: 560.08 # 827.33 - 267.25
-    il_aabd: 560.08
+    il_aabd_person: 572.58 # 827.33 - 254.75
+    il_aabd: 572.58
 
 - name: API partner use case - show both SSI entitlement and IL AABD eligibility
   period: 2024-01
@@ -298,11 +298,11 @@
     ssi_if_takes_up: 585.5  # Entitlement if they took the program up
     ssi: 0  # Not taken up, so no SSI is counted downstream
     il_aabd_countable_unearned_income: 0  # No SSI counted
-    il_aabd_countable_income: 267.25  # (800 - 25 - 85) x 0.5 - 77.75
+    il_aabd_countable_income: 254.75  # (800 - 85) x 0.5 - 25 - 77.75
     il_aabd_financial_eligible_person: true
     il_aabd_eligible_person: true
-    il_aabd_person: 560.08 # 827.33 - 267.25
-    il_aabd: 560.08  # Person eligible for AABD
+    il_aabd_person: 572.58 # 827.33 - 254.75
+    il_aabd: 572.58  # Person eligible for AABD
 
 - name: SSI and wages share one flat income disregard.
   period: 2025-12
@@ -409,9 +409,9 @@
     il_aabd_countable_unearned_income: [0, 0]
     il_aabd_non_financial_eligible_person: [true, false]  # Parent eligible, child not
     il_aabd_eligible_person: [true, false]
-    # The parent has $267.25 in countable earnings and a need of $822.15.
-    il_aabd_person: [554.90, 0]
-    il_aabd: 554.90
+    # The parent has $254.75 in countable earnings and a need of $822.15.
+    il_aabd_person: [567.40, 0]
+    il_aabd: 567.40
 
 - name: API partner use case 4 - two eligible adults (couple)
   period: 2024-01
@@ -701,3 +701,31 @@
     il_aabd_eligible_person: false
     il_aabd_person: 0
     il_aabd: 0
+
+- name: Blind worker with fixed job expenses and no SSI
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 40
+    is_blind: true
+    immigration_status: CITIZEN
+    takes_up_ssi_if_eligible: false
+    employment_income: 9_600
+    il_aabd_expense_exemption_person: 77.75
+  output:
+    il_aabd_countable_income: 254.75 # (800 - 85) / 2 - 25 - 77.75
+    il_aabd: 596.58 # 851.33 - 254.75
+
+- name: Aged worker reaches the full earnings exemption on gross wages
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 70
+    immigration_status: CITIZEN
+    takes_up_ssi_if_eligible: false
+    employment_income: 1_200
+  output:
+    il_aabd_countable_income: 18.80 # 100 - 50 - 25 - 6.20
+    il_aabd: 832.53 # 851.33 - 18.80
