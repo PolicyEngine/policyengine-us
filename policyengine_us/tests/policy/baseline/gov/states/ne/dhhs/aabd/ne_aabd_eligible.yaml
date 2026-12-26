@@ -15,7 +15,7 @@
   output:
     ne_aabd_eligible: true
 
-- name: Case 2, Nebraska resident SSI-eligible but income above FBR receives no SSI.
+- name: Case 2, Nebraska resident with countable income above both standards.
   period: 2025-01
   input:
     people:
@@ -23,9 +23,10 @@
         age: 70
         is_ssi_aged: true
         is_ssi_eligible: true
-        # Negative uncapped_ssi means countable income exceeds the FBR,
-        # so actual ssi = 0 and the person is not an AABD recipient.
-        uncapped_ssi: -200
+        # $14,244 / 12 - $20 = $1,167, above both the $967 SSI rate
+        # and the $564 independent standard with no shelter costs.
+        social_security_retirement:
+          2025: 14_244
     households:
       household:
         members: [person1]
@@ -64,7 +65,7 @@
   output:
     ne_aabd_eligible: false
 
-- name: Case 5, countable income exactly equal to FBR yields zero SSI and ineligible.
+- name: Case 5, countable income at the FBR exceeds the independent state standard.
   period: 2025-01
   input:
     people:
@@ -72,9 +73,10 @@
         age: 70
         is_ssi_aged: true
         is_ssi_eligible: true
-        # uncapped_ssi = FBR - countable_income; setting it to 0 means
-        # countable income exactly equals the FBR -> ssi = 0 -> not an AABD recipient.
-        uncapped_ssi: 0
+        # $11,844 / 12 - $20 = $967. Federal SSI and the state grant are $0
+        # because the independent standard with no shelter costs is $564.
+        social_security_retirement:
+          2025: 11_844
     households:
       household:
         members: [person1]
@@ -129,3 +131,226 @@
         state_code: NE
   output:
     ne_aabd_eligible: true
+
+- name: Reported SSI with resources totaling exactly $2,000
+  period: 2026-01
+  input: &reported_ssi
+    age: {2026: 75}
+    state_code: {2026: NE}
+    receives_ssi: true
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+    bank_account_assets: {2026: 1516.17}
+    stock_assets: {2026: 116.41}
+    bond_assets: {2026: 367.42}
+  output:
+    # $1,516.17 + $116.41 + $367.42 = $2,000. Grant is $1,447 - $994.
+    ne_aabd_eligible: true
+    ne_aabd: 453
+
+- name: Reported SSI with resources one cent over $2,000
+  period: 2026-01
+  input:
+    <<: *reported_ssi
+    bond_assets: {2026: 367.43}
+  output:
+    # $1,516.17 + $116.41 + $367.43 = $2,000.01, above the limit.
+    ne_aabd_eligible: false
+    ne_aabd: 0
+
+- name: Couple with resources totaling exactly $3,000
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: {2026: 75}
+        ssi: 0
+        bank_account_assets: {2026: 1065.30}
+        stock_assets: {2026: 1683.84}
+      second:
+        age: {2026: 75}
+        ssi: 0
+        bond_assets: {2026: 250.86}
+    marital_units:
+      marriage: {members: [first, second]}
+    tax_units:
+      unit: {members: [first, second]}
+    spm_units:
+      unit: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: {2026: NE}}
+  output:
+    # $1,065.30 + $1,683.84 + $250.86 = $3,000. Grant is $887 / 2 each.
+    ne_aabd_eligible: [true, true]
+    ne_aabd: [443.5, 443.5]
+
+- name: Assisted living resident who declines payable SSI
+  period: 2026-01
+  input: &declines_ssi
+    ne_aabd_refuses_ssi: true
+    age: {2026: 75}
+    state_code: {2026: NE}
+    takes_up_ssi_if_eligible: {2026: false}
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+  output:
+    # $994 of SSI would be payable at zero income. The SSI application
+    # requirement prevents a $1,447 state-only grant.
+    ssi_if_takes_up: 994
+    ne_aabd_eligible: false
+    ne_aabd: 0
+
+- name: SSI take-up does not bar a grant when no federal benefit is payable
+  period: 2026-01
+  input:
+    <<: *declines_ssi
+    social_security_retirement: {2026: 12168}
+  output:
+    # $12,168 / 12 - $20 = $994. SSI pays $0. The state pays $1,447 - $994.
+    ssi_if_takes_up: 0
+    ne_aabd_eligible: true
+    ne_aabd: 453
+
+- name: Exact liquid resource limit uses the supplement even if federal assets round up
+  period: 2026-01
+  input:
+    <<: *reported_ssi
+    receives_ssi: false
+  output: {ne_aabd: 453}
+
+- name: Pending application with reported nonreceipt
+  period: 2026-01
+  input:
+    <<: *declines_ssi
+    ne_aabd_refuses_ssi: false
+  output: {ssi: 0, ne_aabd: 1447}
+
+- name: Available second residence equity exceeds the individual limit
+  period: 2026-01
+  input:
+    age: 75
+    state_code: NE
+    ssi: 0
+    second_residence_value: {2026: 2001}
+  output: {ne_aabd_eligible: false, ne_aabd: 0}
+
+- name: Blind child's parent has 2001 dollars above the individual allowance
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 35}, person_id: {2026: 1}, bank_account_assets: {2026: 4001}}
+      child: {age: {2026: 12}, parent_1_id: {2026: 1}, is_blind: {2026: true}, ssi: 0}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output: {ne_aabd_eligible: [false, false], ne_aabd: [0, 0]}
+
+- name: Incarceration without hospitalization and private care in separate homes
+  period: 2026-01
+  input:
+    people:
+      inmate: {age: 75, is_incarcerated: true, ssi: 0}
+      resident: {age: 74, ssi_lives_in_medical_treatment_facility: true, ssi: 0, pension_income: {2026: 600}}
+    marital_units:
+      a: {members: [inmate]}
+      b: {members: [resident]}
+    tax_units:
+      a: {members: [inmate]}
+      b: {members: [resident]}
+    spm_units:
+      a: {members: [inmate]}
+      b: {members: [resident]}
+    households:
+      a: {members: [inmate], state_code: NE}
+      b: {members: [resident], state_code: NE}
+  output:
+    ne_aabd_countable_income: [0, 50]
+    ne_aabd: [0, 25]
+
+- name: Historical unearned budget at the first covered schedule
+  period: 2021-01
+  input:
+    state_code: {2020: NE, 2021: NE}
+    age: {2020: 74, 2021: 75}
+    ssi: {2020-12: 0, 2021-01: 0}
+    social_security_retirement: {2020: 12168, 2021: 12168}
+    ne_aabd_alternate_living_arrangement: {2020-12: ASSISTED_LIVING_FACILITY, 2021-01: ASSISTED_LIVING_FACILITY}
+  output:
+    # December remains outside the modeled non-SSI period.
+    ne_aabd: {2020-12: 0, 2021-01: 242}
+
+- name: Resources one cent below the individual ceiling
+  period: 2026-01
+  input:
+    <<: *reported_ssi
+    bond_assets: {2026: 367.41}
+  output: {ne_aabd_eligible: true, ne_aabd: 453}
+
+- name: Recipient needs included in another grant versus payee only
+  period: 2026-01
+  input:
+    age: {2026: 65}
+    state_code: {2026: NE}
+    ne_aabd_separate_assistance_budget: {2026-01: RECIPIENT, 2026-02: PAYEE_ONLY}
+    ssi: {2026-01: 0, 2026-02: 0}
+  output:
+    ne_aabd: {2026-01: 0, 2026-02: 564}
+
+- name: Joint balances a cent below and above the ceiling across months
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: {2026: 65}
+        bank_account_assets: {2026: 1245.39}
+        ssi: {2026-01: 0, 2026-02: 0}
+      second:
+        age: {2026: 66}
+        ne_aabd_monthly_resources: {2026-01: 1754.60, 2026-02: 1754.62}
+        ssi: {2026-01: 0, 2026-02: 0}
+    marital_units:
+      pair: {members: [first, second]}
+    tax_units:
+      joint: {members: [first, second]}
+    spm_units:
+      unit: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: {2026: NE}}
+  output:
+    ne_aabd_eligible: {2026-01: [true, true], 2026-02: [false, false]}
+    ne_aabd: {2026-01: [443.5, 443.5], 2026-02: [0, 0]}
+
+- name: Blind student and nonstudent with the same adjudicated monthly income
+  period: 2026-01
+  input:
+    people:
+      student:
+        age: {2026: 19}
+        is_blind: {2026: true}
+        is_full_time_student: {2026: true}
+        ne_aabd_monthly_unearned_income: 120
+        ssi: 0
+      nonstudent:
+        age: {2026: 20}
+        is_blind: {2026: true}
+        is_full_time_student: {2026: false}
+        ne_aabd_monthly_unearned_income: 120
+        ssi: 0
+    marital_units:
+      a: {members: [student]}
+      b: {members: [nonstudent]}
+    tax_units:
+      a: {members: [student]}
+      b: {members: [nonstudent]}
+    spm_units:
+      a: {members: [student]}
+      b: {members: [nonstudent]}
+    households:
+      a: {members: [student], state_code: {2026: NE}}
+      b: {members: [nonstudent], state_code: {2026: NE}}
+  output:
+    ne_aabd: [464, 464]

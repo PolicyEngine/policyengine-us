@@ -798,6 +798,152 @@
     # Fill-the-gap: max(0, $618 - $595.50) = $22.50 each.
     ne_aabd: [22.5, 22.5]
 
+- name: Assisted living grant above the federal SSI cutoff
+  period: 2026-01
+  input:
+    age:
+      2026: 75
+    state_code:
+      2026: NE
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+    social_security_retirement:
+      2026: 12_168
+  output:
+    # $12,168 / 12 - $20 = $994, the federal SSI benefit rate.
+    ssi: 0
+    ne_aabd_standard_of_need: 1_447
+    ne_aabd_eligible: true
+    # $1,447 - $994 = $453 in state budgetary need.
+    ne_aabd: 453
+
+- name: Assisted living grant with 212 dollars of state budgetary need
+  period: 2026-01
+  input:
+    age:
+      2026: 75
+    state_code:
+      2026: NE
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+    social_security_retirement:
+      2026: 15_060
+  output:
+    # $1,447 - ($15,060 / 12 - $20) = $212.
+    ne_aabd_eligible: true
+    ne_aabd: 212
+
+- name: Assisted living income equals the prior standard after the disregard
+  period: 2026-01
+  input:
+    age:
+      2026: 75
+    state_code:
+      2026: NE
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+    social_security_retirement:
+      2026: 15_072
+  output:
+    # $1,447 - ($15,072 / 12 - $20) = $211.
+    ne_aabd_eligible: true
+    ne_aabd: 211
+
+- name: Reported SSI with bank assets above the grant resource limit
+  period: 2026-01
+  input:
+    age:
+      2026: 75
+    state_code:
+      2026: NE
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+    receives_ssi: true
+    bank_account_assets:
+      2026: 2_001
+  output:
+    # $2,001 exceeds the $2,000 grant resource limit by $1.
+    ne_aabd_eligible: false
+    ne_aabd: 0
+
+- name: Reported SSI with bank assets at the grant resource limit
+  period: 2026-01
+  input:
+    age:
+      2026: 75
+    state_code:
+      2026: NE
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+    receives_ssi: true
+    bank_account_assets:
+      2026: 2_000
+    ssi: 0
+  output:
+    # $2,000 meets the inclusive limit. $1,447 - $994 = $453.
+    ne_aabd_eligible: true
+    ne_aabd: 453
+
+- name: Zero-income assisted living grant in December 2025
+  period: 2025-12
+  input:
+    age:
+      2025: 75
+    state_code:
+      2025: NE
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+  output:
+    # $1,420 - $967 federal SSI benefit rate = $453.
+    ne_aabd_eligible: true
+    ne_aabd: 453
+
+- name: Zero-income assisted living grant in January 2026
+  period: 2026-01
+  input:
+    age:
+      2026: 75
+    state_code:
+      2026: NE
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+  output:
+    # $1,447 - $994 federal SSI benefit rate = $453.
+    ne_aabd_eligible: true
+    ne_aabd: 453
+
+- name: Blind assisted living applicant receives the state earned income disregard
+  period: 2026-01
+  input:
+    age:
+      2026: 50
+    state_code:
+      2026: NE
+    is_blind:
+      2026: true
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+    employment_income:
+      2026: 26_280
+  output:
+    ssi: 0
+    # $1,447 - ($26,280 / 12 - $20 - $85) / 2 = $404.50.
+    ne_aabd_eligible: true
+    ne_aabd: 404.5
+
+- name: State budget continues through the June 2022 amendment
+  period: 2022
+  input:
+    age:
+      2022: 75
+    state_code:
+      2022: NE
+    ne_aabd_alternate_living_arrangement:
+      2022-06: ASSISTED_LIVING_FACILITY
+      2022-07: ASSISTED_LIVING_FACILITY
+    social_security_retirement:
+      2022: 12_168
+  output:
+    # Both months use $1,236 - ($12,168 / 12 - $20) = $242.
+    ne_aabd_eligible:
+      2022-06: true
+      2022-07: true
+    ne_aabd:
+      2022-06: 242
+      2022-07: 242
+
 - name: Case 24, eligible spouses each pay $600 a month for unlicensed board and room.
   period: 2025-01
   absolute_error_margin: 0.01
@@ -857,3 +1003,162 @@
     ne_aabd_standard_of_need: 75
     # Fill-the-gap: max(0, $75 - $994) = $0.
     ne_aabd: 0
+
+- name: Count an ineligible spouse's retirement only when SSI leaves it unused.
+  period: 2026-01
+  input: &spouse_budget
+    people:
+      client: &ssi_client
+        age: 75
+        ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+      spouse: {age: 62, social_security_retirement: {2026: 1_800}}
+    marital_units:
+      couple: {members: [client, spouse]}
+    tax_units:
+      joint: {members: [client, spouse]}
+    spm_units:
+      unit: {members: [client, spouse]}
+    households:
+      home: {members: [client, spouse], state_code: NE}
+  output:
+    ssi: [994, 0]
+    # $1,447 - $994 - $150. No second general disregard.
+    ne_aabd: [303, 0]
+
+- name: SSI uses the spouse's retirement over the federal allocation.
+  period: 2021-01
+  input:
+    <<: *spouse_budget
+    people:
+      client: *ssi_client
+      spouse: {age: 62, social_security_retirement: {2021: 7_200}}
+  output:
+    ssi: [611, 0]
+    # $1,236 - $1,191. Do not also subtract $600.
+    ne_aabd: [45, 0]
+
+- name: Spouse retirement a cent below, at and above the 2021 annual allocation.
+  period: 2021-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      first: *ssi_client
+      a: {age: 61, social_security_retirement: {2021: 4_763.99}}
+      second: *ssi_client
+      b: {age: 62, social_security_retirement: {2021: 4_764}}
+      third: *ssi_client
+      c: {age: 63, social_security_retirement: {2021: 4_764.01}}
+    marital_units:
+      one: {members: [first, a]}
+      two: {members: [second, b]}
+      three: {members: [third, c]}
+    tax_units:
+      one: {members: [first, a]}
+      two: {members: [second, b]}
+      three: {members: [third, c]}
+    spm_units:
+      one: {members: [first, a]}
+      two: {members: [second, b]}
+      three: {members: [third, c]}
+    households:
+      one: {members: [first, a], state_code: NE}
+      two: {members: [second, b], state_code: NE}
+      three: {members: [third, c], state_code: NE}
+  output:
+    is_ssi_spousal_deeming_applies_monthly: [false, false, false, false, true, false]
+    ne_aabd: [45.00083333, 0, 45, 0, 45, 0]
+
+- name: A negative annual spouse residual cannot increase the state supplement.
+  period: 2026-01
+  input:
+    <<: *spouse_budget
+    people:
+      client:
+        <<: *ssi_client
+        ssi_unearned_income_deemed_from_ineligible_spouse: {2026: -1_200}
+      spouse: {age: 62}
+  output:
+    ne_aabd: [453, 0]
+
+- name: An ineligible spouse's needs-based VA pension is unavailable.
+  period: 2021-01
+  input:
+    <<: *spouse_budget
+    people:
+      client: *ssi_client
+      spouse: {age: 62, veterans_benefits: {2021: 1_800}}
+  output:
+    ssi: [794, 0]
+    ne_aabd: [442, 0]
+
+- name: Count only the identified available portion of mixed spouse VA benefits.
+  period: 2021-01
+  input:
+    <<: *spouse_budget
+    people:
+      client: *ssi_client
+      spouse:
+        age: 62
+        veterans_benefits: {2021: 1_800}
+        ne_aabd_spouse_countable_va: 100
+  output:
+    ne_aabd: [342, 0]
+
+- name: Leave out income of a spouse receiving ADC with a child.
+  period: 2026-01
+  input:
+    people:
+      client: *ssi_client
+      spouse: {age: 62, social_security_retirement: {2026: 1_800}}
+      child: {age: 10, ssi_receives_public_income_maintenance: true}
+    marital_units:
+      couple: {members: [client, spouse]}
+      child_unit: {members: [child]}
+    tax_units:
+      client_tax: {members: [client]}
+      spouse_tax: {members: [spouse, child]}
+    spm_units:
+      client_budget: {members: [client]}
+      adc_budget: {members: [spouse, child], ne_adc: 300}
+    households:
+      home: {members: [client, spouse, child], state_code: NE}
+  output:
+    ssi: [994, 0, 0]
+    ne_aabd: [453, 0, 0]
+
+- name: A spouse on Refugee Resettlement assistance has a separate budget.
+  period: 2026-01
+  input:
+    <<: *spouse_budget
+    people:
+      client: *ssi_client
+      spouse:
+        age: 62
+        social_security_retirement: {2026: 1_800}
+        ne_aabd_separate_assistance_budget: RECIPIENT
+  output:
+    ne_aabd: [453, 0]
+
+- name: Allocate income to a child before counting unused spouse retirement.
+  period: 2026-01
+  input:
+    people:
+      client:
+        <<: *ssi_client
+        person_id: 1
+      spouse: {age: 62, person_id: 2, social_security_retirement: {2026: 7_764}}
+      child: {age: 10, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      couple: {members: [client, spouse]}
+      child_unit: {members: [child]}
+    tax_units:
+      client_tax: {members: [client]}
+      spouse_tax: {members: [spouse, child]}
+    spm_units:
+      budget: {members: [client, spouse, child]}
+    households:
+      home: {members: [client, spouse, child], state_code: NE}
+  output:
+    ssi_unearned_income_deemed_from_ineligible_spouse_monthly: [150, 0, 0]
+    ssi: [994, 0, 0]
+    ne_aabd: [303, 0, 0]

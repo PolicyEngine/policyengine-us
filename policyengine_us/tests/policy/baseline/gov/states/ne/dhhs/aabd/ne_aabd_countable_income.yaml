@@ -1,0 +1,169 @@
+- name: Multiple sources sum to the former state income cutoff
+  period: 2026-01
+  input: &exact_cutoff
+    age: {2026: 75}
+    state_code: {2026: NE}
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+    pension_income: {2026: 1958.18}
+    social_security_retirement: {2026: 11542.27}
+    railroad_benefits: {2026: 1571.55}
+  output:
+    # ($1,958.18 + $11,542.27 + $1,571.55) / 12 - $20 = $1,236.
+    # $1,447 - $1,236 = $211.
+    ne_aabd_countable_income: 1236
+    ne_aabd_eligible: true
+    ne_aabd: 211
+
+- name: Multiple sources leave another cent of monthly state budgetary need
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    <<: *exact_cutoff
+    railroad_benefits: {2026: 1571.43}
+  output:
+    # $15,071.88 / 12 - $20 = $1,235.99. Grant is $1,447 - $1,235.99.
+    ne_aabd_countable_income: 1235.99
+    ne_aabd_eligible: true
+    ne_aabd: 211.01
+
+- name: July through December contract income is available only in covered months
+  period: 2026
+  input:
+    state_code: NE
+    age: 75
+    employment_income: 18000
+    ne_aabd_monthly_earnings: {2026-01: 0, 2026-07: 3000}
+    ne_aabd_alternate_living_arrangement: {2026-01: ASSISTED_LIVING_FACILITY, 2026-07: ASSISTED_LIVING_FACILITY}
+    ssi: {2026-01: 0, 2026-07: 0}
+  output:
+    ne_aabd_countable_income: {2026-01: 0, 2026-07: 1457.5}
+    ne_aabd: {2026-01: 1447, 2026-07: 0}
+
+- name: A farm loss offsets wages before applying the state disregards
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    state_code: NE
+    age: 75
+    ssi: 0
+    employment_income: {2026: 150000.02}
+    farm_income: {2026: -119316.02}
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+  output: {ne_aabd_countable_income: 1236, ne_aabd: 211}
+
+- name: Unlicensed board spouses with separate returns share actual charges and one disregard
+  period: 2026-01
+  input:
+    people:
+      a:
+        age: 75
+        ssi: 0
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 723
+        ne_aabd_unlicensed_board_and_room: true
+        social_security_retirement: {2026: 6000}
+      b:
+        age: 76
+        ssi: 0
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 723
+        ne_aabd_unlicensed_board_and_room: true
+        social_security_retirement: {2026: 12600}
+    marital_units:
+      pair: {members: [a, b]}
+    tax_units:
+      first: {members: [a], filing_status: SEPARATE}
+      second: {members: [b], filing_status: SEPARATE}
+    spm_units:
+      unit: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NE}
+  output:
+    ne_aabd_countable_income: [765, 765]
+    ne_aabd: [33, 33]
+
+- name: Two earners at the joint annual income limit
+  period: 2026-01
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      a: {age: 65, ssi: 0, employment_income: {2026: 12001.33}}
+      b: {age: 66, ssi: 0, employment_income: {2026: 10306.67}}
+    marital_units:
+      pair: {members: [a, b]}
+    tax_units:
+      joint: {members: [a, b]}
+    spm_units:
+      unit: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NE}
+  output:
+    # 12 x (2 x $887 + $65 + $20) = $22,308.
+    ne_aabd_eligible: [false, false]
+    ne_aabd: [0, 0]
+
+- name: Two earners one cent below the joint annual income limit
+  period: 2026-01
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      a: {age: 65, ssi: 0, employment_income: {2026: 12001.33}}
+      b: {age: 66, ssi: 0, employment_income: {2026: 10306.66}}
+    marital_units:
+      pair: {members: [a, b]}
+    tax_units:
+      joint: {members: [a, b]}
+    spm_units:
+      unit: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NE}
+  output:
+    # 12 x (2 x $887 + $65 + $20) = $22,308.
+    ne_aabd_eligible: [true, true]
+    ne_aabd: [0.0002083333, 0.0002083333]
+
+- name: Two earners one cent above the joint annual income limit
+  period: 2026-01
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      a: {age: 65, ssi: 0, employment_income: {2026: 12001.33}}
+      b: {age: 66, ssi: 0, employment_income: {2026: 10306.68}}
+    marital_units:
+      pair: {members: [a, b]}
+    tax_units:
+      joint: {members: [a, b]}
+    spm_units:
+      unit: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NE}
+  output:
+    # 12 x (2 x $887 + $65 + $20) = $22,308.
+    ne_aabd_eligible: [false, false]
+    ne_aabd: [0, 0]
+
+- name: Multiple annual amounts at the current assisted living income limit
+  period: 2026-01
+  input:
+    <<: *exact_cutoff
+    railroad_benefits: {2026: 4103.55}
+  output:
+    # $17,604 / 12 - $20 = $1,447.
+    ne_aabd_countable_income: 1447
+    ne_aabd_eligible: false
+    ne_aabd: 0
+
+- name: Annual earnings and losses exactly exhaust the current assisted living standard
+  period: 2026-01
+  input:
+    state_code: NE
+    age: 75
+    ssi: 0
+    employment_income: {2026: 125000.02}
+    farm_income: {2026: -89252.02}
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+  output:
+    # ($35,748 / 12 - $85) / 2 = $1,447.
+    ne_aabd_countable_income: 1447
+    ne_aabd_eligible: false
+    ne_aabd: 0

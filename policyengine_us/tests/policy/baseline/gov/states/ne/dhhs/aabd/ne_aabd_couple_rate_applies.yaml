@@ -1,0 +1,27 @@
+- name: State-qualified spouses share a budget when one fails federal SSI
+  period: 2026-01
+  input:
+    people:
+      citizen:
+        age: {2026: 75}
+        ssi: 0
+        social_security_retirement: {2026: 7200}
+      resident:
+        age: {2026: 75}
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        ssi_qualifying_quarters_earnings: {2026: 0}
+    marital_units:
+      marriage: {members: [citizen, resident]}
+    tax_units:
+      unit: {members: [citizen, resident]}
+    spm_units:
+      unit: {members: [citizen, resident]}
+    households:
+      home: {members: [citizen, resident], state_code: {2026: NE}}
+  output:
+    is_ssi_eligible: [true, false]
+    ssi: [0, 0]
+    ne_aabd_couple_rate_applies: [true, true]
+    ne_aabd_eligible: [true, true]
+    # ($887 - ($7,200 / 12 - $20)) / 2 = $153.50 each.
+    ne_aabd: [153.5, 153.5]

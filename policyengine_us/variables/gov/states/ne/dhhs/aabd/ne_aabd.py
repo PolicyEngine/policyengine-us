@@ -1,4 +1,18 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ne.dhhs.aabd._essential import (
+    extra_income,
+    legacy_payment,
+)
+from policyengine_us.variables.gov.states.ne.dhhs.aabd._spouse import spouse_offset
+from policyengine_us.variables.gov.states.ne.dhhs.aabd.ne_aabd_eligible import (
+    ssi_budget,
+)
+from policyengine_us.variables.gov.states.ne.dhhs.aabd.ne_aabd_countable_income import (
+    annual_countable_cents,
+)
+from policyengine_us.variables.gov.states.ne.dhhs.aabd.ne_aabd_standard_of_need import (
+    gross_need,
+)
 
 
 class ne_aabd(Variable):
@@ -9,6 +23,7 @@ class ne_aabd(Variable):
     definition_period = MONTH
     defined_for = "ne_aabd_eligible"
     reference = (
+        "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/469%20NAC%203%20%2806-06-2022%29.pdf#page=6",
         "https://dhhs.ne.gov/Documents/Title-469-Complete.pdf#page=126",
         "https://dhhs.ne.gov/Documents/469-000-211.pdf",
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ne.pdf#page=1",
@@ -20,13 +35,20 @@ class ne_aabd(Variable):
         # store the FULL standard of need (e.g., $1,236/mo for Assisted
         # Living 2021), so the formula subtracts the federal SSI rate to
         # arrive at the state supplement portion.
-        #
-        # 469 NAC 3-006.01A enumerates a closed list of "available net income"
-        # to subtract before the FBR: (a) non-spouse Essential Person income,
-        # (b) VA Aid & Attendance, (c) income allocated from another
-        # assistance unit, (d) residual ineligible-spouse income not used by
-        # SSI's deeming formula. We don't track any of these at the moment,
-        # so the budgetary-need offset is zero in the model.
         standard_of_need = person("ne_aabd_standard_of_need", period)
         federal_ssi = person("ssi_amount_if_eligible", period)
         return max_(0, standard_of_need - federal_ssi)
+
+    def formula_2021_01_01(person, period, parameters):
+        need = gross_need(person, period, parameters)
+        federal = person("ssi_amount_if_eligible", period)
+        available = spouse_offset(person, period) + extra_income(
+            person, period, parameters
+        )
+        supplement = legacy_payment(
+            person, period, parameters, need - available - federal, federal
+        )
+        state = need - annual_countable_cents(person, period, parameters) / (
+            100 * MONTHS_IN_YEAR
+        )
+        return max_(0, where(ssi_budget(person, period, parameters), supplement, state))

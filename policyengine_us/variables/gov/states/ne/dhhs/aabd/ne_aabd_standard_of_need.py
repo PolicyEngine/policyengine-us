@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_couple_total,
+)
+from policyengine_us.variables.gov.states.ne.dhhs.aabd._essential import (
+    independent_need,
+)
 
 
 class ne_aabd_standard_of_need(Variable):
@@ -9,6 +15,7 @@ class ne_aabd_standard_of_need(Variable):
     definition_period = MONTH
     defined_for = "ne_aabd_eligible"
     reference = (
+        "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/469%20NAC%203%20%2806-06-2022%29.pdf#page=9",
         # 469 NAC 3-006.02B2b and 3-006.02B3a(1), PDF pages 129-130
         "https://dhhs.ne.gov/Documents/Title-469-Complete.pdf#page=129",
         "https://dhhs.ne.gov/Guidance%20Docs/Title%20469%20-%20Assistance%20to%20the%20Aged%2C%20Blind%2C%20Disabled%20Program.pdf#page=3",
@@ -17,38 +24,35 @@ class ne_aabd_standard_of_need(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.ne.dhhs.aabd
-        living_arrangement = person("ne_aabd_living_arrangement", period)
-        LA = living_arrangement.possible_values
-        is_independent = living_arrangement == LA.INDEPENDENT
-        couple_applies = person("ne_aabd_couple_rate_applies", period)
-        # Per 469 NAC 3-006.02B1a / 3-006.02B3a(1)(a), the independent
-        # budget is the standard of need plus actual shelter expense up to
-        # the single (one person) or multiple (couple) shelter cap. Shelter
-        # includes rent and home ownership expenses (469 NAC 3-004.02).
-        independent_size = where(couple_applies, 2, 1)
-        independent_son = p.standard_of_need.independent[independent_size]
-        shelter_max = where(
-            couple_applies,
-            p.shelter_allowance.multiple,
-            p.shelter_allowance.single,
-        )
-        actual_shelter = person.spm_unit("housing_cost", period)
-        independent_shelter = min_(actual_shelter, shelter_max)
-        independent_total = independent_son + independent_shelter
-        # Couples split the combined budget 50/50 between spouses.
-        independent_amount = where(
-            couple_applies,
-            independent_total / 2,
-            independent_total,
-        )
-        # The board and room standard is a maximum that includes personal needs.
-        # Use it in full unless the person reports what they pay.
-        standard = p.alternate_living_standard[living_arrangement]
-        charge = person("ne_aabd_board_and_room_charge", period)
-        alternate_amount = where(
-            (living_arrangement == LA.BOARD_AND_ROOM) & (charge > 0),
-            min_(charge + p.board_and_room_personal_needs, standard),
-            standard,
-        )
-        return where(is_independent, independent_amount, alternate_amount)
+        return gross_need(person, period, parameters)
+
+
+def gross_need(person, period, parameters):
+    """Before the income test, so eligibility and payment use the same need."""
+    p = parameters(period).gov.states.ne.dhhs.aabd
+    living_arrangement = person("ne_aabd_living_arrangement", period)
+    LA = living_arrangement.possible_values
+    is_independent = living_arrangement == LA.INDEPENDENT
+    couple_applies = person("ne_aabd_couple_rate_applies", period)
+    independent_total = independent_need(person, period, p)
+    # Couples split the combined budget 50/50 between spouses.
+    independent_amount = where(
+        couple_applies,
+        independent_total / 2,
+        independent_total,
+    )
+    # The board and room standard is a maximum that includes personal needs.
+    # Use it in full unless the person reports what they pay.
+    standard = p.alternate_living_standard[living_arrangement]
+    charge = person("ne_aabd_board_and_room_charge", period)
+    alternate_amount = where(
+        (living_arrangement == LA.BOARD_AND_ROOM) & (charge > 0),
+        min_(charge + p.board_and_room_personal_needs, standard),
+        standard,
+    )
+    alternate_amount = where(
+        couple_applies & (living_arrangement == LA.BOARD_AND_ROOM),
+        _ssi_couple_total(person, period.this_year, alternate_amount) / 2,
+        alternate_amount,
+    )
+    return where(is_independent, independent_amount, alternate_amount)
