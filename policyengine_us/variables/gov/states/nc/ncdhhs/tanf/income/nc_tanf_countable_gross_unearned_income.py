@@ -21,16 +21,21 @@ class nc_tanf_countable_gross_unearned_income(Variable):
         # State Plan Financial Rules 3 and 4: no income of SSI recipients
         # is counted.
         is_ssi_recipient = person("nc_tanf_ssi_recipient", period)
-        gross_unearned = add(person, period, p.income.unearned)
-        countable_unearned = spm_unit.sum(where(is_ssi_recipient, 0, gross_unearned))
-        # WF-114 section XII: child support is unearned income of the
-        # dependent child, so support an SSI-recipient parent receives for a
-        # child in the unit counts. Only an SSI-recipient child's own child
-        # support is excluded.
         is_child = person("age", period) < p.eligibility.age_limit
+        excluded = is_ssi_recipient
+        # 10A NCAC 71W .0408(a) and WF-114 count excluded parents' income
+        # but only the income of children included in the assistance unit.
+        if period.start >= (2021, 10, 1):
+            qualified = person("is_citizen_or_legal_immigrant", period)
+            excluded = excluded | (is_child & ~qualified)
+        gross_unearned = add(person, period, p.income.unearned)
+        countable_unearned = spm_unit.sum(where(excluded, 0, gross_unearned))
+        # WF-114 section XII: child support is unearned income of the
+        # dependent child. Support reported by an excluded parent for
+        # an included child still counts.
         child_support = person("child_support_received", period)
         countable_child_support = spm_unit.sum(
-            where(is_ssi_recipient & is_child, 0, child_support)
+            where(excluded & is_child, 0, child_support)
         )
         # Child support counts only if the unit is not currently enrolled.
         tanf_enrolled = spm_unit("is_tanf_enrolled", period.first_month)
