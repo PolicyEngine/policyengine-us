@@ -380,3 +380,355 @@
     sd_tanf_payment_standard: 701
     sd_tanf_eligible: true
     sd_tanf: 285
+
+- name: Grandparent and child
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {2026: 72}
+      child:
+        age: {2026: 5}
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      unit: {members: [adult, child], spm_unit_cash_assets: {2026: 0}}
+    households:
+      home: {members: [adult, child], state_code: {2026: SD}}
+  output:
+    sd_tanf_payment_standard: 414
+    sd_tanf: 414
+
+- name: Grandparent before the July increase
+  period: 2026-06
+  input:
+    people:
+      adult:
+        age: {2026: 72}
+      child:
+        age: {2026: 5}
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      unit: {members: [adult, child], spm_unit_cash_assets: {2026: 0}}
+    households:
+      home: {members: [adult, child], state_code: {2026: SD}}
+  output:
+    sd_tanf_payment_standard: 389
+    sd_tanf: 389
+
+- name: Grandparent after the August change
+  period: 2025-09
+  input:
+    people:
+      adult:
+        age: {2025: 72}
+      child:
+        age: {2025: 5}
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      unit: {members: [adult, child], spm_unit_cash_assets: {2025: 0}}
+    households:
+      home: {members: [adult, child], state_code: {2025: SD}}
+  output:
+    sd_tanf_payment_standard: 389
+    sd_tanf: 389
+
+- name: Grandparent before the August change
+  period: 2025-07
+  input:
+    people:
+      adult:
+        age: {2025: 72}
+      child:
+        age: {2025: 5}
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      unit: {members: [adult, child], spm_unit_cash_assets: {2025: 0}}
+    households:
+      home: {members: [adult, child], state_code: {2025: SD}}
+  output:
+    sd_tanf_payment_standard: 432
+    sd_tanf: 432
+
+- name: Grandparent and two children
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {2026: 72}
+      child:
+        age: {2026: 5}
+      sibling:
+        age: {2026: 8}
+    tax_units:
+      family: {members: [adult, child, sibling]}
+    spm_units:
+      unit: {members: [adult, child, sibling], spm_unit_cash_assets: {2026: 0}}
+    households:
+      home: {members: [adult, child, sibling], state_code: {2026: SD}}
+  output:
+    sd_tanf_payment_standard: 486
+    sd_tanf: 486
+
+- name: Grandparent wages excluded
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {2026: 62}
+        employment_income_before_lsr: {2026: 7200}
+      child:
+        age: {2026: 5}
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      unit: {members: [adult, child], spm_unit_cash_assets: {2026: 0}}
+    households:
+      home: {members: [adult, child], state_code: {2026: SD}}
+  output:
+    sd_tanf_payment_standard: 414
+    sd_tanf: 414
+
+- name: Grandparent retirement income excluded
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {2026: 72}
+        social_security_retirement: {2026: 12000}
+      child:
+        age: {2026: 5}
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      unit: {members: [adult, child], spm_unit_cash_assets: {2026: 0}}
+    households:
+      home: {members: [adult, child], state_code: {2026: SD}}
+  output:
+    sd_tanf_payment_standard: 414
+    sd_tanf: 414
+
+- name: Child survivor income counted
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {2026: 72}
+      child:
+        age: {2026: 5}
+        social_security_survivors: {2026: 3600}
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      unit: {members: [adult, child], spm_unit_cash_assets: {2026: 0}}
+    households:
+      home: {members: [adult, child], state_code: {2026: SD}}
+  output:
+    sd_tanf_payment_standard: 414
+    sd_tanf: 114
+
+- name: Parent inferred without relationship data
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {2026: 34}
+      child:
+        age: {2026: 5}
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      unit: {members: [adult, child], spm_unit_cash_assets: {2026: 0}}
+    households:
+      home: {members: [adult, child], state_code: {2026: SD}}
+  output:
+    sd_tanf_payment_standard: 601
+    sd_tanf: 601
+
+- name: Parent wages after disregard
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {2026: 34}
+        employment_income_before_lsr: {2026: 4800}
+      child:
+        age: {2026: 5}
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      unit: {members: [adult, child], spm_unit_cash_assets: {2026: 0}}
+    households:
+      home: {members: [adult, child], state_code: {2026: SD}}
+  output:
+    sd_tanf_payment_standard: 601
+    sd_tanf: 353
+
+- name: Reported older adoptive parent
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {2026: 60}
+        own_children_in_household: {2026: 1}
+      child:
+        age: {2026: 5}
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      unit: {members: [adult, child], spm_unit_cash_assets: {2026: 0}}
+    households:
+      home: {members: [adult, child], state_code: {2026: SD}}
+  output:
+    sd_tanf_payment_standard: 601
+    sd_tanf: 601
+
+- name: SSI parent outside the unit
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {2026: 34}
+        own_children_in_household: {2026: 1}
+        receives_ssi: {2026: true}
+      child:
+        age: {2026: 5}
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      unit: {members: [adult, child], spm_unit_cash_assets: {2026: 0}}
+    households:
+      home: {members: [adult, child], state_code: {2026: SD}}
+  output:
+    sd_tanf_payment_standard: 304
+    sd_tanf: 304
+
+- name: Parent and grandmother in separate tax units
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {2026: 30}
+        person_id: {2026: 2}
+      child:
+        age: {2026: 5}
+        person_id: {2026: 1}
+        parent_1_id: {2026: 2}
+      grandmother:
+        age: {2026: 55}
+        person_id: {2026: 3}
+    tax_units:
+      family: {members: [adult, child]}
+      separate: {members: [grandmother]}
+    spm_units:
+      unit: {members: [adult, child, grandmother], spm_unit_cash_assets: {2026: 0}}
+    households:
+      home: {members: [adult, child, grandmother], state_code: {2026: SD}}
+  output:
+    sd_tanf_payment_standard: 414
+    sd_tanf: 414
+
+- name: Aunt with absent parent identified
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {2026: 35}
+        person_id: {2026: 2}
+      child:
+        age: {2026: 5}
+        person_id: {2026: 1}
+        parent_1_id: {2026: 99}
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      unit: {members: [adult, child], spm_unit_cash_assets: {2026: 0}}
+    households:
+      home: {members: [adult, child], state_code: {2026: SD}}
+  output:
+    sd_tanf_payment_standard: 414
+    sd_tanf: 414
+
+- name: Undocumented parent and citizen child
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {2026: 34}
+        own_children_in_household: {2026: 1}
+        immigration_status: {2026: UNDOCUMENTED}
+      child:
+        age: {2026: 5}
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      unit: {members: [adult, child], spm_unit_cash_assets: {2026: 0}}
+    households:
+      home: {members: [adult, child], state_code: {2026: SD}}
+  output:
+    sd_tanf_payment_standard: 304
+    sd_tanf: 304
+
+- name: Full-time secondary student at eighteen
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {2026: 72}
+      child:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      unit: {members: [adult, child], spm_unit_cash_assets: {2026: 0}}
+    households:
+      home: {members: [adult, child], state_code: {2026: SD}}
+  output:
+    sd_tanf_payment_standard: 414
+    sd_tanf: 414
+
+- name: Eighteen-year-old out of school
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {2026: 72}
+      child:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: false}
+        is_full_time_student: {2026: false}
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      unit: {members: [adult, child], spm_unit_cash_assets: {2026: 0}}
+    households:
+      home: {members: [adult, child], state_code: {2026: SD}}
+  output:
+    sd_tanf_payment_standard: 601
+    sd_tanf: 0
+
+- name: Parent and stepparent filing jointly
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {2026: 34}
+        own_children_in_household: {2026: 1}
+      child:
+        age: {2026: 5}
+      stepparent:
+        age: {2026: 36}
+    tax_units:
+      family: {members: [adult, child, stepparent]}
+    spm_units:
+      unit: {members: [adult, child, stepparent], spm_unit_cash_assets: {2026: 0}}
+    households:
+      home: {members: [adult, child, stepparent], state_code: {2026: SD}}
+  output:
+    sd_tanf_payment_standard: 672
+    sd_tanf: 672

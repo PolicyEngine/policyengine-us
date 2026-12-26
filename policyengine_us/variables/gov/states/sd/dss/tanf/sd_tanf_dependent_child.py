@@ -10,7 +10,7 @@ class sd_tanf_dependent_child(Variable):
     entity = Person
     label = "Meets South Dakota TANF dependent-child age and enrollment rules"
     definition_period = MONTH
-    reference = "https://sdlegislature.gov/api/Rules/67%3A10%3A01%3A01"
+    reference = "https://sdlegislature.gov/api/Rules/67%3A10%3A01%3A01.html"
     defined_for = StateCode.SD
 
     def formula(person, period, parameters):
