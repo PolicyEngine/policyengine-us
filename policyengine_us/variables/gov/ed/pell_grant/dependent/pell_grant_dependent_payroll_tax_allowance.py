@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ed.pell_grant._tax_year import from_income_year
 
 
 class pell_grant_dependent_payroll_tax_allowance(Variable):
@@ -16,22 +17,26 @@ class pell_grant_dependent_payroll_tax_allowance(Variable):
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/20/1087oo#g",
-        "https://www.law.cornell.edu/uscode/text/26/3101",
+        "https://uscode.house.gov/us/usc/t20/s1087oo/#g",
+        "https://uscode.house.gov/us/usc/t26/s3101/",
         "https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=11",
     )
 
     def formula(person, period, parameters):
-        payroll = parameters(period).gov.irs.payroll
-        earnings = max_(0, person("earned_income", period))
-        additional_medicare_threshold = payroll.medicare.additional.exclusion.SINGLE
-        hospital_insurance = (
-            earnings * payroll.medicare.rate.employee
-            + max_(0, earnings - additional_medicare_threshold)
-            * payroll.medicare.additional.rate
-        )
-        oasdi = (
-            min_(earnings, payroll.social_security.cap)
-            * payroll.social_security.rate.employee
-        )
-        return hospital_insurance + oasdi
+
+        def amount(year):
+            payroll = parameters(year).gov.irs.payroll
+            earnings = max_(0, person("earned_income", year))
+            additional_medicare_threshold = payroll.medicare.additional.exclusion.SINGLE
+            hospital_insurance = (
+                earnings * payroll.medicare.rate.employee
+                + max_(0, earnings - additional_medicare_threshold)
+                * payroll.medicare.additional.rate
+            )
+            oasdi = (
+                min_(earnings, payroll.social_security.cap)
+                * payroll.social_security.rate.employee
+            )
+            return hospital_insurance + oasdi
+
+        return from_income_year(person, period, amount)

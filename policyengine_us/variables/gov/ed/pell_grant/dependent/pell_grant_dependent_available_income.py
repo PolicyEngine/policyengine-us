@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ed.pell_grant._tax_year import from_income_year
 
 
 class pell_grant_dependent_available_income(Variable):
@@ -20,8 +21,8 @@ class pell_grant_dependent_available_income(Variable):
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/20/1087vv#a",
-        "https://www.law.cornell.edu/uscode/text/26/25A#g_3",
+        "https://uscode.house.gov/us/usc/t20/s1087vv/#a",
+        "https://uscode.house.gov/us/usc/t26/s25A/#g-3",
         "https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=13",
     )
 
@@ -29,6 +30,10 @@ class pell_grant_dependent_available_income(Variable):
         p = parameters(period).gov.ed.pell_grant
         if not p.uses_sai:
             return 0
-        agi = person("dependent_adjusted_gross_income", period)
-        untaxed_income = add(person, period, p.sai.income.untaxed_income_sources)
-        return agi + untaxed_income
+
+        def amount(year):
+            agi = person("dependent_adjusted_gross_income", year)
+            untaxed_income = add(person, year, p.sai.income.untaxed_income_sources)
+            return agi + untaxed_income
+
+        return from_income_year(person, period, amount)

@@ -2,7 +2,8 @@ from policyengine_us.model_api import *
 
 
 class mt_ui_gross_weekly_earnings(Variable):
-    """Countable gross wages attributable to one representative week of
+    documentation = """
+    Countable gross wages attributable to one representative week of
     unemployment, used for the partial payment under MCA 39-51-2202 and the
     earnings limit under 39-51-2101(1)(b)(ii). Enter gross pay (before taxes)
     for the week, including pay for hours worked, paid time off, vacation or
@@ -30,10 +31,11 @@ class mt_ui_gross_weekly_earnings(Variable):
 
     Stored at the annual definition period but holds a single WEEKLY figure,
     applied to every payable week. With uneven weekly earnings one average
-    figure can misstate the total: see mt_ui. This is a direct input
-    PolicyEngine cannot derive from annual data; populate via test fixtures
-    or reform. Defaults to zero, so it is inert in microsimulation until
-    supplied.
+    figure can misstate the total: see mt_ui. For a claim that continues past
+    January 1, enter the new year's amount even if it has not changed. Left
+    out, it grows with incomes. This is a direct input PolicyEngine cannot
+    derive from annual data; populate via test fixtures or reform. Zero, the
+    default, means no earnings.
     """
 
     value_type = float

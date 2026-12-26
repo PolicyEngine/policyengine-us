@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.railroad_benefits import without_railroad_lump_sums
 
 
 class ca_tanf_is_assistance_unit_member(Variable):
@@ -20,12 +21,14 @@ class ca_tanf_is_assistance_unit_member(Variable):
         # Reported receipt (receives_ssi) also excludes, covering people the
         # model computes as $0. The California state supplement covers
         # people paid SSP without a federal SSI payment.
-        # NOTE: CalWORKs is computed annually, so receipt in any month of the
-        # year excludes the person for the whole year. Monthly ssi and state
-        # supplement amounts are summed over the year, and add() sums the 12
-        # monthly receives_ssi values, so one month of reported receipt counts.
-        receives_ssi = (person("ssi", period) > 0) | (
+        # NOTE: CalWORKs is computed annually, so an ssi or state supplement
+        # amount in any month excludes the person for the whole year. A yearly
+        # read of the monthly receives_ssi flag gives December alone.
+        # MPP 44-101 treats a nonrecurring lump sum as property, and SSI spreads a
+        # railroad lump sum over the year, so test receipt without the award.
+        without_awards = without_railroad_lump_sums(person, period)
+        receives_ssi = (without_awards("ssi", period) > 0) | (
             add(person, period, ["receives_ssi"]) > 0
         )
-        receives_ssp = person("ca_state_supplement_person", period) > 0
+        receives_ssp = without_awards("ca_state_supplement_person", period) > 0
         return ~(receives_ssi | receives_ssp)

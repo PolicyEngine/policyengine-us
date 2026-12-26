@@ -330,3 +330,23 @@
     wi_retirement_income_exclusion_line17_offset: 500.50
   output:
     wi_retirement_income_exclusion_tax: 605.90
+
+- name: WI 2026 qualifying surviving spouse uses head-of-household schedules after the retirement exclusion
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 68
+    taxable_pension_income: 24_000
+    is_tax_unit_head: true
+    filing_status: SURVIVING_SPOUSE
+    state_code: WI
+    wi_agi: 144_000
+    wi_exemption: 1_650
+    wi_retirement_income_subtraction: 0
+  output:
+    wi_retirement_income_exclusion_amount: 24_000
+    # Reduced income is $120,000, whose row midpoint is $120,250. The single
+    # formula above the crossover is $13,960 - ($120,250 - $20,120) * 12%
+    # = $1,944.40, rounded to $1,944. Taxable income is $116,406, and Schedule
+    # A tax is $2,149.81 + ($116,406 - $51,950) * 5.3% = $5,565.978.
+    wi_retirement_income_exclusion_tax: 5_565.98

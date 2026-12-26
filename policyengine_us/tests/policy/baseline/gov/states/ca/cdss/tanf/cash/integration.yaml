@@ -44,8 +44,9 @@
     # Applicant test: 10920 <= 15084 -> true
     ca_tanf_applicant_financial_test: true
     ca_tanf_financial_eligible: true
-    # Benefit: max(8448 - 4650, 0) = 3798, all citizens so proration = 1.0
-    ca_tanf: 3_798
+    # Income rounds down to a whole dollar a month (MPP 44-315.34): 387.5 -> 387
+    # Benefit: (704 - 387) * 12 = 3804, all citizens so proration = 1.0
+    ca_tanf: 3_804
 
 - name: Case 2, 2020 R1 non-exempt enrolled family of 3 with $18k earned income.
   period: 2020
@@ -90,8 +91,9 @@
     # Applicant test: 16920 <= 17436 -> true
     ca_tanf_applicant_financial_test: true
     ca_tanf_financial_eligible: true
-    # Benefit: max(10536 - 7650, 0) = 2886
-    ca_tanf: 2_886
+    # Income rounds down to a whole dollar a month (MPP 44-315.34): 637.5 -> 637
+    # Benefit: (878 - 637) * 12 = 2892
+    ca_tanf: 2_892
 
 - name: Case 3, 2020 R2 exempt enrolled family of 3 with zero income.
   period: 2020
@@ -208,8 +210,9 @@
     # monthly: max(500 - 225, 0) * 0.5 = 137.5 -> yearly: 1650
     ca_tanf_countable_income_recipient: 1_650
     ca_tanf_recipient_financial_test: true
-    # Benefit: max(8568 - 1650, 0) = 6918
-    ca_tanf: 6_918
+    # Income rounds down to a whole dollar a month (MPP 44-315.34): 137.5 -> 137
+    # Benefit: (714 - 137) * 12 = 6924
+    ca_tanf: 6_924
 
 - name: Case 6, 2025 R1 non-exempt applicant two-earner family of 4.
   period: 2025

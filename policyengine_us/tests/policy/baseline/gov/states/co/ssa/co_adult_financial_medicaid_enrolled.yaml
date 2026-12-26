@@ -1,0 +1,94 @@
+- name: Case 1, Colorado Old Age Pension beside a Nebraska renewal under the early rules.
+  # Nebraska applies Medicaid's community engagement requirement to renewals
+  # from July 2026, before the nationwide start on January 1, 2027. The
+  # requirement reads SNAP, and SNAP counts the Old Age Pension as income. The
+  # Colorado couple gets what it gets alone.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      nebraska_adult:
+        age: 40
+        employment_income: 5_000
+        is_snap_workfare_participant: true
+        medicaid_community_engagement_review: {2026-07: RENEWAL}
+      client:
+        age: 62
+      spouse:
+        age: 40
+        employment_income: 5_000
+    tax_units: &units
+      first: {members: [nebraska_adult]}
+      second: {members: [client, spouse]}
+    spm_units: *units
+    families: *units
+    marital_units: *units
+    households:
+      first: {members: [nebraska_adult], state_code: NE}
+      second: {members: [client, spouse], state_code: CO}
+  output:
+    is_medicaid_work_requirement_in_effect: [true, false, false]
+    co_adult_financial_medicaid_enrolled: [true, true, true]
+    # 9 CCR 2503-5 3.534(C): nothing is deemed from a spouse on Medicaid, so
+    # the client gets the full 1,032 grant standard.
+    co_oap: {2026-08: [0, 1_032, 0]}
+
+- name: Case 2, the same couple when the spouse declines Medicaid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      nebraska_adult:
+        age: 40
+        employment_income: 5_000
+        is_snap_workfare_participant: true
+        medicaid_community_engagement_review: {2026-07: RENEWAL}
+      client:
+        age: 62
+      spouse:
+        age: 40
+        employment_income: 5_000
+        takes_up_medicaid_if_eligible: false
+    tax_units: &declined_units
+      first: {members: [nebraska_adult]}
+      second: {members: [client, spouse]}
+    spm_units: *declined_units
+    families: *declined_units
+    marital_units: *declined_units
+    households:
+      first: {members: [nebraska_adult], state_code: NE}
+      second: {members: [client, spouse], state_code: CO}
+  output:
+    is_medicaid_work_requirement_in_effect: [true, false, false]
+    co_adult_financial_medicaid_enrolled: [true, true, false]
+    # 9 CCR 2503-5 3.534(A): (416.67 - 65) / 2 = 175.835 is deemed from the
+    # spouse, and 1,032 - 175.835 = 856.165 is paid without its cents.
+    co_oap: {2026-08: [0, 856, 0]}
+
+- name: Case 3, a spouse who falls short of Medicaid's work requirement keeps Medicaid in 2027.
+  # The spouse earns $416.67 a month, under the $580 that meets the
+  # requirement, and the couple gets no SNAP. Colorado ends or denies no
+  # coverage for this reason from January through June 2027, and no later
+  # application or renewal is entered.
+  # https://www.healthfirstcolorado.gov/are-work-requirements-still-starting-january-1-2027-i-heard-there-was-a-delay/
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      client:
+        age: 62
+      spouse:
+        age: 40
+        employment_income: 5_000
+    tax_units: &couple_2027
+      couple: {members: [client, spouse]}
+    families: *couple_2027
+    marital_units: *couple_2027
+    spm_units:
+      couple: {members: [client, spouse], takes_up_snap_if_eligible: false}
+    households:
+      couple: {members: [client, spouse], state_code: CO}
+  output:
+    # 9 CCR 2503-5 3.534(C): nothing is deemed from a spouse on Medicaid, so
+    # the client gets the full grant, 1,032 x 12 = 12,384.
+    co_oap: [12_384, 0]

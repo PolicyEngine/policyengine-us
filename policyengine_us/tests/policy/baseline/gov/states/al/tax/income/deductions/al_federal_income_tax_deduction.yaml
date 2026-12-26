@@ -425,9 +425,9 @@
     income_tax_before_refundable_credits: 2_380
     # Part I: 2,380 - 3,600 refundable CTC - 185.50 EITC < 0, so 0.
     # Part II (2020 IRC): 2,380 - 2,000 nonrefundable 2020 CTC = 380 (line 6);
-    # 2020 EITC 3,584 - 15.98% x (41,000 - 19,330) = 121.13; the 2020 CTC is
-    # all nonrefundable here, so 380 - 121.13 = 258.87.
-    al_federal_income_tax_deduction: 258.87
+    # Indexed EITC: 3,618 - 15.98% x (41,000 - 19,520) = 185.50.
+    # The CTC is all nonrefundable here, so 380 - 185.50 = 194.50.
+    al_federal_income_tax_deduction: 194.50
 
 - name: 2021 head of household, one child, no EITC take-up - Part II recomputes no EITC
   period: 2021
@@ -513,3 +513,162 @@
     unreported_payroll_tax: 400
   output:
     al_federal_income_tax_deduction: 10_587.5
+
+- name: Alabama uses the pre-ARPA age floor for qualified youth
+  # IRC 32(n) applies only to 2021. The 2020 minimum remains 25.
+  # Alabama Act 2022-37, Part II preserves the $245 federal tax deduction.
+  period: 2021
+  input:
+    state_code: AL
+    age: 18
+    employment_income: 15_000
+    is_eitc_qualified_youth: true
+  output:
+    al_federal_income_tax_deduction: 245
+
+- name: Alabama subtracts every credit in the federal refundable total from 2022
+  # Ala. Admin. Code r. 810-3-15-.20(1)(d)2 subtracts all credits shown as
+  # payments. 5,000 - 600 payroll tax credit - 300 net PTC - 100 other = 4,000.
+  period: 2022
+  input:
+    state_code: AL
+    income_tax_before_refundable_credits: 5_000
+    eitc: 0
+    refundable_american_opportunity_credit: 0
+    refundable_ctc: 0
+    claim_of_right_credit: 0
+    refundable_payroll_tax_credit: 600
+    net_premium_tax_credit: 300
+    al_other_federal_payment_credits: 100
+  output:
+    al_federal_income_tax_deduction: 4_000
+
+- name: 2021 single filer without children - Part II uses the indexed maximum and start
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    employment_income: 15_000
+    takes_up_eitc: true
+    state_code: AL
+  output:
+    # Tax = 10% x (15,000 - 12,550) = 245. Part I is zero.
+    # Rev. Proc. 2020-45 §3.07: 245 - [543 - 7.65% x (15,000 - 8,880)].
+    al_federal_income_tax_deduction: 170.18
+
+- name: 2021 joint filers with one child - indexed joint phase-out start
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 35, employment_income: 47_500}
+      spouse: {age: 35}
+      child: {age: 10}
+    tax_units:
+      family: {members: [head, spouse, child], takes_up_eitc: true}
+    households:
+      home: {members: [head, spouse, child], state_code: AL}
+  output:
+    # 1,990 + 12% x (22,400 - 19,900) - 2,000 CTC = 290.
+    # 290 - [3,618 - 15.98% x (47,500 - 25,470)] = 192.39.
+    al_federal_income_tax_deduction: 192.39
+
+- name: 2021 one child - credit continues beyond the 2020 phase-out
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 42_000}
+      child: {age: 10}
+    tax_units:
+      family: {members: [parent, child], takes_up_eitc: true}
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # 2,500 tax - 2,000 CTC - [3,618 - 15.98% x (42,000 - 19,520)].
+    al_federal_income_tax_deduction: 474.30
+
+- name: 2021 investment income a cent below, at and above the pre-ARPA limit
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below: {age: 30, employment_income: 11_350.01, taxable_interest_income: 3_649.99}
+      at: {age: 30, employment_income: 11_350, taxable_interest_income: 3_650}
+      above: {age: 30, employment_income: 11_349.99, taxable_interest_income: 3_650.01}
+    tax_units:
+      first: {members: [below], takes_up_eitc: true}
+      second: {members: [at], takes_up_eitc: true}
+      third: {members: [above], takes_up_eitc: true}
+    households:
+      first: {members: [below], state_code: AL}
+      second: {members: [at], state_code: AL}
+      third: {members: [above], state_code: AL}
+  output:
+    # Each has AGI 15,000. Subtract 74.82 from 245 only through 3,650
+    # of investment income (Rev. Proc. 2020-45 §3.07(2)).
+    al_federal_income_tax_deduction: [170.18, 170.18, 245]
+
+- name: 2021 single and head of household together use their own indexed amounts
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single: {age: 30, employment_income: 15_000}
+      parent: {age: 35, employment_income: 41_000}
+      child: {age: 3}
+    tax_units:
+      individual: {members: [single], takes_up_eitc: true}
+      family: {members: [parent, child], takes_up_eitc: true}
+    households:
+      first: {members: [single], state_code: AL}
+      second: {members: [parent, child], state_code: AL}
+  output:
+    # Same as the separate cases above: 245 - 74.82 and 380 - 185.50.
+    al_federal_income_tax_deduction: [170.18, 194.50]
+
+- name: 2020 single, head of household and joint filers use Part I alone
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single: {age: 30, employment_income: 15_000}
+      parent: {age: 35, employment_income: 41_000}
+      toddler: {age: 3}
+      head: {age: 35, employment_income: 47_500}
+      spouse: {age: 35}
+      child: {age: 10}
+    tax_units:
+      individual: {members: [single], takes_up_eitc: true}
+      family: {members: [parent, toddler], takes_up_eitc: true}
+      couple: {members: [head, spouse, child], takes_up_eitc: true}
+    households:
+      first: {members: [single], state_code: AL}
+      second: {members: [parent, toddler], state_code: AL}
+      third: {members: [head, spouse, child], state_code: AL}
+  output:
+    # Tax after CTC less EITC: 260 - 62.935, 400 - 121.134, 329 - 23.656.
+    al_federal_income_tax_deduction: [197.07, 278.87, 305.34]
+
+- name: 2022 single, head of household and joint filers use Part I alone
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single: {age: 30, employment_income: 15_000}
+      parent: {age: 35, employment_income: 41_000}
+      toddler: {age: 3}
+      head: {age: 35, employment_income: 47_500}
+      spouse: {age: 35}
+      child: {age: 10}
+    tax_units:
+      individual: {members: [single], takes_up_eitc: true}
+      family: {members: [parent, toddler], takes_up_eitc: true}
+      couple: {members: [head, spouse, child], takes_up_eitc: true}
+    households:
+      first: {members: [single], state_code: AL}
+      second: {members: [parent, toddler], state_code: AL}
+      third: {members: [head, spouse, child], state_code: AL}
+  output:
+    # Floor at zero after EITC: 205 - 113.24, 299 - 397.974, 181 - 338.848.
+    al_federal_income_tax_deduction: [91.76, 0, 0]

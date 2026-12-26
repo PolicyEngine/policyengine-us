@@ -161,6 +161,12 @@ programs:
         effective: 2024-07-01
         notes: Both-meal copay coverage at public district and charter schools from SY2024-25; free breakfast for all students at public schools in the School Breakfast Program from SY2025-26, excluding CEP and Provision 1-3 schools.
         reference: 84 Del. Laws c. 317 (14 Del. C. § 4137A); 85 Del. Laws c. 110 (14 Del. C. § 4137C); 85 Del. Laws c. 65, § 33
+      - state: GA
+        status: complete
+        name: Georgia reduced-price meal copay coverage
+        effective: 2024-07-01
+        notes: Both-meal copay coverage from SY2024-25 through SY2026-27, paid from annual state appropriations; it ends June 30, 2027 with the last enacted appropriation. SY2023-24 is not modeled.
+        reference: HB 916 (2024), line 1871; HB 68 (2025), item 155.4; HB 974 (2026); fiscal note LC 52 0597 (January 27, 2025)
       - state: HI
         status: complete
         name: Hawaii reduced-price meal copay coverage and expanded free meals
@@ -980,7 +986,7 @@ programs:
     agency: HHS
     status: partial
     coverage: US
-    notes: Every state and DC has a child care subsidy implementation; the program stays partial while the New York, North Dakota and South Dakota entries list gaps. In every state, the model uses the SPM unit in place of the program's family unit. Every implementation that varies rates by location reads the household's county in place of the provider's, except Oregon's, which takes the provider's rate area as an input. Without a county or county FIPS input, the model places a household in its state's alphabetically first county. No implementation tracks when a child's 12-month eligibility period under 45 CFR 98.21(a) began, and none models waitlists when funds run out.
+    notes: Every state and DC has a child care subsidy implementation; the program stays partial while the New York, North Dakota and South Dakota entries list gaps. In every state, the model uses the SPM unit in place of the program's family unit. Every implementation that varies rates by location reads the household's county in place of the provider's, except Oregon's, which takes the provider's rate area as an input. Without a county or county FIPS input, the model places a household in its state's alphabetically first county. No implementation except Oklahoma's, which takes a family's application or renewal month as an input, tracks when a child's 12-month eligibility period under 45 CFR 98.21(a) began, and none models waitlists when funds run out.
     state_implementations:
       - state: AK
         status: complete
@@ -1151,7 +1157,7 @@ programs:
         full_name: New York Child Care Assistance Program
         variable: ny_ccap
         parameter_prefix: gov.states.ny.ocfs.ccap
-        notes: PolicyEngine models New York income eligibility, market rates, payment differentials, the special-needs rate, New York City enhanced informal and group rates, and the family share. It counts Family Assistance, Safety Net Assistance payments and SSI state supplements in income, and children's SSI and supplements only before October 1, 2023. It includes the categorical routes for foster care, protective services and preventive care with district approval under Title XX. It applies public assistance activity conditions and the 18 NYCRR 415.1(b) age extensions for special needs and court supervision. It also applies the statutory family share exceptions for public assistance, preventive care and child-only units. The model prices excess periods for a sixth or seventh day of care, and for each day of care at or above the daily maximum hours, at the applicable daily or part-day rate under 24-OCFS-LCM-22. Without a county or county FIPS input, the model places a New York household in Albany County, in county group 2. That placement overstates rates for households in the 38 group 3 counties and understates them in New York City and the five group 1 counties. An UNKNOWN county falls to group 3, the lowest-rate group. The benefit requires childcare_hours_per_day and childcare_days_per_week as well as expenses, because OCFS sets market rates by duration of care; expenses alone yield no benefit. OCFS dropped hourly market rates on June 1, 2022 (22-OCFS-LCM-14); 18 NYCRR 415.9 and 24-OCFS-LCM-22 set weekly, daily and part-day rates only. Outside its New York City and Monroe County rates, the model uses state defaults for district choices, with the minimum for mandatory differentials (5%, then 10% from April 1, 2025, under Social Services Law 410-x(10)) and zero for optional ones. The combined limit rises from 25% to 35% on December 24, 2025. Not modeled - the optional differentials for QUALITYstarsNY and the auto-injector initiative that OCFS added on December 24, 2025, and Monroe County's 75% enhanced informal rate
+        notes: PolicyEngine models New York income eligibility, market rates, payment differentials, the special-needs rate, New York City enhanced informal and group rates, Monroe County's enhanced informal rate (75% of the registered family day care rate from October 1, 2024), and the family share. It counts Family Assistance, Safety Net Assistance payments and SSI state supplements in income, and children's SSI and supplements only before October 1, 2023. It includes the categorical routes for foster care, protective services and preventive care with district approval under Title XX. It applies public assistance activity conditions and the 18 NYCRR 415.1(b) age extensions for special needs and court supervision. It also applies the statutory family share exceptions for public assistance, preventive care and child-only units. The model prices excess periods for a sixth or seventh day of care, and for each day of care at or above the daily maximum hours, at the applicable daily or part-day rate under 24-OCFS-LCM-22. Without a county or county FIPS input, the model places a New York household in Albany County, in county group 2. That placement overstates rates for households in the 38 group 3 counties and understates them in New York City and the five group 1 counties. An UNKNOWN county falls to group 3, the lowest-rate group. The benefit requires childcare_hours_per_day and childcare_days_per_week as well as expenses, because OCFS sets market rates by duration of care; expenses alone yield no benefit. OCFS dropped hourly market rates on June 1, 2022 (22-OCFS-LCM-14); 18 NYCRR 415.9 and 24-OCFS-LCM-22 set weekly, daily and part-day rates only. Outside its New York City and Monroe County rates, the model uses state defaults for district choices, with the minimum for mandatory differentials (5%, then 10% from April 1, 2025, under Social Services Law 410-x(10)) and zero for optional ones. The combined limit rises from 25% to 35% on December 24, 2025. Not modeled - the optional differentials for QUALITYstarsNY and the auto-injector initiative that OCFS added on December 24, 2025
       - state: OR
         status: complete
         name: Oregon ERDC
@@ -1235,6 +1241,7 @@ programs:
         full_name: Georgia Childcare and Parent Services
         variable: ga_caps
         parameter_prefix: gov.states.ga.decal.caps
+        notes: Models the priority groups required of new applicants from August 2016, the dated income limits since 2016 and, from October 2024, the Quality Rated add-on paid to providers (ga_caps_quality_rated_add_on, outside ga_caps). Not modeled - application dates, DECAL's discretionary waivers and the tiered reimbursement paid to rated providers before October 2024.
       - state: ND
         status: partial
         name: North Dakota CCAP
@@ -1254,6 +1261,7 @@ programs:
         full_name: Oklahoma Child Care Subsidy Program
         variable: ok_ccs
         parameter_prefix: gov.states.ok.dhs.ccs
+        notes: From February 2027, calculates the income limits from the state's 55% (entry) and 70% (renewal) shares of state median income, because the state has not printed dollar limits. Treats a family as new unless ok_ccs_enrolled is true. In the months after an application or renewal that ok_ccs_certified_assets records, for up to 12 months, a family that passed every test in that month stays eligible up to the Appendix C-4 limit, 85% of the median (45 CFR 98.21(a)(1)).
       - state: SD
         status: partial
         name: South Dakota CCA
@@ -1450,12 +1458,12 @@ programs:
         verified_years: "2026"
         notes: FY2026 regular heating, including heat-in-rent grants and the utility enhancement ($350; $400 in FY2027), which Block Island and Clear River electric accounts do not receive. Earlier years and FY2027 grants reuse FY2026 amounts as unverified estimates; Rhode Island plans no regular cooling payment in FY2026 or FY2027, and crisis and weatherization are out of scope.
       - state: DC
-        status: complete
+        status: partial
         name: DC LIHEAP
         full_name: DC Low Income Home Energy Assistance Program
         variable: dc_liheap_payment
         parameter_prefix: gov.states.dc.doee.liheap
-        notes: One-time Regular benefit from the DOEE matrix; it also covers cooling-only households, paying the Electric row capped at the electricity bill.
+        notes: One-time Regular benefit from the DOEE matrix; it also covers cooling-only households, paying the Electric row capped at the electricity bill. Not modeled - the requirement that a renter with utilities in the rent be directly responsible for an energy account, the citizen or qualified-alien test, and a cooling-only household's eligibility on its electricity bill alone (has_cooling_expense must be set). Crisis, weatherization and equipment assistance are out of scope.
       - state: DE
         status: partial
         name: Delaware LIHEAP
@@ -1473,12 +1481,12 @@ programs:
         verified_years: "2026-2027"
         notes: FY2026-FY2027 eligibility for the flat summer electric benefit, for LIHEAP households that buy their heating or pass the income test with a cooling cost, with a member 60 or older, under 6, disabled or with a chronic breathing condition; no award is computed because the State divides available funds equally, and de_liheap_cooling_max returns only the plan's published maximum for the whole cooling component. The State may extend the benefit to every applicant when funds allow, and no FY2026 or FY2027 decision was found; air conditioners, crisis and weatherization are out of scope.
       - state: MA
-        status: complete
+        status: partial
         name: Massachusetts LIHEAP
         full_name: Massachusetts Low Income Home Energy Assistance Program
         variable: ma_liheap
         parameter_prefix: gov.states.ma.doer.liheap
-        notes: Massachusetts offers no cooling assistance.
+        notes: Massachusetts offers no cooling assistance. Not modeled - the lower benefit for renters in Low Income Housing Tax Credit buildings, and the citizen or qualified-alien test with its proration. Crisis, weatherization and equipment assistance are out of scope.
       - state: FL
         status: partial
         name: Florida LIHEAP
@@ -1487,12 +1495,12 @@ programs:
         parameter_prefix: gov.states.fl.commerce.liheap
         notes: Regular Home Energy benefit for FY2025-FY2026, covering heating and also households that pay their own electricity bill for cooling; FY2026 limits use 60% of state median income for every size, departing from contract wording for large households and from the printed size-13 row. Crisis, weatherization and equipment assistance are out of scope.
       - state: IL
-        status: complete
+        status: partial
         name: Illinois LIHEAP
         full_name: Illinois Low Income Home Energy Assistance Program
         variable: il_liheap
         parameter_prefix: gov.states.il.dceo.liheap
-        notes: Regular heating plus the winter crisis amount; the national liheap total counts only the regular heating payment. Illinois has no regular cooling payment, and cooling help comes only through crisis equipment repair and weatherization, which are out of scope.
+        notes: Regular heating plus the winter crisis amount; the national liheap total counts only the regular heating payment. Illinois has no regular cooling payment, and cooling help comes only through crisis equipment repair and weatherization, which are out of scope. The FY2026 income limit is too high for households of eight or more, because it takes the higher of 60% of state median income and 200% of poverty. Not modeled - the rule that only renters who are not an energy provider's customer get the cash payment, and the route for subsidized tenants whose rent is 30% of income or less.
       - state: IA
         status: partial
         name: Iowa LIHEAP
@@ -1507,8 +1515,8 @@ programs:
         full_name: Indiana Energy Assistance Program
         variable: in_eap
         parameter_prefix: gov.states.in.ihcda.eap
-        verified_years: "2026"
-        notes: PY2026 regular heating and the winter electric allowance only. Indiana offers no cooling assistance; crisis and weatherization assistance are out of scope.
+        verified_years: "2026-2027"
+        notes: PY2026-PY2027 regular heating and the winter electric allowance only; an unborn child counts in the household only through PY2026. Indiana offers no cooling assistance; crisis and weatherization assistance are out of scope.
       - state: KS
         status: partial
         name: Kansas LIEAP
@@ -1556,7 +1564,7 @@ programs:
         variable: md_meap
         parameter_prefix: gov.states.md.dhs.meap
         verified_years: "2025-2027"
-        notes: FY25-FY27 regular heating only, with the fuel tables, the Garrett County multiplier and the subsidized and nominal levels. Maryland has no regular cooling payment, and cooling help comes only through crisis and weatherization equipment work; the SNAP nominal payment, EUSP, arrearage, crisis and equipment benefits are out of scope.
+        notes: FY25-FY27 regular heating only, with the fuel tables, the Garrett County multiplier, the Prince George's County supplement and the subsidized and nominal levels. Maryland has no regular cooling payment, and cooling help comes only through crisis and weatherization equipment work; the SNAP nominal payment, EUSP, arrearage, crisis and equipment benefits are out of scope.
       - state: ME
         status: partial
         name: Maine HEAP
@@ -1587,7 +1595,7 @@ programs:
         variable: mo_liheap
         parameter_prefix: gov.states.mo.dss.liheap
         verified_years: "2026-2027"
-        notes: FY2026-FY2027 regular Energy Assistance, including the heat-in-rent payment. Missouri has no regular cooling payment, since the FY2026 and FY2027 plans give cooling no income threshold and no funds, but plan section 2.5 lets a payment made to an electric account be used for cooling costs from October to May; summer help comes only through Summer ECIP crisis assistance, which, like winter ECIP and weatherization, is out of scope.
+        notes: FY2026-FY2027 regular Energy Assistance, including the heat-in-rent payment at 8% of annual rent, the ceiling in 13 CSR 40-19.020(13); the state's plans since FY2023 and its manual pay 16%. Missouri has no regular cooling payment, since the FY2026 and FY2027 plans give cooling no income threshold and no funds, but plan section 2.5 lets a payment made to an electric account be used for cooling costs from October to May; summer help comes only through Summer ECIP crisis assistance, which, like winter ECIP and weatherization, is out of scope.
       - state: MS
         status: partial
         name: Mississippi LIHEAP
@@ -1968,7 +1976,7 @@ programs:
         full_name: New Mexico SSI state supplement
         variable: nm_ssi_state_supplement
       - state: NV
-        status: partial
+        status: complete
         name: Nevada OSS
         full_name: Nevada Optional State Supplementation
         variable: nv_oss
@@ -2112,7 +2120,7 @@ programs:
           microsimulation pays no RSS; PASS and specialized work-expense
           exclusions are not modeled.
       - state: NY
-        status: partial
+        status: complete
         name: New York SSP
         full_name: New York State Supplement Program
         variable: ny_ssp
@@ -2121,6 +2129,8 @@ programs:
         notes: Models 2026 living alone, living with others and congregate care supplements with
           downstate premiums, plus the medical facility personal needs allowance. Grandfathered
           mandatory payments are not modeled.
+          The 90-day wait for new recipients and the first-full-month start (18 NYCRR 398-4.1) are not applied,
+          so a short stay on the program can be overpaid.
       - state: RI
         status: partial
         name: Rhode Island SSP
@@ -2144,7 +2154,7 @@ programs:
           care supplements. Out-of-state placements, historical mandatory supplements and claim
           administration are not modeled.
       - state: UT
-        status: partial
+        status: complete
         name: Utah SSP
         full_name: Utah State Supplemental Payment
         variable: ut_ssp
@@ -2519,6 +2529,18 @@ programs:
     variable: dc_gac
     parameter_prefix: gov.states.dc.dhc.gac
 
+  - id: md_famli
+    name: Maryland FAMLI
+    full_name: Maryland Family and Medical Leave Insurance
+    category: Taxes
+    agency: State
+    status: partial
+    coverage: MD
+    variable: md_employee_famli_contribution
+    parameter_prefix: gov.states.md.tax.payroll.famli
+    verified_years: "2027"
+    notes: Models employee and employer payroll contributions.
+
   - id: md_premium_assistance
     name: Maryland Premium Assistance
     full_name: Maryland State-Based Health Insurance Subsidies Program
@@ -2784,11 +2806,19 @@ programs:
     full_name: New Jersey Unemployment Insurance
     category: Benefits
     agency: NJ Department of Labor and Workforce Development
-    status: partial
+    status: complete
     coverage: NJ
     variable: nj_ui
     parameter_prefix: gov.states.nj.dol.unemployment_insurance
     verified_years: "2026"
+    notes: >-
+      Wage and base-week inputs describe the base year that applies to the
+      claim, regular or alternative; the user works out which. Not modeled: base
+      years set by a disability; qualifying on 770 hours of harvest work;
+      non-monetary eligibility and disqualifications; pension, severance and
+      workers' compensation offsets; earnings that vary by week; extended
+      benefits, training extensions and work sharing; interstate and
+      combined-wage claims.
 
   - id: ny_drive_clean_rebate
     name: NY Drive Clean Rebate
@@ -2827,11 +2857,20 @@ programs:
     full_name: Utah Unemployment Insurance
     category: Benefits
     agency: Utah Department of Workforce Services
-    status: partial
+    status: complete
     coverage: UT
     variable: ut_ui
     parameter_prefix: gov.states.ut.dws.unemployment_insurance
     verified_years: "2026"
+    notes: >-
+      Wage inputs describe the base period that applies to the claim, regular or
+      alternate; the user works out which. Years after 2026 use the 2026 maximum
+      weekly benefit and wage requirement, because the state has not published
+      later ones. Not modeled: the workers' compensation extended base period;
+      non-monetary eligibility and disqualifications; pension, severance and
+      workers' compensation offsets; waiting-week waivers; earnings that vary by
+      week; extended benefits, training extensions and work sharing; interstate
+      and combined-wage claims.
 
   - id: ak_ui
     name: Alaska Unemployment Insurance
@@ -3194,7 +3233,7 @@ programs:
     coverage: OH
     variable: oh_ui
     parameter_prefix: gov.states.oh.odjfs.unemployment_insurance
-    verified_years: "2026"
+    verified_years: "2026-2027"
 
   - id: or_ui
     name: Oregon Unemployment Insurance
@@ -3216,7 +3255,7 @@ programs:
     coverage: RI
     variable: ri_ui
     parameter_prefix: gov.states.ri.dlt.unemployment_insurance
-    verified_years: "2026"
+    verified_years: "2026-2027"
 
   - id: sc_ui
     name: South Carolina Unemployment Insurance
@@ -3548,7 +3587,7 @@ programs:
     variable: md_local_income_tax_before_refundable_credits
     parameter_prefix: gov.local.md
     verified_start_year: 2021
-    notes: County piggyback income tax on Maryland taxable income, less the local earned income credit and local poverty level credit; optional county refundable local EITCs are not modeled (Montgomery County's match is modeled separately as md_montgomery_eitc)
+    notes: County piggyback income tax on Maryland taxable income (graduated in Anne Arundel and Frederick Counties and, from 2027, Montgomery County), less the local earned income credit and local poverty level credit; optional county refundable local EITCs are not modeled (Montgomery County's match is modeled separately as md_montgomery_eitc)
 
   - id: nyc_income_tax
     name: NYC income tax
@@ -3619,6 +3658,18 @@ programs:
     parameter_prefix: gov.local.or.multnomah_county.tax.income.pfa
     verified_start_year: 2021
     notes: High-income personal income tax assigned via county
+
+  - id: or_metro_shs
+    name: Metro Supportive Housing Services tax
+    full_name: Metro Supportive Housing Services Personal Income Tax
+    category: Taxes
+    agency: Local
+    status: partial
+    coverage: Metro district, OR
+    variable: or_metro_shs_tax
+    parameter_prefix: gov.local.or.metro.tax.income.shs
+    verified_start_year: 2021
+    notes: Applies only when the household reports living in the Metro district via in_metro_district_or.
 
   - id: co_denver_occupational_privilege_tax
     name: Denver occupational privilege tax

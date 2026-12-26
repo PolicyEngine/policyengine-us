@@ -164,3 +164,581 @@
     # 17-year-old is a parent (own child in household), so earnings count even
     # under the age-18 threshold: 1,000 + 500 = 1,500
     id_iccp_countable_income: 1_500
+
+- name: Case 9, foster-only applications exclude the foster parent's wages.
+  period: 2026-10
+  input:
+    people:
+      foster_parent:
+        age: {2026: 30}
+        is_licensed_foster_parent: true
+        employment_income: {2026: 60_000}
+      foster_child:
+        age: {2026: 3}
+        is_in_foster_care: true
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+        id_iccp_maximum_monthly_benefit: 500
+      other_parent:
+        age: {2026: 30}
+        employment_income: {2026: 60_000}
+      other_child:
+        age: {2026: 3}
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+        id_iccp_maximum_monthly_benefit: 500
+    households:
+      foster_household:
+        members: [foster_parent, foster_child]
+        state_code: {2026: ID}
+      other_household:
+        members: [other_parent, other_child]
+        state_code: {2026: ID}
+    spm_units:
+      foster_family:
+        members: [foster_parent, foster_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_200}
+      other_family:
+        members: [other_parent, other_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_200}
+  output:
+    # The foster child qualifies with $0 income and a $0 copay.
+    # Payment is min($1,200 / 12, $500) - $0 = $100.
+    # The other family counts $60,000 / 12 = $5,000 and exceeds the applicant limit.
+    id_iccp_countable_income: [0, 5_000]
+    id_iccp_income_eligible: [true, false]
+    id_iccp_eligible: [true, false]
+    id_iccp: [100, 0]
+    spm_units:
+      foster_family:
+        id_iccp_copay: 0
+
+- name: Case 10, foster-only applications exclude both foster parents' income.
+  period: 2026-10
+  input:
+    people:
+      foster_parent:
+        age: {2026: 35}
+        is_licensed_foster_parent: true
+        employment_income: {2026: 60_000}
+      foster_spouse:
+        age: {2026: 34}
+        is_licensed_foster_parent: true
+        self_employment_income: {2026: 24_000}
+        social_security: {2026: 12_000}
+      foster_child:
+        age: {2026: 3}
+        is_in_foster_care: true
+        childcare_hours_per_week: {2026: 40}
+        social_security: {2026: 1_200}
+      older_child:
+        age: {2026: 14}
+      no_hours_parent:
+        age: {2026: 35}
+        is_licensed_foster_parent: true
+        employment_income: {2026: 60_000}
+      no_hours_foster_child:
+        age: {2026: 3}
+        is_in_foster_care: true
+    spm_units:
+      foster_family:
+        members: [foster_parent, foster_spouse, foster_child, older_child]
+      no_hours_family:
+        members: [no_hours_parent, no_hours_foster_child]
+    households:
+      foster_household:
+        members: [foster_parent, foster_spouse, foster_child, older_child]
+        state_code: {2026: ID}
+      no_hours_household:
+        members: [no_hours_parent, no_hours_foster_child]
+        state_code: {2026: ID}
+  output:
+    # The child age 14 is ineligible. Exclude $5,000 in wages, $2,000
+    # less the $1,000 self-employment deduction, and $1,000 in Social Security.
+    # Count the foster child's $1,200 / 12 = $100 of Social Security.
+    # Without care hours no child is applying, so count $60,000 / 12 = $5,000.
+    id_iccp_countable_income: [100, 5_000]
+
+- name: Count the foster child's income when the child has a separate tax unit
+  period: 2026-10
+  input:
+    people:
+      licensed_parent:
+        age: {2026: 40}
+        is_licensed_foster_parent: true
+        employment_income: {2026: 60_000}
+      foster_youth:
+        age: {2026: 18}
+        is_disabled: {2026: true}
+        is_in_foster_care: true
+        childcare_hours_per_week: {2026: 40}
+        social_security: {2026: 1_200}
+    tax_units:
+      parent_return: {members: [licensed_parent]}
+      child_return: {members: [foster_youth]}
+    spm_units:
+      family: {members: [licensed_parent, foster_youth]}
+    households:
+      home: {members: [licensed_parent, foster_youth], state_code: {2026: ID}}
+  output:
+    is_tax_unit_head: {"2026": [true, true]}
+    id_iccp_eligible_child: [false, true]
+    # Exclude the parent's $60,000 / 12. Count the child's $1,200 / 12 = $100.
+    id_iccp_countable_income: 100
+
+- name: Pay for the foster child when only that child in a mixed household applies
+  period: 2026-10
+  input:
+    people:
+      licensed_parent:
+        age: {2026: 35}
+        is_licensed_foster_parent: true
+        employment_income: {2026: 60_000}
+      foster_child:
+        age: {2026: 3}
+        is_in_foster_care: true
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+        id_iccp_maximum_monthly_benefit: 500
+      own_child:
+        age: {2026: 5}
+        childcare_hours_per_day: {2026: 0}
+        childcare_days_per_week: {2026: 0}
+    spm_units:
+      family:
+        members: [licensed_parent, foster_child, own_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_200}
+    households:
+      home:
+        members: [licensed_parent, foster_child, own_child]
+        state_code: {2026: ID}
+  output:
+    id_iccp_eligible_child: [false, true, true]
+    # Exclude $60,000 / 12 = $5,000, leaving $0. Pay min($1,200 / 12, $500) - $0.
+    id_iccp_countable_income: 0
+    id_iccp_income_eligible: true
+    id_iccp_eligible: true
+    id_iccp_copay: 0
+    id_iccp: 100
+
+- name: Use monthly foster status and leave out own child at the age-13 cutoff
+  period: 2026-10
+  input:
+    people:
+      licensed_parent:
+        age: {2026: 35}
+        is_licensed_foster_parent: {"2026-10": true, "2026-11": true}
+        employment_income: {2026: 12_000}
+        self_employment_income: {2026: -6_000}
+      first_child:
+        age: {2026: 3}
+        is_in_foster_care: {"2026-10": true, "2026-11": false}
+        childcare_hours_per_week: {2026: 40}
+      second_child:
+        age: {2026: 4}
+        is_in_foster_care: {"2026-10": true, "2026-11": false}
+        childcare_hours_per_week: {2026: 40}
+        social_security: {2026: 1_200}
+      own_child:
+        age: {2026: 13}
+    spm_units:
+      family: {members: [licensed_parent, first_child, second_child, own_child]}
+    households:
+      home:
+        members: [licensed_parent, first_child, second_child, own_child]
+        state_code: {2026: ID}
+  output:
+    id_iccp_eligible_child: [false, true, true, false]
+    # October counts only $1,200 / 12 = $100. November adds $12,000 / 12
+    # and floors the $500 monthly self-employment loss at zero.
+    id_iccp_countable_income: {"2026-10": 100, "2026-11": 1_100}
+
+- name: An ineligible foster child alone does not trigger the income exclusion
+  period: 2026-10
+  input:
+    people:
+      licensed_parent:
+        age: {2026: 35}
+        is_licensed_foster_parent: true
+        employment_income: {2026: 12_000}
+      foster_child:
+        age: {2026: 13}
+        is_in_foster_care: true
+        childcare_hours_per_week: {2026: 40}
+    spm_units:
+      family: {members: [licensed_parent, foster_child]}
+    households:
+      home: {members: [licensed_parent, foster_child], state_code: {2026: ID}}
+  output:
+    id_iccp_eligible_child: [false, false]
+    # Without an eligible foster child, count $12,000 / 12 = $1,000.
+    id_iccp_countable_income: 1_000
+
+- name: Do not round a four-person household above the exact applicant limit
+  period: 2026-10
+  absolute_error_margin: 0
+  input:
+    people:
+      parent_one:
+        age: {2026: 35}
+        social_security: {2026: 31_320.72}
+        pension_income: {2026: 21_554.88}
+        interest_income: {2026: 1_363.44}
+      parent_two:
+        age: {2026: 36}
+        pension_income: {2026: 3_510.96}
+      child_one:
+        age: {2026: 3}
+      child_two:
+        age: {2026: 5}
+    spm_units:
+      family: {members: [parent_one, parent_two, child_one, child_two]}
+    households:
+      home:
+        members: [parent_one, parent_two, child_one, child_two]
+        state_code: {2026: ID}
+  output:
+    # $2,610.06 + $1,796.24 + $113.62 + $292.58 = $4,812.50 per month.
+    # The $33,000 x 175% / 12 applicant limit includes equality.
+    id_iccp_income_eligible: true
+    id_iccp_countable_income: 4_812.50
+
+- name: Count the parent's income when a foster child and an own child both need care
+  period: 2026-10
+  input:
+    people:
+      licensed_parent:
+        age: {2026: 35}
+        is_licensed_foster_parent: true
+        employment_income: {2026: 60_000}
+      foster_child:
+        age: {2026: 3}
+        is_in_foster_care: true
+        childcare_hours_per_week: {2026: 40}
+      own_child:
+        age: {2026: 5}
+        childcare_hours_per_week: {2026: 10}
+    spm_units:
+      family: {members: [licensed_parent, foster_child, own_child]}
+    households:
+      home:
+        members: [licensed_parent, foster_child, own_child]
+        state_code: {2026: ID}
+  output:
+    # An own child also needs care. Count $60,000 / 12 = $5,000.
+    id_iccp_countable_income: 5_000
+
+- name: Count the interest of the foster parent's own dependent who files separately
+  period: 2026-10
+  input:
+    people:
+      licensed_parent:
+        age: {2026: 40}
+        is_licensed_foster_parent: true
+        is_tax_unit_head: {2026: true}
+        employment_income: {2026: 60_000}
+      foster_child:
+        age: {2026: 3}
+        is_in_foster_care: true
+        childcare_hours_per_week: {2026: 40}
+      teen:
+        age: {2026: 17}
+        is_tax_unit_head: {2026: true}
+        claimed_as_dependent_on_another_return: {2026: true}
+        employment_income: {2026: 3_600}
+        interest_income: {2026: 6_000}
+    tax_units:
+      parent_return: {members: [licensed_parent, foster_child]}
+      teen_return: {members: [teen]}
+    spm_units:
+      family: {members: [licensed_parent, foster_child, teen]}
+    households:
+      home: {members: [licensed_parent, foster_child, teen], state_code: {2026: ID}}
+  output:
+    # Exclude the parent's $60,000 / 12. Count the teen's $6,000 / 12 = $500 of
+    # interest. Section 072.01 leaves out a dependent child's earnings unless
+    # the child is a parent seeking or receiving child care benefits.
+    id_iccp_countable_income: 500
+
+- name: Exclude income only for people entered as licensed foster parents
+  period: 2026-10
+  input:
+    people:
+      marked_parent: {age: {2026: 45}, is_licensed_foster_parent: true, employment_income: {2026: 60_000}}
+      marked_dependent: {age: {2026: 20}, employment_income: {2026: 12_000}}
+      marked_foster_child: {age: {2026: 3}, is_in_foster_care: true, childcare_hours_per_week: {2026: 40}}
+      claimable_parent:
+        age: {2026: 66}
+        is_licensed_foster_parent: true
+        claimable_as_dependent_on_another_return: {2026: true}
+        employment_income: {2026: 60_000}
+      claimable_adult:
+        age: {2026: 40}
+        claimable_as_dependent_on_another_return: {2026: true}
+        employment_income: {2026: 12_000}
+      claimable_foster_child: {age: {2026: 3}, is_in_foster_care: true, childcare_hours_per_week: {2026: 40}}
+      unmarked_parent: {age: {2026: 45}, employment_income: {2026: 60_000}}
+      unmarked_dependent: {age: {2026: 20}, employment_income: {2026: 12_000}}
+      unmarked_foster_child: {age: {2026: 3}, is_in_foster_care: true, childcare_hours_per_week: {2026: 40}}
+      first_licensed_parent: {age: {2026: 45}, is_licensed_foster_parent: true, employment_income: {2026: 60_000}}
+      second_licensed_parent: {age: {2026: 44}, is_licensed_foster_parent: true, employment_income: {2026: 12_000}}
+      two_parent_foster_child: {age: {2026: 3}, is_in_foster_care: true, childcare_hours_per_week: {2026: 40}}
+    tax_units:
+      marked_parent_return: {members: [marked_parent, marked_foster_child]}
+      marked_dependent_return: {members: [marked_dependent]}
+      claimable_parent_return: {members: [claimable_parent, claimable_foster_child]}
+      claimable_adult_return: {members: [claimable_adult]}
+      unmarked_parent_return: {members: [unmarked_parent, unmarked_foster_child]}
+      unmarked_dependent_return: {members: [unmarked_dependent]}
+      first_parent_return: {members: [first_licensed_parent, two_parent_foster_child]}
+      second_parent_return: {members: [second_licensed_parent]}
+    spm_units:
+      marked_family: {members: [marked_parent, marked_dependent, marked_foster_child]}
+      claimable_family: {members: [claimable_parent, claimable_adult, claimable_foster_child]}
+      unmarked_family: {members: [unmarked_parent, unmarked_dependent, unmarked_foster_child]}
+      two_parent_family: {members: [first_licensed_parent, second_licensed_parent, two_parent_foster_child]}
+    households:
+      marked_home:
+        members: [marked_parent, marked_dependent, marked_foster_child]
+        state_code: {2026: ID}
+      claimable_home:
+        members: [claimable_parent, claimable_adult, claimable_foster_child]
+        state_code: {2026: ID}
+      unmarked_home:
+        members: [unmarked_parent, unmarked_dependent, unmarked_foster_child]
+        state_code: {2026: ID}
+      two_parent_home:
+        members: [first_licensed_parent, second_licensed_parent, two_parent_foster_child]
+        state_code: {2026: ID}
+  output:
+    # Marked: exclude the parent's $5,000. Count the dependent's $1,000, though
+    # the dependent files separately and no claim is entered.
+    # Claimable: both adults can be claimed elsewhere, and only one is licensed.
+    # Exclude that parent's $5,000 and count the other adult's $1,000.
+    # Unmarked: with no license entered, count $5,000 + $1,000 = $6,000.
+    # Two parents: both are licensed, so exclude $5,000 and $1,000.
+    id_iccp_countable_income: [1_000, 1_000, 6_000, 0]
+
+- name: Count an 18-year-old foster youth's wages even if entered as licensed
+  period: 2026-10
+  input:
+    people:
+      licensed_parent:
+        age: {2026: 45}
+        is_licensed_foster_parent: true
+        employment_income: {2026: 60_000}
+      foster_child:
+        age: {2026: 3}
+        is_in_foster_care: true
+        childcare_hours_per_week: {2026: 40}
+      foster_youth:
+        age: {2026: 18}
+        is_in_foster_care: true
+        is_licensed_foster_parent: true
+        employment_income: {2026: 12_000}
+    spm_units:
+      family: {members: [licensed_parent, foster_child, foster_youth]}
+    households:
+      home: {members: [licensed_parent, foster_child, foster_youth], state_code: {2026: ID}}
+  output:
+    # At 18 with no disability, the youth isn't eligible for care, so only the
+    # younger foster child is applying.
+    id_iccp_eligible_child: [false, true, false]
+    # Exclude the parent's $5,000. Count the youth's $12,000 / 12 = $1,000.
+    id_iccp_countable_income: 1_000
+
+- name: Count an eligible own child's wages even if entered as licensed
+  period: 2026-10
+  input:
+    people:
+      licensed_parent:
+        age: {2026: 45}
+        is_licensed_foster_parent: true
+        employment_income: {2026: 60_000}
+      foster_child:
+        age: {2026: 3}
+        is_in_foster_care: true
+        childcare_hours_per_week: {2026: 40}
+      own_child:
+        age: {2026: 18}
+        is_disabled: {2026: true}
+        is_licensed_foster_parent: true
+        employment_income: {2026: 12_000}
+        ssi: 0
+    spm_units:
+      family: {members: [licensed_parent, foster_child, own_child]}
+    households:
+      home: {members: [licensed_parent, foster_child, own_child], state_code: {2026: ID}}
+  output:
+    # The own child qualifies for care by disability but has no care hours, so
+    # only the foster child is applying.
+    id_iccp_eligible_child: [false, true, true]
+    # Exclude the parent's $5,000. Count the own child's $12,000 / 12 = $1,000.
+    id_iccp_countable_income: 1_000
+
+- name: Read the foster license month by month while foster status stays the same
+  period: 2026-10
+  input:
+    people:
+      ending_parent:
+        age: {2026: 35}
+        is_licensed_foster_parent: {"2026-10": true, "2026-11": false}
+        employment_income: {2026: 60_000}
+      ending_foster_child:
+        age: {2026: 3}
+        is_in_foster_care: {"2026-10": true, "2026-11": true}
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+        id_iccp_maximum_monthly_benefit: {"2026-10": 500, "2026-11": 500}
+      starting_parent:
+        age: {2026: 35}
+        is_licensed_foster_parent: {"2026-10": false, "2026-11": true}
+        employment_income: {2026: 60_000}
+      starting_foster_child:
+        age: {2026: 3}
+        is_in_foster_care: {"2026-10": true, "2026-11": true}
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+        id_iccp_maximum_monthly_benefit: {"2026-10": 500, "2026-11": 500}
+    spm_units:
+      ending_family:
+        members: [ending_parent, ending_foster_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_200}
+      starting_family:
+        members: [starting_parent, starting_foster_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_200}
+    households:
+      ending_home: {members: [ending_parent, ending_foster_child], state_code: {2026: ID}}
+      starting_home: {members: [starting_parent, starting_foster_child], state_code: {2026: ID}}
+  output:
+    # Section 072.13 leaves out the parent's $60,000 / 12 = $5,000 only in a
+    # licensed month. The two-person applicant limit in section 070.01 is
+    # $21,640 x 175% / 12 = $3,155.83.
+    id_iccp_countable_income: {"2026-10": [0, 5_000], "2026-11": [5_000, 0]}
+    # Pay min($1,200 / 12, $500) - $0 in a licensed month, and $0 otherwise.
+    id_iccp: {"2026-10": [100, 0], "2026-11": [0, 100]}
+
+- name: Count the parent's income when only the own child in a mixed household needs care
+  period: 2026-10
+  input:
+    people:
+      licensed_parent:
+        age: {2026: 35}
+        is_licensed_foster_parent: true
+        employment_income: {2026: 60_000}
+      foster_child:
+        age: {2026: 3}
+        is_in_foster_care: true
+        childcare_hours_per_day: {2026: 0}
+        childcare_days_per_week: {2026: 0}
+      own_child:
+        age: {2026: 5}
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+        id_iccp_maximum_monthly_benefit: 500
+    spm_units:
+      family:
+        members: [licensed_parent, foster_child, own_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_200}
+    households:
+      home:
+        members: [licensed_parent, foster_child, own_child]
+        state_code: {2026: ID}
+  output:
+    id_iccp_eligible_child: [false, true, true]
+    # Section 072.13 counts a foster parent's income for their own child. Count
+    # $60,000 / 12 = $5,000, above the three-person applicant limit in section
+    # 070.01 of $27,320 x 175% / 12 = $3,984.17.
+    id_iccp_countable_income: 5_000
+    id_iccp_income_eligible: false
+    id_iccp_eligible: false
+    id_iccp: 0
+
+- name: Keep the self-employment deduction of an adult who isn't licensed
+  period: 2026-10
+  input:
+    people:
+      licensed_parent:
+        age: {2026: 40}
+        is_licensed_foster_parent: true
+        employment_income: {2026: 60_000}
+      other_adult:
+        age: {2026: 40}
+        self_employment_income: {2026: 60_000}
+      foster_child:
+        age: {2026: 3}
+        is_in_foster_care: true
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+        id_iccp_maximum_monthly_benefit: 500
+    tax_units:
+      parent_return: {members: [licensed_parent, foster_child]}
+      other_return: {members: [other_adult]}
+    spm_units:
+      family:
+        members: [licensed_parent, other_adult, foster_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_200}
+    households:
+      home:
+        members: [licensed_parent, other_adult, foster_child]
+        state_code: {2026: ID}
+  output:
+    # Section 072.13 leaves out the licensed parent's $5,000. Count the other
+    # adult's $60,000 / 12 = $5,000 less the standard 50% in section 075.03.a:
+    # $2,500, below the three-person applicant limit of $3,984.17.
+    id_iccp_countable_income: 2_500
+    id_iccp_income_eligible: true
+    id_iccp_eligible: true
+    # Pay min($1,200 / 12, $500) - $0.
+    id_iccp: 100
+
+- name: Deduct a licensed parent's child support though their income is left out
+  period: 2026-10
+  input:
+    people:
+      licensed_parent:
+        age: {2026: 40}
+        is_licensed_foster_parent: true
+        employment_income: {2026: 60_000}
+        child_support_expense: {2026: 14_400}
+      other_adult:
+        age: {2026: 40}
+        employment_income: {2026: 48_000}
+      foster_child:
+        age: {2026: 3}
+        is_in_foster_care: true
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+        id_iccp_maximum_monthly_benefit: 500
+    tax_units:
+      parent_return: {members: [licensed_parent, foster_child]}
+      other_return: {members: [other_adult]}
+    spm_units:
+      family:
+        members: [licensed_parent, other_adult, foster_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_200}
+    households:
+      home:
+        members: [licensed_parent, other_adult, foster_child]
+        state_code: {2026: ID}
+  output:
+    # Section 072.13 leaves out the licensed parent's $5,000. Count the other
+    # adult's $48,000 / 12 = $4,000. Section 073 deducts support paid by a
+    # parent who receives benefits, and doesn't require the payer's income to
+    # count: $4,000 - $14,400 / 12 = $2,800. Without the deduction, $4,000
+    # exceeds the three-person applicant limit of $3,984.17.
+    id_iccp_countable_income: 2_800
+    id_iccp_income_eligible: true
+    id_iccp_eligible: true
+    # Pay min($1,200 / 12, $500) - $0.
+    id_iccp: 100
+
+- name: Case 11, Idaho ICCP railroad lump sum.
+  # ($12,000 gross - $12,000 retroactive) / 12 = $0 per month.
+  period: 2026-01
+  input:
+    state_code: ID
+    railroad_benefits: 12000
+    railroad_benefits_retroactive_lump_sum: 12000
+  output:
+    id_iccp_countable_income: 0

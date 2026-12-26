@@ -11,10 +11,12 @@ brackets:
       2023-01-01: 2
   - threshold:
       2023-01-01: 1.57
+      2023-07-01: 1.56
     amount:
       2023-01-01: 15
   - threshold:
       2023-01-01: 2.01
+      2023-07-01: 2.13
     amount:
       2023-01-01: 25
   - threshold:
@@ -30,3 +32,9 @@ metadata:
   reference:
     - title: Child Health Plan Plus (CHP+) | DEPARTMENT OF HEALTH CARE POLICY AND FINANCING
       href: https://hcpf.colorado.gov/child-health-plan-plus
+    - title: Colorado CHIP State Plan Amendment CO-23-0039, § 8.2.3 Coinsurance or copayments, effective July 1, 2023
+      href: https://www.medicaid.gov/CHIP/Downloads/CO-23-0039.pdf#page=6
+    - title: Colorado CHIP State Plan Amendment CO-25-0044, § 8.2.3 Coinsurance or copayments, effective January 1, 2025
+      href: https://www.medicaid.gov/CHIP/Downloads/CO-25-0044.pdf#page=8
+    - title: 10 CCR 2505-3 § 320.1
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12687&fileName=10%20CCR%202505-3#page=23

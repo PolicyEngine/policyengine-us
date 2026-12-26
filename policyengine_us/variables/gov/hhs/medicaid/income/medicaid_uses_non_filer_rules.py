@@ -10,7 +10,12 @@ class medicaid_uses_non_filer_rules(Variable):
 
     def formula(person, period, parameters):
         is_tax_dependent = person("medicaid_is_tax_dependent", period)
-        is_tax_filer = person.tax_unit("tax_unit_is_filer", period) & ~is_tax_dependent
+        # 42 CFR 435.603(f)(1) asks who expects to file. Reading
+        # files_return_for_aca_ptc here would create a cycle because
+        # the credit depends on Medicaid eligibility.
+        is_tax_filer = (
+            person.tax_unit("medicaid_expects_to_file", period) & ~is_tax_dependent
+        )
         dependent_exception = (
             person(
                 "medicaid_tax_dependent_exception_other_than_spouse_or_child",
