@@ -375,3 +375,173 @@
     # is for her son. Three people are in the case: floor(0.60 * ($581 - $300)) = $168.
     ms_tanf_gross_unearned_income: [300, 0, 300, 0, 0, 0]
     ms_tanf: [96, 168]
+
+- name: A child of 18 on SSI has an equal part when the child's ids name the parent in the case.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42, person_id: 1, child_support_received: 4_320}
+      older:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      younger: {age: 8, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [parent, older, younger]}
+    spm_units:
+      unit: {members: [parent, older, younger], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, older, younger], state_code: MS}
+  output:
+    # $4,320 / 12 = $360, and half is for the child on SSI, so $180 counts.
+    # floor(0.60 * ($460 - $180)) = $168.
+    ms_tanf_gross_unearned_income: [180, 0, 0]
+    ms_tanf: 168
+
+- name: A child of 19 on SSI has an equal part when the child's ids name an undocumented parent.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42, person_id: 1, immigration_status: UNDOCUMENTED, child_support_received: 4_320}
+      older:
+        age: 19
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      younger: {age: 8, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [parent, older, younger]}
+    spm_units:
+      unit: {members: [parent, older, younger], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, older, younger], state_code: MS}
+  output:
+    # Half of the $360 is for the child in the case: $180.
+    # floor(0.60 * ($339 - $180)) = $95.
+    ms_tanf_gross_unearned_income: [180, 0, 0]
+    ms_tanf: 95
+
+- name: The equal part of a child on SSI stays out after the month of the eighteenth birthday.
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 1, child_support_received: 4_320}
+      older:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        social_security_birth_month: 6
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: {2026-06: 700, 2026-07: 700}
+      younger: {age: 8, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [parent, older, younger]}
+    spm_units:
+      unit: {members: [parent, older, younger], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [parent, older, younger], state_code: MS}
+  output:
+    # floor(0.60 * ($460 - $180)) = $168 in both months.
+    ms_tanf: {2026-06: 168, 2026-07: 168}
+
+- name: Child support counts in full when the ids of a child of 19 on SSI name only the stepfather.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 40, person_id: 1, is_tax_unit_head: true, child_support_received: 3_600}
+      stepfather: {age: 42, person_id: 2, is_tax_unit_spouse: true}
+      son: {age: 10, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+      stepson:
+        age: 19
+        person_id: 4
+        parent_1_id: 2
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+    tax_units:
+      return: {members: [mother, stepfather, son, stepson]}
+    spm_units:
+      unit: {members: [mother, stepfather, son, stepson], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [mother, stepfather, son, stepson], state_code: MS}
+  output:
+    # $3,600 / 12 = $300, and floor(0.60 * ($581 - $300)) = $168.
+    ms_tanf_gross_unearned_income: [300, 0, 0, 0]
+    ms_tanf: 168
+
+- name: Child support paid to a grandmother is for the baby when the mother of 17 is on SSI.
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 40, person_id: 1, child_support_received: 3_600}
+      mother:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      baby: {age: 0, person_id: 3, parent_1_id: 2, is_tax_unit_dependent: true}
+      other_grandmother: {age: 40, person_id: 4, child_support_received: 3_600}
+      other_mother:
+        age: 17
+        person_id: 5
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      older_baby: {age: 1, person_id: 6, parent_1_id: 5, is_tax_unit_dependent: true}
+      younger_baby:
+        age: 0
+        person_id: 7
+        parent_1_id: 5
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+    tax_units:
+      return: {members: [grandmother, mother, baby]}
+      other_return: {members: [other_grandmother, other_mother, older_baby, younger_baby]}
+    spm_units:
+      unit: {members: [grandmother, mother, baby], spm_unit_cash_assets: 0}
+      other_unit: {members: [other_grandmother, other_mother, older_baby, younger_baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [grandmother, mother, baby], state_code: MS}
+      other_home: {members: [other_grandmother, other_mother, older_baby, younger_baby], state_code: MS}
+  output:
+    # Home 1: $3,600 / 12 = $300, and floor(0.60 * ($460 - $300)) = $96.
+    # Home 2: half is for the baby on SSI, so $150 counts, and
+    # floor(0.60 * ($460 - $150)) = $186.
+    ms_tanf_gross_unearned_income: [300, 0, 0, 150, 0, 0, 0]
+    ms_tanf: [96, 186]
+
+- name: A mother of 19 on SSI has no equal part when her baby is in the case.
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 40, person_id: 1, child_support_received: 4_320}
+      mother:
+        age: 19
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      son: {age: 10, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+      baby: {age: 0, person_id: 4, parent_1_id: 2, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [grandmother, mother, son, baby]}
+    spm_units:
+      unit: {members: [grandmother, mother, son, baby], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [grandmother, mother, son, baby], state_code: MS}
+  output:
+    # The grandmother, her son and the baby are in the case, and all $360 counts:
+    # floor(0.60 * ($581 - $360)) = $132.
+    ms_tanf_gross_unearned_income: [360, 0, 0, 0]
+    ms_tanf: 132
