@@ -611,3 +611,59 @@
     # 5500.27 * 4% = 220.0108. 5500.28 * 5% = 275.0140.
     nj_ccap_copay: [220.01, 275.01]
     nj_ccap: [779.99, 724.99]
+
+- name: A temporary SSI increase at the start of the upper copay bracket for four, six and nine people.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2026: 34}, employment_income: {2026: 63219.01}, ssi: {2026-03: 0, 2026-04: 900, 2026-05: 0}, weekly_hours_worked_before_lsr: {2026: 40}}
+      b: {age: {2026: 35}, employment_income: {2026: 2784.29}, weekly_hours_worked_before_lsr: {2026: 40}}
+      c: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: {2026-03: LICENSED_CENTER, 2026-04: LICENSED_CENTER, 2026-05: LICENSED_CENTER}}
+      d: {age: {2026: 34}, employment_income: {2026: 82773.77}, ssi: {2026-03: 0, 2026-04: 900, 2026-05: 0}, weekly_hours_worked_before_lsr: {2026: 40}}
+      e: {age: {2026: 35}, employment_income: {2026: 5950.67}, weekly_hours_worked_before_lsr: {2026: 40}}
+      f: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: {2026-03: LICENSED_CENTER, 2026-04: LICENSED_CENTER, 2026-05: LICENSED_CENTER}}
+      g: {age: {2026: 34}, employment_income: {2026: 107268.63}, ssi: {2026-03: 0, 2026-04: 900, 2026-05: 0}, weekly_hours_worked_before_lsr: {2026: 40}}
+      h: {age: {2026: 35}, employment_income: {2026: 15537.51}, weekly_hours_worked_before_lsr: {2026: 40}}
+      i: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: {2026-03: LICENSED_CENTER, 2026-04: LICENSED_CENTER, 2026-05: LICENSED_CENTER}}
+    tax_units:
+      four: {members: [a, b, c]}
+      six: {members: [d, e, f]}
+      nine: {members: [g, h, i]}
+    households:
+      four: {members: [a, b, c], state_code: {2026: NJ}}
+      six: {members: [d, e, f], state_code: {2026: NJ}}
+      nine: {members: [g, h, i], state_code: {2026: NJ}}
+    spm_units:
+      four: {members: [a, b, c], spm_unit_size: {2026: 4}, nj_ccap_enrolled: {2026-03: true, 2026-04: true, 2026-05: true}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      six: {members: [d, e, f], spm_unit_size: {2026: 6}, nj_ccap_enrolled: {2026-03: true, 2026-04: true, 2026-05: true}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      nine: {members: [g, h, i], spm_unit_size: {2026: 9}, nj_ccap_enrolled: {2026-03: true, 2026-04: true, 2026-05: true}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+  output:
+    # The upper bracket starts at 2.0001 * 33000 = 66003.30 for four people, at
+    # 2.0001 * 44360 = 88724.436 for six and at 2.0001 * 61400 = 122806.14 for nine.
+    # Plan p. 26: temporary increases do not affect eligibility or copayments.
+    # CC-236, 5%: 12000 / 12 - 66003.30 * 5% / 12 = 724.9863.
+    # 12000 / 12 - 88724.44 * 5% / 12 = 630.3148.
+    # 12000 / 12 - 122806.14 * 5% / 12 = 488.3078.
+    nj_ccap:
+      2026-03: [724.99, 630.31, 488.31]
+      2026-04: [724.99, 630.31, 488.31]
+
+- name: A temporary SSI increase above the start of the upper copay bracket keeps the lower rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2026: 34}, employment_income: {2026: 60000}, ssi: {2026-03: 0, 2026-04: 900, 2026-05: 0}, weekly_hours_worked_before_lsr: {2026: 40}}
+      b: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: {2026-03: LICENSED_CENTER, 2026-04: LICENSED_CENTER, 2026-05: LICENSED_CENTER}}
+    tax_units:
+      family: {members: [a, b]}
+    households:
+      family: {members: [a, b], state_code: {2026: NJ}}
+    spm_units:
+      family: {members: [a, b], spm_unit_size: {2026: 4}, nj_ccap_enrolled: {2026-03: true, 2026-04: true, 2026-05: true}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+  output:
+    # 60000 is 182% of 33000. With 900 * 12 more, 70800 would be 215%.
+    # Plan p. 26: temporary increases do not affect eligibility or copayments.
+    # CC-236, 4%: 12000 / 12 - 60000 * 4% / 12 = 800.
+    nj_ccap: {2026-03: 800, 2026-04: 800}

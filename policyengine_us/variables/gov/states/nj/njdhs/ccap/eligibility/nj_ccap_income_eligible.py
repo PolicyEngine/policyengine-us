@@ -15,6 +15,26 @@ def supplied(spm_unit, name, period):
     )
 
 
+def representative_income_cents(spm_unit, period, parameters):
+    # In the month of a temporary increase, the representative income is that of
+    # the month before. So take the yearly cents of that month. A report has
+    # none, and neither has a month before that someone entered.
+    reported = spm_unit("nj_ccap_reported_representative_income", period)
+    countable = spm_unit("nj_ccap_countable_income", period)
+    representative = spm_unit("nj_ccap_representative_income", period)
+    use_monthly = reported >= 0
+    annual = annual_income_cents(spm_unit, period, parameters)
+    increase = ~use_monthly & (representative != countable)
+    if increase.any():
+        before = period.offset(-1)
+        if supplied(spm_unit, "nj_ccap_countable_income", before):
+            use_monthly = use_monthly | increase
+        else:
+            usual = annual_income_cents(spm_unit, before, parameters)
+            annual = where(increase, usual, annual)
+    return annual, use_monthly
+
+
 class nj_ccap_income_eligible(Variable):
     value_type = bool
     entity = SPMUnit
@@ -67,11 +87,5 @@ class nj_ccap_income_eligible(Variable):
         ):
             return monthly_eligible
 
-        # Reports and isolated spikes use a representative monthly amount. In
-        # the month of a spike, that is the float32 total of the month before,
-        # ordinary earnings included. Otherwise earnings stay in yearly cents.
-        reported = spm_unit("nj_ccap_reported_representative_income", period)
-        countable = spm_unit("nj_ccap_countable_income", period)
-        use_monthly = (reported >= 0) | (representative != countable)
-        annual = annual_income_cents(spm_unit, period, parameters)
+        annual, use_monthly = representative_income_cents(spm_unit, period, parameters)
         return where(use_monthly, monthly_eligible, annual <= limit_cents)

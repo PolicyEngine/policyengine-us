@@ -1044,3 +1044,35 @@
     # CC-236: 12000 / 12 - 139244 * 5% / 12 = 419.8167.
     nj_ccap_income_eligible: true
     nj_ccap: 419.82
+
+- name: A temporary SSI increase for twelve people at and a cent above the February 2026 exit limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2026: 34}, employment_income: {2026: 101990.96}, ssi: {2026-01: 0, 2026-02: 650, 2026-03: 0}, weekly_hours_worked_before_lsr: {2026: 40}}
+      b: {age: {2026: 35}, employment_income: {2026: 100000.04}, weekly_hours_worked_before_lsr: {2026: 40}}
+      c: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: {2026-01: LICENSED_CENTER, 2026-02: LICENSED_CENTER, 2026-03: LICENSED_CENTER}}
+      d: {age: {2026: 34}, employment_income: {2026: 101990.97}, ssi: {2026-01: 0, 2026-02: 650, 2026-03: 0}, weekly_hours_worked_before_lsr: {2026: 40}}
+      e: {age: {2026: 35}, employment_income: {2026: 100000.04}, weekly_hours_worked_before_lsr: {2026: 40}}
+      f: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, childcare_hours_per_week: {2026: 40}, nj_ccap_provider_type: {2026-01: LICENSED_CENTER, 2026-02: LICENSED_CENTER, 2026-03: LICENSED_CENTER}}
+    tax_units:
+      equal: {members: [a, b, c]}
+      high: {members: [d, e, f]}
+    households:
+      equal: {members: [a, b, c], state_code: {2026: NJ}}
+      high: {members: [d, e, f], state_code: {2026: NJ}}
+    spm_units:
+      equal: {members: [a, b, c], spm_unit_size: {2026: 12}, nj_ccap_enrolled: {2026-01: true, 2026-02: true, 2026-03: true}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      high: {members: [d, e, f], spm_unit_size: {2026: 12}, nj_ccap_enrolled: {2026-01: true, 2026-02: true, 2026-03: true}, spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+  output:
+    # CC-229 (2025-2026): the exit limit for twelve is 201991.
+    # 101990.97 + 100000.04 = 201991.01 exceeds it.
+    # Plan p. 26: temporary increases do not affect eligibility or copayments.
+    # Plan p. 41, 3%: 12000 / 12 - 201991 * 3% / 12 = 495.0225.
+    nj_ccap_income_eligible:
+      2026-01: [true, false]
+      2026-02: [true, false]
+    nj_ccap:
+      2026-01: [495.02, 0]
+      2026-02: [495.02, 0]
