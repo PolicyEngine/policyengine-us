@@ -7,7 +7,7 @@
 # - Payment standard: A1 (36% of 1992 FPG) with shelter, A2 (A1 reduced by 37%) without
 # - 1992 FPG (CONTIGUOUS_US): first_person = $6,810, additional = $2,380
 # - Resource limit: $2,000
-# - Needy family test: FPG rate * current FPG (100% for parents, 130% for non-parent relatives)
+# - Needy family test: FPG rate * current FPG (130% for child-only requests, 100% otherwise)
 
 - name: Scenario 1, single parent with 2 children, no income - full benefit.
   # Family of 3, no income, receives full A1 payment standard
@@ -813,7 +813,7 @@
       child:
         age: {2026: 8}
         az_tanf_child_only_applicant: {2026: true}
-        is_citizen_or_legal_immigrant: {2026: false}
+        immigration_status: {2026: UNDOCUMENTED}
     spm_units:
       unit:
         members: [adult, child]
@@ -937,7 +937,7 @@
       second_child:
         age: {2026: 12}
         az_tanf_child_only_applicant: {2026: true}
-        is_citizen_or_legal_immigrant: {2026: false}
+        immigration_status: {2026: UNDOCUMENTED}
         tanf_gross_unearned_income: 100
     spm_units:
       unit:
