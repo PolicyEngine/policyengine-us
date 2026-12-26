@@ -527,3 +527,38 @@
     # benefit year here.
     mt_ui_waiting_weeks: [1, 1, 0, 1, 1, 1, 1, 0]
     mt_ui: [1_195, 1_195, 1_368, 1_140, 1_140, 1_140, 0, 1_368]
+
+- name: Case 9, a weekly payment and a maximum entered in place of the wages.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_monetarily_eligible: true
+        mt_ui_weekly_payable: 400
+        mt_ui_maximum_benefit_amount: 9_600
+        weeks_unemployed: 6
+        unemployment_insurance_benefit_year_start_day: -208
+      person2:
+        mt_ui_monetarily_eligible: true
+        mt_ui_weekly_payable: 400
+        mt_ui_maximum_benefit_amount: 9_600
+        weeks_unemployed: 6
+        unemployment_insurance_benefit_year_start_day: -208
+        mt_ui_benefits_already_paid_reported: 400
+      person3:
+        mt_ui_monetarily_eligible: true
+        mt_ui_weekly_payable: 400
+        mt_ui_maximum_benefit_amount: 9_600
+        weeks_unemployed: 6
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: MT
+  output:
+    # The first two continue a claim of June 7, 2026. Nothing shows what happened to the first
+    # in 2026, so it gets what a blank start day gives, with the entered amounts: 5 x 400 =
+    # 2,000, as the third, who leaves the day blank. The second was paid a week in 2026, after
+    # the waiting week, and 9,600 - 400 = 9,200 is left: 6 x 400 = 2,400.
+    mt_ui_waiting_weeks: [1, 0, 1]
+    mt_ui: [2_000, 2_400, 2_000]

@@ -142,8 +142,9 @@ def with_blank_start_day(person, period, parameters, variables):
 
     ``variables`` names the state's own yearly variables that depend on the start
     day, each after the ones it reads. Their formulas run again with a blank day,
-    and read everything else as entered. The result maps each name to an array.
-    A ``defined_for`` applies if it is one of the names; the caller covers others.
+    and read everything else as entered. One that is entered for the period keeps
+    its entered values. The result maps each name to an array. A ``defined_for``
+    applies if it is one of the names; the caller covers others.
     """
     start_day = "unemployment_insurance_benefit_year_start_day"
     results = {start_day: np.zeros_like(person(start_day, period))}
@@ -154,6 +155,9 @@ def with_blank_start_day(person, period, parameters, variables):
         return person(name, when)
 
     for name in variables:
+        if has_input_for_period(person.simulation, name, period):
+            results[name] = person(name, period)
+            continue
         variable = person.simulation.tax_benefit_system.get_variable(name)
         result = variable.get_formula(period)(read, period, parameters)
         if variable.defined_for in results:
