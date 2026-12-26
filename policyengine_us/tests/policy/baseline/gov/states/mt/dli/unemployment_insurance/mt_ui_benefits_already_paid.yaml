@@ -8,7 +8,7 @@
 # days less than 52 weeks apart do: "A subsequent benefit year may not be established in
 # Montana until the expiration of the current benefit year" (39-51-201(3)).
 #
-# Everyone has the same wages: 29,000 in the best quarter, 18,000 in the next and 47,000 in
+# In Cases 1 to 3, everyone has 29,000 in the best quarter, 18,000 in the next and 47,000 in
 # all. 1.9% x 47,000 = 893, held to the maximum of 767 for a claim of June 14, 2026. 47,000
 # is 1.62 x 29,000, which gives 12 weeks: 12 x 767 = 9,204. June 14, 2026 is day 165, and
 # 201 days before January 1, 2027.
@@ -181,3 +181,56 @@
     mt_ui:
       2026: [2_928, 6_136, 2_928, 2_301]
       2027: [4_824, 3_068, 5_369, 4_824]
+
+- name: Case 4, a claim after a paid year that used up its maximum in 2025, or part of it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 36
+        mt_ui_high_quarter_wages: 26_000
+        mt_ui_second_high_quarter_wages: 16_000
+        mt_ui_base_period_wages: 42_000
+        weeks_unemployed: 5
+        unemployment_insurance_benefit_year_start_day: -207
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_500
+        mt_ui_benefits_already_paid_reported: 8_784
+      person2:
+        age: 36
+        mt_ui_high_quarter_wages: 26_000
+        mt_ui_second_high_quarter_wages: 16_000
+        mt_ui_base_period_wages: 42_000
+        weeks_unemployed: 5
+        unemployment_insurance_benefit_year_start_day: -207
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_500
+        mt_ui_benefits_already_paid_reported: 5_856
+      person3:
+        age: 36
+        mt_ui_high_quarter_wages: 26_000
+        mt_ui_second_high_quarter_wages: 16_000
+        mt_ui_base_period_wages: 42_000
+        weeks_unemployed: 5
+        unemployment_insurance_benefit_year_start_day: -207
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_500
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: MT
+  output:
+    # The claim began on June 8, 2025, 207 days before January 1, 2026. 1.9% x 42,000 = 798,
+    # held to the maximum of 732 from July 2024. 6 x 732 = 4,392, less than 3/13 x 26,000 =
+    # 6,000, so 4,500 of pay is enough. 42,000 is 1.62 x 26,000, which gives 12 weeks: 12 x
+    # 732 = 8,784. The first was paid all of it in 2025, so nothing is left for the 5 weeks
+    # of 2026. The second was paid 8 weeks, 8 x 732 = 5,856, and 8,784 - 5,856 = 2,928 is
+    # left, which is 4 x 732.
+    # The third is either of them with nothing entered about 2025. A blank start day gives 0,
+    # because January's test needs 6 x 767 = 4,602. That is right for the first and 2,928 too
+    # little for the second.
+    mt_ui_monetarily_eligible: [true, true, true]
+    mt_ui_weekly_benefit_amount: [732, 732, 732]
+    mt_ui_maximum_benefit_amount: [8_784, 8_784, 8_784]
+    mt_ui: [0, 2_928, 0]
