@@ -1,0 +1,243 @@
+- name: A Kansas adult with only farm profit receives a reduced allotment.
+  period: 2026-01
+  input:
+    state_code: KS
+    age: 35
+    weekly_hours_worked_before_lsr: 40
+    farm_operations_income: 12_000
+    housing_cost: 0
+  output:
+    # $12,000 / 12 = $1,000. Deduct 20% ($200) and the $209 standard
+    # deduction. With no shelter costs, net income is $591.
+    # Round 30% of $591 ($177.30) up to $178. $298 - $178 = $120.
+    snap_earned_income: 1_000
+    snap_gross_test_income: 1_000
+    snap_earned_income_deduction: 200
+    snap_net_income: 591
+    snap: 120
+
+- name: Farm profit exceeds the Kansas gross income limit.
+  period: 2026-01
+  input:
+    state_code: KS
+    age: 35
+    weekly_hours_worked_before_lsr: 40
+    farm_operations_income: 24_000
+  output:
+    # Kansas has no BBCE. $24,000 / 12 = $2,000 exceeds the one-person
+    # limit of ceil($15,650 * 130% / 12) = $1,696.
+    snap_gross_test_income: 2_000
+    meets_snap_gross_income_test: false
+    snap: 0
+
+- name: A farm loss does not yet offset wages.
+  period: 2026-01
+  input:
+    age: 35
+    weekly_hours_worked_before_lsr: 40
+    employment_income_before_lsr: 12_000
+    farm_operations_income: -6_000
+  output:
+    # $12,000 / 12 + max(-$6,000 / 12, 0) = $1,000.
+    snap_earned_income: 1_000
+
+- name: A K-12 pupil and a federal work-study participant have excluded farm profit.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 42
+      pupil:
+        age: 16
+        is_in_k12_school: true
+        farm_operations_income: 12_000
+      student:
+        age: 20
+        is_federal_work_study_participant: true
+        farm_operations_income: 6_000
+    tax_units:
+      unit:
+        members: [parent, pupil, student]
+    spm_units:
+      unit:
+        members: [parent, pupil, student]
+    households:
+      household:
+        members: [parent, pupil, student]
+        state_code: KS
+  output:
+    # Exclude both $1,000 and $500 per month, leaving $0.
+    snap_earned_income_person: [0, 0, 0]
+    snap_earned_income: 0
+
+- name: Texas prorates an ineligible noncitizen farmer's profit.
+  period: 2026-01
+  input:
+    people:
+      farmer:
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: UNDOCUMENTED
+        farm_operations_income: 12_000
+      adult:
+        age: 33
+        weekly_hours_worked_before_lsr: 40
+    spm_units:
+      unit:
+        members: [farmer, adult]
+    households:
+      household:
+        members: [farmer, adult]
+        state_code: TX
+  output:
+    # One of two members is eligible, so $12,000 / 12 * 1/2 = $500.
+    snap_income_counted_share: [0.5, 1]
+    snap_earned_income: 500
+
+- name: Iowa deducts expenses only from non-farm self-employment income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 35
+    weekly_hours_worked_before_lsr: 40
+    farm_operations_income: 12_000
+    self_employment_income_before_lsr: 10_000
+  output:
+    # ($12,000 + $10,000 * (1 - 40%)) / 12 = $1,500.
+    snap_self_employment_income_after_expense_deduction: 500
+    snap_earned_income: 1_500
+
+- name: Monthly farm profit is one twelfth of annual Schedule F profit.
+  period: 2026-01
+  input:
+    farm_operations_income: 12_000
+  output:
+    # $12,000 / 12 = $1,000.
+    snap_farm_operations_income: 1_000
+
+- name: Farm losses are floored at zero pending the loss offset.
+  period: 2026-01
+  input:
+    farm_operations_income: -6_000
+  output:
+    # max(-$6,000 / 12, 0) = $0.
+    snap_farm_operations_income: 0
+
+- name: Zero farm income adds nothing to SNAP earnings.
+  period: 2026-01
+  input:
+    farm_operations_income: 0
+  output:
+    # $0 / 12 = $0.
+    snap_farm_operations_income: 0
+
+- name: Arkansas counts an undocumented farmer's whole profit only under the gross income test.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: UNDOCUMENTED
+        farm_operations_income: 24_000
+      adult:
+        age: 33
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 8
+    spm_units:
+      unit:
+        members: [farmer, adult, child]
+        # Isolate SNAP's own proration from TANF, which would otherwise pay
+        # this family and count as SNAP unearned income.
+        tanf: 0
+    households:
+      household:
+        members: [farmer, adult, child]
+        state_code: AR
+  output:
+    # $24,000 / 12 = $2,000 in full, and $2,000 * 2/3 = $1,333.33 prorated.
+    snap_gross_test_income: 2_000
+    snap_earned_income: 1_333.33
+
+- name: One farmer's loss does not yet offset another's profit.
+  period: 2026-01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: 12_000
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: -6_000
+    spm_units:
+      unit:
+        members: [farmer, partner]
+    households:
+      household:
+        members: [farmer, partner]
+        state_code: KS
+  output:
+    # $12,000 / 12 + max(-$6,000 / 12, 0) = $1,000. The offset in #9673
+    # would leave $500.
+    snap_earned_income_person: [1_000, 0]
+    snap_earned_income: 1_000
+
+- name: A Kansas farmer who earns the 30-hour equivalent is exempt from the time limit.
+  period: 2026-01
+  input:
+    state_code: KS
+    age: 35
+    weekly_hours_worked_before_lsr: 10
+    farm_operations_income: 12_000
+    housing_cost: 0
+  output:
+    # $12,000 / 52 = $230.77 a week, above $7.25 * 30 = $217.50. The benefit is
+    # the same $120 as for the farmer above who works 40 hours a week.
+    is_snap_work_registration_exempt_employed: true
+    meets_snap_abawd_work_requirements: true
+    snap: 120
+
+- name: A Kansas farmer who earns less than the 30-hour equivalent is not exempt.
+  period: 2026-01
+  input:
+    state_code: KS
+    age: 35
+    weekly_hours_worked_before_lsr: 10
+    farm_operations_income: 11_000
+    housing_cost: 0
+  output:
+    # $11,000 / 52 = $211.54 a week, below $217.50, with 10 hours of work.
+    is_snap_work_registration_exempt_employed: false
+    meets_snap_abawd_work_requirements: false
+    snap: 0
+
+- name: Ohio drops the cents of wages and farm profit separately.
+  period: 2026-01
+  input:
+    state_code: OH
+    age: 35
+    weekly_hours_worked_before_lsr: 40
+    employment_income_before_lsr: 6_007.20
+    farm_operations_income: 6_007.20
+  output:
+    # $6,007.20 / 12 = $500.60 from each source. $500 + $500 = $1,000.
+    # Together they are $1,001.20, which would leave $1,001.
+    snap_earned_income: 1_000
+
+- name: Alabama rounds wages and farm profit separately to the nearest dollar.
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 35
+    weekly_hours_worked_before_lsr: 40
+    employment_income_before_lsr: 6_004.80
+    farm_operations_income: 6_004.80
+  output:
+    # $6,004.80 / 12 = $500.40 from each source. $500 + $500 = $1,000.
+    # Together they are $1,000.80, which would round to $1,001.
+    snap_earned_income: 1_000
