@@ -134,7 +134,8 @@ def work_is_open(person, period, parameters):
     first, second = co_resident_parent_indices(person, year)
     able = can_work(person, period, parameters)
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
-    has_work = sum(person(source, period) != 0 for source in sources) > 0
+    amounts = [person(source, period) for source in sources]
+    has_work = sum(amount != 0 for amount in amounts) > 0
     earnings = earnings_before_losses(person, period, parameters)
     full_time = works_full_time(person, period, parameters)
     has_two_able_parents = (
@@ -216,8 +217,9 @@ class ms_tanf_case_is_unsettled(Variable):
         "that. The case is open, too, while the parent who counts without the ids "
         "works, earns at least as much as the other one and has no "
         "weekly_hours_worked, or while both have 100 hours or more and neither has "
-        "earnings. It is also open while the parent who joins earns at least as much, has no hours entered, and another "
-        "child would still qualify the family. A couple, or two relatives "
+        "earnings. It is also open while the parent who joins earns at least as "
+        "much, has no hours entered, and another child would still qualify the "
+        "family. A couple, or two relatives "
         "less than 12 years apart, can be the parents of a child without ids. If "
         "both can work, the case is open while one of them has 100 hours a month or "
         "more. Without an entry for the hours, it isn't open. (4) Two sets of children "

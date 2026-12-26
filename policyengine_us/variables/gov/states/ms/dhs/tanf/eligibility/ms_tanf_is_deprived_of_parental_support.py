@@ -23,7 +23,8 @@ def can_work(person, period, parameters):
 def earnings_before_losses(person, period, parameters):
     """Wages and business profits. A business loss doesn't lower the wages."""
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
-    return sum(max_(person(source, period), 0) for source in sources)
+    earnings = [max_(person(source, period), 0) for source in sources]
+    return sum(earnings)
 
 
 def works_full_time(person, period, parameters):
