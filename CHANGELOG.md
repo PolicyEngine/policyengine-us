@@ -1,3 +1,10 @@
+## [2.2.6] - 2026-12-26
+
+### Fixed
+
+- Bring back all the corrections of 2.2.4 that 2.2.5 took back: Arizona's standard deductions for 2026 and later, Arkansas's 2024 low-income tax table, the tax year of the IRS income totals, Colorado's 2026 CollegeInvest limits, inflation indexing and rounding for the restored exemption and the proposed capital gains thresholds, and SNAP's $4,750 asset limit from October 2026. The 2027 Medicaid correction of 2.2.5 stays.
+
+
 ## [2.2.5] - 2026-12-26
 
 ### Fixed
