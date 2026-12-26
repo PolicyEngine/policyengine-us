@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.itemized_taxable_income_deductions import (
     calculate_itemized_deduction_before_rounding,
+    deduction_status,
 )
 
 
@@ -23,9 +24,18 @@ class id_itemized_deductions(Variable):
         # Supplied Schedule A totals already represent the claimant's
         # actual deductions, even if component expenses are incomplete.
         # Check their provenance before calculating either aggregate.
-        supplied_itemized = has_input_for_period(
-            tax_unit.simulation, "itemized_taxable_income_deductions", period
-        ) or has_input_for_period(
+        itemized = "itemized_taxable_income_deductions"
+        p = parameters(period).gov.irs.deductions.itemized.limitation
+        if p.applies and p.obbb.applies:
+            status = deduction_status(tax_unit, period, parameters, itemized)
+            if status == "disabled":
+                return 0
+            supplied_itemized = status == "stored"
+        else:
+            supplied_itemized = has_input_for_period(
+                tax_unit.simulation, itemized, period
+            )
+        supplied_itemized = supplied_itemized or has_input_for_period(
             tax_unit.simulation, "total_itemized_taxable_income_deductions", period
         )
         # Idaho reduces the federal itemized deductions by the SALT deduction.
@@ -37,9 +47,7 @@ class id_itemized_deductions(Variable):
         # claimed as part of the Idaho itemized deduction, if allowable")
         # are consistent with no unconditional addback here.
         id_salt_ded = tax_unit("id_salt_deduction", period)
-        p = parameters(period).gov.irs.deductions.itemized.limitation
         if supplied_itemized:
-            itemized = "itemized_taxable_income_deductions"
             if p.applies and p.obbb.applies:
                 itemized_ded = calculate_itemized_deduction_before_rounding(
                     tax_unit, period, parameters, itemized
@@ -61,6 +69,12 @@ class id_itemized_deductions(Variable):
                 np.float64
             )
             corrected_total = max_(0, total - federal_medical + claimant_medical)
+            reduction_name = "itemized_taxable_income_deductions_reduction"
+            reduction_status = deduction_status(
+                tax_unit, period, parameters, reduction_name
+            )
+            if reduction_status == "disabled":
+                return max_(0, corrected_total - id_salt_ded)
             filing_status = tax_unit("filing_status", period)
             threshold = parameters(period).gov.irs.income.bracket.thresholds["6"][
                 filing_status
@@ -72,8 +86,7 @@ class id_itemized_deductions(Variable):
             reduction = p.obbb.rate * min_(corrected_total, excess)
             # Preserve any supplied federal reduction, adjusted for the
             # change in the deduction base.
-            reduction_name = "itemized_taxable_income_deductions_reduction"
-            if has_input_for_period(tax_unit.simulation, reduction_name, period):
+            if reduction_status == "stored":
                 reduction += tax_unit(reduction_name, period) - p.obbb.rate * min_(
                     max_(0, total), excess
                 )

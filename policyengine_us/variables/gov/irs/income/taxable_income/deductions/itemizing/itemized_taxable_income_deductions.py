@@ -1,20 +1,35 @@
 from policyengine_us.model_api import *
 
 
+def deduction_status(tax_unit, period, parameters, name):
+    """Distinguish a repeal from an override that Core must evaluate."""
+    simulation = tax_unit.simulation
+    variable = simulation.get_holder(name).variable
+    if variable.is_neutralized or parameters(period).gov.abolitions[name]:
+        return "disabled"
+    if (
+        variable.defined_for is not None
+        or has_input_for_period(simulation, name, period)
+        # Core also computes deductions from declarative lists.
+        or (
+            variable.get_formula(period) is None
+            and variable.adds is None
+            and variable.subtracts is None
+        )
+    ):
+        return "stored"
+    return "active"
+
+
 def calculate_itemized_deduction_before_rounding(tax_unit, period, parameters, name):
     # Core stores each result as float32. Evaluate the active formula directly
     # when its result is an intermediate in another section 68 calculation.
     # Read the stored value through Core so overrides stay dependencies.
     stored = tax_unit(name, period)
-    simulation = tax_unit.simulation
-    variable = simulation.get_holder(name).variable
-    formula = variable.get_formula(period)
+    formula = tax_unit.simulation.get_holder(name).variable.get_formula(period)
     if (
         formula is None
-        or variable.is_neutralized
-        or parameters(period).gov.abolitions[name]
-        or variable.defined_for is not None
-        or has_input_for_period(simulation, name, period)
+        or deduction_status(tax_unit, period, parameters, name) != "active"
     ):
         return stored
     if formula.__code__.co_argcount == 2:

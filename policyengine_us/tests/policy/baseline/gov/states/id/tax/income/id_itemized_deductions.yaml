@@ -265,3 +265,30 @@
     # 25,000 - 0 = 25,000 under Idaho Code § 63-3022(j)(2).
     # Characterizes the current reading pending a ruling. Form 40 gives 25,200.
     id_itemized_deductions: 25_000
+
+- name: Idaho uses the standard deduction when federal itemized deductions are abolished
+  period: 2026
+  input:
+    age: 40
+    state_code: ID
+    employment_income: 100_000
+    interest_deduction: 25_000
+    state_and_local_sales_or_income_tax: 0
+    gov.abolitions.itemized_taxable_income_deductions: true
+  output:
+    id_itemized_deductions: 0
+    id_itemizes: false
+    id_deductions: 16_100
+
+- name: Idaho keeps the full interest deduction when the federal reduction is abolished
+  period: 2026
+  input:
+    age: 40
+    state_code: ID
+    employment_income: 900_000
+    interest_deduction: 37_000
+    state_and_local_sales_or_income_tax: 0
+    tax_unit_itemizes: true
+    gov.abolitions.itemized_taxable_income_deductions_reduction: true
+  output:
+    id_itemized_deductions: 37_000
