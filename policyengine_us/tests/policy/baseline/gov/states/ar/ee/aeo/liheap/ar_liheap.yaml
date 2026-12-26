@@ -768,3 +768,19 @@
     ar_liheap_requested_secondary_heating_type: [PROPANE, SOLAR, PROPANE]
   output:
     ar_liheap: [266, 266, 437]
+
+- name: Case 30, an electric restriction applies to electric heat.
+  period: 2027
+  input:
+    state_code: AR
+    age: 45
+    immigration_status: CITIZEN
+    ssi: 0
+    ar_tea: 0
+    heating_type: ELECTRICITY
+    pre_subsidy_electricity_expense: 1_800
+    receives_housing_assistance: true
+    hud_utility_allowance: 1_800
+    ar_liheap_subsidy_cannot_apply_to_electric_bill: true
+  output:
+    ar_liheap: 266

@@ -45,6 +45,14 @@ class ar_liheap_eligible(Variable):
         )
         covered = spm_unit("ar_liheap_utility_bills_covered", period)
         restricted = spm_unit("ar_liheap_subsidy_cannot_apply_to_heating_bill", period)
+        # Section 4.8.2 applies to the bill receiving the winter grant.
+        secondary = spm_unit("ar_liheap_requested_secondary_heating_type", period)
+        electric = fuel.possible_values.ELECTRICITY
+        electric_grant = where(secondary_bill, secondary == electric, fuel == electric)
+        restricted = restricted | (
+            electric_grant
+            & spm_unit("ar_liheap_subsidy_cannot_apply_to_electric_bill", period)
+        )
         return (
             (~subsidized | ~covered | restricted)
             & (size > 0)

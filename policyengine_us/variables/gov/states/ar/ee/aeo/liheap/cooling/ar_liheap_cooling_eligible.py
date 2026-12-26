@@ -44,6 +44,12 @@ class ar_liheap_cooling_eligible(Variable):
         )
         covered = spm_unit("ar_liheap_utility_bills_covered", period)
         restricted = spm_unit("ar_liheap_subsidy_cannot_apply_to_electric_bill", period)
+        # Electric primary heat and summer cooling share one bill.
+        fuel = spm_unit("heating_type", period)
+        restricted = restricted | (
+            (fuel == fuel.possible_values.ELECTRICITY)
+            & spm_unit("ar_liheap_subsidy_cannot_apply_to_heating_bill", period)
+        )
         direct = (electricity > 0) & (~subsidized | ~covered | restricted)
         responsible = direct | (utilities_in_rent & ~subsidized)
         return (size > 0) & (income <= income_limit) & responsible
