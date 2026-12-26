@@ -138,12 +138,17 @@ class ky_ui(Variable):
       inputs to false and zero only if no Kentucky benefit year came before.
 
     Maximum weekly benefit amount. The law fixes it when a benefit year begins
-    (KRS 341.380(3)). Enter unemployment_insurance_benefit_year_start_day
-    counting January 1 as day 1. In 2026, day 186 (July 5) raises the maximum
-    from $720 to $746. A missing, zero or negative day uses January 1.
-    A continuing claim can therefore use the wrong maximum and fail the test
-    of wages in the last two quarters, which requires eight times the weekly
-    benefit amount (KRS 341.350(6)). The prior-year test is unchanged.
+    (KRS 341.380(3)). Enter unemployment_insurance_benefit_year_start_day, the
+    Sunday the benefit year begins, counting January 1 of the year being run
+    as day 1. Leave it blank if the benefit year began in an earlier year. In
+    2026, days from 186 (July 5) on use $746; earlier days use $720. A
+    missing, zero or negative day uses January 1. A wrong maximum can also
+    decide the test of wages in the last two quarters, which requires eight
+    times the weekly benefit amount (KRS 341.350(6)). None of this affects the
+    test for a later benefit year.
+    - Benefit years begun from July 5, 2026 on, with the day left blank: the
+      model uses $720 instead of $746 in 2026, and it wrongly passes
+      last-two-quarter wages of $5,760.00 to $5,967.99.
     - Benefit years begun before July 5, 2026, for weeks in 2027: the model
       uses $746 instead of $720. With base-period wages of about $62,527 or
       more, it wrongly fails last-two-quarter wages of $5,760.00 to $5,967.99.
