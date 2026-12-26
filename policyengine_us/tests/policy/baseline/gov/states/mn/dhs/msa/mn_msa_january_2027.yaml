@@ -1,7 +1,9 @@
 # Minn. Stat. 256D.44 subd. 1 raises the standards by the SSI cost-of-living
 # increase. In January 2027 SSI rises from $994 to $1,029 for one person ($35)
-# and from $1,491 to $1,544 for a couple ($53). A standard for people living
-# with others rises by two thirds of that.
+# and from $1,491 to $1,544 for a couple ($53). For people living with others
+# the cases use two thirds of that. This is an estimate until the state lists
+# its amounts for 2027, not a rule of the statute: the state's standards for
+# 2021 and 2026 fit it.
 #
 # In the first eight cases, "below", "at" and "above" are households whose
 # Social Security, less the $20 disregard, is $1 below, at and $1 above the
@@ -44,6 +46,7 @@
     mn_msa: [1, 0, 0]
     people:
       below: {mn_msa_eligible_person: true}
+      at: {mn_msa_eligible_person: false}
       above: {mn_msa_eligible_person: false}
 
 - name: One person living with others in December 2026 has too much Social Security for the $755.33 standard
@@ -76,6 +79,7 @@
     mn_msa: [1, 0, 0]
     people:
       below: {mn_msa_eligible_person: true}
+      at: {mn_msa_eligible_person: false}
       above: {mn_msa_eligible_person: false}
 
 - name: A couple alone in December 2026 has too much Social Security for the $1,582 standard
@@ -118,6 +122,8 @@
     people:
       below_a: {mn_msa_eligible_person: true, mn_msa_person: 0.50}
       below_b: {mn_msa_eligible_person: true, mn_msa_person: 0.50}
+      at_a: {mn_msa_eligible_person: false}
+      at_b: {mn_msa_eligible_person: false}
       above_a: {mn_msa_eligible_person: false}
       above_b: {mn_msa_eligible_person: false}
 
@@ -155,6 +161,8 @@
     people:
       below_a: {mn_msa_eligible_person: true, mn_msa_person: 0.50}
       below_b: {mn_msa_eligible_person: true, mn_msa_person: 0.50}
+      at_a: {mn_msa_eligible_person: false}
+      at_b: {mn_msa_eligible_person: false}
       above_a: {mn_msa_eligible_person: false}
       above_b: {mn_msa_eligible_person: false}
 

@@ -1,0 +1,1 @@
+Minnesota Supplemental Aid uses the lower standard for living with others when no living arrangement is entered and somebody besides the spouse shares the household, or the person's federal SSI living arrangement is another person's household.

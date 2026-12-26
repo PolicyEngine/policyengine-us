@@ -12972,7 +12972,7 @@ candidates:
 - id: us-mn:msa-shared-standard-increase
   program: msa
   years:
-    from: 2021
+    from: 2012
     type: calendar
   question: When SSI rises, do the Minnesota Supplemental Aid standards for people living with others rise by the whole
     increase in whole dollars, or by two thirds of it in dollars and cents?
@@ -12998,17 +12998,20 @@ candidates:
       rose from $622 to $755.33 while the individual rate rose by $200. The 2024 list has whole dollars, $721 and $1,007,
       where the same calculation gives $721.33 and $1,007.33.
   example: In January 2027 the SSI couple rate rises by $53. The standard for a couple living with others goes from $1,058
-    to $1,093.33 with two thirds of it, to $1,094 with two thirds rounded up, and to $1,111 with the whole increase.
+    to $1,093.33 with two thirds of it, to $1,094 with two thirds rounded up, and to $1,111 with the whole increase. The
+    individual rate rises by $35. The standard for one person living with others goes from $755.33 to $778.67, to $779.33
+    or to $790.33 in the same three ways.
   pe_us:
     follows: conflicting-source
     code:
     - policyengine_us/parameters/gov/states/mn/dhs/msa/assistance_standard/amount.yaml
     prs: []
   state: unreviewed
-  note: The model uses the published 2024 and 2026 standards. Its 2025 and 2027 shared standards follow the same two
-    thirds, and the 2027 ones are an estimate until the state's list is out. A person in another person's household gets
-    two thirds of the full SSI rate, so two thirds is also the dollar increase in that person's SSI. No source read gives
-    that as the reason.
+  note: The model uses the published 2011, 2019, 2024 and 2026 standards. Its other shared standards, for 2012 to 2018,
+    2020 to 2023, 2025 and 2027, follow the same two thirds, and the 2027 ones are an estimate until the state's list is
+    out. House Research's lists for 2012, 2015, 2018 and 2021 agree with them in whole dollars. A person in another
+    person's household gets two thirds of the full SSI rate, so two thirds is also the dollar increase in that person's
+    SSI. No source read gives that as the reason.
 - id: us-mn:paid-leave-small-employer-average-wage
   program: paid-family-medical-leave
   years:

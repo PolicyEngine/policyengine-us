@@ -315,6 +315,48 @@
   output:
     mn_msa_assistance_standard: 128
 
+- name: The standards rise with SSI every January from 2012 to 2023
+  # Alone: SSI plus $61 for one person and $91 for a couple. With others: the
+  # 2011 standard plus two thirds of SSI's increase since 2011. House Research
+  # lists the 2012, 2015, 2018 and 2021 standards in whole dollars, and DHS's
+  # Combined Manual the 2019 ones, with $606.66 and $835.34.
+  period: 2011-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      alone: {mn_msa_living_arrangement: {2011-01: INDIVIDUAL_LIVING_ALONE}}
+      shared: {mn_msa_living_arrangement: {2011-01: INDIVIDUAL_LIVING_WITH_OTHERS}}
+      couple_a: {mn_msa_living_arrangement: {2011-01: COUPLE_LIVING_ALONE}}
+      couple_b: {mn_msa_living_arrangement: {2011-01: COUPLE_LIVING_ALONE}}
+      shared_couple_a: {mn_msa_living_arrangement: {2011-01: COUPLE_LIVING_WITH_OTHERS}}
+      shared_couple_b: {mn_msa_living_arrangement: {2011-01: COUPLE_LIVING_WITH_OTHERS}}
+    marital_units:
+      alone: {members: [alone]}
+      shared: {members: [shared]}
+      couple: {members: [couple_a, couple_b]}
+      shared_couple: {members: [shared_couple_a, shared_couple_b]}
+    households:
+      alone: {members: [alone], state_code: {2011: MN, 2012: MN, 2013: MN, 2014: MN, 2015: MN, 2016: MN, 2017: MN, 2018: MN, 2019: MN, 2020: MN, 2021: MN, 2022: MN, 2023: MN, 2024: MN}}
+      shared: {members: [shared], state_code: {2011: MN, 2012: MN, 2013: MN, 2014: MN, 2015: MN, 2016: MN, 2017: MN, 2018: MN, 2019: MN, 2020: MN, 2021: MN, 2022: MN, 2023: MN, 2024: MN}}
+      couple: {members: [couple_a, couple_b], state_code: {2011: MN, 2012: MN, 2013: MN, 2014: MN, 2015: MN, 2016: MN, 2017: MN, 2018: MN, 2019: MN, 2020: MN, 2021: MN, 2022: MN, 2023: MN, 2024: MN}}
+      shared_couple: {members: [shared_couple_a, shared_couple_b], state_code: {2011: MN, 2012: MN, 2013: MN, 2014: MN, 2015: MN, 2016: MN, 2017: MN, 2018: MN, 2019: MN, 2020: MN, 2021: MN, 2022: MN, 2023: MN, 2024: MN}}
+  output:
+    mn_msa_assistance_standard:
+      2011-01: [735, 542, 1_102, 1_102, 738, 738]
+      2012-01: [759, 558, 1_139, 1_139, 762.67, 762.67]
+      2013-01: [771, 566, 1_157, 1_157, 774.67, 774.67]
+      2014-01: [782, 573.33, 1_173, 1_173, 785.33, 785.33]
+      2015-01: [794, 581.33, 1_191, 1_191, 797.33, 797.33]
+      2016-01: [794, 581.33, 1_191, 1_191, 797.33, 797.33]
+      2017-01: [796, 582.67, 1_194, 1_194, 799.33, 799.33]
+      2018-01: [811, 592.67, 1_216, 1_216, 814, 814]
+      2019-01: [832, 606.66, 1_248, 1_248, 835.34, 835.34]
+      2020-01: [844, 614.67, 1_266, 1_266, 847.33, 847.33]
+      2021-01: [855, 622, 1_282, 1_282, 858, 858]
+      2022-01: [902, 653.33, 1_352, 1_352, 904.67, 904.67]
+      2023-01: [975, 702, 1_462, 1_462, 978, 978]
+      2024-01: [1_004, 721, 1_506, 1_506, 1_007, 1_007]
+
 - name: Case HCBS, waiver eligibility gives an individual living with others the living-alone standard in 2026.
   period: 2026-01
   input:

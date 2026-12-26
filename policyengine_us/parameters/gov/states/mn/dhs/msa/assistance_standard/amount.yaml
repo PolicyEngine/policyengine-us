@@ -26,6 +26,14 @@ metadata:
       href: https://www.govinfo.gov/content/pkg/FR-2026-10-26/html/2026-21796.htm
     - title: MN House Research Department - Minnesota Family Assistance (January 2022), MSA Assistance Standards table for 2021
       href: https://www.house.mn.gov/hrd/pubs/famasst.pdf#page=43
+    - title: MN House Research Department - Minnesota Family Assistance (November 2012), MSA Assistance Standards table for 2012
+      href: https://www.lrl.mn.gov/docs/2013/other/130022.pdf#page=59
+    - title: MN House Research Department - Minnesota Family Assistance (February 2016), MSA Assistance Standards table for 2015
+      href: https://www.lrl.mn.gov/docs/2016/other/160351.pdf#page=57
+    - title: MN House Research Department - Minnesota Family Assistance (December 2018), MSA Assistance Standards table for 2018
+      href: https://www.lrl.mn.gov/docs/2018/other/181220.pdf#page=56
+    - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (03/2019)
+      href: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/dhs-310362.pdf#page=14
     - title: Minn. Stat. § 256B.35 Subd. 1 (Personal needs allowance)
       href: https://www.revisor.mn.gov/statutes/cite/256B.35
     - title: MN DHS Health Care Programs Eligibility Policy Manual Appendix F (December 7, 2026), Clothing and Personal Needs Allowance
@@ -45,9 +53,35 @@ metadata:
 #   couple, pre-1994  $1,121 + ($1,491 - $1,191) x 2/3 = $1,321
 # The 2024 list has whole dollars: $721, $1,007 and $1,270, each 33 cents less
 # than the same calculation gives.
+#
+# 2012 to 2023. These amounts are worked out from SSI's rates, which stand in
+# the comments below, and not copied from a list:
+#   individual alone        SSI for one person + $61
+#   couple alone            SSI for a couple + $91
+#   individual with others  $542 + (SSI for one person - $674) x 2/3
+#   couple with others      $738 + (SSI for a couple - $1,011) x 2/3
+# $674 and $1,011 are the SSI rates of 2011. The result agrees with every list
+# found: House Research's for 2012, 2015, 2018 and 2021, in whole dollars, and
+# DHS's for 2019. DHS's shared amounts for 2019 are a cent off ($606.66 and
+# $835.34), and the model uses DHS's. No list was found for the other years.
+#
+# The personal needs allowance and the standards from before 1994 are not
+# filled in for 2012 to 2023.
 
 INDIVIDUAL_LIVING_ALONE:
   2011-01-01: 735
+  2012-01-01: 759  # SSI $698
+  2013-01-01: 771  # SSI $710
+  2014-01-01: 782  # SSI $721
+  2015-01-01: 794  # SSI $733
+  2016-01-01: 794  # SSI $733
+  2017-01-01: 796  # SSI $735
+  2018-01-01: 811  # SSI $750
+  2019-01-01: 832  # SSI $771
+  2020-01-01: 844  # SSI $783
+  2021-01-01: 855  # SSI $794
+  2022-01-01: 902  # SSI $841
+  2023-01-01: 975  # SSI $914
   2024-01-01: 1_004
   2025-01-01: 1_028
   2026-01-01: 1_055
@@ -56,6 +90,18 @@ INDIVIDUAL_LIVING_ALONE:
 
 INDIVIDUAL_LIVING_WITH_OTHERS:
   2011-01-01: 542
+  2012-01-01: 558  # SSI $698
+  2013-01-01: 566  # SSI $710
+  2014-01-01: 573.33  # SSI $721
+  2015-01-01: 581.33  # SSI $733
+  2016-01-01: 581.33  # SSI $733
+  2017-01-01: 582.67  # SSI $735
+  2018-01-01: 592.67  # SSI $750
+  2019-01-01: 606.66  # SSI $771, as DHS lists it
+  2020-01-01: 614.67  # SSI $783
+  2021-01-01: 622  # SSI $794
+  2022-01-01: 653.33  # SSI $841
+  2023-01-01: 702  # SSI $914
   2024-01-01: 721
   2025-01-01: 737.33
   2026-01-01: 755.33
@@ -64,6 +110,18 @@ INDIVIDUAL_LIVING_WITH_OTHERS:
 
 COUPLE_LIVING_ALONE:
   2011-01-01: 1_102
+  2012-01-01: 1_139  # SSI $1,048
+  2013-01-01: 1_157  # SSI $1,066
+  2014-01-01: 1_173  # SSI $1,082
+  2015-01-01: 1_191  # SSI $1,100
+  2016-01-01: 1_191  # SSI $1,100
+  2017-01-01: 1_194  # SSI $1,103
+  2018-01-01: 1_216  # SSI $1,125
+  2019-01-01: 1_248  # SSI $1,157
+  2020-01-01: 1_266  # SSI $1,175
+  2021-01-01: 1_282  # SSI $1,191
+  2022-01-01: 1_352  # SSI $1,261
+  2023-01-01: 1_462  # SSI $1,371
   2024-01-01: 1_506
   2025-01-01: 1_541
   2026-01-01: 1_582
@@ -72,6 +130,18 @@ COUPLE_LIVING_ALONE:
 
 COUPLE_LIVING_WITH_OTHERS:
   2011-01-01: 738
+  2012-01-01: 762.67  # SSI $1,048
+  2013-01-01: 774.67  # SSI $1,066
+  2014-01-01: 785.33  # SSI $1,082
+  2015-01-01: 797.33  # SSI $1,100
+  2016-01-01: 797.33  # SSI $1,100
+  2017-01-01: 799.33  # SSI $1,103
+  2018-01-01: 814  # SSI $1,125
+  2019-01-01: 835.34  # SSI $1,157, as DHS lists it
+  2020-01-01: 847.33  # SSI $1,175
+  2021-01-01: 858  # SSI $1,191
+  2022-01-01: 904.67  # SSI $1,261
+  2023-01-01: 978  # SSI $1,371
   2024-01-01: 1_007
   2025-01-01: 1_030.67
   2026-01-01: 1_058
