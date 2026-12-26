@@ -648,3 +648,20 @@
   output:
     # Only exactly zero removes the $14,000 - $11,502.40 write-off.
     child_care_charges_providers_absorb: 2_497.60
+
+- name: Case 27, a known limit for a family in CCCAP whose fee uses up the payment.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *preschool
+    spm_units:
+      unit:
+        <<: *unit
+        child_care_subsidies: 0
+  output:
+    # This family's real parent fee uses up the payment, so it owes the county
+    # rate of $11,502.40. A family outside CCCAP makes the same entries and owes
+    # $14,000, and the model takes that one: $2,497.60 too much here. Entering
+    # 0 for co_child_care_subsidies gives $11,502.40 (Case 16).
+    child_care_charges_providers_absorb: 0
+    childcare_expenses: 14_000

@@ -1,1 +1,1 @@
-Count the full child care bill for Colorado families who report no subsidy when the state program would otherwise pay.
+Count the full child care bill for Colorado families who report no subsidy when the state program would otherwise pay. Known limit: a family in the program whose parent fee uses up the payment also enters zero and then counts up to $2,497.60 too much expense on a $14,000 bill; entering zero for `co_child_care_subsidies` instead gives the right amount.
