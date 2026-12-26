@@ -5,8 +5,10 @@ description: The Department of Agriculture requires an elderly or disabled SNAP 
 # affected model month. Individual certification/recertification dates and
 # state administrative implementation dates are not modeled here.
 # On a data file without any heating or cooling input, this limit is switched
-# off (snap_utility_allowance_type). Changing this value there gives exactly
-# $0, which is not an estimate of the limit's effect.
+# off (snap_utility_allowance_type). Changing this value there gives $0, which
+# is not an estimate of the limit's effect. Kentucky's rule for energy
+# assistance above a yearly amount (standard_with_energy_assistance.yaml) keeps
+# the limit, so a change can still move Kentucky households.
 values:
   0000-01-01: false
   2025-07-04: true

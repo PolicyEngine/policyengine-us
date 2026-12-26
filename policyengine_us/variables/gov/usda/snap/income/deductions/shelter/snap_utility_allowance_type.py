@@ -38,9 +38,11 @@ class snap_utility_allowance_type(Variable):
         "The type of utility allowance the SPM unit qualifies for. "
         "On a data file without any heating or cooling input, the model keeps "
         "the state's deemed standard allowance, so the 2025 limit is switched "
-        "off and repealing it there gives exactly $0. That is not an estimate "
-        "of its effect. To compare a reform with its baseline, set a heating "
-        "or cooling input on both."
+        "off there. Repealing it gives $0 for these households, which is not an "
+        "estimate of its effect. Kentucky's rule for energy assistance above a "
+        "yearly amount keeps the limit, so a repeal can still move Kentucky "
+        "households. To compare a reform with its baseline, set a heating or "
+        "cooling input on both."
     )
     definition_period = MONTH
     reference = (
