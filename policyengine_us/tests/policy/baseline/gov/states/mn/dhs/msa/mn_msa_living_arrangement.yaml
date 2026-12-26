@@ -99,3 +99,565 @@
   output:
     # The reported categories select the $1,597 and $1,321 standards, respectively.
     mn_msa_living_arrangement: [COUPLE_LIVING_ALONE_PRE_1994, COUPLE_LIVING_WITH_OTHERS_PRE_1994]
+
+# Minn. Stat. 256D.44 subd. 3(b) sets one standard for a "married couple who
+# live together". The cases below enter no arrangement, except those that say
+# so. In January 2027 the standards are $1,090 for one person and $1,635 for a
+# couple, and SSI is $1,029 for one person and $1,544 for a couple.
+
+- name: Spouses who both qualify are a couple living alone in January 2027 when nothing is entered.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input: &couples_without_entry
+    people:
+      on_ssi_a: {age: {2026: 72, 2027: 72}}
+      on_ssi_b: {age: {2026: 72, 2027: 72}}
+      # $1,050 a month of Social Security each.
+      middle_a: {age: {2026: 72, 2027: 72}, social_security_retirement: {2026: 12_600, 2027: 12_600}}
+      middle_b: {age: {2026: 72, 2027: 72}, social_security_retirement: {2026: 12_600, 2027: 12_600}}
+      # $1,100 a month of Social Security each.
+      higher_a: {age: {2026: 72, 2027: 72}, social_security_retirement: {2026: 13_200, 2027: 13_200}}
+      higher_b: {age: {2026: 72, 2027: 72}, social_security_retirement: {2026: 13_200, 2027: 13_200}}
+    marital_units: &couples_without_entry_units
+      on_ssi: {members: [on_ssi_a, on_ssi_b]}
+      middle: {members: [middle_a, middle_b]}
+      higher: {members: [higher_a, higher_b]}
+    tax_units: *couples_without_entry_units
+    spm_units: *couples_without_entry_units
+    households:
+      on_ssi: {members: [on_ssi_a, on_ssi_b], state_code: {2026: MN, 2027: MN}}
+      middle: {members: [middle_a, middle_b], state_code: {2026: MN, 2027: MN}}
+      higher: {members: [higher_a, higher_b], state_code: {2026: MN, 2027: MN}}
+  output:
+    mn_msa_living_arrangement: [COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE]
+    mn_msa_assistance_standard: [1_635, 1_635, 1_635, 1_635, 1_635, 1_635]
+    ssi: [772, 772, 0, 0, 0, 0]
+    # On SSI: $1,635 - ($1,544 - $20) = $111, or $55.50 each.
+    # $1,050 each: $2,100 - $20 = $2,080, above $1,635.
+    # $1,100 each: $2,200 - $20 = $2,180, above $1,635.
+    mn_msa_person: [55.50, 55.50, 0, 0, 0, 0]
+    mn_msa: [111, 0, 0]
+
+- name: Spouses who both qualify are a couple living alone in December 2026 when nothing is entered.
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input: *couples_without_entry
+  output:
+    mn_msa_living_arrangement: [COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE]
+    mn_msa_assistance_standard: [1_582, 1_582, 1_582, 1_582, 1_582, 1_582]
+    ssi: [745.50, 745.50, 0, 0, 0, 0]
+    # On SSI: $1,582 - ($1,491 - $20) = $111, or $55.50 each.
+    # The other couples' $2,080 and $2,180 are above $1,582.
+    mn_msa_person: [55.50, 55.50, 0, 0, 0, 0]
+    mn_msa: [111, 0, 0]
+
+- name: A person whose spouse is 60 and does not qualify is an individual living alone.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+      person2:
+        age: 60
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    mn_msa_living_arrangement: [INDIVIDUAL_LIVING_ALONE, INDIVIDUAL_LIVING_ALONE]
+    # $1,090 - ($1,029 - $20) = $81.
+    mn_msa_person: [81, 0]
+    mn_msa: 81
+
+- name: A person whose spouse is undocumented and does not qualify is an individual living alone.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        # Too much for SSI, within the $10,000 limit of this aid.
+        ssi_countable_resources: 5_000
+        social_security_retirement: 12_600  # $1,050 a month.
+      person2:
+        age: 72
+        immigration_status: UNDOCUMENTED
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    mn_msa_living_arrangement: [INDIVIDUAL_LIVING_ALONE, INDIVIDUAL_LIVING_ALONE]
+    # $1,090 - ($1,050 - $20) = $60.
+    mn_msa_person: [60, 0]
+    mn_msa: 60
+
+- name: An entered arrangement goes first for spouses who both qualify.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        ssi_countable_resources: 2_500
+        social_security_retirement: 6_000  # $500 a month.
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS
+      person2:
+        age: 72
+        ssi_countable_resources: 2_500
+        social_security_retirement: 6_000
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    mn_msa_living_arrangement: [COUPLE_LIVING_WITH_OTHERS, COUPLE_LIVING_WITH_OTHERS]
+    # $1,093.33 - ($1,000 - $20) = $113.33.
+    mn_msa: 113.33
+
+- name: With one spouse in a Medicaid facility, the spouse at home is an individual living alone.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      in_facility:
+        age: 80
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      at_home:
+        age: 72
+    marital_units:
+      marital_unit:
+        members: [in_facility, at_home]
+    tax_units:
+      tax_unit:
+        members: [in_facility, at_home]
+    spm_units:
+      spm_unit:
+        members: [in_facility, at_home]
+    households:
+      household:
+        members: [in_facility, at_home]
+        state_code: MN
+  output:
+    mn_msa_living_arrangement: [INDIVIDUAL_LIVING_ALONE, INDIVIDUAL_LIVING_ALONE]
+    mn_msa_payment_category: [MEDICAID_FACILITY, INDIVIDUAL_LIVING_ALONE]
+    # In the facility: $137 - $30 = $107. At home: $1,090 - ($1,029 - $20) = $81.
+    mn_msa_person: [107, 81]
+    mn_msa: 188
+
+- name: An arrangement entered for 2026 still counts in January 2027.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $700 a month of Social Security.
+      shared: {age: {2026: 72, 2027: 72}, ssi_countable_resources: {2026: 5_000, 2027: 5_000}, social_security_retirement: {2026: 8_400, 2027: 8_400}, mn_msa_living_arrangement: {2026: INDIVIDUAL_LIVING_WITH_OTHERS}}
+      # $500 a month of Social Security each.
+      shared_couple_a: {age: {2026: 72, 2027: 72}, ssi_countable_resources: {2026: 2_500, 2027: 2_500}, social_security_retirement: {2026: 6_000, 2027: 6_000}, mn_msa_living_arrangement: {2026: COUPLE_LIVING_WITH_OTHERS}}
+      shared_couple_b: {age: {2026: 72, 2027: 72}, ssi_countable_resources: {2026: 2_500, 2027: 2_500}, social_security_retirement: {2026: 6_000, 2027: 6_000}, mn_msa_living_arrangement: {2026: COUPLE_LIVING_WITH_OTHERS}}
+      not_qualifying: {age: {2026: 72, 2027: 72}, mn_msa_living_arrangement: {2026: NONE}}
+    marital_units: &earlier_entry_units
+      shared: {members: [shared]}
+      shared_couple: {members: [shared_couple_a, shared_couple_b]}
+      not_qualifying: {members: [not_qualifying]}
+    tax_units: *earlier_entry_units
+    spm_units: *earlier_entry_units
+    households:
+      shared: {members: [shared], state_code: {2026: MN, 2027: MN}}
+      shared_couple: {members: [shared_couple_a, shared_couple_b], state_code: {2026: MN, 2027: MN}}
+      not_qualifying: {members: [not_qualifying], state_code: {2026: MN, 2027: MN}}
+  output:
+    mn_msa_living_arrangement: [INDIVIDUAL_LIVING_WITH_OTHERS, COUPLE_LIVING_WITH_OTHERS, COUPLE_LIVING_WITH_OTHERS, NONE]
+    # One person: $778.67 - ($700 - $20) = $98.67.
+    # Couple: $1,093.33 - ($1,000 - $20) = $113.33.
+    mn_msa: [98.67, 113.33, 0]
+
+- name: An arrangement entered for January 2026 still counts in February 2026 and the rest of the year.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 72}
+        ssi_countable_resources: {2026: 5_000}
+        social_security_retirement: {2026: 8_400}  # $700 a month.
+        mn_msa_living_arrangement: {2026-01: INDIVIDUAL_LIVING_WITH_OTHERS}
+    marital_units:
+      marital_unit:
+        members: [person1]
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: MN}
+  output:
+    mn_msa_living_arrangement: INDIVIDUAL_LIVING_WITH_OTHERS
+    # $755.33 - ($700 - $20) = $75.33 a month, and 12 x $75.33 = $903.96.
+    mn_msa:
+      2026-02: 75.33
+      2026: 903.96
+
+- name: A couple on the program before 1994 keeps the arrangement entered for January 2026.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: &pre_1994_spouse
+        age: {2026: 72, 2027: 72}
+        mn_msa_living_arrangement: {2026-01: COUPLE_LIVING_ALONE_PRE_1994}
+      person2: *pre_1994_spouse
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: MN, 2027: MN}
+  output:
+    mn_msa_living_arrangement:
+      2026-02: [COUPLE_LIVING_ALONE_PRE_1994, COUPLE_LIVING_ALONE_PRE_1994]
+      2027-01: [COUPLE_LIVING_ALONE_PRE_1994, COUPLE_LIVING_ALONE_PRE_1994]
+    # February 2026: $1,597 - ($1,491 - $20) = $126.
+    # January 2027: $1,650 - ($1,544 - $20) = $126.
+    mn_msa:
+      2026-02: 126
+      2027-01: 126
+
+- name: Spouses in two households are individuals living alone when nothing is entered.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 72}
+      person2: {age: 72}
+    marital_units:
+      marital_unit: {members: [person1, person2]}
+    tax_units: &two_homes
+      first: {members: [person1]}
+      second: {members: [person2]}
+    spm_units: *two_homes
+    households:
+      first: {members: [person1], state_code: MN}
+      second: {members: [person2], state_code: MN}
+  output:
+    mn_msa_living_arrangement: [INDIVIDUAL_LIVING_ALONE, INDIVIDUAL_LIVING_ALONE]
+    # Each: $1,090 - ($1,029 - $20) = $81.
+    mn_msa_person: [81, 81]
+
+- name: A facility entered through is_in_medicaid_facility also leaves the spouse at home an individual living alone.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      in_facility:
+        age: 80
+        # Together too much for SSI, within the $10,000 limit of this aid.
+        ssi_countable_resources: 2_500
+        is_in_medicaid_facility: {2027: true}
+      at_home:
+        age: 72
+        ssi_countable_resources: 2_500
+        social_security_retirement: 12_600  # $1,050 a month.
+    marital_units:
+      marital_unit:
+        members: [in_facility, at_home]
+    tax_units:
+      tax_unit:
+        members: [in_facility, at_home]
+    spm_units:
+      spm_unit:
+        members: [in_facility, at_home]
+    households:
+      household:
+        members: [in_facility, at_home]
+        state_code: MN
+  output:
+    mn_msa_living_arrangement: [INDIVIDUAL_LIVING_ALONE, INDIVIDUAL_LIVING_ALONE]
+    mn_msa_payment_category: [MEDICAID_FACILITY, INDIVIDUAL_LIVING_ALONE]
+    # In the facility, without income: $137. At home: $1,090 - ($1,050 - $20) = $60.
+    mn_msa_person: [137, 60]
+    mn_msa: 197
+
+# Minn. Stat. 256D.44 subd. 3(c) and (d) set lower standards for a person who
+# "resides with another person or persons" and for a couple who does. In
+# January 2027 they are $778.67 and $1,093.33.
+
+- name: A parent and an adult child in one home live with others.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $1,080 a month of Social Security. The first parent's child pays for
+      # the shelter and all meals.
+      parent_1:
+        age: 72
+        social_security_retirement: 12_960
+        ssi_lives_in_another_persons_household: true
+        ssi_receives_shelter_from_others_in_household: true
+        ssi_others_pay_all_meals: true
+      child_1: {age: 40, employment_income: 48_000}
+      parent_2: {age: 72, social_security_retirement: 12_960}
+      child_2: {age: 40, employment_income: 48_000}
+      # $700 a month.
+      parent_3: {age: 72, ssi_countable_resources: 5_000, social_security_retirement: 8_400}
+      child_3: {age: 40, employment_income: 48_000}
+    marital_units: &parents_apart
+      parent_1: {members: [parent_1]}
+      child_1: {members: [child_1]}
+      parent_2: {members: [parent_2]}
+      child_2: {members: [child_2]}
+      parent_3: {members: [parent_3]}
+      child_3: {members: [child_3]}
+    tax_units: *parents_apart
+    spm_units: &parents_together
+      first: {members: [parent_1, child_1]}
+      second: {members: [parent_2, child_2]}
+      third: {members: [parent_3, child_3]}
+    households:
+      first: {members: [parent_1, child_1], state_code: MN}
+      second: {members: [parent_2, child_2], state_code: MN}
+      third: {members: [parent_3, child_3], state_code: MN}
+  output:
+    mn_msa_living_arrangement: [INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS]
+    # $1,080 - $20 = $1,060, above $778.67. $778.67 - ($700 - $20) = $98.67.
+    mn_msa: [0, 0, 98.67]
+
+- name: An own minor child, a roommate and another person's household each count as living with others.
+  # Combined Manual 0020.21 applies the standard to somebody who "lives with
+  # others (including minor children but excluding spouse)" and to SSI's
+  # arrangement B.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 72, ssi_countable_resources: 5_000, social_security_retirement: 8_400}  # $700 a month.
+      minor: {age: 12}
+      tenant: {age: 72, ssi_countable_resources: 5_000, social_security_retirement: 8_400}
+      roommate: {age: 40, employment_income: 36_000}
+      # The other people of the household are not in the simulation.
+      guest:
+        age: 72
+        ssi_lives_in_another_persons_household: true
+        ssi_receives_shelter_from_others_in_household: true
+        ssi_others_pay_all_meals: true
+    marital_units:
+      parent: {members: [parent]}
+      minor: {members: [minor]}
+      tenant: {members: [tenant]}
+      roommate: {members: [roommate]}
+      guest: {members: [guest]}
+    tax_units: &homes_with_others
+      family: {members: [parent, minor]}
+      tenant: {members: [tenant]}
+      roommate: {members: [roommate]}
+      guest: {members: [guest]}
+    spm_units: *homes_with_others
+    households:
+      family: {members: [parent, minor], state_code: MN}
+      shared: {members: [tenant, roommate], state_code: MN}
+      guest: {members: [guest], state_code: MN}
+  output:
+    mn_msa_living_arrangement: [INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS]
+    # $778.67 - ($700 - $20) = $98.67.
+    # On SSI, a third lower: $778.67 - ($1,029 x 2/3 - $20) = $112.67.
+    mn_msa_person: [98.67, 0, 98.67, 0, 112.67]
+
+- name: A couple with an adult child is a couple living with others, and a spouse alone does not count as others.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $500 a month of Social Security each.
+      couple_a: {age: 72, ssi_countable_resources: 2_500, social_security_retirement: 6_000}
+      couple_b: {age: 72, ssi_countable_resources: 2_500, social_security_retirement: 6_000}
+      couple_child: {age: 40, employment_income: 48_000}
+      # $700 a month. The spouse is 60 and doesn't qualify.
+      person: {age: 72, ssi_countable_resources: 5_000, social_security_retirement: 8_400}
+      spouse: {age: 60}
+      person_with_child: {age: 72, ssi_countable_resources: 5_000, social_security_retirement: 8_400}
+      spouse_with_child: {age: 60}
+      child: {age: 40, employment_income: 48_000}
+    marital_units: &couples_and_children
+      couple: {members: [couple_a, couple_b]}
+      couple_child: {members: [couple_child]}
+      pair: {members: [person, spouse]}
+      pair_with_child: {members: [person_with_child, spouse_with_child]}
+      child: {members: [child]}
+    tax_units: *couples_and_children
+    spm_units:
+      couple: {members: [couple_a, couple_b, couple_child]}
+      pair: {members: [person, spouse]}
+      pair_with_child: {members: [person_with_child, spouse_with_child, child]}
+    households:
+      couple: {members: [couple_a, couple_b, couple_child], state_code: MN}
+      pair: {members: [person, spouse], state_code: MN}
+      pair_with_child: {members: [person_with_child, spouse_with_child, child], state_code: MN}
+  output:
+    mn_msa_living_arrangement: [COUPLE_LIVING_WITH_OTHERS, COUPLE_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_ALONE, INDIVIDUAL_LIVING_ALONE, INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS]
+    # Couple: $1,093.33 - ($1,000 - $20) = $113.33.
+    # With the spouse only: $1,090 - ($700 - $20) = $410.
+    # With a child too: $778.67 - $680 = $98.67.
+    mn_msa: [113.33, 410, 98.67]
+
+- name: The exceptions of subdivision 2 still give a person in a shared home the standard for living alone.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 72, mn_msa_hcbs_waiver_eligible: true}
+      child: {age: 40, employment_income: 48_000}
+    marital_units: &waiver_apart
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units: *waiver_apart
+    spm_units:
+      home: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MN}
+  output:
+    mn_msa_living_arrangement: [INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS]
+    mn_msa_payment_category: [INDIVIDUAL_LIVING_ALONE, INDIVIDUAL_LIVING_WITH_OTHERS]
+    # $1,090 - ($1,029 - $20) = $81.
+    mn_msa: 81
+
+- name: A roommate who is a separate household is entered as living alone.
+  # Combined Manual 0020.21 asks for a written lease or rental agreement of
+  # one's own, separate meals and exclusive use of part of the residence.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      tenant: {age: 72, ssi_countable_resources: 5_000, social_security_retirement: 8_400, mn_msa_living_arrangement: INDIVIDUAL_LIVING_ALONE}
+      roommate: {age: 40, employment_income: 36_000, mn_msa_living_arrangement: INDIVIDUAL_LIVING_ALONE}
+    marital_units: &separate_households
+      tenant: {members: [tenant]}
+      roommate: {members: [roommate]}
+    tax_units: *separate_households
+    spm_units: *separate_households
+    households:
+      home: {members: [tenant, roommate], state_code: MN}
+  output:
+    mn_msa_living_arrangement: [INDIVIDUAL_LIVING_ALONE, INDIVIDUAL_LIVING_ALONE]
+    # $1,090 - ($700 - $20) = $410.
+    mn_msa_person: [410, 0]
+
+- name: Somebody in a Medicaid facility does not share the home.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_away: &in_a_facility
+        age: 80
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      child_at_home: {age: 50, is_ssi_disabled: true}
+      spouse_away: *in_a_facility
+      spouse_at_home: {age: 72, ssi_countable_resources: 5_000, social_security_retirement: 8_400}  # $700 a month.
+      grown_child: {age: 40, employment_income: 48_000}
+    marital_units: &homes_and_facilities
+      parent_away: {members: [parent_away]}
+      child_at_home: {members: [child_at_home]}
+      couple: {members: [spouse_away, spouse_at_home]}
+      grown_child: {members: [grown_child]}
+    tax_units: *homes_and_facilities
+    spm_units:
+      first: {members: [parent_away, child_at_home]}
+      second: {members: [spouse_away, spouse_at_home, grown_child]}
+    households:
+      first: {members: [parent_away, child_at_home], state_code: MN}
+      second: {members: [spouse_away, spouse_at_home, grown_child], state_code: MN}
+  output:
+    # The disabled child has the home to themselves. The spouse at home shares
+    # it with the grown child.
+    mn_msa_living_arrangement: [INDIVIDUAL_LIVING_ALONE, INDIVIDUAL_LIVING_ALONE, INDIVIDUAL_LIVING_ALONE, INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS]
+    mn_msa_payment_category: [MEDICAID_FACILITY, INDIVIDUAL_LIVING_ALONE, MEDICAID_FACILITY, INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS]
+
+- name: A couple without an entry gets the 2023 standard for a couple.
+  period: 2023-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      on_ssi_a: {age: 72}
+      on_ssi_b: {age: 72}
+      # $700 a month of Social Security each.
+      retired_a: {age: 72, social_security_retirement: 8_400}
+      retired_b: {age: 72, social_security_retirement: 8_400}
+    marital_units: &couples_2023
+      on_ssi: {members: [on_ssi_a, on_ssi_b]}
+      retired: {members: [retired_a, retired_b]}
+    tax_units: *couples_2023
+    spm_units: *couples_2023
+    households:
+      on_ssi: {members: [on_ssi_a, on_ssi_b], state_code: MN}
+      retired: {members: [retired_a, retired_b], state_code: MN}
+  output:
+    # SSI's couple rate is $1,371, so the standard is $1,371 + $91 = $1,462.
+    # On SSI: $1,462 - ($1,371 - $20) = $111. Retired: $1,462 - $1,380 = $82.
+    mn_msa_assistance_standard: [1_462, 1_462, 1_462, 1_462]
+    mn_msa: [111, 82]
+
+- name: A single person is an individual living alone in January 2027.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+    marital_units:
+      marital_unit:
+        members: [person1]
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    mn_msa_living_arrangement: INDIVIDUAL_LIVING_ALONE
+    # $1,090 - ($1,029 - $20) = $81.
+    mn_msa: 81

@@ -22,30 +22,131 @@ metadata:
       href: https://www.ssa.gov/oact/cola/SSIamts.html
     - title: SSA State Assistance Programs for SSI Recipients, January 2011 - Minnesota, Table 1
       href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/mn.html
+    - title: 91 FR 67380 (October 26, 2026) - SSA Cost-of-Living Increase and Other Determinations for 2027
+      href: https://www.govinfo.gov/content/pkg/FR-2026-10-26/html/2026-21796.htm
+    - title: MN House Research Department - Minnesota Family Assistance (January 2022), MSA Assistance Standards table for 2021
+      href: https://www.house.mn.gov/hrd/pubs/famasst.pdf#page=43
+    - title: MN House Research Department - Minnesota Family Assistance (November 2012), MSA Assistance Standards table for 2012
+      href: https://www.lrl.mn.gov/docs/2013/other/130022.pdf#page=59
+    - title: MN House Research Department - Minnesota Family Assistance (February 2016), MSA Assistance Standards table for 2015
+      href: https://www.lrl.mn.gov/docs/2016/other/160351.pdf#page=57
+    - title: MN House Research Department - Minnesota Family Assistance (December 2018), MSA Assistance Standards table for 2018
+      href: https://www.lrl.mn.gov/docs/2018/other/181220.pdf#page=56
+    - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (03/2019)
+      href: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/dhs-310362.pdf#page=14
+    - title: Minn. Stat. § 256B.35 Subd. 1 (Personal needs allowance)
+      href: https://www.revisor.mn.gov/statutes/cite/256B.35
+    - title: MN DHS Health Care Programs Eligibility Policy Manual Appendix F (December 7, 2026), Clothing and Personal Needs Allowance
+      href: https://hcopub.dhs.state.mn.us/epm/appendix_f.htm
+
+# January 2027. DHS lists the facility amount ($137, Appendix F). On December
+# 25, 2026 its list of the other standards (Combined Manual 0020.21) still
+# showed 2026, so those are derived from § 256D.44 Subd. 1: the 2026 standard
+# plus the SSI cost-of-living increase, $35 for one person ($1,029 - $994) and
+# $53 for a couple ($1,544 - $1,491). Replace them when DHS lists its own.
+#
+# A standard for people living with others gets two thirds of the increase, in
+# dollars and cents. This is an estimate until DHS lists its own amounts. It
+# takes the 2021 standards to the 2026 ones exactly:
+#   individual          $622 + ($994 - $794) x 2/3 = $755.33
+#   couple              $858 + ($1,491 - $1,191) x 2/3 = $1,058
+#   couple, pre-1994  $1,121 + ($1,491 - $1,191) x 2/3 = $1,321
+# The 2024 list has whole dollars: $721, $1,007 and $1,270, each 33 cents less
+# than the same calculation gives.
+#
+# 2012 to 2023. These amounts are worked out from SSI's rates, which stand in
+# the comments below, and not copied from a list:
+#   individual alone        SSI for one person + $61
+#   couple alone            SSI for a couple + $91
+#   individual with others  $542 + (SSI for one person - $674) x 2/3
+#   couple with others      $738 + (SSI for a couple - $1,011) x 2/3
+# $674 and $1,011 are the SSI rates of 2011. The result agrees with every list
+# found: House Research's for 2012, 2015, 2018 and 2021, in whole dollars, and
+# DHS's for 2019. DHS's shared amounts for 2019 are a cent off ($606.66 and
+# $835.34), and the model uses DHS's. No list was found for the other years.
+#
+# The personal needs allowance and the standards from before 1994 are not
+# filled in for 2012 to 2023.
 
 INDIVIDUAL_LIVING_ALONE:
   2011-01-01: 735
+  2012-01-01: 759  # SSI $698
+  2013-01-01: 771  # SSI $710
+  2014-01-01: 782  # SSI $721
+  2015-01-01: 794  # SSI $733
+  2016-01-01: 794  # SSI $733
+  2017-01-01: 796  # SSI $735
+  2018-01-01: 811  # SSI $750
+  2019-01-01: 832  # SSI $771
+  2020-01-01: 844  # SSI $783
+  2021-01-01: 855  # SSI $794
+  2022-01-01: 902  # SSI $841
+  2023-01-01: 975  # SSI $914
   2024-01-01: 1_004
   2025-01-01: 1_028
   2026-01-01: 1_055
+  # $1,055 + $35.
+  2027-01-01: 1_090
 
 INDIVIDUAL_LIVING_WITH_OTHERS:
   2011-01-01: 542
+  2012-01-01: 558  # SSI $698
+  2013-01-01: 566  # SSI $710
+  2014-01-01: 573.33  # SSI $721
+  2015-01-01: 581.33  # SSI $733
+  2016-01-01: 581.33  # SSI $733
+  2017-01-01: 582.67  # SSI $735
+  2018-01-01: 592.67  # SSI $750
+  2019-01-01: 606.66  # SSI $771, as DHS lists it
+  2020-01-01: 614.67  # SSI $783
+  2021-01-01: 622  # SSI $794
+  2022-01-01: 653.33  # SSI $841
+  2023-01-01: 702  # SSI $914
   2024-01-01: 721
   2025-01-01: 737.33
   2026-01-01: 755.33
+  # $755 1/3 + $35 x 2/3 ($23 1/3) = $778 2/3.
+  2027-01-01: 778.67
 
 COUPLE_LIVING_ALONE:
   2011-01-01: 1_102
+  2012-01-01: 1_139  # SSI $1,048
+  2013-01-01: 1_157  # SSI $1,066
+  2014-01-01: 1_173  # SSI $1,082
+  2015-01-01: 1_191  # SSI $1,100
+  2016-01-01: 1_191  # SSI $1,100
+  2017-01-01: 1_194  # SSI $1,103
+  2018-01-01: 1_216  # SSI $1,125
+  2019-01-01: 1_248  # SSI $1,157
+  2020-01-01: 1_266  # SSI $1,175
+  2021-01-01: 1_282  # SSI $1,191
+  2022-01-01: 1_352  # SSI $1,261
+  2023-01-01: 1_462  # SSI $1,371
   2024-01-01: 1_506
   2025-01-01: 1_541
   2026-01-01: 1_582
+  # $1,582 + $53.
+  2027-01-01: 1_635
 
 COUPLE_LIVING_WITH_OTHERS:
   2011-01-01: 738
+  2012-01-01: 762.67  # SSI $1,048
+  2013-01-01: 774.67  # SSI $1,066
+  2014-01-01: 785.33  # SSI $1,082
+  2015-01-01: 797.33  # SSI $1,100
+  2016-01-01: 797.33  # SSI $1,100
+  2017-01-01: 799.33  # SSI $1,103
+  2018-01-01: 814  # SSI $1,125
+  2019-01-01: 835.34  # SSI $1,157, as DHS lists it
+  2020-01-01: 847.33  # SSI $1,175
+  2021-01-01: 858  # SSI $1,191
+  2022-01-01: 904.67  # SSI $1,261
+  2023-01-01: 978  # SSI $1,371
   2024-01-01: 1_007
   2025-01-01: 1_030.67
   2026-01-01: 1_058
+  # $1,058 + $53 x 2/3 ($35 1/3).
+  2027-01-01: 1_093.33
 
 COUPLE_LIVING_ALONE_PRE_1994:
   2011-01-01: null
@@ -53,6 +154,8 @@ COUPLE_LIVING_ALONE_PRE_1994:
   # Subd. 1 increases the standard by the SSI couple COLA ($1,450 - $1,415).
   2025-01-01: 1_556
   2026-01-01: 1_597
+  # $1,597 + $53.
+  2027-01-01: 1_650
 
 COUPLE_LIVING_WITH_OTHERS_PRE_1994:
   2011-01-01: null
@@ -60,12 +163,16 @@ COUPLE_LIVING_WITH_OTHERS_PRE_1994:
   # The 2025 shared rate is unverified. Do not carry the 2024 rate forward.
   2025-01-01: null
   2026-01-01: 1_321
+  # $1,321 + $53 x 2/3 ($35 1/3).
+  2027-01-01: 1_356.33
 
 MEDICAID_FACILITY:
   2011-01-01: 89
   2024-01-01: 125
   2025-01-01: 128
   2026-01-01: 132
+  # As DHS lists it. $132 x 1.036 = $136.75, to the nearest dollar (§ 256B.35).
+  2027-01-01: 137
 
 NONE:
   2011-01-01: 0

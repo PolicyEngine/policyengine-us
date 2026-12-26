@@ -121,7 +121,7 @@ class mn_msa_net_income_eligible(Variable):
             _ssi_couple_total(person, period.this_year, special_needs),
             special_needs,
         )
-        # Section 256D.425 subd. 1 requires income below the standard.
-        return where(
-            grandfathered, countable < need_standard, countable <= need_standard
-        )
+        # Section 256D.425 subd. 1 requires net income "less than the
+        # standards". Compare whole cents, because equal amounts can differ by
+        # a fraction of a cent as stored.
+        return np.rint(countable * 100) < np.rint(need_standard * 100)

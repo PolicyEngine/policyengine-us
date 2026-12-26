@@ -1,4 +1,4 @@
-- name: Case 1, countable income exactly at MSA standard is net-income eligible.
+- name: Case 1, countable income exactly at MSA standard is not net-income eligible.
   period: 2026-01
   input:
     people:
@@ -24,8 +24,8 @@
         members: [person1]
         state_code: MN
   output:
-    # Countable $1,055 <= $1,055 standard -> eligible.
-    mn_msa_net_income_eligible: true
+    # Countable $1,055 is not less than the $1,055 standard -> not eligible.
+    mn_msa_net_income_eligible: false
 
 - name: Case 2, countable income $1 above MSA standard is not net-income eligible.
   period: 2026-01
@@ -82,7 +82,7 @@
         members: [person1]
         state_code: MN
   output:
-    # Countable $1,054 <= $1,055 standard -> eligible.
+    # Countable $1,054 < $1,055 standard -> eligible.
     mn_msa_net_income_eligible: true
 
 - name: Case 4, couple countable income above the couple standard is not net-income eligible.
@@ -126,7 +126,7 @@
     # ineligible for both spouses.
     mn_msa_net_income_eligible: [false, false]
 
-- name: Case 5, non-SSI couple at exact-equal couple standard is eligible.
+- name: Case 5, non-SSI couple at exact-equal couple standard is not eligible.
   period: 2026-01
   input:
     people:
@@ -162,8 +162,8 @@
         members: [person1, person2]
         state_code: MN
   output:
-    # AU unearned $1,602/mo - $20 = $1,582 = couple standard -> eligible.
-    mn_msa_net_income_eligible: [true, true]
+    # AU unearned $1,602/mo - $20 = $1,582 = couple standard -> not eligible.
+    mn_msa_net_income_eligible: [false, false]
 
 - name: Case 6, non-SSI couple $1 below couple standard is eligible.
   period: 2026-01
@@ -232,7 +232,7 @@
         state_code: MN
   output:
     # FLA-D carve-out: disregard = 0. SSI track countable = $30 FBR + 0 unearned
-    # = $30. Standard $132 PNA -> $30 <= $132 -> eligible.
+    # = $30. Standard $132 PNA -> $30 < $132 -> eligible.
     mn_msa_net_income_eligible: true
 
 - name: Case 8, special needs are included in the net-income standard.
@@ -262,7 +262,7 @@
         members: [person1]
         state_code: MN
   output:
-    # Countable $1,063 > $1,055 basic standard, but <= $1,112 standard
+    # Countable $1,063 > $1,055 basic standard, but < $1,112 standard
     # after the $57 representative-payee allowance.
     mn_msa_net_income_eligible: true
 
@@ -298,7 +298,7 @@
         members: [person1]
         state_code: MN
   output:
-    # Countable $1,070 - $20 general = $1,050 <= $1,055 standard -> eligible.
+    # Countable $1,070 - $20 general = $1,050 < $1,055 standard -> eligible.
     # Counting the $16.67 a month of interest would give $1,066.67 and make
     # the person ineligible.
     mn_msa_net_income_eligible: true
@@ -330,6 +330,56 @@
     # Combined countable income is 2 × $745.50 - $20 = $1,471.
     # The $1,321 shared standard is below $1,471.
     mn_msa_net_income_eligible: [false, false]
+
+- name: Net income must be at least a cent below the standard, alone or with others
+  # Minn. Stat. 256D.425 subd. 1 asks for net income "less than the standards"
+  # of 256D.44. In January 2027 they are $1,090 for one person alone, $778.67
+  # for one person with others and $1,093.33 for a couple with others. Twelve
+  # cents a year are a cent a month.
+  period: 2027-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      alone_below: {age: 72, ssi_countable_resources: 5_000, social_security_retirement: 13_319.88, mn_msa_living_arrangement: INDIVIDUAL_LIVING_ALONE}
+      alone_at: {age: 72, ssi_countable_resources: 5_000, social_security_retirement: 13_320, mn_msa_living_arrangement: INDIVIDUAL_LIVING_ALONE}
+      alone_above: {age: 72, ssi_countable_resources: 5_000, social_security_retirement: 13_320.12, mn_msa_living_arrangement: INDIVIDUAL_LIVING_ALONE}
+      shared_below: {age: 72, ssi_countable_resources: 5_000, social_security_retirement: 9_583.92, mn_msa_living_arrangement: INDIVIDUAL_LIVING_WITH_OTHERS}
+      shared_at: {age: 72, ssi_countable_resources: 5_000, social_security_retirement: 9_584.04, mn_msa_living_arrangement: INDIVIDUAL_LIVING_WITH_OTHERS}
+      shared_above: {age: 72, ssi_countable_resources: 5_000, social_security_retirement: 9_584.16, mn_msa_living_arrangement: INDIVIDUAL_LIVING_WITH_OTHERS}
+      couple_below_a: {age: 72, ssi_countable_resources: 5_000, social_security_retirement: 13_359.84, mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS}
+      couple_below_b: {age: 72, mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS}
+      couple_at_a: {age: 72, ssi_countable_resources: 5_000, social_security_retirement: 13_359.96, mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS}
+      couple_at_b: {age: 72, mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS}
+      couple_above_a: {age: 72, ssi_countable_resources: 5_000, social_security_retirement: 13_360.08, mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS}
+      couple_above_b: {age: 72, mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS}
+    marital_units: &cent_units
+      alone_below: {members: [alone_below]}
+      alone_at: {members: [alone_at]}
+      alone_above: {members: [alone_above]}
+      shared_below: {members: [shared_below]}
+      shared_at: {members: [shared_at]}
+      shared_above: {members: [shared_above]}
+      couple_below: {members: [couple_below_a, couple_below_b]}
+      couple_at: {members: [couple_at_a, couple_at_b]}
+      couple_above: {members: [couple_above_a, couple_above_b]}
+    tax_units: *cent_units
+    spm_units: *cent_units
+    households:
+      alone_below: {members: [alone_below], state_code: MN}
+      alone_at: {members: [alone_at], state_code: MN}
+      alone_above: {members: [alone_above], state_code: MN}
+      shared_below: {members: [shared_below], state_code: MN}
+      shared_at: {members: [shared_at], state_code: MN}
+      shared_above: {members: [shared_above], state_code: MN}
+      couple_below: {members: [couple_below_a, couple_below_b], state_code: MN}
+      couple_at: {members: [couple_at_a, couple_at_b], state_code: MN}
+      couple_above: {members: [couple_above_a, couple_above_b], state_code: MN}
+  output:
+    # At: $13,320 / 12 - $20 = $1,090, $9,584.04 / 12 - $20 = $778.67 and
+    # $13,359.96 / 12 - $20 = $1,093.33. One cent below pays one cent.
+    mn_msa_net_income_eligible: [true, false, false, true, false, false, true, true, false, false, false, false]
+    mn_msa_eligible_person: [true, false, false, true, false, false, true, true, false, false, false, false]
+    mn_msa: [0.01, 0, 0, 0.01, 0, 0, 0.01, 0, 0]
 
 - name: Grandfathered couples must have net income strictly below the standard
   period: 2026-01

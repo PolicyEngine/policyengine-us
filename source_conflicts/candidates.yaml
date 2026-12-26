@@ -13261,6 +13261,49 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11427
   state: ruled
+- id: us-mn:msa-shared-standard-increase
+  program: msa
+  years:
+    from: 2012
+    type: calendar
+  question: When SSI rises, do the Minnesota Supplemental Aid standards for people living with others rise by the whole
+    increase in whole dollars, or by two thirds of it in dollars and cents?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 256D.44 subd. 1
+    url: https://www.revisor.mn.gov/statutes/cite/256D.44
+  - kind: manual
+    citation: DHS Combined Manual 0020.21, MSA assistance standards (01/2026)
+    url: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-073585.pdf#page=4
+  - kind: guidance
+    citation: Minnesota House Research Department, Minnesota Family Assistance (January 2022), MSA standards for 2021
+    url: https://www.house.mn.gov/hrd/pubs/famasst.pdf#page=43
+  - kind: guidance
+    citation: Minnesota House Research Department, Minnesota Supplemental Aid (October 2024), MSA standards for 2024
+    url: https://www.house.mn.gov/hrd/pubs/pap_MSA.pdf#page=6
+  readings:
+    statute: The state standards "must increase by an amount equal to the dollar value, rounded up to the nearest dollar,
+      of any cost of living increases in the Supplemental Security Income program." Subdivision 1 names no smaller
+      increase for people living with others and rounds the increase to whole dollars.
+    other: From 2021 to 2026 the published shared standards rose by two thirds of the SSI increase, without rounding. The
+      couple standard rose from $858 to $1,058, by $200, while the SSI couple rate rose by $300. The individual standard
+      rose from $622 to $755.33 while the individual rate rose by $200. The 2024 list has whole dollars, $721 and $1,007,
+      where the same calculation gives $721.33 and $1,007.33.
+  example: In January 2027 the SSI couple rate rises by $53. The standard for a couple living with others goes from $1,058
+    to $1,093.33 with two thirds of it, to $1,094 with two thirds rounded up, and to $1,111 with the whole increase. The
+    individual rate rises by $35. The standard for one person living with others goes from $755.33 to $778.67, to $779.33
+    or to $790.33 in the same three ways.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/mn/dhs/msa/assistance_standard/amount.yaml
+    prs: []
+  state: unreviewed
+  note: The model uses the published 2011, 2019, 2024 and 2026 standards. Its other shared standards, for 2012 to 2018,
+    2020 to 2023, 2025 and 2027, follow the same two thirds, and the 2027 ones are an estimate until the state's list is
+    out. House Research's lists for 2012, 2015, 2018 and 2021 agree with them in whole dollars. A person in another
+    person's household gets two thirds of the full SSI rate, so two thirds is also the dollar increase in that person's
+    SSI. No source read gives that as the reason.
 - id: us-mn:paid-leave-small-employer-average-wage
   program: paid-family-medical-leave
   years:
