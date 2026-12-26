@@ -1459,3 +1459,308 @@
     # 457 + 542.50, leaving 34.50 a month.
     ssi: [6_510, 0, 0]
     ok_ssp: [414, 0, 0]
+
+# A family of nine that receives food assistance alone, or one whose spouse and
+# children are also in a TANF grant that nobody has entered. 1_029 + 518 leaves
+# 38 under 1_585. That is right for the first family. The second is due 480,
+# which the next case shows with the grant entered.
+- name: Case 51, spouse earning 1_101 a month and seven children, TANF grant not entered.
+  period: 2027
+  input:
+    people:
+      claimant:
+        age: 68
+        social_security_retirement: 12_588
+        ssi_receives_public_income_maintenance: true
+      spouse:
+        age: 43
+        employment_income: 13_212
+        weekly_hours_worked: 32
+        ssi_receives_public_income_maintenance: true
+      child3:
+        age: 3
+        ssi_receives_public_income_maintenance: true
+      child5:
+        age: 5
+        ssi_receives_public_income_maintenance: true
+      child7:
+        age: 7
+        ssi_receives_public_income_maintenance: true
+      child9:
+        age: 9
+        ssi_receives_public_income_maintenance: true
+      child11:
+        age: 11
+        ssi_receives_public_income_maintenance: true
+      child13:
+        age: 13
+        ssi_receives_public_income_maintenance: true
+      child15:
+        age: 15
+        ssi_receives_public_income_maintenance: true
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      child3_unit: {members: [child3]}
+      child5_unit: {members: [child5]}
+      child7_unit: {members: [child7]}
+      child9_unit: {members: [child9]}
+      child11_unit: {members: [child11]}
+      child13_unit: {members: [child13]}
+      child15_unit: {members: [child15]}
+    families:
+      family:
+        members: [claimant, spouse, child3, child5, child7, child9, child11, child13, child15]
+    tax_units:
+      tax_unit:
+        members: [claimant, spouse, child3, child5, child7, child9, child11, child13, child15]
+    spm_units:
+      unit:
+        members: [claimant, spouse, child3, child5, child7, child9, child11, child13, child15]
+    households:
+      home:
+        members: [claimant, spouse, child3, child5, child7, child9, child11, child13, child15]
+        state_code: OK
+        household_vehicles_value: 0
+  output:
+    ok_ssp: [456, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: Case 52, spouse earning 1_101 a month and seven children, TANF grant entered.
+  period: 2027
+  input:
+    people:
+      claimant:
+        age: 68
+        social_security_retirement: 12_588
+        ssi_receives_public_income_maintenance: true
+      spouse:
+        age: 43
+        employment_income: 13_212
+        weekly_hours_worked: 32
+        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
+      child3:
+        age: 3
+        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
+      child5:
+        age: 5
+        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
+      child7:
+        age: 7
+        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
+      child9:
+        age: 9
+        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
+      child11:
+        age: 11
+        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
+      child13:
+        age: 13
+        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
+      child15:
+        age: 15
+        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      child3_unit: {members: [child3]}
+      child5_unit: {members: [child5]}
+      child7_unit: {members: [child7]}
+      child9_unit: {members: [child9]}
+      child11_unit: {members: [child11]}
+      child13_unit: {members: [child13]}
+      child15_unit: {members: [child15]}
+    families:
+      family:
+        members: [claimant, spouse, child3, child5, child7, child9, child11, child13, child15]
+    tax_units:
+      tax_unit:
+        members: [claimant, spouse, child3, child5, child7, child9, child11, child13, child15]
+    spm_units:
+      unit:
+        members: [claimant, spouse, child3, child5, child7, child9, child11, child13, child15]
+    households:
+      home:
+        members: [claimant, spouse, child3, child5, child7, child9, child11, child13, child15]
+        state_code: OK
+        household_vehicles_value: 0
+  output:
+    # The spouse's wages are left out: 1_069 - 1_029 = 40 a month.
+    ok_ssp: [480, 0, 0, 0, 0, 0, 0, 0, 0]
+
+# A family of nine that receives food assistance alone, or one whose spouse and
+# children are also in a TANF grant that nobody has entered. 1_029 + 556 leaves
+# 0 under 1_585. That is right for the first family. The second is due 480,
+# which the next case shows with the grant entered.
+- name: Case 53, spouse earning 1_177 a month and seven children, TANF grant not entered.
+  period: 2027
+  input:
+    people:
+      claimant:
+        age: 68
+        social_security_retirement: 12_588
+        ssi_receives_public_income_maintenance: true
+      spouse:
+        age: 43
+        employment_income: 14_124
+        weekly_hours_worked: 32
+        ssi_receives_public_income_maintenance: true
+      child3:
+        age: 3
+        ssi_receives_public_income_maintenance: true
+      child5:
+        age: 5
+        ssi_receives_public_income_maintenance: true
+      child7:
+        age: 7
+        ssi_receives_public_income_maintenance: true
+      child9:
+        age: 9
+        ssi_receives_public_income_maintenance: true
+      child11:
+        age: 11
+        ssi_receives_public_income_maintenance: true
+      child13:
+        age: 13
+        ssi_receives_public_income_maintenance: true
+      child15:
+        age: 15
+        ssi_receives_public_income_maintenance: true
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      child3_unit: {members: [child3]}
+      child5_unit: {members: [child5]}
+      child7_unit: {members: [child7]}
+      child9_unit: {members: [child9]}
+      child11_unit: {members: [child11]}
+      child13_unit: {members: [child13]}
+      child15_unit: {members: [child15]}
+    families:
+      family:
+        members: [claimant, spouse, child3, child5, child7, child9, child11, child13, child15]
+    tax_units:
+      tax_unit:
+        members: [claimant, spouse, child3, child5, child7, child9, child11, child13, child15]
+    spm_units:
+      unit:
+        members: [claimant, spouse, child3, child5, child7, child9, child11, child13, child15]
+    households:
+      home:
+        members: [claimant, spouse, child3, child5, child7, child9, child11, child13, child15]
+        state_code: OK
+        household_vehicles_value: 0
+  output:
+    ok_ssp: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: Case 54, spouse earning 1_177 a month and seven children, TANF grant entered.
+  period: 2027
+  input:
+    people:
+      claimant:
+        age: 68
+        social_security_retirement: 12_588
+        ssi_receives_public_income_maintenance: true
+      spouse:
+        age: 43
+        employment_income: 14_124
+        weekly_hours_worked: 32
+        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
+      child3:
+        age: 3
+        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
+      child5:
+        age: 5
+        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
+      child7:
+        age: 7
+        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
+      child9:
+        age: 9
+        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
+      child11:
+        age: 11
+        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
+      child13:
+        age: 13
+        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
+      child15:
+        age: 15
+        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      child3_unit: {members: [child3]}
+      child5_unit: {members: [child5]}
+      child7_unit: {members: [child7]}
+      child9_unit: {members: [child9]}
+      child11_unit: {members: [child11]}
+      child13_unit: {members: [child13]}
+      child15_unit: {members: [child15]}
+    families:
+      family:
+        members: [claimant, spouse, child3, child5, child7, child9, child11, child13, child15]
+    tax_units:
+      tax_unit:
+        members: [claimant, spouse, child3, child5, child7, child9, child11, child13, child15]
+    spm_units:
+      unit:
+        members: [claimant, spouse, child3, child5, child7, child9, child11, child13, child15]
+    households:
+      home:
+        members: [claimant, spouse, child3, child5, child7, child9, child11, child13, child15]
+        state_code: OK
+        household_vehicles_value: 0
+  output:
+    # The spouse's wages are left out: 1_069 - 1_029 = 40 a month.
+    ok_ssp: [480, 0, 0, 0, 0, 0, 0, 0, 0]
+
+# The model can't tell whether the grant already used some of the spouse's wages.
+# If it used none, 1_013 + (1_159 - 65) / 2 = 1_560 leaves 25 a month, which is
+# right. If it used 80 a month, OAC 340:15-1-5(c)(5)(B)(ii) leaves that part out
+# and 40 a month is due. See issue 10852 for the missing entry.
+- name: Case 55, child in TANF with public income maintenance entered for the child.
+  period: 2027
+  input:
+    people:
+      claimant:
+        age: 68
+        social_security_retirement: 12_396
+      spouse:
+        age: 43
+        employment_income: 13_908
+        weekly_hours_worked: 32
+      child:
+        age: 9
+        ssi_receives_public_income_maintenance: true
+        ok_ssp_included_in_tanf_benefit: true
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      child_unit: {members: [child]}
+    families:
+      family:
+        members: [claimant, spouse, child]
+    tax_units:
+      tax_unit:
+        members: [claimant, spouse, child]
+    spm_units:
+      unit:
+        members: [claimant, spouse, child]
+    households:
+      home:
+        members: [claimant, spouse, child]
+        state_code: OK
+        household_vehicles_value: 0
+  output:
+    ok_ssp: [300, 0, 0]
