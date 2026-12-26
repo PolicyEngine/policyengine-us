@@ -131,3 +131,63 @@
     ca_ui_base_period_wages: 26_000
   output:
     ca_ui_weekly_benefit_amount: 450
+
+# $10,452 × 0.5 / 13 = $402 exactly. An amount with a fraction of a cent counts as its
+# nearest cent: $10,452.002 as $10,452.00, and $10,452.008 as $10,452.01, which gives
+# $402.0004, rounded up to $403.
+- name: High-quarter wages with a fraction of a cent at a whole-dollar benefit
+  period: 2026
+  input:
+    state_code: [CA, CA]
+    ca_ui_high_quarter_wages: [10_452.002, 10_452.008]
+    ca_ui_base_period_wages: [20_000, 20_000]
+  output:
+    ca_ui_weekly_benefit_amount: [402, 403]
+
+# $1,248.09 and $1,560.11 of 2026 wages grow to about these amounts. $1,286.995 is stored
+# just below itself and counts as $1,286.99, a cent below the $1,287 bracket: $52, not $53.
+- name: 2026 wages carried to 2027 are not rounded up to the next table bracket
+  period: 2027
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 1_286.995
+    ca_ui_base_period_wages: 1_608.7412
+  output:
+    ca_ui_weekly_benefit_amount: 52
+
+# $1,735.28 of 2026 wages grows to about $1,832.9994 in 2028. It counts as $1,833.00, where
+# the formula starts: $1,833 × 0.5 / 13 = $70.50, rounded up to $71. The table's last
+# amount is $70.
+- name: Carried wages that read as the first cent above the statutory table
+  period: 2028
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 1_832.9994
+    ca_ui_base_period_wages: 1_832.9994
+  output:
+    ca_ui_weekly_benefit_amount: 71
+
+# $1,777.58 and $3,529.97 of 2026 wages, all in one quarter, grow to about these amounts.
+# $1,832.9901 counts as $1,832.99, on the table's last line: $70. The formula starts at
+# $1,833 and would give $71. $3,640.0051 counts as $3,640.01: $3,640.01 × 0.5 / 13 =
+# $140.0004, rounded up to $141. In single precision, 100 times it ends in exactly half a
+# cent, which would round down to $3,640.00 and give $140.
+- name: Carried wages just below the formula's first dollar, and just above a whole-dollar benefit
+  period: 2027
+  input:
+    state_code: [CA, CA]
+    ca_ui_high_quarter_wages: [1_832.9901, 3_640.0051]
+    ca_ui_base_period_wages: [1_832.9901, 3_640.0051]
+  output:
+    ca_ui_weekly_benefit_amount: [70, 141]
+
+# $10,715.97 of 2026 wages grows to about $11,050.005, which is stored just below itself and
+# counts as $11,050.00: $11,050 × 0.5 / 13 = $425 exactly.
+- name: Carried wages that read as an exact whole-dollar benefit
+  period: 2027
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 11_050.005
+    ca_ui_base_period_wages: 11_050.005
+  output:
+    ca_ui_weekly_benefit_amount: 425

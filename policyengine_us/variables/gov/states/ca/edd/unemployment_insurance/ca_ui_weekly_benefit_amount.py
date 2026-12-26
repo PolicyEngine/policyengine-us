@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 class ca_ui_weekly_benefit_amount(Variable):
@@ -18,7 +19,10 @@ class ca_ui_weekly_benefit_amount(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ca.edd.unemployment_insurance.wba
-        high_quarter_wages = person("ca_ui_high_quarter_wages", period)
+        # Read the nearest whole cent, as ca_ui_monetarily_eligible does.
+        high_quarter_wages = (
+            whole_cents(person("ca_ui_high_quarter_wages", period)) / 100
+        )
         # Use the statutory table through $1,832.99. Above that amount,
         # round half of the average weekly high-quarter wages up to a
         # whole dollar and apply the maximum weekly benefit amount.

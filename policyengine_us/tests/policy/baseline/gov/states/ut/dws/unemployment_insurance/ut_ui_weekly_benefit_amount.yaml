@@ -60,3 +60,28 @@
     # floor(21,060 / 26) = 810, - 5 = 805 (schedule row "21060.00 to 21085.99 | 805").
     # floor(21,086 / 26) = 811, - 5 = 806, equal to the maximum.
     ut_ui_weekly_benefit_amount: [777, 777, 804, 804, 805, 806]
+
+- name: High-quarter wages with a fraction of a cent just below a $26 step
+  period: 2026
+  input:
+    state_code: [UT, UT]
+    ut_ui_high_quarter_wages: [2_859.9949, 2_859.996]
+  output:
+    # Wages carried to a later year can hold a fraction of a cent. They count as their
+    # nearest cent.
+    # 2,859.9949 -> 2,859.99; floor(2,859.99 / 26) = floor(109.9996) = 109, - 5 = 104.
+    # 2,859.996 -> 2,860.00; 2,860 / 26 = 110, - 5 = 105.
+    ut_ui_weekly_benefit_amount: [104, 105]
+
+- name: 2026 wages carried to 2027, half a cent below a whole-dollar benefit
+  period: 2027
+  input:
+    state_code: [UT, UT]
+    ut_ui_high_quarter_wages: [3_379.995, 2_027.995]
+    ut_ui_base_period_wages: [5_559.1084, 5_572.3896]
+    ut_ui_quarters_with_wages: [2, 3]
+  output:
+    # $3,277.82 and $1,966.69 of 2026 wages grow to about these amounts. 3,379.995 is stored
+    # just above itself and counts as 3,380.00: 3,380 / 26 = 130, less 5 is 125. 2,027.995
+    # is stored just below itself and counts as 2,027.99: 77.9996 -> 77, less 5 is 72.
+    ut_ui_weekly_benefit_amount: [125, 72]

@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple,
+    whole_cents,
+)
 
 
 class ky_ui_monetarily_eligible(Variable):
@@ -22,14 +26,15 @@ class ky_ui_monetarily_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ky.elc.unemployment_insurance.eligibility
-        high = person("ky_ui_high_quarter_wages", period)
-        total = person("ky_ui_base_period_wages", period)
-        last_two = person("ky_ui_last_two_quarters_wages", period)
-        wba = person("ky_ui_weekly_benefit_amount", period)
+        # Compare whole cents: float32 dollars can land on the wrong side of a limit.
+        high = whole_cents(person("ky_ui_high_quarter_wages", period))
+        total = whole_cents(person("ky_ui_base_period_wages", period))
+        last_two = whole_cents(person("ky_ui_last_two_quarters_wages", period))
+        wba = whole_cents(person("ky_ui_weekly_benefit_amount", period))
         return (
-            (high >= p.high_quarter_minimum)
-            & (total >= p.base_period_to_high_quarter_multiplier * high)
-            & (total - high >= p.outside_high_quarter_minimum)
-            & (last_two >= p.last_two_quarters_wba_multiplier * wba)
+            (high >= p.high_quarter_minimum * 100)
+            & reaches_multiple(total, p.base_period_to_high_quarter_multiplier, high)
+            & (total - high >= p.outside_high_quarter_minimum * 100)
+            & reaches_multiple(last_two, p.last_two_quarters_wba_multiplier, wba)
             & person("ky_ui_meets_requalifying_test", period)
         )

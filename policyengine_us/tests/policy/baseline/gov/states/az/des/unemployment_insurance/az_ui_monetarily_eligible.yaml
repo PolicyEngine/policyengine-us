@@ -135,3 +135,135 @@
     people:
       person1:
         az_ui_monetarily_eligible: false
+
+# 1.5 × $5,908.54 = $8,862.81, above the $5,908.50 high-quarter minimum. $8,862.80 is
+# one cent short. The rounded weekly benefit is $236, below the $320 the alternate test
+# requires. Dollars stored in single precision refused the first claimant.
+- name: Base-period wages with cents, exactly 1.5 times highest-quarter wages and one cent less
+  period: 2026
+  input:
+    state_code: [AZ, AZ]
+    az_ui_high_quarter_wages: [5_908.54, 5_908.54]
+    az_ui_base_period_wages: [8_862.81, 8_862.80]
+    az_ui_quarters_with_wages: [2, 2]
+  output:
+    az_ui_monetarily_eligible: [true, false]
+
+# Wages carried to a later year grow with incomes and can hold a fraction of a cent.
+# They count as their nearest cent: $5,908.496 as $5,908.50, the minimum, and $5,908.494
+# as $5,908.49. $9,000 is above 1.5 × $5,908.50 = $8,862.75, and the weekly benefit is
+# $236. In the last two, $7,990 / 25 = $319.60 rounds to $320, and $8,000.00 meets the
+# alternate test where $7,999.99 does not; 1.5 × $7,990 = $11,985 is out of reach.
+- name: Wages with a fraction of a cent at the two dollar minimums
+  period: 2026
+  input:
+    state_code: [AZ, AZ, AZ, AZ]
+    az_ui_high_quarter_wages: [5_908.496, 5_908.494, 7_990, 7_990]
+    az_ui_base_period_wages: [9_000, 9_000, 7_999.996, 7_999.994]
+    az_ui_quarters_with_wages: [2, 2, 2, 2]
+  output:
+    az_ui_monetarily_eligible: [true, false, true, false]
+
+# The alternate test needs a weekly benefit of $320. $7,987.4971 counts as $7,987.50,
+# and $7,987.50 / 25 = $319.50 rounds to $320. $7,987.494 counts as $7,987.49 and gives
+# $319. $9,000 is above the $8,000 limit and below 1.5 × $7,987.50 = $11,981.25.
+- name: Highest-quarter wages with a fraction of a cent at the maximum weekly benefit
+  period: 2026
+  input:
+    state_code: [AZ, AZ]
+    az_ui_high_quarter_wages: [7_987.4971, 7_987.494]
+    az_ui_base_period_wages: [9_000, 9_000]
+    az_ui_quarters_with_wages: [2, 2]
+  output:
+    az_ui_monetarily_eligible: [true, false]
+
+# 1.5 × $5,908.51 = $8,862.765, so $8,862.76 is half a cent short and $8,862.77 is
+# enough. 1.5 × $6,540.64 = $9,810.96 exactly, and $9,810.95 is a cent short. The weekly
+# benefits are $236 and $262, below the $320 the alternate test requires.
+- name: 1.5 times highest-quarter wages with half a cent, and exactly in whole cents
+  period: 2026
+  input:
+    state_code: [AZ, AZ, AZ, AZ]
+    az_ui_high_quarter_wages: [5_908.51, 5_908.51, 6_540.64, 6_540.64]
+    az_ui_base_period_wages: [8_862.76, 8_862.77, 9_810.96, 9_810.95]
+    az_ui_quarters_with_wages: [2, 2, 2, 2]
+  output:
+    az_ui_monetarily_eligible: [false, true, true, false]
+
+# $7,990 ÷ 25 = $319.60, rounding to $320, and base-period wages are exactly $8,000, below
+# 1.5 × $7,990 = $11,985. The $10 outside the high quarter fell in two or three quarters.
+- name: More than two wage quarters also meet the alternate test
+  period: 2026
+  input:
+    state_code: [AZ, AZ]
+    az_ui_high_quarter_wages: [7_990, 7_990]
+    az_ui_base_period_wages: [8_000, 8_000]
+    az_ui_quarters_with_wages: [3, 4]
+  output:
+    az_ui_monetarily_eligible: [true, true]
+
+# 390 × $15.65 = $6,103.50 in 2027, when the minimum wage is higher. $9,155.25 is exactly
+# 1.5 × $6,103.50. The weekly benefit is $244, below the $320 the alternate test requires.
+- name: The 2027 high-quarter minimum and one cent less
+  period: 2027
+  input:
+    state_code: [AZ, AZ]
+    az_ui_high_quarter_wages: [6_103.50, 6_103.49]
+    az_ui_base_period_wages: [9_155.25, 9_155.25]
+    az_ui_quarters_with_wages: [2, 2]
+  output:
+    az_ui_monetarily_eligible: [true, false]
+
+# $5,959.11 and $8,938.67 of 2026 wages grow to about the first amounts, and $7,233.62 and
+# $10,850.42 to the second. $6,144.865 is stored just above itself and counts as
+# $6,144.87: 1.5 × $6,144.87 = $9,217.305, more than $9,217.30. $7,459.104 counts as
+# $7,459.10 and $11,188.6455 as $11,188.65, exactly 1.5 times it.
+- name: 2026 wages carried to 2027 are read as whole cents at 1.5 times
+  period: 2027
+  input:
+    state_code: [AZ, AZ]
+    az_ui_high_quarter_wages: [6_144.865, 7_459.104]
+    az_ui_base_period_wages: [9_217.304, 11_188.6455]
+    az_ui_quarters_with_wages: [4, 4]
+  output:
+    az_ui_monetarily_eligible: [false, true]
+
+# $6,910.00 and $10,365.00 of 2026 wages, exactly 1.5 times, grow to about these amounts.
+# They count as $7,125.40 and $10,688.09, a cent below 1.5 × $7,125.40 = $10,688.10.
+# Rounding to a tenth of a cent first would read $10,688.10. $7,125.40 ÷ 25 gives $285, so
+# the alternate test does not apply.
+- name: 2026 wages exactly at 1.5 times read as a cent below it in 2027
+  period: 2027
+  input:
+    state_code: AZ
+    az_ui_high_quarter_wages: 7_125.3965
+    az_ui_base_period_wages: 10_688.095
+    az_ui_quarters_with_wages: 2
+  output:
+    az_ui_monetarily_eligible: false
+
+# $5,933.10 and $8,899.65 of 2026 wages, exactly 1.5 times, grow to about these amounts.
+# They count as $6,118.04 and $9,177.07, and 1.5 × $6,118.04 = $9,177.06. In single
+# precision, 100 times the high quarter ends in exactly half a cent, which must not go up.
+- name: 2026 wages exactly at 1.5 times read as a cent above it in 2027
+  period: 2027
+  input:
+    state_code: AZ
+    az_ui_high_quarter_wages: 6_118.045
+    az_ui_base_period_wages: 9_177.067
+    az_ui_quarters_with_wages: 2
+  output:
+    az_ui_monetarily_eligible: true
+
+# $5,927.33 and $8,890.99 of 2026 wages grow to about these amounts. They count as
+# $6,112.09 and $9,168.14, and 1.5 × $6,112.09 = $9,168.135. A high quarter of $6,112.10
+# would need $9,168.15.
+- name: 2026 wages carried to 2027 just above 1.5 times
+  period: 2027
+  input:
+    state_code: AZ
+    az_ui_high_quarter_wages: 6_112.0947
+    az_ui_base_period_wages: 9_168.138
+    az_ui_quarters_with_wages: 2
+  output:
+    az_ui_monetarily_eligible: true

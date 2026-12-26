@@ -70,3 +70,91 @@
     state_code: CA
   output:
     ca_ui_monetarily_eligible: false
+
+# $900.28 is below $1,300, so only the alternative test can be met: 1.25 x $900.28 =
+# $1,125.35. $1,125.34 is one cent short. Dollars stored in single precision refused the
+# first claimant.
+- name: Base-period wages with cents, exactly 1.25 times high-quarter wages and one cent less
+  period: 2026
+  input:
+    state_code: [CA, CA]
+    ca_ui_high_quarter_wages: [900.28, 900.28]
+    ca_ui_base_period_wages: [1_125.35, 1_125.34]
+  output:
+    ca_ui_monetarily_eligible: [true, false]
+
+# Wages carried to a later year grow with incomes and can hold a fraction of a cent.
+# They count as their nearest cent: $899.996 as $900.00 and $899.994 as $899.99. The
+# weekly benefit reads the same cent, so an eligible claimant gets the table's first
+# amount, $40. Base-period wages of $2,000 exceed 1.25 x $900.
+- name: High-quarter wages with a fraction of a cent at the $900 minimum
+  period: 2026
+  input:
+    state_code: [CA, CA]
+    ca_ui_high_quarter_wages: [899.996, 899.994]
+    ca_ui_base_period_wages: [2_000, 2_000]
+  output:
+    ca_ui_monetarily_eligible: [true, false]
+    ca_ui_weekly_benefit_amount: [40, 0]
+
+# $1,299.996 counts as $1,300.00, which meets the first test alone, and $1,299.994 as
+# $1,299.99, which does not. One quarter's wages cannot meet the alternative test.
+- name: High-quarter wages with a fraction of a cent at the $1,300 minimum
+  period: 2026
+  input:
+    state_code: [CA, CA]
+    ca_ui_high_quarter_wages: [1_299.996, 1_299.994]
+    ca_ui_base_period_wages: [1_299.996, 1_299.994]
+  output:
+    ca_ui_monetarily_eligible: [true, false]
+
+# 1.25 x $900.01 = $1,125.0125, so $1,125.01 is short and $1,125.02 is enough. 1.25 x
+# $900.04 = $1,125.05 and 1.25 x $915.56 = $1,144.45, both exactly, and $1,144.44 is a
+# cent short. High-quarter wages are below $1,300, so only the alternative test counts.
+- name: 1.25 times high-quarter wages with a fraction of a cent, and exactly in whole cents
+  period: 2026
+  input:
+    state_code: [CA, CA, CA, CA, CA]
+    ca_ui_high_quarter_wages: [900.01, 900.01, 900.04, 915.56, 915.56]
+    ca_ui_base_period_wages: [1_125.01, 1_125.02, 1_125.05, 1_144.45, 1_144.44]
+  output:
+    ca_ui_monetarily_eligible: [false, true, true, true, false]
+
+# $913.49 and $1,141.87 of 2026 wages grow to about the first amounts, and $1,043.90 and
+# $1,304.87 to the second. $941.965 is stored just above itself and counts as $941.97:
+# 1.25 x $941.97 = $1,177.4625, more than $1,177.46. $1,076.4402 counts as $1,076.44 and
+# $1,345.545, also stored just above itself, as $1,345.55, exactly 1.25 times it.
+- name: 2026 wages carried to 2027 are read as whole cents at 1.25 times
+  period: 2027
+  input:
+    state_code: [CA, CA]
+    ca_ui_high_quarter_wages: [941.965, 1_076.4402]
+    ca_ui_base_period_wages: [1_177.464, 1_345.545]
+  output:
+    ca_ui_monetarily_eligible: [false, true]
+
+# First: $999.24 and $1,249.05 of 2026 wages, exactly 1.25 times, grow to about these amounts.
+# They count as $1,030.39 and $1,287.98, below 1.25 × $1,030.39 = $1,287.9875. Second:
+# $1,089.29 and $1,361.62 count as $1,123.24 and $1,404.06, above 1.25 × $1,123.24 =
+# $1,404.05. In single precision, 100 times the first total and the second high quarter end
+# in exactly half a cent, which must not go up.
+- name: 2026 wages carried to 2027 just below and just above 1.25 times
+  period: 2027
+  input:
+    state_code: [CA, CA]
+    ca_ui_high_quarter_wages: [1_030.388, 1_123.245]
+    ca_ui_base_period_wages: [1_287.985, 1_404.064]
+  output:
+    ca_ui_monetarily_eligible: [false, true]
+
+# $901.94 and $1,127.43 of 2026 wages grow to about these amounts. The high quarter is stored
+# just below $930.055 and counts as $930.05: 1.25 × $930.05 = $1,162.5625, below $1,162.57.
+# 1.25 × $930.06 would be $1,162.575.
+- name: 2026 high quarter carried to 2027 stored just below half a cent
+  period: 2027
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 930.055
+    ca_ui_base_period_wages: 1_162.574
+  output:
+    ca_ui_monetarily_eligible: true

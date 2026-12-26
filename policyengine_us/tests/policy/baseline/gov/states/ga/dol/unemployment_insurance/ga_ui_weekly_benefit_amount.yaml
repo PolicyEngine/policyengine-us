@@ -72,3 +72,181 @@
     ga_ui_quarters_with_wages: 2
   output:
     ga_ui_weekly_benefit_amount: 365
+
+# 1.5 × $5,328.18 = $7,992.27, so the first claimant uses the standard amount:
+# floor(($5,328.18 + $2,664.09) / 42) = floor($190.29) = $190. The second is one cent
+# short and uses the alternate amount: floor($5,328.18 / 21) = floor($253.72) = $253,
+# which needs 40 × $253 = $10,120 of wages. Dollars stored in single precision sent the
+# first claimant to the alternate amount too.
+- name: Wages with cents, exactly 1.5 times highest-quarter wages and one cent less
+  period: 2026
+  input:
+    state_code: [GA, GA]
+    ga_ui_high_quarter_wages: [5_328.18, 5_328.18]
+    ga_ui_second_high_quarter_wages: [2_664.09, 2_664.08]
+    ga_ui_base_period_wages: [7_992.27, 7_992.26]
+    ga_ui_quarters_with_wages: [2, 2]
+  output:
+    ga_ui_weekly_benefit_amount: [190, 0]
+
+# Each amount with a fraction of a cent counts as its nearest cent: $3,641.74 +
+# $3,204.26 = $6,846, / 42 = $163 exactly. $10,925.22 is above 1.5 × $3,641.74 =
+# $5,462.61.
+- name: Two highest quarters with fractions of a cent at a whole-dollar benefit
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 3_641.7393
+    ga_ui_second_high_quarter_wages: 3_204.2561
+    ga_ui_base_period_wages: 10_925.22
+    ga_ui_quarters_with_wages: 4
+  output:
+    ga_ui_weekly_benefit_amount: 163
+
+# The alternate amount is capped at $365 and needs 40 × $365 = $14,600 of wages, which is
+# below 1.5 × $10,000. $14,599.996 counts as $14,600.00 and $14,599.994 as $14,599.99.
+- name: Base-period wages with a fraction of a cent at 40 times the weekly benefit
+  period: 2026
+  input:
+    state_code: [GA, GA]
+    ga_ui_high_quarter_wages: [10_000, 10_000]
+    ga_ui_second_high_quarter_wages: [4_500, 4_500]
+    ga_ui_base_period_wages: [14_599.996, 14_599.994]
+    ga_ui_quarters_with_wages: [3, 3]
+  output:
+    ga_ui_weekly_benefit_amount: [365, 0]
+
+# $2,100.12 + $2,099.87 = $4,199.99, a cent short of 42 × $100, so the amount is $99.
+# $2,099.87 is stored slightly above itself, so rounding it up would give $100. All the
+# wages are in two quarters, more than 1.5 × $2,100.12.
+- name: Second-highest quarter that must not round up to a whole-dollar benefit
+  period: 2026
+  input:
+    state_code: [GA, GA]
+    ga_ui_high_quarter_wages: [2_100.12, 2_100.12]
+    ga_ui_second_high_quarter_wages: [2_099.87, 2_099.88]
+    ga_ui_base_period_wages: [4_199.99, 4_200]
+    ga_ui_quarters_with_wages: [2, 2]
+  output:
+    ga_ui_weekly_benefit_amount: [99, 100]
+
+# 1.5 × $3,417.32 = $5,125.98 exactly: floor(($3,417.32 + $1,104.38) / 42) =
+# floor($107.66) = $107. 1.5 × $3,417.33 = $5,125.995, so $5,125.99 is half a cent short
+# and $5,126.00 is enough. The claimant who is short uses floor($3,417.33 / 21) = $162,
+# which needs 40 × $162 = $6,480 of wages.
+- name: 1.5 times highest-quarter wages exactly in whole cents, and with half a cent
+  period: 2026
+  input:
+    state_code: [GA, GA, GA]
+    ga_ui_high_quarter_wages: [3_417.32, 3_417.33, 3_417.33]
+    ga_ui_second_high_quarter_wages: [1_104.38, 1_104.38, 1_104.38]
+    ga_ui_base_period_wages: [5_125.98, 5_125.99, 5_126]
+    ga_ui_quarters_with_wages: [3, 3, 3]
+  output:
+    ga_ui_weekly_benefit_amount: [107, 0, 107]
+
+# ($2,048.20 + $513.80) / 42 = $61 exactly. 1.5 × $2,048.20 = $3,072.30, below the
+# $3,075.80 of three quarters. ($2,064.99 + $455.01) / 42 = $60 exactly, and 1.5 ×
+# $2,064.99 = $3,097.485. Rounding the dollars before turning them into cents gives a
+# hair less than each whole dollar.
+- name: Two highest quarters with cents in a longer record, exactly at a whole-dollar benefit
+  period: 2026
+  input:
+    state_code: [GA, GA]
+    ga_ui_high_quarter_wages: [2_048.20, 2_064.99]
+    ga_ui_second_high_quarter_wages: [513.80, 455.01]
+    ga_ui_base_period_wages: [3_075.80, 3_120]
+    ga_ui_quarters_with_wages: [3, 4]
+  output:
+    ga_ui_weekly_benefit_amount: [61, 60]
+
+# $14,700 < 1.5 × $10,000, and floor($10,000 / 21) = $476 is capped at $365. $14,700 is
+# above 40 × $365 = $14,600.
+- name: Alternate calculation with more than 40 times the weekly benefit
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 10_000
+    ga_ui_second_high_quarter_wages: 4_000
+    ga_ui_base_period_wages: 14_700
+    ga_ui_quarters_with_wages: 3
+  output:
+    ga_ui_weekly_benefit_amount: 365
+
+# ($525 + $525) / 42 = $25 and ($546 + $546) / 42 = $26. Neither is above $26, so neither
+# claimant gets the $55 minimum. All the wages are in two quarters, twice the highest.
+- name: Calculated amounts of $25 and $26 do not qualify
+  period: 2026
+  input:
+    state_code: [GA, GA]
+    ga_ui_high_quarter_wages: [525, 546]
+    ga_ui_second_high_quarter_wages: [525, 546]
+    ga_ui_base_period_wages: [1_050, 1_092]
+    ga_ui_quarters_with_wages: [2, 2]
+  output:
+    ga_ui_weekly_benefit_amount: [0, 0]
+
+# First claimant: $9,762.55, $2,381.06 and $14,643.83 of 2026 wages grow to about these
+# amounts. $10,066.865 is stored just above itself and counts as $10,066.87: 1.5 ×
+# $10,066.87 = $15,100.305, more than $15,100.30, so the alternate amount applies, capped
+# at $365. The standard amount would be $298. Second: $3,386.30, $944.35 and $5,079.45.
+# $5,237.785 counts as $5,237.79, exactly 1.5 × $3,491.86, so the amount is
+# floor(($3,491.86 + $973.79) / 42) = floor($106.33) = $106.
+- name: 2026 wages carried to 2027 are read as whole cents at 1.5 times
+  period: 2027
+  input:
+    state_code: [GA, GA]
+    ga_ui_high_quarter_wages: [10_066.865, 3_491.8567]
+    ga_ui_second_high_quarter_wages: [2_455.2817, 973.7869]
+    ga_ui_base_period_wages: [15_100.303, 5_237.785]
+    ga_ui_quarters_with_wages: [4, 4]
+  output:
+    ga_ui_weekly_benefit_amount: [365, 106]
+
+# $6,899.04, $3,446.47 and $10,348.56 of 2026 wages grow to about these amounts. They count
+# as $7,114.09, $3,553.90 and $10,671.14: 1.5 × $7,114.09 = $10,671.135, and ($7,114.09 +
+# $3,553.90) / 42 = $253.9998, so $253. In single precision, 100 times the high quarter is
+# half a cent more and rounds to $7,114.10, which would give $254 in the division.
+- name: 2026 wages carried to 2027 just below a whole-dollar benefit
+  period: 2027
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 7_114.0947
+    ga_ui_second_high_quarter_wages: 3_553.9023
+    ga_ui_base_period_wages: 10_671.142
+    ga_ui_quarters_with_wages: 4
+  output:
+    ga_ui_weekly_benefit_amount: 253
+
+# $1,480.08, $666.03 and $2,220.12 of 2026 wages, exactly 1.5 times, grow to about these
+# amounts. They count as $1,526.22, $686.79 and $2,289.32, below 1.5 × $1,526.22 =
+# $2,289.33. The alternate amount, floor($1,526.22 / 21) = $72, needs 40 × $72 = $2,880.
+- name: 2026 wages exactly at 1.5 times read as a cent below it in 2027
+  period: 2027
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 1_526.2166
+    ga_ui_second_high_quarter_wages: 686.7913
+    ga_ui_base_period_wages: 2_289.325
+    ga_ui_quarters_with_wages: 3
+  output:
+    ga_ui_weekly_benefit_amount: 0
+
+# $2,571.51, $1,501.52 and $4,073.03 of 2026 wages grow to about the first amounts. The
+# second quarter is stored just below 1,548.325 and counts as $1,548.32: ($2,651.67 +
+# $1,548.32) / 42 = $99.9998, so $99. Second claimant: ($1,550.29 + $801.71) / 42 = $56
+# exactly, with $801.705 stored just above itself. Third: $1,666.095 counts as $1,666.09,
+# and 1.5 × $1,666.09 = $2,499.135, below $2,499.14, so the standard amount applies:
+# ($1,666.09 + $544.28) / 42 = $52.63, above $26 and raised to $55. Fourth: $16,372.635
+# counts as $16,372.63, below 1.5 × $10,915.09 = $16,372.635, so the alternate amount
+# applies, capped at $365.
+- name: 2026 wages carried to 2027 with about half a cent in a quarter or in the total
+  period: 2027
+  input:
+    state_code: [GA, GA, GA, GA]
+    ga_ui_high_quarter_wages: [2_651.6682, 1_550.2944, 1_666.095, 10_915.086]
+    ga_ui_second_high_quarter_wages: [1_548.325, 801.705, 544.2834, 1_835.0938]
+    ga_ui_base_period_wages: [4_199.993, 2_351.9993, 2_499.1375, 16_372.635]
+    ga_ui_quarters_with_wages: [2, 2, 4, 4]
+  output:
+    ga_ui_weekly_benefit_amount: [99, 56, 55, 365]

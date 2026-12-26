@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 class la_ui_weekly_benefit_amount(Variable):
@@ -24,9 +25,10 @@ class la_ui_weekly_benefit_amount(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.la.lwc.unemployment_insurance.wba
-        bpw = person("la_ui_base_period_wages", period)
+        # Whole cents, as the eligibility tests read these wages.
+        bpw_cents = whole_cents(person("la_ui_base_period_wages", period))
         meets_test = person("la_ui_meets_base_period_test", period)
         # R.S. 23:1592(A): 1/25 of average wages across four quarters,
         # with a fractional dollar rounded down.
-        statutory_amount = np.floor(bpw / p.quarters / p.divisor)
+        statutory_amount = np.floor(bpw_cents / (p.quarters * p.divisor * 100))
         return meets_test * min_(max_(statutory_amount, p.min_amount), p.max_amount)

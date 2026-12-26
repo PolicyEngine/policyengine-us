@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 class id_ui_weekly_benefit_amount(Variable):
@@ -12,7 +13,9 @@ class id_ui_weekly_benefit_amount(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.id.dol.unemployment_insurance.wba
-        high_quarter_wages = person("id_ui_high_quarter_wages", period)
+        # Whole cents, as the eligibility tests read these wages.
+        high_quarter_cents = whole_cents(person("id_ui_high_quarter_wages", period))
         return min_(
-            max_(np.floor(high_quarter_wages / p.divisor), p.minimum), p.maximum
+            max_(np.floor(high_quarter_cents / (p.divisor * 100)), p.minimum),
+            p.maximum,
         )

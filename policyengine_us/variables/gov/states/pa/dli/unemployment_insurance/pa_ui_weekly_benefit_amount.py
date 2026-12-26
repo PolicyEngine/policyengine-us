@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 class pa_ui_weekly_benefit_amount(Variable):
@@ -86,11 +87,14 @@ class pa_ui_weekly_benefit_amount(Variable):
         line_last_entry = first_entry + width * lines + width - 1
         line_qualifying = -(-line_last_entry * 10_000 // share)
 
-        high_quarter_wages = max_(person("pa_ui_high_quarter_wages", period), 0)
-        high_quarter = np.floor(high_quarter_wages + 0.5).astype(int)
-        high_quarter_cents = np.round(high_quarter_wages * 100).astype(int)
-        base_cents = np.round(
-            max_(person("pa_ui_base_period_wages", period), 0) * 100
+        # Read each amount once as whole cents. The table and the full-time wage
+        # take the nearest dollar, with a half dollar rounded up.
+        high_quarter_cents = whole_cents(
+            max_(person("pa_ui_high_quarter_wages", period), 0)
+        ).astype(int)
+        high_quarter = (high_quarter_cents + 50) // 100
+        base_cents = whole_cents(
+            max_(person("pa_ui_base_period_wages", period), 0)
         ).astype(int)
         consistent_wages = (high_quarter_cents <= base_cents) & (
             base_cents <= (4 * high_quarter + 2) * 100
@@ -114,9 +118,10 @@ class pa_ui_weekly_benefit_amount(Variable):
 
         # § 404(a)(1)(2) and 34 Pa. Code § 65.115: 50% of the full-time
         # weekly wage computed to the nearest dollar, rounded down.
-        full_time_wage = np.floor(
-            max_(person("pa_ui_full_time_weekly_wage", period), 0) + 0.5
+        full_time_cents = whole_cents(
+            max_(person("pa_ui_full_time_weekly_wage", period), 0)
         ).astype(int)
+        full_time_wage = (full_time_cents + 50) // 100
         wage_share = int(round(p.wba.full_time_wage_rate * 10_000))
         wage_rate = min_(full_time_wage * wage_share // 10_000, max_rate)
         # § 404(a)(2): the 50% rate stands only if base-year wages qualify.

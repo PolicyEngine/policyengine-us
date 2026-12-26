@@ -40,3 +40,164 @@
     id_ui_forecasted_unemployment_rate: 0.07
   output:
     id_ui_max_weeks: 12
+- name: Forecast rate exactly at the 3, 4, 6 and 8 percent columns and just below each
+  # $8000 / $2000 = 4.00; 26 weeks in the 8% column. The 3% column is 5 columns lower,
+  # the 4% column 4 and the 6% column 2: 21, 22 and 24. Just below each rate, the
+  # column before it applies: 20, 21, 23 and 25. The rate is stored in single
+  # precision, where these four are just below their values.
+  period: 2026
+  input:
+    state_code: [ID, ID, ID, ID, ID, ID, ID, ID]
+    id_ui_high_quarter_wages: [2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000]
+    id_ui_base_period_wages: [8000, 8000, 8000, 8000, 8000, 8000, 8000, 8000]
+    id_ui_forecasted_unemployment_rate: [0.03, 0.04, 0.06, 0.08, 0.0299, 0.0399, 0.0599, 0.0799]
+  output:
+    id_ui_max_weeks: [21, 22, 24, 26, 20, 21, 23, 25]
+- name: Ratio with cents exactly at a table row and one cent less
+  # 2.9101 * $3100 = $9021.31, the first ratio of the 23-week row in the 8% column.
+  # $9021.30 is one cent short: 22 weeks.
+  period: 2026
+  input:
+    state_code: [ID, ID]
+    id_ui_high_quarter_wages: [3100, 3100]
+    id_ui_base_period_wages: [9021.31, 9021.30]
+    id_ui_forecasted_unemployment_rate: [0.085, 0.085]
+  output:
+    id_ui_max_weeks: [23, 22]
+- name: Lowest ratio with cents and one cent less
+  # 1.25 * $3151.12 = $3938.90, the first row: 10 weeks. $3938.89 is not eligible.
+  period: 2026
+  input:
+    state_code: [ID, ID]
+    id_ui_high_quarter_wages: [3151.12, 3151.12]
+    id_ui_base_period_wages: [3938.90, 3938.89]
+    id_ui_forecasted_unemployment_rate: [0.085, 0.085]
+  output:
+    id_ui_max_weeks: [10, 0]
+- name: Highest stored forecast rate below each column that starts at 3 to 8 percent
+  # $8000 / $2000 = 4.00; 26 weeks in the 8% column, one less per column below it. The
+  # first six rates are the last single-precision numbers before the one that stores the
+  # start of each column, so the column before it applies. So does it at 2.999%. Rounding
+  # the rate to between three and eight decimals would move some of these up.
+  period: 2026
+  input:
+    state_code: [ID, ID, ID, ID, ID, ID, ID]
+    id_ui_high_quarter_wages: [2000, 2000, 2000, 2000, 2000, 2000, 2000]
+    id_ui_base_period_wages: [8000, 8000, 8000, 8000, 8000, 8000, 8000]
+    id_ui_forecasted_unemployment_rate: [0.0299999975, 0.0399999954, 0.0499999970, 0.0599999949, 0.0699999928, 0.0799999908, 0.02999]
+  output:
+    id_ui_max_weeks: [20, 21, 22, 23, 24, 25, 20]
+- name: Forecast rate exactly at the 5 and 7 percent columns
+  # 26 weeks less 3 at 5% and less 1 at 7%.
+  period: 2026
+  input:
+    state_code: [ID, ID]
+    id_ui_high_quarter_wages: [2000, 2000]
+    id_ui_base_period_wages: [8000, 8000]
+    id_ui_forecasted_unemployment_rate: [0.05, 0.07]
+  output:
+    id_ui_max_weeks: [23, 25]
+- name: Wages that single precision turns into a cent less, exactly at two table rows
+  # 1.25 * $52,428.84 = $65,536.05, the 10-week row, and 1.6001 * $40,957.47 =
+  # $65,536.0478, which $65,536.05 reaches, the 11-week row. In single precision, 100
+  # times $65,536.05 is 6,553,604.
+  period: 2026
+  input:
+    state_code: [ID, ID, ID, ID]
+    id_ui_high_quarter_wages: [52_428.84, 52_428.84, 40_957.47, 40_957.47]
+    id_ui_base_period_wages: [65_536.05, 65_536.04, 65_536.05, 65_536.04]
+    id_ui_forecasted_unemployment_rate: [0.085, 0.085, 0.085, 0.085]
+  output:
+    id_ui_monetarily_eligible: [true, false, true, true]
+    id_ui_max_weeks: [10, 0, 11, 10]
+- name: Wages less than a cent either side of two table rows
+  # 1.6001 * $20,340.01 = $32,546.050001, so $32,546.05 is just short of the 11-week row:
+  # 10 weeks. Rounding the ratio, even to ten decimals, would give 11. $32,546.06 gets 11.
+  # 1.25 * $65,536.27 = $81,920.3375, which $81,920.34 reaches: 10 weeks. $81,920.33 does
+  # not. In single precision, 100 times $65,536.27 is a cent more, which refuses both.
+  period: 2026
+  input:
+    state_code: [ID, ID, ID, ID]
+    id_ui_high_quarter_wages: [20_340.01, 20_340.01, 65_536.27, 65_536.27]
+    id_ui_base_period_wages: [32_546.05, 32_546.06, 81_920.34, 81_920.33]
+    id_ui_forecasted_unemployment_rate: [0.085, 0.085, 0.085, 0.085]
+  output:
+    id_ui_max_weeks: [10, 11, 10, 0]
+- name: Wages exactly at the 1.25 row, a cent short of the 1.8001 row, and a cent short of 1.25
+  # 1.25 * $65,613.52 = $82,016.90 and 1.25 * $2,048.32 = $2,560.40, both exact: 10 weeks.
+  # 1.8001 * $36,412.08 = $65,545.3852, half a cent above $65,545.38: 11 weeks, from the
+  # 1.6001 row. 1.25 * $52,449.08 = $65,561.35, a cent more than $65,561.34. Dollars
+  # rounded to cents, and cents worked out in single precision, each miss some of these.
+  period: 2026
+  input:
+    state_code: [ID, ID, ID, ID]
+    id_ui_high_quarter_wages: [65_613.52, 2_048.32, 36_412.08, 52_449.08]
+    id_ui_base_period_wages: [82_016.90, 2_560.40, 65_545.38, 65_561.34]
+    id_ui_forecasted_unemployment_rate: [0.085, 0.085, 0.085, 0.085]
+  output:
+    id_ui_monetarily_eligible: [true, true, true, false]
+    id_ui_max_weeks: [10, 10, 11, 0]
+- name: Every other table row, exactly at its ratio and one cent less
+  # With $2000 in the high quarter, a ratio of 1.8001 is $3600.20, and so on. One cent less
+  # is the row before. The rate is in the 8% column.
+  period: 2026
+  input:
+    state_code:
+      [
+        ID, ID, ID, ID, ID, ID, ID,
+        ID, ID, ID, ID, ID, ID, ID,
+        ID, ID, ID, ID, ID, ID, ID,
+        ID, ID, ID, ID, ID, ID, ID,
+      ]
+    id_ui_high_quarter_wages:
+      [
+        2000, 2000, 2000, 2000, 2000, 2000, 2000,
+        2000, 2000, 2000, 2000, 2000, 2000, 2000,
+        2000, 2000, 2000, 2000, 2000, 2000, 2000,
+        2000, 2000, 2000, 2000, 2000, 2000, 2000,
+      ]
+    id_ui_base_period_wages:
+      [
+        3600.20, 3840.20, 4020.20, 4160.20, 4280.20, 4420.20, 4580.20,
+        4760.20, 4980.20, 5220.20, 5500.20, 6200.20, 6640.20, 7120.20,
+        3600.19, 3840.19, 4020.19, 4160.19, 4280.19, 4420.19, 4580.19,
+        4760.19, 4980.19, 5220.19, 5500.19, 6200.19, 6640.19, 7120.19,
+      ]
+    id_ui_forecasted_unemployment_rate:
+      [
+        0.085, 0.085, 0.085, 0.085, 0.085, 0.085, 0.085,
+        0.085, 0.085, 0.085, 0.085, 0.085, 0.085, 0.085,
+        0.085, 0.085, 0.085, 0.085, 0.085, 0.085, 0.085,
+        0.085, 0.085, 0.085, 0.085, 0.085, 0.085, 0.085,
+      ]
+  output:
+    id_ui_max_weeks:
+      [
+        12, 13, 14, 15, 16, 17, 18,
+        19, 20, 21, 22, 24, 25, 26,
+        11, 12, 13, 14, 15, 16, 17,
+        18, 19, 20, 21, 23, 24, 25,
+      ]
+- name: 2026 wages carried to 2027 that just reach the lowest ratio
+  # $3194.32 and $3992.90 of 2026 wages grow to about these amounts. They count as $3293.89
+  # and $4117.37, and 1.25 * $3293.89 = $4117.3625. Rounding to a tenth of a cent first
+  # would read $4117.36.
+  period: 2027
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 3293.8923
+    id_ui_base_period_wages: 4117.365
+    id_ui_forecasted_unemployment_rate: 0.085
+  output:
+    id_ui_max_weeks: 10
+- name: Wages above $65,536 with cents, just above one ratio and just below another
+  # 1.25 * $75,357.49 = $94,196.8625, below the first wages: 10 weeks. 1.9201 * $67,741.05 =
+  # $130,069.5901, above the second wages, so the row before: 12 weeks, not 13.
+  period: 2026
+  input:
+    state_code: [ID, ID]
+    id_ui_high_quarter_wages: [75_357.49, 67_741.05]
+    id_ui_base_period_wages: [94_196.87, 130_069.59]
+    id_ui_forecasted_unemployment_rate: [0.08, 0.08]
+  output:
+    id_ui_max_weeks: [10, 12]

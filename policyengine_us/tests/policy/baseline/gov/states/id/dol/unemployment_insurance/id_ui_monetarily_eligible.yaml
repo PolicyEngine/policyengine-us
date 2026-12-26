@@ -23,3 +23,43 @@
     id_ui_base_period_wages: 2339
   output:
     id_ui_monetarily_eligible: false
+- name: Base-period wages with cents exactly at the threshold and one cent less
+  # $3151.12 * 1.25 = $3938.90. Dollars stored in single precision refused the first
+  # claimant.
+  period: 2026
+  input:
+    state_code: [ID, ID]
+    id_ui_high_quarter_wages: [3151.12, 3151.12]
+    id_ui_base_period_wages: [3938.90, 3938.89]
+  output:
+    id_ui_monetarily_eligible: [true, false]
+- name: High-quarter wages with a fraction of a cent at the $1872 minimum
+  # Wages carried to a later year can hold a fraction of a cent. They count as their
+  # nearest cent: $1871.996 as $1872.00 and $1871.994 as $1871.99.
+  period: 2026
+  input:
+    state_code: [ID, ID]
+    id_ui_high_quarter_wages: [1871.996, 1871.994]
+    id_ui_base_period_wages: [4000, 4000]
+  output:
+    id_ui_monetarily_eligible: [true, false]
+- name: Base-period wages a quarter of a cent short of the threshold, and one cent more
+  # $65,544.37 * 1.25 = $81,930.4625. Rounding that to a cent, or working it out in single
+  # precision, would accept $81,930.46.
+  period: 2026
+  input:
+    state_code: [ID, ID]
+    id_ui_high_quarter_wages: [65_544.37, 65_544.37]
+    id_ui_base_period_wages: [81_930.46, 81_930.47]
+  output:
+    id_ui_monetarily_eligible: [false, true]
+- name: Base-period wages less than a cent above and below the threshold
+  # $75,357.49 * 1.25 = $94,196.8625, below the first wages. $35,018.54 * 1.25 =
+  # $43,773.175, above the second.
+  period: 2026
+  input:
+    state_code: [ID, ID]
+    id_ui_high_quarter_wages: [75_357.49, 35_018.54]
+    id_ui_base_period_wages: [94_196.87, 43_773.17]
+  output:
+    id_ui_monetarily_eligible: [true, false]

@@ -165,3 +165,60 @@
     people:
       claimant:
         pa_ui_weekly_compensation: 0
+
+# Earnings with a fraction of a cent, as when they are carried to a later year and grow
+# with incomes, count as their nearest cent. $183.005 is stored just above that value
+# and reads as $183.01, rounded up to $184. The rate is $295 and the PBC 30% x $295 =
+# $88.50, rounded up to $89: $295 - ($184 - $89) = $200. $183.004 reads as $183.00:
+# $295 - ($183 - $89) = $201.
+- name: Earnings with a fraction of a cent just above a whole dollar
+  period: 2026
+  input:
+    state_code: [PA, PA]
+    pa_ui_high_quarter_wages: [7_500, 7_500]
+    pa_ui_base_period_wages: [12_000, 12_000]
+    pa_ui_credit_weeks: [26, 26]
+    pa_ui_gross_weekly_earnings: [183.005, 183.004]
+  output:
+    pa_ui_weekly_compensation: [200, 201]
+
+# § 404(a)(1): a rate below $68 is ineligible. Highest quarterly wages of $1,000 are below
+# the table. 50% x $120 = $60, so nothing is paid; 50% x $136 = $68, which needs $2,718.
+- name: Fifty percent rate below and at the $68 minimum
+  period: 2026
+  input:
+    state_code: [PA, PA]
+    pa_ui_high_quarter_wages: [1_000, 1_000]
+    pa_ui_base_period_wages: [3_000, 3_000]
+    pa_ui_full_time_weekly_wage: [120, 136]
+    pa_ui_credit_weeks: [18, 18]
+  output:
+    pa_ui_weekly_compensation: [0, 68]
+
+# The rate is $605 and the PBC 30% x $605 = $181.50, rounded up to $182: $605 - ($300 - $182)
+# = $487.
+- name: Partial benefit at the maximum rate
+  period: 2026
+  input:
+    state_code: PA
+    pa_ui_high_quarter_wages: 20_000
+    pa_ui_base_period_wages: 40_000
+    pa_ui_credit_weeks: 26
+    pa_ui_gross_weekly_earnings: 300
+  output:
+    pa_ui_weekly_compensation: 487
+
+# $8,961.74, $15,235.95 and $443.19 a week in 2026 grow to about these amounts. The high
+# quarter of $9,241 gives a rate of $364, and the PBC is 30% x $364 = $109.20, rounded up to
+# $110. Earnings are stored just below $457.005 and count as $457.00: $364 - ($457 - $110) =
+# $17. At $457.01 they would round up to $458 and pay $16.
+- name: 2026 earnings carried to 2027 just above a whole dollar
+  period: 2027
+  input:
+    state_code: PA
+    pa_ui_high_quarter_wages: 9_241.093
+    pa_ui_base_period_wages: 15_710.88
+    pa_ui_credit_weeks: 26
+    pa_ui_gross_weekly_earnings: 457.00497
+  output:
+    pa_ui_weekly_compensation: 17

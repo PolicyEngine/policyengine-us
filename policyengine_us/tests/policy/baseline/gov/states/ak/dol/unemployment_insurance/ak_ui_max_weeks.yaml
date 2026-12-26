@@ -27,3 +27,80 @@
   period: 2026
   input: {state_code: AK, ak_ui_base_period_wages: 7000, ak_ui_high_quarter_wages: 2000, ak_ui_quarters_with_wages: 4}
   output: {ak_ui_max_weeks: 26}
+
+# Wages with cents exactly at each ratio, then one cent less. A ratio worked out in
+# single precision fell below 1.5, 2.5, 3 and 3.5.
+- name: Earnings ratios with cents, exactly at each threshold
+  period: 2026
+  input:
+    state_code: [AK, AK, AK, AK, AK]
+    ak_ui_high_quarter_wages: [1_874.78, 1_874.78, 2_905.32, 2_936.56, 2_880.10]
+    ak_ui_base_period_wages: [2_812.17, 3_749.56, 7_263.30, 8_809.68, 10_080.35]
+    ak_ui_quarters_with_wages: [2, 2, 3, 3, 4]
+  output:
+    # 1.5 x 1,874.78 = 2,812.17; 2 x 1,874.78 = 3,749.56; 2.5 x 2,905.32 = 7,263.30;
+    # 3 x 2,936.56 = 8,809.68; 3.5 x 2,880.10 = 10,080.35.
+    ak_ui_max_weeks: [18, 20, 22, 24, 26]
+
+- name: Earnings ratios with cents, one cent below each threshold
+  period: 2026
+  input:
+    state_code: [AK, AK, AK, AK, AK]
+    ak_ui_high_quarter_wages: [1_874.78, 1_874.78, 2_905.32, 2_936.56, 2_880.10]
+    ak_ui_base_period_wages: [2_812.16, 3_749.55, 7_263.29, 8_809.67, 10_080.34]
+    ak_ui_quarters_with_wages: [2, 2, 3, 3, 4]
+  output:
+    # Each ratio is below its threshold, so each claimant gets the row before.
+    ak_ui_max_weeks: [16, 18, 20, 22, 24]
+
+- name: Wages that single precision turns into a cent less, exactly at a ratio of 1.5
+  period: 2026
+  input:
+    state_code: [AK, AK]
+    ak_ui_high_quarter_wages: [43_690.70, 43_690.70]
+    ak_ui_base_period_wages: [65_536.05, 65_536.04]
+    ak_ui_quarters_with_wages: [2, 2]
+  output:
+    # 1.5 x 43,690.70 = 65,536.05. In single precision, 100 times that is 6,553,604.
+    ak_ui_max_weeks: [18, 16]
+
+- name: Wages half a cent either side of a ratio of 2.5 and of 1.5
+  period: 2026
+  input:
+    state_code: [AK, AK, AK, AK]
+    ak_ui_high_quarter_wages: [50_003.47, 50_003.47, 65_536.09, 65_536.09]
+    ak_ui_base_period_wages: [125_008.67, 125_008.68, 98_304.14, 98_304.13]
+    ak_ui_quarters_with_wages: [3, 3, 2, 2]
+  output:
+    # 2.5 x 50,003.47 = 125,008.675: 125,008.67 is short of it, though its ratio is
+    # exactly 2.5 in single precision, and 125,008.68 reaches it.
+    # 1.5 x 65,536.09 = 98,304.135: 98,304.14 reaches it and 98,304.13 does not. In single
+    # precision, 100 times 65,536.09 is a cent more, which would refuse both.
+    ak_ui_max_weeks: [20, 22, 18, 16]
+
+- name: Low wages with cents, exactly at a ratio of 2.5 and a cent below 2
+  period: 2026
+  input:
+    state_code: [AK, AK]
+    ak_ui_high_quarter_wages: [1_036.88, 1_250.69]
+    ak_ui_base_period_wages: [2_592.20, 2_501.37]
+    ak_ui_quarters_with_wages: [3, 2]
+  output:
+    # 2.5 x 1,036.88 = 2,592.20, which a ratio of dollars can miss. 2 x 1,250.69 =
+    # 2,501.38, a cent above the second claimant's wages. Dropping the fraction from 100
+    # times 1,250.69 in single precision would lose that cent.
+    ak_ui_max_weeks: [22, 18]
+
+- name: Wages above $65,536 half a cent below a ratio of 1.5, and one cent more
+  period: 2026
+  input:
+    state_code: [AK, AK, AK, AK]
+    ak_ui_high_quarter_wages: [65_536.03, 65_536.03, 69_073.91, 43_706.09]
+    ak_ui_base_period_wages: [98_304.04, 98_304.05, 103_610.86, 65_559.13]
+    ak_ui_quarters_with_wages: [2, 2, 2, 2]
+  output:
+    # 1.5 x 65,536.03 = 98,304.045: 98,304.04 is short of it and 98,304.05 reaches it.
+    # Rounding that to the nearest even cent, or working it out in cents in single
+    # precision, would let the first through. 1.5 x 69,073.91 = 103,610.865 and 1.5 x
+    # 43,706.09 = 65,559.135, each half a cent above the wages.
+    ak_ui_max_weeks: [16, 18, 16, 16]

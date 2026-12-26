@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 class az_ui_weekly_benefit_amount(Variable):
@@ -19,6 +20,7 @@ class az_ui_weekly_benefit_amount(Variable):
 
     def formula_2026(person, period, parameters):
         p = parameters(period).gov.states.az.des.unemployment_insurance.wba
-        high_quarter_wages = person("az_ui_high_quarter_wages", period)
-        weekly_benefit = min_(high_quarter_wages / p.divisor, p.max_amount)
+        # Whole cents, as the eligibility tests read these wages.
+        high_quarter_cents = whole_cents(person("az_ui_high_quarter_wages", period))
+        weekly_benefit = min_(high_quarter_cents / (p.divisor * 100), p.max_amount)
         return np.floor(weekly_benefit + 0.5)

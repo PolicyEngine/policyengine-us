@@ -24,3 +24,155 @@
   period: 2026
   input: {state_code: KY, ky_ui_high_quarter_wages: 1_500, ky_ui_base_period_wages: 3_000, ky_ui_last_two_quarters_wages: 311}
   output: {ky_ui_monetarily_eligible: false}
+# Exact limits. Wages are stored in single precision, so the formula compares whole
+# cents. The weekly amount is 1.1923% of base-period wages, rounded to a dollar. The
+# last two quarters are well above eight times it, except in the cases that say so.
+- name: Base period exactly 1.5 times the high quarter, with cents
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 5_908.54, ky_ui_base_period_wages: 8_862.81, ky_ui_last_two_quarters_wages: 2_900}
+  # 1.5 x $5,908.54 = $8,862.81. $2,954.27 is outside the high quarter.
+  output: {ky_ui_monetarily_eligible: true}
+- name: One cent below 1.5 times the high quarter
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 5_908.54, ky_ui_base_period_wages: 8_862.80, ky_ui_last_two_quarters_wages: 2_900}
+  output: {ky_ui_monetarily_eligible: false}
+- name: Half a cent below 1.5 times a higher high quarter
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 21_845.45, ky_ui_base_period_wages: 32_768.17, ky_ui_last_two_quarters_wages: 10_000}
+  # 1.5 x $21,845.45 = $32,768.175. Eight times the $391 weekly amount is $3,128.
+  output: {ky_ui_monetarily_eligible: false}
+- name: Exactly $1,500 outside the high quarter, with cents
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 1_500.13, ky_ui_base_period_wages: 3_000.13, ky_ui_last_two_quarters_wages: 1_500}
+  output: {ky_ui_monetarily_eligible: true}
+- name: One cent less than $1,500 outside the high quarter
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 1_500.13, ky_ui_base_period_wages: 3_000.12, ky_ui_last_two_quarters_wages: 1_499.99}
+  output: {ky_ui_monetarily_eligible: false}
+- name: A fraction of a cent that reads as the $1,500 minimum
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 1_499.996, ky_ui_base_period_wages: 3_000, ky_ui_last_two_quarters_wages: 1_500}
+  # The model makes such amounts when it carries wages to a later year.
+  output: {ky_ui_monetarily_eligible: true}
+- name: A fraction of a cent that reads as a cent less than the minimum
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 1_499.994, ky_ui_base_period_wages: 3_000, ky_ui_last_two_quarters_wages: 1_500}
+  output: {ky_ui_monetarily_eligible: false}
+- name: Last two quarters with a fraction of a cent at eight times the weekly amount
+  # $1,745.59, $3,394.20 and $325.84 of 2026 wages grow to about these amounts in 2027.
+  # The weekly amount is 1.1923% x $3,500 = $41.73, rounded to $42, and 8 x $42 = $336.
+  # $335.997 counts as $336.00 and $335.994 as $335.99.
+  period: 2026
+  input:
+    state_code: [KY, KY]
+    ky_ui_high_quarter_wages: [1_800, 1_800]
+    ky_ui_base_period_wages: [3_500, 3_500]
+    ky_ui_last_two_quarters_wages: [335.997, 335.994]
+  output:
+    ky_ui_weekly_benefit_amount: [42, 42]
+    ky_ui_monetarily_eligible: [true, false]
+- name: Last two quarters exactly eight times the weekly amount, and a cent either side
+  # Quarters of $2,000, $1,256, $200 and $144, or a cent less or more in the last.
+  # 1.1923% x $3,600 = $42.92, rounded to $43, and 8 x $43 = $344.
+  period: 2026
+  input:
+    state_code: [KY, KY, KY]
+    ky_ui_high_quarter_wages: [2_000, 2_000, 2_000]
+    ky_ui_base_period_wages: [3_599.99, 3_600, 3_600.01]
+    ky_ui_last_two_quarters_wages: [343.99, 344, 344.01]
+  output:
+    ky_ui_weekly_benefit_amount: [43, 43, 43]
+    ky_ui_monetarily_eligible: [false, true, true]
+- name: Wages that single precision turns into a cent less, exactly at 1.5 times
+  # 1.5 x $43,690.70 = $65,536.05. In single precision, 100 times that is 6,553,604.
+  # The last two quarters are above eight times the $720 maximum, $5,760.
+  period: 2026
+  input:
+    state_code: [KY, KY]
+    ky_ui_high_quarter_wages: [43_690.70, 43_690.70]
+    ky_ui_base_period_wages: [65_536.05, 65_536.04]
+    ky_ui_last_two_quarters_wages: [20_000, 20_000]
+  output:
+    ky_ui_monetarily_eligible: [true, false]
+- name: 1.5 times the high quarter where single precision moves the wages or the product
+  # 1.5 x $65,538.87 = $98,308.305, so $98,308.30 is half a cent short and $98,308.31
+  # is enough. 1.5 x $83,886.99 = $125,830.485, more than $125,830.48. 1.5 x $3,030.32 =
+  # $4,545.48 exactly, and $4,545.47 is a cent short. The last two quarters are above
+  # eight times the weekly amount: $5,760 at the $720 maximum, and $432 for the last two.
+  period: 2026
+  input:
+    state_code: [KY, KY, KY, KY, KY]
+    ky_ui_high_quarter_wages: [65_538.87, 65_538.87, 83_886.99, 3_030.32, 3_030.32]
+    ky_ui_base_period_wages: [98_308.30, 98_308.31, 125_830.48, 4_545.48, 4_545.47]
+    ky_ui_last_two_quarters_wages: [65_538.87, 65_538.87, 41_943.49, 3_030.32, 3_030.32]
+  output:
+    ky_ui_monetarily_eligible: [false, true, false, true, false]
+- name: Last two quarters exactly eight times a $69 weekly amount, and a cent less
+  # 1.1923% x $5,800 = $69.15, rounded to $69, and 8 x $69 = $552. In single precision,
+  # rounded to seven places, 8 x 6,900 cents comes out above 55,200.
+  period: 2026
+  input:
+    state_code: [KY, KY]
+    ky_ui_high_quarter_wages: [3_000, 3_000]
+    ky_ui_base_period_wages: [5_800, 5_800]
+    ky_ui_last_two_quarters_wages: [552, 551.99]
+  output:
+    ky_ui_weekly_benefit_amount: [69, 69]
+    ky_ui_monetarily_eligible: [true, false]
+- name: 2026 wages carried to 2027 are each read as whole cents before the tests
+  # First claimant: $1,986.14, $3,440.79 and $1,986.14 of 2026 wages grow to about these
+  # amounts. $3,548.0452 counts as $3,548.05 and $2,048.0513 as $2,048.05, so exactly
+  # $1,500 is outside the high quarter. The stored amounts differ by only $1,499.9939.
+  # The others had $3,500, $7,300, and $698.23 or $698.24 in the last two quarters. The
+  # weekly amount is 1.1923% x $7,527.55 = $89.75, rounded to $90, and 8 x $90 = $720.
+  # $719.995 is stored just below itself and counts as $719.99.
+  period: 2027
+  input:
+    state_code: [KY, KY, KY]
+    ky_ui_high_quarter_wages: [2_048.0513, 3_609.1008, 3_609.1008]
+    ky_ui_base_period_wages: [3_548.0452, 7_527.553, 7_527.553]
+    ky_ui_last_two_quarters_wages: [2_048.0513, 719.995, 720.0053]
+  output:
+    ky_ui_weekly_benefit_amount: [42, 90, 90]
+    ky_ui_monetarily_eligible: [true, false, true]
+- name: 2026 wages carried to 2027 a cent short of $1,500 outside the high quarter, and at 1.5 times
+  # First: $2,370.26 and $3,824.91 of 2026 wages grow to about these amounts. They count as
+  # $2,444.15 and $3,944.14, $1,499.99 apart. Second: $2,281.91 and $3,736.56 count as
+  # $2,353.04 and $3,853.03, also $1,499.99 apart. In single precision, 100 times the
+  # first high quarter ends in exactly half a cent and rounds down, and so does 100 times
+  # the second total, which rounds up: $1,500.00 each. Third: $46,641.50 and $69,962.24
+  # count as $48,095.39 and $72,143.09, and 1.5 x $48,095.39 = $72,143.085. Rounding to a
+  # tenth of a cent first would read $48,095.40, and refuse. The weekly amounts are $47,
+  # $46 and the maximum, and eight times each is far below the last two quarters.
+  period: 2027
+  input:
+    state_code: [KY, KY, KY]
+    ky_ui_high_quarter_wages: [2_444.145, 2_353.0408, 48_095.395]
+    ky_ui_base_period_wages: [3_944.1387, 3_853.035, 72_143.086]
+    ky_ui_last_two_quarters_wages: [3_944.1387, 3_853.035, 20_000]
+  output:
+    ky_ui_monetarily_eligible: [false, false, true]
+- name: Exactly $1,500 outside a low high quarter with cents, and half a cent below 1.5 times
+  # $4,098.40 - $2,598.40 = $1,500. The weekly amount is $48.87, rounded to $49, and 8 x $49
+  # = $392. 1.5 x $43,739.97 = $65,609.955, more than $65,609.95. Eight times the $720
+  # maximum is $5,760.
+  period: 2026
+  input:
+    state_code: [KY, KY]
+    ky_ui_high_quarter_wages: [2_598.40, 43_739.97]
+    ky_ui_base_period_wages: [4_098.40, 65_609.95]
+    ky_ui_last_two_quarters_wages: [392, 5_760]
+  output:
+    ky_ui_monetarily_eligible: [true, false]
+- name: 2026 wages carried to 2027 that reach eight times the weekly amount
+  # $2,855.00 of 2026 wages in the last two quarters grows to about 2,943.995, stored just
+  # above itself and read as $2,944.00. The weekly amount is 1.1923% of $30,822.85, $367.50,
+  # rounded to $368, and 8 x $368 = $2,944.
+  period: 2027
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 16_632.057
+    ky_ui_base_period_wages: 30_822.846
+    ky_ui_last_two_quarters_wages: 2_943.995
+  output:
+    ky_ui_monetarily_eligible: true

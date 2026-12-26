@@ -1,0 +1,95 @@
+# Base-period wages of at least $1,200 (R.S. 23:1592(A)) and at least 1.5 times
+# high-quarter wages (R.S. 23:1600(5)).
+
+- name: Base wages with cents, exactly 1.5 times the high quarter and one cent less
+  period: 2026
+  input:
+    state_code: [LA, LA]
+    la_ui_high_quarter_wages: [800.38, 800.38]
+    la_ui_base_period_wages: [1_200.57, 1_200.56]
+  output:
+    # 1.5 x $800.38 = $1,200.57, above $1,200. Dollars stored in single precision
+    # refused the first claimant.
+    la_ui_meets_base_period_test: [true, false]
+
+- name: Base wages with cents at the $1,200 minimum and one cent less
+  period: 2026
+  input:
+    state_code: [LA, LA]
+    la_ui_high_quarter_wages: [600.25, 600.25]
+    la_ui_base_period_wages: [1_200, 1_199.99]
+  output:
+    # 1.5 x $600.25 = $900.375, so only the $1,200 minimum decides. Single precision got
+    # both right too. The case pins the minimum, which no other case in this file does
+    # with whole cents.
+    la_ui_meets_base_period_test: [true, false]
+
+- name: Base wages with a fraction of a cent at the $1,200 minimum
+  period: 2026
+  input:
+    state_code: [LA, LA]
+    la_ui_high_quarter_wages: [600, 600]
+    la_ui_base_period_wages: [1_199.996, 1_199.994]
+  output:
+    # Wages carried to a later year can hold a fraction of a cent. They count as their
+    # nearest cent: $1,199.996 as $1,200.00 and $1,199.994 as $1,199.99.
+    la_ui_meets_base_period_test: [true, false]
+
+- name: Base wages that single precision turns into a cent less, exactly 1.5 times
+  period: 2026
+  input:
+    state_code: [LA, LA]
+    la_ui_high_quarter_wages: [43_690.70, 43_690.70]
+    la_ui_base_period_wages: [65_536.05, 65_536.04]
+  output:
+    # 1.5 x $43,690.70 = $65,536.05. In single precision, 100 times that is 6,553,604.
+    la_ui_meets_base_period_test: [true, false]
+
+- name: Base wages half a cent short of 1.5 times the high quarter, exactly at it and a cent less
+  period: 2026
+  input:
+    state_code: [LA, LA, LA, LA, LA]
+    la_ui_high_quarter_wages: [65_537.23, 65_537.23, 65_536.02, 65_536.02, 83_886.33]
+    la_ui_base_period_wages: [98_305.84, 98_305.85, 98_304.03, 98_304.02, 125_829.49]
+  output:
+    # 1.5 x $65,537.23 = $98,305.845: $98,305.84 is short of it, though not if the line is
+    # rounded to a cent, and $98,305.85 reaches it.
+    # 1.5 x $65,536.02 = $98,304.03 exactly. The high quarter is stored as 65,536.0234,
+    # which rounded up to a cent would refuse the first of these two.
+    # 1.5 x $83,886.33 = $125,829.495, so $125,829.49 is short. The ratio of the two is
+    # exactly 1.5 in single precision.
+    la_ui_meets_base_period_test: [false, true, true, false, false]
+
+- name: Low base wages with cents, exactly 1.5 times the high quarter
+  period: 2026
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 800.58
+    la_ui_base_period_wages: 1_200.87
+  output:
+    # 1.5 x $800.58 = $1,200.87. In whole-cent dollars, even in double precision, the
+    # product comes out a hair above the wages.
+    la_ui_meets_base_period_test: true
+
+- name: 2026 wages carried to 2027 that just reach 1.5 times the high quarter
+  period: 2027
+  input:
+    state_code: LA
+    la_ui_high_quarter_wages: 6_319.3496
+    la_ui_base_period_wages: 9_479.025
+  output:
+    # $6,128.32 and $9,192.48 of 2026 wages grow to about these amounts. They count as
+    # $6,319.35 and $9,479.03, and 1.5 x $6,319.35 = $9,479.025. Rounding to a tenth of a
+    # cent first would read the base wages as $9,479.02.
+    la_ui_meets_base_period_test: true
+
+- name: Wages above $65,536 with cents, just above and just below 1.5 times
+  period: 2026
+  input:
+    state_code: [LA, LA]
+    la_ui_high_quarter_wages: [67_156.13, 43_719.90]
+    la_ui_base_period_wages: [100_734.20, 65_579.84]
+  output:
+    # 1.5 x $67,156.13 = $100,734.195, below the first wages. 1.5 x $43,719.90 =
+    # $65,579.85, a cent above the second.
+    la_ui_meets_base_period_test: [true, false]
