@@ -111,4 +111,4 @@
     al_level_b_care: true
     al_ssp_grandfathered: true
   output:
-    al_ssp_payment_category: IHC_LEVEL_A
+    al_ssp_payment_category: IHC_LEVEL_B

@@ -519,7 +519,38 @@
     al_level_b_care: true
     al_ssp_grandfathered: true
   output:
-    al_ssp_payment_category: IHC_LEVEL_A
+    al_ssp_payment_category: IHC_LEVEL_B
+    al_ssp: 0
+
+- name: March 1986 Level B grant with countable income at the federal rate
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_level_b_care: true
+    al_ssp_grandfathered: true
+    social_security_retirement: 12_168
+  output:
+    # $1,014 - $20 = $994, the federal rate. No excess, so the grant is $56.
+    ssi: 0
+    al_ssp_payment_category: IHC_LEVEL_B
+    al_ssp_eligible: true
+    al_ssp: 56
+
+- name: March 1986 Level B grant ends with fifty-seven dollars of excess income
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_level_b_care: true
+    al_ssp_grandfathered: true
+    social_security_retirement: 12_852
+  output:
+    # $1,071 - $20 - $994 = $57, which is more than the $56 rate, so SSP is $0.
+    al_ssp_payment_category: IHC_LEVEL_B
+    al_ssp_eligible: false
     al_ssp: 0
 
 - name: January 2021 gross ceiling rejects an otherwise payable award
