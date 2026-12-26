@@ -835,3 +835,120 @@
     # (26 CFR 1.36B-2(b)(6)).
     aca_ptc_below_fpl_immigration_exception: [false, true]
     aca_ptc_below_fpl_exception: [true, true]
+
+- name: A filing child's five-cent capital loss counts at every limit
+  period: 2026
+  input:
+    people:
+      a1: {age: 38, is_tax_unit_head: true, employment_income: 19_975.05}
+      a2: *spouse
+      a3: &child_with_loss {age: 17, is_tax_unit_dependent: true, employment_income: 20_000, short_term_capital_gains: -500.05, long_term_capital_gains: 500}
+      b1: {age: 38, is_tax_unit_head: true, employment_income: 19_975.06}
+      b2: *spouse
+      b3: *child_with_loss
+      c1: {age: 38, is_tax_unit_head: true, employment_income: 33_300.05}
+      c2: *spouse
+      c3: *child_with_loss
+      d1: {age: 38, is_tax_unit_head: true, employment_income: 33_300.06}
+      d2: *spouse
+      d3: *child_with_loss
+      e1: {age: 38, is_tax_unit_head: true, employment_income: 46_625.05}
+      e2: *spouse
+      e3: *child_with_loss
+      f1: {age: 38, is_tax_unit_head: true, employment_income: 46_625.06}
+      f2: *spouse
+      f3: *child_with_loss
+    tax_units:
+      a: {members: [a1, a2, a3], filing_status: JOINT, selected_marketplace_plan_category: SILVER}
+      b: {members: [b1, b2, b3], filing_status: JOINT, selected_marketplace_plan_category: SILVER}
+      c: {members: [c1, c2, c3], filing_status: JOINT, selected_marketplace_plan_category: SILVER}
+      d: {members: [d1, d2, d3], filing_status: JOINT, selected_marketplace_plan_category: SILVER}
+      e: {members: [e1, e2, e3], filing_status: JOINT, selected_marketplace_plan_category: SILVER}
+      f: {members: [f1, f2, f3], filing_status: JOINT, selected_marketplace_plan_category: SILVER}
+    households:
+      a: {members: [a1, a2, a3], state_code: TX}
+      b: {members: [b1, b2, b3], state_code: TX}
+      c: {members: [c1, c2, c3], state_code: TX}
+      d: {members: [d1, d2, d3], state_code: TX}
+      e: {members: [e1, e2, e3], state_code: TX}
+      f: {members: [f1, f2, f3], state_code: TX}
+  output:
+    # The child's income is $20,000 + $500 - $500.05 = $19,999.95. The limits for
+    # three people are $39,975, $53,300 and $66,625.
+    # a: $19,975.05 + $19,999.95 = $39,975.00. b: a cent more.
+    # c: $33,300.05 + $19,999.95 = $53,300.00. d: a cent more.
+    # e: $46,625.05 + $19,999.95 = $66,625.00. f: a cent more.
+    marketplace_csr_category: [AV_94, AV_87, AV_87, AV_73, AV_73, NONE]
+
+- name: An entered loss deduction sets the tier at 250 percent of poverty
+  period: 2026
+  input:
+    people:
+      a: {age: 38, is_tax_unit_head: true, employment_income: 39_125.05}
+    tax_units:
+      a: {members: [a], filing_status: SINGLE, selected_marketplace_plan_category: SILVER, loss_ald: 0.05}
+    households:
+      a: {members: [a], state_code: TX}
+  output:
+    # $15,650 x 2.5 = $39,125. $39,125.05 - $0.05 = $39,125.00.
+    marketplace_csr_category: AV_73
+
+- name: An entered self-employment tax deduction sets the tier at 250 percent of poverty
+  period: 2026
+  input:
+    people:
+      a: {age: 38, is_tax_unit_head: true, employment_income: 39_125.05}
+    tax_units:
+      a: {members: [a], filing_status: SINGLE, selected_marketplace_plan_category: SILVER, self_employment_tax_ald: 0.05}
+    households:
+      a: {members: [a], state_code: TX}
+  output:
+    # $39,125.05 - $0.05 = $39,125.00, at the limit.
+    marketplace_csr_category: AV_73
+
+- name: Entered untaxed Social Security sets the tier above 250 percent of poverty
+  period: 2026
+  input:
+    people:
+      a: {age: 38, is_tax_unit_head: true, employment_income: 39_125}
+    tax_units:
+      a: {members: [a], filing_status: SINGLE, selected_marketplace_plan_category: SILVER, tax_exempt_social_security: 0.05}
+    households:
+      a: {members: [a], state_code: TX}
+  output:
+    # $39,125.00 + $0.05 = $39,125.05, above the limit.
+    marketplace_csr_category: NONE
+
+- name: Half of the self-employment tax just above half a cent keeps the tier at 250 percent of poverty
+  period: 2026
+  input:
+    people:
+      a1: {age: 38, is_tax_unit_head: true, self_employment_income: 41_184.54}
+      a2: {age: 37, is_tax_unit_spouse: true, self_employment_income: 25_051.54, taxable_interest_income: 18_818.35}
+      a3: *child
+      a4: *child
+    tax_units:
+      a: {members: [a1, a2, a3, a4], filing_status: JOINT, selected_marketplace_plan_category: SILVER}
+    households:
+      a: {members: [a1, a2, a3, a4], state_code: TX}
+  output:
+    # Half of the head's exact tax is $2,909.5951, or $2,909.60. The stored 32-bit
+    # amount is $2,909.5947, which would round to $2,909.59 and $80,375.01.
+    # $41,184.54 - $2,909.60 + $25,051.54 - $1,769.83 + $18,818.35 =
+    # $80,375.00. The lines of Schedule SE give $1,769.84 and $80,374.99.
+    marketplace_csr_category: AV_73
+
+- name: 2014 permanent resident whom Medicaid accepts has the advance payment exception only
+  period: 2014
+  input:
+    people:
+      a: {<<: *enrollee, immigration_status: LEGAL_PERMANENT_RESIDENT, is_medicaid_immigration_status_eligible: true, aca_advance_ptc_paid_on_eligible_estimate: true}
+    tax_units:
+      a: {<<: *single, members: [a], aca_magi: 9_000}
+    households:
+      a: {members: [a], state_code: TX}
+  output:
+    # Medicaid doesn't turn this person down for immigration status.
+    aca_ptc_below_fpl_immigration_exception: false
+    aca_ptc_below_fpl_exception: true
+    marketplace_csr_category: AV_94

@@ -41,7 +41,8 @@ class aca_ptc_below_fpl_immigration_exception(Variable):
             and not has_input_for_period(person.simulation, status_test, period)
         ):
             # A candidate supplied as meeting the credit's conditions meets
-            # them through this exception, unless Medicaid accepts the status.
+            # them through this exception if Medicaid turns the status down,
+            # and otherwise through advance payments.
             # 8 USC 1641(b) had the qualified statuses of the 2015 list in 2014
             # too. 8 USC 1613 bars them for five years, but not refugees.
             p = parameters("2015-01-01").gov.hhs.medicaid.eligibility
