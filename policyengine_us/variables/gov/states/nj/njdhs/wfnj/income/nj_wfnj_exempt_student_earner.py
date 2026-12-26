@@ -12,7 +12,8 @@ class nj_wfnj_exempt_student_earner(Variable):
     documentation = """
     A middle or secondary school student in the assistance unit. The rule asks
     for full-time school, which the model assumes. It takes people aged 5 to 17
-    to be in school unless is_in_k12_school says otherwise. At 18,
+    to be in school unless is_in_k12_school says otherwise. An entry for one
+    person makes everybody without an entry count as not in school. At 18,
     is_in_secondary_school decides.
     """
 

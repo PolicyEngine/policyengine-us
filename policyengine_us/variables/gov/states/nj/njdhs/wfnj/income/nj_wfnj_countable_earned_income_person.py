@@ -33,8 +33,8 @@ class nj_wfnj_countable_earned_income_person(Variable):
         # N.J.A.C. 10:90-3.8(b): under 20 hours a week, the 50% rate applies
         # after the first month. Earnings without hours keep the higher rate.
         # For the self-employed, (b)1 divides their profit by the federal
-        # minimum wage. Reported hours can include that work, so beside wages
-        # the 50% rate applies only if both together stay under the limit.
+        # minimum wage. Beside wages, reported hours can include that work, so
+        # the larger of the two numbers counts, not their sum.
         year = period.this_year
         business = person("self_employment_income_before_lsr", year)
         sstb = person("sstb_self_employment_income_before_lsr", year)
@@ -46,8 +46,9 @@ class nj_wfnj_countable_earned_income_person(Variable):
         )
         reported_hours = person("weekly_hours_worked", year)
         minimum_wage = parameters(period).gov.dol.minimum_wage
-        hours = where(only_self_employed, 0, reported_hours) + max_(profit, 0) / (
-            WEEKS_IN_YEAR * minimum_wage
+        profit_hours = max_(profit, 0) / (WEEKS_IN_YEAR * minimum_wage)
+        hours = where(
+            only_self_employed, profit_hours, max_(reported_hours, profit_hours)
         )
         # Six decimals of an hour tell yearly profits a cent apart.
         part_time = (only_self_employed | (reported_hours > 0)) & (

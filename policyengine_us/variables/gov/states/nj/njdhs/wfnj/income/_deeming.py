@@ -4,9 +4,15 @@ from policyengine_us.model_api import MONTHS_IN_YEAR, max_, min_
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
+    household_member_indices,
     linked_child_count,
     unlinked_parent,
 )
+
+# Ages at which the model takes somebody without entries for a child's parent.
+# Not parameterized because this is an imputation rather than a policy rule.
+MIN_YEARS_OLDER = 12
+MAX_YEARS_OLDER = 50
 
 
 def yearly(amount, parts_of_a_cent=1):
@@ -37,6 +43,83 @@ def presumed_parents(person, year):
     return unlinked | stand_in
 
 
+def counted_parents(person, year, children, families, on_ssi):
+    """SSI recipients and their spouses who count as parents of ``children``.
+
+    Children whom parent ids name are left to those ids. For the others, an
+    entry of ``own_children_in_household`` decides. If two people have one and
+    the younger may be the other's child, it doesn't settle whose child this is.
+
+    Many SSI recipients live with children who aren't theirs. So without an
+    entry that decides, they count only where nobody else can be the parent:
+
+    - they and their spouse are the only adults in the child's tax unit or SPM
+      unit who aren't tax dependents,
+    - they are at most 50 years older than the child, and
+    - nobody else in the home is 12 to 50 years older than the child and gets
+      no SSI. An SPM unit with children (``families``) of its own is another
+      family, and its members don't stand in the way.
+
+    An aunt, or a grandparent in that age range, who raises a child alone looks
+    like a parent. ``is_grandparent_raising_grandchild`` or the id of a parent
+    who lives elsewhere says that they aren't.
+    """
+    presumed = presumed_parents(person, year) & ~person(
+        "is_grandparent_raising_grandchild", year
+    )
+    entered = unlinked_parent(person, year) & (
+        person("own_children_in_household", year) > 0
+    )
+    unnamed = children & ~has_parent_ids(person, year)
+    age = person("age", year)
+    adult = (age >= 18) & ~person("is_tax_unit_dependent", year)
+
+    marital = person.marital_unit
+    couple = marital.reference_entity.members_entity_id
+    home = person.household.reference_entity.members_entity_id
+    lives_with_partner = marital.min(home) == marital.max(home)
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    spm_unit = person.spm_unit.reference_entity.members_entity_id
+    heads_tax_unit = person.tax_unit.sum(adult) <= marital.sum(adult)
+    heads_spm_unit = person.spm_unit.sum(adult) <= marital.sum(adult)
+    has_family = person.spm_unit.any(families)
+    ssi_home = person.household.any(on_ssi)
+
+    unsettled = person.filled_array(False)
+    by_age = person.filled_array(False)
+    for other in household_member_indices(person):
+        here = ssi_home & (other >= 0)
+        if not here.any():
+            continue
+        years_older = age - age[other]
+        old_enough = years_older >= MIN_YEARS_OLDER
+        not_too_old = years_older <= MAX_YEARS_OLDER
+        same_spm_unit = spm_unit == spm_unit[other]
+        unsettled = unsettled | (
+            here
+            & old_enough
+            & same_spm_unit
+            & entered[other]
+            & (couple != couple[other])
+        )
+        possible = (
+            here & old_enough & not_too_old & ~on_ssi & (same_spm_unit | ~has_family)
+        )
+        in_couple = np.where(lives_with_partner, marital.sum(possible), possible)
+        by_age = by_age | (
+            here
+            & not_too_old
+            & unnamed[other]
+            & (
+                (heads_tax_unit & (tax_unit == tax_unit[other]))
+                | (heads_spm_unit & same_spm_unit)
+            )
+            & (person.household.sum(possible) <= in_couple)
+        )
+    decided = entered & ~unsettled & person.spm_unit.any(unnamed)
+    return presumed & (decided | by_age)
+
+
 def deeming_pairs(person, period):
     """Rows of (assistance unit, parent or spouse left out of it), each once.
 
@@ -49,10 +132,8 @@ def deeming_pairs(person, period):
     they receive SSI. By 10:90-3.12(a), a parent's income counts for children
     under 18, and a spouse's for the other spouse whatever their child's age.
 
-    Many SSI recipients live with children who aren't theirs. So without ids
-    they count as parents only where nobody else can be: they and their spouse
-    are the only adults in the child's tax unit or SPM unit who aren't tax
-    dependents. Their income counts for a spouse if either of the two is a
+    ``counted_parents`` says which SSI recipients count as parents of children
+    without ids. Their income counts for a spouse if either of the two is a
     parent or pregnant. Other relatives don't belong in a parent's unit
     (10:90-2.7(a)1ii). The model leaves them in, but without this income.
     """
@@ -75,20 +156,7 @@ def deeming_pairs(person, period):
         pairs.append(np.column_stack((unit[linked], parent[linked])))
 
     marital = person.marital_unit
-    presumed = presumed_parents(person, year)
-    adult = (person("age", year) >= 18) & ~person("is_tax_unit_dependent", year)
-    may_be_parent = presumed & ~person("is_grandparent_raising_grandchild", year)
-
-    def heads_home_of(children):
-        """Whether nobody else can be the parent of children without ids."""
-        unnamed = children & without_ids
-        heads = person.filled_array(False)
-        for group in (person.tax_unit, person.spm_unit):
-            only_adults = group.sum(adult) <= marital.sum(adult)
-            heads = heads | (group.any(unnamed) & only_adults)
-        return may_be_parent & heads
-
-    is_parent = heads_home_of(dependent) | (
+    is_parent = counted_parents(person, year, dependent, dependent, on_ssi) | (
         linked_child_count(person, year, dependent) > 0
     )
     parent_or_pregnant = is_parent | person("is_pregnant", period)
@@ -104,7 +172,8 @@ def deeming_pairs(person, period):
     pairs.append(np.column_stack((partner_unit[spouse], rows[spouse])))
 
     own = (
-        (ineligible & presumed) | (on_ssi & heads_home_of(minor))
+        (ineligible & presumed_parents(person, year))
+        | (on_ssi & counted_parents(person, year, minor, dependent, on_ssi))
     ) & person.spm_unit.any(child & without_ids)
     pairs.append(np.column_stack((unit[own], rows[own])))
     return np.unique(np.concatenate(pairs), axis=0).astype(int)
