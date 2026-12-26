@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_core.periods import instant
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_cost_share import (
+    nh_ccap_table_date,
+)
+from policyengine_us.variables.gov.hhs.hhs_smi import smi
 
 
 class nh_ccap_income_eligible(Variable):
@@ -7,15 +12,21 @@ class nh_ccap_income_eligible(Variable):
     label = "Income eligible for New Hampshire Child Care Scholarship Program"
     definition_period = MONTH
     defined_for = StateCode.NH
-    reference = "https://www.law.cornell.edu/regulations/new-hampshire/N-H-Admin-Code-SS-He-C-6910.06"
+    reference = "https://gc.nh.gov/rules/state_agencies/he-c6900.html"
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.nh.dhhs.ccap.income
+        p = parameters(period).gov.states.nh.dhhs.ccap
         countable_income = spm_unit("nh_ccap_countable_income", period)
         # He-C 6910.06(b): gross income <= 85% SMI
-        smi = spm_unit("hhs_smi", period)
-        income_limit = smi * p.income_limit_smi_rate
-        income_test = countable_income <= income_limit
+        size = spm_unit("spm_unit_size", period.this_year)
+        state = spm_unit.household("state_code_str", period.this_year)
+        table_date = nh_ccap_table_date(period, p.cost_share.fpg_lag_months)
+        # The January 2024 expansion already used the FY 2024 median.
+        smi_date = max(table_date, instant("2024-01-01"))
+        annual_smi = smi(size, state, smi_date, parameters)
+        annual_limit = annual_smi * p.income.income_limit_smi_rate
+        monthly_limit = (annual_limit / MONTHS_IN_YEAR).astype(countable_income.dtype)
+        income_test = countable_income <= monthly_limit
         # He-C 6910.06(a)(1): TANF recipients automatically qualify
         tanf_eligible = spm_unit("is_tanf_enrolled", period)
         return income_test | tanf_eligible
