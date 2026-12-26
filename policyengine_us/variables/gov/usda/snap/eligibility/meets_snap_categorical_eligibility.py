@@ -32,8 +32,11 @@ class meets_snap_categorical_eligibility(Variable):
             & ~receives_ssi
             & ~person("is_snap_excluded_member", period)
         )
+        receives_tanf_cash = spm_unit(
+            "is_tanf_recipient_paid_or_withheld", period.this_year
+        ) | spm_unit("receives_tanf", period)
         receives_qualifying_benefit = all_members_receive_ssi | (
-            spm_unit("receives_tanf", period) & ~without_cash
+            receives_tanf_cash & ~without_cash
         )
         for program in spm_level_programs:
             receives = add(spm_unit, period, [program]) > 0

@@ -14,6 +14,15 @@ class nj_ui(Variable):
     subsection shall not apply to benefit years commencing on or after January
     1, 2002", so no week in weeks_unemployed is deducted.
 
+    Base year. nj_ui_base_period_wages and nj_ui_base_weeks describe the base
+    year that applies to the claim. That is the regular one or, for a claimant
+    who has too few base weeks and too little pay in it, one of the two
+    alternative base years of § 43:21-19(c)(1): the last four completed
+    calendar quarters, then the last three and the part of the current quarter
+    before the benefit year begins. The rest of the calculation is the same for
+    each. The caller works out which one applies, as nj_ui_base_period_wages
+    explains; the model does not compare them.
+
     weeks_unemployed counts claimed weeks of unemployment as
     § 43:21-19(m)(1)(A) defines them: weeks without full-time work whose
     remuneration, counted after the disregard, is less than the weekly benefit
@@ -189,17 +198,18 @@ class nj_ui(Variable):
     parameter carries that rule, which callers apply through
     nj_ui_gross_weekly_earnings.
 
-    Not modeled: the alternative base years in § 43:21-19(c)(1) and the
-    disability base years in § 43:21-19(c)(2)-(3); agricultural-crop
-    eligibility (§ 43:21-4(e)(5)); non-monetary eligibility (able, available
-    and actively seeking work), disqualifications and the corporate-officer
-    exclusion; self-employment assistance allowances; pension, severance and
-    workers' compensation offsets; the § 43:21-3(d)(2) limit of one and
-    one-half times the maximum for a claimant who qualifies under both
-    § 43:21-4(c) and (f) in one benefit year; varying earnings by claimed week;
-    Extended Benefits, training extensions and work sharing; and interstate and
-    combined-wage claims (the household's state stands in for the state paying
-    the claim). New Jersey sets no minimum weekly benefit, so none is imposed.
+    Not modeled: automatic choice between the regular and alternative base
+    years; the base years set by a disability in § 43:21-19(c)(2)-(3);
+    qualifying on 770 hours of harvest work (§ 43:21-4(e)(5)(C)); non-monetary
+    eligibility (able, available and actively seeking work), disqualifications
+    and the corporate-officer exclusion; self-employment assistance allowances;
+    pension, severance and workers' compensation offsets; the § 43:21-3(d)(2)
+    limit of one and one-half times the maximum for a claimant who qualifies
+    under both § 43:21-4(c) and (f) in one benefit year; varying earnings by
+    claimed week; Extended Benefits, training extensions and work sharing; and
+    interstate and combined-wage claims (the household's state stands in for
+    the state paying the claim). New Jersey sets no minimum weekly benefit, so
+    none is imposed.
 
     Microsim limitation: the wage, base-week, dependent and earnings inputs
     default to 0, the claim-history inputs default to false and 0, and none is
@@ -219,6 +229,10 @@ class nj_ui(Variable):
         "https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41232?f=templates$fn=document-frameset.htm",
         "https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41289?f=templates$fn=document-frameset.htm",
         "https://www.nj.gov/labor/myunemployment/before/about/calculator/index.shtml",
+        # The regular and alternative base years: § 43:21-19(c)(1)
+        "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=123",
+        "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=124",
+        "https://www.nj.gov/labor/myunemployment/before/about/who/alternatebaseyears.shtml",
         # The test for a later benefit year: § 43:21-4(e)(6), then
         # § 43:21-3(c)(2)(A), § 43:21-5(a), and § 43:21-19(d), (i), (o) and (p)
         "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=18",

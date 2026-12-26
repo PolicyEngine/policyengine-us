@@ -7,18 +7,18 @@ metadata:
   breakdown:
   - filing_status
   reference:
-  - title: Maine LD 151 (2021, enacted as PL 2021 Ch. 398)
+  - title: Maine LD 23, Public Law Chapter 707, section 1 (36 M.R.S. § 5122(2)(YY))
     href: https://legislature.maine.gov/legis/bills/getPDF.asp?paper=SP0031&item=5&snum=130
   - title: NextGen 529 Maine State Tax Deduction
     href: https://www.nextgenforme.com/maine-state-tax-deduction/
 
 JOINT:
-  2022-01-01: 200_000
+  2023-01-01: 200_000
 SURVIVING_SPOUSE:
-  2022-01-01: 200_000
+  2023-01-01: 200_000
 SINGLE:
-  2022-01-01: 100_000
+  2023-01-01: 100_000
 HEAD_OF_HOUSEHOLD:
-  2022-01-01: 200_000
+  2023-01-01: 200_000
 SEPARATE:
-  2022-01-01: 100_000
+  2023-01-01: 100_000
