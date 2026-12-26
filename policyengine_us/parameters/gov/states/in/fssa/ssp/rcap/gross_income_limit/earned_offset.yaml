@@ -1,6 +1,6 @@
 description: Indiana uses this amount subtracted before halving net earnings for the Residential Care Assistance Program.
 values:
-  2017-09-07: 16
+  2014-06-01: 16
 metadata:
   label: Indiana RCAP amount subtracted before halving net earnings
   unit: currency-USD

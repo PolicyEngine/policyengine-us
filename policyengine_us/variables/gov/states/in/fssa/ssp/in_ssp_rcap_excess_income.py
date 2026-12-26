@@ -14,7 +14,7 @@ class in_ssp_rcap_excess_income(Variable):
     )
     unit = USD
 
-    def formula_2017_09_07(person, period, parameters):
+    def formula_2014_06_01(person, period, parameters):
         p = parameters(period)
         ssp = p.gov.states["in"].fssa.ssp
         limits = ssp.rcap.gross_income_limit

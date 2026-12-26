@@ -40,7 +40,7 @@ class in_ssp_rcap_eligible(Variable):
             person, period, candidate & ~receives_ssi, "IN"
         )
 
-    def formula_2017_09_07(person, period, parameters):
+    def formula_2014_06_01(person, period, parameters):
         otherwise_eligible = in_ssp_rcap_eligible.formula(person, period, parameters)
         p = parameters(period)
         rcap = p.gov.states["in"].fssa.ssp.rcap

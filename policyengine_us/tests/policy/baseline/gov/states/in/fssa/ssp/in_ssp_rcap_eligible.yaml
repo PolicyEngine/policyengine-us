@@ -536,27 +536,27 @@
     in_ssp_rcap_eligible: false
     in_ssp_rcap: 0
 
-- name: Indiana RCAP preserves the existing guide-date boundary pending dated authority.
-  period: 2017-09
+- name: Indiana RCAP checks resources and income beginning in June 2014.
+  period: 2014-05
+  absolute_error_margin: 0.01
   input:
     people:
       savings:
-        age: {2017: 70}
-        medicaid_enrolled: {2017: true}
-        in_resides_in_licensed_residential_facility: {2017-09: true, 2017-10: true}
-        bank_account_assets: {2017: 4_000}
-        ssi: {2017-09: 0, 2017-10: 0}
+        age: {2014: 70}
+        medicaid_enrolled: {2014: true}
+        in_resides_in_licensed_residential_facility: {2014-05: true, 2014-06: true}
+        bank_account_assets: {2014: 4_000}
+        ssi: {2014-05: 0, 2014-06: 0}
       pension:
-        age: {2017: 70}
-        medicaid_enrolled: {2017: true}
-        in_resides_in_licensed_residential_facility: {2017-09: true, 2017-10: true}
-        pension_income: {2017: 18_648}
-        ssi: {2017-09: 0, 2017-10: 0}
+        age: {2014: 70}
+        medicaid_enrolled: {2014: true}
+        in_resides_in_licensed_residential_facility: {2014-05: true, 2014-06: true}
+        pension_income: {2014: 18_648}
+        ssi: {2014-05: 0, 2014-06: 0}
     households:
-      first: {members: [savings], state_code: {2017: IN}}
-      second: {members: [pension], state_code: {2017: IN}}
+      first: {members: [savings], state_code: {2014: IN}}
+      second: {members: [pension], state_code: {2014: IN}}
   output:
-    # September predates the model's first monthly check. The guide does
-    # not establish when the law began. October checks $4,000 >= $2,000
-    # and $18,024 / 12 = $1,502 > $1,501.06 independently.
-    in_ssp_rcap_eligible: {2017-09: [true, true], 2017-10: [false, false]}
+    # In June $4,000 exceeds $2,000 and $18,648 / 12 - $52 exceeds $1,501.06.
+    in_ssp_rcap: {2014-05: [1501.06, 0], 2014-06: [0, 0]}
+    in_ssp_rcap_eligible: {2014-05: [true, true], 2014-06: [false, false]}

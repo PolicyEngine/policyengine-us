@@ -1,7 +1,7 @@
 description: Indiana requires combined countable resources at or below this amount for Residential Care Assistance Program applicants who live with a spouse.
 
 values:
-  2017-09-07: 3_000
+  2014-06-01: 3_000
 
 metadata:
   label: Indiana RCAP countable resource limit with a co-resident spouse
@@ -13,3 +13,5 @@ metadata:
       href: https://www.in.gov/fssa/ddars/files/RCAP-Provider-Guide.pdf#page=11
     - title: Indiana Health Coverage Program Policy Manual, Section 3005.10.00, PDF p. 4
       href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3000.pdf#page=4
+    - title: SSA POMS SI CHI01401.001 B.1.c, Indiana residential care assistance
+      href: https://secure.ssa.gov/poms.nsf/lnx/0501401001CHI

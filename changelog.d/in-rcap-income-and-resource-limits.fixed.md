@@ -1,1 +1,1 @@
-Apply Indiana Residential Care Assistance Program gross income ceilings and countable resource limits when determining eligibility for the supplement.
+Apply Indiana residential care income and resource limits from June 2014, exempt the $52 monthly allowance and allow savings at the Medicaid maximum.
