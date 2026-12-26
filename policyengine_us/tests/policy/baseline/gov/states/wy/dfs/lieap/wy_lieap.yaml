@@ -2737,8 +2737,8 @@
     wy_lieap: 1_011.65
 
 # Rule 8(a)(ii)(D) exempts up to $30 monthly, annualized here to $360.
-# Combine both gifts before testing the limit. The last two units retain
-# ordinary strike pay and cap the gift at the amount actually received.
+# The penultimate unit retains $200 of ordinary strike pay. The final unit
+# caps the identified gift at $240, leaving no ordinary strike pay.
 - name: Case 170, identified strike gifts share the annual gift exemption.
   period: 2027
   absolute_error_margin: 0.001
