@@ -1,4 +1,5 @@
 description: Tennessee provides the higher Differential Grant Payment Amount (DGPA) when the caretaker relative is at or above this age threshold under the Families First program.
+# Rule 1240-01-50-.20(1)(d)3 also covers caretakers aged 60 or older on July 1, 2007. This grandfather clause is not modeled.
 
 values:
   2008-11-01: 65
