@@ -8,8 +8,9 @@ class in_ccdf_voucher_share(Variable):
     label = "Share of the full-time Indiana CCDF ceiling the child's voucher pays"
     documentation = (
         "Indiana pays part-time vouchers at half of the full-time ceiling. The "
-        "formula reads the child's days of care a week and takes a child with "
-        "no days entered as full-time."
+        "formula takes three or more days of care a week as full-time, fewer as "
+        "part-time, and a child with no days entered as full-time. Enter 1 for "
+        "a child who attends two days on a full-time voucher."
     )
     definition_period = MONTH
     default_value = 1

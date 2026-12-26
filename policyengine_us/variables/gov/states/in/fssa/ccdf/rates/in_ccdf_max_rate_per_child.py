@@ -3,7 +3,7 @@ from importlib import import_module
 from policyengine_us.model_api import *
 from policyengine_us.tools.geography.county_helpers import county_has_state_suffix
 from policyengine_us.variables.household.demographic.geographic.county.county_str import (
-    household_county_str,
+    entered_county_str,
 )
 
 provider_region = import_module(
@@ -20,9 +20,9 @@ class in_ccdf_max_rate_per_child(Variable):
     defined_for = "in_ccdf_eligible_child"
     documentation = (
         "Through October 2025, Indiana published one rate sheet per county, "
-        "and the model reads the household's. Without a county or county FIPS "
-        "input, the county variable gives the state's alphabetically first "
-        "county, Adams. An UNKNOWN county reads Marion County's sheet."
+        "and the model reads the household's in place of the provider's. A "
+        "household with no county entered reads Marion County's sheet, as one "
+        "with an UNKNOWN county does."
     )
     reference = (
         "https://www.in.gov/fssa/carefinder/files/MarionReimbRateCCDF.pdf#page=1",
@@ -32,10 +32,9 @@ class in_ccdf_max_rate_per_child(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states["in"].fssa.ccdf.rates
-        # Rates follow the provider's county. The model reads the family's.
         # defined_for doesn't stop the lookup from running for households in
         # other states, and the table lists Indiana's 92 counties only.
-        county = household_county_str(person.household, period.this_year)
+        county = entered_county_str(person.household, period.this_year)
         in_indiana = county_has_state_suffix(county, "IN")
         county = np.where(in_indiana, county, "MARION_COUNTY_IN")
         rate_category = person("in_ccdf_county_rate_category", period)
