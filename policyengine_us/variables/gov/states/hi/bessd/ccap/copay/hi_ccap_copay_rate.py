@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.bessd.ccap.hi_ccap_countable_income import (
+    annual_income_cents,
+    within_monthly_limit,
+)
 
 
 class hi_ccap_copay_rate(Variable):
@@ -24,7 +28,7 @@ class hi_ccap_copay_rate(Variable):
 
     def formula_2021_08_06(spm_unit, period, parameters):
         exhibit = parameters(period).gov.states.hi.bessd.ccap.exhibit_ii
-        income = spm_unit("hi_ccap_countable_income", period)
+        income = annual_income_cents(spm_unit, period, parameters)
         size = spm_unit("hi_ccap_family_size", period.this_year)
 
         table = np.asarray(exhibit.copay_band_tops, dtype=float)
@@ -38,6 +42,6 @@ class hi_ccap_copay_rate(Variable):
         # Exhibit II step 3 applies only through the eligibility ceiling.
         # Extended bands can overlap, so select the first matching column.
         limit = spm_unit("hi_ccap_income_limit", period)
-        in_band = income[:, None] <= band_tops
+        in_band = within_monthly_limit(income[:, None], band_tops)
         rate = np.asarray(exhibit.copay_rates)[in_band.argmax(axis=1)]
-        return where(income <= limit, rate, 0)
+        return where(within_monthly_limit(income, limit), rate, 0)

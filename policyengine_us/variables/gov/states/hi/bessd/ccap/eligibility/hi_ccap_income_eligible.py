@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.bessd.ccap.hi_ccap_countable_income import (
+    annual_income_cents,
+    within_monthly_limit,
+)
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
 
 
@@ -34,7 +38,7 @@ class hi_ccap_income_eligible(Variable):
         return income_eligible | has_protective_services
 
     def formula_2021_08_06(spm_unit, period, parameters):
-        countable_income = spm_unit("hi_ccap_countable_income", period)
+        income = annual_income_cents(spm_unit, period, parameters)
         monthly_limit = spm_unit("hi_ccap_income_limit", period)
         protective_care = spm_unit.any(
             spm_unit.members("hi_ccap_court_ordered_protective_care", period)
@@ -54,7 +58,7 @@ class hi_ccap_income_eligible(Variable):
             & person("receives_or_needs_protective_services", year)
         )
         return (
-            (countable_income <= monthly_limit)
+            within_monthly_limit(income, monthly_limit)
             | protective_care
             | (licensed & child_in_care)
         )

@@ -1168,3 +1168,77 @@
   output:
     hi_ccap_income_eligible: [true, false]
     hi_ccap: [1733, 0]
+
+- name: Split annual sources at the ceiling and band top and one monthly cent above.
+  period: 2026-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent1:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 55320.6}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        taxable_interest_income: {2026: 1667.4}
+      child1:
+        age: {2026: 1}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 30}
+        hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME
+      parent2:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 55320.72}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        taxable_interest_income: {2026: 1667.4}
+      child2:
+        age: {2026: 1}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 30}
+        hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME
+      parent3:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 27487.56}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        taxable_interest_income: {2026: 9460.44}
+      child3:
+        age: {2026: 1}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 30}
+        hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME
+      parent4:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 27487.68}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        taxable_interest_income: {2026: 9460.44}
+      child4:
+        age: {2026: 1}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 30}
+        hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME
+    tax_units:
+      tax1: {members: [parent1, child1]}
+      tax2: {members: [parent2, child2]}
+      tax3: {members: [parent3, child3]}
+      tax4: {members: [parent4, child4]}
+    spm_units:
+      family1:
+        members: [parent1, child1]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 21600}
+      family2:
+        members: [parent2, child2]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 21600}
+      family3:
+        members: [parent3, child3]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 18000}
+      family4:
+        members: [parent4, child4]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 18000}
+    households:
+      home1: {members: [parent1, child1], state_code: {2026: HI}}
+      home2: {members: [parent2, child2], state_code: {2026: HI}}
+      home3: {members: [parent3, child3], state_code: {2026: HI}}
+      home4: {members: [parent4, child4], state_code: {2026: HI}}
+  output:
+    # Annual totals of $56,988 and $36,948 land exactly on the two endpoints.
+    hi_ccap_income_eligible: [true, false, true, true]
+    hi_ccap_copay_rate: [0.09, 0, 0.06, 0.07]
+    hi_ccap: [1405.59, 0, 1415.26, 1384.4693]
