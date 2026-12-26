@@ -4,21 +4,21 @@
   input:
     people:
       parent:
-        age: 35
-        employment_income: 43_888.42
-        disability_benefits: 3_600
-        weekly_hours_worked_before_lsr: 40
+        age: {"2025": 35}
+        employment_income: {"2025": 43_888.42}
+        disability_benefits: {"2025": 3_600}
+        weekly_hours_worked_before_lsr: {"2025": 40}
       spouse:
-        age: 32
-        employment_income: 12_796.23
-        weekly_hours_worked_before_lsr: 20
+        age: {"2025": 32}
+        employment_income: {"2025": 12_796.23}
+        weekly_hours_worked_before_lsr: {"2025": 20}
       preschooler:
-        age: 4
-        immigration_status: CITIZEN
-        childcare_hours_per_day: 8
-        childcare_attending_days_per_month: 20
+        age: {"2025": 4}
+        immigration_status: {"2025": CITIZEN}
+        childcare_hours_per_day: {"2025": 8}
+        childcare_attending_days_per_month: {"2025": 20}
       child:
-        age: 8
+        age: {"2025": 8}
     tax_units:
       tax_unit:
         members: [parent, spouse, preschooler, child]
@@ -26,12 +26,12 @@
       spm_unit:
         members: [parent, spouse, preschooler, child]
         fl_sr_enrolled: false
-        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        spm_unit_pre_subsidy_childcare_expenses: {"2025": 12_000}
     households:
       household:
         members: [parent, spouse, preschooler, child]
-        state_code: FL
-        county_str: MIAMI_DADE_COUNTY_FL
+        state_code: {"2025": FL}
+        county_str: {"2025": MIAMI_DADE_COUNTY_FL}
   output:
     # 60,284.65 exceeds entry (56,684.65) but is below exit (87,603.55).
     fl_sr_countable_income: 5_023.72
@@ -44,21 +44,21 @@
   input:
     people:
       parent:
-        age: 35
-        employment_income: 43_888.42
-        disability_benefits: 3_600
-        weekly_hours_worked_before_lsr: 40
+        age: {"2025": 35}
+        employment_income: {"2025": 43_888.42}
+        disability_benefits: {"2025": 3_600}
+        weekly_hours_worked_before_lsr: {"2025": 40}
       spouse:
-        age: 32
-        employment_income: 12_796.23
-        weekly_hours_worked_before_lsr: 20
+        age: {"2025": 32}
+        employment_income: {"2025": 12_796.23}
+        weekly_hours_worked_before_lsr: {"2025": 20}
       preschooler:
-        age: 4
-        immigration_status: CITIZEN
-        childcare_hours_per_day: 8
-        childcare_attending_days_per_month: 20
+        age: {"2025": 4}
+        immigration_status: {"2025": CITIZEN}
+        childcare_hours_per_day: {"2025": 8}
+        childcare_attending_days_per_month: {"2025": 20}
       child:
-        age: 8
+        age: {"2025": 8}
     tax_units:
       tax_unit:
         members: [parent, spouse, preschooler, child]
@@ -66,12 +66,12 @@
       spm_unit:
         members: [parent, spouse, preschooler, child]
         fl_sr_enrolled: true
-        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        spm_unit_pre_subsidy_childcare_expenses: {"2025": 12_000}
     households:
       household:
         members: [parent, spouse, preschooler, child]
-        state_code: FL
-        county_str: MIAMI_DADE_COUNTY_FL
+        state_code: {"2025": FL}
+        county_str: {"2025": MIAMI_DADE_COUNTY_FL}
   output:
     # 60,284.65 exceeds entry (56,684.65) but is below exit (87,603.55).
     fl_sr_countable_income: 5_023.72
@@ -86,21 +86,21 @@
   input:
     people:
       parent:
-        age: 35
-        employment_income: 43_888.42
-        disability_benefits: 0
-        weekly_hours_worked_before_lsr: 40
+        age: {"2025": 35}
+        employment_income: {"2025": 43_888.42}
+        disability_benefits: {"2025": 0}
+        weekly_hours_worked_before_lsr: {"2025": 40}
       spouse:
-        age: 32
-        employment_income: 12_796.23
-        weekly_hours_worked_before_lsr: 20
+        age: {"2025": 32}
+        employment_income: {"2025": 12_796.23}
+        weekly_hours_worked_before_lsr: {"2025": 20}
       preschooler:
-        age: 4
-        immigration_status: CITIZEN
-        childcare_hours_per_day: 8
-        childcare_attending_days_per_month: 20
+        age: {"2025": 4}
+        immigration_status: {"2025": CITIZEN}
+        childcare_hours_per_day: {"2025": 8}
+        childcare_attending_days_per_month: {"2025": 20}
       child:
-        age: 8
+        age: {"2025": 8}
     tax_units:
       tax_unit:
         members: [parent, spouse, preschooler, child]
@@ -108,12 +108,12 @@
       spm_unit:
         members: [parent, spouse, preschooler, child]
         fl_sr_enrolled: false
-        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        spm_unit_pre_subsidy_childcare_expenses: {"2025": 12_000}
     households:
       household:
         members: [parent, spouse, preschooler, child]
-        state_code: FL
-        county_str: MIAMI_DADE_COUNTY_FL
+        state_code: {"2025": FL}
+        county_str: {"2025": MIAMI_DADE_COUNTY_FL}
   output:
     # 43,888.42 + 12,796.23 = 56,684.65, exactly 55% of 103,063.
     fl_sr_countable_income: 4_723.72
@@ -128,21 +128,21 @@
   input:
     people:
       parent:
-        age: 35
-        employment_income: 43_888.42
-        disability_benefits: 0
-        weekly_hours_worked_before_lsr: 40
+        age: {"2025": 35}
+        employment_income: {"2025": 43_888.42}
+        disability_benefits: {"2025": 0}
+        weekly_hours_worked_before_lsr: {"2025": 40}
       spouse:
-        age: 32
-        employment_income: 12_796.23
-        weekly_hours_worked_before_lsr: 20
+        age: {"2025": 32}
+        employment_income: {"2025": 12_796.23}
+        weekly_hours_worked_before_lsr: {"2025": 20}
       preschooler:
-        age: 4
-        immigration_status: CITIZEN
-        childcare_hours_per_day: 8
-        childcare_attending_days_per_month: 20
+        age: {"2025": 4}
+        immigration_status: {"2025": CITIZEN}
+        childcare_hours_per_day: {"2025": 8}
+        childcare_attending_days_per_month: {"2025": 20}
       child:
-        age: 8
+        age: {"2025": 8}
     tax_units:
       tax_unit:
         members: [parent, spouse, preschooler, child]
@@ -150,12 +150,12 @@
       spm_unit:
         members: [parent, spouse, preschooler, child]
         fl_sr_enrolled: true
-        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        spm_unit_pre_subsidy_childcare_expenses: {"2025": 12_000}
     households:
       household:
         members: [parent, spouse, preschooler, child]
-        state_code: FL
-        county_str: MIAMI_DADE_COUNTY_FL
+        state_code: {"2025": FL}
+        county_str: {"2025": MIAMI_DADE_COUNTY_FL}
   output:
     # 43,888.42 + 12,796.23 = 56,684.65, exactly 55% of 103,063.
     fl_sr_countable_income: 4_723.72
