@@ -359,8 +359,14 @@
   input:
     <<: *ok_student_family
     people:
-      parent: {age: {2026: 17}, is_full_time_student: {2026: true}, tanf_gross_earned_income: 360}
-      child: {age: {2026: 1}}
+      parent:
+        age: {2026: 17}
+        tax_unit_role_input: {2026: HEAD}
+        is_full_time_student: {2026: true}
+        tanf_gross_earned_income: 360
+      child:
+        age: {2026: 1}
+        tax_unit_role_input: {2026: DEPENDENT}
   output:
-    is_tax_unit_head: [true, false]
+    is_tax_unit_head: {2026: [true, false]}
     ok_tanf_gross_earned_income_person: [360, 0]
