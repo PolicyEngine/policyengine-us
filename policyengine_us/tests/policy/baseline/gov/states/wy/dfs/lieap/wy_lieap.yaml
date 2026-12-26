@@ -2883,3 +2883,24 @@
     tax_exempt_pension_income: [0, 0, -206.94, 10]
   output:
     wy_lieap_countable_income: [68_793.12, 68_793.12, 68_793.12, 1_000.06]
+
+# Rule 8(a)(ii)(D). The largest effect of leaving out a strike gift: heating oil
+# with income next to the $35,858 limit. Without tax_exempt_strike_benefits the
+# $360 counts as ordinary strike pay, which is over the limit and pays nothing.
+# With it, $35,640 is in the 10% row: $3,128 x 10% - $31.
+- name: Case 175, a strike gift must be entered to stay exempt next to the income limit.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: [WY, WY]
+    age: [40, 40]
+    immigration_status: [CITIZEN, CITIZEN]
+    employment_income: [35_640, 35_640]
+    strike_benefits: [360, 360]
+    tax_exempt_strike_benefits: [0, 360]
+    ssi: [0, 0]
+    heating_type: [FUEL_OIL, FUEL_OIL]
+    heating_expense: [5_000, 5_000]
+  output:
+    wy_lieap_countable_income: [36_000, 35_640]
+    wy_lieap: [0, 281.80]
