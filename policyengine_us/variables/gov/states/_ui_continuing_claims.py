@@ -11,6 +11,7 @@ import numpy as np
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
     benefit_year_start_dates,
+    with_start_days,
 )
 
 # The first days of two benefit years of one claimant are at least 52 weeks apart.
@@ -33,34 +34,51 @@ def claim_start_dates(days, period, longest_benefit_year_days):
     return dates + days_back.astype("timedelta64[D]")
 
 
+def has_new_history(
+    person, period, history=("unemployment_insurance_received_in_prior_benefit_year",)
+):
+    """Return whether an earlier benefit year is entered only for this year.
+
+    It comes before the claim, so it can't be new within one claim. ``history`` names
+    the yes-or-no inputs that show it: by default, the one for a year that paid.
+    """
+    is_new = False
+    for name in history:
+        is_new = is_new | (person(name, period) & ~person(name, period.last_year))
+    return is_new
+
+
 def fits_one_claim(person, period, claim_inputs):
     """Return whether last year's and this year's other inputs fit one claim.
 
-    An earlier benefit year that paid comes before the claim, so it can't be new
-    this year. The benefit year's first day sets the base period (K.S.A. 44-703(b),
-    MCA 39-51-201(2)), so one claim has the same base period wages in both years.
-    ``claim_inputs`` names a state's inputs that stay the same for one claim.
+    An earlier benefit year that paid can't be new this year (see has_new_history). The
+    benefit year's first day sets the base period (K.S.A. 44-703(b), MCA 39-51-201(2)),
+    so one claim has the same base period wages in both years. ``claim_inputs`` names a
+    state's inputs that stay the same for one claim.
     """
-    was_paid = "unemployment_insurance_received_in_prior_benefit_year"
     last_year = period.last_year
-    fits = person(was_paid, last_year) | ~person(was_paid, period)
+    fits = ~has_new_history(person, period)
     for name in claim_inputs:
         fits = fits & (person(name, period) == person(name, last_year))
     return fits
 
 
-def is_last_years_claim(person, period, longest_benefit_year_days, claim_inputs):
+def is_last_years_claim(person, period, longest_benefit_year_days, fits, is_entered):
     """Return whether each claim began earlier and last year's inputs describe it.
 
     Start days less than 52 weeks apart belong to one claim. A blank day last year
-    reads as January 1, but doesn't show which claim that year describes, so the
-    ``claim_inputs`` must fit one claim too (see fits_one_claim). No claim carries over
-    from before the first year the model computes.
+    reads as January 1, but doesn't show which claim that year describes. So then
+    ``fits(person, period)`` must hold too: whether the state's other inputs fit one
+    claim. If ``is_entered(person, last_year)`` is false, nobody in the simulation has
+    last year entered, and it describes no claim. No claim carries over from before the
+    first year the model computes.
     """
     days = person("unemployment_insurance_benefit_year_start_day", period)
     began_earlier = np.asarray(days) < 0
     last_year = period.last_year
     if last_year.start.year < FIRST_MODELED_YEAR or not np.any(began_earlier):
+        return np.zeros_like(began_earlier)
+    if not is_entered(person, last_year):
         return np.zeros_like(began_earlier)
     last_days = person("unemployment_insurance_benefit_year_start_day", last_year)
     apart = claim_start_dates(
@@ -70,19 +88,73 @@ def is_last_years_claim(person, period, longest_benefit_year_days, claim_inputs)
     same_claim = began_earlier & (np.abs(apart) < shortest)
     is_blank = np.asarray(last_days) == 0
     if np.any(same_claim & is_blank):
-        fits = fits_one_claim(person, period, claim_inputs)
-        same_claim = same_claim & (~is_blank | fits)
+        same_claim = same_claim & (~is_blank | fits(person, period))
     return same_claim
 
 
-def benefits_already_paid(person, period, same_claim, benefit, already_paid, entered):
+def read_last_year(
+    person,
+    period,
+    parameters,
+    name,
+    same_claim,
+    state_code,
+    variables,
+    longest_benefit_year_days,
+    history=(),
+    history_is_new=False,
+):
+    """Return last year's ``name``, right for claims that run over from last year.
+
+    ``same_claim`` marks them. A claim keeps the limits of the day it began. A blank
+    start day last year reads January 1 and its lower limits. So the claim's own first
+    day, which this year's inputs give, takes its place. A claim that began before last
+    year has January's limits already.
+
+    ``history_is_new`` marks claims with a claim history that is entered only for this
+    year. Last year then takes this year's values of the inputs in ``history``.
+    ``variables`` names the state's yearly variables that depend on these inputs, each
+    after the ones it reads.
+    """
+    start_day = "unemployment_insurance_benefit_year_start_day"
+    last_year = period.last_year
+    value = person(name, last_year)
+    first_days = claim_start_dates(
+        person(start_day, period), period, longest_benefit_year_days
+    )
+    january_1 = np.datetime64(last_year.start.date, "D")
+    own_days = (first_days - january_1).astype(int) + 1
+    is_blank = np.asarray(person(start_day, last_year)) == 0
+    is_incomplete = (
+        same_claim
+        & (is_blank | history_is_new)
+        & (own_days > 0)
+        & (person.household("state_code_str", last_year) == state_code)
+    )
+    if not np.any(is_incomplete):
+        return value
+    completed = with_start_days(
+        person,
+        last_year,
+        parameters,
+        variables,
+        np.where(is_incomplete, own_days, 0),
+        {entry: person(entry, period) for entry in history},
+    )
+    return np.where(is_incomplete, completed[name], value)
+
+
+def benefits_already_paid(
+    person, period, same_claim, read_benefit, already_paid, entered
+):
     """Return what each claim was paid before the period.
 
     It is zero for a claim that begins in the period. For an earlier one it is the
     amount in the input that ``entered`` names. If that is negative, nothing is entered.
-    Then it is last year's ``benefit`` plus last year's ``already_paid``, if
-    ``same_claim`` says that last year's inputs describe the claim, and otherwise zero.
-    ``benefit``, ``already_paid`` and ``entered`` are the names of a state's variables.
+    Then it is last year's benefit plus last year's ``already_paid``, if ``same_claim``
+    says that last year's inputs describe the claim, and otherwise zero.
+    ``read_benefit`` takes the claims that need last year's benefit and returns it.
+    ``already_paid`` and ``entered`` are the names of a state's variables.
     """
     start_day = person("unemployment_insurance_benefit_year_start_day", period)
     entered_amount = person(entered, period)
@@ -91,8 +163,9 @@ def benefits_already_paid(person, period, same_claim, benefit, already_paid, ent
     # Ask for the year before only if someone's claim runs over from it. So the
     # chain of years ends where the claims began.
     if np.any(needs_last_year):
-        last_year = period.last_year
-        paid_by_model = person(benefit, last_year) + person(already_paid, last_year)
+        paid_by_model = read_benefit(needs_last_year) + person(
+            already_paid, period.last_year
+        )
     else:
         paid_by_model = 0
     return np.where(

@@ -1,6 +1,7 @@
 import numpy as np
 
 from policyengine_us.variables.gov.states._ui_continuing_claims import (
+    fits_one_claim,
     is_last_years_claim,
 )
 
@@ -27,7 +28,13 @@ def continues_last_years_claim(person, period):
 
     If last year's start day is blank, the CLAIM_INPUTS must be the same in both years.
     """
-    return is_last_years_claim(person, period, LONGEST_BENEFIT_YEAR_DAYS, CLAIM_INPUTS)
+    return is_last_years_claim(
+        person,
+        period,
+        LONGEST_BENEFIT_YEAR_DAYS,
+        fits=lambda *claim: fits_one_claim(*claim, CLAIM_INPUTS),
+        is_entered=lambda *_: True,
+    )
 
 
 def shows_time_before_this_year(person, period):

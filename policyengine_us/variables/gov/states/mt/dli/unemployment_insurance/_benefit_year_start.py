@@ -1,9 +1,15 @@
 import numpy as np
 
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states._ui_continuing_claims import (
     claim_start_dates,
+    fits_one_claim,
+    has_new_history,
     is_last_years_claim,
+)
+from policyengine_us.variables.gov.states._ui_continuing_claims import (
+    read_last_year as read_claims_last_year,
 )
 from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
     read_at_benefit_year_start,
@@ -21,6 +27,17 @@ BASE_PERIOD_WAGES = (
     "mt_ui_base_period_wages",
 )
 
+# Montana's variables that depend on the day the benefit year began, each after
+# the ones it reads.
+READ_THE_START_DAY = (
+    "mt_ui_meets_base_period_test",
+    "mt_ui_weekly_benefit_amount",
+    "mt_ui_meets_requalifying_test",
+    "mt_ui_monetarily_eligible",
+    "mt_ui_weekly_payable",
+    "mt_ui_maximum_benefit_amount",
+)
+
 
 def continues_last_years_claim(person, period):
     """Return whether each claim began earlier and last year's inputs describe it.
@@ -29,10 +46,18 @@ def continues_last_years_claim(person, period):
     until the expiration of the current benefit year". So start days less than 52
     weeks apart belong to one claim. A blank day last year reads as January 1, but
     doesn't show which claim that year describes, so the other inputs must fit one
-    claim too. No claim carries over from before the first year the model computes.
+    claim too. If nobody in the simulation has weeks_unemployed entered for last
+    year, zero included, that year describes no claim. No claim carries over from
+    before the first year the model computes.
     """
     return is_last_years_claim(
-        person, period, LONGEST_BENEFIT_YEAR_DAYS, BASE_PERIOD_WAGES
+        person,
+        period,
+        LONGEST_BENEFIT_YEAR_DAYS,
+        fits=lambda *claim: fits_one_claim(*claim, BASE_PERIOD_WAGES),
+        is_entered=lambda person, last_year: has_input_for_period(
+            person.simulation, "weeks_unemployed", last_year
+        ),
     )
 
 
@@ -48,6 +73,60 @@ def shows_time_before_this_year(person, period):
         last_amount = person("mt_ui_weekly_benefit_amount", period.last_year)
         is_shown = is_shown | (same_claim & (last_amount > 0))
     return is_shown
+
+
+def read_last_year(person, period, parameters, name, same_claim):
+    """Return last year's ``name``, right for claims that run over from last year.
+
+    ``same_claim`` marks them. A claim keeps the limits of the day it began (MCA
+    39-51-2201(3)), so a blank start day last year doesn't change them.
+    """
+    return read_claims_last_year(
+        person,
+        period,
+        parameters,
+        name,
+        same_claim,
+        "MT",
+        (
+            *READ_THE_START_DAY,
+            "mt_ui_benefits_already_paid",
+            "mt_ui_waiting_weeks",
+            "mt_ui",
+        ),
+        LONGEST_BENEFIT_YEAR_DAYS,
+    )
+
+
+def had_eligible_week_last_year(person, period, parameters):
+    """Return whether last year's inputs show a possible waiting week for each claim."""
+    same_claim = continues_last_years_claim(person, period)
+    if not np.any(same_claim):
+        return same_claim
+    # A week pays only an eligible claimant with earnings below the limit. Without
+    # both, it was no waiting week either.
+    was_eligible = (
+        read_last_year(person, period, parameters, "mt_ui_weekly_payable", same_claim)
+        > 0
+    )
+    p = parameters(period).gov.states.mt.dli.unemployment_insurance
+    weeks_last_year = person("weeks_unemployed", period.last_year)
+    return same_claim & was_eligible & (weeks_last_year >= p.waiting_weeks)
+
+
+def leaves_waiting_week_open(person, period, parameters):
+    """Return whether each claim may have served its waiting week last year or not.
+
+    That is so if last year's inputs give a week out of work and no payment, but leave
+    out the earlier paid benefit year that this year's inputs have. Nothing shows then
+    whether the claimant met the MCA 39-51-2107 test by that week, as a waiting week
+    needs.
+    """
+    had_week = had_eligible_week_last_year(person, period, parameters)
+    if not np.any(had_week):
+        return had_week
+    was_paid = person("mt_ui_benefits_already_paid", period) > 0
+    return had_week & has_new_history(person, period) & ~was_paid
 
 
 def read_at_claim_start(person, period, parameters, read):

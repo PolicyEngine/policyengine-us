@@ -7,10 +7,25 @@ import numpy as np
 import pytest
 from policyengine_core.periods import period as make_period
 
+from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance import (
+    _benefit_year_start,
+)
 from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance._benefit_year_start import (
     continues_last_years_claim,
     read_at_claim_start,
 )
+
+
+@pytest.fixture(autouse=True)
+def years_with_weeks(monkeypatch):
+    """The years with weeks_unemployed entered, for the stand-ins for a person below."""
+    years = {2014, 2026}
+
+    def has_input(simulation, name, period):
+        return name == "weeks_unemployed" and period.start.year in years
+
+    monkeypatch.setattr(_benefit_year_start, "has_input_for_period", has_input)
+    return years
 
 
 def claim_starts(days):
@@ -64,6 +79,7 @@ def test_start_days_less_than_52_weeks_apart_are_one_claim(
         # The claim history and the wages are the same in both years.
         return np.array([False])
 
+    person.simulation = None
     assert continues_last_years_claim(person, make_period(year)).tolist() == [
         same_claim
     ]
@@ -102,9 +118,29 @@ def test_a_blank_day_last_year_needs_inputs_that_fit_one_claim(
             return np.array(days[year], dtype=np.int32)
         return np.array([inputs[year][variable]] * 3)
 
+    person.simulation = None
     # Only a blank day needs the other inputs.
     assert continues_last_years_claim(person, make_period(2027)).tolist() == [
         fits_one_claim,
         True,
         False,
+    ]
+
+
+@pytest.mark.parametrize("weeks_are_entered", [True, False])
+def test_last_year_describes_a_claim_only_if_its_weeks_are_entered(
+    years_with_weeks, weeks_are_entered
+):
+    # A claim of June 14, 2026, with its day in both years.
+    if not weeks_are_entered:
+        years_with_weeks.clear()
+    days = {2027: -201, 2026: 165}
+
+    def person(variable, period):
+        assert variable == "unemployment_insurance_benefit_year_start_day"
+        return np.array([days[period.start.year]], dtype=np.int32)
+
+    person.simulation = None
+    assert continues_last_years_claim(person, make_period(2027)).tolist() == [
+        weeks_are_entered
     ]

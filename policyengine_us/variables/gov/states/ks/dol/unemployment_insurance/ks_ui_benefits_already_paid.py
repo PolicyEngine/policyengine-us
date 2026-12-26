@@ -45,7 +45,7 @@ class ks_ui_benefits_already_paid(Variable):
             person,
             period,
             continues_last_years_claim(person, period),
-            benefit="ks_ui",
+            read_benefit=lambda _: person("ks_ui", period.last_year),
             already_paid="ks_ui_benefits_already_paid",
             entered="ks_ui_benefits_already_paid_reported",
         )
