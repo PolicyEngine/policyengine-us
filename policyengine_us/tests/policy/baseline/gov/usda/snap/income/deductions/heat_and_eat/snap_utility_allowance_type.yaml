@@ -248,3 +248,215 @@
       2025-07: [758, 758, 758, 758, 758, 758, 0]
       2025-08: [758, 758, 758, 758, 758, 758, 0]
       2026-01: [857, 857, 857, 857, 857, 857, 0]
+
+# `_dataset_inputs` marks a data file. Without a heating or cooling input the
+# model keeps the deemed allowance there. The exception is a household whose rent
+# and bills rule out a heating or cooling cost of its own. 7 U.S.C.
+# 2014(e)(6)(C)(ii)(I): an allowance "may not be used in the case of a household
+# that does not incur a heating or cooling expense".
+- name: Data file, California renter whose rent includes its utilities
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &utilities_in_rent
+    _dataset_inputs: true
+    age: 33
+    state_code: CA
+    employment_income_before_lsr: 15_000
+    weekly_hours_worked_before_lsr: 40
+    rent: 4_806
+    takes_up_snap_if_eligible: true
+    tenant_pays_utilities: false
+  output:
+    snap_utility_allowance_type:
+      2026-01: NONE
+      2026-10: NONE
+    # January: 1,250 x 0.8 - 209 = 791. Rent 400.50 - 791 / 2 = 5.
+    # October: 1,000 - 217 = 783. Rent 400.50 - 783 / 2 = 9.
+    snap_excess_shelter_expense_deduction:
+      2026-01: 5
+      2026-10: 9
+    snap:
+      # 298 - 236 (30% of 786 = 235.80, rounded up).
+      2026-01: 62
+      # 306 - 233 (30% of 774 = 232.20, rounded up).
+      2026-10: 73
+
+- name: Data file, the same renter paying its own utilities keeps the allowance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *utilities_in_rent
+    tenant_pays_utilities: true
+  output:
+    snap_utility_allowance_type: SUA
+    snap:
+      # 400.50 + 663 - 395.50 = 668. 791 - 668 = 123. 298 - 37.
+      2026-01: 261
+
+- name: Data file, the same renter with heat in the rent and no electricity bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &heat_in_rent
+    <<: *utilities_in_rent
+    tenant_pays_utilities: true
+    heat_expense_included_in_rent: true
+    pre_subsidy_electricity_expense: 0
+  output:
+    snap_utility_allowance_type: NONE
+    snap:
+      2026-01: 62
+
+# The electricity bill can include the air conditioner. The file does not say.
+- name: Data file, heat in the rent and an electricity bill keep the allowance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *heat_in_rent
+    pre_subsidy_electricity_expense: 1_200
+  output:
+    snap_utility_allowance_type: SUA
+    snap:
+      2026-01: 261
+
+- name: Data file, the same renter with utilities in the rent and a phone bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *utilities_in_rent
+    phone_expense: 360
+  output:
+    snap_utility_allowance_type: IUA
+    snap_utility_allowance:
+      2026-01: 20
+
+- name: Data file, utilities in the rent of an older renter keep the deemed allowance
+  period: 2026
+  input:
+    <<: *utilities_in_rent
+    age: 60
+  output:
+    snap_utility_allowance_type: SUA
+
+- name: Data file, utilities in the rent before and after the 2025 limit
+  period: 2025
+  input:
+    _dataset_inputs: true
+    age: [40, 40]
+    state_code: [CA, CA]
+    tenant_pays_utilities: [false, true]
+  output:
+    snap_utility_allowance_type:
+      2025-07: [SUA, SUA]
+      2025-08: [NONE, SUA]
+
+# No bill, a gas bill for cooking, then wood that heats beside the heat in the rent.
+- name: Data file, heat in the rent and other fuel bills
+  period: 2026
+  input:
+    _dataset_inputs: true
+    age: [40, 40, 40]
+    state_code: [CA, CA, CA]
+    heat_expense_included_in_rent: [true, true, true]
+    pre_subsidy_electricity_expense: [0, 0, 0]
+    gas_expense: [0, 300, 0]
+    wood_expense: [0, 0, 300]
+  output:
+    snap_utility_allowance_type: [NONE, IUA, SUA]
+
+# The file holds electricity and all six fuel bills. The first household has none
+# of them, the last only pays for cooking fuel, and each of the others has one.
+- name: Data file with every heating fuel bill, a household without one
+  period: 2026
+  input:
+    _dataset_inputs: true
+    age: [40, 40, 40, 40, 40, 40, 40, 40, 40]
+    state_code: [CA, CA, CA, CA, CA, CA, CA, CA, CA]
+    pre_subsidy_electricity_expense: [0, 1_200, 0, 0, 0, 0, 0, 0, 0]
+    gas_expense: [0, 0, 600, 0, 0, 0, 0, 0, 0]
+    bottled_gas_expense: [0, 0, 0, 600, 0, 0, 0, 0, 0]
+    fuel_oil_expense: [0, 0, 0, 0, 600, 0, 0, 0, 0]
+    wood_expense: [0, 0, 0, 0, 0, 600, 0, 0, 0]
+    coal_expense: [0, 0, 0, 0, 0, 0, 600, 0, 0]
+    other_heating_fuel_expense: [0, 0, 0, 0, 0, 0, 0, 600, 0]
+    cooking_fuel_expense: [0, 0, 0, 0, 0, 0, 0, 0, 240]
+  output:
+    snap_utility_allowance_type: [NONE, SUA, SUA, SUA, SUA, SUA, SUA, SUA, IUA]
+
+# This file holds no propane, oil, wood, coal or other fuel bills, so it cannot
+# say that the first household pays for no heat.
+- name: Data file without some of the fuel bills, a household without a bill keeps the allowance
+  period: 2026
+  input:
+    _dataset_inputs: true
+    age: [40, 40]
+    state_code: [CA, CA]
+    pre_subsidy_electricity_expense: [0, 1_200]
+    gas_expense: [0, 0]
+  output:
+    snap_utility_allowance_type: [SUA, SUA]
+
+# utilities_included_in_rent can stand for furniture or water. In the second
+# household, tenant_pays_utilities and the gas bill contradict each other.
+- name: Data file, other rent entries and a gas bill keep the allowance
+  period: 2026
+  input:
+    _dataset_inputs: true
+    age: [40, 40]
+    state_code: [CA, CA]
+    utilities_included_in_rent: [true, true]
+    tenant_pays_utilities: [true, false]
+    gas_expense: [0, 600]
+  output:
+    snap_utility_allowance_type: [SUA, SUA]
+
+# Two renters who share a home and are separate SNAP households. The first one
+# pays the electricity and gas bills. The second one may pay a share of them.
+- name: Data file with every heating fuel bill, a roommate without a bill keeps the allowance
+  period: 2026
+  input:
+    _dataset_inputs: true
+    people:
+      person_1:
+        age: 40
+      person_2:
+        age: 40
+    families:
+      family_1:
+        members: [person_1]
+      family_2:
+        members: [person_2]
+    marital_units:
+      marital_unit_1:
+        members: [person_1]
+      marital_unit_2:
+        members: [person_2]
+    tax_units:
+      tax_unit_1:
+        members: [person_1]
+      tax_unit_2:
+        members: [person_2]
+    spm_units:
+      spm_unit_1:
+        members: [person_1]
+        pre_subsidy_electricity_expense: 1_200
+        gas_expense: 600
+        bottled_gas_expense: 0
+        fuel_oil_expense: 0
+        wood_expense: 0
+        coal_expense: 0
+        other_heating_fuel_expense: 0
+      spm_unit_2:
+        members: [person_2]
+        pre_subsidy_electricity_expense: 0
+        gas_expense: 0
+        bottled_gas_expense: 0
+        fuel_oil_expense: 0
+        wood_expense: 0
+        coal_expense: 0
+        other_heating_fuel_expense: 0
+    households:
+      household:
+        members: [person_1, person_2]
+        state_code: CA
+  output:
+    snap_utility_allowance_type: [SUA, SUA]

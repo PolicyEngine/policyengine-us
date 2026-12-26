@@ -11,6 +11,16 @@ from policyengine_core.reforms import Reform
 
 from policyengine_us import Simulation
 
+BILLS = [
+    "pre_subsidy_electricity_expense",
+    "gas_expense",
+    "bottled_gas_expense",
+    "fuel_oil_expense",
+    "wood_expense",
+    "coal_expense",
+    "other_heating_fuel_expense",
+]
+
 
 def test_heat_and_eat_requirement_takes_effect_on_enactment_date():
     requirement = load_parameter_file(
@@ -86,6 +96,12 @@ def test_missing_costs(year, state, expected):
         ("has_heating_expense", [False] * 3, ["NONE", "NONE"]),
         ("has_cooling_expense", [False] * 3, ["NONE", "NONE"]),
         ("pre_subsidy_electricity_expense", [100] * 3, ["SUA", "SUA"]),
+        # Utilities in the rent rule out a heating or cooling cost.
+        ("tenant_pays_utilities", [False, True, False], ["NONE", "SUA"]),
+        # Each of these alone leaves a heating or a cooling cost open.
+        ("pre_subsidy_electricity_expense", [0, 100, 0], ["SUA", "SUA"]),
+        ("heat_expense_included_in_rent", [True, False, True], ["SUA", "SUA"]),
+        ("utilities_included_in_rent", [True, False, True], ["SUA", "SUA"]),
     ],
 )
 def test_supplied_columns(column, values, expected):
@@ -98,6 +114,9 @@ def test_supplied_columns(column, values, expected):
     [
         ({}, "SUA"),
         ({"has_heating_expense": [False] * 3}, "NONE"),
+        ({"tenant_pays_utilities": [False] * 3}, "NONE"),
+        ({bill: [0] * 3 for bill in BILLS}, "NONE"),
+        ({bill: [0] * 3 for bill in BILLS[:-1]}, "SUA"),
         ({"has_heating_expense": [True] * 3}, "SUA"),
     ],
 )
