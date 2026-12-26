@@ -66,7 +66,8 @@ class ne_liheap_cooling_eligible(Variable):
         utilities_in_rent = ~spm_unit.household("tenant_pays_utilities", period) & (
             add(spm_unit, period, ["rent"]) > 0
         )
-        # 476 NAC 2-003 names no air conditioner or cooling cost, and 3-002.01
+        # 476 NAC 2-003(D) names a DHHS air conditioner as one route to
+        # eligibility. No separate cooling cost is required. Section 3-002.01
         # asks only for the provider's name and the household's account number.
         # A household with an electric bill of its own is therefore responsible
         # without has_cooling_expense, which still works on its own for a
