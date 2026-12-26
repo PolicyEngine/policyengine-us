@@ -120,10 +120,9 @@
 # and "strike benefits", (xiii) money withdrawn from a trust fund, and (xi) "all other direct
 # money payments which can be construed as a gain or benefit to the household".
 # https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=29
-# One adult per household, each with one source of $9,000 and nothing else. The fifth has
-# guaranteed income, another direct money payment under (xi). The sixth has lottery winnings, a
-# one-time lump sum the state plan leaves unticked (section 1.9, page 7).
-- name: Case 3, strike pay, railroad retirement, trust income, paid leave and guaranteed income count and lottery winnings do not.
+# The payer of guaranteed income is unknown. Lottery winnings are a one-time
+# lump sum excluded by the state plan (section 1.9, page 7).
+- name: Case 3, strike pay, railroad retirement, trust income and paid leave count, guaranteed income and lottery winnings do not.
   period: 2027
   absolute_error_margin: 0.001
   input:
@@ -141,7 +140,7 @@
     tanf: [0, 0, 0, 0, 0, 0]
   output:
     ne_liheap_earned_income: [0, 0, 0, 0, 0, 0]
-    ne_liheap_gross_income: [9_000, 9_000, 9_000, 9_000, 9_000, 0]
+    ne_liheap_gross_income: [9_000, 9_000, 9_000, 9_000, 0, 0]
 
 # The FY2026 text (page 34) lists strike and retirement benefits in the same words.
 # https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/historical-chapter-pdfs/475%20NAC%203%20(09-17-2024)-202607280000.pdf#page=34

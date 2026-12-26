@@ -433,25 +433,26 @@
     ne_liheap_gross_income: [19_500, 19_500]
     ne_liheap: [550, 400]
 
-# 475 NAC 3-002.02(B)(xi) counts "all other direct money payments" (page 30). The one-person
-# limit is $23,940: $14,000 of Social Security plus guaranteed income comes to $23,939.99,
-# $23,940.00 and $23,940.01. The first two are Tier 4 ($280).
-- name: Case 15, guaranteed income at the FY2027 one-person limit and a cent either side.
+# 475 NAC 3-002.02(B)(xii). A charity paying $80 a month gives $240 per
+# quarter, below $300. The input cannot distinguish this from a public pilot.
+- name: Case 15, charitable guaranteed income leaves retirement income in tier four.
   period: 2027
   input:
-    state_code: [NE, NE, NE]
-    age: [66, 66, 66]
-    social_security_retirement: [14_000, 14_000, 14_000]
-    gi_cash_assistance: [9_939.99, 9_940, 9_940.01]
-    ssi: [0, 0, 0]
-    ne_aabd: [0, 0, 0]
-    general_assistance: [0, 0, 0]
-    tanf: [0, 0, 0]
-    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
-    gas_expense: [1_200, 1_200, 1_200]
+    state_code: NE
+    age: 73
+    social_security_retirement: 23_200
+    gi_cash_assistance: 960
+    ssi: 0
+    ne_aabd: 0
+    general_assistance: 0
+    tanf: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 900
+    has_cooling_expense: true
   output:
-    ne_liheap_income_eligible: [true, true, false]
-    ne_liheap: [280, 280, 0]
+    ne_liheap_gross_income: 23_200
+    ne_liheap: 280
+    ne_liheap_cooling: 478
 
 # 475 NAC 3-002.04(B)(iv) offsets a farm loss against wages (page 38). A farmer earns $30,000
 # off the farm. Losses of $6,060.01, $6,060.00 and $6,059.99 leave $23,939.99, $23,940.00 and

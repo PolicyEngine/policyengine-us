@@ -19,10 +19,8 @@ values:
     # (xi): "All other direct money payments which can be construed as a gain
     # or benefit to the household".
     - pfml_benefits
-    # (xi) again: cash from guaranteed income pilots. (xii) leaves out the
-    # first $300 a quarter of charitable donations, but the input does not say
-    # whether a charity or a government pays, so all of it counts.
-    - gi_cash_assistance
+    # Guaranteed income is omitted because the payer is unknown. Under
+    # (xii), the first $300 per quarter from charities is excluded.
     # A share of a business the member does not work in is not self-employment.
     - passive_partnership_s_corp_income
 metadata:
