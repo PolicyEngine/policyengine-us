@@ -147,16 +147,18 @@ class ky_ui(Variable):
     times the weekly benefit amount (KRS 341.350(6)). None of this affects the
     test for a later benefit year.
     - Benefit years begun from July 5, 2026 on, with the day left blank: the
-      model uses $720 instead of $746 in 2026, and it wrongly passes
-      last-two-quarter wages of $5,760.00 to $5,967.99.
+      model uses $720 instead of $746 in 2026. With base-period wages of about
+      $62,527 or more, it wrongly passes last-two-quarter wages of $5,760.00
+      to $5,967.99.
     - Benefit years begun before July 5, 2026, for weeks in 2027: the model
       uses $746 instead of $720. With base-period wages of about $62,527 or
       more, it wrongly fails last-two-quarter wages of $5,760.00 to $5,967.99.
     - Benefit years begun before July 6, 2025, for weeks in 2026: the model
       uses $720 instead of $694. With base-period wages of about $60,346 or
       more, it wrongly fails last-two-quarter wages of $5,552.00 to $5,759.99.
-    - Lower base-period wages, down to about $60,430 in the first case and
-      $58,249 in the second, give a narrower range from the same lower end.
+    - Lower base-period wages, down to about $60,430 in the first two cases and
+      $58,249 in the third, give a narrower range from the same lower end, to a
+      cent below eight times the weekly amount that they give.
 
     Not modeled: the job-injury extended base period; non-monetary eligibility
     and disqualifications; pension, pay in lieu of notice (KRS 341.390(2)),

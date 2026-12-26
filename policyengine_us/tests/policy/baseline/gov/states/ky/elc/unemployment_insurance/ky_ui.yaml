@@ -82,6 +82,7 @@
     # 16 x $746 exhausts the claim, including the waiting week.
     ky_ui: 11936
 
+# July 4 is the last day of the earlier maximum. Benefit years begin on Sundays.
 - name: July 4 claim keeps the earlier maximum
   period: 2026
   input:
@@ -115,7 +116,7 @@
   input:
     state_code: KY
     unemployment_insurance_benefit_year_start_day: 186
-    ky_ui_high_quarter_wages: 30000
+    ky_ui_high_quarter_wages: 35000
     ky_ui_base_period_wages: 70000
     ky_ui_last_two_quarters_wages: 5967.99
     weeks_unemployed: 16
@@ -130,7 +131,7 @@
   input:
     state_code: KY
     unemployment_insurance_benefit_year_start_day: 186
-    ky_ui_high_quarter_wages: 30000
+    ky_ui_high_quarter_wages: 35000
     ky_ui_base_period_wages: 70000
     ky_ui_last_two_quarters_wages: 5968
     weeks_unemployed: 16
@@ -145,7 +146,7 @@
   input:
     state_code: KY
     unemployment_insurance_benefit_year_start_day: 185
-    ky_ui_high_quarter_wages: 30000
+    ky_ui_high_quarter_wages: 35000
     ky_ui_base_period_wages: 70000
     ky_ui_last_two_quarters_wages: 5760
     weeks_unemployed: 16
@@ -238,7 +239,7 @@
   period: 2025
   input:
     state_code: KY
-    unemployment_insurance_benefit_year_start_day: 188
+    unemployment_insurance_benefit_year_start_day: 187
     ky_ui_high_quarter_wages: 30000
     ky_ui_base_period_wages: 70000
     ky_ui_last_two_quarters_wages: 30000
@@ -267,7 +268,7 @@
   input:
     state_code: KY
     unemployment_insurance_benefit_year_start_day: 185
-    ky_ui_high_quarter_wages: 30000
+    ky_ui_high_quarter_wages: 35000
     ky_ui_base_period_wages: 70000
     ky_ui_last_two_quarters_wages: 5967.99
     weeks_unemployed: 16
@@ -335,7 +336,7 @@
   input:
     state_code: KY
     unemployment_insurance_benefit_year_start_day: 3
-    ky_ui_high_quarter_wages: 30000
+    ky_ui_high_quarter_wages: 35000
     ky_ui_base_period_wages: 70000
     ky_ui_last_two_quarters_wages: 5968
     weeks_unemployed: 16
