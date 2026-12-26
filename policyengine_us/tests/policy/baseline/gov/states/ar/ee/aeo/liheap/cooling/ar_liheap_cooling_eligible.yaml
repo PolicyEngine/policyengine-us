@@ -298,3 +298,26 @@
     ar_liheap_subsidy_cannot_apply_to_heating_bill: true
   output:
     ar_liheap_cooling: 266
+
+# Manual sections 2.1, 4.8.2 and 6.1. The allowance covers all charges
+# except the winter bill. Only the propane grant leaves electricity covered.
+- name: Case 13, the heating restriction follows the bill receiving the winter grant.
+  period: 2026
+  input:
+    state_code: [AR, AR, AR, AR]
+    age: [42, 42, 42, 42]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN]
+    ssi: [0, 0, 0, 0]
+    ar_tea: [0, 0, 0, 0]
+    heating_type: [WOOD, NATURAL_GAS, ELECTRICITY, ELECTRICITY]
+    has_heating_expense: [true, true, true, true]
+    gas_expense: [0, 96, 0, 0]
+    pre_subsidy_electricity_expense: [480, 480, 480, 480]
+    bottled_gas_expense: [0, 0, 96, 0]
+    receives_housing_assistance: [true, true, true, true]
+    hud_utility_allowance: [480, 576, 576, 480]
+    ar_liheap_requested_secondary_heating_type: [ELECTRICITY, ELECTRICITY, PROPANE, NONE]
+    ar_liheap_subsidy_cannot_apply_to_heating_bill: [true, true, true, true]
+  output:
+    ar_liheap: [242, 242, 397, 242]
+    ar_liheap_cooling: [242, 242, 0, 242]

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ar.ee.aeo.liheap.eligibility.ar_liheap_eligible import (
+    ar_liheap_winter_grant_is_electric,
+)
 
 
 class ar_liheap_cooling_eligible(Variable):
@@ -44,10 +47,8 @@ class ar_liheap_cooling_eligible(Variable):
         )
         covered = spm_unit("ar_liheap_utility_bills_covered", period)
         restricted = spm_unit("ar_liheap_subsidy_cannot_apply_to_electric_bill", period)
-        # Electric primary heat and summer cooling share one bill.
-        fuel = spm_unit("heating_type", period)
         restricted = restricted | (
-            (fuel == fuel.possible_values.ELECTRICITY)
+            ar_liheap_winter_grant_is_electric(spm_unit, period)
             & spm_unit("ar_liheap_subsidy_cannot_apply_to_heating_bill", period)
         )
         direct = (electricity > 0) & (~subsidized | ~covered | restricted)
