@@ -1391,9 +1391,10 @@
         state_code: AZ
   output:
     # a: 40% x 10,000. b: 40% x 10,000, without the child's gain.
-    # c: 40% x (5,000 + 5,000). d: max(40% x 2,000, 1,000), without the baby's
-    # gain. e: outside New Mexico.
-    nm_net_capital_gains_deduction: [4_000, 4_000, 4_000, 1_000, 0]
+    # c: 40% x (5,000 + 5,000). d: with gross income of 2,000 and no entered
+    # role, the older one can be a dependent, so the model's roles stay (by law
+    # 1,000 for a parent). e: outside New Mexico.
+    nm_net_capital_gains_deduction: [4_000, 4_000, 4_000, 0, 0]
 
 # Form 1099-DIV box 2a is never negative. IRC 852(b)(3)(B) treats a capital
 # gain dividend "as a gain", and federal adjusted gross income counts a
@@ -2223,6 +2224,360 @@
     # With 5,050 or more of gross income, the older one is nobody's qualifying
     # relative, so they are the filer. 40% x 5,050.
     nm_net_capital_gains_deduction: [0, 2_020]
+
+# The years between them don't show who files.
+
+- name: 2024 a filer of 5 with a disabled sibling of 17 who has gains
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 5
+        taxable_interest_income: 90_000
+      dependent:
+        age: 17
+        long_term_capital_gains: 80_000
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 90_000
+    marital_units:
+      filer_unit:
+        members: [filer]
+      dependent_unit:
+        members: [dependent]
+    families:
+      family:
+        members: [filer, dependent]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    nm_deduction_for_certain_dependents: 4_000
+    # 90,000 - 21,900 - 4,000 = 64,100. 768 + 4.9% x 40,100, less the credit of
+    # 103. By law no 4,000 for one dependent, so 2,825.90.
+    nm_income_tax: 2_629.90
+
+- name: 2024 the same filer of 5 and disabled sibling with entered roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 5
+        taxable_interest_income: 90_000
+        tax_unit_role_input: HEAD
+      dependent:
+        age: 17
+        long_term_capital_gains: 80_000
+        is_permanently_and_totally_disabled: true
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 90_000
+    marital_units:
+      filer_unit:
+        members: [filer]
+      dependent_unit:
+        members: [dependent]
+    families:
+      family:
+        members: [filer, dependent]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    nm_deduction_for_certain_dependents: 0
+    # 90,000 - 21,900 = 68,100. 768 + 4.9% x 44,100 - 103.
+    nm_income_tax: 2_825.90
+
+- name: 2025 a filer of 5 with a disabled sibling of 17 who has gains
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 5
+        taxable_interest_income: 90_000
+      dependent:
+        age: 17
+        long_term_capital_gains: 80_000
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 90_000
+    marital_units:
+      filer_unit:
+        members: [filer]
+      dependent_unit:
+        members: [dependent]
+    families:
+      family:
+        members: [filer, dependent]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    # 90,000 - 23,625 - 4,000 = 62,375. 1,739 + 4.7% x 12,375, less the credit
+    # of 106. By law 2,402.625.
+    nm_income_tax: 2_214.625
+
+- name: 2025 the same filer of 5 and disabled sibling with entered roles
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 5
+        taxable_interest_income: 90_000
+        tax_unit_role_input: HEAD
+      dependent:
+        age: 17
+        long_term_capital_gains: 80_000
+        is_permanently_and_totally_disabled: true
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 90_000
+    marital_units:
+      filer_unit:
+        members: [filer]
+      dependent_unit:
+        members: [dependent]
+    families:
+      family:
+        members: [filer, dependent]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    # 90,000 - 23,625 = 66,375. 1,739 + 4.7% x 16,375 - 106.
+    nm_income_tax: 2_402.625
+
+- name: 2026 a filer of 5 with an unrelated dependent of 17 who has gains
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 5
+        taxable_interest_income: 90_000
+      dependent:
+        age: 17
+        long_term_capital_gains: 3_500
+        is_related_to_head_or_spouse: false
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+        filing_status: SINGLE
+        adjusted_gross_income: 90_000
+    marital_units:
+      filer_unit:
+        members: [filer]
+      dependent_unit:
+        members: [dependent]
+    families:
+      family:
+        members: [filer, dependent]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    nm_ctc: 0
+    # 90,000 - 16,100 = 73,900. 2,716.50 + 4.9% x 7,400.
+    nm_income_tax: 3_079.10
+
+- name: 2026 the same filer of 5 and unrelated dependent with entered roles
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 5
+        taxable_interest_income: 90_000
+        tax_unit_role_input: HEAD
+      dependent:
+        age: 17
+        long_term_capital_gains: 3_500
+        is_related_to_head_or_spouse: false
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+        filing_status: SINGLE
+        adjusted_gross_income: 90_000
+    marital_units:
+      filer_unit:
+        members: [filer]
+      dependent_unit:
+        members: [dependent]
+    families:
+      family:
+        members: [filer, dependent]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    nm_ctc: 0
+    # The same: 2,716.50 + 4.9% x 7,400.
+    nm_income_tax: 3_079.10
+
+- name: 2024 a filer of 5 with an unrelated dependent of 17 who pays premiums
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 5
+        employment_income: 72_000
+      dependent:
+        age: 17
+        employment_income: 4_800
+        medical_expense_health_insurance_premiums: 3_000
+        is_related_to_head_or_spouse: false
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+        filing_status: SINGLE
+        adjusted_gross_income: 72_000
+    marital_units:
+      filer_unit:
+        members: [filer]
+      dependent_unit:
+        members: [dependent]
+    families:
+      family:
+        members: [filer, dependent]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NM
+  output:
+    # The dependent paid the premiums, not the filer.
+    nm_medical_care_expense_deduction: 0
+    nm_ctc: 0
+    # 72,000 - 14,600 = 57,400. 504.50 + 4.9% x 41,400.
+    nm_income_tax: 2_533.10
+
+- name: 2024 the same filer of 5 and premiums of the dependent with entered roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 5
+        employment_income: 72_000
+        tax_unit_role_input: HEAD
+      dependent:
+        age: 17
+        employment_income: 4_800
+        medical_expense_health_insurance_premiums: 3_000
+        is_related_to_head_or_spouse: false
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+        filing_status: SINGLE
+        adjusted_gross_income: 72_000
+    marital_units:
+      filer_unit:
+        members: [filer]
+      dependent_unit:
+        members: [dependent]
+    families:
+      family:
+        members: [filer, dependent]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NM
+  output:
+    nm_medical_care_expense_deduction: 0
+    nm_ctc: 0
+    # The same: 504.50 + 4.9% x 41,400.
+    nm_income_tax: 2_533.10
+
+- name: 2024 separate returns of 17 and 16, the older has a child, a loss and no other income
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 17
+        long_term_capital_gains: -20_000
+      child:
+        age: 1
+      younger_spouse:
+        age: 16
+        employment_income: 60_000
+        long_term_capital_gains: 12_000
+    tax_units:
+      older_return:
+        members: [older_spouse, child]
+        filing_status: SEPARATE
+        adjusted_gross_income: -1_500
+      younger_return:
+        members: [younger_spouse]
+        filing_status: SEPARATE
+        adjusted_gross_income: 72_000
+    marital_units:
+      couple:
+        members: [older_spouse, younger_spouse]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [older_spouse, child, younger_spouse]
+        state_code: NM
+  output:
+    # The older one can be a dependent, so that return names no filer, and the
+    # other one can't be paired. By law 0 too: the loss is larger than the gain.
+    nm_net_capital_gains_deduction: [0, 0]
 
 # A minor whom another return claims has the full standard deduction if earnings
 # plus $450 reach it (IRC 63(c)(5), $14,600 for 2024).

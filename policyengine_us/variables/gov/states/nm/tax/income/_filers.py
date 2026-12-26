@@ -5,9 +5,6 @@ from policyengine_us.model_api import *
 # The 40% deduction for net capital gains and the deduction for certain
 # dependents start in tax year 2019 (2019 HB6, sections 14, 15 and 59(A)).
 FIRST_YEAR = 2019
-# Someone who is fewer years younger than the oldest member of a return isn't
-# taken for that member's child.
-YEARS_BETWEEN_PARENT_AND_CHILD = 12
 
 
 def filers_marked_as_dependents(tax_unit, period):
@@ -54,20 +51,27 @@ def filers_marked_as_dependents(tax_unit, period):
     one_filer = (tax_unit.nb_persons() == 1) | (
         ~joint & ~any_couple & (tax_unit.sum(first) == 1)
     )
-    # The oldest member can be the dependent of a younger filer. IRC
-    # 152(c)(3)(B) waives the age test for a disabled child, and 152(d)(1) has
-    # none for a person with gross income below the exemption amount. Only
-    # members who can be the oldest member's children rule that out. Entered
-    # roles make the filer a head, whatever their age.
+    # The oldest member can be the dependent of a younger filer, whatever the
+    # years between them. IRC 152(c)(3)(B) waives the age test for a disabled
+    # child, and 152(d)(1) has none for a person with gross income below the
+    # exemption amount. Someone entered as unrelated to the filer isn't the
+    # filer. The same entries fit a parent under 18 with little income, so that
+    # return keeps the model's roles too. So does the return of an adult entered
+    # as a dependent beside other members. Entered roles make the filer a head,
+    # whatever their age.
     parameters = tax_unit.simulation.tax_benefit_system.parameters(period).gov.irs
-    can_be_dependent = person("is_permanently_and_totally_disabled", period) | (
-        person("dependent_gross_income", period) < parameters.income.exemption.amount
+    can_be_dependent = (
+        person("is_permanently_and_totally_disabled", period)
+        | ~person("is_related_to_head_or_spouse", period)
+        | (
+            person("dependent_gross_income", period)
+            < parameters.income.exemption.amount
+        )
     )
-    years_younger = tax_unit.project(tax_unit.max(age)) - age
-    other_filer = ~oldest & (years_younger < YEARS_BETWEEN_PARENT_AND_CHILD)
-    one_filer = one_filer & ~(
-        ~has_adult & tax_unit.any(other_filer) & tax_unit.any(oldest & can_be_dependent)
+    oldest_can_be_dependent = (tax_unit.nb_persons() > 1) & tax_unit.any(
+        oldest & can_be_dependent
     )
+    one_filer = one_filer & ~oldest_can_be_dependent
     named = where(
         tax_unit.project(two_filers), couple, first & tax_unit.project(one_filer)
     )
@@ -77,14 +81,22 @@ def filers_marked_as_dependents(tax_unit, period):
     named = named & ~filer & (tax_unit.project(no_filer) | minor_spouse)
 
     # Another separate return in the household can be the spouse's. Only a
-    # shared marital unit settles that. The child income tax credit counts a
-    # disabled minor as a child of their own return and doesn't pair them with
-    # their spouse, so it isn't the lawful one where the couple has a child.
-    separate_filer = tax_unit.project(separate) & (
-        person("is_tax_unit_head", period) | named
-    )
+    # shared marital unit settles that, and only if both returns show who files.
+    # The child income tax credit counts a disabled minor as a child of their
+    # own return and doesn't pair them with their spouse, so it isn't the lawful
+    # one where the couple has a child.
+    on_separate_return = tax_unit.project(separate)
+    separate_filer = on_separate_return & (person("is_tax_unit_head", period) | named)
     spouses = (marital_unit.nb_persons() == 2) & (marital_unit.sum(separate_filer) == 2)
-    unpaired = ~spouses & (person.household.sum(separate_filer) > 1)
+    other_return = person.household.sum(on_separate_return) > tax_unit.project(
+        tax_unit.nb_persons()
+    )
+    spouse_on_other_return = (
+        (marital_unit.nb_persons() == 2)
+        & (marital_unit.sum(on_separate_return) == 2)
+        & (marital_unit.min(tax_unit_id) != marital_unit.max(tax_unit_id))
+    )
+    unpaired = ~spouses & (other_return | spouse_on_other_return)
     with_child = spouses & marital_unit.any(tax_unit.project(tax_unit.nb_persons() > 1))
     disabled = marital_unit.any(
         named & person("is_permanently_and_totally_disabled", period)
