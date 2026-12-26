@@ -1,4 +1,10 @@
+from importlib import import_module
+
 from policyengine_us.model_api import *
+
+provider_region = import_module(
+    "policyengine_us.variables.gov.states.in.fssa.ccdf.rates.in_ccdf_rate_region"
+).provider_region
 
 
 class in_ccdf_max_rate_per_child(Variable):
@@ -21,7 +27,7 @@ class in_ccdf_max_rate_per_child(Variable):
 
     def formula_2025_10_05(person, period, parameters):
         p = parameters(period).gov.states["in"].fssa.ccdf.rates
-        region = person("in_ccdf_rate_region", period)
+        region = provider_region(person, period, parameters)
         return monthly_reimbursement(
             person, period, p.full_time_by_region[region], p.special_needs_multiplier
         )
