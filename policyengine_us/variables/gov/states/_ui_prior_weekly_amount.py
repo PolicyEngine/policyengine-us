@@ -10,11 +10,14 @@ from policyengine_us.variables.gov.states._ui_wage_records import (
 
 def highest_prior_maximum(maximum, year):
     """A prior benefit year began before January 1, even for a December claim."""
-    entries = maximum.values_list  # Core orders these newest first.
-    return max(
-        (entry.value for entry in entries if entry.instant_str < f"{year}-01-01"),
-        default=entries[-1].value,
-    )
+    # Each schedule in these states lasts through at least one December 31.
+    # This includes Nevada's July increases. Keep older peaks after a cut.
+    highest = None
+    while (value := maximum(f"{year - 1}-12-31")) is not None:
+        highest = value if highest is None else max(highest, value)
+        year -= 1
+    # The system extends the first value back to the first modeled January.
+    return maximum(f"{year}-01-01") if highest is None else highest
 
 
 def meets_prior_amount_test(pay, multiple, prior, maximum, year, new=None):
