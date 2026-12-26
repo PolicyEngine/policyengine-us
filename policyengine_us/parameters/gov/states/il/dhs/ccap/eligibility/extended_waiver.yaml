@@ -1,0 +1,13 @@
+description: Illinois waives the ordinary Child Care Assistance Program eligibility tests for Extended Family Support Program families.
+
+values:
+  0000-01-01: false
+  2023-09-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Illinois CCAP waiver for Extended Family Support Program families
+  reference:
+    - title: Illinois CCAP Policy 01.03.10, Extended Family Support Program families
+      href: https://www.dhs.state.il.us/page.aspx?item=154624
