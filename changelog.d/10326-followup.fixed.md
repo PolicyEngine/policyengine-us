@@ -1,0 +1,1 @@
+Add up household income to the cent for Marketplace cost-sharing reductions, so 32-bit rounding no longer moves a family with income of several kinds across 150%, 200% or 250% of the poverty line unless one amount is $131,072 or more, and calculate reductions for 2014 coverage again.
