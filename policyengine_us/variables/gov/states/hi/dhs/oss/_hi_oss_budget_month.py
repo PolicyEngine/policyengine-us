@@ -21,8 +21,21 @@ from policyengine_us.variables.gov.states.hi.dhs.oss.hi_oss_living_arrangement i
 MILL_GUARD = 1e-9
 
 
-def _on_the_rolls(person, month):
-    """Paid federal SSI, or qualified for a state-only Hawaii award."""
+def _paid(person, month):
+    """Paid federal SSI or a Hawaii award in a month of last year.
+
+    A Medicaid facility resident can be eligible at $0. The entries do not
+    tell a claim on record at $0 from a first claim made since, and only the
+    first keeps last year's income, so eligibility alone does not count.
+    """
+    return (person("ssi", month) > 0) | (person("hi_oss", month) > 0)
+
+
+def _still_eligible(person, month):
+    """Paid federal SSI, or eligible for a state-only award of $0 or more.
+
+    SI 02005.001 E.3: a month at $0 does not restart the computation.
+    """
     state_only = (
         person("hi_oss_eligible", month)
         & ~person("hi_oss_waived", month)
@@ -153,23 +166,39 @@ def _income_stopped(person, period, parameters):
     return _ssi_couple_total(person, year, stopped.astype(int)) > 0
 
 
+def _wages_changed(person, period):
+    """Whether the yearly wages of the person or spouse differ from last year's.
+
+    416.1111(a) counts wages in the month of receipt. With the same yearly
+    entries, November's wages are a twelfth of last year's if the change came
+    in January, and this year's wages if it came earlier.
+    """
+    year = period.this_year
+    before, now = (
+        np.round(person("employment_income", y).astype(float), 2)
+        for y in (year.offset(-1, "year"), year)
+    )
+    return _ssi_couple_total(person, year, (before != now).astype(int)) > 0
+
+
 def _last_years_income_applies(person, period, parameters):
     """Whether the entries settle that last year's income sets the award.
 
     SI 02005.005 A.2: the first two months on the rolls use later income, and
-    the month of a new claim comes before them. Whoever has been on the rolls
-    since November has a budget month in last year either way.
+    the month of a new claim comes before them. Whoever was paid in November
+    and December has a budget month in last year either way.
     """
     joint = person("ssi_couple_computation_applies", period)
     federal_la = person("ssi_federal_living_arrangement", period)
     shelter = person("ssi_pmv_applies", period)
-    settled = np.ones(person.count, dtype=bool)
-    always_federal = settled
+    settled = ~_wages_changed(person, period)
+    always_federal = np.ones(person.count, dtype=bool)
     for months_ago in range(1, period.start.month + 2):
         month = period.offset(-months_ago, "month")
+        last_year = month.start.year < period.start.year
         settled = (
             settled
-            & _on_the_rolls(person, month)
+            & (_paid if last_year else _still_eligible)(person, month)
             & (joint == person("ssi_couple_computation_applies", month))
             & (federal_la == person("ssi_federal_living_arrangement", month))
             & (shelter == person("ssi_pmv_applies", month))
@@ -182,10 +211,17 @@ def _last_years_income_applies(person, period, parameters):
     # A.4: a source that stops after the first month of a cycle is not carried
     # forward. November can be that month only for someone new since October.
     october = period.offset(-period.start.month - 2, "month")
-    settled &= _on_the_rolls(person, october) | ~_income_stopped(
-        person, period, parameters
-    )
+    since_october = _paid(person, october)
+    settled &= since_october | ~_income_stopped(person, period, parameters)
     budget_month = period.offset(-2, "month")
+    if period.start.month == 1:
+        # A.2: January's budget month is November after a return in November,
+        # but December after a claim made in November.
+        november, december = (
+            person("ssi_countable_income_monthly", month).astype(float)
+            for month in (budget_month, period.last_month)
+        )
+        settled &= since_october | (np.abs(november - december) < 0.005)
     _, countable = _award(person, budget_month, parameters, budget_month)
     model = person("ssi_countable_income_monthly", budget_month)
     settled &= np.abs(countable - model) < 0.01
@@ -197,11 +233,18 @@ def hi_oss_budget_month_payment(person, period, parameters, payment):
     """``payment`` from yearly cents, on last year's income where that applies.
 
     SI 02005.001 E.2 and F.1 subtract the countable income of the second
-    month before from this month's federal and state rates. Yearly incomes are
-    the same in every month of a year, so only January and February can differ
-    from the current month. ``payment`` stays where the entries do not settle
-    the budget.
+    month before from this month's federal and state rates. Only January and
+    February can take that income from last year's entries. In later months the
+    current month's income stands in for it. ``payment`` stays where the
+    entries do not settle the budget, and where the countable income of the
+    month or its budget month is entered: a yearly average must not replace it.
     """
+    budget_month = period.offset(-2, "month")
+    if any(
+        has_input_for_period(person.simulation, "ssi_countable_income_monthly", month)
+        for month in (period, budget_month)
+    ):
+        return payment
     current, _ = _award(person, period, parameters, period)
     known = np.abs(current - payment) < 0.01
     payment = where(known, current + MILL_GUARD, payment)
@@ -211,9 +254,10 @@ def hi_oss_budget_month_payment(person, period, parameters, payment):
     if not np.any(known):
         return payment
 
-    # SI 02005.010 B.2 and B.4: count a rise in the claimant's or eligible
-    # couple's own Social Security at once, but not a rise in a deemor's.
-    budget_month = period.offset(-2, "month")
+    # SI 02005.010 B.2 to B.4: count a rise in the claimant's own Social
+    # Security at once, but not a rise in a deemor's. An eligible couple takes
+    # its combined benefits if one member had them in both months, so the other
+    # spouse's first check counts too, as in the example of B.4.b.
     before, now = (
         np.round(person("social_security", month.this_year).astype(float), 2)
         / MONTHS_IN_YEAR

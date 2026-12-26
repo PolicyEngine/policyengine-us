@@ -34,8 +34,9 @@ class hi_oss(Variable):
 
     def formula(person, period, parameters):
         # SI 02005.001 E.2 generally uses income from two months earlier for
-        # payment. Yearly incomes give the same amount within a year, and
-        # hi_oss_budget_month_payment covers January and February below.
+        # payment. This month's income stands in for it. A yearly income gives
+        # the same amount unless an exclusion runs out or shelter support changes
+        # in between. hi_oss_budget_month_payment covers January and February.
         standard = _hi_oss_standard(person, period, parameters)
         income = person("ssi_countable_income_monthly", period)
         federal = person("ssi_amount_if_eligible", period)
