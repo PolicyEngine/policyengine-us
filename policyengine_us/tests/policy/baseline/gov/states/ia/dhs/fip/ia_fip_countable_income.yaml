@@ -374,27 +374,26 @@
     ia_fip_countable_income: [50, 50, 50, 250, 250, 150, 423]
     ia_fip: [133, 133, 133, 0, 0, 33, 0]
 
-- name: Support entered on a parent on SSI is divided equally when a child is on SSI too
-  # The entry doesn't say which child the support is for, so each child at home gets an
-  # equal part. Manual 4-E, page 48, doesn't count support for a child who is at home
-  # and outside the group.
-  # two: $300 a month, one child in the group and one on SSI. $150 - $50 = $100.
-  # $183 - $100 = $83.
-  # three: $500, two children in the group and one on SSI. Two parts are $333.33.
-  # $333.33 - $50 = $283.33. $361 - $283.33 = $77.67, paid as $77.
+- name: Only the part of the support for the children in the grant counts
+  # Manual 4-E, page 48, doesn't count support for a child who is at home and outside the
+  # group. The parent is on SSI, and each child's part is entered on that child.
+  # two: $300 a month, half for the child in the group and half for the child on SSI.
+  # $150 - $50 = $100. $183 - $100 = $83.
+  # three: $500, two children in the group and one on SSI. Two parts are $166.67 +
+  # $166.66 = $333.33. $333.33 - $50 = $283.33. $361 - $283.33 = $77.67, paid as $77.
   # hers: the $300 is entered on the child in the group. $300 - $50 = $250, so $0.
   # his: the $300 is entered on the child on SSI. $183 - $0 = $183.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
     people:
-      parent1: {age: 34, receives_ssi: true, child_support_received: 3_600}
-      child1: {age: 8}
-      ssi1: {age: 6, receives_ssi: true}
-      parent2: {age: 34, receives_ssi: true, child_support_received: 6_000}
-      child2a: {age: 8}
-      child2b: {age: 10}
-      ssi2: {age: 6, receives_ssi: true}
+      parent1: {age: 34, receives_ssi: true}
+      child1: {age: 8, child_support_received: 1_800}
+      ssi1: {age: 6, receives_ssi: true, child_support_received: 1_800}
+      parent2: {age: 34, receives_ssi: true}
+      child2a: {age: 8, child_support_received: 2_000.04}
+      child2b: {age: 10, child_support_received: 1_999.92}
+      ssi2: {age: 6, receives_ssi: true, child_support_received: 2_000.04}
       parent3: {age: 34, receives_ssi: true}
       child3: {age: 8, child_support_received: 3_600}
       ssi3: {age: 6, receives_ssi: true}
@@ -556,30 +555,37 @@
 - name: Support entered on a mother on SSI doesn't show which child it is for
   # Manual 4-E, pages 48 and 92: support is income of the child it is for, and it doesn't
   # count for a child outside the group.
-  # ssi: $400 is entered on the mother, half of it for the child in the group and half for
-  # the child on SSI. $200 - $50 = $150. $183 - $150 = $33. A family whose $400 is only for
-  # the child on SSI has the same entries. The rule gives it $183, and the model pays $33.
-  # on_ssi_child: that $400 is entered on the child on SSI. $183 - $0 = $183.
-  # grown: $150 is entered on the mother, for her child of 8. $150 - $50 = $100. $183 -
-  # $100 = $83. A family whose $150 is only for the grown child has the same entries. The
-  # rule gives it $183, and the model pays $83.
-  # on_grown_child: that $150 is entered on the grown child. $183 - $0 = $183.
+  # ssi: she gets $400, half of it for the child in the group and half for the child on SSI.
+  # Each half is entered on its child. $200 - $50 = $150. $183 - $150 = $33.
+  # on_ssi_child: the $400 is only for the child on SSI and entered there. $183 - $0 = $183.
+  # ssi_on_mother: the $400 is entered on the mother. It could be for either child, so it
+  # doesn't count. $183 - $0 = $183.
+  # grown: she gets $150 for her child of 8, entered there. $150 - $50 = $100. $183 - $100 =
+  # $83.
+  # on_grown_child: the $150 is only for the grown child and entered there. $183 - $0 = $183.
+  # grown_on_mother: the $150 is entered on the mother. Again it doesn't count: $183.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
     people:
-      mother1: {age: 45, person_id: 1, receives_ssi: true, child_support_received: 4_800}
-      child1: {age: 8, person_id: 2, parent_1_id: 1}
-      ssi1: {age: 6, person_id: 3, parent_1_id: 1, receives_ssi: true}
+      mother1: {age: 45, person_id: 1, receives_ssi: true}
+      child1: {age: 8, person_id: 2, parent_1_id: 1, child_support_received: 2_400}
+      ssi1: {age: 6, receives_ssi: true, person_id: 3, parent_1_id: 1, child_support_received: 2_400}
       mother2: {age: 45, person_id: 4, receives_ssi: true}
       child2: {age: 8, person_id: 5, parent_1_id: 4}
-      ssi2: {age: 6, person_id: 6, parent_1_id: 4, receives_ssi: true, child_support_received: 4_800}
-      mother3: {age: 45, person_id: 7, receives_ssi: true, child_support_received: 1_800}
+      ssi2: {age: 6, receives_ssi: true, person_id: 6, parent_1_id: 4, child_support_received: 4_800}
+      mother3: {age: 45, person_id: 7, receives_ssi: true, child_support_received: 4_800}
       child3: {age: 8, person_id: 8, parent_1_id: 7}
-      grown3: {age: 19, person_id: 9, parent_1_id: 7}
+      ssi3: {age: 6, receives_ssi: true, person_id: 9, parent_1_id: 7}
       mother4: {age: 45, person_id: 10, receives_ssi: true}
-      child4: {age: 8, person_id: 11, parent_1_id: 10}
-      grown4: {age: 19, person_id: 12, parent_1_id: 10, child_support_received: 1_800}
+      child4: {age: 8, person_id: 11, parent_1_id: 10, child_support_received: 1_800}
+      grown4: {age: 19, person_id: 12, parent_1_id: 10}
+      mother5: {age: 45, person_id: 13, receives_ssi: true}
+      child5: {age: 8, person_id: 14, parent_1_id: 13}
+      grown5: {age: 19, person_id: 15, parent_1_id: 13, child_support_received: 1_800}
+      mother6: {age: 45, person_id: 16, receives_ssi: true, child_support_received: 1_800}
+      child6: {age: 8, person_id: 17, parent_1_id: 16}
+      grown6: {age: 19, person_id: 18, parent_1_id: 16}
     marital_units:
       m1: {members: [mother1]}
       m2: {members: [child1]}
@@ -589,30 +595,348 @@
       m6: {members: [ssi2]}
       m7: {members: [mother3]}
       m8: {members: [child3]}
-      m9: {members: [grown3]}
+      m9: {members: [ssi3]}
       m10: {members: [mother4]}
       m11: {members: [child4]}
       m12: {members: [grown4]}
+      m13: {members: [mother5]}
+      m14: {members: [child5]}
+      m15: {members: [grown5]}
+      m16: {members: [mother6]}
+      m17: {members: [child6]}
+      m18: {members: [grown6]}
     tax_units:
       ssi: {members: [mother1, child1, ssi1]}
       on_ssi_child: {members: [mother2, child2, ssi2]}
-      grown: {members: [mother3, child3]}
-      grown3: {members: [grown3]}
-      on_grown_child: {members: [mother4, child4]}
+      ssi_on_mother: {members: [mother3, child3, ssi3]}
+      grown: {members: [mother4, child4]}
       grown4: {members: [grown4]}
+      on_grown_child: {members: [mother5, child5]}
+      grown5: {members: [grown5]}
+      grown_on_mother: {members: [mother6, child6]}
+      grown6: {members: [grown6]}
     spm_units:
       ssi: {members: [mother1, child1, ssi1]}
       on_ssi_child: {members: [mother2, child2, ssi2]}
-      grown: {members: [mother3, child3, grown3]}
-      on_grown_child: {members: [mother4, child4, grown4]}
+      ssi_on_mother: {members: [mother3, child3, ssi3]}
+      grown: {members: [mother4, child4, grown4]}
+      on_grown_child: {members: [mother5, child5, grown5]}
+      grown_on_mother: {members: [mother6, child6, grown6]}
     households:
       ssi: {members: [mother1, child1, ssi1], state_code: IA}
       on_ssi_child: {members: [mother2, child2, ssi2], state_code: IA}
-      grown: {members: [mother3, child3, grown3], state_code: IA}
-      on_grown_child: {members: [mother4, child4, grown4], state_code: IA}
+      ssi_on_mother: {members: [mother3, child3, ssi3], state_code: IA}
+      grown: {members: [mother4, child4, grown4], state_code: IA}
+      on_grown_child: {members: [mother5, child5, grown5], state_code: IA}
+      grown_on_mother: {members: [mother6, child6, grown6], state_code: IA}
   output:
-    ia_fip_countable_income: [150, 0, 100, 0]
-    ia_fip: [33, 183, 83, 183]
+    ia_fip_countable_income: [150, 0, 0, 100, 0, 0]
+    ia_fip: [33, 183, 183, 83, 183, 183]
+
+- name: Support entered on another caretaker outside the grant may be for either child
+  # Manual 4-E, page 48: support for a child at home who is outside the group doesn't count.
+  # relative: a grandmother outside the grant gets $300. One grandchild is in the grant and one
+  # is on SSI. The entry doesn't show whose it is, so it doesn't count: $183.
+  # on_ssi_child: it is entered on the grandchild on SSI. $183 - $0 = $183.
+  # on_child: it is entered on the other grandchild. $300 - $50 = $250, above $183, so $0.
+  # barred: immigration status keeps the parent and one child out. $500 is entered on the
+  # parent, whose income counts. Without knowing whose it is, it stays the parent's own. By
+  # rule 441-41.27(8)"a", $178 meets the parent's needs, and by 441-41.27(4)"a", $178 meets the
+  # barred child's needs. $500 - $356 = $144. $183 - $144 = $39.
+  # on_barred_child: it is entered on the barred child. $183 - $0 = $183.
+  # on_other_child: it is entered on the child in the grant. $450 is above $183, so $0.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother1: {age: 60, person_id: 1, ia_fip_reported_caretaker_role: EXCLUDED_RELATIVE, child_support_received: 3_600}
+      child1: {age: 8, person_id: 2, parent_1_id: 99}
+      ssi1: {age: 6, person_id: 3, parent_1_id: 99, receives_ssi: true}
+      grandmother2: {age: 60, person_id: 4, ia_fip_reported_caretaker_role: EXCLUDED_RELATIVE}
+      child2: {age: 8, person_id: 5, parent_1_id: 99}
+      ssi2: {age: 6, person_id: 6, parent_1_id: 99, receives_ssi: true, child_support_received: 3_600}
+      grandmother3: {age: 60, person_id: 7, ia_fip_reported_caretaker_role: EXCLUDED_RELATIVE}
+      child3: {age: 8, person_id: 8, parent_1_id: 99, child_support_received: 3_600}
+      ssi3: {age: 6, person_id: 9, parent_1_id: 99, receives_ssi: true}
+      parent4: {age: 34, person_id: 10, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, child_support_received: 6_000}
+      child4: {age: 8, person_id: 11, parent_1_id: 10}
+      barred4: {age: 6, person_id: 12, parent_1_id: 10, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      parent5: {age: 34, person_id: 13, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      child5: {age: 8, person_id: 14, parent_1_id: 13}
+      barred5: {age: 6, person_id: 15, parent_1_id: 13, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, child_support_received: 6_000}
+      parent6: {age: 34, person_id: 16, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      child6: {age: 8, person_id: 17, parent_1_id: 16, child_support_received: 6_000}
+      barred6: {age: 6, person_id: 18, parent_1_id: 16, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    marital_units:
+      m1: {members: [grandmother1]}
+      m2: {members: [child1]}
+      m3: {members: [ssi1]}
+      m4: {members: [grandmother2]}
+      m5: {members: [child2]}
+      m6: {members: [ssi2]}
+      m7: {members: [grandmother3]}
+      m8: {members: [child3]}
+      m9: {members: [ssi3]}
+      m10: {members: [parent4]}
+      m11: {members: [child4]}
+      m12: {members: [barred4]}
+      m13: {members: [parent5]}
+      m14: {members: [child5]}
+      m15: {members: [barred5]}
+      m16: {members: [parent6]}
+      m17: {members: [child6]}
+      m18: {members: [barred6]}
+    tax_units:
+      relative: {members: [grandmother1, child1, ssi1]}
+      on_ssi_child: {members: [grandmother2, child2, ssi2]}
+      on_child: {members: [grandmother3, child3, ssi3]}
+      barred: {members: [parent4, child4, barred4]}
+      on_barred_child: {members: [parent5, child5, barred5]}
+      on_other_child: {members: [parent6, child6, barred6]}
+    spm_units:
+      relative: {members: [grandmother1, child1, ssi1]}
+      on_ssi_child: {members: [grandmother2, child2, ssi2]}
+      on_child: {members: [grandmother3, child3, ssi3]}
+      barred: {members: [parent4, child4, barred4]}
+      on_barred_child: {members: [parent5, child5, barred5]}
+      on_other_child: {members: [parent6, child6, barred6]}
+    households:
+      relative: {members: [grandmother1, child1, ssi1], state_code: IA}
+      on_ssi_child: {members: [grandmother2, child2, ssi2], state_code: IA}
+      on_child: {members: [grandmother3, child3, ssi3], state_code: IA}
+      barred: {members: [parent4, child4, barred4], state_code: IA}
+      on_barred_child: {members: [parent5, child5, barred5], state_code: IA}
+      on_other_child: {members: [parent6, child6, barred6], state_code: IA}
+  output:
+    ia_fip_countable_income: [0, 0, 250, 144, 0, 450]
+    ia_fip: [183, 183, 0, 39, 183, 0]
+
+- name: Support that may be for a child outside the grant can stay where it is entered
+  # Rules 441-41.27(4)"a" and "b" and manual 4-E, page 48. The barred child adds $426 - $361 =
+  # $65 to the needs.
+  # on_mother: a mother in the grant without other income gets $300. As support for the child in
+  # the grant, $300 - $50 = $250 would count. As her own income, $300 - $65 = $235 counts. That is
+  # lower, so the support stays hers. $361 - $235 = $126.
+  # on_child: it is entered on the child in the grant. $361 - $250 = $111.
+  # on_barred_child: it is entered on the barred child. $361 - $0 = $361.
+  # wages: she earns $400 and gets $150. $320 - $65 = $255, less 58% = $107.10. Her wages meet
+  # the needs, so all of the support is left. $107.10 + $150 - $50 = $207.10 is lower than
+  # $107.10 + $150 = $257.10. $361 - $207.10 = $153.90, paid as $153.
+  # two: the father in the grant earns $750 and pays $100. The mother is on SSI and gets $300.
+  # One child is on SSI. two_on_mother: with her support left out, all of his wages count: $600
+  # less 58% = $252. As support for the child in the grant, $210 + $250 = $460 would
+  # count. $252 is lower, so $361 - $252 = $109.
+  # two_on_child: $600 - $100 = $500, less 58% = $210. $210 + $250 = $460, so $0.
+  # two_on_ssi_child: $361 - $210 = $151.
+  # half: an unmarried father claims the mother on SSI, their child, her child of 8 and her child
+  # on SSI. She gets $300. The input calls her two children unrelated to him. Her child of 8 is a
+  # half-sibling and joins the grant: three people, $426.
+  # half_on_mother: the child's place in the grant adds $426 - $361 = $65. As long as the support
+  # isn't settled, that counts as income: $426 - $65 = $361.
+  # half_on_child: $426 - $250 = $176. half_on_ssi_child: $426 - $0 = $426.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: 34, person_id: 1, child_support_received: 3_600}
+      child1: {age: 8, person_id: 2, parent_1_id: 1}
+      barred1: {age: 6, person_id: 3, parent_1_id: 1, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      mother2: {age: 34, person_id: 4}
+      child2: {age: 8, person_id: 5, parent_1_id: 4, child_support_received: 3_600}
+      barred2: {age: 6, person_id: 6, parent_1_id: 4, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      mother3: {age: 34, person_id: 7}
+      child3: {age: 8, person_id: 8, parent_1_id: 7}
+      barred3: {age: 6, person_id: 9, parent_1_id: 7, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, child_support_received: 3_600}
+      mother4: {age: 34, person_id: 10, employment_income_before_lsr: 4_800, child_support_received: 1_800}
+      child4: {age: 8, person_id: 11, parent_1_id: 10}
+      barred4: {age: 6, person_id: 12, parent_1_id: 10, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      father5: {age: 36, person_id: 13, employment_income_before_lsr: 9_000, child_support_expense: 1_200}
+      mother5: {age: 34, person_id: 14, receives_ssi: true, child_support_received: 3_600}
+      child5: {age: 8, person_id: 15, parent_1_id: 13, parent_2_id: 14}
+      ssi5: {age: 6, person_id: 16, parent_1_id: 13, parent_2_id: 14, receives_ssi: true}
+      father6: {age: 36, person_id: 17, employment_income_before_lsr: 9_000, child_support_expense: 1_200}
+      mother6: {age: 34, person_id: 18, receives_ssi: true}
+      child6: {age: 8, person_id: 19, parent_1_id: 17, parent_2_id: 18, child_support_received: 3_600}
+      ssi6: {age: 6, person_id: 20, parent_1_id: 17, parent_2_id: 18, receives_ssi: true}
+      father7: {age: 36, person_id: 21, employment_income_before_lsr: 9_000, child_support_expense: 1_200}
+      mother7: {age: 34, person_id: 22, receives_ssi: true}
+      child7: {age: 8, person_id: 23, parent_1_id: 21, parent_2_id: 22}
+      ssi7: {age: 6, person_id: 24, parent_1_id: 21, parent_2_id: 22, receives_ssi: true, child_support_received: 3_600}
+      father8: {age: 36, person_id: 25}
+      mother8: {age: 34, person_id: 26, receives_ssi: true, child_support_received: 3_600}
+      shared8: {age: 2, person_id: 27, parent_1_id: 26, parent_2_id: 25}
+      hers8: {age: 8, person_id: 28, parent_1_id: 26, is_related_to_head_or_spouse: false}
+      ssi8: {age: 6, person_id: 29, parent_1_id: 26, receives_ssi: true, is_related_to_head_or_spouse: false}
+      father9: {age: 36, person_id: 30}
+      mother9: {age: 34, person_id: 31, receives_ssi: true}
+      shared9: {age: 2, person_id: 32, parent_1_id: 31, parent_2_id: 30}
+      hers9: {age: 8, person_id: 33, parent_1_id: 31, is_related_to_head_or_spouse: false, child_support_received: 3_600}
+      ssi9: {age: 6, person_id: 34, parent_1_id: 31, receives_ssi: true, is_related_to_head_or_spouse: false}
+      father10: {age: 36, person_id: 35}
+      mother10: {age: 34, person_id: 36, receives_ssi: true}
+      shared10: {age: 2, person_id: 37, parent_1_id: 36, parent_2_id: 35}
+      hers10: {age: 8, person_id: 38, parent_1_id: 36, is_related_to_head_or_spouse: false}
+      ssi10: {age: 6, person_id: 39, parent_1_id: 36, receives_ssi: true, is_related_to_head_or_spouse: false, child_support_received: 3_600}
+    marital_units:
+      m1: {members: [mother1]}
+      m2: {members: [child1]}
+      m3: {members: [barred1]}
+      m4: {members: [mother2]}
+      m5: {members: [child2]}
+      m6: {members: [barred2]}
+      m7: {members: [mother3]}
+      m8: {members: [child3]}
+      m9: {members: [barred3]}
+      m10: {members: [mother4]}
+      m11: {members: [child4]}
+      m12: {members: [barred4]}
+      m13: {members: [father5]}
+      m14: {members: [mother5]}
+      m15: {members: [child5]}
+      m16: {members: [ssi5]}
+      m17: {members: [father6]}
+      m18: {members: [mother6]}
+      m19: {members: [child6]}
+      m20: {members: [ssi6]}
+      m21: {members: [father7]}
+      m22: {members: [mother7]}
+      m23: {members: [child7]}
+      m24: {members: [ssi7]}
+      m25: {members: [father8]}
+      m26: {members: [mother8]}
+      m27: {members: [shared8]}
+      m28: {members: [hers8]}
+      m29: {members: [ssi8]}
+      m30: {members: [father9]}
+      m31: {members: [mother9]}
+      m32: {members: [shared9]}
+      m33: {members: [hers9]}
+      m34: {members: [ssi9]}
+      m35: {members: [father10]}
+      m36: {members: [mother10]}
+      m37: {members: [shared10]}
+      m38: {members: [hers10]}
+      m39: {members: [ssi10]}
+    tax_units:
+      on_mother: {members: [mother1, child1, barred1]}
+      on_child: {members: [mother2, child2, barred2]}
+      on_barred_child: {members: [mother3, child3, barred3]}
+      wages: {members: [mother4, child4, barred4]}
+      two_on_mother: {members: [father5, mother5, child5, ssi5]}
+      two_on_child: {members: [father6, mother6, child6, ssi6]}
+      two_on_ssi_child: {members: [father7, mother7, child7, ssi7]}
+      half_on_mother: {members: [father8, mother8, shared8, hers8, ssi8]}
+      half_on_child: {members: [father9, mother9, shared9, hers9, ssi9]}
+      half_on_ssi_child: {members: [father10, mother10, shared10, hers10, ssi10]}
+    spm_units:
+      on_mother: {members: [mother1, child1, barred1]}
+      on_child: {members: [mother2, child2, barred2]}
+      on_barred_child: {members: [mother3, child3, barred3]}
+      wages: {members: [mother4, child4, barred4]}
+      two_on_mother: {members: [father5, mother5, child5, ssi5]}
+      two_on_child: {members: [father6, mother6, child6, ssi6]}
+      two_on_ssi_child: {members: [father7, mother7, child7, ssi7]}
+      half_on_mother: {members: [father8, mother8, shared8, hers8, ssi8]}
+      half_on_child: {members: [father9, mother9, shared9, hers9, ssi9]}
+      half_on_ssi_child: {members: [father10, mother10, shared10, hers10, ssi10]}
+    households:
+      on_mother: {members: [mother1, child1, barred1], state_code: IA}
+      on_child: {members: [mother2, child2, barred2], state_code: IA}
+      on_barred_child: {members: [mother3, child3, barred3], state_code: IA}
+      wages: {members: [mother4, child4, barred4], state_code: IA}
+      two_on_mother: {members: [father5, mother5, child5, ssi5], state_code: IA}
+      two_on_child: {members: [father6, mother6, child6, ssi6], state_code: IA}
+      two_on_ssi_child: {members: [father7, mother7, child7, ssi7], state_code: IA}
+      half_on_mother: {members: [father8, mother8, shared8, hers8, ssi8], state_code: IA}
+      half_on_child: {members: [father9, mother9, shared9, hers9, ssi9], state_code: IA}
+      half_on_ssi_child: {members: [father10, mother10, shared10, hers10, ssi10], state_code: IA}
+  output:
+    ia_fip_support_counts_as_entered: [true, false, false, false, true, false, false, true, false, false]
+    ia_fip_countable_income: [235, 250, 0, 207.10, 252, 460, 210, 65, 250, 0]
+    ia_fip: [126, 111, 361, 153, 109, 0, 151, 361, 176, 426]
+
+- name: Support counts when nobody younger at home is outside the grant
+  # Manual 4-E, page 48. A caretaker outside the grant gets $100 for the child in it. $100 - $50 =
+  # $50. $183 - $50 = $133.
+  # claims: a mother on SSI, and an older partner who claims her and the child.
+  # married: a grandmother outside the grant, and her husband, who is younger.
+  # younger: a friend of 30 lives with the mother on SSI. Like a grown child, the friend could be
+  # the one the support is for, so it doesn't count: $183.
+  # on_child: the same home, with the support entered on the child. Again $133.
+  # unrelated: an unrelated partner claims the mother on SSI, her child and her child on SSI. The
+  # input calls both children unrelated, and only the parent ids bring the child into the grant.
+  # The $100 could be for either child, and all of it counts.
+  # unrelated_ssi: the $100 is entered on the child on SSI. $183 - $0 = $183.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      partner1: {age: 44, person_id: 1, employment_income_before_lsr: 36_000}
+      mother1: {age: 40, person_id: 2, receives_ssi: true, child_support_received: 1_200}
+      child1: {age: 8, person_id: 3, parent_1_id: 2}
+      grandmother2: {age: 60, person_id: 4, ia_fip_reported_caretaker_role: EXCLUDED_RELATIVE, child_support_received: 1_200}
+      grandfather2: {age: 58, person_id: 5}
+      child2: {age: 8, person_id: 6, parent_1_id: 99}
+      mother3: {age: 40, person_id: 7, receives_ssi: true, child_support_received: 1_200}
+      child3: {age: 8, person_id: 8, parent_1_id: 7}
+      friend3: {age: 30, person_id: 9}
+      mother4: {age: 40, person_id: 10, receives_ssi: true}
+      child4: {age: 8, person_id: 11, parent_1_id: 10, child_support_received: 1_200}
+      friend4: {age: 30, person_id: 12}
+      partner5: {age: 44, person_id: 13, employment_income_before_lsr: 36_000}
+      mother5: {age: 40, person_id: 14, receives_ssi: true, child_support_received: 1_200}
+      child5: {age: 8, person_id: 15, parent_1_id: 14, is_related_to_head_or_spouse: false}
+      ssi5: {age: 6, person_id: 16, parent_1_id: 14, receives_ssi: true, is_related_to_head_or_spouse: false}
+      partner6: {age: 44, person_id: 17, employment_income_before_lsr: 36_000}
+      mother6: {age: 40, person_id: 18, receives_ssi: true}
+      child6: {age: 8, person_id: 19, parent_1_id: 18, is_related_to_head_or_spouse: false}
+      ssi6: {age: 6, person_id: 20, parent_1_id: 18, receives_ssi: true, is_related_to_head_or_spouse: false, child_support_received: 1_200}
+    marital_units:
+      m1: {members: [partner1]}
+      m2: {members: [mother1]}
+      m3: {members: [child1]}
+      m4: {members: [grandmother2, grandfather2]}
+      m5: {members: [child2]}
+      m6: {members: [mother3]}
+      m7: {members: [child3]}
+      m8: {members: [friend3]}
+      m9: {members: [mother4]}
+      m10: {members: [child4]}
+      m11: {members: [friend4]}
+      m12: {members: [partner5]}
+      m13: {members: [mother5]}
+      m14: {members: [child5]}
+      m15: {members: [ssi5]}
+      m16: {members: [partner6]}
+      m17: {members: [mother6]}
+      m18: {members: [child6]}
+      m19: {members: [ssi6]}
+    tax_units:
+      claims: {members: [partner1, mother1, child1]}
+      married: {members: [grandmother2, grandfather2, child2]}
+      younger: {members: [mother3, child3]}
+      friend3: {members: [friend3]}
+      on_child: {members: [mother4, child4]}
+      friend4: {members: [friend4]}
+      unrelated: {members: [partner5, mother5, child5, ssi5]}
+      unrelated_ssi: {members: [partner6, mother6, child6, ssi6]}
+    spm_units:
+      claims: {members: [partner1, mother1, child1]}
+      married: {members: [grandmother2, grandfather2, child2]}
+      younger: {members: [mother3, child3, friend3]}
+      on_child: {members: [mother4, child4, friend4]}
+      unrelated: {members: [partner5, mother5, child5, ssi5]}
+      unrelated_ssi: {members: [partner6, mother6, child6, ssi6]}
+    households:
+      claims: {members: [partner1, mother1, child1], state_code: IA}
+      married: {members: [grandmother2, grandfather2, child2], state_code: IA}
+      younger: {members: [mother3, child3, friend3], state_code: IA}
+      on_child: {members: [mother4, child4, friend4], state_code: IA}
+      unrelated: {members: [partner5, mother5, child5, ssi5], state_code: IA}
+      unrelated_ssi: {members: [partner6, mother6, child6, ssi6], state_code: IA}
+  output:
+    ia_fip_countable_income: [50, 50, 0, 50, 50, 0]
+    ia_fip: [133, 133, 183, 133, 133, 183]
 
 - name: The rules on child support start in July 2010
   # Rules 441-41.27(6)"u" and (4)"b" are in the July 14, 2010 edition of chapter 41.

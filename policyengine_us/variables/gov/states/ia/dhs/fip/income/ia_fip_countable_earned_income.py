@@ -1,5 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ia.dhs.fip._schedule import share_of
 from policyengine_us.variables.gov.states.ia.dhs.fip.income._budget import (
     budget_income,
 )
@@ -26,4 +25,4 @@ class ia_fip_countable_earned_income(Variable):
         p = parameters(period).gov.states.ia.dhs.fip
         disregard = p.income.work_incentive_disregard
         earned, _ = budget_income(spm_unit, period, p, p.payment_standard, disregard)
-        return earned - share_of(earned, disregard)
+        return earned

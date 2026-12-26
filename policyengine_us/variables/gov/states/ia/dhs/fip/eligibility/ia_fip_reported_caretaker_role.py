@@ -27,6 +27,7 @@ class ia_fip_reported_caretaker_role(Variable):
         "the child's parent ids name (those ids cover natural, adoptive and "
         "step parents alike), and for unrelated adults. Enter NONE from the "
         "month in which no child of the caretaker's own is left, for example "
-        "because the grandchild is too old. Otherwise the role shows the "
-        "relationship to an unrelated child at home."
+        "because the grandchild is too old. The role shows the relationship to a "
+        "child whom is_related_to_head_or_spouse calls unrelated, unless such a "
+        "grandchild still lives there."
     )

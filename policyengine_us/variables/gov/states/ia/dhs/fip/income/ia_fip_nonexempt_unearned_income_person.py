@@ -22,9 +22,9 @@ class ia_fip_nonexempt_unearned_income_person(Variable):
     documentation = (
         "Child support is income of the child it is for, so enter it on that "
         "child. What is entered on a parent or other caretaker outside the "
-        "eligible group counts for the children who live with a caretaker, in "
-        "equal parts. A child on SSI takes a part too, and that part doesn't "
-        "count. The first $50 a month is left out once for all the people whose "
+        "eligible group counts here for the children in it, but see "
+        "ia_fip_support_counts_as_entered for homes where it may be for someone "
+        "else. The first $50 a month is left out once for all the people whose "
         "income ia_fip_income_included counts, shared by what they receive. For "
         "anyone else, such as a child whom immigration status keeps out, it is "
         "left out of that person's own support. The model can't tell past-due "
