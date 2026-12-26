@@ -518,6 +518,24 @@
     # without the $200 that he pays. By law his wages don't count either: $374.
     nd_tanf: 164
 
+- name: Support that a dependent of 18 who isn't at school pays isn't deducted.
+  period: 2026-04
+  input:
+    people:
+      mother: {age: {2026: 45}, employment_income_before_lsr: {2026: 18_000}}
+      child: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+      son:
+        age: {2026: 18}
+        is_tax_unit_dependent: {2026: true}
+        child_support_expense: {2026: 3_000}
+    households:
+      home: {members: [mother, child, son], state_code: {2026: ND}}
+  output:
+    # Wages: ($1,500 - $405) * 50% = $547.50. At 18 the son is in the household
+    # only if he is at school (400-19-45-05), so the $250 that he pays stays out:
+    # $739 - $547.50 = $191.50, paid in whole dollars.
+    nd_tanf: 191
+
 - name: A pregnant woman who lives with her mother deducts the support that she pays.
   period: 2026-04
   input:
