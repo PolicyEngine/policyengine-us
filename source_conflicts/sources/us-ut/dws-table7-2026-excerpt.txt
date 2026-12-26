@@ -1,0 +1,9 @@
+Source: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables%2c_Appendicies%2c_and_Charts/Tables%2c_Appendicies%2c_and_Charts/Table_7_-_Child_Care_Computer_Hourly_Rate_per_Participation_Unit.htm
+Retrieved: 2026-12-01
+Source SHA-256: 2131894de1c33ac92a33386a6d423a182b55a24aaa86b72b99cb12e0b1b3dfdf
+Extraction: HTML table cells, whitespace normalized; selected rows.
+
+Table 7 - Child Care Computer Hourly Rate per Participation Unit
+Table Effective: October 1, 2026
+Provider Type | 0 to <24 months | 2 years old | 3 years old | 4 years old | 5 years old | 6 to <13 years old
+Center Licensed | $7.09 | $5.72 | $5.19 | $5.05 | $4.76 | $3.81
