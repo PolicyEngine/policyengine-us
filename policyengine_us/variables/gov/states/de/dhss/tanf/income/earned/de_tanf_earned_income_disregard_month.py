@@ -19,7 +19,9 @@ class de_tanf_earned_income_disregard_month(Variable):
         "month, others in the same run read zero for that month. A month with "
         "earnings of $90 or less doesn't count as one of the first 4 months, and "
         "the 4 months start again. If TANF ends before the fourth month, enter 1 "
-        "when it returns."
+        "when it returns. Earnings that one household enters for a month also "
+        "read as zero for the others, so enter every household's earnings for "
+        "that month."
     )
 
     def formula(person, period, parameters):

@@ -1,1 +1,1 @@
-Restart Delaware TANF's first four earnings disregard months after a month with earnings of $90 or less, let 18-year-old students be marked as part time or graduating after 19, end carried TANF receipt once a family reports that it stopped, and keep Head Start eligibility for families whose grant is below $10.
+Restart Delaware TANF's first four earnings disregard months after a month with earnings of $90 or less, let 18-year-old students be marked as part time or graduating after 19, and keep Head Start eligibility for families whose grant is below $10.

@@ -12,6 +12,13 @@ class de_tanf_net_income_eligible(Variable):
         "https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/06/Delaware-TANF-State-Plan-2023-2026.pdf#page=6",
     )
     defined_for = StateCode.DE
+    documentation = (
+        "A family that received TANF in any of the four prior months takes the "
+        "recipient test. An entry for receives_tanf carries forward until the "
+        "next one, so enter false for the first month without TANF. Entering "
+        "is_tanf_enrolled as false doesn't end reported receipt, because every "
+        "other family in the run reads false for a month that one family enters."
+    )
 
     def formula(spm_unit, period, parameters):
         # Per State Plan Exhibits 1 & 2:
@@ -19,18 +26,16 @@ class de_tanf_net_income_eligible(Variable):
         # Recipients: $90 + childcare + $30+1/3, compare to Standard of Need
         # A family that received TANF in any of the four prior months takes the
         # recipient test. Read reported receipt too: when another family in the
-        # run enters is_tanf_enrolled for a month, this one's reads false. Once
-        # the family reports that receipt has ended, read only the months that
-        # it entered, not the entry carried into the months between.
+        # run enters is_tanf_enrolled for a month, this one's reads false.
         p = parameters(period).gov.states.de.dhss.tanf.income
         is_recipient = spm_unit("is_tanf_enrolled", period)
-        still_reported = spm_unit("receives_tanf", period)
         for months_ago in range(1, int(p.recipient_lookback_months) + 1):
             month = period.offset(-months_ago, MONTH)
-            reported = spm_unit("receives_tanf", month)
-            if not has_input_for_period(spm_unit.simulation, "receives_tanf", month):
-                reported = reported & still_reported
-            is_recipient = is_recipient | spm_unit("is_tanf_enrolled", month) | reported
+            is_recipient = (
+                is_recipient
+                | spm_unit("is_tanf_enrolled", month)
+                | spm_unit("receives_tanf", month)
+            )
 
         # Income must be below the limit. Round the gap, because amounts are
         # stored in single precision. Some limits end in half a cent, so keep

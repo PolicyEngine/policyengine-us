@@ -6,11 +6,12 @@ class de_tanf_meets_student_rule(Variable):
     entity = Person
     label = "Attends school full time and will graduate before age 19 for Delaware TANF"
     documentation = (
-        "An 18-year-old in secondary school counts as a child only if both are "
-        "true. True when unknown. Enter false if the student attends part time "
-        "or will graduate after turning 19. Entering is_full_time_student as "
-        "false isn't enough, because it is false for every 18-year-old without "
-        "an entry."
+        "An 18-year-old in secondary school makes a family eligible only if both "
+        "are true. True when unknown. Enter false if the student attends part "
+        "time or will graduate after turning 19. That changes neither whose "
+        "wages count nor the family size. Entering is_full_time_student as false "
+        "isn't enough, because it is false for every 18-year-old without an "
+        "entry."
     )
     definition_period = MONTH
     default_value = True

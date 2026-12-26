@@ -13,18 +13,18 @@ class de_tanf_is_dependent_child(Variable):
         "https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/06/Delaware-TANF-State-Plan-2023-2026.pdf#page=6",
     )
     documentation = (
-        "A person under 18, or an 18-year-old in secondary school who meets "
-        "de_tanf_meets_student_rule, who is not a "
+        "A person under 18, or an 18-year-old in secondary school, who is not a "
         "parent or married and who lives with someone else who is not a child. "
         "A minor parent is recognized through own_children_in_household or "
-        "through the child's parent ids."
+        "through the child's parent ids. It decides only whose wages are left "
+        "out, so it stays true for a student who fails "
+        "de_tanf_meets_student_rule: that student isn't in the assistance unit "
+        "(DSSM 3028.1), and the wages don't count either."
     )
 
     def formula(person, period, parameters):
         limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        student = person("is_in_secondary_school", period.this_year) & person(
-            "de_tanf_meets_student_rule", period
-        )
+        student = person("is_in_secondary_school", period.this_year)
         age_limit = where(student, limit.student, limit.non_student)
         is_parent = person("is_parent", period.this_year)
         is_married = person.marital_unit.nb_persons() == 2
