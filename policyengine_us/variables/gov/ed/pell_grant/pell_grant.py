@@ -41,6 +41,11 @@ class pell_grant(Variable):
                 uncapped = where(
                     sai >= max_pell * high_sai.max_pell_multiple, 0, uncapped
                 )
+            if p.exclude_fully_funded_students:
+                # 20 USC 1070a(d)(6) counts only non-federal grants. Total
+                # educational assistance can include the Pell Grant itself.
+                grants = person("non_federal_grant_aid", period)
+                uncapped = where(grants >= coa, 0, uncapped)
         else:
             months_in_school = person("pell_grant_months_in_school", period)
             efc = person("pell_grant_efc", period)
