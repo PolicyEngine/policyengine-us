@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dhss.tanf.eligibility.de_tanf_unit_is_unsettled import (
+    is_unsettled,
+)
 
 # Public assistance that makes a family categorically eligible for Head
 # Start: benefit amounts, and reported receipt for families the model gives
@@ -22,10 +25,16 @@ def head_start_de_tanf_recipient(person, month, parameters):
     if month.start < (2015, 1, 1) or parameters(month).gov.hhs.tanf.abolish_tanf:
         return False
     spm_unit = person.spm_unit
+    # While somebody's place in the unit is open and everybody counts, the right
+    # unit can be smaller and over its limit. So this grant shows nothing.
+    everybody_counts = spm_unit("de_tanf_assistance_unit_size", month) == spm_unit(
+        "spm_unit_size", month.this_year
+    )
     return (
         spm_unit("takes_up_tanf_if_eligible", month.this_year)
         & spm_unit("de_tanf_eligible", month)
         & (spm_unit("de_tanf", month) == 0)
+        & ~(everybody_counts & is_unsettled(person, month, parameters))
     )
 
 

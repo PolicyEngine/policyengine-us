@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dhss.tanf.eligibility.de_tanf_unit_is_unsettled import (
+    is_unsettled,
+)
 
 
 class de_tanf_earned_income_disregard_month(Variable):
@@ -42,6 +45,6 @@ class de_tanf_earned_income_disregard_month(Variable):
         first_phase = previous <= p.earned_income_disregard.percentage_months
         # When a place in the unit is open, the new months could raise the grant
         # above the manual's amount.
-        unsettled = person.spm_unit("de_tanf_unit_is_unsettled", period)
+        unsettled = is_unsettled(person, period, parameters)
         counted = where(low_earnings & first_phase & ~unsettled, 0, previous)
         return where(previous > 0, counted + 1, 0)

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dhss.tanf.eligibility.de_tanf_is_assistance_unit_member import (
+    is_unit_member,
+)
 
 
 class de_tanf_assistance_unit_size(Variable):
@@ -15,5 +18,5 @@ class de_tanf_assistance_unit_size(Variable):
 
     def formula(spm_unit, period, parameters):
         # Subtract from the family size, so that an entered size still counts.
-        is_member = spm_unit.members("de_tanf_is_assistance_unit_member", period)
+        is_member = is_unit_member(spm_unit.members, period, parameters)
         return spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(~is_member)

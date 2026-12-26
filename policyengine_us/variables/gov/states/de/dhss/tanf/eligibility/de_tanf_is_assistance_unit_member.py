@@ -168,12 +168,62 @@ def has_tanf_income(person, period):
     return earned + person("tanf_gross_unearned_income", period) > 0
 
 
+def calculated_member(person, period, parameters):
+    """Who counts as a member when nobody enters it."""
+    # The first modeled grant is for October 2011. Before that month, everybody
+    # counts as a member, so that a run for 2011 can read the earlier months.
+    if period.start < (2011, 10, 1):
+        return np.ones(person.count, dtype=bool)
+    left_out, is_open, may_mislead = unit_places(person, period, parameters)
+    unit = person.spm_unit
+    # Without income of these people, a smaller unit can only bring the grant
+    # closer to the manual's amount. With it, the result can also be farther
+    # away than when everybody counts. So everybody counts until an entry
+    # settles the open place.
+    has_income = has_tanf_income(person, period) & (left_out | may_mislead)
+    # The months of the disregard don't start again in this family either.
+    has_month = person("de_tanf_earned_income_disregard_month", period) > 0
+    everybody_counts = (unit.any(may_mislead) & unit.any(has_income)) | (
+        unit.any(is_open) & unit.any(has_month)
+    )
+    return ~left_out | everybody_counts
+
+
+def entered_or_calculated(population, variable, period, parameters, calculated):
+    """The entered answer to a yes-or-no question, or the calculated one.
+
+    Once somebody in a run enters a value for a month, Core gives everybody else
+    the variable's default for that month (PolicyEngine/policyengine-core#810).
+    The default is -1, so whoever has no entry keeps the calculated answer.
+    """
+    value = population(variable, period)
+    # Outside Delaware the value is always the default.
+    state = population.household("state_code", period.this_year)
+    not_entered = (value < 0) & (state == StateCode.DE)
+    if not not_entered.any():
+        return value > 0
+    return where(not_entered, calculated(population, period, parameters), value > 0)
+
+
+def is_unit_member(person, period, parameters):
+    return entered_or_calculated(
+        person,
+        "de_tanf_is_assistance_unit_member",
+        period,
+        parameters,
+        calculated_member,
+    )
+
+
 class de_tanf_is_assistance_unit_member(Variable):
-    value_type = bool
+    value_type = int
     entity = Person
     label = "Delaware TANF assistance unit member"
     documentation = (
-        "False for a person who gets SSI, and for a grown child: a child of 18 "
+        "Enter 1 or true for a member, and 0 or false for somebody outside the "
+        "unit. The default, -1, means that nobody entered it, and then the "
+        "model works it out, also when another family in the run has an entry. "
+        "It is 0 for a person who gets SSI, and for a grown child: a child of 18 "
         "who doesn't meet the student rule, or a child of 19 or older. A person "
         "of 19 or older counts as a grown child only when the entries show it: "
         "they are a dependent on the tax return of a head or spouse in the "
@@ -194,7 +244,7 @@ class de_tanf_is_assistance_unit_member(Variable):
         "can count, also a person on SSI and a grown child."
     )
     definition_period = MONTH
-    default_value = True
+    default_value = -1
     defined_for = StateCode.DE
     # DSSM 3028.1 and 3028.2
     reference = (
@@ -202,19 +252,5 @@ class de_tanf_is_assistance_unit_member(Variable):
         "https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/3000.pdf#page=39",
     )
 
-    # The first modeled grant is for October 2011. Before that month, everybody
-    # counts as a member, so that a run for 2011 can read the earlier months.
-    def formula_2011_10(person, period, parameters):
-        left_out, is_open, may_mislead = unit_places(person, period, parameters)
-        unit = person.spm_unit
-        # Without income of these people, a smaller unit can only bring the grant
-        # closer to the manual's amount. With it, the result can also be farther
-        # away than when everybody counts. So everybody counts until an entry
-        # settles the open place.
-        has_income = has_tanf_income(person, period) & (left_out | may_mislead)
-        # The months of the disregard don't start again in this family either.
-        has_month = person("de_tanf_earned_income_disregard_month", period) > 0
-        everybody_counts = (unit.any(may_mislead) & unit.any(has_income)) | (
-            unit.any(is_open) & unit.any(has_month)
-        )
-        return ~left_out | everybody_counts
+    def formula(person, period, parameters):
+        return calculated_member(person, period, parameters)

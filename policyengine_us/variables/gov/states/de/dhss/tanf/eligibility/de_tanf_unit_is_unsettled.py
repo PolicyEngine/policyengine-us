@@ -1,15 +1,40 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dhss.tanf.eligibility.de_tanf_is_assistance_unit_member import (
+    entered_or_calculated,
     unit_places,
 )
 
 
+def has_open_place(spm_unit, period, parameters):
+    """Whether a place in the unit is open when nobody enters it."""
+    # The first modeled grant is for October 2011.
+    if period.start < (2011, 10, 1):
+        return np.zeros(spm_unit.count, dtype=bool)
+    _, is_open, _ = unit_places(spm_unit.members, period, parameters)
+    return spm_unit.any(is_open)
+
+
+def is_unsettled(person, period, parameters):
+    spm_unit = person.spm_unit.reference_entity
+    return spm_unit.project(
+        entered_or_calculated(
+            spm_unit,
+            "de_tanf_unit_is_unsettled",
+            period,
+            parameters,
+            has_open_place,
+        )
+    )
+
+
 class de_tanf_unit_is_unsettled(Variable):
-    value_type = bool
+    value_type = int
     entity = SPMUnit
     label = "Entries leave a place in the Delaware TANF assistance unit open"
     documentation = (
-        "True when the entries don't show whether somebody belongs to the unit. "
+        "1 when the entries don't show whether somebody belongs to the unit, and "
+        "otherwise 0. The default, -1, means that nobody entered it, and then the "
+        "model works it out, also when another family in the run has an entry. "
         "With two or more adults in the home, each one needs an entry that shows "
         "a parent: an own_children_in_household, or a parent_1_id or parent_2_id "
         "of a child that names the adult. A spouse less than 12 years older or "
@@ -17,12 +42,14 @@ class de_tanf_unit_is_unsettled(Variable):
         "grown child, enter the same kinds of entry for the parent. When the only "
         "child gets SSI, a second adult always leaves a place open. While a place "
         "is open, a month of low earnings doesn't start the four months of the "
-        "earnings disregard again, and everybody in the family can count as a "
-        "member. No entry of a relationship shows that a partner or an aunt is "
+        "earnings disregard again, everybody in the family can count as a member, "
+        "and a grant below $10 for the whole family doesn't count for Head "
+        "Start. No entry of a relationship shows that a partner or an aunt is "
         "outside the unit. For them, enter de_tanf_is_assistance_unit_member for "
-        "everybody in the family, and enter false here."
+        "everybody in the family, and enter 0 or false here."
     )
     definition_period = MONTH
+    default_value = -1
     defined_for = StateCode.DE
     # DSSM 3028.1 and 3028.2
     reference = (
@@ -30,6 +57,5 @@ class de_tanf_unit_is_unsettled(Variable):
         "https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/3000.pdf#page=39",
     )
 
-    def formula_2011_10(spm_unit, period, parameters):
-        _, is_open, _ = unit_places(spm_unit.members, period, parameters)
-        return spm_unit.any(is_open)
+    def formula(spm_unit, period, parameters):
+        return has_open_place(spm_unit, period, parameters)

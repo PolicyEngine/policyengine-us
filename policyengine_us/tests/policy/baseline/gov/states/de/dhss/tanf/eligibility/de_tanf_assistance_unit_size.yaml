@@ -890,3 +890,85 @@
     # For the parent and the child alone, $360 is above $324. That is $0 too.
     de_tanf_assistance_unit_size: 4
     de_tanf: 0
+
+- name: Case 23, a family's entries for its unit don't bring another family's grown child in.
+  period: 2026-10
+  input:
+    people:
+      parent_a: {age: {2026: 40}, own_children_in_household: {2026: 2}, tanf_gross_earned_income: {2026-09: 90, 2026-10: 2_025}, de_tanf_earned_income_disregard_month: {2026-09: 4}}
+      left_school_a: {age: {2026: 18}}
+      child_a: {age: {2026: 10}}
+      parent_b: {age: {2026: 40}, de_tanf_is_assistance_unit_member: {2026-09: true, 2026-10: true}}
+      aunt_b: {age: {2026: 38}, de_tanf_is_assistance_unit_member: {2026-09: false, 2026-10: false}}
+      child_b: {age: {2026: 9}, de_tanf_is_assistance_unit_member: {2026-09: true, 2026-10: true}}
+    spm_units:
+      unit_a: {members: [parent_a, left_school_a, child_a], is_tanf_enrolled: {2026-09: true}}
+      unit_b: {members: [parent_b, aunt_b, child_b]}
+    households:
+      home_a: {members: [parent_a, left_school_a, child_a], state_code: {2026: DE}}
+      home_b: {members: [parent_b, aunt_b, child_b], state_code: {2026: DE}}
+  output:
+    # The first family has no entry for its unit, so it gets the same as on its own. The
+    # one of 18 is outside the unit, and October is month 1: ($2,025 - $90 - $30) * 2/3 =
+    # $1,270. Two people: ($1,353 - $1,270) / 2 = $41.50, paid as $41.
+    # The second family enters that the aunt is outside the unit. Two people without
+    # income get $324.
+    de_tanf_unit_is_unsettled: [false, true]
+    de_tanf_assistance_unit_size: [2, 2]
+    de_tanf: [41, 324]
+
+- name: Case 24, a family's entries for its unit don't settle another family's open place.
+  period: 2026-10
+  input:
+    people:
+      parent_a: {age: {2026: 40}, tanf_gross_earned_income: {2026-09: 90, 2026-10: 2_151}, de_tanf_earned_income_disregard_month: {2026-09: 4}}
+      adult_a: {age: {2026: 38}}
+      child_a: {age: {2026: 10}}
+      parent_b:
+        age: {2026: 40}
+        tanf_gross_earned_income: {2026-09: 90, 2026-10: 2_025}
+        de_tanf_earned_income_disregard_month: {2026-09: 4}
+        de_tanf_is_assistance_unit_member: {2026-09: 1, 2026-10: 1}
+      aunt_b: {age: {2026: 38}, de_tanf_is_assistance_unit_member: {2026-09: 0, 2026-10: 0}}
+      child_b: {age: {2026: 9}, de_tanf_is_assistance_unit_member: {2026-09: 1, 2026-10: 1}}
+    spm_units:
+      unit_a: {members: [parent_a, adult_a, child_a], is_tanf_enrolled: {2026-09: true}}
+      unit_b: {members: [parent_b, aunt_b, child_b], is_tanf_enrolled: {2026-09: true}, de_tanf_unit_is_unsettled: {2026-10: 0}}
+    households:
+      home_a: {members: [parent_a, adult_a, child_a], state_code: {2026: DE}}
+      home_b: {members: [parent_b, aunt_b, child_b], state_code: {2026: DE}}
+  output:
+    # In the first family, the one of 38 can be the child's other parent or not. So the
+    # months run on, as they do without the second family. Month 5: $2,151 - $90 - $30 =
+    # $2,031, above $1,708 for three people.
+    # The second family enters its unit, as in case 21.
+    de_tanf_assistance_unit_size: [3, 2]
+    de_tanf: [0, 41]
+
+- name: Case 25, everybody counts after an entered month while a place is open.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 40}, tanf_gross_earned_income: {2026-09: 90, 2026-10: 2_151}, de_tanf_earned_income_disregard_month: {2026-09: 4}}
+      adult: {age: {2026: 38}}
+      child: {age: {2026: 10}}
+      left_school: {age: {2026: 18}}
+    tax_units:
+      parents_return: {members: [parent, child, left_school]}
+      own_return: {members: [adult]}
+    marital_units:
+      marital_1: {members: [parent]}
+      marital_2: {members: [adult]}
+      marital_3: {members: [child]}
+      marital_4: {members: [left_school]}
+    spm_units:
+      family: {members: [parent, adult, child, left_school], is_tanf_enrolled: {2026-09: true}}
+    households:
+      home: {members: [parent, adult, child, left_school], state_code: {2026: DE}}
+  output:
+    # The one of 38 can be the other parent or not. So the months of the disregard run on,
+    # and the one of 18 counts too. Month 5: $2,151 - $90 - $30 = $2,031. Four people:
+    # ($2,063 - $2,031) / 2 = $16. For three people, $2,031 is above $1,708.
+    de_tanf_unit_is_unsettled: true
+    de_tanf_assistance_unit_size: 4
+    de_tanf: 16

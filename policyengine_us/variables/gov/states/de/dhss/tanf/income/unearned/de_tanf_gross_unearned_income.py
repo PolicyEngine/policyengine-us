@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dhss.tanf.eligibility.de_tanf_is_assistance_unit_member import (
+    is_unit_member,
+)
 
 
 class de_tanf_gross_unearned_income(Variable):
@@ -17,5 +20,5 @@ class de_tanf_gross_unearned_income(Variable):
     def formula(person, period, parameters):
         # DSSM 4006(4) leaves out an SSI recipient's income, and the State Plan
         # uses the income "for the assistance unit".
-        is_member = person("de_tanf_is_assistance_unit_member", period)
+        is_member = is_unit_member(person, period, parameters)
         return where(is_member, person("tanf_gross_unearned_income", period), 0)

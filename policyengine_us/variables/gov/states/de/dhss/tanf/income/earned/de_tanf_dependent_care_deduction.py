@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.states.de.dhss.tanf.eligibility.de_tanf_is_assistance_unit_member import (
+    is_unit_member,
+)
 
 
 class de_tanf_dependent_care_deduction(Variable):
@@ -35,7 +38,7 @@ class de_tanf_dependent_care_deduction(Variable):
         age = person("age_in_month", period)
 
         # Calculate maximum deduction per care recipient based on age
-        is_member = person("de_tanf_is_assistance_unit_member", period)
+        is_member = is_unit_member(person, period, parameters)
         care_recipient = (is_dependent | incapacitated_adult) & is_member
         max_per_person = p.dependent_care.calc(age)
         total_max = spm_unit.sum(max_per_person * care_recipient)
