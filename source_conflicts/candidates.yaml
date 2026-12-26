@@ -33057,6 +33057,29 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11477
   state: unreviewed
   note: The model follows the regulation by requiring a positive shortfall for eligibility and gives no personal needs allowance at equality. The choice remains unreviewed.
+- id: us-ky:ssp-spouses-in-care-homes-separate-budgets
+  program: ssp
+  question: Does Kentucky State Supplementation combine the budgets of two eligible spouses who live in personal care homes or family care homes, or who both receive community integration supplementation?
+  sources:
+  - kind: regulation
+    citation: 921 KAR 2:015 section 9(2), PDF page 6, and section 8(7), PDF page 5
+    url: https://apps.legislature.ky.gov/law/kar/downloads/docs/15376/document.engrossed.pdf#page=6
+  - kind: manual
+    citation: Kentucky CHFS Operation Manual Volume V, MS 2400 C and D, PDF page 52
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=52
+  readings:
+    regulation: Section 9(2) combines the income of a couple when "both are eligible" and pays half of the shortfall to each. It does not say which spouses are a couple case. Section 8(7) lets spouses in the same personal care or family care home be considered to be living with each other if treating them as living apart prevents a payment.
+    other: The manual gives each spouse half of the combined income in the first month and then considers each as an individual. It combines income again only if either spouse in the same arrangement would be ineligible alone.
+  example: In January 2026 one spouse lives in a personal care home and one in a family care home. They receive $1,500 and $1,050 of Social Security and no SSI. Separate budgets pay $110 and $116. One combined budget would pay $113 to each.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ky/dcbs/ssp/ky_ssp_countable_income.py
+    - policyengine_us/variables/gov/states/ky/dcbs/ssp/ky_ssp_payment_shortfall.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11477
+  state: unreviewed
+  note: The model follows the manual. Each spouse counts their own income and SSI. Two in the same arrangement combine theirs if either would be ineligible alone, even when that leaves both without a payment. The model has no move-in date, so it uses separate budgets in the first month too.
 - id: us-ky:medicaid-ltss-spousal-refusal-premarital-only
   program: medicaid-ltss
   years:

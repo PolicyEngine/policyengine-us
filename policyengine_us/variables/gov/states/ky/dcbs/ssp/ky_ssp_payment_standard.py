@@ -47,6 +47,22 @@ class ky_ssp_payment_standard(Variable):
         standard = p[category][claim_type][care_receivers]
         spouse = _ssi_spouse_index(person, period.this_year)
         one_care = _ky_ssp_one_care_recipient(person, period, spouse)
-        # The parameter stores half of the one-care couple standard.
-        couple_standard = 2 * p.CARETAKER.COUPLE_BOTH_ELIGIBLE.ONE
-        return where(one_care, couple_standard, standard)
+        # Two caretaker spouses share one standard, so an entry of BOTH for
+        # one of them covers the couple.
+        caretaker = category == category.possible_values.CARETAKER
+        enters_both = caretaker & (
+            care_receivers == care_receivers.possible_values.BOTH
+        )
+        both_care = (
+            caretaker
+            & (claim_type == claim_type.possible_values.COUPLE_BOTH_ELIGIBLE)
+            & (spouse >= 0)
+            & enters_both[np.maximum(spouse, 0)]
+        )
+        # The parameter stores half of each couple standard.
+        half_standard = p.CARETAKER.COUPLE_BOTH_ELIGIBLE
+        return select(
+            [one_care, both_care],
+            [2 * half_standard.ONE, half_standard.BOTH],
+            default=standard,
+        )

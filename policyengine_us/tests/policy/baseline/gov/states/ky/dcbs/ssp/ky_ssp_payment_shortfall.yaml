@@ -59,7 +59,7 @@
     # Existing schedule before MS 1200 is zero. January pays $1,610 - $994.
     ky_ssp: {2025-12: 0, 2026-01: 616}
 
-- name: Same-home couples split their combined shortfall in every month
+- name: Spouses in the same home keep separate budgets after the first month
   period: 2026-02
   input:
     people:
@@ -86,11 +86,13 @@
       first: {members: [a, b], state_code: {2026: KY}}
       second: {members: [c, d], state_code: {2026: KY}}
   output:
-    # Section 9(2): (2 x $1,610 - $745.50 - $645.50) / 2 per PCH spouse and
-    # (2 x $1,166 - $745.50 - $645.50) / 2 per FCH spouse.
+    # MS 2400 C.3: "Consider each member as an individual the following month."
+    # https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=52
+    # Both couples moved in before January. PCH: $1,610 - $745.50 and
+    # $1,610 - $645.50. FCH: $1,166 - $745.50 and $1,166 - $645.50.
     ky_ssp:
-      2026-01: [914.50, 914.50, 470.50, 470.50]
-      2026-02: [914.50, 914.50, 470.50, 470.50]
+      2026-01: [864.50, 964.50, 420.50, 520.50]
+      2026-02: [864.50, 964.50, 420.50, 520.50]
 
 - name: A couple's income in cents that comes to exactly both standards leaves nothing
   period: 2026-01
@@ -107,7 +109,7 @@
     ky_ssp_payment_shortfall: [0, 0]
     ky_ssp_eligible: [false, false]
 
-- name: Spouses in different arrangements split their combined shortfall
+- name: Spouses in different homes each have their own standard and SSI
   period: 2026-01
   input:
     people:
@@ -118,8 +120,10 @@
     households:
       home: {members: [a, b], state_code: KY}
   output:
-    # Section 9(2): ($1,610 + $1,166 - 2 x $745.50) / 2 per spouse.
-    ky_ssp: [642.50, 642.50]
+    # MS 2400 D.2-3: count the individual's income against the individual
+    # standard: $1,610 - $745.50 and $1,166 - $745.50.
+    # https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=52
+    ky_ssp: [864.50, 420.50]
 
 - name: Income less than a cent below the standard leaves a shortfall
   period: 2026-01
@@ -135,3 +139,354 @@
     ky_ssp_payment_shortfall: 0.004
     ky_ssp_eligible: true
     ky_ssp_personal_needs_allowance: 60
+
+- name: One spouse in a personal care home receives SSI and the other does not
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: PCH, ssi: 745.50}
+      b: {age: 70, ky_ssp_category: PCH, ssi: 0}
+    marital_units:
+      pair: {members: [a, b]}
+    households:
+      pair: {members: [a, b], state_code: KY}
+  output:
+    # MS 2400 C.3, after the first month: $1,610 - $745.50 and $1,610 - $0.
+    ky_ssp: [864.50, 1_610]
+
+- name: Spouses in different arrangements with Social Security and no SSI
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: PCH, social_security: 9_600}
+      b: {age: 70, ky_ssp_category: FCH, social_security: 9_600}
+      c: {age: 70, ky_ssp_category: CIS, social_security: 9_600}
+      d: {age: 70, ky_ssp_category: FCH, social_security: 9_600}
+      e: {age: 70, ky_ssp_category: CIS, social_security: 9_600}
+      f: {age: 70, ky_ssp_category: CARETAKER, social_security: 9_600}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+    households:
+      first: {members: [a, b], state_code: KY}
+      second: {members: [c, d], state_code: KY}
+      third: {members: [e, f], state_code: KY}
+  output:
+    # $1,600 less $20 exceeds the $1,491 couple rate.
+    ssi: [0, 0, 0, 0, 0, 0]
+    # MS 2400 D.2-3 and G.2-3: $1,610 - $800, $1,166 - $800, $1,514 - $800.
+    # MS 2400 A.2: $1,552 - $1,600 leaves nothing for the caretaker spouse.
+    ky_ssp: [810, 366, 714, 366, 714, 0]
+
+- name: A personal care home resident spends the month in a hospital
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: PCH, social_security: 13_200, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      b: {age: 70, ky_ssp_category: PCH, social_security: 14_400}
+    marital_units:
+      pair: {members: [a, b]}
+    households:
+      pair: {members: [a, b], state_code: KY}
+  output:
+    # Section 10 continues the payments during a temporary stay.
+    # MS 2400 C.3: $1,610 - $1,100 and $1,610 - $1,200.
+    ky_ssp: [510, 410]
+
+- name: Spouses in different arrangements each count their own Social Security
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: PCH, social_security: 18_000}
+      b: {age: 70, ky_ssp_category: FCH, social_security: 12_600}
+      c: {age: 70, ky_ssp_category: PCH, social_security: 15_600}
+      d: {age: 70, ky_ssp_category: CIS, social_security: 12_600}
+      e: {age: 70, ky_ssp_category: CIS, social_security: 16_800}
+      f: {age: 70, ky_ssp_category: FCH, social_security: 13_200}
+      g: {age: 70, ky_ssp_category: PCH, social_security: 15_600}
+      h: {age: 70, ky_ssp_category: FCH, social_security: 9_000}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    households:
+      first: {members: [a, b], state_code: KY}
+      second: {members: [c, d], state_code: KY}
+      third: {members: [e, f], state_code: KY}
+      fourth: {members: [g, h], state_code: KY}
+  output:
+    # Each couple's Social Security less $20 exceeds the $1,491 couple rate.
+    ssi: [0, 0, 0, 0, 0, 0, 0, 0]
+    ky_ssp_countable_income: [1_500, 1_050, 1_300, 1_050, 1_400, 1_100, 1_300, 750]
+    # MS 2400 D.2: "Consider only the income of the individual".
+    # https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=52
+    # $1,610 - $1,500 and $1,166 - $1,050, $1,610 - $1,300 and $1,514 - $1,050,
+    # $1,514 - $1,400 and $1,166 - $1,100, $1,610 - $1,300 and $1,166 - $750.
+    ky_ssp: [110, 116, 310, 464, 114, 66, 310, 416]
+
+- name: Spouses in the same home each count their own Social Security
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: PCH, social_security: 12_000}
+      b: {age: 70, ky_ssp_category: PCH, social_security: 7_200}
+      c: {age: 70, ky_ssp_category: PCH, social_security: 12_000}
+      d: {age: 70, ky_ssp_category: PCH}
+      e: {age: 70, ky_ssp_category: FCH, social_security: 8_400}
+      f: {age: 70, ky_ssp_category: FCH, social_security: 6_000}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+    households:
+      first: {members: [a, b], state_code: KY}
+      second: {members: [c, d], state_code: KY}
+      third: {members: [e, f], state_code: KY}
+  output:
+    # ($1,491 - $980) / 2 and ($1,491 - $1,180) / 2 per spouse.
+    ssi: [0, 0, 255.50, 255.50, 155.50, 155.50]
+    # MS 2400 C.3-4: $1,610 - $1,000 and $1,610 - $600. With SSI:
+    # $1,610 - $1,000 - $255.50 and $1,610 - $255.50,
+    # $1,166 - $700 - $155.50 and $1,166 - $500 - $155.50.
+    ky_ssp: [610, 1_010, 354.50, 1_354.50, 310.50, 510.50]
+
+- name: Only the resident's own income counts when the other spouse stays at home
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: PCH, social_security: 18_000}
+      b: {age: 70}
+      c: {age: 70, ky_ssp_category: PCH}
+      d: {age: 70, social_security: 18_000}
+      e: {age: 70, ky_ssp_category: CIS, social_security: 12_000}
+      f: {age: 70}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+    households:
+      first: {members: [a, b], state_code: KY}
+      second: {members: [c, d], state_code: KY}
+      third: {members: [e, f], state_code: KY}
+  output:
+    # ($1,491 - $1,480) / 2 and ($1,491 - $980) / 2 per spouse.
+    ssi: [5.50, 5.50, 5.50, 5.50, 255.50, 255.50]
+    # MS 2400 E and G.2, for a spouse who is aged, blind or disabled.
+    # https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=53
+    # $1,610 - $1,500 - $5.50, $1,610 - $5.50 and $1,514 - $1,000 - $255.50.
+    ky_ssp: [104.50, 0, 1_604.50, 0, 258.50, 0]
+
+- name: Spouses in different homes each deduct $65 and half of the rest from their earnings
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: PCH, employment_income: 24_000}
+      b: {age: 70, ky_ssp_category: FCH, employment_income: 12_000}
+    marital_units:
+      pair: {members: [a, b]}
+    households:
+      pair: {members: [a, b], state_code: KY}
+  output:
+    # ($1,491 - ($3,000 - $85) / 2) / 2 per spouse.
+    ssi: [16.75, 16.75]
+    # ($2,000 - $65) / 2 and ($1,000 - $65) / 2.
+    ky_ssp_countable_income: [967.50, 467.50]
+    # $1,610 - $967.50 - $16.75 and $1,166 - $467.50 - $16.75.
+    ky_ssp: [625.75, 681.75]
+
+- name: Combine income if one spouse in the same home would be ineligible alone
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: PCH, social_security: 20_400}
+      b: {age: 70, ky_ssp_category: PCH, social_security: 12_000}
+      c: {age: 70, ky_ssp_category: PCH, employment_income: 42_000}
+      d: {age: 70, ky_ssp_category: PCH, employment_income: 6_000}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: KY}
+      second: {members: [c, d], state_code: KY}
+  output:
+    ssi: [0, 0, 0, 0]
+    # MS 2400 C.5: count half of $2,700 against each $1,610 standard.
+    # ($3,500 - $65) / 2 = $1,717.50 also exceeds $1,610. The couple's earnings
+    # then deduct $65 once: ($4,000 - $65) / 2 = $1,967.50, half to each.
+    ky_ssp: [260, 260, 626.25, 626.25]
+
+- name: Caretaker couple one cent below, at and above the yearly both-care limit
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: CARETAKER, social_security: 19_271.99}
+      b: {age: 70, ky_ssp_category: CARETAKER}
+      c: {age: 70, ky_ssp_category: CARETAKER, social_security: 19_272.00}
+      d: {age: 70, ky_ssp_category: CARETAKER}
+      e: {age: 70, ky_ssp_category: CARETAKER, social_security: 19_272.01}
+      f: {age: 70, ky_ssp_category: CARETAKER}
+    marital_units:
+      below: {members: [a, b]}
+      at: {members: [c, d]}
+      above: {members: [e, f]}
+    households:
+      below: {members: [a, b], state_code: KY}
+      at: {members: [c, d], state_code: KY}
+      above: {members: [e, f], state_code: KY}
+  output:
+    # Section 4(1)(b): 12 x $1,606 = $19,272.
+    ky_ssp_eligible: [true, true, false, false, false, false]
+
+- name: Two caretaker incomes whose cents add up to the yearly both-care limit
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: CARETAKER, social_security: 9_635.37}
+      b: {age: 70, ky_ssp_category: CARETAKER, social_security: 9_636.62}
+      c: {age: 70, ky_ssp_category: CARETAKER, social_security: 9_635.37}
+      d: {age: 70, ky_ssp_category: CARETAKER, social_security: 9_636.63}
+      e: {age: 70, ky_ssp_category: CARETAKER, social_security: 9_635.37}
+      f: {age: 70, ky_ssp_category: CARETAKER, social_security: 9_636.64}
+    marital_units:
+      below: {members: [a, b]}
+      at: {members: [c, d]}
+      above: {members: [e, f]}
+    households:
+      below: {members: [a, b], state_code: KY}
+      at: {members: [c, d], state_code: KY}
+      above: {members: [e, f], state_code: KY}
+  output:
+    # Section 4(1)(b): 12 x $1,606 = $19,272.
+    ky_ssp_eligible: [true, true, false, false, false, false]
+
+- name: Two personal care home incomes whose cents add up to both yearly limits
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: PCH, social_security: 19_320.37}
+      b: {age: 70, ky_ssp_category: PCH, social_security: 19_319.62}
+      c: {age: 70, ky_ssp_category: PCH, social_security: 19_320.37}
+      d: {age: 70, ky_ssp_category: PCH, social_security: 19_319.63}
+      e: {age: 70, ky_ssp_category: PCH, social_security: 19_320.37}
+      f: {age: 70, ky_ssp_category: PCH, social_security: 19_319.64}
+    marital_units:
+      below: {members: [a, b]}
+      at: {members: [c, d]}
+      above: {members: [e, f]}
+    households:
+      below: {members: [a, b], state_code: KY}
+      at: {members: [c, d], state_code: KY}
+      above: {members: [e, f], state_code: KY}
+  output:
+    # Section 4(1)(b): 2 x 12 x $1,610 = $38,640. One spouse is above $19,320,
+    # so MS 2400 C.5 combines their income.
+    ky_ssp_eligible: [true, true, false, false, false, false]
+
+- name: Two family care home incomes whose cents add up to both yearly limits
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: FCH, social_security: 13_991.37}
+      b: {age: 70, ky_ssp_category: FCH, social_security: 13_992.62}
+      c: {age: 70, ky_ssp_category: FCH, social_security: 13_991.37}
+      d: {age: 70, ky_ssp_category: FCH, social_security: 13_992.63}
+      e: {age: 70, ky_ssp_category: FCH, social_security: 13_991.37}
+      f: {age: 70, ky_ssp_category: FCH, social_security: 13_992.64}
+    marital_units:
+      below: {members: [a, b]}
+      at: {members: [c, d]}
+      above: {members: [e, f]}
+    households:
+      below: {members: [a, b], state_code: KY}
+      at: {members: [c, d], state_code: KY}
+      above: {members: [e, f], state_code: KY}
+  output:
+    # Section 4(1)(b): 2 x 12 x $1,166 = $27,984. One spouse is above $13,992,
+    # so MS 2400 C.5 combines their income.
+    ky_ssp_eligible: [true, true, false, false, false, false]
+
+- name: One spouse in a home one cent below, at and above the individual limit
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: PCH, social_security: 19_319.99}
+      b: {age: 70, ky_ssp_category: PCH, social_security: 6_000}
+      c: {age: 70, ky_ssp_category: PCH, social_security: 19_320.00}
+      d: {age: 70, ky_ssp_category: PCH, social_security: 6_000}
+      e: {age: 70, ky_ssp_category: PCH, social_security: 19_320.01}
+      f: {age: 70, ky_ssp_category: PCH, social_security: 6_000}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+    households:
+      first: {members: [a, b], state_code: KY}
+      second: {members: [c, d], state_code: KY}
+      third: {members: [e, f], state_code: KY}
+  output:
+    # 12 x $1,610 = $19,320. Below it, MS 2400 C.3 leaves less than a cent and
+    # $1,610 - $500. From it, C.5 counts half of $2,110 for each spouse.
+    ky_ssp_eligible: [true, true, true, true, true, true]
+    ky_ssp: [0, 1_110, 555, 555, 555, 555]
+
+- name: Spouse in a different home one cent below, at and above the yearly limit
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: PCH, social_security: 18_000}
+      b: {age: 70, ky_ssp_category: FCH, social_security: 13_991.99}
+      c: {age: 70, ky_ssp_category: PCH, social_security: 18_000}
+      d: {age: 70, ky_ssp_category: FCH, social_security: 13_992.00}
+      e: {age: 70, ky_ssp_category: PCH, social_security: 18_000}
+      f: {age: 70, ky_ssp_category: FCH, social_security: 13_992.01}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+    households:
+      first: {members: [a, b], state_code: KY}
+      second: {members: [c, d], state_code: KY}
+      third: {members: [e, f], state_code: KY}
+  output:
+    # MS 2400 D.4: income cannot be combined. 12 x $1,166 = $13,992 for the
+    # family care home and 12 x $1,610 = $19,320 for the personal care home.
+    ky_ssp_eligible: [true, true, true, false, true, false]
+
+- name: Spouse with two incomes whose cents add up to the yearly limit
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: PCH, social_security: 18_000}
+      b: {age: 70, ky_ssp_category: FCH, social_security: 9_000.37, taxable_pension_income: 4_991.62}
+      c: {age: 70, ky_ssp_category: PCH, social_security: 18_000}
+      d: {age: 70, ky_ssp_category: FCH, social_security: 9_000.37, taxable_pension_income: 4_991.63}
+      e: {age: 70, ky_ssp_category: PCH, social_security: 18_000}
+      f: {age: 70, ky_ssp_category: FCH, social_security: 9_000.37, taxable_pension_income: 4_991.64}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+    households:
+      first: {members: [a, b], state_code: KY}
+      second: {members: [c, d], state_code: KY}
+      third: {members: [e, f], state_code: KY}
+  output:
+    # 12 x $1,166 = $13,992.
+    ky_ssp_eligible: [true, true, true, false, true, false]
