@@ -23,3 +23,20 @@
     enrolled_in_ebb: true
   output:
     is_ebb_eligible: true
+
+# Approval for reduced-price meals (130% to 185% of FPG) qualifies an
+# enrolled family; the federal pandemic waivers' free meals for all students
+# do not.
+- name: Enrolled family approved for reduced-price school meals is eligible, and a family above 185% of FPG is not, under the 2022 federal meal waivers
+  period: 2022
+  input:
+    state_code: [TX, TX]
+    is_lifeline_eligible: [false, false]
+    pell_grant: [0, 0]
+    experienced_covid_income_loss: [false, false]
+    school_meal_fpg_ratio: [1.6, 3]
+    meets_school_meal_categorical_eligibility: [false, false]
+    is_in_k12_school: [true, true]
+    enrolled_in_ebb: [true, true]
+  output:
+    is_ebb_eligible: [true, false]

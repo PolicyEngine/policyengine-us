@@ -1,0 +1,12 @@
+description: Arkansas divides base-period wages by this number to calculate the weekly benefit amount under the Unemployment Insurance program.
+values:
+  2015-10-01: 104
+metadata:
+  unit: /1
+  period: year
+  label: Arkansas UI weekly benefit amount divisor
+  reference:
+    - title: Ark. Code § 11-10-502(a)
+      href: https://getpocketlaw.com/law/state_arkansas/section-11-10-502-weekly-benefit-amount_4cb668e40770
+    - title: Arkansas Act 412 of 2015, § 2
+      href: https://arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2015%2FPublic%2FACT412.pdf#page=2

@@ -6,12 +6,12 @@ class basic_health_program_family_tier_dependent_child(Variable):
     entity = Person
     label = "Basic Health Program family tier dependent child"
     definition_period = MONTH
-    defined_for = "basic_health_program_enrolled"
+    defined_for = "basic_health_program_federal_payment_eligible"
     reference = "https://www.cms.gov/cciio/programs-and-initiatives/health-insurance-market-reforms/state-rating"
 
     def formula(person, period, parameters):
         p = parameters(period).gov.aca
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         return (
             (age <= p.slcsp.max_child_age)
             | (

@@ -270,6 +270,43 @@
     is_basic_health_program_immigration_status_eligible: [true]
     is_basic_health_program_eligible: [true]
 
+- name: Three more statuses that lose the PTC in 2027 can still enroll in BHP
+  # 42 CFR 600.305(a)(5) asks for lawful presence, not for an "eligible alien".
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CONDITIONAL_ENTRANT
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person2:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person3:
+        age: 40
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+        medicaid_income_level: 1.5
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: MN
+  output:
+    is_basic_health_program_immigration_status_eligible: [true, true, true]
+    is_basic_health_program_eligible: [true, true, true]
+
 # Regression: NY Essential Plan at 150% FPL in 2016 (first full BHP year).
 - name: New York Basic Health Program is active from 2016 onward in annual simulations
   period: 2016
@@ -407,3 +444,46 @@
         state_code: NY
   output:
     is_basic_health_program_eligible: [true]
+
+- name: Minnesota BHP requires income above 133 percent unless Medicaid excludes the immigrant by status
+  # 42 USC 18051(e)(1)(B) requires income that exceeds 133% of poverty.
+  # The exception covers lawfully present immigrants barred from Medicaid
+  # by status at or below 133%. Above it, both groups meet the ordinary test.
+  # Projected one-person guideline = $15,960 * 331.359 / 321.943.
+  # One cent on either side gives ratios of 1.33 +/- 0.01 / 16,426.79.
+  period: 2027
+  input:
+    people:
+      citizen_at: &citizen
+        age: 40
+        immigration_status: CITIZEN
+        medicaid_income_level: 1.33
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      citizen_below:
+        <<: *citizen
+        medicaid_income_level: 1.32999939124
+      citizen_above:
+        <<: *citizen
+        medicaid_income_level: 1.33000060876
+      immigrant_at: &immigrant
+        <<: *citizen
+        immigration_status: TPS
+      immigrant_below:
+        <<: *immigrant
+        medicaid_income_level: 1.32999939124
+      immigrant_above:
+        <<: *immigrant
+        medicaid_income_level: 1.33000060876
+    households:
+      h1: {members: [citizen_at], state_code: MN}
+      h2: {members: [citizen_below], state_code: MN}
+      h3: {members: [citizen_above], state_code: MN}
+      h4: {members: [immigrant_at], state_code: MN}
+      h5: {members: [immigrant_below], state_code: MN}
+      h6: {members: [immigrant_above], state_code: MN}
+  output:
+    is_medicaid_immigration_status_eligible: [true, true, true, false, false, false]
+    is_basic_health_program_eligible: [false, false, true, true, true, true]

@@ -1,0 +1,43 @@
+Source: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/eligibility-and-countable-income/countable-income-and-resources/trust-accounts.html ; https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-of-categorically-needy-individuals.html ; https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf ; https://oklahoma.gov/content/dam/ok/en/okhca/docs/policy/public-notices/2026/OK%20SPA%2026-0013%20NF%20Rebasing%20Public%20Notice.pdf
+Extracted: Verbatim OAC 317:35-5-41.6(a)(6)(B), OAC 317:35-19-20, OKDHS Appendix C-1 (7/1/2026), and OHCA SPA 26-0013 text on 2026-12-04
+
+=== OAC 317:35-5-41.6(a)(6)(B) (Medicaid Income Pension Trust / MIPT) ===
+(B) A trust (known as the Medicaid Income Pension Trust) established for the benefit of an individual if:
+(i) The individual is in need of long-term care and has countable income above the categorically needy standard for long-term care (OKDHS Appendix C-1 Schedule VIII.B) but less than the average cost of nursing home care per month (OKDHS Appendix C-1 Schedule VIII.B).
+(ii) The trust is composed only of pension, social security, or other income of the individual along with accumulated income in the trust. Resources cannot be included in the trust.
+(iii) All income is paid into the trust and the applicant is not eligible until the trust is established and the monthly income has been paid into the trust.
+(vii) The State will receive all amounts remaining in the trust up to an amount equal to the total SoonerCare benefits paid on behalf of the individual subsequent to the date of establishment of the trust.
+
+=== Oklahoma MIPT Remainder-Payback Scope Conflict (42 U.S.C. § 1396p(d)(4)(B)(ii) vs. OAC 317:35-5-41.6(a)(6)(B)(vii)) ===
+42 U.S.C. § 1396p(d)(4)(B)(ii) (https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396p.htm):
+"(ii) the State will receive all amounts remaining in the trust upon the death of such individual up to an amount equal to the total medical assistance paid on behalf of the individual under a State plan under this subchapter;"
+OAC 317:35-5-41.6(a)(6)(B)(vii) (https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/eligibility-and-countable-income/countable-income-and-resources/trust-accounts.html):
+"(vii) The State will receive all amounts remaining in the trust up to an amount equal to the total SoonerCare benefits paid on behalf of the individual subsequent to the date of establishment of the trust."
+Conflict (us-ok:medicaid-ltss-mipt-payback-scope): Federal statute requires remainder payback up to the remaining balance in the trust for total medical assistance paid on behalf of the individual, whereas OAC 317:35-5-41.6(a)(6)(B)(vii) limits payback to SoonerCare benefits paid subsequent to the date of establishment of the trust. PolicyEngine US follows federal statute in its shared QIT/MIPT input contract (medicaid_ltss_unearned_income_deposited_to_qit, medicaid_ltss_earned_income_deposited_to_qit, and ok_medicaid_ltss_income_trust_invalid).
+
+=== OAC 317:35-19-20 (30-Day Institutional Stay Deemed Met Upon Death) ===
+The rules on determination of income and resources are applicable only when an individual has entered a NF and is likely to remain under care for 30 consecutive days. The 30-day requirement is considered to have been met even if it is interrupted by a hospital stay or the individual is deceased before the 30-day period ends.
+
+=== OHCA Public Notice: OK SPA 26-0013 Nursing Facility Rate Rebasing (eff. July 1, 2026) ===
+Additionally, due to the proposed rate increases to long-term care facilities, the Miller Trust eligibility amount effective July 1, 2026, will increase from $7,535 to $7,637 per month.
+
+=== OKDHS Appendix C-1 (eff. 7/1/2026), Schedule VIII.B.1 (p. 3) ===
+Maximum monthly countable income for a Medicaid Income Pensions Trust cannot exceed $7,637.
+
+=== OKDHS Appendix C-1 (eff. 7/1/2026), Schedule XI (p. 5) ===
+Schedule XI - Income and Resource Standards for the Community Spouse
+Income and resource standards for the community spouse when his/her spouse is in a nursing facility or is receiving services through the ADvantage Waiver or other Home and Community Based Waiver.
+Minimum resource standard
+Maximum resource standard
+Maximum monthly income standard
+$32,532
+$162,660
+$4,067
+
+=== OAC 317:35-5-42(b)(9)(A) & (c)(1) (Wages, Cafeteria Plans, and Employer Medical Insurance) ===
+Source: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/eligibility-and-countable-income/countable-income-and-resources/determination-of-countable-income-for-individuals-categorically-.html
+(9) Earned income. Earned income may include:
+(A) Wages. Wages include the gross income earned for work performed as an employee before deductions, such as taxes, bonds, pensions, union dues, credit union payments, or cafeteria plans are subtracted.
+(iii) Wages paid in-kind may include the value of food, clothing, shelter, or other items provided in lieu of or in conjunction with wages. The cash value of in-kind benefits must be verified by the employer. Medical insurance secured through the employer, whether purchased or as a benefit, is not considered a countable in-kind benefit.
+(c) Items that are not considered income per 20 C.F.R. ' 416.1103 because the individual cannot use them as food or shelter or to obtain food or shelter include, but are not limited to:
+(1) Medical care and services, including medical insurance premiums paid directly by anyone on the individual's behalf:

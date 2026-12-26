@@ -43,3 +43,17 @@
     filing_status: JOINT
   output:
     salt_deduction: 11_000
+
+- name: The property-only reform includes deductible personal property tax
+  period: 2025
+  reforms: policyengine_us.reforms.deductions.salt.limit_salt_deduction_to_property_taxes.limit_salt_deduction_to_property_taxes
+  input:
+    gov.contrib.deductions.salt.limit_salt_deduction_to_property_taxes: true
+    real_estate_taxes: 5_000
+    personal_property_taxes: 2_000
+    state_and_local_sales_or_income_tax: 6_000
+    adjusted_gross_income: 100_000
+    filing_status: JOINT
+  output:
+    # $5,000 of real estate tax plus $2,000 of personal property tax.
+    salt_deduction: 7_000

@@ -6,7 +6,10 @@ class ut_subtractions(Variable):
     entity = TaxUnit
     label = "Utah subtractions"
     unit = USD
-    documentation = "Form TC-40, line 8"
+    documentation = (
+        "Utah Code 59-10-114 subtractions excluding equitable adjustments "
+        "and the separately calculated state tax refund."
+    )
     definition_period = YEAR
     defined_for = StateCode.UT
     reference = "https://le.utah.gov/xcode/Title59/Chapter10/59-10-S114.html?v=C59-10-S114_2022032320220323"
