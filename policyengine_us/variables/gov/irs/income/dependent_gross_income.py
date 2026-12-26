@@ -18,10 +18,14 @@ DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES = {
     # AGI nets them, subject to the IRC 1211(b) limit.
     "capital_gains": [],
     # Dependent care benefits above the IRC 129 exclusion are gross income,
-    # but this measure leaves them out. A relative with a child of their own
-    # can exclude benefits only if they aren't a dependent (IRC 152(b)(1)),
-    # and that depends on the gross income test. The statute doesn't say
-    # where to start. Measures of a dependent's own return add the taxable
+    # but this measure leaves them out. In general, a relative with a child of
+    # their own can exclude benefits only if they aren't a dependent (IRC
+    # 152(b)(1)), and that depends on the gross income test. The statute
+    # doesn't say where to start. There are exceptions: a dependent who is the
+    # child's custodial parent (IRC 21(e)(5); Treas. Reg. 1.21-1(b)(5)), or
+    # who pays for the care of someone who can't care for themselves (IRC
+    # 21(b)(1)(B)), can exclude benefits too, and no input holds which case
+    # applies. Measures of a dependent's own return add the taxable
     # benefits with dependent_line_1e. Excluded benefits are already out of
     # irs_employment_income.
     "taxable_dependent_care_benefits": [],

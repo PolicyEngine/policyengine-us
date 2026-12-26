@@ -54,10 +54,10 @@ def dependent_line_1e(person, period, parameters):
     One group differs. If someone in the home could be the dependent's own
     qualifying person, the benefits may be excluded, and the model does not
     figure that exclusion. Until line 26 is reported or the taxable amount is
-    supplied, the amount here is zero for such a dependent, unless their IRA
-    deduction takes out the benefits and all their other compensation. Their
-    adjusted gross income is then the same whether the benefits are excluded
-    or taxable.
+    supplied, the amount here is zero for such a dependent, even if their IRA
+    deduction could take out all their compensation. Their adjusted gross
+    income would then be the same either way, but the deduction itself
+    wouldn't, and Oklahoma's sales tax credit reads it.
     """
     name = "taxable_dependent_care_benefits"
     if name not in parameters(period).gov.irs.gross_income.sources:
@@ -71,15 +71,6 @@ def dependent_line_1e(person, period, parameters):
         if np.any(received > 0):
             unsettled = (received > 0) & may_have_own_qualifying_person(
                 person, period, parameters
-            )
-        if np.any(unsettled):
-            # Imported here because that module reads this one.
-            from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.above_the_line_deductions.ira.dependent_traditional_ira_deduction import (
-                ira_deduction_takes_out_compensation,
-            )
-
-            unsettled = unsettled & ~ira_deduction_takes_out_compensation(
-                person, period, parameters, received
             )
         computed = where(unsettled, 0, received)
         reported = person("taxable_dependent_care_benefits_reported", period)

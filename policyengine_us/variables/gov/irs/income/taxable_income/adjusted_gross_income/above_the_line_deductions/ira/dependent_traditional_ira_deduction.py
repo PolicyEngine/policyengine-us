@@ -12,87 +12,8 @@ from policyengine_us.variables.household.expense.retirement.ira_compensation imp
     dependent_ira_compensation,
 )
 from policyengine_us.variables.household.expense.retirement._ira_supplied_contributions import (
-    _is_supplied,
     traditional_ira_contributions_without_spousal_rule,
 )
-
-
-def ira_deduction_with_line_1e(person, period, parameters, line_1e):
-    """A dependent's IRC 219 deduction if line_1e is their Form 1040 line 1e."""
-    p = parameters(period).gov.irs.ald.ira.phase_out
-    retirement = parameters(period).gov.irs.gross_income.retirement_contributions
-    catch_up = person("age", period) >= retirement.catch_up.age_threshold
-    dollar_limit = retirement.limit.ira + catch_up * retirement.catch_up.limit.ira
-    compensation = dependent_ira_compensation(person, period, line_1e)
-    # The spousal rule never reaches a dependent, so their contributions
-    # are figured on their own limit. This avoids the filer's filing
-    # status, which itself depends on who is a dependent.
-    contributions = traditional_ira_contributions_without_spousal_rule(
-        person, period, min_(dollar_limit, compensation)
-    )
-    active = person("ira_active_participant", period)
-    lives_with_spouse = person("dependent_lives_with_spouse", period)
-    start = where(lives_with_spouse, p.start.SEPARATE, p.start.SINGLE)
-    width = where(lives_with_spouse, p.width.SEPARATE, p.width.SINGLE)
-    # IRC 219(g)(3)(A): modified AGI is figured without this deduction and
-    # after IRC 86, so it includes the taxable Social Security figured
-    # before the IRA deduction (Pub. 590-A, Appendix B, Worksheet 1).
-    # Whole cents, because the phaseout moves in $10 steps.
-    income, deductions = dependent_income_and_deductions(
-        person, period, parameters, whole_cents=True
-    )
-    other_deductions = [
-        d for d in deductions if d != "dependent_traditional_ira_deduction"
-    ]
-    # Line 1e counts, because 219(g)(3)(A)(ii) does not set IRC 129 aside.
-    agi_before_ira = (
-        income
-        + line_1e
-        - np.round(np.float64(add(person, period, other_deductions)), 2)
-    )
-    taxable_social_security = dependent_taxable_social_security_amount(
-        person,
-        period,
-        parameters,
-        agi_before_ira + person("tax_exempt_interest_income", period),
-    )
-    magi = np.round(agi_before_ira + taxable_social_security, 2)
-    fraction = clip((magi - start) / width, 0, 1)
-    # Section 219(g)(2)(C) rounds the reduction down to a multiple of $10.
-    reduction = (
-        np.floor(np.round(dollar_limit * fraction, 6) / p.rounding_interval)
-        * p.rounding_interval
-    )
-    phased_limit = where(
-        magi >= start + width,
-        0,
-        max_(p.minimum, dollar_limit - reduction),
-    )
-    # IRC 219(g)(1) also reaches a spouse who is not covered. A dependent
-    # living with a covered spouse files separately, so the separate
-    # range applies; one living apart all year is treated as unmarried
-    # (219(g)(4)) and the spouse's coverage is disregarded.
-    spouse_active = person.marital_unit.sum(active) > active.astype(int)
-    phased = active | (lives_with_spouse & spouse_active)
-    limit = min_(compensation, where(phased, phased_limit, dollar_limit))
-    return min_(contributions, limit) * person("traditional_ira_age_eligible", period)
-
-
-def ira_deduction_takes_out_compensation(person, period, parameters, line_1e):
-    """Whether the deduction takes out all of a dependent's compensation,
-    line_1e included.
-
-    Excluding part of the benefits then lowers the compensation and the
-    deduction by the same amount. It also lowers the modified adjusted gross
-    income of IRC 219(g), which can only raise the limit.
-    """
-    if not above_the_line(
-        parameters, period, ["traditional_ira_deduction"]
-    ) or _is_supplied(person.simulation, "ira_compensation", period):
-        return person.filled_array(False)
-    compensation = dependent_ira_compensation(person, period, line_1e)
-    deduction = ira_deduction_with_line_1e(person, period, parameters, line_1e)
-    return np.round(np.float64(deduction), 2) >= np.round(np.float64(compensation), 2)
 
 
 class dependent_traditional_ira_deduction(Variable):
@@ -121,5 +42,62 @@ class dependent_traditional_ira_deduction(Variable):
     )
 
     def formula(person, period, parameters):
-        line_1e = dependent_line_1e(person, period, parameters)
-        return ira_deduction_with_line_1e(person, period, parameters, line_1e)
+        p = parameters(period).gov.irs.ald.ira.phase_out
+        retirement = parameters(period).gov.irs.gross_income.retirement_contributions
+        catch_up = person("age", period) >= retirement.catch_up.age_threshold
+        dollar_limit = retirement.limit.ira + catch_up * retirement.catch_up.limit.ira
+        compensation = dependent_ira_compensation(person, period, parameters)
+        # The spousal rule never reaches a dependent, so their contributions
+        # are figured on their own limit. This avoids the filer's filing
+        # status, which itself depends on who is a dependent.
+        contributions = traditional_ira_contributions_without_spousal_rule(
+            person, period, min_(dollar_limit, compensation)
+        )
+        active = person("ira_active_participant", period)
+        lives_with_spouse = person("dependent_lives_with_spouse", period)
+        start = where(lives_with_spouse, p.start.SEPARATE, p.start.SINGLE)
+        width = where(lives_with_spouse, p.width.SEPARATE, p.width.SINGLE)
+        # IRC 219(g)(3)(A): modified AGI is figured without this deduction and
+        # after IRC 86, so it includes the taxable Social Security figured
+        # before the IRA deduction (Pub. 590-A, Appendix B, Worksheet 1).
+        # Whole cents, because the phaseout moves in $10 steps.
+        income, deductions = dependent_income_and_deductions(
+            person, period, parameters, whole_cents=True
+        )
+        other_deductions = [
+            d for d in deductions if d != "dependent_traditional_ira_deduction"
+        ]
+        # Line 1e counts, because 219(g)(3)(A)(ii) does not set IRC 129 aside.
+        agi_before_ira = (
+            income
+            + dependent_line_1e(person, period, parameters)
+            - np.round(np.float64(add(person, period, other_deductions)), 2)
+        )
+        taxable_social_security = dependent_taxable_social_security_amount(
+            person,
+            period,
+            parameters,
+            agi_before_ira + person("tax_exempt_interest_income", period),
+        )
+        magi = np.round(agi_before_ira + taxable_social_security, 2)
+        fraction = clip((magi - start) / width, 0, 1)
+        # Section 219(g)(2)(C) rounds the reduction down to a multiple of $10.
+        reduction = (
+            np.floor(np.round(dollar_limit * fraction, 6) / p.rounding_interval)
+            * p.rounding_interval
+        )
+        phased_limit = where(
+            magi >= start + width,
+            0,
+            max_(p.minimum, dollar_limit - reduction),
+        )
+        # IRC 219(g)(1) also reaches a spouse who is not covered. A dependent
+        # living with a covered spouse files separately, so the separate
+        # range applies; one living apart all year is treated as unmarried
+        # (219(g)(4)) and the spouse's coverage is disregarded.
+        spouse_active = person.marital_unit.sum(active) > active.astype(int)
+        phased = active | (lives_with_spouse & spouse_active)
+        limit = min_(compensation, where(phased, phased_limit, dollar_limit))
+        return min_(contributions, limit) * person(
+            "traditional_ira_age_eligible", period
+        )
