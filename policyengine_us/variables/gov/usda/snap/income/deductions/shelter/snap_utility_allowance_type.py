@@ -74,8 +74,15 @@ class snap_utility_allowance_type(Variable):
         # not count toward the two-utility LUA qualification.
         lua_includes_phone = lua.includes_phone[region].astype(bool)
         has_phone = spm_unit("has_phone_expense", period)
-        lua_qualifying_bills = distinct_utility_bills - (
-            has_phone & ~lua_includes_phone
+        # Some regions list water and sewage as one item among the utilities.
+        has_water_and_sewage = (spm_unit("water_expense", period) > 0) & (
+            spm_unit("sewage_expense", period) > 0
+        )
+        counts_them_once = is_in(region, lua.water_and_sewage_count_once)
+        lua_qualifying_bills = (
+            distinct_utility_bills
+            - (has_phone & ~lua_includes_phone)
+            - (has_water_and_sewage & counts_them_once)
         )
         one_bill = lua.one_bill[region].astype(bool)
         has_non_phone_bill = distinct_utility_bills > has_phone

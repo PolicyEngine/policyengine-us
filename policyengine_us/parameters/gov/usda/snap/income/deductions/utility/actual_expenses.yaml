@@ -1,0 +1,23 @@
+description: These regions count a household's actual utility bills in its shelter costs when it qualifies for no utility allowance under the Supplemental Nutrition Assistance Program.
+values:
+  # Federal rules let a household claim its actual costs wherever it isn't entitled to
+  # a mandatory standard. Only Kentucky has been checked. The formula expects a region
+  # with no individual allowance other than telephone.
+  2010-01-01: []
+  # Starts with the model's limited allowance for Kentucky (limited/active.yaml). The
+  # regulation's text of June 24, 2021 already has this rule.
+  2021-10-01:
+    - KY
+metadata:
+  unit: list
+  period: year
+  label: SNAP regions counting actual utility expenses
+  reference:
+    - title: 7 CFR 273.9(d)(6)(iii)(G)(3)
+      href: https://www.law.cornell.edu/cfr/text/7/273.9#d_6_iii_G_3
+    - title: 921 KAR 3:020, Section 6(10), effective October 25, 2023
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/14272/document.engrossed.pdf#page=6
+    - title: 921 KAR 3:020, Section 6(10), as amended through June 24, 2021
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/10161/document.engrossed.pdf#page=6
+    - title: Kentucky DCBS Operation Manual Volume II, MS 5500(A) (effective October 1, 2026, archived December 9, 2026)
+      href: https://web.archive.org/web/20261209003309/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=219

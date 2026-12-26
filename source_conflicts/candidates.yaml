@@ -10309,6 +10309,43 @@ candidates:
     prs: []
   state: unreviewed
   note: No statute is supplied. 7 CFR 273.11(c)(3)(i) lets a state choose either method for these statuses, and PolicyEngine follows the state's regulation and manual over the federal reports. The manual editions revised March 1, 2016, April 1, 2021 and June 30, 2026 all prorate, and none has a separate gross income test rule. Three reports in a row list the other method, so the state's system may apply it; no state text confirms that. MS 2920 C treats a member who is both an ineligible alien and an ineligible student as "an ineligible alien first, and an ineligible student second", so the income is prorated. PolicyEngine applies the student rule first in every state and counts none of it. The 17th Edition does not cover this option. Captures of the texts are source_conflicts/sources/us-ky/921-kar-3-035-2026-sec5-4.txt, source_conflicts/sources/us-ky/om-vol2-2026-12-p86-88.txt, source_conflicts/sources/us/snap-state-options-15th-edition-p15.txt and source_conflicts/sources/us/snap-state-options-16th-edition-p15.txt.
+- id: us-ky:snap-water-and-sewage-utility-count
+  program: snap
+  years:
+    from: 2022
+    type: federal-fiscal
+  question: Do a water bill and a sewage bill count as one or as two of the utilities a Kentucky SNAP household must be billed for to get the basic utility allowance?
+  sources:
+  - kind: regulation
+    citation: "921 KAR 3:020, Section 6(7) and (10) (effective October 25, 2023) #page 6"
+    url: https://apps.legislature.ky.gov/law/kar/downloads/docs/14272/document.engrossed.pdf#page=6
+  - kind: regulation
+    citation: "921 KAR 3:020, Section 6(7) and (10) (as amended through June 24, 2021) #page 6"
+    url: https://apps.legislature.ky.gov/law/kar/downloads/docs/10161/document.engrossed.pdf#page=6
+  - kind: statute
+    citation: KRS 13A.130, matters prohibited as subject of internal policy (effective July 15, 2016)
+    url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=45155
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, MS 5498 and MS 5500(A) (revised October 1, 2026; archived December 9, 2026) #page 218-219"
+    url: https://web.archive.org/web/20261209003309/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=218
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, MS 5498 (revised May 15, 2023; archived July 13, 2023) #page 186"
+    url: https://web.archive.org/web/20230713063722/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=186
+  - kind: regulation
+    citation: 7 CFR 273.9(d)(6)(iii)(A)(3) and (G)(3)
+    url: https://www.law.cornell.edu/cfr/text/7/273.9#d_6_iii_A_3
+  readings:
+    one-utility: 'Section 6(7) gives the basic allowance to a household "billed for two (2) of the following" and lists five items: "Electricity (nonheating and noncooling)", "Water or sewage", "Garbage or trash", "Cooking fuel" and "Telephone service". Water and sewage together are one item.'
+    two-utilities: 'MS 5498 asks for "at least two of the following utility expenses" and lists "Water" as item 2 and "Sewage" as item 7.'
+  example: In October 2026 a Kentucky parent of two earns $2,500 a month, pays $901.12 rent and is billed $35 for water and $25 for sewage. Under the regulation the $60 of actual bills counts and SNAP is $294. Under the manual the $343 basic allowance counts and SNAP is $379.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/usda/snap/income/deductions/shelter/snap_utility_allowance_type.py
+    - policyengine_us/parameters/gov/usda/snap/income/deductions/utility/limited/water_and_sewage_count_once.yaml
+    prs: []
+  state: unreviewed
+  note: PolicyEngine follows the regulation. KRS 13A.130 bars an agency from expanding a regulation by internal policy and makes such a policy "null, void, and unenforceable". The manual has listed the two apart in every edition read (revised October 1, 2017, May 15, 2023, October 1, 2024 and October 1, 2026), so caseworkers may give the basic allowance for these two bills. The federal rule names water and sewerage as separate costs that a limited allowance includes and doesn't say how a state must count bills. The regulation and MS 5500(A) agree that a household without an allowance may use its actual utility bills. Captures of the texts are under source_conflicts/sources/us-ky/.
 - id: us-la:blind-deaf-disabled-additional-exemption
   program: income-tax
   years:

@@ -1,0 +1,1 @@
+Corrected Kentucky SNAP so that water and sewage bills count as one utility and a household without an allowance deducts its actual utility bills: a parent of two who earns $30,000 and pays only those two bills gets $294 a month instead of $379 in October 2026.
