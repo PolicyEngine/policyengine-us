@@ -1,29 +1,42 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.geography.county_helpers import county_has_state_suffix
+from policyengine_us.variables.household.demographic.geographic.county.county_str import (
+    household_county_str,
+)
 
 
 class ca_calworks_child_care_payment_standard(Variable):
     value_type = float
     entity = Person
     label = "California CalWORKs Child Care Payment Standard"
+    documentation = (
+        "California sets Regional Market Rate ceilings by the county where care "
+        "is provided. The model has no provider location, so this variable reads "
+        "the household's county instead. Without a county or county FIPS input, "
+        "the county variable gives the state's alphabetically first county, "
+        "Alameda. An UNKNOWN county reads Los Angeles County's ceilings."
+    )
     unit = USD
     definition_period = MONTH
     defined_for = "ca_calworks_child_care_child_age_eligible"
-    reference = "https://my.dpss.lacounty.gov/public/en/home/epolicy/program/child-care/regional-market-rate-ceilings.html"
+    reference = (
+        "https://rcscc.adm.dss.ca.gov/index.aspx",
+        "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?sectionNum=10374.5.&lawCode=WIC",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ca.cdss.tanf.child_care.rate_ceilings
-        # Payment standard is the maximum payment depending on:
-        # - Period (hourly/daily/weekly/monthly)
-        # - Care facility type
-        # - Full-time/part-time
         provider = person("ca_calworks_child_care_provider_category", period)
-        time = person("ca_calworks_child_care_time_category", period)
-        is_full_time = person("ca_calworks_child_care_full_time", period)
+        rate_category = person("ca_calworks_child_care_rate_category", period)
         age = person("age", period.this_year)
-
         age_group = select(
             [age < p.age_threshold.lower, age > p.age_threshold.higher],
             ["younger", "older"],
             default="middle",
         )
-        return p.standard[age_group][provider][time][is_full_time]
+        # defined_for doesn't stop the lookup from running for households in
+        # other states, and the tables list California's 58 counties only.
+        county = household_county_str(person.household, period.this_year)
+        in_california = county_has_state_suffix(county, "CA")
+        county = np.where(in_california, county, "LOS_ANGELES_COUNTY_CA")
+        return p.standard[age_group][provider][rate_category][county]

@@ -7,6 +7,7 @@
     ca_calworks_child_care_full_time: false
     ca_calworks_child_care_child_age_eligible: true
     state_code: CA
+    county: LOS_ANGELES_COUNTY_CA
   output:
     ca_calworks_child_care_payment_standard: 16.28
 
@@ -19,6 +20,7 @@
     ca_calworks_child_care_full_time: true
     ca_calworks_child_care_child_age_eligible: true
     state_code: CA
+    county: LOS_ANGELES_COUNTY_CA
   output:
     ca_calworks_child_care_payment_standard: 214.55
 
@@ -31,6 +33,7 @@
     ca_calworks_child_care_full_time: true
     ca_calworks_child_care_child_age_eligible: true
     state_code: CA
+    county: LOS_ANGELES_COUNTY_CA
   output:
     ca_calworks_child_care_payment_standard: 460.09
 
@@ -43,5 +46,173 @@
     ca_calworks_child_care_full_time: true
     ca_calworks_child_care_child_age_eligible: false
     state_code: CA
+    county: LOS_ANGELES_COUNTY_CA
   output:
     ca_calworks_child_care_payment_standard: 0
+
+# The cases below read CDSS's Reimbursement Ceilings for Subsidized Child Care
+# (https://rcscc.adm.dss.ca.gov/index.aspx) for the effective date and county
+# named in each case.
+- name: Case 5, San Francisco, Fresno and Los Angeles centers have different full-time monthly ceilings for a three-year-old.
+  period: 2026-01
+  input:
+    people:
+      san_francisco_child:
+        age: 3
+        ca_calworks_child_care_provider_category: CHILD_CARE_CENTER
+        ca_calworks_child_care_time_category: MONTHLY
+        ca_calworks_child_care_full_time: true
+        ca_calworks_child_care_child_age_eligible: true
+      fresno_child:
+        age: 3
+        ca_calworks_child_care_provider_category: CHILD_CARE_CENTER
+        ca_calworks_child_care_time_category: MONTHLY
+        ca_calworks_child_care_full_time: true
+        ca_calworks_child_care_child_age_eligible: true
+      los_angeles_child:
+        age: 3
+        ca_calworks_child_care_provider_category: CHILD_CARE_CENTER
+        ca_calworks_child_care_time_category: MONTHLY
+        ca_calworks_child_care_full_time: true
+        ca_calworks_child_care_child_age_eligible: true
+    households:
+      san_francisco:
+        members: [san_francisco_child]
+        state_code: CA
+        county: SAN_FRANCISCO_COUNTY_CA
+      fresno:
+        members: [fresno_child]
+        state_code: CA
+        county: FRESNO_COUNTY_CA
+      los_angeles:
+        members: [los_angeles_child]
+        state_code: CA
+        county: LOS_ANGELES_COUNTY_CA
+  output:
+    # January 1, 2022 tables, Child Care Centers, 2 through 5 Years.
+    ca_calworks_child_care_payment_standard: [1_744.44, 900.62, 1_253.26]
+
+- name: Case 6, Fresno's ceiling rises on January 1, 2022.
+  period: 2021-12
+  input:
+    people:
+      child:
+        age: 1
+        ca_calworks_child_care_provider_category: FAMILY_CHILD_CARE_HOME
+        ca_calworks_child_care_time_category: WEEKLY
+        ca_calworks_child_care_full_time: true
+        ca_calworks_child_care_child_age_eligible: true
+    households:
+      household:
+        members: [child]
+        state_code: CA
+        county: FRESNO_COUNTY_CA
+  output:
+    # January 1, 2018 table, Family Child Care Homes, Birth to 24 Months.
+    # The January 1, 2022 table has 213.66 (Case 7).
+    ca_calworks_child_care_payment_standard: 195.8
+
+- name: Case 7, Fresno's January 2022 ceiling for the same child.
+  period: 2022-01
+  input:
+    people:
+      child:
+        age: 1
+        ca_calworks_child_care_provider_category: FAMILY_CHILD_CARE_HOME
+        ca_calworks_child_care_time_category: WEEKLY
+        ca_calworks_child_care_full_time: true
+        ca_calworks_child_care_child_age_eligible: true
+    households:
+      household:
+        members: [child]
+        state_code: CA
+        county: FRESNO_COUNTY_CA
+  output:
+    ca_calworks_child_care_payment_standard: 213.66
+
+- name: Case 8, Los Angeles license-exempt infant ceilings match the state's table.
+  period: 2026-01
+  input:
+    people:
+      full_time_child:
+        age: 1
+        ca_calworks_child_care_provider_category: LICENSE_EXEMPT
+        ca_calworks_child_care_time_category: MONTHLY
+        ca_calworks_child_care_full_time: true
+        ca_calworks_child_care_child_age_eligible: true
+      part_time_child:
+        age: 1
+        ca_calworks_child_care_provider_category: LICENSE_EXEMPT
+        ca_calworks_child_care_time_category: MONTHLY
+        ca_calworks_child_care_full_time: false
+        ca_calworks_child_care_child_age_eligible: true
+    households:
+      household:
+        members: [full_time_child, part_time_child]
+        state_code: CA
+        county: LOS_ANGELES_COUNTY_CA
+  output:
+    # 70% of the Family Child Care Homes ceilings:
+    # 1,122.20 * 0.7 = 785.54 and 752.59 * 0.7 = 526.81.
+    ca_calworks_child_care_payment_standard: [785.54, 526.81]
+
+- name: Case 9, a household without a county reads Alameda County, California's first county.
+  period: 2026-01
+  input:
+    people:
+      child:
+        age: 7
+        ca_calworks_child_care_provider_category: CHILD_CARE_CENTER
+        ca_calworks_child_care_time_category: WEEKLY
+        ca_calworks_child_care_full_time: true
+        ca_calworks_child_care_child_age_eligible: true
+    households:
+      household:
+        members: [child]
+        state_code: CA
+  output:
+    # Alameda, January 1, 2022, Child Care Centers, School Age.
+    ca_calworks_child_care_payment_standard: 301.25
+
+- name: Case 10, an unknown county reads Los Angeles County.
+  period: 2026-01
+  input:
+    people:
+      child:
+        age: 7
+        ca_calworks_child_care_provider_category: CHILD_CARE_CENTER
+        ca_calworks_child_care_time_category: WEEKLY
+        ca_calworks_child_care_full_time: true
+        ca_calworks_child_care_child_age_eligible: true
+    households:
+      household:
+        members: [child]
+        state_code: CA
+        county: UNKNOWN
+  output:
+    # Los Angeles, January 1, 2022, Child Care Centers, School Age.
+    ca_calworks_child_care_payment_standard: 277.15
+
+- name: Case 11, the lookup runs when another household lives outside California.
+  period: 2026-01
+  input:
+    people:
+      nevada_child:
+        age: 3
+      marin_child:
+        age: 3
+        ca_calworks_child_care_provider_category: LICENSE_EXEMPT
+        ca_calworks_child_care_time_category: HOURLY
+        ca_calworks_child_care_child_age_eligible: true
+    households:
+      nevada:
+        members: [nevada_child]
+        state_code: NV
+        county: CLARK_COUNTY_NV
+      marin:
+        members: [marin_child]
+        state_code: CA
+        county: MARIN_COUNTY_CA
+  output:
+    # Marin, January 1, 2022, TrustLined/Relative, 2 through 5 Years.
+    ca_calworks_child_care_payment_standard: [0, 12.42]

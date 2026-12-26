@@ -78,6 +78,7 @@
       household:
         members: [person1, person2]
         state_code: CA
+        county: LOS_ANGELES_COUNTY_CA
   output:
     # person2: age 16, not disabled, under court supervision;
     # 16 < disabled_age_threshold 18 => eligible child.
@@ -86,7 +87,7 @@
     # person1 earned income 12,000 > 0.
     ca_calworks_child_care_meets_work_requirement: true
     ca_calworks_child_care_eligible: true
-    # 5 days * 8 hours = 40 hours/week >= 30-hour weekly threshold.
+    # 5 days * 8 hours = 40 hours/week >= 25-hour weekly threshold.
     ca_calworks_child_care_full_time: [false, true]
     # Age 16 > higher age threshold 5 => older rate; child care center,
     # weekly, full time = 277.15.
@@ -123,6 +124,7 @@
       household:
         members: [person1, person2]
         state_code: CA
+        county: LOS_ANGELES_COUNTY_CA
   output:
     # person2: age 16 >= ordinary age threshold 13, no extended route.
     ca_calworks_child_care_child_age_eligible: [false, false]

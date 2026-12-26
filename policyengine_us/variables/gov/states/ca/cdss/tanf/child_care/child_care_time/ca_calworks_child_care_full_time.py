@@ -7,7 +7,7 @@ class ca_calworks_child_care_full_time(Variable):
     label = "Whether a child is classified as receiving full-time care for CalWORKs Child Care"
     definition_period = MONTH
     defined_for = StateCode.CA
-    reference = "https://my.dpss.lacounty.gov/public/en/home/epolicy/program/child-care/regional-market-rate-ceilings.html"
+    reference = "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/CCBs/2024/CCB_24-04.pdf#page=2"
 
     def formula(person, period, parameters):
         p = parameters(

@@ -69,3 +69,32 @@
     state_code: CA
   output:
     ca_calworks_child_care_full_time: true
+
+# CDSS Child Care Bulletin 24-04: full-time care means 25 or more hours a week
+# from March 1, 2024, down from 30.
+- name: Weekly child care of 25 hours is part time in February 2024.
+  period: 2024-02
+  input:
+    ca_calworks_child_care_time_category: WEEKLY
+    childcare_hours_per_week: 25
+    state_code: CA
+  output:
+    ca_calworks_child_care_full_time: false
+
+- name: Weekly child care of 25 hours is full time from March 2024.
+  period: 2024-03
+  input:
+    ca_calworks_child_care_time_category: WEEKLY
+    childcare_hours_per_week: 25
+    state_code: CA
+  output:
+    ca_calworks_child_care_full_time: true
+
+- name: Monthly child care of 24 hours a week stays part time after March 2024.
+  period: 2024-03
+  input:
+    ca_calworks_child_care_time_category: MONTHLY
+    childcare_hours_per_week: 24
+    state_code: CA
+  output:
+    ca_calworks_child_care_full_time: false

@@ -986,7 +986,7 @@ programs:
     agency: HHS
     status: partial
     coverage: US
-    notes: Every state and DC has a child care subsidy implementation; the program stays partial while the New York, North Dakota and South Dakota entries list gaps. In every state, the model uses the SPM unit in place of the program's family unit. Every implementation that varies rates by location reads the household's county in place of the provider's, except Oregon's, which takes the provider's rate area as an input. Without a county or county FIPS input, the model places a household in its state's alphabetically first county. No implementation except Oklahoma's, which takes a family's application or renewal month as an input, tracks when a child's 12-month eligibility period under 45 CFR 98.21(a) began, and none models waitlists when funds run out.
+    notes: Every state and DC has a child care subsidy implementation; the program stays partial while the California, New York, North Dakota and South Dakota entries list gaps. In every state, the model uses the SPM unit in place of the program's family unit. Every implementation that varies rates by location reads the household's county in place of the provider's, except Oregon's, which takes the provider's rate area as an input. Without a county or county FIPS input, the model places a household in its state's alphabetically first county. No implementation except Oklahoma's, which takes a family's application or renewal month as an input, tracks when a child's 12-month eligibility period under 45 CFR 98.21(a) began, and none models waitlists when funds run out.
     state_implementations:
       - state: AK
         status: complete
@@ -1013,10 +1013,11 @@ programs:
         variable: az_ccap
         parameter_prefix: gov.states.az.hhs.ccap
       - state: CA
-        status: complete
+        status: partial
         name: CalWORKs childcare
         full_name: California CalWORKs Child Care
         variable: ca_calworks_child_care
+        notes: Models CalWORKs Stage One payments up to the state's Regional Market Rate ceilings for the household's county, by provider type, child age and rate category (January 2018 and January 2022 schedules). Care of 25 or more hours a week counts as full time from March 2024, and 30 or more before. The model applies the evening, weekend and special-needs adjustments when ca_calworks_child_care_factor_category names one. The same ceilings apply to ca_calworks_stage_2, ca_calworks_stage_3 and ca_capp, which ca_child_care_subsidies adds. Without a county or county FIPS input, the model uses Alameda County, which overstates most counties' ceilings; an UNKNOWN county uses Los Angeles County. Without a rate category input, the model uses the weekly ceilings, and weekly care pays nothing until childcare_days_per_week or childcare_attending_days_per_month is above zero. Not modeled - Stage One's full-time authorization for families who report fewer than 25 hours but don't ask for part-time care, hourly payment for care beyond 52.5 hours a week, and the monthly Cost of Care Plus payments to providers
       - state: CO
         status: complete
         name: CCAP

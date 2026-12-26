@@ -94,6 +94,7 @@
       household:
         members: [parent, child]
         state_code: CA
+        county: LOS_ANGELES_COUNTY_CA
   output:
     # Part-time weekly child care center ceiling of 227.58 for a
     # three-year-old, times 52 / 12 weeks per month = 986.18, below the
@@ -119,5 +120,50 @@
       household:
         members: [parent, child]
         state_code: CA
+        county: LOS_ANGELES_COUNTY_CA
   output:
     ca_calworks_child_care: 0
+
+- name: The same family's weekly payment depends on its county.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      san_francisco_parent:
+        age: 30
+        earned_income: 12_000
+      san_francisco_child:
+        age: 3
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 5
+      fresno_parent:
+        age: 30
+        earned_income: 12_000
+      fresno_child:
+        age: 3
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 5
+    spm_units:
+      san_francisco_unit:
+        members: [san_francisco_parent, san_francisco_child]
+        ca_tanf: 100
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+      fresno_unit:
+        members: [fresno_parent, fresno_child]
+        ca_tanf: 100
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      san_francisco:
+        members: [san_francisco_parent, san_francisco_child]
+        state_code: CA
+        county: SAN_FRANCISCO_COUNTY_CA
+      fresno:
+        members: [fresno_parent, fresno_child]
+        state_code: CA
+        county: FRESNO_COUNTY_CA
+  output:
+    # 5 days * 5 hours = 25 hours a week, full time since March 2024.
+    # Full-time weekly center ceilings for a three-year-old, times 52 / 12:
+    # San Francisco 397.37 * 52 / 12 = 1,721.94;
+    # Fresno 260.08 * 52 / 12 = 1,127.01. Expenses are 2,000 a month.
+    ca_calworks_child_care: [1_721.94, 1_127.01]

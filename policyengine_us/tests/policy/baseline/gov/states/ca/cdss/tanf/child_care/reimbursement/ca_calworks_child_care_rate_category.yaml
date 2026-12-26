@@ -1,0 +1,39 @@
+- name: Case 1, weekly and monthly care split into full-time and part-time ceilings.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        ca_calworks_child_care_time_category: WEEKLY
+        ca_calworks_child_care_full_time: true
+      person2:
+        ca_calworks_child_care_time_category: WEEKLY
+        ca_calworks_child_care_full_time: false
+      person3:
+        ca_calworks_child_care_time_category: MONTHLY
+        ca_calworks_child_care_full_time: true
+      person4:
+        ca_calworks_child_care_time_category: MONTHLY
+        ca_calworks_child_care_full_time: false
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: CA
+  output:
+    ca_calworks_child_care_rate_category: [FULL_TIME_WEEKLY, PART_TIME_WEEKLY, FULL_TIME_MONTHLY, PART_TIME_MONTHLY]
+
+- name: Case 2, daily care has only a full-time ceiling and hourly care only a part-time ceiling.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        ca_calworks_child_care_time_category: DAILY
+        childcare_hours_per_week: 10
+      person2:
+        ca_calworks_child_care_time_category: HOURLY
+        childcare_hours_per_week: 40
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    ca_calworks_child_care_rate_category: [FULL_TIME_DAILY, PART_TIME_HOURLY]

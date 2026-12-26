@@ -1,6 +1,7 @@
 description: California CalWORKs hourly child care limits the following maximum weekly child care hours.
 values:
   2018-10-18: 30
+  2024-03-01: 25
 
 metadata:
   unit: hour
@@ -9,3 +10,5 @@ metadata:
   reference:
   - title: Los Angeles Department of Public Social Services E-Policy | Child Care Regional Market Rate Ceilings
     href: https://my.dpss.lacounty.gov/public/en/home/epolicy/program/child-care/regional-market-rate-ceilings.html
+  - title: CDSS Child Care Bulletin 24-04, new part-time and full-time definitions for reimbursement
+    href: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/CCBs/2024/CCB_24-04.pdf#page=3
