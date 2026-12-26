@@ -5,7 +5,8 @@
 # show no payment and no claim in 2026, the claim gets what a blank start day gives, but no
 # more than its own amounts pay for all its weeks.
 #
-# Everyone was paid 17,200 and 15,300 in two quarters, 32,500 in all. 4.25% x 17,200 = 731.
+# In Cases 1 and 2, everyone was paid 17,200 and 15,300 in two quarters, 32,500 in all. 4.25%
+# x 17,200 = 731.
 # A claim of June 7, 2026 is held to the maximum of 637, and 32,500 >= 30 x 637 = 19,110. The
 # maximum benefit is 16 x 637 = 10,192, less than 32,500 / 3. June 7 is day 158 of 2026, and
 # 208 days before January 1, 2027. A week with 572 of earnings pays 637 - (572 - 25% x 637)
@@ -120,3 +121,38 @@
     ks_ui:
       2026: [0, 0, 0, 0, 0]
       2027: [1_792, 2_016, 2_652, 2_548, 2_548]
+
+- name: Case 3, a weekly amount and a maximum entered in place of the wages.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ks_ui_monetarily_eligible: true
+        ks_ui_weekly_benefit_amount: 500
+        ks_ui_maximum_benefit_amount: 8_000
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: -208
+      person2:
+        ks_ui_monetarily_eligible: true
+        ks_ui_weekly_benefit_amount: 500
+        ks_ui_maximum_benefit_amount: 8_000
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: -208
+        ks_ui_benefits_already_paid_reported: 500
+      person3:
+        ks_ui_monetarily_eligible: true
+        ks_ui_weekly_benefit_amount: 500
+        ks_ui_maximum_benefit_amount: 8_000
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    # The first two continue a claim of June 7, 2026. Nothing shows what happened to the first
+    # in 2026, so it gets what a blank start day gives, with the entered amounts: 9 x 500 =
+    # 4,500, as the third, who leaves the day blank. The second was paid a week in 2026, after
+    # the waiting week. That leaves 15 weeks and 8,000 - 500 = 7,500: 10 x 500 = 5,000.
+    ks_ui_waiting_weeks: [1, 0, 1]
+    ks_ui: [4_500, 5_000, 4_500]

@@ -8,10 +8,26 @@ from policyengine_us.variables.gov.states._ui_continuing_claims import (
 # January 1 began at most 366 days before.
 LONGEST_BENEFIT_YEAR_DAYS = 366
 
+# Inputs that stay the same for one claim. "[T]he first day of an individual's benefit
+# year" sets the base period (K.S.A. 44-703(b)). The claim history ends on the day the
+# claim was filed, as ks_ui says.
+CLAIM_INPUTS = (
+    "ks_ui_high_quarter_wages",
+    "ks_ui_base_period_wages",
+    "ks_ui_quarters_with_wages",
+    "unemployment_insurance_has_prior_benefit_year",
+    "unemployment_insurance_received_in_prior_benefit_year",
+    "unemployment_insurance_insured_wages_since_prior_benefit_year",
+    "unemployment_insurance_wages_since_prior_benefit_year",
+)
+
 
 def continues_last_years_claim(person, period):
-    """Return whether each claim began earlier and last year's inputs describe it."""
-    return is_last_years_claim(person, period, LONGEST_BENEFIT_YEAR_DAYS)
+    """Return whether each claim began earlier and last year's inputs describe it.
+
+    If last year's start day is blank, the CLAIM_INPUTS must be the same in both years.
+    """
+    return is_last_years_claim(person, period, LONGEST_BENEFIT_YEAR_DAYS, CLAIM_INPUTS)
 
 
 def shows_time_before_this_year(person, period):

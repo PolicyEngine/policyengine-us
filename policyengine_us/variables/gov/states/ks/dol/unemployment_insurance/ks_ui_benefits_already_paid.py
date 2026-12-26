@@ -20,10 +20,13 @@ class ks_ui_benefits_already_paid(Variable):
     the model's own Kansas benefit for the year before, when that year's inputs
     describe the same claim. They do if the two start days are less than 52
     weeks apart, because a benefit year lasts "one full year" and the next one
-    begins on the Sunday of the week of the next claim (44-703(d)). A blank start
-    day reads as January 1, so enter the day, and the state, for both years. If
-    the year before is not entered either, it is zero, and ks_ui says what the
-    claim gets.
+    begins on the Sunday of the week of the next claim (44-703(d)). Enter the
+    day, and the state, for both years. Last year's day reads as January 1 if it
+    is blank. Then that year's inputs describe the same claim only if these are
+    the same in both years: ks_ui_high_quarter_wages, ks_ui_base_period_wages,
+    ks_ui_quarters_with_wages and the claim history. If the year before is not
+    entered either, or describes another claim, it is zero, and ks_ui says what
+    the claim gets.
     """
 
     value_type = float

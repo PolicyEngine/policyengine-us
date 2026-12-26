@@ -280,8 +280,9 @@ class ks_ui(Variable):
     - Benefits and weeks: the model takes off what the claim was paid before
       January 1. That is the amount in ks_ui_benefits_already_paid_reported or,
       if none is entered, its own Kansas benefit for the year before, when that
-      year is entered too and describes the same claim. ks_ui_weeks_already_paid
-      says how it counts the weeks.
+      year is entered too and describes the same claim. Enter that year's start
+      day as well. ks_ui_benefits_already_paid says how the model reads a blank
+      one, and ks_ui_weeks_already_paid says how it counts the weeks.
     - The waiting week counts as served by January 1 only if something shows it:
       a payment before then, or last year's inputs with a week out of work in
       which the claimant was eligible. If nothing does, the model takes the week

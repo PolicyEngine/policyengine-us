@@ -49,13 +49,13 @@ def fits_one_claim(person, period, claim_inputs):
     return fits
 
 
-def is_last_years_claim(person, period, longest_benefit_year_days, claim_inputs=None):
+def is_last_years_claim(person, period, longest_benefit_year_days, claim_inputs):
     """Return whether each claim began earlier and last year's inputs describe it.
 
     Start days less than 52 weeks apart belong to one claim. A blank day last year
-    reads as January 1, but doesn't show which claim that year describes. If a state
-    gives ``claim_inputs``, they must fit one claim too (see fits_one_claim). No claim
-    carries over from before the first year the model computes.
+    reads as January 1, but doesn't show which claim that year describes, so the
+    ``claim_inputs`` must fit one claim too (see fits_one_claim). No claim carries over
+    from before the first year the model computes.
     """
     days = person("unemployment_insurance_benefit_year_start_day", period)
     began_earlier = np.asarray(days) < 0
@@ -69,7 +69,7 @@ def is_last_years_claim(person, period, longest_benefit_year_days, claim_inputs=
     shortest = np.timedelta64(SHORTEST_BENEFIT_YEAR_DAYS, "D")
     same_claim = began_earlier & (np.abs(apart) < shortest)
     is_blank = np.asarray(last_days) == 0
-    if claim_inputs is not None and np.any(same_claim & is_blank):
+    if np.any(same_claim & is_blank):
         fits = fits_one_claim(person, period, claim_inputs)
         same_claim = same_claim & (~is_blank | fits)
     return same_claim
