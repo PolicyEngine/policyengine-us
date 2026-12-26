@@ -352,10 +352,12 @@
   output:
     # The other parent is marked as not related, so only the ids bring that parent in.
     # Of the $754 of wages, $664 counts, and floor(0.60 * ($702 - $664)) = $22.
-    # Homes 1 to 4: 99.99, 100, 100.01 and 104 hours a month.
-    # Home 5: the hours aren't entered. The case is open, and the other parent stays
-    # out of it: $664 is above the $581 need for three.
-    ms_tanf_case_is_unsettled: [false, false, false, false, true]
+    # Homes 1 to 4: 99.99, 100, 100.01 and 104 hours a month. The other parent has no
+    # hours. By law, the test is about the parent who earned more in the 24 months before
+    # the application (page 228 of the PDF), and no entry shows that. So homes 2 to 4 are open.
+    # Home 5: the hours aren't entered, so the case is open, too.
+    # In an open case, the other parent stays out: $664 is above the $581 need for three.
+    ms_tanf_case_is_unsettled: [false, true, true, true, true]
     ms_tanf_eligible: [true, false, false, false, false]
     ms_tanf: [22, 0, 0, 0, 0]
 
@@ -420,10 +422,12 @@
   output:
     # The parent who is marked as not related earns the $754.
     # Home 1: 99.7 hours a month: floor(0.60 * ($702 - $664)) = $22.
-    # Home 2: 104 hours.
+    # Home 2: 104 hours, and the other parent has none. No entry shows who earned more in
+    # the 24 months before the application. So the case is open, and the parent who is marked
+    # as not related stays out: min(floor(0.60 * $581), $260) = $260.
     # Home 3: without an entry, the hours are 0.
-    ms_tanf_case_is_unsettled: [false, false, false]
-    ms_tanf: [22, 0, 22]
+    ms_tanf_case_is_unsettled: [false, true, false]
+    ms_tanf: [22, 260, 22]
 
 - name: Two unmarried parents without wages are paid without a test of their work history.
   period: 2026-01
@@ -533,9 +537,12 @@
   output:
     # One parent earns $754 a month in wages and works 24 * 52 / 12 = 104 hours. The
     # loss is $753, $754 or $1,500 a month. In home 4, the related parent works.
-    ms_tanf_case_is_unsettled: [false, false, false, false]
-    ms_tanf_eligible: [false, false, false, false]
-    ms_tanf: [0, 0, 0, 0]
+    # The other parent has no hours, and no entry shows who earned more in the 24 months
+    # before the application. So the case is open, and the parent who is marked as not
+    # related stays out: min(floor(0.60 * $581), $260) = $260.
+    ms_tanf_case_is_unsettled: [true, true, true, true]
+    ms_tanf_eligible: [true, true, true, true]
+    ms_tanf: [260, 260, 260, 260]
 
 - name: A business loss doesn't take a grown child with wages out of the case.
   period: 2026-01
@@ -698,7 +705,7 @@
     ms_tanf_case_is_unsettled: [true, true, false, true]
     ms_tanf: [260, 260, 284, 260]
 
-- name: Two unmarried parents of five children get nothing when the main earner works 104 hours a month.
+- name: Two unmarried parents of five children keep the case open when only one of them works 104 hours a month.
   period: 2026-01
   input:
     people:
@@ -774,13 +781,18 @@
       home_2: {members: [home_2_one, home_2_other, home_2_child_1, home_2_child_2, home_2_child_3, home_2_child_4, home_2_child_5], state_code: MS}
       home_3: {members: [home_3_one, home_3_other, home_3_child_1, home_3_child_2, home_3_child_3, home_3_child_4, home_3_child_5], state_code: MS}
   output:
-    # Homes 1 and 2: either parent earns the $760 and works 24 * 52 / 12 = 104 hours.
+    # Homes 1 and 2: either parent earns the $760 and works 24 * 52 / 12 = 104 hours. By law,
+    # the grant is $0 if this parent earned more in the 24 months before the application, and
+    # $237 if the other one did (page 228 of the PDF). No entry shows that. So the case is
+    # open, and the parent who is marked as not related stays out.
+    # Home 1: floor(0.60 * ($944 - $670)) = $164.
+    # Home 2: min(floor(0.60 * $944), $332) = $332.
     # Home 3: 99.7 hours a month: floor(0.60 * ($1,065 - $670)) = $237.
-    ms_tanf_case_is_unsettled: [false, false, false]
-    ms_tanf_assistance_unit_size: [7, 7, 7]
-    ms_tanf: [0, 0, 237]
+    ms_tanf_case_is_unsettled: [true, true, false]
+    ms_tanf_assistance_unit_size: [6, 6, 7]
+    ms_tanf: [164, 332, 237]
 
-- name: The father's hours end the claim of the common child, but not of the mother's older child.
+- name: The father's hours alone leave the case of the mother's older child open.
   period: 2026-01
   input:
     people:
@@ -907,24 +919,22 @@
       home_6: {members: [home_6_mother, home_6_father, home_6_older, home_6_common], state_code: MS}
       home_7: {members: [home_7_mother, home_7_father, home_7_older, home_7_common], state_code: MS}
   output:
-    # If both parents of a common child can work and the main earner works 100 hours a
-    # month or more, that child is ineligible, and the mother and her own child are the case
-    # (page 457 of the PDF). The father's income doesn't count (page 458).
-    # Homes 1 and 2: the father earns $1,300 in 160 hours, or $754 in 104 hours. The case
-    # is two people without income: min(floor(0.60 * $460), $236) = $236.
+    # The father works 100 hours a month or more, except in homes 3 and 7, and the mother has
+    # no hours. If he earned more in the 24 months before the application, the mother and her
+    # own child are the case (page 457 of the PDF). If she did, all four are. No entry shows
+    # that. So the case is open, and the mother and both children count.
+    # Homes 1, 2, 4 and 6: min(floor(0.60 * $581), $260) = $260. The father earns $1,300 in 160
+    # hours, $754 in 104 hours, or $300 from a business in 113 hours. In home 6, the older
+    # child's ids name only the mother.
     # Home 3: he works 99 hours, so all four are in the case: floor(0.60 * ($702 - $664)) = $22.
-    # Home 4: his business leaves $300 a month for 113 hours.
-    # Home 5: the mother's own $300 counts: floor(0.60 * ($460 - $210)) = $150.
-    # Home 6: the older child's ids name only the mother. The father is shown as the parent
-    # of the common child, so he isn't taken as the older child's parent.
-    # Home 7: nobody entered the hours. The law gives $22 below 100 hours and $236 from 100 hours
-    # on. So the case is open, and the mother and both children count: $260.
-    ms_tanf_case_is_unsettled: [false, false, false, false, false, false, true]
-    ms_tanf_assistance_unit_size: [2, 2, 4, 2, 2, 2, 3]
+    # Home 5: the mother's own $300 counts: floor(0.60 * ($581 - $210)) = $222.
+    # Home 7: nobody entered the hours, so the case is open, too.
+    ms_tanf_case_is_unsettled: [true, true, false, true, true, true, true]
+    ms_tanf_assistance_unit_size: [3, 3, 4, 3, 3, 3, 3]
     ms_tanf_countable_income: [0, 0, 664, 0, 210, 0, 0]
-    ms_tanf: [236, 236, 22, 236, 150, 236, 260]
+    ms_tanf: [260, 260, 22, 260, 222, 260, 260]
 
-- name: The case of the older child holds the parent of that child, whoever is marked as not related.
+- name: An open case leaves out the parent who is marked as not related, whoever that is.
   period: 2026-01
   input:
     people:
@@ -988,18 +998,17 @@
       home_2: {members: [home_2_mother, home_2_father, home_2_niece, home_2_common], state_code: MS}
       home_3: {members: [home_3_grandmother, home_3_mother, home_3_father, home_3_baby], state_code: MS}
   output:
-    # In each home, the father earns $1,300 in 160 hours, and the case is two people without
-    # income: min(floor(0.60 * $460), $236) = $236.
-    # Home 1: the mother is marked as not related, and the older child is hers.
-    # Home 2: the other child is the mother's niece.
+    # In each home, the father earns $1,300 in 160 hours, and the mother has no hours. So the
+    # case is open.
+    # Home 1: the mother is marked as not related, and the older child is hers. The father's
+    # $1,300 - $90 = $1,210 is above the $581 need for three.
+    # Home 2: the other child is the mother's niece: min(floor(0.60 * $581), $260) = $260.
     # Home 3: the other child is the mother herself, who is 17 and lives with her own mother.
-    # By law, the father's income above the need of him and the baby counts there, too
-    # (page 473 of the PDF): $1,210 - $460 = $750 is above the $460 need, so it is $0. The
-    # model leaves it out.
-    ms_tanf_is_assistance_unit_member: [false, true, true, false, true, false, true, false, true, true, false, false]
-    ms_tanf: [236, 236, 236]
+    # The grandmother, the mother and the baby count: $260.
+    ms_tanf_is_assistance_unit_member: [true, false, true, true, true, false, true, true, true, true, false, true]
+    ms_tanf: [0, 260, 260]
 
-- name: An older child on SSI or with child support is a case without the father who works full time.
+- name: An older child on SSI or with child support stays in an open case.
   period: 2026-01
   input:
     people:
@@ -1071,15 +1080,13 @@
       home_2: {members: [home_2_mother, home_2_father, home_2_older, home_2_common], state_code: MS}
       home_3: {members: [home_3_mother, home_3_father, home_3_older, home_3_common], state_code: MS}
   output:
-    # The father earns $1,300 in 160 hours.
-    # Home 1: the older child is on SSI, so the mother is alone in the case: $200.
-    # Home 2: the older child's $100 of support counts: floor(0.60 * ($460 - $100)) = $216.
-    # Home 3: the $100 is entered on the mother, and her other child is outside the case. So the
-    # case is open, and she and both children count: min(floor(0.60 * ($581 - $100)), $260).
-    ms_tanf_case_is_unsettled: [false, false, true]
-    ms_tanf: [200, 216, 260]
+    # The father earns $1,300 in 160 hours, and the mother has no hours. So the case is open,
+    # and she and both children count, also a child on SSI. The $100 of support in homes 2 and 3
+    # leaves min(floor(0.60 * ($581 - $100)), $260) = $260.
+    ms_tanf_case_is_unsettled: [true, true, true]
+    ms_tanf: [260, 260, 260]
 
-- name: The baby of a common child doesn't take her working parents out of the case.
+- name: The father's hours alone leave the case of a daughter with a baby open.
   period: 2026-01
   input:
     people:
@@ -1109,12 +1116,12 @@
     households:
       home_1: {members: [home_1_mother, home_1_father, home_1_daughter, home_1_baby], state_code: MS}
   output:
-    # Only the baby still qualifies, and it is the child of the daughter whose claim has ended.
-    # Her parents' $910 and $1,210 are far above the $702 need for four.
-    ms_tanf_is_assistance_unit_member: [true, true, true, true]
+    # The father works 160 hours a month and the mother 87. So the case is open, and he stays
+    # out. The mother's $1,000 - $90 = $910 is above the $581 need for three.
+    ms_tanf_is_assistance_unit_member: [true, false, true, true]
     ms_tanf: 0
 
-- name: A pregnancy doesn't qualify a family when the hours end the claim of every child.
+- name: The father's hours alone leave the case of a pregnant mother open.
   period: 2026-01
   input:
     people:
@@ -1174,11 +1181,550 @@
       home_2: {members: [home_2_mother, home_2_father, home_2_older, home_2_younger], state_code: MS}
       home_3: {members: [home_3_mother, home_3_father, home_3_older, home_3_common], state_code: MS}
   output:
-    # The father's business leaves $300 a month.
-    # Home 1: for 113 hours. Both children fail the test of 100 hours.
+    # The father's business leaves $300 a month, and the mother has no hours.
+    # Homes 1 and 3: for 113 hours. So the case is open, and he stays out:
+    # min(floor(0.60 * $581), $260) = $260.
     # Home 2: for 99 hours: min(floor(0.60 * ($702 - $210)), $284) = $284.
-    # Home 3: for 113 hours, and the mother has an older child of her own, who still qualifies
-    # her: min(floor(0.60 * $460), $236) = $236.
-    ms_tanf_case_is_unsettled: [false, false, false]
-    ms_tanf_eligible: [false, true, true]
-    ms_tanf: [0, 284, 236]
+    ms_tanf_case_is_unsettled: [true, false, true]
+    ms_tanf_eligible: [true, true, true]
+    ms_tanf: [260, 284, 260]
+
+- name: Two unmarried parents who both work 100 hours a month or more get nothing for their children.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother:
+        age: 33
+        person_id: 1
+        employment_income_before_lsr: 9_120
+        weekly_hours_worked_before_lsr: 24
+      home_1_father:
+        age: 35
+        person_id: 2
+        is_related_to_head_or_spouse: false
+        self_employment_income_before_lsr: 3_600
+        weekly_hours_worked_before_lsr: 26.1
+      home_1_child_11: {age: 11, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+      home_1_child_9: {age: 9, person_id: 4, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+      home_1_child_7: {age: 7, person_id: 5, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+      home_1_child_5: {age: 5, person_id: 6, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+      home_1_child_3: {age: 3, person_id: 7, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+      home_2_mother:
+        age: 33
+        person_id: 8
+        self_employment_income_before_lsr: 3_600
+        weekly_hours_worked_before_lsr: 26.1
+      home_2_father:
+        age: 35
+        person_id: 9
+        is_related_to_head_or_spouse: false
+        employment_income_before_lsr: 9_048
+        weekly_hours_worked_before_lsr: 24
+      home_2_child_8: {age: 8, person_id: 10, parent_1_id: 8, parent_2_id: 9, is_tax_unit_dependent: true}
+      home_2_child_6: {age: 6, person_id: 11, parent_1_id: 8, parent_2_id: 9, is_tax_unit_dependent: true}
+      home_3_mother:
+        age: 33
+        person_id: 12
+        self_employment_income_before_lsr: 3_600
+        weekly_hours_worked_before_lsr: 26.1
+      home_3_father:
+        age: 35
+        person_id: 13
+        is_related_to_head_or_spouse: false
+        employment_income_before_lsr: 9_048
+        self_employment_income_before_lsr: -9048
+        weekly_hours_worked_before_lsr: 24
+      home_3_child_8: {age: 8, person_id: 14, parent_1_id: 12, parent_2_id: 13, is_tax_unit_dependent: true}
+      home_3_child_6: {age: 6, person_id: 15, parent_1_id: 12, parent_2_id: 13, is_tax_unit_dependent: true}
+      home_4_mother: {age: 33, person_id: 16, weekly_hours_worked_before_lsr: 24}
+      home_4_father:
+        age: 35
+        person_id: 17
+        is_related_to_head_or_spouse: false
+        weekly_hours_worked_before_lsr: 24
+      home_4_child_8: {age: 8, person_id: 18, parent_1_id: 16, parent_2_id: 17, is_tax_unit_dependent: true}
+      home_4_child_6: {age: 6, person_id: 19, parent_1_id: 16, parent_2_id: 17, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother]}
+      home_1_marital_2: {members: [home_1_father]}
+      home_1_marital_3: {members: [home_1_child_11]}
+      home_1_marital_4: {members: [home_1_child_9]}
+      home_1_marital_5: {members: [home_1_child_7]}
+      home_1_marital_6: {members: [home_1_child_5]}
+      home_1_marital_7: {members: [home_1_child_3]}
+      home_2_marital_1: {members: [home_2_mother]}
+      home_2_marital_2: {members: [home_2_father]}
+      home_2_marital_3: {members: [home_2_child_8]}
+      home_2_marital_4: {members: [home_2_child_6]}
+      home_3_marital_1: {members: [home_3_mother]}
+      home_3_marital_2: {members: [home_3_father]}
+      home_3_marital_3: {members: [home_3_child_8]}
+      home_3_marital_4: {members: [home_3_child_6]}
+      home_4_marital_1: {members: [home_4_mother]}
+      home_4_marital_2: {members: [home_4_father]}
+      home_4_marital_3: {members: [home_4_child_8]}
+      home_4_marital_4: {members: [home_4_child_6]}
+    tax_units:
+      home_1_return_1: {members: [home_1_mother, home_1_child_11, home_1_child_9, home_1_child_7, home_1_child_5, home_1_child_3]}
+      home_1_return_2: {members: [home_1_father]}
+      home_2_return_1: {members: [home_2_mother, home_2_child_8, home_2_child_6]}
+      home_2_return_2: {members: [home_2_father]}
+      home_3_return_1: {members: [home_3_mother, home_3_child_8, home_3_child_6]}
+      home_3_return_2: {members: [home_3_father]}
+      home_4_return_1: {members: [home_4_mother, home_4_child_8, home_4_child_6]}
+      home_4_return_2: {members: [home_4_father]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_father, home_1_child_11, home_1_child_9, home_1_child_7, home_1_child_5, home_1_child_3], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_mother, home_2_father, home_2_child_8, home_2_child_6], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_mother, home_3_father, home_3_child_8, home_3_child_6], spm_unit_cash_assets: 0}
+      home_4_unit: {members: [home_4_mother, home_4_father, home_4_child_8, home_4_child_6], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_father, home_1_child_11, home_1_child_9, home_1_child_7, home_1_child_5, home_1_child_3], state_code: MS}
+      home_2: {members: [home_2_mother, home_2_father, home_2_child_8, home_2_child_6], state_code: MS}
+      home_3: {members: [home_3_mother, home_3_father, home_3_child_8, home_3_child_6], state_code: MS}
+      home_4: {members: [home_4_mother, home_4_father, home_4_child_8, home_4_child_6], state_code: MS}
+  output:
+    # Whichever parent earned more in the 24 months before the application, that parent works
+    # 100 hours a month or more, and the children don't qualify (pages 228 and 229 of the PDF).
+    # Home 1: $760 for 104 hours, and a business that leaves $300 for 113 hours.
+    # Home 2: $754 of wages for 104 hours, and the same business.
+    # Home 3: home 2 with a business loss of $754 next to the wages.
+    # Home 4: 104 hours each, and no earnings. The hours can come from an earlier job. So the
+    # case is open: min(floor(0.60 * $581), $260) = $260.
+    ms_tanf_case_is_unsettled: [false, false, false, true]
+    ms_tanf_eligible: [false, false, false, true]
+    ms_tanf: [0, 0, 0, 260]
+
+- name: The hours of work are compared with the nearest stored number to 100 hours a month.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother: {age: 33, person_id: 1}
+      home_1_father:
+        age: 35
+        person_id: 2
+        is_related_to_head_or_spouse: false
+        employment_income_before_lsr: 9_048
+        weekly_hours_worked_before_lsr: 23.076918461538
+      home_1_child_8: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+      home_1_child_6: {age: 6, person_id: 4, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+      home_2_mother: {age: 33, person_id: 5}
+      home_2_father:
+        age: 35
+        person_id: 6
+        is_related_to_head_or_spouse: false
+        employment_income_before_lsr: 9_048
+        weekly_hours_worked_before_lsr: 23.0769215
+      home_2_child_8: {age: 8, person_id: 7, parent_1_id: 5, parent_2_id: 6, is_tax_unit_dependent: true}
+      home_2_child_6: {age: 6, person_id: 8, parent_1_id: 5, parent_2_id: 6, is_tax_unit_dependent: true}
+      home_3_mother: {age: 33, person_id: 9}
+      home_3_father:
+        age: 35
+        person_id: 10
+        is_related_to_head_or_spouse: false
+        employment_income_before_lsr: 9_048
+        weekly_hours_worked_before_lsr: 23.076923
+      home_3_child_8: {age: 8, person_id: 11, parent_1_id: 9, parent_2_id: 10, is_tax_unit_dependent: true}
+      home_3_child_6: {age: 6, person_id: 12, parent_1_id: 9, parent_2_id: 10, is_tax_unit_dependent: true}
+      home_4_mother: {age: 33, person_id: 13}
+      home_4_father:
+        age: 35
+        person_id: 14
+        is_related_to_head_or_spouse: false
+        employment_income_before_lsr: 9_048
+        weekly_hours_worked_before_lsr: 23.0769253
+      home_4_child_8: {age: 8, person_id: 15, parent_1_id: 13, parent_2_id: 14, is_tax_unit_dependent: true}
+      home_4_child_6: {age: 6, person_id: 16, parent_1_id: 13, parent_2_id: 14, is_tax_unit_dependent: true}
+      home_5_mother:
+        age: 33
+        person_id: 17
+        self_employment_income_before_lsr: 3_600
+        weekly_hours_worked_before_lsr: 26.1
+      home_5_father:
+        age: 35
+        person_id: 18
+        is_related_to_head_or_spouse: false
+        employment_income_before_lsr: 9_048
+        weekly_hours_worked_before_lsr: 23.0769215
+      home_5_child_8: {age: 8, person_id: 19, parent_1_id: 17, parent_2_id: 18, is_tax_unit_dependent: true}
+      home_5_child_6: {age: 6, person_id: 20, parent_1_id: 17, parent_2_id: 18, is_tax_unit_dependent: true}
+      home_6_mother:
+        age: 33
+        person_id: 21
+        self_employment_income_before_lsr: 3_600
+        weekly_hours_worked_before_lsr: 26.1
+      home_6_father:
+        age: 35
+        person_id: 22
+        is_related_to_head_or_spouse: false
+        employment_income_before_lsr: 9_048
+        weekly_hours_worked_before_lsr: 23.076923
+      home_6_child_8: {age: 8, person_id: 23, parent_1_id: 21, parent_2_id: 22, is_tax_unit_dependent: true}
+      home_6_child_6: {age: 6, person_id: 24, parent_1_id: 21, parent_2_id: 22, is_tax_unit_dependent: true}
+      home_7_mother:
+        age: 33
+        person_id: 25
+        self_employment_income_before_lsr: 3_600
+        weekly_hours_worked_before_lsr: 26.1
+      home_7_father:
+        age: 35
+        person_id: 26
+        is_related_to_head_or_spouse: false
+        employment_income_before_lsr: 9_048
+        weekly_hours_worked_before_lsr: 23.0769253
+      home_7_child_8: {age: 8, person_id: 27, parent_1_id: 25, parent_2_id: 26, is_tax_unit_dependent: true}
+      home_7_child_6: {age: 6, person_id: 28, parent_1_id: 25, parent_2_id: 26, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother]}
+      home_1_marital_2: {members: [home_1_father]}
+      home_1_marital_3: {members: [home_1_child_8]}
+      home_1_marital_4: {members: [home_1_child_6]}
+      home_2_marital_1: {members: [home_2_mother]}
+      home_2_marital_2: {members: [home_2_father]}
+      home_2_marital_3: {members: [home_2_child_8]}
+      home_2_marital_4: {members: [home_2_child_6]}
+      home_3_marital_1: {members: [home_3_mother]}
+      home_3_marital_2: {members: [home_3_father]}
+      home_3_marital_3: {members: [home_3_child_8]}
+      home_3_marital_4: {members: [home_3_child_6]}
+      home_4_marital_1: {members: [home_4_mother]}
+      home_4_marital_2: {members: [home_4_father]}
+      home_4_marital_3: {members: [home_4_child_8]}
+      home_4_marital_4: {members: [home_4_child_6]}
+      home_5_marital_1: {members: [home_5_mother]}
+      home_5_marital_2: {members: [home_5_father]}
+      home_5_marital_3: {members: [home_5_child_8]}
+      home_5_marital_4: {members: [home_5_child_6]}
+      home_6_marital_1: {members: [home_6_mother]}
+      home_6_marital_2: {members: [home_6_father]}
+      home_6_marital_3: {members: [home_6_child_8]}
+      home_6_marital_4: {members: [home_6_child_6]}
+      home_7_marital_1: {members: [home_7_mother]}
+      home_7_marital_2: {members: [home_7_father]}
+      home_7_marital_3: {members: [home_7_child_8]}
+      home_7_marital_4: {members: [home_7_child_6]}
+    tax_units:
+      home_1_return_1: {members: [home_1_mother, home_1_child_8, home_1_child_6]}
+      home_1_return_2: {members: [home_1_father]}
+      home_2_return_1: {members: [home_2_mother, home_2_child_8, home_2_child_6]}
+      home_2_return_2: {members: [home_2_father]}
+      home_3_return_1: {members: [home_3_mother, home_3_child_8, home_3_child_6]}
+      home_3_return_2: {members: [home_3_father]}
+      home_4_return_1: {members: [home_4_mother, home_4_child_8, home_4_child_6]}
+      home_4_return_2: {members: [home_4_father]}
+      home_5_return_1: {members: [home_5_mother, home_5_child_8, home_5_child_6]}
+      home_5_return_2: {members: [home_5_father]}
+      home_6_return_1: {members: [home_6_mother, home_6_child_8, home_6_child_6]}
+      home_6_return_2: {members: [home_6_father]}
+      home_7_return_1: {members: [home_7_mother, home_7_child_8, home_7_child_6]}
+      home_7_return_2: {members: [home_7_father]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_father, home_1_child_8, home_1_child_6], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_mother, home_2_father, home_2_child_8, home_2_child_6], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_mother, home_3_father, home_3_child_8, home_3_child_6], spm_unit_cash_assets: 0}
+      home_4_unit: {members: [home_4_mother, home_4_father, home_4_child_8, home_4_child_6], spm_unit_cash_assets: 0}
+      home_5_unit: {members: [home_5_mother, home_5_father, home_5_child_8, home_5_child_6], spm_unit_cash_assets: 0}
+      home_6_unit: {members: [home_6_mother, home_6_father, home_6_child_8, home_6_child_6], spm_unit_cash_assets: 0}
+      home_7_unit: {members: [home_7_mother, home_7_father, home_7_child_8, home_7_child_6], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_father, home_1_child_8, home_1_child_6], state_code: MS}
+      home_2: {members: [home_2_mother, home_2_father, home_2_child_8, home_2_child_6], state_code: MS}
+      home_3: {members: [home_3_mother, home_3_father, home_3_child_8, home_3_child_6], state_code: MS}
+      home_4: {members: [home_4_mother, home_4_father, home_4_child_8, home_4_child_6], state_code: MS}
+      home_5: {members: [home_5_mother, home_5_father, home_5_child_8, home_5_child_6], state_code: MS}
+      home_6: {members: [home_6_mother, home_6_father, home_6_child_8, home_6_child_6], state_code: MS}
+      home_7: {members: [home_7_mother, home_7_father, home_7_child_8, home_7_child_6], state_code: MS}
+  output:
+    # 100 hours a month are 100 * 12 / 52 = 23.0769231 hours a week, stored as 23.0769234. The
+    # stored numbers next to it are 23.0769215 and 23.0769253.
+    # Homes 1 to 4: 99.99998 hours a month, then the number below the limit, the limit and the
+    # number above it. The mother has no hours. Below the limit, all four are in the case:
+    # floor(0.60 * ($702 - $664)) = $22. From the limit on, only the father has 100 hours, and
+    # the case is open: min(floor(0.60 * $581), $260) = $260.
+    # Homes 5 to 7: the last three numbers again, and the mother's business leaves $300 for 113
+    # hours. Below the limit, only she has 100 hours, and the case is open: floor(0.60 * ($581
+    # - $210)) = $222. From the limit on, both have 100 hours, and the children don't qualify.
+    ms_tanf_case_is_unsettled: [false, false, true, true, true, false, false]
+    ms_tanf: [22, 22, 260, 260, 222, 0, 0]
+
+- name: The hours of both parents end the claim of the common child, but not of the mother's older child.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother:
+        age: 33
+        person_id: 1
+        self_employment_income_before_lsr: 3_600
+        weekly_hours_worked_before_lsr: 26.1
+      home_1_father:
+        age: 35
+        person_id: 2
+        is_related_to_head_or_spouse: false
+        employment_income_before_lsr: 15_600
+        weekly_hours_worked_before_lsr: 37
+      home_1_older: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 1_003, is_tax_unit_dependent: true}
+      home_1_common: {age: 3, person_id: 4, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+      home_2_father:
+        age: 35
+        person_id: 5
+        employment_income_before_lsr: 15_600
+        weekly_hours_worked_before_lsr: 37
+      home_2_mother:
+        age: 33
+        person_id: 6
+        is_related_to_head_or_spouse: false
+        self_employment_income_before_lsr: 3_600
+        weekly_hours_worked_before_lsr: 26.1
+      home_2_older: {age: 8, person_id: 7, parent_1_id: 6, parent_2_id: 1_007, is_tax_unit_dependent: true}
+      home_2_common: {age: 3, person_id: 8, parent_1_id: 6, parent_2_id: 5, is_tax_unit_dependent: true}
+      home_3_mother:
+        age: 33
+        person_id: 9
+        self_employment_income_before_lsr: 3_600
+        weekly_hours_worked_before_lsr: 26.1
+      home_3_father:
+        age: 35
+        person_id: 10
+        is_related_to_head_or_spouse: false
+        employment_income_before_lsr: 15_600
+        weekly_hours_worked_before_lsr: 37
+      home_3_niece:
+        age: 8
+        person_id: 11
+        parent_1_id: 1_011
+        parent_2_id: 1_011
+        is_tax_unit_dependent: true
+      home_3_common: {age: 3, person_id: 12, parent_1_id: 9, parent_2_id: 10, is_tax_unit_dependent: true}
+      home_4_mother:
+        age: 33
+        person_id: 13
+        self_employment_income_before_lsr: 3_600
+        weekly_hours_worked_before_lsr: 26.1
+      home_4_father:
+        age: 35
+        person_id: 14
+        is_related_to_head_or_spouse: false
+        employment_income_before_lsr: 15_600
+        weekly_hours_worked_before_lsr: 37
+      home_4_older:
+        age: 8
+        person_id: 15
+        parent_1_id: 13
+        parent_2_id: 1_015
+        is_tax_unit_dependent: true
+        ssi: 700
+      home_4_common: {age: 3, person_id: 16, parent_1_id: 13, parent_2_id: 14, is_tax_unit_dependent: true}
+      home_5_mother:
+        age: 33
+        person_id: 17
+        self_employment_income_before_lsr: 3_600
+        weekly_hours_worked_before_lsr: 26.1
+      home_5_father:
+        age: 35
+        person_id: 18
+        is_related_to_head_or_spouse: false
+        employment_income_before_lsr: 15_600
+        weekly_hours_worked_before_lsr: 37
+      home_5_older:
+        age: 8
+        person_id: 19
+        parent_1_id: 17
+        parent_2_id: 1_019
+        is_tax_unit_dependent: true
+        child_support_received: 1_200
+      home_5_common: {age: 3, person_id: 20, parent_1_id: 17, parent_2_id: 18, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother]}
+      home_1_marital_2: {members: [home_1_father]}
+      home_1_marital_3: {members: [home_1_older]}
+      home_1_marital_4: {members: [home_1_common]}
+      home_2_marital_1: {members: [home_2_father]}
+      home_2_marital_2: {members: [home_2_mother]}
+      home_2_marital_3: {members: [home_2_older]}
+      home_2_marital_4: {members: [home_2_common]}
+      home_3_marital_1: {members: [home_3_mother]}
+      home_3_marital_2: {members: [home_3_father]}
+      home_3_marital_3: {members: [home_3_niece]}
+      home_3_marital_4: {members: [home_3_common]}
+      home_4_marital_1: {members: [home_4_mother]}
+      home_4_marital_2: {members: [home_4_father]}
+      home_4_marital_3: {members: [home_4_older]}
+      home_4_marital_4: {members: [home_4_common]}
+      home_5_marital_1: {members: [home_5_mother]}
+      home_5_marital_2: {members: [home_5_father]}
+      home_5_marital_3: {members: [home_5_older]}
+      home_5_marital_4: {members: [home_5_common]}
+    tax_units:
+      home_1_return_1: {members: [home_1_mother, home_1_older, home_1_common]}
+      home_1_return_2: {members: [home_1_father]}
+      home_2_return_1: {members: [home_2_father, home_2_older, home_2_common]}
+      home_2_return_2: {members: [home_2_mother]}
+      home_3_return_1: {members: [home_3_mother, home_3_niece, home_3_common]}
+      home_3_return_2: {members: [home_3_father]}
+      home_4_return_1: {members: [home_4_mother, home_4_older, home_4_common]}
+      home_4_return_2: {members: [home_4_father]}
+      home_5_return_1: {members: [home_5_mother, home_5_older, home_5_common]}
+      home_5_return_2: {members: [home_5_father]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_father, home_1_older, home_1_common], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_father, home_2_mother, home_2_older, home_2_common], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_mother, home_3_father, home_3_niece, home_3_common], spm_unit_cash_assets: 0}
+      home_4_unit: {members: [home_4_mother, home_4_father, home_4_older, home_4_common], spm_unit_cash_assets: 0}
+      home_5_unit: {members: [home_5_mother, home_5_father, home_5_older, home_5_common], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_father, home_1_older, home_1_common], state_code: MS}
+      home_2: {members: [home_2_father, home_2_mother, home_2_older, home_2_common], state_code: MS}
+      home_3: {members: [home_3_mother, home_3_father, home_3_niece, home_3_common], state_code: MS}
+      home_4: {members: [home_4_mother, home_4_father, home_4_older, home_4_common], state_code: MS}
+      home_5: {members: [home_5_mother, home_5_father, home_5_older, home_5_common], state_code: MS}
+  output:
+    # The father earns $1,300 in 160 hours, and the mother's business leaves $300 for 113 hours. So
+    # the common child is ineligible, and the mother and her own child are the case (page 457 of
+    # the PDF). The father's income doesn't count (page 458), and $210 of the mother's does.
+    # Homes 1 and 2: floor(0.60 * ($460 - $210)) = $150. In home 2, the mother is marked as not
+    # related, not the father.
+    # Home 3: the other child is the mother's niece, and the mother is in her case.
+    # Home 4: the older child is on SSI, so the mother is alone in the case:
+    # floor(0.60 * ($339 - $210)) = $77.
+    # Home 5: the older child's $100 of support counts: floor(0.60 * ($460 - $310)) = $90.
+    ms_tanf_case_is_unsettled: [false, false, false, false, false]
+    ms_tanf_is_assistance_unit_member: [true, false, true, false, false, true, true, false, true, false, true, false, true, false, false, false, true, false, true, false]
+    ms_tanf_countable_income: [210, 210, 210, 210, 310]
+    ms_tanf: [150, 150, 150, 77, 90]
+
+- name: The baby of a common child doesn't take her working parents out of the case.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother:
+        age: 38
+        person_id: 1
+        employment_income_before_lsr: 12_000
+        weekly_hours_worked_before_lsr: 24
+      home_1_father:
+        age: 40
+        person_id: 2
+        is_related_to_head_or_spouse: false
+        employment_income_before_lsr: 15_600
+        weekly_hours_worked_before_lsr: 37
+      home_1_daughter: {age: 17, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+      home_1_baby: {age: 0, person_id: 4, parent_1_id: 3, parent_2_id: 1_004, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother]}
+      home_1_marital_2: {members: [home_1_father]}
+      home_1_marital_3: {members: [home_1_daughter]}
+      home_1_marital_4: {members: [home_1_baby]}
+    tax_units:
+      home_1_return_1: {members: [home_1_mother, home_1_daughter, home_1_baby]}
+      home_1_return_2: {members: [home_1_father]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_father, home_1_daughter, home_1_baby], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_father, home_1_daughter, home_1_baby], state_code: MS}
+  output:
+    # Both parents work 100 hours a month or more. Only the baby still qualifies, and it is the
+    # child of the daughter whose claim has ended. Her parents' $910 and $1,210 are far above the
+    # $702 need for four.
+    ms_tanf_case_is_unsettled: false
+    ms_tanf_is_assistance_unit_member: [true, true, true, true]
+    ms_tanf: 0
+
+- name: A pregnancy doesn't qualify a family when the hours of both parents end the claim of every child.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother:
+        age: 33
+        person_id: 1
+        is_pregnant: true
+        employment_income_before_lsr: 6_600
+        weekly_hours_worked_before_lsr: 24
+      home_1_father: {age: 35, person_id: 2, is_related_to_head_or_spouse: false}
+      home_1_child_8: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+      home_2_mother:
+        age: 33
+        person_id: 4
+        is_pregnant: true
+        employment_income_before_lsr: 6_600
+        weekly_hours_worked_before_lsr: 24
+      home_2_father:
+        age: 35
+        person_id: 5
+        is_related_to_head_or_spouse: false
+        self_employment_income_before_lsr: 3_600
+        weekly_hours_worked_before_lsr: 26.1
+      home_2_child_8: {age: 8, person_id: 6, parent_1_id: 4, parent_2_id: 5, is_tax_unit_dependent: true}
+      home_3_mother:
+        age: 33
+        person_id: 7
+        is_pregnant: true
+        self_employment_income_before_lsr: 3_600
+        weekly_hours_worked_before_lsr: 26.1
+      home_3_father:
+        age: 35
+        person_id: 8
+        is_related_to_head_or_spouse: false
+        self_employment_income_before_lsr: 3_600
+        weekly_hours_worked_before_lsr: 26.1
+      home_3_child_8: {age: 8, person_id: 9, parent_1_id: 7, parent_2_id: 8, is_tax_unit_dependent: true}
+      home_3_child_6: {age: 6, person_id: 10, parent_1_id: 7, parent_2_id: 8, is_tax_unit_dependent: true}
+      home_4_mother:
+        age: 33
+        person_id: 11
+        is_pregnant: true
+        self_employment_income_before_lsr: 3_600
+        weekly_hours_worked_before_lsr: 26.1
+      home_4_father:
+        age: 35
+        person_id: 12
+        is_related_to_head_or_spouse: false
+        self_employment_income_before_lsr: 3_600
+        weekly_hours_worked_before_lsr: 26.1
+      home_4_older: {age: 8, person_id: 13, parent_1_id: 11, parent_2_id: 1_013, is_tax_unit_dependent: true}
+      home_4_common: {age: 3, person_id: 14, parent_1_id: 11, parent_2_id: 12, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother]}
+      home_1_marital_2: {members: [home_1_father]}
+      home_1_marital_3: {members: [home_1_child_8]}
+      home_2_marital_1: {members: [home_2_mother]}
+      home_2_marital_2: {members: [home_2_father]}
+      home_2_marital_3: {members: [home_2_child_8]}
+      home_3_marital_1: {members: [home_3_mother]}
+      home_3_marital_2: {members: [home_3_father]}
+      home_3_marital_3: {members: [home_3_child_8]}
+      home_3_marital_4: {members: [home_3_child_6]}
+      home_4_marital_1: {members: [home_4_mother]}
+      home_4_marital_2: {members: [home_4_father]}
+      home_4_marital_3: {members: [home_4_older]}
+      home_4_marital_4: {members: [home_4_common]}
+    tax_units:
+      home_1_return_1: {members: [home_1_mother, home_1_child_8]}
+      home_1_return_2: {members: [home_1_father]}
+      home_2_return_1: {members: [home_2_mother, home_2_child_8]}
+      home_2_return_2: {members: [home_2_father]}
+      home_3_return_1: {members: [home_3_mother, home_3_child_8, home_3_child_6]}
+      home_3_return_2: {members: [home_3_father]}
+      home_4_return_1: {members: [home_4_mother, home_4_older, home_4_common]}
+      home_4_return_2: {members: [home_4_father]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_father, home_1_child_8], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_mother, home_2_father, home_2_child_8], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_mother, home_3_father, home_3_child_8, home_3_child_6], spm_unit_cash_assets: 0}
+      home_4_unit: {members: [home_4_mother, home_4_father, home_4_older, home_4_common], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_father, home_1_child_8], state_code: MS}
+      home_2: {members: [home_2_mother, home_2_father, home_2_child_8], state_code: MS}
+      home_3: {members: [home_3_mother, home_3_father, home_3_child_8, home_3_child_6], state_code: MS}
+      home_4: {members: [home_4_mother, home_4_father, home_4_older, home_4_common], state_code: MS}
+  output:
+    # Home 1: the mother earns $550 in 104 hours, and the father has no pay. No entry shows who
+    # earned more in the 24 months before the application. So the case is open, and he stays out:
+    # $550 - $90 = $460 passes the income test for two, but leaves no unmet need.
+    # Home 2: the father has a business that leaves $300 for 113 hours. So the child doesn't
+    # qualify, and the pregnancy doesn't either.
+    # Home 3: both have such a business.
+    # Home 4: both have such a business, and the mother has an older child of her own, who still
+    # qualifies her: floor(0.60 * ($460 - $210)) = $150.
+    ms_tanf_case_is_unsettled: [true, false, false, false]
+    ms_tanf_eligible: [true, false, false, true]
+    ms_tanf: [0, 0, 0, 150]

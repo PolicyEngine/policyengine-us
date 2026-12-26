@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ms.dhs.tanf._storage_error import (
-    is_at_most,
-)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
@@ -29,34 +26,15 @@ def earnings_before_losses(person, period, parameters):
     return sum(max_(person(source, period), 0) for source in sources)
 
 
-def monthly_hours_worked(person, period):
-    weekly_hours = person("weekly_hours_worked", period.this_year)
-    return weekly_hours * WEEKS_IN_YEAR / MONTHS_IN_YEAR
+def works_full_time(person, period, parameters):
+    """Whether a person works 100 hours a month or more.
 
-
-def able_parents_work_full_time(person, period, parameters, one, other):
-    """Whether two parents can both work and the main earner does so full time.
-
-    ``one`` and ``other`` are the rows of the two parents, and -1 is nobody. The main
-    earner is the parent with the higher earnings. If they earn the same, it is the
-    one with fewer hours.
+    The limit is compared in weekly hours, as the nearest 32-bit number, because the
+    hours are stored that way. Hours that are stored below the limit stay below it.
     """
     limit = parameters(period).gov.states.ms.dhs.tanf.unemployed_parent_hours
-    able = can_work(person, period, parameters)
-    earnings = earnings_before_losses(person, period, parameters)
-    hours = monthly_hours_worked(person, period)
-    main_earner_hours = select(
-        [earnings[one] > earnings[other], earnings[other] > earnings[one]],
-        [hours[one], hours[other]],
-        default=min_(hours[one], hours[other]),
-    )
-    return (
-        (one >= 0)
-        & (other >= 0)
-        & able[one]
-        & able[other]
-        & is_at_most(limit, main_earner_hours)
-    )
+    weekly_limit = np.float32(limit * MONTHS_IN_YEAR / WEEKS_IN_YEAR)
+    return person("weekly_hours_worked", period.this_year) >= weekly_limit
 
 
 def has_another_child(person, period, children):
@@ -81,11 +59,13 @@ class ms_tanf_is_deprived_of_parental_support(Variable):
         "in the home who can both work, when the parent with the higher earnings "
         "works 100 hours a month or more. Hours come from weekly_hours_worked. "
         "Earnings are wages and business profits, and a business loss doesn't lower "
-        "them. The model reads this only when the ids bring in a parent who is "
-        "marked as not related. Then a child for whom it is false leaves the case if "
-        "another child still qualifies, and otherwise the family isn't eligible. "
-        "The model doesn't test the hours of other parents: "
-        "ms_tanf_case_is_unsettled is true for them."
+        "them. By law, the main earner is the parent who earned more in the 24 months "
+        "before the application, and no entry shows that. So the model reads this "
+        "only when the ids bring in a parent who is marked as not related, and both "
+        "parents work 100 hours or more or both work less. Then a child for whom it "
+        "is false leaves the case if another child still qualifies, and otherwise "
+        "the family isn't eligible. For any other two parents who can both work, "
+        "ms_tanf_case_is_unsettled is true."
     )
     definition_period = MONTH
     defined_for = StateCode.MS
@@ -98,4 +78,13 @@ class ms_tanf_is_deprived_of_parental_support(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         first, second = co_resident_parent_indices(person, year)
-        return ~able_parents_work_full_time(person, period, parameters, first, second)
+        able = can_work(person, period, parameters)
+        earnings = earnings_before_losses(person, period, parameters)
+        full_time = works_full_time(person, period, parameters)
+        main_earner_works_full_time = select(
+            [earnings[first] > earnings[second], earnings[second] > earnings[first]],
+            [full_time[first], full_time[second]],
+            default=full_time[first] & full_time[second],
+        )
+        both_can_work = (first >= 0) & (second >= 0) & able[first] & able[second]
+        return ~(both_can_work & main_earner_works_full_time)

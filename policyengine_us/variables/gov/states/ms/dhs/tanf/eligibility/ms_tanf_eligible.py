@@ -41,7 +41,8 @@ class ms_tanf_eligible(Variable):
         child = under_18 & ~claim_ended
         federal_test = person("is_person_demographic_tanf_eligible", period)
         # A child with a birthday in January can be 18 from the first of the year.
-        # No entry shows the day, so in January the federal test decides, too.
+        # This formula knows only the birth month. It doesn't read the exact date in
+        # ss_calculator_birth_date. So in January the federal test decides, too.
         born_in_january = person("social_security_birth_month", year) == 1
         child &= federal_test | ~(born_in_january & (period.start.month == 1))
         qualifies = where(

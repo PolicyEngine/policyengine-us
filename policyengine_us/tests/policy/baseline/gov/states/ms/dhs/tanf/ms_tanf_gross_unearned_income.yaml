@@ -1017,7 +1017,8 @@
     # Homes 1 and 2: it can be her own, so half of the $240 counts, like her other
     # income: floor(0.60 * ($339 - $120)) = $131.
     # Home 3: it is the baby's: floor(0.60 * ($339 - $240)) = $59.
-    # Home 4: from 21 on, it can't be her own.
+    # Home 4: from 21 on, it ordinarily can't be her own. A child support judgment can say
+    # otherwise, and no entry shows that.
     ms_tanf_gross_unearned_income: [120, 0, 120, 0, 0, 240, 240, 0]
     ms_tanf: [131, 131, 59, 59]
 

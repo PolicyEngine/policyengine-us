@@ -510,7 +510,7 @@
     ms_tanf_case_is_unsettled: [true, true, false]
     ms_tanf: [0, 0, 200]
 
-- name: Two households in one run get the same grants as alone.
+- name: Three households in one run get the same grants as alone.
   period: 2026-01
   input:
     people:
@@ -1649,3 +1649,110 @@
     # Home 8: the mother can't work, so the hours don't matter.
     ms_tanf_case_is_unsettled: [true, true, true, true, false, false, true, false]
     ms_tanf: [0, 0, 0, 0, 22, 22, 22, 22]
+
+- name: A grown child's ids don't show that an adult isn't the parent of the younger child.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother: {age: 43, person_id: 1}
+      home_1_father:
+        age: 45
+        person_id: 2
+        employment_income_before_lsr: 9_600
+        weekly_hours_worked_before_lsr: 24
+      home_1_daughter: {age: 20, person_id: 3, parent_1_id: 2, parent_2_id: 1, is_tax_unit_dependent: true}
+      home_1_child: {age: 6, person_id: 4, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_2_mother: {age: 43, person_id: 5}
+      home_2_father:
+        age: 45
+        person_id: 6
+        employment_income_before_lsr: 9_600
+        weekly_hours_worked_before_lsr: 24
+      home_2_daughter: {age: 20, person_id: 7, parent_1_id: 6, parent_2_id: 5, is_tax_unit_dependent: true}
+      home_2_child: {age: 6, person_id: 8, parent_1_id: 5, parent_2_id: 6, is_tax_unit_dependent: true}
+      home_3_mother: {age: 43, person_id: 9}
+      home_3_father:
+        age: 45
+        person_id: 10
+        employment_income_before_lsr: 9_600
+        weekly_hours_worked_before_lsr: 24
+      home_3_daughter: {age: 20, person_id: 11, parent_1_id: 10, parent_2_id: 9, is_tax_unit_dependent: true}
+      home_3_child: {age: 6, person_id: 12, parent_1_id: 9, parent_2_id: 1_012, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother]}
+      home_1_marital_2: {members: [home_1_father]}
+      home_1_marital_3: {members: [home_1_daughter]}
+      home_1_marital_4: {members: [home_1_child]}
+      home_2_marital_1: {members: [home_2_mother]}
+      home_2_marital_2: {members: [home_2_father]}
+      home_2_marital_3: {members: [home_2_daughter]}
+      home_2_marital_4: {members: [home_2_child]}
+      home_3_marital_1: {members: [home_3_mother]}
+      home_3_marital_2: {members: [home_3_father]}
+      home_3_marital_3: {members: [home_3_daughter]}
+      home_3_marital_4: {members: [home_3_child]}
+    tax_units:
+      home_1_return_1: {members: [home_1_mother, home_1_daughter, home_1_child]}
+      home_1_return_2: {members: [home_1_father]}
+      home_2_return_1: {members: [home_2_mother, home_2_daughter, home_2_child]}
+      home_2_return_2: {members: [home_2_father]}
+      home_3_return_1: {members: [home_3_mother, home_3_daughter, home_3_child]}
+      home_3_return_2: {members: [home_3_father]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_father, home_1_daughter, home_1_child], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_mother, home_2_father, home_2_daughter, home_2_child], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_mother, home_3_father, home_3_daughter, home_3_child], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_father, home_1_daughter, home_1_child], state_code: MS}
+      home_2: {members: [home_2_mother, home_2_father, home_2_daughter, home_2_child], state_code: MS}
+      home_3: {members: [home_3_mother, home_3_father, home_3_daughter, home_3_child], state_code: MS}
+  output:
+    # The daughter of 20 names both adults. One of them earns $800, and $710 counts.
+    # Home 1: the child of 6 names only the mother. By law, the grant is $0 if the father is the
+    # child's father, too, and $236 if he isn't. So the case is open, and everybody counts: $710
+    # is above the $702 need for four.
+    # Home 2: the child names both.
+    # Home 3: the child names a father who lives elsewhere. The mother and the child are the case:
+    # min(floor(0.60 * $460), $236) = $236.
+    ms_tanf_case_is_unsettled: [true, true, false]
+    ms_tanf_assistance_unit_size: [4, 4, 2]
+    ms_tanf: [0, 0, 236]
+
+- name: Two parents without ids keep every relative in the case when the parent with the lower earnings has 100 hours or more.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother: {age: 38, self_employment_income_before_lsr: 1_200, weekly_hours_worked_before_lsr: 26.1}
+      home_1_father: {age: 40, employment_income_before_lsr: 9_048, weekly_hours_worked_before_lsr: 23}
+      home_1_son: {age: 18, is_tax_unit_dependent: true, employment_income_before_lsr: 10_800}
+      home_1_older: {age: 10, is_tax_unit_dependent: true}
+      home_1_younger: {age: 8, is_tax_unit_dependent: true}
+      home_2_mother: {age: 38, self_employment_income_before_lsr: 1_200, weekly_hours_worked_before_lsr: 26.1}
+      home_2_father: {age: 40, employment_income_before_lsr: 9_048, weekly_hours_worked_before_lsr: 23}
+      home_2_older: {age: 10, is_tax_unit_dependent: true}
+      home_2_younger: {age: 8, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother, home_1_father]}
+      home_1_marital_2: {members: [home_1_son]}
+      home_1_marital_3: {members: [home_1_older]}
+      home_1_marital_4: {members: [home_1_younger]}
+      home_2_marital_1: {members: [home_2_mother, home_2_father]}
+      home_2_marital_2: {members: [home_2_older]}
+      home_2_marital_3: {members: [home_2_younger]}
+    tax_units:
+      home_1_return: {members: [home_1_mother, home_1_father, home_1_son, home_1_older, home_1_younger]}
+      home_2_return: {members: [home_2_mother, home_2_father, home_2_older, home_2_younger]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_father, home_1_son, home_1_older, home_1_younger], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_mother, home_2_father, home_2_older, home_2_younger], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_father, home_1_son, home_1_older, home_1_younger], state_code: MS}
+      home_2: {members: [home_2_mother, home_2_father, home_2_older, home_2_younger], state_code: MS}
+  output:
+    # The father earns $754 in 99.7 hours, and the mother's business leaves $100 for 113 hours.
+    # By law, the grant is $0 if she earned more in the 24 months before the application, and $16
+    # if he did (page 228 of the PDF). No entry shows that.
+    # Home 1: a son of 18 earns $900, and his $810 counts with the $664 and the $10.
+    # Home 2: floor(0.60 * ($702 - $674)) = $16.
+    ms_tanf_case_is_unsettled: [true, true]
+    ms_tanf: [0, 16]
