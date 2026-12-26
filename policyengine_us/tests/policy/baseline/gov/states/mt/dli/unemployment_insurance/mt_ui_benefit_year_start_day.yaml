@@ -24,8 +24,8 @@
 #
 # If neither the amount already paid nor last year's entries are there, a claim from the year
 # before gets what a blank start day gives, but no more than its own amounts pay for all its
-# weeks. A claim that fails only January's test for a later benefit year keeps its own
-# amounts, after a waiting week (Cases 1, 2, 8 and 9).
+# weeks. So a claim that fails only January's test for a later benefit year gets nothing then
+# (Cases 1, 2, 8 and 9).
 # References:
 #   https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0010/0390-0510-0220-0010.html
 #   https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0020/section_0010/0390-0510-0020-0010.html
@@ -85,19 +85,28 @@
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_400
         mt_ui_benefits_already_paid_reported: 228
+      person7:
+        mt_ui_high_quarter_wages: 7_000
+        mt_ui_second_high_quarter_wages: 3_500
+        mt_ui_base_period_wages: 10_500
+        weeks_unemployed: 6
+        unemployment_insurance_benefit_year_start_day: -208
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_368
+        mt_ui_benefits_already_paid_reported: 228
     households:
       household:
-        members: [person1, person2, person3, person4, person5, person6]
+        members: [person1, person2, person3, person4, person5, person6, person7]
         state_code: MT
   output:
     # The first three continue a claim of June 7, 2026: 6 x 228 = 1,368, less than 3/13 x
-    # 7,000 = 1,615.39. Nothing shows that the waiting week was served in 2026, so 6 weeks
-    # pay 5 x 228 = 1,140. The next two begin on January 3, 2027: 6 x 239 = 1,434, and 6
-    # weeks pay 5 x 239 = 1,195. The last is the first with one week paid in 2026, after the
-    # waiting week: 6 x 228 = 1,368.
-    mt_ui_monetarily_eligible: [true, true, false, false, true, true]
-    mt_ui_weekly_benefit_amount: [228, 228, 228, 239, 239, 228]
-    mt_ui: [1_140, 1_140, 0, 0, 1_195, 1_368]
+    # 7,000 = 1,615.39. The next two begin on January 3, 2027: 6 x 239 = 1,434, and 6 weeks
+    # pay 5 x 239 = 1,195 after the waiting week. The last two are the first two with one
+    # week paid in 2026, after the waiting week: 6 x 228 = 1,368.
+    # Nothing shows what the first two were paid in 2026, and they miss January's 1,434: 0.
+    mt_ui_monetarily_eligible: [true, true, false, false, true, true, true]
+    mt_ui_weekly_benefit_amount: [228, 228, 228, 239, 239, 228, 228]
+    mt_ui: [0, 0, 0, 0, 1_195, 1_368, 1_368]
 
 - name: Case 2, a claim from June 2026 keeps its maximum in the 2027 test.
   period: 2027
@@ -151,13 +160,13 @@
         state_code: MT
   output:
     # The first two continue a claim of June 7, 2026: 6 x 767 = 4,602, less than 3/13 x
-    # 27,500 = 6,346.16. Nothing shows that the waiting week was served in 2026, so 6 weeks
-    # pay 5 x 767 = 3,835. The next two begin on January 3, 2027: 6 x 804 = 4,824, and 6
-    # weeks pay 5 x 804 = 4,020. The last is the first with one week paid in 2026, after the
-    # waiting week: 6 x 767 = 4,602.
+    # 27,500 = 6,346.16. The next two begin on January 3, 2027: 6 x 804 = 4,824, and 6 weeks
+    # pay 5 x 804 = 4,020 after the waiting week. The last is the first with one week paid in
+    # 2026, after the waiting week: 6 x 767 = 4,602.
+    # Nothing shows what the first was paid in 2026, and it misses January's 4,824: 0.
     mt_ui_monetarily_eligible: [true, false, false, true, true]
     mt_ui_weekly_benefit_amount: [767, 767, 804, 804, 767]
-    mt_ui: [3_835, 0, 0, 4_020, 4_602]
+    mt_ui: [0, 0, 0, 4_020, 4_602]
 
 - name: Case 3, first claims from June 2026 continue in 2027.
   period: 2027
@@ -481,17 +490,28 @@
         unemployment_insurance_benefit_year_start_day: -180
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_434
+      person4:
+        mt_ui_high_quarter_wages: 7_000
+        mt_ui_second_high_quarter_wages: 3_500
+        mt_ui_base_period_wages: 10_500
+        weeks_unemployed: 6
+        unemployment_insurance_benefit_year_start_day: -187
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_400
+        mt_ui_benefits_already_paid_reported: 228
     households:
       household:
-        members: [person1, person2, person3]
+        members: [person1, person2, person3, person4]
         state_code: MT
   output:
     # June 28, 2026 is 187 days before January 1, 2027, and July 5 is 180 days before. The
-    # first needs 6 x 228 = 1,368 and the other two need 6 x 239 = 1,434. One of the 6 weeks
-    # is the waiting week: 5 x 228 = 1,140 and 5 x 239 = 1,195.
-    mt_ui_monetarily_eligible: [true, false, true]
-    mt_ui_weekly_benefit_amount: [228, 239, 239]
-    mt_ui: [1_140, 0, 1_195]
+    # first needs 6 x 228 = 1,368 and the next two need 6 x 239 = 1,434. One of the third's 6
+    # weeks is the waiting week: 5 x 239 = 1,195. The fourth is the first with one week paid
+    # in 2026, after the waiting week: 6 x 228 = 1,368.
+    # Nothing shows what the first was paid in 2026, and it misses January's 1,434: 0.
+    mt_ui_monetarily_eligible: [true, false, true, true]
+    mt_ui_weekly_benefit_amount: [228, 239, 239, 228]
+    mt_ui: [0, 0, 1_195, 1_368]
 
 - name: Case 9, claims that began in June and July 2025, in 2026.
   period: 2026
@@ -546,18 +566,39 @@
         unemployment_insurance_benefit_year_start_day: -179
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_368
+      person7:
+        mt_ui_high_quarter_wages: 7_000
+        mt_ui_second_high_quarter_wages: 3_500
+        mt_ui_base_period_wages: 10_500
+        weeks_unemployed: 6
+        unemployment_insurance_benefit_year_start_day: -207
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_302
+        mt_ui_benefits_already_paid_reported: 217
+      person8:
+        mt_ui_high_quarter_wages: 27_500
+        mt_ui_second_high_quarter_wages: 18_000
+        mt_ui_base_period_wages: 45_500
+        weeks_unemployed: 6
+        unemployment_insurance_benefit_year_start_day: -207
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_392
+        mt_ui_benefits_already_paid_reported: 732
     households:
       household:
-        members: [person1, person2, person3, person4, person5, person6]
+        members: [person1, person2, person3, person4, person5, person6, person7, person8]
         state_code: MT
   output:
     # June 8, 2025 is 207 days before January 1, 2026, and July 6 is 179 days before. The
     # limits of July 2024 are 217 and 732, and those of July 2025 are 228 and 767. The test
-    # needs 6 x 217 = 1,302, 6 x 732 = 4,392 and 6 x 228 = 1,368. One of the 6 weeks is the
-    # waiting week: 5 x 217 = 1,085, 5 x 732 = 3,660 and 5 x 228 = 1,140.
-    mt_ui_monetarily_eligible: [true, false, true, false, false, true]
-    mt_ui_weekly_benefit_amount: [217, 217, 732, 732, 228, 228]
-    mt_ui: [1_085, 0, 3_660, 0, 0, 1_140]
+    # needs 6 x 217 = 1,302, 6 x 732 = 4,392 and 6 x 228 = 1,368. One of the sixth's 6 weeks
+    # is the waiting week: 5 x 228 = 1,140. The last two are the first and the third with one
+    # week paid in 2025, after the waiting week: 6 x 217 = 1,302 and 6 x 732 = 4,392.
+    # Nothing shows what the first and the third were paid in 2025, and they miss January's
+    # 1,368 (6 x 228) and 4,602 (6 x 767): 0.
+    mt_ui_monetarily_eligible: [true, false, true, false, false, true, true, true]
+    mt_ui_weekly_benefit_amount: [217, 217, 732, 732, 228, 228, 217, 732]
+    mt_ui: [0, 0, 0, 0, 0, 1_140, 1_302, 4_392]
 
 - name: Case 10, only a claim from the year before skips the waiting week.
   period: 2027

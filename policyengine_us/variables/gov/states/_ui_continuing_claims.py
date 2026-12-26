@@ -33,12 +33,29 @@ def claim_start_dates(days, period, longest_benefit_year_days):
     return dates + days_back.astype("timedelta64[D]")
 
 
-def is_last_years_claim(person, period, longest_benefit_year_days):
+def fits_one_claim(person, period, claim_inputs):
+    """Return whether last year's and this year's other inputs fit one claim.
+
+    An earlier benefit year that paid comes before the claim, so it can't be new
+    this year. The benefit year's first day sets the base period (K.S.A. 44-703(b),
+    MCA 39-51-201(2)), so one claim has the same base period wages in both years.
+    ``claim_inputs`` names a state's inputs that stay the same for one claim.
+    """
+    was_paid = "unemployment_insurance_received_in_prior_benefit_year"
+    last_year = period.last_year
+    fits = person(was_paid, last_year) | ~person(was_paid, period)
+    for name in claim_inputs:
+        fits = fits & (person(name, period) == person(name, last_year))
+    return fits
+
+
+def is_last_years_claim(person, period, longest_benefit_year_days, claim_inputs=None):
     """Return whether each claim began earlier and last year's inputs describe it.
 
     Start days less than 52 weeks apart belong to one claim. A blank day last year
-    reads as January 1. No claim carries over from before the first year the model
-    computes.
+    reads as January 1, but doesn't show which claim that year describes. If a state
+    gives ``claim_inputs``, they must fit one claim too (see fits_one_claim). No claim
+    carries over from before the first year the model computes.
     """
     days = person("unemployment_insurance_benefit_year_start_day", period)
     began_earlier = np.asarray(days) < 0
@@ -50,7 +67,12 @@ def is_last_years_claim(person, period, longest_benefit_year_days):
         days, period, longest_benefit_year_days
     ) - claim_start_dates(last_days, last_year, longest_benefit_year_days)
     shortest = np.timedelta64(SHORTEST_BENEFIT_YEAR_DAYS, "D")
-    return began_earlier & (np.abs(apart) < shortest)
+    same_claim = began_earlier & (np.abs(apart) < shortest)
+    is_blank = np.asarray(last_days) == 0
+    if claim_inputs is not None and np.any(same_claim & is_blank):
+        fits = fits_one_claim(person, period, claim_inputs)
+        same_claim = same_claim & (~is_blank | fits)
+    return same_claim
 
 
 def benefits_already_paid(person, period, same_claim, benefit, already_paid, entered):

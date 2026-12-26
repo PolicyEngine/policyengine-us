@@ -20,10 +20,13 @@ class mt_ui_benefits_already_paid(Variable):
     the model's own Montana benefit for the year before, when that year's inputs
     describe the same claim. They do if the two start days are less than 52
     weeks apart, because "A subsequent benefit year may not be established in
-    Montana until the expiration of the current benefit year" (39-51-201(3)). A
-    blank start day reads as January 1, so enter the day, and the state, for
-    both years. If the year before is not entered either, it is zero, and mt_ui
-    says what the claim gets.
+    Montana until the expiration of the current benefit year" (39-51-201(3)).
+    Enter the day, and the state, for both years. Last year's day reads as
+    January 1 if it is blank. Then that year's inputs describe the same claim
+    only if the three wage inputs are the same in both years, and
+    unemployment_insurance_received_in_prior_benefit_year doesn't turn from
+    false to true. If the year before is not entered either, or describes
+    another claim, it is zero, and mt_ui says what the claim gets.
     """
 
     value_type = float

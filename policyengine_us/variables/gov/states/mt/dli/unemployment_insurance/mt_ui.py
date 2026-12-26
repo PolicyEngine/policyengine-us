@@ -201,7 +201,8 @@ class mt_ui(Variable):
       model takes off what the claim was paid before January 1: the amount in
       mt_ui_benefits_already_paid_reported or, if none is entered, its own
       Montana benefit for the year before, when that year is entered too and
-      describes the same claim.
+      describes the same claim. Enter that year's start day as well.
+      mt_ui_benefits_already_paid says how the model reads a blank one.
     - The waiting week counts as served by January 1 only if something shows it:
       a payment before then, or last year's inputs with a week out of work in
       which the claimant was eligible. If nothing does, the model takes the week
@@ -211,10 +212,9 @@ class mt_ui(Variable):
       whether the week was served or what is left of the maximum. The claim then
       gets what a blank start day would give it, but no more than its own amounts
       pay for all its weeks. The same goes for an entered payment of zero, but
-      then it gets no less than its own amounts pay after a waiting week. One kind
-      of claim gets that with nothing entered too: a claim that fails only the
-      higher January test for a later benefit year. It is overpaid if it had used
-      up its maximum.
+      then it gets no less than its own amounts pay after a waiting week. With
+      nothing entered, a claim that fails only the higher January test for a later
+      benefit year gets nothing until the amount paid or last year is entered.
     - The claim history carries over: a later year without its own values keeps
       the last ones entered, in the same dollars. For a continuing claim, keep
       describing the same earlier year, add covered pay earned since the entry
@@ -407,12 +407,7 @@ class mt_ui(Variable):
             blank["mt_ui_maximum_benefit_amount"],
         )
         most = min_(weekly_payable * weeks_unemployed, maximum_benefit_amount)
-        # With zero entered as paid, only the waiting week is unknown. A claim that
-        # only January's test for a later benefit year refuses keeps its amounts.
+        # With zero entered as paid, only the waiting week is unknown.
         is_entered = person("mt_ui_benefits_already_paid_reported", period) >= 0
-        fails_only_later_test = (
-            blank["mt_ui_meets_base_period_test"]
-            & ~blank["mt_ui_meets_requalifying_test"]
-        )
-        least = where(is_entered | fails_only_later_test, benefit, 0)
+        least = where(is_entered, benefit, 0)
         return where(is_unknown, min_(max_(blank_benefit, least), most), benefit)
