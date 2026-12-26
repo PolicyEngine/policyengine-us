@@ -714,3 +714,146 @@
     # The entry of September 2026 shows that the family left after its approval of
     # February 2026. $3,500 is over the $3,008 to enter.
     ok_ccs_income_eligible: {2027-01: true, 2027-02: false, 2027-03: false}
+
+- name: Case 28, a family recorded again after 11 months must meet the limit to enter.
+  period: 2027-02
+  input:
+    people:
+      parent: *parent_36
+      child: *child_4
+    spm_unit:
+      members: [parent, child]
+      ok_ccs_certified_assets: {2026-03: 0, 2027-02: 0}
+      ok_ccs_activity_eligible: {2026-03: true, 2027-02: true}
+      ok_ccs_countable_income: {2026-03: 3_500, 2027-01: 3_500, 2027-02: 3_500, 2027-03: 3_500}
+    household: {members: [parent, child], state_code: {2026: OK, 2027: OK}}
+  output:
+    # A renewal is due no earlier than March 2027 (OAC 340:40-9-1(b)), so
+    # February counts as a new application, and $3,500 is over the $3,008 to enter.
+    ok_ccs_income_eligible: {2027-01: true, 2027-02: false, 2027-03: false}
+
+- name: Case 29, with no entry of ok_ccs_enrolled, a family that left and applies again after 12 months counts as renewing.
+  period: 2027-02
+  input:
+    people:
+      parent_1: *parent_36
+      child_1: *child_4
+      parent_2: *parent_36
+      child_2: *child_4
+    spm_units:
+      renews:
+        members: [parent_1, child_1]
+        ok_ccs_certified_assets: &recorded_12_months_later {2026-02: 0, 2027-02: 0}
+        ok_ccs_activity_eligible: *active
+        ok_ccs_countable_income: *income_3_500
+      left_and_applies_again:
+        members: [parent_2, child_2]
+        ok_ccs_certified_assets: *recorded_12_months_later
+        ok_ccs_activity_eligible: *active
+        ok_ccs_countable_income: *income_3_500
+    households:
+      household_1: {members: [parent_1, child_1], state_code: {2026: OK, 2027: OK}}
+      household_2: {members: [parent_2, child_2], state_code: {2026: OK, 2027: OK}}
+  output:
+    # The entries of the two families are the same, so both get the $3,829 to
+    # renew. That is right for the first. By the rule, the second must meet the
+    # $3,008 to enter. The next case has the entry that tells them apart.
+    ok_ccs_income_eligible:
+      2027-02: [true, true]
+      2027-03: [true, true]
+
+- name: Case 30, an entry of ok_ccs_enrolled in the month of the renewal tells the two families apart.
+  period: 2027-02
+  input:
+    people:
+      parent_1: *parent_36
+      child_1: *child_4
+      parent_2: *parent_36
+      child_2: *child_4
+    spm_units:
+      renews:
+        members: [parent_1, child_1]
+        ok_ccs_enrolled: {2027-02: true}
+        ok_ccs_certified_assets: *recorded_12_months_later
+        ok_ccs_activity_eligible: *active
+        ok_ccs_countable_income: *income_3_500
+      left_and_applies_again:
+        members: [parent_2, child_2]
+        ok_ccs_enrolled: {2027-02: false}
+        ok_ccs_certified_assets: *recorded_12_months_later
+        ok_ccs_activity_eligible: *active
+        ok_ccs_countable_income: *income_3_500
+    households:
+      household_1: {members: [parent_1, child_1], state_code: {2026: OK, 2027: OK}}
+      household_2: {members: [parent_2, child_2], state_code: {2026: OK, 2027: OK}}
+  output:
+    # $3,008 to enter < $3,500 <= $3,829 to renew.
+    ok_ccs_income_eligible:
+      2027-02: [true, false]
+      2027-03: [true, false]
+
+- name: Case 31, a family applies again once the exemption of an adopted or foster child has ended, unless another child's case is open.
+  period: 2027-02
+  input:
+    people:
+      parent_1: *parent_36
+      adopted_1: &adopted_child_turned_6
+        age: {2026: 5, 2027: 6}
+        ok_ccs_financial_exemption: {2026-02: ADOPTED_FROM_FOSTER_CARE, 2026-08: ADOPTED_FROM_FOSTER_CARE, 2027-01: ADOPTED_FROM_FOSTER_CARE, 2027-02: NONE, 2027-03: NONE}
+      parent_2: *parent_36
+      foster_2:
+        age: {2026: 3, 2027: 4}
+        is_in_foster_care: {2026-02: true, 2026-08: true, 2027-01: true, 2027-02: false, 2027-03: false}
+      parent_3: *parent_36
+      adopted_3: *adopted_child_turned_6
+      child_3: *child_4
+      parent_4: *parent_36
+      adopted_4: *adopted_child_turned_6
+      child_4: *child_4
+      parent_5: *parent_36
+      adopted_5: *adopted_child_turned_6
+      child_5: *child_4
+    spm_units:
+      adopted_child_only:
+        members: [parent_1, adopted_1]
+        ok_ccs_certified_assets: *recorded_12_months_later
+        ok_ccs_activity_eligible: *active
+        ok_ccs_countable_income: &income_3_500_exempt {2026-02: 3_500, 2026-08: 3_500, 2027-01: 3_500, 2027-02: 3_500, 2027-03: 3_500}
+      foster_child_only:
+        members: [parent_2, foster_2]
+        ok_ccs_certified_assets: *recorded_12_months_later
+        ok_ccs_activity_eligible: *active
+        ok_ccs_countable_income: *income_3_500_exempt
+      other_child_approved:
+        members: [parent_3, adopted_3, child_3]
+        ok_ccs_certified_assets: *recorded_12_months_later
+        ok_ccs_activity_eligible: *active
+        ok_ccs_countable_income: {2026-02: 4_200, 2026-08: 4_200, 2027-01: 4_200, 2027-02: 4_200, 2027-03: 4_200}
+      over_at_approval:
+        members: [parent_4, adopted_4, child_4]
+        ok_ccs_certified_assets: *recorded_12_months_later
+        ok_ccs_activity_eligible: *active
+        ok_ccs_countable_income: {2026-02: 5_600, 2026-08: 4_200, 2027-01: 4_200, 2027-02: 4_200, 2027-03: 4_200}
+      over_in_august:
+        members: [parent_5, adopted_5, child_5]
+        ok_ccs_certified_assets: *recorded_12_months_later
+        ok_ccs_activity_eligible: *active
+        ok_ccs_countable_income: {2026-02: 4_200, 2026-08: 5_600, 2027-01: 4_200, 2027-02: 4_200, 2027-03: 4_200}
+    households:
+      household_1: {members: [parent_1, adopted_1], state_code: {2026: OK, 2027: OK}}
+      household_2: {members: [parent_2, foster_2], state_code: {2026: OK, 2027: OK}}
+      household_3: {members: [parent_3, adopted_3, child_3], state_code: {2026: OK, 2027: OK}}
+      household_4: {members: [parent_4, adopted_4, child_4], state_code: {2026: OK, 2027: OK}}
+      household_5: {members: [parent_5, adopted_5, child_5], state_code: {2026: OK, 2027: OK}}
+  output:
+    # An adopted child's exemption ends at the renewal after the child turns 6, and
+    # the family needs a new application, unless the child can be added to an open
+    # case that is income eligible (OAC 340:40-3-1(a)(1)(D)). For two people,
+    # $3,500 is over the $3,008 to enter. For three, $4,200 is over the $3,716 to
+    # enter ($96,528 x 0.84 x 55% / 12) and under the $4,730 to renew (70%). The
+    # other child of the third family was approved at $4,200. The other child of
+    # the fourth was not, because $5,600 is over the $5,589 limit of 2026 ($93,937
+    # x 0.84 x 85% / 12). In the fifth family, $5,600 in August closed that case.
+    ok_ccs_income_eligible:
+      2027-02: [false, false, true, false, false]
+      2027-03: [false, false, true, false, false]

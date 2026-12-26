@@ -689,3 +689,51 @@
       2027-06: [281, 281, 0, 0]
       2027-11: [281, 281, 0, 0]
       2027-12: [281, 281, 0, 0]
+
+- name: Case 23, a family whose adopted child turned 6 must meet the limit to enter.
+  period: 2027-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &adoptive_parent
+        age: {2026: 35, 2027: 36, 2028: 37}
+        weekly_hours_worked_before_lsr: {2026: 40, 2027: 40, 2028: 40}
+        employment_income: {2026: 42_000, 2027: 42_000, 2028: 42_000}  # $3,500/month.
+      child: &adopted_child
+        age: {2026: 5, 2027: 6, 2028: 7}
+        ok_ccs_star_level: {2026-02: STAR_3}
+        childcare_hours_per_day: {2026: 8, 2027: 8, 2028: 8}
+        childcare_attending_days_per_month: {2026: 20, 2027: 20, 2028: 20}
+        ok_ccs_financial_exemption: {2026-02: ADOPTED_FROM_FOSTER_CARE, 2027-01: ADOPTED_FROM_FOSTER_CARE, 2027-02: NONE, 2027-04: NONE}
+    spm_unit:
+      members: [parent, child]
+      ok_ccs_certified_assets: {2026-02: 0, 2027-02: 0}
+      spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000, 2027: 12_000, 2028: 12_000}
+    tax_unit: {members: [parent, child]}
+    household: {members: [parent, child], state_code: {2026: OK, 2027: OK, 2028: OK}}
+  output:
+    # January 2027: 20 x $22.80 = $456 with no copayment. The exemption ends at the
+    # renewal in February 2027, and the family needs a new application (OAC
+    # 340:40-3-1(a)(1)(D)). $42,000 / 12 = $3,500 is over the $3,008 to enter.
+    ok_ccs: {2027-01: 456, 2027-04: 0, 2027-12: 0, 2028-01: 0}
+
+- name: Case 24, an adopted child who turned 6 keeps the subsidy until the end of the month after the renewal month.
+  period: 2027-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *adoptive_parent
+      child:
+        <<: *adopted_child
+        ok_ccs_financial_exemption: {2026-02: ADOPTED_FROM_FOSTER_CARE, 2027-01: ADOPTED_FROM_FOSTER_CARE, 2027-03: ADOPTED_FROM_FOSTER_CARE, 2027-04: NONE}
+    spm_unit:
+      members: [parent, child]
+      ok_ccs_certified_assets: {2026-02: 0, 2027-04: 0}
+      spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000, 2027: 12_000, 2028: 12_000}
+    tax_unit: {members: [parent, child]}
+    household: {members: [parent, child], state_code: {2026: OK, 2027: OK, 2028: OK}}
+  output:
+    # The state closes the case at the end of March, the month after the renewal
+    # month (OAC 340:40-9-2(f)(3)(D)). The family enters the exemption until then
+    # and records its new application in April. $3,500 is over the $3,008 to enter.
+    ok_ccs: {2027-02: 456, 2027-03: 456, 2027-04: 0, 2027-12: 0}

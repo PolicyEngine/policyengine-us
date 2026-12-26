@@ -26,17 +26,50 @@ def _determination_limit(spm_unit, period, parameters, renews):
     return np.floor(monthly_smi * rate + 0.5)
 
 
+def _meets_income_test(spm_unit, month, parameters, renews):
+    """Return whether income is within the limit to enter, or to renew."""
+    limit = _determination_limit(spm_unit, month, parameters, renews)
+    return spm_unit("ok_ccs_countable_income", month) <= limit
+
+
 def _approved(spm_unit, month, parameters, renews):
     """Return whether a family that applied or renewed this month was approved.
 
     These are the tests in ok_ccs_eligible. Reading that variable for an earlier
     month would make ok_ccs_income_eligible depend on itself.
     """
-    limit = _determination_limit(spm_unit, month, parameters, renews)
-    meets_income_test = spm_unit("ok_ccs_countable_income", month) <= limit
+    meets_income_test = _meets_income_test(spm_unit, month, parameters, renews)
     return meets_nonincome_tests(spm_unit, month, parameters) & (
         meets_income_test | income_test_waived(spm_unit, month)
     )
+
+
+def _exempt_through_foster_care(person, month):
+    """Return whether the child is in foster care or was adopted from it."""
+    exemption = person("ok_ccs_financial_exemption", month)
+    adopted = exemption.possible_values.ADOPTED_FROM_FOSTER_CARE
+    return person("is_in_foster_care", month) | (exemption == adopted)
+
+
+def _applies_again(spm_unit, month, within_limit):
+    """Return whether a family due to renew this month needs a new application.
+
+    No income counts for a child adopted from foster care until the renewal after
+    the child turns 6 (OAC 340:40-7-12(6)(D)). Then the family applies again,
+    unless another child's care is open on the family's income (OAC
+    340:40-3-1(a)(1)(D)). The model treats the end of foster care the same way.
+    within_limit is whether the family's income met the limit in the approval
+    month and in every month since.
+    """
+    person = spm_unit.members
+    approval = month.offset(-MONTHS_IN_YEAR, MONTH)
+    approved_child = person("ok_ccs_eligible_child", approval)
+    was_exempt = approved_child & _exempt_through_foster_care(person, approval)
+    child = person("ok_ccs_eligible_child", month)
+    still_exempt = child & _exempt_through_foster_care(person, month)
+    ended = spm_unit.any(was_exempt) & ~spm_unit.any(still_exempt)
+    other_child = spm_unit.any(child & approved_child & ~was_exempt)
+    return ended & ~(other_child & within_limit)
 
 
 def _has_enrolled_entry(spm_unit, month):
@@ -72,6 +105,7 @@ def _follow_records(spm_unit, period, parameters):
     renews if it is not.
     """
     approved = refused = closed = np.zeros(spm_unit.count, dtype=bool)
+    within_limit = np.zeros(spm_unit.count, dtype=bool)
     months_since = np.zeros(spm_unit.count)
     for month in _months_followed(period, parameters):
         recorded = spm_unit("ok_ccs_certified_assets", month) >= 0
@@ -83,16 +117,20 @@ def _follow_records(spm_unit, period, parameters):
             # sure to be an entry only if no family has true. Then the family left.
             closed = closed | approved
         # A renewal is due 12 months after the last one (OAC 340:40-9-1(b)), so a
-        # family recorded in that month renews, unless ok_ccs_enrolled has an entry.
+        # family recorded in that month renews, unless ok_ccs_enrolled has an entry
+        # or the family needs a new application.
         # In any other month, the records do not show whether the family renews or
         # applies again, and they do not show whether a case closed over the chart
         # limit was reopened. Then ok_ccs_enrolled decides.
         renewal_due = approved & ~closed & (months_since == MONTHS_IN_YEAR)
-        renewal_due = renewal_due & (not entered)
+        renewal_due = recorded & renewal_due & (not entered)
+        if renewal_due.any():
+            applies_again = _applies_again(spm_unit, month, within_limit)
+            renewal_due = renewal_due & ~applies_again
         within_12_months = ~recorded & (months_since < MONTHS_IN_YEAR)
         approved = approved & within_12_months
         refused = refused & within_12_months
-        renews = (recorded & renewal_due) | (enrolled & ~refused)
+        renews = renewal_due | (enrolled & ~refused)
         if month.start == period.start:
             return approved, renews
 
@@ -102,10 +140,18 @@ def _follow_records(spm_unit, period, parameters):
             refused = where(recorded, ~passed, refused)
             closed = closed & ~recorded
             months_since = where(recorded, 0, months_since)
+            # A child whose care was not open on income enters, even if the family
+            # renews for an exempt child.
+            renews_on_income = renews & (within_limit | enrolled)
+            met_limit = _meets_income_test(
+                spm_unit, month, parameters, renews_on_income
+            )
+            within_limit = where(recorded, met_limit, within_limit)
         if approved.any():
             # Income over the chart limit closes the case (OAC 340:40-9-2(f)).
             income = spm_unit("ok_ccs_countable_income", month)
             over = approved & (income > _chart_limit(spm_unit, month, parameters))
+            within_limit = within_limit & ~over
             if over.any():
                 over = over & ~income_test_waived(spm_unit, month)
             closed = closed | over
