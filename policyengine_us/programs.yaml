@@ -1643,7 +1643,7 @@ programs:
         variable: ne_liheap_cooling
         parameter_prefix: gov.states.ne.dhhs.liheap
         verified_years: "2026-2027"
-        notes: FY2026-FY2027 cooling payment by dwelling type for households with a member age 70 or older, a child under 6 receiving ADC, a medical statement (has_medical_need_for_cooling) or an air conditioner from DHHS within four years (ne_liheap_received_dhhs_air_conditioner), the four routes of 476 NAC 2-003. The household must also have an electric bill or cooling cost of its own, or have utilities in an unsubsidized rent. Income is counted as in the heating entry, with the same items not modeled. ADC receipt is known for the whole household, not for the child under 6. Crisis assistance and air conditioner purchase or repair are out of scope.
+        notes: FY2026-FY2027 cooling payment by dwelling type for households with a member age 70 or older, a child under 6 receiving ADC, a medical statement (has_medical_need_for_cooling) or an air conditioner from DHHS within four years (ne_liheap_received_dhhs_air_conditioner), the four routes of 476 NAC 2-003. Subsidized households must report a cooling cost (has_cooling_expense). Other households can also qualify with an electric bill or utilities included in rent. Income is counted as in the heating entry, with the same items not modeled. ADC receipt is known for the whole household, not for the child under 6. Crisis assistance and air conditioner purchase or repair are out of scope.
       - state: NH
         status: partial
         name: New Hampshire FAP

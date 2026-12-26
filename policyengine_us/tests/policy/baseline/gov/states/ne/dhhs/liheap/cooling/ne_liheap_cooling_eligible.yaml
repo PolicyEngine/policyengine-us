@@ -380,20 +380,21 @@
 
 # FY2027 plan section 3.3 asks a subsidized household to be responsible for a portion of the
 # cooling utilities (page 11). The first tenant in public housing has all utilities in the rent;
-# the second also pays a $300 electric bill of her own.
-- name: Case 15, a public housing tenant qualifies with an electric bill of her own.
+# the other two pay identical electric bills. Only the third reports a cooling cost.
+- name: Case 15, a public housing tenant must report responsibility for cooling.
   period: 2027
   input:
-    state_code: [NE, NE]
-    age: [72, 72]
-    social_security_retirement: [14_000, 14_000]
-    ssi: [0, 0]
-    ne_aabd: [0, 0]
-    general_assistance: [0, 0]
-    tanf: [0, 0]
-    is_in_public_housing: [true, true]
-    tenant_pays_utilities: [false, false]
-    rent: [4_200, 4_200]
-    pre_subsidy_electricity_expense: [0, 300]
+    state_code: [NE, NE, NE]
+    age: [72, 72, 72]
+    social_security_retirement: [14_000, 14_000, 14_000]
+    ssi: [0, 0, 0]
+    ne_aabd: [0, 0, 0]
+    general_assistance: [0, 0, 0]
+    tanf: [0, 0, 0]
+    is_in_public_housing: [true, true, true]
+    tenant_pays_utilities: [false, false, false]
+    rent: [4_200, 4_200, 4_200]
+    pre_subsidy_electricity_expense: [0, 300, 300]
+    has_cooling_expense: [false, false, true]
   output:
-    ne_liheap_cooling_eligible: [false, true]
+    ne_liheap_cooling_eligible: [false, false, true]

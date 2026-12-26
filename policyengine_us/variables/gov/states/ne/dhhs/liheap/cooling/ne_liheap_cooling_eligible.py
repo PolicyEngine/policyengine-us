@@ -51,7 +51,7 @@ class ne_liheap_cooling_eligible(Variable):
         air_conditioner_member = spm_unit.any(
             included & person("ne_liheap_received_dhhs_air_conditioner", period)
         )
-        # FY2026 plan section 3.3 requires subsidized households and renters
+        # FY2026 and FY2027 plans, section 3.3, require subsidized households and renters
         # with utilities in rent to be "responsible for a portion of the
         # cooling utilities", the sentence section 2.3 sets for heating. It is
         # read as ne_liheap_eligible reads section 2.3: an unsubsidized renter
@@ -59,24 +59,18 @@ class ne_liheap_cooling_eligible(Variable):
         # lets the Department pay a household directly "if utilities are
         # included in rent" for every 3-001 payment type, cooling included. A
         # household receiving housing assistance or living in public housing
-        # needs an electric bill or cooling cost of its own.
+        # must report a cooling expense. Electricity may cover only lights.
         subsidized = spm_unit("receives_housing_assistance", period) | (
             spm_unit.household("is_in_public_housing", period)
         )
         utilities_in_rent = ~spm_unit.household("tenant_pays_utilities", period) & (
             add(spm_unit, period, ["rent"]) > 0
         )
-        # 476 NAC 2-003(D) names a DHHS air conditioner as one route to
-        # eligibility. No separate cooling cost is required. Section 3-002.01
-        # asks only for the provider's name and the household's account number.
-        # A household with an electric bill of its own is therefore responsible
-        # without has_cooling_expense, which still works on its own for a
-        # household that does not enter the bill.
+        # For unsubsidized households, accept an electric bill as evidence
+        # of responsibility under 476 NAC 3-002.01.
         has_electric_bill = spm_unit("pre_subsidy_electricity_expense", period) > 0
-        responsible = (
-            has_electric_bill
-            | spm_unit("has_cooling_expense", period)
-            | (utilities_in_rent & ~subsidized)
+        responsible = spm_unit("has_cooling_expense", period) | (
+            ~subsidized & (has_electric_bill | utilities_in_rent)
         )
         # The cooling table has no fuel column, so heating_type is not read.
         return (
