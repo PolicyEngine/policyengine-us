@@ -1,0 +1,1 @@
+Give New Mexico filers under 18 the net capital gains deduction on their own gains again, stop counting them as dependents and children of their own return, and count a negative capital gain distribution as zero.

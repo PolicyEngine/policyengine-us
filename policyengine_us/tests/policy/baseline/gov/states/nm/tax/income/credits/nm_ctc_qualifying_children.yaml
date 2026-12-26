@@ -306,3 +306,125 @@
         state_code: NM
   output:
     nm_ctc_qualifying_children: 1
+
+# The model takes heads and spouses from adults only, so it marks a parent
+# under 18, and a spouse under 18, as dependents. They aren't children of
+# their own return.
+
+- name: 2024 a spouse of 17 who shares a marital unit isn't a child of the joint return
+  period: 2024
+  input:
+    people:
+      head:
+        age: 19
+        employment_income: 70_000
+      spouse:
+        age: 17
+      child:
+        age: 1
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        adjusted_gross_income: 70_000
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: NM
+  output:
+    nm_ctc_qualifying_children: 1
+
+- name: 2024 the baby of a parent of 17 is a qualifying child
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 17
+        employment_income: 70_000
+      baby:
+        age: 1
+    tax_units:
+      tax_unit:
+        members: [parent, baby]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 70_000
+    households:
+      household:
+        members: [parent, baby]
+        state_code: NM
+  output:
+    # IRC 152(c)(3)(A): the baby is younger than the parent.
+    nm_ctc_qualifying_children: 1
+
+- name: 2024 a disabled minor filing alone isn't their own child
+  period: 2024
+  input:
+    people:
+      minor:
+        age: 17
+        is_permanently_and_totally_disabled: true
+        long_term_capital_gains: 60_000
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SINGLE
+        adjusted_gross_income: 60_000
+    households:
+      household:
+        members: [minor]
+        state_code: NM
+  output:
+    nm_ctc_qualifying_children: 0
+
+- name: 2024 a child of 17 on the joint return of a parent whose spouse died in the year still counts
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 70_000
+      child:
+        age: 17
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: JOINT
+        adjusted_gross_income: 70_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NM
+  output:
+    nm_ctc_qualifying_children: 1
+
+- name: 2024 separate returns of 19 and a disabled 17 without a marital unit keep the roles of the model
+  period: 2024
+  input:
+    people:
+      older_spouse:
+        age: 19
+      younger_spouse:
+        age: 17
+        is_permanently_and_totally_disabled: true
+        long_term_capital_gains: 20_000
+    tax_units:
+      older_return:
+        members: [older_spouse]
+        filing_status: SEPARATE
+      younger_return:
+        members: [younger_spouse]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    # The entries don't show whether these two are married to each other, so
+    # neither the deduction nor the credit moves.
+    nm_net_capital_gains_deduction: [0, 0]
+    nm_ctc_qualifying_children: [0, 1]
