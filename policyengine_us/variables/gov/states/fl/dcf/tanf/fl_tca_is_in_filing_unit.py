@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
+    lives_with_own_parent,
+)
 
 
 class fl_tca_is_in_filing_unit(Variable):
@@ -16,8 +19,11 @@ class fl_tca_is_in_filing_unit(Variable):
     )
     documentation = """
     False for an SSI recipient, and for a full-time high school student of 19
-    who lives with a minor child and isn't a payee, such as an older brother or
-    sister. Child support that an SSI recipient gets for a child in the unit
+    who lives with a minor child and is an older brother or sister. The entries
+    show that when the student is a dependent on a tax return with a minor
+    child, or when a parent id names a parent in the home. A student who files
+    alone without such an id, or who is married, can be the child's parent and
+    stays in. Child support that an SSI recipient gets for a child in the unit
     still counts (see fl_tca_monthly_unearned_income). Everybody else in the SPM
     unit stays in, because the model can't tell which other adults are parents.
     With no minor child, the student can be the father of an unborn child, whose
@@ -32,11 +38,14 @@ class fl_tca_is_in_filing_unit(Variable):
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         # Rule 65A-4.208(2)(c): only minor siblings are in the group.
         minor_child = person("fl_tca_minor_child", period)
+        married = person.marital_unit.nb_persons() == 2
         older_student = (
             (person("age_in_month", period) < p.student_max_age + 1)
             & person("fl_tca_is_full_time_high_school_student", period)
             & ~person("fl_tca_is_payee", period)
             & ~minor_child
             & person.spm_unit.any(minor_child)
+            & lives_with_own_parent(person, period)
+            & ~married
         )
         return ~receives_ssi & ~older_student

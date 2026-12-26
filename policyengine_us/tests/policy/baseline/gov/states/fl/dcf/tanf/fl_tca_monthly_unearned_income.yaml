@@ -138,3 +138,128 @@
     # $141. c: the support is the income of the child on SSI, who is outside the
     # unit, so the parent and the child of 8 get $241.
     fl_tca: [80, 141, 241]
+
+- name: Support for a child on SSI does not count when it is entered on a parent without SSI
+  period: 2026-04
+  input:
+    people:
+      parent_a: &parent_with_61 {age: {2026: 32}, child_support_received: {2026: 732}, pre_subsidy_rent: {2026: 9_600}}
+      ssi_child_a: &ssi_child_aged_8 {age: {2026: 8}, ssi: 400}
+      parent_b:
+        <<: *parent_with_61
+        child_support_received: {2026: 1_200}
+      ssi_child_b: *ssi_child_aged_8
+      parent_c:
+        <<: *parent_with_61
+        child_support_received: {2026: 1_488}
+      child_c: &child_without_ssi {age: {2026: 8}}
+      ssi_child_c: &ssi_child_aged_15 {age: {2026: 15}, ssi: 400}
+      parent_d:
+        <<: *parent_with_61
+        child_support_received: {2026: 2_400}
+      child_d: *child_without_ssi
+      ssi_child_d: *ssi_child_aged_15
+      parent_e:
+        <<: *parent_with_61
+        child_support_received: {2026: 1_476}
+      first_ssi_child_e: *ssi_child_aged_8
+      second_ssi_child_e: *ssi_child_aged_15
+    tax_units:
+      a: {members: [parent_a, ssi_child_a]}
+      b: {members: [parent_b, ssi_child_b]}
+      c: {members: [parent_c, child_c, ssi_child_c]}
+      d: {members: [parent_d, child_d, ssi_child_d]}
+      e: {members: [parent_e, first_ssi_child_e, second_ssi_child_e]}
+    spm_units:
+      a: {members: [parent_a, ssi_child_a]}
+      b: {members: [parent_b, ssi_child_b]}
+      c: {members: [parent_c, child_c, ssi_child_c]}
+      d: {members: [parent_d, child_d, ssi_child_d]}
+      e: {members: [parent_e, first_ssi_child_e, second_ssi_child_e]}
+    households:
+      a: {members: [parent_a, ssi_child_a], state_code: {2026: FL}}
+      b: {members: [parent_b, ssi_child_b], state_code: {2026: FL}}
+      c: {members: [parent_c, child_c, ssi_child_c], state_code: {2026: FL}}
+      d: {members: [parent_d, child_d, ssi_child_d], state_code: {2026: FL}}
+      e: {members: [parent_e, first_ssi_child_e, second_ssi_child_e], state_code: {2026: FL}}
+  output:
+    # DCF 1820.0702 counts support "for any member of the standard filing unit".
+    # A child on SSI isn't in it (DCF 2220.0409).
+    # a, b and e: only the parent is left, and no support counts: $180.
+    # c: $241 - $1,488 / 12 / 2 = $241 - $62 = $179.
+    # d: $241 - $2,400 / 12 / 2 = $241 - $100 = $141.
+    fl_tca: [180, 180, 179, 141, 180]
+
+- name: Support entered on a grown child on SSI is that child's own
+  period: 2026-04
+  input:
+    people:
+      parent_a: {age: {2026: 45}, pre_subsidy_rent: {2026: 9_600}}
+      child_a: {age: {2026: 8}}
+      dependent_daughter: {age: {2026: 20}, ssi: 400, is_tax_unit_dependent: {2026: true}, child_support_received: {2026: 3_600}}
+      parent_b: {age: {2026: 45}, person_id: {2026: 1}, pre_subsidy_rent: {2026: 9_600}}
+      child_b: {age: {2026: 8}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      daughter_with_id: {age: {2026: 20}, person_id: {2026: 3}, parent_1_id: {2026: 1}, ssi: 400, child_support_received: {2026: 3_600}}
+    tax_units:
+      a: {members: [parent_a, child_a, dependent_daughter]}
+      b: {members: [parent_b, child_b]}
+      b_daughter: {members: [daughter_with_id]}
+    spm_units:
+      a: {members: [parent_a, child_a, dependent_daughter]}
+      b: {members: [parent_b, child_b, daughter_with_id]}
+    households:
+      a: {members: [parent_a, child_a, dependent_daughter], state_code: {2026: FL}}
+      b: {members: [parent_b, child_b, daughter_with_id], state_code: {2026: FL}}
+  output:
+    # Section 743.07(2) allows support past 18 for a person whose incapacity began
+    # before. It is the daughter's income (DCF 1820.0700), and she is outside the
+    # unit. The parent and the child of 8 get $241 - $0 = $241.
+    fl_tca: [241, 241]
+
+- name: Support of a mother of 17 on SSI counts for her baby if she is marked as a parent
+  period: 2026-04
+  input:
+    people:
+      grandmother: &mother_of_girl {age: {2026: 40}, pre_subsidy_rent: {2026: 9_600}}
+      mother: {age: {2026: 17}, own_children_in_household: {2026: 1}, ssi: 400, child_support_received: {2026: 3_600}}
+      baby: {age: {2026: 1}}
+      mother_of_two: *mother_of_girl
+      girl: {age: {2026: 17}, ssi: 400, child_support_received: {2026: 3_600}}
+      brother: {age: {2026: 8}}
+    tax_units:
+      a: {members: [grandmother, mother, baby]}
+      b: {members: [mother_of_two, girl, brother]}
+    spm_units:
+      a: {members: [grandmother, mother, baby]}
+      b: {members: [mother_of_two, girl, brother]}
+    households:
+      a: {members: [grandmother, mother, baby], state_code: {2026: FL}}
+      b: {members: [mother_of_two, girl, brother], state_code: {2026: FL}}
+  output:
+    # $3,600 / 12 = $300. a: the baby's support is above the $241 for two.
+    # b: the support is the girl's own, and she is outside the unit: $241.
+    fl_tca: [0, 241]
+
+- name: Social Security for a child counts when it is entered on the child
+  period: 2026-04
+  input:
+    people:
+      parent_a: {age: {2026: 32}, ssi: 400, pre_subsidy_rent: {2026: 9_600}}
+      child_with_benefit: {age: {2026: 8}, social_security_survivors: {2026: 3_600}}
+      parent_with_benefit: {age: {2026: 32}, ssi: 400, social_security_disability: {2026: 3_600}, pre_subsidy_rent: {2026: 9_600}}
+      child_b: {age: {2026: 8}}
+    tax_units:
+      a: {members: [parent_a, child_with_benefit]}
+      b: {members: [parent_with_benefit, child_b]}
+    spm_units:
+      a: {members: [parent_a, child_with_benefit]}
+      b: {members: [parent_with_benefit, child_b]}
+    households:
+      a: {members: [parent_a, child_with_benefit], state_code: {2026: FL}}
+      b: {members: [parent_with_benefit, child_b], state_code: {2026: FL}}
+  output:
+    # DCF 1820.0903: benefits "are owned by the individual for whom they are
+    # intended". $3,600 / 12 = $300.
+    # a: the child's benefit is above the $180 for one person.
+    # b: the parent's own benefit doesn't count (DCF 2220.0409): $180 - $0 = $180.
+    fl_tca: [0, 180]

@@ -84,11 +84,88 @@
       home: {members: [parent, sister, student], state_code: {2026: FL}}
   output:
     fl_tca_is_payee: [true, false, false]
-    # The group holds minor siblings (rule 65A-4.208(2)(c), F.A.C.), who are
-    # under 19 at most (section 414.0252(8)). The student is 19, so the parent
-    # and the sister are a group of two: $241 - $0 = $241. This case used to
-    # expect $303, the amount for three.
-    fl_tca: 241
+    # The student files alone and no parent id is entered, so nothing shows
+    # whether the student is the child's brother or parent. The student stays
+    # in the group, and the wages don't count: $303 - $0 = $303. A brother of 19
+    # isn't in the group (rule 65A-4.208(2)(c), F.A.C.). With a parent id the
+    # grant is $241 (see fl_tca_assistance_group_size.yaml).
+    fl_tca: 303
+
+- name: A birthday month does not turn a parent into a child
+  period: 2026
+  input:
+    people:
+      mother_a: &mother_marked {age: {2026: 26}, own_children_in_household: {2026: 1}, pre_subsidy_rent: {2026: 12_000}}
+      born_on_13: &father_marked
+        age: {2026: 18}
+        monthly_age: {2026-03: 18, 2026-04: 19, 2026-05: 19}
+        social_security_birth_day: {2026: 13}
+        own_children_in_household: {2026: 1}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 6_120}
+      child_a: &child_of_two {age: {2026: 2}}
+      mother_b: *mother_marked
+      born_on_1:
+        <<: *father_marked
+        social_security_birth_day: {2026: 1}
+      child_b: *child_of_two
+      mother_c: {age: {2026: 26}, person_id: {2026: 1}, pre_subsidy_rent: {2026: 12_000}}
+      named_by_id:
+        <<: *father_marked
+        own_children_in_household: {2026: 0}
+        person_id: {2026: 2}
+      child_c: {age: {2026: 2}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      wife_d: *mother_marked
+      husband_d:
+        <<: *father_marked
+        own_children_in_household: {2026: 0}
+      child_d: *child_of_two
+    marital_units:
+      mother_a: {members: [mother_a]}
+      father_a: {members: [born_on_13]}
+      child_a: {members: [child_a]}
+      mother_b: {members: [mother_b]}
+      father_b: {members: [born_on_1]}
+      child_b: {members: [child_b]}
+      mother_c: {members: [mother_c]}
+      father_c: {members: [named_by_id]}
+      child_c: {members: [child_c]}
+      couple_d: {members: [wife_d, husband_d]}
+      child_d: {members: [child_d]}
+    tax_units:
+      a: {members: [mother_a, child_a]}
+      a_father: {members: [born_on_13]}
+      b: {members: [mother_b, child_b]}
+      b_father: {members: [born_on_1]}
+      c: {members: [mother_c, child_c]}
+      c_father: {members: [named_by_id]}
+      d: {members: [wife_d, husband_d, child_d]}
+    spm_units:
+      a: {members: [mother_a, born_on_13, child_a]}
+      b: {members: [mother_b, born_on_1, child_b]}
+      c: {members: [mother_c, named_by_id, child_c]}
+      d: {members: [wife_d, husband_d, child_d]}
+    households:
+      a: {members: [mother_a, born_on_13, child_a], state_code: {2026: FL}}
+      b: {members: [mother_b, born_on_1, child_b], state_code: {2026: FL}}
+      c: {members: [mother_c, named_by_id, child_c], state_code: {2026: FL}}
+      d: {members: [wife_d, husband_d, child_d], state_code: {2026: FL}}
+  output:
+    # Rule 65A-4.209(2)(a), F.A.C., leaves out the wages of a student "whose needs
+    # are included in the benefit as a minor child not as a parent". Rule
+    # 65A-4.207(2) extends a child's eligibility, not the exclusion of a parent's
+    # wages. $6,120 / 12 = $510. $510 - $90 = $420 is above the $303 for three.
+    # At 18, in March, the model takes an unmarried father who lives with an
+    # adult for a child, so it leaves out his wages. A husband isn't one.
+    fl_tca_countable_earned_income:
+      2026-03: [0, 0, 0, 420]
+      2026-04: [420, 420, 420, 420]
+      2026-05: [420, 420, 420, 420]
+    fl_tca:
+      2026-03: [303, 303, 303, 0]
+      2026-04: [0, 0, 0, 0]
+      2026-05: [0, 0, 0, 0]
 
 - name: A pregnant student who applies for herself is the payee
   period: 2026-04
