@@ -26,7 +26,11 @@ class ne_child_care_subsidy_monthly_gross_earned_income(Variable):
         p = parameters(period).gov.states.ne.dhhs.child_care_subsidy.income
         person = spm_unit.members
         member = person("ne_child_care_subsidy_family_member", period)
-        earned = add(person, year, p.sources.earned)
+        # Sum annual cents in double precision before taking a twelfth.
+        earned = sum(
+            np.round(person(source, year).astype(np.float64), 2)
+            for source in p.sources.earned
+        )
         age = person("age", year)
         in_school = (
             person("is_in_k12_school", year)
@@ -49,4 +53,5 @@ class ne_child_care_subsidy_monthly_gross_earned_income(Variable):
         )
         # Net self-employment inputs approximate statutory gross receipts less
         # allowable expenses; military income cannot isolate excluded combat pay.
-        return spm_unit.sum(earned * member * ~excluded_student) / MONTHS_IN_YEAR
+        annual = spm_unit.sum(earned * member * ~excluded_student)
+        return np.round(annual, 2) / MONTHS_IN_YEAR

@@ -1930,3 +1930,36 @@
     # $500 - 7% of $2,000.
     ne_child_care_subsidy_income_eligible: true
     ne_child_care_subsidy: 360
+
+- name: Two wages at the initial income limit qualify.
+  period: 2024-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2024: 30}, person_id: {2024: 2}, employment_income: {2024: 10013.24}}
+      father: {age: {2024: 30}, person_id: {2024: 3}, employment_income: {2024: 37758.76}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 2}, parent_2_id: {2024: 3}, pre_subsidy_childcare_expenses: {2024: 6000}}
+    spm_units:
+      family: {members: [parent, father, baby]}
+    households:
+      home: {members: [parent, father, baby], state_code: {2024: NE}}
+  output:
+    # $47,772 / 12 = $3,981. Subtract 7% from the $500 bill.
+    ne_child_care_subsidy_income_eligible: true
+    ne_child_care_subsidy: 221.33
+
+- name: Two wages one monthly cent above the initial limit fail.
+  period: 2024-11
+  input:
+    people:
+      parent: {age: {2024: 30}, person_id: {2024: 2}, employment_income: {2024: 10013.24}}
+      father: {age: {2024: 30}, person_id: {2024: 3}, employment_income: {2024: 37758.88}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 2}, parent_2_id: {2024: 3}, pre_subsidy_childcare_expenses: {2024: 6000}}
+    spm_units:
+      family: {members: [parent, father, baby]}
+    households:
+      home: {members: [parent, father, baby], state_code: {2024: NE}}
+  output:
+    # $47,772.12 / 12 = $3,981.01 exceeds $3,981.
+    ne_child_care_subsidy_income_eligible: false
+    ne_child_care_subsidy: 0
