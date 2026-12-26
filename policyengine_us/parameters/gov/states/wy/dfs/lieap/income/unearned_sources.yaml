@@ -34,8 +34,9 @@ values:
     - ordinary_dividend_income
     - strike_benefits
 
-# Strike pay counts from October 2026: the FY2027 plan ticks it (section 1.9,
-# page 6), the FY2026 plan did not, and rule 8(a)(ii) does not exempt it.
+# Ordinary strike pay counts from October 2026 under the FY2027 plan
+# (section 1.9, page 6). The FY2026 plan left it unchecked. Identified
+# gifts follow rule 8(a)(ii)(D) together with the person's other gifts.
 # TANF and child support received are excluded under the FY2026 plan.
 # Adopted section 8(a)(ii)(L) excludes lump sums despite the plan's checked
 # lump-sum box. Refunds, tax credits, balances and settlements are not added.

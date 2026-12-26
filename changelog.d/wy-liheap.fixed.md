@@ -1,1 +1,1 @@
-Apply Wyoming's published fiscal year 2027 fuel cost standards to the Low Income Energy Assistance Program from October 2026.
+Apply Wyoming's published fiscal year 2027 fuel cost standards and count strike pay under the Low Income Energy Assistance Program from October 2026, subject to the gift exemption. Use each person's income sources rounded to cents to select the payment bracket.
