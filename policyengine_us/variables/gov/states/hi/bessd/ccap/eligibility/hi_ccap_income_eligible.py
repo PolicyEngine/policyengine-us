@@ -39,4 +39,22 @@ class hi_ccap_income_eligible(Variable):
         protective_care = spm_unit.any(
             spm_unit.members("hi_ccap_court_ordered_protective_care", period)
         )
-        return (countable_income <= monthly_limit) | protective_care
+        # HAR 17-798.3-9(b)(1)(A) is independent of the case plan in (B).
+        # Use a child receiving or needing protective services as the foster
+        # child proxy only when a caretaker is a licensed foster parent.
+        person = spm_unit.members
+        year = period.this_year
+        p = parameters(period).gov.states.hi.bessd.ccap.age
+        licensed = spm_unit.any(
+            person("is_tax_unit_head_or_spouse", year)
+            & person("is_licensed_foster_parent", period)
+        )
+        child_in_care = spm_unit.any(
+            (person("age", year) < p.protective_child_limit)
+            & person("receives_or_needs_protective_services", year)
+        )
+        return (
+            (countable_income <= monthly_limit)
+            | protective_care
+            | (licensed & child_in_care)
+        )
