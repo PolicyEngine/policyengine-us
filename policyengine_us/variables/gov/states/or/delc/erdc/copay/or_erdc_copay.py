@@ -16,7 +16,7 @@ class or_erdc_copay(Variable):
         p = parameters(period).gov.states["or"].delc.erdc
         income = spm_unit("or_erdc_countable_income", period)
         size = clip(
-            spm_unit("spm_unit_size", period.this_year),
+            spm_unit("or_erdc_filing_group_size", period),
             2,
             p.max_group_size,
         )

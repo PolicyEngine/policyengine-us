@@ -16,4 +16,8 @@ class or_erdc_expanded_child_welfare_eligible(Variable):
         # for use of Child Welfare protective services; we track foster care
         # receipt but not Child Abuse Prevention or Family Reunification
         # services, so those pathways are omitted.
-        return add(spm_unit, period, ["is_in_foster_care"]) > 0
+        person = spm_unit.members
+        return spm_unit.any(
+            person("is_in_foster_care", period)
+            & person("or_erdc_filing_group_member", period)
+        )

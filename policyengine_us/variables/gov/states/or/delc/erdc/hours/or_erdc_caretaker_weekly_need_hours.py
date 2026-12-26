@@ -15,7 +15,7 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        is_caretaker = person("is_tax_unit_head_or_spouse", period.this_year)
+        is_caretaker = person("or_erdc_caretaker", period)
         # OAR 414-175-0023(5) sets hours from the caretaker's allowable child
         # care need. We proxy that need with work hours before labor supply
         # responses (avoiding a circular dependency); education, training, and
