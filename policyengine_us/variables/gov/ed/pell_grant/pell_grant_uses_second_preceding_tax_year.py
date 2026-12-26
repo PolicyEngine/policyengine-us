@@ -25,7 +25,8 @@ class pell_grant_uses_second_preceding_tax_year(Variable):
         "tax year. Awards before 2024-25 use the Expected Family Contribution "
         "and don't read this input. With true, the "
         "worksheet steps are in whole dollars, as in the Department of "
-        "Education's guide."
+        "Education's guide, unless pell_grant_worksheet_in_whole_dollars is "
+        "false."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/20/1070a#a_2_A",

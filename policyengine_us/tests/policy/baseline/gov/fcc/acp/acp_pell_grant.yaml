@@ -1,8 +1,8 @@
 - name: A first grant for 2024-25 starts after the program ended
   period: 2024
   input:
-    pell_grant: [7_395, 7_395, 0]
-    pell_grant_started_after_acp_ended: [true, false, true]
+    pell_grant: {2023: [0, 7_395, 0], 2024: [7_395, 7_395, 0]}
   output:
     # The program ended on June 1, 2024. The award year began on July 1.
+    # The grant for 2023-24 counts. The first student had none.
     acp_pell_grant: [0, 7_395, 0]

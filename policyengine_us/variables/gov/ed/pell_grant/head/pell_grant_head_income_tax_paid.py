@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ed.pell_grant._tax_year import (
     from_income_year,
+    in_whole_dollars,
     whole_dollars,
     worksheet_step,
 )
@@ -18,6 +19,24 @@ TAX_LINES = [
 ]
 
 
+def tax_table_income(tax_unit, year):
+    """The income that income_tax_main_rates taxes."""
+    return max_(
+        0,
+        tax_unit("taxable_income_plus_section_911_exclusion", year)
+        - tax_unit("capital_gains_excluded_from_taxable_income", year),
+    )
+
+
+def tax_in_table(income, filing_status, p):
+    """The tax in the Tax Table's row for an income, in whole dollars."""
+    income = np.round(np.asarray(income, dtype=float), 2)
+    width = p.tax_table_row_width.calc(income)
+    rows = where(width > 0, width, 1)
+    middle = where(width > 0, (np.floor(income / rows) + 0.5) * rows, income)
+    return whole_dollars(tax_at_main_rates(middle, filing_status, p.bracket))
+
+
 def tax_table_difference(tax_unit, year, parameters):
     """The tax in the Form 1040 Tax Table less the tax at the rates themselves."""
     # A tax that was entered comes from the return already.
@@ -27,22 +46,13 @@ def tax_table_difference(tax_unit, year, parameters):
     filing_status = tax_unit("filing_status", year)
 
     def difference(income):
-        income = np.round(np.asarray(income, dtype=float), 2)
-        width = p.tax_table_row_width.calc(income)
-        rows = where(width > 0, width, 1)
-        middle = where(width > 0, (np.floor(income / rows) + 0.5) * rows, income)
-        return whole_dollars(
-            tax_at_main_rates(middle, filing_status, p.bracket)
-        ) - tax_at_main_rates(income, filing_status, p.bracket)
+        at_rates = tax_at_main_rates(
+            np.round(np.asarray(income, dtype=float), 2), filing_status, p.bracket
+        )
+        return tax_in_table(income, filing_status, p) - at_rates
 
-    # The amounts that income_tax_main_rates taxes.
-    income = max_(
-        0,
-        tax_unit("taxable_income_plus_section_911_exclusion", year)
-        - tax_unit("capital_gains_excluded_from_taxable_income", year),
-    )
     excluded = max_(0, tax_unit("foreign_earned_income_exclusion", year))
-    return difference(income) - difference(excluded)
+    return difference(tax_table_income(tax_unit, year)) - difference(excluded)
 
 
 class pell_grant_head_income_tax_paid(Variable):
@@ -55,9 +65,9 @@ class pell_grant_head_income_tax_paid(Variable):
         "independent student and spouse, as reported on Form 1040 line 24 "
         "(Formula A line 4 and Formulas B and C line 4 of the Student Aid "
         "Index formula). When "
-        "pell_grant_uses_second_preceding_tax_year is true, line 16 comes from "
-        "the Tax Table, as on the return. Otherwise the award year's tax at "
-        "the rates themselves stands in."
+        "pell_grant_worksheet_in_whole_dollars is true, line 16 comes from "
+        "the Tax Table, as on the return, and the credits come off that tax. "
+        "Otherwise the tax at the rates themselves stands in."
     )
     definition_period = YEAR
     reference = (
@@ -74,14 +84,25 @@ class pell_grant_head_income_tax_paid(Variable):
             tax = tax_unit_non_dep_add(tax_unit, year, p.income_tax_paid_sources)
             if year == period:
                 return tax
-            # Credits that leave no tax at the rates leave none in the table.
-            after_credits = tax_unit("income_tax_before_refundable_credits", year)
-            difference = max_(
-                tax_table_difference(tax_unit, year, parameters), -after_credits
-            )
-            return worksheet_step(
-                tax_unit, period, tax + where(after_credits > 0, difference, 0)
-            )
+            difference = tax_table_difference(tax_unit, year, parameters)
+            moves = in_whole_dollars(tax_unit, period) & (difference != 0)
+            if np.any(moves):
+                # The credits come off the tax in the table, up to that tax.
+                before_credits = max_(
+                    0, tax_unit("income_tax_before_credits", year) + difference
+                )
+                with temporary_override_branch(
+                    tax_unit.simulation,
+                    "pell_grant_tax_table",
+                    year,
+                    {"income_tax_before_credits": before_credits},
+                ) as branch:
+                    after_credits = branch.calculate(
+                        "income_tax_before_refundable_credits", year
+                    )
+                at_rates = tax_unit("income_tax_before_refundable_credits", year)
+                tax = where(moves, tax - at_rates + after_credits, tax)
+            return worksheet_step(tax_unit, period, tax)
 
         # Form 1040 line 24 cannot be negative.
         return max_(0, from_income_year(tax_unit, period, line_24))

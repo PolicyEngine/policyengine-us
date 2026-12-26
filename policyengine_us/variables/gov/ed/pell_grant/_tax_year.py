@@ -22,6 +22,12 @@ def from_income_year(population, period, amount):
     return where(flag, amount(period.offset(-2, "year")), current)
 
 
+def in_whole_dollars(population, period):
+    """Whether the award's worksheet is in whole dollars, with the Tax Table."""
+    tax_unit = population.tax_unit if population.entity.is_person else population
+    return tax_unit("pell_grant_worksheet_in_whole_dollars", period)
+
+
 def whole_dollars(amount):
     """Round to three decimals, then to whole dollars, halves away from zero."""
     amount = np.round(np.asarray(amount, dtype=float), 3)
@@ -34,9 +40,11 @@ def worksheet_step(population, period, amount):
     The guide rounds "the intermediate value that is the result of each step"
     (2024-25 FAFSA Pell Eligibility and SAI Guide, page 5). Without the second
     preceding tax year, the award year's data stand in for the return that the
-    worksheets read, and the amounts keep their cents.
+    worksheets read, and the amounts keep their cents. They also keep them when
+    no entry shows the return's row in the Tax Table
+    (pell_grant_worksheet_in_whole_dollars).
     """
-    flag = uses_earlier_year(population, period)
+    flag = in_whole_dollars(population, period)
     if not np.any(flag):
         return amount
     return where(flag, whole_dollars(amount).astype(amount.dtype), amount)

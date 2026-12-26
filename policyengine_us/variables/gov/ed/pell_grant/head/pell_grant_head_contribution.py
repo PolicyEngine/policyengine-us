@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ed.pell_grant._tax_year import (
-    uses_earlier_year,
+    in_whole_dollars,
     worksheet_step,
 )
 
@@ -27,10 +27,9 @@ class pell_grant_head_contribution(Variable):
             adjusted_available_income
         )
         if p.uses_sai:
-            # The award year's own table. Without the second preceding tax
-            # year, the earlier table stays.
+            # The award year's own table. Otherwise the earlier table stays.
             positive_head_contribution = where(
-                uses_earlier_year(person, period),
+                in_whole_dollars(person, period),
                 p.sai.contribution_rate.calc(adjusted_available_income),
                 positive_head_contribution,
             )

@@ -44,6 +44,28 @@
     # 2,000 child tax credit. 38,000 - 19,400 = 18,600: 1,942, less than 2,000.
     pell_grant_head_income_tax_paid: [62, 0]
 
+- name: Credits that cover the tax at the rates can leave a tax in the 2022 Tax Table
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2022: 33, 2024: 35}, is_tax_unit_head: {2022: true, 2024: true}, employment_income: {2022: 38_500, 2024: 38_500}}
+      child: {age: {2022: 8, 2024: 10}, is_tax_unit_dependent: {2022: true, 2024: true}}
+    tax_units:
+      unit: {members: [parent, child], pell_grant_uses_second_preceding_tax_year: true}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: TX}
+  output:
+    # Head of household, 38,500 - 19,400 = 19,100. At the rates the tax is
+    # 1,465 + 4,450 x 12% = 1,999, less than the 2,000 child tax credit.
+    # The table has 2,002 for 19,100 to 19,150, less 2,000.
+    pell_grant_head_income_tax_paid: 2
+
 - name: A tax entered from the 2022 return stays as entered
   period: 2024
   absolute_error_margin: 0.001
