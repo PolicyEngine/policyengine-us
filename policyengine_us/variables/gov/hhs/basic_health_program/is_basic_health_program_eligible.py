@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.basic_health_program._income import (
+    income_exceeds,
+)
 
 
 class is_basic_health_program_eligible(Variable):
@@ -8,6 +11,10 @@ class is_basic_health_program_eligible(Variable):
     definition_period = YEAR
     reference = (
         "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section18051&num=0&edition=prelim",
+        "https://www.ecfr.gov/current/title-42/section-600.305#p-600.305(a)(2)",
+        # Household income and family size: 26 CFR 1.36B-1(d) and (e)(1).
+        "https://www.ecfr.gov/current/title-42/section-600.5",
+        "https://www.ecfr.gov/current/title-26/section-1.36B-1",
         "https://www.medicaid.gov/basic-health-program",
         "https://mn.gov/dhs/people-we-serve/adults/health-care/health-care-programs/programs-and-services/minnesotacare.jsp",
         "https://info.nystateofhealth.ny.gov/EssentialPlan",
@@ -46,7 +53,6 @@ class is_basic_health_program_eligible(Variable):
             "is_medicaid_immigration_status_eligible", period
         )
 
-        income_level = person("medicaid_income_level", period)
         expanded_limit_state = np.isin(state, p.expanded_income_limit_states)
         income_limit = where(
             expanded_limit_state,
@@ -56,12 +62,11 @@ class is_basic_health_program_eligible(Variable):
         # 42 USC 18051(e)(1)(B): standard BHP covers income above 133% FPL.
         # Lawfully present immigrants at or below that floor also qualify when
         # Medicaid-ineligible by alien status.
-        standard_income_range = (income_level > p.income_floor) & (
-            income_level <= income_limit
+        above_floor, above_limit = income_exceeds(
+            person, period, parameters, p.income_floor, income_limit
         )
-        alien_status_income_range = (income_level <= p.income_floor) & (
-            ~medicaid_immigration_status_eligible
-        )
+        standard_income_range = above_floor & ~above_limit
+        alien_status_income_range = ~above_floor & ~medicaid_immigration_status_eligible
         in_income_range = standard_income_range | alien_status_income_range
 
         return (

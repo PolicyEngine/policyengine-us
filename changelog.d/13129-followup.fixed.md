@@ -1,0 +1,1 @@
+Compare income with the Basic Health Program's limits to the cent, so a family one cent above 133% of the poverty line keeps its coverage and wages or interest that add up exactly to a limit fall on the right side of it.

@@ -1,0 +1,475 @@
+- name: An Oregon couple one cent above 133 percent of the poverty line has Basic Health
+  # 42 USC 18051(e)(1)(B) and 42 CFR 600.305(a)(2): income "exceeds 133 percent".
+  # Ten people: $15,960 + 9 x $5,680 = $67,080; x 1.33 = $89,216.40.
+  # The parents of a child without coverage can't have Medicaid for adults
+  # (42 CFR 435.119(c)(1)).
+  period: 2026
+  input:
+    people:
+      above_parent1: {age: 40, is_tax_unit_head: true, employment_income: 89_216.41, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_parent2: {age: 38, is_tax_unit_spouse: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_child1: {age: 17, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: false, takes_up_chip_if_eligible: false}
+      above_child2: {age: 16, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_child3: {age: 15, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_child4: {age: 14, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_child5: {age: 13, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_child6: {age: 12, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_child7: {age: 11, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_child8: {age: 10, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_parent1: {age: 40, is_tax_unit_head: true, employment_income: 89_216.40, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_parent2: {age: 38, is_tax_unit_spouse: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_child1: {age: 17, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: false, takes_up_chip_if_eligible: false}
+      at_child2: {age: 16, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_child3: {age: 15, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_child4: {age: 14, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_child5: {age: 13, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_child6: {age: 12, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_child7: {age: 11, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_child8: {age: 10, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      further_above_parent1: {age: 40, is_tax_unit_head: true, employment_income: 89_216.42, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      further_above_parent2: {age: 38, is_tax_unit_spouse: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      further_above_child1: {age: 17, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: false, takes_up_chip_if_eligible: false}
+      further_above_child2: {age: 16, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      further_above_child3: {age: 15, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      further_above_child4: {age: 14, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      further_above_child5: {age: 13, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      further_above_child6: {age: 12, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      further_above_child7: {age: 11, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      further_above_child8: {age: 10, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+    tax_units:
+      above_return: {members: [above_parent1, above_parent2, above_child1, above_child2, above_child3, above_child4, above_child5, above_child6, above_child7, above_child8]}
+      at_return: {members: [at_parent1, at_parent2, at_child1, at_child2, at_child3, at_child4, at_child5, at_child6, at_child7, at_child8]}
+      further_above_return: {members: [further_above_parent1, further_above_parent2, further_above_child1, further_above_child2, further_above_child3, further_above_child4, further_above_child5, further_above_child6, further_above_child7, further_above_child8]}
+    marital_units:
+      above_couple: {members: [above_parent1, above_parent2]}
+      above_child1_alone: {members: [above_child1]}
+      above_child2_alone: {members: [above_child2]}
+      above_child3_alone: {members: [above_child3]}
+      above_child4_alone: {members: [above_child4]}
+      above_child5_alone: {members: [above_child5]}
+      above_child6_alone: {members: [above_child6]}
+      above_child7_alone: {members: [above_child7]}
+      above_child8_alone: {members: [above_child8]}
+      at_couple: {members: [at_parent1, at_parent2]}
+      at_child1_alone: {members: [at_child1]}
+      at_child2_alone: {members: [at_child2]}
+      at_child3_alone: {members: [at_child3]}
+      at_child4_alone: {members: [at_child4]}
+      at_child5_alone: {members: [at_child5]}
+      at_child6_alone: {members: [at_child6]}
+      at_child7_alone: {members: [at_child7]}
+      at_child8_alone: {members: [at_child8]}
+      further_above_couple: {members: [further_above_parent1, further_above_parent2]}
+      further_above_child1_alone: {members: [further_above_child1]}
+      further_above_child2_alone: {members: [further_above_child2]}
+      further_above_child3_alone: {members: [further_above_child3]}
+      further_above_child4_alone: {members: [further_above_child4]}
+      further_above_child5_alone: {members: [further_above_child5]}
+      further_above_child6_alone: {members: [further_above_child6]}
+      further_above_child7_alone: {members: [further_above_child7]}
+      further_above_child8_alone: {members: [further_above_child8]}
+    spm_units:
+      above_spm_unit: {members: [above_parent1, above_parent2, above_child1, above_child2, above_child3, above_child4, above_child5, above_child6, above_child7, above_child8]}
+      at_spm_unit: {members: [at_parent1, at_parent2, at_child1, at_child2, at_child3, at_child4, at_child5, at_child6, at_child7, at_child8]}
+      further_above_spm_unit: {members: [further_above_parent1, further_above_parent2, further_above_child1, further_above_child2, further_above_child3, further_above_child4, further_above_child5, further_above_child6, further_above_child7, further_above_child8]}
+    families:
+      above_family: {members: [above_parent1, above_parent2, above_child1, above_child2, above_child3, above_child4, above_child5, above_child6, above_child7, above_child8]}
+      at_family: {members: [at_parent1, at_parent2, at_child1, at_child2, at_child3, at_child4, at_child5, at_child6, at_child7, at_child8]}
+      further_above_family: {members: [further_above_parent1, further_above_parent2, further_above_child1, further_above_child2, further_above_child3, further_above_child4, further_above_child5, further_above_child6, further_above_child7, further_above_child8]}
+    households:
+      above_household: {members: [above_parent1, above_parent2, above_child1, above_child2, above_child3, above_child4, above_child5, above_child6, above_child7, above_child8], state_code: OR}
+      at_household: {members: [at_parent1, at_parent2, at_child1, at_child2, at_child3, at_child4, at_child5, at_child6, at_child7, at_child8], state_code: OR}
+      further_above_household: {members: [further_above_parent1, further_above_parent2, further_above_child1, further_above_child2, further_above_child3, further_above_child4, further_above_child5, further_above_child6, further_above_child7, further_above_child8], state_code: OR}
+  output:
+    # One line per family.
+    is_basic_health_program_eligible:
+      [true, true, false, false, false, false, false, false, false, false,
+       false, false, false, false, false, false, false, false, false, false,
+       true, true, false, false, false, false, false, false, false, false]
+
+- name: The same couple brings a Basic Health payment and gets no premium tax credit
+  # The payment as the model works it out:
+  # (14,329.77 - 89,216.41 x 0.0333) x 0.9454 x 0.95 = 10,201.73.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      family_parent1: {age: 40, is_tax_unit_head: true, employment_income: 89_216.41, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      family_parent2: {age: 38, is_tax_unit_spouse: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      family_child1: {age: 17, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: false, takes_up_chip_if_eligible: false}
+      family_child2: {age: 16, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      family_child3: {age: 15, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      family_child4: {age: 14, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      family_child5: {age: 13, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      family_child6: {age: 12, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      family_child7: {age: 11, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      family_child8: {age: 10, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+    tax_units:
+      family_return: {members: [family_parent1, family_parent2, family_child1, family_child2, family_child3, family_child4, family_child5, family_child6, family_child7, family_child8]}
+    marital_units:
+      family_couple: {members: [family_parent1, family_parent2]}
+      family_child1_alone: {members: [family_child1]}
+      family_child2_alone: {members: [family_child2]}
+      family_child3_alone: {members: [family_child3]}
+      family_child4_alone: {members: [family_child4]}
+      family_child5_alone: {members: [family_child5]}
+      family_child6_alone: {members: [family_child6]}
+      family_child7_alone: {members: [family_child7]}
+      family_child8_alone: {members: [family_child8]}
+    spm_units:
+      family_spm_unit: {members: [family_parent1, family_parent2, family_child1, family_child2, family_child3, family_child4, family_child5, family_child6, family_child7, family_child8]}
+    families:
+      family_family: {members: [family_parent1, family_parent2, family_child1, family_child2, family_child3, family_child4, family_child5, family_child6, family_child7, family_child8]}
+    households:
+      family_household: {members: [family_parent1, family_parent2, family_child1, family_child2, family_child3, family_child4, family_child5, family_child6, family_child7, family_child8], state_code: OR, county_str: MULTNOMAH_COUNTY_OR}
+  output:
+    basic_health_program: 10_201.73
+    aca_ptc: 0
+
+- name: The wages of two parents add up to the cent at 133 percent of the poverty line
+  # Seven people: $50,040 x 1.33 = $66,553.20.
+  # Six people: $44,360 x 1.33 = $58,998.80.
+  # Above: $33,271.63 + $33,281.58 = $66,553.21. At: $33,271.62 + $33,281.58.
+  # Six at: $24,099.88 + $34,898.92 = $58,998.80. Six above: one cent more.
+  period: 2026
+  input:
+    people:
+      above_parent1: {age: 40, is_tax_unit_head: true, employment_income: 33_271.63, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_parent2: {age: 38, is_tax_unit_spouse: true, employment_income: 33_281.58, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_child1: {age: 17, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: false, takes_up_chip_if_eligible: false}
+      above_child2: {age: 16, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_child3: {age: 15, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_child4: {age: 14, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_child5: {age: 13, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_parent1: {age: 40, is_tax_unit_head: true, employment_income: 33_271.62, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_parent2: {age: 38, is_tax_unit_spouse: true, employment_income: 33_281.58, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_child1: {age: 17, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: false, takes_up_chip_if_eligible: false}
+      at_child2: {age: 16, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_child3: {age: 15, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_child4: {age: 14, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_child5: {age: 13, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      six_at_parent1: {age: 40, is_tax_unit_head: true, employment_income: 24_099.88, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      six_at_parent2: {age: 38, is_tax_unit_spouse: true, employment_income: 34_898.92, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      six_at_child1: {age: 17, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: false, takes_up_chip_if_eligible: false}
+      six_at_child2: {age: 16, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      six_at_child3: {age: 15, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      six_at_child4: {age: 14, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      six_above_parent1: {age: 40, is_tax_unit_head: true, employment_income: 24_099.88, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      six_above_parent2: {age: 38, is_tax_unit_spouse: true, employment_income: 34_898.93, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      six_above_child1: {age: 17, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: false, takes_up_chip_if_eligible: false}
+      six_above_child2: {age: 16, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      six_above_child3: {age: 15, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      six_above_child4: {age: 14, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+    tax_units:
+      above_return: {members: [above_parent1, above_parent2, above_child1, above_child2, above_child3, above_child4, above_child5]}
+      at_return: {members: [at_parent1, at_parent2, at_child1, at_child2, at_child3, at_child4, at_child5]}
+      six_at_return: {members: [six_at_parent1, six_at_parent2, six_at_child1, six_at_child2, six_at_child3, six_at_child4]}
+      six_above_return: {members: [six_above_parent1, six_above_parent2, six_above_child1, six_above_child2, six_above_child3, six_above_child4]}
+    marital_units:
+      above_couple: {members: [above_parent1, above_parent2]}
+      above_child1_alone: {members: [above_child1]}
+      above_child2_alone: {members: [above_child2]}
+      above_child3_alone: {members: [above_child3]}
+      above_child4_alone: {members: [above_child4]}
+      above_child5_alone: {members: [above_child5]}
+      at_couple: {members: [at_parent1, at_parent2]}
+      at_child1_alone: {members: [at_child1]}
+      at_child2_alone: {members: [at_child2]}
+      at_child3_alone: {members: [at_child3]}
+      at_child4_alone: {members: [at_child4]}
+      at_child5_alone: {members: [at_child5]}
+      six_at_couple: {members: [six_at_parent1, six_at_parent2]}
+      six_at_child1_alone: {members: [six_at_child1]}
+      six_at_child2_alone: {members: [six_at_child2]}
+      six_at_child3_alone: {members: [six_at_child3]}
+      six_at_child4_alone: {members: [six_at_child4]}
+      six_above_couple: {members: [six_above_parent1, six_above_parent2]}
+      six_above_child1_alone: {members: [six_above_child1]}
+      six_above_child2_alone: {members: [six_above_child2]}
+      six_above_child3_alone: {members: [six_above_child3]}
+      six_above_child4_alone: {members: [six_above_child4]}
+    spm_units:
+      above_spm_unit: {members: [above_parent1, above_parent2, above_child1, above_child2, above_child3, above_child4, above_child5]}
+      at_spm_unit: {members: [at_parent1, at_parent2, at_child1, at_child2, at_child3, at_child4, at_child5]}
+      six_at_spm_unit: {members: [six_at_parent1, six_at_parent2, six_at_child1, six_at_child2, six_at_child3, six_at_child4]}
+      six_above_spm_unit: {members: [six_above_parent1, six_above_parent2, six_above_child1, six_above_child2, six_above_child3, six_above_child4]}
+    families:
+      above_family: {members: [above_parent1, above_parent2, above_child1, above_child2, above_child3, above_child4, above_child5]}
+      at_family: {members: [at_parent1, at_parent2, at_child1, at_child2, at_child3, at_child4, at_child5]}
+      six_at_family: {members: [six_at_parent1, six_at_parent2, six_at_child1, six_at_child2, six_at_child3, six_at_child4]}
+      six_above_family: {members: [six_above_parent1, six_above_parent2, six_above_child1, six_above_child2, six_above_child3, six_above_child4]}
+    households:
+      above_household: {members: [above_parent1, above_parent2, above_child1, above_child2, above_child3, above_child4, above_child5], state_code: OR}
+      at_household: {members: [at_parent1, at_parent2, at_child1, at_child2, at_child3, at_child4, at_child5], state_code: OR}
+      six_at_household: {members: [six_at_parent1, six_at_parent2, six_at_child1, six_at_child2, six_at_child3, six_at_child4], state_code: OR}
+      six_above_household: {members: [six_above_parent1, six_above_parent2, six_above_child1, six_above_child2, six_above_child3, six_above_child4], state_code: OR}
+  output:
+    # One line per family.
+    is_basic_health_program_eligible:
+      [true, true, false, false, false, false, false,
+       false, false, false, false, false, false, false,
+       false, false, false, false, false, false,
+       true, true, false, false, false, false]
+
+- name: Wages and interest add up to the cent at New York's 250 percent limit
+  # Five people: $38,680 x 2.5 = $96,700, and income may not exceed it.
+  # At: $66,048.09 + $268.34 + $30,383.57 = $96,700.00.
+  # Above: $65,561.87 + $329.41 + $30,808.73 = $96,700.01.
+  # One wage of the same size was right before and must not move.
+  period: 2026
+  input:
+    people:
+      at_parent1: {age: 40, is_tax_unit_head: true, employment_income: 66_048.09, taxable_interest_income: 268.34}
+      at_parent2: {age: 38, is_tax_unit_spouse: true, employment_income: 30_383.57}
+      at_child1: {age: 17, is_tax_unit_dependent: true}
+      at_child2: {age: 16, is_tax_unit_dependent: true}
+      at_child3: {age: 15, is_tax_unit_dependent: true}
+      above_parent1: {age: 40, is_tax_unit_head: true, employment_income: 65_561.87, taxable_interest_income: 329.41}
+      above_parent2: {age: 38, is_tax_unit_spouse: true, employment_income: 30_808.73}
+      above_child1: {age: 17, is_tax_unit_dependent: true}
+      above_child2: {age: 16, is_tax_unit_dependent: true}
+      above_child3: {age: 15, is_tax_unit_dependent: true}
+      one_wage_at_parent1: {age: 40, is_tax_unit_head: true, employment_income: 96_700}
+      one_wage_at_parent2: {age: 38, is_tax_unit_spouse: true}
+      one_wage_at_child1: {age: 17, is_tax_unit_dependent: true}
+      one_wage_at_child2: {age: 16, is_tax_unit_dependent: true}
+      one_wage_at_child3: {age: 15, is_tax_unit_dependent: true}
+      one_wage_above_parent1: {age: 40, is_tax_unit_head: true, employment_income: 96_700.01}
+      one_wage_above_parent2: {age: 38, is_tax_unit_spouse: true}
+      one_wage_above_child1: {age: 17, is_tax_unit_dependent: true}
+      one_wage_above_child2: {age: 16, is_tax_unit_dependent: true}
+      one_wage_above_child3: {age: 15, is_tax_unit_dependent: true}
+    tax_units:
+      at_return: {members: [at_parent1, at_parent2, at_child1, at_child2, at_child3]}
+      above_return: {members: [above_parent1, above_parent2, above_child1, above_child2, above_child3]}
+      one_wage_at_return: {members: [one_wage_at_parent1, one_wage_at_parent2, one_wage_at_child1, one_wage_at_child2, one_wage_at_child3]}
+      one_wage_above_return: {members: [one_wage_above_parent1, one_wage_above_parent2, one_wage_above_child1, one_wage_above_child2, one_wage_above_child3]}
+    marital_units:
+      at_couple: {members: [at_parent1, at_parent2]}
+      at_child1_alone: {members: [at_child1]}
+      at_child2_alone: {members: [at_child2]}
+      at_child3_alone: {members: [at_child3]}
+      above_couple: {members: [above_parent1, above_parent2]}
+      above_child1_alone: {members: [above_child1]}
+      above_child2_alone: {members: [above_child2]}
+      above_child3_alone: {members: [above_child3]}
+      one_wage_at_couple: {members: [one_wage_at_parent1, one_wage_at_parent2]}
+      one_wage_at_child1_alone: {members: [one_wage_at_child1]}
+      one_wage_at_child2_alone: {members: [one_wage_at_child2]}
+      one_wage_at_child3_alone: {members: [one_wage_at_child3]}
+      one_wage_above_couple: {members: [one_wage_above_parent1, one_wage_above_parent2]}
+      one_wage_above_child1_alone: {members: [one_wage_above_child1]}
+      one_wage_above_child2_alone: {members: [one_wage_above_child2]}
+      one_wage_above_child3_alone: {members: [one_wage_above_child3]}
+    spm_units:
+      at_spm_unit: {members: [at_parent1, at_parent2, at_child1, at_child2, at_child3]}
+      above_spm_unit: {members: [above_parent1, above_parent2, above_child1, above_child2, above_child3]}
+      one_wage_at_spm_unit: {members: [one_wage_at_parent1, one_wage_at_parent2, one_wage_at_child1, one_wage_at_child2, one_wage_at_child3]}
+      one_wage_above_spm_unit: {members: [one_wage_above_parent1, one_wage_above_parent2, one_wage_above_child1, one_wage_above_child2, one_wage_above_child3]}
+    families:
+      at_family: {members: [at_parent1, at_parent2, at_child1, at_child2, at_child3]}
+      above_family: {members: [above_parent1, above_parent2, above_child1, above_child2, above_child3]}
+      one_wage_at_family: {members: [one_wage_at_parent1, one_wage_at_parent2, one_wage_at_child1, one_wage_at_child2, one_wage_at_child3]}
+      one_wage_above_family: {members: [one_wage_above_parent1, one_wage_above_parent2, one_wage_above_child1, one_wage_above_child2, one_wage_above_child3]}
+    households:
+      at_household: {members: [at_parent1, at_parent2, at_child1, at_child2, at_child3], state_code: NY}
+      above_household: {members: [above_parent1, above_parent2, above_child1, above_child2, above_child3], state_code: NY}
+      one_wage_at_household: {members: [one_wage_at_parent1, one_wage_at_parent2, one_wage_at_child1, one_wage_at_child2, one_wage_at_child3], state_code: NY}
+      one_wage_above_household: {members: [one_wage_above_parent1, one_wage_above_parent2, one_wage_above_child1, one_wage_above_child2, one_wage_above_child3], state_code: NY}
+  output:
+    # One line per family.
+    is_basic_health_program_eligible:
+      [true, true, false, false, false,
+       false, false, false, false, false,
+       true, true, false, false, false,
+       false, false, false, false, false]
+
+- name: An expected child doesn't count in the family size for Basic Health
+  # 42 CFR 600.5: family size "is as defined at 26 CFR 1.36B-1(d)", the people on
+  # the return. Medicaid counts the expected child (42 CFR 435.603(b)).
+  # Three people: $27,320 x 1.33 = $36,335.60, so $43,890 is above.
+  # Medicaid's four: $33,000 x 1.33 = $43,890.00. The mother has Medicaid for
+  # pregnancy. The second father, at $35,000, is below the floor either way.
+  period: 2026
+  input:
+    people:
+      family_parent1: {age: 40, is_tax_unit_head: true, employment_income: 43_890, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      family_parent2: {age: 38, is_tax_unit_spouse: true, is_pregnant: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      family_child1: {age: 17, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: false, takes_up_chip_if_eligible: false}
+      lower_income_parent1: {age: 40, is_tax_unit_head: true, employment_income: 35_000, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      lower_income_parent2: {age: 38, is_tax_unit_spouse: true, is_pregnant: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      lower_income_child1: {age: 17, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: false, takes_up_chip_if_eligible: false}
+    tax_units:
+      family_return: {members: [family_parent1, family_parent2, family_child1]}
+      lower_income_return: {members: [lower_income_parent1, lower_income_parent2, lower_income_child1]}
+    marital_units:
+      family_couple: {members: [family_parent1, family_parent2]}
+      family_child1_alone: {members: [family_child1]}
+      lower_income_couple: {members: [lower_income_parent1, lower_income_parent2]}
+      lower_income_child1_alone: {members: [lower_income_child1]}
+    spm_units:
+      family_spm_unit: {members: [family_parent1, family_parent2, family_child1]}
+      lower_income_spm_unit: {members: [lower_income_parent1, lower_income_parent2, lower_income_child1]}
+    families:
+      family_family: {members: [family_parent1, family_parent2, family_child1]}
+      lower_income_family: {members: [lower_income_parent1, lower_income_parent2, lower_income_child1]}
+    households:
+      family_household: {members: [family_parent1, family_parent2, family_child1], state_code: OR}
+      lower_income_household: {members: [lower_income_parent1, lower_income_parent2, lower_income_child1], state_code: OR}
+  output:
+    # One line per family.
+    is_basic_health_program_eligible:
+      [true, false, false,
+       false, false, false]
+
+- name: Both limits use the family without the expected children
+  # Two people: $21,640 x 1.33 = $28,781.20 and x 2 = $43,280.
+  # One child expected: $27,320 x 1.33 = $36,335.60 is between those limits.
+  # Twins expected: $33,000 x 1.33 = $43,890.00 is above both.
+  period: 2026
+  input:
+    people:
+      one_child_parent1: {age: 40, is_tax_unit_head: true, employment_income: 36_335.60, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false, current_pregnancies: 0}
+      one_child_parent2: {age: 38, is_tax_unit_spouse: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false, is_pregnant: true, current_pregnancies: 1}
+      twins_parent1: {age: 40, is_tax_unit_head: true, employment_income: 43_890, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false, current_pregnancies: 0}
+      twins_parent2: {age: 38, is_tax_unit_spouse: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false, is_pregnant: true, current_pregnancies: 2}
+    tax_units:
+      one_child_return: {members: [one_child_parent1, one_child_parent2]}
+      twins_return: {members: [twins_parent1, twins_parent2]}
+    marital_units:
+      one_child_couple: {members: [one_child_parent1, one_child_parent2]}
+      twins_couple: {members: [twins_parent1, twins_parent2]}
+    spm_units:
+      one_child_spm_unit: {members: [one_child_parent1, one_child_parent2]}
+      twins_spm_unit: {members: [twins_parent1, twins_parent2]}
+    families:
+      one_child_family: {members: [one_child_parent1, one_child_parent2]}
+      twins_family: {members: [twins_parent1, twins_parent2]}
+    households:
+      one_child_household: {members: [one_child_parent1, one_child_parent2], state_code: OR}
+      twins_household: {members: [twins_parent1, twins_parent2], state_code: OR}
+  output:
+    # One line per family.
+    is_basic_health_program_eligible:
+      [true, true,
+       false, false]
+
+- name: A student with a tax unit of their own counts in the family that claims them
+  # 26 CFR 1.36B-1(d) and (e)(1): the family is the parents, four children and the
+  # student, and the student's wages count because they must file a return.
+  # Seven people: $50,040 x 1.33 = $66,553.20.
+  # Above: $32,976.24 + $15,541.35 + $18,035.62 = $66,553.21.
+  period: 2026
+  input:
+    people:
+      above_parent1: {age: 40, is_tax_unit_head: true, employment_income: 32_976.24, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      above_parent2: {age: 38, is_tax_unit_spouse: true, employment_income: 15_541.35, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      above_child1: {age: 17, is_tax_unit_dependent: true, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      above_child2: {age: 16, is_tax_unit_dependent: true, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      above_child3: {age: 15, is_tax_unit_dependent: true, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      above_child4: {age: 14, is_tax_unit_dependent: true, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      above_student: {age: 20, is_tax_unit_head: true, employment_income: 18_035.62, medicaid_claiming_tax_unit_id: 1, claimed_as_dependent_on_another_return: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      at_parent1: {age: 40, is_tax_unit_head: true, employment_income: 32_976.23, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      at_parent2: {age: 38, is_tax_unit_spouse: true, employment_income: 15_541.35, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      at_child1: {age: 17, is_tax_unit_dependent: true, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      at_child2: {age: 16, is_tax_unit_dependent: true, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      at_child3: {age: 15, is_tax_unit_dependent: true, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      at_child4: {age: 14, is_tax_unit_dependent: true, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      at_student: {age: 20, is_tax_unit_head: true, employment_income: 18_035.62, medicaid_claiming_tax_unit_id: 3, claimed_as_dependent_on_another_return: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+    tax_units:
+      above_return1: {members: [above_parent1, above_parent2, above_child1, above_child2, above_child3, above_child4], tax_unit_id: 1}
+      above_return2: {members: [above_student], tax_unit_id: 2}
+      at_return1: {members: [at_parent1, at_parent2, at_child1, at_child2, at_child3, at_child4], tax_unit_id: 3}
+      at_return2: {members: [at_student], tax_unit_id: 4}
+    marital_units:
+      above_couple: {members: [above_parent1, above_parent2]}
+      above_child1_alone: {members: [above_child1]}
+      above_child2_alone: {members: [above_child2]}
+      above_child3_alone: {members: [above_child3]}
+      above_child4_alone: {members: [above_child4]}
+      above_student_alone: {members: [above_student]}
+      at_couple: {members: [at_parent1, at_parent2]}
+      at_child1_alone: {members: [at_child1]}
+      at_child2_alone: {members: [at_child2]}
+      at_child3_alone: {members: [at_child3]}
+      at_child4_alone: {members: [at_child4]}
+      at_student_alone: {members: [at_student]}
+    spm_units:
+      above_spm_unit: {members: [above_parent1, above_parent2, above_child1, above_child2, above_child3, above_child4, above_student]}
+      at_spm_unit: {members: [at_parent1, at_parent2, at_child1, at_child2, at_child3, at_child4, at_student]}
+    families:
+      above_family: {members: [above_parent1, above_parent2, above_child1, above_child2, above_child3, above_child4, above_student]}
+      at_family: {members: [at_parent1, at_parent2, at_child1, at_child2, at_child3, at_child4, at_student]}
+    households:
+      above_household: {members: [above_parent1, above_parent2, above_child1, above_child2, above_child3, above_child4, above_student], state_code: OR}
+      at_household: {members: [at_parent1, at_parent2, at_child1, at_child2, at_child3, at_child4, at_student], state_code: OR}
+  output:
+    # One line per family.
+    is_basic_health_program_eligible:
+      [true, true, false, false, false, false, true,
+       false, false, false, false, false, false, false]
+
+- name: Fractions of a cent in the self-employment tax deduction
+  # Ten people, as in the first case: income must exceed $89,216.40.
+  # Half of the self-employment tax: $63,716.59 x 0.9235 x 0.153 / 2 = $4,501.4337.
+  # Above: $30,001.25 + $63,716.59 - $4,501.4337 = $89,216.4063, or $89,216.41 in
+  # cents. One cent less profit: $89,216.3970, or $89,216.40.
+  period: 2026
+  input:
+    people:
+      above_parent1: {age: 40, is_tax_unit_head: true, employment_income: 30_001.25, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_parent2: {age: 38, is_tax_unit_spouse: true, self_employment_income: 63_716.59, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_child1: {age: 17, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: false, takes_up_chip_if_eligible: false}
+      above_child2: {age: 16, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_child3: {age: 15, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_child4: {age: 14, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_child5: {age: 13, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_child6: {age: 12, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_child7: {age: 11, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_child8: {age: 10, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      below_parent1: {age: 40, is_tax_unit_head: true, employment_income: 30_001.25, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      below_parent2: {age: 38, is_tax_unit_spouse: true, self_employment_income: 63_716.58, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      below_child1: {age: 17, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: false, takes_up_chip_if_eligible: false}
+      below_child2: {age: 16, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      below_child3: {age: 15, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      below_child4: {age: 14, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      below_child5: {age: 13, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      below_child6: {age: 12, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      below_child7: {age: 11, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      below_child8: {age: 10, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+    tax_units:
+      above_return: {members: [above_parent1, above_parent2, above_child1, above_child2, above_child3, above_child4, above_child5, above_child6, above_child7, above_child8]}
+      below_return: {members: [below_parent1, below_parent2, below_child1, below_child2, below_child3, below_child4, below_child5, below_child6, below_child7, below_child8]}
+    marital_units:
+      above_couple: {members: [above_parent1, above_parent2]}
+      above_child1_alone: {members: [above_child1]}
+      above_child2_alone: {members: [above_child2]}
+      above_child3_alone: {members: [above_child3]}
+      above_child4_alone: {members: [above_child4]}
+      above_child5_alone: {members: [above_child5]}
+      above_child6_alone: {members: [above_child6]}
+      above_child7_alone: {members: [above_child7]}
+      above_child8_alone: {members: [above_child8]}
+      below_couple: {members: [below_parent1, below_parent2]}
+      below_child1_alone: {members: [below_child1]}
+      below_child2_alone: {members: [below_child2]}
+      below_child3_alone: {members: [below_child3]}
+      below_child4_alone: {members: [below_child4]}
+      below_child5_alone: {members: [below_child5]}
+      below_child6_alone: {members: [below_child6]}
+      below_child7_alone: {members: [below_child7]}
+      below_child8_alone: {members: [below_child8]}
+    spm_units:
+      above_spm_unit: {members: [above_parent1, above_parent2, above_child1, above_child2, above_child3, above_child4, above_child5, above_child6, above_child7, above_child8]}
+      below_spm_unit: {members: [below_parent1, below_parent2, below_child1, below_child2, below_child3, below_child4, below_child5, below_child6, below_child7, below_child8]}
+    families:
+      above_family: {members: [above_parent1, above_parent2, above_child1, above_child2, above_child3, above_child4, above_child5, above_child6, above_child7, above_child8]}
+      below_family: {members: [below_parent1, below_parent2, below_child1, below_child2, below_child3, below_child4, below_child5, below_child6, below_child7, below_child8]}
+    households:
+      above_household: {members: [above_parent1, above_parent2, above_child1, above_child2, above_child3, above_child4, above_child5, above_child6, above_child7, above_child8], state_code: OR}
+      below_household: {members: [below_parent1, below_parent2, below_child1, below_child2, below_child3, below_child4, below_child5, below_child6, below_child7, below_child8], state_code: OR}
+  output:
+    # One line per family.
+    is_basic_health_program_eligible:
+      [true, true, false, false, false, false, false, false, false, false,
+       false, false, false, false, false, false, false, false, false, false]
