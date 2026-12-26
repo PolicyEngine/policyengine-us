@@ -1,0 +1,16 @@
+description: Mississippi limits a parent's duty to pay child support to children below this age, which decides who shares support under the Temporary Assistance for Needy Families program.
+
+values:
+  2008-07-01: 21
+
+metadata:
+  unit: year
+  period: month
+  label: Mississippi TANF child support age limit
+  reference:
+    # "The duty of support of a child terminates upon the emancipation of the
+    # child. Unless otherwise provided for in the underlying child support
+    # judgment, emancipation shall occur when the child: (i) Attains the age of
+    # twenty-one (21) years".
+    - title: Miss. Code Ann. § 93-11-65(8)(a)(i), as amended by Senate Bill 2600 (2008), Section 1
+      href: https://billstatus.ls.state.ms.us/documents/2008/pdf/SB/2600-2699/SB2600SG.pdf#page=4

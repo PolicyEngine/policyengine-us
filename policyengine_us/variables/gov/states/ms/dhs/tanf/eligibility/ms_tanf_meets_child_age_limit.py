@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ms.dhs.tanf._age_limit import (
+    is_under_age_limit,
+)
 
 
 class ms_tanf_meets_child_age_limit(Variable):
@@ -18,9 +21,4 @@ class ms_tanf_meets_child_age_limit(Variable):
 
     def formula(person, period, parameters):
         limit = parameters(period).gov.states.ms.dhs.tanf.child_age_limit
-        year = period.this_year
-        birth_month = person("social_security_birth_month", year)
-        through_birthday = (person("age", year) < limit + 1) & (
-            period.start.month <= birth_month
-        )
-        return (person("age_in_month", period) < limit) | through_birthday
+        return is_under_age_limit(person, period, limit)

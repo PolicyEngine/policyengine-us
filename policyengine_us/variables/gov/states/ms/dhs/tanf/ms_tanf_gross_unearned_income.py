@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ms.dhs.tanf._age_limit import (
+    is_under_age_limit,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     is_parent_of_any,
@@ -11,22 +14,33 @@ class ms_tanf_gross_unearned_income(Variable):
     entity = Person
     label = "Mississippi TANF gross unearned income"
     documentation = (
-        "Child support entered on a parent or another caretaker who is left out "
-        "of the case for SSI or immigration status belongs to the children. That "
-        "includes a parent under 18 of a child in the case. The support counts in "
-        "full when all of the family's children are in the case. When one of them "
-        "is left out, too, the model splits the support equally among them, and "
-        "only the part of the children in the case counts. When the caretaker is "
-        "in the case, the model takes out the equal part of each child on SSI, "
-        "unless the ids of these children name only other people in the home. "
-        "The family's children are the children under 18. A person of 18 or older "
-        "on SSI is one of them, too, if their parent_1_id or parent_2_id names the "
-        "caretaker. A parent under 18 isn't one of them for their own support, and "
-        "a person on SSI isn't one of them if their own child is in the case. "
-        "For the exact split, enter each child's support on that child. "
-        "That doesn't work for a parent under 18 who is left out or whose child "
-        "is on SSI: support entered there counts as the support of that parent's "
-        "child. If the parent is on SSI, leave out support that is paid for them."
+        "Enter child support in child_support_received on the child it is for, if "
+        "you know it. It counts for a child in the case, and it doesn't count for "
+        "a child under 18 on SSI. An amount entered on a parent or another "
+        "caretaker doesn't show which child it is for, so the model assumes an "
+        "equal part for each of the family's children. That is an assumption, not "
+        "law. If one child is on SSI and the support is only for the other one, "
+        "the grant is too high until the support is entered on that child. "
+        "When the caretaker is left out of the case for SSI or immigration status, "
+        "only the parts of the children in the case count. That includes a parent "
+        "under 18 of a child in the case. When the caretaker is in the case, the "
+        "part of each child on SSI doesn't count, unless the ids of these children "
+        "name only other people in the home. Support entered on a relative of 21 "
+        "or older who isn't in the family, such as a grandmother next to the "
+        "child's parent, counts for the children in the case, too, unless the "
+        "relative's own ids name a parent in the home. "
+        "The family's children are the children under 18. A person of 18 to 20 on "
+        "SSI is one of them, too, if their parent_1_id or parent_2_id names the "
+        "caretaker. For the relative outside the family, so is anyone of 18 to 20 "
+        "whose ids name the relative. From 21 on, the duty of support has normally "
+        "ended. A parent under 18 isn't one of them for their own support, and a "
+        "person of 18 or older who is left out isn't one of them if their own child "
+        "is in the case. The same goes for a parent under 18 on SSI. "
+        "Support entered on a parent under 18 who is in the case counts in full, as "
+        "their own. If it is for their child on SSI, enter it on that child. "
+        "Support entered on a parent under 18 who is left out counts as the "
+        "support of that parent's child. If the parent is on SSI, leave out "
+        "support that is paid for them."
     )
     unit = USD
     definition_period = MONTH
@@ -55,6 +69,20 @@ class ms_tanf_gross_unearned_income(Variable):
             & left_out
             & person.spm_unit.any(child_in_unit)
         )
+        # The payee can also be a relative outside the family, such as a
+        # grandmother next to the child's parent (PDF page 482). An amount entered
+        # on a person under 21, or on somebody's child in the home, is their own.
+        first, second = co_resident_parent_indices(person, year)
+        names_no_parent = (first < 0) & (second < 0)
+        p = parameters(period).gov.states.ms.dhs.tanf
+        can_be_supported = is_under_age_limit(person, period, p.child_support_age_limit)
+        relative = (
+            person("is_related_to_head_or_spouse", year)
+            & ~family_member
+            & ~in_unit
+            & ~can_be_supported
+            & names_no_parent
+        )
         # An amount entered on the caretaker doesn't show which child it is for,
         # so each of the family's children gets an equal part.
         family_child = child & (family_member | in_unit)
@@ -63,34 +91,46 @@ class ms_tanf_gross_unearned_income(Variable):
         # person in the home.
         ssi_left_out = on_ssi & ~in_unit
         ssi_child = family_child & ssi_left_out
-        first, second = co_resident_parent_indices(person, year)
-        unnamed_ssi_child = ssi_child & (first < 0) & (second < 0)
-        # From 18 on, a person on SSI is a child only of a caretaker whom their
-        # ids name.
+        unnamed_ssi_child = ssi_child & names_no_parent
+        # From 18 until the duty of support ends, a person is a child only of a
+        # caretaker whom their ids name.
+        older_child = ~child & can_be_supported & (in_unit | ~has_child_in_unit)
         older_ssi_children = linked_child_count(
-            person, year, ssi_left_out & ~child & ~has_child_in_unit
+            person, year, older_child & ssi_left_out
         )
-        paid_for_ssi_child = in_unit & (
-            is_parent_of_any(person, year, ssi_child)
-            | (~child & person.spm_unit.any(unnamed_ssi_child))
-            | (older_ssi_children > 0)
+        # Support entered on a parent under 18 in the case counts as their own.
+        paid_for_ssi_child = (
+            in_unit
+            & ~child
+            & (
+                is_parent_of_any(person, year, ssi_child)
+                | person.spm_unit.any(unnamed_ssi_child)
+                | (older_ssi_children > 0)
+            )
         )
         # The caretaker of a minor parent is the payee for that parent's child,
         # too (PDF page 152). If the minor parent is on SSI, the support is for
         # the child. A minor parent's own support is for the other children.
         counted_child = family_child & ~(ssi_left_out & minor_parent)
-        own_support = counted_child & (minor_parent | paid_for_ssi_child)
-        children = max_(
-            person.spm_unit.sum(counted_child) + older_ssi_children - own_support, 1
-        )
+        own_support = counted_child & minor_parent
+        counted_children = person.spm_unit.sum(counted_child)
+        children = max_(counted_children + older_ssi_children - own_support, 1)
         ssi_children = (
             person.spm_unit.sum(ssi_child & counted_child) + older_ssi_children
         )
+        children_in_unit = person.spm_unit.sum(child_in_unit)
+        relatives_children = max_(
+            counted_children + linked_child_count(person, year, older_child), 1
+        )
+        relatives_children_in_unit = children_in_unit + linked_child_count(
+            person, year, older_child & in_unit
+        )
         part = select(
-            [paid_for_child, paid_for_ssi_child],
+            [paid_for_child, paid_for_ssi_child, relative],
             [
-                person.spm_unit.sum(child_in_unit) / children,
+                children_in_unit / children,
                 1 - ssi_children / children,
+                relatives_children_in_unit / relatives_children,
             ],
             default=share,
         )
