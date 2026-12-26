@@ -807,7 +807,7 @@
       c: {age: 34, pension_income: 3_600, alimony_expense: 1_440}
       c1: {age: 7}
       # $700 of wages less $100 is under the $638 limit.
-      d: {age: 34, employment_income_before_lsr: 8_400, child_support_expense: 1_200}
+      d: {age: 34, employment_income_before_lsr: 8_400, weekly_hours_worked_before_lsr: 15, child_support_expense: 1_200}
       d1: {age: 7}
       e: {age: 34, employment_income_before_lsr: 8_400}
       e1: {age: 7}
@@ -1108,11 +1108,11 @@
   input:
     people:
       # $651 a month is over the $638 limit for two people.
-      a: {age: 30, is_pregnant: true, employment_income_before_lsr: 7_812}
+      a: {age: 30, is_pregnant: true, employment_income_before_lsr: 7_812, weekly_hours_worked_before_lsr: 15}
       a_partner: {age: 32, child_support_expense: 2_400}
       # With a child of both in the unit, the support comes off: $885 - $200 is
       # under $839.
-      b: {age: 30, person_id: 1, employment_income_before_lsr: 10_620}
+      b: {age: 30, person_id: 1, employment_income_before_lsr: 10_620, weekly_hours_worked_before_lsr: 15}
       b_partner: {age: 32, person_id: 2, child_support_expense: 2_400}
       b1: {age: 3, person_id: 3, parent_1_id: 1, parent_2_id: 2}
     marital_units:
@@ -1229,11 +1229,11 @@
   input:
     people:
       # $10,068 a year is twelve times the $839 limit for three people.
-      a: {age: 34, employment_income_before_lsr: 3_333.33, self_employment_income_before_lsr: 1_111.11, child_support_expense: 777.77}
-      a1: {age: 33, employment_income_before_lsr: 6_401.33}
+      a: {age: 34, employment_income_before_lsr: 3_333.33, self_employment_income_before_lsr: 1_111.11, weekly_hours_worked_before_lsr: 6, child_support_expense: 777.77}
+      a1: {age: 33, employment_income_before_lsr: 6_401.33, weekly_hours_worked_before_lsr: 10}
       a2: {age: 3}
-      b: {age: 34, employment_income_before_lsr: 3_333.33, self_employment_income_before_lsr: 1_111.11, child_support_expense: 777.77}
-      b1: {age: 33, employment_income_before_lsr: 6_401.34}
+      b: {age: 34, employment_income_before_lsr: 3_333.33, self_employment_income_before_lsr: 1_111.11, weekly_hours_worked_before_lsr: 6, child_support_expense: 777.77}
+      b1: {age: 33, employment_income_before_lsr: 6_401.34, weekly_hours_worked_before_lsr: 10}
       b2: {age: 3}
     marital_units:
       a: {members: [a, a1]}
@@ -1931,7 +1931,7 @@
       d2: {age: 9, person_id: 3, parent_1_id: 2}
       # The grandmother pays support. $900 of wages is over the $839 limit.
       e: {age: 64, child_support_expense: 1_524, own_children_in_household: 1}
-      e1: {age: 35, employment_income_before_lsr: 10_800, own_children_in_household: 1}
+      e1: {age: 35, employment_income_before_lsr: 10_800, weekly_hours_worked_before_lsr: 15, own_children_in_household: 1}
       e2: {age: 9}
       # A mother of 34, her daughter of 19 and the daughter's baby.
       f: {age: 34, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
@@ -2489,3 +2489,62 @@
     nj_wfnj:
       # 559 - (800 + 200) x 50% = 59 twice; 559 - (400 - 200) = 359.
       2026-07: [59, 59, 359]
+
+- name: Support paid comes off only if the hours are known for the whole year
+  period: 2026
+  input:
+    people:
+      # $600 a month at seven hours a week, but the hours aren't entered. From
+      # February to July, the 75% disregard stays, so the support doesn't come off.
+      a: {age: 38, employment_income_before_lsr: 7_200, child_support_expense: 1_200}
+      a1: {age: 8}
+      # With the hours.
+      b: {age: 38, employment_income_before_lsr: 7_200, child_support_expense: 1_200, weekly_hours_worked_before_lsr: 7}
+      b1: {age: 8}
+      # $400 a month of profit makes 12.7 hours. Nothing shows who the parent is.
+      c: {age: 38, self_employment_income_before_lsr: 4_800, child_support_expense: 1_200}
+      c1: {age: 8}
+      # The same person is the parent.
+      d: {age: 38, self_employment_income_before_lsr: 4_800, child_support_expense: 1_200, own_children_in_household: 1}
+      d1: {age: 8}
+      # The pay of a pupil is exempt, so it needs no hours.
+      e: {age: 38, pension_income: 3_600, child_support_expense: 1_200}
+      e1: {age: 17, is_in_secondary_school: true, employment_income_before_lsr: 3_600}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      d: {members: [d]}
+      d1: {members: [d1]}
+      e: {members: [e]}
+      e1: {members: [e1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1]}
+      d: {members: [d, d1]}
+      e: {members: [e, e1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1]}
+      d: {members: [d, d1]}
+      e: {members: [e, e1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+      c: {members: [c, c1], state_code: NJ}
+      d: {members: [d, d1], state_code: NJ}
+      e: {members: [e, e1], state_code: NJ}
+  output:
+    nj_wfnj:
+      2026-01: [425, 425, 425, 425, 225]
+      # 425 - 600 x 25%; 425 - (600 x 50% - 100); 425 - 400 x 25%;
+      # 425 - (400 x 50% - 100); 425 - (300 - 100).
+      2026-07: [275, 225, 325, 325, 225]
+      # 425 - 600 x 50%, then less the support; the same with $400.
+      2026-08: [125, 225, 225, 325, 225]
+      2026: [2_700, 2_900, 3_500, 4_000, 2_700]

@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
     known_couple,
     may_be_parent,
     parents_by_count,
+    support_paid,
     yearly_profit,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
@@ -42,7 +43,9 @@ class nj_wfnj_family_settled(Variable):
       parent leaves the family open if they get SSI, because the model doesn't
       count their income for their own child, or if no adult here can be their
       parent. Parent ids for every child show whose child each one is.
-    - The weekly hours of every earner in the months when they matter.
+    - The weekly hours of every earner in the months when they matter, February to
+      July. Where somebody here pays support, wages without hours leave every month
+      open, and so does self-employment that isn't enough to show them.
     - The school of a child of 10 or older who earns money:
       is_in_secondary_school or nj_wfnj_is_middle_school_student. If
       is_full_time_student is entered for somebody, it has to be true for the pupil.
@@ -151,9 +154,16 @@ class nj_wfnj_family_settled(Variable):
             & ((entered + by_profit < full_time) | spm_unit.project(only_raises)),
         )
         known = known | (by_profit >= full_time)
+        # Without the hours, the grant can be too high from February to July.
+        # Support paid would raise it further in the other months, so in a family
+        # that pays support, these earners need the hours in every month.
+        pays_support = person.spm_unit.any(support_paid(person, period) > 0)
+        no_hours = (wages <= 0) | (entered <= 0)
         earns = (wages > 0) | (profit > 0)
         exempt = person("nj_wfnj_exempt_student_earner", period)
-        hours_unknown = hours_matter & earns & ~exempt & ~known
+        hours_unknown = (
+            (hours_matter | (pays_support & no_hours)) & earns & ~exempt & ~known
+        )
 
         school_unknown = (
             child
