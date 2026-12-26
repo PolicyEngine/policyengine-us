@@ -73,6 +73,19 @@ def _monthly_exact_f64(entity, variable_name, period):
     return _recover_monthly_f64(values, counts)
 
 
+def _pays_support_or_care(person, period):
+    """Whether the family pays child support, or care costs before it gets aid.
+
+    WAC 388-450-0105(4)-(5) and 388-450-0170(4) take these payments off the
+    income that counts. The model doesn't do that yet.
+    """
+    year = period.this_year
+    spm_unit = person.spm_unit
+    pays_support = spm_unit.sum(person("child_support_expense", year)) > 0
+    pays_care = spm_unit.sum(person("pre_subsidy_childcare_expenses", year)) > 0
+    return pays_support | (pays_care & ~spm_unit("is_tanf_enrolled", period))
+
+
 def _person_gross_earned_f64(person, period, parameters):
     # Read tanf_gross_earned_income unconditionally so Core records the
     # dependency for branch invalidation and honors reforms/abolitions.
@@ -93,11 +106,15 @@ def _person_gross_earned_f64(person, period, parameters):
         return _recover_monthly_f64(monthly_gross, counts)
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
     total = np.zeros(person.count, dtype=np.float64)
+    without_losses = np.zeros(person.count, dtype=np.float64)
     for source in sources:
-        # A business loss reduces neither the person's wages nor the income
-        # from another business (WAC 388-450-0085(4)).
-        total = total + max_(_monthly_exact_f64(person, source, period), 0)
-    return total
+        amount = _monthly_exact_f64(person, source, period)
+        total = total + amount
+        without_losses = without_losses + max_(amount, 0)
+    # A business loss reduces neither the person's wages nor the income from
+    # another business (WAC 388-450-0085(4)). A family that pays support or care
+    # keeps its loss until the model takes those payments off its income.
+    return where(_pays_support_or_care(person, period), total, without_losses)
 
 
 def _after_earned_income_disregards(gross_earned, period, parameters):
@@ -118,11 +135,8 @@ def _is_child_in_unit(person, period, parameters):
     year = period.this_year
     p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
     # Like wa_tanf_demographic_eligible, assume full-time attendance until
-    # is_full_time_student is entered.
-    attendance_entered = has_input_for_period(
-        person.simulation, "is_full_time_student", year
-    )
-    full_time = person("is_full_time_student", year) | (not attendance_entered)
+    # wa_tanf_attends_school_part_time is entered.
+    full_time = ~person("wa_tanf_attends_school_part_time", year)
     student = person("is_in_secondary_school", year) & (
         full_time | person("is_disabled", year)
     )
@@ -147,9 +161,14 @@ def get_wa_ssi_deduction_from_adults(
     payment standard (WAC 388-450-0162(2)(a)). Income entered for an adult but
     meant for a child, like child support, is the adult's here: the model doesn't
     know whom it is for.
+
+    Support counts only until the family gets aid. Then it goes to the state (WAC
+    388-422-0005(4) and (6)). So support entered for a child counts in full only
+    for a new applicant. For other families the deduction comes off it as well.
     """
     deduction = get_wa_ssi_income_deduction(spm_unit, period, parameters)
-    # Nobody is on SSI, or the month is before the model's payment standards.
+    # The two standards are the same for every family: nobody is on SSI, or only
+    # in families above the largest size, or the month is before the standards.
     if not np.any(deduction):
         return deduction
     person = spm_unit.members
@@ -174,9 +193,12 @@ def get_wa_ssi_deduction_from_adults(
     exact = sum(_monthly_exact_f64(person, source, period) for source in sources)
     # As in get_wa_countable_income, an entered or reformed total stands.
     unearned = where(np.abs(exact - stored) < 0.005, exact, stored)
+    support = _monthly_exact_f64(person, "child_support_received", period)
+    new_applicant = person.spm_unit("wa_tanf_is_new_applicant", period)
+    childs_own = unearned - where(new_applicant, 0, support)
 
     child_income = (
-        family_earned - adults_earned + spm_unit.sum(where(is_child, unearned, 0))
+        family_earned - adults_earned + spm_unit.sum(where(is_child, childs_own, 0))
     )
     adults_income = max_(countable_income - child_income, 0)
     return where(child_income > 0, min_(deduction, adults_income), deduction)
@@ -227,6 +249,7 @@ class wa_tanf_income_eligible(Variable):
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0165",
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-408-0020",
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0100",
+        "https://app.leg.wa.gov/wac/default.aspx?cite=388-422-0005",
     )
     defined_for = StateCode.WA
 

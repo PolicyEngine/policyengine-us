@@ -7,9 +7,8 @@ class wa_tanf_demographic_eligible(Variable):
     label = "Has a child or a pregnant member for Washington TANF and SFA"
     documentation = (
         "An 18-year-old counts as a child while in secondary school full time. "
-        "The model assumes full-time attendance until is_full_time_student is "
-        "entered. Once it is entered for one person, enter it for every student "
-        "in the run."
+        "The model assumes full-time attendance. Enter "
+        "wa_tanf_attends_school_part_time for a student who attends less."
     )
     definition_period = MONTH
     defined_for = StateCode.WA
@@ -25,9 +24,7 @@ class wa_tanf_demographic_eligible(Variable):
         # The federal test asks an 18-year-old only for secondary school.
         # WAC 388-404-0005(1)(b) asks for full-time attendance as well. A student
         # with a disability can still get SFA under subsection (3)(a).
-        part_time = has_input_for_period(
-            person.simulation, "is_full_time_student", year
-        ) & ~person("is_full_time_student", year)
+        part_time = person("wa_tanf_attends_school_part_time", year)
         too_old = (
             (person("age_in_month", period) >= p.non_student)
             & part_time

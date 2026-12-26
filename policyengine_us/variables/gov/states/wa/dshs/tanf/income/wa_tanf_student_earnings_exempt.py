@@ -1,5 +1,41 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import reform_changed_variable
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    group_member_indices,
+)
+
+# A child at least this many years younger could be somebody's own child.
+YEARS_BETWEEN_PARENT_AND_CHILD = 15
+
+
+def _may_have_own_child_in_unit(person, period):
+    """Whether a child in the unit could be this person's own, by what is entered.
+
+    Parent ids rule it out: when both share a parent, or when both parents of the
+    child are named. Somebody who is named as a parent is a caretaker already.
+    """
+    year = period.this_year
+    age = person("age", year)
+    is_child = (age < 18) | person("is_in_secondary_school", year)
+    first, second = person("parent_1_id", year), person("parent_2_id", year)
+    own_index = np.arange(person.count)
+    found = np.zeros(person.count, dtype=bool)
+    for member in group_member_indices(person.spm_unit):
+        same_parent = np.zeros(person.count, dtype=bool)
+        both_named = np.ones(person.count, dtype=bool)
+        for ids in (first, second):
+            named = ids[member]
+            same_parent |= (named != 0) & ((named == first) | (named == second))
+            both_named &= named != 0
+        found |= (
+            (member >= 0)
+            & (member != own_index)
+            & is_child[member]
+            & (age - age[member] >= YEARS_BETWEEN_PARENT_AND_CHILD)
+            & ~same_parent
+            & ~both_named
+        )
+    return found
 
 
 def _is_unit_caretaker(person, period):
@@ -30,6 +66,12 @@ class wa_tanf_student_earnings_exempt(Variable):
     value_type = bool
     entity = Person
     label = "Washington TANF student earnings exemption"
+    documentation = (
+        "The wages of a student of 19 or 20 stay out next to a younger sibling. "
+        "They count when a child in the family could be the student's own: one who "
+        "is at least 15 years younger. To show that the two are siblings, enter "
+        "the same parent id for both, or both parent ids of the child."
+    )
     definition_period = MONTH
     reference = (
         "https://app.leg.wa.gov/RCW/default.aspx?cite=74.08A.230",
@@ -80,10 +122,13 @@ class wa_tanf_student_earnings_exempt(Variable):
         )
         # WAC 388-408-0015(1)(a): a student of 19 or 20 who can get SFA is in one
         # unit with a younger sibling who gets TANF. WAC 388-450-0070(2)(a)
-        # leaves the wages of both out of cash assistance.
-        older_student = person(
-            "wa_sfa_student_pathway_eligible", period
-        ) & person.spm_unit("wa_tanf_demographic_eligible", period)
+        # leaves the wages of both out of cash assistance. The wages of a parent
+        # count, so they stay in when the younger child could be the student's own.
+        older_student = (
+            person("wa_sfa_student_pathway_eligible", period)
+            & person.spm_unit("wa_tanf_demographic_eligible", period)
+            & ~_may_have_own_child_in_unit(person, period)
+        )
         return (
             enrolled_minor | secondary_student_under_max_age | older_student
         ) & ~_is_unit_caretaker(person, period)

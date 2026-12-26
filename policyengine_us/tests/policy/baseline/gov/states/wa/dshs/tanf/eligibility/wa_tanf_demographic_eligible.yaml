@@ -10,8 +10,12 @@
         is_tax_unit_dependent: {2026: true}
         is_in_secondary_school: {2026: true}
         is_full_time_student: {2026: false}
+        wa_tanf_attends_school_part_time: {2026: true}
       parent_full_time: *parent
-      full_time: {<<: *student, is_full_time_student: {2026: true}}
+      full_time:
+        <<: *student
+        is_full_time_student: {2026: true}
+        wa_tanf_attends_school_part_time: {2026: false}
       parent_disabled: *parent
       disabled: {<<: *student, is_disabled: {2026: true}}
       parent_sibling: *parent
@@ -81,3 +85,38 @@
   output:
     # The standard for two people.
     wa_tanf: 570
+
+- name: Without the entry for part-time school, a student of 18 counts next to other people's entries.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      sfa_parent: *parent
+      sfa_student: {<<: *student, wa_tanf_attends_school_part_time: {2026: false}}
+      tanf_parent: {age: {2026: 41}, immigration_status: {2026: CITIZEN}}
+      tanf_student:
+        age: {2026: 18}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_dependent: {2026: true}
+        is_in_secondary_school: {2026: true}
+      other_parent: {age: {2026: 41}, immigration_status: {2026: CITIZEN}}
+      other_student:
+        age: {2026: 18}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_dependent: {2026: true}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+    spm_units:
+      sfa: {members: [sfa_parent, sfa_student]}
+      tanf: {members: [tanf_parent, tanf_student]}
+      other: {members: [other_parent, other_student]}
+    households:
+      sfa: {members: [sfa_parent, sfa_student], state_code: {2026: WA}}
+      tanf: {members: [tanf_parent, tanf_student], state_code: {2026: WA}}
+      other: {members: [other_parent, other_student], state_code: {2026: WA}}
+  output:
+    # The third student has an entry for full-time attendance and the second has
+    # none, which reads as false. Each family gets the standard for two people.
+    is_full_time_student: [false, false, false, false, false, true]
+    wa_tanf: [0, 570, 570]
+    wa_sfa: [570, 0, 0]
