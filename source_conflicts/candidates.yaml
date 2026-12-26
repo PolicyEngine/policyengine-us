@@ -19157,6 +19157,9 @@ candidates:
   - kind: worksheet
     citation: 2021 and 2023 FINAL benefit workbooks, Table 4 (page 29)
     url: https://liheapch.acf.gov/sites/default/files/webfiles/docs/OH_BenefitMatrix_2022.pdf#page=1
+  - kind: worksheet
+    citation: Ohio FY2026 draft benefit matrix, POV VS. PERCENT row 110, columns D and E (zero above 150%) and Plus6% A108 and Minus6% A109 (150+)
+    url: https://liheapch.acf.gov/docs/2027/benefits-matrices/OH_BenefitMatrix_2027.xlsx
   readings:
     statute: No statutory rule supplied; Tables 2B and 2C pay the 150+ row through the 175% limit.
     other: Table 4 pays zero above 150%.
@@ -19513,6 +19516,44 @@ candidates:
   note: 'PE-US follows the Guidelines: from July 2022 the limit is 175% of the poverty guideline for every household
     size, and the comment records the FY2023 plan''s 60% SMI (eligibility/maximum_fpg_household_size.yaml, eligibility/fpg_rate.yaml,
     oh_liheap_income_limit.py). Reconcile the agency sources for sizes 1-7.'
+- id: us-oh:heap-pipp-main-heating-source
+  program: liheap
+  years:
+    from: 2021
+    to: 2027
+    type: program
+    note: program year as the program defines it
+  question: Does PIPP Plus enrollment reduce HEAP if the plan covers only a utility other than the main heating source?
+  sources:
+  - kind: manual
+    citation: Ohio 2026-2027 Energy Assistance Programs Guidelines, Appendix XXI, page 75
+    url: https://liheapch.acf.gov/docs/2027/manuals/OH_PolicyManual_2027.pdf#page=75
+  - kind: worksheet
+    citation: Ohio 2021 FINAL HEAP Benefit Matrix, Table 2A
+    url: https://liheapch.acf.gov/sites/default/files/webfiles/docs/OH_BenefitMatrix_2022.pdf#page=12
+  - kind: worksheet
+    citation: Ohio 2023 FINAL LIHEAP Benefit Matrix, Table 2A
+    url: https://liheapch.acf.gov/docs/2024/benefits-matricies/OH_BenefitMatrix_2024.pdf#page=12
+  - kind: worksheet
+    citation: Ohio FY2026 draft LIHEAP Benefit Matrix, PAYMENTS with Discount, Table 2A
+    url: https://liheapch.acf.gov/docs/2027/benefits-matrices/OH_BenefitMatrix_2027.xlsx
+  - kind: guidance
+    citation: Ohio January 2025 HEAP FAQ for Customers, question 2
+    url: https://wofb.org/wp-content/uploads/2025/01/ATTACHMENT-2025-5-HEAP-FAQ-for-Customers.pdf#page=1
+  readings:
+    statute: No statutory rule supplied. Appendix XXI says "Enrolled in the Percentage of Income Payment Plan Plus
+      for your main heating source", excluding oil, kerosene, coal and wood.
+    other: All three matrices print discounted columns for those fuels. The FAQ says "those on both HEAP and
+      PIPP receive a 75% HEAP reduction".
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/oh/odjfs/liheap/oh_liheap.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13193
+  state: unreviewed
+  note: The model follows the printed columns for any reported enrollment. The same question arises for gas
+    heating with PIPP Plus on electricity alone.
 - id: us-oh:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
