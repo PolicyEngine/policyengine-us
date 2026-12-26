@@ -15,7 +15,11 @@ class ar_liheap_other_medical_deductions(Variable):
         "from the benefit. Leave out the Part B premium, which "
         "medicare_part_b_premium covers, and premiums paid any other way. "
         "Arkansas does not count these deductions as income for a member who is "
-        "not eligible for Medicaid."
+        "not eligible for Medicaid and receives Social Security retirement or "
+        "disability or Railroad Retirement. Survivor or dependent benefits "
+        "alone do not qualify. If social_security is entered as a total "
+        "without its components, entering a deduction here confirms that "
+        "the total includes retirement or disability benefits."
     )
     reference = (
         # FFY 2026 manual section 4.7.3.

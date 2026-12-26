@@ -1056,3 +1056,30 @@
     pension_income: 12_000
   output:
     ar_liheap_countable_income: 12_000
+
+# Manual section 4.7.3 (p50) and plan section 1.9. Part B leaves
+# 28,765.20 (2,397 monthly). A qualifying deduction leaves 28,165.20
+# (2,347 monthly), the last eligible electricity band.
+- name: Case 37, only retirement and disability qualify for additional Social Security deductions.
+  period: 2026
+  input:
+    state_code: [AR, AR, AR, AR]
+    age: [70, 70, 70, 70]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN]
+    ssi: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
+    social_security_survivors: [31_200, 0, 0, 0]
+    social_security_dependents: [0, 31_200, 0, 0]
+    social_security_retirement: [0, 0, 31_200, 0]
+    social_security_disability: [0, 0, 0, 31_200]
+    medicare_part_b_premium: [2_434.80, 2_434.80, 2_434.80, 2_434.80]
+    ar_liheap_other_medical_deductions: [600, 600, 600, 600]
+    is_medicaid_eligible: [false, false, false, false]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY]
+    heating_expense: [1_200, 1_200, 1_200, 1_200]
+    pre_subsidy_electricity_expense: [1_200, 1_200, 1_200, 1_200]
+    has_cooling_expense: [true, true, true, true]
+  output:
+    ar_liheap_countable_income: [28_764, 28_764, 28_164, 28_164]
+    ar_liheap: [0, 0, 60, 60]
+    ar_liheap_cooling: [0, 0, 60, 60]

@@ -102,20 +102,29 @@ class ar_liheap_countable_income(Variable):
         # Plan section 1.9 counts Social Security "Excluding MediCare
         # deduction", and the manual (FFY 2026 section 4.7.3, page 50; FFY 2025
         # section 4.7.2, page 59) excludes medical deductions, the Part B premium
-        # among them, from Social Security and Railroad Retirement for members
-        # not eligible for Medicaid. medicare_part_b_premium is zero when not
-        # enrolled and excludes the share a Medicare Savings Program pays. Any
-        # other medical deduction from the benefit is an input, left out only
-        # for a member who is not eligible for Medicaid.
-        ssa_and_railroad = max_(cents(person("social_security", period)), 0) + max_(
-            cents(person("railroad_benefits", period)), 0
+        # among them. Keep Part B for all Social Security and Railroad
+        # Retirement. For other deductions, an unitemized Social Security
+        # total with a deduction attests to retirement or disability.
+        ssa = max_(cents(person("social_security", period)), 0)
+        railroad = max_(cents(person("railroad_benefits", period)), 0)
+        qualifying_benefit = (
+            (railroad > 0)
+            | (person("social_security_retirement", period) > 0)
+            | (person("social_security_disability", period) > 0)
+            | (
+                (ssa > 0)
+                & (person("social_security_survivors", period) == 0)
+                & (person("social_security_dependents", period) == 0)
+            )
         )
         premium = cents(person("medicare_part_b_premium", period))
-        other_medical_deductions = max_(
-            cents(person("ar_liheap_other_medical_deductions", period)), 0
-        ) * ~person("is_medicaid_eligible", period)
+        other_medical_deductions = where(
+            qualifying_benefit & ~person("is_medicaid_eligible", period),
+            max_(cents(person("ar_liheap_other_medical_deductions", period)), 0),
+            0,
+        )
         net_ssa_and_railroad = max_(
-            ssa_and_railroad - premium - other_medical_deductions, 0
+            ssa + railroad - premium - other_medical_deductions, 0
         )
         # Manual Appendix E (page 155) counts TEA once monthly; plan section
         # 1.9 leaves TANF unchecked. The annual tanf aggregate includes ar_tea
