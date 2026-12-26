@@ -151,9 +151,14 @@ def charitable_deduction_before_floor_given_contribution_base(
     #   (B) Cash & non-cash ordinary to non-50% limit orgs: 30% AGI (reduced by 50% gifts)
     #   (C) Capital gain property to 50% limit orgs: 30% AGI (reduced by ordinary 50% gifts)
     #   (D) Capital gain property to non-50% limit orgs: 20% AGI (taken into account last)
+    if eligible_members is None:
+        # Match the nondependents counted in AGI and SALT even when a
+        # supplied filing status is separate. Preserve the lone-filer fallback.
+        eligible_members = charitable_deduction_eligible_members(
+            tax_unit, period, require_eligible_head=True
+        ) | ~tax_unit.members("is_tax_unit_dependent", period)
+
     def contributions(variable):
-        if eligible_members is None:
-            return add(tax_unit, period, [variable])
         return tax_unit.sum(
             where(eligible_members, tax_unit.members(variable, period), 0)
         )
@@ -215,10 +220,6 @@ def charitable_deduction_given_contribution_base(
     cash_exclusion_non_50_pct=0,
 ):
     """Apply charitable deduction ceilings and the floor to the contribution base."""
-    if eligible_members is None:
-        eligible_members = charitable_deduction_eligible_members(
-            tax_unit, period, require_eligible_head=True
-        )
     # Keep the raw helper result until the federal floor to preserve rounding.
     total_allowed = charitable_deduction_before_floor_given_contribution_base(
         tax_unit,
