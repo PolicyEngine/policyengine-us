@@ -121,7 +121,9 @@ use the baseline formula. The draw enters line 5 only: the plan business is
 chosen as in the baseline, from the Schedule C business, the farm, the
 partnership or the S corporation named by
 `self_employed_health_insurance_plan_business`, or the one with the largest
-line 13 when none is named.
+line 13 when none is named. As in the baseline,
+`self_employed_health_insurance_plan_business_profit` narrows a named kind to
+one of its businesses.
 
 The reform also replaces `self_employed_pension_earned_income` (Pub. 560
 Deduction Worksheet for Self-Employed, step 3). Step 2 takes the Schedule C

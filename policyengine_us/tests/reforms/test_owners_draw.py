@@ -188,6 +188,8 @@ def _calculate(variables, parameters, inputs, outputs=None):
         "payroll_tax_gross_wages": 0,
         "self_employed_pension_contribution_ald_person": 0,
         "s_corp_shareholder_medicare_wages": 0,
+        # Not supplied: the plan covers the whole Schedule C business.
+        "self_employed_health_insurance_plan_business_profit": -1,
         # Only the QBI formulas read the rest.
         "self_employed_health_insurance_ald_person": 0,
         "eitc_passive_income_also_in_earned_income": 0,

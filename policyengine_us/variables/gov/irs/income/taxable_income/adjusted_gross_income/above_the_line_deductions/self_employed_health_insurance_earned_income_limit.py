@@ -23,7 +23,12 @@ class self_employed_health_insurance_earned_income_limit(Variable):
         "subtracts it. Each kind of business is one total per person: all "
         "Schedule C income (SSTB and non-SSTB), all Schedule F profit, all "
         "K-1 box 14 code A earnings and all more-than-2% shareholder wages, "
-        "so a loss in one business of a kind reduces line 4. Schedule 1 line "
+        "so a loss in one business of a kind reduces line 4. "
+        "self_employed_health_insurance_plan_business_profit replaces that "
+        "total with the plan business's own net profit. Its line 5 then leaves "
+        "out any loss in the kind's other businesses, and its line 9 is the "
+        "part of the retirement plan deduction that the other Schedule C "
+        "businesses' earned income cannot cover. Schedule 1 line "
         "15 is read per person: each person's own deductible self-employment "
         "tax. For an S corporation it is the shareholder's wages from the "
         "corporation (line 11). self_employed_health_insurance_plan_business "
@@ -90,39 +95,56 @@ def form_7206_earned_incomes(person, period, other_line_5_profits=0):
     establish the plan here but whose self-employment tax is in Schedule 1
     line 15, such as the owners' draw reform's draw profits.
     """
-    # Line 4 for each business that can establish a plan: its net profit,
-    # or a partner's net earnings from self-employment.
+    # Net profit from each kind of business that can establish a plan, or a
+    # partner's net earnings from self-employment.
     schedule_c_profit = max_(0, person("total_self_employment_income", period))
     farm_profit = max_(0, person("farm_operations_income", period))
     partnership_profit = max_(
         0, person("partnership_self_employment_net_earnings", period)
     )
+    plan_business = person("self_employed_health_insurance_plan_business", period)
+    businesses = plan_business.possible_values
+    plan_business_profit = person(
+        "self_employed_health_insurance_plan_business_profit", period
+    )
 
-    # Lines 5 to 7: each business takes the deductible part of
+    # Line 4: the named business's own net profit when supplied, and otherwise
+    # all net profit of its kind.
+    def line_4(kind_profit, business):
+        supplied = (plan_business == business) & (plan_business_profit >= 0)
+        return where(supplied, plan_business_profit, kind_profit)
+
+    # Lines 5 to 8: each business takes the deductible part of
     # self-employment tax (Schedule 1 line 15) in proportion to its share
     # of the net profits of every business subject to self-employment tax.
-    def attributable_self_employment_tax_deduction(profit):
-        return form_7206_line_7(person, period, profit, other_line_5_profits)
+    def line_8(profit, kind_profit):
+        # A profit above its kind's total means that the kind's other
+        # businesses had a net loss, which line 5 leaves out.
+        netted_loss = max_(0, profit - kind_profit)
+        return profit - form_7206_line_7(
+            person, period, profit, other_line_5_profits + netted_loss
+        )
 
-    # Lines 9 and 10: the SEP, SIMPLE and qualified plan deduction
-    # (Schedule 1 line 16) is attributable to the Schedule C business.
-    retirement_plan_deduction = person(
-        "self_employed_pension_contribution_ald_person", period
+    schedule_c_line_4 = line_4(schedule_c_profit, businesses.SCHEDULE_C)
+    # Line 9: the SEP, SIMPLE and qualified plan deduction (Schedule 1 line
+    # 16) is attributable to the Schedule C businesses. Each one's plan
+    # deducts no more than its own earned income (26 U.S.C. 404(a)(8)(C)) and
+    # the person sets the contributions to each, so the health plan's business
+    # carries only what the others' earned income cannot cover.
+    other_schedule_c_profit = max_(0, schedule_c_profit - schedule_c_line_4)
+    schedule_c_line_9 = max_(
+        0,
+        person("self_employed_pension_contribution_ald_person", period)
+        - line_8(other_schedule_c_profit, schedule_c_profit),
     )
     # Line 10 for each self-employment business.
     schedule_c = max_(
-        0,
-        schedule_c_profit
-        - attributable_self_employment_tax_deduction(schedule_c_profit)
-        - retirement_plan_deduction,
+        0, line_8(schedule_c_line_4, schedule_c_profit) - schedule_c_line_9
     )
-    farm = max_(
-        0, farm_profit - attributable_self_employment_tax_deduction(farm_profit)
-    )
+    farm = max_(0, line_8(line_4(farm_profit, businesses.SCHEDULE_F), farm_profit))
     partnership = max_(
         0,
-        partnership_profit
-        - attributable_self_employment_tax_deduction(partnership_profit),
+        line_8(line_4(partnership_profit, businesses.PARTNERSHIP), partnership_profit),
     )
     # Line 11: an S corporation shareholder's wages from the corporation.
     s_corporation = max_(0, person("s_corp_shareholder_medicare_wages", period))
