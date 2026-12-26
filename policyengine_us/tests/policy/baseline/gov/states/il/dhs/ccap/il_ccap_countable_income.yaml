@@ -78,3 +78,41 @@
     state_code: IL
   output:
     il_ccap_countable_income: 1_000
+
+- name: Illinois counts a retiree's military pension and exempts a widow's federal survivor annuity.
+  period: 2026-01
+  input:
+    people:
+      widow:
+        age: 35
+        employment_income: 24_000
+        military_retirement_pay_survivors: 9_600
+      first_child:
+        age: 4
+      retiree:
+        age: 45
+        employment_income: 24_000
+        military_retirement_pay: 9_600
+      second_child:
+        age: 4
+    tax_units:
+      first:
+        members: [widow, first_child]
+      second:
+        members: [retiree, second_child]
+    spm_units:
+      first:
+        members: [widow, first_child]
+      second:
+        members: [retiree, second_child]
+    households:
+      first:
+        members: [widow, first_child]
+        state_code: IL
+      second:
+        members: [retiree, second_child]
+        state_code: IL
+  output:
+    # 01.02.03(27) excludes survivor benefits, 01.02.02(5) counts pensions.
+    # 24,000 / 12 = 2,000 and (24,000 + 9,600) / 12 = 2,800.
+    il_ccap_countable_income: [2_000, 2_800]

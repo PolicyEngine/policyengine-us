@@ -96,6 +96,62 @@
     # adult 2,000 + excluded student wages 0 + student SSI 100 = 2,100
     ms_ccpp_countable_income: 2_100
 
+- name: Mississippi counts military pensions and survivor annuities paid to parents and excludes a child's annuity.
+  period: 2025
+  input:
+    people:
+      first_parent:
+        age: {2025: 35, 2026: 35}
+        employment_income: {2025: 24_000, 2026: 24_000}
+      first_child:
+        age: {2025: 4, 2026: 4}
+        military_retirement_pay_survivors: {2025: 9_600, 2026: 9_600}
+      second_parent:
+        age: {2025: 45, 2026: 45}
+        employment_income: {2025: 24_000, 2026: 24_000}
+        military_retirement_pay_survivors: {2025: 9_600, 2026: 9_600}
+      second_child:
+        age: {2025: 4, 2026: 4}
+      retiree:
+        age: {2025: 45, 2026: 45}
+        employment_income: {2025: 24_000, 2026: 24_000}
+        military_retirement_pay: {2026: 9_600}
+      third_child:
+        age: {2025: 4, 2026: 4}
+    tax_units:
+      first:
+        members: [first_parent, first_child]
+      second:
+        members: [second_parent, second_child]
+      third:
+        members: [retiree, third_child]
+    spm_units:
+      first:
+        members: [first_parent, first_child]
+      second:
+        members: [second_parent, second_child]
+      third:
+        members: [retiree, third_child]
+    households:
+      first:
+        members: [first_parent, first_child]
+        state_code: {2025: MS, 2026: MS}
+      second:
+        members: [second_parent, second_child]
+        state_code: {2025: MS, 2026: MS}
+      third:
+        members: [retiree, third_child]
+        state_code: {2025: MS, 2026: MS}
+  output:
+    # Rules 5.5 and 5.4 count retirement income received by responsible adults.
+    # Child receives it: 24,000 / 12 = 2,000. Parent: 33,600 / 12 = 2,800.
+    ms_ccpp_countable_income:
+      # The third parent has wages alone in 2025 and retired pay in 2026.
+      2025-11: [2_000, 2_800, 2_000]
+      2025-12: [2_000, 2_800, 2_000]
+      2026-09: [2_000, 2_800, 2_800]
+      2026-10: [2_000, 2_800, 2_800]
+
 - name: Short-term disability is excluded before December 2025.
   period: 2025-11
   absolute_error_margin: 0.01
