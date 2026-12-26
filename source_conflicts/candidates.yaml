@@ -25535,13 +25535,12 @@ candidates:
   example: A blended family without a common child has one worker who earns $1,600. The broader reading leaves
     $400 in countable earnings. The child-in-common reading leaves $1,000.
   pe_us:
-    follows: gap-fill
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_has_qualifying_married_couple.py
     prs: []
   state: unreviewed
-  note: The statute sets the amounts for recipients and married couples. The rule and manual specify when a
-    couple qualifies. Section 506 allows a blended family to form one unit even without a common child.
+  note: Section 906.B.2 adds a common-child condition that W.S. 42-2-103(e)(iv) does not impose.
 - id: us-wy:power-student-earnings-school-type
   program: tanf
   years:

@@ -20,7 +20,7 @@ class wy_power_countable_earned_income(Variable):
         included = where(exclude_earnings, 0, earnings)
         disregard = spm_unit("wy_power_earned_income_disregard", period)
         # DFS §906.B.1 caps each eligible worker's deduction at their wages.
-        # Only a qualifying couple can pool the allowance (§906.B.2).
+        # Spouses pool the allowance under W.S. 42-2-103(e)(iv).
         eligible = person("wy_power_individual_disregard_eligible", period)
         individual = where(
             eligible,

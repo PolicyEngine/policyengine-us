@@ -27,15 +27,10 @@
   input:
     people:
       person1:
-        person_id: 1
         age: 30
       person2:
-        person_id: 2
         age: 28
       person3:
-        parent_1_id: 1
-        parent_2_id: 2
-        wy_power_both_parents_natural_or_adoptive: true
         age: 8
     spm_units:
       spm_unit:
@@ -66,7 +61,7 @@
     # Single individual (1 head/spouse) -> $600 disregard
     wy_power_earned_income_disregard: 600
 
-- name: Case 4, married couple expecting their first child receives $600 disregard.
+- name: Case 4, married couple expecting child receives $1,200 disregard.
   period: 2026-01
   input:
     people:
@@ -83,8 +78,8 @@
         members: [person1, person2]
         state_code: WY
   output:
-    # No common child in the unit, so the individual disregard is $600.
-    wy_power_earned_income_disregard: 600
+    # Married couple (2 heads/spouses) -> $1,200 disregard
+    wy_power_earned_income_disregard: 1_200
 
 # =============================================================================
 # EDGE CASES
@@ -121,15 +116,10 @@
   input:
     people:
       person1:
-        person_id: 1
         age: 35
       person2:
-        person_id: 2
         age: 33
       person3:
-        parent_1_id: 1
-        parent_2_id: 2
-        wy_power_both_parents_natural_or_adoptive: true
         age: 15
       person4:
         age: 12
@@ -298,7 +288,7 @@
     wy_power_countable_earned_income: 400
     wy_power_countable_income: 400
 
-- name: A married blended family without a common child uses the individual disregard.
+- name: A married blended family shares the couple disregard.
   period: 2026-07
   input:
     people:
@@ -317,7 +307,8 @@
     households:
       home: {members: [first, second, first_child, second_child], state_code: {"2026": WY}}
   output:
-    # $1,600 - $600 = $1,000, above the July $939 standard.
-    wy_power_earned_income_disregard: 600
-    wy_power_countable_income: 1000
-    wy_power_income_eligible: false
+    # $1,600 - $1,200 = $400. The grant is $939 - $400 = $539.
+    wy_power_earned_income_disregard: 1200
+    wy_power_countable_income: 400
+    wy_power_income_eligible: true
+    wy_power: 539

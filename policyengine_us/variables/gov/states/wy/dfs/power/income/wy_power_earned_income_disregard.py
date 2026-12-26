@@ -18,6 +18,5 @@ class wy_power_earned_income_disregard(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.wy.dfs.power.income.disregard
-        # Wyoming POWER rules, Ch. 1 §9(a)(v)(B), require a child in common.
         has_married_couple = spm_unit("wy_power_has_qualifying_married_couple", period)
         return where(has_married_couple, p.married_couple, p.individual)
