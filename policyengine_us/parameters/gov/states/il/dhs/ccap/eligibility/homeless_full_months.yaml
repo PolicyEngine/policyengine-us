@@ -1,0 +1,15 @@
+description: Illinois allows this many full months without activity under the revised Child Care Assistance Program homelessness policy.
+
+values:
+  2018-10-01: 0
+  2025-06-01: 6
+
+metadata:
+  unit: month
+  period: month
+  label: Illinois CCAP full months before cancellation
+  reference:
+    - title: Illinois CCDF Plan FFY 2022-2024 section 3.3.6
+      href: https://www.dhs.state.il.us/page.aspx?item=135306#a_toc60
+    - title: Illinois CCAP Policy 01.03.10.a, Activity Requirements and Authorization of Care
+      href: https://www.dhs.state.il.us/page.aspx?item=145161

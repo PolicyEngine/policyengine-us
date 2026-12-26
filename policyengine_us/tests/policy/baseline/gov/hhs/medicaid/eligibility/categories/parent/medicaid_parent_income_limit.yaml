@@ -572,7 +572,7 @@
 # Annual model comparisons use that year's March 1 table throughout the year.
 # January/February legal eligibility timing remains outside these comparisons.
 # Table components use explicit MAGI sizes, not eligibility households.
-# Controls above size 20 or outside 2017-2026 preserve the existing fallback.
+# Controls outside 2017-2026 preserve the existing fallback.
 - name: Mississippi literal COE-075 combined dollar-table components at sizes 1 through 20 for each annual
     comparison period 2017 through 2026.
   period: 2017
@@ -1285,13 +1285,17 @@
       - 0.215837563
       - 0.215724895
   absolute_error_margin: 1.0e-07
-- name: Mississippi size-21 household preserves the legacy national ratio beyond the verified source chart.
+# State Plan S14-1: $775 for eight plus $78 per additional person.
+# https://www.medicaid.ms.gov/sites/dom/files/State%20Plan/Section-8-MAGI-updated-12.14.23.pdf#page=3
+# 2026 FPG for 21 = $129,560; rounded monthly 5% disregard = $540.
+# ($775 + 13 * $78 + $540) * 12 / $129,560 = 0.215714727.
+- name: Mississippi size-21 household uses the extended state income limit.
   period: 2026
   input:
     medicaid_household_size: 21
     state_code: MS
   output:
-    medicaid_parent_income_limit: 0.219
+    medicaid_parent_income_limit: 0.215714727
   absolute_error_margin: 1.0e-07
 - name: Mississippi parent limit preserves the legacy national route before the verified 2017 model scope.
   period: 2016
