@@ -163,7 +163,7 @@
       2026-12: 987
     # 11 * 786 + 987 = 9,633.
     child_care_subsidies: 9_633
-    # min(0 + (14,000 - 9,633), 30,000) = 4,367.
+    # 0 + min(14,000 - 9,633, 30,000) = 4,367.
     # https://www2.census.gov/programs-surveys/supplemental-poverty-measure/datasets/spm/spm_techdoc.pdf#page=17
     spm_unit_capped_work_childcare_expenses: 4_367
 
@@ -394,10 +394,11 @@
     # 20,000 - 2,704.
     spm_unit_capped_work_childcare_expenses: 17_296
     # Level bills are 20,000 / 12. January has no subsidy.
-    # October's bill is 20,000 / 12 - 2,704 / 3.
+    # October's bill is 20,000 / 12 - 2,704 / 3. Tennessee rounds each month's
+    # 1,666.67 and 765.33 to the nearest dollar.
     snap_dependent_care_deduction:
-      2024-01: 1_666.67
-      2024-10: 765.33
+      2024-01: 1_667
+      2024-10: 765
 
 - name: Tennessee SNAP respects repeal of the annual state subsidy
   period: 2024
@@ -406,12 +407,13 @@
     <<: *tennessee_october
     gov.abolitions.tn_child_care_subsidies: true
   output:
-    # Repeal leaves the full 20,000 bill. Each month costs 20,000 / 12.
+    # Repeal leaves the full 20,000 bill. Each month costs 20,000 / 12 =
+    # 1,666.67, which Tennessee rounds to 1,667.
     child_care_subsidies: 0
     childcare_expenses: 20_000
     snap_dependent_care_deduction:
-      2024-01: 1_666.67
-      2024-10: 1_666.67
+      2024-01: 1_667
+      2024-10: 1_667
 
 - name: Texas enters the 2024 list using the model's East Texas copay fallback
   period: 2024
@@ -505,9 +507,10 @@
   output:
     child_care_subsidies: 2_704
     spm_unit_capped_work_childcare_expenses: 20_000
-    # Use 20,000 / 12 from annual reported payments.
+    # Use 20,000 / 12 = 1,666.67 from annual reported payments. Tennessee
+    # rounds it to 1,667.
     snap_dependent_care_deduction:
-      2024-01: 1_666.67
+      2024-01: 1_667
 
 - name: Texas reported payments retain the full SNAP deduction
   period: 2024
@@ -545,5 +548,5 @@
     snap_dependent_care_deduction:
       2026-01: 0
     hud_adjusted_income: 24_000
-    # The SPM keeps min(0 + 5,000, 24,000) from the reported payment.
+    # The SPM keeps 0 + min(5,000, 24,000) from the reported payment.
     spm_unit_capped_work_childcare_expenses: 5_000

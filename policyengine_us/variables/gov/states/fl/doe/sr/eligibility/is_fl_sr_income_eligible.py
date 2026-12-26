@@ -8,6 +8,7 @@ class is_fl_sr_income_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.FL
     reference = (
+        "https://www.flsenate.gov/laws/statutes/2025/1002.81",
         "https://www.elclc.org/wp-content/uploads/2025/10/2025-2026-Sliding-Fee-Schedule-for-10012025-4-and-6-Percent.pdf#page=2",
         "https://flrules.elaws.us/fac/6m-4.200",
     )
@@ -19,5 +20,15 @@ class is_fl_sr_income_eligible(Variable):
         enrolled = spm_unit("fl_sr_enrolled", period)
         # New applicants enter at 55% SMI; enrolled families remain eligible
         # through 85% SMI at redetermination.
-        income_limit = monthly_smi * where(enrolled, p.exit_smi_rate, p.entry_smi_rate)
-        return countable_income <= income_limit
+        rate = where(enrolled, p.exit_smi_rate, p.entry_smi_rate)
+        income_limit = monthly_smi * rate
+        # A supplied monthly amount has never passed through annual
+        # float32 storage. Allow only the last bit of SMI arithmetic.
+        if has_input_for_period(spm_unit.simulation, "fl_sr_countable_income", period):
+            return countable_income <= np.nextafter(income_limit, np.inf)
+
+        # Annual sources are stored as float32. Compare at that precision
+        # once, after combining all people and sources.
+        annual_income = (countable_income * MONTHS_IN_YEAR).astype(np.float32)
+        annual_limit = (income_limit * MONTHS_IN_YEAR).astype(np.float32)
+        return annual_income <= annual_limit
