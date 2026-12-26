@@ -1,1 +1,0 @@
-Include the federal senior deduction in Utah's income tax exemption threshold for 2025 through 2028. From 2026, use modified AGI for the exemption and count equitable adjustments only in Utah taxable income. Enter equitable adjustments in the new `ut_equitable_adjustment`, not in `ut_other_additions` or `ut_other_subtractions`.
