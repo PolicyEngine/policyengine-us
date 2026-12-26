@@ -54,20 +54,14 @@ class de_poc_income_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.de.dss.poc.income
+        countable_income = spm_unit("de_poc_countable_income", period)
         enrolled = spm_unit("de_poc_enrolled", period)
         fpl_rate = where(
             enrolled, p.fpl_rate.redetermination, p.fpl_rate.initial_eligibility
         )
-        year = period.this_year
-        fpl_limit = spm_unit("spm_unit_fpg", year).astype(np.float64) * fpl_rate
-        if has_input_for_period(spm_unit.simulation, "hhs_smi", year):
-            median = spm_unit("hhs_smi", year).astype(np.float64)
-        else:
-            size = spm_unit("spm_unit_size", year)
-            state = spm_unit.household("state_code_str", year)
-            median = smi(size, state, year, parameters)
-        limit = min_(fpl_limit, median * p.smi_rate)
-        return _within_limit(spm_unit, period, p.countable_income.sources, limit)
+        fpl_limit = spm_unit("spm_unit_fpg", period) * fpl_rate
+        smi_limit = spm_unit("hhs_smi", period) * p.smi_rate
+        return countable_income <= min_(fpl_limit, smi_limit)
 
     def formula_2026_10_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.de.dss.poc.income

@@ -30,13 +30,18 @@ def entered_values(population, name, period):
     )
 
     def read(value):
+        # A yearly entry of a monthly variable counts for each month of that year.
+        year = period.start.year
         if isinstance(value, dict):
-            year_value = value.get(period.start.year) if period.unit == YEAR else None
-            value = value.get(str(period), year_value)
-        elif default:
+            keys = (str(period), str(year), year)
+            return next(
+                (value[key] for key in keys if value.get(key) is not None), None
+            )
+        if default:
             when = to_period(default)
-            if (when.this_year if period.unit == YEAR else when) != period:
-                return None
+            if YEAR in (when.unit, period.unit):
+                return value if when.start.year == year else None
+            return value if when == period else None
         return value
 
     # The input builder stores wages under their pre-response names.

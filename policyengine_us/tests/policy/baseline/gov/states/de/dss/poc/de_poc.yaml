@@ -362,12 +362,12 @@
     # Without the cap, November would pay 500 - 6_000 * 7% = 80.
     de_poc: {2026-10: 150, 2026-11: 150}
 
-- name: October 2025 includes an enrolled family of three exactly at 300 percent.
+- name: October 2025 includes an enrolled family of three one dollar a month under the limit.
   period: 2025-10
   absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: {2025: 35}, employment_income: {2025: 79_950}}
+      parent: {age: {2025: 35}, employment_income: {2025: 79_944}}
       first: {age: {2025: 5}, is_tax_unit_dependent: {2025: true}, childcare_hours_per_day: {2025: 8}}
       second: {age: {2025: 2}, is_tax_unit_dependent: {2025: true}, childcare_hours_per_day: {2025: 8}}
     tax_units:
@@ -381,15 +381,16 @@
     households:
       home: {members: [parent, first, second], state_code: {2025: DE}}
   output:
-    # 26,650 * 3 = 79,950. 510 * 52 / 12 - 6,662.50 * 7% = 1,743.625.
-    de_poc: 1_743.625
+    # Delaware's table lists 6,663 a month for three people at redetermination.
+    # 79,944 / 12 = 6,662. 510 * 52 / 12 - 6,662 * 7% = 1,743.66.
+    de_poc: 1_743.66
 
 - name: A family of five at the September 2026 renewal limit keeps its payment in October.
   period: 2026-09
   absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: {2026: 35}, employment_income: {2026: 116_040}}
+      parent: {age: {2026: 35}, employment_income: {2026: 112_968}}
       a: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
       b: {age: {2026: 2}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
       c: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
@@ -405,8 +406,9 @@
     households:
       home: {members: [parent, a, b, c, d], state_code: {2026: DE}}
   output:
-    # 38,680 * 3 = 116,040. Both months pay 2,400 - 9,670 * 7% = 1,723.10.
-    de_poc: {2026-09: 1_723.10, 2026-10: 1_723.10}
+    # Delaware's table lists 9,414 a month for five people at redetermination.
+    # 112,968 / 12 = 9,414. Both months pay 2,400 - 9,414 * 7% = 1,741.02.
+    de_poc: {2026-09: 1_741.02, 2026-10: 1_741.02}
 
 - name: An approved foster teenager outside the tax dependents receives full-time center care.
   period: 2026-10
