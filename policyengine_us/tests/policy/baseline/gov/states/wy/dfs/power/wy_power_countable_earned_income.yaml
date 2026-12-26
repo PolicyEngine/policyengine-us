@@ -162,3 +162,297 @@
     # Disregard (married): $1,200
     # Countable: $2,500 - $1,200 = $1,300
     wy_power_countable_earned_income: 1_300
+
+- name: Dependent full-time student's earnings are excluded.
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age: {"2026": 30}
+        person_id: {"2026": 1}
+        employment_income_before_lsr:
+          "2026": 8_400
+      child:
+        age: {"2026": 16}
+        parent_1_id: {"2026": 1}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_student: {"2026": true}
+        employment_income_before_lsr:
+          "2026": 7_200
+    spm_units:
+      unit:
+        members: [adult, child]
+        wy_power_shelter_qualified: {"2026-07": true}
+    households:
+      household:
+        members: [adult, child]
+        state_code: {"2026": WY}
+  output:
+    # Exclude the child's $7,200 / 12 = $600 under W.S. 42-2-202(d)(iii).
+    # The caretaker's $8,400 / 12 - $600 leaves $100. Unearned income is $0.
+    wy_power_countable_earned_income: 100
+    wy_power_countable_income: 100
+
+- name: A dependent student qualifies even when nobody claims them for taxes.
+  period: 2026-06
+  input:
+    people:
+      mother:
+        age: {"2026": 30}
+        person_id: {"2026": 1}
+        tanf_gross_earned_income: 700
+      student:
+        age: {"2026": 16}
+        parent_1_id: {"2026": 1}
+        is_tax_unit_dependent: {"2026": false}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_student: {"2026": true}
+        tanf_gross_earned_income: 600
+    tax_units:
+      mother: {members: [mother]}
+      student: {members: [student]}
+    spm_units:
+      home:
+        members: [mother, student]
+        wy_power_shelter_qualified: true
+    households:
+      home: {members: [mother, student], state_code: {"2026": WY}}
+  output:
+    # Exclude the student's $600, leaving $700 - $600 = $100.
+    # The June shelter-qualified standard leaves $847 - $100 = $747.
+    wy_power_countable_earned_income: 100
+    wy_power: 747
+
+- name: July Table II raises the grant for the same student household.
+  period: 2026-07
+  input:
+    people:
+      mother:
+        age: {"2026": 30}
+        person_id: {"2026": 1}
+        tanf_gross_earned_income: 700
+      student:
+        age: {"2026": 16}
+        parent_1_id: {"2026": 1}
+        is_tax_unit_dependent: {"2026": false}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_student: {"2026": true}
+        tanf_gross_earned_income: 600
+    tax_units:
+      mother: {members: [mother]}
+      student: {members: [student]}
+    spm_units:
+      home:
+        members: [mother, student]
+        wy_power_shelter_qualified: true
+    households:
+      home: {members: [mother, student], state_code: {"2026": WY}}
+  output:
+    # Exclude the student's $600, leaving $700 - $600 = $100.
+    # The July shelter-qualified standard leaves $882 - $100 = $782.
+    wy_power_countable_earned_income: 100
+    wy_power: 782
+
+- name: An adult sibling provides care by default in July and explicitly in August.
+  period: 2026-07
+  input:
+    people:
+      sibling:
+        age: {"2026": 21}
+        tanf_gross_earned_income: {"2026-07": 700, "2026-08": 700}
+      student:
+        age: {"2026": 16}
+        is_tax_unit_dependent: {"2026": true}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_student: {"2026": true}
+        wy_power_student_earnings_exempt: {"2026-08": true}
+        tanf_gross_earned_income: {"2026-07": 600, "2026-08": 600}
+    families:
+      siblings: {members: [sibling, student]}
+    households:
+      home: {members: [sibling, student], state_code: {"2026": WY}}
+  output:
+    # Both months: $700 - $600 = $100.
+    wy_power_countable_earned_income: {"2026-07": 100, "2026-08": 100}
+
+- name: A parent in a different household cannot establish caretaker residence.
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {"2026": 30}, person_id: {"2026": 1}}
+      student:
+        age: {"2026": 16}
+        parent_1_id: {"2026": 1}
+        is_tax_unit_dependent: {"2026": true}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_student: {"2026": true}
+        tanf_gross_earned_income: 900
+    households:
+      adult: {members: [adult], state_code: {"2026": WY}}
+      student: {members: [student], state_code: {"2026": WY}}
+    spm_units:
+      adult: {members: [adult]}
+      student: {members: [student]}
+  output:
+    # The adult has no wages. The student's unit counts $900 - $600 = $300.
+    wy_power_countable_earned_income: [0, 300]
+
+- name: The student turns 18 in August.
+  period: 2026-07
+  input:
+    people:
+      mother:
+        age: {"2026": 35}
+        person_id: {"2026": 1}
+        tanf_gross_earned_income: {"2026-07": 700, "2026-08": 700}
+      student:
+        age: {"2026": 17}
+        monthly_age: {"2026-07": 17, "2026-08": 18}
+        parent_1_id: {"2026": 1}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_student: {"2026": true}
+        tanf_gross_earned_income: {"2026-07": 600, "2026-08": 600}
+    households:
+      home: {members: [mother, student], state_code: {"2026": WY}}
+  output:
+    # At 17: $700 - $600 = $100. At 18: $700 + $600 - $600 = $700.
+    wy_power_countable_earned_income: {"2026-07": 100, "2026-08": 700}
+
+- name: Part-time and minor-parent wages count while full-time college wages are exempt.
+  period: 2026-07
+  input:
+    people:
+      mother:
+        age: {"2026": 42}
+        person_id: {"2026": 1}
+        tanf_gross_earned_income: 700
+      college:
+        age: {"2026": 17}
+        parent_1_id: {"2026": 1}
+        is_in_k12_school: {"2026": false}
+        is_full_time_college_student: {"2026": true}
+        is_full_time_student: {"2026": true}
+        tanf_gross_earned_income: 200
+      part_time:
+        age: {"2026": 16}
+        parent_1_id: {"2026": 1}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_student: {"2026": false}
+        tanf_gross_earned_income: 200
+      minor_parent:
+        age: {"2026": 17}
+        parent_1_id: {"2026": 1}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_student: {"2026": true}
+        is_parent: {"2026": true}
+        tanf_gross_earned_income: 200
+    households:
+      home: {members: [mother, college, part_time, minor_parent], state_code: {"2026": WY}}
+  output:
+    # Exclude the college wages: $700 + 2 × $200 - $600 = $500.
+    wy_power_countable_earned_income: 500
+
+- name: Full-time college qualifies in both months.
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {"2026": 35}
+        person_id: {"2026": 1}
+        tanf_gross_earned_income: {"2026-07": 700, "2026-08": 700}
+      student:
+        age: {"2026": 17}
+        parent_1_id: {"2026": 1}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_college_student: {"2026": true}
+        tanf_gross_earned_income: {"2026-07": 600, "2026-08": 600}
+    spm_units:
+      unit: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {"2026": WY}}
+  output:
+    # Both months exclude the student wages, leaving $700 - $600 = $100.
+    wy_power_countable_earned_income: {"2026-07": 100, "2026-08": 100}
+
+- name: A named parent provides no care and the caller denies the exemption.
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {"2026": 35}, person_id: {"2026": 1}, tanf_gross_earned_income: 700}
+      student:
+        age: {"2026": 17}
+        parent_1_id: {"2026": 1}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_student: {"2026": true}
+        wy_power_student_earnings_exempt: false
+        tanf_gross_earned_income: 600
+    spm_units:
+      unit: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {"2026": WY}}
+  output:
+    # No caretaker under §42-2-104(b). $700 + $600 - $600 = $700.
+    wy_power_countable_earned_income: 700
+
+- name: Individual and pooled limits apply independently to cents in two homes.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker:
+        age: 40
+        tanf_gross_earned_income: {"2026-01": 599.99, "2026-02": 600, "2026-03": 600.01}
+      spouse:
+        age: 35
+        tanf_gross_earned_income: {"2026-01": 1199.99, "2026-02": 1200, "2026-03": 1200.01}
+      partner: {age: 36}
+      child: {age: 5}
+    spm_units:
+      single:
+        members: [worker]
+        wy_power_has_qualifying_married_couple: {"2026-01": false, "2026-02": false, "2026-03": false}
+      couple:
+        members: [spouse, partner, child]
+        wy_power_has_qualifying_married_couple: {"2026-01": true, "2026-02": true, "2026-03": true}
+    households:
+      first: {members: [worker], state_code: WY}
+      second: {members: [spouse, partner, child], state_code: WY}
+  output:
+    # §906.B: max(wages - limit, 0) = 0, 0, then one cent in each home.
+    wy_power_countable_earned_income:
+      "2026-01": [0, 0]
+      "2026-02": [0, 0]
+      "2026-03": [0.01, 0.01]
+
+- name: A 16-year-old qualifies by default without parent or school inputs.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {"2026": 35}, employment_income_before_lsr: {"2026": 8400}}
+      student: {age: {"2026": 16}, employment_income_before_lsr: {"2026": 7200}}
+    households:
+      home: {members: [parent, student], state_code: {"2026": WY}}
+  output:
+    # $700 - $600 = $100. The grant is $882 - $100 = $782.
+    wy_power_student_earnings_exempt: [false, true]
+    wy_power_countable_income: 100
+    wy_power: 782
+
+- name: A full-time college student qualifies at 17 but not at 18.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {"2026": 35}, monthly_age: {"2026-10": 35, "2026-11": 35}, employment_income_before_lsr: {"2026": 8400}}
+      student:
+        age: {"2026": 17}
+        monthly_age: {"2026-10": 17, "2026-11": 18}
+        is_in_k12_school: {"2026": false}
+        is_full_time_college_student: {"2026": true}
+        employment_income_before_lsr: {"2026": 7200}
+    households:
+      home: {members: [parent, student], state_code: {"2026": WY}}
+  output:
+    # At 18 the wages enter gross earnings even if a worker disregard applies.
+    wy_power_student_earnings_exempt: {"2026-10": [false, true], "2026-11": [false, false]}
+    wy_power_countable_income: 100
+    wy_power: 782

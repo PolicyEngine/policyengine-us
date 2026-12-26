@@ -1,0 +1,94 @@
+- name: The unit can supply a confirmed couple when parent IDs are unavailable.
+  period: 2026-01
+  input:
+    people:
+      first: {age: 40, person_id: 1, tanf_gross_earned_income: 1600}
+      second: {age: 39, person_id: 2}
+      child: {age: 8}
+    marital_units:
+      spouses: {members: [first, second]}
+      child: {members: [child]}
+    spm_units:
+      unit:
+        members: [first, second, child]
+        wy_power_shelter_qualified: true
+        wy_power_has_qualifying_married_couple: true
+    households:
+      home: {members: [first, second, child], state_code: WY}
+  output:
+    # W.S. 42-2-103(e)(iv): $1600 - $1200 = $400, compared with $902.
+    wy_power_has_qualifying_married_couple: true
+    wy_power_earned_income_disregard: 1200
+    wy_power_countable_earned_income: 400
+    wy_power_income_eligible: true
+
+- name: Separately filing spouses share the limit and fail the income test at equality.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: &filers
+      a:
+        age: 40
+        person_id: 1
+        tanf_gross_earned_income: {"2026-01": 2101.99, "2026-02": 2102, "2026-03": 2102.01}
+      b: {age: 39, person_id: 2}
+      child:
+        age: 10
+        parent_1_id: 1
+        parent_2_id: 2
+    marital_units: &marriage
+      spouses: {members: [a, b]}
+      child: {members: [child]}
+    tax_units: &returns
+      first: {members: [a, child], filing_status: SEPARATE}
+      second: {members: [b], filing_status: SEPARATE}
+    spm_units:
+      unit: {members: [a, b, child], wy_power_shelter_qualified: true}
+    households: &home
+      home: {members: [a, b, child], state_code: {"2026": WY}}
+  output:
+    # W.S. 42-2-103(e)(iv) and §1101: $2,102 - $1,200 = $902. Only income below $902 passes.
+    wy_power_countable_income: {"2026-01": 901.99, "2026-02": 902, "2026-03": 902.01}
+    wy_power_income_eligible: {"2026-01": true, "2026-02": false, "2026-03": false}
+
+- name: Spouses in different assistance units cannot share the disregard.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: *filers
+    marital_units: *marriage
+    tax_units: *returns
+    spm_units:
+      first: {members: [a, child]}
+      second: {members: [b]}
+    households: *home
+  output:
+    # §906.B.1: $2,101.99 - $600 = $1,501.99. The second unit has no wages.
+    wy_power_has_qualifying_married_couple: [false, false]
+    wy_power_countable_earned_income: [1501.99, 0]
+
+- name: Two couples each pool the disregard with or without parent IDs.
+  period: 2026-10
+  input:
+    people:
+      first: {age: {"2026": 35}, person_id: {"2026": 1}, employment_income_before_lsr: {"2026": 18000}}
+      second: {age: {"2026": 33}, person_id: {"2026": 2}}
+      child: {age: {"2026": 8}, parent_1_id: {"2026": 1}, parent_2_id: {"2026": 2}}
+      third: {age: {"2026": 35}, employment_income_before_lsr: {"2026": 18000}}
+      fourth: {age: {"2026": 33}}
+      other_child: {age: {"2026": 8}}
+    tax_units:
+      linked: {members: [first, second, child]}
+      unlinked: {members: [third, fourth, other_child]}
+    spm_units:
+      linked: {members: [first, second, child]}
+      unlinked: {members: [third, fourth, other_child]}
+    households:
+      linked: {members: [first, second, child], state_code: {"2026": WY}}
+      unlinked: {members: [third, fourth, other_child], state_code: {"2026": WY}}
+  output:
+    # Each family counts $1,500 - $1,200 and receives $939 - $300.
+    wy_power_has_qualifying_married_couple: [true, true]
+    wy_power_earned_income_disregard: [1200, 1200]
+    wy_power_countable_income: [300, 300]
+    wy_power: [639, 639]
