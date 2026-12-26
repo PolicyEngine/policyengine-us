@@ -47,18 +47,19 @@ def fanf_gross_income(person, period, parameters, name):
         calculated = calculated + monthly
         size = size + np.abs(monthly)
         parts = parts + (monthly != 0)
-    # Someone can enter the total itself. Storage moves a calculated total by
-    # at most one 32-bit step for each source: half a step for the source's
-    # monthly amount and half a step for adding it. A total that is further
-    # from its sources was entered.
+    own_total = cents / SHARES_PER_DOLLAR
     total = person(name, period)
+    if has_input_for_period(person.simulation, name, period):
+        # An entered total keeps its value, however close it is to the sources.
+        left_out = is_left_out(person, period, name)
+        return where(left_out, own_total, entered_amount(total))
+    # Nobody entered a total for this month, but a reform can change how it is
+    # calculated. Storage moves the sum of the sources by at most one 32-bit
+    # step for each source: half a step for the source's monthly amount and
+    # half a step for adding it. A total further away keeps its own value.
     storage_error = parts * np.spacing(size.astype(np.float32))
-    is_calculated = np.abs(total - calculated) <= storage_error
-    return where(
-        is_calculated | is_left_out(person, period, name),
-        cents / SHARES_PER_DOLLAR,
-        entered_amount(total),
-    )
+    is_sum_of_sources = np.abs(total - calculated) <= storage_error
+    return where(is_sum_of_sources, own_total, entered_amount(total))
 
 
 def fanf_income_sum(spm_unit, period, parameters, name):

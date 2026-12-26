@@ -551,3 +551,172 @@
   output:
     # 1,082 - 500.01 = 581.99, 1,082 - 0, and 1,082 - 12,000 / 24 = 582.
     nh_fanf: [581, 1_082, 582]
+
+- name: A family that received FANF in May applies again in September
+  period: 2026-09
+  input:
+    people:
+      parent: {age: {2026: 32}, employment_income_before_lsr: {2026: 16_284}}
+      child: {age: {2026: 4}}
+    spm_units:
+      family:
+        members: [parent, child]
+        childcare_expenses: {2026: 43.20}
+        is_tanf_enrolled: {2026: false, 2026-05: true, 2026-06: false}
+        receives_tanf: {2026-05: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: NH}}
+  output:
+    # He-W 654.13(e)(2): receipt "in any one of the previous 6 months" gives the
+    # 50 percent disregard. 16,284 / 12 * 0.50 - 43.20 / 12 = 674.90 < 1,082.
+    # 1,082 - 674.90 = 407.10.
+    nh_fanf: 407
+
+- name: A family that received FANF in March, six months before it applies again
+  period: 2026-09
+  input:
+    people:
+      parent: {age: {2026: 32}, employment_income_before_lsr: {2026: 16_284}}
+      child: {age: {2026: 4}}
+    spm_units:
+      family:
+        members: [parent, child]
+        childcare_expenses: {2026: 43.20}
+        is_tanf_enrolled: {2026: false, 2026-03: true, 2026-04: false}
+        receives_tanf: {2026-03: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: NH}}
+  output:
+    # March is the sixth month before September.
+    nh_fanf: 407
+
+- name: A family that received FANF in February, seven months before it applies again
+  period: 2026-09
+  input:
+    people:
+      parent: {age: {2026: 32}, employment_income_before_lsr: {2026: 16_284}}
+      child: {age: {2026: 4}}
+    spm_units:
+      family:
+        members: [parent, child]
+        childcare_expenses: {2026: 43.20}
+        is_tanf_enrolled: {2026: false, 2026-02: true, 2026-03: false}
+        receives_tanf: {2026-02: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: NH}}
+  output:
+    # He-W 654.13(b): 20 percent. 1,357 * 0.80 - 3.60 = 1,082, not below 1,082.
+    nh_fanf: 0
+
+- name: The same family as a new applicant, with nothing entered about receipt
+  period: 2026-09
+  input:
+    people:
+      parent: {age: {2026: 32}, employment_income_before_lsr: {2026: 16_284}}
+      child: {age: {2026: 4}}
+    spm_units:
+      family: {members: [parent, child], childcare_expenses: {2026: 43.20}}
+    households:
+      home: {members: [parent, child], state_code: {2026: NH}}
+  output:
+    # In January the six months before lie in a year without entries.
+    nh_fanf: {2026-01: 0, 2026-09: 0}
+
+- name: A returning family with savings of 1,000 dollars
+  period: 2026-09
+  input:
+    people:
+      parent: {age: {2026: 32}, employment_income_before_lsr: {2026: 12_000}}
+      child: {age: {2026: 4}}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_cash_assets: {2026: 1_000}
+        is_tanf_enrolled: {2026: false, 2026-05: true, 2026-06: false}
+        receives_tanf: {2026-05: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: NH}}
+  output:
+    # He-W 656.06(a)(1): the limit for recipients applies, 5,000 instead of 1,000.
+    # 1,082 - 12,000 / 24 = 582.
+    nh_fanf: 582
+
+- name: A returning family with savings just below and at the limit for recipients
+  period: 2026-09
+  input:
+    people:
+      parent: {age: {2026: 32}, employment_income_before_lsr: {2026: 12_000}}
+      child: {age: {2026: 4}}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: {2026: false, 2026-05: true, 2026-06: false}
+        receives_tanf: {2026-05: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: NH}}
+    axes:
+      - - name: spm_unit_cash_assets
+          period: 2026
+          count: 2
+          min: 4_999
+          max: 5_000
+  output:
+    # RSA 167:79 III(f): resources "shall be less than" the limit.
+    nh_fanf: [582, 0]
+
+- name: Reported receipt counts next to a family that enters its enrollment
+  period: 2026-09
+  input:
+    people:
+      first: {age: {2026: 32}, employment_income_before_lsr: {2026: 16_284}}
+      first_child: {age: {2026: 4}}
+      second: {age: {2026: 32}, employment_income_before_lsr: {2026: 16_284}}
+      second_child: {age: {2026: 4}}
+      third: {age: {2026: 32}, employment_income_before_lsr: {2026: 16_284}}
+      third_child: {age: {2026: 4}}
+    tax_units:
+      first_tax_unit: {members: [first, first_child]}
+      second_tax_unit: {members: [second, second_child]}
+      third_tax_unit: {members: [third, third_child]}
+    spm_units:
+      first_family:
+        members: [first, first_child]
+        childcare_expenses: {2026: 43.20}
+        is_tanf_enrolled: {2026: false, 2026-05: true, 2026-06: false}
+      second_family:
+        members: [second, second_child]
+        childcare_expenses: {2026: 43.20}
+        receives_tanf: {2026-05: true, 2026-06: false}
+      third_family:
+        members: [third, third_child]
+        childcare_expenses: {2026: 43.20}
+    households:
+      first_home: {members: [first, first_child], state_code: {2026: NH}}
+      second_home: {members: [second, second_child], state_code: {2026: NH}}
+      third_home: {members: [third, third_child], state_code: {2026: NH}}
+  output:
+    # The first two received FANF in May. The third is a new applicant.
+    nh_fanf: [407, 407, 0]
+
+- name: An entered monthly total counts even when it is close to the yearly sources
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age: {2026: 32}
+        employment_income_before_lsr: {2026: 50_000}
+        self_employment_income_before_lsr: {2026: 2_992.01}
+        tanf_gross_earned_income: {2026-09: 4_416}
+      a: {age: {2026: 2}}
+      b: {age: {2026: 4}}
+      c: {age: {2026: 6}}
+      d: {age: {2026: 8}}
+      e: {age: {2026: 10}}
+    spm_units:
+      family: {members: [parent, a, b, c, d, e], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, a, b, c, d, e], state_code: {2026: NH}}
+  output:
+    # 44,360 * 0.60 / 12 = 2,218, and 2,218 - 4,416 * 0.50 = 10. A twelfth of
+    # the yearly sources is 4,416.0008, which would leave 9.9996 and no grant.
+    nh_fanf: 10
