@@ -771,3 +771,210 @@
   output:
     ar_tea_unit_member: [true, true, false, false]
     ar_tea: 162
+
+# 20 CAR § 502-402(b)(3): a sibling is in the unit only "under age eighteen". The sister's own child is
+# the toddler on her return, whose one id names the father elsewhere. So the sister isn't the other
+# parent of the child of 16, and her wages don't count: $162 for two.
+- name: A grown sister with a toddler on SSI earns 2000 dollars beside a child of 16
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 44, person_id: 1}
+      child: {age: 16, person_id: 2, parent_1_id: 1}
+      sister: {age: 22, person_id: 3, parent_1_id: 1, own_children_in_household: 1, tanf_gross_earned_income: 2_000}
+      toddler: {age: 2, person_id: 4, parent_1_id: 99, receives_ssi: {2024: true}}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [sister, toddler]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [sister]}
+      m4: {members: [toddler]}
+    spm_units:
+      unit: {members: [mother, child, sister, toddler]}
+    households:
+      home: {members: [mother, child, sister, toddler], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, false, false]
+    ar_tea: 162
+
+# The toddler's second id names the sister. The result is the same: $162 for two.
+- name: A grown sister with a toddler on SSI who has both ids beside a child of 16
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 44, person_id: 1}
+      child: {age: 16, person_id: 2, parent_1_id: 1}
+      sister: {age: 22, person_id: 3, parent_1_id: 1, own_children_in_household: 1, tanf_gross_earned_income: 2_000}
+      toddler: {age: 2, person_id: 4, parent_1_id: 99, parent_2_id: 3, receives_ssi: {2024: true}}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [sister, toddler]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [sister]}
+      m4: {members: [toddler]}
+    spm_units:
+      unit: {members: [mother, child, sister, toddler]}
+    households:
+      home: {members: [mother, child, sister, toddler], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, false, false]
+    ar_tea: 162
+
+# 22 - 8 = 14, so the ages alone don't show that she isn't the mother. Her toddler does: $162 for two.
+- name: A grown sister with a toddler on SSI earns 2000 dollars beside a child of 8
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 44, person_id: 1}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      sister: {age: 22, person_id: 3, parent_1_id: 1, own_children_in_household: 1, tanf_gross_earned_income: 2_000}
+      toddler: {age: 2, person_id: 4, parent_1_id: 99, receives_ssi: {2024: true}}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [sister, toddler]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [sister]}
+      m4: {members: [toddler]}
+    spm_units:
+      unit: {members: [mother, child, sister, toddler]}
+    households:
+      home: {members: [mother, child, sister, toddler], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, false, false]
+    ar_tea: 162
+
+# $162 for two.
+- name: A grown sister with a toddler on SSI who has both ids beside a child of 8
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 44, person_id: 1}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      sister: {age: 22, person_id: 3, parent_1_id: 1, own_children_in_household: 1, tanf_gross_earned_income: 2_000}
+      toddler: {age: 2, person_id: 4, parent_1_id: 99, parent_2_id: 3, receives_ssi: {2024: true}}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [sister, toddler]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [sister]}
+      m4: {members: [toddler]}
+    spm_units:
+      unit: {members: [mother, child, sister, toddler]}
+    households:
+      home: {members: [mother, child, sister, toddler], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, false, false]
+    ar_tea: 162
+
+# She has no id of her own. Her one reported child is still the toddler: $162 for two.
+- name: A young woman without ids has a toddler on SSI beside a child of 8
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 44, person_id: 1}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      sister: {age: 22, person_id: 3, own_children_in_household: 1, tanf_gross_earned_income: 2_000}
+      toddler: {age: 2, person_id: 4, parent_1_id: 99, receives_ssi: {2024: true}}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [sister, toddler]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [sister]}
+      m4: {members: [toddler]}
+    spm_units:
+      unit: {members: [mother, child, sister, toddler]}
+    households:
+      home: {members: [mother, child, sister, toddler], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, false, false]
+    ar_tea: 162
+
+# He reports one child. That is the daughter on SSI on his return, so he isn't the other parent of the
+# mother's child, and his $600 doesn't count: $162 for two.
+- name: A mother's partner reports only his daughter on SSI
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 36, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      father: {age: 33, person_id: 3, own_children_in_household: 1, tanf_gross_earned_income: 600}
+      daughter: {age: 5, person_id: 4, parent_1_id: 98, receives_ssi: {2024: true}}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [father, daughter]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [father]}
+      m4: {members: [daughter]}
+    spm_units:
+      unit: {members: [mother, child, father, daughter]}
+    households:
+      home: {members: [mother, child, father, daughter], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, false, false]
+    ar_tea: 162
+
+# He reports two children. One is the daughter on SSI, and the other is the mother's child, whose second id
+# is left out. $600 x 80% = $480, within $513. Three members get $204.
+- name: A father reports his daughter on SSI and the mother's child
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 36, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      father: {age: 33, person_id: 3, own_children_in_household: 2, tanf_gross_earned_income: 600}
+      daughter: {age: 5, person_id: 4, parent_1_id: 98, receives_ssi: {2024: true}}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [father, daughter]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [father]}
+      m4: {members: [daughter]}
+    spm_units:
+      unit: {members: [mother, child, father, daughter]}
+    households:
+      home: {members: [mother, child, father, daughter], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, true, false]
+    ar_tea_countable_income: 480
+    ar_tea: 204
+
+# Her stepdaughter is only 10 years younger and has no ids. The aunt and the mother share a parent id, so she
+# is the child's aunt and not the other parent. Her wages don't count: $162 for two.
+- name: An aunt who shares a parent id with the mother reports a stepdaughter of 30
+  period: 2024-01
+  input:
+    people:
+      aunt: {age: 40, person_id: 3, parent_1_id: 97, own_children_in_household: 1, tanf_gross_earned_income: 2_000}
+      mother: {age: 33, person_id: 1, parent_1_id: 97}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      stepdaughter: {age: 30, person_id: 4}
+    tax_units:
+      t1: {members: [aunt]}
+      t2: {members: [mother, child]}
+      t3: {members: [stepdaughter]}
+    marital_units:
+      m1: {members: [aunt]}
+      m2: {members: [mother]}
+      m3: {members: [child]}
+      m4: {members: [stepdaughter]}
+    spm_units:
+      unit: {members: [aunt, mother, child, stepdaughter]}
+    households:
+      home: {members: [aunt, mother, child, stepdaughter], state_code: AR}
+  output:
+    ar_tea_unit_member: [false, true, true, false]
+    ar_tea: 162

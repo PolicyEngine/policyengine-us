@@ -184,3 +184,147 @@
     ar_tea: 0
     snap_countable_resources: 0
     meets_snap_categorical_eligibility: true
+
+# The child qualifies from March 2024 (Pub. L. 118-42, division G, section 209(f)). In January and February
+# nobody is authorized to receive TEA, so the sibling's $17,000 counts and is above $2,750. From March
+# the sibling is outside the TEA unit, and it counts too.
+- name: A grant that starts in March does not exempt savings in January
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 38, person_id: 1}
+      child: {age: 9, person_id: 2, parent_1_id: 1, immigration_status: COFA_RESIDENT, years_since_us_entry: 1}
+      sibling: {age: 23, person_id: 3, parent_1_id: 1, bank_account_assets: 17_000}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    ar_tea: {2024-01: 0, 2024-02: 0, 2024-03: 162, 2024-12: 162}
+    snap_countable_resources: {2024-01: 17_000, 2024-02: 17_000, 2024-03: 17_000}
+    meets_snap_categorical_eligibility: {2024-01: false, 2024-02: false, 2024-03: false}
+    snap: {2024-01: 0, 2024-02: 0, 2024-03: 0, 2024-12: 0}
+
+# The same family with a sibling of 24 who has nothing.
+- name: A grant that starts in March does not exempt savings in January beside two siblings
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 38, person_id: 1}
+      child: {age: 9, person_id: 2, parent_1_id: 1, immigration_status: COFA_RESIDENT, years_since_us_entry: 1}
+      sibling: {age: 23, person_id: 3, parent_1_id: 1, bank_account_assets: 17_000}
+      other_sibling: {age: 24, person_id: 4, parent_1_id: 1}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [sibling, other_sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+      m4: {members: [other_sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling, other_sibling]}
+    households:
+      home: {members: [parent, child, sibling, other_sibling], state_code: AR}
+  output:
+    ar_tea: {2024-01: 0, 2024-02: 0, 2024-03: 162}
+    snap: {2024-01: 0, 2024-02: 0, 2024-03: 0}
+
+# In January the parent's $2,900 is above $2,750. From March both receive TEA.
+- name: A parent has 2900 dollars and a grant that starts in March
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 38, bank_account_assets: 2_900}
+      child: {age: 9, immigration_status: COFA_RESIDENT, years_since_us_entry: 1}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    snap_countable_resources: {2024-01: 2_900, 2024-02: 2_900, 2024-03: 0}
+    meets_snap_categorical_eligibility: {2024-01: false, 2024-02: false, 2024-03: true}
+    is_snap_eligible: {2024-01: false, 2024-02: false, 2024-03: true}
+
+# The family enters $1,620 of TANF for the year. That doesn't say which months it covers. In January the
+# model finds no TEA child and can't tell whom it covers, so it counts for everybody.
+- name: A family enters its TANF for the year in which a child qualifies from March
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 38, person_id: 1}
+      child: {age: 9, person_id: 2, parent_1_id: 1, immigration_status: COFA_RESIDENT, years_since_us_entry: 1}
+      sibling: {age: 23, person_id: 3, parent_1_id: 1, bank_account_assets: 17_000}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], tanf: {2024: 1_620}}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    ar_tea: {2024-01: 0, 2024-03: 162}
+    snap_countable_resources: {2024-01: 0, 2024-03: 17_000}
+    meets_snap_categorical_eligibility: {2024-01: true, 2024-03: false}
+
+# The same for an amount entered in tanf_if_takes_up.
+- name: A family enters its TANF before take-up for the year in which a child qualifies from March
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 38, person_id: 1}
+      child: {age: 9, person_id: 2, parent_1_id: 1, immigration_status: COFA_RESIDENT, years_since_us_entry: 1}
+      sibling: {age: 23, person_id: 3, parent_1_id: 1, bank_account_assets: 17_000}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], tanf_if_takes_up: {2024: 1_620}}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    snap_countable_resources: {2024-01: 0, 2024-03: 17_000}
+    meets_snap_categorical_eligibility: {2024-01: true, 2024-03: false}
+
+# The family says that it receives TANF in January and not in February. That counts for everybody in January.
+- name: A family reports TANF in January and its grant starts in March
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 38, person_id: 1}
+      child: {age: 9, person_id: 2, parent_1_id: 1, immigration_status: COFA_RESIDENT, years_since_us_entry: 1}
+      sibling: {age: 23, person_id: 3, parent_1_id: 1, bank_account_assets: 17_000}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [sibling]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], receives_tanf: {2024-01: true, 2024-02: false}}
+    households:
+      home: {members: [parent, child, sibling], state_code: AR}
+  output:
+    snap_countable_resources: {2024-01: 0, 2024-02: 17_000, 2024-03: 17_000}
+    meets_snap_categorical_eligibility: {2024-01: true, 2024-02: false, 2024-03: false}

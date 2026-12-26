@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
+    tanf_cash_this_month,
+)
 
 
 class is_snap_resource_excluded_person(Variable):
@@ -17,13 +20,14 @@ class is_snap_resource_excluded_person(Variable):
         # TANF cash is modeled at the SPM-unit level (annual aid status or monthly
         # `receives_tanf`), so every member of a unit receiving TANF is treated
         # as a PA recipient (known unit-level TANF modeling limitation). Arkansas
-        # is the exception: somebody outside the TEA unit receives nothing. If the
-        # model finds no qualifying child, the TANF was entered, and nothing shows
-        # whom it covers.
+        # is the exception: its calculated grant counts only in the months that have
+        # one, and somebody outside the TEA unit receives nothing. Entered TANF
+        # counts for everybody in a month without a qualifying child, because
+        # nothing shows whom it covers.
         spm_unit = person.spm_unit
-        unit_receives_tanf = spm_unit(
-            "is_tanf_recipient_paid_or_withheld", period.this_year
-        ) | spm_unit("receives_tanf", period)
+        unit_receives_tanf = spm_unit("receives_tanf", period) | tanf_cash_this_month(
+            spm_unit, period, parameters
+        )
         unit_is_known = (
             spm_unit.household("state_code_str", period) == "AR"
         ) & spm_unit.any(person("ar_tea_qualifying_child", period))

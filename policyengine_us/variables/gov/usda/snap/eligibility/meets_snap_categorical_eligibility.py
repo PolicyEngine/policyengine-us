@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
+    tanf_cash_this_month,
+)
 
 
 class meets_snap_categorical_eligibility(Variable):
@@ -21,9 +24,10 @@ class meets_snap_categorical_eligibility(Variable):
         all_members_receive_ssi = spm_unit.all(receives_ssi)
         # 7 CFR 273.2(j)(2)(i)(A) and (E): a household is categorically eligible
         # when "all members" receive cash assistance or SSI. TANF is modeled for
-        # the whole SPM unit. Arkansas is the exception: somebody outside the TEA
-        # unit receives nothing. If the model finds no qualifying child, the TANF
-        # was entered, and nothing shows whom it covers.
+        # the whole SPM unit. Arkansas is the exception: its calculated grant counts
+        # only in the months that have one, and somebody outside the TEA unit
+        # receives nothing. Entered TANF counts for everybody in a month without a
+        # qualifying child, because nothing shows whom it covers.
         unit_is_known = (
             spm_unit.household("state_code_str", period) == "AR"
         ) & spm_unit.any(person("ar_tea_qualifying_child", period))
@@ -32,16 +36,16 @@ class meets_snap_categorical_eligibility(Variable):
             & ~receives_ssi
             & ~person("is_snap_excluded_member", period)
         )
-        receives_tanf_cash = spm_unit(
-            "is_tanf_recipient_paid_or_withheld", period.this_year
-        ) | spm_unit("receives_tanf", period)
+        receives_tanf_cash = spm_unit("receives_tanf", period) | tanf_cash_this_month(
+            spm_unit, period, parameters
+        )
         receives_qualifying_benefit = all_members_receive_ssi | (
             receives_tanf_cash & ~without_cash
         )
         for program in spm_level_programs:
             receives = add(spm_unit, period, [program]) > 0
             if program == "tanf":
-                receives = receives & ~without_cash
+                receives = receives & receives_tanf_cash & ~without_cash
             receives_qualifying_benefit = receives_qualifying_benefit | receives
         # 7 CFR 273.2(j)(2)(vii)(C): no household is categorically eligible
         # if "the head of the household is disqualified for failure to comply

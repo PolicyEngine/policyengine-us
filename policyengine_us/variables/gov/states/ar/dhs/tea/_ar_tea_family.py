@@ -157,37 +157,105 @@ def has_one_parent_id(person, year):
     return (person("parent_1_id", year) != 0) ^ (person("parent_2_id", year) != 0)
 
 
-def has_child_with_one_parent_id(person, period, p):
-    """Whether someone's own child must be one whose ids name only one parent.
+def shares_parent_id(person, year, other):
+    """Whether each person and the one in row ``other`` have a parent id in common."""
+    shared = np.zeros(person.count, dtype=bool)
+    ids = [person("parent_1_id", year), person("parent_2_id", year)]
+    for own in ids:
+        for theirs in ids:
+            shared |= (own != 0) & (theirs[other] == own)
+    return shared
 
-    The other own children they may have are the ones whose ids name them and,
-    among people at least p.parent_child_age_difference years younger, the
-    ones without ids and the adults with one id. That keeps out a grandparent whose own child is the child's parent. It also
-    keeps out a second parent who is that much older than the child's linked
-    parent, because the entries are the same.
+
+def shown_as_other_kin(person, period, child):
+    """Whether ids show each person as a child's relative who isn't the parent.
+
+    ``child`` is the row of someone with one parent id. A person who shares that id
+    is a brother or sister. A person whom the named parent's ids name is a
+    grandparent. A person who shares a parent id with the named parent is an aunt
+    or uncle.
     """
     year = period.this_year
+    row = np.arange(person.count)
+    first, second = co_resident_parent_indices(person, period)
+    named = np.maximum(first, second)[child]
+    grandparent = (first[named] == row) | (second[named] == row)
+    return shares_parent_id(person, year, child) | (
+        (named >= 0) & (grandparent | shares_parent_id(person, year, named))
+    )
+
+
+def children_of_other_parent(person, period, p):
+    """Find the children whose one parent id leaves out a parent in the home.
+
+    For each position in the household, yield the row of the member there and
+    whether each person is the parent whom that member's one id leaves out.
+
+    A person's reported own children are matched one by one with the people who can be
+    them. First come everybody whose id names the person and, among people at least
+    p.parent_child_age_difference years younger, the ones without ids, the adults with
+    one id, and the minors with one id who can't be in the case because of SSI or
+    their immigration status. Next come the other minors with one id on the person's
+    return. Only an own child left over after those is such a minor elsewhere in the
+    home.
+
+    That keeps out a grandparent whose own child is the child's parent, and a grown
+    sister whose own child gets SSI. It also keeps out a second parent who is that
+    much older than the child's linked parent, because the entries are the same.
+    """
+    year = period.this_year
+    row = np.arange(person.count)
     age = person("age_in_month", period)
-    minor = under_age_limit(person, period, p.child_age_limit)
-    # A minor with one id is a child to match, even if she is a parent herself.
-    # The first count has everybody whose id names the person.
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    spm_unit = person.spm_unit.reference_entity.members_entity_id
     named_parent = np.maximum(*co_resident_parent_indices(person, period))
-    # One id doesn't say who the other parent is, so an adult with one id can be
-    # the own child of anybody who is old enough.
-    possible_child = ~has_parent_ids(person, year) | (
+    # A minor with one id is a child to match, even if she is a parent herself. One
+    # id doesn't say who the other parent is, so an adult with one id can be the own
+    # child of anybody who is old enough.
+    minor = under_age_limit(person, period, p.child_age_limit)
+    minor_with_one_id = minor & has_one_parent_id(person, year)
+    can_join = person("ar_tea_immigration_status_eligible", period) & ~receives_ssi(
+        person, period
+    )
+    matched_first = ~has_parent_ids(person, year) | (
         has_one_parent_id(person, year) & ~minor
     )
-    others = linked_child_count(person, year)
-    for member in household_member_indices(person):
-        others = others + (
-            (member >= 0)
-            & possible_child[member]
-            & (named_parent[member] != np.arange(person.count))
-            & (age - age[member] >= p.parent_child_age_difference)
+
+    def can_be_own_child(member):
+        old_enough = age - age[member] >= p.parent_child_age_difference
+        return (member >= 0) & (named_parent[member] != row) & old_enough
+
+    def left_out_by(member):
+        return (
+            can_be_own_child(member)
+            & minor_with_one_id[member]
+            & ~shown_as_other_kin(person, period, member)
         )
-    return has_child_not_shown(person, period) & (
-        person("own_children_in_household", year) > others
+
+    # The first count has everybody whose id names the person.
+    others = linked_child_count(person, year)
+    on_return = np.zeros(person.count, dtype=int)
+    for member in household_member_indices(person):
+        child = left_out_by(member)
+        others = others + (can_be_own_child(member) & matched_first[member])
+        others = others + (child & ~can_join[member])
+        on_return = on_return + (
+            child & can_join[member] & (tax_unit[member] == tax_unit)
+        )
+    left_over = np.where(
+        has_child_not_shown(person, period),
+        person("own_children_in_household", year) - others,
+        0,
     )
+    for member in household_member_indices(person):
+        before = np.where(tax_unit[member] == tax_unit, 0, on_return)
+        yield (
+            member,
+            left_out_by(member)
+            & can_join[member]
+            & (spm_unit[member] == spm_unit)
+            & (left_over > before),
+        )
 
 
 def lives_with_parent_or_relative(person, period, p):
@@ -206,10 +274,9 @@ def lives_with_parent_or_relative(person, period, p):
     # counts whatever the flag says.
     parent = has_child_not_shown(person, period)
     with_parent = without_ids & (person.spm_unit.sum(parent) > parent)
-    other_parent = has_child_with_one_parent_id(person, period, p)
-    with_other_parent = has_one_parent_id(person, year) & (
-        person.spm_unit.sum(other_parent) > other_parent
-    )
+    with_other_parent = np.zeros(person.count, dtype=bool)
+    for member, is_parent in children_of_other_parent(person, period, p):
+        with_other_parent[member[is_parent]] = True
     # An application for a minor parent and her child says whose child it is.
     applies = person("ar_tea_in_minor_parent_application", period)
     in_application = applies & ~minor_applicant(person, period)
@@ -242,7 +309,9 @@ def parent_or_stepparent(person, period, p):
     child = person("ar_tea_qualifying_child", period)
     filer = person("is_tax_unit_head_or_spouse", year)
     without_ids = child & ~has_parent_ids(person, year)
-    one_id = child & has_one_parent_id(person, year)
+    other_parent = np.zeros(person.count, dtype=bool)
+    for member, is_parent in children_of_other_parent(person, period, p):
+        other_parent |= is_parent & child[member]
     presumed_children = (
         child
         & person("is_related_to_head_or_spouse", year)
@@ -266,10 +335,7 @@ def parent_or_stepparent(person, period, p):
             has_child_not_shown(person, period)
             & (person.spm_unit.sum(without_ids) > without_ids)
         )
-        | (
-            has_child_with_one_parent_id(person, period, p)
-            & (person.spm_unit.sum(one_id) > one_id)
-        )
+        | other_parent
         | (
             adult_filer(person, period, age_limit)
             & ~grown_sibling
@@ -286,6 +352,71 @@ def parent_or_stepparent(person, period, p):
         person.marital_unit.any(parent) | (filer & person.tax_unit.any(parent & filer))
     ) & ~linked_to_filer(person, period, filer)
     return parent | spouse
+
+
+def support_through_ssi_parent(person, period, support, p):
+    """Each child's part of the child support that an adult parent on SSI receives.
+
+    The support is for that parent's children under the age limit, in equal parts.
+    They are the ones whose ids name the parent and, if the parent has more, the
+    ones whose ids leave a parent out. The parent's own return comes first. If
+    nothing shows a child of the parent's own, it is for every child in the SPM unit.
+    """
+    year = period.this_year
+    row = np.arange(person.count)
+    age = person("age_in_month", period)
+    minor = under_age_limit(person, period, p.child_age_limit)
+    receives = (
+        receives_ssi(person, period)
+        & ~minor
+        & parent_or_stepparent(person, period, p)
+        & ~outside_minor_parent_application(person, period)
+    )
+    support = np.where(receives, np.maximum(support, 0), 0)
+    parts = np.zeros(person.count)
+    if not support.any():
+        return parts
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    spm_unit = person.spm_unit.reference_entity.members_entity_id
+    first, second = co_resident_parent_indices(person, period)
+    leaves_out_parent = (person("parent_1_id", year) == 0) | (
+        person("parent_2_id", year) == 0
+    )
+    own_children = person("own_children_in_household", year)
+    linked = linked_child_count(person, year)
+    has_more = (linked == 0) | (own_children > linked)
+    child = minor | person("ar_tea_qualifying_child", period)
+
+    def possible_children(member):
+        """The children shown as the parent's, the other possible ones, and all."""
+        in_unit = (member >= 0) & child[member] & (spm_unit[member] == spm_unit)
+        named = in_unit & ((first[member] == row) | (second[member] == row))
+        possible = (
+            in_unit
+            & ~named
+            & has_more
+            & leaves_out_parent[member]
+            & (age - age[member] >= p.parent_child_age_difference)
+        )
+        on_return = possible & (tax_unit[member] == tax_unit)
+        return np.array([named | on_return, possible & ~on_return, in_unit])
+
+    shown, elsewhere, everyone = sum(
+        possible_children(member).astype(int)
+        for member in household_member_indices(person)
+    )
+    adds_elsewhere = (shown == 0) | (own_children > shown)
+    number = shown + adds_elsewhere * elsewhere
+    for member in household_member_indices(person):
+        is_shown, is_elsewhere, is_child = possible_children(member)
+        gets_part = np.where(
+            number > 0, is_shown | (adds_elsewhere & is_elsewhere), is_child
+        )
+        part = support / np.maximum(np.where(number > 0, number, everyone), 1)
+        parts += np.bincount(
+            member[gets_part], weights=part[gets_part], minlength=person.count
+        )
+    return parts
 
 
 def caretaker_relative(person, period, age_limit, can_join):
