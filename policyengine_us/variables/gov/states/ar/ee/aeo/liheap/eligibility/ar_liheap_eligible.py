@@ -38,8 +38,6 @@ class ar_liheap_eligible(Variable):
         # when the landlord supplies the primary heat. Only an explicit denial
         # overrides that bill, since the default flag checks primary heat alone.
         secondary_bill = spm_unit("ar_liheap_has_secondary_heating_bill", period)
-        if period in spm_unit.simulation._get_set_input_periods("has_heating_expense"):
-            secondary_bill = secondary_bill & has_expense
         heating_responsibility = (
             where(heat_in_rent, rent_responsibility, has_expense) | secondary_bill
         )

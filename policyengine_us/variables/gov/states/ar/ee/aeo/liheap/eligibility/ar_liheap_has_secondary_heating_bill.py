@@ -33,4 +33,8 @@ class ar_liheap_has_secondary_heating_bill(Variable):
             (fuels.OTHER, "other_heating_fuel_expense"),
         ):
             paid = paid | ((secondary == kind) & (spm_unit(bill, period) > 0))
+        # A default false checks only primary heat. An explicit denial
+        # rules out separate heating costs for both eligibility and payment.
+        if period in spm_unit.simulation._get_set_input_periods("has_heating_expense"):
+            paid = paid & spm_unit("has_heating_expense", period)
         return paid

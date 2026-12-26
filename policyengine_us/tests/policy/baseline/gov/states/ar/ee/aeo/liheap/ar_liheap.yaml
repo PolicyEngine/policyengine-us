@@ -849,3 +849,22 @@
     hud_utility_allowance: 900
   output:
     ar_liheap: 0
+
+- name: Case 35, denying separate heating costs retains the gas grant through rent.
+  period: 2027
+  input:
+    state_code: AR
+    age: 45
+    immigration_status: CITIZEN
+    ssi: 0
+    ar_tea: 0
+    heating_type: NATURAL_GAS
+    rent: 6_000
+    heat_expense_included_in_rent: true
+    receives_housing_assistance: false
+    bottled_gas_expense: 600
+    ar_liheap_requested_secondary_heating_type: PROPANE
+    has_heating_expense: false
+  output:
+    ar_liheap_has_secondary_heating_bill: false
+    ar_liheap: 339
