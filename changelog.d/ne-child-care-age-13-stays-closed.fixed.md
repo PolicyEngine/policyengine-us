@@ -1,1 +1,1 @@
-Keep Nebraska child care subsidies from resuming for a 13-year-old after redetermination when a younger sibling remains enrolled.
+Use each child's age at Nebraska child care redetermination to preserve aid for later birthdays and keep expired shares from passing to siblings during the same calendar year.

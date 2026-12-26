@@ -467,6 +467,70 @@
     # Both $100 monthly charges qualify, for $200.
     ne_child_care_subsidy: 200
 
+- name: February review distinguishes a later birthday from a yearly age of 13
+  period: 2026
+  input:
+    people:
+      only: {age: {2026: 13}}
+      younger: {age: {2026: 9}}
+      birthday:
+        age: {2026: 13}
+        monthly_age:
+          "2026-01": 12
+          "2026-02": 12
+          "2026-03": 12
+          "2026-04": 12
+          "2026-05": 12
+          "2026-06": 13
+          "2026-07": 13
+          "2026-08": 13
+          "2026-09": 13
+          "2026-10": 13
+          "2026-11": 13
+          "2026-12": 13
+      sibling: {age: {2026: 9}}
+      yearly: {age: {2026: 13}}
+    spm_units:
+      single: &reviewed
+        members: [only]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_200}
+        ne_child_care_subsidy_enrolled: &all_year
+          "2026-01": true
+          "2026-02": true
+          "2026-03": true
+          "2026-04": true
+          "2026-05": true
+          "2026-06": true
+          "2026-07": true
+          "2026-08": true
+          "2026-09": true
+          "2026-10": true
+          "2026-11": true
+          "2026-12": true
+        ne_child_care_subsidy_eligible: *all_year
+        ne_child_care_subsidy_at_redetermination: {"2026-02": true}
+        ne_child_care_subsidy_family_fee: {"2026-01": 0, "2026-02": 0, "2026-03": 0, "2026-06": 0, "2026-12": 0}
+      monthly: &pair
+        <<: *reviewed
+        members: [younger, birthday]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 2_400}
+      annual:
+        <<: *pair
+        members: [sibling, yearly]
+    households:
+      first: {members: [only], state_code: {2026: NE}}
+      second: {members: [younger, birthday], state_code: {2026: NE}}
+      third: {members: [sibling, yearly], state_code: {2026: NE}}
+  output:
+    # Each child accounts for $100 a month. Continued enrollment after
+    # February requires the only child, but either pair can enroll at age 9.
+    ne_child_care_subsidy:
+      "2026-01": [100, 200, 200]
+      "2026-02": [0, 200, 100]
+      "2026-03": [100, 200, 100]
+      "2026-06": [100, 200, 100]
+      "2026-12": [100, 200, 100]
+
 - name: A negative historical bill produces no payment
   period: 2025-09
   absolute_error_margin: 0.01
