@@ -7,10 +7,10 @@ class in_ccdf_voucher_share(Variable):
     unit = "/1"
     label = "Share of the full-time Indiana CCDF ceiling the child's voucher pays"
     documentation = (
-        "Indiana pays part-time vouchers at half of the full-time ceiling. The "
-        "formula takes three or more days of care a week as full-time, fewer as "
-        "part-time, and a child with no days entered as full-time. Enter 1 for "
-        "a child who attends two days on a full-time voucher."
+        "Indiana pays part-time vouchers, for two days of care a week, at half "
+        "of the full-time ceiling. The formula takes any other number of days, "
+        "or none entered, as full-time. Enter 1 for a child who attends two "
+        "days on a full-time voucher."
     )
     definition_period = MONTH
     default_value = 1
@@ -23,4 +23,4 @@ class in_ccdf_voucher_share(Variable):
     def formula_2025_10_12(person, period, parameters):
         p = parameters(period).gov.states["in"].fssa.ccdf.rates
         days_per_week = person("childcare_days_per_week", period.this_year)
-        return where(days_per_week > 0, p.voucher_share.calc(days_per_week), 1)
+        return p.voucher_share.calc(days_per_week)

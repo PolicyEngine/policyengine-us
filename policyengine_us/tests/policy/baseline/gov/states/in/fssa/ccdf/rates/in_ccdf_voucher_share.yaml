@@ -1,5 +1,6 @@
 # Tests for in_ccdf_voucher_share (Person, MONTH, share of the full-time ceiling).
-# Three or more days a week is full-time and two days is part-time at half.
+# Two days a week is part-time care, paid at half (October 2025 webinar, p. 3).
+# Three or more days is full-time (p. 4).
 
 - name: Case 1, share by days of care from November 2025.
   period: 2026-01
@@ -7,16 +8,16 @@
     state_code: [IN, IN, IN, IN, IN]
     childcare_days_per_week: [5, 3, 2, 1, 0]
   output:
-    # No minimum is published for this month. No days entered is full-time.
-    in_ccdf_voucher_share: [1, 1, 0.5, 0.5, 1]
+    # Indiana has no part-time voucher for one day. No days entered is full-time.
+    in_ccdf_voucher_share: [1, 1, 0.5, 1, 1]
 
-- name: Case 2, no voucher for fewer than two days from November 2026.
+- name: Case 2, the same shares later in a year.
   period: 2026-11
   input:
-    state_code: {2026: [IN, IN, IN, IN]}
-    childcare_days_per_week: {2026: [3, 2, 1, 0]}
+    state_code: {2026: [IN, IN]}
+    childcare_days_per_week: {2026: [3, 2]}
   output:
-    in_ccdf_voucher_share: [1, 0.5, 0, 1]
+    in_ccdf_voucher_share: [1, 0.5]
 
 - name: Case 3, no part-time share before the October 2025 change.
   period: 2025-10

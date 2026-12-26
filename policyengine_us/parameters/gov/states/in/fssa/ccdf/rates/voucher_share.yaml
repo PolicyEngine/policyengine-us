@@ -1,8 +1,8 @@
 description: Indiana pays this share of the full-time reimbursement ceiling, by days of care a week, under the Child Care and Development Fund program.
 
-# Three or more days a week is full-time care and two days is part-time. The
-# policy manual effective October 4, 2026 authorizes no voucher for fewer than
-# two days. The October 2025 guidance sets no minimum.
+# Two days a week is part-time care, paid at half. Three or more days is
+# full-time. Indiana authorizes no part-time voucher for fewer than two days, so
+# the full-time ceiling stays below that.
 
 metadata:
   type: single_amount
@@ -20,8 +20,7 @@ brackets:
   - threshold:
       2025-10-12: 0
     amount:
-      2025-10-12: 0.5
-      2026-10-04: 0
+      2025-10-12: 1
   - threshold:
       2025-10-12: 2
     amount:
