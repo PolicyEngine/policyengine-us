@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.wa.dcyf.eceap._applicant_parents import (
+    named_parent_income,
+)
 from policyengine_us.variables.gov.states.wa.dcyf.eceap.wa_eceap_application_family_income_cents import (
     UNREPORTED_INCOME,
 )
@@ -96,6 +99,9 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg):
         # is outside the ordinary family assessment.
         size = where(family_of_one, 1, max_(1, spm_size - unrelated_children))
 
+    entered = person("wa_eceap_applicant_family_size", year)
+    size = where(~family_of_one & (entered > 0), entered, size)
+
     needs_adjusted_income = (
         ((unrelated_children > 0) | (income_year != year))
         & ~family_of_one
@@ -116,7 +122,11 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg):
             income,
         )
 
+    named, amount = named_parent_income(person, income_year, year, parameters)
+    income = where(named & ~has_exact_income, amount, income)
+
     if policy.foster_child_family_of_one:
+        # PAO-44 exceptions supersede even a verified family amount.
         grant = (
             person("wa_eceap_care_grant_cents", period) / 100
             if policy.count_care_grant
@@ -168,6 +178,10 @@ class wa_eceap_income_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.WA
     documentation = (
+        "Outside the family-of-one rule, verified application cents take "
+        "priority over named parents or guardians. Without a valid name, "
+        "use shared SPM income. Enter wa_eceap_applicant_family_size to "
+        "supply the PAO-43 count independently of parent IDs. "
         "Monthly application income test. Use a verified lookback income if "
         "provided, otherwise read the previous calendar year when historical "
         "inputs exist in the simulation. With one year of data, the application "

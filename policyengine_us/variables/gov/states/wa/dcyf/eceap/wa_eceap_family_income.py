@@ -38,11 +38,16 @@ class wa_eceap_family_income(Variable):
     unit = USD
     definition_period = YEAR
     documentation = (
+        "An entered total covers the whole SPM unit. For a child with a "
+        "named parent or guardian, the model reads the named people’s own "
+        "income instead. Use wa_eceap_application_family_income_cents to "
+        "supply a verified amount for those applications. "
         "Calendar-year ordinary countable income of the SPM family. Exclude "
         "Social Security issued in a child's name, using is_child (age under "
         "18) in the income year, and deduct positive qualifying support paid, "
         "with income floored at zero. SSI remains countable. A directly "
-        "supplied amount is treated as verified countable income. The family "
+        "supplied amount is treated as verified countable income, except "
+        "for a child with a named parent or guardian. The family "
         "may have lived in another state in its income year. The monthly "
         "application assessment excludes income of unrelated placements."
     )
