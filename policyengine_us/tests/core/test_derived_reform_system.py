@@ -59,10 +59,10 @@ POPULATION = "calibration.gov.census.populations.total"
 # Fixed values, not scaled ones: the constructor applies a reform twice.
 REFORMED_AGI_TOTAL = 3e13
 REFORMED_POPULATION = 4e8
-# The only variables that uprate by this national total are rental_income and
-# rental_income_without_material_participation, so re-pointing both to CPI-U
-# leaves the total's per-capita series unused, and a full rebuild never creates
-# the series.
+# The only variables that uprate by this national total are rental_income,
+# rental_income_without_material_participation and nonpassive_rental_income, so
+# re-pointing all three to CPI-U leaves the total's per-capita series unused, and
+# a full rebuild never creates the series.
 RENTAL_INCOME_TOTAL = "calibration.gov.irs.soi.rental_income"
 RENTAL_INCOME_PER_CAPITA = f"{RENTAL_INCOME_TOTAL}_per_capita"
 REFORMED_RENTAL_INCOME_TOTAL = 1e12
@@ -100,6 +100,13 @@ rental_income_without_participation_uprated_by_prices.__name__ = (
 )
 
 
+class nonpassive_rental_income_uprated_by_prices(Variable):
+    uprating = CPI_U
+
+
+nonpassive_rental_income_uprated_by_prices.__name__ = "nonpassive_rental_income"
+
+
 class rental_income_with_a_formula(Variable):
     # Inherits the national-total uprating that ``rental_income`` declares.
     def formula(person, period, parameters):
@@ -134,6 +141,7 @@ class VariableAndModifierReform(Reform):
         self.update_variable(derived_reform_test_income)
         self.update_variable(rental_income_uprated_by_prices)
         self.update_variable(rental_income_without_participation_uprated_by_prices)
+        self.update_variable(nonpassive_rental_income_uprated_by_prices)
         self.modify_parameters(set_population_from_2031)
 
 
@@ -619,7 +627,11 @@ def test_a_marker_on_a_total_or_above_is_judged_on_the_reformed_system(
     else:
         derived = system.derive_reform_system(reform)
         assert not has_parameter(derived, RENTAL_INCOME_PER_CAPITA)
-        for name in ("rental_income", "rental_income_without_material_participation"):
+        for name in (
+            "rental_income",
+            "rental_income_without_material_participation",
+            "nonpassive_rental_income",
+        ):
             assert derived.variables[name].uprating == CPI_U
     assert system.can_derive_reform_systems()
 
