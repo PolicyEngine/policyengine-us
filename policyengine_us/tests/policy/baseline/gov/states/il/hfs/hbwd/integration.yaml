@@ -196,3 +196,33 @@
     il_hbwd_income_eligible: false
     il_hbwd_eligible: false
     is_medicaid_eligible: false
+
+- name: HBWD applies unused disregard to dividends for eligibility only
+  period: 2025-12
+  input:
+    state_code: {"2025": IL}
+    age: {"2025": 40}
+    is_disabled: {"2025": true}
+    immigration_status: {"2025": CITIZEN}
+    employment_income: {"2025": 240}
+    dividend_income: {"2025": 54_804}
+  output:
+    il_hbwd_countable_earned_income: 0
+    il_hbwd_countable_unearned_income: 4_567
+    il_hbwd_countable_income: 4_542 # 4,567 - 25
+    il_hbwd_income_eligible: true
+    il_hbwd_eligible: true
+
+- name: HBWD premium uses gross dividends when the income test crosses a premium band
+  period: 2025-12
+  input:
+    state_code: {"2025": IL}
+    age: {"2025": 40}
+    is_disabled: {"2025": true}
+    immigration_status: {"2025": CITIZEN}
+    employment_income: {"2025": 480}
+    dividend_income: {"2025": 3_012}
+  output:
+    # (40 - 20) / 2 uses 10 of the 25. Dividends of 251 set the premium.
+    il_hbwd_countable_income: 236
+    il_hbwd_premium: 19
