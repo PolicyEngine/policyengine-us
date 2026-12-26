@@ -1,3 +1,10 @@
+## [2.281.3] - 2026-12-26
+
+### Fixed
+
+- Delay Medicaid work requirement denials and coverage losses in 2027 for states using a grace period or implementation exemption.
+
+
 ## [2.281.2] - 2026-12-26
 
 ### Fixed
