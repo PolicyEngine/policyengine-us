@@ -7,8 +7,9 @@ values:
   # after July 1 of the same year". 39-51-2201(1) rounds the weekly benefit
   # amount down to a whole dollar, and the amount may not be "more than the
   # maximum". Each value is the highest whole dollar at or below 67.5% of the
-  # average weekly wage. A YEAR run reads the value in force on January 1, so
-  # a July value applies from the next calendar year (see mt_ui).
+  # average weekly wage. The model reads the value in force on the first day
+  # of the claim's benefit year, or on January 1 if that day is left blank
+  # (see mt_ui).
   # Candidate: us-mt:ui-weekly-benefit-limits-rounding
   # 2023-07-01: Schedule I for 2023 (DLI UI Quick Facts); 67.5% x $1,034.49
   # (SFY 2024 average weekly wage) = $698.28 -> $698, as DLI publishes.

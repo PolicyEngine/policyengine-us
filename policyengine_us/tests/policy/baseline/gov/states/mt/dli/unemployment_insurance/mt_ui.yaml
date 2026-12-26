@@ -1,6 +1,7 @@
 # Tests for the annual Montana UI benefit.
 # mt_ui = min(weekly payable x max(weeks_unemployed - 1 waiting week, 0), MBA)
-# - MCA 39-51-2104(1)(c): one unpaid waiting week.
+# - MCA 39-51-2104(1)(c): one unpaid waiting week. A claim that continues from
+#   the year before serves none (mt_ui_benefit_year_start_day.yaml).
 # - MCA 39-51-2204 caps the benefit-year total ("a total amount of benefits
 #   equal to" WBA x weeks), not the count of weeks paid; DLI: partial
 #   benefits work "like a checking account" until the MBA is used.
