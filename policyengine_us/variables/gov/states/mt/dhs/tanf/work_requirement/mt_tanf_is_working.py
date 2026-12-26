@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.mt.dhs.tanf.assistance_unit.mt_tanf_payment_eligible_parent import (
     is_tanf_parent,
 )
@@ -35,8 +36,12 @@ class mt_tanf_is_working(Variable):
 
     def formula(person, period, parameters):
         # The age limits that tell a parent from an eligible child start in
-        # July 2009. Before that, the tax filer and spouse stand in for parents.
-        parent = person("is_tax_unit_head_or_spouse", period.this_year)
+        # July 2009. Before that, the tax filer and spouse stand in for parents,
+        # unless the eligible children are entered.
+        if has_input_for_period(person.simulation, "mt_tanf_eligible_child", period):
+            parent = is_tanf_parent(person, period)
+        else:
+            parent = person("is_tax_unit_head_or_spouse", period.this_year)
         return works_required_hours(person, period, parameters, parent)
 
     def formula_2009_07(person, period, parameters):

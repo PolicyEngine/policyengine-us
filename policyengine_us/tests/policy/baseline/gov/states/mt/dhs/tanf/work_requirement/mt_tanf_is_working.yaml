@@ -283,3 +283,71 @@
   output:
     mt_tanf_is_working:
       2008-10: [true, false, false]
+
+- name: Case 12, entered child eligibility before July 2009, a student who files separately.
+  period: 2008
+  input:
+    people:
+      person1:
+        age: 39
+        weekly_hours_worked: 30
+        mt_tanf_eligible_child:
+          2008-10: false
+      person2:
+        age: 18
+        weekly_hours_worked: 5
+        is_in_secondary_school: true
+        mt_tanf_eligible_child:
+          2008-10: true
+      person3:
+        age: 4
+        weekly_hours_worked: 0
+        mt_tanf_eligible_child:
+          2008-10: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    tax_units:
+      tax_unit1:
+        members: [person1, person3]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: MT
+  output:
+    # The student is an eligible child, so there is one parent. The youngest
+    # child is under 6, so 27 hours are enough.
+    mt_tanf_is_working:
+      2008-10: [true, false, false]
+
+- name: Case 13, entered child eligibility before July 2009, a parent of 17.
+  period: 2008
+  input:
+    people:
+      person1:
+        age: 17
+        weekly_hours_worked: 30
+        is_parent: true
+        is_tax_unit_head_or_spouse: false
+        mt_tanf_eligible_child:
+          2008-01: false
+      person2:
+        age: 2
+        weekly_hours_worked: 0
+        mt_tanf_eligible_child:
+          2008-01: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    mt_tanf_is_working:
+      2008-01: [true, false]
