@@ -36,3 +36,36 @@
     # on SSI is taken off once.
     dc_tanf_assistance_unit_size: 1
     dc_tanf_standard_payment: 504
+
+- name: A parent on SSI stays in while nothing says if a working adult is a parent
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_on_ssi_1: {age: {2026: 40}, ssi: {2026: 9_600}}
+      child_1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      other_adult_1: {age: {2026: 35}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 5_520}}
+      parent_on_ssi_2: {age: {2026: 40}, ssi: {2026: 9_600}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      other_adult_2: {age: {2026: 35}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 5_520}, own_children_in_household: {2026: 1}}
+      parent_on_ssi_3: {age: {2026: 40}, ssi: {2026: 9_600}}
+      child_3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      other_adult_3: {age: {2026: 35}}
+    spm_units:
+      unit: {members: [parent_on_ssi_1, child_1, other_adult_1], is_tanf_enrolled: {2026-09: false}}
+      unit_2: {members: [parent_on_ssi_2, child_2, other_adult_2], is_tanf_enrolled: {2026-09: false}}
+      unit_3: {members: [parent_on_ssi_3, child_3, other_adult_3], is_tanf_enrolled: {2026-09: false}}
+    tax_units:
+      tax_unit: {members: [parent_on_ssi_1, child_1]}
+      tax_unit_2: {members: [other_adult_1]}
+      tax_unit_3: {members: [parent_on_ssi_2, child_2]}
+      tax_unit_4: {members: [other_adult_2]}
+      tax_unit_5: {members: [parent_on_ssi_3, child_3]}
+      tax_unit_6: {members: [other_adult_3]}
+    households:
+      home: {members: [parent_on_ssi_1, child_1, other_adult_1], state_code: {2026: DC}}
+      home_2: {members: [parent_on_ssi_2, child_2, other_adult_2], state_code: {2026: DC}}
+      home_3: {members: [parent_on_ssi_3, child_3, other_adult_3], state_code: {2026: DC}}
+  output:
+    # The second home enters a parent. In the third nobody has income or hours.
+    dc_tanf_is_assistance_unit_member: [true, true, true, false, true, true, false, true, true]

@@ -20,4 +20,36 @@ class dc_tanf_is_assistance_unit_member(Variable):
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         # General Assistance for Children has an assistance unit of its own.
         gac_child = person("dc_gac_eligible_child", period)
-        return ~receives_ssi & ~gac_child
+        # A parent is in the unit. A grown child or another relative isn't, but the
+        # model counts them. For somebody without a child on their own tax return,
+        # only is_parent (own_children_in_household or a parent id) tells which.
+        home = person.spm_unit
+        child = person("dc_pap_eligible_child", period)
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        caretaker = head_or_spouse & person.tax_unit.any(child)
+        unknown = ~child & ~caretaker & ~person("is_parent", period)
+        # Until that is entered, people on SSI stay in the unit if the income of
+        # either one, or the hours of the person on SSI, can change the grant.
+        # Otherwise a relative's wages would count against a smaller payment.
+        income = add(
+            person,
+            period,
+            [
+                "dc_tanf_earned_income_after_disregard_person",
+                "dc_tanf_gross_unearned_income",
+            ],
+        )
+        hours = person("weekly_hours_worked", period.this_year)
+        matters = (receives_ssi & ((income > 0) | (hours > 0))) | (
+            unknown & (income > 0)
+        )
+        # The same goes for child support above the disregard, if the person on
+        # SSI who receives it may be no parent of the children at home.
+        p = parameters(period).gov.states.dc.dhs.tanf.income.deductions
+        support = add(person, period, ["child_support_received"])
+        support_unknown = unknown & receives_ssi & (support > p.child_support)
+        unsettled = home.any(child) & (
+            (home.any(unknown & ~receives_ssi) & home.any(matters))
+            | home.any(support_unknown)
+        )
+        return (~receives_ssi | unsettled) & ~gac_child
