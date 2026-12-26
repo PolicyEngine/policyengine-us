@@ -24,6 +24,8 @@
   output:
     is_adult_for_medicaid: [true, false]
     medicaid_income_level: [1.504, 1.504]
+    medicaid: [9_799.735, 0]
+    premium_tax_credit: [0, 4_653.934]
   absolute_error_margin: 0.001
 
 - name: Explicitly unspecified income retains the annual test of 2,000 above 1,836
