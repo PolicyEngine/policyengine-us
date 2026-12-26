@@ -295,9 +295,11 @@
     nd_tanf_income_eligible: true
     # Resource limit for 8 persons: $6,000 + $25 * 6 = $6,150
     nd_tanf_resources_eligible: true
-    nd_tanf_eligible: true
-    # Benefit = $2,049 - $730 = $1,319
-    nd_tanf: 1_319
+    # Without parent ids the couple count as the children's parents. Both are able,
+    # so no child is deprived of a parent's support (N.D.A.C. 75-02-01.2-14). With
+    # one of them incapacitated the grant is $2,049 - $730 = $1,319.
+    nd_tanf_eligible: false
+    nd_tanf: 0
 
 - name: Case 9, ineligible due to resources exceeding limit.
   period: 2026-01
@@ -465,9 +467,11 @@
     nd_tanf_countable_earned_income: 657
     nd_tanf_countable_income: 657
     nd_tanf_income_eligible: true
-    nd_tanf_eligible: true
-    # Benefit = $1,175 - $657 = $518
-    nd_tanf: 518
+    # Without parent ids the couple count as the children's parents. Both are able,
+    # so no child is deprived of a parent's support (N.D.A.C. 75-02-01.2-14). With
+    # one of them incapacitated the grant is $1,175 - $657 = $518.
+    nd_tanf_eligible: false
+    nd_tanf: 0
 
 - name: Case 14, child-only household (zero caretakers).
   period: 2026-01
@@ -523,9 +527,11 @@
     nd_tanf_standard_of_need: 1_175
     nd_tanf_countable_income: 0
     nd_tanf_income_eligible: true
-    nd_tanf_eligible: true
-    # Benefit = $1,175 - $0 = $1,175
-    nd_tanf: 1_175
+    # Without parent ids the couple count as the children's parents. Both are able,
+    # so no child is deprived of a parent's support (N.D.A.C. 75-02-01.2-14). With
+    # one of them incapacitated the grant is $1,175 - $0 = $1,175.
+    nd_tanf_eligible: false
+    nd_tanf: 0
 
 - name: Case 16, eleven children caps at ten.
   period: 2026-01
@@ -618,9 +624,11 @@
     nd_tanf_countable_earned_income: 320
     nd_tanf_countable_income: 320
     nd_tanf_income_eligible: true
-    nd_tanf_eligible: true
-    # Benefit = $1,175 - $320 = $855
-    nd_tanf: 855
+    # Without parent ids the couple count as the children's parents. Both are able,
+    # so no child is deprived of a parent's support (N.D.A.C. 75-02-01.2-14). With
+    # one of them incapacitated the grant is $1,175 - $320 = $855.
+    nd_tanf_eligible: false
+    nd_tanf: 0
 
 - name: Case 18, child-only household with minor's earned income.
   period: 2026-01
@@ -702,9 +710,11 @@
     nd_tanf_countable_income: 1_082
     # $1,082 < $1,175 = true
     nd_tanf_income_eligible: true
-    nd_tanf_eligible: true
-    # Benefit = $1,175 - $1,082 = $93
-    nd_tanf: 93
+    # Without parent ids the couple count as the children's parents. Both are able,
+    # so no child is deprived of a parent's support (N.D.A.C. 75-02-01.2-14). With
+    # one of them incapacitated the grant is $1,175 - $1,082 = $93.
+    nd_tanf_eligible: false
+    nd_tanf: 0
 
 - name: Case 20, one earner with high income plus one with $1 income.
   period: 2026-01
@@ -743,9 +753,11 @@
     nd_tanf_countable_income: 730
     # $730 < $962 = true
     nd_tanf_income_eligible: true
-    nd_tanf_eligible: true
-    # Benefit = $962 - $730 = $232
-    nd_tanf: 232
+    # Without parent ids the couple count as the children's parents. Both are able,
+    # so no child is deprived of a parent's support (N.D.A.C. 75-02-01.2-14). With
+    # one of them incapacitated the grant is $962 - $730 = $232.
+    nd_tanf_eligible: false
+    nd_tanf: 0
 
 - name: Case 21, a $1 grant is not paid.
   period: 2026-01
@@ -891,9 +903,11 @@
     nd_tanf_countable_unearned_income: 0
     nd_tanf_countable_income: 0
     nd_tanf_income_eligible: true
-    nd_tanf_eligible: true
-    # Maximum benefit = $2,922 - $0 = $2,922
-    nd_tanf: 2_922
+    # Without parent ids the couple count as the children's parents. Both are able,
+    # so no child is deprived of a parent's support (N.D.A.C. 75-02-01.2-14). With
+    # one of them incapacitated the grant is $2,922 - $0 = $2,922.
+    nd_tanf_eligible: false
+    nd_tanf: 0
 
 - name: Case 25, self-employment income included in earned income.
   period: 2026-01

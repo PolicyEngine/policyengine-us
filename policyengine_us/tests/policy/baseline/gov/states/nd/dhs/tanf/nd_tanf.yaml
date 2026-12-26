@@ -428,7 +428,7 @@
     # (400-19-45-05): $739 - $365 = $374.
     nd_tanf: 387
 
-- name: Married parents deduct the father's support when the child's ids name both.
+- name: Married parents who are both able get no grant when the child's ids name both.
   period: 2026-04
   input:
     people:
@@ -446,8 +446,10 @@
     households:
       home: {members: [mother, father, child], state_code: {2026: ND}}
   output:
-    # Wages: ($2,000 - $540) * 50% = $730. $962 - ($730 - $400) = $632.
-    nd_tanf: 632
+    # A child with two able parents at home isn't deprived of a parent's support
+    # (N.D.A.C. 75-02-01.2-14). With one of them incapacitated the father's $400 comes
+    # off: ($2,000 - $540) * 50% = $730 and $962 - ($730 - $400) = $632.
+    nd_tanf: 0
 
 - name: A grandmother who raises the child alone deducts the support that she pays.
   period: 2026-04
@@ -466,7 +468,7 @@
     # Wages: ($800 - $216) * 50% = $292. $739 - ($292 - $100) = $547.
     nd_tanf: 547
 
-- name: Without parent ids a stepparent's support is deducted.
+- name: Without parent ids a stepfather counts as the child's father.
   period: 2026-04
   input:
     people:
@@ -479,9 +481,10 @@
     households:
       home: {members: [mother, stepfather, child], state_code: {2026: ND}}
   output:
-    # The model can't tell him from the child's father, who may deduct support:
-    # $962 - ($730 - $400) = $632. With the child's parent id it gives $232.
-    nd_tanf: 632
+    # The model can't tell him from the child's father. Two able parents at home mean
+    # that the child isn't deprived (N.D.A.C. 75-02-01.2-14). With the child's parent
+    # id it gives $232. By law it is $202, as in the case with ids above.
+    nd_tanf: 0
 
 - name: Support that a grown dependent without income pays isn't deducted.
   period: 2026-04
@@ -599,10 +602,13 @@
       home_1: {members: [mother1, stepfather1, child1], state_code: {2026: ND}}
       home_2: {members: [mother2, father2, child2], state_code: {2026: ND}}
   output:
+    # The first child's father lives elsewhere. The second lives with two able
+    # parents, so the child isn't deprived (N.D.A.C. 75-02-01.2-14).
+    nd_tanf_eligible: [true, false]
     # Wages: ($2,620 - $707.40) * 50% = $956.30. $962 - $956.30 = $5.70, below the
-    # $10 minimum. The father deducts the $400 that he pays: $405.70. Without parent
-    # ids the stepfather's family gets $405 too.
-    nd_tanf: [0, 405]
+    # $10 minimum. With one parent incapacitated the second family would get $405,
+    # because the father deducts the $400 that he pays.
+    nd_tanf: [0, 0]
 
 - name: Support entered for the child it is for, or as excluded support.
   period: 2026-04

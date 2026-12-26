@@ -25,8 +25,10 @@ class nd_tanf_eligible(Variable):
         qualifies = person("is_person_demographic_tanf_eligible", period)
         is_child = qualifies & ~is_caretaker
         is_minor = person("age_in_month", period) < 18
+        # A child with two able parents at home isn't a dependent child.
+        meets_deprivation = person("nd_tanf_meets_deprivation_requirement", period)
         sole_child_on_ssi = (spm_unit.sum(is_child) == 1) & spm_unit.any(
-            is_child & ssi & is_minor
+            is_child & ssi & is_minor & meets_deprivation
         )
         caretaker = spm_unit.any(is_caretaker & ~ssi & immigration_status)
         # A young caretaker of children isn't the household's child.
@@ -36,10 +38,11 @@ class nd_tanf_eligible(Variable):
             & person.spm_unit.any(is_child)
         )
         demographic_eligible = demographic_eligible & (
-            spm_unit.any(qualifies & ~ssi & ~young_caretaker)
+            spm_unit.any(qualifies & ~ssi & ~young_caretaker & meets_deprivation)
             | (sole_child_on_ssi & caretaker)
         )
-        immigration_eligible = spm_unit.any(immigration_status & ~ssi)
+        left_out = ssi | person("nd_tanf_is_left_out_child", period)
+        immigration_eligible = spm_unit.any(immigration_status & ~left_out)
         income_eligible = spm_unit("nd_tanf_income_eligible", period)
         resources_eligible = spm_unit("nd_tanf_resources_eligible", period)
         return (

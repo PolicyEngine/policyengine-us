@@ -18,8 +18,12 @@ class nd_tanf_standard_of_need(Variable):
         p = parameters(period).gov.states.nd.dhs.tanf.benefit
         person = spm_unit.members
 
-        # SSI recipients may not be included in the household.
-        included = ~person("nd_tanf_receives_ssi", period)
+        # SSI recipients may not be included in the household, nor a child who
+        # isn't deprived when another child is.
+        included = ~(
+            person("nd_tanf_receives_ssi", period)
+            | person("nd_tanf_is_left_out_child", period)
+        )
 
         # Caretakers: head or spouse of tax unit, or a minor parent without an adult
         is_caretaker = person("nd_tanf_is_caretaker", period)

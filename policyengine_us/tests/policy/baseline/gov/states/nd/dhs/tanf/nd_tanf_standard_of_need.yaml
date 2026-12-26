@@ -440,4 +440,7 @@
     # $962 for two caretakers and one child, and for one caretaker and two children.
     # The home of minors without a known parent stays at $697 for three children.
     nd_tanf_standard_of_need: [962, 962, 962, 697]
-    nd_tanf: [962, 962, 962, 697]
+    # The first and third baby live with two able parents, so they aren't deprived of
+    # a parent's support (N.D.A.C. 75-02-01.2-14). With one parent incapacitated each
+    # of these homes gets the $962.
+    nd_tanf: [0, 962, 0, 697]

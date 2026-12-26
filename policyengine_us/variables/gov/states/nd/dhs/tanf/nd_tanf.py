@@ -19,7 +19,8 @@ def _is_stepparent_or_grown_child(person, period):
     year = period.this_year
     is_caretaker = person("nd_tanf_is_caretaker", period)
     qualifies = person("is_person_demographic_tanf_eligible", period)
-    is_child = qualifies & ~is_caretaker
+    left_out_child = person("nd_tanf_is_left_out_child", period)
+    is_child = qualifies & ~is_caretaker & ~left_out_child
     # Pregnancy qualifies a caretaker of any age.
     pregnant_caretaker = is_caretaker & person("is_pregnant", period)
     grown = ~qualifies | pregnant_caretaker
@@ -60,7 +61,11 @@ def _support_paid(spm_unit, period):
     person = spm_unit.members
     paid = add(person, period, ["child_support_expense", "alimony_expense"])
     ssi = person("nd_tanf_receives_ssi", period)
-    left_out = ssi | _is_stepparent_or_grown_child(person, period)
+    left_out = (
+        ssi
+        | person("nd_tanf_is_left_out_child", period)
+        | _is_stepparent_or_grown_child(person, period)
+    )
     return spm_unit.sum(where(left_out, 0, max_(paid, 0)))
 
 
