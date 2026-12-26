@@ -493,7 +493,7 @@
         age: 64
         is_tax_unit_head: true
         medicare_enrolled: false
-        other_medical_expenses: 40_000
+        health_insurance_premiums: 40_000
       spouse:
         age: 66
         is_tax_unit_spouse: true
@@ -506,7 +506,8 @@
         members: [head, spouse]
         state_code: NM
   output:
-    # The 64-year-old paid 40,000 but is too young. The 66-year-old paid 0.
+    # The 64-year-old paid 40,000 of premiums, for either spouse's coverage, but
+    # is too young. The 66-year-old paid 0.
     nm_medical_expense_exemption: 0
 
 # The input for other medical expenses records the person cared for, not who
@@ -580,6 +581,36 @@
     # b: 27,000 + 2,002 / 2 = 28,001 each: 2 x 3,000.
     # c: 60,000 / 2 = 30,000 each, but only one spouse is 65 or older.
     nm_medical_expense_exemption: [0, 6_000, 3_000]
+
+- name: New Mexico splits an odd cent of a dependent's care into half cents
+  period: 2025
+  input:
+    people:
+      joint_head:
+        age: 70
+        is_tax_unit_head: true
+        medicare_enrolled: false
+        health_insurance_premiums: 28_000
+      joint_spouse:
+        age: 70
+        is_tax_unit_spouse: true
+        medicare_enrolled: false
+        health_insurance_premiums: 28_000
+      joint_child:
+        age: 10
+        is_tax_unit_dependent: true
+        medicare_enrolled: false
+        other_medical_expenses: 0.01
+    tax_units:
+      joint:
+        members: [joint_head, joint_spouse, joint_child]
+    households:
+      joint:
+        members: [joint_head, joint_spouse, joint_child]
+        state_code: NM
+  output:
+    # 28,000 + 0.01 / 2 = 28,000.005 each, over 28,000.
+    nm_medical_expense_exemption: 6_000
 
 - name: New Mexico counts each spouse's own long-term care premiums
   period: 2025
@@ -718,6 +749,26 @@
         age: 70
         is_tax_unit_spouse: true
         medicare_enrolled: false
+      f_head:
+        age: 70
+        is_tax_unit_head: true
+        medicare_enrolled: false
+        nm_qualifying_medical_expenses_paid: 30_000
+      f_spouse:
+        age: 70
+        is_tax_unit_spouse: true
+        medicare_enrolled: false
+        health_insurance_premiums: 30_000
+      g_head:
+        age: 64
+        is_tax_unit_head: true
+        medicare_enrolled: false
+        nm_qualifying_medical_expenses_paid: 30_000
+      g_spouse:
+        age: 70
+        is_tax_unit_spouse: true
+        medicare_enrolled: false
+        health_insurance_premiums: 30_000
     tax_units:
       a:
         members: [a_head, a_spouse]
@@ -729,6 +780,10 @@
         members: [d_head, d_spouse]
       e:
         members: [e_head, e_spouse]
+      f:
+        members: [f_head, f_spouse]
+      g:
+        members: [g_head, g_spouse]
     households:
       a:
         members: [a_head, a_spouse]
@@ -745,13 +800,64 @@
       e:
         members: [e_head, e_spouse]
         state_code: NM
+      f:
+        members: [f_head, f_spouse]
+        state_code: NM
+      g:
+        members: [g_head, g_spouse]
+        state_code: NM
   output:
     # a: the head paid 30,000 of the 30,000, the spouse 0.
     # b: the head paid 0, the spouse all 30,000.
     # c: each paid 15,000 of the 30,000.
     # d: each paid 30,000 of the 60,000.
     # e: the head paid 30,000. No other expenses are on record.
-    nm_medical_expense_exemption: [3_000, 3_000, 0, 6_000, 3_000]
+    # f: the head paid 30,000, and the spouse the 30,000 of premiums on record.
+    # g: as f, but the head is 64.
+    nm_medical_expense_exemption: [3_000, 3_000, 0, 6_000, 3_000, 6_000, 3_000]
+
+- name: New Mexico works out the rest of a supplied total to the cent
+  period: 2025
+  input:
+    people:
+      a_head:
+        age: 70
+        is_tax_unit_head: true
+        medicare_enrolled: false
+        nm_qualifying_medical_expenses_paid: 40_000.08
+      a_spouse:
+        age: 70
+        is_tax_unit_spouse: true
+        medicare_enrolled: false
+      b_head:
+        age: 70
+        is_tax_unit_head: true
+        medicare_enrolled: false
+        nm_qualifying_medical_expenses_paid: 40_000.01
+      b_spouse:
+        age: 70
+        is_tax_unit_spouse: true
+        medicare_enrolled: false
+    tax_units:
+      a:
+        members: [a_head, a_spouse]
+        itemized_medical_expenses: 67_000.02
+        itemized_medical_expenses_applied_exclusion: 1_000.06
+      b:
+        members: [b_head, b_spouse]
+        itemized_medical_expenses: 66_999.98
+        itemized_medical_expenses_applied_exclusion: 1_000.04
+    households:
+      a:
+        members: [a_head, a_spouse]
+        state_code: NM
+      b:
+        members: [b_head, b_spouse]
+        state_code: NM
+  output:
+    # a: 67,000.02 + 1,000.06 - 40,000.08 = 28,000.00, not over 28,000.
+    # b: 66,999.98 + 1,000.04 - 40,000.01 = 28,000.01.
+    nm_medical_expense_exemption: [3_000, 6_000]
 
 - name: New Mexico counts long-term care premiums supplied for one return and leaves other returns alone
   period: 2025
@@ -782,6 +888,22 @@
         is_tax_unit_spouse: true
         medicare_enrolled: false
         other_medical_expenses: 30_000
+      d_head:
+        age: 70
+        is_tax_unit_head: true
+        medicare_enrolled: false
+        other_medical_expenses: 15_000
+        long_term_health_insurance_premiums: 1_000
+      d_spouse:
+        age: 70
+        is_tax_unit_spouse: true
+        medicare_enrolled: false
+        other_medical_expenses: 15_000
+      e_head:
+        age: 70
+        is_tax_unit_head: true
+        medicare_enrolled: false
+        other_medical_expenses: 28_000
     tax_units:
       a:
         members: [a_head]
@@ -790,6 +912,11 @@
         members: [b_head, b_spouse]
       c:
         members: [c_head, c_spouse]
+      d:
+        members: [d_head, d_spouse]
+      e:
+        members: [e_head]
+        itemized_medical_expenses_long_term_care_premiums: 0.01
     households:
       a:
         members: [a_head]
@@ -800,13 +927,20 @@
       c:
         members: [c_head, c_spouse]
         state_code: NM
+      d:
+        members: [d_head, d_spouse]
+        state_code: NM
+      e:
+        members: [e_head]
+        state_code: NM
   output:
     # a: 27,000 + 1,001 = 28,001 on a single filer's return.
-    # b and c supply no return-level amount. Their spouses paid 15,000 each and
-    # 30,000 each.
-    nm_medical_expense_exemption: [3_000, 0, 6_000]
+    # b, c and d supply no return-level amount. Their spouses paid 15,000 each,
+    # 30,000 each, and 16,000 and 15,000.
+    # e: 28,000 + 0.01 = 28,000.01.
+    nm_medical_expense_exemption: [3_000, 0, 6_000, 0, 3_000]
 
-- name: New Mexico uses a supplied subtotal's payers when the person-level inputs add up to it
+- name: New Mexico counts a supplied total's unexplained balance for one spouse
   period: 2025
   input:
     people:
@@ -834,12 +968,60 @@
         age: 70
         is_tax_unit_head: true
         medicare_enrolled: false
-        other_medical_expenses: 15_000
+        health_insurance_premiums: 15_000
       c_spouse:
         age: 70
         is_tax_unit_spouse: true
         medicare_enrolled: false
+        health_insurance_premiums: 15_000
+      d_head:
+        age: 70
+        is_tax_unit_head: true
+        medicare_enrolled: false
+        health_insurance_premiums: 30_000
+      d_spouse:
+        age: 70
+        is_tax_unit_spouse: true
+        medicare_enrolled: false
+        health_insurance_premiums: 30_000
+      e_head:
+        age: 70
+        is_tax_unit_head: true
+        medicare_enrolled: false
         other_medical_expenses: 15_000
+      e_spouse:
+        age: 70
+        is_tax_unit_spouse: true
+        medicare_enrolled: false
+        other_medical_expenses: 15_000
+      f_head:
+        age: 70
+        is_tax_unit_head: true
+        medicare_enrolled: false
+      f_spouse:
+        age: 70
+        is_tax_unit_spouse: true
+        medicare_enrolled: false
+      g_head:
+        age: 70
+        is_tax_unit_head: true
+        medicare_enrolled: false
+        other_medical_expenses: 30_000
+      g_spouse:
+        age: 70
+        is_tax_unit_spouse: true
+        medicare_enrolled: false
+        other_medical_expenses: 30_000
+      h_head:
+        age: 70
+        is_tax_unit_head: true
+        medicare_enrolled: false
+        other_medical_expenses: 28_000
+      i_head:
+        age: 70
+        is_tax_unit_head: true
+        medicare_enrolled: false
+        other_medical_expenses: 28_000.01
     tax_units:
       a:
         members: [a_head, a_spouse]
@@ -849,7 +1031,25 @@
         itemized_medical_expenses: 60_000
       c:
         members: [c_head, c_spouse]
+        itemized_medical_expenses: 31_001
+      d:
+        members: [d_head, d_spouse]
+        itemized_medical_expenses: 61_001
+      e:
+        members: [e_head, e_spouse]
         itemized_medical_expenses: 60_000
+      f:
+        members: [f_head, f_spouse]
+        itemized_medical_expenses: 60_000
+      g:
+        members: [g_head, g_spouse]
+        itemized_medical_expenses: 50_000
+      h:
+        members: [h_head]
+        itemized_medical_expenses: 28_000.01
+      i:
+        members: [i_head]
+        itemized_medical_expenses: 28_000
     households:
       a:
         members: [a_head, a_spouse]
@@ -860,12 +1060,34 @@
       c:
         members: [c_head, c_spouse]
         state_code: NM
+      d:
+        members: [d_head, d_spouse]
+        state_code: NM
+      e:
+        members: [e_head, e_spouse]
+        state_code: NM
+      f:
+        members: [f_head, f_spouse]
+        state_code: NM
+      g:
+        members: [g_head, g_spouse]
+        state_code: NM
+      h:
+        members: [h_head]
+        state_code: NM
+      i:
+        members: [i_head]
+        state_code: NM
   output:
-    # a: 15,000 + 15,000 = 30,000, so each spouse paid 15,000.
-    # b: 30,000 + 30,000 = 60,000, so each spouse paid 30,000.
-    # c: the inputs explain only 30,000 of the 60,000. Nobody knows who paid the
-    # rest, so the return gets one exemption.
-    nm_medical_expense_exemption: [0, 6_000, 3_000]
+    # a and b: the inputs add up to the total, so each spouse paid 15,000 or 30,000.
+    # c: neither spouse can have paid more than 15,000 + 1,001 = 16,001.
+    # d: each spouse paid 30,000, whoever paid the other 1,001.
+    # e: nobody knows who paid the other 30,000. Counted for one spouse, it makes
+    # 45,000 and 15,000.
+    # f: as e, with 60,000 and 0.
+    # g: 50,000 is enough for one payment over 28,000, not two.
+    # h and i: a single filer's supplied total decides, 28,000.01 or 28,000.
+    nm_medical_expense_exemption: [0, 6_000, 0, 6_000, 3_000, 3_000, 3_000, 3_000, 0]
 
 - name: Both New Mexico joint filers independently qualify for the medical exemption
   period: 2025

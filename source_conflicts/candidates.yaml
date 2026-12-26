@@ -18410,7 +18410,7 @@ candidates:
   years:
     from: 2023
     type: tax
-  question: On a joint return, does each spouse aged 65 or older test their own payments against $28,000 and claim $3,000, or does the return pool the payments and claim $3,000 once?
+  question: On a joint return, does each spouse aged 65 or older test their own payments against $28,000 and claim $3,000, or does an eligible return enter $3,000 once?
   sources:
   - kind: statute
     citation: NMSA 7-2-5.9(A)
@@ -18424,7 +18424,7 @@ candidates:
   readings:
     statute: Each filer aged 65 or older can claim $3,000 if that filer paid more than $28,000 in qualifying expenses. Spouses' payments are not pooled.
     other: The instructions direct an eligible return to enter $3,000 on line 18.
-  example: Two 70-year-old joint filers who each paid $30,000 in distinct qualifying expenses receive a $6,000 exemption under the statute and $3,000 under the instructions. If each paid $15,000, they receive nothing under the statute and $3,000 under the instructions.
+  example: Two 70-year-old joint filers who each paid $30,000 in distinct qualifying expenses receive a $6,000 exemption under the statute and $3,000 under the instructions. If each paid $15,000, they receive nothing under the statute. The instructions ask whether you paid $28,000 or more for any combination of you, your spouse or your dependents, which reads as $3,000.
   pe_us:
     follows: statute
     code:
@@ -18435,7 +18435,7 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11935
     - https://github.com/PolicyEngine/policyengine-us/pull/13308
   state: ruled
-  note: PE-US tests each filer's own payments, as reported or as estimated from the person-level inputs. The inputs for other medical expenses and long-term care premiums record the person cared for or insured, so the estimate assumes that each filer paid their own and that a couple paid equal shares of a dependent's. A caller-supplied return subtotal that the filers' own inputs don't add up to does not say who paid, so without a payer report it can establish only one exemption.
+  note: PE-US tests each filer's own payments, as reported or as estimated from the person-level inputs. The inputs for other medical expenses and long-term care premiums record the person cared for or insured, so the estimate assumes that each filer paid their own and that a couple paid equal shares of a dependent's. When a caller supplies a return subtotal above what the filers' own inputs explain, nobody knows who paid the balance, so it counts for only one filer.
 - id: us-nm:medical-expense-exemption-28000-boundary
   program: income-tax
   years:

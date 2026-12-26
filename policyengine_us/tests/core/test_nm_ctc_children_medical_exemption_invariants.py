@@ -28,16 +28,22 @@ For households drawn by Hypothesis and a seeded population, in 2023-2026:
 6. Reference exemption: `nm_medical_expense_exemption` equals $3,000 for each
    filer (not a dependent) aged 65 or older whose own premiums, eligible
    long-term care premiums and other expenses, plus an equal share of the
-   dependents' care, are more than $28,000 (NMSA 7-2-5.9(A)), worked out in
-   whole cents. So it never exceeds 2 x $3,000.
-7. Moved payments: when one spouse's payments move to the other, who stays at
-   or under $28,000, the exemption never rises.
-8. Single filers: the exemption equals the return-level rule, $3,000 when the
-   filer is 65 or older and the federal subtotal plus its exclusion is more
-   than $28,000. That was the rule for every return before spouses' payments
-   were separated.
-9. Conservation: `nm_estimated_medical_expenses_paid` adds up over the filers
-   to the federal subtotal plus its exclusion, and is 0 for dependents.
+   dependents' care, are more than $28,000 (NMSA 7-2-5.9(A)). So it never
+   exceeds 2 x $3,000. The reference works in half-cents from the household's
+   inputs. It takes the model's assumptions about who paid, and its federal
+   limits on long-term care premiums, as given.
+7. Moved payments: when some of one spouse's other expenses move to the other,
+   who stays at or under $28,000, the exemption never rises.
+8. Single filers: the exemption equals $3,000 when the filer is 65 or older
+   and the federal subtotal plus its exclusion is, to the cent, more than
+   $28,000. Before spouses' payments were separated, that was the rule for
+   every return without payer reports.
+9. Conservation: `nm_estimated_medical_expenses_paid` is each filer's
+   reference payment, and 0 for dependents. Over the filers it adds up to the
+   federal subtotal plus its exclusion, to that sum's float32 precision.
+10. Payer facts: with a total supplied for the return, reports of what some
+   spouses paid, or both, the exemption equals a reference that tries the
+   total's unexplained balance on each filer in turn.
 """
 
 import numpy as np
@@ -114,12 +120,12 @@ def dependents(draw):
             st.booleans() if relation == "child" else st.just(False)
         ),
         "ssn_card_type": draw(st.sampled_from(SSN_CARD_TYPES)),
-        # Whole dollars, so a spouse's half share is a whole number of cents.
         # The dependent's own premiums never count.
-        "payments": _payments(
-            100 * draw(money(8_000)), long_term_care=100 * draw(money(7_000))
-        )
-        | {"premiums": 100 * draw(money(30_000))},
+        "payments": {
+            "premiums": draw(money(3_000_000)),
+            "long_term_care": draw(money(700_000)),
+            "other": draw(money(800_000)),
+        },
     }
 
 
@@ -174,9 +180,9 @@ def _seeded_units(n, seed=20261009):
                         int(rng.integers(len(SSN_CARD_TYPES)))
                     ],
                     "payments": {
-                        "premiums": 100 * int(rng.integers(0, 30_001)),
-                        "long_term_care": 100 * int(rng.integers(0, 7_001)),
-                        "other": 100 * int(rng.integers(0, 8_001)) * (i % 2),
+                        "premiums": int(rng.integers(0, 3_000_001)),
+                        "long_term_care": int(rng.integers(0, 700_001)),
+                        "other": int(rng.integers(0, 800_001)) * (i % 2),
                     },
                 }
             )
@@ -379,6 +385,21 @@ def _reference_children(unit):
     )
 
 
+def _reference_payments(drawn_units, year):
+    """`nm_estimated_medical_expenses_paid`, in the simulation's person order."""
+    out = []
+    for unit in drawn_units:
+        for copy in COPIES:
+            source = _moved(unit, year) if copy == MOVED else unit
+            paid = _filer_payments(source, year)
+            if copy == SWAPPED:
+                paid = paid[::-1]
+            if unit["state"] != "NM":
+                paid = [0] * len(paid)
+            out += [amount / 200 for amount in paid] + [0] * len(unit["dependents"])
+    return np.array(out, dtype=np.float32)
+
+
 def _reference_exemption(unit, year):
     if unit["state"] != "NM":
         return 0
@@ -388,6 +409,36 @@ def _reference_exemption(unit, year):
         adult["age"] >= 65 and paid > 2 * 100 * MIN_EXPENSES
         for adult, paid in zip(unit["adults"], _filer_payments(unit, year))
     )
+
+
+def _reference_exemption_with_payer_facts(unit, year, subtotal, reports):
+    """The exemption given the return's total in cents, or None, and each
+    adult's reported payments in cents, or None. Works in half-cents."""
+    limit = 2 * 100 * MIN_EXPENSES
+    senior = [adult["age"] >= 65 for adult in unit["adults"]]
+    own = _filer_payments(unit, year)
+    total = sum(own) if subtotal is None else 2 * subtotal
+
+    def count(amounts):
+        return sum(old and paid > limit for old, paid in zip(senior, amounts))
+
+    if any(report is not None for report in reports):
+        rest = total - sum(2 * report for report in reports if report is not None)
+        return EXEMPTION * count(
+            [
+                max(2 * adult["payments"]["premiums"], rest)
+                if report is None
+                else 2 * report
+                for adult, report in zip(unit["adults"], reports)
+            ]
+        )
+    balance = max(0, total - sum(own))
+    best = max(
+        count([paid + balance * (i == j) for i, paid in enumerate(own)])
+        for j in range(len(own))
+    )
+    # Each exemption needs its own expenses above $28,000.
+    return EXEMPTION * min(best, sum(total > k * limit for k in (1, 2)))
 
 
 def _describe(unit):
@@ -417,8 +468,7 @@ def check_invariants(drawn_units, year):
     attributed = np.asarray(
         sim.map_result(paid, "person", "tax_unit"), dtype=float
     ).reshape(-1, len(COPIES))
-    dependent = sim.calculate("is_tax_unit_dependent", year)
-    assert (np.asarray(paid)[np.asarray(dependent, dtype=bool)] == 0).all()
+    np.testing.assert_array_equal(paid, _reference_payments(drawn_units, year))
     for i, unit in enumerate(drawn_units):
         where = f"{year} unit {i}: {_describe(unit)}"
         single = len(unit["adults"]) == 1
@@ -458,7 +508,8 @@ def check_invariants(drawn_units, year):
                 assert exemption[i, copy] == EXEMPTION * (
                     unit["adults"][0]["age"] >= 65 and over
                 ), where
-        # 9. Conservation.
+        # 9. Conservation. The federal amounts are float32 sums of up to
+        # $200,000, so they can miss the exact cents.
         if unit["state"] == "NM":
             np.testing.assert_allclose(
                 attributed[i], gross[i], rtol=0, atol=0.05, err_msg=where
@@ -536,3 +587,98 @@ def test_nm_ctc_children_and_medical_exemption_seeded_population(year):
     drawn_units = _seeded_units(40) + _crafted_units()
     credit, exemption = check_invariants(drawn_units, year)
     _assert_coverage(drawn_units, credit, exemption, year)
+
+
+@st.composite
+def payer_facts(draw):
+    unit = draw(units())
+    amount = st.one_of(
+        st.sampled_from([0, 2_799_999, 2_800_000, 2_800_001]), money(3_500_000)
+    )
+    # Float32 holds the cents of payments under $65,536, and of returns' totals
+    # under $131,072.
+    adults = [
+        {**adult, "payments": _payments(draw(amount), draw(money(900_000)))}
+        for adult in unit["adults"]
+    ]
+    dependents = [
+        {**d, "payments": {**d["payments"], "other": d["payments"]["other"] // 4}}
+        for d in unit["dependents"]
+    ]
+    unit = {**unit, "state": "NM", "adults": adults, "dependents": dependents}
+    explained = sum(_filer_payments(unit, 2025)) // 2
+    return {
+        "unit": unit,
+        # Often the amount that the inputs explain, or a little more.
+        "subtotal": draw(
+            st.one_of(
+                st.just(explained),
+                st.just(explained + 1),
+                st.integers(explained, explained + 3_000_000),
+                money(9_000_000),
+            )
+        ),
+        "reports": [draw(st.one_of(st.none(), amount)) for _ in adults],
+    }
+
+
+@pytest.mark.parametrize(
+    "with_subtotal, with_reports", [(True, False), (False, True), (True, True)]
+)
+@settings(
+    max_examples=4,
+    deadline=None,
+    derandomize=True,
+    suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large],
+)
+@given(cases=st.lists(payer_facts(), min_size=10, max_size=20))
+def test_nm_medical_exemption_payer_facts(with_subtotal, with_reports, cases):
+    """10. Core records whether an input was supplied for a whole simulation, so
+    each combination of facts runs in a simulation of its own."""
+    year = 2025
+    people, tax_units, households = {}, {}, {}
+    expected = []
+    for i, case in enumerate(cases):
+        unit = case["unit"]
+        subtotal = case["subtotal"] if with_subtotal else None
+        reports = case["reports"] if with_reports else [None] * len(unit["adults"])
+        members = []
+        for j, person in enumerate(unit["adults"] + unit["dependents"]):
+            filer = j < len(unit["adults"])
+            name = f"person_{i}_{j}"
+            members.append(name)
+            people[name] = {
+                "age": person["age"],
+                "is_tax_unit_head": j == 0,
+                "is_tax_unit_spouse": filer and j == 1,
+                "is_tax_unit_dependent": not filer,
+                "medicare_enrolled": False,
+                **_payment_inputs(person),
+            }
+            if filer and reports[j] is not None:
+                people[name]["nm_qualifying_medical_expenses_paid"] = reports[j] / 100
+        tax_units[f"tax_unit_{i}"] = {"members": members}
+        if with_subtotal:
+            tax_units[f"tax_unit_{i}"]["itemized_medical_expenses"] = {
+                year: subtotal / 100
+            }
+        households[f"household_{i}"] = {
+            "members": members,
+            "state_code": {year: "NM"},
+        }
+        expected.append(
+            _reference_exemption_with_payer_facts(unit, year, subtotal, reports)
+        )
+    sim = Simulation(
+        situation={
+            "people": {
+                name: {k: {year: v} for k, v in values.items()}
+                for name, values in people.items()
+            },
+            "tax_units": tax_units,
+            "households": households,
+        }
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("nm_medical_expense_exemption", year), expected
+    )

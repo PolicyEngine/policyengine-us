@@ -494,13 +494,14 @@ def _state_simulation(cases, reference_system, with_se_deduction):
         senior_eligible = case["age"] >= 65 and filer_base >= 28_000
         # NMSA 7-2-5.9(A) counts the senior's own payments: the head's premiums
         # and care, and an equal share of the dependent's care on a joint
-        # return. The spouse is 40. A supplied subtotal does not say who paid.
-        senior_paid = (
-            case["subtotal"]
-            if supplied
-            else premiums[0] + other[0] + other[-1] / (2 if joint else 1)
+        # return. The spouse is 40. A supplied subtotal above what the filers'
+        # inputs explain leaves a balance that nobody can attribute, which
+        # counts for the head. A lower one still has to exceed 28,000.
+        senior_paid = premiums[0] + other[0] + other[-1] / (2 if joint else 1)
+        senior_paid += max(0, filer_base - filer_gross)
+        senior_exemption_eligible = (
+            case["age"] >= 65 and senior_paid > 28_000 and filer_base > 28_000
         )
-        senior_exemption_eligible = case["age"] >= 65 and senior_paid > 28_000
         denominator = 2 if case["filing_status"] == "SEPARATE" else 1
 
         for state in ("ND", "NM"):
@@ -647,6 +648,13 @@ def _assert_state_outputs(cases, reference_system, with_se_deduction):
         ),
         _state_case(premiums=(6_000, 0, 0), other=(21_999, 0, 0)),
         _state_case(premiums=(6_000, 0, 0), other=(22_001, 0, 0)),
+        # The supplied subtotal is the sum of what each spouse paid.
+        _state_case(
+            premiums=(15_000, 15_000, 0),
+            filing_status="JOINT",
+            subtotal_mode="supplied",
+            subtotal=30_000,
+        ),
     ]
 )
 @given(cases=state_units)
