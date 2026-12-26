@@ -66,8 +66,8 @@ class ri_ui(Variable):
       is the model's choice. The state's FAQ likewise uses one current wage for
       all of them. For a claim filed in January before the year's first Sunday,
       the benefit year began in December, and no source found says which wage
-      applies. Neither year's weekly benefit amount matters, so
-      unemployment_insurance_prior_weekly_benefit_amount is not used and a
+      applies. The test does not use
+      unemployment_insurance_prior_weekly_benefit_amount, so a
       correction to it changes nothing.
     - Wages to count: pay for work done since that year began, in jobs that
       Rhode Island's unemployment insurance law covers. That year began on the
@@ -156,13 +156,17 @@ class ri_ui(Variable):
     January 1. Payment still uses this year's weekly rate, which can be
     too high. Enter only the remaining weeks in weeks_unemployed, including
     any modeled waiting week. Enter zero if the claim is exhausted.
+    If weekly earnings are at or above the claim's own weekly amount, the claim
+    keeps the January 1 result. A waiting week needs earnings below that amount
+    (§ 28-44-14(a)), and no input shows whether the claimant has served one.
 
     Claims that run past January 1. Each calendar year is worked out on its
     own. The model charges a new waiting week and gives a new maximum benefit,
     whatever the claim has already used, and it applies the new year's minimum
     wage and weekly minimum and maximum.
     - A 2025 start entered in 2026 requires 80 x $15 = $1,200 for
-      requalification. A 2026 start entered in 2027 requires $1,280.
+      requalification. A 2026 start entered in 2027 requires $1,280. Claims
+      with the high earnings described above keep $1,280 and $1,360.
       The earliest wage available is the 2025 wage. The other wage tests
       can still refuse continuing claims. For example, a 2026 claim with
       two $3,200 quarters and no other wages fails the 2027 minimums.

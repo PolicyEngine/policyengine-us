@@ -181,7 +181,9 @@ class hi_ui(Variable):
     in a 2026 run instead of $835. With high-quarter wages above $18,207, it is
     still wrongly refused if base-period wages are $21,710.00 to $22,567.99.
     With a 2025 start entered, the requalification test uses at most
-    5 x $835 = $4,175. At $17,550 in the high quarter, 26 full weeks pay
+    5 x $835 = $4,175, unless the claim keeps the January 1 result because of
+    its weekly earnings, as described above. At $17,550 in the high quarter,
+    26 full weeks pay
     $21,736 at $836 instead of $21,710 at $835.
 
     Payment parameters are read on January 1 of the simulated year. Those of the
