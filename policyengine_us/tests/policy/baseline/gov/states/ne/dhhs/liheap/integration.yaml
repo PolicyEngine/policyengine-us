@@ -513,3 +513,24 @@
     gas_expense: [1_200, 1_200, 1_200, 1_200]
   output:
     ne_liheap: [550, 550, 400, 400]
+
+# 475 NAC 3-002.02(A)(ii). At equality, payment income is $18,000 less $1,200.
+- name: Case 19, boarder payments already earned leave unrelated rent unearned.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE]
+    age: [70, 70, 70]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_200, 1_200, 1_200]
+    has_cooling_expense: [true, true, true]
+    ssi: [0, 0, 0]
+    ne_aabd: [0, 0, 0]
+    general_assistance: [0, 0, 0]
+    tanf: [0, 0, 0]
+    self_employment_income: [5999.99, 6000, 6000.01]
+    boarder_income: [6000, 6000, 6000]
+    rental_income: [12000, 12000, 12000]
+  output:
+    ne_liheap_room_and_board_income: [6000, 0, 0]
+    ne_liheap: [550, 400, 400]
+    ne_liheap_cooling: [595, 525, 525]

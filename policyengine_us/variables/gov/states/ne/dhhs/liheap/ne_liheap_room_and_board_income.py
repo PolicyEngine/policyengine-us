@@ -8,11 +8,10 @@ class ne_liheap_room_and_board_income(Variable):
     unit = USD
     label = "Nebraska LIHEAP income from roomers and boarders"
     documentation = (
-        "The part of rental_income that comes from roomers and boarders, which "
-        "Nebraska counts as earned income. roomer_income and boarder_income are "
-        "payments the household also enters in rental_income, so this moves "
-        "that part of rental_income from unearned to earned income and does not "
-        "add to the total."
+        "Roomer payments are included in rental income. Boarder payments are "
+        "assumed to be included in self-employment income if it covers them, "
+        "and in rent otherwise. This cannot distinguish boarder rent received "
+        "by someone with enough unrelated self-employment income."
     )
     defined_for = StateCode.NE
     reference = (
@@ -25,11 +24,10 @@ class ne_liheap_room_and_board_income(Variable):
     )
 
     def formula(person, period, parameters):
-        # The payments are gross and rental_income can be net of the cost of
-        # doing business, so the lesser amount is the part that counts. Boarder
-        # payments entered as self-employment income instead are earned already
-        # and are not in rental_income.
-        payments = max_(person("roomer_income", period), 0) + max_(
-            person("boarder_income", period), 0
+        boarder = max_(person("boarder_income", period), 0)
+        already_earned = person("self_employment_income", period) >= boarder
+        payments = max_(person("roomer_income", period), 0) + where(
+            already_earned, 0, boarder
         )
+        # Gross payments can exceed rent net of expenses.
         return min_(payments, max_(person("rental_income", period), 0))
