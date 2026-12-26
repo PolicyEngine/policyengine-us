@@ -1,6 +1,7 @@
 - name: Case 1, income at 150 percent FPL has zero family share.
   absolute_error_margin: 0.01
-  period: 2025-01
+  # January 2026 is on the March 23, 2025 schedule, with the 2025 guidelines.
+  period: 2026-01
   input:
     people:
       person1:
@@ -29,7 +30,8 @@
 
 - name: Case 2, income at 200 percent FPL has 50 dollar weekly share.
   absolute_error_margin: 0.01
-  period: 2025-01
+  # January 2026 is on the March 23, 2025 schedule, with the 2025 guidelines.
+  period: 2026-01
   input:
     people:
       person1:
@@ -58,7 +60,8 @@
 
 - name: Case 3, income at 300 percent FPL has 150 dollar weekly share.
   absolute_error_margin: 0.01
-  period: 2025-01
+  # January 2026 is on the March 23, 2025 schedule, with the 2025 guidelines.
+  period: 2026-01
   input:
     people:
       person1:
@@ -87,7 +90,8 @@
 
 - name: Case 4, income at 575 percent FPL has maximum 425 dollar weekly share.
   absolute_error_margin: 0.01
-  period: 2025-01
+  # January 2026 is on the March 23, 2025 schedule, with the 2025 guidelines.
+  period: 2026-01
   input:
     people:
       person1:
@@ -186,7 +190,8 @@
 
 - name: Case 8, income at exactly 175 percent FPL has zero family share.
   absolute_error_margin: 0.01
-  period: 2025-01
+  # January 2026 is on the March 23, 2025 schedule, with the 2025 guidelines.
+  period: 2026-01
   input:
     people:
       person1:
@@ -215,7 +220,8 @@
 
 - name: Case 9, income just above 175.01 percent FPL triggers 50 dollar share.
   absolute_error_margin: 0.01
-  period: 2025-01
+  # January 2026 is on the March 23, 2025 schedule, with the 2025 guidelines.
+  period: 2026-01
   input:
     people:
       person1:
@@ -261,12 +267,11 @@
         members: [person1, person2]
         state_code: VT
   output:
-    # FPL ratio = 0 / 21,150 = 0.0
-    # 0.0 < 1.7501 => weekly family share = $0
+    # With no income the family has no share
     # Monthly: $0
     vt_ccfap_family_share: 0
 
-- name: Case 11, income at 250 percent FPL has 100 dollar weekly share.
+- name: Case 11, family of two at 250 percent of its own guideline has 75 dollar weekly share.
   absolute_error_margin: 0.01
   period: 2025-01
   input:
@@ -286,13 +291,13 @@
         members: [person1, person2]
         state_code: VT
   output:
-    # FPG for family of 2 = 21,150
-    # FPL ratio = 52,875 / 21,150 = 2.50
-    # 2.50 >= 2.2501 but < 2.5001 => weekly family share = $100
-    # Monthly: $100 * 52 / 12 = $433.33
-    vt_ccfap_family_share: 433.33
+    # January 2025 is on the October 6, 2024 schedule, where a family of two
+    # reads the column for 3 or less.
+    # $4,406.25 a month falls between $4,303 and $4,841 => weekly family share = $75
+    # Monthly: $75 * 52 / 12 = $325.00
+    vt_ccfap_family_share: 325
 
-- name: Case 12, income at 400 percent FPL has 250 dollar weekly share.
+- name: Case 12, family of two at 400 percent of its own guideline has 200 dollar weekly share.
   absolute_error_margin: 0.01
   period: 2025-01
   input:
@@ -312,13 +317,13 @@
         members: [person1, person2]
         state_code: VT
   output:
-    # FPG for family of 2 = 21,150
-    # FPL ratio = 84,600 / 21,150 = 4.00
-    # 4.00 >= 3.7501 but < 4.0001 => weekly family share = $250
-    # Monthly: $250 * 52 / 12 = $1,083.33
-    vt_ccfap_family_share: 1_083.33
+    # January 2025 is on the October 6, 2024 schedule, where a family of two
+    # reads the column for 3 or less.
+    # $7,050 a month falls between $6,993 and $7,531 => weekly family share = $200
+    # Monthly: $200 * 52 / 12 = $866.67
+    vt_ccfap_family_share: 866.67
 
-- name: Case 13, income at 500 percent FPL has 350 dollar weekly share.
+- name: Case 13, family of two at 500 percent of its own guideline has 275 dollar weekly share.
   absolute_error_margin: 0.01
   period: 2025-01
   input:
@@ -338,15 +343,16 @@
         members: [person1, person2]
         state_code: VT
   output:
-    # FPG for family of 2 = 21,150
-    # FPL ratio = 105,750 / 21,150 = 5.00
-    # 5.00 >= 4.7501 but < 5.0001 => weekly family share = $350
-    # Monthly: $350 * 52 / 12 = $1,516.67
-    vt_ccfap_family_share: 1_516.67
+    # January 2025 is on the October 6, 2024 schedule, where a family of two
+    # reads the column for 3 or less.
+    # $8,812.50 a month falls between $8,607 and $9,145 => weekly family share = $275
+    # Monthly: $275 * 52 / 12 = $1,191.67
+    vt_ccfap_family_share: 1_191.67
 
 - name: Case 14, large family of 8 with low FPL ratio.
   absolute_error_margin: 0.01
-  period: 2025-01
+  # January 2026 is on the March 23, 2025 schedule, with the 2025 guidelines.
+  period: 2026-01
   input:
     people:
       person1:
@@ -386,3 +392,191 @@
     # 1.108 < 1.7501 => weekly family share = $0
     # Monthly: $0
     vt_ccfap_family_share: 0
+
+- name: Family of eight reads the column for six or more
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 111_440}
+      partner: {age: 38}
+      child_1: {age: 15, is_tax_unit_dependent: true}
+      child_2: {age: 14, is_tax_unit_dependent: true}
+      child_3: {age: 12, is_tax_unit_dependent: true}
+      child_4: {age: 10, is_tax_unit_dependent: true}
+      child_5: {age: 6, is_tax_unit_dependent: true}
+      child_6: {age: 1, is_tax_unit_dependent: true}
+    spm_units:
+      unit:
+        members: [parent, partner, child_1, child_2, child_3, child_4, child_5, child_6]
+    households:
+      home:
+        members: [parent, partner, child_1, child_2, child_3, child_4, child_5, child_6]
+        state_code: VT
+  output:
+    # $111,440 / 12 = $9,286.67 falls between $9,242 and $10,166 in the column for
+    # 6 or more on the March 22, 2026 schedule: $125 x 52 / 12 = $541.67.
+    vt_ccfap_family_share: {2026-06: 541.67}
+
+- name: Family of eight at 175 percent of its own guideline has no share
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 97_510}
+      partner: {age: 38}
+      child_1: {age: 15, is_tax_unit_dependent: true}
+      child_2: {age: 14, is_tax_unit_dependent: true}
+      child_3: {age: 12, is_tax_unit_dependent: true}
+      child_4: {age: 10, is_tax_unit_dependent: true}
+      child_5: {age: 6, is_tax_unit_dependent: true}
+      child_6: {age: 1, is_tax_unit_dependent: true}
+    spm_units:
+      unit:
+        members: [parent, partner, child_1, child_2, child_3, child_4, child_5, child_6]
+    households:
+      home:
+        members: [parent, partner, child_1, child_2, child_3, child_4, child_5, child_6]
+        state_code: VT
+  output:
+    # 33 V.S.A. 3512(a)(2) bars a co-payment up to 175 percent of the guideline.
+    # For eight people that is (15,960 + 7 x 5,680) x 1.75 = 97,510.
+    vt_ccfap_family_share: {2026-06: 0}
+
+- name: Family of eight above the last row in October 2023 pays that row's share
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 150_000}
+      partner: {age: 38}
+      child_1: {age: 15, is_tax_unit_dependent: true}
+      child_2: {age: 14, is_tax_unit_dependent: true}
+      child_3: {age: 12, is_tax_unit_dependent: true}
+      child_4: {age: 10, is_tax_unit_dependent: true}
+      child_5: {age: 6, is_tax_unit_dependent: true}
+      child_6: {age: 1, is_tax_unit_dependent: true}
+    spm_units:
+      unit:
+        members: [parent, partner, child_1, child_2, child_3, child_4, child_5, child_6]
+    households:
+      home:
+        members: [parent, partner, child_1, child_2, child_3, child_4, child_5, child_6]
+        state_code: VT
+  output:
+    # $12,500 a month is above $11,748, the last row for 6 or more on the February 26,
+    # 2023 schedule, with a $200 share: $200 x 52 / 12 = $866.67. The family is
+    # still under 350 percent of the guideline for eight, $176,960 a year.
+    vt_ccfap_family_share: {2023-10: 866.67}
+
+- name: Family of eight between 150 and 175 percent of its own guideline in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 80_000}
+      partner: {age: 38}
+      child_1: {age: 15, is_tax_unit_dependent: true}
+      child_2: {age: 14, is_tax_unit_dependent: true}
+      child_3: {age: 12, is_tax_unit_dependent: true}
+      child_4: {age: 10, is_tax_unit_dependent: true}
+      child_5: {age: 6, is_tax_unit_dependent: true}
+      child_6: {age: 1, is_tax_unit_dependent: true}
+    spm_units:
+      unit:
+        members: [parent, partner, child_1, child_2, child_3, child_4, child_5, child_6]
+    households:
+      home:
+        members: [parent, partner, child_1, child_2, child_3, child_4, child_5, child_6]
+        state_code: VT
+  output:
+    # $6,666.67 a month is in the $50 row, up to $6,713, of the February 26, 2023
+    # schedule. Act 76 ended the co-payment up to 175 percent of the guideline from
+    # April 1, 2024, which is $92,260 a year for eight people.
+    vt_ccfap_family_share: {2024-03: 216.67, 2024-04: 0}
+
+- name: Family of three moves to the 2023 guidelines in March 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, employment_income: 48_000}
+      partner: {age: 33}
+      child: {age: 4, is_tax_unit_dependent: true}
+    spm_units:
+      unit: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # $4,000 a month is in the $75 row, above $3,838, on the July 31, 2022 schedule
+    # and in the $50 row, up to $4,143, on the February 26, 2023 schedule.
+    vt_ccfap_family_share: {2023-02: 325, 2023-03: 216.67}
+
+- name: Family of three moves to the 2024 guidelines in April 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, employment_income: 50_400}
+      partner: {age: 33}
+      child: {age: 4, is_tax_unit_dependent: true}
+    spm_units:
+      unit: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # $4,200 a month is in the $75 row, above $4,143, on the February 26, 2023
+    # schedule, which ran through April 6, 2024. It is in the $50 row, up to $4,303,
+    # on the April 7, 2024 schedule, which covers 24 of April's 30 days.
+    vt_ccfap_family_share: {2024-03: 325, 2024-04: 216.67}
+
+- name: Family of two reads the column for three from July 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, employment_income: 40_000}
+      child: {age: 4, is_tax_unit_dependent: true}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: VT}
+  output:
+    # $3,333.33 a month is in the $25 row, $3,108 to $3,625, of the column for 3 or
+    # less on the February 26, 2023 schedule: $25 x 52 / 12 = $108.33. Until July 2,
+    # 2023 a program with fewer than five STARS drew less than the rates the model
+    # carries back, so the share stays at 40,000 / 19,720 = 2.03 of the guideline
+    # for two: $75 x 52 / 12 = $325.
+    vt_ccfap_family_share: {2023-06: 325, 2023-07: 108.33}
+
+- name: Families of three a cent apart at the 175 and 200 percent rows
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 32, employment_income: 47_810}
+      partner_1: {age: 33}
+      child_1: {age: 4, is_tax_unit_dependent: true}
+      parent_2: {age: 32, employment_income: 47_810.01}
+      partner_2: {age: 33}
+      child_2: {age: 4, is_tax_unit_dependent: true}
+      parent_3: {age: 32, employment_income: 30_000.50}
+      partner_3: {age: 33, employment_income: 24_635.50}
+      child_3: {age: 4, is_tax_unit_dependent: true}
+      parent_4: {age: 32, employment_income: 30_000.51}
+      partner_4: {age: 33, employment_income: 24_635.50}
+      child_4: {age: 4, is_tax_unit_dependent: true}
+    spm_units:
+      unit_1: {members: [parent_1, partner_1, child_1]}
+      unit_2: {members: [parent_2, partner_2, child_2]}
+      unit_3: {members: [parent_3, partner_3, child_3]}
+      unit_4: {members: [parent_4, partner_4, child_4]}
+    households:
+      home_1: {members: [parent_1, partner_1, child_1], state_code: VT}
+      home_2: {members: [parent_2, partner_2, child_2], state_code: VT}
+      home_3: {members: [parent_3, partner_3, child_3], state_code: VT}
+      home_4: {members: [parent_4, partner_4, child_4], state_code: VT}
+  output:
+    # The statute's 175 percent of the 2026 guideline is 27,320 x 1.75 = 47,810, above
+    # the printed $3,984 x 12 = 47,808. The $50 row ends at $4,553 x 12 = 54,636.
+    vt_ccfap_family_share: {2026-06: [0, 216.67, 216.67, 325]}

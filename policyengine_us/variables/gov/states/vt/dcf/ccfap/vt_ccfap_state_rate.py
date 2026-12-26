@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.vt.dcf.ccfap._income_schedule import (
+    schedule_parameters,
+)
 
 
 class vt_ccfap_state_rate(Variable):
@@ -14,7 +17,7 @@ class vt_ccfap_state_rate(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.vt.dcf.ccfap.rates
+        p = schedule_parameters(period, parameters).rates
         provider_type = person("vt_ccfap_provider_type", period)
         care_schedule = person("vt_ccfap_care_schedule", period)
         age_group = person("vt_ccfap_age_group", period)

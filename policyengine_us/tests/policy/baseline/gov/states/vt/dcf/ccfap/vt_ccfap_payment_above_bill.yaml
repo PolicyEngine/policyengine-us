@@ -377,9 +377,9 @@
 
 - name: A center's higher infant payments cover the same provider's earlier balance in 2025.
   # The infant's center charges 480 x 52 = 24,960. The July 13 rate change
-  # first applies in August because the model reads rates at month start.
-  # Payment is (7 x 471 + 5 x 495) x 52 / 12 = 25,012. Netting the year
-  # leaves 25,012 - 24,960 = 52 above the bill and zero due.
+  # covers 19 of July's 31 days, so it applies from July.
+  # Payment is (6 x 471 + 6 x 495) x 52 / 12 = 25,116. Netting the year
+  # leaves 25,116 - 24,960 = 156 above the bill and zero due.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -403,10 +403,10 @@
         members: [parent, infant]
         state_code: VT
   output:
-    vt_ccfap_child_payment: [0, 25_012]
-    child_care_subsidies: 25_012
-    vt_ccfap_payment_above_bill: [0, 52]
-    child_care_subsidies_above_provider_bills: 52
+    vt_ccfap_child_payment: [0, 25_116]
+    child_care_subsidies: 25_116
+    vt_ccfap_payment_above_bill: [0, 156]
+    child_care_subsidies_above_provider_bills: 156
     household_child_care_subsidies: 24_960
     childcare_expenses: 0
 

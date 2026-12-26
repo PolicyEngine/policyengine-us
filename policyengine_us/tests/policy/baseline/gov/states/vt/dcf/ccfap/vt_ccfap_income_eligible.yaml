@@ -1,5 +1,6 @@
 - name: Case 1, family of 3 with income below 575 percent FPL.
-  period: 2025-01
+  # January 2026 is on the March 23, 2025 schedule, with the 2025 guidelines.
+  period: 2026-01
   input:
     people:
       person1:
@@ -26,7 +27,8 @@
     vt_ccfap_income_eligible: true
 
 - name: Case 2, family of 3 with income above 575 percent FPL.
-  period: 2025-01
+  # January 2026 is on the March 23, 2025 schedule, with the 2025 guidelines.
+  period: 2026-01
   input:
     people:
       person1:
@@ -53,7 +55,8 @@
     vt_ccfap_income_eligible: false
 
 - name: Case 3, family of 4 with income at 575 percent FPL.
-  period: 2025-01
+  # January 2026 is on the March 23, 2025 schedule, with the 2025 guidelines.
+  period: 2026-01
   input:
     people:
       person1:
@@ -82,7 +85,8 @@
     vt_ccfap_income_eligible: true
 
 - name: Case 4, family of 4 with income just above 575 percent FPL.
-  period: 2025-01
+  # January 2026 is on the March 23, 2025 schedule, with the 2025 guidelines.
+  period: 2026-01
   input:
     people:
       person1:
@@ -131,7 +135,7 @@
     # Zero income <= any FPL threshold
     vt_ccfap_income_eligible: true
 
-- name: Case 6, single parent family of 2 at exactly 575 percent FPL.
+- name: Case 6, single parent family of 2 at exactly 575 percent of its own guideline.
   period: 2025-01
   input:
     people:
@@ -150,12 +154,12 @@
         members: [person1, person2]
         state_code: VT
   output:
-    # FPG for family of 2 = 15,650 + 5,500 = 21,150
-    # 575% FPL = 21,150 * 5.75 = 121,612.50
-    # Income 121,612.50 <= 121,612.50 => eligible
+    # January 2025 is on the October 6, 2024 schedule, where a family of two
+    # reads the column for 3 or less.
+    # Income 121,612.50 / 12 = 10,134.38 <= 12,372 => eligible
     vt_ccfap_income_eligible: true
 
-- name: Case 7, single parent family of 2 one dollar above 575 percent FPL.
+- name: Case 7, single parent family of 2 just above 575 percent of its own guideline.
   period: 2025-01
   input:
     people:
@@ -174,13 +178,14 @@
         members: [person1, person2]
         state_code: VT
   output:
-    # FPG for family of 2 = 21,150
-    # 575% FPL = 121,612.50
-    # Income 121,613 > 121,612.50 => ineligible
-    vt_ccfap_income_eligible: false
+    # January 2025 is on the October 6, 2024 schedule, where a family of two
+    # reads the column for 3 or less.
+    # Income 121,613 / 12 = 10,134.42 <= 12,372 => eligible
+    vt_ccfap_income_eligible: true
 
 - name: Case 8, large family of 8 at 575 percent FPL.
-  period: 2025-01
+  # January 2026 is on the March 23, 2025 schedule, with the 2025 guidelines.
+  period: 2026-01
   input:
     people:
       person1:
@@ -242,10 +247,11 @@
         members: [person1, person2, person3]
         state_code: VT
   output:
-    # 2024 FPG for family of 3 = 15,060 + 2 * 5,380 = 25,820
+    # January 2024 is on the February 26, 2023 schedule. 2023 FPG for family of 3 =
+    # 14,580 + 2 * 5,140 = 24,860
     # Pre-April 2024 FPL limit = 350%
-    # 350% FPL = 25,820 * 3.5 = 90,370
-    # Income 95,000 > 90,370 => ineligible
+    # 350% FPL = 24,860 * 3.5 = 87,010, printed as 7,251 a month = 87,012
+    # Income 95,000 > 87,012 => ineligible
     vt_ccfap_income_eligible: false
 
 - name: Case 10, pre-Oct-2024 at 350 percent FPL limit, income below threshold.
@@ -270,10 +276,11 @@
         members: [person1, person2, person3]
         state_code: VT
   output:
-    # 2024 FPG for family of 3 = 25,820
+    # January 2024 is on the February 26, 2023 schedule. 2023 FPG for family of 3 =
+    # 14,580 + 2 * 5,140 = 24,860
     # Pre-April 2024 FPL limit = 350%
-    # 350% FPL = 90,370
-    # Income 80,000 <= 90,370 => eligible
+    # 350% FPL = 24,860 * 3.5 = 87,010, printed as 7,251 a month = 87,012
+    # Income 80,000 <= 87,012 => eligible
     vt_ccfap_income_eligible: true
 
 - name: Case 11, multiple income sources combined.
@@ -299,7 +306,187 @@
         state_code: VT
   output:
     # Countable income = 50,000 + 30,000 + 10,000 + 5,000 = 95,000
-    # FPG for family of 2 = 21,150
-    # 575% FPL = 121,612.50
-    # 95,000 <= 121,612.50 => eligible
+    # January 2025 is on the October 6, 2024 schedule, where a family of two
+    # reads the column for 3 or less.
+    # 95,000 / 12 = 7,916.67 <= 12,372 => eligible
     vt_ccfap_income_eligible: true
+
+- name: Families of two at $130,000 and $160,000 read the column for three
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 32, employment_income: 130_000}
+      child_1: {age: 4, is_tax_unit_dependent: true}
+      parent_2: {age: 32, employment_income: 160_000}
+      child_2: {age: 4, is_tax_unit_dependent: true}
+    spm_units:
+      unit_1: {members: [parent_1, child_1]}
+      unit_2: {members: [parent_2, child_2]}
+    households:
+      home_1: {members: [parent_1, child_1], state_code: VT}
+      home_2: {members: [parent_2, child_2], state_code: VT}
+  output:
+    # The March 22, 2026 schedule ends at $13,091 a month for 3 or less. The two
+    # families have $10,833.33 and $13,333.33.
+    vt_ccfap_income_eligible: {2026-06: [true, false]}
+
+- name: Family of three at $155,000 waits for the 2026 schedule
+  period: 2026
+  input:
+    people:
+      parent: {age: 32, employment_income: 155_000}
+      partner: {age: 33}
+      child: {age: 4, is_tax_unit_dependent: true}
+    spm_units:
+      unit: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # $12,916.67 a month is above $12,770, the end of the March 23, 2025 schedule,
+    # and below $13,091, the end of the March 22, 2026 schedule.
+    vt_ccfap_income_eligible: {2026-03: false, 2026-04: true}
+
+- name: Families of three a cent apart at the last row, with one earner and with two
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 32, employment_income: 157_092}
+      partner_1: {age: 33}
+      child_1: {age: 4, is_tax_unit_dependent: true}
+      parent_2: {age: 32, employment_income: 157_092.01}
+      partner_2: {age: 33}
+      child_2: {age: 4, is_tax_unit_dependent: true}
+      parent_3: {age: 32, employment_income: 100_000.50}
+      partner_3: {age: 33, employment_income: 57_091.50}
+      child_3: {age: 4, is_tax_unit_dependent: true}
+      parent_4: {age: 32, employment_income: 100_000.50}
+      partner_4: {age: 33, employment_income: 57_091.51}
+      child_4: {age: 4, is_tax_unit_dependent: true}
+    spm_units:
+      unit_1: {members: [parent_1, partner_1, child_1]}
+      unit_2: {members: [parent_2, partner_2, child_2]}
+      unit_3: {members: [parent_3, partner_3, child_3]}
+      unit_4: {members: [parent_4, partner_4, child_4]}
+    households:
+      home_1: {members: [parent_1, partner_1, child_1], state_code: VT}
+      home_2: {members: [parent_2, partner_2, child_2], state_code: VT}
+      home_3: {members: [parent_3, partner_3, child_3], state_code: VT}
+      home_4: {members: [parent_4, partner_4, child_4], state_code: VT}
+  output:
+    # $13,091 a month is $157,092 a year.
+    vt_ccfap_income_eligible: {2026-06: [true, false, true, false]}
+
+- name: Families of three and two reach the 2023 schedule at different times
+  period: 2023
+  input:
+    people:
+      parent_1: {age: 32, employment_income: 85_000}
+      partner_1: {age: 33}
+      child_1: {age: 4, is_tax_unit_dependent: true}
+      parent_2: {age: 32, employment_income: 70_000}
+      child_2: {age: 4, is_tax_unit_dependent: true}
+    spm_units:
+      unit_1: {members: [parent_1, partner_1, child_1]}
+      unit_2: {members: [parent_2, child_2]}
+    households:
+      home_1: {members: [parent_1, partner_1, child_1], state_code: VT}
+      home_2: {members: [parent_2, child_2], state_code: VT}
+  output:
+    # $7,083.33 a month is above $6,717, the end of the July 31, 2022 schedule, and
+    # below $7,251, the end of the February 26, 2023 schedule, for 3 or less.
+    # $70,000 is above 350 percent of the guideline for two, $69,020. The family of
+    # two reads the column for 3 or less from July 2023, with the state's new rates.
+    vt_ccfap_income_eligible:
+      2023-02: [false, false]
+      2023-03: [true, false]
+      2023-06: [true, false]
+      2023-07: [true, true]
+
+- name: Families of three above and below the October 2020 fee scale
+  period: 2021
+  input:
+    people:
+      parent_1: {age: 32, employment_income: 70_000}
+      partner_1: {age: 33}
+      child_1: {age: 4, is_tax_unit_dependent: true}
+      parent_2: {age: 32, employment_income: 64_000}
+      partner_2: {age: 33}
+      child_2: {age: 4, is_tax_unit_dependent: true}
+    spm_units:
+      unit_1: {members: [parent_1, partner_1, child_1]}
+      unit_2: {members: [parent_2, partner_2, child_2]}
+    households:
+      home_1: {members: [parent_1, partner_1, child_1], state_code: VT}
+      home_2: {members: [parent_2, partner_2, child_2], state_code: VT}
+  output:
+    # The scale ends at $5,430 a month for 3 or less. The families have $5,833.33 and
+    # $5,333.33.
+    vt_ccfap_income_eligible: {2021-06: [false, true]}
+
+- name: Families of three above and below the August 2016 fee scale
+  period: 2019
+  input:
+    people:
+      parent_1: {age: 32, employment_income: 62_000}
+      partner_1: {age: 33}
+      child_1: {age: 4, is_tax_unit_dependent: true}
+      parent_2: {age: 32, employment_income: 60_000}
+      partner_2: {age: 33}
+      child_2: {age: 4, is_tax_unit_dependent: true}
+    spm_units:
+      unit_1: {members: [parent_1, partner_1, child_1]}
+      unit_2: {members: [parent_2, partner_2, child_2]}
+    households:
+      home_1: {members: [parent_1, partner_1, child_1], state_code: VT}
+      home_2: {members: [parent_2, partner_2, child_2], state_code: VT}
+  output:
+    # The scale ends at $5,040 a month for 3 or less. The families have $5,166.67 and
+    # $5,000.
+    vt_ccfap_income_eligible: {2019-06: [false, true]}
+
+- name: Families of three above and below the June 2014 fee scale
+  period: 2015
+  input:
+    people:
+      parent_1: {age: 32, employment_income: 45_000}
+      partner_1: {age: 33}
+      child_1: {age: 4, is_tax_unit_dependent: true}
+      parent_2: {age: 32, employment_income: 39_000}
+      partner_2: {age: 33}
+      child_2: {age: 4, is_tax_unit_dependent: true}
+    spm_units:
+      unit_1: {members: [parent_1, partner_1, child_1]}
+      unit_2: {members: [parent_2, partner_2, child_2]}
+    households:
+      home_1: {members: [parent_1, partner_1, child_1], state_code: VT}
+      home_2: {members: [parent_2, partner_2, child_2], state_code: VT}
+  output:
+    # The scale ends at $3,298 a month for 3 or less. The families have $3,750 and
+    # $3,250.
+    vt_ccfap_income_eligible: {2015-06: [false, true]}
+
+- name: Families of three at $100,000 and $110,000 follow the two schedules of 2024
+  period: 2024
+  input:
+    people:
+      parent_1: {age: 32, employment_income: 100_000}
+      partner_1: {age: 33}
+      child_1: {age: 4, is_tax_unit_dependent: true}
+      parent_2: {age: 32, employment_income: 110_000}
+      partner_2: {age: 33}
+      child_2: {age: 4, is_tax_unit_dependent: true}
+    spm_units:
+      unit_1: {members: [parent_1, partner_1, child_1]}
+      unit_2: {members: [parent_2, partner_2, child_2]}
+    households:
+      home_1: {members: [parent_1, partner_1, child_1], state_code: VT}
+      home_2: {members: [parent_2, partner_2, child_2], state_code: VT}
+  output:
+    # The families have $8,333.33 and $9,166.67 a month. The last row for 3 or less
+    # is $7,251 until April 6, 2024, $8,607 from April 7, on 24 of the month's 30
+    # days, and $12,372 from October 6, on 26 of the month's 31 days.
+    vt_ccfap_income_eligible:
+      2024-03: [false, false]
+      2024-04: [true, false]
+      2024-09: [true, false]
+      2024-10: [true, true]

@@ -1,0 +1,42 @@
+description: Vermont limited gross income to this amount for each family size on its sliding fee scale under the Child Care Financial Assistance Program.
+# These are the scale's last rows, 200 percent of the 2014 guideline, then 300
+# percent of the 2016 and 2020 guidelines. Act 45 of 2021 set the limit at 350
+# percent of the current guideline from October 1, 2021 (see fpl_limit.yaml).
+metadata:
+  propagate_metadata_to_children: true
+  unit: currency-USD
+  period: month
+  label: Vermont CCFAP sliding fee scale income limit
+  breakdown:
+    - range(3,7)
+  breakdown_labels:
+    - Family size
+  reference:
+    - title: CCFAP Sliding Fee Scale (effective June 29, 2014), columns for a family of 3 or less, 4, 5, and 6 or more
+      href: https://web.archive.org/web/20150910122841/http://dcf.vermont.gov/sites/dcf/files/pdf/cdd/care/fap/Sliding_Fee_Scales.pdf#page=1
+    - title: CCFAP Sliding Fee Scale (effective August 21, 2016)
+      href: https://web.archive.org/web/20161203162700/http://dcf.vermont.gov/sites/dcf/files/CDD/Docs/ccfap/Sliding_Fee_Scales.pdf#page=1
+    - title: CCFAP Sliding Fee Scale (effective October 25, 2020)
+      href: https://web.archive.org/web/20201205230843/https://dcf.vermont.gov/sites/dcf/files/CDD/Docs/ccfap/Sliding_Fee_Scales.pdf#page=1
+    - title: Act 45 of 2021, Section 2, 33 V.S.A. § 3512(a)(2)
+      href: https://legislature.vermont.gov/Documents/2022/Docs/ACTS/ACT045/ACT045%20As%20Enacted.pdf#page=2
+3:
+  2014-06-29: 3_298
+  2016-08-21: 5_040
+  2020-10-25: 5_430
+  2021-10-01: .inf
+4:
+  2014-06-29: 3_975
+  2016-08-21: 6_075
+  2020-10-25: 6_550
+  2021-10-01: .inf
+5:
+  2014-06-29: 4_652
+  2016-08-21: 7_110
+  2020-10-25: 7_670
+  2021-10-01: .inf
+6:
+  2014-06-29: 5_328
+  2016-08-21: 8_145
+  2020-10-25: 8_790
+  2021-10-01: .inf

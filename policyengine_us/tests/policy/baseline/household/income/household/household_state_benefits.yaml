@@ -394,8 +394,11 @@
 # benefits count it up to the bill. childcare_expenses can't show the family's
 # own share in this case, because it subtracts the subsidy from the bill and
 # stops at zero.
-# In each case the subsidy is the $439 weekly state rate less the $100 weekly
-# family share, as in vt_ccfap.yaml Case 1: ($439 - $100) * 52 = $17,628.
+# In each case the subsidy is the $439 weekly state rate less the weekly family
+# share. A family of two reads the income schedule's column for 3 or less, where
+# $52,875 / 12 = $4,406.25 a month is in the $75 row through March 2025 and in the
+# $50 row of the schedule that took effect on March 23, 2025:
+# $439 * 52 - ($75 * 3 + $50 * 9) * 52 / 12 = $22,828 - $2,925 = $19,903.
 - name: Vermont's subsidy above a 10,000 bill counts up to the bill
   period: 2025
   absolute_error_margin: 0.01
@@ -420,7 +423,7 @@
         members: [parent, child]
         state_code: VT
   output:
-    child_care_subsidies: 17_628
+    child_care_subsidies: 19_903
     household_child_care_subsidies: 10_000
     household_state_benefits: 10_000
 
@@ -448,7 +451,7 @@
         members: [parent, child]
         state_code: VT
   output:
-    child_care_subsidies: 17_628
+    child_care_subsidies: 19_903
     household_child_care_subsidies: 1_000
     household_state_benefits: 1_000
 
@@ -476,9 +479,9 @@
         members: [parent, child]
         state_code: VT
   output:
-    child_care_subsidies: 17_628
-    household_child_care_subsidies: 17_628
-    household_state_benefits: 17_628
+    child_care_subsidies: 19_903
+    household_child_care_subsidies: 19_903
+    household_state_benefits: 19_903
 
 - name: Vermont's subsidy counts in full with no bill recorded
   period: 2025
@@ -503,9 +506,9 @@
         members: [parent, child]
         state_code: VT
   output:
-    child_care_subsidies: 17_628
-    household_child_care_subsidies: 17_628
-    household_state_benefits: 17_628
+    child_care_subsidies: 19_903
+    household_child_care_subsidies: 19_903
+    household_state_benefits: 19_903
 
 # The bill reads the person-level input the way childcare_expenses does, so a
 # bill set on the child caps the subsidy just as the SPM unit input does.
@@ -533,7 +536,7 @@
         members: [parent, child]
         state_code: VT
   output:
-    child_care_subsidies: 17_628
+    child_care_subsidies: 19_903
     household_child_care_subsidies: 10_000
     household_state_benefits: 10_000
 
@@ -563,7 +566,7 @@
         members: [parent, child]
         state_code: VT
   output:
-    child_care_subsidies: 17_628
+    child_care_subsidies: 19_903
     household_child_care_subsidies: 1_000
     household_state_benefits: 1_000
 

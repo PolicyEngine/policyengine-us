@@ -1,0 +1,56 @@
+description: Vermont reads its income schedule by these family sizes and dates under the Child Care Financial Assistance Program.
+
+min_size:
+  description: Vermont gives a smaller family the income schedule column for this family size under the Child Care Financial Assistance Program.
+  values:
+    2014-06-29: 3
+  metadata:
+    unit: person
+    label: Vermont CCFAP smallest family size on the income schedule
+
+max_size:
+  description: Vermont gives a larger family the income schedule column for this family size under the Child Care Financial Assistance Program.
+  values:
+    2014-06-29: 6
+  metadata:
+    unit: person
+    label: Vermont CCFAP largest family size on the income schedule
+
+update_month:
+  description: Vermont bases its income schedule on the year's own federal poverty guidelines from this month under the Child Care Financial Assistance Program.
+  # The department issues a schedule for each year's guidelines. The schedules
+  # took effect on July 31, 2022, February 26, 2023, April 7, 2024, March 23, 2025
+  # and March 22, 2026. The month here is the first in which the new schedule was
+  # in effect on most days. The October 6, 2024 schedule adds rows and keeps the
+  # 2024 guidelines.
+  values:
+    2022-07-31: 8
+    2023-01-01: 3
+    2024-01-01: 4
+  metadata:
+    unit: month
+    label: Vermont CCFAP income schedule poverty guideline update month
+
+metadata:
+  propagate_metadata_to_children: true
+  period: year
+  reference:
+    # The printable copy of this schedule, CDD-Income-Guidelines.pdf, heads its
+    # last table "Family Size of 6" and shows $9,607 for a family of 5 at 300
+    # percent, where this page has "Family Size of 6 or More" and $9,670.
+    - title: Vermont DCF, CCFAP Income Guidelines (effective March 22, 2026), columns for a family size of 3 or less, 4, 5, and 6 or more
+      href: https://dcf.vermont.gov/benefits/ccfap/income-guidelines
+    - title: CCFAP Income Guidelines (effective March 23, 2025)
+      href: https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CCFAP-Income-Guidelines.pdf#page=1
+    - title: CCFAP Income Guidelines (effective October 6, 2024)
+      href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/Benefits/CCFAP-Income-Guidelines.pdf#page=1
+    - title: CCFAP Income Guidelines (effective April 7, 2024)
+      href: https://web.archive.org/web/20240326042727/https://outside.vermont.gov/dept/DCF/Shared%20Documents/Benefits/CCFAP-Income-Guidelines-Effective-April-2024.pdf#page=1
+    - title: Vermont DCF, Child Care Financial Assistance (archived April 12, 2024), guidelines effective February 26, 2023 through April 6, 2024
+      href: https://web.archive.org/web/20240412162340/https://dcf.vermont.gov/benefits/ccfap
+    - title: CCFAP Income Guidelines (effective February 26, 2023)
+      href: https://web.archive.org/web/20230401045449/https://outside.vermont.gov/dept/DCF/Shared%20Documents/Benefits/CCFAP-Income-Guidelines.pdf#page=1
+    - title: CCFAP Income Guidelines (effective July 31, 2022)
+      href: https://web.archive.org/web/20221230200033/https://outside.vermont.gov/dept/DCF/Shared%20Documents/Benefits/CCFAP-Income-Guidelines.pdf#page=1
+    - title: CCFAP Sliding Fee Scale (effective June 29, 2014), columns for a family of 3 or less, 4, 5, and 6 or more
+      href: https://web.archive.org/web/20150910122841/http://dcf.vermont.gov/sites/dcf/files/pdf/cdd/care/fap/Sliding_Fee_Scales.pdf#page=1

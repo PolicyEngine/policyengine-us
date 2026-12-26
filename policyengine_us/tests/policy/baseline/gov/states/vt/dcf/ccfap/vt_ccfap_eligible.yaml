@@ -18,13 +18,13 @@
         state_code: VT
   output:
     # Has eligible child (age 5 < 13, dependent)
-    # FPG for size 2 = 15,650 + 5,500 = 21,150
-    # 575% FPL = 21,150 * 5.75 = 121,612.50
-    # Income 50,000 <= 121,612.50
+    # January 2025 is on the October 6, 2024 schedule, where a family of two
+    # reads the column for 3 or less.
+    # Income 50,000 / 12 = 4,166.67 is below its last row, 12,372
     # Assets default to 0 < 1,000,000
     vt_ccfap_eligible: true
 
-- name: Case 2, income above 575 percent FPL is ineligible.
+- name: Case 2, family of two above 575 percent of its own guideline is eligible.
   period: 2025-01
   input:
     people:
@@ -42,10 +42,10 @@
         members: [person1, person2]
         state_code: VT
   output:
-    # FPG for family of 2 = 21,150
-    # 575% FPL = 121,612.50
-    # Income 125,000 > 121,612.50
-    vt_ccfap_eligible: false
+    # January 2025 is on the October 6, 2024 schedule, where a family of two
+    # reads the column for 3 or less.
+    # Income 125,000 / 12 = 10,416.67 is below its last row, 12,372
+    vt_ccfap_eligible: true
 
 - name: Case 3, Reach Up eligible bypasses income test.
   period: 2025-01
@@ -175,7 +175,7 @@
     # No eligible child
     vt_ccfap_eligible: false
 
-- name: Case 9, income at exactly 575 percent FPL is eligible.
+- name: Case 9, family of two at exactly 575 percent of its own guideline is eligible.
   period: 2025-01
   input:
     people:
@@ -194,12 +194,12 @@
         members: [person1, person2]
         state_code: VT
   output:
-    # FPG for family of 2 = 21,150
-    # 575% FPL = 121,612.50
-    # Income = 121,612.50 <= 121,612.50
+    # January 2025 is on the October 6, 2024 schedule, where a family of two
+    # reads the column for 3 or less.
+    # Income 121,612.50 / 12 = 10,134.38 is below its last row, 12,372
     vt_ccfap_eligible: true
 
-- name: Case 10, income one dollar above 575 percent FPL is ineligible.
+- name: Case 10, family of two just above 575 percent of its own guideline is eligible.
   period: 2025-01
   input:
     people:
@@ -217,10 +217,10 @@
         members: [person1, person2]
         state_code: VT
   output:
-    # FPG for family of 2 = 21,150
-    # 575% FPL = 121,612.50
-    # Income 121,613 > 121,612.50
-    vt_ccfap_eligible: false
+    # January 2025 is on the October 6, 2024 schedule, where a family of two
+    # reads the column for 3 or less.
+    # Income 121,613 / 12 = 10,134.42 is below its last row, 12,372
+    vt_ccfap_eligible: true
 
 - name: Case 11, multiple categorical exemptions combined.
   period: 2025-01

@@ -25155,6 +25155,86 @@ candidates:
     household enters each child's charge, the model takes each payment off that child's own bill, since no input says
     which children share a program. When it enters one bill for the unit, the model takes the payments off that bill
     together, apart from a payment for a child in reported free care.
+- id: us-vt:ccfap-income-schedule-large-families-and-rounding
+  program: child-care-assistance
+  years:
+    from: 2022
+    type: calendar
+  question: Do the CCFAP income limit and the income level without a co-payment follow the family's own poverty guideline
+    where the department's printed schedule is lower, as for a family of 7 or more?
+  sources:
+  - kind: statute
+    citation: 33 V.S.A. § 3512(a)(2)
+    url: https://legislature.vermont.gov/statutes/section/33/035/03512
+  - kind: regulation
+    citation: CCFAP Regulations section II B 2, page 7 (PDF page 9)
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=9
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective March 22, 2026
+    url: https://dcf.vermont.gov/benefits/ccfap/income-guidelines
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective March 23, 2025
+    url: https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CCFAP-Income-Guidelines.pdf#page=1
+  readings:
+    statute: Families with annual gross income up to and including 575 percent of the current poverty guidelines, adjusted
+      for family size, shall be eligible, and those at or below 175 percent shall not have a co-payment.
+    other: Section II B 2 requires monthly gross income at or below the schedule's levels. The schedule stops at a column
+      for 6 or more and prints whole dollars, some of them below the exact percentage.
+  example: In June 2026 a family of eight with $300,000 a year ($25,000 a month) is under 575 percent of its guideline
+    ($320,390) and above the last row for 6 or more ($21,256 a month). It is eligible under the statute and ineligible
+    under the schedule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/eligibility/vt_ccfap_income_eligible.py
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/vt_ccfap_family_share.py
+    prs: []
+  state: unreviewed
+  note: The model admits income up to the higher of the two levels and charges no share up to the higher of the two at 175
+    percent. The statute leaves the other shares to the Commissioner, so they follow the printed column. No document
+    says how the department treats a family of 7 or more between the two levels. For a family of 5 at 300 percent the
+    printable copy of the March 22, 2026 schedule shows $9,607, and the web page shows $9,670, the exact amount.
+- id: us-vt:ccfap-income-schedule-effective-date
+  program: child-care-assistance
+  years:
+    from: 2023
+    type: calendar
+  question: Do CCFAP's income limit and family share move to a year's poverty guidelines when HHS issues them in January or
+    when the department's schedule for that year takes effect?
+  sources:
+  - kind: statute
+    citation: 33 V.S.A. § 3512(a)(2)
+    url: https://legislature.vermont.gov/statutes/section/33/035/03512
+  - kind: regulation
+    citation: CCFAP Regulations section II B 2, page 7 (PDF page 9)
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=9
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective March 22, 2026
+    url: https://dcf.vermont.gov/benefits/ccfap/income-guidelines
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective March 23, 2025
+    url: https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CCFAP-Income-Guidelines.pdf#page=1
+  - kind: guidance
+    citation: HHS, Annual Update of the HHS Poverty Guidelines, January 15, 2026
+    url: https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm
+  readings:
+    statute: Eligibility runs up to 575 percent of current federal poverty guidelines, and the 2026 guidelines took effect
+      on January 13, 2026.
+    other: Section II B 2 requires monthly gross income at or below the schedule's levels, and the schedule with the 2026
+      guidelines took effect on March 22, 2026. The federal notice gives January 13 "unless an office administering a program
+      using the guidelines specifies a different effective date for that particular program".
+  example: In February 2026 a couple with an infant and $155,000 a year is under 575 percent of the 2026 guideline
+    ($157,090) and above the last row in effect ($12,770 a month, or $153,240 a year). It is eligible under the first reading
+    and ineligible under the second.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/income/schedule.yaml
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/_income_schedule.py
+    prs: []
+  state: unreviewed
+  note: The model moves to a year's guidelines in the first month that has that year's schedule on most days. That is March
+    in 2023 and April since 2024.
 - id: us-vt:liheap-income-maximum-large-households
   program: liheap
   years:

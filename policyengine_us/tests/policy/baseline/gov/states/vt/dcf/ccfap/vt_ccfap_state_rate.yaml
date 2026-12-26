@@ -492,3 +492,34 @@
   output:
     # Registered home, full time, preschool = $361
     vt_ccfap_state_rate: [361]
+
+- name: Case 27, infant and toddler rates of July 13, 2025 cover the month of July.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      infant:
+        age: 1
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 40
+        is_tax_unit_dependent: true
+      toddler:
+        age: 2
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 40
+        is_tax_unit_dependent: true
+      preschooler:
+        age: 4
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 40
+        is_tax_unit_dependent: true
+    households:
+      household:
+        members: [infant, toddler, preschooler]
+        state_code: VT
+  output:
+    # The infant rate rises from $471 to $495 and the toddler rate from $443 to $465
+    # on July 13, 2025. That covers 19 of July's 31 days. The preschool rate stays.
+    vt_ccfap_state_rate:
+      2025-06: [471, 443, 439]
+      2025-07: [495, 465, 439]

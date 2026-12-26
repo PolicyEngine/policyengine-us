@@ -1,0 +1,1 @@
+Vermont child care assistance now reads the state's income schedule by its columns (a family of two as three, and seven or more as six when the share is set), by its start dates and to the cent, and pays the infant and toddler rates of July 13, 2025 from July; before July 2023 the change can only lower a payment.
