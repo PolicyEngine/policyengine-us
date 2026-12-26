@@ -894,22 +894,33 @@
         weeks_unemployed: 8
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 4_392
+      person4:
+        mt_ui_high_quarter_wages: 22_000
+        mt_ui_second_high_quarter_wages: 20_000
+        mt_ui_base_period_wages: 44_000
+        weeks_unemployed: 7
+        unemployment_insurance_benefit_year_start_day: -305
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_392
+        mt_ui_benefits_already_paid_reported: 6_588
     households:
       household:
-        members: [person1, person2, person3]
+        members: [person1, person2, person3, person4]
         state_code: MT
   output:
     # The benefit year began on Sunday, March 2, 2025, 305 days before January 1, 2026,
     # and runs through February 28, 2026. MCA 39-51-2201(3) applies the July 2025 maximum
     # to a "benefit year commencing on or after July 1", so this claim keeps 732, and
     # 6 x 732 = 4,392 is enough. 44,000 is 2 x 22,000, which gives 16 weeks. The claim
-    # was paid 9 in 2025, after its waiting week, so 7 are left: 7 x 732 = 5,124. The
-    # third person leaves the day blank, so the model runs a claim that begins in 2026,
-    # with the July 2025 maximum of 767: 6 x 767 = 4,602, more than 4,392.
-    mt_ui_meets_requalifying_test: [true, false, false]
-    mt_ui_monetarily_eligible: [true, false, false]
-    mt_ui_weekly_benefit_amount: [732, 732, 767]
-    mt_ui: [5_124, 0, 0]
+    # was paid 9 in 2025, after its waiting week: 9 x 732 = 6,588. The fourth person enters
+    # that, so 7 are left: 7 x 732 = 5,124. The first doesn't, and nothing else shows the
+    # waiting week of 2025, so the model takes one: 6 x 732 = 4,392. The third person
+    # leaves the day blank, so the model runs a claim that begins in 2026, with the July
+    # 2025 maximum of 767: 6 x 767 = 4,602, more than 4,392.
+    mt_ui_meets_requalifying_test: [true, false, false, true]
+    mt_ui_monetarily_eligible: [true, false, false, true]
+    mt_ui_weekly_benefit_amount: [732, 732, 767, 732]
+    mt_ui: [4_392, 0, 0, 5_124]
 
 - name: Case 29, a claim filed in 2027, one cent short and with enough pay.
   period: 2027
