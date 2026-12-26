@@ -1,3 +1,10 @@
+## [2.282.2] - 2026-12-26
+
+### Fixed
+
+- Count the full child care bill for Colorado families who report no subsidy when the state program would otherwise pay. Known limit: a family in the program whose parent fee uses up the payment also enters zero and then counts the charges above the county rate as its own expense, $2,497.60 too much for a 3-year-old's $14,000 bill in 2026 at the default county rate; entering zero for `co_child_care_subsidies` instead gives the right amount.
+
+
 ## [2.282.1] - 2026-12-26
 
 ### Fixed
