@@ -33,6 +33,7 @@
     age: [40, 40, 40]
     employment_income: [0, 0, 12_000]
     farm_operations_income: [18_000, 60_000, -5_000]
+    ne_liheap_allowable_farm_loss: [0, 0, 5_000]
     ssi: [0, 0, 0]
     social_security: [0, 0, 0]
     tanf: [0, 0, 0]
@@ -109,6 +110,7 @@
     self_employment_income: [10_000, 3_000, 0, 0]
     social_security_retirement: [0, 0, 6_000, 0]
     farm_operations_income: [-4_000, -8_000, -9_000, -5_000]
+    ne_liheap_allowable_farm_loss: [4_000, 8_000, 9_000, 5_000]
     partnership_income: [0, 0, 0, -2_000]
     ssi: [0, 0, 0, 0]
     ne_aabd: [0, 0, 0, 0]
@@ -132,9 +134,9 @@
   input:
     people:
       person1: {age: 40, ssi: 0, ne_aabd: 0, general_assistance: 0, employment_income: 20_000}
-      person2: {age: 41, ssi: 0, ne_aabd: 0, general_assistance: 0, immigration_status: UNDOCUMENTED, farm_operations_income: -6_000}
+      person2: {age: 41, ssi: 0, ne_aabd: 0, general_assistance: 0, immigration_status: UNDOCUMENTED, farm_operations_income: -6_000, ne_liheap_allowable_farm_loss: 6_000}
       person3: {age: 40, ssi: 0, ne_aabd: 0, general_assistance: 0, employment_income: 20_000}
-      person4: {age: 16, ssi: 0, ne_aabd: 0, general_assistance: 0, is_in_k12_school: true, farm_operations_income: -6_000}
+      person4: {age: 16, ssi: 0, ne_aabd: 0, general_assistance: 0, is_in_k12_school: true, farm_operations_income: -6_000, ne_liheap_allowable_farm_loss: 6_000}
     spm_units:
       spm_unit1: {members: [person1, person2], tanf: 0}
       spm_unit2: {members: [person3, person4], tanf: 0}

@@ -254,3 +254,24 @@
     ne_liheap_earned_income: [1_500, 1_500, 0]
     ne_liheap_gross_income: [13_500, 13_500, 12_000]
     ne_liheap: [550, 550, 550]
+
+# 7 CFR 273.11(a)(2)(i)-(ii), (b)(2)(iii). Schedule F can include depreciation.
+# Nonfarm costs use $2,000 of the last gain, leaving $1,000 for the farm.
+- name: Case 9, only an unused allowable farm loss offsets wages.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE, NE, NE, NE]
+    age: [45, 45, 45, 45, 45, 45]
+    employment_income: [20_000, 20_000, 20_000, 20_000, 20_000, 20_000]
+    farm_operations_income: [-8_000, -8_000, -8_000, -8_000, -8_000, -8_000]
+    ne_liheap_allowable_farm_loss: [0, 0, 8_000, 9_000, 8_000, 8_000]
+    ne_liheap_farm_meets_proceeds_threshold: [true, true, true, true, false, true]
+    other_net_gain: [0, 3_000, 3_000, 3_000, 3_000, 3_000]
+    self_employment_income: [0, 0, 0, 0, 0, -2_000]
+    ssi: [0, 0, 0, 0, 0, 0]
+    ne_aabd: [0, 0, 0, 0, 0, 0]
+    general_assistance: [0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0]
+  output:
+    ne_liheap_farm_loss: [0, 0, 5_000, 5_000, 0, 7_000]
+    ne_liheap_gross_income: [20_000, 20_000, 15_000, 15_000, 20_000, 13_000]

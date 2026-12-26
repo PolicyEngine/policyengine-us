@@ -465,6 +465,7 @@
     age: [45, 45, 45]
     employment_income: [30_000, 30_000, 30_000]
     farm_operations_income: [-6_060.01, -6_060, -6_059.99]
+    ne_liheap_allowable_farm_loss: [6_060.01, 6_060, 6_059.99]
     ssi: [0, 0, 0]
     ne_aabd: [0, 0, 0]
     general_assistance: [0, 0, 0]
@@ -485,6 +486,7 @@
     age: [45, 45, 45]
     employment_income: [30_000, 30_000, 30_000]
     farm_operations_income: [-12_828.01, -12_828, -12_827.99]
+    ne_liheap_allowable_farm_loss: [12_828.01, 12_828, 12_827.99]
     ssi: [0, 0, 0]
     ne_aabd: [0, 0, 0]
     general_assistance: [0, 0, 0]
@@ -573,6 +575,7 @@
     tanf: [0, 0, 0]
     employment_income: [30000, 30000, 30000]
     farm_operations_income: [-7000, -7000, -7000]
+    ne_liheap_allowable_farm_loss: [7000, 7000, 7000]
     ne_liheap_farm_meets_proceeds_threshold: [false, true, true]
   output:
     ne_liheap_farm_loss: [0, 7000, 7000]

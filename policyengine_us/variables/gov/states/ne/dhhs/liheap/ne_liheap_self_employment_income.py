@@ -6,7 +6,9 @@ class ne_liheap_self_employment_income(Variable):
     entity = SPMUnit
     definition_period = YEAR
     unit = USD
-    label = "Nebraska LIHEAP self-employment income before any farm loss"
+    label = (
+        "Nebraska LIHEAP self-employment income before the remaining farm loss offset"
+    )
     defined_for = StateCode.NE
     reference = (
         "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(c)(3)",
@@ -24,12 +26,12 @@ class ne_liheap_self_employment_income(Variable):
         person = spm_unit.members
         # We interpret the farm exception to preclude offsetting losses
         # between other businesses (see ne_liheap_active_partnership_s_corp_income).
-        # For the offset against other income see
-        # ne_liheap_farm_loss. The inputs are already net of business expenses,
-        # so no further deduction is taken. They are tax figures: they deduct
-        # depreciation, which 7 CFR 273.11(b)(2)(iii) disallows, and Nebraska's
-        # 49% expense disregard for a business without a tax return is not
-        # modeled.
+        # Net Schedule F losses against equipment gains even when proceeds
+        # are below the threshold. Only the unused part of a reported
+        # allowable loss can offset other income (ne_liheap_farm_loss).
+        # Tax figures may include depreciation disallowed by 7 CFR
+        # 273.11(b)(2)(iii). The 49% expense disregard without a return
+        # is not modeled.
         p = parameters(period).gov.states.ne.dhhs.liheap
         income = 0
         countable = person("snap_countable_earner", period.first_month)
@@ -41,25 +43,14 @@ class ne_liheap_self_employment_income(Variable):
             if source == "other_net_gain_person":
                 # 7 CFR 273.11(a)(2)(i) includes gains before deducting
                 # costs. Assume the gain belongs to the losing business.
-                # Split unused costs like the gain, across filers only.
+                # Split the remaining gain equally between filers.
                 filer = person("is_tax_unit_head", period) | person(
                     "is_tax_unit_spouse", period
                 )
-                loss = max_(-person("self_employment_income", period), 0) + max_(
-                    -person("sstb_self_employment_income", period), 0
-                )
-                # Only farms below the proceeds threshold need this offset.
-                # ne_liheap_farm_loss already offsets qualifying losses.
-                meets_threshold = person(
-                    "ne_liheap_farm_meets_proceeds_threshold", period
-                )
-                loss = (
-                    loss
-                    + max_(-person("farm_operations_income", period), 0)
-                    * ~meets_threshold
-                )
-                total_loss = person.tax_unit.sum(loss * filer)
-                amount = amount - total_loss / max_(person.tax_unit.sum(filer), 1)
+                gain = person.tax_unit("ne_liheap_equipment_gain", period)
+                farm_loss = max_(-person("farm_operations_income", period), 0)
+                net_gain = max_(gain - person.tax_unit.sum(farm_loss * filer), 0)
+                amount = filer * net_gain / max_(person.tax_unit.sum(filer), 1)
             # 7 CFR 273.9(b)(1)(ii) includes roomer and boarder payments
             # in the earnings excluded by (c)(7) for schoolchildren.
             # The work-study exclusion in (c)(3) covers only work-study pay.

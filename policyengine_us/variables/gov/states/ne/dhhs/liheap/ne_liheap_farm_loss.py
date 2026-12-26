@@ -8,13 +8,10 @@ class ne_liheap_farm_loss(Variable):
     unit = USD
     label = "Nebraska LIHEAP farm loss that offsets other income"
     documentation = (
-        "The household's losses from farming, as a positive amount. Nebraska "
-        "offsets a farm loss against other countable income when a tax return "
-        "shows it and the farm's gross proceeds are $1,000 or more a year. "
-        "farm_operations_income is the Schedule F amount on the tax return. The "
-        "proceeds test defaults to true unless reported otherwise. A Schedule F "
-        "loss can include depreciation, which the rule does not allow as a "
-        "cost, so the offset can be too large."
+        "Reported allowable losses, capped at each Schedule F loss, less "
+        "any amount already used against equipment gains. Only farms with "
+        "annual gross proceeds of at least $1,000 (assumed by default) can "
+        "offset other self-employment income and then other countable income."
     )
     defined_for = StateCode.NE
     reference = (
@@ -27,7 +24,20 @@ class ne_liheap_farm_loss(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        loss = max_(-person("farm_operations_income", period), 0)
+        schedule_f_loss = max_(-person("farm_operations_income", period), 0)
+        allowable = person("ne_liheap_allowable_farm_loss", period)
+        # Attribute a shared gain to the filers in proportion to their farm
+        # losses. A dependent does not share the filers' equipment gain.
+        filer = person("is_tax_unit_head", period) | person(
+            "is_tax_unit_spouse", period
+        )
+        filer_loss = schedule_f_loss * filer
+        total = person.tax_unit.sum(filer_loss)
+        gain = person.tax_unit("ne_liheap_equipment_gain", period)
+        used = where(
+            gain >= total, filer_loss, gain * filer_loss / where(total > 0, total, 1)
+        )
+        loss = max_(min_(allowable, schedule_f_loss) - used, 0)
         # A loss follows the member's other farm income: a student under 18's
         # is left out, and an excluded member's is prorated.
         countable = person("snap_countable_earner", period.first_month)

@@ -467,6 +467,7 @@
     age: 70
     employment_income: 30_000
     farm_operations_income: -15_000
+    ne_liheap_allowable_farm_loss: 15_000
     ssi: 0
     ne_aabd: 0
     general_assistance: 0
