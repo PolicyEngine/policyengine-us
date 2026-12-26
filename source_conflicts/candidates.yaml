@@ -28614,6 +28614,55 @@ candidates:
     payment covers only their own Direct and FFEL loans; (e)(2)(i) brings the spouse's loans in only for (g). A couple
     whose income-based amount exceeds both standard payments pays each standard payment times the balance share,
     so at equal balances and rates half their combined standard amount.
+- id: us:pell-grant-single-parent-nonchild-dependent
+  program: pell-grant
+  years:
+    from: 2024
+    type: program
+    note: The current Pell income tests begin with the 2024-25 award year. A period is the award year that starts in it.
+  question: Is an independent student whose only dependents are not the student's children a parent for the
+    maximum and minimum Pell Grant income limits?
+  sources:
+  - kind: statute
+    citation: 20 U.S.C. 1070a(a)(2)(D)(ii), (b)(1)(A)(ii)-(iii) and (b)(1)(C)(ii)
+    url: https://uscode.house.gov/us/usc/t20/s1070a/#a-2-D
+  - kind: guidance
+    citation: Federal Student Aid, 2024-25 Federal Pell Eligibility and SAI Guide, Appendix G, Tables 9 and 10 (PDF pages 48-49)
+    url: https://fsapartners.ed.gov/sites/default/files/2024-01/20242025FAFSAPellEligibilityandSAIGuide.pdf#page=48
+  - kind: guidance
+    citation: Federal Student Aid, 2026-27 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Appendix G, Tables 7 and 8 (PDF pages 43-44)
+    url: https://fsapartners.ed.gov/sites/default/files/2025-06/202627StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=43
+  - kind: guidance
+    citation: HHS 2024 poverty guidelines for the 48 contiguous states and the District of Columbia
+    url: https://www.govinfo.gov/content/pkg/FR-2024-01-17/html/2024-00796.htm
+  readings:
+    statute: Section 1070a(a)(2)(D)(ii) requires the independent student to be a parent, and (b)(1)(C)(ii) sets the
+      minimum limit by whether the student is a parent. Supporting one's own parent or an unrelated person does
+      not make a student a parent, so a student with no child gets 175% for maximum Pell and 275% for minimum Pell.
+    other: The guide sets the Has Dependents indicator from family size alone, two or more for an unmarried student
+      and three or more for a married one, whatever the dependents' relationship to the student (Table 7 in
+      2026-27, Table 9 in 2024-25). An unmarried head of household with dependents is then a single parent
+      (Table 8 in 2026-27, Table 10 in 2024-25).
+  example: An unmarried 25-year-old California head of household supports only a 60-year-old parent.
+    For two people the guideline is $20,440. The statutory maximum and minimum Pell income limits are
+    175% ($35,770) and 275% ($56,210). The guide's single-parent classification gives 225% ($45,990)
+    and 400% ($81,760).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/ed/pell_grant/sai/eligibility_type/pell_grant_student_is_parent.py
+    - policyengine_us/variables/gov/ed/pell_grant/sai/eligibility_type/pell_grant_max_fpg_limit.py
+    - policyengine_us/variables/gov/ed/pell_grant/sai/eligibility_type/pell_grant_min_fpg_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11950
+  state: ruled
+  note: One statutory definition of parent governs both income tests, and family size alone does not establish
+    parenthood. This replaces the family-size reading that PolicyEngine/policyengine-us#12526 gave the minimum limit.
+    The statute gives no age limit for the child, so a dependent adult child counts. A student recorded as a parent,
+    or named by the parent ID of someone in their household or tax unit, counts whoever claims the child. Otherwise
+    the model counts any related dependent with no recorded parent who is younger than the older filer
+    and is not recorded as a filer's parent or grandparent. Without parent IDs it cannot separate the student's
+    child from a younger sibling, niece, nephew or other relative, although supporting such a relative does not make the student a parent.
 - id: us:medicaid-abd-budgeting-together-stricter-than-ssi
   program: medicaid
   years:
