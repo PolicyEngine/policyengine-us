@@ -1,4 +1,6 @@
 description: Ohio uses state median income to select the Home Energy Assistance Program payment row starting at this household size.
+# Only the 2021 and 2023 matrices print poverty rows for every size. No table is
+# published for 2024 and 2025, so those years keep poverty rows as an assumption.
 # In FY2026 Table 3A, the size-eight base implies the prior year's
 # $90,515 limit. Follow the application through size eight for that season.
 # Size nine uses $96,944 / 0.6. From FY2027, the Guidelines use SMI from eight.
