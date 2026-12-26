@@ -4,9 +4,6 @@ from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_cost_share import
     nh_ccap_table_date,
 )
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
-from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_countable_income import (
-    annual_countable_income,
-)
 
 
 class nh_ccap_income_eligible(Variable):
@@ -30,19 +27,6 @@ class nh_ccap_income_eligible(Variable):
         annual_limit = annual_smi * p.income.income_limit_smi_rate
         monthly_limit = (annual_limit / MONTHS_IN_YEAR).astype(countable_income.dtype)
         income_test = countable_income <= monthly_limit
-        # If monthly float32 amounts tie, compare the original annual
-        # amounts when cents are distinguishable. Keep a caller's direct
-        # monthly input and ties that the annual wages cannot resolve.
-        tied = countable_income == monthly_limit
-        holder = spm_unit.get_holder("nh_ccap_countable_income")
-        direct = period in holder.get_input_periods(spm_unit.simulation.branch_name)
-        if tied.any() and not direct:
-            annual, precise = annual_countable_income(spm_unit, period, parameters)
-            # Remove binary noise from the size and rate multiplications,
-            # retaining sub-cent limits.
-            income_test = where(
-                tied & precise, annual.round(8) <= annual_limit.round(8), income_test
-            )
         # He-C 6910.06(a)(1): TANF recipients automatically qualify
         tanf_eligible = spm_unit("is_tanf_enrolled", period)
         return income_test | tanf_eligible

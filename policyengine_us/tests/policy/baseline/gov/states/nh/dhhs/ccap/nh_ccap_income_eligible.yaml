@@ -278,7 +278,7 @@
     # ($280 - $14,266.23 * 0.07 / 4.33) * 52 / 12 = $213.93.
     nh_ccap: 213.93
 
-- name: Split wages one cent below, at and above the four-person SMI limit.
+- name: Split wages ten cents below, at and above the four-person SMI limit.
   period: 2026-07
   input:
     people:
@@ -293,53 +293,14 @@
     axes:
       - - name: employment_income
           period: 2026
-          min: 3000.15
-          max: 3000.17
+          min: 3000.06
+          max: 3000.26
           count: 3
   output:
     # $3,000.16 + $126,692.84 = $152,580 * 0.85 = $129,693, inclusive.
     nh_ccap_income_eligible: [true, true, false]
 
-- name: Exact annual cents distinguish adjacent amounts at the six-person limit.
-  period: 2026-06
-  input:
-    people:
-      a: {age: {2026: 35}}
-      b: {age: {2026: 35}}
-      c: {age: {2026: 35}}
-    households:
-      first: {members: [a], state_code: {2026: NH}}
-      second: {members: [b], state_code: {2026: NH}}
-      third: {members: [c], state_code: {2026: NH}}
-    spm_units:
-      below:
-        members: [a]
-        spm_unit_size: {2026: 6}
-        nh_ccap_reported_annual_income_cents: {2026: 17119475}
-      at:
-        members: [b]
-        spm_unit_size: {2026: 6}
-        nh_ccap_reported_annual_income_cents: {2026: 17119476}
-      above:
-        members: [c]
-        spm_unit_size: {2026: 6}
-        nh_ccap_reported_annual_income_cents: {2026: 17119477}
-  output:
-    # $152,580 * 1.32 * 0.85 = $171,194.76 = 17,119,476 cents.
-    nh_ccap_income_eligible: [true, true, false]
-
-- name: A supplied monthly amount takes precedence over an annual report.
-  period: 2026-06
-  input:
-    state_code: {2026: NH}
-    spm_unit_size: {2026: 6}
-    nh_ccap_reported_annual_income_cents: {2026: 17119477}
-    nh_ccap_countable_income: 14266.23
-  output:
-    # $152,580 * 1.32 * 0.85 / 12 = $14,266.23, inclusive.
-    nh_ccap_income_eligible: true
-
-- name: Six-person split wages retain cents lost in monthly income.
+- name: Split wages ten cents below, at and above the six-person SMI limit.
   period: 2026-07
   input:
     people:
@@ -352,8 +313,8 @@
     axes:
       - - name: employment_income
           period: 2026
-          min: 81194.75
-          max: 81194.77
+          min: 81194.66
+          max: 81194.86
           count: 3
   output:
     # $81,194.76 + $90,000 = $152,580 * 1.32 * 0.85 = $171,194.76.

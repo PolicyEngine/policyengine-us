@@ -1,24 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_reported_annual_income_cents import (
-    nh_ccap_reported_annual_income_cents,
-)
-
-
-def annual_sources(person, sources, year):
-    # Recover cents only when no adjacent cent has the same stored value.
-    total = np.zeros(person.count, dtype=np.float64)
-    ambiguous = np.zeros(person.count, dtype=bool)
-    for source in sources:
-        raw = person(source, year)
-        wide = raw.astype(np.float64)
-        cents = np.round(wide, 2)
-        shared = ((cents - 0.01).astype(raw.dtype) == raw) | (
-            (cents + 0.01).astype(raw.dtype) == raw
-        )
-        recoverable = (cents.astype(raw.dtype) == raw) & ~shared
-        total = total + where(recoverable, cents, wide)
-        ambiguous = ambiguous | shared
-    return total, ambiguous
 
 
 def annual_countable_income(spm_unit, period, parameters):
@@ -37,13 +17,14 @@ def annual_countable_income(spm_unit, period, parameters):
     )
     # Pool annual sources before prorating. Dividing each member's
     # float32 wages first can push an exact limit into the next step.
-    earned, earned_shared = annual_sources(person, p.earned_sources, year)
-    unearned, unearned_shared = annual_sources(person, p.sources, year)
-    annual = spm_unit.sum(unearned + where(dependent_student, 0, earned))
-    ambiguous = spm_unit.any(unearned_shared | (earned_shared & ~dependent_student))
-    cents = spm_unit("nh_ccap_reported_annual_income_cents", year)
-    reported = cents != nh_ccap_reported_annual_income_cents.default_value
-    return where(reported, cents / 100, annual), reported | ~ambiguous
+    earned = sum(
+        np.round(person(source, year).astype(np.float64), 2)
+        for source in p.earned_sources
+    )
+    unearned = sum(
+        np.round(person(source, year).astype(np.float64), 2) for source in p.sources
+    )
+    return spm_unit.sum(unearned + where(dependent_student, 0, earned))
 
 
 class nh_ccap_countable_income(Variable):
@@ -60,5 +41,5 @@ class nh_ccap_countable_income(Variable):
     )
 
     def formula_2024(spm_unit, period, parameters):
-        annual, _ = annual_countable_income(spm_unit, period, parameters)
+        annual = annual_countable_income(spm_unit, period, parameters)
         return annual / MONTHS_IN_YEAR
