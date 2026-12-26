@@ -681,3 +681,18 @@
     state_and_local_sales_tax: 3_225
   output:
     md_itemized_deductions: 27_225
+
+- name: Maryland keeps personal property tax alongside elected sales tax
+  period: 2025
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    age: 40
+    employment_income: 80_000
+    deductible_mortgage_interest: 20_000
+    real_estate_taxes: 4_000
+    personal_property_taxes: 600
+    state_withheld_income_tax: 2_000
+    state_and_local_sales_tax: 3_000
+  output:
+    md_itemized_deductions: 27_600
