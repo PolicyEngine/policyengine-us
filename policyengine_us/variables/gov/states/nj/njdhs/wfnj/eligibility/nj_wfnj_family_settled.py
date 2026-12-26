@@ -1,7 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
+    MIN_YEARS_OLDER,
     hours_from_profit,
     known_couple,
+    may_be_parent,
     parents_by_count,
     yearly_profit,
 )
@@ -36,7 +38,10 @@ class nj_wfnj_family_settled(Variable):
       also need a child whose ids name both. Ids can also name a stepparent, so
       each of a married couple needs the count, without stepchildren. Without
       these entries, one adult or a couple with children is enough if neither
-      gets SSI and the rules can only raise the grant.
+      gets SSI and the rules can only raise the grant. A child who is or can be a
+      parent leaves the family open if they get SSI, because the model doesn't
+      count their income for their own child, or if no adult here can be their
+      parent. Parent ids for every child show whose child each one is.
     - The weekly hours of every earner in the months when they matter.
     - The school of a child of 10 or older who earns money:
       is_in_secondary_school or nj_wfnj_is_middle_school_student. If
@@ -67,9 +72,11 @@ class nj_wfnj_family_settled(Variable):
         parents = where(with_ids, 0, person.spm_unit.sum(counted))
         unit = person.spm_unit.reference_entity.members_entity_id
         parent_outside = person.filled_array(False)
+        adult_named = person.filled_array(False)
         for parent in co_resident_parent_indices(person, year):
             named = parent >= 0
             here = unit[parent] == unit
+            adult_named = adult_named | (named & here & ~child[parent])
             parents = parents + (named & here & ~child[parent])
             parent_outside = parent_outside | (named & ~here)
         one_home = ~spm_unit.any(child & parent_outside)
@@ -90,6 +97,16 @@ class nj_wfnj_family_settled(Variable):
             child & outsider
         )
         may_lower = are_parents & ~support_unclear
+
+        # Income and support of a child on SSI can be for a child of their own.
+        # And a partner isn't the parent of a child who lives with them.
+        age = person("age", year)
+        oldest_adult = person.spm_unit.max(where(child, 0, age))
+        adult_can_be = where(
+            with_ids, adult_named, oldest_adult - age >= MIN_YEARS_OLDER
+        )
+        young_parent = child & may_be_parent(person, period)
+        parent_unclear = spm_unit.any(young_parent & (on_ssi | ~adult_can_be))
 
         couple = person.marital_unit.reference_entity.members_entity_id
         one_couple = spm_unit.max(where(child, -1, couple)) == spm_unit.min(
@@ -145,4 +162,5 @@ class nj_wfnj_family_settled(Variable):
             & person.spm_unit.any(person("is_in_k12_school", year))
             & (person("age_in_month", period) >= MIDDLE_SCHOOL_AGE)
         )
-        return (may_lower | may_raise) & ~spm_unit.any(hours_unknown | school_unknown)
+        settled = (may_lower | may_raise) & ~parent_unclear
+        return settled & ~spm_unit.any(hours_unknown | school_unknown)

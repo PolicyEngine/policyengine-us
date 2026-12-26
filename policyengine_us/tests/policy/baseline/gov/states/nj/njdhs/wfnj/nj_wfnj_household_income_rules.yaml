@@ -2399,3 +2399,93 @@
   output:
     nj_wfnj:
       2026: [5_100, 5_100]
+
+- name: A pupil on SSI who is or can be a parent keeps the family's grant
+  period: 2026
+  input:
+    people:
+      # A mother of 17 with $400 of Social Security. The model leaves it out, so the
+      # hours from the grandmother's profit don't raise the grant.
+      a: {age: 49, person_id: 1, self_employment_income_before_lsr: 10_008, weekly_hours_worked_before_lsr: 10}
+      a1: {is_in_secondary_school: true, age: 17, person_id: 2, parent_1_id: 1, receives_ssi: true, social_security: 4_800}
+      a2: {age: 1, person_id: 3, parent_1_id: 2}
+      # Nothing says whose baby it is.
+      b: {age: 49, self_employment_income_before_lsr: 10_008, weekly_hours_worked_before_lsr: 10}
+      b1: {is_in_secondary_school: true, age: 17, receives_ssi: true}
+      b2: {age: 1}
+      # The baby is the grandmother's, so her hours come from her profit.
+      c: {age: 49, person_id: 1, self_employment_income_before_lsr: 10_008, weekly_hours_worked_before_lsr: 10}
+      c1: {is_in_secondary_school: true, age: 17, person_id: 2, parent_1_id: 1, receives_ssi: true, social_security: 4_800}
+      c2: {age: 1, person_id: 3, parent_1_id: 1}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      c2: {members: [c2]}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+    spm_units:
+      a: {members: [a, a1, a2], is_tanf_enrolled: {2026-07: true}}
+      b: {members: [b, b1, b2], is_tanf_enrolled: {2026-07: true}}
+      c: {members: [c, c1, c2], is_tanf_enrolled: {2026-07: true}}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+      b: {members: [b, b1, b2], state_code: NJ}
+      c: {members: [c, c1, c2], state_code: NJ}
+  output:
+    nj_wfnj:
+      # $10,008 is 26.5 hours. By the entry it is 10: 425 - 834 x 50% = 8. By the
+      # profit it is 75%: 425 - 834 x 25% = 216.50.
+      2026-07: [8, 8, 216.5]
+
+- name: A pupil with a child of her own isn't the child of a partner
+  period: 2026
+  input:
+    people:
+      # A mother of 18 and her partner of 24, who pays support.
+      a: {age: 24, person_id: 1, employment_income_before_lsr: 9_600, weekly_hours_worked_before_lsr: 12, child_support_expense: 2_400}
+      a1: {is_in_secondary_school: true, age: 18, person_id: 2, parent_1_id: 99, employment_income_before_lsr: 2_400, weekly_hours_worked_before_lsr: 3}
+      a2: {age: 1, person_id: 3, parent_1_id: 2}
+      # The same without ids. He is six years older.
+      b: {age: 24, employment_income_before_lsr: 9_600, weekly_hours_worked_before_lsr: 12, child_support_expense: 2_400}
+      b1: {is_in_secondary_school: true, age: 18, employment_income_before_lsr: 2_400, weekly_hours_worked_before_lsr: 3}
+      b2: {age: 1}
+      # At home with her mother, she is a pupil of the unit, and her pay is exempt.
+      c: {age: 44, person_id: 1, employment_income_before_lsr: 9_600, weekly_hours_worked_before_lsr: 12, child_support_expense: 2_400}
+      c1: {is_in_secondary_school: true, age: 18, person_id: 2, parent_1_id: 1, employment_income_before_lsr: 2_400, weekly_hours_worked_before_lsr: 3}
+      c2: {age: 1, person_id: 3, parent_1_id: 2}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      c2: {members: [c2]}
+    tax_units:
+      a: {members: [a]}
+      a1: {members: [a1, a2]}
+      b: {members: [b]}
+      b1: {members: [b1, b2]}
+      c: {members: [c, c1, c2]}
+    spm_units:
+      a: {members: [a, a1, a2], is_tanf_enrolled: {2026-07: true}}
+      b: {members: [b, b1, b2], is_tanf_enrolled: {2026-07: true}}
+      c: {members: [c, c1, c2], is_tanf_enrolled: {2026-07: true}}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+      b: {members: [b, b1, b2], state_code: NJ}
+      c: {members: [c, c1, c2], state_code: NJ}
+  output:
+    nj_wfnj:
+      # 559 - (800 + 200) x 50% = 59 twice; 559 - (400 - 200) = 359.
+      2026-07: [59, 59, 359]
