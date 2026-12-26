@@ -24,12 +24,9 @@ class mn_eap_pay_share(Variable):
         limit = spm_unit("mn_eap_income_limit", period)
         # Qualified Eligibility places households whose only income is DWP,
         # General Assistance, MFIP or SSI at the lowest income level, read here
-        # as an income percentile of zero. Amounts are compared to the cent so
-        # that summation order does not decide the test.
+        # as an income percentile of zero. Allow for differences in summation order.
         qualified_income = add(spm_unit, period, p.income.qualified_eligibility_sources)
-        qualified_only = (qualified_income > 0) & (
-            np.round(income, 2) <= np.round(qualified_income, 2)
-        )
+        qualified_only = (qualified_income > 0) & at_most(income, qualified_income)
         # The income percentile is income over the limit for the household
         # size; annual equivalents give the same ratio as monthly amounts.
         ratio = np.divide(income, limit, out=np.zeros_like(income), where=limit > 0)

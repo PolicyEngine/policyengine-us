@@ -25,6 +25,4 @@ class wy_power_resources_eligible(Variable):
                 reported_cash_assets >= 0, reported_cash_assets, cash_assets
             )
         countable_equity = countable_real_estate_equity(spm_unit, period)
-        # Round the combined balance to cents to absorb floating-point error.
-        resources = np.round(cash_assets + countable_equity, 2)
-        return resources <= p.limit
+        return at_most(cash_assets + countable_equity, p.limit)

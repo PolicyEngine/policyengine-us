@@ -35,6 +35,5 @@ class claim_of_right_credit_applies(Variable):
         tax_if_deduction = tax_unit(
             "income_tax_if_claiming_claim_of_right_deduction", period
         )
-        # Ties go to the deduction (26 CFR 1.1341-1(b)(3)). Comparing to the
-        # cent keeps floating-point noise from deciding a tie.
-        return eligible & (np.round(tax_if_credit, 2) < np.round(tax_if_deduction, 2))
+        # Ties go to the deduction (26 CFR 1.1341-1(b)(3)).
+        return eligible & below(tax_if_credit, tax_if_deduction)

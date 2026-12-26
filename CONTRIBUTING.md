@@ -97,6 +97,75 @@ Conventions:
 
 See [CLAUDE.md](./CLAUDE.md) for variable/parameter/period/testing patterns in depth, plus skill references for code style, parameter patterns, and entity structures.
 
+## Comparing amounts of money
+
+Model amounts are stored as float32. Dividing annual income by 12 can turn
+$833.35 into $833.35004. Use the money helpers exported by `model_api`
+when testing a dollar limit. Match the wording of the rule.
+
+- Use `at_most(amount, limit)` for “does not exceed” and `at_least` for “at least”.
+- Use `below` for “less than” and `above` for “more than”. Both exclude equality.
+- These tests treat amounts within half a cent or half a float32 step at
+  the larger magnitude, whichever is greater, as equal. The margin is
+  $0.005 below $131,072, about $0.008 up to $262,144 and $0.016 up to
+  $524,288. It reaches $0.03 at $1 million and $0.50 at $10 million.
+  Comparisons with NaN fail.
+- Avoid all four comparisons when a limit includes a fraction of a cent.
+  Compare annual amounts before dividing by 12, or compare cents directly.
+  Keep verified integer cents when every cent matters at high incomes.
+- Use `to_cents` for float64 dollars rounded to cents, with ties away from zero.
+- For whole dollars, `truncate_to_dollar` truncates toward zero, `round_up_to_dollar`
+  takes the ceiling, and `round_half_up_to_dollar` rounds to the nearest
+  dollar with ties away from zero. Use these only where the rule works in
+  cents. Each rounds to cents first, discarding real fractions of a cent.
+  For example, 30% of $1,234.99 is $370.497. Rounding to $370.50 first
+  means `round_half_up_to_dollar` returns $371.
+- Follow any specific rounding instructions in the source. Test equality
+  and a cent on either side when the stored amounts can distinguish them.
+
+#### Income tests at a yearly limit
+
+Take each person's stored amount of each source to the cent, add in float64,
+and compare with the yearly limit. Don't divide by 12 first, and don't store
+the total in a variable before the test.
+
+```python
+year = period.this_year
+person = spm_unit.members
+income = 0
+for source in p.sources:
+    income = income + spm_unit.sum(to_cents(person(source, year)))
+limit = smi(size, state, year, parameters) * p.rate
+return to_cents(income) <= round_down_to_cents(limit)
+```
+
+| The rule says | Test |
+| --- | --- |
+| does not exceed, at most | `to_cents(income) <= round_down_to_cents(limit)` |
+| below, less than | `to_cents(income) < round_up_to_cents(limit)` |
+| at least | `to_cents(income) >= round_up_to_cents(limit)` |
+| exceeds, more than | `to_cents(income) > round_down_to_cents(limit)` |
+
+- Work the limit out in the formula from parameters. A limit stored in a
+  variable is float32.
+- For a source defined on the SPM unit, use `to_cents(spm_unit(source, year))`.
+- For a source defined by month, use
+  `to_cents(person(source, period)) * MONTHS_IN_YEAR`.
+- A monthly comparison can't see a cent a year. Half a cent a month is six
+  cents a year.
+- This recovers whole cents while each stored amount is below $131,072 in
+  magnitude. Above that, float32 can't hold every cent.
+
+#### Optional inputs
+
+Give optional inputs a distinct “not reported” default such as `-1` when
+valid amounts are nonnegative. Check that value person by person.
+`has_input_for_period` answers for the whole array, so one household's
+entry can change the result for everyone.
+
+A monthly input without a formula carries forward into later months.
+Use a formula or a yearly input for an amount that occurs only once.
+
 ## Program registry
 
 `policyengine_us/programs.yaml` is the single source of truth for program coverage metadata and drives the `/us/metadata` API. When adding a new program, add an entry with `id`, `name`, `full_name`, `category`, `agency`, `status`, `coverage`, `variable`, `parameter_prefix`. When extending year coverage, bump the entry's year field — most entries use `verified_start_year`; a few use a `verified_years` range (e.g. `"2022-2026"`) — after verifying parameters and tests cover the new year. When adding a state implementation of a federal program, add it to `state_implementations` under the parent federal entry.

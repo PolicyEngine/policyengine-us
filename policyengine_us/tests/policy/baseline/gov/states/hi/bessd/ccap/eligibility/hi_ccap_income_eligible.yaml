@@ -289,3 +289,46 @@
         state_code: HI
   output:
     hi_ccap_income_eligible: false
+
+- name: A family of four at exactly 85% of Hawaii SMI passes.
+  period: 2025-01
+  input:
+    state_code: HI
+    spm_unit_size: 4
+    hi_ccap_countable_income: 9_145.15
+  output:
+    # HAR 17-798.2-9(b)(1) says "must not exceed" 85% of SMI.
+    # $129,108 x 0.85 / 12 = $9,145.15.
+    hi_ccap_income_eligible: true
+
+- name: Hawaii family of three earning $7,681.93 per month.
+  period: 2025-01
+  input:
+    state_code: HI
+    spm_unit_size: 3
+    hi_ccap_countable_income: 7_681.93
+  output:
+    # $129,108 x 0.84 x 0.85 = $92,183.112, or $7,681.926 monthly.
+    # $7,681.93 x 12 = $92,183.16.
+    hi_ccap_income_eligible: false
+
+- name: Hawaii family of three earning $7,681.92 per month.
+  period: 2025-01
+  input:
+    state_code: HI
+    spm_unit_size: 3
+    hi_ccap_countable_income: 7_681.92
+  output:
+    # $129,108 x 0.84 x 0.85 = $92,183.112, or $7,681.926 monthly.
+    # $7,681.92 x 12 = $92,183.04.
+    hi_ccap_income_eligible: true
+
+- name: One person earning $57,065.74 exceeds the $57,065.736 yearly Hawaii limit.
+  period: 2025-01
+  input:
+    state_code: HI
+    age: 35
+    spm_unit_size: 1
+    employment_income: 57_065.74
+  output:
+    hi_ccap_income_eligible: false

@@ -126,3 +126,40 @@
     claim_of_right_credit_applies: true
     claim_of_right_credit: 2_200
     income_tax: 471.5
+
+- name: A one-step float32 difference at $40,000 keeps the deduction.
+  period: 2025
+  input:
+    claim_of_right_section_1341_eligible: true
+    income_tax_if_claiming_claim_of_right_credit: 40_000
+    # One float32 step here is $0.00390625.
+    income_tax_if_claiming_claim_of_right_deduction: 40_000.00390625
+  output:
+    claim_of_right_credit_applies: false
+
+- name: Tax of $69,999.99 with the credit versus $70,000 with the deduction.
+  period: 2025
+  input:
+    claim_of_right_section_1341_eligible: true
+    income_tax_if_claiming_claim_of_right_credit: 69999.99
+    income_tax_if_claiming_claim_of_right_deduction: 70_000
+  output:
+    claim_of_right_credit_applies: true
+
+- name: Tax of $70,000.00 with the credit versus $70,000 with the deduction.
+  period: 2025
+  input:
+    claim_of_right_section_1341_eligible: true
+    income_tax_if_claiming_claim_of_right_credit: 70000.00
+    income_tax_if_claiming_claim_of_right_deduction: 70_000
+  output:
+    claim_of_right_credit_applies: false
+
+- name: Tax of $70,000.01 with the credit versus $70,000 with the deduction.
+  period: 2025
+  input:
+    claim_of_right_section_1341_eligible: true
+    income_tax_if_claiming_claim_of_right_credit: 70000.01
+    income_tax_if_claiming_claim_of_right_deduction: 70_000
+  output:
+    claim_of_right_credit_applies: false

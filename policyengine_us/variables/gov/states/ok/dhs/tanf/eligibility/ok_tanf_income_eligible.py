@@ -47,10 +47,9 @@ class ok_tanf_income_eligible(Variable):
         )
 
         # Compare at cent precision to exclude equality despite float storage.
-        gross_income = np.round(gross_income.astype(np.float64), 2)
-        gross_income_limit = np.round(need_standard * p.gross_income_limit_rate, 2)
+        gross_income_limit = need_standard * p.gross_income_limit_rate
         # Candidate: us-ok:tanf-gross-income-limit
-        gross_income_eligible = gross_income < gross_income_limit
+        gross_income_eligible = below(gross_income, gross_income_limit)
 
         if not p.applicant_net_income_test:
             return gross_income_eligible

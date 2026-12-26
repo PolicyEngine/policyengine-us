@@ -57,10 +57,7 @@ class sd_ssp_care(Variable):
             person("sd_ssp_care_certified", period)
             & person("is_ssi_aged_blind_disabled", period.this_year)
             & citizenship
-            & (
-                np.round(np.asarray(resources, dtype=np.float64) * 100)
-                <= np.round(np.asarray(limit, dtype=np.float64) * 100)
-            )
+            & at_most(resources, limit)
             & ~person("is_incarcerated", period)
             & pursues_ssi
         )
@@ -74,8 +71,8 @@ class sd_ssp_care(Variable):
         # ARSD 67:46:04:15 makes a resident whose net income exceeds the monthly
         # care rate ineligible. 67:46:06:01 applies this chapter 67:46:04 test
         # before the 67:46:06:09 partial-month rule, so the covered-days charge
-        # is scaled to a full month.
-        monthly_rate = cost * period.days / days
+        # is scaled to a full month. Multiply both sides by the covered
+        # days so the rate does not introduce a fraction of a cent.
         # Care uses gross income, including SSI, before state-approved
         # deductions. Federal SSI's $20/$65 exclusions are not applied.
         own_income = (
@@ -102,10 +99,5 @@ class sd_ssp_care(Variable):
             "sd_ssp_care_died_or_transferred", period
         )
         contribution = where(income_not_applied, 0, net_income)
-        net_income_cents = np.round(np.asarray(net_income, dtype=np.float64) * 100)
-        monthly_rate_cents = np.round(np.asarray(monthly_rate, dtype=np.float64) * 100)
-        return (
-            eligible
-            * (net_income_cents <= monthly_rate_cents)
-            * max_(cost - contribution, 0)
-        )
+        within_rate = at_most(to_cents(net_income) * days, to_cents(cost) * period.days)
+        return eligible * within_rate * max_(cost - contribution, 0)

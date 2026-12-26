@@ -2425,3 +2425,54 @@
     # CAPS/00-7, 7.16 covers a parent with dependent children. The grandmother's own
     # child is her adult daughter, who files with the 2-year-old and is not a student.
     ga_caps_priority_group_eligible: false
+
+- name: Georgia family of eight with $69,944.99 at the $69,945 very low income limit.
+  period: 2022-06
+  input:
+    state_code:
+      2022: GA
+    age:
+      2022: 35
+    ga_caps_family_size: 8
+    employment_income:
+      2022: 69944.99
+    # The CAPS source list starts in 2026. Supply the June assessment
+    # directly, preserving the annual cent when dividing by twelve.
+    ga_caps_countable_income: 5828.749166667
+    is_tanf_enrolled: false
+  output:
+    ga_caps_priority_group_eligible: true
+
+- name: Georgia family of eight with $69,945.00 at the $69,945 very low income limit.
+  period: 2022-06
+  input:
+    state_code:
+      2022: GA
+    age:
+      2022: 35
+    ga_caps_family_size: 8
+    employment_income:
+      2022: 69945.00
+    # The CAPS source list starts in 2026. Supply the June assessment
+    # directly, preserving the annual cent when dividing by twelve.
+    ga_caps_countable_income: 5828.750000000
+    is_tanf_enrolled: false
+  output:
+    ga_caps_priority_group_eligible: true
+
+- name: Georgia family of eight with $69,945.01 at the $69,945 very low income limit.
+  period: 2022-06
+  input:
+    state_code:
+      2022: GA
+    age:
+      2022: 35
+    ga_caps_family_size: 8
+    employment_income:
+      2022: 69945.01
+    # The CAPS source list starts in 2026. Supply the June assessment
+    # directly, preserving the annual cent when dividing by twelve.
+    ga_caps_countable_income: 5828.750833333
+    is_tanf_enrolled: false
+  output:
+    ga_caps_priority_group_eligible: false

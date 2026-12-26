@@ -5,7 +5,7 @@
 # An 85% SMI overlay applies to all non-TANF families (rarely binds).
 # 2026 (contiguous), size 3 (1 parent + 2 children): FPG = 27,320 annual;
 #   150% FPG = 40,980; 185% FPG = 50,542; 85% SMI = 81,374 (does not bind at size 3).
-# Income inputs are annual; the MONTH formula compares monthly portions.
+# Income inputs are annual; the MONTH formula compares annual amounts.
 - name: Case 1, applicant well below 150% FPG is eligible.
   period: 2026-01
   input:
@@ -145,12 +145,7 @@
 
 # Tight boundary coverage around the exact-cent FPG limits (size 3, 2026):
 #   150% FPG = 40,980/yr (3,415.00/mo); 185% FPG = 50,542/yr (4,211.83/mo).
-# The formula uses an exclusive `<`, so the threshold is tested $1 on either
-# side. NOTE: the exact-cent limit (e.g. income == 40,980) is float32-precision
-# sensitive — monthly countable income and monthly FPG are each derived by
-# dividing annual figures by 12, and the round-trip can leave the two within a
-# float ULP of each other. These $1-offset cases pin the intended behavior
-# without depending on that ambiguous exact-boundary rounding.
+# The $1 offsets complement the exact-limit case below.
 - name: Case 6a, applicant one dollar below the 150% FPG limit is eligible.
   period: 2026-01
   # 40,979/yr -> 3,414.92/mo, just under the 3,415.00/mo (150% FPG) initial limit.
@@ -401,3 +396,228 @@
         state_code: MT
   output:
     mt_ccap_income_eligible: true
+
+- name: A new three-person applicant at exactly 150% FPG fails the income test.
+  period: 2026-01
+  input:
+    state_code: MT
+    spm_unit_size: 3
+    employment_income: 40_980
+    is_tanf_enrolled: false
+  output:
+    # ARM 37.80.202(1) requires income "below" 150% FPG.
+    # $40,980 / 12 = $3,415 = ($27,320 / 12) x 1.5.
+    mt_ccap_income_eligible: false
+
+- name: Montana renewal for three people, $4,211.83 x 12 = $50,541.96.
+  period: 2026-01
+  input:
+    state_code: MT
+    spm_unit_size: 3
+    mt_ccap_enrolled: true
+    is_tanf_enrolled: false
+    mt_ccap_countable_income: 4_211.83
+  output:
+    # $27,320 x 1.85 = $50,542, or $4,211.8333... per month.
+    mt_ccap_income_eligible: true
+
+- name: Montana renewal for three people, $50,542 equals the exclusive annual limit.
+  period: 2026-01
+  input:
+    state_code: MT
+    spm_unit_size: 3
+    mt_ccap_enrolled: true
+    is_tanf_enrolled: false
+    employment_income: 50_542
+  output:
+    # $27,320 x 1.85 = $50,542, or $4,211.8333... per month.
+    mt_ccap_income_eligible: false
+
+- name: Montana family of 5 with two earners totaling $71,557.99 at a $71,558 exclusive limit.
+  period: 2026-01
+  input:
+    people:
+      first:
+        employment_income: 10.72
+      second:
+        employment_income: 71547.27
+    spm_units:
+      family:
+        members: [first, second]
+        spm_unit_size: 5
+        mt_ccap_enrolled: true
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [first, second]
+        state_code: MT
+  output:
+    mt_ccap_income_eligible: true
+
+- name: Montana family of 3 with two earners totaling $50,541.99 at a $50,542 exclusive limit.
+  period: 2026-01
+  input:
+    people:
+      first:
+        employment_income: 10.21
+      second:
+        employment_income: 50531.78
+    spm_units:
+      family:
+        members: [first, second]
+        spm_unit_size: 3
+        mt_ccap_enrolled: true
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [first, second]
+        state_code: MT
+  output:
+    mt_ccap_income_eligible: true
+
+- name: Montana family of 6 with two earners totaling $66,539.99 at a $66,540 exclusive limit.
+  period: 2026-01
+  input:
+    people:
+      first:
+        employment_income: 4.09
+      second:
+        employment_income: 66535.90
+    spm_units:
+      family:
+        members: [first, second]
+        spm_unit_size: 6
+        mt_ccap_enrolled: false
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [first, second]
+        state_code: MT
+  output:
+    mt_ccap_income_eligible: true
+
+- name: Montana family of 5 with two earners totaling $71,558.00 at a $71,558 exclusive limit.
+  period: 2026-01
+  input:
+    people:
+      first:
+        employment_income: 10.72
+      second:
+        employment_income: 71547.28
+    spm_units:
+      family:
+        members: [first, second]
+        spm_unit_size: 5
+        mt_ccap_enrolled: true
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [first, second]
+        state_code: MT
+  output:
+    mt_ccap_income_eligible: false
+
+- name: Montana family of 3 with two earners totaling $50,542.00 at a $50,542 exclusive limit.
+  period: 2026-01
+  input:
+    people:
+      first:
+        employment_income: 10.21
+      second:
+        employment_income: 50531.79
+    spm_units:
+      family:
+        members: [first, second]
+        spm_unit_size: 3
+        mt_ccap_enrolled: true
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [first, second]
+        state_code: MT
+  output:
+    mt_ccap_income_eligible: false
+
+- name: Montana family of 6 with two earners totaling $66,540.00 at a $66,540 exclusive limit.
+  period: 2026-01
+  input:
+    people:
+      first:
+        employment_income: 4.09
+      second:
+        employment_income: 66535.91
+    spm_units:
+      family:
+        members: [first, second]
+        spm_unit_size: 6
+        mt_ccap_enrolled: false
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [first, second]
+        state_code: MT
+  output:
+    mt_ccap_income_eligible: false
+
+- name: Montana family of 5 with two earners totaling $71,558.01 at a $71,558 exclusive limit.
+  period: 2026-01
+  input:
+    people:
+      first:
+        employment_income: 10.72
+      second:
+        employment_income: 71547.29
+    spm_units:
+      family:
+        members: [first, second]
+        spm_unit_size: 5
+        mt_ccap_enrolled: true
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [first, second]
+        state_code: MT
+  output:
+    mt_ccap_income_eligible: false
+
+- name: Montana family of 3 with two earners totaling $50,542.01 at a $50,542 exclusive limit.
+  period: 2026-01
+  input:
+    people:
+      first:
+        employment_income: 10.21
+      second:
+        employment_income: 50531.80
+    spm_units:
+      family:
+        members: [first, second]
+        spm_unit_size: 3
+        mt_ccap_enrolled: true
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [first, second]
+        state_code: MT
+  output:
+    mt_ccap_income_eligible: false
+
+- name: Montana family of 6 with two earners totaling $66,540.01 at a $66,540 exclusive limit.
+  period: 2026-01
+  input:
+    people:
+      first:
+        employment_income: 4.09
+      second:
+        employment_income: 66535.92
+    spm_units:
+      family:
+        members: [first, second]
+        spm_unit_size: 6
+        mt_ccap_enrolled: false
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [first, second]
+        state_code: MT
+  output:
+    mt_ccap_income_eligible: false
