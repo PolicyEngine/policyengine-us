@@ -146,8 +146,18 @@ def with_blank_start_day(person, period, parameters, variables):
     its entered values. The result maps each name to an array. A ``defined_for``
     applies if it is one of the names; the caller covers others.
     """
-    start_day = "unemployment_insurance_benefit_year_start_day"
-    results = {start_day: np.zeros_like(person(start_day, period))}
+    blank = np.zeros_like(
+        person("unemployment_insurance_benefit_year_start_day", period)
+    )
+    return with_start_days(person, period, parameters, variables, blank)
+
+
+def with_start_days(person, period, parameters, variables, days):
+    """Return ``variables`` as they would be if ``days`` were the start days.
+
+    It is with_blank_start_day with a day for each person in place of a blank one.
+    """
+    results = {"unemployment_insurance_benefit_year_start_day": days}
 
     def read(name, when):
         if when == period and name in results:

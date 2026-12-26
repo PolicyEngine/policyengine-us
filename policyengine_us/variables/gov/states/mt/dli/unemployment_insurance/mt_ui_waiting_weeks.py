@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance._benefit_year_start import (
-    continues_last_years_claim,
+    had_eligible_week_last_year,
+    has_new_history,
 )
 
 
@@ -22,7 +23,8 @@ class mt_ui_waiting_weeks(Variable):
       week" (39-51-2104(1)(c)(ii)). A claimant paid in an earlier benefit year
       must have met the test for a later one (39-51-2107) by then, so enter the
       claim history and the state for that year too.
-    Otherwise it is 1.
+    Otherwise it is 1. If last year's inputs give the week and leave out only the
+    claim history, mt_ui pays the claim as one whose waiting week is unknown.
     """
 
     value_type = int
@@ -42,19 +44,10 @@ class mt_ui_waiting_weeks(Variable):
         began_earlier = start_day < 0
         if not np.any(began_earlier):
             return where(began_earlier, 0, p.waiting_weeks)
-        was_paid = "unemployment_insurance_received_in_prior_benefit_year"
         served_last_year = person("mt_ui_benefits_already_paid", period) > 0
-        same_claim = continues_last_years_claim(person, period)
-        if np.any(same_claim):
-            last_year = period.last_year
-            # A week pays only an eligible claimant with earnings below the limit.
-            # Without both, it was no waiting week either.
-            was_eligible = person("mt_ui_weekly_payable", last_year) > 0
-            weeks_last_year = person("weeks_unemployed", last_year)
+        had_week = had_eligible_week_last_year(person, period, parameters)
+        if np.any(had_week):
             served_last_year = served_last_year | (
-                same_claim
-                & (person(was_paid, last_year) | ~person(was_paid, period))
-                & was_eligible
-                & (weeks_last_year >= p.waiting_weeks)
+                had_week & ~has_new_history(person, period)
             )
         return where(began_earlier & served_last_year, 0, p.waiting_weeks)

@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance._benefit_year_start import (
     continues_last_years_claim,
+    read_last_year,
 )
 
 
@@ -18,12 +19,16 @@ class mt_ui_benefits_already_paid(Variable):
     describe the same claim. They do if the two start days are less than 52
     weeks apart, because "A subsequent benefit year may not be established in
     Montana until the expiration of the current benefit year" (39-51-201(3)).
-    Enter the day, and the state, for both years. Last year's day reads as
-    January 1 if it is blank. Then that year's inputs describe the same claim
-    only if the three wage inputs are the same in both years, and
+    Enter the day, the state and weeks_unemployed for both years, zero weeks
+    included. If nobody in the simulation has weeks entered for last year, that
+    year describes no claim. Last year's day reads as January 1 if it is blank.
+    Then that year's inputs describe the same claim only if the three wage inputs
+    are the same in both years, and
     unemployment_insurance_received_in_prior_benefit_year doesn't turn from
-    false to true. If the year before is not entered either, or describes
-    another claim, it is zero, and mt_ui says what the claim gets.
+    false to true. If they do, the model works last year's benefit out with the
+    amounts of the claim's own first day. If the year before is not entered
+    either, or describes another claim, it is zero, and mt_ui says what the claim
+    gets.
     """
 
     value_type = float
@@ -46,7 +51,10 @@ class mt_ui_benefits_already_paid(Variable):
         # chain of years ends where the claims began.
         if np.any(needs_last_year):
             last_year = period.last_year
-            paid_by_model = person("mt_ui", last_year) + person(
+            benefit_last_year = read_last_year(
+                person, period, parameters, "mt_ui", needs_last_year
+            )
+            paid_by_model = benefit_last_year + person(
                 "mt_ui_benefits_already_paid", last_year
             )
         else:
