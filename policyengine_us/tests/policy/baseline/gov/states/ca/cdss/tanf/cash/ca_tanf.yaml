@@ -247,6 +247,7 @@
 
 - name: California issues the $10 monthly grant and suppresses the smaller grant.
   period: 2026
+  absolute_error_margin: 0.01
   input:
     people:
       parent_below:
@@ -308,22 +309,27 @@
       below:
         # Monthly countable income = ($2,459 - $600) × 50% = $929.50, which
         # rounds down to $929 (MPP 44-315.34). The $930 MAP leaves $1 per
-        # month, below the $10 payment floor.
-        ca_tanf: 0
+        # month, below the $10 payment floor. From October 2026 the MAP is
+        # $947 (ACL 26-66, PDF page 7), which leaves $18: $18 × 3 = $54.
+        ca_tanf: 54
         ca_calworks_receives_aid: true
         ca_calworks_child_care_eligible: true
         ca_calworks_stage_2_eligible:
           2026-01: false
       at:
         # Monthly countable income = ($2,440 - $600) × 50% = $920.
-        # The $930 MAP leaves exactly $10 per month, or $120 for the year.
-        ca_tanf: 120
+        # The $930 MAP leaves exactly $10 per month through September, and
+        # the $947 MAP leaves $27 from October: $10 × 9 + $27 × 3 = $171.
+        ca_tanf: 171
         ca_calworks_receives_aid: true
       prorated:
-        # Size 10+ MAP = $2,876 a month (ACL 24-55, PDF page 7).
+        # Size 10+ MAP = $2,876 a month (ACL 24-55, PDF page 7), and $2,928
+        # from October 2026 (ACL 26-66, PDF page 7).
         # Countable income = ($75,696 / 12 - $600) × 50% = $2,854.
-        # ($2,876 - $2,854) × 5/11 = $10 per month, or $120 for the year.
-        ca_tanf: 120
+        # ($2,876 - $2,854) × 5/11 = $10 per month through September.
+        # ($2,928 - $2,854) × 5/11 = $33.64 from October.
+        # $10 × 9 + $33.64 × 3 = $190.91.
+        ca_tanf: 190.91
         ca_calworks_receives_aid: true
 
 - name: Pregnancy special need brings the final grant to the monthly minimum.
@@ -373,11 +379,14 @@
         is_tanf_enrolled: true
   output:
     # MPP 44-315.34: "Round to the next lower dollar the net nonexempt income".
-    # The MAP for two is $930 a month.
+    # The MAP for two is $930 a month, and $947 from October (ACL 26-66).
     # ($2,441 - $600) x 50% = $920.50 -> $920. $930 - $920 = $10 is paid.
+    # $947 - $920 = $27. $10 x 9 + $27 x 3 = $171.
     # ($2,442 - $600) x 50% = $921. $930 - $921 = $9 is withheld.
+    # $947 - $921 = $26 is paid. $26 x 3 = $78.
     # ($1,800.40 - $600) x 50% = $600.20 -> $600. $930 - $600 = $330.
-    ca_tanf: [120, 0, 3_960]
+    # $947 - $600 = $347. $330 x 9 + $347 x 3 = $4,011.
+    ca_tanf: [171, 78, 4_011]
     ca_calworks_receives_aid: [true, true, true]
 
 - name: Whole-dollar income held in single precision does not lose a dollar.
@@ -425,6 +434,156 @@
       whole: {members: [parent, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
       below: {members: [parent_below, child_below], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
   output:
-    # ($608.90 - $600) x 50% + $6.55 = $11.00. $930 - $11 = $919 x 12 = $11,028.
-    # ($608.89 - $600) x 50% + $6.55 = $10.995 -> $10. $920 x 12 = $11,040.
-    ca_tanf: [11_028, 11_040]
+    # The MAP for two is $930 a month, and $947 from October (ACL 26-66).
+    # ($608.90 - $600) x 50% + $6.55 = $11.00. $919 x 9 + $936 x 3 = $11,079.
+    # ($608.89 - $600) x 50% + $6.55 = $10.995 -> $10.
+    # $920 x 9 + $937 x 3 = $11,091.
+    ca_tanf: [11_079, 11_091]
+
+- name: A grant that the October increase lifts to $10 is paid from October.
+  period: 2026
+  input:
+    people:
+      parent_of_one: {age: 35, employment_income: 29_382}
+      parent_of_two: {age: 35, employment_income: 35_232}
+      parent_of_three: {age: 35, employment_income: 40_980}
+      parent_in_fresno: {age: 35, employment_income: 39_312}
+      child1: {age: 8}
+      child2: {age: 8}
+      child3: {age: 8}
+      child4: {age: 8}
+      child5: {age: 8}
+      child6: {age: 8}
+      child7: {age: 8}
+      child8: {age: 8}
+      child9: {age: 8}
+    spm_units:
+      family_of_two: {members: [parent_of_one, child1], is_tanf_enrolled: true}
+      family_of_three: {members: [parent_of_two, child2, child3], is_tanf_enrolled: true}
+      family_of_four: {members: [parent_of_three, child4, child5, child6], is_tanf_enrolled: true}
+      family_in_fresno: {members: [parent_in_fresno, child7, child8, child9], is_tanf_enrolled: true}
+    households:
+      family_of_two: {members: [parent_of_one, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      family_of_three: {members: [parent_of_two, child2, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      family_of_four: {members: [parent_of_three, child4, child5, child6], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      family_in_fresno: {members: [parent_in_fresno, child7, child8, child9], state_code: CA, county_str: FRESNO_COUNTY_CA}
+  output:
+    # MPP 44-315.32 uses the MAP of "the payment month". ACL 26-66 raises it on
+    # October 1, 2026: for two from $930 to $947, for three from $1,175 to
+    # $1,196, for four from $1,416 to $1,441 (Region 2: $1,346 to $1,370).
+    # ($2,448.50 - $600) x 50% = $924.25 -> $924. $6 is withheld, $23 x 3 = $69.
+    # ($2,936 - $600) x 50% = $1,168. $7 is withheld, $28 x 3 = $84.
+    # ($3,415 - $600) x 50% = $1,407.50 -> $1,407. $9 is withheld, $34 x 3 = $102.
+    # ($3,276 - $600) x 50% = $1,338. $8 is withheld, $32 x 3 = $96.
+    ca_tanf_grant_before_minimum:
+      2026-09: [6, 7, 9, 8]
+      2026-10: [23, 28, 34, 32]
+    ca_tanf: [69, 84, 102, 96]
+    ca_calworks_receives_aid: [true, true, true, true]
+
+- name: Without an increase during the year, a grant under $10 stays withheld.
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 40_980}
+      child1: {age: 8}
+      child2: {age: 8}
+      child3: {age: 8}
+    spm_units:
+      family: {members: [parent, child1, child2, child3], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child1, child2, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # The MAP for four is $1,416 in every month of 2025. $1,416 - $1,407 = $9.
+    ca_tanf: 0
+    ca_calworks_receives_aid: true
+
+- name: Without an increase during the year, a grant over $10 is the same every month.
+  period: 2027
+  input:
+    people:
+      parent: {age: 35, employment_income: 40_980}
+      child1: {age: 8}
+      child2: {age: 8}
+      child3: {age: 8}
+    spm_units:
+      family: {members: [parent, child1, child2, child3], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child1, child2, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # The MAP for four is $1,441 in every month of 2027.
+    # $1,441 - $1,407 = $34 x 12 = $408.
+    ca_tanf: 408
+
+- name: The MAP rises in October 2022 as well.
+  period: 2022
+  input:
+    people:
+      parent: {age: 35, social_security_survivors: 8_760}
+      child: {age: 8}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # Survivors benefits count in full: $730 a month.
+    # January to September: $733 - $730 = $3, withheld.
+    # October to December (ACL 22-60): $895 - $730 = $165 x 3 = $495.
+    ca_tanf: 495
+
+- name: One cent of yearly wages decides whether $10 a month is paid.
+  period: 2025
+  input:
+    people:
+      one_below: {age: 35, employment_income: 29_303.98}
+      one_at: {age: 35, employment_income: 29_304}
+      child1: {age: 8}
+      child2: {age: 8}
+      two_below_a: {age: 35, employment_income: 17_591.99}
+      two_below_b: {age: 35, employment_income: 17_592}
+      two_at_a: {age: 35, employment_income: 17_591.99}
+      two_at_b: {age: 35, employment_income: 17_592.01}
+      child3: {age: 8}
+      child4: {age: 8}
+    spm_units:
+      one_below: {members: [one_below, child1], is_tanf_enrolled: true}
+      one_at: {members: [one_at, child2], is_tanf_enrolled: true}
+      two_below: {members: [two_below_a, two_below_b, child3], is_tanf_enrolled: true}
+      two_at: {members: [two_at_a, two_at_b, child4], is_tanf_enrolled: true}
+    households:
+      one_below: {members: [one_below, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      one_at: {members: [one_at, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      two_below: {members: [two_below_a, two_below_b, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      two_at: {members: [two_at_a, two_at_b, child4], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # One earner, MAP $930. $29,303.98 a year is $2,441.998 a month.
+    # ($2,441.998 - $600) x 50% = $920.999 -> $920. $10 x 12 = $120.
+    # $29,304 a year is $2,442 a month: $921. $9 is withheld.
+    # Two earners, MAP $1,175. $35,183.99 a year counts $1,165.9996 a month,
+    # so $1,165. $10 x 12 = $120. $35,184 counts $1,166. $9 is withheld.
+    ca_tanf: [120, 0, 120, 0]
+    ca_calworks_receives_aid: [true, true, true, true]
+
+- name: One cent of yearly wages decides whether the family receives aid.
+  period: 2025
+  input:
+    people:
+      below: {age: 35, employment_income: 29_519.98}
+      at: {age: 35, employment_income: 29_520}
+      child1: {age: 8}
+      child2: {age: 8}
+    spm_units:
+      below: {members: [below, child1], is_tanf_enrolled: true}
+      at: {members: [at, child2], is_tanf_enrolled: true}
+    households:
+      below: {members: [below, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      at: {members: [at, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # $29,519.98 a year counts $929.999 a month, so $929. $930 - $929 = $1 is
+    # withheld, and the family still counts as receiving aid (MPP 44-315.5).
+    # $29,520 counts $930, which is not less than the MAP.
+    ca_tanf: [0, 0]
+    ca_calworks_receives_aid: [true, false]
+    ca_calworks_child_care_eligible: [true, false]
+    ca_capp_eligible:
+      2025-01: [false, true]

@@ -226,6 +226,10 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
+        # January's CalWORKs grant is $1,175 - $700 = $475. SNAP reads a twelfth
+        # of the year's grants, which includes the increase of October 2026, so
+        # hold the year at $475 x 12.
+        ca_tanf: 5_700
     households:
       household:
         members: [person1, person2, person3]
