@@ -54,8 +54,10 @@ class is_head_start_categorically_eligible(Variable):
         # A family can be eligible for New Hampshire FANF, or receive Delaware
         # TANF, with a zero cash grant.
         family_eligible = (
-            add(person.spm_unit, period, list(HEAD_START_ASSISTANCE_AMOUNTS)) > 0
-        ) | (add(person.spm_unit, period, list(HEAD_START_REPORTED_ASSISTANCE)) > 0)
+            (add(person.spm_unit, period, list(HEAD_START_ASSISTANCE_AMOUNTS)) > 0)
+            | person.spm_unit("is_tanf_recipient_paid_or_withheld", period)
+            | (add(person.spm_unit, period, list(HEAD_START_REPORTED_ASSISTANCE)) > 0)
+        )
         # A yearly read of a monthly flag would only check December.
         for month in period.get_subperiods(MONTH):
             family_eligible = (

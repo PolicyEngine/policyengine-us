@@ -1,0 +1,380 @@
+# Isolate cash aid from SNAP's separate non-cash TANF route.
+- name: Los Angeles families with a withheld dollar and no grant
+  period: 2026
+  input:
+    people:
+      parent: &parent {age: 35, employment_income: 29_508, medicaid_enrolled: false}
+      child: &child {age: 3, medicaid_enrolled: false}
+      other: {<<: *parent, employment_income: 29_520}
+      sibling: *child
+    households:
+      home: &home {members: [parent, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      other_home: {<<: *home, members: [other, sibling]}
+    spm_units:
+      family: &family
+        members: [parent, child]
+        snap: 0
+        receives_snap: false
+        is_tanf_non_cash_eligible: false
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      other_family: {<<: *family, members: [other, sibling]}
+  output:
+    # $930 - floor(($2,459 or $2,460 - $600) / 2) = $1 or $0.
+    tanf: [0, 0]
+    is_tanf_recipient_paid_or_withheld: [true, false]
+    meets_school_meal_categorical_eligibility: [false, false]
+    meets_snap_categorical_eligibility: {2026-01: [true, false]}
+    people:
+      child: &qualifies
+        meets_wic_categorical_eligibility: {2026-01: true}
+        is_snap_resource_excluded_person: {2026-01: true}
+        is_head_start_categorically_eligible: true
+        head_start_qualifying_months: 12
+      sibling: &excluded
+        meets_wic_categorical_eligibility: {2026-01: false}
+        is_snap_resource_excluded_person: {2026-01: false}
+        is_head_start_categorically_eligible: false
+
+- name: New Hampshire with a withheld grant
+  period: 2026
+  input: &nh
+    people:
+      parent: &nh_parent {age: 30, employment_income: 25_740, medicaid_enrolled: false}
+      child: &nh_child {age: 4, medicaid_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: NH}
+    spm_units:
+      family: *family
+  output: &withheld
+    # floor($1,082 - $25,740 / 24) = floor($9.50) = $9, below $10.
+    tanf: 0
+    is_tanf_recipient_paid_or_withheld: true
+    meets_snap_categorical_eligibility: {2026-01: true}
+    people:
+      child: *qualifies
+
+# MPP 44-315.34, .5, .8. Subtract $600 and halve monthly wages.
+# At $2,441.99 / $2,442 / $2,442.01 count $920 / $921 / $921.
+# At $2,459.99 / $2,460 / $2,460.01 count $929 / $930 / $930.
+# Subtract from $930. Only $10 is paid ($10 x 12 = $120).
+- name: California annual wages of $29,303.88
+  period: 2026
+  input: &ca
+    households: {home: *home}
+    spm_units: {family: *family}
+    people:
+      parent: {<<: *parent, employment_income: 29_303.88}
+      child: *child
+  output: {<<: *withheld, tanf: 120}
+
+- name: California annual wages of $29,304
+  period: 2026
+  input:
+    <<: *ca
+    people:
+      parent: {<<: *parent, employment_income: 29_304}
+      child: *child
+  output: *withheld
+
+- name: California annual wages of $29,304.12
+  period: 2026
+  input:
+    <<: *ca
+    people:
+      parent: {<<: *parent, employment_income: 29_304.12}
+      child: *child
+  output: *withheld
+
+- name: California annual wages of $29,519.88
+  period: 2026
+  input:
+    <<: *ca
+    people:
+      parent: {<<: *parent, employment_income: 29_519.88}
+      child: *child
+  output: *withheld
+
+- name: California annual wages of $29,520.12
+  period: 2026
+  input:
+    <<: *ca
+    people:
+      parent: {<<: *parent, employment_income: 29_520.12}
+      child: *child
+  output: &no_aid
+    tanf: 0
+    is_tanf_recipient_paid_or_withheld: false
+    meets_snap_categorical_eligibility: {2026-01: false}
+    people:
+      child: *excluded
+
+# He-W 670.03(b). Monthly countable income is annual wages / 24.
+# $1,082 less $1,071.99 / $1,072 / $1,072.01 leaves $10.01 / $10 / $9.99.
+# Floor to $10 / $10 / $9. At $1,081.99 the cent rounds to $0 but
+# eligibility continues. At $1,082 and $1,082.01 eligibility ends.
+- name: New Hampshire annual wages of $25,727.76
+  period: 2026
+  input:
+    <<: *nh
+    people:
+      parent: {<<: *nh_parent, employment_income: 25_727.76}
+      child: *nh_child
+  output: {<<: *withheld, tanf: 120}
+
+- name: New Hampshire annual wages of $25,728
+  period: 2026
+  input:
+    <<: *nh
+    people:
+      parent: {<<: *nh_parent, employment_income: 25_728}
+      child: *nh_child
+  output: {<<: *withheld, tanf: 120}
+
+- name: New Hampshire annual wages of $25,728.24
+  period: 2026
+  input:
+    <<: *nh
+    people:
+      parent: {<<: *nh_parent, employment_income: 25_728.24}
+      child: *nh_child
+  output: *withheld
+
+- name: New Hampshire annual wages of $25,967.76
+  period: 2026
+  input:
+    <<: *nh
+    people:
+      parent: {<<: *nh_parent, employment_income: 25_967.76}
+      child: *nh_child
+  output: *withheld
+
+- name: New Hampshire annual wages of $25,968
+  period: 2026
+  input:
+    <<: *nh
+    people:
+      parent: {<<: *nh_parent, employment_income: 25_968}
+      child: *nh_child
+  output: *no_aid
+
+- name: New Hampshire annual wages of $25,968.24
+  period: 2026
+  input:
+    <<: *nh
+    people:
+      parent: {<<: *nh_parent, employment_income: 25_968.24}
+      child: *nh_child
+  output: *no_aid
+
+- name: A California family declines the withheld dollar
+  period: 2026
+  input: &dollar
+    <<: *ca
+    people: {parent: *parent, child: *child}
+    spm_units:
+      family: {<<: *family, takes_up_tanf_if_eligible: false}
+  output: *no_aid
+
+- name: Entered zero TANF overrides the California dollar
+  period: 2026
+  input:
+    <<: *dollar
+    spm_units:
+      family: {<<: *family, tanf: 0}
+  output: *no_aid
+
+- name: Abolishing TANF ends California aid
+  period: 2026
+  input:
+    <<: *dollar
+    spm_units: {family: *family}
+    gov.hhs.tanf.abolish_tanf: true
+  output: *no_aid
+
+- name: Entered monthly FANF overrides modeled receipt but not Head Start eligibility
+  period: 2026
+  input:
+    <<: *nh
+    spm_units:
+      family:
+        <<: *family
+        nh_fanf:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+  output:
+    is_tanf_recipient_paid_or_withheld: false
+    people:
+      child:
+        meets_wic_categorical_eligibility: {2026-01: false}
+        is_head_start_categorically_eligible: true
+
+- name: Mississippi still counts only paid TANF
+  period: 2026
+  input:
+    state_code: MS
+    spm_unit_size: 3
+    ms_tanf_eligible: true
+    ms_tanf_countable_income: 566 * 12
+  output:
+    # ($581 - $566) x 60% = $9, below $10.
+    ms_tanf_countable_income: {2026-01: 566}
+    ms_tanf: {2026-01: 0}
+    tanf: 0
+    is_tanf_recipient_paid_or_withheld: false
+
+- name: Before the new status starts
+  period: 2020
+  input:
+    state_code: CA
+    ca_calworks_receives_aid: true
+    ca_tanf_eligible: false
+  output:
+    is_tanf_recipient_paid_or_withheld: false
+
+- name: California withheld aid counts from 2021
+  period: 2021
+  input:
+    state_code: CA
+    ca_calworks_receives_aid: true
+  output:
+    is_tanf_recipient_paid_or_withheld: true
+
+- name: Only month of FANF eligibility is 2021-11
+  period: 2021
+  input:
+    state_code: NH
+    snap: 0
+    is_head_start_income_eligible: false
+    nh_fanf_eligible:
+      2021-01: false
+      2021-02: false
+      2021-03: false
+      2021-04: false
+      2021-05: false
+      2021-06: false
+      2021-07: false
+      2021-08: false
+      2021-09: false
+      2021-10: false
+      2021-11: true
+      2021-12: false
+    nh_fanf_payment_standard: {2021-11: 1_082}
+    nh_fanf_countable_income: {2021-11: 1_072.50}
+  output:
+    # $1,082 - $1,072.50 = $9.50, withheld only after December 17, 2021.
+    tanf: 9.50
+    is_tanf_recipient_paid_or_withheld: true
+    head_start_qualifying_months: 12
+
+- name: Only month of FANF eligibility is 2022-01
+  period: 2022
+  input:
+    state_code: NH
+    snap: 0
+    is_head_start_income_eligible: false
+    nh_fanf_eligible:
+      2022-01: true
+      2022-02: false
+      2022-03: false
+      2022-04: false
+      2022-05: false
+      2022-06: false
+      2022-07: false
+      2022-08: false
+      2022-09: false
+      2022-10: false
+      2022-11: false
+      2022-12: false
+    nh_fanf_payment_standard: {2022-01: 1_082}
+    nh_fanf_countable_income: {2022-01: 1_072.50}
+  output:
+    # $1,082 - $1,072.50 = $9.50, withheld only after December 17, 2021.
+    tanf: 0
+    is_tanf_recipient_paid_or_withheld: true
+    head_start_qualifying_months: 12
+
+- name: Only month of FANF eligibility is 2026-07
+  period: 2026
+  input:
+    state_code: NH
+    snap: 0
+    is_head_start_income_eligible: false
+    nh_fanf_eligible:
+      2026-01: false
+      2026-02: false
+      2026-03: false
+      2026-04: false
+      2026-05: false
+      2026-06: false
+      2026-07: true
+      2026-08: false
+      2026-09: false
+      2026-10: false
+      2026-11: false
+      2026-12: false
+    nh_fanf_payment_standard: {2026-07: 1_082}
+    nh_fanf_countable_income: {2026-07: 1_072.50}
+  output:
+    # $1,082 - $1,072.50 = $9.50, withheld only after December 17, 2021.
+    tanf: 0
+    is_tanf_recipient_paid_or_withheld: true
+    head_start_qualifying_months: 6
+
+- name: Annual CalWORKs receipt covers months before a July SNAP report
+  period: 2026
+  input:
+    <<: *dollar
+    spm_units:
+      family:
+        <<: *family
+        receives_snap: {2026-07: true}
+        head_start_countable_income: 100_000
+  output:
+    # The withheld dollar covers all 12 months, not just July to December.
+    head_start_qualifying_months: [12, 12]
+
+- name: Declining FANF preserves Head Start but does not confer WIC or SNAP
+  period: 2026
+  input:
+    <<: *nh
+    spm_units:
+      family: {<<: *family, takes_up_tanf_if_eligible: false}
+  output: &eligible_only
+    tanf: 0
+    is_tanf_recipient_paid_or_withheld: false
+    meets_snap_categorical_eligibility: {2026-01: false}
+    people:
+      child:
+        is_head_start_categorically_eligible: true
+        meets_wic_categorical_eligibility: {2026-01: false}
+        is_snap_resource_excluded_person: {2026-01: false}
+
+- name: A supplied zero before take-up overrides modeled FANF receipt
+  period: 2026
+  input:
+    <<: *nh
+    spm_units:
+      family: {<<: *family, tanf_if_takes_up: 0}
+  output: *eligible_only
