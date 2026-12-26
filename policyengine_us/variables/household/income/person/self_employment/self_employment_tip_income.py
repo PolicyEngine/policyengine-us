@@ -26,8 +26,9 @@ class self_employment_tip_income(Variable):
         "businesses share one limit: the reported profits less all "
         "deductions. That can be more or less than the law allows. A person "
         "whose own specified service business makes a profit can't count "
-        "business tips at all. In both cases, enter "
-        "reported_qualified_business_tips."
+        "business tips, unless reported_qualified_business_tips gives the "
+        "tips of the person's other businesses. In both cases, enter that "
+        "amount."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/224#c",
