@@ -79,3 +79,108 @@
         state_code: TX
   output:
     ctc_qualifying_child_ignoring_filer_identification: [false, false]
+
+- name: An unrelated child qualifies only for the other dependent credit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      child: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {unit: {members: [filer, child]}}
+    marital_units: {filer: {members: [filer]}, child: {members: [child]}}
+    spm_units: {family: {members: [filer, child]}}
+    households: {home: {members: [filer, child], state_code: NY}}
+  output:
+    ctc_qualifying_children: 0
+    ctc_value: 500
+    refundable_ctc: 0
+    ctc_credit_limit_worksheet_b_applies: false
+    # 10% of 11,600 + 12% of (50,000 - 14,600 - 11,600) - 500.
+    income_tax: 3_516
+
+- name: An unrelated child cannot generate an additional child tax credit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, employment_income: 20_000}
+      child: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {unit: {members: [filer, child]}}
+    marital_units: {filer: {members: [filer]}, child: {members: [child]}}
+    spm_units: {family: {members: [filer, child]}}
+    households: {home: {members: [filer, child], state_code: NY}}
+  output:
+    ctc_qualifying_children: 0
+    ctc_value: 500
+    refundable_ctc: 0
+    # 10% of (20,000 - 14,600) - 500.
+    income_tax: 40
+
+- name: Only the related child counts on a mixed return
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      child: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      own: {age: 8, is_tax_unit_dependent: true}
+    tax_units: {unit: {members: [filer, child, own]}}
+    marital_units: {filer: {members: [filer]}, child: {members: [child]}, own: {members: [own]}}
+    spm_units: {family: {members: [filer, child, own]}}
+    households: {home: {members: [filer, child, own], state_code: NY}}
+  output:
+    ctc_qualifying_child_ignoring_filer_identification: [false, false, true]
+    ctc_qualifying_children: 1
+    ctc_value: 2_500
+
+- name: An unrelated 17-year-old and a dependent parent both remain other dependents
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      teen: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      parent: {age: 70, is_tax_unit_dependent: true, is_parent_of_filer_or_spouse: true}
+    tax_units: {unit: {members: [filer, teen, parent]}}
+    marital_units: {filer: {members: [filer]}, teen: {members: [teen]}, parent: {members: [parent]}}
+    spm_units: {family: {members: [filer, teen, parent]}}
+    households: {home: {members: [filer, teen, parent], state_code: NY}}
+  output:
+    ctc_qualifying_children: 0
+    ctc_adult_individual_maximum: [0, 500, 500]
+    ctc_value: 1_000
+
+- name: No other dependent credit before 2018
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      child: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {unit: {members: [filer, child]}}
+    marital_units: {filer: {members: [filer]}, child: {members: [child]}}
+    spm_units: {family: {members: [filer, child]}}
+    households: {home: {members: [filer, child], state_code: NY}}
+  output:
+    ctc_qualifying_children: 0
+    ctc: 0
+
+- name: ARPA does not make the other dependent credit refundable
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      child: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {unit: {members: [filer, child]}}
+    marital_units: {filer: {members: [filer]}, child: {members: [child]}}
+    spm_units: {family: {members: [filer, child]}}
+    households: {home: {members: [filer, child], state_code: NY}}
+  output:
+    ctc_qualifying_children: 0
+    ctc_value: 500
+    refundable_ctc: 0
+    # 10% of 9,950 = 995; 12% of (50,000 - 12,550 - 9,950) = 3,300. Then less
+    # the 500 credit and two 1,400 recovery rebates: 995 + 3,300 - 3,300.
+    income_tax: 995

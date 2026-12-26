@@ -8,6 +8,7 @@ class is_snap_eligible(Variable):
     documentation = "Whether this SPM unit is eligible for SNAP benefits"
     definition_period = MONTH
     reference = (
+        "https://www.law.cornell.edu/uscode/text/7/2028",
         "https://www.law.cornell.edu/uscode/text/7/2017#a",
         "https://www.law.cornell.edu/uscode/text/7/2014#c",
         "https://www.law.cornell.edu/uscode/text/7/2015#f",
@@ -34,8 +35,17 @@ class is_snap_eligible(Variable):
         ca_allotment_requirement = spm_unit(
             "ca_snap_meets_allotment_requirement", period
         )
+        state_allotment_requirement = spm_unit(
+            "snap_meets_state_allotment_requirement", period
+        )
+        state = spm_unit.household("state_code_str", period)
+        block_grant_states = parameters(
+            period
+        ).gov.usda.snap.eligibility.block_grant_states
         return (
-            (normal_eligibility | categorical_eligibility)
+            ~np.isin(state, block_grant_states)
+            & (normal_eligibility | categorical_eligibility)
             & eligible_member_present
             & ca_allotment_requirement
+            & state_allotment_requirement
         )

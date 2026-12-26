@@ -8,6 +8,7 @@ class id_iccp_countable_income(Variable):
     definition_period = MONTH
     label = "Idaho Child Care Program countable income"
     defined_for = StateCode.ID
+    # PDF pages 7-9
     reference = "https://adminrules.idaho.gov/rules/current/16/160612.pdf#page=7"
 
     def formula(spm_unit, period, parameters):
@@ -34,24 +35,50 @@ class id_iccp_countable_income(Variable):
             - self_employment_per_person
             + self_employment_floored
         )
-        earned_income = spm_unit.sum(earned_per_person * child_earnings_counted)
+        # IDAPA 16.06.12.072.13 excludes licensed foster parents' income when
+        # determining eligibility for a foster child, and counts it for their
+        # own children. Care hours stand in for the application, so exclude the
+        # income when every eligible child with care hours is a foster child.
+        eligible_child = person("id_iccp_eligible_child", period)
+        in_foster_care = person("is_in_foster_care", period)
+        in_care = person("childcare_hours_per_week", period.this_year) > 0
+        applicant_child = eligible_child & in_care
+        foster_only = spm_unit.any(applicant_child & in_foster_care) & ~spm_unit.any(
+            applicant_child & ~in_foster_care
+        )
+        # A child in foster care or eligible for care isn't the foster parent.
+        foster_parent = (
+            person("is_licensed_foster_parent", period)
+            & ~in_foster_care
+            & ~eligible_child
+        )
+        count_income = ~(spm_unit.project(foster_only) & foster_parent)
+        count_earnings = child_earnings_counted & count_income
+        earned_income = spm_unit.sum(where(count_earnings, earned_per_person, 0))
         # IDAPA 16.06.12.075.03.a deducts a standard 50% of gross
         # self-employment income as an expense allowance. We don't track
         # per-person self-employment expenses at the moment, so the
         # actual-expense alternative in 075.03.b is not modeled.
         gross_self_employment_income = spm_unit.sum(
-            self_employment_floored * child_earnings_counted
+            where(count_earnings, self_employment_floored, 0)
         )
         self_employment_deduction = (
             gross_self_employment_income * p.income.self_employment_deduction_rate
         )
-        unearned_income = add(spm_unit, period, p.income.unearned_sources)
-        deductions = add(spm_unit, period, p.income.deductions)
+        # Aggregate each source across the unit before adding sources to
+        # preserve precision at the income limit.
+        unearned_by_source = [
+            spm_unit.sum(where(count_income, person(source, period), 0))
+            for source in p.income.unearned_sources
+        ]
+        unearned_income = sum(unearned_by_source)
         # IDAPA 16.06.12.073 child support deduction: we don't track the
         # legal-obligation-vs-actual-paid distinction (lesser of obligation or
         # actual) nor the gating to child support recipients at the moment.
-        # IDAPA 16.06.12.072.13 foster-parent income exclusion is not modeled
-        # at the moment.
+        # A licensed foster parent's payments stay deducted when their income
+        # is left out. Section 073 doesn't tie the deduction to the payer's
+        # income. This is our reading; we know of no published ruling on it.
+        deductions = add(spm_unit, period, p.income.deductions)
         return max_(
             earned_income - self_employment_deduction + unearned_income - deductions,
             0,

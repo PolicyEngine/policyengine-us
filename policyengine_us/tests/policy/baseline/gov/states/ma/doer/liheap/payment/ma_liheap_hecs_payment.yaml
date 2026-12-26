@@ -1,6 +1,7 @@
 - name: Case 1, eligible for HECS, benefit level 1. 
   period: 2024
   input:
+    state_code: MA
     ma_liheap_hecs_eligible: true
     ma_liheap_benefit_level: 1
     receives_housing_assistance: true
@@ -10,6 +11,7 @@
 - name: Case 2, eligible for HECS, benefit level 6. 
   period: 2024
   input:
+    state_code: MA
     ma_liheap_hecs_eligible: true
     ma_liheap_benefit_level: 6
     receives_housing_assistance: true
@@ -19,6 +21,7 @@
 - name: Case 3, not eligible for HECS, benefit level 1. 
   period: 2024
   input:
+    state_code: MA
     ma_liheap_hecs_eligible: false
     ma_liheap_benefit_level: 1
     receives_housing_assistance: true
@@ -28,6 +31,7 @@
 - name: Case 4, eligible for HECS, benefit level 1 in 2022. 
   period: 2022
   input:
+    state_code: MA
     ma_liheap_hecs_eligible: true
     ma_liheap_benefit_level: 1
     receives_housing_assistance: false
@@ -38,6 +42,7 @@
   period: 2027
   absolute_error_margin: 0.01
   input:
+    state_code: [MA, MA, MA, MA, MA, MA, MA, MA, MA, MA, MA, MA]
     ma_liheap_hecs_eligible: [true, true, true, true, true, true, true, true, true, true, true, true]
     ma_liheap_benefit_level: [1, 2, 3, 4, 5, 6, 1, 2, 3, 4, 5, 6]
     receives_housing_assistance: [false, false, false, false, false, false, true, true, true, true, true, true]

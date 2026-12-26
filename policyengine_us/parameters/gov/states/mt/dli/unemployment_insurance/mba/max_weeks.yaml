@@ -1,0 +1,58 @@
+description: Montana provides this number of full weeks of benefits, by the ratio of base period wages to high quarter wages, under the Unemployment Insurance program.
+
+brackets:
+  # MCA 39-51-2204 table, as amended by Sec. 1, Ch. 731, L. 2023 (HB 652),
+  # effective July 1, 2023 (2023 Legislative Review). Each line runs from
+  # "At Least" the threshold to "But Less Than" the next threshold.
+  - threshold:
+      2023-07-01: 1
+    amount:
+      2023-07-01: 8
+  - threshold:
+      2023-07-01: 1.25
+    amount:
+      2023-07-01: 10
+  - threshold:
+      2023-07-01: 1.5
+    amount:
+      2023-07-01: 12
+  - threshold:
+      2023-07-01: 1.75
+    amount:
+      2023-07-01: 14
+  - threshold:
+      2023-07-01: 2
+    amount:
+      2023-07-01: 16
+  - threshold:
+      2023-07-01: 2.25
+    amount:
+      2023-07-01: 18
+  - threshold:
+      2023-07-01: 2.5
+    amount:
+      2023-07-01: 20
+  - threshold:
+      2023-07-01: 2.75
+    amount:
+      2023-07-01: 22
+  - threshold:
+      2023-07-01: 3
+    amount:
+      2023-07-01: 24
+
+metadata:
+  type: single_amount
+  threshold_unit: /1
+  amount_unit: week
+  period: year
+  label: Montana UI full weeks of benefits by base period to high quarter wage ratio
+  reference:
+    - title: MCA 39-51-2204
+      href: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0040/0390-0510-0220-0040.html
+    - title: "Montana Legislative Review 2023 #page 65,107,150"
+      href: https://archive.legmt.gov/content/Publications/sales/2023-legislative-review.pdf#page=65
+    - title: Montana DLI, Claimant Handbook
+      href: https://uid.dli.mt.gov/_docs/claims-processing/claimant-handbook.pdf#page=8
+    - title: Montana DLI, Benefits Estimator calculator script
+      href: https://uid.dli.mt.gov/_files/js/benefits-estimator-calculator.js

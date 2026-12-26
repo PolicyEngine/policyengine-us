@@ -11,3 +11,237 @@
     adjusted_gross_income: 60_000
     # 90% of 8,000 from 2026
     de_itemized_deductions_unit: 7_200
+
+- name: Delaware carries the federal medical and dental expense deduction (PIT-RSA lines 1-4).
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    age: 40
+    employment_income: 50_000
+    other_medical_expenses: 20_000
+    state_code: DE
+  output:
+    adjusted_gross_income: 50_000
+    # 20,000 - 7.5% * 50,000 = 16,250
+    medical_expense_deduction: 16_250
+    de_itemized_deductions_unit: 16_250
+
+- name: Delaware medical expense deduction flows into combined-separate proration.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        other_medical_expenses: 20_000
+      spouse:
+        age: 40
+        employment_income: 40_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: DE
+  output:
+    # 20,000 - 7.5% * 100,000 = 12,500; prorated 60/40 across head and spouse.
+    medical_expense_deduction: 12_500
+    de_itemized_deductions_unit: 12_500
+    de_itemized_deductions_indv: [7_500, 5_000]
+
+- name: Delaware applies the federal section 68 reduction proportionally in 2026
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    state_code: DE
+    age: 40
+    employment_income: 1_000_000
+    charitable_cash_donations: 100_000
+  output:
+    # Federal deductions total $105,000, including $95,000 of gifts after the floor.
+    # The $359,400 bracket excess exceeds $105,000. Delaware keeps 35/37
+    # of its $95,000 deduction after excluding the post-limit state income tax.
+    de_itemized_deductions_unit: 89_864.86
+
+- name: Delaware applies the SALT phase-down before the section 68 reduction
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    state_code: DE
+    age: 40
+    employment_income: 1_000_000
+    charitable_cash_donations: 100_000
+    real_estate_taxes: 20_000
+  output:
+    # The filer can deduct $100,000 - 0.5% * $1,000,000 = $95,000 of gifts
+    # and $10,000 of real estate taxes at the SALT floor before section 68.
+    # ($95,000 + $10,000) * 35/37 = $99,324.32.
+    de_itemized_deductions_unit: 99_324.32
+
+- name: Delaware allows the full itemized amount below the section 68 threshold
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    state_code: DE
+    age: 40
+    employment_income: 600_000
+    charitable_cash_donations: 100_000
+  output:
+    # The 0.5% floor reduces the gift by $3,000.
+    de_itemized_deductions_unit: 97_000
+
+- name: Delaware allows the full itemized amount at high income in 2025
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    state_code: DE
+    age: 40
+    employment_income: 1_000_000
+    charitable_cash_donations: 100_000
+  output:
+    # Section 68 is suspended and the charitable floor does not apply in 2025.
+    de_itemized_deductions_unit: 100_000
+
+- name: Delaware allocates the reduced gift to the spouse who made it
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 600_000
+      spouse:
+        age: 40
+        employment_income: 400_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: DE
+  output:
+    # The $231,300 joint bracket excess exceeds $105,000. The spouse gets
+    # 35/37 of the $95,000 allowed after the charitable floor.
+    de_itemized_deductions_unit: 89_864.86
+    de_itemized_deductions_indv: [0, 89_864.86]
+
+- name: Delaware uses the itemizer's QBI limit for a federal standard deduction filer
+  period: 2026
+  input:
+    age: 40
+    employment_income: 5_000
+    long_term_capital_gains: 599_000
+    non_qualified_dividend_income: 45_000
+    qualified_reit_and_ptp_income: 45_000
+    deductible_mortgage_interest: 6_000
+    salt_deduction: 0
+    tax_unit_itemizes: false
+    state_code: DE
+  output:
+    adjusted_gross_income: 649_000
+    # IRC 199A(a) caps QBI at 20% of (649,000 - 599,000 - 16,100).
+    qualified_business_income_deduction: 6_780
+    # Under 30 Del. C. 1109(a), substitute 6,000 for 16,100. The 8,800
+    # deduction leaves 640,200 < 640,600, so IRC 68 takes nothing away.
+    de_itemized_deductions_unit: 6_000
+    de_itemized_deductions_indv: 6_000
+
+- name: DE section 68 threshold without QBI
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p1: {age: 40, deductible_mortgage_interest: 6_000}
+      p2: {age: 40, deductible_mortgage_interest: 6_000}
+      p3: {age: 40, deductible_mortgage_interest: 6_000}
+      p4: {age: 40, deductible_mortgage_interest: 6_000}
+      p5: {age: 40, deductible_mortgage_interest: 6_000}
+    tax_units:
+      below: {members: [p1], salt_deduction: 0, adjusted_gross_income: 640_599.9375}
+      minus_cent: {members: [p2], salt_deduction: 0, adjusted_gross_income: 640_599.99}
+      at: {members: [p3], salt_deduction: 0, adjusted_gross_income: 640_600}
+      plus_cent: {members: [p4], salt_deduction: 0, adjusted_gross_income: 640_600.01}
+      above: {members: [p5], salt_deduction: 0, adjusted_gross_income: 640_600.0625}
+    households:
+      h1: {members: [p1], state_code: DE}
+      h2: {members: [p2], state_code: DE}
+      h3: {members: [p3], state_code: DE}
+      h4: {members: [p4], state_code: DE}
+      h5: {members: [p5], state_code: DE}
+  output:
+    # Rev. Proc. 2025-32 sec. 4.01 and IRC 68. Both one-cent inputs
+    # store as 640,600. Also check the adjacent float32 values.
+    # 6,000 - max(0, excess) * 2/37 for excess of 0.01 and 0.0625.
+    de_itemized_deductions_unit: [6_000, 6_000, 6_000, 5_999.999459, 5_999.996622]
+
+- name: DE before the new section 68 limit with the federal standard deduction
+  period: 2025
+  input:
+    age: 40
+    employment_income: 5_000
+    long_term_capital_gains: 599_000
+    non_qualified_dividend_income: 45_000
+    qualified_reit_and_ptp_income: 45_000
+    deductible_mortgage_interest: 6_000
+    salt_deduction: 0
+    tax_unit_itemizes: false
+    state_code: DE
+  output:
+    # IRC 68 is suspended in 2025, so all 6,000 of interest remains.
+    de_itemized_deductions_unit: 6_000
+
+- name: Delaware assigns the itemizer's allowed interest to the paying spouse
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        long_term_capital_gains: 727_100
+        non_qualified_dividend_income: 45_000
+        qualified_reit_and_ptp_income: 45_000
+      spouse:
+        age: 40
+        employment_income: 5_000
+        deductible_mortgage_interest: 6_000
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+        tax_unit_itemizes: false
+        salt_deduction: 0
+    marital_units:
+      couple:
+        members: [head, spouse]
+    households:
+      home:
+        members: [head, spouse]
+        state_code: DE
+  output:
+    # 777,100 - 20% of (50,000 - 6,000) = 768,300 < 768,700.
+    # All interest belongs to the spouse, with nothing left to prorate.
+    de_itemized_deductions_indv: [0, 6_000]
+
+- name: DE keeps the section 68 reduction for a federal itemizer with QBI
+  period: 2026
+  input:
+    age: 40
+    employment_income: 5_000
+    long_term_capital_gains: 599_000
+    non_qualified_dividend_income: 45_000
+    qualified_reit_and_ptp_income: 45_000
+    deductible_mortgage_interest: 20_000
+    salt_deduction: 0
+    tax_unit_itemizes: true
+    state_code: DE
+  output:
+    # IRC 199A allows 20% of (50,000 - 20,000) = 6,000.
+    # IRC 68 leaves 20,000 - (649,000 - 6,000 - 640,600) * 2/37.
+    de_itemized_deductions_unit: 19_870.27027

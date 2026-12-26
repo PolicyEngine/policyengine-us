@@ -31,5 +31,11 @@ class wa_wccc_activity_eligible(Variable):
         # status, K-12 attendance, or disability as meeting the activity test.
         is_in_k12 = person("is_in_k12_school", period.this_year)
         is_disabled = person("is_disabled", period.this_year)
-        individually_eligible = has_work_activity | is_student | is_in_k12 | is_disabled
+        individually_eligible = (
+            has_work_activity
+            | is_student
+            | is_in_k12
+            | is_disabled
+            | person("wa_wccc_high_school_parent", period)
+        )
         return spm_unit.sum(is_head_or_spouse & ~individually_eligible) == 0
