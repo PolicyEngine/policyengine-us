@@ -30,7 +30,7 @@ class ne_child_care_subsidy_family_member(Variable):
 
         # A minor parent in a three-generation family lives with both their
         # own parent and their child. The links identify these relationships.
-        minor_with_parent = (person("monthly_age", period) < p.adult_age) & (
+        minor_with_parent = (person("age_in_month", period) < p.adult_age) & (
             first_local | second_local
         )
         through_first = first_local & minor_with_parent[first]

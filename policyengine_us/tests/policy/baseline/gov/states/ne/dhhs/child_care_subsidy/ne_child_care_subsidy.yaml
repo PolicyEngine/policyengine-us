@@ -1778,3 +1778,38 @@
     # $12,000 / 12 < ceil($20,440 / 12), so $6,000 / 12 - $0 = $500.
     ne_child_care_subsidy_family_fee: 0
     ne_child_care_subsidy: 500
+
+- name: A baby's monthly age leaves the adult parent's annual age intact.
+  period: 2024-11
+  input:
+    people:
+      grandparent: {age: {2024: 55}, person_id: {2024: 1}, employment_income: {2024: 24000}}
+      parent: {age: {2024: 30}, person_id: {2024: 2}, parent_1_id: {2024: 1}, employment_income: {2024: 12000}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 2}, monthly_age: {2024-11: 0}, pre_subsidy_childcare_expenses: {2024: 6000}}
+    spm_units:
+      family: {members: [grandparent, parent, baby]}
+    households:
+      home: {members: [grandparent, parent, baby], state_code: {2024: NE}}
+  output:
+    # $500 - 7% of $3,000.
+    ne_child_care_subsidy_income_eligible: true
+    ne_child_care_subsidy: 290
+
+- name: A monthly age in another household leaves the adult parent's age intact.
+  period: 2024-11
+  input:
+    people:
+      grandparent: {age: {2024: 55}, person_id: {2024: 1}, employment_income: {2024: 24000}}
+      parent: {age: {2024: 30}, person_id: {2024: 2}, parent_1_id: {2024: 1}, employment_income: {2024: 12000}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 2}, pre_subsidy_childcare_expenses: {2024: 6000}}
+      neighbor: {age: {2024: 30}, monthly_age: {2024-11: 30}}
+    spm_units:
+      family: {members: [grandparent, parent, baby]}
+      other: {members: [neighbor]}
+    households:
+      home: {members: [grandparent, parent, baby], state_code: {2024: NE}}
+      nearby: {members: [neighbor], state_code: {2024: NE}}
+  output:
+    # $500 - 7% of $3,000.
+    ne_child_care_subsidy_income_eligible: [true, true]
+    ne_child_care_subsidy: [290, 0]
