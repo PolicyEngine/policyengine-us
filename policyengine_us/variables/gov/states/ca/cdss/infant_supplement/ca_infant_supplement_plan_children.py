@@ -1,0 +1,17 @@
+from policyengine_us.model_api import *
+
+
+class ca_infant_supplement_plan_children(Variable):
+    value_type = int
+    entity = Person
+    definition_period = MONTH
+    set_input = set_input_dispatch_by_period
+    label = "Number of children covered by a California infant supplement plan"
+    documentation = (
+        "On the parent, count paid children covered by a completed shared "
+        "responsibility plan filed with the county, including continuing "
+        "Kin-GAP plans. In supervised independent living, count children "
+        "only after county approval of the parenting support plan and "
+        "verification of the responsible adult."
+    )
+    reference = "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=11465."

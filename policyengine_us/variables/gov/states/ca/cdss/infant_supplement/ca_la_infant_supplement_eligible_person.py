@@ -23,6 +23,16 @@ class ca_la_infant_supplement_eligible_person(Variable):
     defined_for = StateCode.CA
 
     def formula(person, period, parameters):
-        foster_eligible = person("ca_foster_care_minor_dependent", period)
+        placement = person("ca_foster_care_placement_type", period)
+        types = placement.possible_values
+        ca = parameters(period).gov.states.ca
+        arc = placement == types.APPROVED_RELATIVE_CAREGIVER
+        dependent = person("ca_foster_care_minor_dependent", period)
+        foster_eligible = dependent & (~arc | ca.cdss.infant_supplement.arc_eligible)
+        kin_gap = (placement == types.KIN_GAP) | (
+            placement == types.KIN_GAP_WHOLE_FAMILY_FOSTER_HOME
+        )
+        under_limit = person("age_in_month", period) < ca.foster_care.age_threshold
+        eligible = foster_eligible | (under_limit & kin_gap)
         unborn = unborn_children(person, period, parameters)
-        return foster_eligible & (born_child_count(person, period, unborn) > 0)
+        return eligible & (born_child_count(person, period, unborn) > 0)

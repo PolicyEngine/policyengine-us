@@ -1,0 +1,10 @@
+description: California requires parents in supervised independent living to reach this age for the infant supplement plan increase.
+values:
+  0001-01-01: 18
+metadata:
+  unit: year
+  period: year
+  label: California nonminor parent minimum age for a parenting support plan
+  reference:
+    - title: California Welfare and Institutions Code Section 11400(v)(1) and (w)
+      href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=11400.

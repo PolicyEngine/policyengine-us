@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.ca_foster_care_placement_type import (
+    is_residential,
+)
 
 
 class ca_la_expectant_parent_payment(Variable):
@@ -15,5 +18,5 @@ class ca_la_expectant_parent_payment(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ca.cdss.expectant_parent_payment.amount
-        is_in_group_home = person("is_in_foster_care_group_home", period)
+        is_in_group_home = is_residential(person, period)
         return where(is_in_group_home, p.group_home, p.base)
