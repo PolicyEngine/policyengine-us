@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.income.deductions.shelter.snap_energy_assistance_helpers import (
+    energy_assistance_is_open,
+)
 
 
 class snap_actual_utility_expense(Variable):
@@ -9,7 +12,9 @@ class snap_actual_utility_expense(Variable):
     documentation = (
         "Utility bills counted in SNAP shelter costs for a household that qualifies "
         "for no utility allowance, in the regions that count them. The model assumes "
-        "that the household claims and verifies them."
+        "that the household claims and verifies them. Where energy assistance could "
+        "give the household the standard allowance, the bills count only up to that "
+        "allowance until has_snap_qualifying_energy_assistance says whether it does."
     )
     definition_period = MONTH
     reference = (
@@ -42,4 +47,8 @@ class snap_actual_utility_expense(Variable):
                 "trash_expense",
             ],
         )
-        return is_in(region, p.actual_expenses) * individual * bills
+        # With energy assistance, the household would get the standard allowance and no
+        # more. So while it is open whether it has any, higher bills don't count in full.
+        is_open = energy_assistance_is_open(spm_unit, period, p)
+        counted_bills = where(is_open, min_(bills, p.standard.main[region]), bills)
+        return is_in(region, p.actual_expenses) * individual * counted_bills

@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
+from policyengine_us.variables.gov.usda.snap.income.deductions.shelter.snap_energy_assistance_helpers import (
+    energy_assistance_could_count,
+    energy_assistance_is_open,
+)
 
 
 HEATING_COOLING_INPUTS = (
@@ -69,17 +73,11 @@ class snap_utility_allowance_type(Variable):
         ):
             elderly_disabled = spm_unit("has_snap_elderly_disabled_member", period)
             deemed_sua = always_sua & elderly_disabled
-        # Some states also give the standard allowance to a household with more energy
-        # assistance than a yearly threshold. Since P.L. 119-21, this too needs an
-        # elderly or disabled member.
-        state = spm_unit.household("state_code", period)
-        assisted_sua = p.standard_with_energy_assistance[state].astype(bool) & spm_unit(
+        # Some states also give the standard allowance to a household with more than
+        # $20 a year of energy assistance.
+        assisted_sua = energy_assistance_could_count(spm_unit, period, p) & spm_unit(
             "has_snap_qualifying_energy_assistance", period
         )
-        if p.heat_and_eat_requires_elderly_disabled:
-            assisted_sua = assisted_sua & spm_unit(
-                "has_snap_elderly_disabled_member", period
-            )
         sua_is_defined = p.standard.active[region].astype(bool)
         lua_is_defined = lua.active[region].astype(bool)
         # Under 7 CFR 273.9(d)(6)(iii)(A)(3), including telephone in the LUA
@@ -87,11 +85,14 @@ class snap_utility_allowance_type(Variable):
         # not count toward the two-utility LUA qualification.
         lua_includes_phone = lua.includes_phone[region].astype(bool)
         has_phone = spm_unit("has_phone_expense", period)
-        # Some regions list water and sewage as one item among the utilities.
+        # Some regions list water and sewage as one item among the utilities. They
+        # still count as two while it is open whether the household has energy
+        # assistance, which would give it the standard allowance.
         has_water_and_sewage = (spm_unit("water_expense", period) > 0) & (
             spm_unit("sewage_expense", period) > 0
         )
-        counts_them_once = is_in(region, lua.water_and_sewage_count_once)
+        is_open = energy_assistance_is_open(spm_unit, period, p)
+        counts_them_once = is_in(region, lua.water_and_sewage_count_once) & ~is_open
         lua_qualifying_bills = (
             distinct_utility_bills
             - (has_phone & ~lua_includes_phone)

@@ -2,7 +2,8 @@ description: These regions count a household's actual utility bills in its shelt
 values:
   # Federal rules let a household claim its actual costs wherever it isn't entitled to
   # a mandatory standard. Only Kentucky has been checked. The formula expects a region
-  # with no individual allowance other than telephone.
+  # with no individual allowance other than telephone, and with the same standard
+  # allowance for every household size.
   2010-01-01: []
   # Starts with the model's limited allowance for Kentucky (limited/active.yaml). The
   # regulation's text of June 24, 2021 already has this rule.

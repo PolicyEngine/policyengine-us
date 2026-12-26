@@ -5,7 +5,9 @@ values:
   # for two. Its text of June 24, 2021 already has these words, and the list starts
   # with the model's limited allowance for Kentucky (active.yaml). The state's manual
   # (MS 5498) lists water and sewage as two items, but KRS 13A.130 voids agency
-  # policy that expands a regulation.
+  # policy that expands a regulation. Where energy assistance could give a household
+  # the standard allowance and nothing is entered about it, the two still count as two
+  # (has_snap_qualifying_energy_assistance).
   2021-10-01:
     - KY
 metadata:

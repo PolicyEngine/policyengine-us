@@ -84,6 +84,7 @@
     state_code: KY
     water_expense: 420
     sewage_expense: 300
+    has_snap_qualifying_energy_assistance: {2021: false}
   output:
     snap_utility_allowance_type:
       2021-09: IUA
@@ -95,6 +96,27 @@
     snap_actual_utility_expense:
       2021-09: 0
       2021-10: 60
+
+# Until July 2025 energy assistance could give any household the heating allowance. So
+# without an entry on it, water and sewage still count as two bills.
+- name: The same adult without an entry on energy assistance gets the basic allowance in October 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    state_code: KY
+    water_expense: 420
+    sewage_expense: 300
+  output:
+    snap_utility_allowance_type:
+      2021-09: IUA
+      2021-10: LUA
+    snap_utility_allowance:
+      2021-09: 0
+      2021-10: 281
+    snap_actual_utility_expense:
+      2021-09: 0
+      2021-10: 0
 
 - name: Kentucky counts only the household's share of actual utility bills, as it does of rent
   period: 2026-10
@@ -141,10 +163,44 @@
 # month less 217 is 1,033, and half of that is 516.50. Rent is 650.50, and water and
 # sewage are 65. The maximum allotment is 306.
 #                                          utilities  shelter   net   30%   SNAP
-#   68, energy assistance 117                    402      536   497   150    156
+#   68, energy assistance counts                 402      536   497   150    156
 #   40 and not disabled, the same                 65      199   834   251     55
-#   68, the same, heat billed apart from rent    402      536   497   150    156
+#   68, no assistance, heat billed apart         402      536   497   150    156
+#   68, no assistance                             65      199   834   251     55
+#   68, nothing entered on assistance            343      477   556   167    139
 - name: Kentucky gives an older renter with energy assistance the heating allowance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [68, 40, 68]
+    weekly_hours_worked_before_lsr: [0, 40, 0]
+    social_security_retirement: [15_000, 15_000, 15_000]
+    rent: [7_806, 7_806, 7_806]
+    state_code: [KY, KY, KY]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true, false]
+    gas_expense: [0, 0, 900]
+    water_expense: [480, 480, 480]
+    sewage_expense: [300, 300, 300]
+    has_snap_qualifying_energy_assistance:
+      2026-10: [true, true, false]
+  output:
+    ky_liheap: [117, 117, 117]
+    snap_utility_allowance_type:
+      2026-10: [SUA, IUA, SUA]
+    snap_utility_allowance:
+      2026-10: [402, 0, 402]
+    snap_actual_utility_expense:
+      2026-10: [0, 65, 0]
+    snap_excess_shelter_expense_deduction:
+      2026-10: [536, 199, 536]
+    snap_net_income:
+      2026-10: [497, 834, 497]
+    snap:
+      2026-10: [156, 55, 156]
+
+# The entry could change the result only for the first of the three.
+- name: Without an entry on energy assistance, an older Kentucky renter keeps the basic allowance for water and sewage
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -161,21 +217,47 @@
   output:
     ky_liheap: [117, 117, 117]
     snap_utility_allowance_type:
-      2026-10: [SUA, IUA, SUA]
+      2026-10: [LUA, IUA, SUA]
     snap_utility_allowance:
-      2026-10: [402, 0, 402]
+      2026-10: [343, 0, 402]
     snap_actual_utility_expense:
       2026-10: [0, 65, 0]
     snap_excess_shelter_expense_deduction:
-      2026-10: [536, 199, 536]
+      2026-10: [477, 199, 536]
     snap_net_income:
-      2026-10: [497, 834, 497]
+      2026-10: [556, 834, 497]
     snap:
-      2026-10: [156, 55, 156]
+      2026-10: [139, 55, 156]
 
-# The renter of 68 above, with energy assistance entered as 20 (12 for heating and 8 for
-# cooling) and as 21 (13 and 8).
-- name: Kentucky's heating allowance needs energy assistance of more than $20 a year
+# The renter of 68 above, with energy assistance of 20 (12 for heating and 8 for cooling),
+# which is too little to count, and of 21 (13 and 8).
+- name: Kentucky's heating allowance needs an entry of true, for energy assistance of more than $20 a year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [68, 68]
+    social_security_retirement: [15_000, 15_000]
+    rent: [7_806, 7_806]
+    state_code: [KY, KY]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true]
+    water_expense: [480, 480]
+    sewage_expense: [300, 300]
+    ky_liheap: [12, 13]
+    ky_liheap_cooling: [8, 8]
+    has_snap_qualifying_energy_assistance:
+      2026-10: [false, true]
+  output:
+    snap_utility_allowance_type:
+      2026-10: [IUA, SUA]
+    snap_utility_allowance:
+      2026-10: [0, 402]
+    snap_actual_utility_expense:
+      2026-10: [65, 0]
+    snap:
+      2026-10: [55, 156]
+
+- name: The same two renters without an entry for the month keep the basic allowance
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -191,13 +273,13 @@
     ky_liheap_cooling: [8, 8]
   output:
     snap_utility_allowance_type:
-      2026-10: [IUA, SUA]
+      2026-10: [LUA, LUA]
     snap_utility_allowance:
-      2026-10: [0, 402]
+      2026-10: [343, 343]
     snap_actual_utility_expense:
-      2026-10: [65, 0]
+      2026-10: [0, 0]
     snap:
-      2026-10: [55, 156]
+      2026-10: [139, 139]
 
 # Before July 4, 2025, energy assistance of more than $20 a year gave the heating
 # allowance to every household (Public Law 113-79, section 4006(a)). Public Law 119-21,
@@ -210,9 +292,42 @@
 #   October 2023, energy assistance 100         452      631   211    64    227
 #   October 2023, energy assistance 20           50      229   613   184    107
 #   October 2023, energy assistance 20.01       452      631   211    64    227
+#   October 2023, no entry for the month        395      574   268    81    210
 #   June 2025, energy assistance 100            378      560   276    83    209
-#   August 2025, energy assistance 100           50      232   604   182    110
+#   June 2025, no entry for the month           322      504   332   100    192
+#   August 2025, with or without the entry       50      232   604   182    110
 - name: Kentucky's heating allowance needs no older or disabled member in October 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40]
+    weekly_hours_worked_before_lsr: [40, 40, 40]
+    employment_income: [15_600, 15_600, 15_600]
+    rent: [7_200, 7_200, 7_200]
+    state_code: [KY, KY, KY]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true, true]
+    water_expense: [360, 360, 360]
+    sewage_expense: [240, 240, 240]
+    ky_liheap: [100, 20, 20.01]
+    ky_liheap_cooling: [0, 0, 0]
+    has_snap_qualifying_energy_assistance:
+      2023-10: [true, false, true]
+  output:
+    snap_utility_allowance_type:
+      2023-10: [SUA, IUA, SUA]
+    snap_utility_allowance:
+      2023-10: [452, 0, 452]
+    snap_actual_utility_expense:
+      2023-10: [0, 50, 0]
+    snap_excess_shelter_expense_deduction:
+      2023-10: [631, 229, 631]
+    snap_net_income:
+      2023-10: [211, 613, 211]
+    snap:
+      2023-10: [227, 107, 227]
+
+- name: The same three renters without an entry for the month keep the basic allowance in October 2023
   period: 2023
   absolute_error_margin: 0.01
   input:
@@ -229,17 +344,17 @@
     ky_liheap_cooling: [0, 0, 0]
   output:
     snap_utility_allowance_type:
-      2023-10: [SUA, IUA, SUA]
+      2023-10: [LUA, LUA, LUA]
     snap_utility_allowance:
-      2023-10: [452, 0, 452]
+      2023-10: [395, 395, 395]
     snap_actual_utility_expense:
-      2023-10: [0, 50, 0]
+      2023-10: [0, 0, 0]
     snap_excess_shelter_expense_deduction:
-      2023-10: [631, 229, 631]
+      2023-10: [574, 574, 574]
     snap_net_income:
-      2023-10: [211, 613, 211]
+      2023-10: [268, 268, 268]
     snap:
-      2023-10: [227, 107, 227]
+      2023-10: [210, 210, 210]
 
 - name: Kentucky's heating allowance needs an older or disabled member from August 2025
   period: 2025
@@ -256,6 +371,7 @@
     sewage_expense: 240
     ky_liheap: 100
     ky_liheap_cooling: 0
+    has_snap_qualifying_energy_assistance: {2025: true}
   output:
     snap_utility_allowance_type:
       2025-06: SUA
@@ -275,3 +391,128 @@
     snap:
       2025-06: 209
       2025-08: 110
+
+- name: The same renter without an entry for the months has the basic allowance through July 2025 and deducts the bills from August
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    weekly_hours_worked_before_lsr: 40
+    employment_income: 15_600
+    rent: 7_200
+    state_code: KY
+    heating_type: NATURAL_GAS
+    heat_expense_included_in_rent: true
+    water_expense: 360
+    sewage_expense: 240
+    ky_liheap: 100
+    ky_liheap_cooling: 0
+  output:
+    snap_utility_allowance_type:
+      2025-06: LUA
+      2025-07: LUA
+      2025-08: IUA
+    snap_utility_allowance:
+      2025-06: 322
+      2025-08: 0
+    snap_actual_utility_expense:
+      2025-06: 0
+      2025-08: 50
+    snap_excess_shelter_expense_deduction:
+      2025-06: 504
+      2025-08: 232
+    snap_net_income:
+      2025-06: 332
+      2025-08: 604
+    snap:
+      2025-06: 192
+      2025-08: 110
+
+# While nothing is entered on energy assistance that could count, one bill above the
+# heating allowance counts only up to it. In full, it would give a household with
+# assistance more than the allowance does. One person with rent of 300.50 a month, which
+# includes heat, and one bill, for electricity that doesn't heat. October 2026: at 70,
+# Social Security of 1,250 less 217 is 1,033, and half is 516.50. At 40, wages of 1,300
+# less 20% (260) and 217 are 823, and half is 411.50. The maximum allotment is 306.
+#                                              counted  shelter   net   30%   SNAP
+#   70, bill 600, assistance counts               402      186   847   255     51
+#   70, bill 600, no assistance                   600      384   649   195    111
+#   70, bill 360, no assistance                   360      144   889   267     39
+#   70, bill 600, nothing entered                 402      186   847   255     51
+#   70, bill 360, nothing entered                 360      144   889   267     39
+#   40, bill 600, with or without an entry        600      489   334   101    205
+- name: With an entry for the month an older Kentucky renter gets the heating allowance or deducts one high bill in full
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [70, 70, 70, 40]
+    weekly_hours_worked_before_lsr: [0, 0, 0, 40]
+    social_security_retirement: [15_000, 15_000, 15_000, 0]
+    employment_income: [0, 0, 0, 15_600]
+    rent: [3_606, 3_606, 3_606, 3_606]
+    state_code: [KY, KY, KY, KY]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true, true, true]
+    pre_subsidy_electricity_expense: [7_200, 7_200, 4_320, 7_200]
+    has_snap_qualifying_energy_assistance:
+      2026-10: [true, false, false, true]
+  output:
+    snap_utility_allowance_type:
+      2026-10: [SUA, IUA, IUA, IUA]
+    snap_actual_utility_expense:
+      2026-10: [0, 600, 360, 600]
+    snap_excess_shelter_expense_deduction:
+      2026-10: [186, 384, 144, 489]
+    snap_net_income:
+      2026-10: [847, 649, 889, 334]
+    snap:
+      2026-10: [51, 111, 39, 205]
+
+- name: Without an entry one bill counts up to the heating allowance where energy assistance could give that
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [70, 70, 40]
+    weekly_hours_worked_before_lsr: [0, 0, 40]
+    social_security_retirement: [15_000, 15_000, 0]
+    employment_income: [0, 0, 15_600]
+    rent: [3_606, 3_606, 3_606]
+    state_code: [KY, KY, KY]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true, true]
+    pre_subsidy_electricity_expense: [7_200, 4_320, 7_200]
+  output:
+    snap_utility_allowance_type:
+      2026-10: [IUA, IUA, IUA]
+    snap_actual_utility_expense:
+      2026-10: [402, 360, 600]
+    snap_excess_shelter_expense_deduction:
+      2026-10: [186, 144, 489]
+    snap_net_income:
+      2026-10: [847, 889, 334]
+    snap:
+      2026-10: [51, 39, 205]
+
+# The same at 40 in 2025, with rent of 300: 1,300 less 260 and 204 is 836, and half is 418.
+# June: 300 and 378 less 418 is 260, net 576, 30% 173, and 292 less 173 is 119. August:
+# 300 and 600 less 418 is 482, net 354, 30% 107, and 292 less 107 is 185.
+- name: Without an entry one high bill counts up to the heating allowance at any age through July 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    weekly_hours_worked_before_lsr: 40
+    employment_income: 15_600
+    rent: 3_600
+    state_code: KY
+    heating_type: NATURAL_GAS
+    heat_expense_included_in_rent: true
+    pre_subsidy_electricity_expense: 7_200
+  output:
+    snap_actual_utility_expense:
+      2025-06: 378
+      2025-07: 378
+      2025-08: 600
+    snap:
+      2025-06: 119
+      2025-08: 185

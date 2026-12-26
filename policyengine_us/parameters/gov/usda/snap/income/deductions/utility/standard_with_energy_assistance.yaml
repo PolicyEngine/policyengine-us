@@ -1,7 +1,8 @@
-description: The following states give the Standard Utility Allowance to a household that gets more energy assistance than the threshold under the Supplemental Nutrition Assistance Program.
+description: The following states give the Standard Utility Allowance to a household that gets more than $20 a year of energy assistance under the Supplemental Nutrition Assistance Program.
 # 7 U.S.C. 2014(e)(6)(C)(iv)(I) asks this of every state with a heating and cooling
 # allowance. Only Kentucky has been checked. False means that the model doesn't read
-# energy assistance for the state's allowance, not that the state has no such rule.
+# energy assistance for the state's allowance, not that the state has no such rule. The
+# monthly entry has_snap_qualifying_energy_assistance says whether the assistance counts.
 # heat_and_eat_requires_elderly_disabled.yaml holds the date from which the household
 # also needs an elderly or disabled member.
 AK:

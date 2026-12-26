@@ -6,17 +6,20 @@ class has_snap_qualifying_energy_assistance(Variable):
     entity = SPMUnit
     label = "Has energy assistance that counts for the SNAP heating allowance"
     documentation = (
-        "Whether energy assistance (LIHEAP) above the yearly threshold gives the "
-        "household the SNAP standard utility allowance in this month. Kentucky starts "
-        "the allowance in the month after the approval and keeps it through the "
-        "certification period. An entry for a month decides that month. For a first "
-        "approval in December, enter false from January to December and true from the "
+        "Whether the household has more than $20 a year of energy assistance (LIHEAP) "
+        "that counts in this month for the SNAP standard utility allowance. An entry "
+        "for a month decides that month and doesn't carry over to later months. A "
+        "yearly amount of assistance, entered or calculated, doesn't show in which "
+        "months it counts, so it isn't read. Kentucky starts the allowance in the "
+        "month after the approval and keeps it through the certification period. For "
+        "a first approval in December, enter false through December and true from the "
         "next January. For an approval in the year before, enter true for the months "
-        "in which it still counts, or enter that year's amount of assistance. Without "
-        "an entry, assistance above the threshold counts in every month of its "
-        "calendar year, and an amount entered for the year before counts in every "
-        "month too. Only the states in standard_with_energy_assistance read this, and "
-        "where the law asks for an elderly or disabled member, an entry doesn't "
+        "in which it still counts. Without an entry, no assistance counts. But where "
+        "it could give the allowance, water and sewage bills then still count as two "
+        "utilities, and other actual bills only up to that allowance. In a run of "
+        "several households, an entry for one is an entry of false for the others. "
+        "Only the states that are true in standard_with_energy_assistance read this, "
+        "and where the law asks for an elderly or disabled member, an entry doesn't "
         "replace that condition."
     )
     definition_period = MONTH
@@ -27,19 +30,5 @@ class has_snap_qualifying_energy_assistance(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.usda.snap.income.deductions.utility
-        # The payments read here, for heating and for cooling, are Kentucky's.
-        payments = ["ky_liheap", "ky_liheap_cooling"]
-        this_year = add(spm_unit, period.this_year, payments)
-        # An amount for the year before counts only if it was entered. The model
-        # doesn't calculate one.
-        simulation = spm_unit.simulation
-        entered = [
-            payment
-            for payment in payments
-            if period.last_year
-            in simulation.get_holder(payment).get_input_periods(simulation.branch_name)
-        ]
-        last_year = add(spm_unit, period.last_year, entered)
-        threshold = p.energy_assistance_threshold
-        return (this_year > threshold) | (last_year > threshold)
+        # Without a formula, an entry would carry over to the months after it.
+        return False
