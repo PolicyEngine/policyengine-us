@@ -1,1 +1,1 @@
-Updated Washington Working Connections Child Care copayments for October 2026 and corrected the income cutoffs for the preceding schedule.
+Washington child care copays follow the October 2026 schedule, and families authorized earlier can keep their copay until they reapply.

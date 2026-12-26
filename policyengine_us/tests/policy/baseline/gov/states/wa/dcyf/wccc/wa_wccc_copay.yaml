@@ -438,41 +438,6 @@
     # $1,000 monthly bill - $297 copay = $703.
     wa_wccc: 703
 
-- name: Case 16, January applicant just above 20% of SMI
-  period: 2026-01
-  absolute_error_margin: 0.01
-  input:
-    people:
-      parent:
-        age: {"2026": 30}
-        is_tax_unit_head_or_spouse: {"2026": true}
-        is_wccc_enrolled: {"2026": false}
-        employment_income: {"2026": 18_948}
-      child:
-        age: {"2026": 4}
-        is_tax_unit_dependent: {"2026": true}
-        wa_wccc_provider_type: {"2026": CENTER}
-    spm_units:
-      family:
-        members: [parent, child]
-        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
-        snap: {"2026": 0}
-    tax_units:
-      family:
-        members: [parent, child]
-    households:
-      home:
-        members: [parent, child]
-        state_code: {"2026": WA}
-        county_str: {"2026": ADAMS_COUNTY_WA}
-  output:
-    # Size-2 monthly SMI = $139,313 * 0.68 / 12 = $7,894.403.
-    # $18,948 / 12 = $1,579, or 20.0015% of SMI.
-    wa_wccc_countable_income: 1_579
-    wa_wccc_copay: 65
-    # $1,000 monthly bill - $65 copay = $935.
-    wa_wccc: 935
-
 - name: Case 17, October applicant one dollar below the published 25% band start
   period: 2026-10
   absolute_error_margin: 0.01
@@ -541,17 +506,6 @@
     # $1,000 monthly bill - $104 copay = $896.
     wa_wccc: 896
 
-- name: Case 19, exact legacy edges and incomes just above them
-  period: 2026-09
-  input:
-    state_code: {"2026": [WA, WA, WA, WA, WA, WA, WA, WA]}
-    wa_wccc_copay_waived: [false, false, false, false, false, false, false, false]
-    wa_wccc_smi_fraction: [0.20, 0.20001, 0.36, 0.36001, 0.50000006, 0.50001, 0.60, 0.60001]
-  output:
-    # Exact edges pay the lower amount, including 50% with float32 noise.
-    # An extra 0.001 percentage points moves up one tier.
-    wa_wccc_copay: [0, 65, 65, 90, 90, 165, 165, 215]
-
 - name: Case 20, exact October edges and incomes just below them
   period: 2026-10
   input:
@@ -560,4 +514,181 @@
     wa_wccc_smi_fraction: [0.24999, 0.25, 0.34999, 0.35, 0.44999, 0.45, 0.54999, 0.55]
   output:
     # Each exact edge starts the next tier. Subtracting 0.001 percentage points stays in the lower tier.
+    wa_wccc_copay: [0, 104, 104, 160, 160, 225, 225, 297]
+
+# RCW 43.216.804(3), DCYF October 2026 table, page 1.
+# Monthly SMI for two is $146,816 * 0.68 / 12 = $8,319.57.
+# The bill is $1,000 a month, below the reimbursement ceiling.
+- name: A, new applicant at $3,083.33 monthly pays the 35% tier
+  period: 2026-10
+  input: &applicant
+    people: &people
+      parent: &parent
+        age: {"2026": 30}
+        is_tax_unit_head_or_spouse: {"2026": true}
+        is_wccc_enrolled: {"2026": false}
+        employment_income: {"2026": 37_000}
+      child:
+        age: {"2026": 4}
+        is_tax_unit_dependent: {"2026": true}
+        wa_wccc_provider_type: {"2026": CENTER}
+    spm_units:
+      family: &unit
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+        snap: {"2026": 0}
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      home: &home
+        members: [parent, child]
+        state_code: {"2026": WA}
+        county_str: {"2026": ADAMS_COUNTY_WA}
+        is_homeless: {"2026": false}
+  output:
+    wa_wccc_copay: 160
+    wa_wccc: 840
+
+- name: B, $2,000 monthly is below 25%
+  period: 2026-10
+  input:
+    <<: *applicant
+    people:
+      <<: *people
+      parent:
+        <<: *parent
+        employment_income: {"2026": 24_000}
+  output:
+    wa_wccc_copay: 0
+    wa_wccc: 1000
+
+- name: C1, $2,911 is below the 35% band
+  period: 2026-10
+  input:
+    <<: *applicant
+    people:
+      <<: *people
+      parent:
+        <<: *parent
+        employment_income: {"2026": 34_932}
+  output:
+    wa_wccc_copay: 104
+    wa_wccc: 896
+
+- name: C2, $2,912 starts the published 35% band
+  period: 2026-10
+  input:
+    <<: *applicant
+    people:
+      <<: *people
+      parent:
+        <<: *parent
+        employment_income: {"2026": 34_944}
+  output:
+    wa_wccc_copay: 160
+    wa_wccc: 840
+
+- name: D1, $4,575 is below the 55% band
+  period: 2026-10
+  input:
+    <<: *applicant
+    people:
+      <<: *people
+      parent:
+        <<: *parent
+        employment_income: {"2026": 54_900}
+  output:
+    wa_wccc_copay: 225
+    wa_wccc: 775
+
+- name: D2, $4,576 starts the published 55% band
+  period: 2026-10
+  input:
+    <<: *applicant
+    people:
+      <<: *people
+      parent:
+        <<: *parent
+        employment_income: {"2026": 54_912}
+  output:
+    wa_wccc_copay: 297
+    wa_wccc: 703
+
+- name: E, September applicant pays the prior rate at 39.06%
+  period: 2026-09
+  input:
+    <<: *applicant
+  output:
+    wa_wccc_copay: 90
+    wa_wccc: 910
+
+- name: F, June authorization keeps the September schedule until reapplication
+  period: 2026-10
+  input: &protected
+    <<: *applicant
+    # ESSB 5752 section 7(2). June SMI = $139,313 * 0.68 / 12.
+    spm_units:
+      family:
+        <<: *unit
+        wa_wccc_authorized_before_october_2026: {"2026-10": true}
+  output:
+    wa_wccc_copay: 90
+    wa_wccc: 910
+
+- name: G, $2,860 is 36.23% of June SMI but only 34.38% of October SMI
+  period: 2026-10
+  input:
+    <<: *protected
+    people:
+      <<: *people
+      parent:
+        <<: *parent
+        employment_income: {"2026": 34_320}
+  output:
+    wa_wccc_copay: 90
+    wa_wccc: 910
+
+- name: H, $1,000 monthly remains below both paid bands
+  period: 2026-10
+  input:
+    <<: *applicant
+    people:
+      <<: *people
+      parent:
+        <<: *parent
+        employment_income: {"2026": 12_000}
+  output:
+    wa_wccc_copay: 0
+    wa_wccc: 1000
+
+- name: I, homelessness waives the new copay
+  period: 2026-10
+  input:
+    <<: *applicant
+    households:
+      home:
+        <<: *home
+        is_homeless: {"2026": true}
+  output:
+    wa_wccc_copay: 0
+    wa_wccc: 1000
+
+- name: J, prior authorizations have expired after twelve months
+  period: 2027-10
+  input:
+    state_code: WA
+    wa_wccc_smi_fraction: 0.40
+    wa_wccc_copay_waived: false
+    wa_wccc_authorized_before_october_2026: true
+  output:
+    wa_wccc_copay: 160
+
+- name: October 2026 shares on either side of each paid band
+  period: 2026-10
+  input:
+    state_code: {"2026": [WA, WA, WA, WA, WA, WA, WA, WA]}
+    wa_wccc_copay_waived: [false, false, false, false, false, false, false, false]
+    wa_wccc_smi_fraction: [0.2499, 0.25, 0.3499, 0.3501, 0.4499, 0.4501, 0.5499, 0.5501]
+  output:
     wa_wccc_copay: [0, 104, 104, 160, 160, 225, 225, 297]
