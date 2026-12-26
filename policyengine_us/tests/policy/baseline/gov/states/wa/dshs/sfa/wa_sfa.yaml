@@ -459,3 +459,18 @@
   output:
     # WAC 388-408-0020(1)(d) covers SFA too. The student's wages don't count.
     wa_sfa: 450
+
+- name: Child support that a parent pays comes off for SFA too
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {<<: *parent, employment_income_before_lsr: {2026: 13_200}, self_employment_income_before_lsr: {2026: -3_600}, child_support_expense: {2026: 1_200}}
+      child: *child
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      family: {members: [parent, child], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0105(4): $570 - (($1,100 - $500) / 2 - $100) = $370.
+    wa_sfa: 370

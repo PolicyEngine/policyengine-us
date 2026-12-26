@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import reform_changed_variable
+from policyengine_us.variables.gov.states.wa.dshs.rca.wa_rca import (
+    get_wa_rca_deduction_for_others,
+)
+from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_income_eligible import (
+    _wa_cash_income_eligible,
+)
 
 
 class wa_rca_eligible(Variable):
@@ -37,6 +44,28 @@ class wa_rca_eligible(Variable):
         not_otherwise_eligible = ~tanf_eligible & ~sfa_eligible
 
         income_eligible = spm_unit("wa_tanf_income_eligible", period)
+        # TANF's test takes off the difference between the payment standards. Until
+        # July 2024 more came off for a spouse who didn't apply. An entered or
+        # reformed wa_tanf_income_eligible stands.
+        deduction, difference = get_wa_rca_deduction_for_others(
+            spm_unit, period, parameters
+        )
+        more = deduction - difference
+        if np.any(more) and not (
+            has_input_for_period(spm_unit.simulation, "wa_tanf_income_eligible", period)
+            or reform_changed_variable(
+                spm_unit.simulation.tax_benefit_system,
+                "wa_tanf_income_eligible",
+                period,
+            )
+        ):
+            income_eligible = _wa_cash_income_eligible(
+                spm_unit,
+                period,
+                parameters,
+                person("wa_tanf_student_earnings_exempt", period),
+                spm_unit("wa_tanf_countable_income", period) - more,
+            )
         resources_eligible = spm_unit("wa_tanf_resources_eligible", period)
 
         return (

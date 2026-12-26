@@ -515,7 +515,7 @@
     wa_tanf: [370, 0]
     wa_sfa: [0, 370]
 
-- name: A business loss still lowers the wages of a family that pays child support
+- name: Support paid comes off the wages, and a business loss doesn't
   period: 2026-11
   absolute_error_margin: 0.01
   input:
@@ -536,13 +536,12 @@
       payer: {members: [payer, payer_child], state_code: {2026: WA}}
       other: {members: [other, other_child], state_code: {2026: WA}}
   output:
-    # Without the loss, ($1,000 - $500) / 2 = $250 counts. WAC 388-450-0105(4)
-    # takes the $300 of support off, so nothing counts: $570. The model has no
-    # deduction for support paid. With the loss of $600, nothing counts either.
+    # The loss of $600 doesn't count, so ($1,000 - $500) / 2 = $250 does. WAC
+    # 388-450-0105(4) takes the $300 of support off, and nothing is left: $570.
     # The other family pays no support: $570 - $250 = $320.
     wa_tanf: [570, 320]
 
-- name: A business loss still lowers the wages of a family that pays for care before it gets aid
+- name: Care costs before aid replace what a business loss took off the wages
   period: 2026-11
   absolute_error_margin: 0.01
   input:
@@ -569,7 +568,7 @@
     # Without the loss, ($800 - $500) / 2 = $150 counts. WAC 388-450-0170(4)
     # takes off care costs before approval, up to $175 for a child of 8 when the
     # parent works more than 120 hours. The $160 leave nothing: $570. The model
-    # has no such deduction. With the loss of $300, nothing counts either.
+    # takes off $150, what the loss of $300 would take off.
     # The deduction ends once the family gets aid: $570 - $150 = $420.
     wa_tanf: [570, 420, 420]
 
@@ -788,3 +787,390 @@
       other_home: {members: [other_parent, other_child], state_code: {2026: WA}}
   output:
     wa_tanf: [450, 570]
+
+- name: A parent on SSI, a working student of 19 and a child of 3, with and without parent ids
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_unknown_772: {<<: *parent_on_ssi, person_id: {2026: 1}}
+      student_unknown_772: {<<: *older_student, employment_income_before_lsr: {2026: 9_264}, person_id: {2026: 2}}
+      child_unknown_772: {<<: *child, age: {2026: 3}, person_id: {2026: 3}}
+      parent_unknown_900: {<<: *parent_on_ssi, person_id: {2026: 4}}
+      student_unknown_900: {<<: *older_student, employment_income_before_lsr: {2026: 10_800}, person_id: {2026: 5}}
+      child_unknown_900: {<<: *child, age: {2026: 3}, person_id: {2026: 6}}
+      parent_unknown_1200: {<<: *parent_on_ssi, person_id: {2026: 7}}
+      student_unknown_1200: {<<: *older_student, employment_income_before_lsr: {2026: 14_400}, person_id: {2026: 8}}
+      child_unknown_1200: {<<: *child, age: {2026: 3}, person_id: {2026: 9}}
+      parent_siblings_772: {<<: *parent_on_ssi, person_id: {2026: 10}}
+      student_siblings_772: {<<: *older_student, employment_income_before_lsr: {2026: 9_264}, person_id: {2026: 11}, parent_1_id: {2026: 10}}
+      child_siblings_772: {<<: *child, age: {2026: 3}, person_id: {2026: 12}, parent_1_id: {2026: 10}}
+      parent_siblings_900: {<<: *parent_on_ssi, person_id: {2026: 13}}
+      student_siblings_900: {<<: *older_student, employment_income_before_lsr: {2026: 10_800}, person_id: {2026: 14}, parent_1_id: {2026: 13}}
+      child_siblings_900: {<<: *child, age: {2026: 3}, person_id: {2026: 15}, parent_1_id: {2026: 13}}
+      parent_siblings_1200: {<<: *parent_on_ssi, person_id: {2026: 16}}
+      student_siblings_1200: {<<: *older_student, employment_income_before_lsr: {2026: 14_400}, person_id: {2026: 17}, parent_1_id: {2026: 16}}
+      child_siblings_1200: {<<: *child, age: {2026: 3}, person_id: {2026: 18}, parent_1_id: {2026: 16}}
+      parent_student_parent_772: {<<: *parent_on_ssi, person_id: {2026: 19}}
+      student_student_parent_772: {<<: *older_student, employment_income_before_lsr: {2026: 9_264}, person_id: {2026: 20}, parent_1_id: {2026: 19}}
+      child_student_parent_772: {<<: *child, age: {2026: 3}, person_id: {2026: 21}, parent_1_id: {2026: 20}}
+      parent_student_parent_900: {<<: *parent_on_ssi, person_id: {2026: 22}}
+      student_student_parent_900: {<<: *older_student, employment_income_before_lsr: {2026: 10_800}, person_id: {2026: 23}, parent_1_id: {2026: 22}}
+      child_student_parent_900: {<<: *child, age: {2026: 3}, person_id: {2026: 24}, parent_1_id: {2026: 23}}
+      parent_student_parent_1200: {<<: *parent_on_ssi, person_id: {2026: 25}}
+      student_student_parent_1200: {<<: *older_student, employment_income_before_lsr: {2026: 14_400}, person_id: {2026: 26}, parent_1_id: {2026: 25}}
+      child_student_parent_1200: {<<: *child, age: {2026: 3}, person_id: {2026: 27}, parent_1_id: {2026: 26}}
+    spm_units:
+      unknown_772: {members: [parent_unknown_772, student_unknown_772, child_unknown_772]}
+      unknown_900: {members: [parent_unknown_900, student_unknown_900, child_unknown_900]}
+      unknown_1200: {members: [parent_unknown_1200, student_unknown_1200, child_unknown_1200]}
+      siblings_772: {members: [parent_siblings_772, student_siblings_772, child_siblings_772]}
+      siblings_900: {members: [parent_siblings_900, student_siblings_900, child_siblings_900]}
+      siblings_1200: {members: [parent_siblings_1200, student_siblings_1200, child_siblings_1200]}
+      student_parent_772: {members: [parent_student_parent_772, student_student_parent_772, child_student_parent_772]}
+      student_parent_900: {members: [parent_student_parent_900, student_student_parent_900, child_student_parent_900]}
+      student_parent_1200: {members: [parent_student_parent_1200, student_student_parent_1200, child_student_parent_1200]}
+    households:
+      unknown_772: {members: [parent_unknown_772, student_unknown_772, child_unknown_772], state_code: {2026: WA}}
+      unknown_900: {members: [parent_unknown_900, student_unknown_900, child_unknown_900], state_code: {2026: WA}}
+      unknown_1200: {members: [parent_unknown_1200, student_unknown_1200, child_unknown_1200], state_code: {2026: WA}}
+      siblings_772: {members: [parent_siblings_772, student_siblings_772, child_siblings_772], state_code: {2026: WA}}
+      siblings_900: {members: [parent_siblings_900, student_siblings_900, child_siblings_900], state_code: {2026: WA}}
+      siblings_1200: {members: [parent_siblings_1200, student_siblings_1200, child_siblings_1200], state_code: {2026: WA}}
+      student_parent_772: {members: [parent_student_parent_772, student_student_parent_772, child_student_parent_772], state_code: {2026: WA}}
+      student_parent_900: {members: [parent_student_parent_900, student_student_parent_900, child_student_parent_900], state_code: {2026: WA}}
+      student_parent_1200: {members: [parent_student_parent_1200, student_student_parent_1200, child_student_parent_1200], state_code: {2026: WA}}
+  output:
+    # Wages of $772, $900 and $1,200, first without parent ids, then as siblings,
+    # then with the student as the child's parent. The grant is for two people:
+    # $570. The wages of siblings don't count (WAC 388-450-0070(2)(a)). In the
+    # other families $136, $200 and $350 count, less the $706 - $570 = $136 for
+    # the parent on SSI: $0, $64 and $214.
+    wa_tanf: [570, 506, 356, 570, 570, 570, 570, 506, 356]
+
+- name: Child support that a parent pays comes off the countable income
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &citizen_parent
+        age: {2026: 39}
+        immigration_status: {2026: CITIZEN}
+        employment_income_before_lsr: {2026: 19_452}
+        child_support_expense: {2026: 1_200}
+      child: *child
+      parent_at_10: {<<: *citizen_parent, employment_income_before_lsr: {2026: 19_680}, child_support_expense: {2026: 120}}
+      child_at_10: *child
+      parent_below_10: {<<: *citizen_parent, employment_income_before_lsr: {2026: 19_692}, child_support_expense: {2026: 120}}
+      child_below_10: *child
+      parent_with_1700: {<<: *citizen_parent, employment_income_before_lsr: {2026: 20_400}, child_support_expense: {2026: 3_600}}
+      child_with_1700: *child
+    spm_units:
+      family: {members: [parent, child]}
+      at_10: {members: [parent_at_10, child_at_10]}
+      below_10: {members: [parent_below_10, child_below_10]}
+      with_1700: {members: [parent_with_1700, child_with_1700]}
+    households:
+      family: {members: [parent, child], state_code: {2026: WA}}
+      at_10: {members: [parent_at_10, child_at_10], state_code: {2026: WA}}
+      below_10: {members: [parent_below_10, child_below_10], state_code: {2026: WA}}
+      with_1700: {members: [parent_with_1700, child_with_1700], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0105(4). ($1,621 - $500) / 2 = $560.50, less $100 of support:
+    # $570 - $460.50 = $109.50, paid as $109.
+    # $1,640 and $10 of support: $570 - $560 = $10. $1,641: $9.50, not paid.
+    # WAC 388-450-0165(3)(a) takes the support off for the gross limit of $1,640
+    # too: $1,700 - $300 is below it, and $570 - ($600 - $300) = $270.
+    wa_tanf_countable_income: [460.5, 560, 560.5, 300]
+    wa_tanf: [109, 10, 0, 270]
+
+- name: A business loss doesn't lower wages in a family that pays child support
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      over_limit: {<<: *citizen_parent, employment_income_before_lsr: {2026: 20_400}, self_employment_income_before_lsr: {2026: -3_600}, child_support_expense: {2026: 600}}
+      child_over_limit: *child
+      pays_50: {<<: *citizen_parent, employment_income_before_lsr: {2026: 13_200}, self_employment_income_before_lsr: {2026: -3_600}, child_support_expense: {2026: 600}}
+      child_pays_50: *child
+      pays_1: {<<: *citizen_parent, employment_income_before_lsr: {2026: 13_200}, self_employment_income_before_lsr: {2026: -3_600}, child_support_expense: {2026: 12}}
+      child_pays_1: *child
+    spm_units:
+      over_limit: {members: [over_limit, child_over_limit]}
+      pays_50: {members: [pays_50, child_pays_50]}
+      pays_1: {members: [pays_1, child_pays_1]}
+    households:
+      over_limit: {members: [over_limit, child_over_limit], state_code: {2026: WA}}
+      pays_50: {members: [pays_50, child_pays_50], state_code: {2026: WA}}
+      pays_1: {members: [pays_1, child_pays_1], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0085(4) leaves out the loss of $300. $1,700 - $50 is above the
+    # gross limit of $1,640. $1,100 of wages count ($1,100 - $500) / 2 = $300:
+    # $570 - ($300 - $50) = $320, and $570 - ($300 - $1) = $271.
+    wa_tanf: [0, 320, 271]
+
+- name: The department's example of a couple that pays child support
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      husband:
+        age: {2026: 40}
+        immigration_status: {2026: CITIZEN}
+        unemployment_compensation: {2026: 12_000}
+        child_support_expense: {2026: 3_300}
+      wife: {age: {2026: 38}, immigration_status: {2026: CITIZEN}}
+      first_child: *child
+      second_child: *child
+    marital_units:
+      couple: {members: [husband, wife]}
+      first_child: {members: [first_child]}
+      second_child: {members: [second_child]}
+    spm_units:
+      family: {members: [husband, wife, first_child, second_child]}
+    households:
+      family: {members: [husband, wife, first_child, second_child], state_code: {2026: WA}}
+  output:
+    # Example 2 for WAC 388-450-0105 at https://www.dshs.wa.gov/allocation-and-deeming:
+    # $1,000 - $275 = $725, and $833 - $725 = $108.
+    wa_tanf_countable_income: 725
+    wa_tanf: 108
+
+- name: Child support paid doesn't come off support received or a child's own income
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      gets_support: {<<: *citizen_parent, employment_income_before_lsr: {2026: 0}, child_support_expense: {2026: 3_600}, child_support_received: {2026: 2_400}}
+      child_of_support: *child
+      pays_only: {<<: *citizen_parent, employment_income_before_lsr: {2026: 0}, child_support_expense: {2026: 3_600}}
+      child_with_income: {<<: *child, social_security: {2026: 2_400}}
+    spm_units:
+      gets_support: {members: [gets_support, child_of_support]}
+      childs_income: {members: [pays_only, child_with_income]}
+    households:
+      gets_support: {members: [gets_support, child_of_support], state_code: {2026: WA}}
+      childs_income: {members: [pays_only, child_with_income], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0162(2)(a) counts the child's income against the payment
+    # standard: $570 - $200 = $370.
+    wa_tanf: [370, 370]
+
+- name: Child support paid comes off up to the need standard for one person
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {<<: *citizen_parent, employment_income_before_lsr: {2026: 0}, alimony_income: {2026: 50_400}, child_support_expense: {2026: 48_000}}
+      child: *child
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      family: {members: [parent, child], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0105(4) and 388-478-0015: at most $3,942 for one child from July
+    # 2026. $4,200 - $3,942 = $258, and $570 - $258 = $312.
+    wa_tanf: 312
+
+- name: A family that pays child support keeps its grant where the unit isn't clear
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {<<: *citizen_parent, employment_income_before_lsr: {2026: 9_612}, child_support_expense: {2026: 0}}
+      child: *child
+      partner: &paying_partner {age: {2026: 39}, immigration_status: {2026: CITIZEN}, child_support_expense: {2026: 1_200}}
+      small_parent: {<<: *citizen_parent, employment_income_before_lsr: {2026: 22_716}, child_support_expense: {2026: 0}}
+      small_child: *child
+      small_partner: *paying_partner
+      other_parent: {<<: *citizen_parent, employment_income_before_lsr: {2026: 22_716}, child_support_expense: {2026: 0}}
+      other_child: *child
+      other_partner: {<<: *paying_partner, child_support_expense: {2026: 0}}
+      loss_parent: {<<: *citizen_parent, employment_income_before_lsr: {2026: 13_200}, self_employment_income_before_lsr: {2026: -3_600}, child_support_expense: {2026: 0}}
+      loss_child: *child
+      loss_partner: *paying_partner
+      on_ssi: {<<: *parent_on_ssi, pension_income: {2026: 3_600}, child_support_expense: {2026: 1_200}}
+      ssi_child: *child
+    spm_units:
+      family: {members: [parent, child, partner]}
+      small: {members: [small_parent, small_child, small_partner]}
+      other: {members: [other_parent, other_child, other_partner]}
+      loss: {members: [loss_parent, loss_child, loss_partner]}
+      ssi: {members: [on_ssi, ssi_child]}
+    households:
+      family: {members: [parent, child, partner], state_code: {2026: WA}}
+      small: {members: [small_parent, small_child, small_partner], state_code: {2026: WA}}
+      other: {members: [other_parent, other_child, other_partner], state_code: {2026: WA}}
+      loss: {members: [loss_parent, loss_child, loss_partner], state_code: {2026: WA}}
+      ssi: {members: [on_ssi, ssi_child], state_code: {2026: WA}}
+  output:
+    # The model puts an unmarried partner into the unit and doesn't take the
+    # partner's support off. Such a family keeps the exact grant: $706 - ($801 -
+    # $500) / 2 = $555.50, and $706 - ($1,893 - $500) / 2 = $9.50. Without support
+    # paid, $9.50 isn't paid. A loss of $300 still offsets wages of $1,100:
+    # $706 - ($800 - $500) / 2 = $556.
+    # A parent on SSI pays $100 out of $300 of pension: $450 - ($300 - $120) =
+    # $270, as if nothing were paid.
+    wa_tanf: [555.5, 9.5, 0, 556, 270]
+
+- name: Care costs come off only as far as a business loss lowered the wages
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      care_1: &loss_and_care {<<: *citizen_parent, employment_income_before_lsr: {2026: 13_200}, self_employment_income_before_lsr: {2026: -3_600}, child_support_expense: {2026: 0}}
+      child_1: {<<: *child, pre_subsidy_childcare_expenses: {2026: 12}}
+      care_50: *loss_and_care
+      child_50: {<<: *child, pre_subsidy_childcare_expenses: {2026: 600}}
+      care_200: *loss_and_care
+      child_200: {<<: *child, pre_subsidy_childcare_expenses: {2026: 2_400}}
+      care_and_support: {<<: *loss_and_care, child_support_expense: {2026: 1_200}}
+      child_both: {<<: *child, pre_subsidy_childcare_expenses: {2026: 2_400}}
+    spm_units:
+      care_1: {members: [care_1, child_1]}
+      care_50: {members: [care_50, child_50]}
+      care_200: {members: [care_200, child_200]}
+      both: {members: [care_and_support, child_both]}
+    households:
+      care_1: {members: [care_1, child_1], state_code: {2026: WA}}
+      care_50: {members: [care_50, child_50], state_code: {2026: WA}}
+      care_200: {members: [care_200, child_200], state_code: {2026: WA}}
+      both: {members: [care_and_support, child_both], state_code: {2026: WA}}
+  output:
+    # $1,100 of wages count $300. A loss of $300 would lower that by $150, so at
+    # most $150 comes off for care costs: $570 - ($300 - $1) = $271, $570 - ($300
+    # - $50) = $320, and $570 - $150 = $420. With $100 of support, $50 of care
+    # costs come off: $420.
+    wa_tanf: [271, 320, 420, 420]
+
+- name: A family that pays for care keeps a grant below $10 until it is entered as enrolled
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: {<<: *citizen_parent, child_support_expense: {2026: 0}}
+      applicant_child: {<<: *child, pre_subsidy_childcare_expenses: {2026: 1_920}}
+      enrolled: {<<: *citizen_parent, child_support_expense: {2026: 0}}
+      enrolled_child: {<<: *child, pre_subsidy_childcare_expenses: {2026: 1_920}}
+    spm_units:
+      applicant: {members: [applicant, applicant_child]}
+      enrolled: {members: [enrolled, enrolled_child], is_tanf_enrolled: true}
+    households:
+      applicant: {members: [applicant, applicant_child], state_code: {2026: WA}}
+      enrolled: {members: [enrolled, enrolled_child], state_code: {2026: WA}}
+  output:
+    # $570 - $560.50 = $9.50. Before approval care costs would raise it (WAC
+    # 388-450-0170(4)), and the model doesn't take them off. With aid they don't
+    # count, and WAC 388-412-0005(5) pays nothing below $10.
+    wa_tanf: [9.5, 0]
+
+- name: Support that a parent pays, with an only child of 18 in school full time or part time
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &parent_of_student {<<: *citizen_parent, employment_income_before_lsr: {2026: 0}, pension_income: {2026: 6_000}, child_support_expense: {2026: 6_000}, child_support_received: {2026: 6_000}}
+      full_time: &pupil_of_18 {<<: *child, age: {2026: 18}, is_in_secondary_school: {2026: true}}
+      other_parent: *parent_of_student
+      part_time: {<<: *pupil_of_18, wa_tanf_attends_school_part_time: {2026: true}}
+    spm_units:
+      full_time: {members: [parent, full_time]}
+      part_time: {members: [other_parent, part_time]}
+    households:
+      full_time: {members: [parent, full_time], state_code: {2026: WA}}
+      part_time: {members: [other_parent, part_time], state_code: {2026: WA}}
+  output:
+    # The $500 of support paid takes off the $500 of pension. The $500 received
+    # for the student counts: $570 - $500 = $70. The model assumes full-time
+    # school. A part-time student of 18 is no child here (WAC 388-404-0005(1)(b)).
+    wa_tanf: [70, 0]
+
+- name: Support that a child of 17 pays doesn't come off the mother's income
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {<<: *citizen_parent, employment_income_before_lsr: {2026: 0}, pension_income: {2026: 3_600}, child_support_expense: {2026: 0}}
+      son: {<<: *child, age: {2026: 17}, child_support_expense: {2026: 2_400}}
+    spm_units:
+      family: {members: [mother, son]}
+    households:
+      home: {members: [mother, son], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0105 covers those who are financially responsible for the unit:
+    # $570 - $300 = $270.
+    wa_tanf: 270
+
+- name: A parent on SSI, a working student of 19, a child of 8 and $300 of support
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_for_parent: {<<: *parent_on_ssi, child_support_received: {2026: 3_600}}
+      student_for_parent: {<<: *older_student, employment_income_before_lsr: {2026: 9_264}}
+      child_for_parent: {<<: *child}
+      parent_for_child: {<<: *parent_on_ssi}
+      student_for_child: {<<: *older_student, employment_income_before_lsr: {2026: 9_264}}
+      child_for_child: {<<: *child, child_support_received: {2026: 3_600}}
+      parent_new_for_parent: {<<: *parent_on_ssi, child_support_received: {2026: 3_600}}
+      student_new_for_parent: {<<: *older_student, employment_income_before_lsr: {2026: 9_264}}
+      child_new_for_parent: {<<: *child}
+      parent_new_for_child: {<<: *parent_on_ssi}
+      student_new_for_child: {<<: *older_student, employment_income_before_lsr: {2026: 9_264}}
+      child_new_for_child: {<<: *child, child_support_received: {2026: 3_600}}
+      parent_more_wages: {<<: *parent_on_ssi, child_support_received: {2026: 3_600}}
+      student_more_wages: {<<: *older_student, employment_income_before_lsr: {2026: 10_800}}
+      child_more_wages: {<<: *child}
+      parent_new_more_wages: {<<: *parent_on_ssi}
+      student_new_more_wages: {<<: *older_student, employment_income_before_lsr: {2026: 10_800}}
+      child_new_more_wages: {<<: *child, child_support_received: {2026: 3_600}}
+    spm_units:
+      for_parent: {members: [parent_for_parent, student_for_parent, child_for_parent]}
+      for_child: {members: [parent_for_child, student_for_child, child_for_child]}
+      new_for_parent: {members: [parent_new_for_parent, student_new_for_parent, child_new_for_parent], wa_tanf_is_new_applicant: true}
+      new_for_child: {members: [parent_new_for_child, student_new_for_child, child_new_for_child], wa_tanf_is_new_applicant: true}
+      more_wages: {members: [parent_more_wages, student_more_wages, child_more_wages]}
+      new_more_wages: {members: [parent_new_more_wages, student_new_more_wages, child_new_more_wages], wa_tanf_is_new_applicant: true}
+    households:
+      for_parent: {members: [parent_for_parent, student_for_parent, child_for_parent], state_code: {2026: WA}}
+      for_child: {members: [parent_for_child, student_for_child, child_for_child], state_code: {2026: WA}}
+      new_for_parent: {members: [parent_new_for_parent, student_new_for_parent, child_new_for_parent], state_code: {2026: WA}}
+      new_for_child: {members: [parent_new_for_child, student_new_for_child, child_new_for_child], state_code: {2026: WA}}
+      more_wages: {members: [parent_more_wages, student_more_wages, child_more_wages], state_code: {2026: WA}}
+      new_more_wages: {members: [parent_new_more_wages, student_new_more_wages, child_new_more_wages], state_code: {2026: WA}}
+  output:
+    # The support counts in full only as a new applicant's child's own income: the
+    # student's wages don't count (WAC 388-450-0070(2)(a)), and $570 - $300 = $270.
+    # Otherwise the wages still count, until the entries show how much of the
+    # support counts. The grant is as if everybody were in the unit: $706 - ($772 - $500) / 2 - $300
+    # = $270, and with $900 of wages $706 - $200 - $300 = $206.
+    wa_tanf: [270, 270, 270, 270, 206, 270]
+
+- name: A parent on SSI, a child of 8 and $300 of support
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_for_parent: {<<: *parent_on_ssi, child_support_received: {2026: 3_600}}
+      child_for_parent: {<<: *child}
+      parent_for_child: {<<: *parent_on_ssi}
+      child_for_child: {<<: *child, child_support_received: {2026: 3_600}}
+      parent_new_for_parent: {<<: *parent_on_ssi, child_support_received: {2026: 3_600}}
+      child_new_for_parent: {<<: *child}
+      parent_new_for_child: {<<: *parent_on_ssi}
+      child_new_for_child: {<<: *child, child_support_received: {2026: 3_600}}
+    spm_units:
+      for_parent: {members: [parent_for_parent, child_for_parent]}
+      for_child: {members: [parent_for_child, child_for_child]}
+      new_for_parent: {members: [parent_new_for_parent, child_new_for_parent], wa_tanf_is_new_applicant: true}
+      new_for_child: {members: [parent_new_for_child, child_new_for_child], wa_tanf_is_new_applicant: true}
+    households:
+      for_parent: {members: [parent_for_parent, child_for_parent], state_code: {2026: WA}}
+      for_child: {members: [parent_for_child, child_for_child], state_code: {2026: WA}}
+      new_for_parent: {members: [parent_new_for_parent, child_new_for_parent], state_code: {2026: WA}}
+      new_for_child: {members: [parent_new_for_child, child_new_for_child], state_code: {2026: WA}}
+  output:
+    # $450 - $300 = $150 before approval if the support is the child's own income
+    # (WAC 388-450-0162(2)(a)). Without both entries the deduction of $570 - $450 =
+    # $120 comes off the support: $450 - ($300 - $120) = $270.
+    wa_tanf: [270, 270, 270, 150]

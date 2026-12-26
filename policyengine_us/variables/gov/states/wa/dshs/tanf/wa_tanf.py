@@ -4,7 +4,7 @@ from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_incom
 )
 from policyengine_us.variables.gov.states.wa.dshs.wa_cash_grant_helpers import (
     get_wa_countable_income,
-    get_wa_issued_grant,
+    get_wa_tanf_or_rca_grant,
     get_wa_unrounded_grant,
 )
 
@@ -46,4 +46,4 @@ class wa_tanf(Variable):
 
     def formula_1998_09_01(spm_unit, period, parameters):
         countable_income = _countable_income(spm_unit, period, parameters)
-        return get_wa_issued_grant(spm_unit, period, parameters, countable_income)
+        return get_wa_tanf_or_rca_grant(spm_unit, period, parameters, countable_income)

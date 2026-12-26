@@ -60,9 +60,10 @@ def get_wa_ssi_income_deduction(spm_unit, period, parameters):
     difference between the payment standard with and without them. For TANF and
     SFA, get_wa_ssi_deduction_from_adults keeps it within the adults' income.
     """
-    # The model's payment standards start on this day. An earlier month has only
-    # an entered standard, so there is no difference to take off.
-    if period.start < instant("2016-01-15"):
+    # The payment standards start on this day: the model carries its first values
+    # back to 2015. An earlier month has only an entered standard, so there is no
+    # difference to take off.
+    if period.start < instant("2015-01-01"):
         return 0
     family = spm_unit("spm_unit_size", period.this_year)
     unit = spm_unit("wa_tanf_assistance_unit_size", period)

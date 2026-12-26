@@ -73,20 +73,141 @@ def _monthly_exact_f64(entity, variable_name, period):
     return _recover_monthly_f64(values, counts)
 
 
-def _pays_support_or_care(person, period):
-    """Whether the family pays child support, or care costs before it gets aid.
+def _support_and_care_costs(spm_unit, period):
+    """Child support that the family pays, and its care costs before it gets aid.
 
-    WAC 388-450-0105(4)-(5) and 388-450-0170(4) take these payments off the
-    income that counts. The model doesn't do that yet.
+    WAC 388-450-0105(4)-(5) and 388-450-0170(4) take both off the income that
+    counts. Care costs come off only until approval, so they are zero here for a
+    family that is entered as enrolled.
     """
-    year = period.this_year
-    spm_unit = person.spm_unit
-    pays_support = spm_unit.sum(person("child_support_expense", year)) > 0
-    pays_care = spm_unit.sum(person("pre_subsidy_childcare_expenses", year)) > 0
-    return pays_support | (pays_care & ~spm_unit("is_tanf_enrolled", period))
+    person = spm_unit.members
+    support = spm_unit.sum(_monthly_exact_f64(person, "child_support_expense", period))
+    care = spm_unit.sum(
+        _monthly_exact_f64(person, "pre_subsidy_childcare_expenses", period)
+    )
+    return support, where(spm_unit("is_tanf_enrolled", period), 0, care)
 
 
-def _person_gross_earned_f64(person, period, parameters):
+def _support_comes_off(spm_unit, period, parameters):
+    """Whether the model takes support paid off this family's income.
+
+    The model puts everybody in the home into one unit. Where the rules have a
+    smaller unit, or leave out income that the model counts, a deduction could
+    move a right grant away from the rules. So support comes off only where the
+    unit is one adult or a married couple with their children, nobody gets SSI,
+    everybody has a status for TANF or SFA, and nobody has a loss on other
+    income, such as rent.
+    """
+    person = spm_unit.members
+    is_adult = ~_is_child_in_unit(person, period, parameters)
+    adults = spm_unit.sum(is_adult)
+    is_spouse = person.marital_unit.nb_persons() >= 2
+    # Without a child, only a pregnant woman is in the unit, not her spouse
+    # (WAC 388-408-0015(2)).
+    only_pregnant_woman = spm_unit.any(
+        person("is_pregnant", period.this_year)
+    ) & ~spm_unit.any(~is_adult)
+    spouses = spm_unit.sum(is_adult & is_spouse)
+    couple = (adults == 2) & (spouses == 2) & ~only_pregnant_woman
+    # SSI that the model only works out also leaves open who is in the unit.
+    on_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
+    has_status = person("wa_tanf_immigration_status_eligible", period) | person(
+        "wa_sfa_immigration_status_eligible", period
+    )
+    sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
+    losses = sum(_monthly_exact_f64(person, source, period) < 0 for source in sources)
+    left_open = on_ssi | ~has_status | (losses > 0)
+    return ((adults == 1) | couple) & ~spm_unit.any(left_open)
+
+
+def _keeps_losses(spm_unit, period, parameters):
+    """Whether a business loss still offsets other earnings in this family.
+
+    The loss can stand for support paid or care costs that the model doesn't take
+    off. Without the loss, a right grant could become too low.
+    """
+    support, care = _support_and_care_costs(spm_unit, period)
+    pays = (support > 0) | (care > 0)
+    if not np.any(pays):
+        return pays
+    return pays & ~_support_comes_off(spm_unit, period, parameters)
+
+
+def get_wa_lacks_deduction(spm_unit, period, parameters):
+    """Whether support paid or care costs should come off, but don't.
+
+    TANF and RCA then keep cents and amounts below $10. The deduction could add
+    dollars to such a grant.
+    """
+    support, care = _support_and_care_costs(spm_unit, period)
+    pays = (support > 0) | (care > 0)
+    if not np.any(pays):
+        return pays
+    comes_off = _support_comes_off(spm_unit, period, parameters)
+    return (care > 0) | ((support > 0) & ~comes_off)
+
+
+def _support_off_gross_earnings(spm_unit, period, parameters):
+    """Support paid that WAC 388-450-0165(3)(a) takes off for the gross limit.
+
+    It is what the adults pay. The most is the need standard for one person for
+    each child elsewhere. No entry says how many children the support is for, so
+    the model takes one.
+    """
+    person = spm_unit.members
+    paid = max_(_monthly_exact_f64(person, "child_support_expense", period), 0)
+    if not np.any(paid):
+        return spm_unit.sum(paid)
+    is_adult = ~_is_child_in_unit(person, period, parameters)
+    support = spm_unit.sum(where(is_adult, paid, 0))
+    p = parameters(period).gov.states.wa.dshs.tanf.income.deductions
+    return where(
+        _support_comes_off(spm_unit, period, parameters),
+        min_(support, p.child_support_paid.maximum),
+        0,
+    )
+
+
+def get_wa_support_and_care_deduction(spm_unit, period, parameters):
+    """What support paid and care costs take off the family's countable income.
+
+    Support comes off the income of the adults (WAC 388-450-0105(4)). A child's
+    own income and support that the family receives count in full against the
+    payment standard (WAC 388-450-0162(2)(a)).
+
+    Care costs come off only as far as a business loss lowered the income before,
+    beyond the support. The loss itself no longer counts. If nothing else is
+    wrong, the grant is never further from the rules than with the loss, before and
+    after approval.
+    """
+    support, care = _support_and_care_costs(spm_unit, period)
+    pays = (support > 0) | (care > 0)
+    if not np.any(pays):
+        return support
+    person = spm_unit.members
+    is_adult = ~_is_child_in_unit(person, period, parameters)
+
+    def adults_earned(keep_losses):
+        earnings = _person_gross_earned_f64(person, period, parameters, keep_losses)
+        return _after_earned_income_disregards(
+            spm_unit.sum(where(is_adult, max_(earnings, 0), 0)), period, parameters
+        )
+
+    earned = adults_earned(keep_losses=False)
+    from_losses = earned - adults_earned(keep_losses=True)
+    other = _person_unearned_f64(person, period, parameters) - _monthly_exact_f64(
+        person, "child_support_received", period
+    )
+    adults_income = max_(earned + spm_unit.sum(where(is_adult, other, 0)), 0)
+    support_off = min_(
+        _support_off_gross_earnings(spm_unit, period, parameters), adults_income
+    )
+    care_off = min_(care, max_(from_losses - support_off, 0))
+    comes_off = _support_comes_off(spm_unit, period, parameters)
+    return where(comes_off, support_off + care_off, 0)
+
+
+def _person_gross_earned_f64(person, period, parameters, keep_losses=None):
     # Read tanf_gross_earned_income unconditionally so Core records the
     # dependency for branch invalidation and honors reforms/abolitions.
     monthly_gross = person("tanf_gross_earned_income", period)
@@ -112,9 +233,18 @@ def _person_gross_earned_f64(person, period, parameters):
         total = total + amount
         without_losses = without_losses + max_(amount, 0)
     # A business loss reduces neither the person's wages nor the income from
-    # another business (WAC 388-450-0085(4)). A family that pays support or care
-    # keeps its loss until the model takes those payments off its income.
-    return where(_pays_support_or_care(person, period), total, without_losses)
+    # another business (WAC 388-450-0085(4)). _keeps_losses names the exception.
+    if keep_losses is None:
+        keep_losses = _keeps_losses(person.spm_unit, period, parameters)
+    return where(keep_losses, total, without_losses)
+
+
+def _person_unearned_f64(person, period, parameters):
+    """Other income in double precision. An entered or reformed total stands."""
+    stored = person("tanf_gross_unearned_income", period).astype(np.float64)
+    sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
+    exact = sum(_monthly_exact_f64(person, source, period) for source in sources)
+    return where(np.abs(exact - stored) < 0.005, exact, stored)
 
 
 def _after_earned_income_disregards(gross_earned, period, parameters):
@@ -193,11 +323,7 @@ def get_wa_ssi_deduction_from_adults(
         spm_unit.sum(where(is_child & is_minor, 0, earnings)), period, parameters
     )
 
-    stored = person("tanf_gross_unearned_income", period).astype(np.float64)
-    sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
-    exact = sum(_monthly_exact_f64(person, source, period) for source in sources)
-    # As in get_wa_countable_income, an entered or reformed total stands.
-    unearned = where(np.abs(exact - stored) < 0.005, exact, stored)
+    unearned = _person_unearned_f64(person, period, parameters)
     support = _monthly_exact_f64(person, "child_support_received", period)
     new_applicant = person.spm_unit("wa_tanf_is_new_applicant", period)
     childs_own = unearned - where(new_applicant, 0, support)
@@ -219,8 +345,12 @@ def _wa_cash_income_eligible(
     earnings_exempt = student_earnings_exempt | get_wa_ssi_income_left_out(
         person, period, parameters
     )
+    support_off = _support_off_gross_earnings(spm_unit, period, parameters)
     gross_earned = np.round(
-        spm_unit.sum(where(earnings_exempt, 0.0, member_earnings)),
+        max_(
+            spm_unit.sum(where(earnings_exempt, 0.0, member_earnings)) - support_off,
+            0,
+        ),
         9,
     )
     p = parameters(period).gov.states.wa.dshs.tanf

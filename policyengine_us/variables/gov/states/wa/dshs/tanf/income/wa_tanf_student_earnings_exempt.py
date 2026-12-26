@@ -62,6 +62,33 @@ def _is_unit_caretaker(person, period):
     return is_hh_head | is_spouse | is_adult_parent | implied_head
 
 
+def _support_next_to_ssi_is_open(person, period, parameters):
+    """Whether somebody gets SSI and it is open how much of the support counts.
+
+    Support for a child counts in full before approval and goes to the state
+    afterwards (WAC 388-450-0162(2)(a) and 388-422-0005). An adult's entry doesn't
+    say whom the support is for, and a child's entry says when it counts only with
+    wa_tanf_is_new_applicant. Until then the deduction for somebody on SSI comes
+    off the support, which can make the grant too high.
+    """
+    # These two files import this one.
+    from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
+        get_wa_on_ssi,
+    )
+    from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_income_eligible import (
+        _is_child_in_unit,
+    )
+
+    spm_unit = person.spm_unit
+    settled = spm_unit("wa_tanf_is_new_applicant", period) & _is_child_in_unit(
+        person, period, parameters
+    )
+    gets_support = person("child_support_received", period.this_year) > 0
+    return spm_unit.any(get_wa_on_ssi(person, period)) & spm_unit.any(
+        gets_support & ~settled
+    )
+
+
 class wa_tanf_student_earnings_exempt(Variable):
     value_type = bool
     entity = Person
@@ -70,7 +97,9 @@ class wa_tanf_student_earnings_exempt(Variable):
         "The wages of a student of 19 or 20 stay out next to a younger sibling. "
         "They count when a child in the family could be the student's own: one who "
         "is at least 15 years younger. To show that the two are siblings, enter "
-        "the same parent id for both, or both parent ids of the child."
+        "the same parent id for both, or both parent ids of the child. They also "
+        "count next to somebody on SSI if the family gets child support, unless the "
+        "support is entered for a child and wa_tanf_is_new_applicant is true."
     )
     definition_period = MONTH
     reference = (
@@ -124,10 +153,12 @@ class wa_tanf_student_earnings_exempt(Variable):
         # unit with a younger sibling who gets TANF. WAC 388-450-0070(2)(a)
         # leaves the wages of both out of cash assistance. The wages of a parent
         # count, so they stay in when the younger child could be the student's own.
+        # They also stay in while it is open how much support counts next to SSI.
         older_student = (
             person("wa_sfa_student_pathway_eligible", period)
             & person.spm_unit("wa_tanf_demographic_eligible", period)
             & ~_may_have_own_child_in_unit(person, period)
+            & ~_support_next_to_ssi_is_open(person, period, parameters)
         )
         return (
             enrolled_minor | secondary_student_under_max_age | older_student

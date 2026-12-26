@@ -4,6 +4,8 @@ from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistanc
 )
 from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_income_eligible import (
     _monthly_exact_f64,
+    get_wa_lacks_deduction,
+    get_wa_support_and_care_deduction,
 )
 from policyengine_us.variables.gov.states.wa.dshs.tanf.income.wa_tanf_countable_earned_income import (
     get_wa_countable_earned_income,
@@ -34,6 +36,7 @@ def get_wa_countable_income(
     for source in parameters(period).gov.hhs.tanf.cash.income.sources.unearned:
         amount = _monthly_exact_f64(person, source, period)
         exact = exact + spm_unit.sum(where(left_out, 0, amount))
+    exact = exact - get_wa_support_and_care_deduction(spm_unit, period, parameters)
     # A difference of half a cent or more means that a part of the income was
     # entered or reformed. Then the stored amount stands.
     return max_(where(np.abs(exact - stored) < 0.005, exact, stored), 0)
@@ -60,3 +63,16 @@ def get_wa_issued_grant(spm_unit, period, parameters, countable_income):
     whole_dollars = np.floor(grant + storage_steps)
     minimum_payment = parameters(period).gov.states.wa.dshs.sfa.minimum_payment
     return where(whole_dollars >= minimum_payment, whole_dollars, 0)
+
+
+def get_wa_tanf_or_rca_grant(spm_unit, period, parameters, countable_income):
+    """The issued grant, or the exact one while a deduction is missing.
+
+    Dropping cents and amounts below $10 is right only if nothing more comes off
+    the income. SFA dropped them before TANF and RCA did, so it always does.
+    """
+    return where(
+        get_wa_lacks_deduction(spm_unit, period, parameters),
+        get_wa_unrounded_grant(spm_unit, period, countable_income),
+        get_wa_issued_grant(spm_unit, period, parameters, countable_income),
+    )
