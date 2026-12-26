@@ -961,3 +961,172 @@
   output:
     al_ssp_countable_income: [995, 995]
     al_ssp: [60, 59]
+
+- name: A couple's rent-free shelter counts once
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 12048
+        ssi_receives_outside_shelter_support: true
+      husband:
+        age: 80
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_receives_outside_shelter_support: true
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    # $1,491 / 3 + $20 = $517 for both together. $1,004 + $517 - $20 = $1,501.
+    # $10 above $1,491, so each spouse gets $60 - $10 / 2 = $55.
+    ssi: [0, 0]
+    al_ssp_countable_income: [1501, 1501]
+    al_ssp: [55, 55]
+
+- name: Rent-free couple a cent below the end of the grant
+  period: 2026-01
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 13355.88
+        ssi_receives_outside_shelter_support: true
+      husband:
+        age: 80
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_receives_outside_shelter_support: true
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    # $1,112.99 + $517 - $20 - $1,491 = $118.99. ($120 - $118.99) / 2 = $0.505,
+    # rounded to $1 each.
+    al_ssp_eligible: [true, true]
+    al_ssp: [1, 1]
+
+- name: Rent-free couple a cent above the end of the grant
+  period: 2026-01
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 13356.12
+        ssi_receives_outside_shelter_support: true
+      husband:
+        age: 80
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_receives_outside_shelter_support: true
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    # $1,113.01 + $517 - $20 - $1,491 = $119.01. ($120 - $119.01) / 2 = $0.495,
+    # rounded to $0 each.
+    al_ssp_eligible: [false, false]
+    al_ssp: [0, 0]
+
+- name: Rent-free shelter entered for one spouse counts once
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 12048
+        ssi_receives_outside_shelter_support: true
+        uncapped_ssi: -5
+      husband:
+        age: 80
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        uncapped_ssi: -5
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    # SSI counts the $517 for both spouses: ($1,491 - $1,501) / 2 = -$5 each,
+    # entered above. The Alabama budget is the same as with both entries.
+    al_ssp_countable_income: [1501, 1501]
+    al_ssp: [55, 55]
+
+- name: A yearly in-kind amount counts once in a couple's gross income
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 12048
+        ssi_in_kind_support_and_maintenance: 6_204
+        al_ssp_gross_income_limit: 1_521
+      husband:
+        age: 80
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_in_kind_support_and_maintenance: 6_204
+        al_ssp_gross_income_limit: 1_521
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    # $6,204 / 12 = $517. Gross income is $1,004 + $517 = $1,521, which is not
+    # above the ceiling entered here.
+    al_ssp_countable_income: [1501, 1501]
+    al_ssp: [55, 55]
+
+- name: One person with rent-free shelter gets the individual value
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 8_400
+    ssi_receives_outside_shelter_support: true
+  output:
+    # $994 / 3 + $20 = $351.33. $700 + $351.33 - $20 = $1,031.33, which is
+    # $37.33 above $994. $60 - $37.33 = $22.67, rounded to $23.
+    ssi: 0
+    al_ssp_countable_income: 1031.33
+    al_ssp: 23

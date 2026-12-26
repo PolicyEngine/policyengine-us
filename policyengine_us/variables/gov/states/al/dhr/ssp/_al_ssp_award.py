@@ -12,6 +12,11 @@ def _annual_cents(amount):
     return np.rint(np.asarray(amount, dtype=np.float64) * 100)
 
 
+def _in_kind_cents(person, period):
+    in_kind = person("ssi_in_kind_support_and_maintenance_monthly", period)
+    return _annual_cents(in_kind.astype(np.float64) * MONTHS_IN_YEAR)
+
+
 def _gross_income_cents(person, period, parameters):
     # Round each annual source before combining sources or spouses.
     year = period.this_year
@@ -33,12 +38,7 @@ def _gross_income_cents(person, period, parameters):
         unearned = cents("ssi_unearned_income")
     else:
         unearned = sum(cents(name) for name in sources.unearned)
-    in_kind = person("ssi_in_kind_support_and_maintenance_monthly", period)
-    return (
-        max_(earned, 0)
-        + max_(unearned, 0)
-        + _annual_cents(in_kind.astype(np.float64) * MONTHS_IN_YEAR)
-    )
+    return max_(earned, 0) + max_(unearned, 0) + _in_kind_cents(person, period)
 
 
 def _nursing_award(person, period, parameters):
@@ -92,8 +92,11 @@ def _non_ssi_award(person, period, parameters, standard):
     odd_dollar = excess % (2 * units) == units
     couple_award = np.floor(couple_award + where(odd_dollar & husband, 0, 0.5))
 
+    # A couple's in-kind support counts once, so leave out the smaller entry.
     gross = _gross_income_cents(person, period, parameters)
-    gross = gross + where(couple, gross[spouse], 0)
+    in_kind = _in_kind_cents(person, period)
+    repeated = min_(in_kind, in_kind[spouse])
+    gross = gross + where(couple, gross[spouse] - repeated, 0)
     limit = person("al_ssp_gross_income_limit", period)
     # Restore the published monthly cents after storage as a float.
     annual_limit = np.floor(_annual_cents(limit) * MONTHS_IN_YEAR)

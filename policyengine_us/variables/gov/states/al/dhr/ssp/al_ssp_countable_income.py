@@ -20,6 +20,8 @@ class al_ssp_countable_income(Variable):
     reference = (
         "https://dhr.alabama.gov/wp-content/uploads/2022/04/Appendix-N-Sec-2-Public-Assistance-Payment-Manual.pdf#page=106",
         "https://dhr.alabama.gov/wp-content/uploads/2022/04/Appendix-N-Sec-3-Public-Assistance-Payment-Manual.pdf#page=2",
+        "https://dhr.alabama.gov/wp-content/uploads/2022/04/Appendix-N-Sec-3-Public-Assistance-Payment-Manual.pdf#page=7",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title20-vol2/pdf/CFR-2025-title20-vol2-sec416-1147.pdf#page=1",
     )
 
     def formula(person, period, parameters):
@@ -36,8 +38,12 @@ class al_ssp_countable_income(Variable):
 
         # Apply one set of exclusions to the budget unit's income.
         unit_earned = earned + where(couple, earned[spouse], 0)
-        unit_unearned = other_unearned + in_kind
-        unit_unearned = unit_unearned + where(couple, unit_unearned[spouse], 0)
+        unit_unearned = other_unearned + where(couple, other_unearned[spouse], 0)
+        # 20 CFR 416.1147(c) gives a couple one in-kind value. SSI's variable
+        # holds that whole value for each spouse, so count the larger one once.
+        unit_unearned = unit_unearned + where(
+            couple, max_(in_kind, in_kind[spouse]), in_kind
+        )
         unit_needs_based = needs_based + where(couple, needs_based[spouse], 0)
 
         # With an ineligible spouse, deduct child allocations before the
