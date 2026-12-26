@@ -99,19 +99,28 @@ def may_hold_two_families(spm_unit, period, in_grant, recipient):
     Parent ids show whose child each one is. A child without them may be the
     recipient's own if another child isn't. That is a child whose ids name someone
     else, or the child for whom a relative, or a second parent at home, has the role.
+    Two outside caretakers who get support, each for children of their own, are two
+    families too. A married couple may apply as one, but the entries don't show it.
     """
     person = spm_unit.members
     role = person("ia_fip_caretaker_role", period)
-    parent = role == role.possible_values.PARENT
+    r = role.possible_values
+    parent = role == r.PARENT
+    relative = (role == r.INCLUDED_RELATIVE) | (role == r.EXCLUDED_RELATIVE)
     theirs = in_grant & names_parent(person, period, recipient)
     no_ids = in_grant & ~has_parent_ids(person, period.this_year)
     others = spm_unit.any(in_grant & ~theirs & ~no_ids)
     role_for_another = (spm_unit.sum(in_grant) > 1) & (
-        spm_unit.any(recipient & ~parent) | (spm_unit.sum(parent) > 1)
+        spm_unit.any((recipient & ~parent) | relative) | (spm_unit.sum(parent) > 1)
+    )
+    own = recipient * sum_of_own_children(person, period, in_grant)
+    each_their_own = (spm_unit.sum(own > 0) > 1) & (
+        spm_unit.sum(own) == spm_unit.sum(in_grant)
     )
     return spm_unit.any(recipient) & (
         (spm_unit.any(theirs | no_ids) & others)
         | (spm_unit.any(no_ids) & (spm_unit.any(theirs) | role_for_another))
+        | each_their_own
     )
 
 
@@ -376,7 +385,7 @@ def children_let_in_add(spm_unit, period, p, schedule):
 
 
 def gross_income(spm_unit, period, p, as_entered, exemption=0):
-    """Gross income for the 185% test, in one of the two counts of support."""
+    """Gross income for the 185% test, in one of the three counts of support."""
     person = spm_unit.members
     counted = person("ia_fip_income_included", period)
     if as_entered:
