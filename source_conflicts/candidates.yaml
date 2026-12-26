@@ -25982,7 +25982,7 @@ candidates:
   state: ruled
   note: 'Ruled 2026-10-21 by the user: calculator bounds. FFY2027: PY27 manual 2.3.1 item 3 unchanged; US + core
     hub applied the FFY2026 ruling, 2026-12-17; the FFY2027 calculator, posted by ACF the same day, keeps C30 at 2 times
-    and C31 at 0.75 times the table amount. Code not yet on main: wi_wheap_heating_cost, gov.states.wi.doa.wheap.payment.proxy.cap_rate.'
+    and C31 at 0.75 times the table amount.'
 - id: us-wi:married-couple-credit-self-employment-adjustments
   program: income-tax
   years:
