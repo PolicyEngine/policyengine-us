@@ -94,7 +94,9 @@
         county_str: ANCHORAGE_MUNICIPALITY_AK
   output:
     # FICS p. 1. 66,000 / 12 = 5,500 exceeds 5,012 through November.
-    # December falls outside the verified period for this schedule.
+    # December FICS p. 1: 5,500 is below 7,655. The Anchorage center
+    # maximum is below the 1,200 bill, so 1,150 - 7% * 5,500 = 765.
+    # https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164624#page=1
     ak_ccap:
       2026-01: 0
       2026-02: 0
@@ -107,3 +109,10 @@
       2026-09: 0
       2026-10: 0
       2026-11: 0
+      2026-12: 765
+    ak_ccap_income_eligible:
+      2026-12: true
+    ak_ccap_copay_rate:
+      2026-12: 0.07
+    ak_ccap_copay:
+      2026-12: 385

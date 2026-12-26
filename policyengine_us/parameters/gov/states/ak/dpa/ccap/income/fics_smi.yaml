@@ -6,6 +6,10 @@ metadata:
   period: month
   label: Alaska CCAP monthly state median income by family size
   reference:
+    - title: Alaska Family Income and Contribution Schedule (Revised January 1, 2026)
+      href: https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164624#page=1
+    - title: 7 AAC 41.335(a) and (b), Register 260, effective December 1, 2026
+      href: https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164625#page=9
     - title: "Alaska Family Income and Contribution Schedule (Revised February 21, 2022) #page 1-2"
       href: https://health.alaska.gov/media/okdlx2xm/alaska-fics.pdf#page=1
     - title: "Alaska Family Income and Contribution Schedule (Revised August 31, 2018) #page 1-2"
@@ -27,86 +31,110 @@ brackets:
       2015-01-01: 0
       2019-10-31: 5_676
       2023-01-01: 5_897
+      2026-12-01: 7_290
   - threshold:
       2019-10-31: 3
     amount:
       2015-01-01: 0
       2019-10-31: 7_011.56
       2023-01-01: 7_285
+      2026-12-01: 9_006
   - threshold:
       2019-10-31: 4
     amount:
       2015-01-01: 0
       2019-10-31: 8_347
       2023-01-01: 8_673
+      2026-12-01: 10_721
   - threshold:
       2019-10-31: 5
     amount:
       2015-01-01: 0
       2019-10-31: 9_682.61
       2023-01-01: 10_060
+      2026-12-01: 12_436
   - threshold:
       2019-10-31: 6
     amount:
       2015-01-01: 0
       2019-10-31: 11_018
       2023-01-01: 11_448
+      2026-12-01: 14_152
   - threshold:
       2019-10-31: 7
     amount:
       2015-01-01: 0
       2019-10-31: 11_268.57
       2023-01-01: 11_708
+      2026-12-01: 14_473
   - threshold:
       2019-10-31: 8
     amount:
       2015-01-01: 0
       2019-10-31: 11_519
       2023-01-01: 11_968
+      2026-12-01: 14_795
   - threshold:
       2019-10-31: 9
     amount:
       2015-01-01: 0
       2019-10-31: 11_769
       2023-01-01: 12_228
+      2026-12-01: 15_116
   - threshold:
       2019-10-31: 10
     amount:
       2015-01-01: 0
       2019-10-31: 12_020
       2023-01-01: 12_488
+      2026-12-01: 15_438
   - threshold:
       2019-10-31: 11
     amount:
       2015-01-01: 0
       2019-10-31: 12_270
       2023-01-01: 12_749
+      2026-12-01: 15_760
   - threshold:
       2019-10-31: 12
     amount:
       2015-01-01: 0
       2019-10-31: 12_521
       2023-01-01: 13_009
+      2026-12-01: 16_081
   - threshold:
       2019-10-31: 13
     amount:
       2015-01-01: 0
       2019-10-31: 12_771
       2023-01-01: 13_269
+      2026-12-01: 16_403
   - threshold:
       2019-10-31: 14
     amount:
       2015-01-01: 0
       2019-10-31: 13_021
       2023-01-01: 13_529
+      2026-12-01: 16_725
   - threshold:
       2019-10-31: 15
     amount:
       2015-01-01: 0
       2019-10-31: 13_272
       2023-01-01: 13_789
-  # The schedule ends at size 15.
+      2026-12-01: 17_046
+  # The schedules end at size 15 before December 2026 and size 17 thereafter.
   - threshold:
       2019-10-31: 16
+    amount:
+      2019-10-31: 0
+      2026-12-01: 17_368
+  - threshold:
+      2019-10-31: 17
+    amount:
+      2019-10-31: 0
+      2026-12-01: 17_689
+  - threshold:
+      2019-10-31: 18
     amount:
       2019-10-31: 0

@@ -1,1 +1,1 @@
-Use Alaska’s published child care assistance income limits and copay bands, retain the applicable schedule during a certification, and round assessed copays to whole dollars.
+Use Alaska’s published child care assistance income limits and copay bands, including the higher income limits and lower copays effective December 1, 2026. Use the certification date when supplied and round scheduled copays to whole dollars.

@@ -337,3 +337,37 @@
     ak_ccap_income_eligible:
       2022-12: [true, true, false]
       2023-01: [true, true, false]
+
+# January 2026 FICS, effective December 1, 2026, p. 1.
+# https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164624#page=1
+- name: December limits include the last dollar for families of two, three and seventeen.
+  period: 2026-12
+  input:
+    state_code: {2026: [AK, AK, AK, AK]}
+    spm_unit_size: {2026: [2, 2, 3, 17]}
+    ak_ccap_countable_income: [7655, 7655.01, 9456, 18573]
+  output:
+    ak_ccap_income_eligible: [true, false, true, true]
+    # Round 7% of each monthly income to the nearest dollar.
+    ak_ccap_copay: [536, 536, 662, 1300]
+
+- name: Two-person December copays rise from three to four percent at 2,770.
+  period: 2026-12
+  input:
+    state_code: {2026: [AK, AK, AK]}
+    spm_unit_size: {2026: [2, 2, 2]}
+    ak_ccap_countable_income: [1200, 2769, 2770]
+  output:
+    ak_ccap_income_eligible: [true, true, true]
+    ak_ccap_copay_rate: [0.02, 0.03, 0.04]
+    ak_ccap_copay: [24, 83, 111]
+
+- name: A family of two at 5,500 remains eligible in January 2027.
+  period: 2027-01
+  input:
+    state_code: {2027: AK}
+    spm_unit_size: {2027: 2}
+    ak_ccap_countable_income: 5500
+  output:
+    ak_ccap_income_eligible: true
+    ak_ccap_copay: 385

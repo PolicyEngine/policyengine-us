@@ -6,6 +6,10 @@ metadata:
   period: year
   label: Alaska CCAP copay as share of income by SMI band
   reference:
+    - title: Alaska Family Income and Contribution Schedule (Revised January 1, 2026)
+      href: https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164624#page=1
+    - title: 7 AAC 41.335(a) and (b), Register 260, effective December 1, 2026
+      href: https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164625#page=9
     - title: Family Income and Contribution Schedule (Revised February 21, 2022)
       href: https://health.alaska.gov/media/okdlx2xm/alaska-fics.pdf#page=1
     - title: Family Income and Contribution Schedule (Revised August 31, 2018)
@@ -24,33 +28,43 @@ brackets:
       2019-10-31: 0.01
   - threshold:
       2019-10-31: 0.09
+      2026-12-01: 0.14
     amount:
       2019-10-31: 0.02
   - threshold:
       2019-10-31: 0.18
+      2026-12-01: 0.26
     amount:
       2019-10-31: 0.03
   - threshold:
       2019-10-31: 0.26
+      2026-12-01: 0.38
     amount:
       2019-10-31: 0.04
   - threshold:
       2019-10-31: 0.35
+      2026-12-01: 0.50
     amount:
       2019-10-31: 0.05
   - threshold:
       2019-10-31: 0.43
+      2026-12-01: 0.62
     amount:
       2019-10-31: 0.06
   - threshold:
       2019-10-31: 0.52
+      2026-12-01: 0.74
     amount:
       2019-10-31: 0.07
   - threshold:
       2019-10-31: 0.61
+      2026-12-01: .inf
     amount:
       2019-10-31: 0.08
+      2026-12-01: 0.07
   - threshold:
       2019-10-31: 0.73
+      2026-12-01: .inf
     amount:
       2019-10-31: 0.09
+      2026-12-01: 0.07
