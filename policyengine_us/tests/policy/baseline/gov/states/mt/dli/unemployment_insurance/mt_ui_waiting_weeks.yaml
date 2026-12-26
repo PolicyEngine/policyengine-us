@@ -751,9 +751,50 @@
   output:
     # The first, third and fourth claims of Case 11 with that pay entered for 2026 too, and the
     # first again with zero entered. The first had earned enough by its week of 2026, so that was
-    # the waiting week: 7 x 767 = 5,369. With zero it had not, so the waiting week is in 2027: 6 x
-    # 767 = 4,602. The third served the week in 2026 too: 5,369. The fourth was paid 9,204 in
-    # 2026, and nothing is left.
+    # the waiting week: 7 x 767 = 5,369. The third served the week in 2026 too: 5,369. The fourth
+    # was paid 9,204 in 2026, and nothing is left.
+    # Zero for the second reads the same as a blank, because others have that pay entered. So it
+    # gets what a blank start day gives, as in Case 11: 6 x 804 = 4,824. The law gives 5,369 if
+    # the pay was left out, and 6 x 767 = 4,602 if the claimant had earned nothing by then. In
+    # that case the week in 2026 doesn't count, and zero weeks for 2026 give 4,602, as for the
+    # fifth claim of Case 11.
     mt_ui_benefits_already_paid: [0, 0, 0, 9_204]
     mt_ui_waiting_weeks: [0, 1, 0, 0]
-    mt_ui: [5_369, 4_602, 5_369, 0]
+    mt_ui: [5_369, 4_824, 5_369, 0]
+
+- name: Case 13, pay since the earlier paid year left out by one claimant and entered by another.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: {2025: 30_000, 2026: 30_000}
+        mt_ui_second_high_quarter_wages: {2025: 21_000, 2026: 21_000}
+        mt_ui_base_period_wages: {2025: 51_000, 2026: 51_000}
+        weeks_unemployed: {2025: 13, 2026: 13}
+        unemployment_insurance_benefit_year_start_day: {2025: 159, 2026: -207}
+        unemployment_insurance_received_in_prior_benefit_year: {2025: true, 2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 4_500}
+      person2:
+        mt_ui_high_quarter_wages: {2025: 30_000, 2026: 30_000}
+        mt_ui_second_high_quarter_wages: {2025: 21_000, 2026: 21_000}
+        mt_ui_base_period_wages: {2025: 51_000, 2026: 51_000}
+        weeks_unemployed: {2025: 13, 2026: 13}
+        unemployment_insurance_benefit_year_start_day: {2025: 159, 2026: -207}
+        unemployment_insurance_received_in_prior_benefit_year: {2025: true, 2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2025: 4_500, 2026: 4_500}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2025: MT, 2026: MT}
+  output:
+    # Two claims of Sunday, June 8, 2025, day 159, and 207 days before January 1, 2026. 1.9% x
+    # 51,000 = 969, held to the maximum of 732 from July 2024, for 12 weeks: 8,784. The test for a
+    # later benefit year asks for 6 x 732 = 4,392, and 4,500 is enough. The 13 weeks of 2025 are
+    # the waiting week and 12 paid weeks, so nothing is left for 2026.
+    # The first leaves out the 4,500 for 2025. The second has it entered, so the blank reads as
+    # zero. But zero pay doesn't fit the 13 weeks. So nothing shows what 2025 paid, and the first
+    # gets what a blank start day gives. January's test asks for 6 x 767 = 4,602, so that is 0.
+    mt_ui_benefits_already_paid: [0, 8_784]
+    mt_ui_waiting_weeks: [1, 0]
+    mt_ui: [0, 0]

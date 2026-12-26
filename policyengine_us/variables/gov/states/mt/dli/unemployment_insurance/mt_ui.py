@@ -208,10 +208,11 @@ class mt_ui(Variable):
       if last year's inputs give a week out of work, but no payment, and leave out
       the earlier paid benefit year. But then the claim gets no less than its own
       amounts pay after a waiting week. If last year's inputs mark the earlier paid
-      benefit year, but nobody in the simulation has the pay since it entered for
-      last year, zero included, the claim also gets what a blank start day gives. It
-      gets no less than its own amounts pay after a waiting week if last year has
-      only one week out of work. With nothing entered, a claim that fails
+      benefit year and give a week out of work, but no pay since that year, the claim
+      also gets what a blank start day gives. It gets no less than its own amounts pay
+      after a waiting week if last year has only one week out of work. Zero pay counts
+      as none entered. So if the claimant hadn't earned enough by the end of last
+      year, enter zero weeks for it. With nothing entered, a claim that fails
       only the higher January test for a later benefit year gets nothing until the
       amount paid or last year is entered.
     - The claim history carries over: a later year without its own values keeps

@@ -27,7 +27,9 @@ class mt_ui_benefits_already_paid(Variable):
     unemployment_insurance_received_in_prior_benefit_year doesn't turn from
     false to true,
     unemployment_insurance_insured_wages_since_prior_benefit_year isn't lower
-    this year than last year, with both above zero, and weeks_unemployed gives
+    this year than last year, with both above zero,
+    mt_ui_benefits_already_paid_reported has no amount above zero for last year,
+    because that was paid before last January 1, and weeks_unemployed gives
     last year no more weeks than there are from the claim's first day to January
     1, rounded up. If they do, the model works last year's benefit out with the
     amounts of the claim's own first day. If the year before is not entered
