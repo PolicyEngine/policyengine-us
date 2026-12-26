@@ -3,6 +3,7 @@ import numpy as np
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
+    linked_child_count,
 )
 
 # A person who was younger than this at a child's birth isn't taken for the
@@ -19,12 +20,13 @@ def has_parent_at_home(person, period):
 def ids_show_sibling(person, period, children):
     """Whether parent ids show that none of ``children`` is the person's own.
 
-    They do when the person and each of the children have a parent id that names
-    somebody in the household. A child's id that names the person makes the
-    person a parent instead (see is_parent).
+    They do when the person has a parent id that names somebody in the household
+    and the ids show a relative of each of the children. If a child's ids name
+    only somebody else's child, the person can be the other parent.
     """
-    has_parent = has_parent_at_home(person, period)
-    return has_parent & ~person.spm_unit.any(children & ~has_parent)
+    return has_parent_at_home(person, period) & ids_show_other_relative(
+        person, period, children
+    )
 
 
 def ids_show_other_relative(person, period, children):
@@ -84,3 +86,95 @@ def lives_with_own_parent(person, period, years_older):
         & (filer_age - age >= years_older)
     )
     return has_parent_at_home(person, period) | claimed
+
+
+def entries_fit_other_families(
+    person, period, minor_child, student, receives_ssi, leaves, income
+):
+    """Whether the entries also fit a family that ``leaves`` is wrong for.
+
+    ``student`` is a full-time high school student of 19, and ``leaves`` are the
+    people whom the entries seem to show outside the group. The entries fit more
+    than one family in three cases:
+
+    - Child support is entered on somebody who can receive it for others, and it
+      can be for a child who stays and for a child who leaves.
+    - An adult who stays may be neither a parent nor the only caretaker, and the
+      adult or somebody who leaves has income, or the adult is pregnant.
+    - The minor children can belong to two families, and the model has one group
+      for an SPM unit.
+    """
+    year = period.this_year
+    spm_unit = person.spm_unit
+    age = person("age", year)
+    is_parent = person("is_parent", year)
+    stays = ~leaves
+    legal = person("is_citizen_or_legal_immigrant", year)
+    named = linked_child_count(person, period, minor_child) > 0
+    can_have_child = can_be_parent(person, period, minor_child)
+
+    # Support. A student of 19 who stays can be a child or a parent.
+    support = person("child_support_received", year) > 0
+    child = (minor_child | student) & ~person("fl_tca_is_payee", period)
+    child_stays = child & stays
+    child_leaves = child & (leaves | ~minor_child)
+    grown_child = leaves & ~minor_child & ~student
+    grown_child &= spm_unit.max(age) - age >= YOUNGEST_PARENT_AGE
+    own_support = ~is_parent & np.where(
+        minor_child, ~can_have_child, ids_show_sibling(person, period, minor_child)
+    )
+    for_one_who_stays = (spm_unit.sum(child_stays) > child_stays) | (
+        child_stays & ~is_parent
+    )
+    for_one_who_leaves = (spm_unit.sum(child_leaves) > child_leaves) | (
+        (child_leaves | grown_child) & ~is_parent
+    )
+    unclear_support = support & ~own_support & for_one_who_stays & for_one_who_leaves
+
+    # Adults. A child count can mean a grown child if one lives in the home.
+    # Two adults of similar age are taken for the parents if nobody is marked.
+    adult = ~minor_child & (stays | receives_ssi)
+    youngest = spm_unit.min(np.where(adult, age, np.inf))
+    counts_minors = is_parent & (age - youngest < YOUNGEST_PARENT_AGE)
+    # The model never pairs a full-time student by default (see fl_tca_minor_child).
+    married = (person.marital_unit.nb_persons() == 2) & person(
+        "is_full_time_student", year
+    )
+    possible = adult & (can_have_child | named) & ~married
+    oldest_possible = spm_unit.max(np.where(possible, age, -np.inf))
+    youngest_possible = spm_unit.min(np.where(possible, age, np.inf))
+    similar_age = (oldest_possible - age < YOUNGEST_PARENT_AGE) & (
+        age - youngest_possible < YOUNGEST_PARENT_AGE
+    )
+    nobody_marked = ~spm_unit.any(adult & is_parent)
+    taken_for_parent = possible & (
+        (spm_unit.sum(possible) == 1) | (nobody_marked & similar_age)
+    )
+    shown = named | counts_minors | married | (spm_unit.sum(adult) == 1)
+    unclear_adult = adult & stays & ~shown & ~taken_for_parent
+    changes_income = spm_unit.any((leaves & (income != 0)) | support)
+    unclear = (unclear_adult | (stays & ~legal)) & (
+        (income != 0) | changes_income | person("fl_tca_pregnancy_eligible", period)
+    )
+
+    # Families. A minor parent and her child are in one family with her parent.
+    first, second = co_resident_parent_indices(person, period)
+    minor_parent = ((first >= 0) & minor_child[first]) | (
+        (second >= 0) & minor_child[second]
+    )
+    first_generation = minor_child & ~minor_parent
+    children = spm_unit.sum(first_generation)
+    linked = spm_unit.max(linked_child_count(person, period, first_generation))
+    counted = person("own_children_in_household", year)
+    one_family = (linked == children) | spm_unit.any(
+        adult & counts_minors & (counted >= children)
+    )
+    with_parent = spm_unit.sum(first_generation & has_parent_at_home(person, period))
+    generations = oldest_possible - youngest_possible >= YOUNGEST_PARENT_AGE
+    two_families = (children > 1) & ~one_family & (generations | (with_parent > linked))
+
+    return (
+        spm_unit.any(minor_child)
+        & spm_unit.any(stays & legal)
+        & (spm_unit.any(unclear_support | unclear) | two_families)
+    )

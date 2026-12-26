@@ -24,17 +24,20 @@ class fl_tca_monthly_unearned_income(Variable):
 
     The income of a person outside the filing unit doesn't count, except child
     support, which is the income of the child it is for. Support entered on a
-    parent or other adult is taken for the children in the home, in equal
-    parts, if the adult or a child in the home receives SSI. Then only the
-    parts of the minor children in the unit count. Without SSI, all of it
-    counts. Support entered on a minor child is that child's own, so it doesn't
-    count if the child is outside the unit. So enter support for one of several
-    children on that child. Support entered on a student of 19 or a relative who
-    is left out, or on a grown person on SSI, is that person's own only if the
-    person and each minor child in the unit have a parent id. Otherwise it
-    counts like support entered on a parent, because it can be for a child of
-    that person. Mark a young parent with a child count or a parent id. Enter
-    other income of a child, such as Social Security, on the child.
+    parent or other adult is taken for the children in the home. If it can be
+    for a child in the unit and for one outside it, fl_tca_is_in_filing_unit
+    leaves nobody out by default, so all income counts. So enter support on each
+    child it is for. Support entered on a minor child is that child's own, so it
+    doesn't count if the child is outside the unit. But a minor who is at least
+    13 years older than another minor child can be that child's parent, and then
+    the support can be for either. Support entered on a student of 19 or a
+    relative who is left out, or on a grown person on SSI, is that person's own
+    only if the person and each minor child in the unit have a parent id. Mark a
+    young parent with a child count or a parent id. Then the support is taken
+    for the children. Enter other income of a child, such as Social Security, on
+    the child. If fl_tca_is_in_filing_unit is entered, support for children in
+    and outside the unit is divided into equal parts, and only the parts of the
+    minor children in the unit count.
     """
     reference = (
         # PDF pages 32-33
