@@ -14,5 +14,7 @@ class ia_cca_children_in_care(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        # A child is in care if they have childcare hours scheduled.
+        # A child is in care if they have childcare hours scheduled. If parent
+        # ids show who applies, only the adults' application counts here, and a
+        # child in free care doesn't.
         return spm_unit.sum(is_in_adults_care(person, period))

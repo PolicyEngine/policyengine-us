@@ -12,6 +12,9 @@ from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
+from policyengine_us.variables.gov.states.ia.hhs.cca.ia_cca_provider_type import (
+    IACCAProviderType,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
@@ -62,14 +65,41 @@ def is_of_age(person, period, parameters):
     return is_married | ~is_minor(person, period, parameters)
 
 
+def is_in_care(person, period):
+    """Whether each person is an eligible child with hours in care."""
+    return person("ia_cca_eligible_child", period) & (
+        person("childcare_hours_per_week", period.this_year) > 0
+    )
+
+
 def is_in_paid_care(person, period):
     """Whether each person is an eligible child in care that costs something."""
-    year = period.this_year
-    return (
-        person("ia_cca_eligible_child", period)
-        & (person("childcare_hours_per_week", year) > 0)
-        & (person("pre_subsidy_childcare_expenses", year) > 0)
-    )
+    expenses = person("pre_subsidy_childcare_expenses", period.this_year)
+    return is_in_care(person, period) & (expenses > 0)
+
+
+def needs_aid(person, period):
+    """Whether each person is a child in care who counts for the family fee.
+
+    A child in free care doesn't count. If a provider comes to the home, all of
+    the family's children in care are with that provider (Employees' Manual
+    13-G, page 95). One bill may cover them all, so each of them counts.
+    """
+    in_care = is_in_care(person, period)
+    provider_type = person("ia_cca_provider_type", period)
+    in_home = in_care & (provider_type == IACCAProviderType.IN_HOME)
+    return is_in_paid_care(person, period) | (in_care & person.spm_unit.any(in_home))
+
+
+def is_child_on_minors_application(person, period):
+    """Whether each person is a child in the family of a minor who applies.
+
+    The parents in that family apply. If one of them needs care too, that care
+    isn't on their own application.
+    """
+    in_family = person("ia_cca_in_minor_parent_family", period)
+    is_parent = child_count(person, period.this_year, in_family) > 0
+    return in_family & ~is_parent
 
 
 def is_in_adults_care(person, period):
@@ -78,14 +108,22 @@ def is_in_adults_care(person, period):
     A minor parent's own application takes that parent's children. Where ids
     don't show who applies, every eligible child in care is on one application.
     """
-    in_care = person("ia_cca_eligible_child", period) & (
-        person("childcare_hours_per_week", period.this_year) > 0
-    )
-    on_adults_application = is_in_paid_care(person, period) & ~person(
-        "ia_cca_in_minor_parent_family", period
+    on_adults_application = needs_aid(person, period) & ~is_child_on_minors_application(
+        person, period
     )
     is_known = person.spm_unit("ia_cca_minor_parent_is_known", period)
-    return in_care & (on_adults_application | ~is_known)
+    return is_in_care(person, period) & (on_adults_application | ~is_known)
+
+
+def children_in_care_on_same_application(person, period):
+    """Count the children in care on each person's own application."""
+    in_care = is_in_care(person, period)
+    on_minors = is_child_on_minors_application(person, period)
+    return where(
+        on_minors,
+        person.spm_unit.sum(in_care & on_minors),
+        person.spm_unit.sum(in_care & ~on_minors),
+    )
 
 
 def has_unlinked_child(person, period):
@@ -138,8 +176,8 @@ def is_in_adults_family(person, period, parameters):
     Everyone else is.
     """
     year = period.this_year
-    on_minors_application = is_in_paid_care(person, period) & person(
-        "ia_cca_in_minor_parent_family", period
+    on_minors_application = needs_aid(person, period) & is_child_on_minors_application(
+        person, period
     )
     of_age = is_of_age(person, period, parameters)
     minors_child = is_child_of(person, year, is_minor(person, period, parameters))

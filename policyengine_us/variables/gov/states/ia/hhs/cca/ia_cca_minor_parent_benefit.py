@@ -1,8 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.hhs.cca._minor_parent_application import (
-    is_in_paid_care,
     is_within_fpg_limit,
     minor_parent_family,
+    needs_aid,
     yearly_income,
 )
 from policyengine_us.variables.gov.states.ia.hhs.cca.copay.ia_cca_exit_fee_level import (
@@ -44,17 +44,24 @@ class ia_cca_minor_parent_benefit(Variable):
         p = parameters(period).gov.states.ia.hhs.cca
         person = spm_unit.members
         is_parent, in_family = minor_parent_family(person, period, parameters)
-        in_care = in_family & is_in_paid_care(person, period)
+        # A parent who needs care too isn't a child on this application.
+        in_care = in_family & ~is_parent & needs_aid(person, period)
         is_disabled = person("is_disabled", year)
         special_needs = spm_unit.any(in_care & is_disabled)
         enrolled = spm_unit("ia_cca_enrolled", period)
         size = clip(spm_unit.sum(in_family), 1, 13).astype(int)
 
         # Each parent of the child in care needs full-time school or enough
-        # hours of work.
+        # hours of work: fewer if the family includes a special needs child
+        # (IAC 441-170.2(2)"d"(2)).
         activity = p.activity_requirements
+        includes_special_needs = spm_unit.any(
+            in_family & person("ia_cca_eligible_child", period) & is_disabled
+        )
         min_hours = where(
-            special_needs, activity.weekly_hours_special_needs, activity.weekly_hours
+            includes_special_needs,
+            activity.weekly_hours_special_needs,
+            activity.weekly_hours,
         )
         meets_need = person("is_full_time_student", year) | (
             person("weekly_hours_worked_before_lsr", year)

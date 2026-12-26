@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.hhs.cca._minor_parent_application import (
     adults_yearly_income,
+    is_in_adults_care,
     is_within_fpg_limit,
 )
 
@@ -21,8 +22,18 @@ class ia_cca_income_eligible(Variable):
         fpg = spm_unit("spm_unit_fpg", period)
         enrolled = spm_unit("ia_cca_enrolled", period)
         # The family standard rises if any eligible child receives
-        # special-needs care.
-        has_special_needs_child = spm_unit("ia_cca_has_special_needs_child", period)
+        # special-needs care. Iowa Code 237A.13(2)"a" sets the higher limit
+        # "for children needing special needs care". If parent ids show who
+        # applies, that child must be in care on the adults' application.
+        person = spm_unit.members
+        has_special_needs_child = where(
+            spm_unit("ia_cca_minor_parent_is_known", period),
+            spm_unit.any(
+                is_in_adults_care(person, period)
+                & person("is_disabled", period.this_year)
+            ),
+            spm_unit("ia_cca_has_special_needs_child", period),
+        )
 
         initial_fpl_rate = where(
             has_special_needs_child,
