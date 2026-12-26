@@ -343,3 +343,141 @@
     # a: the child's benefit is above the $180 for one person.
     # b: the parent's own benefit doesn't count (DCF 2220.0409): $180 - $0 = $180.
     fl_tca: [0, 180]
+
+- name: Support entered on a parent is for all children unless it is entered on one child
+  period: 2026-04
+  input:
+    people:
+      parent_of_both: &parent_with_support {age: {2026: 40}, child_support_received: {2026: 3_720}, pre_subsidy_rent: {2026: 9_600}}
+      child_a: &younger_child_aged_8 {age: {2026: 8}}
+      brother_a: &brother_on_ssi {age: {2026: 15}, ssi: 400}
+      parent_of_one: *parent_with_support
+      child_b: *younger_child_aged_8
+      brother_b: *brother_on_ssi
+      parent_c:
+        <<: *parent_with_support
+        child_support_received: {2026: 0}
+      child_c:
+        <<: *younger_child_aged_8
+        child_support_received: {2026: 3_720}
+      brother_c: *brother_on_ssi
+    tax_units:
+      a: {members: [parent_of_both, child_a, brother_a]}
+      b: {members: [parent_of_one, child_b, brother_b]}
+      c: {members: [parent_c, child_c, brother_c]}
+    spm_units:
+      a: {members: [parent_of_both, child_a, brother_a]}
+      b: {members: [parent_of_one, child_b, brother_b]}
+      c: {members: [parent_c, child_c, brother_c]}
+    households:
+      a: {members: [parent_of_both, child_a, brother_a], state_code: {2026: FL}}
+      b: {members: [parent_of_one, child_b, brother_b], state_code: {2026: FL}}
+      c: {members: [parent_c, child_c, brother_c], state_code: {2026: FL}}
+  output:
+    # $3,720 / 12 = $310. The brother on SSI is outside the group.
+    spm_units:
+      # The support is for both children, so half of it counts (DCF 1820.0112):
+      # $241 - $155 = $86.
+      a: {fl_tca_assistance_group_size: 2, fl_tca: 86}
+      # The support is only for the child of 8, so $0 is right. The entries are
+      # the same, so the model pays $86 here too, or $1,032 a year.
+      b: {fl_tca_assistance_group_size: 2}
+      # The entry on the child settles it: $310 is above $241.
+      c: {fl_tca_assistance_group_size: 2, fl_tca: 0}
+
+- name: Support entered on a parent is also divided with a student of 19 beside a child on SSI
+  period: 2026-04
+  input:
+    people:
+      parent_of_all: &parent_with_300 {age: {2026: 40}, child_support_received: {2026: 3_600}, pre_subsidy_rent: {2026: 9_600}}
+      child_a: &child_aged_7 {age: {2026: 7}}
+      twin_a: &twin_on_ssi {age: {2026: 7}, ssi: 400}
+      student_a: &student_with_benefits
+        age: {2026: 19}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        survivor_benefits: {2026: 1_200}
+      parent_of_one: *parent_with_300
+      child_b: *child_aged_7
+      twin_b: *twin_on_ssi
+      student_b: *student_with_benefits
+      parent_c:
+        <<: *parent_with_300
+        child_support_received: {2026: 0}
+      child_c:
+        <<: *child_aged_7
+        child_support_received: {2026: 3_600}
+      twin_c: *twin_on_ssi
+      student_c: *student_with_benefits
+    tax_units:
+      a: {members: [parent_of_all, child_a, twin_a, student_a]}
+      b: {members: [parent_of_one, child_b, twin_b, student_b]}
+      c: {members: [parent_c, child_c, twin_c, student_c]}
+    spm_units:
+      a: {members: [parent_of_all, child_a, twin_a, student_a]}
+      b: {members: [parent_of_one, child_b, twin_b, student_b]}
+      c: {members: [parent_c, child_c, twin_c, student_c]}
+    households:
+      a: {members: [parent_of_all, child_a, twin_a, student_a], state_code: {2026: FL}}
+      b: {members: [parent_of_one, child_b, twin_b, student_b], state_code: {2026: FL}}
+      c: {members: [parent_c, child_c, twin_c, student_c], state_code: {2026: FL}}
+  output:
+    # $3,600 / 12 = $300. The student was 12 at the twins' birth, so the student
+    # is an older brother. He and the twin on SSI are outside the group.
+    spm_units:
+      # The support is for all three, so a third of it counts: $241 - $100 = $141.
+      a: {fl_tca_assistance_group_size: 2, fl_tca: 141}
+      # The support is only for the child without SSI, so $0 is right. The entries
+      # are the same, so the model pays $141 here too, or $1,692 a year.
+      b: {fl_tca_assistance_group_size: 2}
+      # The entry on the child settles it: $300 is above $241.
+      c: {fl_tca_assistance_group_size: 2, fl_tca: 0}
+
+- name: A student of 19 beside a child on SSI is a parent unless parent ids show a brother
+  period: 2026-04
+  input:
+    people:
+      partner_a: &working_parent_aged_33 {age: {2026: 33}, employment_income_before_lsr: {2026: 3_600}, pre_subsidy_rent: {2026: 9_600}}
+      father_aged_19: &student_with_500
+        age: {2026: 19}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        child_support_received: {2026: 6_000}
+      child_a: &child_on_ssi_aged_3 {age: {2026: 3}, ssi: 400}
+      parent_b: *working_parent_aged_33
+      son_aged_19: *student_with_500
+      child_b: *child_on_ssi_aged_3
+      parent_c:
+        <<: *working_parent_aged_33
+        person_id: {2026: 1}
+      son_with_id:
+        <<: *student_with_500
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+      child_c:
+        <<: *child_on_ssi_aged_3
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+    tax_units:
+      a: {members: [partner_a, father_aged_19, child_a]}
+      b: {members: [parent_b, son_aged_19, child_b]}
+      c: {members: [parent_c, son_with_id, child_c]}
+    spm_units:
+      a: {members: [partner_a, father_aged_19, child_a]}
+      b: {members: [parent_b, son_aged_19, child_b]}
+      c: {members: [parent_c, son_with_id, child_c]}
+    households:
+      a: {members: [partner_a, father_aged_19, child_a], state_code: {2026: FL}}
+      b: {members: [parent_b, son_aged_19, child_b], state_code: {2026: FL}}
+      c: {members: [parent_c, son_with_id, child_c], state_code: {2026: FL}}
+  output:
+    # Wages: $3,600 / 12 = $300. Support: $6,000 / 12 = $500.
+    spm_units:
+      # Two parents of a child on SSI. The support is for that child, so it
+      # doesn't count: $241 - ($300 - $200) / 2 = $191.
+      a: {fl_tca_assistance_group_size: 2, fl_tca: 191}
+      # c: the ids show a son of 19, who isn't in the group. $300 - $90 = $210 is
+      # above the $180 for one person. Without the ids, the entries of this
+      # family (b) are those of a, so the model pays $191, or $2,292 a year. $0
+      # is right for it.
+      c: {fl_tca_assistance_group_size: 1, fl_tca: 0}

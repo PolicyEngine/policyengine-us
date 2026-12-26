@@ -28,9 +28,10 @@ class fl_tca_monthly_unearned_income(Variable):
     parts, if the adult or a child in the home receives SSI. Then only the
     parts of the minor children in the unit count. Without SSI, all of it
     counts. Support entered on a minor child is that child's own, so it doesn't
-    count if the child is outside the unit. Support entered on a student of 19
-    who is left out, or on a grown person on SSI, is that person's own only if
-    the person and each minor child in the unit have a parent id. Otherwise it
+    count if the child is outside the unit. So enter support for one of several
+    children on that child. Support entered on a student of 19 or a relative who
+    is left out, or on a grown person on SSI, is that person's own only if the
+    person and each minor child in the unit have a parent id. Otherwise it
     counts like support entered on a parent, because it can be for a child of
     that person. Mark a young parent with a child count or a parent id. Enter
     other income of a child, such as Social Security, on the child.

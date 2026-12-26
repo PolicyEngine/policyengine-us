@@ -2,6 +2,7 @@ import numpy as np
 
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    group_member_indices,
 )
 
 # A person who was younger than this at a child's birth isn't taken for the
@@ -24,6 +25,38 @@ def ids_show_sibling(person, period, children):
     """
     has_parent = has_parent_at_home(person, period)
     return has_parent & ~person.spm_unit.any(children & ~has_parent)
+
+
+def ids_show_other_relative(person, period, children):
+    """Whether parent ids show a relative beside a parent of each of ``children``.
+
+    Each child in the SPM unit must have a parent id that names somebody else in
+    the household, and that parent must be the person's own child, parent,
+    brother or sister. Then the person is the child's grandparent, older brother
+    or sister, or aunt or uncle. No child's id may name the person.
+    """
+    first, second = co_resident_parent_indices(person, period)
+    if not np.any((first >= 0) | (second >= 0)):
+        return np.zeros(person.count, dtype=bool)
+    own_row = np.arange(person.count)
+
+    def parents_of(rows):
+        return [np.where(rows >= 0, slot[rows], -1) for slot in (first, second)]
+
+    def named(rows, others):
+        return np.any([(a >= 0) & (a == b) for a in rows for b in others], axis=0)
+
+    relative_of_all = person.spm_unit.any(children)
+    for child in group_member_indices(person.spm_unit):
+        is_child = (child >= 0) & children[child]
+        parents = parents_of(child)
+        grandparents = [row for parent in parents for row in parents_of(parent)]
+        relative = named(grandparents, [own_row]) | named(
+            parents + grandparents, [first, second]
+        )
+        is_own = named(parents, [own_row])
+        relative_of_all &= ~is_child | (relative & ~is_own)
+    return relative_of_all
 
 
 def can_be_parent(person, period, children):
