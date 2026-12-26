@@ -254,30 +254,30 @@
   absolute_error_margin: 0.001
   input:
     people:
-      parent_1: {age: {2026: 34}, employment_income: {2026: 27_320.00}}
-      partner_1: {age: {2026: 34}, employment_income: {2026: 0}}
-      child_1: {age: {2026: 4}, employment_income: {2026: 0}}
-      parent_2: {age: {2026: 34}, employment_income: {2026: 27_320.01}}
-      partner_2: {age: {2026: 34}, employment_income: {2026: 0}}
-      child_2: {age: {2026: 4}, employment_income: {2026: 0}}
-      parent_3: {age: {2026: 34}, employment_income: {2026: 20_000.15}}
-      partner_3: {age: {2026: 34}, employment_income: {2026: 7_319.85}}
-      child_3: {age: {2026: 4}, employment_income: {2026: 0}}
-      parent_4: {age: {2026: 34}, employment_income: {2026: 20_000.15}}
-      partner_4: {age: {2026: 34}, employment_income: {2026: 7_319.86}}
-      child_4: {age: {2026: 4}, employment_income: {2026: 0}}
-      parent_5: {age: {2026: 34}, employment_income: {2026: 37_701.60}}
-      partner_5: {age: {2026: 34}, employment_income: {2026: 0}}
-      child_5: {age: {2026: 4}, employment_income: {2026: 0}}
-      parent_6: {age: {2026: 34}, employment_income: {2026: 37_701.61}}
-      partner_6: {age: {2026: 34}, employment_income: {2026: 0}}
-      child_6: {age: {2026: 4}, employment_income: {2026: 0}}
-      parent_7: {age: {2026: 34}, employment_income: {2026: 20_000.15}}
-      partner_7: {age: {2026: 34}, employment_income: {2026: 17_701.45}}
-      child_7: {age: {2026: 4}, employment_income: {2026: 0}}
-      parent_8: {age: {2026: 34}, employment_income: {2026: 20_000.15}}
-      partner_8: {age: {2026: 34}, employment_income: {2026: 17_701.46}}
-      child_8: {age: {2026: 4}, employment_income: {2026: 0}}
+      parent_1: {age: {2026: 34}, employment_income: {2026: 27_320.00}, person_id: {2026: 11}}
+      partner_1: {age: {2026: 34}, employment_income: {2026: 0}, person_id: {2026: 12}}
+      child_1: {age: {2026: 4}, employment_income: {2026: 0}, person_id: {2026: 13}, parent_1_id: {2026: 11}, parent_2_id: {2026: 12}}
+      parent_2: {age: {2026: 34}, employment_income: {2026: 27_320.01}, person_id: {2026: 21}}
+      partner_2: {age: {2026: 34}, employment_income: {2026: 0}, person_id: {2026: 22}}
+      child_2: {age: {2026: 4}, employment_income: {2026: 0}, person_id: {2026: 23}, parent_1_id: {2026: 21}, parent_2_id: {2026: 22}}
+      parent_3: {age: {2026: 34}, employment_income: {2026: 20_000.15}, person_id: {2026: 31}}
+      partner_3: {age: {2026: 34}, employment_income: {2026: 7_319.85}, person_id: {2026: 32}}
+      child_3: {age: {2026: 4}, employment_income: {2026: 0}, person_id: {2026: 33}, parent_1_id: {2026: 31}, parent_2_id: {2026: 32}}
+      parent_4: {age: {2026: 34}, employment_income: {2026: 20_000.15}, person_id: {2026: 41}}
+      partner_4: {age: {2026: 34}, employment_income: {2026: 7_319.86}, person_id: {2026: 42}}
+      child_4: {age: {2026: 4}, employment_income: {2026: 0}, person_id: {2026: 43}, parent_1_id: {2026: 41}, parent_2_id: {2026: 42}}
+      parent_5: {age: {2026: 34}, employment_income: {2026: 37_701.60}, person_id: {2026: 51}}
+      partner_5: {age: {2026: 34}, employment_income: {2026: 0}, person_id: {2026: 52}}
+      child_5: {age: {2026: 4}, employment_income: {2026: 0}, person_id: {2026: 53}, parent_1_id: {2026: 51}, parent_2_id: {2026: 52}}
+      parent_6: {age: {2026: 34}, employment_income: {2026: 37_701.61}, person_id: {2026: 61}}
+      partner_6: {age: {2026: 34}, employment_income: {2026: 0}, person_id: {2026: 62}}
+      child_6: {age: {2026: 4}, employment_income: {2026: 0}, person_id: {2026: 63}, parent_1_id: {2026: 61}, parent_2_id: {2026: 62}}
+      parent_7: {age: {2026: 34}, employment_income: {2026: 20_000.15}, person_id: {2026: 71}}
+      partner_7: {age: {2026: 34}, employment_income: {2026: 17_701.45}, person_id: {2026: 72}}
+      child_7: {age: {2026: 4}, employment_income: {2026: 0}, person_id: {2026: 73}, parent_1_id: {2026: 71}, parent_2_id: {2026: 72}}
+      parent_8: {age: {2026: 34}, employment_income: {2026: 20_000.15}, person_id: {2026: 81}}
+      partner_8: {age: {2026: 34}, employment_income: {2026: 17_701.46}, person_id: {2026: 82}}
+      child_8: {age: {2026: 4}, employment_income: {2026: 0}, person_id: {2026: 83}, parent_1_id: {2026: 81}, parent_2_id: {2026: 82}}
       parent_9: {age: {2026: 34}, employment_income: {2026: 23_000}}
       teenager_9: {age: {2026: 16}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 4_320.01}}
       child_9: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 0}}
@@ -323,6 +323,7 @@
     # The 2026 guideline for three people is $27,320, and 138% is $37,701.60.
     # Incomes are 27,320.00, 27,320.01, then 20,000.15 + 7,319.85 and + 7,319.86.
     # Next come 37,701.60, 37,701.61, then 20,000.15 + 17,701.45 and + 17,701.46.
+    # The partners file apart, and each child's ids name both as parents.
     # 7% * 37,701.61 / 12 / 4.33 = $50.791 a week.
     # The last family's 23,000 + 4,320.01 includes a student's wages, which
     # He-C 6910.06(c)(7) leaves out. $23,000 is below the guideline, so $0.
@@ -347,9 +348,9 @@
       parent_6: {age: {2026: 34}, employment_income: {2026: 23_000}}
       grandmother_6: {age: {2026: 60}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 4_000}}
       child_6: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 0}}
-      parent_7: {age: {2026: 45}, employment_income: {2026: 23_000}}
-      grown_child_7: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 4_000}}
-      child_7: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 0}}
+      parent_7: {age: {2026: 45}, employment_income: {2026: 23_000}, person_id: {2026: 71}}
+      grown_child_7: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 4_000}, person_id: {2026: 72}, parent_1_id: {2026: 71}}
+      child_7: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 0}, person_id: {2026: 73}, parent_1_id: {2026: 71}}
     spm_units:
       unit_1: {members: [parent_1, child_1]}
       unit_2: {members: [parent_2, child_2]}
@@ -382,7 +383,8 @@
     # The guideline for three is $26,650 for 2025 and $27,320 for 2026, and the
     # last three families have $27,000. He-C 6910.06(c)(1) and (7) leave out the
     # grandmother's income and the student's wages: $23,000 is below both, so
-    # those two owe $0 all year. The grown child's $4,000 counts.
+    # those two owe $0 all year. The grown child's $4,000 counts, because the ids
+    # name the filer as the younger child's parent.
     nh_ccap_cost_share:
       2026-01: [5, 39.74, 5, 64.67, 0, 0, 5]
       2026-06: [5, 39.74, 5, 64.67, 0, 0, 5]
@@ -412,3 +414,109 @@
     # $21,640 / 12 = $1,803.33 and $29,863.20 / 12 = $2,488.60 a month.
     # 7% * 2,488.61 / 4.33 = $40.23.
     nh_ccap_cost_share: [0, 5, 40.23]
+
+- name: The July rule for new guidelines first matters in January 2024
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2023: 34, 2024: 35}, employment_income: {2023: 19_000, 2024: 20_000}}
+      child: {age: {2023: 4, 2024: 5}, employment_income: {2023: 0, 2024: 0}}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: {2023: NH, 2024: NH}}
+  output:
+    # He-C 6910.18 has been in force since October 28, 2023. The guideline for two
+    # people is $19,720 for 2023 and $20,440 for 2024. In June 2023, before the
+    # rule, the 2023 guideline applies, and $19,000 is below it. It still applies
+    # from January to June 2024, and $20,000 is above it. From July 2024, $20,000
+    # is below the 2024 guideline.
+    nh_ccap_cost_share: {2023-06: 0, 2023-12: 0, 2024-01: 5, 2024-06: 5, 2024-07: 0}
+
+- name: Hours that are not an entry keep the smaller cost share where they could change the service level
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      hours_8: {age: {2026: 34}, employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 8}}
+      child_1: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      hours_9: {age: {2026: 34}, employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 9}}
+      child_2: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      hours_15: {age: {2026: 34}, employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 15}}
+      child_3: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      hours_16: {age: {2026: 34}, employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 16}}
+      child_4: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      hours_23: {age: {2026: 34}, employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 23}}
+      child_5: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      hours_24: {age: {2026: 34}, employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 24}}
+      child_6: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      hours_30: {age: {2026: 34}, employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 30}}
+      child_7: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      hours_30_5: {age: {2026: 34}, employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 30.5}}
+      child_8: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      student_20: {age: {2026: 34}, employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 20}, is_full_time_student: {2026: true}}
+      child_9: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      student_40: {age: {2026: 34}, employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 40}, is_full_time_student: {2026: true}}
+      child_10: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      disabled_20: {age: {2026: 34}, employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 20}, is_disabled: {2026: true}}
+      child_11: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      business_20: {age: {2026: 34}, employment_income: {2026: 0}, self_employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 20}}
+      child_12: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      business_40: {age: {2026: 34}, employment_income: {2026: 0}, self_employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child_13: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      side_business_40: {age: {2026: 34}, employment_income: {2026: 12_400}, self_employment_income: {2026: 9_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child_14: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit_1: {members: [hours_8, child_1]}
+      unit_2: {members: [hours_9, child_2]}
+      unit_3: {members: [hours_15, child_3]}
+      unit_4: {members: [hours_16, child_4]}
+      unit_5: {members: [hours_23, child_5]}
+      unit_6: {members: [hours_24, child_6]}
+      unit_7: {members: [hours_30, child_7]}
+      unit_8: {members: [hours_30_5, child_8]}
+      unit_9: {members: [student_20, child_9]}
+      unit_10: {members: [student_40, child_10]}
+      unit_11: {members: [disabled_20, child_11]}
+      unit_12: {members: [business_20, child_12]}
+      unit_13: {members: [business_40, child_13]}
+      unit_14: {members: [side_business_40, child_14]}
+    tax_units:
+      filer_1: {members: [hours_8, child_1]}
+      filer_2: {members: [hours_9, child_2]}
+      filer_3: {members: [hours_15, child_3]}
+      filer_4: {members: [hours_16, child_4]}
+      filer_5: {members: [hours_23, child_5]}
+      filer_6: {members: [hours_24, child_6]}
+      filer_7: {members: [hours_30, child_7]}
+      filer_8: {members: [hours_30_5, child_8]}
+      filer_9: {members: [student_20, child_9]}
+      filer_10: {members: [student_40, child_10]}
+      filer_11: {members: [disabled_20, child_11]}
+      filer_12: {members: [business_20, child_12]}
+      filer_13: {members: [business_40, child_13]}
+      filer_14: {members: [side_business_40, child_14]}
+    households:
+      household_1: {members: [hours_8, child_1], state_code: {2026: NH}}
+      household_2: {members: [hours_9, child_2], state_code: {2026: NH}}
+      household_3: {members: [hours_15, child_3], state_code: {2026: NH}}
+      household_4: {members: [hours_16, child_4], state_code: {2026: NH}}
+      household_5: {members: [hours_23, child_5], state_code: {2026: NH}}
+      household_6: {members: [hours_24, child_6], state_code: {2026: NH}}
+      household_7: {members: [hours_30, child_7], state_code: {2026: NH}}
+      household_8: {members: [hours_30_5, child_8], state_code: {2026: NH}}
+      household_9: {members: [student_20, child_9], state_code: {2026: NH}}
+      household_10: {members: [student_40, child_10], state_code: {2026: NH}}
+      household_11: {members: [disabled_20, child_11], state_code: {2026: NH}}
+      household_12: {members: [business_20, child_12], state_code: {2026: NH}}
+      household_13: {members: [business_40, child_13], state_code: {2026: NH}}
+      household_14: {members: [side_business_40, child_14], state_code: {2026: NH}}
+  output:
+    # All incomes are $21,400, above the 2025 guideline of $21,150 for two people and
+    # below the 2026 one of $21,640. The full rule asks for $5 a week, and the earlier
+    # steps for $0. Seven commute hours lift 9 to 15 hours above 15 and 24 to 30
+    # hours above 30. 30.5 hours round up to 31, which is full-time already.
+    # Training hours, a disability or self-employment leave the hours open below
+    # full-time. $21,400 of net business income makes 57 hours, and $9,000 makes 24.
+    nh_ccap_cost_share: [5, 0, 0, 5, 5, 0, 0, 5, 0, 5, 0, 0, 5, 0]

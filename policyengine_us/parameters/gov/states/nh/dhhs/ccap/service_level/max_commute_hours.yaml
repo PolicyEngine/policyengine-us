@@ -1,0 +1,11 @@
+description: New Hampshire adds at most this commute time to the weekly hours of a parent, at one hour a day, under the Child Care Scholarship Program.
+values:
+  2024-04-30: 7
+
+metadata:
+  unit: hour
+  period: week
+  label: New Hampshire CCAP maximum weekly commute hours
+  reference:
+    - title: He-C 6910.07(m)(2), Non-Financial Eligibility Requirements
+      href: https://www.gc.nh.gov/rules/state_agencies/he-c6900.html

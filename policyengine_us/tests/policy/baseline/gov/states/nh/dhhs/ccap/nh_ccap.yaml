@@ -1029,3 +1029,616 @@
     # He-C 6910.07(n) rounds 30.5 hours up to 31. The bill is $300 a week:
     # min(300, 280) * 52 = $14,560 and min(300, 216.78) * 52 = $11,272.56.
     nh_child_care_subsidies: [14_560, 11_272.56]
+
+- name: A grandparent entered as raising a grandchild keeps the smaller cost share
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother_1: {age: 60, employment_income: 21_400, weekly_hours_worked_before_lsr: 40, is_grandparent_raising_grandchild: true}
+      child_1: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+      grandmother_2: {age: 60, employment_income: 29_500, weekly_hours_worked_before_lsr: 40, is_grandparent_raising_grandchild: true}
+      child_2: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+      grandmother_3: {age: 60, employment_income: 21_400, weekly_hours_worked_before_lsr: 40}
+      child_3: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+      grandmother_4: {age: 60, employment_income: 29_500, weekly_hours_worked_before_lsr: 40}
+      child_4: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+    spm_units:
+      unit_1: {members: [grandmother_1, child_1]}
+      unit_2: {members: [grandmother_2, child_2]}
+      unit_3: {members: [grandmother_3, child_3]}
+      unit_4: {members: [grandmother_4, child_4]}
+    tax_units:
+      filer_1: {members: [grandmother_1, child_1]}
+      filer_2: {members: [grandmother_2, child_2]}
+      filer_3: {members: [grandmother_3, child_3]}
+      filer_4: {members: [grandmother_4, child_4]}
+    households:
+      household_1: {members: [grandmother_1, child_1], state_code: NH}
+      household_2: {members: [grandmother_2, child_2], state_code: NH}
+      household_3: {members: [grandmother_3, child_3], state_code: NH}
+      household_4: {members: [grandmother_4, child_4], state_code: NH}
+  output:
+    # He-C 6910.06(c)(5) leaves out her income, so the lawful payment is $250 * 52 =
+    # $13,000 for all four. The model still counts the income. The 2026 guideline for
+    # two people is $21,640, and 138% is $29,863.20: $0 and $5 a week all year, or
+    # $13,000 and (250 - 5) * 52 = $12,740.
+    # Without the entry she counts as a parent. The 2025 guideline, $21,150 and
+    # $29,187.00 at 138%, applies until June: 26 * 245 + 26 * 250 = $12,870, and
+    # 7% * 29,500 / 12 / 4.33 = $39.74 gives 26 * 210.26 + 26 * 245 = $11,836.71.
+    nh_child_care_subsidies: [13_000, 12_740, 12_870, 11_836.71]
+
+- name: A second filer whom the child's ids don't name keeps the family at the smaller cost share
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother_1: {age: 28, employment_income: 17_000, weekly_hours_worked_before_lsr: 40, person_id: 11}
+      grandmother_1: {age: 55, employment_income: 10_000, weekly_hours_worked_before_lsr: 40, person_id: 12}
+      child_1: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000, person_id: 13, parent_1_id: 11}
+      mother_2: {age: 28, employment_income: 22_000, weekly_hours_worked_before_lsr: 40, person_id: 21}
+      grandmother_2: {age: 55, employment_income: 15_000, weekly_hours_worked_before_lsr: 40, person_id: 22}
+      child_2: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000, person_id: 23, parent_1_id: 21}
+      mother_3: {age: 28, employment_income: 14_000, weekly_hours_worked_before_lsr: 40, person_id: 31}
+      partner_3: {age: 30, employment_income: 13_000, weekly_hours_worked_before_lsr: 40, person_id: 32}
+      child_3: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000, person_id: 33, parent_1_id: 31}
+      mother_4: {age: 28, employment_income: 20_000, weekly_hours_worked_before_lsr: 40, person_id: 41}
+      partner_4: {age: 30, employment_income: 17_000, weekly_hours_worked_before_lsr: 40, person_id: 42}
+      child_4: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000, person_id: 43, parent_1_id: 41}
+    spm_units:
+      unit_1: {members: [mother_1, grandmother_1, child_1]}
+      unit_2: {members: [mother_2, grandmother_2, child_2]}
+      unit_3: {members: [mother_3, partner_3, child_3]}
+      unit_4: {members: [mother_4, partner_4, child_4]}
+    tax_units:
+      filer_1: {members: [mother_1, child_1]}
+      second_filer_1: {members: [grandmother_1]}
+      filer_2: {members: [mother_2, child_2]}
+      second_filer_2: {members: [grandmother_2]}
+      filer_3: {members: [mother_3, child_3]}
+      second_filer_3: {members: [partner_3]}
+      filer_4: {members: [mother_4, child_4]}
+      second_filer_4: {members: [partner_4]}
+    households:
+      household_1: {members: [mother_1, grandmother_1, child_1], state_code: NH}
+      household_2: {members: [mother_2, grandmother_2, child_2], state_code: NH}
+      household_3: {members: [mother_3, partner_3, child_3], state_code: NH}
+      household_4: {members: [mother_4, partner_4, child_4], state_code: NH}
+  output:
+    # He-C 6910.06(c)(1) leaves out the grandmother's income, and a partner without a
+    # common child is outside the family (He-C 6910.07(j)). So the lawful payment is
+    # $13,000 in all four. The model still counts both incomes.
+    # The incomes add up to $27,000 or $37,000. The 2026 guideline for three people is
+    # $27,320, and 138% is $37,701.60: $0 and $5 a week all year.
+    # $250 * 52 = $13,000 and (250 - 5) * 52 = $12,740.
+    nh_child_care_subsidies: [13_000, 12_740, 13_000, 12_740]
+
+- name: A second filer without parent ids keeps the smaller cost share
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother_1: {age: 28, employment_income: 17_000, weekly_hours_worked_before_lsr: 40}
+      grandmother_1: {age: 55, employment_income: 10_000, weekly_hours_worked_before_lsr: 40}
+      child_1: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+      mother_2: {age: 28, employment_income: 22_000, weekly_hours_worked_before_lsr: 40}
+      grandmother_2: {age: 55, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      child_2: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+      mother_3: {age: 28, employment_income: 14_000, weekly_hours_worked_before_lsr: 40}
+      partner_3: {age: 30, employment_income: 13_000, weekly_hours_worked_before_lsr: 40}
+      child_3: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+      mother_4: {age: 28, employment_income: 20_000, weekly_hours_worked_before_lsr: 40}
+      partner_4: {age: 30, employment_income: 17_000, weekly_hours_worked_before_lsr: 40}
+      child_4: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+    spm_units:
+      unit_1: {members: [mother_1, grandmother_1, child_1]}
+      unit_2: {members: [mother_2, grandmother_2, child_2]}
+      unit_3: {members: [mother_3, partner_3, child_3]}
+      unit_4: {members: [mother_4, partner_4, child_4]}
+    tax_units:
+      filer_1: {members: [mother_1, child_1]}
+      second_filer_1: {members: [grandmother_1]}
+      filer_2: {members: [mother_2, child_2]}
+      second_filer_2: {members: [grandmother_2]}
+      filer_3: {members: [mother_3, child_3]}
+      second_filer_3: {members: [partner_3]}
+      filer_4: {members: [mother_4, child_4]}
+      second_filer_4: {members: [partner_4]}
+    households:
+      household_1: {members: [mother_1, grandmother_1, child_1], state_code: NH}
+      household_2: {members: [mother_2, grandmother_2, child_2], state_code: NH}
+      household_3: {members: [mother_3, partner_3, child_3], state_code: NH}
+      household_4: {members: [mother_4, partner_4, child_4], state_code: NH}
+  output:
+    # Nothing shows whether the second filer is a parent.
+    # The incomes add up to $27,000 or $37,000. The 2026 guideline for three people is
+    # $27,320, and 138% is $37,701.60: $0 and $5 a week all year.
+    # $250 * 52 = $13,000 and (250 - 5) * 52 = $12,740.
+    nh_child_care_subsidies: [13_000, 12_740, 13_000, 12_740]
+
+- name: Two unmarried parents whom the ids name owe the full cost share
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother_1: {age: 28, employment_income: 14_000, weekly_hours_worked_before_lsr: 40, person_id: 11}
+      partner_1: {age: 30, employment_income: 13_000, weekly_hours_worked_before_lsr: 40, person_id: 12}
+      child_1: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000, person_id: 13, parent_1_id: 11, parent_2_id: 12}
+      mother_2: {age: 28, employment_income: 20_000, weekly_hours_worked_before_lsr: 40, person_id: 21}
+      partner_2: {age: 30, employment_income: 17_000, weekly_hours_worked_before_lsr: 40, person_id: 22}
+      child_2: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000, person_id: 23, parent_1_id: 21, parent_2_id: 22}
+    spm_units:
+      unit_1: {members: [mother_1, partner_1, child_1]}
+      unit_2: {members: [mother_2, partner_2, child_2]}
+    tax_units:
+      filer_1: {members: [mother_1, child_1]}
+      second_filer_1: {members: [partner_1]}
+      filer_2: {members: [mother_2, child_2]}
+      second_filer_2: {members: [partner_2]}
+    households:
+      household_1: {members: [mother_1, partner_1, child_1], state_code: NH}
+      household_2: {members: [mother_2, partner_2, child_2], state_code: NH}
+  output:
+    # Both incomes count. The 2025 guideline for three people, $26,650 and $36,777.00
+    # at 138%, applies until June: 26 * 245 + 26 * 250 = $12,870, and
+    # 7% * 37,000 / 12 / 4.33 = $49.85 gives 26 * 200.15 + 26 * 245 = $11,574.00.
+    nh_child_care_subsidies: [12_870, 11_574]
+
+- name: Three generations on one return keep the smaller cost share and the parent's service level
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer_1: {age: 45, employment_income: 17_000, weekly_hours_worked_before_lsr: 40, person_id: 11}
+      dependent_1: {age: 20, employment_income: 10_000, weekly_hours_worked_before_lsr: 40, is_tax_unit_dependent: true, person_id: 12, parent_1_id: 11}
+      child_1: {age: 2, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000, person_id: 13, parent_1_id: 12}
+      filer_2: {age: 45, employment_income: 25_000, weekly_hours_worked_before_lsr: 40, person_id: 21}
+      dependent_2: {age: 20, employment_income: 12_000, weekly_hours_worked_before_lsr: 40, is_tax_unit_dependent: true, person_id: 22, parent_1_id: 21}
+      child_2: {age: 2, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000, person_id: 23, parent_1_id: 22}
+      filer_3: {age: 50, employment_income: 19_000, weekly_hours_worked_before_lsr: 40, person_id: 31}
+      dependent_3: {age: 26, employment_income: 5_000, weekly_hours_worked_before_lsr: 20, is_tax_unit_dependent: true, person_id: 32, parent_1_id: 31}
+      child_3: {age: 8, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000, person_id: 33, parent_1_id: 32}
+    spm_units:
+      unit_1: {members: [filer_1, dependent_1, child_1]}
+      unit_2: {members: [filer_2, dependent_2, child_2]}
+      unit_3: {members: [filer_3, dependent_3, child_3]}
+    tax_units:
+      filer_1: {members: [filer_1, dependent_1, child_1]}
+      filer_2: {members: [filer_2, dependent_2, child_2]}
+      filer_3: {members: [filer_3, dependent_3, child_3]}
+    households:
+      household_1: {members: [filer_1, dependent_1, child_1], state_code: NH}
+      household_2: {members: [filer_2, dependent_2, child_2], state_code: NH}
+      household_3: {members: [filer_3, dependent_3, child_3], state_code: NH}
+  output:
+    # Each child's id names the filer's grown daughter. He-C 6910.06(c)(1) leaves out
+    # the grandmother's income: $13,000, $13,000 and 182.90 * 52 = $9,510.80, as the
+    # third daughter works 20 hours. The model still counts the income: $27,000 and
+    # $24,000 are below the 2026 guideline of $27,320 for three people, and $37,000 is
+    # below 138%, $37,701.60. $250 * 52, (250 - 5) * 52 and 182.90 * 52.
+    nh_child_care_subsidies: [13_000, 12_740, 9_510.80]
+
+- name: Without ids, a dependent who may be the parent gives the same result
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer_1: {age: 45, employment_income: 17_000, weekly_hours_worked_before_lsr: 40}
+      dependent_1: {age: 20, employment_income: 10_000, weekly_hours_worked_before_lsr: 40, is_tax_unit_dependent: true}
+      child_1: {age: 2, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+      filer_2: {age: 45, employment_income: 25_000, weekly_hours_worked_before_lsr: 40}
+      dependent_2: {age: 20, employment_income: 12_000, weekly_hours_worked_before_lsr: 40, is_tax_unit_dependent: true}
+      child_2: {age: 2, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+      filer_3: {age: 50, employment_income: 19_000, weekly_hours_worked_before_lsr: 40}
+      dependent_3: {age: 26, employment_income: 5_000, weekly_hours_worked_before_lsr: 20, is_tax_unit_dependent: true}
+      child_3: {age: 8, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+    spm_units:
+      unit_1: {members: [filer_1, dependent_1, child_1]}
+      unit_2: {members: [filer_2, dependent_2, child_2]}
+      unit_3: {members: [filer_3, dependent_3, child_3]}
+    tax_units:
+      filer_1: {members: [filer_1, dependent_1, child_1]}
+      filer_2: {members: [filer_2, dependent_2, child_2]}
+      filer_3: {members: [filer_3, dependent_3, child_3]}
+    households:
+      household_1: {members: [filer_1, dependent_1, child_1], state_code: NH}
+      household_2: {members: [filer_2, dependent_2, child_2], state_code: NH}
+      household_3: {members: [filer_3, dependent_3, child_3], state_code: NH}
+  output:
+    # The dependents are 18 years older than the children and younger than the filers.
+    # $250 * 52, (250 - 5) * 52 and 182.90 * 52, as in the case above.
+    nh_child_care_subsidies: [13_000, 12_740, 9_510.80]
+
+- name: A grown brother or sister on the return counts like any dependent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer_1: {age: 45, employment_income: 17_000, weekly_hours_worked_before_lsr: 40, person_id: 11}
+      dependent_1: {age: 20, employment_income: 10_000, weekly_hours_worked_before_lsr: 40, is_tax_unit_dependent: true, person_id: 12, parent_1_id: 11}
+      child_1: {age: 2, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000, person_id: 13, parent_1_id: 11}
+      filer_2: {age: 45, employment_income: 25_000, weekly_hours_worked_before_lsr: 40, person_id: 21}
+      dependent_2: {age: 20, employment_income: 12_000, weekly_hours_worked_before_lsr: 40, is_tax_unit_dependent: true, person_id: 22, parent_1_id: 21}
+      child_2: {age: 2, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000, person_id: 23, parent_1_id: 21}
+      filer_3: {age: 50, employment_income: 19_000, weekly_hours_worked_before_lsr: 40, person_id: 31}
+      dependent_3: {age: 26, employment_income: 5_000, weekly_hours_worked_before_lsr: 20, is_tax_unit_dependent: true, person_id: 32, parent_1_id: 31}
+      child_3: {age: 8, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000, person_id: 33, parent_1_id: 31}
+    spm_units:
+      unit_1: {members: [filer_1, dependent_1, child_1]}
+      unit_2: {members: [filer_2, dependent_2, child_2]}
+      unit_3: {members: [filer_3, dependent_3, child_3]}
+    tax_units:
+      filer_1: {members: [filer_1, dependent_1, child_1]}
+      filer_2: {members: [filer_2, dependent_2, child_2]}
+      filer_3: {members: [filer_3, dependent_3, child_3]}
+    households:
+      household_1: {members: [filer_1, dependent_1, child_1], state_code: NH}
+      household_2: {members: [filer_2, dependent_2, child_2], state_code: NH}
+      household_3: {members: [filer_3, dependent_3, child_3], state_code: NH}
+  output:
+    # The ids name the filer as the parent of both dependents. The grown child's income
+    # counts. Until June the 2025 guideline for three people applies, $26,650 and
+    # $36,777.00 at 138%. 26 * 245 + 26 * 250 = $12,870. 26 * 200.15 + 26 * 245 =
+    # $11,574.00. The filer works 40 hours, so July and August are full-time:
+    # (10 * 182.90 + 2 * 236.25) * 52 / 12 = $9,973.17.
+    nh_child_care_subsidies: [12_870, 11_574, 9_973.17]
+
+- name: An aunt counts as a parent until the child's id names a parent who lives elsewhere
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 40, employment_income: 21_400, weekly_hours_worked_before_lsr: 40}
+      child_1: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+      aunt_2: {age: 40, employment_income: 21_400, weekly_hours_worked_before_lsr: 40}
+      child_2: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+      aunt_3: {age: 40, employment_income: 21_400, weekly_hours_worked_before_lsr: 40, person_id: 31}
+      child_3: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000, person_id: 32, parent_1_id: 39}
+    spm_units:
+      unit_1: {members: [parent_1, child_1]}
+      unit_2: {members: [aunt_2, child_2]}
+      unit_3: {members: [aunt_3, child_3]}
+    tax_units:
+      filer_1: {members: [parent_1, child_1]}
+      filer_2: {members: [aunt_2, child_2]}
+      filer_3: {members: [aunt_3, child_3]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: NH}
+      household_2: {members: [aunt_2, child_2], state_code: NH}
+      household_3: {members: [aunt_3, child_3], state_code: NH}
+  output:
+    # The first two families have the same entries. $21,400 is above the 2025 guideline
+    # of $21,150 and below the 2026 one of $21,640: 26 * 245 + 26 * 250 = $12,870.
+    # That is the lawful payment for the parent. For the aunt it is $13,000, because
+    # He-C 6910.06(c)(5) leaves out a caretaker relative's income. The third child's id
+    # names nobody in the home, and the cost share is $0 all year: $13,000.
+    nh_child_care_subsidies: [12_870, 12_870, 13_000]
+
+- name: The summer months and hours above 30 need filers who are the child's parents
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother_1: {age: 28, employment_income: 10_000, weekly_hours_worked_before_lsr: 40, person_id: 11}
+      partner_1: {age: 30, employment_income: 9_000, weekly_hours_worked_before_lsr: 40, person_id: 12}
+      child_1: {age: 9, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000, person_id: 13, parent_1_id: 11, parent_2_id: 12}
+      mother_2: {age: 28, employment_income: 10_000, weekly_hours_worked_before_lsr: 40}
+      partner_2: {age: 30, employment_income: 9_000, weekly_hours_worked_before_lsr: 40}
+      child_2: {age: 9, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+      mother_3: {age: 28, employment_income: 10_000, weekly_hours_worked_before_lsr: 30.5, person_id: 31}
+      partner_3: {age: 30, employment_income: 9_000, weekly_hours_worked_before_lsr: 40, person_id: 32}
+      child_3: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 15_600, person_id: 33, parent_1_id: 31, parent_2_id: 32}
+      mother_4: {age: 28, employment_income: 10_000, weekly_hours_worked_before_lsr: 30.5}
+      partner_4: {age: 30, employment_income: 9_000, weekly_hours_worked_before_lsr: 40}
+      child_4: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 15_600}
+    spm_units:
+      unit_1: {members: [mother_1, partner_1, child_1]}
+      unit_2: {members: [mother_2, partner_2, child_2]}
+      unit_3: {members: [mother_3, partner_3, child_3]}
+      unit_4: {members: [mother_4, partner_4, child_4]}
+    tax_units:
+      filer_1: {members: [mother_1, child_1]}
+      second_filer_1: {members: [partner_1]}
+      filer_2: {members: [mother_2, child_2]}
+      second_filer_2: {members: [partner_2]}
+      filer_3: {members: [mother_3, child_3]}
+      second_filer_3: {members: [partner_3]}
+      filer_4: {members: [mother_4, child_4]}
+      second_filer_4: {members: [partner_4]}
+    households:
+      household_1: {members: [mother_1, partner_1, child_1], state_code: NH}
+      household_2: {members: [mother_2, partner_2, child_2], state_code: NH}
+      household_3: {members: [mother_3, partner_3, child_3], state_code: NH}
+      household_4: {members: [mother_4, partner_4, child_4], state_code: NH}
+  output:
+    # The incomes are below the guideline, so the cost share is $0. With ids for both
+    # parents, July and August are full-time and 30.5 hours round up to 31:
+    # (10 * 182.90 + 2 * 236.25) * 52 / 12 = $9,973.17 and 280 * 52 = $14,560.
+    # Without ids, 182.90 * 52 = $9,510.80 and 216.78 * 52 = $11,272.56.
+    nh_child_care_subsidies: [9_973.17, 9_510.80, 14_560, 11_272.56]
+
+- name: A student's wages keep the smaller cost share
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 40, employment_income: 23_000, weekly_hours_worked_before_lsr: 40}
+      student_1: {age: 16, is_tax_unit_dependent: true, employment_income: 4_000}
+      child_1: {age: 9, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+      parent_2: {age: 40, employment_income: 36_900, weekly_hours_worked_before_lsr: 40}
+      student_2: {age: 16, is_tax_unit_dependent: true, employment_income: 500}
+      child_2: {age: 9, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+    spm_units:
+      unit_1: {members: [parent_1, student_1, child_1]}
+      unit_2: {members: [parent_2, student_2, child_2]}
+    tax_units:
+      filer_1: {members: [parent_1, student_1, child_1]}
+      filer_2: {members: [parent_2, student_2, child_2]}
+    households:
+      household_1: {members: [parent_1, student_1, child_1], state_code: NH}
+      household_2: {members: [parent_2, student_2, child_2], state_code: NH}
+  output:
+    # He-C 6910.06(c)(7) leaves out the student's wages. The lawful payment is
+    # (10 * 182.90 + 2 * 236.25) * 52 / 12 = $9,973.17 for $23,000, and $8,550.67 for
+    # $36,900, as the next case shows. The model counts the wages. $27,000 is below
+    # the 2026 guideline of $27,320 for three people, and $37,400 is below 138% of it,
+    # $37,701.60. So the second family owes $5 a week all year:
+    # (10 * 177.90 + 2 * 231.25) * 52 / 12 = $9,713.17.
+    nh_child_care_subsidies: [9_973.17, 9_713.17]
+
+- name: A countable income entered without the student's wages gives the full cost share
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 40, employment_income: 36_900, weekly_hours_worked_before_lsr: 40}
+      student_1: {age: 16, is_tax_unit_dependent: true, employment_income: 500}
+      child_1: {age: 9, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+    spm_units:
+      unit_1: {members: [parent_1, student_1, child_1], nh_ccap_countable_income: {2026-01: 3_075, 2026-02: 3_075, 2026-03: 3_075, 2026-04: 3_075, 2026-05: 3_075, 2026-06: 3_075, 2026-07: 3_075, 2026-08: 3_075, 2026-09: 3_075, 2026-10: 3_075, 2026-11: 3_075, 2026-12: 3_075}}
+    tax_units:
+      filer_1: {members: [parent_1, student_1, child_1]}
+    households:
+      household_1: {members: [parent_1, student_1, child_1], state_code: NH}
+  output:
+    # $36,900 / 12 = $3,075 a month. Until June that is above 138% of the 2025
+    # guideline for three people, $36,777.00: 7% * 3,075 / 4.33 = $49.71 a week.
+    # From July it is below $37,701.60, so the share is $5.
+    # (6 * 133.19 + 2 * 231.25 + 4 * 177.90) * 52 / 12 = $8,550.67.
+    nh_child_care_subsidies: [8_550.67]
+
+- name: An employee with a small side business keeps half-time service in summer
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 34, employment_income: 19_000, weekly_hours_worked_before_lsr: 40, self_employment_income: 500}
+      child_1: {age: 9, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+    spm_units:
+      unit_1: {members: [parent_1, child_1]}
+    tax_units:
+      filer_1: {members: [parent_1, child_1]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: NH}
+  output:
+    # The model cannot tell job hours from business hours, and $500 of net income falls
+    # short of full-time hours. 182.90 * 52 = $9,510.80. With 40 hours in the job, the
+    # rule gives (10 * 182.90 + 2 * 236.25) * 52 / 12 = $9,973.17.
+    nh_child_care_subsidies: [9_510.80]
+
+- name: Entering that the reported hours apply gives the side business owner full-time summer care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 34, employment_income: 19_000, weekly_hours_worked_before_lsr: 40, self_employment_income: 500}
+      child_1: {age: 9, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+    spm_units:
+      unit_1: {members: [parent_1, child_1], nh_ccap_reported_hours_apply: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+    tax_units:
+      filer_1: {members: [parent_1, child_1]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: NH}
+  output:
+    # (10 * 182.90 + 2 * 236.25) * 52 / 12 = $9,973.17.
+    nh_child_care_subsidies: [9_973.17]
+
+- name: A parent whose commute may lead to full-time service keeps the smaller cost share
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 34, employment_income: 21_400, weekly_hours_worked_before_lsr: 28}
+      child_1: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+      parent_2: {age: 34, employment_income: 21_400, weekly_hours_worked_before_lsr: 23}
+      child_2: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+    spm_units:
+      unit_1: {members: [parent_1, child_1]}
+      unit_2: {members: [parent_2, child_2]}
+    tax_units:
+      filer_1: {members: [parent_1, child_1]}
+      filer_2: {members: [parent_2, child_2]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: NH}
+      household_2: {members: [parent_2, child_2], state_code: NH}
+  output:
+    # He-C 6910.07(m)(2) adds up to an hour for each day of work. Five days make 28
+    # hours 33, which is full-time, and seven days make 23 hours 30, which is not.
+    # $21,400 is above the 2025 guideline of $21,150 and below the 2026 one of $21,640.
+    # So the second family owes $5 a week until June: 26 * 211.78 + 26 * 216.78 =
+    # $11,142.56. The first keeps $0 all year: 216.78 * 52 = $11,272.56.
+    nh_child_care_subsidies: [11_272.56, 11_142.56]
+
+- name: School hours or one parent's disability keep the smaller cost share
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 24, employment_income: 21_400, weekly_hours_worked_before_lsr: 20, is_full_time_student: true}
+      child_1: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+      parent_2: {age: 34, employment_income: 27_000, weekly_hours_worked_before_lsr: 40}
+      other_parent_2: {age: 35, employment_income: 0, weekly_hours_worked_before_lsr: 0, is_disabled: true}
+      child_2: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+    spm_units:
+      unit_1: {members: [parent_1, child_1]}
+      unit_2: {members: [parent_2, other_parent_2, child_2]}
+    tax_units:
+      filer_1: {members: [parent_1, child_1]}
+      filer_2: {members: [parent_2, other_parent_2, child_2]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: NH}
+      household_2: {members: [parent_2, other_parent_2, child_2], state_code: NH}
+  output:
+    # He-C 6910.07(m)(1) counts the hours of a training program. The model sees only
+    # 20 hours of work: 216.78 * 52 = $11,272.56. Under He-C 6910.07(i)(2) one parent
+    # works and the other has a disability. The model takes the lowest hours, zero:
+    # 108.39 * 52 = $5,636.28. $27,000 is above the 2025 guideline of $26,650 for three
+    # people and below the 2026 one of $27,320. Both families owe $0 a week all year.
+    nh_child_care_subsidies: [11_272.56, 5_636.28]
+
+- name: Hours entered with commute or school time give the full payment and the full cost share
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 34, employment_income: 21_400, weekly_hours_worked_before_lsr: 28}
+      child_1: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+      parent_2: {age: 24, employment_income: 21_400, weekly_hours_worked_before_lsr: 20, is_full_time_student: true}
+      child_2: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+      parent_3: {age: 34, employment_income: 27_000, weekly_hours_worked_before_lsr: 40}
+      other_parent_3: {age: 35, employment_income: 0, weekly_hours_worked_before_lsr: 0, is_disabled: true}
+      child_3: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+    spm_units:
+      unit_1: {members: [parent_1, child_1], nh_ccap_authorized_activity_hours: {2026-01: 33, 2026-02: 33, 2026-03: 33, 2026-04: 33, 2026-05: 33, 2026-06: 33, 2026-07: 33, 2026-08: 33, 2026-09: 33, 2026-10: 33, 2026-11: 33, 2026-12: 33}}
+      unit_2: {members: [parent_2, child_2], nh_ccap_authorized_activity_hours: {2026-01: 35, 2026-02: 35, 2026-03: 35, 2026-04: 35, 2026-05: 35, 2026-06: 35, 2026-07: 35, 2026-08: 35, 2026-09: 35, 2026-10: 35, 2026-11: 35, 2026-12: 35}}
+      unit_3: {members: [parent_3, other_parent_3, child_3], nh_ccap_authorized_activity_hours: {2026-01: 40, 2026-02: 40, 2026-03: 40, 2026-04: 40, 2026-05: 40, 2026-06: 40, 2026-07: 40, 2026-08: 40, 2026-09: 40, 2026-10: 40, 2026-11: 40, 2026-12: 40}}
+    tax_units:
+      filer_1: {members: [parent_1, child_1]}
+      filer_2: {members: [parent_2, child_2]}
+      filer_3: {members: [parent_3, other_parent_3, child_3]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: NH}
+      household_2: {members: [parent_2, child_2], state_code: NH}
+      household_3: {members: [parent_3, other_parent_3, child_3], state_code: NH}
+  output:
+    # The same three families with 33, 35 and 40 hours. Service is full-time, and the
+    # 2025 guidelines apply until June: 26 * (250 - 5) + 26 * 250 = $12,870.
+    nh_child_care_subsidies: [12_870, 12_870, 12_870]
+
+- name: A countable income entered for a parent with 28 hours gives the full cost share
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 34, employment_income: 21_400, weekly_hours_worked_before_lsr: 28}
+      child_1: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+    spm_units:
+      unit_1: {members: [parent_1, child_1], nh_ccap_countable_income: {2026-01: 1_783.33, 2026-02: 1_783.33, 2026-03: 1_783.33, 2026-04: 1_783.33, 2026-05: 1_783.33, 2026-06: 1_783.33, 2026-07: 1_783.33, 2026-08: 1_783.33, 2026-09: 1_783.33, 2026-10: 1_783.33, 2026-11: 1_783.33, 2026-12: 1_783.33}}
+    tax_units:
+      filer_1: {members: [parent_1, child_1]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: NH}
+  output:
+    # $21,400 / 12 = $1,783.33 a month, above $21,150 / 12 = $1,762.50 until June.
+    # 26 * 211.78 + 26 * 216.78 = $11,142.56, the lawful payment without a commute.
+    nh_child_care_subsidies: [11_142.56]
+
+- name: A self-employed parent near a limit keeps the smaller cost share
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 34, employment_income: 12_400, weekly_hours_worked_before_lsr: 40, self_employment_income: 9_000}
+      child_1: {age: 9, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+    spm_units:
+      unit_1: {members: [parent_1, child_1]}
+    tax_units:
+      filer_1: {members: [parent_1, child_1]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: NH}
+  output:
+    # Net income of $9,000 makes 9,000 / 12 / 4.33 / 7.25 = 23.9 hours after two years.
+    # The model cannot tell how long the parent has been self-employed. $21,400 is
+    # above the 2025 guideline of $21,150 and below the 2026 one of $21,640. The
+    # family owes $0 a week all year: 182.90 * 52 = $9,510.80.
+    nh_child_care_subsidies: [9_510.80]
+
+- name: Entering that the reported hours apply gives this parent summer care and the full cost share
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 34, employment_income: 12_400, weekly_hours_worked_before_lsr: 40, self_employment_income: 9_000}
+      child_1: {age: 9, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+    spm_units:
+      unit_1: {members: [parent_1, child_1], nh_ccap_reported_hours_apply: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+    tax_units:
+      filer_1: {members: [parent_1, child_1]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: NH}
+  output:
+    # In the first two years the reported 40 hours count. $5 a week is due until June,
+    # and July and August are full-time:
+    # (6 * 177.90 + 2 * 236.25 + 4 * 182.90) * 52 / 12 = $9,843.17.
+    nh_child_care_subsidies: [9_843.17]
+
+- name: A father on the mother's return keeps the family at its earlier service level
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother_1: {age: 28, employment_income: 19_000, weekly_hours_worked_before_lsr: 30.5, person_id: 11}
+      father_1: {age: 26, employment_income: 4_000, weekly_hours_worked_before_lsr: 10, is_tax_unit_dependent: true, person_id: 12}
+      child_1: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 15_600, person_id: 13, parent_1_id: 11, parent_2_id: 12}
+      mother_2: {age: 28, employment_income: 19_000, weekly_hours_worked_before_lsr: 30.5}
+      father_2: {age: 33, employment_income: 4_000, weekly_hours_worked_before_lsr: 10, is_tax_unit_dependent: true}
+      child_2: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 15_600}
+    spm_units:
+      unit_1: {members: [mother_1, father_1, child_1]}
+      unit_2: {members: [mother_2, father_2, child_2]}
+    tax_units:
+      filer_1: {members: [mother_1, father_1, child_1]}
+      filer_2: {members: [mother_2, father_2, child_2]}
+    households:
+      household_1: {members: [mother_1, father_1, child_1], state_code: NH}
+      household_2: {members: [mother_2, father_2, child_2], state_code: NH}
+  output:
+    # He-C 6910.07(q) uses the lowest hours of either parent, so the father's 10 hours
+    # make service part-time: 108.39 * 52 = $5,636.28. The model reads only the
+    # mother's 30.5 hours. They do not round up here: 216.78 * 52 = $11,272.56, not
+    # 280 * 52 = $14,560. The first child's ids name both parents. In the second family
+    # the father is 29 years older than the child.
+    nh_child_care_subsidies: [11_272.56, 11_272.56]
+
+- name: A dependent who is older than the filer may be the child's parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer_1: {age: 26, employment_income: 15_000, weekly_hours_worked_before_lsr: 40, person_id: 11}
+      sister_1: {age: 35, employment_income: 8_000, weekly_hours_worked_before_lsr: 10, is_tax_unit_dependent: true, person_id: 12}
+      child_1: {age: 8, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000, person_id: 13, parent_1_id: 12}
+      filer_2: {age: 26, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      sister_2: {age: 35, employment_income: 8_000, weekly_hours_worked_before_lsr: 10, is_tax_unit_dependent: true}
+      child_2: {age: 8, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+      filer_3: {age: 26, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      mother_3: {age: 48, employment_income: 8_000, weekly_hours_worked_before_lsr: 10, is_tax_unit_dependent: true}
+      child_3: {age: 8, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 13_000}
+    spm_units:
+      unit_1: {members: [filer_1, sister_1, child_1]}
+      unit_2: {members: [filer_2, sister_2, child_2]}
+      unit_3: {members: [filer_3, mother_3, child_3]}
+    tax_units:
+      filer_1: {members: [filer_1, sister_1, child_1]}
+      filer_2: {members: [filer_2, sister_2, child_2]}
+      filer_3: {members: [filer_3, mother_3, child_3]}
+    households:
+      household_1: {members: [filer_1, sister_1, child_1], state_code: NH}
+      household_2: {members: [filer_2, sister_2, child_2], state_code: NH}
+      household_3: {members: [filer_3, mother_3, child_3], state_code: NH}
+  output:
+    # The parent works 10 hours, so the rule gives part-time service all year:
+    # 91.45 * 52 = $4,755.40. The model reads the filer's 40 hours. July and August do
+    # not become full-time: 182.90 * 52 = $9,510.80, not $9,973.17. The dependents are
+    # 27 and 40 years older than the children.
+    nh_child_care_subsidies: [9_510.80, 9_510.80, 9_510.80]

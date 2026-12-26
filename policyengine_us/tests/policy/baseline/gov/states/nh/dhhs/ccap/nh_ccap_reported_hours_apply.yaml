@@ -43,3 +43,13 @@
       second: {members: [other_employee, child], state_code: {2026: NH}}
   output:
     nh_ccap_reported_hours_apply: [false, true]
+
+- name: Reported hours need filers who are the children's parents
+  period: 2026-07
+  input:
+    state_code: {2026: [NH, NH]}
+    is_tax_unit_head_or_spouse: {2026: [true, true]}
+    employment_income: {2026: [19_000, 19_000]}
+    nh_ccap_filers_are_parents: [true, false]
+  output:
+    nh_ccap_reported_hours_apply: [true, false]

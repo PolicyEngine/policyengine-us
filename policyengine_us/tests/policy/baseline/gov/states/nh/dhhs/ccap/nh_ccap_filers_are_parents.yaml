@@ -1,0 +1,168 @@
+# Tests for nh_ccap_filers_are_parents (SPMUnit, MONTH)
+# He-C 6910.06(c)(1) and (5) leave out the income of a grandparent, a caretaker
+# relative and a guardian. He-C 6910.07(j) puts two adults who share a child in
+# one family with the other children of either. He-C 6910.03(al) counts a
+# stepparent as a parent.
+
+- name: A child's parent ids show which filers are parents
+  period: 2026-01
+  input:
+    people:
+      mother_1: {age: {2026: 28}, person_id: {2026: 11}}
+      child_1: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 12}, parent_1_id: {2026: 11}}
+      mother_2: {age: {2026: 28}, person_id: {2026: 21}}
+      partner_2: {age: {2026: 30}, person_id: {2026: 22}}
+      child_2: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 23}, parent_1_id: {2026: 21}}
+      mother_3: {age: {2026: 28}, person_id: {2026: 31}}
+      father_3: {age: {2026: 30}, person_id: {2026: 32}}
+      child_3: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 33}, parent_1_id: {2026: 31}, parent_2_id: {2026: 32}}
+      mother_4: {age: {2026: 28}, person_id: {2026: 41}}
+      husband_4: {age: {2026: 30}, person_id: {2026: 42}}
+      child_4: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 43}, parent_1_id: {2026: 41}}
+      aunt_5: {age: {2026: 40}, person_id: {2026: 51}}
+      child_5: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 52}, parent_1_id: {2026: 59}}
+      grandmother_6: {age: {2026: 45}, person_id: {2026: 61}}
+      daughter_6: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 62}, parent_1_id: {2026: 61}}
+      child_6: {age: {2026: 2}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 63}, parent_1_id: {2026: 62}}
+      mother_7: {age: {2026: 45}, person_id: {2026: 71}}
+      grown_child_7: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 72}, parent_1_id: {2026: 71}}
+      child_7: {age: {2026: 2}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 73}, parent_1_id: {2026: 71}}
+      mother_8: {age: {2026: 28}, person_id: {2026: 81}}
+      partner_8: {age: {2026: 30}, person_id: {2026: 82}}
+      common_child_8: {age: {2026: 2}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 83}, parent_1_id: {2026: 81}, parent_2_id: {2026: 82}}
+      older_child_8: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 84}, parent_1_id: {2026: 81}}
+    spm_units:
+      unit_1: {members: [mother_1, child_1]}
+      unit_2: {members: [mother_2, partner_2, child_2]}
+      unit_3: {members: [mother_3, father_3, child_3]}
+      unit_4: {members: [mother_4, husband_4, child_4]}
+      unit_5: {members: [aunt_5, child_5]}
+      unit_6: {members: [grandmother_6, daughter_6, child_6]}
+      unit_7: {members: [mother_7, grown_child_7, child_7]}
+      unit_8: {members: [mother_8, partner_8, common_child_8, older_child_8]}
+    tax_units:
+      filer_1: {members: [mother_1, child_1]}
+      filer_2: {members: [mother_2, child_2]}
+      partner_filer_2: {members: [partner_2]}
+      filer_3: {members: [mother_3, child_3]}
+      partner_filer_3: {members: [father_3]}
+      filer_4: {members: [mother_4, husband_4, child_4]}
+      filer_5: {members: [aunt_5, child_5]}
+      filer_6: {members: [grandmother_6, daughter_6, child_6]}
+      filer_7: {members: [mother_7, grown_child_7, child_7]}
+      filer_8: {members: [mother_8, common_child_8, older_child_8]}
+      partner_filer_8: {members: [partner_8]}
+    households:
+      household_1: {members: [mother_1, child_1], state_code: {2026: NH}}
+      household_2: {members: [mother_2, partner_2, child_2], state_code: {2026: NH}}
+      household_3: {members: [mother_3, father_3, child_3], state_code: {2026: NH}}
+      household_4: {members: [mother_4, husband_4, child_4], state_code: {2026: NH}}
+      household_5: {members: [aunt_5, child_5], state_code: {2026: NH}}
+      household_6: {members: [grandmother_6, daughter_6, child_6], state_code: {2026: NH}}
+      household_7: {members: [mother_7, grown_child_7, child_7], state_code: {2026: NH}}
+      household_8: {members: [mother_8, partner_8, common_child_8, older_child_8], state_code: {2026: NH}}
+  output:
+    # A partner who files apart and whom no id names isn't a parent. The husband on
+    # the mother's return is a stepparent. The fifth child's id names a parent who
+    # lives elsewhere, and the sixth child's id names the daughter. The last two
+    # partners share a child, so the older child belongs to their family too.
+    nh_ccap_filers_are_parents: [true, false, true, true, false, false, true, true]
+
+- name: Without parent ids, the other entries show who may not be a parent
+  period: 2026-01
+  input:
+    people:
+      parent_1: {age: {2026: 28}}
+      child_1: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      parent_2: {age: {2026: 28}}
+      other_filer_2: {age: {2026: 30}}
+      child_2: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      grandmother_3: {age: {2026: 60}, is_grandparent_raising_grandchild: {2026: true}}
+      child_3: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      filer_4: {age: {2026: 45}}
+      dependent_4: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}}
+      child_4: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      filer_5: {age: {2026: 45}}
+      dependent_5: {age: {2026: 16}, is_tax_unit_dependent: {2026: true}}
+      child_5: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      filer_6: {age: {2026: 34}}
+      dependent_grandmother_6: {age: {2026: 60}, is_tax_unit_dependent: {2026: true}}
+      child_6: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit_1: {members: [parent_1, child_1]}
+      unit_2: {members: [parent_2, other_filer_2, child_2]}
+      unit_3: {members: [grandmother_3, child_3]}
+      unit_4: {members: [filer_4, dependent_4, child_4]}
+      unit_5: {members: [filer_5, dependent_5, child_5]}
+      unit_6: {members: [filer_6, dependent_grandmother_6, child_6]}
+    tax_units:
+      filer_1: {members: [parent_1, child_1]}
+      filer_2: {members: [parent_2, child_2]}
+      partner_filer_2: {members: [other_filer_2]}
+      filer_3: {members: [grandmother_3, child_3]}
+      filer_4: {members: [filer_4, dependent_4, child_4]}
+      filer_5: {members: [filer_5, dependent_5, child_5]}
+      filer_6: {members: [filer_6, dependent_grandmother_6, child_6]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: {2026: NH}}
+      household_2: {members: [parent_2, other_filer_2, child_2], state_code: {2026: NH}}
+      household_3: {members: [grandmother_3, child_3], state_code: {2026: NH}}
+      household_4: {members: [filer_4, dependent_4, child_4], state_code: {2026: NH}}
+      household_5: {members: [filer_5, dependent_5, child_5], state_code: {2026: NH}}
+      household_6: {members: [filer_6, dependent_grandmother_6, child_6], state_code: {2026: NH}}
+  output:
+    # The fourth family's dependent is 13 years older than the child and may be the
+    # child's parent. In the fifth family the difference is 12 years.
+    nh_ccap_filers_are_parents: [true, false, false, false, true, true]
+
+- name: A dependent who is older than the filer may be the child's parent too
+  period: 2026-01
+  input:
+    people:
+      filer_1: {age: {2026: 30}}
+      older_dependent_1: {age: {2026: 35}, is_tax_unit_dependent: {2026: true}}
+      child_1: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      filer_2: {age: {2026: 30}}
+      older_dependent_2: {age: {2026: 54}, is_tax_unit_dependent: {2026: true}}
+      child_2: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      filer_3: {age: {2026: 30}}
+      older_dependent_3: {age: {2026: 55}, is_tax_unit_dependent: {2026: true}}
+      child_3: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit_1: {members: [filer_1, older_dependent_1, child_1]}
+      unit_2: {members: [filer_2, older_dependent_2, child_2]}
+      unit_3: {members: [filer_3, older_dependent_3, child_3]}
+    tax_units:
+      filer_1: {members: [filer_1, older_dependent_1, child_1]}
+      filer_2: {members: [filer_2, older_dependent_2, child_2]}
+      filer_3: {members: [filer_3, older_dependent_3, child_3]}
+    households:
+      household_1: {members: [filer_1, older_dependent_1, child_1], state_code: {2026: NH}}
+      household_2: {members: [filer_2, older_dependent_2, child_2], state_code: {2026: NH}}
+      household_3: {members: [filer_3, older_dependent_3, child_3], state_code: {2026: NH}}
+  output:
+    # The dependents are 31, 50 and 51 years older than the children.
+    nh_ccap_filers_are_parents: [false, false, true]
+
+- name: Ids that name a dependent as the second parent leave a parent out of the filers
+  period: 2026-01
+  input:
+    people:
+      mother_1: {age: {2026: 28}, person_id: {2026: 11}}
+      father_1: {age: {2026: 26}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 12}}
+      child_1: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 13}, parent_1_id: {2026: 11}, parent_2_id: {2026: 12}}
+      mother_2: {age: {2026: 28}, person_id: {2026: 21}}
+      uncle_2: {age: {2026: 26}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 22}}
+      child_2: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 23}, parent_1_id: {2026: 21}, parent_2_id: {2026: 29}}
+    spm_units:
+      unit_1: {members: [mother_1, father_1, child_1]}
+      unit_2: {members: [mother_2, uncle_2, child_2]}
+    tax_units:
+      filer_1: {members: [mother_1, father_1, child_1]}
+      filer_2: {members: [mother_2, uncle_2, child_2]}
+    households:
+      household_1: {members: [mother_1, father_1, child_1], state_code: {2026: NH}}
+      household_2: {members: [mother_2, uncle_2, child_2], state_code: {2026: NH}}
+  output:
+    # The second child's other parent lives elsewhere, and the uncle isn't named.
+    nh_ccap_filers_are_parents: [false, true]
