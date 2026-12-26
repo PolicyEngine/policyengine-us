@@ -17,7 +17,8 @@ class nh_ccap_filers_are_parents(Variable):
     documentation = (
         "Whether every tax filer and spouse in the family is a parent of the "
         "eligible children. The rule leaves out the income of grandparents, "
-        "caretaker relatives and guardians, and a parent's partner who has no "
+        "caretaker relatives and guardians, unless they also apply for a child "
+        "of their own, and a parent's partner who has no "
         "child in common with the parent isn't in the assistance group. The "
         "model still counts these adults' income and hours. So when this is "
         "false, the cost share uses the current year's poverty guidelines all "
