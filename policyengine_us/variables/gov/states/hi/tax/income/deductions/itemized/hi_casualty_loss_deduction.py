@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.tax.casualty_loss_from_declared_disaster import (
+    filer_disaster_losses,
+)
 
 
 class hi_casualty_loss_deduction(Variable):
@@ -38,8 +41,12 @@ class hi_casualty_loss_deduction(Variable):
         # line 16: each casualty less Hawaii's $100 (HRS 235-2.4(l)(1)).
         # Hawaii did not adopt the federal qualified-disaster rules, which
         # replace the $100 with $500 and waive the 10% floor.
-        # A dependent's own loss belongs on the dependent's return.
-        loss = tax_unit_non_dep_add(tax_unit, period, ["casualty_loss"])
+        # Act 35, SLH 2026, adopts the declared-disaster limit from 2026.
+        # Hawaii controls this restriction independently of federal reforms.
+        if p.casualty_loss.non_disaster_losses_allowed:
+            loss = tax_unit_non_dep_add(tax_unit, period, ["casualty_loss"])
+        else:
+            loss = filer_disaster_losses(tax_unit, period)
         # A joint return is one individual for the $100 rule. The model records
         # one loss amount per person, not separate casualty events, so the
         # return's losses are treated as one casualty and the reduction
@@ -49,11 +56,4 @@ class hi_casualty_loss_deduction(Variable):
         # zero.
         hi_agi = tax_unit("hi_agi", period)
         floor = max_(0, p_irs.floor * hi_agi)
-        deduction = max_(reduced_loss - floor, 0)
-        # Through 2025 Hawaii did not limit personal casualty losses to
-        # declared disasters (HRS 235-2.4(l)(3) made 26 U.S.C. 165(h)(5)
-        # inoperative). Act 35, SLH 2026, adopts that limit from 2026. The
-        # model has no input that distinguishes disaster losses, so, like the
-        # federal deduction, no personal casualty loss is deductible once the
-        # limit applies.
-        return p.casualty_loss.non_disaster_losses_allowed * deduction
+        return max_(reduced_loss - floor, 0)

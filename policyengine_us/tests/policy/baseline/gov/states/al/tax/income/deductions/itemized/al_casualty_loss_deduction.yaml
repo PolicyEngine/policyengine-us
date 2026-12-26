@@ -8,10 +8,8 @@
 # its $100 reduction (line 11) and, from 2018, its limit to losses attributable
 # to declared disasters (26 U.S.C. 165(h)(5)). The Department of Revenue's
 # OBBBA Executive Summary (PDF p. 8) lists 165(h)(5) as "Tied to Federal: Yes"
-# through 40-18-15(a)(6). The model has no input that
-# distinguishes disaster losses; like the federal deduction, it allows no
-# personal casualty loss from 2018 unless
-# gov.irs.deductions.itemized.casualty.active is switched on.
+# through 40-18-15(a)(6). From 2018 only the reported disaster portion counts
+# unless a federal reform restores the deduction for other losses.
 # A joint return is one individual for the $100 rule (26 U.S.C. 165(h)(4)(B)).
 # The model records one loss amount per person, so a return's losses are
 # treated as one casualty.
@@ -159,3 +157,111 @@
   output:
     # Nothing to deduct: max(0 - 100, 0) = 0, whatever the AGI.
     al_casualty_loss_deduction: 0
+
+- name: One federally declared disaster leaves a $31,000 deduction after both reductions.
+  period: 2025
+  input:
+    state_code: AL
+    age: 39
+    employment_income: 37_000
+    casualty_loss: 34_800
+    casualty_loss_from_declared_disaster: 34_800
+  output:
+    # 34,800 - 100 - 10% of 37,000
+    al_casualty_loss_deduction: 31_000
+    al_income_tax: 0
+
+- name: The year before the restriction, the entire loss counts.
+  period: 2017
+  input:
+    state_code: AL
+    al_agi: 37_000
+    casualty_loss: 34_800
+    casualty_loss_from_declared_disaster: 17_400
+  output:
+    al_casualty_loss_deduction: 31_000
+
+- name: In the first restricted year, only the disaster half counts.
+  period: 2018
+  input:
+    state_code: AL
+    al_agi: 37_000
+    casualty_loss: 34_800
+    casualty_loss_from_declared_disaster: 17_400
+  output:
+    al_casualty_loss_deduction: 13_600
+
+- name: Cap each joint filer's disaster amount before applying one reduction.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 39
+        casualty_loss: 1_500
+        casualty_loss_from_declared_disaster: 2_000
+      spouse:
+        age: 40
+        casualty_loss: 3_000
+        casualty_loss_from_declared_disaster: 1_000
+    tax_units:
+      couple:
+        members: [head, spouse]
+        al_agi: 10_000
+    households:
+      home:
+        members: [head, spouse]
+        state_code: AL
+  output:
+    filing_status: JOINT
+    # 1,500 + 1,000 - 100 - 1,000
+    al_casualty_loss_deduction: 1_400
+
+- name: A dependent's disaster loss does not belong to the parent.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 39
+      child:
+        age: 10
+        casualty_loss: 5_000
+        casualty_loss_from_declared_disaster: 5_000
+    tax_units:
+      family:
+        members: [parent, child]
+        al_agi: 10_000
+    households:
+      home:
+        members: [parent, child]
+        state_code: AL
+  output:
+    is_tax_unit_dependent: [false, true]
+    al_casualty_loss_deduction: 0
+
+- name: Only the family reporting a disaster loss gets the cent above the floor.
+  period: 2025
+  input:
+    people:
+      first:
+        age: 38
+        casualty_loss: 3_800.01
+        casualty_loss_from_declared_disaster: 3_800.01
+      second:
+        age: 39
+        casualty_loss: 3_800.01
+    tax_units:
+      first_unit:
+        members: [first]
+        al_agi: 37_000
+      second_unit:
+        members: [second]
+        al_agi: 37_000
+    households:
+      first_home:
+        members: [first]
+        state_code: AL
+      second_home:
+        members: [second]
+        state_code: AL
+  output:
+    al_casualty_loss_deduction: [0.01, 0]

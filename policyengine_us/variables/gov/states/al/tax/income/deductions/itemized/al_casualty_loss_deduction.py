@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.tax.casualty_loss_from_declared_disaster import (
+    filer_disaster_losses,
+)
 
 
 class al_casualty_loss_deduction(Variable):
@@ -35,12 +38,11 @@ class al_casualty_loss_deduction(Variable):
         # declared disasters (165(h)(5), line 14). The Department of Revenue
         # ties Alabama to 165(h)(5) explicitly for tax years after 2025; for
         # 2018-2025 the limit follows from the rolling conformity and the form
-        # flow. The model has no input that distinguishes disaster losses, so,
-        # like the federal deduction, no personal casualty loss is deductible
-        # while gov.irs.deductions.itemized.casualty.active is false (from
-        # 2018).
-        # A dependent's own loss belongs on the dependent's return.
-        loss = tax_unit_non_dep_add(tax_unit, period, ["casualty_loss"])
+        # flow. A federal reform restoring ordinary losses also reaches Alabama.
+        if p.active:
+            loss = tax_unit_non_dep_add(tax_unit, period, ["casualty_loss"])
+        else:
+            loss = filer_disaster_losses(tax_unit, period)
         # A joint return is one individual for the $100 rule. The model records
         # one loss amount per person, not separate casualty events, so the
         # return's losses are treated as one casualty and the reduction
@@ -51,4 +53,4 @@ class al_casualty_loss_deduction(Variable):
         # (positive_agi) and Hawaii's Worksheet A-5, the floor is not allowed
         # to go below zero, so the deduction never exceeds the reduced loss.
         al_agi = max_(tax_unit("al_agi", period), 0)
-        return p.active * max_(reduced_loss - al_agi * p.floor, 0)
+        return max_(reduced_loss - al_agi * p.floor, 0)
