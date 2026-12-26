@@ -1524,7 +1524,7 @@ programs:
         variable: ks_liheap
         parameter_prefix: gov.states.ks.dcf.liheap
         verified_years: "2025-2026"
-        notes: FY2025-FY2026 regular heating only, with the FY2026 $130 minimum from the plan's estimated benefit levels. Kansas has no regular cooling payment, and cooling help comes only through weatherization; crisis and weatherization assistance are out of scope.
+        notes: FY2025-FY2026 regular heating only, within each plan's minimum and maximum; FY2027 keeps the FY2026 matrix within the FY2027 plan's $55 to $1,226 range. Kansas has no regular cooling payment, and cooling help comes only through weatherization; crisis and weatherization assistance are out of scope.
       - state: KY
         status: partial
         name: Kentucky LIHEAP
