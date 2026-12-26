@@ -473,3 +473,130 @@
     is_basic_health_program_eligible:
       [true, true, false, false, false, false, false, false, false, false,
        false, false, false, false, false, false, false, false, false, false]
+
+- name: Minnesota spouses who live together and file separately count together
+  # Minn. Stat. 256L.01, subd. 3a(d), points to 42 CFR 435.603(f)(4): each spouse
+  # is in the household of the other, whether or not they file jointly.
+  # $21,640.01 + $21,640.00 = $43,280.01, above 2 x $21,640.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      couple_parent1: {age: 40, is_tax_unit_head: true, employment_income: 21_640.01}
+      couple_parent2: {age: 38, is_tax_unit_head: true, employment_income: 21_640}
+    tax_units:
+      couple_return1: {members: [couple_parent1], filing_status: SEPARATE, cohabitating_spouses: true}
+      couple_return2: {members: [couple_parent2], filing_status: SEPARATE, cohabitating_spouses: true}
+    marital_units:
+      couple_couple: {members: [couple_parent1, couple_parent2]}
+    spm_units:
+      couple_spm_unit: {members: [couple_parent1, couple_parent2]}
+    families:
+      couple_family: {members: [couple_parent1, couple_parent2]}
+    households:
+      couple_household: {members: [couple_parent1, couple_parent2], state_code: MN, county_str: HENNEPIN_COUNTY_MN}
+  output:
+    is_basic_health_program_eligible: [false, false]
+    basic_health_program: [0, 0]
+
+- name: Two lower wages of Minnesota spouses who file separately count together
+  # $14,034.15 + $14,747.06 = $28,781.21, between 1.33 and 2 x $21,640.
+  # Each wage alone is below 1.33 x $15,960 = $21,226.80.
+  period: 2026
+  input:
+    people:
+      couple_parent1: {age: 40, is_tax_unit_head: true, employment_income: 14_034.15, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      couple_parent2: {age: 38, is_tax_unit_head: true, employment_income: 14_747.06, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+    tax_units:
+      couple_return1: {members: [couple_parent1], filing_status: SEPARATE, cohabitating_spouses: true}
+      couple_return2: {members: [couple_parent2], filing_status: SEPARATE, cohabitating_spouses: true}
+    marital_units:
+      couple_couple: {members: [couple_parent1, couple_parent2]}
+    spm_units:
+      couple_spm_unit: {members: [couple_parent1, couple_parent2]}
+    families:
+      couple_family: {members: [couple_parent1, couple_parent2]}
+    households:
+      couple_household: {members: [couple_parent1, couple_parent2], state_code: MN, county_str: HENNEPIN_COUNTY_MN}
+  output:
+    is_basic_health_program_eligible: [true, true]
+
+- name: Minnesota keeps the stored ratio at the 200 percent limit
+  # $53,013.37 + $153.92 + $132.71 = $53,300.00 = 2 x $26,650. The stored ratio is a
+  # little above 2. By Minn. Stat. 256L.04, subd. 7b, the limit for 2025 is
+  # 2 x $25,820 = $51,640, so the family is out by the state's rule too.
+  period: 2025
+  input:
+    people:
+      family_parent1: {age: 40, is_tax_unit_head: true, employment_income: 53_013.37, taxable_interest_income: 153.92, tax_exempt_interest_income: 132.71}
+      family_parent2: {age: 38, is_tax_unit_spouse: true}
+      family_child1: {age: 17, is_tax_unit_dependent: true}
+    tax_units:
+      family_return: {members: [family_parent1, family_parent2, family_child1]}
+    marital_units:
+      family_couple: {members: [family_parent1, family_parent2]}
+      family_child1_alone: {members: [family_child1]}
+    spm_units:
+      family_spm_unit: {members: [family_parent1, family_parent2, family_child1]}
+    families:
+      family_family: {members: [family_parent1, family_parent2, family_child1]}
+    households:
+      family_household: {members: [family_parent1, family_parent2, family_child1], state_code: MN}
+  output:
+    is_basic_health_program_eligible: [false, false, false]
+
+- name: Oregon spouses who file separately are two families
+  # 42 CFR 600.5 and 26 CFR 1.36B-1(d): the family is the one on the return, with
+  # both spouses only if they file jointly. One person: $15,960 x 1.33 = $21,226.80
+  # and x 2 = $31,920. Together the wages are a cent above 2 x $21,640 = $43,280.
+  # The payments as the model works them out:
+  # (7,255.73 - 21,640.01 x 0.0345) x 0.9454 x 0.95 = 5,846.06 and
+  # (7,074.03 - 21,640.00 x 0.0345) x 0.9454 x 0.95 = 5,682.87.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      couple_parent1: {age: 40, is_tax_unit_head: true, employment_income: 21_640.01}
+      couple_parent2: {age: 38, is_tax_unit_head: true, employment_income: 21_640}
+    tax_units:
+      couple_return1: {members: [couple_parent1], filing_status: SEPARATE, cohabitating_spouses: true}
+      couple_return2: {members: [couple_parent2], filing_status: SEPARATE, cohabitating_spouses: true}
+    marital_units:
+      couple_couple: {members: [couple_parent1, couple_parent2]}
+    spm_units:
+      couple_spm_unit: {members: [couple_parent1, couple_parent2]}
+    families:
+      couple_family: {members: [couple_parent1, couple_parent2]}
+    households:
+      couple_household: {members: [couple_parent1, couple_parent2], state_code: OR, county_str: MULTNOMAH_COUNTY_OR}
+  output:
+    is_basic_health_program_eligible: [true, true]
+    basic_health_program: [5_846.06, 5_682.87]
+
+- name: A mother whom an Oregon worker claims is in the family of the worker
+  # 26 CFR 1.36B-1(d) and (e)(1): two people. Her Social Security doesn't count,
+  # because she needn't file a return. $35,000 is between $21,640 x 1.33 = $28,781.20
+  # and x 2 = $43,280. Medicaid counts her alone, a cent above $15,960 x 2.
+  # The payment for both as the model works it out:
+  # (23,566.8945 - 35,000 x 0.0491) x 0.9454 x 0.95 = 19,622.70.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      family_worker: {age: 40, is_tax_unit_head: true, employment_income: 35_000}
+      family_mother: {age: 62, is_tax_unit_dependent: true, social_security_retirement: 31_920.01}
+    tax_units:
+      family_return: {members: [family_worker, family_mother]}
+    marital_units:
+      family_worker_alone: {members: [family_worker]}
+      family_mother_alone: {members: [family_mother]}
+    spm_units:
+      family_spm_unit: {members: [family_worker, family_mother]}
+    families:
+      family_family: {members: [family_worker, family_mother]}
+    households:
+      family_household: {members: [family_worker, family_mother], state_code: OR, county_str: MULTNOMAH_COUNTY_OR}
+  output:
+    is_basic_health_program_eligible: [true, true]
+    basic_health_program: 19_622.70
+    aca_ptc: 0

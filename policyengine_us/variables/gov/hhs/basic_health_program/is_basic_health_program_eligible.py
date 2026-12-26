@@ -65,6 +65,15 @@ class is_basic_health_program_eligible(Variable):
         above_floor, above_limit = income_exceeds(
             person, period, parameters, p.income_floor, income_limit
         )
+        # Minnesota has its own rules for the family and for the year of the
+        # poverty line, and the model has neither. There the stored ratio decides,
+        # and a ratio at the floor counts as above it.
+        income_level = person("medicaid_income_level", period)
+        own_income_rules = np.isin(state, p.own_income_rule_states)
+        above_floor = where(
+            own_income_rules, income_level >= p.income_floor, above_floor
+        )
+        above_limit = where(own_income_rules, income_level > income_limit, above_limit)
         standard_income_range = above_floor & ~above_limit
         alien_status_income_range = ~above_floor & ~medicaid_immigration_status_eligible
         in_income_range = standard_income_range | alien_status_income_range
