@@ -14,9 +14,9 @@ class vt_reach_up_grant_withheld(Variable):
     )
 
     def formula_2019_06_01(spm_unit, period, parameters):
-        # Eligibility requires income below the standard. An ordinary
-        # eligible unit taking up TANF receives zero under the minimum rule.
+        p = parameters(period).gov.states.vt.dcf.reach_up
         takes_up = spm_unit("takes_up_tanf_if_eligible", period.this_year)
         parent_share = spm_unit("vt_reach_up_receives_parent_share", period)
-        payment = spm_unit("vt_reach_up", period)
-        return takes_up & ~parent_share & (payment == 0)
+        grant = spm_unit("vt_reach_up_before_minimum", period)
+        # Rule 2242(b)(1)(i) includes grants rounded to zero even with a parent share.
+        return takes_up & ((grant == 0) | ((grant < p.minimum_grant) & ~parent_share))

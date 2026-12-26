@@ -391,3 +391,24 @@
     # Rule 2242(b)(1) preserves eligibility under 45 CFR 1302.12(c)(1)(ii).
     tanf: 0
     is_head_start_categorically_eligible: [true, true]
+
+- name: Reporting zero Reach Up with a calculated $420 grant does not qualify for Head Start
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: CITIZEN
+        taxable_pension_income: 2_400
+        pre_subsidy_rent: 3_696
+      child: {age: 4}
+    spm_units:
+      family:
+        members: [parent, child]
+        vt_reach_up: 0
+        takes_up_snap_if_eligible: false
+    households:
+      home: {members: [parent, child], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # $620 - $200 exceeds the minimum in Rule 2242(b)(1).
+    is_head_start_categorically_eligible: [false, false]

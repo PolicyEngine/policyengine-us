@@ -147,3 +147,46 @@
     is_snap_resource_excluded_person:
       2026-03: [true, false]
       2026-04: [false, false]
+
+- name: Reporting zero Reach Up with a calculated $420 grant gives no SNAP student exception
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: CITIZEN
+        is_full_time_college_student: true
+        taxable_pension_income: 2_400
+        pre_subsidy_rent: 3_696
+      child: {age: 13}
+    spm_units:
+      family:
+        members: [parent, child]
+        vt_reach_up: 0
+    households:
+      home: {members: [parent, child], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # $620 - $200 exceeds the minimum. Only the child qualifies for SNAP.
+    snap: {2026-01: 298}
+
+- name: A parent share preserves the student exception when rounding eliminates the grant
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: CITIZEN
+        is_full_time_college_student: true
+        taxable_pension_income: 7_434
+        pre_subsidy_rent: 3_696
+      child: {age: 13}
+    spm_units:
+      family:
+        members: [parent, child]
+        vt_reach_up_receives_parent_share: true
+    households:
+      home: {members: [parent, child], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # Rule 2242(b)(1)(i). $620 - $619.50 rounds down to zero.
+    vt_reach_up: 0
+    meets_snap_non_parent_student_exception: [true, false]
