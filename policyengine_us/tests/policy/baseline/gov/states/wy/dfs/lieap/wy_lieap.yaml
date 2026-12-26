@@ -2978,3 +2978,23 @@
   output:
     wy_lieap_countable_income: [35_700, 35_858, 35_858.01, 36_540]
     wy_lieap: [281.80, 281.80, 0, 0]
+
+# Strike gifts of $480 a year. Eleven of $30 and one of $150 count $150: 35,850 is under the
+# limit, so $281.80 is right. Twelve of $40 count in full: 36,180 is over it, so $0 is right.
+# The annual entries are the same, and the model counts $120 for both. See issue 13299.
+- name: Case 180, yearly strike gifts don't show how many months are exempt.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: WY
+    age: 43
+    immigration_status: CITIZEN
+    employment_income: 35_700
+    strike_benefits: 480
+    tax_exempt_strike_benefits: 480
+    ssi: 0
+    heating_type: FUEL_OIL
+    heating_expense: 4_000
+  output:
+    wy_lieap_countable_income: 35_820
+    wy_lieap: 281.80
