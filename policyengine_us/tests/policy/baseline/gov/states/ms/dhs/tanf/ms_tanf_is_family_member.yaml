@@ -62,6 +62,35 @@
     # min(floor(0.60 * $460), $236) = $236.
     ms_tanf: 236
 
+- name: A man whom the child's ids don't name is a partner, and both ids make him the father.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 34, person_id: 1}
+      partner: {age: 46, person_id: 2, employment_income_before_lsr: 16_212}
+      child: {age: 9, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+      other_mother: {age: 34, person_id: 4}
+      father: {age: 46, person_id: 5, employment_income_before_lsr: 16_212}
+      other_child: {age: 9, person_id: 6, parent_1_id: 4, parent_2_id: 5, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [mother, child]}
+      partner_return: {members: [partner]}
+      other_return: {members: [other_mother, other_child]}
+      father_return: {members: [father]}
+    spm_units:
+      unit: {members: [mother, partner, child], spm_unit_cash_assets: 0}
+      other_unit: {members: [other_mother, father, other_child], spm_unit_cash_assets: 0}
+    households:
+      home: {members: [mother, partner, child], state_code: MS}
+      other_home: {members: [other_mother, father, other_child], state_code: MS}
+  output:
+    # Home 1: a partner who isn't the parent is outside the case:
+    # min(floor(0.60 * $460), $236) = $236. If he is the father and only the
+    # mother is named, the law gives $0 and this is $2,832 a year too much.
+    # Home 2: $16,212 / 12 - $90 = $1,261, above the $581 need for three.
+    ms_tanf_is_family_member: [true, false, true, true, true, true]
+    ms_tanf: [236, 0]
+
 - name: A grandmother is outside the family when the child's parent lives there.
   period: 2026-01
   input:
