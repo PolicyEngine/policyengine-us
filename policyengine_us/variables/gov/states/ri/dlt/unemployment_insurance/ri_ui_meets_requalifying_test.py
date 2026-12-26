@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_requalifying import meets_at_start
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple,
+    whole_cents,
+)
 
 
 class ri_ui_meets_requalifying_test(Variable):
@@ -17,7 +22,8 @@ class ri_ui_meets_requalifying_test(Variable):
 
     A claimant not marked as paid in an earlier benefit year, the default,
     meets the test whatever the other inputs say. The model uses the general
-    minimum wage on January 1 of the modeled year. The test reads neither
+    minimum wage at the benefit year start (January 1 by default).
+    The test reads neither
     year's weekly benefit amount, nor pay from work that is not covered.
     Amounts are compared in whole cents. ri_ui says what to enter, and which
     earlier year to use if the most recent one paid nothing.
@@ -30,14 +36,22 @@ class ri_ui_meets_requalifying_test(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.ri.dlt.unemployment_insurance.eligibility
         paid_in_prior_benefit_year = person(
             "unemployment_insurance_received_in_prior_benefit_year", period
         )
-        wages = person(
-            "unemployment_insurance_insured_wages_since_prior_benefit_year", period
+        wages = whole_cents(
+            person(
+                "unemployment_insurance_insured_wages_since_prior_benefit_year", period
+            )
         )
-        required = p.requalifying_multiplier * p.minimum_wage
-        required_cents = np.round(required * 100).astype(int)
-        wage_cents = np.round(wages.astype(np.float64) * 100).astype(int)
-        return ~paid_in_prior_benefit_year | (wage_cents >= required_cents)
+
+        def meets_requirement(tree, undated):
+            ui = tree.gov.states.ri.dlt.unemployment_insurance
+            p = ui.eligibility
+            return reaches_multiple(
+                wages, p.requalifying_multiplier, whole_cents(p.minimum_wage)
+            )
+
+        return ~paid_in_prior_benefit_year | meets_at_start(
+            person, period, parameters, "2025-01-01", meets_requirement
+        )

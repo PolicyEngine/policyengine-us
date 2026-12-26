@@ -60,8 +60,9 @@ class ri_ui(Variable):
       times the general minimum hourly wage in § 28-12-3. Chapter 12 also sets
       lower rates for some workers and does not say which rate this test means.
       The model reads it as the general one, as the state's FAQ does. Nor does
-      the law say which date's wage applies. The model uses the wage on January
-      1 of the modeled year, as it does for the tests in § 28-44-11(b)(1). That
+      the law say which date's wage applies.
+      The model uses the wage when the benefit year began for this test
+      and January 1 for the base-period tests in § 28-44-11(b)(1). That
       is the model's choice. The state's FAQ likewise uses one current wage for
       all of them. For a claim filed in January before the year's first Sunday,
       the benefit year began in December, and no source found says which wage
@@ -149,20 +150,22 @@ class ri_ui(Variable):
       inputs to false and zero only if no earlier year paid benefits under
       Rhode Island's law.
 
+    Enter unemployment_insurance_benefit_year_start_day for the later
+    benefit year, counting back from January 1 for a continuing claim.
+    Only the requalification test uses that date. Zero or a blank keeps
+    January 1. Payment still uses this year's weekly rate, which can be
+    too high. Enter only the remaining weeks in weeks_unemployed, including
+    any modeled waiting week. Enter zero if the claim is exhausted.
+
     Claims that run past January 1. Each calendar year is worked out on its
     own. The model charges a new waiting week and gives a new maximum benefit,
     whatever the claim has already used, and it applies the new year's minimum
     wage and weekly minimum and maximum.
-    - If the wage in force when a claim began is the right one, the model
-      wrongly refuses some continuing claims. For a claim that began in 2026
-      and is modeled in 2027, these amounts fail: $1,280.00 to $1,359.99 of
-      wages since the earlier year began, if this test applies; high-quarter
-      wages of $3,200.00 to $3,399.99; base-period wages of $6,400.00 to
-      $6,799.99; and base-period wages of $19,200.00 to $20,399.99 that are
-      below 1.5 times high-quarter wages. For one that began in 2025 and is
-      modeled in 2026, the first range is $1,200.00 to $1,279.99, and the
-      others are $3,000.00 to $3,199.99, $6,000.00 to $6,399.99 and $18,000.00
-      to $19,199.99.
+    - A 2025 start entered in 2026 requires 80 x $15 = $1,200 for
+      requalification. A 2026 start entered in 2027 requires $1,280.
+      The earliest wage available is the 2025 wage. The other wage tests
+      can still refuse continuing claims. For example, a 2026 claim with
+      two $3,200 quarters and no other wages fails the 2027 minimums.
     - The weekly minimum ($77 in 2025, $82 in 2026 and $87 from 2027) raises no
       payment. A claim with enough wages to pass a year's wage tests already
       has a weekly benefit amount at or above that year's minimum.

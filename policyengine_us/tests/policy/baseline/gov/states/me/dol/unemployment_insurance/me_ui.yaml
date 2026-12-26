@@ -194,3 +194,103 @@
     # payments. Regular min(27 * $113, $2,500) = $2,500; dependents
     # 23 * $84 = $1,932. Total $4,432 = 22 * $197 + ($14 + $84).
     me_ui: [4_432, 0, 0, 0, 0]
+
+- name: Benefit year start day -292 in 2027 with 5 weeks claimed
+  period: 2027
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 15400
+    me_ui_second_high_quarter_wages: 15400
+    me_ui_base_period_wages: 33800
+    weeks_unemployed: 5
+    unemployment_insurance_benefit_year_start_day: -292
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
+  output:
+    # March 15 uses 8 x 623 = 4,984. Payment still uses 4 x 649.
+    me_ui_meets_requalifying_test: true
+    me_ui: 2596
+
+- name: Benefit year start day 152 in 2026 with 5 weeks claimed
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 15400
+    me_ui_second_high_quarter_wages: 15400
+    me_ui_base_period_wages: 33800
+    weeks_unemployed: 5
+    unemployment_insurance_benefit_year_start_day: 152
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 5191.99
+  output:
+    # June 1 raises the threshold to 8 x 649 = 5,192.
+    me_ui_meets_requalifying_test: false
+    me_ui: 0
+
+- name: Benefit year start day -222 in 2027 with 5 weeks claimed
+  period: 2027
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 15400
+    me_ui_second_high_quarter_wages: 15400
+    me_ui_base_period_wages: 33800
+    weeks_unemployed: 5
+    unemployment_insurance_benefit_year_start_day: -222
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
+  output:
+    # May 24, 2026 is 222 days before 2027. 5,100 >= 8 x 623 = 4,984.
+    # Payment still uses four weeks at the 2027 rate of 649.
+    me_ui_meets_requalifying_test: true
+    me_ui: 2596
+
+- name: Benefit year start day -215 in 2027, a week with filing days on both sides of June 1
+  period: 2027
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 15400
+    me_ui_second_high_quarter_wages: 15400
+    me_ui_base_period_wages: 33800
+    weeks_unemployed: 5
+    unemployment_insurance_benefit_year_start_day: -215
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
+  output:
+    # May 31, 2026 is a Sunday, 215 days before 2027. Filed that day, the claim needs
+    # 8 x 623 = 4,984. Filed from June 1, it needs 8 x 649 = 5,192. The inputs do not
+    # show the day.
+    me_ui_meets_requalifying_test: false
+    me_ui: 0
+
+- name: Benefit year start day -214 in 2027 with 5 weeks claimed
+  period: 2027
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 15400
+    me_ui_second_high_quarter_wages: 15400
+    me_ui_base_period_wages: 33800
+    weeks_unemployed: 5
+    unemployment_insurance_benefit_year_start_day: -214
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
+  output:
+    # June 1, 2026 is 214 days before 2027. 5,100 < 8 x 649.
+    me_ui_meets_requalifying_test: false
+    me_ui: 0
+
+- name: Continuing partial claim keeps annual refusal when opening it would increase the error
+  period: 2027
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 15400
+    me_ui_second_high_quarter_wages: 15400
+    me_ui_base_period_wages: 33800
+    me_ui_gross_weekly_earnings: 747
+    weeks_unemployed: 2
+    unemployment_insurance_benefit_year_start_day: -292
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
+  output:
+    # 623 - (747 - 128) = 4. At 649 the model would pay 30.
+    # Keep the existing zero until payment uses the claim rate too.
+    me_ui: 0

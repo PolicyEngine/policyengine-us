@@ -1,0 +1,1 @@
+Fixed unemployment insurance in Hawaii, Louisiana, Connecticut, Maine and Rhode Island for a returning claimant whose claim began last year. If you enter the claim's start day, the test for a later benefit year uses the amounts in force when the claim began. Weekly payments still use the modeled year's rates.

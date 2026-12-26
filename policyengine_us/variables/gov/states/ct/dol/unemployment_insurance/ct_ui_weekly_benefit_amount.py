@@ -39,18 +39,22 @@ class ct_ui_weekly_benefit_amount(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ct.dol.unemployment_insurance.wba
-        high_quarter_wages = person("ct_ui_high_quarter_wages", period)
-        second_high_quarter_wages = person("ct_ui_second_high_quarter_wages", period)
-        construction_worker = person("ct_ui_construction_worker", period)
-        # § 31-231a(b)(1) averages the two highest quarters; § 31-231a(a)(1)
-        # uses a construction worker's highest quarter alone.
-        average_two_high_quarters = (high_quarter_wages + second_high_quarter_wages) / 2
-        wage_basis = where(
-            construction_worker, high_quarter_wages, average_two_high_quarters
-        )
-        # One twenty-sixth, rounded to the next lower dollar.
-        unrounded_rate = max_(wage_basis, 0) / p.divisor
-        rate = np.floor(unrounded_rate)
-        # § 31-231a(a)(2)-(4), (b)(1)-(4): minimum and maximum rates.
-        # Candidate: us-ct:ui-minimum-weekly-benefit-2024
-        return min_(max_(rate, p.min_amount), p.max_amount)
+        return weekly_amount(person, period, p)
+
+
+def weekly_amount(person, period, p):
+    high_quarter_wages = person("ct_ui_high_quarter_wages", period)
+    second_high_quarter_wages = person("ct_ui_second_high_quarter_wages", period)
+    construction_worker = person("ct_ui_construction_worker", period)
+    # § 31-231a(b)(1) averages the two highest quarters; § 31-231a(a)(1)
+    # uses a construction worker's highest quarter alone.
+    average_two_high_quarters = (high_quarter_wages + second_high_quarter_wages) / 2
+    wage_basis = where(
+        construction_worker, high_quarter_wages, average_two_high_quarters
+    )
+    # One twenty-sixth, rounded to the next lower dollar.
+    unrounded_rate = max_(wage_basis, 0) / p.divisor
+    rate = np.floor(unrounded_rate)
+    # § 31-231a(a)(2)-(4), (b)(1)-(4): minimum and maximum rates.
+    # Candidate: us-ct:ui-minimum-weekly-benefit-2024
+    return min_(max_(rate, p.min_amount), p.max_amount)

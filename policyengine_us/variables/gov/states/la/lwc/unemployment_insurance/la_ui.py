@@ -48,7 +48,7 @@ class la_ui(Variable):
       readings. Whether a year counts if its benefits were later repaid is not
       settled.
     - Amount needed: 3/13 of la_ui_high_quarter_wages or 6 times
-      la_ui_weekly_benefit_amount, whichever is less. The 3/13 is less only
+      the weekly amount at the start of this claim, whichever is less. The 3/13 is less only
       when high-quarter wages are below 26 times the weekly benefit amount. We
       found no rule on rounding it. The model rounds it up to a cent, because
       any less falls short of 3/13. Part (i) says "wages", not "wages for
@@ -139,6 +139,17 @@ class la_ui(Variable):
       input for the later year, a blank for another counts as zero or false. So
       enter that input for all of them.
 
+    Enter unemployment_insurance_benefit_year_start_day for the later
+    benefit year, counting back from January 1 for a continuing claim.
+    Only the requalification test uses that date. Zero or a blank keeps
+    January 1. Payment still uses this year's weekly rate, which can be
+    too high. Enter only the remaining weeks in weeks_unemployed, including
+    any modeled waiting week. Enter zero if the claim is exhausted.
+    For a continuing partial claim the model keeps a January 1 refusal
+    if opening the claim at the annual rate would more than double the
+    regular weekly benefit due after the earnings deduction. This limits
+    payment error until the model can pay at the claim rate.
+
     Claims that run past January 1. Each calendar year is worked out on its
     own. The model charges a new waiting week and gives a new maximum benefit,
     whatever the claim has already used. It also uses the modeled year's
@@ -147,10 +158,11 @@ class la_ui(Variable):
     claim was filed, because R.S. 23:1592(F) speaks of "individuals filing a
     new claim". On that reading, a claim that began in 2025 and is modeled in
     2026 has a weekly benefit amount $1 to $7 too high if its base-period wages
-    are $27,600 or more. If its high-quarter wages are also above $7,150, the
-    model wrongly disqualifies a returning claimant with at least $1,650 of
-    wages since the earlier year began but less than the 2026 amount, which is
-    at most $1,692. The same happens whenever the maximum rises.
+    are $27,600 or more. With a 2025 start entered, the test
+    uses the lower of three-thirteenths of the high quarter and at most
+    6 x $275 = $1,650. A claim with a start on Sunday, December 28, 2025 can
+    have been filed in either year. The inputs don't show which, and where it
+    matters the claim keeps the January 1 result.
 
     Not modeled: non-monetary eligibility; disqualifications other than the
     test for a later benefit year in R.S. 23:1601(9), such as the separate work
@@ -159,7 +171,7 @@ class la_ui(Variable):
     extensions; work sharing; wage-definition exclusions, which the wage inputs
     must already reflect; the average-weekly-wage cap (source amount
     unavailable); and claim-date-specific selection of the maximum weekly
-    benefit amount, or between 2026's pre- and post-August partial benefit
+    benefit amount for payment, or between 2026's pre- and post-August partial benefit
     rules and January/July duration determinations. Annual values use the
     partial benefit rule in force in August and the duration for claims filed
     in July. The program is modeled from 2025.

@@ -1,4 +1,12 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_requalifying import meets_at_start
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple,
+    whole_cents,
+)
+from policyengine_us.variables.gov.states.la.lwc.unemployment_insurance.la_ui_weekly_benefit_amount import (
+    weekly_amount,
+)
 
 
 class la_ui_meets_requalifying_test(Variable):
@@ -28,24 +36,50 @@ class la_ui_meets_requalifying_test(Variable):
     reference = "https://www.legis.la.gov/Legis/LawPrint.aspx?d=83615"
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.la.lwc.unemployment_insurance.eligibility
         paid_in_prior_benefit_year = person(
             "unemployment_insurance_received_in_prior_benefit_year", period
         )
-        wages = person(
-            "unemployment_insurance_insured_wages_since_prior_benefit_year", period
+        wages = whole_cents(
+            person(
+                "unemployment_insurance_insured_wages_since_prior_benefit_year", period
+            )
         )
-        high_quarter_wages = person("la_ui_high_quarter_wages", period)
-        new_wba = person("la_ui_weekly_benefit_amount", period)
-        wage_cents = np.round(wages.astype(np.float64) * 100).astype(int)
-        high_quarter_cents = np.round(high_quarter_wages.astype(np.float64) * 100)
-        # Round 3/13 up to a cent, so that no shortfall passes. Rounding to six
-        # decimals first keeps float error from pushing an exact cent up to the next.
-        share_cents = np.ceil(
-            np.round(p.requalifying_high_quarter_share * high_quarter_cents, 6)
-        ).astype(int)
-        multiple = p.requalifying_wba_multiple * new_wba.astype(np.float64)
-        multiple_cents = np.round(multiple * 100).astype(int)
-        threshold_cents = min_(share_cents, multiple_cents)
-        has_requalified = (threshold_cents > 0) & (wage_cents >= threshold_cents)
-        return ~paid_in_prior_benefit_year | has_requalified
+        high = whole_cents(person("la_ui_high_quarter_wages", period))
+
+        earnings = whole_cents(person("la_ui_gross_weekly_earnings", period))
+        annual = whole_cents(person("la_ui_weekly_benefit_amount", period))
+
+        def meets_requirement(tree, undated):
+            ui = tree.gov.states.la.lwc.unemployment_insurance
+            p = ui.eligibility
+            cents = annual
+            if not undated:
+                claim = whole_cents(weekly_amount(person, period, ui.wba))
+                # A continuing claim may cover weeks before the August
+                # change. Use the smaller disregard to bound what is due.
+                disregard = min_(
+                    claim * ui.partial.disregard_rate,
+                    whole_cents(ui.partial.disregard_cap),
+                )
+                due = (
+                    np.floor(max_(claim - max_(earnings - disregard, 0), 0) / 100) * 100
+                )
+                due = where(earnings < claim, due, 0)
+                paid = whole_cents(person("la_ui_weekly_payable", period))
+                # Keep an annual denial if opening the claim would more
+                # than double the partial benefit.
+                cents = where((paid > 2 * due) & (annual > claim), annual, claim)
+            meets_multiple = reaches_multiple(wages, p.requalifying_wba_multiple, cents)
+            meets_share = reaches_multiple(
+                wages, p.requalifying_high_quarter_share, high
+            )
+            return (high > 0) & (cents > 0) & (meets_share | meets_multiple)
+
+        return ~paid_in_prior_benefit_year | meets_at_start(
+            person,
+            period,
+            parameters,
+            "2025-01-01",
+            meets_requirement,
+            by_filing_day=True,
+        )
