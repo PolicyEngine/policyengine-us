@@ -228,11 +228,6 @@ PENSION_EXCEPTIONS = {
         "Minnesota MFIP CM 0016.15 excludes an SSI recipient's income, which the "
         "formula counts",
     ),
-    "gov/states/mt/dhs/tanf/income/sources/unearned.yaml": PensionException(
-        {"1997-02-01"},
-        "Montana TANF 501-1 excludes an SSI recipient's income; the unit size leaves "
-        "them out but the income formula counts it",
-    ),
     "gov/states/nd/dhs/tanf/income/sources/unearned.yaml": PensionException(
         {"2010-07-01"},
         "North Dakota 400-19-105-40-15 excludes an SSI recipient's income, which the "
