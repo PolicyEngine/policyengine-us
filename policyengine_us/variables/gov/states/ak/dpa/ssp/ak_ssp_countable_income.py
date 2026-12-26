@@ -20,25 +20,19 @@ def _ak_ssp_cash_budgets(person, period, parameters):
     # 7 AAC 40.320 excludes in-kind support from the cash budget.
     # Keep cents from each annual source until the joint budget is rounded.
     year = period.this_year
-    sources = parameters(period).gov.ssa.ssi.income.sources
 
-    def annual(name):
-        return np.round(person(name, year).astype(np.float64), 2)
-
-    def monthly(total):
+    def monthly(name):
+        total = np.round(person(name, year).astype(np.float64), 2)
         return (
             where(couple_computation, _ssi_couple_total(person, year, total), total)
             / MONTHS_IN_YEAR
         )
 
-    wages = max_(0, annual("employment_income"))
-    premiums = min_(wages, max_(0, annual("pre_tax_health_insurance_premiums")))
-    earnings = sum(annual(name) for name in sources.earned) - premiums
     student = _ssi_couple_income(
         person, period, "ssi_blind_or_disabled_working_student_exclusion_monthly"
     )
-    earned = max_(0, monthly(earnings) - student)
-    unearned = monthly(sum(annual(name) for name in sources.unearned))
+    earned = max_(0, monthly("ssi_earned_income") - student)
+    unearned = monthly("ssi_unearned_income")
     unearned += person(
         "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period
     )

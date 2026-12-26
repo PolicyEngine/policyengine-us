@@ -108,6 +108,17 @@
     ak_ssp_countable_income: [1_300, 0]
     ak_ssp: [215, 0]
 
+- name: Entered annual SSI unearned income counts in the Alaska cash budget
+  period: 2026-01
+  input:
+    state_code: AK
+    age: 70
+    ssi_unearned_income: 14_640
+  output:
+    # 14,640 / 12 - 20 = 1,200, leaving 1,356 - 1,200.
+    ak_ssp_countable_income: 1_200
+    ak_ssp: 156
+
 - name: September after the annual working student allowance is spent
   period: 2026-09
   input:
