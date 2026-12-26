@@ -1,6 +1,18 @@
 from policyengine_us.model_api import *
 
 
+def pays_largest_bill(spm_unit, payer, bill):
+    """Return the one paying SPM unit with the residence's largest bill.
+
+    A tie goes to the unit that comes first in the simulation's person order.
+    """
+    person = spm_unit.members
+    amount = spm_unit.project(where(payer, bill, -np.inf))
+    tied = spm_unit.project(payer) & (amount == person.household.max(amount))
+    order = np.arange(person.count)
+    return spm_unit.any(person.get_rank(person.household, order, condition=tied) == 0)
+
+
 class in_eap(Variable):
     value_type = float
     entity = SPMUnit
@@ -17,12 +29,13 @@ class in_eap(Variable):
     reference = (
         # Section 8.11 (page 77) benefit formula, Sections 8.3-8.7 (pages 69-73) points
         # and electric payment, Section 8.8 (pages 73-75), Sections 8.12-8.13 (pages
-        # 77-78), Section 1.1 (page 10), Section 3.4 (pages 26-27), Section 4.7 (pages
-        # 32-33) and Section 6 (page 47).
+        # 77-78), Section 1.1 (page 10), Section 3.2 (page 23), Section 3.4 (pages
+        # 26-27), Section 4.7 (pages 32-33) and Section 6 (page 47).
         "https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2026.pdf#page=77",
         # Section 8.11 (page 71), Sections 8.3-8.7 (pages 64-68), Section 8.8 (pages
-        # 68-70), Sections 8.12-8.13 (pages 72-73), Section 1.1 (page 10), Section 3.4
-        # (pages 23-25), Section 4.7 (pages 30-32) and Section 6 (page 43).
+        # 68-70), Sections 8.12-8.13 (pages 72-73), Section 1.1 (page 10), Section 3.2
+        # (page 21), Section 3.4 (pages 23-25), Section 4.7 (pages 30-32) and Section 6
+        # (page 43).
         "https://www.in.gov/ihcda/files/Indiana%20LIHEAP%20Intake%20and%20Operations%20Program%20Manual%20PY2027%20Final2.pdf#page=71",
     )
 
@@ -55,12 +68,26 @@ class in_eap(Variable):
         )
         fuel = spm_unit("heating_type", period)
         fuel_points = p.benefit.fuel_points[fuel]
-        heating_bill = spm_unit("heating_expense", period) > 0
+        heating_expense = spm_unit("heating_expense", period)
+        heating_bill = heating_expense > 0
         # The fuels that receive the heating award are listed separately from the
         # fuel points: the PY2024-25 matrix gave natural gas and electric heat zero
         # fuel points but still paid the award on the income and dwelling points.
         award_fuel = np.isin(fuel.decode_to_str(), p.benefit.heating_award_fuels)
         heating_burden = where(heat_in_rent, rent_paid, heating_bill & award_fuel)
+        # Everyone in the residence is one household (Section 3.2), and a household
+        # gets one heating award and one electric payment (Section 8.11). Each goes to
+        # the SPM unit that pays the largest bill for it. For heat, a unit with a bill
+        # comes before a unit whose heat is in its rent. Through PY2025 each SPM unit
+        # stands alone, as in in_eap_household_size.
+        one_household = p.eligibility.boarder_counted
+        household = spm_unit.household if one_household else spm_unit
+        eligible = spm_unit("in_eap_eligible", period)
+        gets_heating = eligible & heating_burden
+        if one_household:
+            gets_heating = pays_largest_bill(
+                spm_unit, gets_heating, where(heat_in_rent, 0, heating_expense)
+            )
         income_points = select(
             [heat_in_rent, low, middle],
             [
@@ -71,8 +98,13 @@ class in_eap(Variable):
             default=p.benefit.income.higher_points,
         )
         dwelling = spm_unit("in_eap_dwelling_type", period)
+        # The residence has one dwelling type. An omitted type reads as single-family,
+        # which has the most points, so another type reported by any unit decides.
+        dwelling_points = household.min(
+            spm_unit.project(p.benefit.dwelling_points[dwelling])
+        )
         # Section 8.4 awards zero dwelling points whenever heat is included in rent.
-        dwelling_points = where(heat_in_rent, 0, p.benefit.dwelling_points[dwelling])
+        dwelling_points = where(heat_in_rent, 0, dwelling_points)
         fuel_points = where(heat_in_rent, 0, fuel_points)
         age = person("age", period)
         # Reuse available benefit-receipt evidence. Doctor certification with a pending
@@ -85,7 +117,7 @@ class in_eap(Variable):
             | (person("social_security_disability", period) > 0)
             | (person("is_disabled", period) & person("receives_medicaid", period))
         )
-        vulnerable = spm_unit.any(
+        vulnerable_person = (
             (age >= p.benefit.vulnerability.elderly_age)
             | (age <= p.benefit.vulnerability.young_child_age_limit)
             | disability
@@ -96,19 +128,27 @@ class in_eap(Variable):
                 & p.eligibility.unborn_child_counted
             )
         )
+        member = person("in_eap_household_member", period)
+        vulnerable = household.any(member & vulnerable_person)
         points = (
             income_points
             + dwelling_points
             + fuel_points
             + vulnerable * p.benefit.vulnerability.points
         )
-        heating = points * p.benefit.amount_per_point * heating_burden
+        heating = points * p.benefit.amount_per_point * gets_heating
         # Section 8.7 expressly treats this winter electric allowance as supporting the
         # heating system. Section 8.11 denies it when there is no electric utility service.
-        electric_bill = (spm_unit("pre_subsidy_electricity_expense", period) > 0) | (
+        electricity_expense = spm_unit("pre_subsidy_electricity_expense", period)
+        electric_bill = (electricity_expense > 0) | (
             (fuel == fuel.possible_values.ELECTRICITY) & heating_bill
         )
         electric_burden = where(electric_in_rent, rent_paid, electric_bill)
+        gets_electric = eligible & electric_burden
+        if one_household:
+            gets_electric = pays_largest_bill(
+                spm_unit, gets_electric, electricity_expense
+            )
         electric = (
             select(
                 [electric_in_rent, low, middle],
@@ -119,7 +159,7 @@ class in_eap(Variable):
                 ],
                 default=p.benefit.electricity.higher_income,
             )
-            * electric_burden
+            * gets_electric
         )
         # Regular awards can create credits and are not capped at the current bill.
         # Existing credit balances, account coding/ownership, unsafe or broken equipment,

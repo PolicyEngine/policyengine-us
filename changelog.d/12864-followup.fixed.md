@@ -1,0 +1,1 @@
+Count everyone in the residence, including unrelated roommates, in Indiana Energy Assistance Program household size, income and vulnerability from October 2025, pay one award per residence, and leave out foster children, exchange students and adults who live in a facility.
