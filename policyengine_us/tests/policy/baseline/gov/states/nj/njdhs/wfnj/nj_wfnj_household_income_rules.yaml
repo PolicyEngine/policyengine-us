@@ -5,8 +5,8 @@
       # $9,600 / 52 / $7.25 = 25.5 hours a week, whatever hours are reported.
       a: {age: 34, self_employment_income_before_lsr: 9_600, weekly_hours_worked_before_lsr: 15}
       a1: {age: 7}
-      # $4,800 / 52 / $7.25 = 12.7 hours.
-      b: {age: 34, self_employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 30}
+      # $4,800 / 52 / $7.25 = 12.7 hours. The entry shows that this is the parent.
+      b: {age: 34, self_employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
       b1: {age: 7}
       # 15 hours in all, and 12.7 worked out from profit.
       c: {age: 34, employment_income_before_lsr: 4_800, self_employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 15}
@@ -60,27 +60,33 @@
   absolute_error_margin: 0.001
   input:
     people:
-      at_20: {age: 30, self_employment_income_before_lsr: 7_540}
-      a_cent_less: {age: 30, self_employment_income_before_lsr: 7_539.99}
+      at_20: {age: 30, self_employment_income_before_lsr: 7_540, own_children_in_household: 1}
+      child: {age: 5}
+      a_cent_less: {age: 30, self_employment_income_before_lsr: 7_539.99, own_children_in_household: 1}
+      other_child: {age: 5}
+    spm_units:
+      at_20: {members: [at_20, child]}
+      a_cent_less: {members: [a_cent_less, other_child]}
     households:
-      home: {members: [at_20, a_cent_less], state_code: NJ}
+      at_20: {members: [at_20, child], state_code: NJ}
+      a_cent_less: {members: [a_cent_less, other_child], state_code: NJ}
   output:
     # 52 x 20 x $7.25 = $7,540. 7,540 / 12 x 25% and 7,539.99 / 12 x 50%.
     nj_wfnj_countable_earned_income_person:
-      2026-01: [0, 0]
-      2026-07: [157.0833, 314.1663]
+      2026-01: [0, 0, 0, 0]
+      2026-07: [157.0833, 0, 314.1663, 0]
 
 - name: Earnings of secondary school students are exempt
   period: 2026
   input:
     people:
       a: {age: 38}
-      a1: {age: 17, employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 5}
+      a1: {age: 17, is_in_secondary_school: true, employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 5}
       b: {age: 38}
       b1: {age: 18, is_in_secondary_school: true, employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 5}
       # A new applicant. $700 a month would be above the $638 limit.
       c: {age: 38}
-      c1: {age: 16, employment_income_before_lsr: 8_400, weekly_hours_worked_before_lsr: 12}
+      c1: {age: 16, is_in_secondary_school: true, employment_income_before_lsr: 8_400, weekly_hours_worked_before_lsr: 12}
       # The parent's own earnings still count.
       d: {age: 38, employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 5}
       d1: {age: 17}
@@ -104,7 +110,7 @@
   input:
     people:
       a: {age: 38}
-      a1: {age: 17, is_in_k12_school: true, employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 5}
+      a1: {age: 17, is_in_k12_school: true, is_in_secondary_school: true, employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 5}
       b: {age: 38}
       b1: {age: 17, is_in_k12_school: false, employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 5}
     spm_units:
@@ -127,11 +133,11 @@
       b1: {age: 8, person_id: 4, parent_1_id: 3}
       c: {age: 38, person_id: 5, receives_ssi: true, pension_income: 1_200}
       c1: {age: 8, person_id: 6, parent_1_id: 5}
-      # Without parent ids.
-      d: {age: 38, person_id: 7, receives_ssi: true, social_security: 5_400}
+      # Without parent ids. The count of own children shows the parent.
+      d: {age: 38, person_id: 7, receives_ssi: true, social_security: 5_400, own_children_in_household: 1}
       d1: {age: 8, person_id: 8}
-      # Without ids, beside a student of 19.
-      e: {age: 45, person_id: 9, receives_ssi: true, social_security: 7_200}
+      # Without ids. A child of 19 has an SPM unit of their own.
+      e: {age: 45, person_id: 9, receives_ssi: true, social_security: 7_200, own_children_in_household: 2}
       e1: {age: 8, person_id: 10}
       e2: {age: 19, person_id: 11, is_full_time_college_student: true}
       # No income but SSI.
@@ -163,8 +169,9 @@
       b: {members: [b, b1]}
       c: {members: [c, c1]}
       d: {members: [d, d1]}
-      e: {members: [e, e1, e2]}
+      e: {members: [e, e1]}
       f: {members: [f, f1]}
+      e2: {members: [e2]}
     households:
       a: {members: [a, a1], state_code: NJ}
       b: {members: [b, b1], state_code: NJ}
@@ -173,19 +180,19 @@
       e: {members: [e, e1, e2], state_code: NJ}
       f: {members: [f, f1], state_code: NJ}
   output:
-    nj_wfnj_deemed_income: [300, 450, 100, 450, 600, 0]
+    nj_wfnj_deemed_income: [300, 450, 100, 450, 600, 0, 0]
     # One child gets up to $214, and an applicant may have up to $321.
-    # 300 >= 214; 450 > 321; 214 - 100 = 114; 450 > 321; 600 >= 425; 214 - 0.
-    nj_wfnj: [0, 0, 114, 0, 0, 214]
+    # 300 >= 214; 450 > 321; 214 - 100 = 114; 450 > 321; 600 > 321; 214 - 0.
+    nj_wfnj: [0, 0, 114, 0, 0, 214, 0]
 
 - name: Earnings of a parent on SSI meet the initial limit to the cent
   period: 2026-01
   input:
     people:
       # $3,852 a year is twelve times the $321 limit for one child.
-      a: {age: 38, receives_ssi: true, employment_income_before_lsr: 3_852}
+      a: {age: 38, receives_ssi: true, employment_income_before_lsr: 3_852, own_children_in_household: 1}
       a1: {age: 7}
-      b: {age: 38, receives_ssi: true, employment_income_before_lsr: 3_852.01}
+      b: {age: 38, receives_ssi: true, employment_income_before_lsr: 3_852.01, own_children_in_household: 1}
       b1: {age: 7}
     tax_units:
       a: {members: [a, a1]}
@@ -206,11 +213,11 @@
   input:
     people:
       # Each child turns 18 on 1 July and is in secondary school.
-      a: {age: 45, receives_ssi: true, pension_income: 1_200}
+      a: {age: 45, receives_ssi: true, pension_income: 1_200, own_children_in_household: 1}
       a1: {age: 17, monthly_age: {2026-06: 17, 2026-07: 18}, is_in_secondary_school: true}
-      b: {age: 45, receives_ssi: true, pension_income: 1_200}
+      b: {age: 45, receives_ssi: true, pension_income: 1_200, own_children_in_household: 1}
       b1: {age: 17, monthly_age: {2026-06: 17, 2026-07: 18}, is_in_secondary_school: true}
-      b2: {age: 45}
+      b2: {age: 45, own_children_in_household: 1}
     marital_units:
       a: {members: [a]}
       a1: {members: [a1]}
@@ -235,12 +242,12 @@
   period: 2026-01
   input:
     people:
-      a: {age: 38}
+      a: {age: 38, own_children_in_household: 1}
       a1: {age: 8}
-      a2: {age: 40, receives_ssi: true, social_security: 8_400}
-      b: {age: 38}
+      a2: {age: 40, receives_ssi: true, social_security: 8_400, own_children_in_household: 1}
+      b: {age: 38, own_children_in_household: 1}
       b1: {age: 8}
-      b2: {age: 40, receives_ssi: true, social_security: 3_600}
+      b2: {age: 40, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
       # A grandparent beside the parent.
       c: {age: 30}
       c1: {age: 8}
@@ -284,30 +291,30 @@
   input:
     people:
       # The only child is 18 and in secondary school.
-      a: {age: 40}
+      a: {age: 40, own_children_in_household: 1}
       a1: {age: 18, is_in_secondary_school: true}
-      a2: {age: 45, receives_ssi: true, social_security: 8_400}
-      b: {age: 40}
+      a2: {age: 45, receives_ssi: true, social_security: 8_400, own_children_in_household: 1}
+      b: {age: 40, own_children_in_household: 1}
       b1: {age: 18, is_in_secondary_school: true}
-      b2: {age: 45, receives_ssi: true, social_security: 3_600}
+      b2: {age: 45, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
       # The only child gets SSI, so the unit is one parent.
-      c: {age: 40}
+      c: {age: 40, own_children_in_household: 1}
       c1: {age: 8, receives_ssi: true}
-      c2: {age: 45, receives_ssi: true, social_security: 3_600}
-      d: {age: 40}
+      c2: {age: 45, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
+      d: {age: 40, own_children_in_household: 1}
       d1: {age: 8, receives_ssi: true}
-      d2: {age: 45, receives_ssi: true, social_security: 1_200}
+      d2: {age: 45, receives_ssi: true, social_security: 1_200, own_children_in_household: 1}
       # The only child is left out for immigration status.
-      e: {age: 40}
+      e: {age: 40, own_children_in_household: 1}
       e1: {age: 8, immigration_status: UNDOCUMENTED}
-      e2: {age: 45, receives_ssi: true, social_security: 3_600}
+      e2: {age: 45, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
       # A pregnant woman without children.
       f: {age: 30, is_pregnant: true}
       f2: {age: 32, receives_ssi: true, social_security: 8_400}
       # No income but SSI.
-      g: {age: 40}
+      g: {age: 40, own_children_in_household: 1}
       g1: {age: 18, is_in_secondary_school: true}
-      g2: {age: 45, receives_ssi: true}
+      g2: {age: 45, receives_ssi: true, own_children_in_household: 1}
     marital_units:
       a: {members: [a, a2]}
       a1: {members: [a1]}
@@ -352,12 +359,12 @@
     # 300 > 214; 214 - 100 = 114; 300 > 214; 700 > 214; 425 - 0.
     nj_wfnj: [0, 125, 0, 114, 0, 0, 425]
 
-- name: Without parent ids, an SSI recipient is the parent only where no other adult can be
+- name: Without parent ids, own children show whether an SSI recipient is the parent
   period: 2026-01
   input:
     people:
       # A parent who lives elsewhere claims the child.
-      a: {age: 38, receives_ssi: true, social_security: 5_400}
+      a: {age: 38, receives_ssi: true, social_security: 5_400, own_children_in_household: 1}
       a1: {age: 8}
       other_parent: {age: 39}
       # A grandparent, the parent and the child in one tax unit.
@@ -494,30 +501,30 @@
     # Two people get up to $425 and one $214. Without a child, nothing.
     nj_wfnj: [425, 425, 425, 425, 425, 214, 425, 214, 0]
 
-- name: Without entries, an SSI recipient is the parent where nobody else can be
+- name: Entries show that an SSI recipient is the parent
   period: 2026-01
   input:
     people:
       # 50 years older than the child.
-      a: {age: 58, receives_ssi: true, social_security: 3_600}
+      a: {age: 58, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
       a1: {age: 8}
-      # The adult child is only 10 years older than the other one.
-      b: {age: 45, receives_ssi: true, social_security: 3_600}
-      b1: {age: 18}
+      # Two children, one of them 18 and in secondary school.
+      b: {age: 45, receives_ssi: true, social_security: 3_600, own_children_in_household: 2}
+      b1: {age: 18, is_in_secondary_school: true}
       b2: {age: 8}
-      # The daughter of 17 may be the baby's mother, but nobody else hers.
-      c: {age: 40, receives_ssi: true, social_security: 3_600}
+      # The count shows that the baby isn't the daughter's.
+      c: {age: 40, receives_ssi: true, social_security: 3_600, own_children_in_household: 2}
       c1: {age: 17}
       c2: {age: 0}
       # Spouses, one of them 54 years older than the child.
-      d: {age: 62, receives_ssi: true, social_security: 3_600}
-      d1: {age: 50}
+      d: {age: 62, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
+      d1: {age: 50, own_children_in_household: 1}
       d2: {age: 8}
-      # Two families in one home.
-      e: {age: 38, receives_ssi: true, pension_income: 1_200}
-      e1: {age: 8}
-      e2: {age: 34}
-      e3: {age: 7}
+      # Two families in one home. The child's id names the parent.
+      e: {age: 38, person_id: 1, receives_ssi: true, pension_income: 1_200}
+      e1: {age: 8, person_id: 2, parent_1_id: 1}
+      e2: {age: 34, person_id: 3}
+      e3: {age: 7, person_id: 4}
     marital_units:
       a: {members: [a]}
       a1: {members: [a1]}
@@ -570,8 +577,8 @@
       c: {age: 20, receives_ssi: true, social_security: 3_600}
       c1: {age: 12}
       c2: {age: 5}
-      # Twelve years older than the child, so the parent by age.
-      d: {age: 20, receives_ssi: true, social_security: 3_600}
+      # Twelve years older than the child, with an entry of own children.
+      d: {age: 20, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
       d1: {age: 8}
       # A grandmother and the baby's mother both get SSI.
       e: {age: 45, receives_ssi: true, social_security: 3_600}
@@ -690,8 +697,8 @@
   period: 2026-01
   input:
     people:
-      a: {age: 55, receives_ssi: true, social_security: 3_600}
-      a1: {age: 40}
+      a: {age: 55, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
+      a1: {age: 40, own_children_in_household: 1}
       a2: {age: 8}
     tax_units:
       a: {members: [a, a1, a2]}
@@ -703,12 +710,12 @@
     # 425 - 300
     nj_wfnj: 125
 
-- name: Parent ids show that adults 16 years apart are the parents
+- name: Parent ids and own children show that adults 16 years apart are the parents
   period: 2026-01
   input:
     people:
-      a: {age: 56, person_id: 1, receives_ssi: true, social_security: 3_600}
-      a1: {age: 40, person_id: 2}
+      a: {age: 56, person_id: 1, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
+      a1: {age: 40, person_id: 2, own_children_in_household: 1}
       a2: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
     tax_units:
       a: {members: [a, a1, a2]}
@@ -733,10 +740,10 @@
       # 58 years older, but a parent.
       c: {age: 66, person_id: 5, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
       c1: {age: 8, person_id: 6}
-      # Beside another adult who is 17 years older than the child.
+      # The child's ids name both unmarried adults.
       d: {age: 45, person_id: 7, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
       d1: {age: 25, person_id: 8}
-      d2: {age: 8, person_id: 9}
+      d2: {age: 8, person_id: 9, parent_1_id: 7, parent_2_id: 8}
       # Unmarried parents.
       e: {age: 38, person_id: 10, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
       e1: {age: 36, person_id: 11, own_children_in_household: 1}
@@ -867,8 +874,8 @@
     people:
       a: {age: 35, person_id: 1, is_veteran: true, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 7}
       a1: {age: 7, person_id: 2, parent_1_id: 1, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
-      # Without parent ids.
-      b: {age: 35, person_id: 3, is_veteran: true, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 7}
+      # Without parent ids. The count of own children shows the parent.
+      b: {age: 35, person_id: 3, own_children_in_household: 1, is_veteran: true, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 7}
       b1: {age: 7, person_id: 4, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
       other_parent: {age: 36, person_id: 5}
       # Nobody served.
@@ -982,7 +989,7 @@
   period: 2026
   input:
     people:
-      # Without the hours, both would keep the 75% disregard.
+      # Without the hours, the support wouldn't come off.
       a: {age: 34, employment_income_before_lsr: 14_076, child_support_expense: 3_468, weekly_hours_worked_before_lsr: 13.9}
       a_partner: {age: 35, employment_income_before_lsr: 19_368, weekly_hours_worked_before_lsr: 16.8}
       a1: {age: 4}
@@ -1007,7 +1014,6 @@
     people:
       a: {age: 40}
       a1: {age: 1}
-      # Without the entry, the pay would count as a pupil's.
       a2: {age: 17, is_in_k12_school: false, employment_income_before_lsr: 4_296, weekly_hours_worked_before_lsr: 10}
     marital_units:
       a: {members: [a]}
@@ -1027,8 +1033,8 @@
     people:
       a: {age: 64, is_grandparent_raising_grandchild: true, is_veteran: true, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 12}
       a1: {age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
-      # The same people as parent and child.
-      b: {age: 64, is_veteran: true, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 12}
+      # The same people as parent and child, shown by the count of own children.
+      b: {age: 64, own_children_in_household: 1, is_veteran: true, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 12}
       b1: {age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
     marital_units:
       a: {members: [a]}
@@ -1056,7 +1062,7 @@
       a: {age: 37}
       a1: {age: 11, employment_income_before_lsr: 3_600, weekly_hours_worked_before_lsr: 4}
       b: {age: 37}
-      b1: {age: 12, employment_income_before_lsr: 3_600, weekly_hours_worked_before_lsr: 4}
+      b1: {age: 12, nj_wfnj_is_middle_school_student: true, employment_income_before_lsr: 3_600, weekly_hours_worked_before_lsr: 4}
     marital_units:
       a: {members: [a]}
       a1: {members: [a1]}
@@ -1069,8 +1075,7 @@
       a: {members: [a, a1], state_code: NJ}
       b: {members: [b, b1], state_code: NJ}
   output:
-    # $425 less half of $300. In middle school the $300 don't count. At 11 the
-    # child can still be in elementary school.
+    # $425 less half of $300. In middle school the $300 don't count.
     nj_wfnj:
       2026-02: [275, 425]
 
@@ -1078,10 +1083,10 @@
   period: 2026-01
   input:
     people:
-      a: {age: 17, employment_income_before_lsr: 22_063.32}
+      a: {age: 17, is_in_secondary_school: true, employment_income_before_lsr: 22_063.32}
       # The same pay at home with a parent is a pupil's, and doesn't count.
       b: {age: 40}
-      b1: {age: 17, employment_income_before_lsr: 22_063.32}
+      b1: {age: 17, is_in_secondary_school: true, employment_income_before_lsr: 22_063.32}
     marital_units:
       a: {members: [a]}
       b: {members: [b]}
@@ -1105,10 +1110,11 @@
       # $651 a month is over the $638 limit for two people.
       a: {age: 30, is_pregnant: true, employment_income_before_lsr: 7_812}
       a_partner: {age: 32, child_support_expense: 2_400}
-      # With a child in the unit, the support comes off: $885 - $200 is under $839.
-      b: {age: 30, employment_income_before_lsr: 10_620}
-      b_partner: {age: 32, child_support_expense: 2_400}
-      b1: {age: 3}
+      # With a child of both in the unit, the support comes off: $885 - $200 is
+      # under $839.
+      b: {age: 30, person_id: 1, employment_income_before_lsr: 10_620}
+      b_partner: {age: 32, person_id: 2, child_support_expense: 2_400}
+      b1: {age: 3, person_id: 3, parent_1_id: 1, parent_2_id: 2}
     marital_units:
       a: {members: [a]}
       a_partner: {members: [a_partner]}
@@ -1133,11 +1139,11 @@
   period: 2026-01
   input:
     people:
-      a: {age: 40, pension_income: 1_320, child_support_expense: 1_200}
-      a_spouse: {age: 42, receives_ssi: true, social_security: 1_200}
+      a: {age: 40, pension_income: 1_320, child_support_expense: 1_200, own_children_in_household: 1}
+      a_spouse: {age: 42, receives_ssi: true, social_security: 1_200, own_children_in_household: 1}
       a1: {age: 8, receives_ssi: true}
-      b: {age: 40, pension_income: 1_320, child_support_expense: 1_200}
-      b_spouse: {age: 42, receives_ssi: true, social_security: 1_200}
+      b: {age: 40, pension_income: 1_320, child_support_expense: 1_200, own_children_in_household: 1}
+      b_spouse: {age: 42, receives_ssi: true, social_security: 1_200, own_children_in_household: 1}
       b1: {age: 8, immigration_status: UNDOCUMENTED}
     marital_units:
       a: {members: [a, a_spouse]}
@@ -1157,7 +1163,7 @@
     # The parent is the unit. $214 - ($110 + the spouse's $100 - $100 paid).
     nj_wfnj: [104, 104]
 
-- name: An entry far from the child's age doesn't settle who the parent is
+- name: A count of own children that leaves somebody out doesn't settle who the parent is
   period: 2026-01
   input:
     people:
@@ -1165,8 +1171,8 @@
       a: {age: 74, receives_ssi: true, social_security: 7_620, own_children_in_household: 1}
       a1: {age: 37}
       a2: {age: 13}
-      # At 63, the same entry can be about the child.
-      b: {age: 63, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
+      # A count of two covers both. The grown child has an SPM unit of their own.
+      b: {age: 63, receives_ssi: true, social_security: 3_600, own_children_in_household: 2}
       b1: {age: 37}
       b2: {age: 13}
     marital_units:
@@ -1183,13 +1189,15 @@
       b1: {members: [b1]}
     spm_units:
       a: {members: [a, a1, a2]}
-      b: {members: [b, b1, b2]}
+      b: {members: [b, b2]}
+      b1: {members: [b1]}
     households:
       a: {members: [a, a1, a2], state_code: NJ}
       b: {members: [b, b1, b2], state_code: NJ}
   output:
-    nj_wfnj_deemed_income: [0, 300]
-    nj_wfnj: [425, 125]
+    # The mother and the child get $425. $300 is over the $214 for one child.
+    nj_wfnj_deemed_income: [0, 300, 0]
+    nj_wfnj: [425, 0, 0]
 
 - name: Hours from profit don't help a pregnant woman without children
   period: 2026
@@ -1222,17 +1230,15 @@
     people:
       # $10,068 a year is twelve times the $839 limit for three people.
       a: {age: 34, employment_income_before_lsr: 3_333.33, self_employment_income_before_lsr: 1_111.11, child_support_expense: 777.77}
-      a1: {age: 18, employment_income_before_lsr: 6_401.33}
+      a1: {age: 33, employment_income_before_lsr: 6_401.33}
       a2: {age: 3}
       b: {age: 34, employment_income_before_lsr: 3_333.33, self_employment_income_before_lsr: 1_111.11, child_support_expense: 777.77}
-      b1: {age: 18, employment_income_before_lsr: 6_401.34}
+      b1: {age: 33, employment_income_before_lsr: 6_401.34}
       b2: {age: 3}
     marital_units:
-      a: {members: [a]}
-      a1: {members: [a1]}
+      a: {members: [a, a1]}
       a2: {members: [a2]}
-      b: {members: [b]}
-      b1: {members: [b1]}
+      b: {members: [b, b1]}
       b2: {members: [b2]}
     spm_units:
       a: {members: [a, a1, a2]}
@@ -1243,3 +1249,703 @@
   output:
     # 3,333.33 + 1,111.11 + 6,401.33 - 777.77 = 10,068.00, then a cent more.
     nj_wfnj_gross_income_eligible: [true, false]
+
+- name: Without entries, hours from profit don't lower the disregard
+  period: 2026
+  input:
+    people:
+      # A parent, or an aunt whose nephew would get $214 alone.
+      # $4,800 / 52 / $7.25 = 12.7 hours.
+      a: {age: 34, self_employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 30}
+      a1: {age: 7}
+      # The same without entered hours.
+      b: {age: 34, self_employment_income_before_lsr: 4_800}
+      b1: {age: 7}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    spm_units:
+      a: {members: [a, a1], is_tanf_enrolled: {2026-07: true}}
+      b: {members: [b, b1], is_tanf_enrolled: {2026-07: true}}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+  output:
+    nj_wfnj:
+      # 425 - 400 x 25%, and from August 425 - 400 x 50%.
+      2026-07: [325, 325]
+      2026-08: [225, 225]
+
+- name: Without an entry on the school, a child's pay counts
+  period: 2026
+  input:
+    people:
+      # At 17, a pupil or a school leaver.
+      a: {age: 38}
+      a1: {age: 17, employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 5}
+      # By default this is true for everybody of 5 to 17.
+      b: {age: 38}
+      b1: {age: 17, is_in_k12_school: true, employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 5}
+      # A new applicant. $700 a month is above the $638 limit.
+      c: {age: 38}
+      c1: {age: 16, employment_income_before_lsr: 8_400, weekly_hours_worked_before_lsr: 12}
+      # At 12, a pupil in middle or in elementary school.
+      d: {age: 37}
+      d1: {age: 12, employment_income_before_lsr: 3_600, weekly_hours_worked_before_lsr: 4}
+      e: {age: 40}
+      e1: {age: 1}
+      e2: {age: 17, employment_income_before_lsr: 4_296, weekly_hours_worked_before_lsr: 10}
+      # The same family with a pupil.
+      f: {age: 40}
+      f1: {age: 1}
+      f2: {age: 17, is_in_secondary_school: true, employment_income_before_lsr: 4_296, weekly_hours_worked_before_lsr: 10}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      d: {members: [d]}
+      d1: {members: [d1]}
+      e: {members: [e]}
+      e1: {members: [e1]}
+      e2: {members: [e2]}
+      f: {members: [f]}
+      f1: {members: [f1]}
+      f2: {members: [f2]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1]}
+      d: {members: [d, d1]}
+      e: {members: [e, e1, e2]}
+      f: {members: [f, f1, f2]}
+    spm_units:
+      a: {members: [a, a1], is_tanf_enrolled: {2026-07: true}}
+      b: {members: [b, b1], is_tanf_enrolled: {2026-07: true}}
+      c: {members: [c, c1]}
+      d: {members: [d, d1], is_tanf_enrolled: {2026-07: true}}
+      e: {members: [e, e1, e2], is_tanf_enrolled: {2026-07: true}}
+      f: {members: [f, f1, f2], is_tanf_enrolled: {2026-07: true}}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+      c: {members: [c, c1], state_code: NJ}
+      d: {members: [d, d1], state_code: NJ}
+      e: {members: [e, e1, e2], state_code: NJ}
+      f: {members: [f, f1, f2], state_code: NJ}
+  output:
+    # 425 - 400 x 50% twice; 0; 425 - 300 x 50%; 559 - 358 x 50%; 559.
+    nj_wfnj: {2026-07: [225, 225, 0, 275, 380, 559]}
+
+- name: Without entries, the income of an SSI recipient doesn't count
+  period: 2026-01
+  input:
+    people:
+      # A parent, or an aunt or a grandparent who raises the child.
+      a: {age: 38, receives_ssi: true, social_security: 5_400}
+      a1: {age: 8}
+      b: {age: 46, receives_ssi: true, social_security: 3_360}
+      b1: {age: 9}
+      c: {age: 58, receives_ssi: true, social_security: 3_600}
+      c1: {age: 8}
+      d: {age: 20, receives_ssi: true, social_security: 3_600}
+      d1: {age: 8}
+      e: {age: 38, receives_ssi: true, employment_income_before_lsr: 3_852.01}
+      e1: {age: 7}
+      f: {age: 45, receives_ssi: true, pension_income: 1_200}
+      f1: {age: 17, is_in_secondary_school: true}
+      # Five children.
+      g: {age: 45, receives_ssi: true, social_security: 9_600}
+      g1: {age: 4}
+      g2: {age: 5}
+      g3: {age: 6}
+      g4: {age: 7}
+      g5: {age: 8}
+      # Two families in one home.
+      h: {age: 38, receives_ssi: true, pension_income: 1_200}
+      h1: {age: 8}
+      h2: {age: 34}
+      h3: {age: 7}
+      # A student of 19 or an adult of 18 beside the younger child.
+      i: {age: 45, receives_ssi: true, social_security: 7_200}
+      i1: {age: 8}
+      i2: {age: 19, is_full_time_college_student: true}
+      j: {age: 45, receives_ssi: true, social_security: 3_600}
+      j1: {age: 18}
+      j2: {age: 8}
+      # The baby can be the daughter's.
+      k: {age: 40, receives_ssi: true, social_security: 3_600}
+      k1: {age: 17}
+      k2: {age: 0}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      d: {members: [d]}
+      d1: {members: [d1]}
+      e: {members: [e]}
+      e1: {members: [e1]}
+      f: {members: [f]}
+      f1: {members: [f1]}
+      g: {members: [g]}
+      g1: {members: [g1]}
+      g2: {members: [g2]}
+      g3: {members: [g3]}
+      g4: {members: [g4]}
+      g5: {members: [g5]}
+      h: {members: [h]}
+      h1: {members: [h1]}
+      h2: {members: [h2]}
+      h3: {members: [h3]}
+      i: {members: [i]}
+      i1: {members: [i1]}
+      i2: {members: [i2]}
+      j: {members: [j]}
+      j1: {members: [j1]}
+      j2: {members: [j2]}
+      k: {members: [k]}
+      k1: {members: [k1]}
+      k2: {members: [k2]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1]}
+      d: {members: [d, d1]}
+      e: {members: [e, e1]}
+      f: {members: [f, f1]}
+      g: {members: [g, g1, g2, g3, g4, g5]}
+      h: {members: [h, h1]}
+      h2: {members: [h2, h3]}
+      i: {members: [i, i1, i2]}
+      j: {members: [j, j1, j2]}
+      k: {members: [k, k1, k2]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1]}
+      d: {members: [d, d1]}
+      e: {members: [e, e1]}
+      f: {members: [f, f1]}
+      g: {members: [g, g1, g2, g3, g4, g5]}
+      h: {members: [h, h1]}
+      h2: {members: [h2, h3]}
+      i: {members: [i, i1, i2]}
+      j: {members: [j, j1, j2]}
+      k: {members: [k, k1, k2]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+      c: {members: [c, c1], state_code: NJ}
+      d: {members: [d, d1], state_code: NJ}
+      e: {members: [e, e1], state_code: NJ}
+      f: {members: [f, f1], state_code: NJ}
+      g: {members: [g, g1, g2, g3, g4, g5], state_code: NJ}
+      h: {members: [h, h1, h2, h3], state_code: NJ}
+      i: {members: [i, i1, i2], state_code: NJ}
+      j: {members: [j, j1, j2], state_code: NJ}
+      k: {members: [k, k1, k2], state_code: NJ}
+  output:
+    nj_wfnj_deemed_income: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    # One child gets up to $214, two people $425 and five $728.
+    nj_wfnj: [214, 214, 214, 214, 214, 214, 728, 214, 425, 425, 425, 425]
+
+- name: Without own children entered for both, the income of a spouse on SSI doesn't count
+  period: 2026-01
+  input:
+    people:
+      # Parents, or a mother and a stepfather. By 10:90-3.14 the child of a mother
+      # and a stepfather with this income gets $214.
+      a: {age: 38}
+      a_spouse: {age: 40, receives_ssi: true, social_security: 8_400}
+      a1: {age: 8}
+      # Ids can name a stepparent too.
+      b: {age: 38, person_id: 1}
+      b_spouse: {age: 40, receives_ssi: true, social_security: 8_400, person_id: 2}
+      b1: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      c: {age: 38, own_children_in_household: 1}
+      c_spouse: {age: 40, receives_ssi: true, social_security: 8_400}
+      c1: {age: 8}
+      d: {age: 38, person_id: 4, own_children_in_household: 1}
+      d_spouse: {age: 40, receives_ssi: true, social_security: 8_400, person_id: 5, own_children_in_household: 1}
+      d1: {age: 8, person_id: 6, parent_1_id: 4, parent_2_id: 5}
+      # The only child is 18, gets SSI or is undocumented.
+      e: {age: 40}
+      e_spouse: {age: 45, receives_ssi: true, social_security: 3_600}
+      e1: {age: 18, is_in_secondary_school: true}
+      f: {age: 40}
+      f_spouse: {age: 45, receives_ssi: true, social_security: 3_600}
+      f1: {age: 8, receives_ssi: true}
+      g: {age: 40}
+      g_spouse: {age: 45, receives_ssi: true, social_security: 3_600}
+      g1: {age: 8, immigration_status: UNDOCUMENTED}
+      h: {age: 40, pension_income: 1_320, child_support_expense: 1_200}
+      h_spouse: {age: 42, receives_ssi: true, social_security: 1_200}
+      h1: {age: 8, receives_ssi: true}
+    marital_units:
+      a: {members: [a, a_spouse]}
+      a1: {members: [a1]}
+      b: {members: [b, b_spouse]}
+      b1: {members: [b1]}
+      c: {members: [c, c_spouse]}
+      c1: {members: [c1]}
+      d: {members: [d, d_spouse]}
+      d1: {members: [d1]}
+      e: {members: [e, e_spouse]}
+      e1: {members: [e1]}
+      f: {members: [f, f_spouse]}
+      f1: {members: [f1]}
+      g: {members: [g, g_spouse]}
+      g1: {members: [g1]}
+      h: {members: [h, h_spouse]}
+      h1: {members: [h1]}
+    tax_units:
+      a: {members: [a, a_spouse, a1]}
+      b: {members: [b, b_spouse, b1]}
+      c: {members: [c, c_spouse, c1]}
+      d: {members: [d, d_spouse, d1]}
+      e: {members: [e, e_spouse, e1]}
+      f: {members: [f, f_spouse, f1]}
+      g: {members: [g, g_spouse, g1]}
+      h: {members: [h, h_spouse, h1]}
+    spm_units:
+      a: {members: [a, a_spouse, a1]}
+      b: {members: [b, b_spouse, b1]}
+      c: {members: [c, c_spouse, c1]}
+      d: {members: [d, d_spouse, d1]}
+      e: {members: [e, e_spouse, e1]}
+      f: {members: [f, f_spouse, f1]}
+      g: {members: [g, g_spouse, g1]}
+      h: {members: [h, h_spouse, h1]}
+    households:
+      a: {members: [a, a_spouse, a1], state_code: NJ}
+      b: {members: [b, b_spouse, b1], state_code: NJ}
+      c: {members: [c, c_spouse, c1], state_code: NJ}
+      d: {members: [d, d_spouse, d1], state_code: NJ}
+      e: {members: [e, e_spouse, e1], state_code: NJ}
+      f: {members: [f, f_spouse, f1], state_code: NJ}
+      g: {members: [g, g_spouse, g1], state_code: NJ}
+      h: {members: [h, h_spouse, h1], state_code: NJ}
+  output:
+    nj_wfnj_deemed_income: [0, 0, 0, 700, 0, 0, 0, 0]
+    # Two people get up to $425 and one $214. 700 > 638; 214 - 110 = 104.
+    nj_wfnj: [425, 425, 425, 0, 425, 214, 214, 104]
+
+- name: A count of own children settles nothing if it leaves somebody out
+  period: 2026-01
+  input:
+    people:
+      # The count can mean either of the two.
+      a: {age: 45, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
+      a1: {age: 25}
+      a2: {age: 8}
+      b: {age: 63, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
+      b1: {age: 37}
+      b2: {age: 13}
+      # An aunt with a child of her own and a nephew.
+      c: {age: 40, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
+      c1: {age: 8}
+      c2: {age: 5}
+      # A sister who isn't old enough to be the older child's mother.
+      d: {age: 20, receives_ssi: true, social_security: 3_600, own_children_in_household: 1}
+      d1: {age: 12}
+      d2: {age: 1}
+      # All children are covered, one of them 52 years younger.
+      e: {age: 57, receives_ssi: true, social_security: 3_600, own_children_in_household: 2}
+      e1: {age: 18, is_in_secondary_school: true}
+      e2: {age: 5}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      c2: {members: [c2]}
+      d: {members: [d]}
+      d1: {members: [d1]}
+      d2: {members: [d2]}
+      e: {members: [e]}
+      e1: {members: [e1]}
+      e2: {members: [e2]}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b2]}
+      b1: {members: [b1]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d1, d2]}
+      e: {members: [e, e1, e2]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d1, d2]}
+      e: {members: [e, e1, e2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+      b: {members: [b, b1, b2], state_code: NJ}
+      c: {members: [c, c1, c2], state_code: NJ}
+      d: {members: [d, d1, d2], state_code: NJ}
+      e: {members: [e, e1, e2], state_code: NJ}
+  output:
+    nj_wfnj_deemed_income: [0, 0, 0, 0, 300]
+    # Two people get up to $425. 425 - 300 = 125.
+    nj_wfnj: [425, 425, 425, 425, 125]
+
+- name: Families with pay of an SSI recipient and of a child
+  period: 2026
+  input:
+    people:
+      # A father on SSI with a student of 18 and a younger child. His count covers
+      # both, whatever their ages. $425 + 11 x $275 = $3,450 for the year.
+      a: {age: 57, receives_ssi: true, employment_income_before_lsr: 3_600, weekly_hours_worked_before_lsr: 4, own_children_in_household: 2}
+      a1: {age: 18, is_in_secondary_school: true, employment_income_before_lsr: 3_600, weekly_hours_worked_before_lsr: 4}
+      a2: {age: 5}
+      # The same without the count.
+      b: {age: 57, receives_ssi: true, employment_income_before_lsr: 3_600, weekly_hours_worked_before_lsr: 4}
+      b1: {age: 18, is_in_secondary_school: true, employment_income_before_lsr: 3_600, weekly_hours_worked_before_lsr: 4}
+      b2: {age: 5}
+      # A parent on SSI and a pupil of 11 in middle school.
+      c: {age: 41, person_id: 1, receives_ssi: true, employment_income_before_lsr: 2_400, weekly_hours_worked_before_lsr: 2}
+      c1: {age: 11, person_id: 2, parent_1_id: 1, nj_wfnj_is_middle_school_student: true, employment_income_before_lsr: 2_400, weekly_hours_worked_before_lsr: 2}
+      # The same without the entry on the school.
+      d: {age: 41, person_id: 1, receives_ssi: true, employment_income_before_lsr: 2_400, weekly_hours_worked_before_lsr: 2}
+      d1: {age: 11, person_id: 2, parent_1_id: 1, is_in_k12_school: true, employment_income_before_lsr: 2_400, weekly_hours_worked_before_lsr: 2}
+      # Aunts on SSI and nephews in elementary school. $214 + 11 x $114 = $1,468
+      # for the year.
+      e: {age: 46, receives_ssi: true, employment_income_before_lsr: 2_400, weekly_hours_worked_before_lsr: 2}
+      e1: {age: 9, employment_income_before_lsr: 2_400, weekly_hours_worked_before_lsr: 2}
+      f: {age: 41, receives_ssi: true, employment_income_before_lsr: 2_400, weekly_hours_worked_before_lsr: 2}
+      f1: {age: 10, employment_income_before_lsr: 2_400, weekly_hours_worked_before_lsr: 2}
+      g: {age: 39, receives_ssi: true, employment_income_before_lsr: 2_784, weekly_hours_worked_before_lsr: 3}
+      g1: {age: 11, employment_income_before_lsr: 2_784, weekly_hours_worked_before_lsr: 3}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      d: {members: [d]}
+      d1: {members: [d1]}
+      e: {members: [e]}
+      e1: {members: [e1]}
+      f: {members: [f]}
+      f1: {members: [f1]}
+      g: {members: [g]}
+      g1: {members: [g1]}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1]}
+      d: {members: [d, d1]}
+      e: {members: [e, e1]}
+      f: {members: [f, f1]}
+      g: {members: [g, g1]}
+    spm_units:
+      a: {members: [a, a1, a2], is_tanf_enrolled: {2026-07: true}}
+      b: {members: [b, b1, b2], is_tanf_enrolled: {2026-07: true}}
+      c: {members: [c, c1], is_tanf_enrolled: {2026-07: true}}
+      d: {members: [d, d1], is_tanf_enrolled: {2026-07: true}}
+      e: {members: [e, e1], is_tanf_enrolled: {2026-07: true}}
+      f: {members: [f, f1], is_tanf_enrolled: {2026-07: true}}
+      g: {members: [g, g1], is_tanf_enrolled: {2026-07: true}}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+      b: {members: [b, b1, b2], state_code: NJ}
+      c: {members: [c, c1], state_code: NJ}
+      d: {members: [d, d1], state_code: NJ}
+      e: {members: [e, e1], state_code: NJ}
+      f: {members: [f, f1], state_code: NJ}
+      g: {members: [g, g1], state_code: NJ}
+  output:
+    nj_wfnj:
+      2026-01: [425, 425, 214, 214, 214, 214, 214]
+      # 425 - 300 x 50% twice; 214 - 200 x 50% four times; 214 - 232 x 50%.
+      2026-07: [275, 275, 114, 114, 114, 114, 98]
+
+- name: Support paid needs the hours and the family
+  period: 2026
+  input:
+    people:
+      # Without the hours, both keep the 75% disregard.
+      a: {age: 34, employment_income_before_lsr: 14_076, child_support_expense: 3_468}
+      a_spouse: {age: 35, employment_income_before_lsr: 19_368}
+      a1: {age: 4}
+      a2: {age: 7}
+      b: {age: 40, employment_income_before_lsr: 19_200, child_support_expense: 9_120}
+      b_spouse: {age: 41, employment_income_before_lsr: 19_200}
+      b1: {age: 3}
+      b2: {age: 5}
+      b3: {age: 7}
+      b4: {age: 9}
+      # With the hours.
+      c: {age: 40, employment_income_before_lsr: 19_200, weekly_hours_worked_before_lsr: 18, child_support_expense: 9_120}
+      c_spouse: {age: 41, employment_income_before_lsr: 19_200, weekly_hours_worked_before_lsr: 18}
+      c1: {age: 3}
+      c2: {age: 5}
+      c3: {age: 7}
+      c4: {age: 9}
+      # A partner who isn't the parent pays support.
+      d: {age: 32, employment_income_before_lsr: 26_889.24, weekly_hours_worked_before_lsr: 40}
+      d_partner: {age: 34, employment_income_before_lsr: 26_889.24, weekly_hours_worked_before_lsr: 40, child_support_expense: 12_655.08}
+      d1: {age: 4}
+      d2: {age: 7}
+      # A mother with a partner who isn't the parent. New applicants.
+      e: {age: 40, employment_income_before_lsr: 24_000, weekly_hours_worked_before_lsr: 28, child_support_expense: 6_000}
+      e_partner: {age: 42}
+      e1: {age: 3}
+      e2: {age: 4}
+      e3: {age: 5}
+      e4: {age: 6}
+      e5: {age: 7}
+      e6: {age: 8}
+      e7: {age: 9}
+      # The partner may be the father.
+      f: {age: 30, employment_income_before_lsr: 10_620, weekly_hours_worked_before_lsr: 12}
+      f_partner: {age: 32, child_support_expense: 2_400}
+      f1: {age: 3}
+      # $64.81 over the limit for three without the support.
+      g: {age: 34, employment_income_before_lsr: 3_333.33, self_employment_income_before_lsr: 1_111.11, child_support_expense: 777.77}
+      g1: {age: 18, employment_income_before_lsr: 6_401.33}
+      g2: {age: 3}
+      # Wages and self-employment at 14.4 hours in all, or at 25.2 with 10.8 from
+      # profit added. Either way, the support comes off.
+      i: {age: 32, employment_income_before_lsr: 9_972, self_employment_income_before_lsr: 4_080, weekly_hours_worked_before_lsr: 14.4, child_support_expense: 3_192}
+      i1: {age: 9}
+      # A child of 17 out of school or a pupil. New applicants.
+      h: {age: 40}
+      h1: {age: 2}
+      h2: {age: 3}
+      h3: {age: 17, employment_income_before_lsr: 18_000, weekly_hours_worked_before_lsr: 19}
+    marital_units:
+      a: {members: [a, a_spouse]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      b: {members: [b, b_spouse]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+      b3: {members: [b3]}
+      b4: {members: [b4]}
+      c: {members: [c, c_spouse]}
+      c1: {members: [c1]}
+      c2: {members: [c2]}
+      c3: {members: [c3]}
+      c4: {members: [c4]}
+      d: {members: [d]}
+      d_partner: {members: [d_partner]}
+      d1: {members: [d1]}
+      d2: {members: [d2]}
+      e: {members: [e]}
+      e_partner: {members: [e_partner]}
+      e1: {members: [e1]}
+      e2: {members: [e2]}
+      e3: {members: [e3]}
+      e4: {members: [e4]}
+      e5: {members: [e5]}
+      e6: {members: [e6]}
+      e7: {members: [e7]}
+      f: {members: [f]}
+      f_partner: {members: [f_partner]}
+      f1: {members: [f1]}
+      g: {members: [g]}
+      g1: {members: [g1]}
+      g2: {members: [g2]}
+      i: {members: [i]}
+      i1: {members: [i1]}
+      h: {members: [h]}
+      h1: {members: [h1]}
+      h2: {members: [h2]}
+      h3: {members: [h3]}
+    tax_units:
+      a: {members: [a, a_spouse, a1, a2]}
+      b: {members: [b, b_spouse, b1, b2, b3, b4]}
+      c: {members: [c, c_spouse, c1, c2, c3, c4]}
+      d: {members: [d, d1, d2]}
+      d_partner: {members: [d_partner]}
+      e: {members: [e, e1, e2, e3, e4, e5, e6, e7]}
+      e_partner: {members: [e_partner]}
+      f: {members: [f, f1]}
+      f_partner: {members: [f_partner]}
+      g: {members: [g, g1, g2]}
+      i: {members: [i, i1]}
+      h: {members: [h, h1, h2, h3]}
+    spm_units:
+      a: {members: [a, a_spouse, a1, a2], is_tanf_enrolled: {2026-07: true}}
+      b: {members: [b, b_spouse, b1, b2, b3, b4], is_tanf_enrolled: {2026-07: true}}
+      c: {members: [c, c_spouse, c1, c2, c3, c4], is_tanf_enrolled: {2026-07: true}}
+      d: {members: [d, d_partner, d1, d2], is_tanf_enrolled: {2026-07: true}}
+      e: {members: [e, e_partner, e1, e2, e3, e4, e5, e6, e7]}
+      f: {members: [f, f_partner, f1]}
+      g: {members: [g, g1, g2]}
+      i: {members: [i, i1], is_tanf_enrolled: {2026-07: true}}
+      h: {members: [h, h1, h2, h3]}
+    households:
+      a: {members: [a, a_spouse, a1, a2], state_code: NJ}
+      b: {members: [b, b_spouse, b1, b2, b3, b4], state_code: NJ}
+      c: {members: [c, c_spouse, c1, c2, c3, c4], state_code: NJ}
+      d: {members: [d, d_partner, d1, d2], state_code: NJ}
+      e: {members: [e, e_partner, e1, e2, e3, e4, e5, e6, e7], state_code: NJ}
+      f: {members: [f, f_partner, f1], state_code: NJ}
+      g: {members: [g, g1, g2], state_code: NJ}
+      i: {members: [i, i1], state_code: NJ}
+      h: {members: [h, h1, h2, h3], state_code: NJ}
+  output:
+    nj_wfnj:
+      # 25% of $2,787 is over $644. $814 - 25% of $3,200 = $14. 50% of $3,200 less
+      # $760 is over $814. 425 - (50% of $1,171 - 266) = 105.50. The others are
+      # over a limit.
+      2026-07: [0, 14, 0, 0, 0, 0, 0, 105.5, 0]
+
+- name: Support paid comes off for a couple at most 15 years apart
+  period: 2026-01
+  input:
+    people:
+      a: {age: 40, pension_income: 3_600, child_support_expense: 1_440}
+      a_spouse: {age: 55}
+      a1: {age: 8}
+      # Further apart, they may be a parent and a grown child.
+      b: {age: 40, pension_income: 3_600, child_support_expense: 1_440}
+      b_spouse: {age: 56}
+      b1: {age: 8}
+      c: {age: 40, pension_income: 3_600, child_support_expense: 1_440, own_children_in_household: 1}
+      c_spouse: {age: 56, own_children_in_household: 1}
+      c1: {age: 8}
+    marital_units:
+      a: {members: [a, a_spouse]}
+      a1: {members: [a1]}
+      b: {members: [b, b_spouse]}
+      b1: {members: [b1]}
+      c: {members: [c, c_spouse]}
+      c1: {members: [c1]}
+    tax_units:
+      a: {members: [a, a_spouse, a1]}
+      b: {members: [b, b_spouse, b1]}
+      c: {members: [c, c_spouse, c1]}
+    spm_units:
+      a: {members: [a, a_spouse, a1]}
+      b: {members: [b, b_spouse, b1]}
+      c: {members: [c, c_spouse, c1]}
+    households:
+      a: {members: [a, a_spouse, a1], state_code: NJ}
+      b: {members: [b, b_spouse, b1], state_code: NJ}
+      c: {members: [c, c_spouse, c1], state_code: NJ}
+  output:
+    # 559 - (300 - 120) = 379; 559 - 300 = 259; 379.
+    nj_wfnj: [379, 259, 379]
+
+- name: Without entries, a veteran in the home doesn't exempt a child whom nobody there claims
+  period: 2026-01
+  input:
+    people:
+      # A parent or an uncle.
+      a: {age: 35, is_veteran: true, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 7}
+      a1: {age: 7, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      # Ids for one child don't say who raises the other one.
+      b: {age: 35, person_id: 1, is_veteran: true, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 7}
+      b1: {age: 7, person_id: 2, parent_1_id: 1, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      b2: {age: 5, person_id: 3, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      c: {age: 35, person_id: 4, is_veteran: true, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 7}
+      c1: {age: 7, person_id: 5, parent_1_id: 4, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      c2: {age: 5, person_id: 6, parent_1_id: 4, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      # The child of the veteran's spouse, who files apart and claims the child.
+      d: {age: 35, is_veteran: true, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 7}
+      d_spouse: {age: 34, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      d1: {age: 7, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      e: {age: 35, person_id: 7, is_veteran: true, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 7}
+      e_spouse: {age: 34, person_id: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      e1: {age: 7, person_id: 9, parent_1_id: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      c2: {members: [c2]}
+      d: {members: [d, d_spouse]}
+      d1: {members: [d1]}
+      e: {members: [e, e_spouse]}
+      e1: {members: [e1]}
+    tax_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1, b2]}
+      c: {members: [c]}
+      c1: {members: [c1, c2]}
+      d: {members: [d]}
+      d_spouse: {members: [d_spouse, d1]}
+      e: {members: [e]}
+      e_spouse: {members: [e_spouse, e1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d_spouse, d1]}
+      e: {members: [e, e_spouse, e1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1, b2], state_code: NJ}
+      c: {members: [c, c1, c2], state_code: NJ}
+      d: {members: [d, d_spouse, d1], state_code: NJ}
+      e: {members: [e, e_spouse, e1], state_code: NJ}
+  output:
+    nj_wfnj_eligible_unit_size: [1, 1, 3, 2, 3]
+    nj_wfnj: [214, 214, 559, 425, 559]
+
+- name: Entries that leave a child or the support open keep the grant
+  period: 2026
+  input:
+    people:
+      # The second child isn't theirs. $2,048.84 a month is 65.2 hours.
+      a: {age: 37, person_id: 1, self_employment_income_before_lsr: 24_586.12, weekly_hours_worked_before_lsr: 1}
+      a1: {age: 11, person_id: 2, parent_1_id: 1}
+      a2: {age: 12, person_id: 3}
+      # The support can be for the child on SSI, who isn't in the unit.
+      b: {age: 38, receives_ssi: true, social_security: 600, own_children_in_household: 2, child_support_received: 2_400}
+      b1: {age: 8}
+      b2: {age: 10, receives_ssi: true}
+      # Entered on that child, the support doesn't count.
+      c: {age: 38, receives_ssi: true, social_security: 600, own_children_in_household: 2}
+      c1: {age: 8}
+      c2: {age: 10, receives_ssi: true, child_support_received: 2_400}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      c2: {members: [c2]}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+    spm_units:
+      a: {members: [a, a1, a2], is_tanf_enrolled: {2026-07: true}}
+      b: {members: [b, b1, b2], is_tanf_enrolled: {2026-07: true}}
+      c: {members: [c, c1, c2], is_tanf_enrolled: {2026-07: true}}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+      b: {members: [b, b1, b2], state_code: NJ}
+      c: {members: [c, c1, c2], state_code: NJ}
+  output:
+    # 50% of $2,048.84 is over $559; 214 - (200 - 100) = 114; 214 - 50 = 164.
+    nj_wfnj: {2026-07: [0, 114, 164]}

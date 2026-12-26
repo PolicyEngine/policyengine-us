@@ -22,8 +22,9 @@ class nj_wfnj_deemed_income(Variable):
     Parents and spouses are left out of the unit for their immigration status or
     because they receive SSI. The rule for immigration-ineligible parents uses
     the calculation in 10:90-3.16(b). The model uses it for spouses and SSI
-    recipients too. SSI itself doesn't count. Entered child support and alimony
-    count as paid outside the household.
+    recipients too. SSI itself doesn't count. For SSI recipients, the entries
+    have to show that they are the parent (nj_wfnj_family_settled). Entered child
+    support and alimony count as paid outside the household.
     """
 
     def formula(spm_unit, period, parameters):

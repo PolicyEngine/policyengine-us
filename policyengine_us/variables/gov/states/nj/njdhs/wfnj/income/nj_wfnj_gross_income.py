@@ -24,7 +24,8 @@ class nj_wfnj_gross_income(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         in_unit = person("nj_wfnj_unit_member", period)
-        exempt = person("nj_wfnj_exempt_student_earner", period)
+        settled = person.spm_unit("nj_wfnj_family_settled", period)
+        exempt = person("nj_wfnj_exempt_student_earner", period) & settled
         # The initial test takes no earned income disregard (10:90-3.8(a)).
         earned = yearly(person("tanf_gross_earned_income", period)) * ~exempt
         unearned = yearly(person("nj_wfnj_unearned_income", period))

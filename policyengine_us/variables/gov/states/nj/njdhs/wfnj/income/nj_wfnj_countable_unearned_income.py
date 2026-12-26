@@ -21,7 +21,13 @@ class nj_wfnj_countable_unearned_income(Variable):
         gross_unearned = spm_unit.sum(unearned * in_unit)
         child_support = yearly(spm_unit("nj_wfnj_child_support", period))
         # Support of children outside the unit doesn't count, so neither do they.
-        num_children = spm_unit.sum(in_unit & person("nj_wfnj_dependent_child", period))
+        # A student of 18 is a child where the entries settle the family.
+        child = where(
+            person.spm_unit("nj_wfnj_family_settled", period),
+            person("nj_wfnj_dependent_child", period),
+            person("is_child", period.this_year),
+        )
+        num_children = spm_unit.sum(in_unit & child)
         max_disregard = p.child_support_disregard.calc(num_children) * MONTHS_IN_YEAR
         child_support_disregard = min_(child_support, max_disregard)
         deemed = yearly(spm_unit("nj_wfnj_deemed_income", period), 4)
