@@ -2,7 +2,9 @@
 # At age 45 these owners need the disability route. Both are in tier 1.
 # If eligible, $5,000 * 30% + ($500,000 * 60%) * ($5,000 * 70% / $500,000)
 # = $1,500 + $2,100 = $3,600. Otherwise the exemption is $0.
-- name: An explicit filing-year zero rules out disability only for the owner reporting it.
+# The first owner retired due to disability in mid-August 2023 and filed
+# that autumn. After September through January, benefits began in February 2024.
+- name: Collection-year benefits count whether filing-year benefits are zero or omitted.
   period: 2024
   input:
     people:
@@ -41,8 +43,8 @@
         state_code: WA
         county: KING_COUNTY_WA
   output:
-    wa_senior_disabled_property_tax_exemption: [0, 3_600]
-    wa_pte_retired_due_to_disability: [false, true]
+    wa_senior_disabled_property_tax_exemption: [3_600, 3_600]
+    wa_pte_retired_due_to_disability: [true, true]
 
 - name: Filing-year benefits qualify an owner whose payments stopped before collection.
   period: 2024
@@ -73,15 +75,15 @@
   output:
     wa_senior_disabled_property_tax_exemption: 3_600
 
-- name: Only positive filing-year benefits count as receipt.
+- name: Positive benefits in either year count as receipt.
   period: 2024
   input:
     social_security_disability:
-      2023: [0, 0.01]
-      2024: [1, 0]
+      2023: [0, 0.01, 0]
+      2024: [1, 0, 0]
   output:
     # Benefits cannot be negative. $0 is not receipt, $0.01 > $0 is.
-    wa_pte_retired_due_to_disability: [false, true]
+    wa_pte_retired_due_to_disability: [true, true, false]
 
 - name: Reported retirement status overrides the benefits proxy in either direction.
   period: 2024
