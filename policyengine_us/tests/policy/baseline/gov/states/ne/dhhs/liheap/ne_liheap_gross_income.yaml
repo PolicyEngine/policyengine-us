@@ -115,3 +115,95 @@
     # 17,400 - 0.2 * 12,000 = 15,000; 15,000 / 26,650 = 0.563,
     # propane Tier 1.
     ne_liheap: 850
+
+# 475 NAC 3-002.02(B), text in effect from July 28, 2026: (vi) lists "retirement benefits"
+# and "strike benefits", (xiii) money withdrawn from a trust fund, and (xi) "all other direct
+# money payments which can be construed as a gain or benefit to the household".
+# https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=29
+# One adult per household, each with one source of $9,000 and nothing else. The fifth has
+# guaranteed income, another direct money payment under (xi). The sixth has lottery winnings, a
+# one-time lump sum the state plan leaves unticked (section 1.9, page 7).
+- name: Case 3, strike pay, railroad retirement, trust income, paid leave and guaranteed income count and lottery winnings do not.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: [NE, NE, NE, NE, NE, NE]
+    age: [45, 45, 45, 45, 45, 45]
+    strike_benefits: [9_000, 0, 0, 0, 0, 0]
+    railroad_benefits: [0, 9_000, 0, 0, 0, 0]
+    estate_income: [0, 0, 9_000, 0, 0, 0]
+    pfml_benefits: [0, 0, 0, 9_000, 0, 0]
+    gi_cash_assistance: [0, 0, 0, 0, 9_000, 0]
+    gambling_winnings: [0, 0, 0, 0, 0, 9_000]
+    ssi: [0, 0, 0, 0, 0, 0]
+    ne_aabd: [0, 0, 0, 0, 0, 0]
+    general_assistance: [0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0]
+  output:
+    ne_liheap_earned_income: [0, 0, 0, 0, 0, 0]
+    ne_liheap_gross_income: [9_000, 9_000, 9_000, 9_000, 9_000, 0]
+
+# The FY2026 text (page 34) lists strike and retirement benefits in the same words.
+# https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/historical-chapter-pdfs/475%20NAC%203%20(09-17-2024)-202607280000.pdf#page=34
+- name: Case 4, strike pay and railroad retirement count in FY2026 too.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: [NE, NE]
+    age: [45, 68]
+    strike_benefits: [9_000, 0]
+    railroad_benefits: [0, 9_000]
+    ssi: [0, 0]
+    ne_aabd: [0, 0]
+    general_assistance: [0, 0]
+    tanf: [0, 0]
+  output:
+    ne_liheap_gross_income: [9_000, 9_000]
+
+- name: Case 5, a trust loss does not offset strike pay or interest.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: NE
+    age: 45
+    strike_benefits: 6_000
+    estate_income: -4_000
+    interest_income: 500
+    ssi: 0
+    ne_aabd: 0
+    general_assistance: 0
+    tanf: 0
+  output:
+    # 6,000 + max(-4,000, 0) + 500 = 6,500.
+    ne_liheap_gross_income: 6_500
+
+- name: Case 6, an excluded member's strike pay is prorated like other unearned income.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 40
+        ssi: 0
+        ne_aabd: 0
+        general_assistance: 0
+        railroad_benefits: 4_000
+      person2:
+        age: 41
+        ssi: 0
+        ne_aabd: 0
+        general_assistance: 0
+        immigration_status: UNDOCUMENTED
+        strike_benefits: 6_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NE
+  output:
+    ne_liheap_household_size: 1
+    # 4,000 + 6,000 * 1 / 2 = 7,000.
+    ne_liheap_gross_income: 7_000

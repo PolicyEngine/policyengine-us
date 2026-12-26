@@ -1,0 +1,1 @@
+Count strike pay, railroad retirement, trust, paid leave, guaranteed-income, partnership and S-corporation income and business-equipment gains in Nebraska LIHEAP, treat roomer and boarder payments as earned, let a farm loss offset other income, accept an electric bill as the cooling cost, and pay cooling to households that got an air conditioner from the state within four years.

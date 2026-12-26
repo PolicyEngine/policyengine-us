@@ -1634,8 +1634,8 @@ programs:
         full_name: Nebraska Low Income Home Energy Assistance Program
         variable: ne_liheap
         parameter_prefix: gov.states.ne.dhhs.liheap
-        verified_years: "2026"
-        notes: FY2026 regular heating, with the single-family and multifamily schedules and the earned-income disregard. Cooling is a separate entry; crisis and weatherization assistance are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular heating, with the single-family and multifamily schedules and the earned-income disregard. Income follows the SNAP rules of 475 NAC 3, plus strike pay, railroad retirement, trust, paid leave, guaranteed-income, partnership and S-corporation income, roomer and boarder payments as earned income, and gains on business equipment. A farm loss offsets other income; the model assumes the farm's gross proceeds reach the $1,000 a year the rule requires. Not modeled, for lack of an input - a striker's income before the strike, business gains reported on Schedule D, rent from property a member manages 20 hours a week or more (counted as unearned), foster care, guardianship and adoption payments, the 49% expense disregard for a business without a tax return, the add-back of depreciation, and the exclusion of a charity's first $300 a quarter. Cooling is a separate entry; crisis and weatherization assistance are out of scope.
       - state: NE
         status: partial
         name: Nebraska LIHEAP cooling
@@ -1643,7 +1643,7 @@ programs:
         variable: ne_liheap_cooling
         parameter_prefix: gov.states.ne.dhhs.liheap
         verified_years: "2026-2027"
-        notes: FY2026-FY2027 cooling payment by dwelling type for households with a member age 70 or older or a child under 6 receiving ADC. The medical-statement route of 476 NAC 2-003(C) is modeled through has_medical_need_for_cooling. The prior-air-conditioner route of 2-003(D), crisis assistance and air conditioner purchase or repair are out of scope.
+        notes: FY2026-FY2027 cooling payment by dwelling type for households with a member age 70 or older, a child under 6 receiving ADC, a medical statement (has_medical_need_for_cooling) or an air conditioner from DHHS within four years (ne_liheap_received_dhhs_air_conditioner), the four routes of 476 NAC 2-003. The household must also have an electric bill or cooling cost of its own, or have utilities in an unsubsidized rent. Income is counted as in the heating entry, with the same items not modeled. ADC receipt is known for the whole household, not for the child under 6. Crisis assistance and air conditioner purchase or repair are out of scope.
       - state: NH
         status: partial
         name: New Hampshire FAP

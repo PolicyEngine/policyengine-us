@@ -10,7 +10,7 @@ class ne_liheap_cooling_eligible(Variable):
     reference = (
         # PDF pages 1-3
         "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/476%20NAC%202%20(06-26-2022).pdf/1747#page=1",
-        # 476 NAC 3-002.02
+        # 476 NAC 3-002.01 and 3-002.02
         "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/476%20NAC%203%20(12-26-2020).pdf/1748#page=1",
         # PDF pages 9,11-12
         "https://liheapch.acf.gov/docs/2026/state-plans/NE_Plan_2026.pdf#page=9",
@@ -33,10 +33,7 @@ class ne_liheap_cooling_eligible(Variable):
         # known only for the whole unit, so a child under 6 in a unit that
         # receives ADC qualifies even if that child is outside the grant.
         receives_adc = spm_unit("tanf", period) > 0
-        # 476 NAC 2-003(A) and (B). Route (D), an air conditioner from the
-        # Department within four years, has no existing input, so households
-        # qualifying only through it are not paid. Disability is not one of
-        # the 2-003 routes.
+        # 476 NAC 2-003(A) and (B). Disability is not one of the 2-003 routes.
         young_child = spm_unit.any(included & (age < p.adc_child_age_limit))
         adc_child = young_child & receives_adc
         elderly_member = spm_unit.any(included & (age >= p.elderly_age))
@@ -49,6 +46,11 @@ class ne_liheap_cooling_eligible(Variable):
         medical_member = spm_unit.any(
             included & person("has_medical_need_for_cooling", period)
         )
+        # 476 NAC 2-003(D): a member who "has received an air conditioner from
+        # the Department within four years of the application date".
+        air_conditioner_member = spm_unit.any(
+            included & person("ne_liheap_received_dhhs_air_conditioner", period)
+        )
         # FY2026 plan section 3.3 requires subsidized households and renters
         # with utilities in rent to be "responsible for a portion of the
         # cooling utilities", the sentence section 2.3 sets for heating. It is
@@ -57,22 +59,27 @@ class ne_liheap_cooling_eligible(Variable):
         # lets the Department pay a household directly "if utilities are
         # included in rent" for every 3-001 payment type, cooling included. A
         # household receiving housing assistance or living in public housing
-        # needs a cooling cost of its own.
+        # needs an electric bill or cooling cost of its own.
         subsidized = spm_unit("receives_housing_assistance", period) | (
             spm_unit.household("is_in_public_housing", period)
         )
         utilities_in_rent = ~spm_unit.household("tenant_pays_utilities", period) & (
             add(spm_unit, period, ["rent"]) > 0
         )
-        # A cooling cost apart from rent (has_cooling_expense) is a PolicyEngine
-        # convention of the all-state cooling work; 476 NAC 2-003 names no air
-        # conditioner or separate cooling cost.
-        responsible = spm_unit("has_cooling_expense", period) | (
-            utilities_in_rent & ~subsidized
+        # 476 NAC 2-003 names no air conditioner or cooling cost, and 3-002.01
+        # asks only for the provider's name and the household's account number.
+        # A household with an electric bill of its own is therefore responsible
+        # without has_cooling_expense, which still works on its own for a
+        # household that does not enter the bill.
+        has_electric_bill = spm_unit("pre_subsidy_electricity_expense", period) > 0
+        responsible = (
+            has_electric_bill
+            | spm_unit("has_cooling_expense", period)
+            | (utilities_in_rent & ~subsidized)
         )
         # The cooling table has no fuel column, so heating_type is not read.
         return (
             spm_unit("ne_liheap_income_eligible", period)
             & responsible
-            & (adc_child | elderly_member | medical_member)
+            & (adc_child | elderly_member | medical_member | air_conditioner_member)
         )

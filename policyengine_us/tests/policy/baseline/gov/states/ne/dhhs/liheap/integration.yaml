@@ -360,3 +360,156 @@
     # 18,000 - 0.2 * 18,000 = 14,400; 14,400 / 15,650 = 0.920: single-family
     # natural gas Tier 2.
     ne_liheap: 550
+
+# FY2027 Guidance Document: two-person gross income limit $32,460 (page 2) and natural gas
+# Tier 4 (130% to 150%) $280 (page 3).
+# https://dhhs.ne.gov/Guidance%20Docs/Low%20Income%20Home%20Energy%20Assistance%20Program%20%28LIHEAP%29%20Guidance%20Document.pdf#page=2
+# One spouse is on strike all year and the other draws a railroad annuity; the cents add up
+# to $32,459.99, $32,460.00 and $32,460.01.
+- name: Case 12, strike pay and a railroad annuity at the FY2027 two-person limit and a cent either side.
+  period: 2027
+  input:
+    people:
+      person1: {age: 58, ssi: 0, ne_aabd: 0, general_assistance: 0, strike_benefits: 10_200.33}
+      person2: {age: 63, ssi: 0, ne_aabd: 0, general_assistance: 0, railroad_benefits: 22_259.66}
+      person3: {age: 58, ssi: 0, ne_aabd: 0, general_assistance: 0, strike_benefits: 10_200.33}
+      person4: {age: 63, ssi: 0, ne_aabd: 0, general_assistance: 0, railroad_benefits: 22_259.67}
+      person5: {age: 58, ssi: 0, ne_aabd: 0, general_assistance: 0, strike_benefits: 10_200.33}
+      person6: {age: 63, ssi: 0, ne_aabd: 0, general_assistance: 0, railroad_benefits: 22_259.68}
+    spm_units:
+      spm_unit1: {members: [person1, person2], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+      spm_unit2: {members: [person3, person4], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+      spm_unit3: {members: [person5, person6], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+    households:
+      household1: {members: [person1, person2], state_code: NE}
+      household2: {members: [person3, person4], state_code: NE}
+      household3: {members: [person5, person6], state_code: NE}
+  output:
+    ne_liheap_income_eligible: [true, true, false]
+    ne_liheap: [280, 280, 0]
+
+# The 20% disregard applies to earned income (Guidance Document, page 3). The two-person
+# Tier 2 top is $21,640, so gross earned income of 21,640 / 0.8 = $27,050 is the most that
+# stays in Tier 2 ($550); one more cent leaves $21,640.008, Tier 3 ($400). One spouse is a
+# working partner and the other owns and runs an S corporation.
+- name: Case 13, partnership and S corporation income at the FY2027 Tier 2 top and a cent either side.
+  period: 2027
+  input:
+    people:
+      person1: {age: 44, ssi: 0, ne_aabd: 0, general_assistance: 0, partnership_income: 12_000.25}
+      person2: {age: 43, ssi: 0, ne_aabd: 0, general_assistance: 0, s_corp_income: 15_049.74}
+      person3: {age: 44, ssi: 0, ne_aabd: 0, general_assistance: 0, partnership_income: 12_000.25}
+      person4: {age: 43, ssi: 0, ne_aabd: 0, general_assistance: 0, s_corp_income: 15_049.75}
+      person5: {age: 44, ssi: 0, ne_aabd: 0, general_assistance: 0, partnership_income: 12_000.25}
+      person6: {age: 43, ssi: 0, ne_aabd: 0, general_assistance: 0, s_corp_income: 15_049.76}
+    spm_units:
+      spm_unit1: {members: [person1, person2], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+      spm_unit2: {members: [person3, person4], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+      spm_unit3: {members: [person5, person6], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+    households:
+      household1: {members: [person1, person2], state_code: NE}
+      household2: {members: [person3, person4], state_code: NE}
+      household3: {members: [person5, person6], state_code: NE}
+  output:
+    ne_liheap: [550, 550, 400]
+
+# One adult with $19,500 of partnership income; the 2026 guideline is $15,960. A working
+# partner has 19,500 * 0.8 = 15,600, or 97.7%, Tier 2 ($550). With $6,000 of it passive,
+# 19,500 - 0.2 * 13,500 = 16,800, or 105.3%, Tier 3 ($400).
+- name: Case 14, passive partnership income gets no earned income disregard.
+  period: 2027
+  input:
+    state_code: [NE, NE]
+    age: [45, 45]
+    partnership_income: [19_500, 19_500]
+    passive_partnership_s_corp_income: [0, 6_000]
+    ssi: [0, 0]
+    ne_aabd: [0, 0]
+    general_assistance: [0, 0]
+    tanf: [0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_200, 1_200]
+  output:
+    ne_liheap_gross_income: [19_500, 19_500]
+    ne_liheap: [550, 400]
+
+# 475 NAC 3-002.02(B)(xi) counts "all other direct money payments" (page 30). The one-person
+# limit is $23,940: $14,000 of Social Security plus guaranteed income comes to $23,939.99,
+# $23,940.00 and $23,940.01. The first two are Tier 4 ($280).
+- name: Case 15, guaranteed income at the FY2027 one-person limit and a cent either side.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE]
+    age: [66, 66, 66]
+    social_security_retirement: [14_000, 14_000, 14_000]
+    gi_cash_assistance: [9_939.99, 9_940, 9_940.01]
+    ssi: [0, 0, 0]
+    ne_aabd: [0, 0, 0]
+    general_assistance: [0, 0, 0]
+    tanf: [0, 0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_200, 1_200, 1_200]
+  output:
+    ne_liheap_income_eligible: [true, true, false]
+    ne_liheap: [280, 280, 0]
+
+# 475 NAC 3-002.04(B)(iv) offsets a farm loss against wages (page 38). A farmer earns $30,000
+# off the farm. Losses of $6,060.01, $6,060.00 and $6,059.99 leave $23,939.99, $23,940.00 and
+# $23,940.01 against the $23,940 limit. The 20% disregard is taken from the whole $30,000 before
+# the loss (7 CFR 273.11(a)(2)(ii)(B)): 30,000 - 6,000 - 6,060 = 17,940, or 112.4% of $15,960,
+# Tier 3 ($400).
+- name: Case 16, a farm loss against wages at the FY2027 one-person limit and a cent either side.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE]
+    age: [45, 45, 45]
+    employment_income: [30_000, 30_000, 30_000]
+    farm_operations_income: [-6_060.01, -6_060, -6_059.99]
+    ssi: [0, 0, 0]
+    ne_aabd: [0, 0, 0]
+    general_assistance: [0, 0, 0]
+    tanf: [0, 0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_200, 1_200, 1_200]
+  output:
+    ne_liheap_income_eligible: [true, true, false]
+    ne_liheap: [400, 400, 0]
+
+# The Tier 1 top is $11,172. After the disregard the same farmer has 30,000 - 6,000 = 24,000,
+# and losses of $12,828.01, $12,828.00 and $12,827.99 leave $11,171.99, $11,172.00 and
+# $11,172.01: Tier 1 ($700) twice, then Tier 2 ($550).
+- name: Case 17, a farm loss against wages at the FY2027 Tier 1 top and a cent either side.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE]
+    age: [45, 45, 45]
+    employment_income: [30_000, 30_000, 30_000]
+    farm_operations_income: [-12_828.01, -12_828, -12_827.99]
+    ssi: [0, 0, 0]
+    ne_aabd: [0, 0, 0]
+    general_assistance: [0, 0, 0]
+    tanf: [0, 0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_200, 1_200, 1_200]
+  output:
+    ne_liheap: [700, 700, 550]
+
+# Rent from a roomer is earned (475 NAC 3-002.02(A)(ii), page 28), so 20% is disregarded. The
+# one-person Tier 2 top is $15,960, reached at 15,960 / 0.8 = $19,950 of roomer payments. A
+# cent more is Tier 3 ($400). The same $19,950 of rent from a property the household does not
+# manage gets no disregard: 19,950 / 15,960 = 125%, Tier 3.
+- name: Case 18, roomer payments at the FY2027 Tier 2 top and a cent either side, and other rent.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE, NE]
+    age: [45, 45, 45, 45]
+    rental_income: [19_949.99, 19_950, 19_950.01, 19_950]
+    roomer_income: [19_949.99, 19_950, 19_950.01, 0]
+    ssi: [0, 0, 0, 0]
+    ne_aabd: [0, 0, 0, 0]
+    general_assistance: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_200, 1_200, 1_200, 1_200]
+  output:
+    ne_liheap: [550, 550, 400, 400]

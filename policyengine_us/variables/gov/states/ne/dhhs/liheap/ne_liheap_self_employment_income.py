@@ -1,0 +1,37 @@
+from policyengine_us.model_api import *
+
+
+class ne_liheap_self_employment_income(Variable):
+    value_type = float
+    entity = SPMUnit
+    definition_period = YEAR
+    unit = USD
+    label = "Nebraska LIHEAP self-employment income before any farm loss"
+    defined_for = StateCode.NE
+    reference = (
+        # 475 NAC 3-002.02(A)(ii) (page 28) and 3-002.04(B) (pages 37-38),
+        # text in effect from July 28, 2026.
+        "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=28",
+        "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=37",
+        # 475 NAC 3-002.04(B)(i), text in effect for FY2026 (page 44).
+        "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/historical-chapter-pdfs/475%20NAC%203%20(09-17-2024)-202607280000.pdf#page=44",
+    )
+
+    def formula(spm_unit, period, parameters):
+        person = spm_unit.members
+        # Each source is counted on its own, so a loss in one business does not
+        # offset another. Only a farm loss offsets other income; see
+        # ne_liheap_farm_loss. The inputs are already net of business expenses,
+        # so no further deduction is taken. They are tax figures: they deduct
+        # depreciation, which 7 CFR 273.11(b)(2)(iii) disallows, and Nebraska's
+        # 49% expense disregard for a business without a tax return is not
+        # modeled.
+        p = parameters(period).gov.states.ne.dhhs.liheap
+        income = 0
+        for source in p.earned_income_sources:
+            # Every earned source but wages is self-employment.
+            if source != "employment_income":
+                income = income + max_(person(source, period), 0)
+        countable = person("snap_countable_earner", period.first_month)
+        share = person("ne_liheap_income_share", period)
+        return spm_unit.sum(income * countable * share)
