@@ -525,3 +525,68 @@
       2026-06: [0, 0]
       2026-07: [0, 0]
       2026-08: [994, 0]
+
+- name: SSI and the federally administered CA supplement start together in April.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+  output:
+    ssi:
+      2026-03: 0
+      2026-04: 994
+    ca_state_supplement_person:
+      2026-03: 0
+      2026-04: 239.94
+
+- name: SSI and the federally administered NJ supplement start together in April.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+  output:
+    ssi:
+      2026-03: 0
+      2026-04: 994
+    nj_ssp:
+      2026-03: 0
+      2026-04: 31.25
+
+- name: SSI and the federally administered IA supplement start together in April.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+    ia_ssa_category: FAMILY_LIFE_HOME
+  output:
+    ssi:
+      2026-03: 0
+      2026-04: 994
+    ia_ssa_federal:
+      2026-03: 0
+      2026-04: 142
+
+- name: SSI and the federally administered VT supplement start together in April.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: VT
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+  output:
+    ssi:
+      2026-03: 0
+      2026-04: 994
+    vt_aabd_federal:
+      2026-03: 0
+      2026-04: 55.68

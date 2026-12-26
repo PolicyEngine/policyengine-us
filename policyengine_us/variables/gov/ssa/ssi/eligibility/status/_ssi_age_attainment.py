@@ -31,3 +31,10 @@ def ssi_age_attainment_month(person, period, parameters):
 def ssi_age_reached(person, period, parameters):
     """Leave the annual test in force where no monthly adjustment applies."""
     return period.start.month >= ssi_age_attainment_month(person, period, parameters)
+
+
+def ssi_payment_deferred(person, period, parameters):
+    """Section 204(d) covers both SSI and federally administered supplements."""
+    if not parameters(period).gov.ssa.ssi.payment_starts_month_after_eligibility:
+        return False
+    return period.start.month == ssi_age_attainment_month(person, period, parameters)
