@@ -19,15 +19,14 @@ self_employed_health_insurance_plan_business is not supplied, the model uses
 the business with the largest earned income. The model treats a person's
 Schedule C income, SSTB and non-SSTB together, as one business, and bases the
 line 16 plan deduction on Schedule C income, so only the Schedule C business
-subtracts it. self_employed_health_insurance_plan_business_profit puts one
-business of the named kind on line 4 instead.
+subtracts it. self_employed_health_insurance_plan_business_share takes one
+business's part of its kind's income.
 
 Hypothesis draws batches of self-employed single filers and runs each batch as
-one vectorized baseline simulation. Each drawn filer appears twelve times: with
+one vectorized baseline simulation. Each drawn filer appears eleven times: with
 no named plan business, again with higher premiums, once naming each of the
-four businesses, and twice more for each of the three with a net profit, with a
-drawn plan-business profit and with the kind's whole profit. For every filer
-and year:
+four businesses, and again with a drawn share, unnamed and naming each. For
+every filer and year:
 
 1. Reference: Schedule 1 line 15 equals half of the self-employment tax
    computed here from Schedule SE, and each limit equals a closed-form Form
@@ -54,12 +53,12 @@ and year:
 6. Line 2 and Schedule A: the long-term care part is the smaller of line 2
    and what the deduction leaves after line 1, and Schedule A keeps line 3
    less the deduction, so each premium in line 3 counts once.
-7. Plan-business profit: with one business's profit supplied, the limit equals
-   that business's own Form 7206 line 13. It never exceeds that business's
-   earned income before line 9, nor, for a part of the kind's profit, the limit
-   for the whole kind. The kind's whole profit gives exactly the limit and the
-   deduction of an unsupplied profit, so a person with one business of each kind
-   keeps the same result.
+7. One of several businesses: with a share, the limit equals the Form 7206
+   line 13 of a business with that part of its kind's income. It never exceeds
+   that business's line 8 (its wages for an S corporation) or the limit
+   without a share. Without a named business, it is the largest of the four.
+   For the other copies the share keeps its default of 1, so property 1 ties a
+   person with one business of each kind to the same result as before.
 
 The model computes in float32, whose spacing passes a cent above $131,072, so
 comparisons allow a relative error of 1e-6 on top of the $0.01 tolerance.
@@ -90,16 +89,19 @@ WAGE_BASE = {2022: 147_000, 2024: 168_600, 2026: 184_500}
 # 26 U.S.C. 213(d)(10): eligible long-term care premiums at ages 41 to 50
 # (Rev. Proc. 2021-45, 2023-34 and 2025-32), as test data.
 LONG_TERM_CARE_LIMIT_AGE_45 = {2022: 850, 2024: 880, 2026: 930}
+# 26 U.S.C. 402(g)(1), before the catch-up amount at age 50 (Notices 2021-61,
+# 2023-75 and 2025-67), as test data.
+ELECTIVE_DEFERRAL_LIMIT = {2022: 20_500, 2024: 23_000, 2026: 24_500}
 BUSINESSES = ["SCHEDULE_C", "SCHEDULE_F", "PARTNERSHIP", "S_CORPORATION"]
-PROFIT_BUSINESSES = BUSINESSES[:3]
-# (name prefix, named plan business, premium raise, plan-business profit) for
-# each copy of a filer. The profit is not supplied, the drawn one, or all of
-# the kind's.
+# (name prefix, named plan business, premium raise, whether to enter the drawn
+# share) for each copy of a filer.
 COPIES = (
-    [("u", "UNSPECIFIED", 0, None), ("r", "UNSPECIFIED", PREMIUM_RAISE, None)]
-    + [(business.lower(), business, 0, None) for business in BUSINESSES]
-    + [(f"{b.lower()}_part", b, 0, "drawn") for b in PROFIT_BUSINESSES]
-    + [(f"{b.lower()}_whole", b, 0, "whole") for b in PROFIT_BUSINESSES]
+    [("u", "UNSPECIFIED", 0, False), ("r", "UNSPECIFIED", PREMIUM_RAISE, False)]
+    + [(business.lower(), business, 0, False) for business in BUSINESSES]
+    + [
+        (f"{business.lower()}_share", business, 0, True)
+        for business in ["UNSPECIFIED", *BUSINESSES]
+    ]
 )
 
 
@@ -107,20 +109,10 @@ def every_year(value):
     return {year: value for year in YEARS}
 
 
-def kind_profit(filer, business):
-    """The filer's net profit from every business of the kind, or zero."""
-    profits = {
-        "SCHEDULE_C": filer["schedule_c"] + filer["sstb"],
-        "SCHEDULE_F": filer["farm"],
-        "PARTNERSHIP": filer["partnership"],
-    }
-    return max(0, profits[business])
-
-
 def build_situation(filers):
     """One single-filer household for each copy of each drawn filer."""
     people, tax_units, households = {}, {}, {}
-    for prefix, plan_business, raise_, profit in COPIES:
+    for prefix, plan_business, raise_, has_share in COPIES:
         for i, filer in enumerate(filers):
             name = f"{prefix}{i}"
             people[name] = {
@@ -148,13 +140,9 @@ def build_situation(filers):
                     plan_business
                 ),
             }
-            if profit is not None:
-                people[name]["self_employed_health_insurance_plan_business_profit"] = (
-                    every_year(
-                        filer["plan_profit"]
-                        if profit == "drawn"
-                        else kind_profit(filer, plan_business)
-                    )
+            if has_share:
+                people[name]["self_employed_health_insurance_plan_business_share"] = (
+                    every_year(filer["share"])
                 )
             tax_units[name] = {"members": [name]}
             households[name] = {"members": [name], "state_code": every_year("TX")}
@@ -196,23 +184,25 @@ def form_7206_limits(schedule_c, farm, partnership, s_corp, line_15, line_16):
     return line_13, line_10["SCHEDULE_C"]
 
 
-def plan_business_limits(profit, kind_profits, business, line_15, line_16):
-    """Form 7206 line 8 and line 13 for one business of the named kind.
+def share_limits(share, line_8, s_corp, line_16, deferral_room):
+    """Form 7206 lines 8 and 13 for one business of each kind.
 
-    The person's other businesses of the kind count as one. Line 5 leaves out
-    their loss, so the kind's part of it is the larger of the plan business's
-    profit and the kind's. The retirement plans of the Schedule C businesses
-    together deduct line 16, each within its own earned income, so the plan
-    business keeps the smaller of its line 8 and what line 16 leaves of all of
-    their earned income.
+    line_8 holds each kind's earned income before line 9, and the business has
+    the share of it. Under Schedule C, the other businesses' plans take as much
+    of line 16 as they can: elective deferrals and employer contributions of 25%
+    of pay net of the contribution, a fifth of pay before it, within their own
+    earned income. Line 9 is what they leave.
     """
-    kind = np.maximum(profit, kind_profits[business])
-    line_5 = kind + sum(p for b, p in kind_profits.items() if b != business)
-    rate = np.where(line_5 > 0, line_15 / np.where(line_5 > 0, line_5, 1), 0)
-    line_8 = profit * (1 - rate)
-    if business != "SCHEDULE_C":
-        return line_8, np.maximum(line_8, 0)
-    return line_8, np.maximum(np.minimum(line_8, kind * (1 - rate) - line_16), 0)
+    own = {business: share * amount for business, amount in line_8.items()}
+    others = (1 - share) * line_8["SCHEDULE_C"]
+    others_deduct = np.minimum(others, others / 5 + deferral_room)
+    line_9 = np.where(share < 1, np.maximum(line_16 - others_deduct, 0), line_16)
+    line_13 = own | {"SCHEDULE_C": np.maximum(own["SCHEDULE_C"] - line_9, 0)}
+    wages = share * np.maximum(s_corp, 0)
+    own["S_CORPORATION"] = line_13["S_CORPORATION"] = wages
+    for limits in (own, line_13):
+        limits["UNSPECIFIED"] = np.max(np.stack(list(limits.values())), axis=0)
+    return own, line_13
 
 
 def close(actual, expected):
@@ -244,11 +234,7 @@ def check_properties(sim, filers, n):
     # S corporation wages are Social Security wages too.
     wages = column(filers, "wages") + s_corp
     long_term_care = column(filers, "long_term_care")
-    plan_profit = column(filers, "plan_profit")
-    kind_profits = {
-        business: np.array([float(kind_profit(f, business)) for f in filers])
-        for business in PROFIT_BUSINESSES
-    }
+    share = column(filers, "share")
     for year in YEARS:
         premiums = sim.calculate("self_employed_health_insurance_premiums", year)
         # Line 2: the drawn premiums up to the age 41-50 limit, for every copy.
@@ -287,25 +273,27 @@ def check_properties(sim, filers, n):
             copy(line_16, "u"),
         )
         largest = np.max(np.stack(list(line_13.values())), axis=0)
-        part = {
-            business: plan_business_limits(
-                plan_profit,
-                kind_profits,
-                business,
-                expected_line_15,
-                copy(line_16, "u"),
-            )
-            for business in PROFIT_BUSINESSES
-        }
+        # Each kind's line 8. Without line 16, line 13 is line 8.
+        line_8, _ = form_7206_limits(
+            schedule_c, farm, partnership, 0, expected_line_15, 0
+        )
+        del line_8["S_CORPORATION"]
+        own_line_8, own_line_13 = share_limits(
+            share,
+            line_8,
+            s_corp,
+            copy(line_16, "u"),
+            ELECTIVE_DEFERRAL_LIMIT[year],
+        )
         # The reference limit for every copy, in the simulation's order.
         reference_limit = np.concatenate(
             [
-                largest
+                own_line_13[business]
+                if has_share
+                else largest
                 if business == "UNSPECIFIED"
-                else part[business][1]
-                if profit == "drawn"
                 else line_13[business]
-                for _, business, _, profit in COPIES
+                for _, business, _, has_share in COPIES
             ]
         )
 
@@ -338,12 +326,8 @@ def check_properties(sim, filers, n):
             & (partnership >= 0)
         )
         floor = np.minimum(0, schedule_c_line_10)
-        for prefix, business, _, profit in COPIES:
-            kept = no_losses
-            if profit == "drawn":
-                # A profit above the kind's means a loss in another business.
-                kept = no_losses & (plan_profit <= kind_profits[business])
-            assert at_least(copy(agi, prefix)[kept], floor[kept])
+        for prefix, _, _, _ in COPIES:
+            assert at_least(copy(agi, prefix)[no_losses], floor[no_losses])
 
         # 6. Line 2 takes what the deduction leaves after line 1, and
         # Schedule A keeps line 3 less the deduction.
@@ -353,19 +337,15 @@ def check_properties(sim, filers, n):
         )
         close(schedule_a, line_3 - deduction)
 
-        # 7. One business's own profit on line 4.
-        for business in PROFIT_BUSINESSES:
-            prefix = business.lower()
-            line_8, own_line_13 = part[business]
-            own = copy(limit, f"{prefix}_part")
-            close(own, own_line_13)
-            assert at_least(line_8, own)
-            within = plan_profit <= kind_profits[business]
-            assert at_least(copy(limit, prefix)[within], own[within])
-            for output in (limit, deduction):
-                np.testing.assert_array_equal(
-                    copy(output, f"{prefix}_whole"), copy(output, prefix)
-                )
+        # 7. One of several businesses of a kind.
+        for business in ["UNSPECIFIED", *BUSINESSES]:
+            prefix = "u" if business == "UNSPECIFIED" else business.lower()
+            own = copy(limit, f"{business.lower()}_share")
+            close(own, own_line_13[business])
+            assert at_least(own_line_8[business], own)
+            assert at_least(copy(limit, prefix), own)
+        named = np.stack([copy(limit, f"{b.lower()}_share") for b in BUSINESSES])
+        close(copy(limit, "unspecified_share"), named.max(axis=0))
 
 
 money = st.integers(0, 120_000)
@@ -383,7 +363,7 @@ filer_strategy = st.fixed_dictionaries(
         "plan": st.one_of(st.just(0), money),
         "premiums": st.one_of(st.sampled_from([0, 1_000, 6_000]), money),
         "long_term_care": st.one_of(st.just(0), st.integers(1, 2_000)),
-        "plan_profit": st.one_of(st.sampled_from([0, 1_000]), st.integers(0, 150_000)),
+        "share": st.one_of(st.sampled_from([0, 0.5, 1]), st.floats(0, 1, width=32)),
     }
 )
 SETTINGS = dict(
@@ -411,7 +391,7 @@ def filer(
     plan=0,
     premiums=0,
     long_term_care=0,
-    plan_profit=0,
+    share=1,
 ):
     return dict(
         schedule_c=schedule_c,
@@ -423,7 +403,7 @@ def filer(
         plan=plan,
         premiums=premiums,
         long_term_care=long_term_care,
-        plan_profit=plan_profit,
+        share=share,
     )
 
 
@@ -451,17 +431,16 @@ def test_reviewer_example_and_boundaries():
         # is 6,000 + min(2,000, 850) = 6,850, above line 11.
         filer(s_corp=6_500, premiums=6_000, long_term_care=2_000),
         # A plan under the SSTB business, one of two Schedule C businesses.
-        filer(schedule_c=50_000, sstb=1_000, premiums=10_000, plan_profit=1_000),
-        # A plan under a Schedule C business that made 30,000 beside one that
-        # lost 10,000.
-        filer(schedule_c=20_000, farm=10_000, premiums=40_000, plan_profit=30_000),
+        filer(schedule_c=50_000, sstb=1_000, premiums=10_000, share=1_000 / 51_000),
+        # Two equal Schedule C businesses and a 40,000 retirement plan deduction.
+        filer(schedule_c=120_000, plan=40_000, premiums=60_000, share=0.5),
     ]
     situation, n = build_situation(filers)
     sim = Simulation(situation=situation)
     check_properties(sim, filers, n)
     every_copy = sim.calculate("self_employed_health_insurance_ald_person", 2022)
     deduction = copy_of(every_copy, "u", n)
-    one_business = copy_of(every_copy, "schedule_c_part", n)
+    one_business = copy_of(every_copy, "schedule_c_share", n)
     # 2,000 - 2,000 x 0.9235 x 0.153 / 2, for a Schedule C business, a farm and
     # a partnership alike.
     for i in (0, 7, 8):
@@ -479,10 +458,11 @@ def test_reviewer_example_and_boundaries():
     assert abs(deduction[10] - (50_000 - 50_000 * 0.9235 * 0.153 / 2)) < TOLERANCE
     # Line 11, 6,500, exceeds the 6,000 of medical premiums.
     assert abs(deduction[11] - 6_500) < TOLERANCE
-    # Without the plan business's profit, both businesses' 47,396.96 covers the
-    # 10,000 of premiums. With it: 1,000 - 1,000 x 0.9235 x 0.153 / 2.
+    # Without the share, both businesses' 47,396.96 covers the 10,000 of
+    # premiums. With it: 1,000 - 1,000 x 0.9235 x 0.153 / 2.
     assert abs(deduction[12] - 10_000) < TOLERANCE
     assert abs(one_business[12] - 929.35225) < TOLERANCE
-    # Line 15 is on 30,000 of net earnings and line 5 is 40,000:
-    # 30,000 - 0.75 x 30,000 x 0.9235 x 0.153 / 2.
-    assert abs(one_business[13] - 28_410.425625) < TOLERANCE
+    # Each business earns 60,000 x (1 - 0.9235 x 0.153 / 2) = 55,761.135. The
+    # other's plan can deduct a fifth of that plus 20,500 of deferrals,
+    # 31,652.227, so line 9 is 8,347.773.
+    assert abs(one_business[13] - 47_413.362) < TOLERANCE

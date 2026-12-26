@@ -63,19 +63,7 @@ class self_employed_pension_contribution_limit(Variable):
         # Step 9: elective deferrals, up to the section 402(g) room left
         # after deferrals to other employers' plans, which use the regular
         # limit before the catch-up amount.
-        other_deferrals = add(
-            person,
-            period,
-            [
-                "traditional_401k_contributions",
-                "roth_401k_contributions",
-                "traditional_403b_contributions",
-                "roth_403b_contributions",
-            ],
-        )
-        deferral_room = max_(
-            0, person("elective_deferral_limit", period) - other_deferrals
-        )
+        deferral_room = elective_deferral_room(person, period)
         catch_up_room = min_(deferral_room, person("k401_catch_up_limit", period))
         regular_deferral_room = deferral_room - catch_up_room
         # Steps 10 to 15: employer contributions stay within step 7 and
@@ -90,3 +78,20 @@ class self_employed_pension_contribution_limit(Variable):
         # Steps 16 to 19: catch-up contributions, outside the dollar limit.
         # The total never exceeds earned income.
         return min_(earned_income, annual_additions + catch_up_room)
+
+
+def elective_deferral_room(person, period):
+    """Section 402(g) elective deferral room, with any catch-up amount, left
+    after the person's deferrals to other employers' 401(k) and 403(b) plans.
+    """
+    other_deferrals = add(
+        person,
+        period,
+        [
+            "traditional_401k_contributions",
+            "roth_401k_contributions",
+            "traditional_403b_contributions",
+            "roth_403b_contributions",
+        ],
+    )
+    return max_(0, person("elective_deferral_limit", period) - other_deferrals)

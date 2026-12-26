@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.retirement.self_employed_pension_contribution_limit import (
+    elective_deferral_room,
+)
 
 
 class self_employed_health_insurance_earned_income_limit(Variable):
@@ -24,11 +27,11 @@ class self_employed_health_insurance_earned_income_limit(Variable):
         "Schedule C income (SSTB and non-SSTB), all Schedule F profit, all "
         "K-1 box 14 code A earnings and all more-than-2% shareholder wages, "
         "so a loss in one business of a kind reduces line 4. "
-        "self_employed_health_insurance_plan_business_profit replaces that "
-        "total with the plan business's own net profit. Its line 5 then leaves "
-        "out any loss in the kind's other businesses, and its line 9 is the "
-        "part of the retirement plan deduction that the other Schedule C "
-        "businesses' earned income cannot cover. Schedule 1 line "
+        "self_employed_health_insurance_plan_business_share takes the plan "
+        "business's part of that total when the person has several businesses "
+        "of the kind. The retirement plan deduction then goes to the person's "
+        "other Schedule C businesses first, up to what their plans can deduct, "
+        "and line 9 takes the rest. Schedule 1 line "
         "15 is read per person: each person's own deductible self-employment "
         "tax. For an S corporation it is the shareholder's wages from the "
         "corporation (line 11). self_employed_health_insurance_plan_business "
@@ -45,6 +48,11 @@ class self_employed_health_insurance_earned_income_limit(Variable):
         # Subsection (l)(2)(A), and (l)(5) for S corporation shareholders.
         "https://www.law.cornell.edu/uscode/text/26/162#l",
         "https://www.law.cornell.edu/uscode/text/26/401#c_2_A",
+        # Subsections (a)(3)(A)(i)(I), (a)(8)(C) and (D) and (n): what each
+        # business's retirement plan can deduct.
+        "https://uscode.house.gov/us/usc/t26/s404/#a",
+        # Each business is a separate employer under sections 401 to 404.
+        "https://www.ecfr.gov/current/title-26/section-1.401-10#p-1.401-10(b)(2)",
         "https://www.irs.gov/pub/irs-prior/f7206--2023.pdf#page=1",
         # Where a plan may be established, and one Form 7206 per plan.
         # PDF pages 1-2
@@ -56,7 +64,7 @@ class self_employed_health_insurance_earned_income_limit(Variable):
     )
 
     def formula(person, period, parameters):
-        return form_7206_line_13(person, period)
+        return form_7206_line_13(person, period, parameters)
 
 
 def form_7206_line_7(person, period, line_4, other_line_5_profits=0):
@@ -88,67 +96,76 @@ def form_7206_line_7(person, period, line_4, other_line_5_profits=0):
     return person("self_employment_tax_ald_person", period) * line_6
 
 
-def form_7206_earned_incomes(person, period, other_line_5_profits=0):
+def form_7206_earned_incomes(person, period, parameters, other_line_5_profits=0):
     """Form 7206 earned income for each possible plan business.
 
     other_line_5_profits adds the profits of businesses that cannot
     establish the plan here but whose self-employment tax is in Schedule 1
     line 15, such as the owners' draw reform's draw profits.
     """
-    # Net profit from each kind of business that can establish a plan, or a
-    # partner's net earnings from self-employment.
+    # The plan business's part of its kind's total.
+    share = np.clip(
+        person("self_employed_health_insurance_plan_business_share", period), 0, 1
+    )
+    # Line 4 for each business that can establish a plan: its net profit,
+    # or a partner's net earnings from self-employment.
     schedule_c_profit = max_(0, person("total_self_employment_income", period))
     farm_profit = max_(0, person("farm_operations_income", period))
     partnership_profit = max_(
         0, person("partnership_self_employment_net_earnings", period)
     )
-    plan_business = person("self_employed_health_insurance_plan_business", period)
-    businesses = plan_business.possible_values
-    plan_business_profit = person(
-        "self_employed_health_insurance_plan_business_profit", period
-    )
-
-    # Line 4: the named business's own net profit when supplied, and otherwise
-    # all net profit of its kind.
-    def line_4(kind_profit, business):
-        supplied = (plan_business == business) & (plan_business_profit >= 0)
-        return where(supplied, plan_business_profit, kind_profit)
 
     # Lines 5 to 8: each business takes the deductible part of
     # self-employment tax (Schedule 1 line 15) in proportion to its share
     # of the net profits of every business subject to self-employment tax.
-    def line_8(profit, kind_profit):
-        # A profit above its kind's total means that the kind's other
-        # businesses had a net loss, which line 5 leaves out.
-        netted_loss = max_(0, profit - kind_profit)
-        return profit - form_7206_line_7(
-            person, period, profit, other_line_5_profits + netted_loss
-        )
+    def line_8(profit):
+        return profit - form_7206_line_7(person, period, profit, other_line_5_profits)
 
-    schedule_c_line_4 = line_4(schedule_c_profit, businesses.SCHEDULE_C)
     # Line 9: the SEP, SIMPLE and qualified plan deduction (Schedule 1 line
-    # 16) is attributable to the Schedule C businesses. Each one's plan
-    # deducts no more than its own earned income (26 U.S.C. 404(a)(8)(C)) and
-    # the person sets the contributions to each, so the health plan's business
-    # carries only what the others' earned income cannot cover.
-    other_schedule_c_profit = max_(0, schedule_c_profit - schedule_c_line_4)
-    schedule_c_line_9 = max_(
-        0,
-        person("self_employed_pension_contribution_ald_person", period)
-        - line_8(other_schedule_c_profit, schedule_c_profit),
+    # 16) is attributable to the Schedule C business.
+    retirement_plan_deduction = person(
+        "self_employed_pension_contribution_ald_person", period
+    )
+    line_9 = where(
+        share < 1,
+        least_plan_deduction(
+            person,
+            period,
+            parameters,
+            retirement_plan_deduction,
+            line_8((1 - share) * schedule_c_profit),
+        ),
+        retirement_plan_deduction,
     )
     # Line 10 for each self-employment business.
-    schedule_c = max_(
-        0, line_8(schedule_c_line_4, schedule_c_profit) - schedule_c_line_9
-    )
-    farm = max_(0, line_8(line_4(farm_profit, businesses.SCHEDULE_F), farm_profit))
-    partnership = max_(
-        0,
-        line_8(line_4(partnership_profit, businesses.PARTNERSHIP), partnership_profit),
-    )
+    schedule_c = max_(0, line_8(share * schedule_c_profit) - line_9)
+    farm = max_(0, line_8(share * farm_profit))
+    partnership = max_(0, line_8(share * partnership_profit))
     # Line 11: an S corporation shareholder's wages from the corporation.
-    s_corporation = max_(0, person("s_corp_shareholder_medicare_wages", period))
+    s_corporation = share * max_(0, person("s_corp_shareholder_medicare_wages", period))
     return schedule_c, farm, partnership, s_corporation
+
+
+def least_plan_deduction(
+    person, period, parameters, plan_deduction, other_earned_income
+):
+    """The least retirement plan deduction the health plan's business carries.
+
+    The person chooses what to contribute under each Schedule C business, and
+    putting it under the others leaves the most earned income here. Each
+    business is a separate employer (26 CFR 1.401-10(b)(2)). So the others'
+    plans can deduct employer contributions up to the plan rate on their own
+    earned income (26 U.S.C. 404(a)(3)(A)(i)(I) and (a)(8)(D)), reduced because
+    that income is net of the contribution, plus the person's elective
+    deferrals (404(n)), and no more than that earned income (404(a)(8)(C)).
+    """
+    p = parameters(period).gov.irs.gross_income.retirement_contributions.limit
+    rate = p.profit_sharing_deduction_rate
+    employer_room = other_earned_income * rate / (1 + rate)
+    other_plans = min_(
+        other_earned_income, employer_room + elective_deferral_room(person, period)
+    )
+    return max_(0, plan_deduction - other_plans)
 
 
 def form_7206_plan_index(person, period, earned):
@@ -167,6 +184,6 @@ def form_7206_plan_index(person, period, earned):
     )
 
 
-def form_7206_line_13(person, period, other_line_5_profits=0):
-    earned = form_7206_earned_incomes(person, period, other_line_5_profits)
+def form_7206_line_13(person, period, parameters, other_line_5_profits=0):
+    earned = form_7206_earned_incomes(person, period, parameters, other_line_5_profits)
     return np.choose(form_7206_plan_index(person, period, earned), earned)

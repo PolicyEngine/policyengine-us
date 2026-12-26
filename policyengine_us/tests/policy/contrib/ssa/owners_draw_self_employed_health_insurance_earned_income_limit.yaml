@@ -330,7 +330,7 @@
     farm_operations_income: 60_000
     s_corp_income: 64_970.22
     self_employed_health_insurance_plan_business: SCHEDULE_C
-    self_employed_health_insurance_plan_business_profit: 4_000
+    self_employed_health_insurance_plan_business_share: 0.4
   output:
     # Line 5 keeps the draw, as above: 4,000 - 8,665.34 x 4,000 / 134,970.22.
     self_employed_health_insurance_earned_income_limit: 3_743.19

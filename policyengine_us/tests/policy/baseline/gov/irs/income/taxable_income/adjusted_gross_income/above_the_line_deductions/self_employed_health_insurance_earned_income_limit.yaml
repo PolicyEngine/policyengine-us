@@ -262,8 +262,9 @@
     # 50,000 - 50,000 x 0.9235 x 0.153 / 2 = 46,467.6125.
     self_employed_health_insurance_earned_income_limit: 10_000
 
-# Cases 22 to 32 set self_employed_health_insurance_plan_business_profit: line 4
-# for a plan under one of several businesses of the same kind.
+# Cases 22 to 35 set self_employed_health_insurance_plan_business_share: the
+# plan's business is one of several of the same kind, and the share is its part
+# of the kind's income.
 
 - name: Case 22, a plan under the smaller of two Schedule C businesses is limited to that business.
   period: 2026
@@ -272,7 +273,8 @@
     self_employment_income: 50_000
     sstb_self_employment_income: 1_000
     self_employed_health_insurance_plan_business: SCHEDULE_C
-    self_employed_health_insurance_plan_business_profit: 1_000
+    # 1,000 / 51,000.
+    self_employed_health_insurance_plan_business_share: 0.0196078431
   output:
     # Schedule 1 line 15: 51,000 x 0.9235 x 0.153 / 2 = 3,603.03525.
     self_employment_tax_ald_person: 3_603.03525
@@ -287,7 +289,8 @@
     self_employment_income: 50_000
     sstb_self_employment_income: 1_000
     self_employed_health_insurance_plan_business: SCHEDULE_C
-    self_employed_health_insurance_plan_business_profit: 50_000
+    # 50,000 / 51,000.
+    self_employed_health_insurance_plan_business_share: 0.9803921569
   output:
     # 50,000 - 50,000 / 51,000 x 3,603.03525. With Case 22's 929.35225, this
     # adds up to the 47,396.96475 of both businesses.
@@ -298,9 +301,10 @@
   absolute_error_margin: 0.01
   input:
     self_employment_income: 10_000
+    # Farms of 10,000 and 30,000, with the plan under the first.
     farm_operations_income: 40_000
     self_employed_health_insurance_plan_business: SCHEDULE_F
-    self_employed_health_insurance_plan_business_profit: 10_000
+    self_employed_health_insurance_plan_business_share: 0.25
   output:
     # Schedule 1 line 15: 50,000 x 0.9235 x 0.153 / 2 = 3,532.3875.
     # Lines 4 to 8: 10,000 - 10,000 / 50,000 x 3,532.3875.
@@ -310,37 +314,35 @@
   period: 2025
   absolute_error_margin: 0.01
   input:
+    # Partnerships of 12,000 and 18,000, with the plan under the first.
     partnership_self_employment_net_earnings: 30_000
     self_employed_health_insurance_plan_business: PARTNERSHIP
-    self_employed_health_insurance_plan_business_profit: 12_000
+    self_employed_health_insurance_plan_business_share: 0.4
   output:
     # Schedule 1 line 15: 30,000 x 0.9235 x 0.153 / 2 = 2,119.4325.
     # Lines 4 to 8: 12,000 - 12,000 / 30,000 x 2,119.4325.
     self_employed_health_insurance_earned_income_limit: 11_152.227
 
-- name: Case 26, line 5 leaves out a loss in another business of the same kind.
+- name: Case 26, a plan under one of two S corporations.
   period: 2025
   absolute_error_margin: 0.01
   input:
-    # One Schedule C business made 30,000 and another lost 10,000.
-    self_employment_income: 20_000
-    farm_operations_income: 10_000
-    self_employed_health_insurance_plan_business: SCHEDULE_C
-    self_employed_health_insurance_plan_business_profit: 30_000
+    # Wages of 10,000 and 40,000, with the plan under the first corporation.
+    employment_income: 50_000
+    s_corp_shareholder_medicare_wages: 50_000
+    self_employed_health_insurance_plan_business: S_CORPORATION
+    self_employed_health_insurance_plan_business_share: 0.2
   output:
-    # Schedule 1 line 15: (30,000 - 10,000 + 10,000) x 0.9235 x 0.153 / 2.
-    self_employment_tax_ald_person: 2_119.4325
-    # Line 5: 30,000 + 10,000. Lines 4 to 8:
-    # 30,000 - 30,000 / 40,000 x 2,119.4325.
-    self_employed_health_insurance_earned_income_limit: 28_410.425625
+    # Line 11: the wages from the plan's corporation.
+    self_employed_health_insurance_earned_income_limit: 10_000
 
-- name: Case 27, a plan under a business with no profit has no limit left, whatever the other business earns.
+- name: Case 27, a plan under a business with a loss has no limit left, whatever the other business earns.
   period: 2025
   absolute_error_margin: 0.01
   input:
     self_employment_income: 50_000
     self_employed_health_insurance_plan_business: SCHEDULE_C
-    self_employed_health_insurance_plan_business_profit: 0
+    self_employed_health_insurance_plan_business_share: 0
   output:
     self_employed_health_insurance_earned_income_limit: 0
 
@@ -348,64 +350,121 @@
   period: 2025
   absolute_error_margin: 0.01
   input:
-    self_employment_income: 60_000
+    age: 40
+    self_employment_income: 50_000
     self_employed_pension_contributions_desired: 5_000
     self_employed_health_insurance_plan_business: SCHEDULE_C
-    self_employed_health_insurance_plan_business_profit: 10_000
+    self_employed_health_insurance_plan_business_share: 0.2
   output:
     self_employed_pension_contribution_ald_person: 5_000
-    # Schedule 1 line 15: 60,000 x 0.9235 x 0.153 / 2 = 4,238.865.
-    # Line 8: 10,000 - 10,000 / 60,000 x 4,238.865. Line 9 is 0, because the
-    # other business's 50,000 - 3,532.3875 of earned income covers the 5,000.
+    # Schedule 1 line 15: 50,000 x 0.9235 x 0.153 / 2 = 3,532.3875.
+    # Line 8: 10,000 - 706.4775. Line 9 is 0: the other business earns
+    # 40,000 - 2,825.91 = 37,174.09, and its plan can deduct a fifth of that
+    # plus 23,500 of elective deferrals.
     self_employed_health_insurance_earned_income_limit: 9_293.5225
 
-- name: Case 29, line 9 takes the part of the retirement plan deduction that the other Schedule C business cannot carry.
+- name: Case 29, the other Schedule C business's plan deducts no more than its earned income.
   period: 2025
   absolute_error_margin: 0.01
   input:
+    age: 40
     self_employment_income: 20_000
     self_employed_pension_contributions_desired: 8_000
     self_employed_health_insurance_plan_business: SCHEDULE_C
-    self_employed_health_insurance_plan_business_profit: 15_000
+    self_employed_health_insurance_plan_business_share: 0.75
   output:
     self_employed_pension_contribution_ald_person: 8_000
     # Schedule 1 line 15: 20,000 x 0.9235 x 0.153 / 2 = 1,412.955.
-    # Line 8: 15,000 - 15,000 / 20,000 x 1,412.955 = 13,940.28375.
-    # The other business's earned income: 5,000 - 353.23875 = 4,646.76125.
+    # Line 8: 15,000 - 1,059.71625 = 13,940.28375.
+    # The other business earns 5,000 - 353.23875 = 4,646.76125, all of which
+    # elective deferrals can cover (26 U.S.C. 404(a)(8)(C)).
     # Line 9: 8,000 - 4,646.76125 = 3,353.23875.
     self_employed_health_insurance_earned_income_limit: 10_587.045
 
-- name: Case 30, a profit equal to the whole kind gives the same limit as no profit (Case 16).
-  period: 2024
+- name: Case 30, with no elective deferrals left the other business's plan deducts a fifth of its earned income.
+  period: 2025
   absolute_error_margin: 0.01
   input:
-    self_employment_income: 30_000
-    farm_operations_income: 10_000
-    self_employed_health_insurance_plan_business: SCHEDULE_F
-    self_employed_health_insurance_plan_business_profit: 10_000
+    age: 40
+    employment_income: 50_000
+    # All of the 2025 limit on elective deferrals goes to the workplace plan.
+    traditional_401k_contributions_desired: 23_500
+    self_employment_income: 20_000
+    self_employed_pension_contributions_desired: 3_000
+    self_employed_health_insurance_plan_business: SCHEDULE_C
+    self_employed_health_insurance_plan_business_share: 0.75
   output:
-    self_employed_health_insurance_earned_income_limit: 9_293.5225
+    self_employed_pension_contribution_ald_person: 3_000
+    # Line 8 is 13,940.28375, as in Case 29. Each business is a separate
+    # employer (26 CFR 1.401-10(b)(2)), so the other's plan can deduct 25% of
+    # pay net of the contribution: 4,646.76125 / 5 = 929.35225.
+    # Line 9: 3,000 - 929.35225 = 2,070.64775.
+    self_employed_health_insurance_earned_income_limit: 11_869.636
 
-- name: Case 31, without a named kind of business the profit is not used.
+- name: Case 31, the other business's plan takes the employer limit on its own earned income plus the elective deferrals.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    self_employment_income: 120_000
+    self_employed_pension_contributions_desired: 40_000
+    self_employed_health_insurance_plan_business: SCHEDULE_C
+    self_employed_health_insurance_plan_business_share: 0.5
+  output:
+    self_employed_pension_contribution_ald_person: 40_000
+    # Schedule 1 line 15: 120,000 x 0.9235 x 0.153 / 2 = 8,477.73.
+    # Line 8 for each business: 60,000 - 4,238.865 = 55,761.135.
+    # The other's plan: 55,761.135 / 5 + 23,500 = 34,652.227.
+    # Line 9: 40,000 - 34,652.227 = 5,347.773.
+    self_employed_health_insurance_earned_income_limit: 50_413.362
+
+- name: Case 32, a share above 1 counts as 1 and a share below 0 as 0.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    self_employment_income: [30_000, 30_000]
+    self_employed_health_insurance_plan_business: [SCHEDULE_C, SCHEDULE_C]
+    self_employed_health_insurance_plan_business_share: [1.5, -0.5]
+  output:
+    # 30,000 - 30,000 x 0.9235 x 0.153 / 2.
+    self_employed_health_insurance_earned_income_limit: [27_880.5675, 0]
+
+- name: Case 33, the share also applies when no kind of business is named.
   period: 2026
   absolute_error_margin: 0.01
   input:
     self_employment_income: 50_000
     sstb_self_employment_income: 1_000
-    self_employed_health_insurance_plan_business_profit: 1_000
+    self_employed_health_insurance_plan_business_share: 0.0196078431
   output:
-    # 51,000 - 3,603.03525.
-    self_employed_health_insurance_earned_income_limit: 47_396.96475
+    # As in Case 22.
+    self_employed_health_insurance_earned_income_limit: 929.35225
 
-- name: Case 32, an S corporation plan uses the shareholder's wages, not the profit.
+- name: Case 34, a kind of business whose total is a loss gives no limit, even to a profitable business.
   period: 2025
   absolute_error_margin: 0.01
   input:
-    employment_income: 10_000
-    s_corp_shareholder_medicare_wages: 10_000
-    self_employment_income: 50_000
-    self_employed_health_insurance_plan_business: S_CORPORATION
-    self_employed_health_insurance_plan_business_profit: 1_000
+    # One Schedule C business made 9,000 and the other lost 10,000. Form 7206
+    # would leave the loss out. The income inputs hold only the total.
+    self_employment_income: -1_000
+    farm_operations_income: 10_000
+    self_employed_health_insurance_plan_business: SCHEDULE_C
+    self_employed_health_insurance_plan_business_share: 1
   output:
-    # Line 11.
-    self_employed_health_insurance_earned_income_limit: 10_000
+    self_employed_health_insurance_earned_income_limit: 0
+
+- name: Case 35, a share entered for one year carries over to the next.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    farm_operations_income:
+      2022: 10_000
+      2023: 20_000
+    self_employed_health_insurance_plan_business:
+      2022: SCHEDULE_F
+      2023: SCHEDULE_F
+    self_employed_health_insurance_plan_business_share:
+      2022: 0.5
+  output:
+    # 2023: 10,000 - 10,000 / 20,000 x 1,412.955.
+    self_employed_health_insurance_earned_income_limit: 9_293.5225

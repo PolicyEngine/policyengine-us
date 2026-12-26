@@ -146,6 +146,11 @@ def _parameters(
                 ),
             ),
             irs=SimpleNamespace(
+                gross_income=SimpleNamespace(
+                    retirement_contributions=SimpleNamespace(
+                        limit=SimpleNamespace(profit_sharing_deduction_rate=0.25)
+                    )
+                ),
                 payroll=SimpleNamespace(social_security=SimpleNamespace(cap=cap)),
                 self_employment=SimpleNamespace(
                     rate=SimpleNamespace(social_security=oasdi_rate, medicare=hi_rate),
@@ -188,8 +193,14 @@ def _calculate(variables, parameters, inputs, outputs=None):
         "payroll_tax_gross_wages": 0,
         "self_employed_pension_contribution_ald_person": 0,
         "s_corp_shareholder_medicare_wages": 0,
-        # Not supplied: the plan covers the whole Schedule C business.
-        "self_employed_health_insurance_plan_business_profit": -1,
+        # One Schedule C business, so Form 7206 line 9 is all of line 16 and
+        # the deferral room does not matter.
+        "self_employed_health_insurance_plan_business_share": 1,
+        "elective_deferral_limit": 0,
+        "traditional_401k_contributions": 0,
+        "roth_401k_contributions": 0,
+        "traditional_403b_contributions": 0,
+        "roth_403b_contributions": 0,
         # Only the QBI formulas read the rest.
         "self_employed_health_insurance_ald_person": 0,
         "eitc_passive_income_also_in_earned_income": 0,

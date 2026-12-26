@@ -123,7 +123,7 @@ def net_qbi(
         elif name == "self_employed_pension_contribution_ald_person":
             pension = person(name, period)
         elif name == "self_employed_health_insurance_ald_person":
-            earned = form_7206_earned_incomes(person, period, draw_profits)
+            earned = form_7206_earned_incomes(person, period, parameters, draw_profits)
             plan = form_7206_plan_index(person, period, earned)
             health = person(name, period) * (np.choose(plan, earned) > 0)
             health_c, health_f, health_partner, health_corp = (
