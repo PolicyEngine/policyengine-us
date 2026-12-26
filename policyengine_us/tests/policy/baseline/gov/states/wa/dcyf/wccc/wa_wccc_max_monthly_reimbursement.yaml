@@ -538,7 +538,7 @@
     # WAC 110-15-0190(8),(10): (115 + 50) * $4.50.
     wa_wccc_max_monthly_reimbursement: 742.50
 
-- name: Region 1 school-age packages in month 06 of 2026.
+- name: Region 3 school-age packages in month 06 of 2026.
   period: 2026-06
   absolute_error_margin: 0.01
   input:
@@ -549,13 +549,13 @@
     spm_units:
       unit: {members: [parent, home, center], spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}}
     households:
-      household: {members: [parent, home, center], state_code: {2026: WA}, county_str: {2026: ADAMS_COUNTY_WA}}
+      household: {members: [parent, home, center], state_code: {2026: WA}, county_str: {2026: SNOHOMISH_COUNTY_WA}}
   output:
-    # WAC 110-15-0190(3)(d), -0205(4)-(5): 17 * $45 + 5 * $60 and 23 * $53.36.
-    wa_wccc_max_monthly_reimbursement: [0, 1065, 1227.28]
+    # WAC 110-15-0190(3)(d), -0205(4)-(5): 17 * $56.25 + 5 * $75 and 46 * $32.73.
+    wa_wccc_max_monthly_reimbursement: [0, 1331.25, 1505.58]
     wa_wccc_copay: 0
     # The $3,000 bill exceeds both caps combined.
-    wa_wccc: 2292.28
+    wa_wccc: 2836.83
 
 - name: Region 1 school-age packages in month 07 of 2026.
   period: 2026-07

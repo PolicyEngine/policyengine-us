@@ -51,9 +51,10 @@ class wa_wccc_max_monthly_reimbursement(Variable):
         center_age = person("wa_wccc_center_age_group", period)
         center_days = where(is_full_day, units.center_full_days, units.center_half_days)
         center_rates = rates.center[center_region][center_age]
-        summer = period.start.month in units.summer_months
         summer_center = (
-            summer & is_full_day & (center_age == WAWCCCCenterAgeGroup.SCHOOL_AGE)
+            (period.start.month in units.summer_months)
+            & is_full_day
+            & (center_age == WAWCCCCenterAgeGroup.SCHOOL_AGE)
         )
         center_monthly = where(
             scheduled,
@@ -77,7 +78,7 @@ class wa_wccc_max_monthly_reimbursement(Variable):
         # WAC 110-15-0205(4)-(5): full days replace the school-year mix.
         partial_package = (
             family_home_rates.FULL_DAY * units.family_home_full_days
-            if summer
+            if period.start.month in units.family_home_summer_months
             else family_home_rates.PARTIAL_DAY * units.family_home_partial_days
             + family_home_rates.FULL_DAY
             * units.family_home_full_days_in_partial_day_unit
