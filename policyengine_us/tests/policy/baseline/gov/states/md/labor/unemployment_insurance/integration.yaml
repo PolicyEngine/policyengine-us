@@ -1,0 +1,102 @@
+# 2 wage quarters; line 1 has $1,176.01 HQ wages and requires $1,800.
+# The $50 WBA is paid in week one, with a base account of 26 * $50 = $1,300.
+- name: A minimum monetary claim is paid from the first week
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        weeks_unemployed: 1
+        md_ui_high_quarter_wages: 1_176.01
+        md_ui_base_period_wages: 1_800
+        md_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: MD
+  output:
+    people:
+      claimant:
+        md_ui_monetarily_eligible: true
+        md_ui_weekly_benefit_amount: 50
+        md_ui_weekly_payable: 50
+        md_ui_maximum_benefit_amount: 1_300
+        md_ui: 50
+
+# $10,296.01 puts the claimant in line 381, and $15,480 meets its wage test.
+# $430 * 27 is capped at $430 * 26 = $11,180.
+- name: Fully unemployed maximum-rate claimant exhausts the benefit account
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 47
+        weeks_unemployed: 27
+        md_ui_high_quarter_wages: 10_296.01
+        md_ui_base_period_wages: 15_480
+        md_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: MD
+  output:
+    people:
+      claimant:
+        md_ui_weekly_benefit_amount: 430
+        md_ui_maximum_benefit_amount: 11_180
+        md_ui: 11_180
+
+# $3,600 / 24 = $150 and $5,400 = $150 * 36. One child age 9 adds $8.
+# $150 + $8 - ($100 - $50) = $108. $100 * 30 + $8 * 26 = $3,208.
+- name: Parent receives partial benefits beyond 26 weeks with a separate allowance
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 31
+        weeks_unemployed: 30
+        md_ui_high_quarter_wages: 3_600
+        md_ui_base_period_wages: 5_400
+        md_ui_quarters_with_wages: 2
+        md_ui_gross_weekly_earnings: 100
+      child:
+        age: 9
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        state_code: MD
+  output:
+    people:
+      claimant:
+        md_ui_weekly_benefit_amount: 150
+        md_ui_dependent_allowance: 8
+        md_ui_weekly_payable: 108
+        md_ui_maximum_benefit_amount: 3_900
+        md_ui: 3_208
+      child:
+        md_ui: 0
+
+# $1,799.99 is below the line 1 requirement of $1,800, so no UI is payable.
+- name: A claim below the minimum combined wage requirement pays zero
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 29
+        weeks_unemployed: 10
+        md_ui_high_quarter_wages: 1_200
+        md_ui_base_period_wages: 1_799.99
+        md_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: MD
+  output:
+    people:
+      claimant:
+        md_ui_monetarily_eligible: false
+        md_ui: 0

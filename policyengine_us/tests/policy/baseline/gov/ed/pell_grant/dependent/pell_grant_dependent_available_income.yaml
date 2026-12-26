@@ -1,0 +1,89 @@
+- name: Case 1, a dependent student's own adjusted gross income plus untaxed income.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        tax_exempt_interest_income: 3_000
+      person2:
+        age: 19
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        dependent_adjusted_gross_income: 8_000
+        traditional_ira_deduction: 500
+        tax_exempt_interest_income: 200
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+  output:
+    # The head is not a dependent student; the student has 8,000 + 500 + 200.
+    pell_grant_dependent_available_income: [0, 8_700]
+
+- name: Case 2, a dependent student's negative adjusted gross income stays negative.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      person2:
+        age: 20
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        dependent_adjusted_gross_income: -2_000
+        tax_exempt_pension_income: 500
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+  output:
+    # -2,000 + 500
+    pell_grant_dependent_available_income: [0, -1_500]
+
+- name: Case 3, dependent student income stays an input before the Student Aid Index applies.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      person2:
+        age: 19
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        dependent_adjusted_gross_income: 8_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+  output:
+    pell_grant_dependent_available_income: [0, 0]
+
+- name: Use 2022 earnings for the 2024 award
+  period: 2024
+  input:
+    is_tax_unit_dependent: {2022: true, 2024: true}
+    employment_income: {2022: 10_000, 2024: 0}
+    pell_grant_uses_second_preceding_tax_year: true
+  output:
+    # Wages only. Payroll is 10,000 x 7.65% or zero.
+    pell_grant_dependent_available_income: 10_000
+    pell_grant_dependent_payroll_tax_allowance: 765
+
+- name: Use 2024 earnings for the 2024 award
+  period: 2024
+  input:
+    is_tax_unit_dependent: {2022: true, 2024: true}
+    employment_income: {2022: 10_000, 2024: 0}
+  output:
+    # Wages only. Payroll is 10,000 x 7.65% or zero.
+    pell_grant_dependent_available_income: 0
+    pell_grant_dependent_payroll_tax_allowance: 0

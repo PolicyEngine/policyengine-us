@@ -340,3 +340,30 @@
     # 3 caretakers capped at 2, 11 children capped at 10
     # 2 caretakers (capped), 10 children (capped) → $2,922
     nd_tanf_standard_of_need: 2_922
+
+- name: SSI takes a child out of the standard only in the months it is received.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}, receives_ssi: {2026-03: false, 2026-04: true}}
+      sibling: {age: {2026: 6}}
+    households:
+      home: {members: [parent, child, sibling], state_code: {2026: ND}}
+  output:
+    # One caretaker with two children: $962. With one: $739.
+    nd_tanf_standard_of_need: {2026-03: 962, 2026-04: 739}
+    nd_tanf: {2026-03: 962, 2026-04: 739}
+
+- name: A caretaker on SSI leaves a child-only standard.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}, ssi: 500}
+      child: {age: {2026: 8}, ssi: 0}
+    households:
+      home: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    # No caretaker and one child: $366.
+    nd_tanf_standard_of_need: 366
+    nd_tanf: 366

@@ -1,4 +1,9 @@
-- name: Combined work and childcare expenses are capped at the lower earner
+# Census SPM technical documentation, PDF p. 17.
+# https://www2.census.gov/programs-surveys/supplemental-poverty-measure/datasets/spm/spm_techdoc.pdf#page=17
+# The public CPS ASEC files show how the cap works. SPM_CAPWKCCXPNS keeps every
+# work expense and adds child care up to the lower earner's pay less that
+# person's own work expense. The 2024 work expense is $34.9945 a week.
+- name: Child care is capped at the lower earner's pay less their own work expense
   period: 2024
   absolute_error_margin: 0.001
   input:
@@ -24,9 +29,14 @@
         members: [head, spouse, child]
         spm_unit_pre_subsidy_childcare_expenses: 2_000
   output:
-    spm_unit_capped_work_childcare_expenses: 2_000
+    # Work: (10 + 20) * 34.9945 = 1,049.835.
+    spm_unit_work_expenses: 1_049.835
+    # Spouse: 2,000 - 20 * 34.9945 = 1,300.11.
+    spm_unit_head_spouse_earned_cap: 1_300.11
+    # 1,049.835 + min(2,000, 1,300.11) = 2,349.945.
+    spm_unit_capped_work_childcare_expenses: 2_349.945
 
-- name: Combined expenses are capped when work expenses already exceed the earnings cap
+- name: A single parent whose pay is below their work expense keeps the work expense and no child care
   period: 2024
   absolute_error_margin: 0.001
   input:
@@ -47,9 +57,11 @@
         members: [head, child]
         spm_unit_pre_subsidy_childcare_expenses: 3_000
   output:
-    spm_unit_capped_work_childcare_expenses: 1_500
+    # Work: 52 * 34.9945 = 1,819.714, more than the 1,500 of pay, so the cap is 0.
+    # 1,819.714 + min(3,000, 0) = 1,819.714.
+    spm_unit_capped_work_childcare_expenses: 1_819.714
 
-- name: Childcare is capped by the remaining lower-earner earnings after work expenses
+- name: Two full-year earners keep both work expenses when the child care cap binds
   period: 2024
   absolute_error_margin: 0.001
   input:
@@ -73,7 +85,10 @@
         members: [head, spouse]
         spm_unit_pre_subsidy_childcare_expenses: 21_580
   output:
-    spm_unit_capped_work_childcare_expenses: 9_098.57
+    # Work: 104 * 34.9945 = 3,639.428.
+    # Cap: 9,098.57 - 52 * 34.9945 = 7,278.856.
+    # 3,639.428 + min(21,580, 7,278.856) = 10,918.284.
+    spm_unit_capped_work_childcare_expenses: 10_918.284
 
 - name: Unmarried partner counts toward the reference person's remaining childcare cap
   period: 2024
@@ -104,4 +119,700 @@
         members: [head, partner, child]
         spm_unit_pre_subsidy_childcare_expenses: 2_000
   output:
+    # The same amounts as the married couple in the first case.
+    spm_unit_capped_work_childcare_expenses: 2_349.945
+
+- name: A one-earner couple keeps the work expense and no child care
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: &full_year_earner
+        age: 35
+        weeks_worked: 52
+        employment_income: 60_000
+        is_household_head: true
+        is_tax_unit_head: true
+      spouse: &unpaid_spouse
+        age: 33
+        is_tax_unit_spouse: true
+      child: &young_child
+        age: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    spm_units:
+      spm_unit:
+        members: [head, spouse, child]
+        spm_unit_pre_subsidy_childcare_expenses: 3_000
+  output:
+    # Work: 52 * 34.9945 = 1,819.714. The spouse has no pay, so the cap is 0.
+    # 1,819.714 + min(3,000, 0) = 1,819.714.
+    spm_unit_capped_work_childcare_expenses: 1_819.714
+
+- name: A one-earner couple with no child care keeps the work expense
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: *full_year_earner
+      spouse: *unpaid_spouse
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+        spm_unit_pre_subsidy_childcare_expenses: 0
+  output:
+    # 1,819.714 + min(0, 0) = 1,819.714.
+    spm_unit_capped_work_childcare_expenses: 1_819.714
+
+- name: A spouse paid less than their own work expense leaves both work expenses and no child care
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: *full_year_earner
+      spouse:
+        age: 33
+        weeks_worked: 20
+        employment_income: 500
+        is_tax_unit_spouse: true
+      child: *young_child
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    spm_units:
+      spm_unit:
+        members: [head, spouse, child]
+        spm_unit_pre_subsidy_childcare_expenses: 3_000
+  output:
+    # Work: (52 + 20) * 34.9945 = 2,519.604.
+    # The spouse's 500 is below 20 * 34.9945 = 699.89, so the cap is 0.
+    spm_unit_capped_work_childcare_expenses: 2_519.604
+
+- name: A single parent's cap leaves out another worker's work expense
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 30
+        weeks_worked: 52
+        employment_income: 10_000
+        is_household_head: true
+        is_tax_unit_head: true
+      grandparent: &working_grandparent
+        age: 60
+        weeks_worked: 52
+        employment_income: 30_000
+        is_tax_unit_head: true
+      child: *young_child
+    tax_units:
+      parent_unit:
+        members: [parent, child]
+      grandparent_unit:
+        members: [grandparent]
+    spm_units:
+      spm_unit:
+        members: [parent, grandparent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        child_care_subsidies: 0
+  output:
+    # Work: 104 * 34.9945 = 3,639.428.
+    # Cap: 10,000 - 52 * 34.9945 = 8,180.286.
+    # 3,639.428 + min(12,000, 8,180.286) = 11,819.714.
+    spm_unit_capped_work_childcare_expenses: 11_819.714
+
+- name: A single parent who is the only worker subtracts at most their pay
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 30
+        weeks_worked: 52
+        employment_income: 10_000
+        is_household_head: true
+        is_tax_unit_head: true
+      child: *young_child
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        child_care_subsidies: 0
+  output:
+    # 1,819.714 + min(12,000, 10,000 - 1,819.714) = 10,000.
+    spm_unit_capped_work_childcare_expenses: 10_000
+
+- name: A couple with no pay keeps another worker's work expense and no child care
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head:
+        age: 35
+        is_household_head: true
+        is_tax_unit_head: true
+      spouse: *unpaid_spouse
+      grandparent: *working_grandparent
+      child: *young_child
+    tax_units:
+      couple_unit:
+        members: [head, spouse, child]
+      grandparent_unit:
+        members: [grandparent]
+    spm_units:
+      spm_unit:
+        members: [head, spouse, grandparent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 2_000
+  output:
+    # The grandparent's 52 * 34.9945 = 1,819.714, plus min(2,000, 0).
+    spm_unit_capped_work_childcare_expenses: 1_819.714
+
+- name: A couple with no pay and no other worker subtracts nothing
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head:
+        age: 35
+        is_household_head: true
+        is_tax_unit_head: true
+      spouse: *unpaid_spouse
+      child: *young_child
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    spm_units:
+      spm_unit:
+        members: [head, spouse, child]
+        spm_unit_pre_subsidy_childcare_expenses: 2_000
+  output:
+    # 0 + min(2,000, 0) = 0.
+    spm_unit_capped_work_childcare_expenses: 0
+
+- name: A child care subsidy lowers the out-of-pocket expense
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    spm_unit_work_expenses: 1_000
+    spm_unit_head_spouse_earned_cap: 30_000
+    spm_unit_pre_subsidy_childcare_expenses: 14_000
+    child_care_subsidies: 13_916.40
+  output:
+    # 1,000 + (14,000 - 13,916.40).
+    spm_unit_capped_work_childcare_expenses: 1_083.60
+
+- name: A subsidy above the expense leaves only work expenses
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    spm_unit_work_expenses: 1_000
+    spm_unit_head_spouse_earned_cap: 30_000
+    spm_unit_pre_subsidy_childcare_expenses: 1_200
+    child_care_subsidies: 22_828
+  output:
+    # The floor keeps the part of the subsidy above the expense out of the
+    # SPM, so it cannot offset work expenses.
+    spm_unit_capped_work_childcare_expenses: 1_000
+
+- name: The earnings cap applies after the subsidy
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    spm_unit_work_expenses: 1_000
+    spm_unit_head_spouse_earned_cap: 5_000
+    spm_unit_pre_subsidy_childcare_expenses: 14_000
+    child_care_subsidies: 2_000
+  output:
+    # 12,000 of child care exceeds the cap, so the subsidy leaves the expense
+    # at 1,000 + 5,000.
+    spm_unit_capped_work_childcare_expenses: 6_000
+
+- name: A subsidy can bring the expense below the earnings cap
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    spm_unit_work_expenses: 1_000
+    spm_unit_head_spouse_earned_cap: 5_000
+    spm_unit_pre_subsidy_childcare_expenses: 14_000
+    child_care_subsidies: 13_000
+  output:
     spm_unit_capped_work_childcare_expenses: 2_000
+
+- name: Expenses in a unit with no child are capped as before and take no subsidy
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head:
+        age: 46
+        employment_income: 9_000
+        is_household_head: true
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [head]
+    spm_units:
+      spm_unit:
+        members: [head]
+        spm_unit_work_expenses: 0
+        spm_unit_pre_subsidy_childcare_expenses: 4_000
+  output:
+    child_care_subsidies: 0
+    spm_unit_capped_work_childcare_expenses: 4_000
+
+- name: A subsidy in a unit with no child still lowers the expense
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head:
+        age: 46
+        employment_income: 9_000
+        is_household_head: true
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [head]
+    spm_units:
+      spm_unit:
+        members: [head]
+        spm_unit_work_expenses: 0
+        spm_unit_pre_subsidy_childcare_expenses: 4_000
+        child_care_subsidies: 1_500
+  output:
+    spm_unit_capped_work_childcare_expenses: 2_500
+
+- name: A subsidy above the expense of a unit with no child leaves only work expenses
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head:
+        age: 46
+        employment_income: 9_000
+        is_household_head: true
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [head]
+    spm_units:
+      spm_unit:
+        members: [head]
+        spm_unit_work_expenses: 500
+        spm_unit_pre_subsidy_childcare_expenses: 1_000
+        child_care_subsidies: 1_500
+  output:
+    # The floor keeps the 500 of subsidy above the expense from offsetting
+    # work expenses.
+    spm_unit_capped_work_childcare_expenses: 500
+
+- name: The SPM nets subsidies against both regular and after-school bills
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 30_000
+        is_household_head: true
+        is_tax_unit_head: true
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        after_school_expenses: 3_000
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    spm_units:
+      spm_unit:
+        members: [head, child]
+        spm_unit_work_expenses: 0
+        spm_unit_pre_subsidy_childcare_expenses: 14_000
+        child_care_subsidies: 10_000
+  output:
+    # 0 + min(max(14,000 + 3,000 - 10,000, 0), 30,000) = 7,000.
+    spm_unit_capped_work_childcare_expenses: 7_000
+
+- name: Colorado SPM deducts the parent-paid share of separately entered after-school care
+  period: 2026
+  input: &colorado_after_school
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 40_000
+      child:
+        age: 8
+        after_school_expenses: 3_000
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 0
+        co_child_care_subsidies: 1_332
+        spm_unit_work_expenses: 0
+        spm_unit_head_spouse_earned_cap: 40_000
+    households:
+      home:
+        members: [parent, child]
+        state_code: CO
+  output:
+    # 8 CCR 1403-1 sections 3.124(P) and (W), PDF pp. 83-85, and parent-fee case 17.
+    # https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=83
+    # January fee: floor(253 * 0.55) = 139. The fixture holds this fee
+    # constant for 12 months, so its annual aid is 3,000 - 12 * 139 = 1,332.
+    child_care_subsidies: 1_332
+    # 0 + min(max(3,000 - 1,332, 0), 40,000) = 1,668.
+    spm_unit_capped_work_childcare_expenses: 1_668
+
+- name: Colorado SPM deducts the full separate after-school bill when aid is zero
+  period: 2026
+  input:
+    <<: *colorado_after_school
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 0
+        co_child_care_subsidies: 0
+        spm_unit_work_expenses: 0
+        spm_unit_head_spouse_earned_cap: 40_000
+  output:
+    # The only subsidy is set to $0.
+    child_care_subsidies: 0
+    # 0 + min(max(3,000 - 0, 0), 40,000) = 3,000.
+    spm_unit_capped_work_childcare_expenses: 3_000
+
+- name: Colorado SPM uses each unit's own regular and after-school gross bills
+  period: 2026
+  input:
+    people:
+      first_parent: {age: 35}
+      first_child: {age: 8}
+      second_parent: {age: 35}
+      second_child: {age: 8, after_school_expenses: 3_000}
+    spm_units:
+      first_family:
+        members: [first_parent, first_child]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        child_care_subsidies: 0
+        spm_unit_work_expenses: 0
+        spm_unit_head_spouse_earned_cap: 40_000
+      second_family:
+        members: [second_parent, second_child]
+        spm_unit_pre_subsidy_childcare_expenses: 0
+        child_care_subsidies: 1_332
+        spm_unit_work_expenses: 0
+        spm_unit_head_spouse_earned_cap: 40_000
+    households:
+      first_home:
+        members: [first_parent, first_child]
+        state_code: CO
+      second_home:
+        members: [second_parent, second_child]
+        state_code: CO
+  output:
+    # First: 0 + min(max(6,000 + 0 - 0, 0), 40,000) = 6,000.
+    # Second: 0 + min(max(0 + 3,000 - 1,332, 0), 40,000) = 1,668.
+    spm_unit_capped_work_childcare_expenses: [6_000, 1_668]
+
+- name: The SPM uses both units' regular gross bills when one supplies childcare_expenses
+  period: 2026
+  input:
+    people:
+      first_parent: {age: 35}
+      first_child: {age: 8}
+      second_parent: {age: 35}
+      second_child: {age: 8}
+    spm_units:
+      first_family:
+        members: [first_parent, first_child]
+        childcare_expenses: 6_000
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        child_care_subsidies: 1_332
+        spm_unit_work_expenses: 0
+        spm_unit_head_spouse_earned_cap: 40_000
+      second_family:
+        members: [second_parent, second_child]
+        spm_unit_pre_subsidy_childcare_expenses: 3_000
+        child_care_subsidies: 0
+        spm_unit_work_expenses: 0
+        spm_unit_head_spouse_earned_cap: 40_000
+    households:
+      first_home:
+        members: [first_parent, first_child]
+      second_home:
+        members: [second_parent, second_child]
+  output:
+    # Core fills the second unit's missing row with the default of 0.
+    childcare_expenses: [6_000, 0]
+    # First: 0 + min(max(6,000 + 0 - 1,332, 0), 40,000) = 4,668.
+    # Second: 0 + min(max(3,000 + 0 - 0, 0), 40,000) = 3,000.
+    spm_unit_capped_work_childcare_expenses: [4_668, 3_000]
+
+- name: SPM uses the annual gross bill when a registration reimbursement is entered in January
+  period: 2026
+  input: &minnesota_gross_bill
+    people:
+      parent: {age: 30}
+      child: {age: 1}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_450
+        mn_ccap_registration_fee:
+          2026-01: 50
+        child_care_subsidies: 10_658
+        spm_unit_work_expenses: 0
+        spm_unit_head_spouse_earned_cap: 18_000
+    households:
+      home:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # The annual gross bill includes the $50 provider fee. The fixed annual
+    # subsidy includes the $50 reimbursement under Minn. Stat. 142E.17 subd. 1(j)-(k).
+    # https://www.revisor.mn.gov/statutes/cite/142E.17#stat.142E.17.1
+    # 0 + min(max(14,400 + 50 - 10,658, 0), 18,000) = 3,792.
+    spm_unit_capped_work_childcare_expenses: 3_792
+
+- name: SPM uses the actual registration fee in the annual gross bill when reimbursement is partial
+  period: 2026
+  input:
+    <<: *minnesota_gross_bill
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_475
+        mn_ccap_registration_fee:
+          2026-12: 50
+        child_care_subsidies: 10_658
+        spm_unit_work_expenses: 0
+        spm_unit_head_spouse_earned_cap: 18_000
+  output:
+    # The provider bills $75 in December. The $50 reimbursement is part of
+    # the fixed $10,658 annual subsidy under Minn. Stat. 142E.17 subd. 1(j)-(k).
+    # https://www.revisor.mn.gov/statutes/cite/142E.17#stat.142E.17.1
+    # 0 + min(max(14,400 + 75 - 10,658, 0), 18,000) = 3,817.
+    spm_unit_capped_work_childcare_expenses: 3_817
+
+- name: A directly supplied capped SPM expense overrides the calculated amount
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 30_000
+        is_household_head: true
+        is_tax_unit_head: true
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        after_school_expenses: 3_000
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    spm_units:
+      spm_unit:
+        members: [head, child]
+        spm_unit_work_expenses: 0
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        child_care_subsidies: 1_332
+        spm_unit_head_spouse_earned_cap: 30_000
+        spm_unit_capped_work_childcare_expenses: 6_000
+  output:
+    # Calculated expense: 0 + min(max(6,000 + 3,000 - 1,332, 0), 30,000) = 7,668.
+    # A directly supplied capped expense sets it to 6,000.
+    spm_unit_capped_work_childcare_expenses: 6_000
+
+- name: A unit with no child ignores an out-of-pocket amount
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head:
+        age: 46
+        employment_income: 9_000
+        is_household_head: true
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [head]
+    spm_units:
+      spm_unit:
+        members: [head]
+        spm_unit_work_expenses: 0
+        spm_unit_pre_subsidy_childcare_expenses: 4_000
+        child_care_subsidies: 1_500
+        childcare_expenses: 6_000
+  output:
+    # 0 + min(max(4,000 - 1,500, 0), 9,000) = 2,500.
+    spm_unit_capped_work_childcare_expenses: 2_500
+
+- name: The SPM uses the unit's regular bill, not a member's
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 30_000
+        is_household_head: true
+        is_tax_unit_head: true
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 6_000
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    spm_units:
+      spm_unit:
+        members: [head, child]
+        spm_unit_work_expenses: 1_000
+        spm_unit_head_spouse_earned_cap: 20_000
+        spm_unit_pre_subsidy_childcare_expenses: 10_000
+        childcare_expenses: 10_000
+        child_care_subsidies: 0
+  output:
+    # The SPM reads the unit's 10,000 bill, not the child's 6,000.
+    # 1,000 + min(max(10,000 - 0, 0), 20,000) = 11,000.
+    spm_unit_capped_work_childcare_expenses: 11_000
+
+- name: A pre-subsidy amount given for one of two children changes childcare_expenses but not the SPM
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 30_000
+        is_household_head: true
+        is_tax_unit_head: true
+      first_child:
+        age: 3
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 6_000
+      second_child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, first_child, second_child]
+    spm_units:
+      spm_unit:
+        members: [head, first_child, second_child]
+        spm_unit_work_expenses: 1_000
+        spm_unit_head_spouse_earned_cap: 20_000
+        spm_unit_pre_subsidy_childcare_expenses: 10_000
+        child_care_subsidies: 0
+  output:
+    # Core fills the parent and second child's missing person-level inputs
+    # with zero, so childcare_expenses is 0 + 6,000 + 0 = 6,000.
+    # The SPM reads the unit's 10,000 bill:
+    # 1,000 + min(max(10,000 - 0, 0), 20,000) = 11,000.
+    pre_subsidy_childcare_expenses: [0, 6_000, 0]
+    childcare_expenses: 6_000
+    spm_unit_capped_work_childcare_expenses: 11_000
+
+- name: A person-level bill in one unit leaves another unit's regular bill unchanged
+  period: 2026
+  input:
+    people:
+      first_parent: {age: 35}
+      first_child:
+        age: 8
+        pre_subsidy_childcare_expenses: 6_000
+      second_parent: {age: 35}
+      second_child: {age: 8}
+    spm_units:
+      first_family:
+        members: [first_parent, first_child]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        child_care_subsidies: 0
+        spm_unit_work_expenses: 0
+        spm_unit_head_spouse_earned_cap: 40_000
+      second_family:
+        members: [second_parent, second_child]
+        spm_unit_pre_subsidy_childcare_expenses: 3_000
+        child_care_subsidies: 0
+        spm_unit_work_expenses: 0
+        spm_unit_head_spouse_earned_cap: 40_000
+    households:
+      first_home:
+        members: [first_parent, first_child]
+      second_home:
+        members: [second_parent, second_child]
+  output:
+    # Core fills the other three people's person-level rows with zero.
+    pre_subsidy_childcare_expenses: [0, 6_000, 0, 0]
+    # First: 0 + min(max(6,000 - 0, 0), 40,000) = 6,000.
+    # Second: 0 + min(max(3,000 - 0, 0), 40,000) = 3,000.
+    spm_unit_capped_work_childcare_expenses: [6_000, 3_000]
+
+- name: A subsidy lowers the expense in 2024, the formula's first year
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    spm_unit_work_expenses: 1_000
+    spm_unit_head_spouse_earned_cap: 50_000
+    spm_unit_pre_subsidy_childcare_expenses: 14_000
+    child_care_subsidies: 2_000
+  output:
+    spm_unit_capped_work_childcare_expenses: 13_000
+
+- name: A subsidy lowers the expense in 2025
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    spm_unit_work_expenses: 1_000
+    spm_unit_head_spouse_earned_cap: 50_000
+    spm_unit_pre_subsidy_childcare_expenses: 14_000
+    child_care_subsidies: 2_000
+  output:
+    spm_unit_capped_work_childcare_expenses: 13_000
+
+- name: Before 2024 the expense has no formula, so a subsidy cannot lower it
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    spm_unit_work_expenses: 1_000
+    spm_unit_head_spouse_earned_cap: 50_000
+    spm_unit_pre_subsidy_childcare_expenses: 14_000
+    child_care_subsidies: 2_000
+  output:
+    spm_unit_capped_work_childcare_expenses: 0
+
+- name: A negative reported payment cannot offset work expenses
+  period: 2026
+  input:
+    _dataset_inputs: true
+    spm_unit_pre_subsidy_childcare_expenses: -500
+    spm_unit_work_expenses: 1_000
+    spm_unit_head_spouse_earned_cap: 20_000
+  output:
+    # 1,000 + min(max(-500, 0), 20,000) = 1,000.
+    spm_unit_capped_work_childcare_expenses: 1_000
+
+- name: A negative gross childcare bill cannot offset work expenses
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 5}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: -500
+        child_care_subsidies: 0
+        spm_unit_work_expenses: 1_000
+        spm_unit_head_spouse_earned_cap: 20_000
+  output:
+    # 1,000 + min(max(-500, 0), 20,000) = 1,000.
+    spm_unit_capped_work_childcare_expenses: 1_000
