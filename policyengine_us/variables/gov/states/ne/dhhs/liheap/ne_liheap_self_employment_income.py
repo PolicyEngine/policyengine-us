@@ -50,9 +50,14 @@ class ne_liheap_self_employment_income(Variable):
                 )
                 total_loss = person.tax_unit.sum(loss * filer)
                 amount = amount - total_loss / max_(person.tax_unit.sum(filer), 1)
-            # Student pay exclusions do not remove rent reclassified as
-            # earned under 475 NAC 3-002.02(A)(ii).
-            if source != "ne_liheap_room_and_board_income":
+            # 7 CFR 273.9(b)(1)(ii) includes roomer and boarder payments
+            # in the earnings excluded by (c)(7) for schoolchildren.
+            # The work-study exclusion in (c)(3) covers only work-study pay.
+            if source == "ne_liheap_room_and_board_income":
+                amount = amount * ~person(
+                    "snap_excluded_child_earner", period.first_month
+                )
+            else:
                 amount = amount * countable
             income = income + max_(amount, 0)
         share = person("ne_liheap_income_share", period)

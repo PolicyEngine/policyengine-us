@@ -209,7 +209,7 @@
     ne_liheap_gross_income: 7_000
 
 # 475 NAC 3-002.02(A)(ii), page 28, and 7 CFR 273.9(c)(3), (7).
-- name: Case 7, student pay exclusions leave roomer and boarder rent countable.
+- name: Case 7, exclude a schoolchild's rent but count a work-study participant's rent.
   period: 2027
   input:
     people:
@@ -227,6 +227,8 @@
       h2: {members: [p2, p3], state_code: NE}
       h3: {members: [p4, p5], state_code: NE}
   output:
-    ne_liheap_earned_income: [25_000, 35_000, 35_000]
-    ne_liheap_gross_income: [25_000, 35_000, 35_000]
-    ne_liheap: [0, 0, 0]
+    # 7 CFR 273.9(c)(7) excludes the child's $9,000. Payment income is
+    # $26,000 × 80% = $20,800, below the two-person poverty guideline.
+    ne_liheap_earned_income: [25_000, 35_000, 26_000]
+    ne_liheap_gross_income: [25_000, 35_000, 26_000]
+    ne_liheap: [0, 0, 550]
