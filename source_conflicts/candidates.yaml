@@ -38982,6 +38982,33 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11598
   state: unreviewed
+- id: us-il:ccap-enrolled-limit-rounded-above-85-percent-smi
+  program: ccap
+  years:
+    from: 2025
+    type: calendar
+  question: May an enrolled Illinois CCAP family have income up to the published whole-dollar limit when rounding puts that limit above 85% of SMI?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 9858n(4)(B), as amended by Pub. L. 113-186, section 10 (PDF page 30)
+    url: https://www.govinfo.gov/content/pkg/PLAW-113publ186/pdf/PLAW-113publ186.pdf#page=30
+  - kind: regulation
+    citation: 23 Ill. Adm. Code 2060.230(c)(7), as amended effective November 30, 2026
+    url: https://www.ilga.gov/commission/jcar/admincode/023/023020600B02300R.html
+  - kind: regulation
+    citation: 23 Ill. Adm. Code 2060.235
+    url: https://www.ilga.gov/commission/jcar/admincode/023/023020600B02350R.html
+  readings:
+    statute: An eligible child's family income does not exceed 85% of SMI. For four in July 2026 that is $128,140 * 0.85 / 12 = $9,076.58 a month.
+    other: 23 Ill. Adm. Code 2060.235 says that a family is income eligible at or below the listed amounts. The list gives $9,077 for four and calls it 85% of SMI.
+  example: An enrolled family of four with $9,077 a month in July 2026 passes the income test under the Illinois list and is 42 cents above the exact federal ceiling.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/il/dhs/ccap/eligibility/il_ccap_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11598
+  state: unreviewed
 - id: us-vt:renter-credit-2025-proration-and-cap
   program: renter-credit
   years:

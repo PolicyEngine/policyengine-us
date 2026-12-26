@@ -642,3 +642,109 @@
     ]
   output:
     il_ccap_income_eligible: *included
+
+# 23 Ill. Adm. Code 2060.235: income eligible at or below the amounts listed
+# in 2060.230. The cases below enter each parent's yearly wages, so they also
+# test how the model adds the wages up.
+
+- name: July 2025 enrolled family of three a cent below, at and above the limit with two wages.
+  period: 2025-07
+  input:
+    people:
+      below_parent1: {age: {2025: 34}, employment_income: {2025: 69_324.60}}
+      below_parent2: {age: {2025: 36}, employment_income: {2025: 17_879.39}}
+      at_limit_parent1: {age: {2025: 34}, employment_income: {2025: 69_324.60}}
+      at_limit_parent2: {age: {2025: 36}, employment_income: {2025: 17_879.40}}
+      above_parent1: {age: {2025: 34}, employment_income: {2025: 69_324.60}}
+      above_parent2: {age: {2025: 36}, employment_income: {2025: 17_879.41}}
+    spm_units:
+      below: {members: [below_parent1, below_parent2], spm_unit_size: {2025: 3}, il_ccap_enrolled: true}
+      at_limit: {members: [at_limit_parent1, at_limit_parent2], spm_unit_size: {2025: 3}, il_ccap_enrolled: true}
+      above: {members: [above_parent1, above_parent2], spm_unit_size: {2025: 3}, il_ccap_enrolled: true}
+    households:
+      below_home: {members: [below_parent1, below_parent2], state_code: {2025: IL}}
+      at_limit_home: {members: [at_limit_parent1, at_limit_parent2], state_code: {2025: IL}}
+      above_home: {members: [above_parent1, above_parent2], state_code: {2025: IL}}
+  output:
+    # 12 * $7,267 = $87,204. The wages add up to $87,203.99, $87,204
+    # and $87,204.01.
+    il_ccap_income_eligible: [true, true, false]
+
+- name: July 2026 applicant family of four a cent below, at and above the limit with two wages.
+  period: 2026-07
+  input:
+    people:
+      below_parent1: {age: {2026: 34}, employment_income: {2026: 55_443.60}}
+      below_parent2: {age: {2026: 36}, employment_income: {2026: 18_812.39}}
+      at_limit_parent1: {age: {2026: 34}, employment_income: {2026: 55_443.60}}
+      at_limit_parent2: {age: {2026: 36}, employment_income: {2026: 18_812.40}}
+      above_parent1: {age: {2026: 34}, employment_income: {2026: 55_443.60}}
+      above_parent2: {age: {2026: 36}, employment_income: {2026: 18_812.41}}
+    spm_units:
+      below: {members: [below_parent1, below_parent2], spm_unit_size: {2026: 4}}
+      at_limit: {members: [at_limit_parent1, at_limit_parent2], spm_unit_size: {2026: 4}}
+      above: {members: [above_parent1, above_parent2], spm_unit_size: {2026: 4}}
+    households:
+      below_home: {members: [below_parent1, below_parent2], state_code: {2026: IL}}
+      at_limit_home: {members: [at_limit_parent1, at_limit_parent2], state_code: {2026: IL}}
+      above_home: {members: [above_parent1, above_parent2], state_code: {2026: IL}}
+  output:
+    # 12 * $6,188 = $74,256. The wages add up to $74,255.99, $74,256
+    # and $74,256.01.
+    il_ccap_income_eligible: [true, true, false]
+
+- name: July 2025 applicant family of thirteen at and above 85 percent of SMI.
+  period: 2025-07
+  input:
+    people:
+      at_limit_parent1: {age: {2025: 34}, employment_income: {2025: 158_837.86}}
+      above_parent1: {age: {2025: 34}, employment_income: {2025: 158_837.88}}
+    spm_units:
+      at_limit: {members: [at_limit_parent1], spm_unit_size: {2025: 13}}
+      above: {members: [above_parent1], spm_unit_size: {2025: 13}}
+    households:
+      at_limit_home: {members: [at_limit_parent1], state_code: {2025: IL}}
+      above_home: {members: [above_parent1], state_code: {2025: IL}}
+  output:
+    # 45 CFR 96.85(b) gives 1.32 + 7 * 0.03 = 1.53 for thirteen.
+    # $122,136 * 1.53 * 0.85 = $158,837.868 a year, so $158,837.86 is the
+    # last cent that does not exceed the federal ceiling.
+    il_ccap_income_eligible: [true, false]
+
+- name: July 2025 applicant family of eleven at and above 85 percent of SMI with one wage above $131,072.
+  period: 2025-07
+  input:
+    people:
+      at_limit_parent1: {age: {2025: 34}, employment_income: {2025: 152_608.93}}
+      above_parent1: {age: {2025: 34}, employment_income: {2025: 152_608.95}}
+    spm_units:
+      at_limit: {members: [at_limit_parent1], spm_unit_size: {2025: 11}}
+      above: {members: [above_parent1], spm_unit_size: {2025: 11}}
+    households:
+      at_limit_home: {members: [at_limit_parent1], state_code: {2025: IL}}
+      above_home: {members: [above_parent1], state_code: {2025: IL}}
+  output:
+    # 45 CFR 96.85(b) gives 1.32 + 5 * 0.03 = 1.47 for eleven.
+    # $122,136 * 1.47 * 0.85 = $152,608.932 a year, so $152,608.93 is the
+    # last cent. It shares its stored 32-bit number with $152,608.94, and the
+    # formula reads the lower of two such cents.
+    il_ccap_income_eligible: [true, false]
+
+- name: July 2026 enrolled family of seven at and a cent above the limit with one wage above $131,072.
+  period: 2026-07
+  input:
+    people:
+      at_limit_parent1: {age: {2026: 34}, employment_income: {2026: 131_104.90}}
+      at_limit_parent2: {age: {2026: 36}, employment_income: {2026: 15_931.10}}
+      above_parent1: {age: {2026: 34}, employment_income: {2026: 131_104.90}}
+      above_parent2: {age: {2026: 36}, employment_income: {2026: 15_931.11}}
+    spm_units:
+      at_limit: {members: [at_limit_parent1, at_limit_parent2], spm_unit_size: {2026: 7}, il_ccap_enrolled: true}
+      above: {members: [above_parent1, above_parent2], spm_unit_size: {2026: 7}, il_ccap_enrolled: true}
+    households:
+      at_limit_home: {members: [at_limit_parent1, at_limit_parent2], state_code: {2026: IL}}
+      above_home: {members: [above_parent1, above_parent2], state_code: {2026: IL}}
+  output:
+    # 12 * $12,253 = $147,036. The wages add up to $147,036 and $147,036.01.
+    # $131,104.90 shares its stored 32-bit number with $131,104.91.
+    il_ccap_income_eligible: [true, false]

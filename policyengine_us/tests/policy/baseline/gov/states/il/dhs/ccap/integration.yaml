@@ -325,3 +325,217 @@
       2025-01: 0
       2025-06: 0
       2025-07: 1_301
+
+- name: Case 8, two wages that add up to exactly the July 2025 limit keep the payment.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 34
+        employment_income: 54_333.60
+        is_tax_unit_head_or_spouse: true
+      parent2:
+        age: 36
+        employment_income: 18_002.40
+        is_tax_unit_head_or_spouse: true
+      child1:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_provider_type_group: DCC_SACC
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 21_600
+      child2:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child1, child2]
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child1, child2]
+    households:
+      household:
+        members: [parent1, parent2, child1, child2]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # ($54,333.60 + $18,002.40) / 12 = $6,028, the published limit for four,
+    # which is included. 67 * 20 = $1,340 cap less the $413 copay is $927.
+    il_ccap_countable_income: {2025-07: 6_028}
+    il_ccap_income_eligible: {2025-07: true}
+    il_ccap_copay: {2025-07: 413}
+    il_ccap: {2025-07: 927}
+
+- name: Case 9, the family in Case 8 with one more cent a year is over the limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 34
+        employment_income: 54_333.60
+        is_tax_unit_head_or_spouse: true
+      parent2:
+        age: 36
+        employment_income: 18_002.41
+        is_tax_unit_head_or_spouse: true
+      child1:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_provider_type_group: DCC_SACC
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 21_600
+      child2:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child1, child2]
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child1, child2]
+    households:
+      household:
+        members: [parent1, parent2, child1, child2]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # $72,336.01 a year is above 12 * $6,028 = $72,336.
+    il_ccap_income_eligible: {2025-07: false}
+    il_ccap: {2025-07: 0}
+
+- name: Case 10, a family of six one cent a year above the July 2026 limit is ineligible.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 34
+        employment_income: 76_169.40
+        is_tax_unit_head_or_spouse: true
+      parent2:
+        age: 36
+        employment_income: 23_646.61
+        is_tax_unit_head_or_spouse: true
+      child1:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_provider_type_group: DCC_SACC
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 21_600
+      child2:
+        age: 5
+        is_tax_unit_dependent: true
+      child3:
+        age: 6
+        is_tax_unit_dependent: true
+      child4:
+        age: 7
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child1, child2, child3, child4]
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child1, child2, child3, child4]
+    households:
+      household:
+        members: [parent1, parent2, child1, child2, child3, child4]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # $76,169.40 + $23,646.61 = $99,816.01, above 12 * $8,318 = $99,816.
+    il_ccap_income_eligible: {2026-07: false}
+    il_ccap: {2026-07: 0}
+
+- name: Case 11, the family in Case 10 with one cent less is at the July 2026 limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 34
+        employment_income: 76_169.40
+        is_tax_unit_head_or_spouse: true
+      parent2:
+        age: 36
+        employment_income: 23_646.60
+        is_tax_unit_head_or_spouse: true
+      child1:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_provider_type_group: DCC_SACC
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 21_600
+      child2:
+        age: 5
+        is_tax_unit_dependent: true
+      child3:
+        age: 6
+        is_tax_unit_dependent: true
+      child4:
+        age: 7
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child1, child2, child3, child4]
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child1, child2, child3, child4]
+    households:
+      household:
+        members: [parent1, parent2, child1, child2, child3, child4]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # IL444-3455B, July 2026, Table A: a family of six pays $569 from $8,134
+    # through $8,318. 67 * 20 = $1,340 cap less $569 is $771.
+    il_ccap_income_eligible: {2026-07: true}
+    il_ccap_copay: {2026-07: 569}
+    il_ccap: {2026-07: 771}
+
+- name: Case 12, two wages that add up to exactly the start of a copay band pay that band.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 34
+        employment_income: 57_605.40
+        is_tax_unit_head_or_spouse: true
+      parent2:
+        age: 36
+        employment_income: 15_006.60
+        is_tax_unit_head_or_spouse: true
+      child1:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_provider_type_group: DCC_SACC
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 21_600
+      child2:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child1, child2]
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child1, child2]
+    households:
+      household:
+        members: [parent1, parent2, child1, child2]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # ($57,605.40 + $15,006.60) / 12 = $6,051. IL444-3455B, July 2026,
+    # Table A: a family of four pays $424 from $6,051 through $6,188.
+    il_ccap_countable_income: {2026-07: 6_051}
+    il_ccap_copay: {2026-07: 424}
+    il_ccap: {2026-07: 916}
