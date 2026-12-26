@@ -2756,3 +2756,130 @@
   output:
     wy_lieap_countable_income: [14_600, 14_600, 14_960.01, 14_600, 14_960.01, 14_800, 14_600]
     wy_lieap: [1_102.80, 1_102.80, 1_011.65, 1_102.80, 1_011.65, 1_011.65, 1_102.80]
+
+# Table 1, wood (page 148). The 10% row starts at 86% of $79,992 = $68,793.12.
+- name: Case 171, separate pension amounts reach the 86 percent wood row.
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    people:
+      elder:
+        age: 67
+        immigration_status: CITIZEN
+        employment_income: 1_000.06
+        taxable_pension_income: 66_000.01
+        tax_exempt_pension_income: 1_793.05
+      parent1: {age: 38, immigration_status: CITIZEN}
+      parent2: {age: 36, immigration_status: CITIZEN}
+      child1: {age: 10, immigration_status: CITIZEN}
+      child2: {age: 9, immigration_status: CITIZEN}
+    marital_units:
+      single: {members: [elder]}
+      couple: {members: [parent1, parent2]}
+      first: {members: [child1]}
+      second: {members: [child2]}
+    tax_units:
+      single: {members: [elder]}
+      parents: {members: [parent1, parent2, child1, child2]}
+    families:
+      family: {members: [elder, parent1, parent2, child1, child2]}
+    spm_units:
+      unit:
+        members: [elder, parent1, parent2, child1, child2]
+        heating_type: WOOD
+        heating_expense: 4_000
+    households:
+      home: {members: [elder, parent1, parent2, child1, child2], state_code: WY}
+  output:
+    wy_lieap_countable_income: 68_793.12
+    wy_lieap: 110.50
+
+- name: Case 172, a cent less in taxable pension stays in the preceding row.
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    people:
+      elder:
+        age: 67
+        immigration_status: CITIZEN
+        employment_income: 1_000.06
+        taxable_pension_income: 66_000
+        tax_exempt_pension_income: 1_793.05
+      parent1: {age: 38, immigration_status: CITIZEN}
+      parent2: {age: 36, immigration_status: CITIZEN}
+      child1: {age: 10, immigration_status: CITIZEN}
+      child2: {age: 9, immigration_status: CITIZEN}
+    marital_units:
+      single: {members: [elder]}
+      couple: {members: [parent1, parent2]}
+      first: {members: [child1]}
+      second: {members: [child2]}
+    tax_units:
+      single: {members: [elder]}
+      parents: {members: [parent1, parent2, child1, child2]}
+    families:
+      family: {members: [elder, parent1, parent2, child1, child2]}
+    spm_units:
+      unit:
+        members: [elder, parent1, parent2, child1, child2]
+        heating_type: WOOD
+        heating_expense: 4_000
+    households:
+      home: {members: [elder, parent1, parent2, child1, child2], state_code: WY}
+  output:
+    wy_lieap_countable_income: 68_793.11
+    wy_lieap: 165.75
+
+- name: Case 173, a supplied pension replaces its components for the year.
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    people:
+      elder:
+        age: 67
+        immigration_status: CITIZEN
+        employment_income: 1_000.06
+        pension_income: 67_793.06
+        taxable_pension_income: 66_000
+        tax_exempt_pension_income: 1_793.05
+      parent1: {age: 38, immigration_status: CITIZEN}
+      parent2: {age: 36, immigration_status: CITIZEN}
+      child1: {age: 10, immigration_status: CITIZEN}
+      child2: {age: 9, immigration_status: CITIZEN}
+    marital_units:
+      single: {members: [elder]}
+      couple: {members: [parent1, parent2]}
+      first: {members: [child1]}
+      second: {members: [child2]}
+    tax_units:
+      single: {members: [elder]}
+      parents: {members: [parent1, parent2, child1, child2]}
+    families:
+      family: {members: [elder, parent1, parent2, child1, child2]}
+    spm_units:
+      unit:
+        members: [elder, parent1, parent2, child1, child2]
+        heating_type: WOOD
+        heating_expense: 4_000
+    households:
+      home: {members: [elder, parent1, parent2, child1, child2], state_code: WY}
+  output:
+    wy_lieap_countable_income: 68_793.12
+    wy_lieap: 110.50
+
+- name: Case 174, nested distributions and dividends preserve cents and pension losses offset only pensions.
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    state_code: [WY, WY, WY, WY]
+    age: [47, 47, 47, 47]
+    employment_income: [1_000.06, 1_000.06, 1_000.06, 1_000.06]
+    ssi: [0, 0, 0, 0]
+    taxable_ira_distributions: [66_000.01, 0, 0, 0]
+    taxable_401k_distributions: [1_793.05, 0, 0, 0]
+    qualified_dividend_income: [0, 66_000.01, 0, 0]
+    non_qualified_dividend_income: [0, 1_793.05, 0, 0]
+    taxable_pension_income: [0, 0, 68_000, -100]
+    tax_exempt_pension_income: [0, 0, -206.94, 10]
+  output:
+    wy_lieap_countable_income: [68_793.12, 68_793.12, 68_793.12, 1_000.06]

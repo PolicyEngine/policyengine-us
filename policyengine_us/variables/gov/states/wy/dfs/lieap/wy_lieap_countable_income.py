@@ -39,6 +39,17 @@ class wy_lieap_countable_income(Variable):
         # Round each annual source before summing. Keep whole cents in
         # double precision through the person and household calculations.
         def cents(source):
+            variable = person.entity.get_variable(source)
+            # Annual totals such as pensions can lose a cent even before
+            # household aggregation. Respect inputs at every level, including
+            # taxable and exempt subtotals. Floor only the complete source.
+            if (
+                variable.definition_period == YEAR
+                and isinstance(variable.adds, list)
+                and not variable.subtracts
+                and person.simulation._get_recorded_input_array(source, period) is None
+            ):
+                return sum(cents(part) for part in variable.adds)
             return np.rint(person(source, period).astype(np.float64) * 100)
 
         # Supplied net business income approximates allowable expenses.
