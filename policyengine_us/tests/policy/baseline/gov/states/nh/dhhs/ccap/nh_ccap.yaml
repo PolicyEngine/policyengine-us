@@ -390,3 +390,433 @@
     # Weekly: $0 + $100 disability supplement = $100
     # Monthly: $100 * (52/12) = $433.33
     nh_ccap: 433.33
+
+- name: Case F, a license-exempt center draws no payment for a child under six.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        is_self_employed: true
+        self_employment_income: 0
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 4
+        is_disabled: true
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        nh_ccap_provider_type: LICENSE_EXEMPT_CENTER
+        pre_subsidy_childcare_expenses: 6_240
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NH
+  output:
+    # He-C 6910.07(r) bars the entire payment, including the disability supplement.
+    # $0 per week yields $0 in January and $0 over the year.
+    nh_ccap_payment_rate: [0, 0]
+    nh_ccap: 0
+    nh_child_care_subsidies:
+      2026: 0
+
+- name: Case H, one enrolled child bears the full family cost share.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income:
+          2026: 30_000
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      enrolled_child:
+        age:
+          2026: 4
+        is_tax_unit_dependent:
+          2026: true
+        immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses:
+          2026: 6_240
+      other_child:
+        age:
+          2026: 2
+        is_tax_unit_dependent:
+          2026: true
+        immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses:
+          2026: 0
+    spm_units:
+      spm_unit:
+        members: [parent, enrolled_child, other_child]
+    tax_units:
+      tax_unit:
+        members: [parent, enrolled_child, other_child]
+    households:
+      household:
+        members: [parent, enrolled_child, other_child]
+        state_code:
+          2026: NH
+  output:
+    # $30,000 is 109.8% of the $27,320 guideline for three people.
+    # Step 2 charges $5/week. One enrolled child bears $5 / 1 = $5/week.
+    # ($6,240 / 52 - $5) * (52 / 12) = $498.33 for July.
+    nh_ccap_eligible_child: [false, true, true]
+    nh_ccap_cost_share: 5
+    nh_ccap: 498.33
+
+- name: Case A, zero net self-employment income and forty reported work hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        is_self_employed: true
+        self_employment_income: 0
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status:
+          2026-01: CITIZEN
+        pre_subsidy_childcare_expenses: 6_240
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NH
+  output:
+    # A newly self-employed parent reports 40 hours with $0 net income.
+    # The $0 cost share leaves the $120 weekly bill covered.
+    # $120 * (52 / 12) = $520 in January and $520 * 12 = $6,240 for 2026.
+    nh_ccap_authorized_activity_hours:
+      2026-01: 40
+    nh_ccap_countable_income:
+      2026-01: 0
+    nh_ccap:
+      2026-01: 520
+    nh_child_care_subsidies: 6_240
+
+- name: Reported hours for unlinked care do not reduce the billed child's share.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 30000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      enrolled:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: {2026: 6240}
+      unlinked:
+        age: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: CITIZEN
+        childcare_hours_per_week: {2026: 20}
+    spm_units:
+      unit: {members: [parent, enrolled, unlinked]}
+    tax_units:
+      unit: {members: [parent, enrolled, unlinked]}
+    households:
+      household: {members: [parent, enrolled, unlinked], state_code: {2026: NH}}
+  output:
+    # 30,000 / 27,320 = 109.8% of FPG, so the family's weekly share is $5.
+    # One billed child pays all $5. (6,240 / 52 - 5) * 52 / 12 = $498.33.
+    nh_ccap_cost_share: 5
+    nh_ccap: 498.33
+
+- name: Monthly provider links take precedence over the annual bill.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      billed:
+        age: {2026: 4}
+        nh_ccap_eligible_child: {2026-07: true, 2026-08: true}
+        pre_subsidy_childcare_expenses: {2026: 6240}
+      linked_without_charge:
+        age: {2026: 3}
+        nh_ccap_eligible_child: {2026-07: true, 2026-08: true}
+        nh_ccap_enrollment_status: {2026-07: LINKED, 2026-08: UNLINKED}
+      unlinked_with_charge:
+        age: {2026: 2}
+        nh_ccap_eligible_child: {2026-07: true, 2026-08: true}
+        pre_subsidy_childcare_expenses: {2026: 6240}
+        nh_ccap_enrollment_status: {2026-07: UNLINKED, 2026-08: UNLINKED}
+    spm_units:
+      unit:
+        members: [billed, linked_without_charge, unlinked_with_charge]
+        nh_ccap_eligible: {2026-07: true, 2026-08: true}
+        nh_ccap_cost_share: {2026-07: 10, 2026-08: 10}
+        nh_ccap_authorized_activity_hours: {2026-07: 40, 2026-08: 40}
+    households:
+      household:
+        members: [billed, linked_without_charge, unlinked_with_charge]
+        state_code: {2026: NH}
+  output:
+    # July has two links, and only the first child draws payment.
+    # (6,240 / 52 - 10 / 2) * 52 / 12 = $498.33.
+    # August has one link. (6,240 / 52 - 10) * 52 / 12 = $476.67.
+    nh_ccap: {2026-07: 498.33, 2026-08: 476.67}
+
+- name: Under-six exempt-center care remains barred with a supplied positive rate.
+  period: 2026-07
+  input:
+    state_code: {2026: NH}
+    age: {2026: 4}
+    nh_ccap_eligible_child: true
+    nh_ccap_eligible: true
+    nh_ccap_provider_type: LICENSE_EXEMPT_CENTER
+    nh_ccap_payment_rate: 120
+    nh_ccap_service_level: FULL_TIME
+    is_disabled: {2026: true}
+    pre_subsidy_childcare_expenses: {2026: 6240}
+  output:
+    # A four-year-old is below the six-year cutoff. The $120 weekly charge
+    # and $100 weekly disability supplement both pay $0.
+    nh_ccap: 0
+
+- name: A linked licensed provider retains the separate disability supplement
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: NH}
+    age: {2026: 4}
+    is_disabled: {2026: true}
+    nh_ccap_eligible_child: true
+    nh_ccap_eligible: true
+    nh_ccap_enrollment_status: LINKED
+    nh_ccap_provider_type: LICENSED_CENTER
+    nh_ccap_service_level: FULL_TIME
+    nh_ccap_payment_rate: 0
+    nh_ccap_cost_share: 0
+    pre_subsidy_childcare_expenses: {2026: 6240}
+  output:
+    # ($0 base + $100 supplement) * 52 / 12 = $433.33.
+    nh_ccap: 433.33
+
+- name: An authorized July full-time override applies at age eight
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: NH}
+    age: {2026: 8}
+    is_disabled: {2026: true}
+    nh_ccap_eligible_child: true
+    nh_ccap_eligible: true
+    nh_ccap_enrollment_status: LINKED
+    nh_ccap_authorized_activity_hours: 40
+    nh_ccap_service_level: FULL_TIME
+    nh_ccap_cost_share: 0
+    pre_subsidy_childcare_expenses: {2026: 5200}
+  output:
+    # ($5,200 / 52 + $100) * 52 / 12 = $866.67.
+    nh_ccap_disability_supplement: 100
+    nh_ccap: 866.67
+
+- name: The provider-link divisor takes effect in November 2023
+  period: 2023-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      billed:
+        nh_ccap_eligible_child: {2023-10: true, 2023-11: true}
+        nh_ccap_payment_rate: {2023-10: 120, 2023-11: 120}
+        nh_ccap_disability_supplement: {2023-10: 0, 2023-11: 0}
+        pre_subsidy_childcare_expenses: {2023: 6240}
+      unlinked:
+        nh_ccap_eligible_child: {2023-10: true, 2023-11: true}
+        nh_ccap_payment_rate: {2023-10: 120, 2023-11: 120}
+        nh_ccap_disability_supplement: {2023-10: 0, 2023-11: 0}
+        nh_ccap_enrollment_status: {2023-10: UNLINKED, 2023-11: UNLINKED}
+    spm_units:
+      unit:
+        members: [billed, unlinked]
+        nh_ccap_eligible: {2023-10: true, 2023-11: true}
+        nh_ccap_cost_share: {2023-10: 10, 2023-11: 10}
+    households:
+      household: {members: [billed, unlinked], state_code: {2023: NH}}
+  output:
+    # ($120 - $10 / 2) * 52 / 12, then ($120 - $10) * 52 / 12.
+    nh_ccap: {2023-10: 498.33, 2023-11: 476.67}
+
+- name: The exempt center bar first reaches the supplement in May 2024
+  period: 2024-04
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2024: NH}
+    age: {2024: 4}
+    is_disabled: {2024: true}
+    pre_subsidy_childcare_expenses: {2024: 6240}
+    nh_ccap_provider_type:
+      2024-04: LICENSE_EXEMPT_CENTER
+      2024-05: LICENSE_EXEMPT_CENTER
+    nh_ccap_service_level: {2024-04: FULL_TIME, 2024-05: FULL_TIME}
+    nh_ccap_eligible_child: {2024-04: true, 2024-05: true}
+    nh_ccap_eligible: {2024-04: true, 2024-05: true}
+    nh_ccap_cost_share: {2024-04: 0, 2024-05: 0}
+  output:
+    # April pays $100 * 52 / 12 on a $0 base. He-C 6910.07(r) bars both in May.
+    nh_ccap: {2024-04: 433.33, 2024-05: 0}
+
+- name: October payment changes on the fifth after a Thursday birthday
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: NH}
+    age: {2026: 2}
+    monthly_age: {2026-10: 3}
+    nh_ccap_eligible_child: true
+    nh_ccap_provider_type: LICENSED_CENTER
+    nh_ccap_service_level: FULL_TIME
+    nh_ccap_eligible: true
+    nh_ccap_cost_share: 0
+    pre_subsidy_childcare_expenses: {2026: 20800}
+  output:
+    # ($317.26 * 4 + $280 * 27) / 31 * 52 / 12 = $1,234.17.
+    nh_ccap: 1234.17
+
+- name: An entered October rate applies throughout the month
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: NH}
+    age: {2026: 2}
+    monthly_age: {2026-10: 3}
+    nh_ccap_eligible_child: true
+    nh_ccap_provider_type: LICENSED_CENTER
+    nh_ccap_service_level: FULL_TIME
+    nh_ccap_eligible: true
+    nh_ccap_cost_share: 0
+    pre_subsidy_childcare_expenses: {2026: 20800}
+    nh_ccap_payment_rate: 317.26
+  output:
+    # Even when equal to the computed opening rate, $317.26 * 52 / 12.
+    nh_ccap: 1374.79
+
+- name: Cap each part of October at the weekly charge before weighting
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2026: [NH, NH, NH, NH, NH, NH]}
+    age: {2026: [3, 3, 3, 3, 3, 3]}
+    monthly_age: [3, 3, 3, 3, 3, 3]
+    nh_ccap_eligible_child: [true, true, true, true, true, true]
+    nh_ccap_eligible: [true, true, true, true, true, true]
+    nh_ccap_service_level: [FULL_TIME, FULL_TIME, FULL_TIME, FULL_TIME, FULL_TIME, FULL_TIME]
+    nh_ccap_cost_share: [0, 0, 0, 0, 0, 0]
+    # Annualize charges one cent below, at and above each weekly cap.
+    pre_subsidy_childcare_expenses:
+      2026: [14559.48, 14560, 14560.52, 16497, 16497.52, 16498.04]
+  output:
+    # For weekly charge C, (4 * min(C,317.26) + 27 * min(C,280)) * 52 / (31 * 12).
+    nh_ccap: [1213.29, 1213.3333, 1213.3389, 1234.1613, 1234.1669, 1234.1669]
+
+- name: Sunday and Monday birthdays in separate households change on different Mondays
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: [NH, NH]}
+    age: {2026: [2, 2]}
+    # October 11 and 12 are 10 and 11 days away. (36 - days / 31) / 12.
+    monthly_age: [2.97311828, 2.97043011]
+    nh_ccap_eligible_child: [true, true]
+    nh_ccap_eligible: [true, true]
+    nh_ccap_service_level: [FULL_TIME, FULL_TIME]
+    nh_ccap_cost_share: [0, 0]
+    pre_subsidy_childcare_expenses: {2026: [20800, 20800]}
+  output:
+    # D = 11 or 18 days before October 12 or 19.
+    # (317.26 * D + 280 * (31 - D)) * 52 / (31 * 12).
+    nh_ccap: [1270.63, 1307.08]
+
+- name: The weekly share can exhaust only the later rate
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: NH}
+    age: {2026: 3}
+    monthly_age: 3
+    nh_ccap_eligible_child: true
+    nh_ccap_service_level: FULL_TIME
+    nh_ccap_eligible: true
+    nh_ccap_cost_share: 300
+    pre_subsidy_childcare_expenses: {2026: 20800}
+  output:
+    # Four days at $317.26 - $300, then $0. $17.26 * 4 / 31 * 52 / 12.
+    nh_ccap: 9.65
+
+- name: A one-year-old at a license-exempt center has no base payment in 2022
+  period: 2022-07
+  input:
+    state_code: {2022: NH}
+    age: {2022: 1}
+    nh_ccap_eligible_child: true
+    nh_ccap_provider_type: LICENSE_EXEMPT_CENTER
+    nh_ccap_service_level: FULL_TIME
+    nh_ccap_eligible: true
+    nh_ccap_cost_share: 0
+    pre_subsidy_childcare_expenses: {2022: 15_460.21}
+  output:
+    # He-C 6910.07(q) excludes 12 < 72 months. min(bill / 52, 0) * 52 / 12 = 0.
+    nh_ccap_payment_rate: 0
+    nh_ccap: 0
+
+- name: December 2023 exempt center payments distinguish children below and at six
+  period: 2023-12
+  absolute_error_margin: 0.001
+  input:
+    people:
+      toddler:
+        age: {2023: 1}
+        nh_ccap_eligible_child: true
+        nh_ccap_provider_type: LICENSE_EXEMPT_CENTER
+        nh_ccap_service_level: FULL_TIME
+        pre_subsidy_childcare_expenses: {2023: 10_400}
+      school_child:
+        age: {2023: 6}
+        nh_ccap_eligible_child: true
+        nh_ccap_provider_type: LICENSE_EXEMPT_CENTER
+        nh_ccap_service_level: FULL_TIME
+        pre_subsidy_childcare_expenses: {2023: 10_400}
+    spm_units:
+      first: {members: [toddler], nh_ccap_eligible: true, nh_ccap_cost_share: 0}
+      second: {members: [school_child], nh_ccap_eligible: true, nh_ccap_cost_share: 0}
+    households:
+      first: {members: [toddler], state_code: {2023: NH}}
+      second: {members: [school_child], state_code: {2023: NH}}
+  output:
+    # He-C 6910.07(q) bars only the toddler. The model carries Form 2533
+    # back to this period. At 72 months, $236.25 * 50% = $118.125/week.
+    nh_ccap_payment_rate: [0, 118.125]
+    # min($10,400 / 52, $118.125) * 52 / 12 = $511.875.
+    nh_ccap: [0, 511.875]
+
+- name: The exempt center bar continues through January 2024
+  period: 2024-01
+  input:
+    state_code: [NH, NH, NH]
+    age: [5, 6, 7]
+    nh_ccap_eligible_child: [true, true, true]
+    nh_ccap_provider_type: [LICENSE_EXEMPT_CENTER, LICENSE_EXEMPT_CENTER, LICENSE_EXEMPT_CENTER]
+    nh_ccap_service_level: [FULL_TIME, FULL_TIME, FULL_TIME]
+  output:
+    # He-C 6910.07(q) and Form 2533. From age six, $236.25 * 0.5 = $118.125.
+    nh_ccap_payment_rate: [0, 118.125, 118.125]
