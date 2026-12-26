@@ -409,7 +409,8 @@
         members: [person1, person2]
         state_code: VT
   output:
-    # 9,000.27 + 9,131.72 = 18,131.99, so SSI pays the couple one cent.
+    # At 9,000.27 + 9,131.72 = 18,131.99, the model returns one cent of
+    # annual SSI for the couple without SSA's rounding or $1 minimum per spouse.
     ssi: [0.005, 0.005]
     vt_aabd: [3_622.14, 3_622.14]
 

@@ -416,6 +416,8 @@
         state_code: VT
   output:
     # (994 + 20) * 12 = 12,168.
+    # A cent below that limit, the model returns one cent of annual SSI
+    # without applying SSA's rounding or $1 minimum.
     ssi: [0.01, 0, 0]
     # Countable income above the SSI limit comes off 3,205.56.
     vt_aabd: [3_205.56, 3_205.56, 3_205.55]
