@@ -19,7 +19,8 @@ class dc_tanf_countable_resources(Variable):
     def formula(spm_unit, period, parameters):
         year = period.this_year
         assets = spm_unit("spm_unit_cash_assets", year)
-        # Do not assign personal balances to an unitemized unit input.
+        assets = assets - spm_unit("dc_gac_countable_resources", period)
+        # A supplied total does not identify individual SSI balances.
         simulation = spm_unit.simulation
         if year in simulation.get_holder("spm_unit_cash_assets").get_input_periods(
             simulation.branch_name
@@ -33,5 +34,4 @@ class dc_tanf_countable_resources(Variable):
         personal_assets = add(
             person, year, ["bank_account_assets", "stock_assets", "bond_assets"]
         )
-        assets = assets - spm_unit("dc_gac_countable_resources", period)
         return assets - spm_unit.sum(where(excluded, personal_assets, 0))

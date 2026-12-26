@@ -109,3 +109,20 @@
       unit: {members: [parent, child, sibling], state_code: {2026: DC}}
   output:
     dc_tanf: 0
+
+- name: Entered unit savings include an unrelated child's own balance
+  # $4,000 - $1,500 = $2,500, below the $3,000 limit.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 35}, weekly_hours_worked: {2026: 30}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      unrelated: {age: {2026: 10}, is_related_to_head_or_spouse: {2026: false}, bank_account_assets: {2026: 1500}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent, child, unrelated], is_tanf_enrolled: false, spm_unit_cash_assets: {2026: 4000}}
+    tax_units:
+      unit: {members: [parent, child, unrelated]}
+    households:
+      unit: {members: [parent, child, unrelated], state_code: {2026: DC}}
+  output:
+    dc_tanf: 629
