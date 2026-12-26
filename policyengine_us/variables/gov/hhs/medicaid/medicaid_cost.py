@@ -18,10 +18,13 @@ class medicaid_cost(Variable):
             | person("il_hbi_eligible", period)
             | person("ri_medicaid_state_funded_postpartum_eligible", period)
         )
-        months = person("medicaid_transitional_coverage_months", period)
+        fraction = person("medicaid_transitional_coverage_fraction", period)
+        extension_only = (fraction > 0) & person(
+            "medicaid_work_requirement_blocks_ordinary_coverage", period
+        )
         share = where(
-            transitional & ~full_year_state_coverage,
-            np.clip(months, 0, MONTHS_IN_YEAR) / MONTHS_IN_YEAR,
+            (transitional | extension_only) & ~full_year_state_coverage,
+            fraction,
             1,
         )
         return person("medicaid_cost_if_enrolled", period) * share

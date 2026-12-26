@@ -54,8 +54,10 @@ class is_medicaid_eligible(Variable):
         return (
             (
                 federal_medicaid_eligible
-                & federal_work_requirement_eligible
-                & ar_work_requirement_eligible
+                & (
+                    (federal_work_requirement_eligible & ar_work_requirement_eligible)
+                    | (person("medicaid_transitional_coverage_fraction", period) > 0)
+                )
             )
             | ca_ffyp_eligible
             | il_hbi_eligible

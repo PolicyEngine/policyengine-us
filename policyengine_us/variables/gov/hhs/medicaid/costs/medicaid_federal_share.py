@@ -9,7 +9,8 @@ class medicaid_federal_share(Variable):
     documentation = (
         "Federal medical assistance percentage applied to this enrollee's "
         "Medicaid expenditures. Uses the ACA expansion FMAP for expansion "
-        "adults (42 U.S.C. 1396d(y)), the enhanced CHIP match for optional "
+        "adults (42 U.S.C. 1396d(y)) outside reported family Medicaid "
+        "months, regular FMAP for those months, the enhanced CHIP match for optional "
         "targeted children (42 U.S.C. 1397ee(b)(1)) and regular FMAP for all "
         "other enrollment groups (42 U.S.C. 1396d(b)). Title XIX pays only "
         "for an enrollee in a Medicaid group who meets the federal "
@@ -42,6 +43,8 @@ class medicaid_federal_share(Variable):
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396d",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-119.pdf",
+        "https://www.medicaid.gov/sites/default/files/2021-01/macpro-ig-transitional-medical-assistance.pdf#page=2",
         "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section1397ee&num=0&edition=prelim",
         "https://www.law.cornell.edu/uscode/text/42/1396b#v",
         "https://www.law.cornell.edu/uscode/text/8/1611",
@@ -70,12 +73,22 @@ class medicaid_federal_share(Variable):
             "is_federal_medicaid_immigration_status_eligible", period
         )
         no_federal_medicaid_match = ~federally_matched_route
+        # Mandatory family coverage precedes expansion (42 CFR 435.119(b)(4)).
+        # When work rules bar expansion, only family months incur costs.
+        fraction = person("medicaid_transitional_coverage_fraction", period)
+        family_share = where(
+            (fraction > 0)
+            & person("medicaid_work_requirement_blocks_ordinary_coverage", period),
+            1,
+            fraction,
+        )
+        adult_fmap = regular_fmap * family_share + p.expansion_fmap * (1 - family_share)
         return select(
             [
                 no_federal_medicaid_match,
                 category == categories.ADULT,
                 category == categories.OPTIONAL_TARGETED_CHILD,
             ],
-            [0, p.expansion_fmap, enhanced_fmap(regular_fmap)],
+            [0, adult_fmap, enhanced_fmap(regular_fmap)],
             default=regular_fmap,
         )

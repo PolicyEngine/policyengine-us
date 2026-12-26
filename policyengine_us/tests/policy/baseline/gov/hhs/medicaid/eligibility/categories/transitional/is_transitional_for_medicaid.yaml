@@ -347,6 +347,104 @@
     people:
       parent:
         medicaid_cost: 6000
+        # 3,000 at 64.85% plus 3,000 at 90%.
+        medicaid_federal_cost: 4645.50
+        medicaid_state_cost: 1354.50
+
+- name: Missouri parent with a 15-year-old and 0 reported months in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 6000
+        medicaid_cost_if_enrolled: 6000
+      child: {age: 15}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child], takes_up_snap_if_eligible: false}
+    households:
+      home: {members: [parent, child], state_code: MO}
+  output:
+    medicaid_category: [ADULT, OLDER_CHILD]
+    people:
+      parent:
+        medicaid_work_requirement_eligible: false
+        is_medicaid_ineligible_due_to_work_requirement: true
+        is_medicaid_eligible: false
+        medicaid_cost: 0
+
+- name: Missouri parent with a 15-year-old and 6 reported months in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 6000
+        medicaid_cost_if_enrolled: 6000
+        medicaid_transitional_coverage_months: 6
+      child: {age: 15}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child], takes_up_snap_if_eligible: false}
+    households:
+      home: {members: [parent, child], state_code: MO}
+  output:
+    medicaid_category: [ADULT, OLDER_CHILD]
+    people:
+      parent:
+        medicaid_work_requirement_eligible: false
+        is_medicaid_ineligible_due_to_work_requirement: false
+        is_medicaid_eligible: true
+        medicaid_cost: 3000
+        # Only the six mandatory months are paid, at regular FMAP.
+        medicaid_federal_cost: 1933.20
+
+- name: Missouri parent with a 13-year-old and 6 reported months in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 6000
+        medicaid_cost_if_enrolled: 6000
+        medicaid_transitional_coverage_months: 6
+      child: {age: 13}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child], takes_up_snap_if_eligible: false}
+    households:
+      home: {members: [parent, child], state_code: MO}
+  output:
+    medicaid_category: [ADULT, OLDER_CHILD]
+    people:
+      parent:
+        medicaid_work_requirement_eligible: true
+        is_medicaid_ineligible_due_to_work_requirement: false
+        is_medicaid_eligible: true
+        medicaid_cost: 6000
+
+- name: AL children above the child income limit get six months of family coverage.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 45000, medicaid_transitional_coverage_months: 6}
+      first: {age: 7, medicaid_transitional_coverage_months: 6}
+      second: {age: 10, medicaid_transitional_coverage_months: 6}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: AL}
+  output:
+    medicaid_category: [TRANSITIONAL, TRANSITIONAL, TRANSITIONAL]
+    medicaid_cost: [3290.51, 1946.95, 1946.95]
 
 - name: OH parent earning $37703.99 reporting 6 months.
   period: 2026
