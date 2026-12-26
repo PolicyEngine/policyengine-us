@@ -17,8 +17,15 @@ class ca_wdp_ssi_ssp_income_eligible(Variable):
         "SSI/SSP-eligible if not for earned income. An ineligible spouse's "
         "earned and unearned income counts when SSI spousal deeming applies. "
         "What is left of the parents' income after SSI's allowances counts "
-        "for an applicant under 18, whose level is the one for a disabled "
-        "minor."
+        "for an applicant under 18. A tax dependent under 18 who isn't blind "
+        "has the level for a disabled minor, and a blind person of any age "
+        "the one for the blind. For two spouses who both apply, this is the "
+        "result of their joint application if it passes both income tests, "
+        "and otherwise of this person's own. If the entries leave open which "
+        "child an amount is for, whose child a person is, whether a person under "
+        "18 is in school or whether the person's own benefits are for a "
+        "disability, and the answer depends on it, the test counts only this "
+        "person's own income instead."
     )
     reference = (
         "https://www.dhcs.ca.gov/services/working-disabled-program/",
@@ -28,6 +35,8 @@ class ca_wdp_ssi_ssp_income_eligible(Variable):
         "https://stgenssa.sccgov.org/debs/program_handbooks/medi-cal/assets/26250WDP/ElgCriteria.htm",
         "https://www.cdss.ca.gov/Portals/9/CAPI/CAPI_Regulations-Accessible.pdf#page=45",
         "https://cdss.ca.gov/Portals/13/SHD/ParaRegIndex/SSI%20Monthly%20Payment%20Amounts%202026.pdf",
+        "https://secure.ssa.gov/poms.nsf/lnx/0500830420",
+        "https://secure.ssa.gov/poms.nsf/lnx/0501320430",
     )
     defined_for = StateCode.CA
 

@@ -16,15 +16,29 @@ class ca_wdp_income_eligible(Variable):
         "applies or both spouses apply, and caps the FPL unit at the "
         "applicant plus spouse. What is left of the parents' income after "
         "SSI's allowances counts for an applicant under 18, unless a parent "
-        "gets SSI/SSP or is in the program too."
+        "gets SSI/SSP or is in the program too. Impairment-related work "
+        "expenses that are entered come off the earnings of the people who "
+        "apply. For two spouses who both apply, this is the result of their "
+        "joint application if it passes both income tests, and otherwise of "
+        "this person's own. If the entries leave open which child an amount is "
+        "for, whose child a person is, whether a person under 18 is in school "
+        "or whether the person's own benefits are for a disability, and the "
+        "answer depends on it, the test counts the spouse's whole income "
+        "instead, and none of the parents'."
     )
     reference = (
         "https://www.dhcs.ca.gov/services/working-disabled-program/",
         "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/MC20338.pdf#page=1",
+        "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/MC20338.pdf#page=2",
         "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/MC2033820instr.pdf#page=2",
         "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/c01-26.pdf#page=8",
+        "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/c00-16.pdf#page=13",
         "https://www.ecfr.gov/current/title-20/section-416.1161#p-416.1161(a)(10)",
         "https://www.ecfr.gov/current/title-20/section-416.1163",
+        "https://www.ecfr.gov/current/title-20/section-416.976",
+        "https://secure.ssa.gov/poms.nsf/lnx/0500820102",
+        "https://secure.ssa.gov/poms.nsf/lnx/0500820210",
+        "https://secure.ssa.gov/poms.nsf/lnx/0500830420",
     )
     defined_for = StateCode.CA
 

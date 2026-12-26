@@ -471,7 +471,8 @@
         ca_wdp_income_eligible: true
         ca_wdp_eligible: true
 
-# The limit is below 39,900 for one person and below 54,100 for two.
+# The limit is below 39,900 for one person and below 54,100 for two. MC 338,
+# section IV, line 1, first rounds the income of the month to the nearest dollar.
 
 - name: Case 13, a spouse's income at the deeming threshold leaves the one-person limit.
   period: 2026
@@ -564,7 +565,7 @@
         # give 53,630.
         ca_wdp_income_eligible: false
 
-- name: Case 16, two wages whose cents add up to one cent below the limit pass.
+- name: Case 16, two wages whose cents add up to one cent below the limit of the year pass.
   period: 2026
   input:
     people:
@@ -591,10 +592,11 @@
   output:
     people:
       worker:
-        # (109,219.99 - 1,020) / 2 = 54,099.995.
+        # (109,219.99 - 1,020) / 2 = 54,099.995, or 4,508.33 a month. That is
+        # 4,508 in whole dollars, below 54,100 / 12 = 4,508.33.
         ca_wdp_income_eligible: true
 
-- name: Case 17, two wages whose cents add up to the limit fail.
+- name: Case 17, two wages whose cents add up to the limit of the year pass in whole dollars.
   period: 2026
   input:
     people:
@@ -621,10 +623,11 @@
   output:
     people:
       worker:
-        # (109,220 - 1,020) / 2 = 54,100.
-        ca_wdp_income_eligible: false
+        # (109,220 - 1,020) / 2 = 54,100, or 4,508.33 a month. That is 4,508 in
+        # whole dollars, below 4,508.33.
+        ca_wdp_income_eligible: true
 
-- name: Case 18, one worker's two sources add up to one cent below the limit.
+- name: Case 18, one worker's two sources one cent below the limit are at it in whole dollars.
   period: 2026
   input:
     people:
@@ -648,8 +651,9 @@
   output:
     people:
       worker:
-        # (80,819.99 - 1,020) / 2 = 39,899.995.
-        ca_wdp_income_eligible: true
+        # (80,819.99 - 1,020) / 2 = 39,899.995, or 3,324.9996 a month. That is
+        # 3,325 in whole dollars, the limit.
+        ca_wdp_income_eligible: false
 
 - name: Case 19, one worker's two sources add up to the limit.
   period: 2026
@@ -676,4 +680,261 @@
     people:
       worker:
         # (80,820 - 1,020) / 2 = 39,900.
+        ca_wdp_income_eligible: false
+
+- name: Case 20, a worker's income for a month is rounded to the nearest dollar.
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 80_807.99
+      worker_2:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 80_808.00
+      worker_3:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 80_808.01
+    marital_units:
+      couple_1:
+        members: [worker_1]
+      couple_2:
+        members: [worker_2]
+      couple_3:
+        members: [worker_3]
+    tax_units:
+      family_1:
+        members: [worker_1]
+      family_2:
+        members: [worker_2]
+      family_3:
+        members: [worker_3]
+    households:
+      household_1:
+        members: [worker_1]
+        state_code: CA
+      household_2:
+        members: [worker_2]
+        state_code: CA
+      household_3:
+        members: [worker_3]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # (80,808 - 1,020) / 2 = 39,894 a year is 3,324.50 a month, or 3,325 in
+        # whole dollars. The limit is 39,900 / 12 = 3,325. A cent less of wages
+        # gives 3,324.
+        ca_wdp_income_eligible: true
+      worker_2:
+        ca_wdp_income_eligible: false
+      worker_3:
+        ca_wdp_income_eligible: false
+
+- name: Case 21, a couple's income for a month is rounded to the nearest dollar.
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 60_000
+      spouse_1:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 49_223.99
+      worker_2:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 60_000
+      spouse_2:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 49_224.00
+      worker_3:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 60_000
+      spouse_3:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 49_224.01
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+      couple_3:
+        members: [worker_3, spouse_3]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+      family_2:
+        members: [worker_2, spouse_2]
+      family_3:
+        members: [worker_3, spouse_3]
+    households:
+      household_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+      household_2:
+        members: [worker_2, spouse_2]
+        state_code: CA
+      household_3:
+        members: [worker_3, spouse_3]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # (60,000 + 49,224 - 1,020) / 2 = 54,102 a year is 4,508.50 a month, or
+        # 4,509 in whole dollars. The limit is 54,100 / 12 = 4,508.33. A cent less
+        # of wages gives 4,508.
+        ca_wdp_income_eligible: true
+      worker_2:
+        ca_wdp_income_eligible: false
+      worker_3:
+        ca_wdp_income_eligible: false
+
+- name: Case 22, the income of a worker under 18 is not rounded.
+  period: 2026
+  input:
+    people:
+      teenager_1:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        is_full_time_student: false
+        employment_income: 80_819.99
+      parent_1_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+      teenager_2:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        is_full_time_student: false
+        employment_income: 80_820.00
+      parent_1_2:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+      teenager_3:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        is_full_time_student: false
+        employment_income: 80_820.01
+      parent_1_3:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+    marital_units:
+      teenager_unit_1:
+        members: [teenager_1]
+      parents_1:
+        members: [parent_1_1]
+      teenager_unit_2:
+        members: [teenager_2]
+      parents_2:
+        members: [parent_1_2]
+      teenager_unit_3:
+        members: [teenager_3]
+      parents_3:
+        members: [parent_1_3]
+    tax_units:
+      family_1:
+        members: [teenager_1, parent_1_1]
+      family_2:
+        members: [teenager_2, parent_1_2]
+      family_3:
+        members: [teenager_3, parent_1_3]
+    households:
+      household_1:
+        members: [teenager_1, parent_1_1]
+        state_code: CA
+      household_2:
+        members: [teenager_2, parent_1_2]
+        state_code: CA
+      household_3:
+        members: [teenager_3, parent_1_3]
+        state_code: CA
+  output:
+    people:
+      teenager_1:
+        # MC 338 B, line 15, compares line 13 as it is. (80,820 - 1,020) / 2 =
+        # 39,900, at the limit.
+        ca_wdp_income_eligible: true
+      teenager_2:
+        ca_wdp_income_eligible: false
+      teenager_3:
+        ca_wdp_income_eligible: false
+
+- name: Case 23, rounding turns no one away below a limit with cents.
+  period: 2020
+  input:
+    people:
+      worker_1:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 47_218
+      spouse_1:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 40_000
+      worker_2:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 47_220
+      spouse_2:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 40_000
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+      family_2:
+        members: [worker_2, spouse_2]
+    households:
+      household_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+      household_2:
+        members: [worker_2, spouse_2]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # (47,218 + 40,000 - 1,020) / 2 = 43,099 is 3,591.58 a month. The limit is
+        # 2.5 x (12,760 + 4,480) / 12 = 3,591.67.
+        ca_wdp_income_eligible: true
+      worker_2:
+        # 43,100 a year is the limit.
         ca_wdp_income_eligible: false

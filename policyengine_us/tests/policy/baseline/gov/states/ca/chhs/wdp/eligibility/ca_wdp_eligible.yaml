@@ -938,3 +938,1561 @@
         ca_wdp_income_eligible: true
         ca_wdp_ssi_ssp_income_eligible: false
         ca_wdp_eligible: false
+
+- name: Case 30, a couple can't pass one test together and the other with one applicant.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 37_200
+        pension_income: 20_400
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 43_200
+        meets_ssi_disability_criteria: true
+      child_1:
+        age: 8
+        is_tax_unit_dependent: true
+      child_2:
+        age: 8
+        is_tax_unit_dependent: true
+    marital_units:
+      couple:
+        members: [worker, spouse]
+      child_unit_1:
+        members: [child_1]
+      child_unit_2:
+        members: [child_2]
+    tax_units:
+      family:
+        members: [worker, spouse, child_1, child_2]
+    households:
+      household:
+        members: [worker, spouse, child_1, child_2]
+        state_code: CA
+  output:
+    people:
+      worker:
+        # MC 338 and MC 338 A redo both tests "with only one applicant" if a
+        # couple fails.
+        # Together: 20,400 - 240 + (80,400 - 780) / 2 = 59,970, above 54,100.
+        # The worker alone: the spouse keeps 43,200 - 11,928 = 31,272. Without the
+        # worker's wages, 20,160 + (31,272 - 780) / 2 = 35,406, above 25,185.96.
+        # The spouse alone: the worker keeps 20,400 - 11,928 = 8,472. Without the
+        # spouse's wages, 8,232 + (37,200 - 780) / 2 = 26,442, above 25,185.96.
+        ca_wdp_eligible: false
+        is_medicaid_eligible: false
+      spouse:
+        ca_wdp_eligible: false
+        is_medicaid_eligible: false
+
+- name: Case 31, two disabled workers with the same wages and a child fail each way.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 57_480
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 57_480
+        meets_ssi_disability_criteria: true
+      child_1:
+        age: 8
+        is_tax_unit_dependent: true
+    marital_units:
+      couple:
+        members: [worker, spouse]
+      child_unit_1:
+        members: [child_1]
+    tax_units:
+      family:
+        members: [worker, spouse, child_1]
+    households:
+      household:
+        members: [worker, spouse, child_1]
+        state_code: CA
+  output:
+    people:
+      worker:
+        # Together: (114,960 - 1,020) / 2 = 56,970, above 54,100. Either one alone:
+        # the other keeps 57,480 - 5,964 = 51,516, and (51,516 - 1,020) / 2 =
+        # 25,248 is above 25,185.96.
+        ca_wdp_eligible: false
+      spouse:
+        ca_wdp_eligible: false
+
+- name: Case 32, only the spouse with the higher wages passes both tests alone.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 42_000
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 70_800
+        meets_ssi_disability_criteria: true
+      child_1:
+        age: 8
+        is_tax_unit_dependent: true
+      child_2:
+        age: 8
+        is_tax_unit_dependent: true
+    marital_units:
+      couple:
+        members: [worker, spouse]
+      child_unit_1:
+        members: [child_1]
+      child_unit_2:
+        members: [child_2]
+    tax_units:
+      family:
+        members: [worker, spouse, child_1, child_2]
+    households:
+      household:
+        members: [worker, spouse, child_1, child_2]
+        state_code: CA
+  output:
+    people:
+      worker:
+        # Together: (112,800 - 1,020) / 2 = 55,890, above 54,100. The worker alone:
+        # the spouse keeps 70,800 - 11,928 = 58,872, and (58,872 - 1,020) / 2 =
+        # 28,926 is above 25,185.96.
+        ca_wdp_eligible: false
+      spouse:
+        # The worker keeps 42,000 - 11,928 = 30,072. (30,072 - 1,020) / 2 =
+        # 14,526 and, with the wages, (30,072 + 70,800 - 1,020) / 2 = 49,926.
+        ca_wdp_eligible: true
+
+- name: Case 33, two blind workers have the SSI SSP level for a blind couple.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 24_000
+        pension_income: 13_200
+        is_blind: true
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 18_000
+        pension_income: 13_200
+        meets_ssi_disability_criteria: true
+        is_blind: true
+    marital_units:
+      couple:
+        members: [worker, spouse]
+    tax_units:
+      family:
+        members: [worker, spouse]
+    households:
+      household:
+        members: [worker, spouse]
+        state_code: CA
+  output:
+    people:
+      worker:
+        # 26,400 - 240 + (42,000 - 780) / 2 = 46,770, below 54,100. Without the
+        # wages 26,160 is below the level for two blind people, (1,491 + 833.35)
+        # x 12 = 27,892.20. It is above the level for two disabled people.
+        ca_wdp_eligible: true
+      spouse:
+        ca_wdp_eligible: true
+
+- name: Case 34, parents who fail each way are not in the program, so their wages count.
+  period: 2026
+  input:
+    people:
+      teenager:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+      parent_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 2
+        employment_income: 57_480
+        meets_ssi_disability_criteria: true
+        ssi_countable_resources: 10_000
+      parent_2:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 2
+        employment_income: 57_480
+        meets_ssi_disability_criteria: true
+      child_1:
+        age: 8
+        is_tax_unit_dependent: true
+    marital_units:
+      teenager_unit:
+        members: [teenager]
+      parents:
+        members: [parent_1, parent_2]
+      child_unit_1:
+        members: [child_1]
+    tax_units:
+      family:
+        members: [teenager, parent_1, parent_2, child_1]
+    households:
+      household:
+        members: [teenager, parent_1, parent_2, child_1]
+        state_code: CA
+  output:
+    people:
+      teenager:
+        # The parents are the couple in Case 31. (114,960 - 5,964 - 1,020) / 2 -
+        # 17,892 - 240 = 35,856, above 13,095.24.
+        ca_wdp_eligible: false
+      parent_1:
+        ca_wdp_eligible: false
+      parent_2:
+        ca_wdp_eligible: false
+
+# In the next cases one fact decides the result. Where the entries leave it open,
+# the tests run both ways. If the two answers differ, the earlier test stands.
+
+- name: Case 35, child support for the only child is not the spouse's income.
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        own_children_in_household: 1
+        employment_income: 30_000
+      spouse_1:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 1
+        employment_income: 50_000
+        child_support_received: 9_600
+      child_1:
+        age: 8
+        is_tax_unit_dependent: true
+      worker_2:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        own_children_in_household: 1
+        employment_income: 30_000
+      spouse_2:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 1
+        employment_income: 50_000
+        alimony_income: 9_600
+      child_2:
+        age: 8
+        is_tax_unit_dependent: true
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      child_1_unit:
+        members: [child_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+      child_2_unit:
+        members: [child_2]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1, child_1]
+      family_2:
+        members: [worker_2, spouse_2, child_2]
+    households:
+      household_1:
+        members: [worker_1, spouse_1, child_1]
+        state_code: CA
+      household_2:
+        members: [worker_2, spouse_2, child_2]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # The support is the child's income. It uses up the child's allocation of
+        # 5,964. (50,000 - 1,020) / 2 = 24,490, below 25,185.96.
+        ca_wdp_eligible: true
+      worker_2:
+        # Alimony is the spouse's income. 9,600 - 5,964 - 240 = 3,396, and with
+        # (50,000 - 780) / 2 = 24,610 it is 28,006.
+        ca_wdp_eligible: false
+
+- name: Case 36, child support that can be for either child leaves the answer open.
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        own_children_in_household: 2
+        employment_income: 30_000
+      spouse_1:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 2
+        employment_income: 56_000
+        child_support_received: 9_600
+      child_1a:
+        age: 8
+        is_tax_unit_dependent: true
+      child_1b:
+        age: 8
+        is_tax_unit_dependent: true
+      worker_2:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        own_children_in_household: 2
+        employment_income: 30_000
+      spouse_2:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 2
+        employment_income: 56_000
+      child_2a:
+        age: 8
+        is_tax_unit_dependent: true
+        child_support_received: 9_600
+      child_2b:
+        age: 8
+        is_tax_unit_dependent: true
+      worker_3:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        own_children_in_household: 2
+        employment_income: 30_000
+      spouse_3:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 2
+        employment_income: 56_000
+      child_3a:
+        age: 8
+        is_tax_unit_dependent: true
+        child_support_received: 4_800
+      child_3b:
+        age: 8
+        is_tax_unit_dependent: true
+        child_support_received: 4_800
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      child_1a_unit:
+        members: [child_1a]
+      child_1b_unit:
+        members: [child_1b]
+      couple_2:
+        members: [worker_2, spouse_2]
+      child_2a_unit:
+        members: [child_2a]
+      child_2b_unit:
+        members: [child_2b]
+      couple_3:
+        members: [worker_3, spouse_3]
+      child_3a_unit:
+        members: [child_3a]
+      child_3b_unit:
+        members: [child_3b]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1, child_1a, child_1b]
+      family_2:
+        members: [worker_2, spouse_2, child_2a, child_2b]
+      family_3:
+        members: [worker_3, spouse_3, child_3a, child_3b]
+    households:
+      household_1:
+        members: [worker_1, spouse_1, child_1a, child_1b]
+        state_code: CA
+      household_2:
+        members: [worker_2, spouse_2, child_2a, child_2b]
+        state_code: CA
+      household_3:
+        members: [worker_3, spouse_3, child_3a, child_3b]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # For one child: 56,000 - 5,964 = 50,036, and (50,036 - 1,020) / 2 = 24,508.
+        # For both: 56,000 - 2 x 1,164 = 53,672, which gives 26,326, above
+        # 25,185.96. The earlier test stands. It leaves the spouse's income out.
+        ca_wdp_eligible: true
+      worker_2:
+        # The support is entered for one child: 24,508.
+        ca_wdp_eligible: true
+      worker_3:
+        # Each child gets half of it: 26,326.
+        ca_wdp_eligible: false
+
+- name: Case 37, a disabled child without SSI has an allocation.
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        own_children_in_household: 2
+        employment_income: 30_000
+      spouse_1:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 2
+        employment_income: 60_000
+      child_1a:
+        age: 8
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+      child_1b:
+        age: 8
+        is_tax_unit_dependent: true
+      worker_2:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        own_children_in_household: 2
+        employment_income: 30_000
+      spouse_2:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 2
+        employment_income: 60_000
+      child_2a:
+        age: 8
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+        social_security_survivors: 6_000
+      child_2b:
+        age: 8
+        is_tax_unit_dependent: true
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      child_1a_unit:
+        members: [child_1a]
+      child_1b_unit:
+        members: [child_1b]
+      couple_2:
+        members: [worker_2, spouse_2]
+      child_2a_unit:
+        members: [child_2a]
+      child_2b_unit:
+        members: [child_2b]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1, child_1a, child_1b]
+      family_2:
+        members: [worker_2, spouse_2, child_2a, child_2b]
+    households:
+      household_1:
+        members: [worker_1, spouse_1, child_1a, child_1b]
+        state_code: CA
+      household_2:
+        members: [worker_2, spouse_2, child_2a, child_2b]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # The parents' wages are too high for the child's SSI. (60,000 - 2 x 5,964
+        # - 1,020) / 2 = 23,526, below 25,185.96.
+        ca_wdp_eligible: true
+      worker_2:
+        # The child's own 6,000 use up the allocation. (60,000 - 5,964 - 1,020) / 2
+        # = 26,508.
+        ca_wdp_eligible: false
+
+- name: Case 38, a teenager in school has a student deduction.
+  period: 2026
+  input:
+    people:
+      teenager_1:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        is_full_time_student: true
+        employment_income: 60_000
+      parent_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 48_600
+      teenager_2:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 60_000
+      parent_2:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 48_600
+    marital_units:
+      teenager_1_unit:
+        members: [teenager_1]
+      parent_1_unit:
+        members: [parent_1]
+      teenager_2_unit:
+        members: [teenager_2]
+      parent_2_unit:
+        members: [parent_2]
+    tax_units:
+      family_1:
+        members: [teenager_1, parent_1]
+      family_2:
+        members: [teenager_2, parent_2]
+    households:
+      household_1:
+        members: [teenager_1, parent_1]
+        state_code: CA
+      household_2:
+        members: [teenager_2, parent_2]
+        state_code: CA
+  output:
+    people:
+      teenager_1:
+        # The parent leaves (48,600 - 1,020) / 2 - 11,928 = 11,862. Less 240 it is
+        # 11,622, below 13,095.24. A student deducts 9,730 a year (2,410 a month):
+        # (60,000 - 9,730 - 780) / 2 + 11,622 = 36,367, below 39,900.
+        ca_wdp_eligible: true
+      teenager_2:
+        # (60,000 - 780) / 2 + 11,622 = 41,232.
+        ca_wdp_eligible: false
+
+- name: Case 39, a student aged 20 at home is a child for the worksheets.
+  period: 2026
+  input:
+    people:
+      student_1:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        employment_income: 90_542
+      parent_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 50_000
+      student_2:
+        age: 20
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+        employment_income: 80_812
+      parent_2:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 50_000
+    marital_units:
+      student_1_unit:
+        members: [student_1]
+      parent_1_unit:
+        members: [parent_1]
+      student_2_unit:
+        members: [student_2]
+      parent_2_unit:
+        members: [parent_2]
+    tax_units:
+      family_1:
+        members: [student_1, parent_1]
+      family_2:
+        members: [student_2, parent_2]
+    households:
+      household_1:
+        members: [student_1, parent_1]
+        state_code: CA
+      household_2:
+        members: [student_2, parent_2]
+        state_code: CA
+  output:
+    people:
+      student_1:
+        # (90,542 - 9,730 - 1,020) / 2 = 39,896, below 39,900. MC 338 B rounds
+        # nothing.
+        ca_wdp_eligible: true
+      student_2:
+        # Not in school: (80,812 - 1,020) / 2 = 39,896 is 3,324.67 a month. MC 338
+        # rounds it to 3,325, which is the limit.
+        ca_wdp_eligible: false
+
+- name: Case 40, premiums from pretax pay are not part of a worker's wages.
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 57_000
+        pre_tax_health_insurance_premiums: 3_000
+      spouse_1:
+        age: 45
+        is_tax_unit_spouse: true
+        meets_ssi_disability_criteria: true
+        employment_income: 54_000
+      worker_2:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 57_000
+      spouse_2:
+        age: 45
+        is_tax_unit_spouse: true
+        meets_ssi_disability_criteria: true
+        employment_income: 54_000
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+      family_2:
+        members: [worker_2, spouse_2]
+    households:
+      household_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+      household_2:
+        members: [worker_2, spouse_2]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # Together: (57,000 - 3,000 + 54,000 - 1,020) / 2 = 53,490, below 54,100.
+        ca_wdp_eligible: true
+      spouse_1:
+        ca_wdp_eligible: true
+      worker_2:
+        # Together: 54,990. Alone, the wages of the other leave 26,490 or 27,990 for
+        # the SSI/SSP test, above 25,185.96.
+        ca_wdp_eligible: false
+      spouse_2:
+        ca_wdp_eligible: false
+
+- name: Case 41, Social Security at retirement age can come from a disability.
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 68
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 18_000
+        social_security_retirement: 14_400
+      spouse_1:
+        age: 67
+        is_tax_unit_spouse: true
+        pension_income: 18_000
+      worker_2:
+        age: 68
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 18_000
+        social_security_disability: 14_400
+      spouse_2:
+        age: 67
+        is_tax_unit_spouse: true
+        pension_income: 18_000
+      worker_3:
+        age: 63
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 18_000
+        social_security_retirement: 14_400
+      spouse_3:
+        age: 67
+        is_tax_unit_spouse: true
+        pension_income: 18_000
+      worker_4:
+        age: 68
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 18_000
+        social_security_retirement: 18_000
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+      couple_3:
+        members: [worker_3, spouse_3]
+      worker_4_unit:
+        members: [worker_4]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+      family_2:
+        members: [worker_2, spouse_2]
+      family_3:
+        members: [worker_3, spouse_3]
+      family_4:
+        members: [worker_4]
+    households:
+      household_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+      household_2:
+        members: [worker_2, spouse_2]
+        state_code: CA
+      household_3:
+        members: [worker_3, spouse_3]
+        state_code: CA
+      household_4:
+        members: [worker_4]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # If it is exempt: 18,000 - 240 = 17,760, below 25,185.96. If not: 32,160.
+        # The earlier test stands. It counts 14,160 of the worker's own.
+        ca_wdp_eligible: true
+      worker_2:
+        # Entered as a disability benefit, it is exempt: 17,760.
+        ca_wdp_eligible: true
+      worker_3:
+        # Benefits before retirement age were never for a disability: 32,160.
+        ca_wdp_eligible: false
+      worker_4:
+        # If it is exempt: 0. If not: 17,760, above 14,807.28 for one person. The
+        # earlier test stands, with 17,760.
+        ca_wdp_eligible: false
+
+- name: Case 42, veterans and railroad benefits can be for a disability.
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 18_000
+        veterans_benefits: 14_400
+      spouse_1:
+        age: 45
+        is_tax_unit_spouse: true
+        pension_income: 18_000
+      worker_2:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 18_000
+        disability_benefits: 14_400
+      spouse_2:
+        age: 45
+        is_tax_unit_spouse: true
+        pension_income: 18_000
+      worker_3:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 18_000
+        pension_income: 14_400
+      spouse_3:
+        age: 45
+        is_tax_unit_spouse: true
+        pension_income: 18_000
+      worker_4:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 18_000
+        railroad_benefits: 14_400
+      spouse_4:
+        age: 45
+        is_tax_unit_spouse: true
+        pension_income: 18_000
+      worker_5:
+        age: 68
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 18_000
+        railroad_benefits: 14_400
+      spouse_5:
+        age: 45
+        is_tax_unit_spouse: true
+        pension_income: 18_000
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+      couple_3:
+        members: [worker_3, spouse_3]
+      couple_4:
+        members: [worker_4, spouse_4]
+      couple_5:
+        members: [worker_5, spouse_5]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+      family_2:
+        members: [worker_2, spouse_2]
+      family_3:
+        members: [worker_3, spouse_3]
+      family_4:
+        members: [worker_4, spouse_4]
+      family_5:
+        members: [worker_5, spouse_5]
+    households:
+      household_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+      household_2:
+        members: [worker_2, spouse_2]
+        state_code: CA
+      household_3:
+        members: [worker_3, spouse_3]
+        state_code: CA
+      household_4:
+        members: [worker_4, spouse_4]
+        state_code: CA
+      household_5:
+        members: [worker_5, spouse_5]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # If it is exempt: 18,000 - 240 = 17,760, below 25,185.96. If not: 32,160.
+        # The earlier tests stand: 14,160, and 14,160 + 8,610 + 17,760 = 40,530,
+        # below 54,100.
+        ca_wdp_eligible: true
+      worker_2:
+        # Entered as a disability benefit, it is exempt: 17,760.
+        ca_wdp_eligible: true
+      worker_3:
+        # A pension counts: 32,160.
+        ca_wdp_eligible: false
+      worker_4:
+        # As for the first worker.
+        ca_wdp_eligible: true
+      worker_5:
+        # A railroad annuity counts from retirement age: 32,160.
+        ca_wdp_eligible: false
+
+- name: Case 43, a teenager beside a child who isn't the parent's.
+  period: 2026
+  input:
+    people:
+      teenager_1:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+      parent_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 60_000
+      child_1:
+        age: 8
+        is_tax_unit_dependent: true
+      teenager_2:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+        parent_1_id: 21
+      parent_2:
+        age: 45
+        is_tax_unit_head: true
+        person_id: 21
+        own_children_in_household: 1
+        employment_income: 60_000
+      child_2:
+        age: 8
+        is_tax_unit_dependent: true
+      teenager_3:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+      parent_3:
+        age: 45
+        is_tax_unit_head: true
+        person_id: 31
+        own_children_in_household: 1
+        employment_income: 60_000
+      child_3:
+        age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 31
+      teenager_4:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+      parent_4:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 2
+        employment_income: 60_000
+      child_4:
+        age: 8
+        is_tax_unit_dependent: true
+    marital_units:
+      teenager_1_unit:
+        members: [teenager_1]
+      parent_1_unit:
+        members: [parent_1]
+      child_1_unit:
+        members: [child_1]
+      teenager_2_unit:
+        members: [teenager_2]
+      parent_2_unit:
+        members: [parent_2]
+      child_2_unit:
+        members: [child_2]
+      teenager_3_unit:
+        members: [teenager_3]
+      parent_3_unit:
+        members: [parent_3]
+      child_3_unit:
+        members: [child_3]
+      teenager_4_unit:
+        members: [teenager_4]
+      parent_4_unit:
+        members: [parent_4]
+      child_4_unit:
+        members: [child_4]
+    tax_units:
+      family_1:
+        members: [teenager_1, parent_1, child_1]
+      family_2:
+        members: [teenager_2, parent_2, child_2]
+      family_3:
+        members: [teenager_3, parent_3, child_3]
+      family_4:
+        members: [teenager_4, parent_4, child_4]
+    households:
+      household_1:
+        members: [teenager_1, parent_1, child_1]
+        state_code: CA
+      household_2:
+        members: [teenager_2, parent_2, child_2]
+        state_code: CA
+      household_3:
+        members: [teenager_3, parent_3, child_3]
+        state_code: CA
+      household_4:
+        members: [teenager_4, parent_4, child_4]
+        state_code: CA
+  output:
+    people:
+      teenager_1:
+        # One of the two is the own child. If it is the teenager, more than 14,000
+        # are deemed. If not, nothing is. The earlier test stands.
+        ca_wdp_eligible: true
+      teenager_2:
+        # The id names the parent: (60,000 - 1,020) / 2 - 11,928 - 240 = 17,322,
+        # above 13,095.24.
+        ca_wdp_eligible: false
+      teenager_3:
+        # The id says that the other child is the own one. Nothing is deemed.
+        ca_wdp_eligible: true
+      teenager_4:
+        # Both are own children: (60,000 - 5,964 - 1,020) / 2 - 11,928 - 240 =
+        # 14,340.
+        ca_wdp_eligible: false
+
+- name: Case 44, an allocation needs a child of the couple.
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        own_children_in_household: 1
+        employment_income: 30_000
+      spouse_1:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 1
+        employment_income: 60_000
+      child_1a:
+        age: 8
+        is_tax_unit_dependent: true
+      child_1b:
+        age: 8
+        is_tax_unit_dependent: true
+      worker_2:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        own_children_in_household: 1
+        employment_income: 30_000
+      spouse_2:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 60_000
+      child_2a:
+        age: 8
+        is_tax_unit_dependent: true
+      child_2b:
+        age: 8
+        is_tax_unit_dependent: true
+      worker_3:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        person_id: 31
+        employment_income: 30_000
+      spouse_3:
+        age: 45
+        is_tax_unit_spouse: true
+        person_id: 32
+        employment_income: 60_000
+      child_3a:
+        age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 31
+      child_3b:
+        age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 32
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      child_1a_unit:
+        members: [child_1a]
+      child_1b_unit:
+        members: [child_1b]
+      couple_2:
+        members: [worker_2, spouse_2]
+      child_2a_unit:
+        members: [child_2a]
+      child_2b_unit:
+        members: [child_2b]
+      couple_3:
+        members: [worker_3, spouse_3]
+      child_3a_unit:
+        members: [child_3a]
+      child_3b_unit:
+        members: [child_3b]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1, child_1a, child_1b]
+      family_2:
+        members: [worker_2, spouse_2, child_2a, child_2b]
+      family_3:
+        members: [worker_3, spouse_3, child_3a, child_3b]
+    households:
+      household_1:
+        members: [worker_1, spouse_1, child_1a, child_1b]
+        state_code: CA
+      household_2:
+        members: [worker_2, spouse_2, child_2a, child_2b]
+        state_code: CA
+      household_3:
+        members: [worker_3, spouse_3, child_3a, child_3b]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # Each can have an own child, or both the same one. With two allocations:
+        # (60,000 - 11,928 - 1,020) / 2 = 23,526, below 25,185.96. With one: 26,508.
+        # The earlier test stands.
+        ca_wdp_eligible: true
+      worker_2:
+        # One own child: 26,508.
+        ca_wdp_eligible: false
+      worker_3:
+        # The ids name a parent of each child: 23,526.
+        ca_wdp_eligible: true
+
+- name: Case 45, nothing is deemed from a spouse with need-based aid.
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 30_000
+      spouse_1:
+        age: 45
+        is_tax_unit_spouse: true
+        pension_income: 30_000
+        ssi_receives_public_income_maintenance: true
+      worker_2:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 30_000
+      spouse_2:
+        age: 45
+        is_tax_unit_spouse: true
+        pension_income: 30_000
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+      family_2:
+        members: [worker_2, spouse_2]
+    households:
+      household_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+      household_2:
+        members: [worker_2, spouse_2]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # 20 CFR 416.1161(a)(2). (30,000 - 1,020) / 2 = 14,490, below 39,900.
+        ca_wdp_eligible: true
+      worker_2:
+        # 30,000 - 240 = 29,760, above 25,185.96.
+        ca_wdp_eligible: false
+
+- name: Case 46, work expenses that a disability brings come off the wages.
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 57_000
+        medicaid_ltss_irwe_monthly_payments: {2026-03: 1_500, 2026-09: 1_500}
+        medicaid_ltss_irwe_working_when_paid: {2026-03: true, 2026-09: true}
+      spouse_1:
+        age: 45
+        is_tax_unit_spouse: true
+        meets_ssi_disability_criteria: true
+        employment_income: 54_000
+      worker_2:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 70_000
+        medicaid_ltss_irwe_monthly_payments: {2026-03: 1_500, 2026-09: 1_500}
+        medicaid_ltss_irwe_working_when_paid: {2026-03: true, 2026-09: true}
+      spouse_2:
+        age: 67
+        is_tax_unit_spouse: true
+        employment_income: 42_000
+      worker_3:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 70_000
+      spouse_3:
+        age: 67
+        is_tax_unit_spouse: true
+        employment_income: 42_000
+      worker_4:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 30_000
+        medicaid_ltss_irwe_monthly_payments: {2026-03: 1_500, 2026-09: 1_500}
+        medicaid_ltss_irwe_working_when_paid: {2026-03: true, 2026-09: true}
+      spouse_4:
+        age: 67
+        is_tax_unit_spouse: true
+        employment_income: 52_000
+      teenager_5:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 82_000
+        medicaid_ltss_irwe_monthly_payments: {2026-03: 1_500, 2026-09: 1_500}
+        medicaid_ltss_irwe_working_when_paid: {2026-03: true, 2026-09: true}
+      parent_5:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 20_000
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+      couple_3:
+        members: [worker_3, spouse_3]
+      couple_4:
+        members: [worker_4, spouse_4]
+      teenager_5_unit:
+        members: [teenager_5]
+      parent_5_unit:
+        members: [parent_5]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+      family_2:
+        members: [worker_2, spouse_2]
+      family_3:
+        members: [worker_3, spouse_3]
+      family_4:
+        members: [worker_4, spouse_4]
+      family_5:
+        members: [teenager_5, parent_5]
+    households:
+      household_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+      household_2:
+        members: [worker_2, spouse_2]
+        state_code: CA
+      household_3:
+        members: [worker_3, spouse_3]
+        state_code: CA
+      household_4:
+        members: [worker_4, spouse_4]
+        state_code: CA
+      household_5:
+        members: [teenager_5, parent_5]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # MC 338, line 15. (57,000 + 54,000 - 3,000 - 1,020) / 2 = 53,490, below
+        # 54,100. Case 40 has the couple without the expenses.
+        ca_wdp_eligible: true
+      spouse_1:
+        ca_wdp_eligible: true
+      worker_2:
+        # (70,000 + 42,000 - 3,000 - 1,020) / 2 = 53,990, below 54,100.
+        ca_wdp_eligible: true
+      worker_3:
+        # Without the expenses: 55,490.
+        ca_wdp_eligible: false
+      worker_4:
+        # They don't come off the spouse's wages in MC 338 A: (52,000 - 1,020) / 2
+        # = 25,490, above 25,185.96.
+        ca_wdp_eligible: false
+      teenager_5:
+        # MC 338 B, line 8. (82,000 - 3,000 - 1,020) / 2 = 38,990, below 39,900.
+        # Nothing is deemed: the parent's 9,490 are below 11,928.
+        ca_wdp_eligible: true
+
+- name: Case 47, a business loss and work expenses of a parent or spouse are left out.
+  period: 2026
+  input:
+    people:
+      teenager_1:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+      parent_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 70_000
+      spouse_1:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 1
+        self_employment_income: -20_000
+      teenager_2:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+      parent_2:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 70_000
+      spouse_2:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 1
+      worker_3:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        own_children_in_household: 2
+        employment_income: 50_000
+      spouse_3:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 2
+        employment_income: 62_500
+        social_security_disability: 1_200
+        medicaid_ltss_irwe_monthly_payments: {2026-03: 1_500, 2026-09: 1_500}
+        medicaid_ltss_irwe_working_when_paid: {2026-03: true, 2026-09: true}
+      child_3a:
+        age: 8
+        is_tax_unit_dependent: true
+      child_3b:
+        age: 8
+        is_tax_unit_dependent: true
+      worker_4:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        own_children_in_household: 2
+        employment_income: 50_000
+      spouse_4:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 2
+        employment_income: 62_500
+        social_security_disability: 1_200
+      child_4a:
+        age: 8
+        is_tax_unit_dependent: true
+      child_4b:
+        age: 8
+        is_tax_unit_dependent: true
+      worker_5:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        own_children_in_household: 2
+        employment_income: 50_000
+      spouse_5:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 2
+        employment_income: 67_500
+        is_blind: true
+        medicaid_ltss_blind_work_expenses: {2026-03: 3_000}
+      child_5a:
+        age: 8
+        is_tax_unit_dependent: true
+      child_5b:
+        age: 8
+        is_tax_unit_dependent: true
+      worker_6:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        own_children_in_household: 2
+        employment_income: 50_000
+      spouse_6:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 2
+        employment_income: 67_500
+        is_blind: true
+      child_6a:
+        age: 8
+        is_tax_unit_dependent: true
+      child_6b:
+        age: 8
+        is_tax_unit_dependent: true
+    marital_units:
+      teenager_1_unit:
+        members: [teenager_1]
+      couple_1:
+        members: [parent_1, spouse_1]
+      teenager_2_unit:
+        members: [teenager_2]
+      couple_2:
+        members: [parent_2, spouse_2]
+      couple_3:
+        members: [worker_3, spouse_3]
+      child_3a_unit:
+        members: [child_3a]
+      child_3b_unit:
+        members: [child_3b]
+      couple_4:
+        members: [worker_4, spouse_4]
+      child_4a_unit:
+        members: [child_4a]
+      child_4b_unit:
+        members: [child_4b]
+      couple_5:
+        members: [worker_5, spouse_5]
+      child_5a_unit:
+        members: [child_5a]
+      child_5b_unit:
+        members: [child_5b]
+      couple_6:
+        members: [worker_6, spouse_6]
+      child_6a_unit:
+        members: [child_6a]
+      child_6b_unit:
+        members: [child_6b]
+    tax_units:
+      family_1:
+        members: [teenager_1, parent_1, spouse_1]
+      family_2:
+        members: [teenager_2, parent_2, spouse_2]
+      family_3:
+        members: [worker_3, spouse_3, child_3a, child_3b]
+      family_4:
+        members: [worker_4, spouse_4, child_4a, child_4b]
+      family_5:
+        members: [worker_5, spouse_5, child_5a, child_5b]
+      family_6:
+        members: [worker_6, spouse_6, child_6a, child_6b]
+    households:
+      household_1:
+        members: [teenager_1, parent_1, spouse_1]
+        state_code: CA
+      household_2:
+        members: [teenager_2, parent_2, spouse_2]
+        state_code: CA
+      household_3:
+        members: [worker_3, spouse_3, child_3a, child_3b]
+        state_code: CA
+      household_4:
+        members: [worker_4, spouse_4, child_4a, child_4b]
+        state_code: CA
+      household_5:
+        members: [worker_5, spouse_5, child_5a, child_5b]
+        state_code: CA
+      household_6:
+        members: [worker_6, spouse_6, child_6a, child_6b]
+        state_code: CA
+  output:
+    people:
+      teenager_1:
+        # The loss comes off the other parent's wages (POMS SI 00820.210 A.2).
+        # (50,000 - 1,020) / 2 - 17,892 - 240 = 6,358, below 13,095.24.
+        ca_wdp_eligible: true
+      teenager_2:
+        # (70,000 - 1,020) / 2 - 17,892 - 240 = 16,358.
+        ca_wdp_eligible: false
+      worker_3:
+        # Together: (112,500 - 3,000 - 1,020) / 2 = 54,240. Alone, 20 CFR
+        # 416.1161(a)(24): 62,500 - 3,000 + 1,200 - 2 x 5,964 = 48,772, and
+        # (48,772 - 1,020) / 2 = 23,876, below 25,185.96.
+        ca_wdp_eligible: true
+      spouse_3:
+        # (50,000 - 2 x 5,964 - 1,020) / 2 = 18,526.
+        ca_wdp_eligible: true
+      worker_4:
+        # Without the expenses: (51,772 - 1,020) / 2 = 25,376.
+        ca_wdp_eligible: false
+      spouse_4:
+        ca_wdp_eligible: true
+      worker_5:
+        # Together: 58,240. Alone, 20 CFR 416.1161(a)(15): 67,500 - 3,000 - 2 x
+        # 5,964 = 52,572, and (52,572 - 1,020) / 2 = 25,776, below 26,861.28 for a
+        # couple with one blind spouse.
+        ca_wdp_eligible: true
+      worker_6:
+        # Without the expenses: (55,572 - 1,020) / 2 = 27,276.
+        ca_wdp_eligible: false
+
+- name: Case 48, no entry says whether a teenager is in school.
+  period: 2026
+  input:
+    people:
+      teenager_1:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 85_000
+      parent_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+      teenager_2:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 60_000
+      parent_2:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 48_600
+    marital_units:
+      teenager_1_unit:
+        members: [teenager_1]
+      parent_1_unit:
+        members: [parent_1]
+      teenager_2_unit:
+        members: [teenager_2]
+      parent_2_unit:
+        members: [parent_2]
+    tax_units:
+      family_1:
+        members: [teenager_1, parent_1]
+      family_2:
+        members: [teenager_2, parent_2]
+    households:
+      household_1:
+        members: [teenager_1, parent_1]
+        state_code: CA
+      household_2:
+        members: [teenager_2, parent_2]
+        state_code: CA
+  output:
+    people:
+      teenager_1:
+        # A student has (85,000 - 9,730 - 1,020) / 2 = 37,125, below 39,900. Anybody
+        # else has 41,990. The earlier test stands, with 41,990. Case 38 has the
+        # entry.
+        ca_wdp_eligible: false
+      teenager_2:
+        # As in Case 38: 36,367 for a student and 41,232 for anybody else. The
+        # earlier test stands. It leaves the parent out: 29,490.
+        ca_wdp_eligible: true

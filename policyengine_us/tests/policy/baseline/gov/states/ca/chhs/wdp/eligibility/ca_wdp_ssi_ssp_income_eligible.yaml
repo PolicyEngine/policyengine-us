@@ -635,7 +635,7 @@
     people:
       teenager:
         # MPP 49-050.253: blind children have the standards for blind adults.
-        # 14,358 is below 14,807.28.
+        # 14,358 is below (994 + 324.32) x 12 = 15,819.84.
         ca_wdp_ssi_ssp_income_eligible: true
 
 - name: One parent's wages take the SSI rate for one
@@ -931,3 +931,834 @@
       worker:
         # 15,000 - 240 = 14,760.
         ca_wdp_ssi_ssp_income_eligible: true
+
+# At each level: a cent below, at it and a cent above.
+
+- name: A single blind worker's pension at the level for one blind person
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+        pension_income: 16_059.83
+        is_blind: true
+      worker_2:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+        pension_income: 16_059.84
+        is_blind: true
+      worker_3:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+        pension_income: 16_059.85
+        is_blind: true
+    marital_units:
+      couple_1:
+        members: [worker_1]
+      couple_2:
+        members: [worker_2]
+      couple_3:
+        members: [worker_3]
+    tax_units:
+      family_1:
+        members: [worker_1]
+      family_2:
+        members: [worker_2]
+      family_3:
+        members: [worker_3]
+    households:
+      household_1:
+        members: [worker_1]
+        state_code: CA
+      household_2:
+        members: [worker_2]
+        state_code: CA
+      household_3:
+        members: [worker_3]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # (994 + 324.32) x 12 = 15,819.84. 16,059.84 - 240 = 15,819.84.
+        ca_wdp_ssi_ssp_income_eligible: true
+      worker_2:
+        ca_wdp_ssi_ssp_income_eligible: false
+      worker_3:
+        ca_wdp_ssi_ssp_income_eligible: false
+
+- name: Two blind workers' pensions at the level for two blind people
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+        pension_income: 15_132.19
+        is_blind: true
+      spouse_1:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 18_000
+        pension_income: 13_000
+        meets_ssi_disability_criteria: true
+        is_blind: true
+      worker_2:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+        pension_income: 15_132.20
+        is_blind: true
+      spouse_2:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 18_000
+        pension_income: 13_000
+        meets_ssi_disability_criteria: true
+        is_blind: true
+      worker_3:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+        pension_income: 15_132.21
+        is_blind: true
+      spouse_3:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 18_000
+        pension_income: 13_000
+        meets_ssi_disability_criteria: true
+        is_blind: true
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+      couple_3:
+        members: [worker_3, spouse_3]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+      family_2:
+        members: [worker_2, spouse_2]
+      family_3:
+        members: [worker_3, spouse_3]
+    households:
+      household_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+      household_2:
+        members: [worker_2, spouse_2]
+        state_code: CA
+      household_3:
+        members: [worker_3, spouse_3]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # (1,491 + 833.35) x 12 = 27,892.20. 15,132.20 + 13,000 - 240 = 27,892.20.
+        ca_wdp_ssi_ssp_income_eligible: true
+      worker_2:
+        ca_wdp_ssi_ssp_income_eligible: false
+      worker_3:
+        ca_wdp_ssi_ssp_income_eligible: false
+
+- name: A blind and a disabled worker's pensions at the level for one blind person
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+        pension_income: 14_101.27
+        is_blind: true
+      spouse_1:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 18_000
+        pension_income: 13_000
+        meets_ssi_disability_criteria: true
+      worker_2:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+        pension_income: 14_101.28
+        is_blind: true
+      spouse_2:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 18_000
+        pension_income: 13_000
+        meets_ssi_disability_criteria: true
+      worker_3:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+        pension_income: 14_101.29
+        is_blind: true
+      spouse_3:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 18_000
+        pension_income: 13_000
+        meets_ssi_disability_criteria: true
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+      couple_3:
+        members: [worker_3, spouse_3]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+      family_2:
+        members: [worker_2, spouse_2]
+      family_3:
+        members: [worker_3, spouse_3]
+    households:
+      household_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+      household_2:
+        members: [worker_2, spouse_2]
+        state_code: CA
+      household_3:
+        members: [worker_3, spouse_3]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # (1,491 + 747.44) x 12 = 26,861.28. 14,101.28 + 13,000 - 240 = 26,861.28.
+        ca_wdp_ssi_ssp_income_eligible: true
+      worker_2:
+        ca_wdp_ssi_ssp_income_eligible: false
+      worker_3:
+        ca_wdp_ssi_ssp_income_eligible: false
+
+- name: Two disabled workers' pensions at the level for two
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+        pension_income: 12_425.95
+      spouse_1:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 18_000
+        pension_income: 13_000
+        meets_ssi_disability_criteria: true
+      worker_2:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+        pension_income: 12_425.96
+      spouse_2:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 18_000
+        pension_income: 13_000
+        meets_ssi_disability_criteria: true
+      worker_3:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+        pension_income: 12_425.97
+      spouse_3:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 18_000
+        pension_income: 13_000
+        meets_ssi_disability_criteria: true
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+      couple_3:
+        members: [worker_3, spouse_3]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+      family_2:
+        members: [worker_2, spouse_2]
+      family_3:
+        members: [worker_3, spouse_3]
+    households:
+      household_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+      household_2:
+        members: [worker_2, spouse_2]
+        state_code: CA
+      household_3:
+        members: [worker_3, spouse_3]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # 12,425.96 + 13,000 - 240 = 25,185.96.
+        ca_wdp_ssi_ssp_income_eligible: true
+      worker_2:
+        ca_wdp_ssi_ssp_income_eligible: false
+      worker_3:
+        ca_wdp_ssi_ssp_income_eligible: false
+
+- name: A single disabled worker's pension at the level for one
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+        pension_income: 15_047.27
+      worker_2:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+        pension_income: 15_047.28
+      worker_3:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+        pension_income: 15_047.29
+    marital_units:
+      couple_1:
+        members: [worker_1]
+      couple_2:
+        members: [worker_2]
+      couple_3:
+        members: [worker_3]
+    tax_units:
+      family_1:
+        members: [worker_1]
+      family_2:
+        members: [worker_2]
+      family_3:
+        members: [worker_3]
+    households:
+      household_1:
+        members: [worker_1]
+        state_code: CA
+      household_2:
+        members: [worker_2]
+        state_code: CA
+      household_3:
+        members: [worker_3]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # 15,047.28 - 240 = 14,807.28.
+        ca_wdp_ssi_ssp_income_eligible: true
+      worker_2:
+        ca_wdp_ssi_ssp_income_eligible: false
+      worker_3:
+        ca_wdp_ssi_ssp_income_eligible: false
+
+- name: A disabled teenager's pension at the level for a disabled minor
+  period: 2026
+  input:
+    people:
+      teenager_1:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+        pension_income: 13_335.23
+      parent_1_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+      teenager_2:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+        pension_income: 13_335.24
+      parent_1_2:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+      teenager_3:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+        pension_income: 13_335.25
+      parent_1_3:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+    marital_units:
+      teenager_unit_1:
+        members: [teenager_1]
+      parents_1:
+        members: [parent_1_1]
+      teenager_unit_2:
+        members: [teenager_2]
+      parents_2:
+        members: [parent_1_2]
+      teenager_unit_3:
+        members: [teenager_3]
+      parents_3:
+        members: [parent_1_3]
+    tax_units:
+      family_1:
+        members: [teenager_1, parent_1_1]
+      family_2:
+        members: [teenager_2, parent_1_2]
+      family_3:
+        members: [teenager_3, parent_1_3]
+    households:
+      household_1:
+        members: [teenager_1, parent_1_1]
+        state_code: CA
+      household_2:
+        members: [teenager_2, parent_1_2]
+        state_code: CA
+      household_3:
+        members: [teenager_3, parent_1_3]
+        state_code: CA
+  output:
+    people:
+      teenager_1:
+        # 13,335.24 - 240 = 13,095.24.
+        ca_wdp_ssi_ssp_income_eligible: true
+      teenager_2:
+        ca_wdp_ssi_ssp_income_eligible: false
+      teenager_3:
+        ca_wdp_ssi_ssp_income_eligible: false
+
+- name: A blind worker's spouse without a disability takes the category of the worker
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+        is_blind: true
+      spouse_1:
+        age: 45
+        is_tax_unit_spouse: true
+        pension_income: 28_132.19
+      worker_2:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+        is_blind: true
+      spouse_2:
+        age: 45
+        is_tax_unit_spouse: true
+        pension_income: 28_132.20
+      worker_3:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+        is_blind: true
+      spouse_3:
+        age: 45
+        is_tax_unit_spouse: true
+        pension_income: 28_132.21
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+      couple_3:
+        members: [worker_3, spouse_3]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+      family_2:
+        members: [worker_2, spouse_2]
+      family_3:
+        members: [worker_3, spouse_3]
+    households:
+      household_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+      household_2:
+        members: [worker_2, spouse_2]
+        state_code: CA
+      household_3:
+        members: [worker_3, spouse_3]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # POMS SI 01320.430 C.7. 28,132.20 - 240 = 27,892.20, the level for two
+        # blind people.
+        ca_wdp_ssi_ssp_income_eligible: true
+      worker_2:
+        ca_wdp_ssi_ssp_income_eligible: false
+      worker_3:
+        ca_wdp_ssi_ssp_income_eligible: false
+
+- name: A blind worker's spouse aged 67 keeps the category of the aged
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+        is_blind: true
+      spouse_1:
+        age: 67
+        is_tax_unit_spouse: true
+        pension_income: 27_101.27
+      worker_2:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+        is_blind: true
+      spouse_2:
+        age: 67
+        is_tax_unit_spouse: true
+        pension_income: 27_101.28
+      worker_3:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+        is_blind: true
+      spouse_3:
+        age: 67
+        is_tax_unit_spouse: true
+        pension_income: 27_101.29
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+      couple_3:
+        members: [worker_3, spouse_3]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+      family_2:
+        members: [worker_2, spouse_2]
+      family_3:
+        members: [worker_3, spouse_3]
+    households:
+      household_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+      household_2:
+        members: [worker_2, spouse_2]
+        state_code: CA
+      household_3:
+        members: [worker_3, spouse_3]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # "Blind Person with Spouse who is Aged or has Disability": 26,861.28.
+        # 27,101.28 - 240 = 26,861.28.
+        ca_wdp_ssi_ssp_income_eligible: true
+      worker_2:
+        ca_wdp_ssi_ssp_income_eligible: false
+      worker_3:
+        ca_wdp_ssi_ssp_income_eligible: false
+
+- name: A disabled worker's blind spouse brings the level for one blind person
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+      spouse_1:
+        age: 45
+        is_tax_unit_spouse: true
+        pension_income: 27_101.27
+        is_blind: true
+      worker_2:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+      spouse_2:
+        age: 45
+        is_tax_unit_spouse: true
+        pension_income: 27_101.28
+        is_blind: true
+      worker_3:
+        age: 45
+        is_tax_unit_head: true
+        ssi_countable_resources: 10_000
+        meets_ssi_disability_criteria: true
+        employment_income: 20_000
+      spouse_3:
+        age: 45
+        is_tax_unit_spouse: true
+        pension_income: 27_101.29
+        is_blind: true
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+      couple_3:
+        members: [worker_3, spouse_3]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+      family_2:
+        members: [worker_2, spouse_2]
+      family_3:
+        members: [worker_3, spouse_3]
+    households:
+      household_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+      household_2:
+        members: [worker_2, spouse_2]
+        state_code: CA
+      household_3:
+        members: [worker_3, spouse_3]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # 27,101.28 - 240 = 26,861.28.
+        ca_wdp_ssi_ssp_income_eligible: true
+      worker_2:
+        ca_wdp_ssi_ssp_income_eligible: false
+      worker_3:
+        ca_wdp_ssi_ssp_income_eligible: false
+
+- name: A blind teenager's level is the one for a blind adult
+  period: 2026
+  input:
+    people:
+      teenager:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+        is_blind: true
+      parent_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 68_000
+      parent_2:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 1
+    marital_units:
+      teenager_unit:
+        members: [teenager]
+      parents:
+        members: [parent_1, parent_2]
+    tax_units:
+      family:
+        members: [teenager, parent_1, parent_2]
+    households:
+      household:
+        members: [teenager, parent_1, parent_2]
+        state_code: CA
+  output:
+    people:
+      teenager:
+        # (68,000 - 1,020) / 2 - 17,892 - 240 = 15,358, below 15,819.84 and above
+        # 14,807.28.
+        ca_wdp_ssi_ssp_income_eligible: true
+
+- name: A teenager and a parent in 2001 have the results without parental deeming
+  period: 2001
+  input:
+    people:
+      teenager:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 4_800
+      parent_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 45_600
+    marital_units:
+      teenager_unit:
+        members: [teenager]
+      parents:
+        members: [parent_1]
+    tax_units:
+      family:
+        members: [teenager, parent_1]
+    households:
+      household:
+        members: [teenager, parent_1]
+        state_code: CA
+  output:
+    people:
+      teenager:
+        # The model has no property limit and no minimum state supplement before
+        # 2015, so it can't tell if the parent is on SSI/SSP or in the program. It
+        # leaves the parent's income out.
+        ca_wdp_income_eligible: true
+        ca_wdp_ssi_ssp_income_eligible: true
+
+- name: A teenager and a parent in 2014 have the results without parental deeming
+  period: 2014
+  input:
+    people:
+      teenager:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        employment_income: 4_800
+      parent_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 12_000
+    marital_units:
+      teenager_unit:
+        members: [teenager]
+      parents:
+        members: [parent_1]
+    tax_units:
+      family:
+        members: [teenager, parent_1]
+    households:
+      household:
+        members: [teenager, parent_1]
+        state_code: CA
+  output:
+    people:
+      teenager:
+        ca_wdp_income_eligible: true
+        ca_wdp_ssi_ssp_income_eligible: true
+
+- name: Two parents' wages count in 2027
+  period: 2027
+  input:
+    people:
+      teenager_1:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        is_full_time_student: false
+        employment_income: 6_000
+      parent_1_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 50_000
+      parent_2_1:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 1
+      teenager_2:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        is_full_time_student: false
+        employment_income: 6_000
+      parent_1_2:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 120_000
+      parent_2_2:
+        age: 45
+        is_tax_unit_spouse: true
+        own_children_in_household: 1
+    marital_units:
+      teenager_unit_1:
+        members: [teenager_1]
+      parents_1:
+        members: [parent_1_1, parent_2_1]
+      teenager_unit_2:
+        members: [teenager_2]
+      parents_2:
+        members: [parent_1_2, parent_2_2]
+    tax_units:
+      family_1:
+        members: [teenager_1, parent_1_1, parent_2_1]
+      family_2:
+        members: [teenager_2, parent_1_2, parent_2_2]
+    households:
+      household_1:
+        members: [teenager_1, parent_1_1, parent_2_1]
+        state_code: CA
+      household_2:
+        members: [teenager_2, parent_1_2, parent_2_2]
+        state_code: CA
+  output:
+    people:
+      teenager_1:
+        # The SSI rate for two is 1,544 x 12 = 18,528. (50,000 - 1,020) / 2 - 18,528
+        # - 240 = 5,722. For wages of 120,000 it is 40,722.
+        ca_wdp_income_eligible: true
+        ca_wdp_ssi_ssp_income_eligible: true
+      teenager_2:
+        ca_wdp_income_eligible: false
+        ca_wdp_ssi_ssp_income_eligible: false
