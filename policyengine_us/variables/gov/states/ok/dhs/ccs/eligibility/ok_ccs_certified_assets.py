@@ -27,8 +27,9 @@ class ok_ccs_certified_assets(spm_unit_assets):
         "or renew (45 CFR 98.21(a)(1)). This applies only if the family "
         "passed the income, activity, asset and child tests in the recorded "
         "month, so supply its ages, work hours and other circumstances for "
-        "that month too. From February 2027, a family that passed and stayed "
-        "enrolled gets the higher limit to renew at its next renewal."
+        "that month too. From February 2027, a family that passed gets the "
+        "higher limit to renew if its next recorded month is 12 months later. "
+        "ok_ccs_enrolled describes the exceptions."
     )
     definition_period = MONTH
     default_value = -1.0

@@ -39,17 +39,24 @@ def _approved(spm_unit, month, parameters, renews):
     )
 
 
+def _has_enrolled_entry(spm_unit, month):
+    """Return whether ok_ccs_enrolled has an entry this month, for any family."""
+    return any(
+        has_input_for_period(spm_unit.simulation, "ok_ccs_enrolled", period)
+        for period in (month, month.this_year)
+    )
+
+
 def _months_followed(period, parameters):
     """Yield the months in which to follow each family's records, oldest first.
 
-    An approval that was in force when the shares took effect began in the year
-    before, or earlier if its last renewal is not recorded. Start two years
-    before the shares, but follow no family for longer than a child can get care.
-    That also ends the walk if a reform applies the shares at every date.
+    The first renewals under the shares follow approvals made 12 months before.
+    Start there, but follow no family for longer than a child can get care. That
+    also ends the walk if a reform applies the shares at every date.
     """
     ccs = parameters.gov.states.ok.dhs.ccs
     longest = ccs.eligibility.child_age_limit(period.start) * MONTHS_IN_YEAR
-    months = 2 * MONTHS_IN_YEAR
+    months = MONTHS_IN_YEAR
     month = period
     while months < longest and ccs.income.smi_rate.in_effect(month.start):
         months += 1
@@ -64,52 +71,44 @@ def _follow_records(spm_unit, period, parameters):
     Return whether the family is within an approval this month, and whether it
     renews if it is not.
     """
-    # OAC 340:40-3-1(a)(1)(B): a family has to apply again when its case was
-    # closed for more than 30 days.
-    reopening_months = parameters(
-        period
-    ).gov.states.ok.dhs.ccs.eligibility.reopening_months
-    approved = assumed = refused = closed = np.zeros(spm_unit.count, dtype=bool)
-    months_since = months_over = np.zeros(spm_unit.count)
+    approved = refused = closed = np.zeros(spm_unit.count, dtype=bool)
+    months_since = np.zeros(spm_unit.count)
     for month in _months_followed(period, parameters):
         recorded = spm_unit("ok_ccs_certified_assets", month) >= 0
         months_since = months_since + 1
-        approval_ends = months_since >= MONTHS_IN_YEAR
-        # A closed case does not renew. An assumed approval ends with it. A
-        # recorded one keeps its limit for its 12 months.
-        approved = approved & ~(closed & (assumed | approval_ends))
-        refused = refused & ~recorded & ~approval_ends
-        # If no renewal is recorded when an approval ends, assume that the family
-        # renews in that month.
-        renewal_assumed = approved & approval_ends & ~recorded
-        determined = recorded | renewal_assumed
-        # A renewal is due after 12 months (OAC 340:40-9-1(b)), so it falls in the
-        # last month of an approval or later. A family recorded earlier than that
-        # left and applies again, or its case was reopened within a month. A
-        # family that renews early to match its food benefits enters
-        # ok_ccs_enrolled.
-        early = months_since < MONTHS_IN_YEAR - 1
-        applies_again = recorded & early & (months_since > reopening_months)
-        enrolled = spm_unit("ok_ccs_enrolled", month) & ~refused
-        renews = (approved & ~closed & ~applies_again) | enrolled
+        entered = _has_enrolled_entry(spm_unit, month)
+        enrolled = spm_unit("ok_ccs_enrolled", month)
+        if entered and not enrolled.any():
+            # An entry for one family sets this input for all of them, so false is
+            # sure to be an entry only if no family has true. Then the family left.
+            closed = closed | approved
+        # A renewal is due 12 months after the last one (OAC 340:40-9-1(b)), so a
+        # family recorded in that month renews, unless ok_ccs_enrolled has an entry.
+        # In any other month, the records do not show whether the family renews or
+        # applies again, and they do not show whether a case closed over the chart
+        # limit was reopened. Then ok_ccs_enrolled decides.
+        renewal_due = approved & ~closed & (months_since == MONTHS_IN_YEAR)
+        renewal_due = renewal_due & (not entered)
+        within_12_months = ~recorded & (months_since < MONTHS_IN_YEAR)
+        approved = approved & within_12_months
+        refused = refused & within_12_months
+        renews = (recorded & renewal_due) | (enrolled & ~refused)
         if month.start == period.start:
-            return approved & ~determined, renews
+            return approved, renews
 
-        if determined.any():
+        if recorded.any():
             passed = _approved(spm_unit, month, parameters, renews)
-            approved = where(determined, passed, approved)
-            assumed = where(determined, renewal_assumed, assumed)
+            approved = where(recorded, passed, approved)
             refused = where(recorded, ~passed, refused)
-            closed = closed & ~determined
-            months_since = where(determined, 0, months_since)
+            closed = closed & ~recorded
+            months_since = where(recorded, 0, months_since)
         if approved.any():
             # Income over the chart limit closes the case (OAC 340:40-9-2(f)).
             income = spm_unit("ok_ccs_countable_income", month)
             over = approved & (income > _chart_limit(spm_unit, month, parameters))
             if over.any():
                 over = over & ~income_test_waived(spm_unit, month)
-            months_over = where(over, months_over + 1, 0)
-            closed = closed | (months_over > reopening_months)
+            closed = closed | over
 
 
 class ok_ccs_income_eligible(Variable):
@@ -123,9 +122,8 @@ class ok_ccs_income_eligible(Variable):
         "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-4.pdf#page=2",
         "https://oklahoma.gov/okdhs/newsroom/2026/september/comm252026.html",
         "https://www.ecfr.gov/current/title-45/section-98.21#p-98.21(a)(1)",
-        "https://www.law.cornell.edu/regulations/oklahoma/Okla-Admin-Code-SS-340-40-3-1",
-        "https://www.law.cornell.edu/regulations/oklahoma/Okla-Admin-Code-SS-340-40-9-1",
-        "https://www.law.cornell.edu/regulations/oklahoma/Okla-Admin-Code-SS-340-40-9-2",
+        # OAC 340:40-3-1, 340:40-9-1 and 340:40-9-2, as amended effective 9-15-26
+        "https://prod-ok-administrativerules.tecuity.com/api/BlobStorageGetFile?storageContainer=TitleHtml&name=Title_340.html",
     )
 
     def formula(spm_unit, period, parameters):
@@ -139,10 +137,9 @@ class ok_ccs_income_eligible(Variable):
             return countable_income <= chart_limit
 
         # The entry and renewal shares apply in the month a family enters or
-        # renews, and in every month for a family with no approval on record.
-        # "Continued eligibility at renewal for families already enrolled" is up
-        # to 70%. A family is already enrolled if its last application or renewal
-        # was approved and its case was not closed since.
+        # renews, and in a month with no application or renewal recorded in the
+        # last twelve. "Continued eligibility at renewal for families already
+        # enrolled" is up to 70%.
         # 45 CFR 98.21(a)(1): between determinations, a family stays eligible
         # while its income is at most 85% of the state median income, which is
         # the chart limit. A recorded month counts as an approval only if the

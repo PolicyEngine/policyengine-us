@@ -10,34 +10,35 @@ class ok_ccs_enrolled(Variable):
         "Enter true for a family that is renewing, and false for a family "
         "that is applying. It defaults to false, so from February 2027 a "
         "family that applies gets the lower limit for new families. "
-        "A family with an approval on record does not need this input. If its "
-        "last application or renewal is recorded in ok_ccs_certified_assets and "
-        "it passed every test in that month, the model counts it as enrolled. "
-        "In the later months of that approval, the family stays eligible up to "
+        "Enter each application or renewal month in ok_ccs_certified_assets. "
+        "In the later months of an approval, the family stays eligible up to "
         "the Appendix C-4 limit, 85% of the state median income (45 CFR "
-        "98.21(a)(1)). When the 12 months end with no renewal recorded, the "
-        "model assumes that the family renews. If the family did not pass, it "
-        "is a new applicant in the months that follow. The model follows the "
-        "months recorded since February 2025. "
-        "For a family that left the program and applies again, record both "
-        "months. A month recorded 2 to 10 months after the last application or "
-        "renewal, recorded or assumed, counts as a new application, because no "
-        "renewal is due then (OAC 340:40-9-1(b)). A family that was over the "
-        "Appendix C-4 limit for two months in a row also has to apply again (OAC "
-        "340:40-3-1(a)(1)(B)). If the family was still enrolled, for example "
-        "because it renewed early to match the dates of its food benefits, enter "
-        "true for that month. "
+        "98.21(a)(1)), if it passed every test in the month it applied or "
+        "renewed. If it did not, the family is a new applicant in the months "
+        "that follow. "
+        "A month recorded exactly 12 months after such an approval counts as a "
+        "renewal if this input has no entry in that month (OAC 340:40-9-1(b)) "
+        "and the family's income was never over the Appendix C-4 limit between "
+        "the two. If the family left the program and applies again in that "
+        "month, enter false for it. An entry between the two months that is "
+        "false for every family also means that the family left. "
+        "In every other case, enter true if the family is still enrolled: if it "
+        "renewed and no month is recorded, if it renews in another month, or if "
+        "its case was closed over the limit and reopened within 30 days (OAC "
+        "340:40-9-2(g)). "
+        "A family that closed its case itself and comes back within the 12 "
+        "months is reopened (OAC 340:40-9-2(g)). Do not record that month. "
         "The model reads this input in the month of an application or renewal, "
-        "and in every month for a family with no approval on record. An entry "
-        "for one family sets this input for every family in the simulation "
-        "from that month on, and families without an entry in that month get "
-        "false. So in each month with an entry, enter true again for every "
-        "family that is still enrolled. After a refusal, enter false."
+        "and in a month with no application or renewal recorded in the last 12. "
+        "An entry for one family sets this input for every family in the "
+        "simulation from that month on, and families without an entry in that "
+        "month get false. So in each month with an entry, enter true again for "
+        "every family that is still enrolled. After a refusal, enter false."
     )
     defined_for = StateCode.OK
     reference = (
         "https://oklahoma.gov/okdhs/newsroom/2026/september/comm252026.html",
         "https://www.ecfr.gov/current/title-45/section-98.21#p-98.21(a)(1)",
-        "https://www.law.cornell.edu/regulations/oklahoma/Okla-Admin-Code-SS-340-40-3-1",
-        "https://www.law.cornell.edu/regulations/oklahoma/Okla-Admin-Code-SS-340-40-9-1",
+        # OAC 340:40-9-1 and 340:40-9-2, as amended effective 9-15-26
+        "https://prod-ok-administrativerules.tecuity.com/api/BlobStorageGetFile?storageContainer=TitleHtml&name=Title_340.html",
     )

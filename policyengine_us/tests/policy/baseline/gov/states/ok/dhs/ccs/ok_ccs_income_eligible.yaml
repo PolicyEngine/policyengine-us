@@ -326,9 +326,8 @@
     # $2,900 is under the $3,008 to enter. In the later months of the approval
     # the limit is 85%: $96,528 x 0.68 x 0.85 / 12 = $4,649 (45 CFR 98.21(a)(1)).
     # The family with no recorded approval is tested against $3,008 every month.
-    # February 2028 is month 13. The first two families were approved, so they
-    # renew at 70%, and the third must enter at 55%. The model projects those
-    # limits, so these incomes are far from them.
+    # February 2028 is month 13, so each family must qualify again at 55%. The
+    # model projects that limit, so these incomes are far from it.
     ok_ccs_income_eligible:
       2027-02: [true, true, true]
       2027-05: [true, false, false]
@@ -397,8 +396,8 @@
     # they end, $4,000 <= $4,649 for the rest of the approval.
     ok_ccs_income_eligible: {2027-05: [true, true]}
 
-# From here on, "already enrolled" comes from the months recorded in
-# ok_ccs_certified_assets. Limits for two: $3,008 to enter, $3,829 to renew and
+# From here on, a month recorded in ok_ccs_certified_assets 12 months after an
+# approval is a renewal. Limits for two: $3,008 to enter, $3,829 to renew and
 # $4,649 within an approval.
 - name: Case 20, families that renew in different months each keep the renewal limit.
   period: 2027-02
@@ -475,15 +474,15 @@
     # June 2027: $3,500 <= $3,829 to renew. $4,000 in May 2028 is within the
     # approval's $4,649. In June 2028 the limits are projected, and $3,500 is far
     # from both. The second family was approved in October 2026. No renewal is
-    # due eight months later (OAC 340:40-9-1(b)), so it left and applies again.
-    # The third was refused in June 2026 ($4,526 > $4,525). Both must enter in
-    # June 2027, and $3,500 > $3,008.
+    # due eight months later (OAC 340:40-9-1(b)), so that month counts as a new
+    # application. The third was refused in June 2026 ($4,526 > $4,525). Both must
+    # enter in June 2027, and $3,500 > $3,008.
     ok_ccs_income_eligible:
       2027-06: [true, false, false]
       2028-05: [true, false, false]
       2028-06: [true, false, false]
 
-- name: Case 22, a family with no renewal on record is taken to renew when its approval ends.
+- name: Case 22, a family with no renewal on record has to show that it is still enrolled.
   period: 2027-02
   input:
     people:
@@ -499,8 +498,9 @@
         ok_ccs_certified_assets: {2026-02: 0}
         ok_ccs_activity_eligible: &active_followed {2025-10: true, 2026-02: true, 2026-10: true, 2027-02: true, 2027-10: true}
         ok_ccs_countable_income: {2025-10: 3_500, 2026-02: 3_500, 2026-10: 3_500, 2027-02: 3_500, 2027-05: 4_000, 2027-10: 4_000}
-      over_the_renewal_limit:
+      still_enrolled:
         members: [parent_2, child_2]
+        ok_ccs_enrolled: {2027-02: true}
         ok_ccs_certified_assets: {2026-02: 0}
         ok_ccs_activity_eligible: *active_followed
         ok_ccs_countable_income: {2025-10: 3_500, 2026-02: 3_500, 2026-10: 3_500, 2027-02: 4_000, 2027-05: 3_500, 2027-10: 3_500}
@@ -514,16 +514,16 @@
       household_2: {members: [parent_2, child_2], state_code: *ok_2028}
       household_3: {members: [parent_3, child_3], state_code: {2025: OK, 2026: OK, 2027: OK, 2028: OK}}
   output:
-    # The first family renews in February 2027 ($3,500 <= $3,829), and $4,000 is
-    # then within the approval's $4,649. The second does not renew ($4,000 >
-    # $3,829), so $3,500 must meet the $3,008 to enter. The third renews in
-    # October 2026, keeps $4,649 through September and renews at $3,829.
+    # The records do not show whether the first family renewed in February 2027 or
+    # left, so it must meet the $3,008 to enter. The third is the same since
+    # October 2026. The second enters that it is still enrolled, so its limit is
+    # $3,829: $4,000 is over it in February, and $3,500 is under it later.
     ok_ccs_income_eligible:
-      2027-02: [true, false, true]
-      2027-05: [true, false, true]
-      2027-10: [true, false, true]
+      2027-02: [false, false, false]
+      2027-05: [false, true, false]
+      2027-10: [false, true, false]
 
-- name: Case 23, a family that left and applies again must meet the limit to enter.
+- name: Case 23, a family recorded again in another month must meet the limit to enter.
   period: 2027-06
   input:
     people:
@@ -554,12 +554,12 @@
         ok_ccs_certified_assets: {2026-03: 0, 2027-06: 0}
         ok_ccs_activity_eligible: *active_again
         ok_ccs_countable_income: *income_again
-      reopened_after_a_month:
+      after_13_months:
         members: [parent_4, child_4]
         ok_ccs_certified_assets: {2026-05: 0, 2027-06: 0}
         ok_ccs_activity_eligible: *active_again
         ok_ccs_countable_income: *income_again
-      renews_in_the_last_month:
+      after_23_months:
         members: [parent_5, child_5]
         ok_ccs_certified_assets: {2026-03: 0, 2028-02: 0}
         ok_ccs_activity_eligible: *active_again
@@ -571,21 +571,19 @@
       household_4: {members: [parent_4, child_4], state_code: *ok_2028}
       household_5: {members: [parent_5, child_5], state_code: *ok_2028}
   output:
-    # The model assumes a renewal 12 months after an approval if none is
-    # recorded. The first two families are recorded again three months after
-    # that, when no renewal is due (OAC 340:40-9-1(b)). So they left, and $3,500
-    # is over the limit to enter: $3,008, and in 2028 a projected limit below
-    # $3,200. The second family keeps the $4,649 of its first approval in August
-    # 2027. The third enters that it is still enrolled. The fourth is recorded one
-    # month late, and the fifth in the last month of its assumed approval, so
-    # both renew at $3,829 or the projected limit.
+    # The first two families are recorded again 15 months after an approval, the
+    # fourth 13 and the fifth 23 months after. No renewal is due in those months
+    # (OAC 340:40-9-1(b)), and the records do not show a late one. $3,500 is over
+    # the limit to enter: $3,008, and in 2028 a projected limit below $3,200. The
+    # second family keeps the $4,649 of its first approval in August 2027. The
+    # third enters that it is still enrolled.
     ok_ccs_income_eligible:
-      2027-06: [false, true, true, true, true]
-      2027-08: [false, true, true, true, true]
-      2028-02: [false, true, true, true, true]
-      2028-06: [false, false, true, true, true]
+      2027-06: [false, true, true, false, false]
+      2027-08: [false, true, true, false, false]
+      2028-02: [false, true, true, false, false]
+      2028-06: [false, false, true, false, false]
 
-- name: Case 24, two months in a row over 85 percent of the median end the enrollment.
+- name: Case 24, a month over 85 percent of the median since the approval leaves the limit to enter.
   period: 2027-03
   input:
     people:
@@ -615,7 +613,7 @@
         ok_ccs_certified_assets: {2026-03: 0, 2027-03: 0}
         ok_ccs_activity_eligible: *active_march
         ok_ccs_countable_income: {2026-03: 3_500, 2027-01: 3_500, 2027-02: 5_200, 2027-03: 3_500, 2027-04: 3_500, 2027-06: 3_500, 2027-07: 3_500, 2027-08: 3_500}
-      after_an_assumed_renewal:
+      no_renewal_recorded:
         members: [parent_4, child_4]
         ok_ccs_certified_assets: {2026-03: 0}
         ok_ccs_activity_eligible: *active_march
@@ -635,15 +633,17 @@
     # $5,200 is over the $4,525 and $4,649 within an approval, so the case closes
     # (OAC 340:40-9-2(f)). A case closed for more than 30 days needs a new
     # application (OAC 340:40-3-1(a)(1)(B)), and $3,500 > $3,008 to enter. After
-    # one month over the limit, the case can be reopened, and $3,500 <= $3,829 to
-    # renew. The caretaker exemption waives the income test in January and
-    # February, so the fifth family's case stays open.
+    # one month over the limit, the case can be reopened, but the records do not
+    # show it, so the third family needs ok_ccs_enrolled. The fourth is within its
+    # approval in February and has no renewal on record. The caretaker exemption
+    # waives the income test in January and February, so the fifth family's case
+    # stays open, and $3,500 <= $3,829 to renew.
     ok_ccs_income_eligible:
       2027-02: [false, false, false, true, false]
-      2027-03: [false, false, true, true, true]
-      2027-04: [false, false, true, true, true]
-      2027-07: [false, false, true, false, true]
-      2027-08: [false, false, true, false, true]
+      2027-03: [false, false, false, false, true]
+      2027-04: [false, false, false, false, true]
+      2027-07: [false, false, false, false, true]
+      2027-08: [false, false, false, false, true]
 
 - name: Case 25, the shares can be applied at every date.
   period: 2027-02
@@ -678,3 +678,39 @@
     ok_ccs_income_eligible:
       2026-05: [false, true, true]
       2027-02: [false, true, true]
+
+- name: Case 26, a family that applies again 12 months after its approval enters that it is not enrolled.
+  period: 2027-02
+  input:
+    people:
+      parent: *parent_36
+      child: *child_4
+    spm_unit:
+      members: [parent, child]
+      ok_ccs_enrolled: {2027-02: false}
+      ok_ccs_certified_assets: {2026-02: 0, 2027-02: 0}
+      ok_ccs_activity_eligible: {2026-02: true, 2027-02: true}
+      ok_ccs_countable_income: {2026-02: 3_500, 2027-01: 3_500, 2027-02: 3_500, 2027-03: 3_500}
+    household: {members: [parent, child], state_code: {2026: OK, 2027: OK}}
+  output:
+    # Without the entry, February 2027 counts as a renewal. The family left and
+    # applies again, so $3,500 must meet the $3,008 to enter.
+    ok_ccs_income_eligible: {2027-01: true, 2027-02: false, 2027-03: false}
+
+- name: Case 27, a family that entered in between that it is not enrolled has to enter again.
+  period: 2027-02
+  input:
+    people:
+      parent: *parent_36
+      child: *child_4
+    spm_unit:
+      members: [parent, child]
+      ok_ccs_enrolled: {2026-02: true, 2026-09: false}
+      ok_ccs_certified_assets: {2026-02: 0, 2027-02: 0}
+      ok_ccs_activity_eligible: {2026-02: true, 2027-02: true}
+      ok_ccs_countable_income: {2026-02: 3_500, 2027-01: 3_500, 2027-02: 3_500, 2027-03: 3_500}
+    household: {members: [parent, child], state_code: {2026: OK, 2027: OK}}
+  output:
+    # The entry of September 2026 shows that the family left after its approval of
+    # February 2026. $3,500 is over the $3,008 to enter.
+    ok_ccs_income_eligible: {2027-01: true, 2027-02: false, 2027-03: false}

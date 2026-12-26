@@ -681,8 +681,8 @@
     # $42,000 / 12 = $3,500 is under the $3,829 to renew and over the $3,008 to
     # enter. 16 x $31.50 - $223 = $281. In January 2027 all four are under the
     # October 2026 limit of $4,649. The fourth family was approved in March 2026.
-    # Its next month on record is June 2027, when no renewal is due, so it left
-    # and applies again.
+    # Its next month on record is June 2027, when no renewal is due, so it has to
+    # enter again.
     ok_ccs:
       2027-01: [281, 281, 281, 281]
       2027-02: [281, 281, 0, 281]
