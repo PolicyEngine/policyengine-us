@@ -367,3 +367,80 @@
     # No caretaker and one child: $366.
     nd_tanf_standard_of_need: 366
     nd_tanf: 366
+
+- name: A minor parent or a pregnant minor without an adult is the caretaker.
+  period: 2026-04
+  input:
+    people:
+      mother: {age: {2026: 17}, is_mother: {2026: true}}
+      baby: {age: {2026: 0}}
+      pregnant: {age: {2026: 17}, is_pregnant: {2026: true}}
+      parent: {age: {2026: 40}}
+      student: {age: {2026: 17}}
+      sister: {age: {2026: 8}}
+      older: {age: {2026: 17}}
+      younger: {age: {2026: 8}}
+      alone: {age: {2026: 17}}
+    spm_units:
+      minor_mother: {members: [mother, baby]}
+      expecting: {members: [pregnant]}
+      family: {members: [parent, student, sister]}
+      child_only: {members: [older, younger]}
+      single: {members: [alone]}
+    tax_units:
+      return_1: {members: [mother, baby]}
+      return_2: {members: [pregnant]}
+      return_3: {members: [parent, student, sister]}
+      return_4: {members: [older, younger]}
+      return_5: {members: [alone]}
+    households:
+      home_1: {members: [mother, baby], state_code: {2026: ND}}
+      home_2: {members: [pregnant], state_code: {2026: ND}}
+      home_3: {members: [parent, student, sister], state_code: {2026: ND}}
+      home_4: {members: [older, younger], state_code: {2026: ND}}
+      home_5: {members: [alone], state_code: {2026: ND}}
+  output:
+    # The mother and her baby get $739, and the pregnant girl $523. The others stay
+    # at $962 (one caretaker, two children), $536 (two children) and $366 (one child).
+    nd_tanf_standard_of_need: [739, 523, 962, 536, 366]
+    nd_tanf_is_caretaker: [true, false, true, true, false, false, false, false, false]
+
+- name: Two minor parents, or one with a sister, count as caretakers without an adult.
+  period: 2026-04
+  input:
+    people:
+      mother1: &mother {age: {2026: 17}, is_mother: {2026: true}}
+      father1: {age: {2026: 17}, is_father: {2026: true}}
+      baby1: &infant {age: {2026: 0}}
+      mother2: *mother
+      sister2: {age: {2026: 10}}
+      baby2: *infant
+      mother3: {age: {2026: 34}}
+      father3: {age: {2026: 34}}
+      baby3: *infant
+      brother4: {age: {2026: 17}}
+      sister4: {age: {2026: 10}}
+      child4: {age: {2026: 5}}
+    spm_units:
+      minor_parents: {members: [mother1, father1, baby1]}
+      mother_and_sister: {members: [mother2, sister2, baby2]}
+      adult_parents: {members: [mother3, father3, baby3]}
+      child_only: {members: [brother4, sister4, child4]}
+    tax_units:
+      return_1: {members: [mother1, father1, baby1]}
+      return_2: {members: [mother2, sister2, baby2]}
+      return_3: {members: [mother3, father3, baby3]}
+      return_4: {members: [brother4, sister4, child4]}
+    households:
+      home_1: {members: [mother1, father1, baby1], state_code: {2026: ND}}
+      home_2: {members: [mother2, sister2, baby2], state_code: {2026: ND}}
+      home_3: {members: [mother3, father3, baby3], state_code: {2026: ND}}
+      home_4: {members: [brother4, sister4, child4], state_code: {2026: ND}}
+  output:
+    # $962 for two caretakers and one child, and for one caretaker and two children.
+    # The home of minors without a known parent stays at $697 for three children.
+    nd_tanf_standard_of_need: [962, 962, 962, 697]
+    # The first and third baby live with two able parents, so they aren't deprived of
+    # a parent's support (N.D.A.C. 75-02-01.2-14). With one parent incapacitated each
+    # of these homes gets the $962.
+    nd_tanf: [0, 962, 0, 697]

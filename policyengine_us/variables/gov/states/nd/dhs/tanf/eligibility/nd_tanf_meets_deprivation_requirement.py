@@ -1,0 +1,99 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    has_parent_ids,
+    linked_child_count,
+)
+
+
+def _is_able(person, period, parameters):
+    # Incapacity needs a condition that cuts work or child care for 30 days or
+    # more. A disability finding by the Social Security Administration or age 65
+    # shows it (N.D.A.C. 75-02-01.2-18). Otherwise the state's review team decides
+    # on medical reports, and the four entries stand for its decision.
+    p = parameters(period).gov.states.nd.dhs.tanf.deprivation
+    entered = any_(
+        person,
+        period.this_year,
+        [
+            "is_disabled",
+            "is_blind",
+            "is_incapable_of_self_care",
+            "is_permanently_and_totally_disabled",
+        ],
+    )
+    receives_ssdi = person("social_security_disability", period) > 0
+    aged = person("age_in_month", period) >= p.aged_parent_age
+    ssi = person("nd_tanf_receives_ssi", period)
+    return ~(entered | receives_ssdi | aged | ssi)
+
+
+class nd_tanf_meets_deprivation_requirement(Variable):
+    value_type = bool
+    entity = Person
+    label = "Meets the deprivation requirement for North Dakota TANF"
+    documentation = (
+        "A child meets it if a parent has died, lives elsewhere, or is "
+        "incapacitated, disabled or aged 65 or older. Parent ids name the parents. "
+        "Without ids, the two caretakers on the child's tax return count as the "
+        "parents, unless a dependent on that return is entered as a parent. So "
+        "enter parent ids for a child who lives with a stepparent or with a couple "
+        "of relatives. An id that names a stepparent makes them count as a parent. "
+        "Enter is_disabled for an incapacitated parent without SSI or Social "
+        "Security disability benefits. A pregnant woman without a child at home "
+        "meets it unless she lives with her husband and both are able. An entry "
+        "for one person sets everybody without an entry to false, so enter it for "
+        "each person in the run."
+    )
+    definition_period = MONTH
+    defined_for = StateCode.ND
+    reference = (
+        # N.D.A.C. 75-02-01.2-14, -15 and -18, PDF pages 15-17
+        "https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=15",
+        "https://www.nd.gov/dhs/policymanuals/40019/400_19_45_70_05.htm",
+        "https://www.nd.gov/dhs/policymanuals/40019/400_19_45_70_10.htm",
+        "https://www.nd.gov/dhs/policymanuals/40019/400_19_45_30.htm",
+        "https://www.nd.gov/dhs/policymanuals/40019/400_19_45_25_05.htm",
+    )
+
+    def formula(person, period, parameters):
+        year = period.this_year
+        is_caretaker = person("nd_tanf_is_caretaker", period)
+        qualifies = person("is_person_demographic_tanf_eligible", period)
+        is_child = qualifies & ~is_caretaker
+        able = _is_able(person, period, parameters)
+
+        # An id that names nobody at home names a parent who lives elsewhere.
+        first, second = co_resident_parent_indices(person, year)
+        linked_able_parents = (first >= 0) & (second >= 0) & able[first] & able[second]
+
+        # Without ids, two caretakers in this unit who share the child's return.
+        unit = person.spm_unit.reference_entity.members_entity_id
+        same_unit = (person.tax_unit.min(where(is_caretaker, unit, np.inf)) == unit) & (
+            person.tax_unit.max(where(is_caretaker, unit, -1)) == unit
+        )
+        able_couple = same_unit & (person.tax_unit.sum(is_caretaker & able) == 2)
+        entered_as_parent = any_(person, year, ["is_parent", "is_mother", "is_father"])
+        young_parent = person.tax_unit.any(~is_caretaker & entered_as_parent)
+
+        able_parents = where(
+            has_parent_ids(person, year),
+            linked_able_parents,
+            able_couple & ~young_parent,
+        )
+        deprived = is_child & ~able_parents
+        # A child who is pregnant, or whose own child is deprived, can have a case
+        # of her own in her parents' home (400-19-45-25-05, note 1, and -25-20).
+        own_case = person("is_pregnant", period) | (
+            linked_child_count(person, year, deprived) > 0
+        )
+        # A pregnant caretaker who lives with her husband needs his incapacity or
+        # her own (400-19-45-30). With a child at home, the child has to meet it.
+        has_child_with_able_parents = (
+            linked_child_count(person, year, is_child & able_parents) > 0
+        )
+        return where(
+            is_caretaker,
+            ~able_couple & ~has_child_with_able_parents,
+            deprived | (is_child & own_case),
+        )

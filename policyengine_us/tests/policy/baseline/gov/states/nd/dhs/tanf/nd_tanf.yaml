@@ -172,7 +172,8 @@
   output:
     # ($1,000 - $270) * 50% = $365.
     nd_tanf:
-      # The March rule capped the deduction at the CCAP rate. It isn't modeled.
+      # By law March gives $494 too: care counted up to the CCAP rate. The model
+      # doesn't have that cap and deducts no care before April.
       2026-03: 374
       # $739 - ($365 - $120) = $494.
       2026-04: 494
@@ -244,3 +245,432 @@
     # ($1,000 - $270) * 50% = $365. $739 - ($365 - $120) = $494 in April only.
     nd_tanf: {2026-04: 494, 2026-05: 374}
     nd_tanf_work_child_care_expenses: {2026-05: 0, 2027-01: 0}
+
+- name: Child support that a parent pays lowers the income used for the grant.
+  period: 2026-04
+  input:
+    people:
+      payer:
+        age: {2026: 34}
+        employment_income_before_lsr: {2026: 9_600}
+        child_support_expense: {2026: 1_140}
+      child1: {age: {2026: 7}, child_support_received: {2026: 1_140}}
+      nonpayer: {age: {2026: 34}, employment_income_before_lsr: {2026: 9_600}}
+      child2: {age: {2026: 7}, child_support_received: {2026: 1_140}}
+    spm_units:
+      first: {members: [payer, child1]}
+      second: {members: [nonpayer, child2]}
+    tax_units:
+      first_return: {members: [payer, child1]}
+      second_return: {members: [nonpayer, child2]}
+    households:
+      first_home: {members: [payer, child1], state_code: {2026: ND}}
+      second_home: {members: [nonpayer, child2], state_code: {2026: ND}}
+  output:
+    # Wages: ($800 - $216) * 50% = $292. Support received: $1,140 / 12 = $95.
+    # The first parent also pays $95: $739 - ($292 + $95 - $95) = $447.
+    # The second pays nothing: $739 - ($292 + $95) = $352.
+    nd_tanf_countable_income: [387, 387]
+    nd_tanf: [447, 352]
+
+- name: Support that a parent pays also counts before April 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 34
+        employment_income_before_lsr: 9_600
+        child_support_expense: 1_140
+        alimony_expense: 600
+      child: {age: 7}
+    households:
+      home: {members: [parent, child], state_code: ND}
+  output:
+    # $95 of child support and $50 of alimony a month: $739 - ($292 - $145) = $592.
+    nd_tanf: {2026-03: 592, 2026-04: 592}
+
+- name: Support that a family pays and receives counts before April 2026 too.
+  period: 2026-03
+  input:
+    people:
+      parent1: &pays
+        age: {2026: 34}
+        employment_income_before_lsr: {2026: 9_600}
+        child_support_expense: {2026: 1_140}
+      child1: &receives {age: {2026: 7}, child_support_received: {2026: 1_140}}
+      parent2: &works {age: {2026: 34}, employment_income_before_lsr: {2026: 9_600}}
+      child2: *receives
+      parent3: *pays
+      child3: {<<: *receives, nd_tanf_excluded_child_support: 95}
+      parent4: *works
+      child4: {age: {2026: 7}}
+    spm_units:
+      pays_and_receives: {members: [parent1, child1]}
+      receives_only: {members: [parent2, child2]}
+      state_keeps_it: {members: [parent3, child3]}
+      neither: {members: [parent4, child4]}
+    tax_units:
+      return_1: {members: [parent1, child1]}
+      return_2: {members: [parent2, child2]}
+      return_3: {members: [parent3, child3]}
+      return_4: {members: [parent4, child4]}
+    households:
+      home_1: {members: [parent1, child1], state_code: {2026: ND}}
+      home_2: {members: [parent2, child2], state_code: {2026: ND}}
+      home_3: {members: [parent3, child3], state_code: {2026: ND}}
+      home_4: {members: [parent4, child4], state_code: {2026: ND}}
+  output:
+    # Support received directly counted (400-19-55-20-15-02, revised 10/1/2023).
+    # $739 - ($292 + $95 - $95) = $447. $739 - ($292 + $95) = $352.
+    # Support assigned to the state doesn't count: $739 - ($292 - $95) = $542.
+    # Neither: $739 - $292 = $447.
+    nd_tanf: [447, 352, 542, 447]
+
+- name: Support paid doesn't help a family pass the income test.
+  period: 2026-04
+  input:
+    people:
+      below: &payer
+        age: {2026: 34}
+        pension_income: {2026: 8_748}
+        child_support_expense: {2026: 1_200}
+      child1: {age: {2026: 7}}
+      at_limit: {<<: *payer, pension_income: {2026: 8_868}}
+      child2: {age: {2026: 7}}
+    spm_units:
+      first: {members: [below, child1]}
+      second: {members: [at_limit, child2]}
+    tax_units:
+      first_return: {members: [below, child1]}
+      second_return: {members: [at_limit, child2]}
+    households:
+      first_home: {members: [below, child1], state_code: {2026: ND}}
+      second_home: {members: [at_limit, child2], state_code: {2026: ND}}
+  output:
+    # $8,748 / 12 = $729 passes: $739 - ($729 - $100) = $110.
+    # $8,868 / 12 = $739 isn't below the $739 standard.
+    nd_tanf_eligible: [true, false]
+    nd_tanf: [110, 0]
+
+- name: Support that an SSI recipient pays isn't deducted.
+  period: 2026-04
+  input:
+    people:
+      worker1:
+        age: {2026: 34}
+        employment_income_before_lsr: {2026: 9_600}
+        child_support_expense: {2026: 1_200}
+      spouse1: {age: {2026: 33}, ssi: 100}
+      child1: {age: {2026: 7}}
+      worker2: {age: {2026: 34}, employment_income_before_lsr: {2026: 9_600}}
+      spouse2: {age: {2026: 33}, ssi: 100, child_support_expense: {2026: 1_200}}
+      child2: {age: {2026: 7}}
+    spm_units:
+      first: {members: [worker1, spouse1, child1]}
+      second: {members: [worker2, spouse2, child2]}
+    tax_units:
+      first_return: {members: [worker1, spouse1, child1]}
+      second_return: {members: [worker2, spouse2, child2]}
+    households:
+      first_home: {members: [worker1, spouse1, child1], state_code: {2026: ND}}
+      second_home: {members: [worker2, spouse2, child2], state_code: {2026: ND}}
+  output:
+    # One caretaker and one child: $739 - ($292 - $100) = $547 and $739 - $292 = $447.
+    nd_tanf: [547, 447]
+
+- name: A stepparent's support isn't deducted when parent ids show who the parent is.
+  period: 2026-04
+  input:
+    people:
+      mother: {age: {2026: 34}, person_id: {2026: 1}}
+      stepfather:
+        age: {2026: 36}
+        person_id: {2026: 2}
+        employment_income_before_lsr: {2026: 24_000}
+        child_support_expense: {2026: 4_800}
+      child: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+    households:
+      home: {members: [mother, stepfather, child], state_code: {2026: ND}}
+  output:
+    # Wages: ($2,000 - $540) * 50% = $730. $962 - $730 = $232, without the $400
+    # that he pays (400-19-55-30-05). The model counts him as a second caretaker.
+    # By law he isn't one, and his income counts after $540, $523 for his own needs
+    # and the $400: $739 - $537 = $202.
+    nd_tanf: 232
+
+- name: A grown child's support isn't deducted from the grant of the parent's household.
+  period: 2026-04
+  input:
+    people:
+      mother:
+        age: {2026: 45}
+        person_id: {2026: 1}
+        employment_income_before_lsr: {2026: 12_000}
+      child: {age: {2026: 10}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      son:
+        age: {2026: 22}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        employment_income_before_lsr: {2026: 7_200}
+        child_support_expense: {2026: 2_400}
+    spm_units:
+      family: {members: [mother, child, son]}
+    tax_units:
+      mothers_return: {members: [mother, child]}
+      sons_return: {members: [son]}
+    households:
+      home: {members: [mother, child, son], state_code: {2026: ND}}
+  output:
+    # Wages: ($1,000 - $270) * 50% = $365 and ($600 - $180) * 50% = $210.
+    # $962 - ($365 + $210) = $387, without the $200 that the son pays. The model
+    # counts him as a second caretaker. By law he isn't in the household
+    # (400-19-45-05): $739 - $365 = $374.
+    nd_tanf: 387
+
+- name: Married parents who are both able get no grant when the child's ids name both.
+  period: 2026-04
+  input:
+    people:
+      mother: {age: {2026: 34}, person_id: {2026: 1}}
+      father:
+        age: {2026: 36}
+        person_id: {2026: 2}
+        employment_income_before_lsr: {2026: 24_000}
+        child_support_expense: {2026: 4_800}
+      child:
+        age: {2026: 7}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 2}
+    households:
+      home: {members: [mother, father, child], state_code: {2026: ND}}
+  output:
+    # A child with two able parents at home isn't deprived of a parent's support
+    # (N.D.A.C. 75-02-01.2-14). With one of them incapacitated the father's $400 comes
+    # off: ($2,000 - $540) * 50% = $730 and $962 - ($730 - $400) = $632.
+    nd_tanf: 0
+
+- name: A grandmother who raises the child alone deducts the support that she pays.
+  period: 2026-04
+  input:
+    people:
+      grandmother:
+        age: {2026: 58}
+        person_id: {2026: 1}
+        employment_income_before_lsr: {2026: 9_600}
+        child_support_expense: {2026: 1_200}
+      # The id names a parent who lives elsewhere.
+      child: {age: {2026: 7}, person_id: {2026: 2}, parent_1_id: {2026: 9}}
+    households:
+      home: {members: [grandmother, child], state_code: {2026: ND}}
+  output:
+    # Wages: ($800 - $216) * 50% = $292. $739 - ($292 - $100) = $547.
+    nd_tanf: 547
+
+- name: Without parent ids a stepfather counts as the child's father.
+  period: 2026-04
+  input:
+    people:
+      mother: {age: {2026: 34}}
+      stepfather:
+        age: {2026: 36}
+        employment_income_before_lsr: {2026: 24_000}
+        child_support_expense: {2026: 4_800}
+      child: {age: {2026: 7}}
+    households:
+      home: {members: [mother, stepfather, child], state_code: {2026: ND}}
+  output:
+    # The model can't tell him from the child's father. Two able parents at home mean
+    # that the child isn't deprived (N.D.A.C. 75-02-01.2-14). With the child's parent
+    # id it gives $232. By law it is $202, as in the case with ids above.
+    nd_tanf: 0
+
+- name: Support that a grown dependent without income pays isn't deducted.
+  period: 2026-04
+  input:
+    people:
+      mother: {age: {2026: 45}, employment_income_before_lsr: {2026: 12_000}}
+      child: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+      son:
+        age: {2026: 22}
+        is_tax_unit_dependent: {2026: true}
+        child_support_expense: {2026: 2_400}
+    households:
+      home: {members: [mother, child, son], state_code: {2026: ND}}
+  output:
+    # Wages: ($1,000 - $270) * 50% = $365. The son isn't in the household
+    # (400-19-45-05), so the $200 that he pays stays out: $739 - $365 = $374.
+    nd_tanf: 374
+
+- name: Support that a grown dependent with wages pays isn't deducted.
+  period: 2026-04
+  input:
+    people:
+      mother: {age: {2026: 45}, employment_income_before_lsr: {2026: 12_000}}
+      child: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+      son:
+        age: {2026: 22}
+        is_tax_unit_dependent: {2026: true}
+        employment_income_before_lsr: {2026: 7_200}
+        child_support_expense: {2026: 2_400}
+    households:
+      home: {members: [mother, child, son], state_code: {2026: ND}}
+  output:
+    # Wages: $365, and ($600 - $180) * 50% = $210 for the son. $739 - $575 = $164,
+    # without the $200 that he pays. By law his wages don't count either: $374.
+    nd_tanf: 164
+
+- name: Support that a dependent of 18 who isn't at school pays isn't deducted.
+  period: 2026-04
+  input:
+    people:
+      mother: {age: {2026: 45}, employment_income_before_lsr: {2026: 18_000}}
+      child: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+      son:
+        age: {2026: 18}
+        is_tax_unit_dependent: {2026: true}
+        child_support_expense: {2026: 3_000}
+    households:
+      home: {members: [mother, child, son], state_code: {2026: ND}}
+  output:
+    # Wages: ($1,500 - $405) * 50% = $547.50. At 18 the son is in the household
+    # only if he is at school (400-19-45-05), so the $250 that he pays stays out:
+    # $739 - $547.50 = $191.50, paid in whole dollars.
+    nd_tanf: 191
+
+- name: A pregnant woman who lives with her mother deducts the support that she pays.
+  period: 2026-04
+  input:
+    people:
+      mother: {age: {2026: 45}, person_id: {2026: 1}, ssi: 100}
+      daughter:
+        age: {2026: 22}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        is_pregnant: {2026: true}
+        employment_income_before_lsr: {2026: 9_600}
+        child_support_expense: {2026: 1_200}
+    spm_units:
+      family: {members: [mother, daughter]}
+    tax_units:
+      mothers_return: {members: [mother]}
+      daughters_return: {members: [daughter]}
+    households:
+      home: {members: [mother, daughter], state_code: {2026: ND}}
+  output:
+    # The mother gets SSI. The daughter is a household of her own (N.D.A.C.
+    # 75-02-01.2-30 and -31(3)). Wages: ($800 - $216) * 50% = $292. One caretaker:
+    # $523 - ($292 - $100) = $331.
+    nd_tanf: 331
+
+- name: The grant is the same when only the younger child is entered as a dependent.
+  period: 2026-04
+  input:
+    people:
+      mother: {age: {2026: 45}, employment_income_before_lsr: {2026: 18_000}}
+      child: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+      son: {age: {2026: 18}, child_support_expense: {2026: 3_000}}
+    households:
+      home: {members: [mother, child, son], state_code: {2026: ND}}
+  output:
+    # The entry for the child sets the son's to false, so the rule doesn't read it.
+    # $739 - ($1,500 - $405) * 50% = $191.50, without the $250 that he pays.
+    nd_tanf: 191
+
+- name: Parent ids tell a stepfather from the child's father at a higher wage.
+  period: 2026-04
+  input:
+    people:
+      mother1: {age: {2026: 34}, person_id: {2026: 1}}
+      stepfather1: &man
+        age: {2026: 36}
+        person_id: {2026: 2}
+        employment_income_before_lsr: {2026: 31_440}
+        child_support_expense: {2026: 4_800}
+      child1: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      mother2: {age: {2026: 34}, person_id: {2026: 4}}
+      father2: {<<: *man, person_id: {2026: 5}}
+      child2: {age: {2026: 7}, person_id: {2026: 6}, parent_1_id: {2026: 4}, parent_2_id: {2026: 5}}
+    spm_units:
+      family_1: {members: [mother1, stepfather1, child1]}
+      family_2: {members: [mother2, father2, child2]}
+    tax_units:
+      return_1: {members: [mother1, stepfather1, child1]}
+      return_2: {members: [mother2, father2, child2]}
+    households:
+      home_1: {members: [mother1, stepfather1, child1], state_code: {2026: ND}}
+      home_2: {members: [mother2, father2, child2], state_code: {2026: ND}}
+  output:
+    # The first child's father lives elsewhere. The second lives with two able
+    # parents, so the child isn't deprived (N.D.A.C. 75-02-01.2-14).
+    nd_tanf_eligible: [true, false]
+    # Wages: ($2,620 - $707.40) * 50% = $956.30. $962 - $956.30 = $5.70, below the
+    # $10 minimum. With one parent incapacitated the second family would get $405,
+    # because the father deducts the $400 that he pays.
+    nd_tanf: [0, 0]
+
+- name: Support entered for the child it is for, or as excluded support.
+  period: 2026-04
+  input:
+    people:
+      parent1: {age: {2026: 34}}
+      on_ssi1: &collected {age: {2026: 7}, ssi: 450, child_support_received: {2026: 3_600}}
+      child1: {age: {2026: 5}}
+      parent2: {age: {2026: 34}, ssi: 450}
+      on_ssi2: *collected
+      child2: {age: {2026: 5}}
+      # The $157 is for a child who lives elsewhere.
+      parent3: {age: {2026: 34}, ssi: 450, child_support_received: {2026: 1_884}, nd_tanf_excluded_child_support: 157}
+      child3: {age: {2026: 7}}
+    spm_units:
+      family_1: {members: [parent1, on_ssi1, child1]}
+      family_2: {members: [parent2, on_ssi2, child2]}
+      family_3: {members: [parent3, child3]}
+    tax_units:
+      return_1: {members: [parent1, on_ssi1, child1]}
+      return_2: {members: [parent2, on_ssi2, child2]}
+      return_3: {members: [parent3, child3]}
+    households:
+      home_1: {members: [parent1, on_ssi1, child1], state_code: {2026: ND}}
+      home_2: {members: [parent2, on_ssi2, child2], state_code: {2026: ND}}
+      home_3: {members: [parent3, child3], state_code: {2026: ND}}
+  output:
+    # The support is the income of a child on SSI, or not income of this home. One
+    # caretaker and one child: $739. One child: $366. Entered for the parent without
+    # a word on whose it is, it counts: $439, $66 and $209.
+    nd_tanf: [739, 366, 366]
+
+- name: Support for a grown child, or for a grown child's baby.
+  period: 2026-03
+  input:
+    people:
+      mother1: {age: {2026: 45}, employment_income_before_lsr: {2026: 12_000}}
+      child1: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+      # His own support. He isn't at school, so he isn't in the household.
+      son1:
+        age: {2026: 18}
+        is_tax_unit_dependent: {2026: true}
+        child_support_received: {2026: 1_200}
+        nd_tanf_excluded_child_support: 100
+      father2: {age: {2026: 50}}
+      # Support for her baby.
+      daughter2:
+        age: {2026: 20}
+        is_tax_unit_dependent: {2026: true}
+        child_support_received: {2026: 3_600}
+      baby2: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      family_1: {members: [mother1, child1, son1]}
+      family_2: {members: [father2, daughter2, baby2]}
+    tax_units:
+      return_1: {members: [mother1, child1, son1]}
+      return_2: {members: [father2, daughter2, baby2]}
+    households:
+      home_1: {members: [mother1, child1, son1], state_code: {2026: ND}}
+      home_2: {members: [father2, daughter2, baby2], state_code: {2026: ND}}
+  output:
+    # $739 - ($1,000 - $270) * 50% = $374. Without the entry the son's $100 counts,
+    # because the model can't tell it from support for a child of his: $274.
+    # $739 - $300 = $439.
+    nd_tanf: [374, 439]

@@ -18,4 +18,5 @@ class nd_tanf_countable_earned_income(Variable):
         person = spm_unit.members
         earnings = person("nd_tanf_countable_earned_income_person", period)
         ssi = person("nd_tanf_receives_ssi", period)
-        return spm_unit.sum(where(ssi, 0, earnings))
+        left_out = ssi | person("nd_tanf_is_left_out_child", period)
+        return spm_unit.sum(where(left_out, 0, earnings))
