@@ -176,7 +176,9 @@ class nj_wfnj_family_settled(Variable):
         # that pays support, these earners need the hours in every month.
         pays_support = person.spm_unit.any(support_paid(person, period) > 0)
         no_hours = (wages <= 0) | (entered <= 0)
-        earns = (wages > 0) | (profit > 0)
+        # Pay can be entered for the month alone.
+        paid_now = person("tanf_gross_earned_income", period) > 0
+        earns = (wages > 0) | (profit > 0) | paid_now
         exempt = person("nj_wfnj_exempt_student_earner", period)
         hours_unknown = (
             (hours_matter | (pays_support & no_hours)) & earns & ~exempt & ~known
