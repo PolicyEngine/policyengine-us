@@ -42,26 +42,8 @@ class ar_liheap_cooling_eligible(Variable):
         utilities_in_rent = ~spm_unit.household("tenant_pays_utilities", period) & (
             add(spm_unit, period, ["rent"]) > 0
         )
-        # Section 4.8.2 (page 55) tests the full bill covered by the subsidy.
-        # Count tenant-paid utilities in cents, excluding telephone service
-        # and avoiding a second count of the primary heating bill.
-        bills = np.rint(electricity.astype(np.float64) * 100)
-        for source in (
-            "gas_expense",
-            "bottled_gas_expense",
-            "fuel_oil_expense",
-            "wood_expense",
-            "coal_expense",
-            "other_heating_fuel_expense",
-            "cooking_fuel_expense",
-            "water_expense",
-            "sewage_expense",
-            "trash_expense",
-        ):
-            bills += np.rint(spm_unit(source, period).astype(np.float64) * 100)
-        allowance = spm_unit.household("hud_utility_allowance", period)
-        uncovered = bills > np.rint(allowance.astype(np.float64) * 100)
+        covered = spm_unit("ar_liheap_utility_bills_covered", period)
         restricted = spm_unit("ar_liheap_subsidy_cannot_apply_to_electric_bill", period)
-        direct = (electricity > 0) & (~subsidized | uncovered | restricted)
+        direct = (electricity > 0) & (~subsidized | ~covered | restricted)
         responsible = direct | (utilities_in_rent & ~subsidized)
         return (size > 0) & (income <= income_limit) & responsible

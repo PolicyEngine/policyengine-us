@@ -12,7 +12,8 @@ class ar_liheap_eligible(Variable):
     # PDF pages 5, 9-10
     reference = (
         "https://liheapch.acf.gov/docs/2026/state-plans/AR_Plan_2026.pdf#page=5",
-        # Manual sections 4.8.1 and 6.1, PDF pages 54, 73
+        # Manual sections 4.8.1-4.8.2 and 6.1.
+        # PDF pages 54-56, 73
         "https://liheapch.acf.gov/docs/2026/manuals/AR_Manual_2026.pdf#page=54",
         # FFY 2025 manual, PDF pages 63, 78
         "https://liheapch.acf.gov/docs/2025/manuals/AR_Manual_2025.pdf#page=63",
@@ -55,8 +56,11 @@ class ar_liheap_eligible(Variable):
                     (secondary == kind) & (spm_unit(bill, period) > 0)
                 )
         heating_responsibility = where(heat_in_rent, rent_responsibility, has_expense)
+        covered = spm_unit("ar_liheap_utility_bills_covered", period)
+        restricted = spm_unit("ar_liheap_subsidy_cannot_apply_to_heating_bill", period)
         return (
-            (size > 0)
+            (~subsidized | ~covered | restricted)
+            & (size > 0)
             & (income <= income_limit)
             & (fuel != fuel.possible_values.NONE)
             & heating_responsibility

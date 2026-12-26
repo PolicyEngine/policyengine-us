@@ -697,3 +697,40 @@
   output:
     ar_liheap_eligible: false
     ar_liheap: 0
+
+# Section 4.8.2, figures 7 and 8. The heating exception is independent of cooling.
+- name: Case 26, winter propane assistance depends on the uncovered balance.
+  period: 2027
+  input:
+    state_code: [AR, AR, AR, AR, AR]
+    age: [45, 45, 45, 45, 45]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN]
+    ssi: [0, 0, 0, 0, 0]
+    ar_tea: [0, 0, 0, 0, 0]
+    heating_type: [WOOD, WOOD, WOOD, WOOD, WOOD]
+    bottled_gas_expense: [600, 600, 600, 600, 600]
+    ar_liheap_requested_secondary_heating_type: [PROPANE, PROPANE, PROPANE, PROPANE, PROPANE]
+    receives_housing_assistance: [true, true, true, true, false]
+    hud_utility_allowance: [599.99, 600, 600.01, 600, 600]
+    ar_liheap_subsidy_cannot_apply_to_electric_bill: [false, true, false, false, false]
+    ar_liheap_subsidy_cannot_apply_to_heating_bill: [false, false, false, true, false]
+  output:
+    ar_liheap: [437, 0, 0, 437, 437]
+
+- name: Case 27, an allowance covering gas and electricity prevents a winter gas grant.
+  period: 2026
+  input:
+    state_code: AR
+    age: 45
+    immigration_status: CITIZEN
+    ssi: 0
+    ar_tea: 0
+    employment_income_before_lsr: 22_880
+    heating_type: NATURAL_GAS
+    gas_expense: 900
+    pre_subsidy_electricity_expense: 1_500
+    hud_utility_allowance: 2_400
+    receives_housing_assistance: true
+  output:
+    ar_liheap: 0
+    ar_liheap_cooling: 0

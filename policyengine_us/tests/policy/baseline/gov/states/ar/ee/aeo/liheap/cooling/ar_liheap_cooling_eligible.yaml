@@ -267,3 +267,17 @@
     ar_liheap_countable_income: 38_616
     ar_liheap_cooling_eligible: false
     ar_liheap_cooling: 0
+
+- name: Case 11, two units share one allowance against both electric bills.
+  period: 2026
+  input:
+    people:
+      first: {age: 45, immigration_status: CITIZEN, ssi: 0}
+      second: {age: 45, immigration_status: CITIZEN, ssi: 0}
+    spm_units:
+      one: {members: [first], ar_tea: 0, pre_subsidy_electricity_expense: 1_500, receives_housing_assistance: true, has_cooling_expense: true}
+      two: {members: [second], ar_tea: 0, pre_subsidy_electricity_expense: 1_500, receives_housing_assistance: true, has_cooling_expense: true}
+    households:
+      home: {members: [first, second], state_code: AR, hud_utility_allowance: 2_400}
+  output:
+    ar_liheap_cooling: [242, 242]
