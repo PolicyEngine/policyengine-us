@@ -4,6 +4,9 @@ from policyengine_us.variables.gov.states._ui_dependent_allowance import (
     filers,
     parent_id_links,
 )
+from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_weekly_benefit_amount import (
+    claim_rate,
+)
 from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
     benefit_year_start_dates,
 )
@@ -18,7 +21,9 @@ class me_ui_dependent_allowance(Variable):
     the spouse is a parent, such as a grandchild, a brother or sister, a niece
     or a nephew. A dependent without that information counts. The law also
     counts a child in the claimant's custody while a petition to adopt the
-    child is pending: give that child the claimant's id as a parent.
+    child is pending: give that child the claimant's id as a parent. If the
+    filing day of a filer's claim keeps the result of January 1 (see
+    me_ui_weekly_benefit_amount), every dependent below the age limits counts.
 
     The allowance rose from $10 to $25 a child, and its cap from 50 to 75
     percent of the weekly benefit amount, on October 18, 2021 (P.L. 2021,
@@ -136,7 +141,13 @@ def child_allowance(person, period, parameters):
     p = parameters(period).gov.states.me.dol.unemployment_insurance.dependents
     age_eligible = (age < p.child_age_limit) | (student & (age < p.student_age_limit))
     _, names_others = parent_id_links(person, period)
-    count = tax_unit.sum(dependent & age_eligible & ~names_others)
+    _, keeps_january = claim_rate(person, period, parameters)
+    counts = dependent & age_eligible
+    count = where(
+        keeps_january,
+        tax_unit.sum(counts),
+        tax_unit.sum(counts & ~names_others),
+    )
 
     def allowance(p):
         return min_(count * p.amount, wba * p.wba_cap)

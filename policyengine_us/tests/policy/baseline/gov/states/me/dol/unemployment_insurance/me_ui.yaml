@@ -207,9 +207,9 @@
     unemployment_insurance_received_in_prior_benefit_year: true
     unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
   output:
-    # March 15 uses 8 x 623 = 4,984. Payment still uses 4 x 649.
+    # March 15 uses 8 x 623 = 4,984, and the claim is paid 4 x 623.
     me_ui_meets_requalifying_test: true
-    me_ui: 2596
+    me_ui: 2492
 
 - name: Benefit year start day 152 in 2026 with 5 weeks claimed
   period: 2026
@@ -297,7 +297,7 @@
     me_ui_meets_requalifying_test: false
     me_ui: 0
 
-- name: Continuing partial claim keeps annual refusal when opening it would increase the error
+- name: Continuing partial claim is paid at its own rate
   period: 2027
   input:
     state_code: ME
@@ -310,9 +310,8 @@
     unemployment_insurance_received_in_prior_benefit_year: true
     unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
   output:
-    # 623 - (747 - 128) = 4. At 649 the model would pay 30.
-    # Keep the existing zero until payment uses the claim rate too.
-    me_ui: 0
+    # 5,100 >= 8 x 623 = 4,984. One payment of 623 - (747 - 128) = 4.
+    me_ui: 4
 
 - name: Three shared children pass to the spouse after one paid week
   period: 2027
@@ -346,10 +345,11 @@
         members: [head, spouse, child1, child2, child3]
         state_code: ME
   output:
+    # Head gets the 623 of March 15, 2026 plus 3 x 25.
     # Spouse exhausts round(33800 / 3) = 11267 on payment 18.
     # Spouse gets 11267 regular + 17 x 75.
     me_ui_paid_weeks: [1, 18, 0, 0, 0]
-    me_ui: [724, 12542, 0, 0, 0]
+    me_ui: [698, 12542, 0, 0, 0]
 
 - name: Both claims pay for one week
   period: 2027
@@ -383,9 +383,10 @@
         members: [head, spouse, child1, child2, child3]
         state_code: ME
   output:
+    # Head gets the 623 of March 15, 2026 plus 3 x 25.
     # Spouse gets 649 regular + 0 x 75.
     me_ui_paid_weeks: [1, 1, 0, 0, 0]
-    me_ui: [724, 649, 0, 0, 0]
+    me_ui: [698, 649, 0, 0, 0]
 
 - name: The spouse receives one more payment
   period: 2027
@@ -419,9 +420,10 @@
         members: [head, spouse, child1, child2, child3]
         state_code: ME
   output:
+    # Head gets the 623 of March 15, 2026 plus 3 x 25.
     # Spouse gets 1298 regular + 1 x 75.
     me_ui_paid_weeks: [1, 2, 0, 0, 0]
-    me_ui: [724, 1373, 0, 0, 0]
+    me_ui: [698, 1373, 0, 0, 0]
 
 - name: The spouse exhausts regular benefits before unemployment ends
   period: 2027
@@ -455,10 +457,11 @@
         members: [head, spouse, child1, child2, child3]
         state_code: ME
   output:
+    # Head gets the 623 of March 15, 2026 plus 3 x 25.
     # Spouse exhausts round(33800 / 3) = 11267 on payment 18.
     # Spouse gets 11267 regular + 17 x 75.
     me_ui_paid_weeks: [1, 18, 0, 0, 0]
-    me_ui: [724, 12542, 0, 0, 0]
+    me_ui: [698, 12542, 0, 0, 0]
 
 - name: One shared child passes to the spouse
   period: 2027
@@ -490,9 +493,10 @@
         members: [head, spouse, child1]
         state_code: ME
   output:
+    # Head gets the 623 of March 15, 2026 plus 25.
     # Spouse gets 1298 regular + 1 x 25.
     me_ui_paid_weeks: [1, 2, 0]
-    me_ui: [674, 1323, 0]
+    me_ui: [648, 1323, 0]
 
 - name: No children qualify
   period: 2027
@@ -523,9 +527,10 @@
         members: [head, spouse]
         state_code: ME
   output:
+    # Head gets the 623 of March 15, 2026.
     # Spouse gets 1298 regular + 1 x 0.
     me_ui_paid_weeks: [1, 2]
-    me_ui: [649, 1298]
+    me_ui: [623, 1298]
 
 - name: The head fails the earlier benefit year wage test
   period: 2027
@@ -597,10 +602,11 @@
         members: [head, spouse, child1, child2, child3, child4]
         state_code: ME
   output:
+    # Head gets the 623 of March 15, 2026 plus 4 x 25.
     # Spouse rate 2530 / 22 = 115. After earnings, floor(114.75) = 114.
     # Later payment is floor(114.75 + 0.75 x 115) = 201.
     me_ui_paid_weeks: [1, 2, 0, 0, 0, 0]
-    me_ui: [749, 315, 0, 0, 0, 0]
+    me_ui: [723, 315, 0, 0, 0, 0]
 
 - name: A grandchild whose parent ids name others brings no allowance
   period: 2026
@@ -975,3 +981,186 @@
   output:
     # 10 x (400 + 10) from January 10 and 10 x (400 + 25) from October 24.
     me_ui: [4_100, 4_250, 0]
+
+- name: A couple whose spouse claims at the maximum of February 2025
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 42
+        is_tax_unit_head: true
+        employment_income: 51614
+        me_ui_high_quarter_wages: 3368
+        me_ui_second_high_quarter_wages: 3097
+        me_ui_base_period_wages: 7855
+        weeks_unemployed: 14
+      spouse:
+        person_id: 2
+        age: 41
+        is_tax_unit_spouse: true
+        employment_income: 35051
+        me_ui_high_quarter_wages: 15083
+        me_ui_second_high_quarter_wages: 15083
+        me_ui_base_period_wages: 45249
+        weeks_unemployed: 24
+        unemployment_insurance_benefit_year_start_day: -319
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5192
+      child1:
+        person_id: 3
+        age: 17
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+        parent_2_id: 2
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: ME
+  output:
+    # Head: floor(3,232.50 / 22) = 146, and 13 x (146 + 25) = 2,223.
+    # Spouse: the claim began on February 16, 2025, under the maximum of 595.
+    # 23 x 595 + 10 x 25 = 13,935.
+    me_ui_weekly_benefit_amount: [146, 595, 108]
+    me_ui: [2_223, 13_935, 0]
+
+- name: A claim from June 7, 2026 at the new maximum with a grandchild
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 60
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 5
+        unemployment_insurance_benefit_year_start_day: 158
+      grandchild:
+        person_id: 2
+        age: 6
+        is_tax_unit_dependent: true
+        parent_1_id: 85
+        parent_2_id: 86
+    tax_units:
+      tax_unit:
+        members: [head, grandchild]
+    households:
+      household:
+        members: [head, grandchild]
+        state_code: ME
+  output:
+    # 4 x 649. The grandchild brings no allowance.
+    me_ui: [2_596, 0]
+
+- name: A claim from May 24, 2026 with a grandchild keeps the January 1 result
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 60
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 5
+        unemployment_insurance_benefit_year_start_day: 144
+      grandchild:
+        person_id: 2
+        age: 6
+        is_tax_unit_dependent: true
+        parent_1_id: 85
+        parent_2_id: 86
+    tax_units:
+      tax_unit:
+        members: [head, grandchild]
+    households:
+      household:
+        members: [head, grandchild]
+        state_code: ME
+  output:
+    # Filed in May the claim is due 4 x 623 = 2,492, filed from June 1 4 x 649 = 2,596.
+    # The inputs do not show the day, so the result stays 4 x (623 + 25).
+    me_ui: [2_592, 0]
+
+- name: A couple with a claim from May 31, 2026 keeps the January 1 result
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 3
+        unemployment_insurance_benefit_year_start_day: -215
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 15400
+        me_ui_second_high_quarter_wages: 15400
+        me_ui_base_period_wages: 33800
+        weeks_unemployed: 6
+        unemployment_insurance_benefit_year_start_day: -292
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
+      child1: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: ME
+  output:
+    # Filed on May 31 the head's claim is due 623 a week, filed from June 1 649. The
+    # inputs do not show the day, so both claims keep the 649 of January 1, 2027.
+    # Head 2 x (649 + 25). Spouse 5 x 649, and no allowance passes to the spouse.
+    me_ui_weekly_benefit_amount: [649, 649, 113]
+    me_ui: [1_348, 3_245, 0]
+
+- name: A claim below the minimums of its own day keeps the January 1 result
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 30596
+        me_ui_second_high_quarter_wages: 2492
+        me_ui_base_period_wages: 36309
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: 347
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 14781
+        me_ui_second_high_quarter_wages: 14571
+        me_ui_base_period_wages: 38404
+        weeks_unemployed: 2
+        unemployment_insurance_benefit_year_start_day: 347
+      child1: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1]
+    households:
+      household:
+        members: [head, spouse, child1]
+        state_code: ME
+  output:
+    # Both claims began on December 13, 2026. By law the head needs 2,498.24 in two
+    # quarters and is due nothing, and the spouse is due 649 + 25 = 674. The model
+    # tests the 2,397.68 of January 1 and pays the head 623 + 25. So both claims
+    # keep the result of January 1.
+    me_ui: [648, 623, 0]

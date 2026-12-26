@@ -6,6 +6,9 @@ from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_de
     allowance_terms_unsettled,
     child_allowance,
 )
+from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_weekly_benefit_amount import (
+    claim_rate,
+)
 from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_weekly_payable import (
     weekly_with_allowance,
 )
@@ -21,7 +24,9 @@ class me_ui(Variable):
     The head claims shared children first. The spouse claims them in paid
     weeks in which the head isn't paid. The model works those weeks out from
     both filers' unemployment_insurance_benefit_year_start_day. If either is
-    blank, it takes both claims to start together.
+    blank, it takes both claims to start together. If the filing day of either
+    claim keeps the result of January 1 (me_ui_weekly_benefit_amount), nothing
+    passes to the spouse.
 
     Later benefit years. "[A]n individual may not receive benefits in a
     benefit year unless, subsequent to the beginning of the next preceding
@@ -155,8 +160,8 @@ class me_ui(Variable):
       so enter it even if it has not changed. The result still will not match a
       continuing claim: in each calendar year the model charges a new waiting
       week and gives a new maximum benefit, whatever the claim has already
-      used, and it applies the new year's base-period minimums and maximum
-      weekly benefit amount.
+      used, and it applies the new year's base-period minimums and, without a
+      start day, its maximum weekly benefit amount.
     - With several people in one simulation, once any of them has a value of an
       input for the later year, a blank for another counts as zero or false. So
       enter that input for all of them.
@@ -169,23 +174,25 @@ class me_ui(Variable):
 
     Enter unemployment_insurance_benefit_year_start_day for the later
     benefit year, counting back from January 1 for a continuing claim.
-    The requalification test uses that date, and the children's allowance
-    uses it for the weeks in which only one filer is paid and for the terms in
-    2021 (see me_ui_dependent_allowance). Zero or a blank keeps January 1.
-    Payment still uses this year's weekly rate, which can be too high. Enter only the remaining weeks in weeks_unemployed, including
-    any modeled waiting week. Enter zero if the claim is exhausted.
-    For a continuing partial claim the model keeps a January 1 refusal
-    if opening the claim at the annual rate would more than double the
-    regular weekly benefit due after the earnings deduction. This limits
-    payment error until the model can pay at the claim rate.
+    The maximum weekly benefit amount and the requalification test use that
+    date. The children's allowance uses it for the weeks in which only one
+    filer is paid and for the terms in 2021 (see me_ui_dependent_allowance).
+    Zero or a blank keeps January 1. Enter only the remaining weeks in
+    weeks_unemployed, including any modeled waiting week. Enter zero if the
+    claim is exhausted.
+    If the filing day of either filer's claim keeps the result of January 1, both
+    are paid at January 1's maximum. A continuing partial claim then keeps a
+    January 1 refusal if opening it at that maximum would more than double the
+    regular weekly benefit due after the earnings deduction.
 
     Claims filed June 1 to December 31. The law fixes the base-period wage
     minimums and the maximum weekly benefit amount when a claim is filed, and
     new amounts start each June 1 (§§ 1191(2) and 1192-A(2)(F)). The model
-    uses January 1 amounts for payment and base-period tests all year. A claim
-    filed on or after June 1 therefore uses the previous June's amounts.
-    In 2026 it uses $7,193.04, $2,397.68 and $623, where a claim filed from
-    June 1, 2026 has $7,494.72, $2,498.24 and $649.
+    uses January 1 amounts for base-period tests all year, and for the maximum
+    of a claim without a start day. Such a claim filed on or after June 1
+    therefore uses the previous June's amounts. In 2026 it uses $7,193.04,
+    $2,397.68 and $623, where a claim filed from June 1, 2026 has $7,494.72,
+    $2,498.24 and $649. With a start day from June 1, 2026 it gets the $649.
     For requalification, a March 2026 start entered in 2027 still requires
     at most 8 x $623 = $4,984. A June 1, 2026 start entered in 2026 can
     require 8 x $649 = $5,192. The benefit year begins on the Sunday of the
@@ -255,8 +262,11 @@ class me_ui(Variable):
         mba = person("me_ui_maximum_benefit_amount", period)
         paid_weeks = person("me_ui_paid_weeks", period)
         spouse = person("is_tax_unit_spouse", period)
+        _, keeps_january = claim_rate(person, period, parameters)
         later_weeks = where(
-            spouse & ~allowance_terms_unsettled(person, period, parameters),
+            spouse
+            & ~allowance_terms_unsettled(person, period, parameters)
+            & ~keeps_january,
             weeks_without_other_filer(person, period, paid_weeks),
             0,
         )
