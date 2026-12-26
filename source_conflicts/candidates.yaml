@@ -26015,6 +26015,57 @@ candidates:
   note: The text supports both readings, so the administering agency's reading decides (CONTRIBUTING.md, Source
     conflicts). PE-US takes 100 percent of the credit on the federal return, with the (c)5 expense limits, and applies
     the current federal cdcc_rate, as Schedule WI-2441 does.
+- id: us-wa:wccc-high-school-parent-copay-age
+  program: child-care-assistance
+  years:
+    from: 2021
+    type: calendar
+    note: Effective October 18, 2021, the date of the first rule text with an age limit.
+  question: Does the Working Connections Child Care copayment waiver for a parent attending high school end at age 21?
+  sources:
+  - kind: statute
+    citation: RCW 43.216.814(1) and (3)(c)
+    url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.814
+  - kind: regulation
+    citation: WAC 110-15-0075(5)(a)
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0075
+  readings:
+    statute: A parent of any age who is attending high school is eligible, and the department "may not require a copayment". Only equivalency training has the age limit of 21.
+    regulation: The department waives copayments for eligible consumers "age 21 years or younger who attend high school or are working towards completing a high school equivalency certificate".
+  example: In January 2026 a parent age 22 attends high school, has one child and earns $28,000. With an $800 monthly bill the statute pays $800. The rule charges the $65 copayment and pays $735.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/wa/dcyf/wccc/copay/wa_wccc_copay_waived.py
+    - policyengine_us/parameters/gov/states/wa/dcyf/wccc/copay/teen_parent_age_limit.yaml
+    prs: []
+  state: unreviewed
+- id: us-wa:wccc-snap-eligible-or-receiving
+  program: child-care-assistance
+  years:
+    from: 2024
+    type: calendar
+    note: Effective November 1, 2024.
+  question: Does a family that is eligible for SNAP but doesn't receive it meet the Working Connections Child Care income test?
+  sources:
+  - kind: statute
+    citation: RCW 43.216.802(3)
+    url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.802
+  - kind: regulation
+    citation: WAC 110-15-0065(3) and 110-15-0075(3)
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0075
+  readings:
+    statute: The income test is met when the applicant is in an assistance unit "eligible for or receiving" federal or state food benefits.
+    regulation: Only "active recipients" of SNAP are income eligible.
+  example: In January 2026 a parent with one child earns $57,000, above the $56,839.70 application limit. If the family is eligible for SNAP and doesn't receive it, the statute finds the income test met and the rule doesn't.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wa/dcyf/wccc/eligibility/wa_wccc_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11624
+  state: unreviewed
+  note: The model applies the statute to SNAP eligibility that is entered. It doesn't use the SNAP eligibility that it calculates, because that calculation deducts child care costs after this subsidy.
 - id: us-wa:rca-approved-full-time-education
   program: refugee-cash-assistance
   years:
