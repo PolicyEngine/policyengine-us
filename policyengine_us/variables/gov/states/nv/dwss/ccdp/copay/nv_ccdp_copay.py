@@ -1,4 +1,9 @@
+from policyengine_core.periods import instant
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nv.dwss.ccdp.eligibility._nv_ccdp_income import (
+    nv_ccdp_monthly_income,
+    nv_ccdp_ordinary_annual_income,
+)
 
 
 class nv_ccdp_copay(Variable):
@@ -11,25 +16,24 @@ class nv_ccdp_copay(Variable):
     reference = "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/care/CC_PT_06-25_ANNUAL_INCOME_CHANGES_10.02.2025.pdf#page=1"
 
     def formula(spm_unit, period, parameters):
-        # Flat monthly copay keyed by income as a share of SMI, effective
-        # Oct 1, 2024 (State Plan Section 2.4.v); CC PT 06-25 is the Oct 1, 2025
-        # annual refresh. <= 32.99% SMI -> $0; 33%-42% SMI -> $90; >42% -> $150.
         p = parameters(period).gov.states.nv.dwss.ccdp.copay
-        # Floor income at 0 before taking the ratio: negative self-employment
-        # income would otherwise produce a negative ratio and the wrong band.
-        monthly_income = max_(
-            spm_unit("nv_ccdp_countable_income", period.this_year) / MONTHS_IN_YEAR,
-            0,
-        )
+        annual_income = nv_ccdp_ordinary_annual_income(spm_unit, period, parameters)
         monthly_smi = spm_unit("nv_ccdp_smi", period)
-        smi_ratio = where(monthly_smi > 0, monthly_income / monthly_smi, 0)
-        copay = p.amount.calc(smi_ratio)
+        if period.start >= instant("2025-10-01"):
+            # The chart includes the rounded upper dollar of each lower band.
+            income = nv_ccdp_monthly_income(annual_income)
+            copay = np.full_like(income, p.amount.amounts[0])
+            for threshold, amount in zip(p.amount.thresholds[1:], p.amount.amounts[1:]):
+                upper_dollar = np.floor(monthly_smi * threshold + 0.5)
+                copay = where(income > upper_dollar, amount, copay)
+        else:
+            income = max_(annual_income, 0) / MONTHS_IN_YEAR
+            copay = p.amount.calc(income / max_(monthly_smi, 1))
         # Manual MS 180/181 (Co-Payments) waives the copay for exactly three
         # categories: TANF/NEON referrals, CPS/foster placements, and homeless
         # households (plus a discretionary case-by-case waiver by the CCDP
         # Chief). Use is_tanf_enrolled for the NEON waiver to avoid the
-        # CCDP <-> TANF circular dependency. Waivers apply at the whole-family
-        # level; we don't track per-child copay waivers at the moment.
+        # CCDP <-> TANF circular dependency.
         # State Plan Section 3.3.1 also checks boxes to waive copays for families
         # with children with disabilities and for Head Start / Early Head Start,
         # but those are "broad flexibility" plan options the operative Manual
@@ -40,11 +44,15 @@ class nv_ccdp_copay(Variable):
         is_tanf_enrolled = spm_unit("is_tanf_enrolled", period)
         person = spm_unit.members
         is_eligible_child = person("nv_ccdp_eligible_child", period)
-        in_protective_care = is_eligible_child & (
-            person("is_in_foster_care", period)
-            | person("receives_or_needs_protective_services", period.this_year)
-        )
-        has_protective_child = spm_unit.any(in_protective_care)
+        if period.start >= instant("2024-07-01"):
+            placed = person("nv_ccdp_protective_care_group", period) > 0
+            placement_only = spm_unit.any(is_eligible_child & placed) & ~spm_unit.any(
+                is_eligible_child & ~placed
+            )
+        else:
+            protective = person("is_in_foster_care", period) | person(
+                "receives_or_needs_protective_services", period.this_year
+            )
+            placement_only = spm_unit.any(is_eligible_child & protective)
         is_homeless = spm_unit.household("is_homeless", period.this_year)
-        waived = is_tanf_enrolled | has_protective_child | is_homeless
-        return where(waived, 0, copay)
+        return where(is_tanf_enrolled | placement_only | is_homeless, 0, copay)
