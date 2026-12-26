@@ -24,5 +24,16 @@ class nh_fanf_resources_eligible(Variable):
         # one of the previous 6 months as a recipient.
         is_recipient = spm_unit("nh_fanf_current_or_recent_recipient", period)
         limit = where(is_recipient, p.recipient_limit, p.applicant_limit)
+        # For a family with an adult on SSI, January's enrollment sets the limit
+        # for the year. See nh_fanf_adult_on_ssi.
+        january = period.this_year.first_month
+        p_january = parameters(january).gov.states.nh.dhhs.fanf.resources
+        limit_from_january = where(
+            spm_unit("is_tanf_enrolled", january),
+            p_january.recipient_limit,
+            p_january.applicant_limit,
+        )
+        adult_on_ssi = spm_unit("nh_fanf_adult_on_ssi", period)
+        limit = where(adult_on_ssi, limit_from_january, limit)
         # RSA 167:79 III(f): countable resources "shall be less than" the limit.
         return resources < limit

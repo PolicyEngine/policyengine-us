@@ -13,16 +13,17 @@ SELF_EMPLOYMENT_SOURCES = (
 
 def stored_cents(amounts):
     # Amounts are stored in 32 bits. Below $131,072 that is off by less than
-    # half a cent, so the nearest cent is the true one. The count is exact.
+    # half a cent. So for an amount in whole cents, the nearest cent is the true
+    # one. An amount with fractions of a cent can land on the next cent.
     return np.round(amounts.astype(np.float64) * 100)
 
 
-def entered_amount(amounts):
+def entered_amount(amounts, shares_per_dollar=(SHARES_PER_DOLLAR, 100)):
     # The cent that storage turns into this monthly amount or, for an entry for
     # the year, the twelfth of a cent. An amount with neither keeps its value.
     wide = amounts.astype(np.float64)
     entered = wide
-    for shares in (SHARES_PER_DOLLAR, 100):
+    for shares in shares_per_dollar:
         nearest = np.round(wide * shares) / shares
         entered = where(nearest.astype(amounts.dtype) == amounts, nearest, entered)
     return entered
@@ -34,6 +35,12 @@ def is_left_out(population, period, name):
     amounts = population(name, period)
     has_entry = has_input_for_period(population.simulation, name, period)
     return has_entry & (amounts == 0) & np.signbit(amounts)
+
+
+def adult_on_ssi_amount(amounts):
+    # A family with an adult on SSI (nh_fanf_adult_on_ssi) keeps the stored
+    # monthly amount, at the cent where one fits.
+    return entered_amount(amounts, shares_per_dollar=(100,))
 
 
 def fanf_gross_income(person, period, parameters, name):
@@ -64,17 +71,25 @@ def fanf_gross_income(person, period, parameters, name):
         parts = parts + (monthly != 0)
     own_total = (cents + max_(business_cents, 0)) / SHARES_PER_DOLLAR
     total = person(name, period)
+    left_out = is_left_out(person, period, name)
     if has_input_for_period(person.simulation, name, period):
         # An entered total keeps its value, however close it is to the sources.
-        left_out = is_left_out(person, period, name)
-        return where(left_out, own_total, entered_amount(total))
-    # Nobody entered a total for this month, but a reform can change how it is
-    # calculated. Storage moves the sum of the sources by at most one 32-bit
-    # step for each source: half a step for the source's monthly amount and
-    # half a step for adding it. A total further away keeps its own value.
-    storage_error = parts * np.spacing(size.astype(np.float32))
-    is_sum_of_sources = np.abs(total - calculated) <= storage_error
-    return where(is_sum_of_sources, own_total, entered_amount(total))
+        counts_sources = left_out
+    else:
+        # Nobody entered a total for this month, but a reform can change how it
+        # is calculated. Storage moves the sum of the sources by at most one
+        # 32-bit step for each source: half a step for the source's monthly
+        # amount and half a step for adding it. A total further away keeps its
+        # own value.
+        storage_error = parts * np.spacing(size.astype(np.float32))
+        counts_sources = np.abs(total - calculated) <= storage_error
+    # With an adult on SSI, a loss still lowers the total.
+    signed_total = where(left_out, calculated.astype(total.dtype), total)
+    return where(
+        person.spm_unit("nh_fanf_adult_on_ssi", period),
+        adult_on_ssi_amount(signed_total),
+        where(counts_sources, own_total, entered_amount(total)),
+    )
 
 
 def fanf_income_sum(spm_unit, period, parameters, name):

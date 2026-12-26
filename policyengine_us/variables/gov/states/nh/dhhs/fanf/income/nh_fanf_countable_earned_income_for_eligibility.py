@@ -31,7 +31,13 @@ class nh_fanf_countable_earned_income_for_eligibility(Variable):
         gross_earned = fanf_income_sum(
             spm_unit, period, parameters, "tanf_gross_earned_income"
         )
-        is_recipient = spm_unit("nh_fanf_current_or_recent_recipient", period)
+        # For a family with an adult on SSI, only this month's enrollment counts.
+        # See nh_fanf_adult_on_ssi.
+        is_recipient = where(
+            spm_unit("nh_fanf_adult_on_ssi", period),
+            spm_unit("is_tanf_enrolled", period),
+            spm_unit("nh_fanf_current_or_recent_recipient", period),
+        )
         disregard_rate = where(is_recipient, p.recipient_rate, p.applicant_rate)
         after_disregard = gross_earned * (1 - disregard_rate)
 

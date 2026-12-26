@@ -825,3 +825,245 @@
     # He-W 654.04(b)(7) subtracts the costs from the rent. By He-W 654.02(a) a
     # negative result is zero. 1,082 - 24,000 / 24 = 82.
     nh_fanf: 82
+
+- name: Returning families with savings and child support, three with a parent on SSI and one without
+  period: 2026-03
+  input:
+    people:
+      first:
+        age: {2026: 34}
+        is_disabled: {2026: true}
+        ssi: {2026: 12_000}
+        child_support_received: {2026: 9_840}
+      first_child: {age: {2026: 8}}
+      second: {age: {2026: 34}, is_disabled: {2026: true}, ssi: {2026: 12_000}}
+      second_child: {age: {2026: 8}, child_support_received: {2026: 9_840}}
+      third:
+        age: {2026: 34}
+        is_disabled: {2026: true}
+        receives_ssi: {2026: true}
+        child_support_received: {2026: 9_840}
+      third_child: {age: {2026: 8}}
+      fourth: {age: {2026: 34}, ssi: {2026: 0}, child_support_received: {2026: 9_840}}
+      fourth_child: {age: {2026: 8}}
+    tax_units:
+      first_tax_unit: {members: [first, first_child]}
+      second_tax_unit: {members: [second, second_child]}
+      third_tax_unit: {members: [third, third_child]}
+      fourth_tax_unit: {members: [fourth, fourth_child]}
+    spm_units:
+      first_family:
+        members: [first, first_child]
+        spm_unit_cash_assets: {2026: 1_500}
+        is_tanf_enrolled: {2025-12: true, 2026: false}
+      second_family:
+        members: [second, second_child]
+        spm_unit_cash_assets: {2026: 1_500}
+        is_tanf_enrolled: {2025-12: true, 2026: false}
+      third_family:
+        members: [third, third_child]
+        spm_unit_cash_assets: {2026: 1_500}
+        is_tanf_enrolled: {2025-12: true, 2026: false}
+      fourth_family:
+        members: [fourth, fourth_child]
+        spm_unit_cash_assets: {2026: 1_500}
+        is_tanf_enrolled: {2025-12: true, 2026: false}
+    households:
+      first_home: {members: [first, first_child], state_code: {2026: NH}}
+      second_home: {members: [second, second_child], state_code: {2026: NH}}
+      third_home: {members: [third, third_child], state_code: {2026: NH}}
+      fourth_home: {members: [fourth, fourth_child], state_code: {2026: NH}}
+  output:
+    # The fourth family counts as a recipient until June: 1,082 - 9,840 / 12 =
+    # 262. With a parent on SSI (nh_fanf_adult_on_ssi), January's enrollment sets
+    # the limit of 1,000. With the SSI in the income, 1,000 + 820 is above 1,082.
+    # For the child alone, 820 is above 15,960 * 0.60 / 12 = 798.
+    nh_fanf:
+      2026-01: [0, 0, 0, 262]
+      2026-03: [0, 0, 0, 262]
+      2026-07: [0, 0, 0, 0]
+
+- name: Wages of a parent who received FANF in May, with and without SSI
+  period: 2026-09
+  input:
+    people:
+      first:
+        age: {2026: 34}
+        is_disabled: {2026: true}
+        ssi: {2026: 4_296}
+        employment_income_before_lsr: {2026: 16_284}
+      first_child: {age: {2026: 8}}
+      second: {age: {2026: 34}, employment_income_before_lsr: {2026: 16_284}}
+      second_child: {age: {2026: 8}}
+    tax_units:
+      first_tax_unit: {members: [first, first_child]}
+      second_tax_unit: {members: [second, second_child]}
+    spm_units:
+      first_family:
+        members: [first, first_child]
+        is_tanf_enrolled: {2026: false, 2026-05: true, 2026-06: false}
+      second_family:
+        members: [second, second_child]
+        is_tanf_enrolled: {2026: false, 2026-05: true, 2026-06: false}
+    households:
+      first_home: {members: [first, first_child], state_code: {2026: NH}}
+      second_home: {members: [second, second_child], state_code: {2026: NH}}
+  output:
+    # With a parent on SSI, only this month's enrollment gives the 50 percent
+    # disregard: 1,357 * 0.80 = 1,085.60, which isn't below 1,082.
+    # Without SSI: 1,357 * 0.50 = 678.50, and 1,082 - 678.50 = 403.50.
+    nh_fanf: [0, 403]
+
+- name: Savings and enrollment in January or since May, with and without a parent on SSI
+  period: 2026-09
+  input:
+    people:
+      first:
+        age: {2026: 34}
+        is_disabled: {2026: true}
+        ssi: {2026: 12_000}
+        child_support_received: {2026: 3_600}
+      first_child: {age: {2026: 8}}
+      second: {age: {2026: 34}, child_support_received: {2026: 3_600}}
+      second_child: {age: {2026: 8}}
+      third:
+        age: {2026: 34}
+        is_disabled: {2026: true}
+        ssi: {2026: 12_000}
+        child_support_received: {2026: 3_600}
+      third_child: {age: {2026: 8}}
+      fourth: {age: {2026: 34}, child_support_received: {2026: 3_600}}
+      fourth_child: {age: {2026: 8}}
+    tax_units:
+      first_tax_unit: {members: [first, first_child]}
+      second_tax_unit: {members: [second, second_child]}
+      third_tax_unit: {members: [third, third_child]}
+      fourth_tax_unit: {members: [fourth, fourth_child]}
+    spm_units:
+      first_family:
+        members: [first, first_child]
+        spm_unit_cash_assets: {2026: 1_500}
+        is_tanf_enrolled: {2026: false, 2026-01: true, 2026-02: false}
+      second_family:
+        members: [second, second_child]
+        spm_unit_cash_assets: {2026: 1_500}
+        is_tanf_enrolled: {2026: false, 2026-01: true, 2026-02: false}
+      third_family:
+        members: [third, third_child]
+        spm_unit_cash_assets: {2026: 1_500}
+        is_tanf_enrolled: {2026: false, 2026-05: true}
+      fourth_family:
+        members: [fourth, fourth_child]
+        spm_unit_cash_assets: {2026: 1_500}
+        is_tanf_enrolled: {2026: false, 2026-05: true}
+    households:
+      first_home: {members: [first, first_child], state_code: {2026: NH}}
+      second_home: {members: [second, second_child], state_code: {2026: NH}}
+      third_home: {members: [third, third_child], state_code: {2026: NH}}
+      fourth_home: {members: [fourth, fourth_child], state_code: {2026: NH}}
+  output:
+    # The first two were enrolled in January only, the others since May. With a
+    # parent on SSI, January's enrollment sets the limit for the year. Without
+    # SSI, receipt in the last six months does. 1,082 - 3,600 / 12 = 782.
+    nh_fanf: [782, 0, 0, 782]
+
+- name: Wages and a business loss of a parent, with and without SSI
+  period: 2026-09
+  input:
+    people:
+      first:
+        age: {2026: 34}
+        is_disabled: {2026: true}
+        ssi: {2026: 6_000}
+        employment_income_before_lsr: {2026: 12_000}
+        self_employment_income_before_lsr: {2026: -2_400}
+      first_child: {age: {2026: 8}}
+      second:
+        age: {2026: 34}
+        employment_income_before_lsr: {2026: 12_000}
+        self_employment_income_before_lsr: {2026: -2_400}
+      second_child: {age: {2026: 8}}
+    tax_units:
+      first_tax_unit: {members: [first, first_child]}
+      second_tax_unit: {members: [second, second_child]}
+    spm_units:
+      first_family:
+        members: [first, first_child]
+        is_tanf_enrolled: true
+      second_family:
+        members: [second, second_child]
+        is_tanf_enrolled: true
+    households:
+      first_home: {members: [first, first_child], state_code: {2026: NH}}
+      second_home: {members: [second, second_child], state_code: {2026: NH}}
+  output:
+    # With a parent on SSI, the loss still lowers the wages:
+    # 1,082 - (12,000 - 2,400) / 24 = 682. Without SSI: 1,082 - 12,000 / 24 = 582.
+    nh_fanf: [682, 582]
+
+- name: The same parent with SSI and a loss next to a family that enters its monthly earnings
+  period: 2026-09
+  input:
+    people:
+      first:
+        age: {2026: 34}
+        is_disabled: {2026: true}
+        ssi: {2026: 6_000}
+        employment_income_before_lsr: {2026: 12_000}
+        self_employment_income_before_lsr: {2026: -2_400}
+      first_child: {age: {2026: 8}}
+      second: {age: {2026: 34}, tanf_gross_earned_income: {2026-09: 1_000}}
+      second_child: {age: {2026: 8}}
+    tax_units:
+      first_tax_unit: {members: [first, first_child]}
+      second_tax_unit: {members: [second, second_child]}
+    spm_units:
+      first_family:
+        members: [first, first_child]
+        is_tanf_enrolled: true
+      second_family:
+        members: [second, second_child]
+        is_tanf_enrolled: true
+    households:
+      first_home: {members: [first, first_child], state_code: {2026: NH}}
+      second_home: {members: [second, second_child], state_code: {2026: NH}}
+  output:
+    # The first family has no entry for the month, so its own sources count.
+    nh_fanf: [682, 582]
+
+- name: Returning families with savings and a child on SSI
+  period: 2026-09
+  input:
+    people:
+      first: {age: {2026: 45}, employment_income_before_lsr: {2026: 12_000}}
+      first_child: {age: {2026: 8}, ssi: {2026: 6_000}}
+      second: {age: {2026: 45}, employment_income_before_lsr: {2026: 12_000}}
+      second_child:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        ssi: {2026: 6_000}
+    marital_units:
+      first_marital_unit: {members: [first]}
+      first_child_marital_unit: {members: [first_child]}
+      second_marital_unit: {members: [second]}
+      second_child_marital_unit: {members: [second_child]}
+    tax_units:
+      first_tax_unit: {members: [first, first_child]}
+      second_tax_unit: {members: [second, second_child]}
+    spm_units:
+      first_family:
+        members: [first, first_child]
+        spm_unit_cash_assets: {2026: 1_500}
+        is_tanf_enrolled: {2026: false, 2026-05: true, 2026-06: false}
+      second_family:
+        members: [second, second_child]
+        spm_unit_cash_assets: {2026: 1_500}
+        is_tanf_enrolled: {2026: false, 2026-05: true, 2026-06: false}
+    households:
+      first_home: {members: [first, first_child], state_code: {2026: NH}}
+      second_home: {members: [second, second_child], state_code: {2026: NH}}
+  output:
+    # He-W 654.04(d) excludes the SSI of a dependent child, so the limit for
+    # recipients applies: 1,082 - 12,000 / 24 = 582.
+    nh_fanf: [582, 582]

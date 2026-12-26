@@ -3,6 +3,7 @@ from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
 from policyengine_us.variables.gov.states.nh.dhhs.fanf.income.nh_fanf_countable_income import (
     SHARES_PER_DOLLAR,
+    adult_on_ssi_amount,
     fanf_gross_income,
     stored_cents,
 )
@@ -91,5 +92,11 @@ class nh_fanf_child_care_deduction(Variable):
         year = period.this_year
         adult_care_cents = spm_unit.sum(stored_cents(person("care_expenses", year)))
         care_cents = child_care_cents(spm_unit, year) + adult_care_cents
+        care = where(
+            spm_unit("nh_fanf_adult_on_ssi", period),
+            adult_on_ssi_amount(spm_unit("childcare_expenses", period))
+            + adult_on_ssi_amount(add(spm_unit, period, ["care_expenses"])),
+            care_cents / SHARES_PER_DOLLAR,
+        )
 
-        return min_(care_cents / SHARES_PER_DOLLAR, total_max_deduction)
+        return min_(care, total_max_deduction)
