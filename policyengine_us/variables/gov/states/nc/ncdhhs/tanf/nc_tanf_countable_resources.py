@@ -12,8 +12,9 @@ class nc_tanf_countable_resources(Variable):
         "https://regulations.justia.com/states/north-carolina/title-10a/chapter-71/subchapter-w/section-0400/section-71w-0407",
         # PDF pages 6-7
         "http://reports.oah.state.nc.us/ncac/title%2010a%20-%20health%20and%20human%20services/chapter%2071%20-%20adult%20and%20family%20support/subchapter%20w/subchapter%20w%20rules.pdf#page=6",
-        # PDF pages 2-4
-        "https://policies.ncdhhs.gov/wp-content/uploads/wf115.pdf#page=2",
+        # PDF pages 1-4
+        "https://policies.ncdhhs.gov/wp-content/uploads/wf115.pdf#page=1",
+        "https://policies.ncdhhs.gov/wp-content/uploads/wf111.pdf#page=1",
     )
     defined_for = StateCode.NC
 
@@ -28,21 +29,27 @@ class nc_tanf_countable_resources(Variable):
         total = spm_unit("spm_unit_cash_assets", period)
         # .0407(b)(1)-(2): a parent's resources count unless the parent
         # receives SSI, and a child's count only if the child is in the
-        # payment, which SSI recipients are not (as in nc_tanf_household_size
-        # and the NC TANF income variables). The excluded members' share is
-        # subtracted from the unit aggregate, so households that supply only
+        # payment. The excluded members' share is subtracted
+        # from the unit aggregate, so households that supply only
         # spm_unit_cash_assets keep the aggregate behavior.
         # Limitation: .0407(b) does not list non-parent adults (for example a
         # grandparent caretaker in a child-only case, an adult sibling or an
         # unmarried partner), but their resources count here, as their income
         # does in the NC TANF income variables.
         person = spm_unit.members
-        is_ssi_recipient = person("nc_tanf_ssi_recipient", period)
+        excluded = person("nc_tanf_ssi_recipient", period)
+        # WF-115 I.C counts excluded parents' assets. WF-111 determines
+        # which children may be included in the payment.
+        if period.start >= (2017, 2, 1):
+            p = parameters(period).gov.states.nc.ncdhhs.tanf
+            is_child = person("age", period) < p.eligibility.age_limit
+            qualified = person("is_citizen_or_legal_immigrant", period)
+            excluded = excluded | (is_child & ~qualified)
         # Read the components from spm_unit_cash_assets.adds, so the
         # subtraction removes exactly the excluded members' share.
         components = spm_unit.simulation.tax_benefit_system.get_variable(
             "spm_unit_cash_assets"
         ).adds
         person_assets = add(person, period, components)
-        excluded_assets = spm_unit.sum(person_assets * is_ssi_recipient)
+        excluded_assets = spm_unit.sum(person_assets * excluded)
         return max_(total - excluded_assets, 0)
