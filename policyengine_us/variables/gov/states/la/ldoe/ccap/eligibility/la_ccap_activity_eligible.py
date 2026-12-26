@@ -34,13 +34,18 @@ class la_ccap_activity_eligible(Variable):
         p = gov.states.la.ldoe.ccap
         person = spm_unit.members
         year = period.this_year
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", year)
+        role = person("la_ccap_household_role", period)
+        possible_spouse = role == role.possible_values.POSSIBLE_SPOUSE
+        is_head_or_spouse = (
+            role == role.possible_values.HEAD_OR_SPOUSE
+        ) | possible_spouse
         student = person("is_full_time_student", year)
         disabled = person("is_disabled", year)
         # LAC 28:CLXV.509.A.5.d reduces the hours requirement for households
         # that qualify for special needs child care (§103).
-        has_special_needs_child = (
-            add(spm_unit, period, ["la_ccap_special_needs_child"]) > 0
+        special_needs = person("la_ccap_special_needs_child", period)
+        has_special_needs_child = spm_unit.any(
+            special_needs & (role != role.possible_values.NON_MEMBER)
         )
         required_hours = where(
             has_special_needs_child,
@@ -59,8 +64,10 @@ class la_ccap_activity_eligible(Variable):
         hours = person("weekly_hours_worked", year)
         weeks = person("weeks_worked", year)
         weeks = where(weeks > 0, weeks, WEEKS_IN_YEAR)
-        # A labor supply response changes hours and pay in proportion, so
-        # judge the rate of pay before it.
+        # A labor supply response changes hours in proportion to wages and to
+        # self-employment and service business income, so judge the rate of pay
+        # before it. Farm income and partnership earnings do not take part in
+        # the response, so beside them it can move the rate of pay.
         usual_hours = amount_before_response(
             person,
             "weekly_hours_worked",
@@ -93,6 +100,14 @@ class la_ccap_activity_eligible(Variable):
         # 160 hours a month, and rate x hours can have a fraction of a cent.
         minimum_pay = usual_hours * weeks * gov.dol.minimum_wage
         meets_wage_floor = annual_pay >= minimum_pay - allowance
+        # Where the inputs do not show whether an adult is the spouse, a
+        # business loss still offsets that adult's other business income.
+        wages = add(person, year, p.income.wage_sources).astype(float)
+        business = max_(add(person, year, p.income.self_employment_sources), 0)
+        gap = wages + business - hours.astype(float) * weeks * gov.dol.minimum_wage
+        meets_wage_floor = where(
+            possible_spouse, np.round(gap, 2) >= 0, meets_wage_floor
+        )
         estimated_hours = where(meets_wage_floor, hours, 0)
         countable_hours = where(verified_hours >= 0, verified_hours, estimated_hours)
         meets_work_requirement = countable_hours >= spm_unit.project(required_hours)

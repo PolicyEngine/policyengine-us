@@ -1,0 +1,261 @@
+# LAC 28:CLXV.103: the household is the head of household, the legal or
+# non-legal spouse and the children who depend on them. The child's grown parent
+# in the home is the head of household.
+#
+# February 2026 state median income: $98,137 x 0.68 / 12 = $5,561.10 for two
+# people and $98,137 x 0.84 / 12 = $6,869.59 for three. The limits of 85% are
+# $4,726.93 and $5,839.15. The child's care pays $42 x 22 = $924 with no copay.
+- name: Case 1, a grandparent entered as the filer's parent is outside the household.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &parent
+        person_id: {2026: 1}
+        age: {2026: 34}
+        employment_income: {2026: 24_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      child: &child
+        person_id: {2026: 2}
+        age: {2026: 2}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 15_600}
+      other:
+        <<: &grandparent_with_business
+          person_id: {2026: 3}
+          age: {2026: 68}
+          sstb_self_employment_income: {2026: 90_000}
+          weekly_hours_worked_before_lsr: {2026: 35}
+        is_parent_of_filer_or_spouse: {2026: true}
+    <<: &two_returns
+      tax_units:
+        family: {members: [parent, child]}
+        other: {members: [other]}
+      spm_units:
+        home: {members: [parent, child, other]}
+      households:
+        home: {members: [parent, child, other], state_code: {2026: LA}}
+  output: &parent_alone
+    la_ccap_household_role: [HEAD_OR_SPOUSE, OTHER_MEMBER, NON_MEMBER]
+    la_ccap_smi: 5_561.10
+    # $24,000 / 12.
+    la_ccap_countable_income: 2_000
+    la_ccap_activity_eligible: true
+    la_ccap: 924
+
+- name: Case 2, parent ids show the same grandparent.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        <<: *parent
+        parent_1_id: {2026: 3}
+      child:
+        <<: *child
+        parent_1_id: {2026: 1}
+      other: *grandparent_with_business
+    <<: *two_returns
+  output: *parent_alone
+
+- name: Case 3, a grandparent with no entry may be the spouse and counts without service business income.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child: *child
+      other: *grandparent_with_business
+    <<: *two_returns
+  output:
+    la_ccap_household_role: [HEAD_OR_SPOUSE, OTHER_MEMBER, POSSIBLE_SPOUSE]
+    la_ccap_smi: 6_869.59
+    la_ccap_countable_income: 2_000
+    la_ccap_activity_eligible: true
+    la_ccap: 924
+
+- name: Case 4, wages of a grandparent with no entry count.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child: *child
+      other:
+        person_id: {2026: 3}
+        age: {2026: 50}
+        employment_income: {2026: 90_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+    <<: *two_returns
+  output:
+    la_ccap_household_role: [HEAD_OR_SPOUSE, OTHER_MEMBER, POSSIBLE_SPOUSE]
+    # ($24,000 + $90,000) / 12, over the limit for three.
+    la_ccap_countable_income: 9_500
+    la_ccap: 0
+
+- name: Case 5, an unmarried father with his own return counts in full.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child:
+        <<: *child
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 3}
+      other:
+        person_id: {2026: 3}
+        age: {2026: 36}
+        sstb_self_employment_income: {2026: 90_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+    <<: *two_returns
+  output:
+    la_ccap_household_role: [HEAD_OR_SPOUSE, OTHER_MEMBER, HEAD_OR_SPOUSE]
+    # ($24,000 + $90,000) / 12, over the limit for three.
+    la_ccap_countable_income: 9_500
+    la_ccap: 0
+
+- name: Case 6, a grown brother is outside the household if the child's parents are both named.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child:
+        <<: *child
+        parent_1_id: {2026: 1}
+        # The father lives elsewhere.
+        parent_2_id: {2026: 99}
+      other: &brother
+        person_id: {2026: 3}
+        age: {2026: 30}
+        employment_income: {2026: 60_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+    <<: *two_returns
+  output: *parent_alone
+
+- name: Case 7, a grown brother may be the spouse if the child's father is not named.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child:
+        <<: *child
+        parent_1_id: {2026: 1}
+      other: *brother
+    <<: *two_returns
+  output:
+    la_ccap_household_role: [HEAD_OR_SPOUSE, OTHER_MEMBER, POSSIBLE_SPOUSE]
+    # ($24,000 + $60,000) / 12, over the limit for three.
+    la_ccap_countable_income: 7_000
+    la_ccap: 0
+
+- name: Case 8, a grandparent who raises another grandchild is outside the household with that child.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child: *child
+      other:
+        person_id: {2026: 3}
+        age: {2026: 62}
+        employment_income: {2026: 60_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        is_grandparent_raising_grandchild: {2026: true}
+      grandchild:
+        person_id: {2026: 4}
+        age: {2026: 15}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [other, grandchild]}
+    spm_units:
+      home: {members: [parent, child, other, grandchild]}
+    households:
+      home:
+        members: [parent, child, other, grandchild]
+        state_code: {2026: LA}
+  output:
+    <<: *parent_alone
+    la_ccap_household_role: [HEAD_OR_SPOUSE, OTHER_MEMBER, NON_MEMBER, NON_MEMBER]
+
+- name: Case 9, a retired grandparent does not raise the income limit or the income.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        <<: *parent
+        employment_income: {2026: 60_000}
+      child: *child
+      other: &retired_grandparent
+        person_id: {2026: 3}
+        age: {2026: 70}
+        social_security_retirement: {2026: 18_000}
+        is_parent_of_filer_or_spouse: {2026: true}
+    <<: *two_returns
+  output:
+    la_ccap_household_role: [HEAD_OR_SPOUSE, OTHER_MEMBER, NON_MEMBER]
+    la_ccap_activity_eligible: true
+    # $60,000 / 12 is over the limit for two and under the limit for three.
+    la_ccap_countable_income: 5_000
+    la_ccap: 0
+
+- name: Case 10, a grandparent who claims the child is outside the household if ids name the parents.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child:
+        <<: *child
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 99}
+      other: *grandparent_with_business
+    tax_units:
+      family: {members: [parent]}
+      other: {members: [other, child]}
+    spm_units:
+      home: {members: [parent, child, other]}
+    households:
+      home: {members: [parent, child, other], state_code: {2026: LA}}
+  output: *parent_alone
+
+- name: Case 11, a grandparent in the same tax unit is outside the household if entered as the filer's parent.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child: *child
+      other: *retired_grandparent
+    tax_units:
+      home: {members: [parent, child, other]}
+    spm_units:
+      home: {members: [parent, child, other]}
+    households:
+      home: {members: [parent, child, other], state_code: {2026: LA}}
+  output: *parent_alone
+
+- name: Case 12, a spouse who files a separate return counts in full.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child: *child
+      other:
+        person_id: {2026: 3}
+        age: {2026: 36}
+        sstb_self_employment_income: {2026: 90_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+    marital_units:
+      couple: {members: [parent, other]}
+      child: {members: [child]}
+    <<: *two_returns
+  output:
+    la_ccap_household_role: [HEAD_OR_SPOUSE, OTHER_MEMBER, HEAD_OR_SPOUSE]
+    # ($24,000 + $90,000) / 12, over the limit for three.
+    la_ccap_countable_income: 9_500
+    la_ccap: 0

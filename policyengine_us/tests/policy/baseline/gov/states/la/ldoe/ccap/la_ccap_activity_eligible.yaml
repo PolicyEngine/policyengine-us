@@ -921,3 +921,42 @@
   output:
     la_ccap_activity_eligible: [true, true]
     la_ccap: [924, 924]
+
+- name: Twenty-five hours a week miss the 30-hour minimum in 2016.
+  period: 2016
+  input:
+    # $16,000 is above 25 x 52 x $7.25 = $9,425. The minimum was 30 hours from
+    # January 20, 2016. The December 20, 2016 rule lowered it to 20.
+    people:
+      parent:
+        age: {2016: 34}
+        weekly_hours_worked_before_lsr: {2016: 25}
+        self_employment_income: {2016: 16_000}
+        farm_operations_income: {2016: -9_000}
+      child:
+        age: {2016: 2}
+        childcare_hours_per_week: {2016: 40}
+        pre_subsidy_childcare_expenses: {2016: 15_600}
+    spm_units: {family: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2016: LA}}}
+  output:
+    la_ccap_activity_eligible: {2016-02: false, 2016-11: false, 2016-12: false}
+    la_ccap: 0
+
+- name: Twenty-five hours a week meet the 20-hour minimum from January 2017.
+  period: 2017-01
+  input:
+    people:
+      parent:
+        age: {2017: 34}
+        weekly_hours_worked_before_lsr: {2017: 25}
+        self_employment_income: {2017: 16_000}
+        farm_operations_income: {2017: -9_000}
+      child:
+        age: {2017: 2}
+        childcare_hours_per_week: {2017: 40}
+        pre_subsidy_childcare_expenses: {2017: 15_600}
+    spm_units: {family: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2017: LA}}}
+  output:
+    la_ccap_activity_eligible: true
