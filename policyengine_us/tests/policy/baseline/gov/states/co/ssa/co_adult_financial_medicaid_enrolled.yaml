@@ -61,6 +61,6 @@
   output:
     is_medicaid_work_requirement_in_effect: [true, false, false]
     co_adult_financial_medicaid_enrolled: [true, true, false]
-    # 9 CCR 2503-5 3.534(A): (416.67 - 65) / 2 = 175.83 is deemed from the
-    # spouse, and 1,032 - 175.83 = 856.17 is paid without its cents.
+    # 9 CCR 2503-5 3.534(A): (416.67 - 65) / 2 = 175.835 is deemed from the
+    # spouse, and 1,032 - 175.835 = 856.165 is paid without its cents.
     co_oap: {2026-08: [0, 856, 0]}
