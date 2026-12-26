@@ -32565,7 +32565,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11477
   state: unreviewed
-  note: The model follows the manual. Each spouse counts their own income and SSI. Two in the same arrangement combine theirs if either would be ineligible alone, even when that leaves both without a payment. The model has no move-in date, so it uses separate budgets in the first month too.
+  note: The model follows the manual. In the first month each spouse counts half of the couple's income. After that each counts their own income and SSI. Two in the same arrangement combine theirs if either would be ineligible alone, even when that leaves both without a payment. The category entered for the month before shows which month is the first.
 - id: us-ky:medicaid-ltss-spousal-refusal-premarital-only
   program: medicaid-ltss
   years:

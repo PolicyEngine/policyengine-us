@@ -177,9 +177,11 @@
   output:
     # $1,600 less $20 exceeds the $1,491 couple rate.
     ssi: [0, 0, 0, 0, 0, 0]
-    # MS 2400 D.2-3 and G.2-3: $1,610 - $800, $1,166 - $800, $1,514 - $800.
+    # Spouses who live apart each get SSI for one person: $994 - $780 = $214.
+    # MS 2400 D.2-3 and G.2-3: $1,610 - $800 - $214, $1,166 - $800 - $214 and
+    # $1,514 - $800 - $214. The third couple may live together: $1,514 - $800.
     # MS 2400 A.2: $1,552 - $1,600 leaves nothing for the caretaker spouse.
-    ky_ssp: [810, 366, 714, 366, 714, 0]
+    ky_ssp: [596, 152, 500, 152, 714, 0]
 
 - name: A personal care home resident spends the month in a hospital
   period: 2026-01
@@ -228,7 +230,8 @@
     # https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=52
     # $1,610 - $1,500 and $1,166 - $1,050, $1,610 - $1,300 and $1,514 - $1,050,
     # $1,514 - $1,400 and $1,166 - $1,100, $1,610 - $1,300 and $1,166 - $750.
-    ky_ssp: [110, 116, 310, 464, 114, 66, 310, 416]
+    # The last spouse also has SSI for one person: $994 - $730 = $264.
+    ky_ssp: [110, 116, 310, 464, 114, 66, 310, 152]
 
 - name: Spouses in the same home each count their own Social Security
   period: 2026-01
@@ -281,8 +284,9 @@
     ssi: [5.50, 5.50, 5.50, 5.50, 255.50, 255.50]
     # MS 2400 E and G.2, for a spouse who is aged, blind or disabled.
     # https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=53
-    # $1,610 - $1,500 - $5.50, $1,610 - $5.50 and $1,514 - $1,000 - $255.50.
-    ky_ssp: [104.50, 0, 1_604.50, 0, 258.50, 0]
+    # $1,610 - $1,500 - $5.50 and $1,514 - $1,000 - $255.50. The second resident
+    # has SSI for one person: $1,610 - $994.
+    ky_ssp: [104.50, 0, 616, 0, 258.50, 0]
 
 - name: Spouses in different homes each deduct $65 and half of the rest from their earnings
   period: 2026-01
@@ -300,8 +304,10 @@
     ssi: [16.75, 16.75]
     # ($2,000 - $65) / 2 and ($1,000 - $65) / 2.
     ky_ssp_countable_income: [967.50, 467.50]
-    # $1,610 - $967.50 - $16.75 and $1,166 - $467.50 - $16.75.
-    ky_ssp: [625.75, 681.75]
+    # SSI for one person: $994 - ($2,000 - $85) / 2 = $36.50 and
+    # $994 - ($1,000 - $85) / 2 = $536.50.
+    # $1,610 - $967.50 - $36.50 and $1,166 - $467.50 - $536.50.
+    ky_ssp: [606, 162]
 
 - name: Combine income if one spouse in the same home would be ineligible alone
   period: 2026-01
@@ -490,3 +496,317 @@
   output:
     # 12 x $1,166 = $13,992.
     ky_ssp_eligible: [true, true, true, false, true, false]
+
+- name: A spouse who enters a personal care home counts half of the couple's income in the first month
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2026: 70}
+        ky_ssp_category: {2026-10: NONE, 2026-11: PCH, 2026-12: PCH}
+      b:
+        age: {2026: 70}
+        social_security: {2026: 37_200}
+        ky_ssp_category: {2026-10: NONE, 2026-11: NONE, 2026-12: NONE}
+    marital_units:
+      pair: {members: [a, b]}
+    households:
+      pair: {members: [a, b], state_code: {2026: KY}}
+  output:
+    # MS 2400 E and D.1, for the month the couple cease living together:
+    # $1,610 - $3,100 / 2 = $60. From December D.2 counts only the resident's own
+    # income, $994 of SSI for one person: $1,610 - $994 = $616.
+    # https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=52
+    ky_ssp:
+      2026-10: [0, 0]
+      2026-11: [60, 0]
+      2026-12: [616, 0]
+
+- name: Two spouses who enter the same home each count half of their income in the first month
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2026: 70}
+        social_security: {2026: 18_000}
+        ky_ssp_category: {2026-10: NONE, 2026-11: PCH, 2026-12: PCH}
+      b:
+        age: {2026: 70}
+        social_security: {2026: 3_600}
+        ky_ssp_category: {2026-10: NONE, 2026-11: PCH, 2026-12: PCH}
+    marital_units:
+      pair: {members: [a, b]}
+    households:
+      pair: {members: [a, b], state_code: {2026: KY}}
+  output:
+    # MS 2400 C.2: $1,610 - ($1,500 + $300) / 2 for each. C.3 from December:
+    # $1,610 - $1,500 and $1,610 - $300.
+    ky_ssp:
+      2026-10: [0, 0]
+      2026-11: [710, 710]
+      2026-12: [110, 1_310]
+
+- name: A category entered for the whole year has no first month
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: PCH}
+      b: {age: 70, social_security: 37_200}
+      c: {age: 70, ky_ssp_category: PCH, social_security: 18_000}
+      d: {age: 70, ky_ssp_category: PCH, social_security: 3_600}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: KY}
+      second: {members: [c, d], state_code: KY}
+  output:
+    # MS 2400 D.2 and C.3 in every month: $1,610 - $994 of SSI for one person,
+    # $1,610 - $1,500 and $1,610 - $300.
+    ky_ssp:
+      2026-01: [616, 0, 110, 1_310]
+      2026-02: [616, 0, 110, 1_310]
+      2026-12: [616, 0, 110, 1_310]
+
+- name: January is the first month when December is entered without an arrangement
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2025: 70, 2026: 70}
+        ky_ssp_category: {2025-12: NONE, 2026-01: PCH, 2026-02: PCH}
+      b:
+        age: {2025: 70, 2026: 70}
+        social_security: {2026: 37_200}
+    marital_units:
+      pair: {members: [a, b]}
+    households:
+      pair: {members: [a, b], state_code: {2025: KY, 2026: KY}}
+  output:
+    # MS 2400 E and D.1-2: $1,610 - $3,100 / 2, then $1,610 - $994 of SSI.
+    ky_ssp:
+      2026-01: [60, 0]
+      2026-02: [616, 0]
+
+- name: January is not the first month when nothing is entered for December
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2026: 70}
+        ky_ssp_category: {2026-01: PCH, 2026-02: PCH}
+      b:
+        age: {2026: 70}
+        social_security: {2026: 37_200}
+    marital_units:
+      pair: {members: [a, b]}
+    households:
+      pair: {members: [a, b], state_code: {2026: KY}}
+  output:
+    # MS 2400 E and D.2: $1,610 - $994 of SSI for one person.
+    ky_ssp:
+      2026-01: [616, 0]
+      2026-02: [616, 0]
+
+- name: One household's December entry gives another household no first month in January
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2025: 70, 2026: 70}
+        ky_ssp_category: {2025-12: CARETAKER, 2026-01: PCH}
+      b:
+        age: {2025: 70, 2026: 70}
+        social_security: {2026: 37_200}
+      c:
+        age: {2025: 70, 2026: 70}
+        social_security: {2026: 18_000}
+        ky_ssp_category: {2026-01: PCH}
+      d:
+        age: {2025: 70, 2026: 70}
+        social_security: {2026: 3_600}
+        ky_ssp_category: {2026-01: PCH}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: {2025: KY, 2026: KY}}
+      second: {members: [c, d], state_code: {2025: KY, 2026: KY}}
+  output:
+    # The second couple's December reads NONE without an entry
+    # (https://github.com/PolicyEngine/policyengine-core/issues/810).
+    # First couple, MS 2400 D.1: $1,610 - $3,100 / 2. Second couple, C.3:
+    # $1,610 - $1,500 and $1,610 - $300.
+    ky_ssp: [60, 0, 110, 1_310]
+
+- name: The resident's SSI is for one person when the other spouse stays at home
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: PCH}
+      b: {age: 70, social_security: 23_856}
+      c: {age: 70, ky_ssp_category: PCH, takes_up_ssi_if_eligible: false}
+      d: {age: 70, social_security: 23_856}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: KY}
+      second: {members: [c, d], state_code: KY}
+  output:
+    # The model's SSI for the couple: $1,968 exceeds the $1,491 rate.
+    ssi: [0, 0, 0, 0]
+    # 20 CFR 416.1801(c): spouses in different households are not a couple, so
+    # the benefit for one person is $994. $1,610 - $994. Someone who doesn't
+    # take up SSI has none to deduct.
+    ky_ssp: [616, 0, 1_610, 0]
+
+- name: Spouses who live apart entered as two households
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: PCH}
+      b: {age: 70, social_security: 23_856}
+    marital_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    spm_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    families:
+      first: {members: [a]}
+      second: {members: [b]}
+    households:
+      first: {members: [a], state_code: KY}
+      second: {members: [b], state_code: KY}
+  output:
+    ssi: [994, 0]
+    # $1,610 - $994, as in the example of MS 1200 B.1.
+    ky_ssp: [616, 0]
+
+- name: Community integration at home keeps the couple's SSI
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: CIS}
+      b: {age: 70, social_security: 23_856}
+    marital_units:
+      pair: {members: [a, b]}
+    households:
+      pair: {members: [a, b], state_code: KY}
+  output:
+    # MS 1800: this category "allows an applicant to remain at home". Spouses in one
+    # household are a couple for SSI, and $1,968 exceeds the $1,491 rate.
+    # MS 2400 G.2 counts only the recipient's own income: $1,514 - $0.
+    ssi: [0, 0]
+    ky_ssp: [1_514, 0]
+
+- name: Moves between arrangements
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2026: 70}
+        social_security: {2026: 7_200}
+        ky_ssp_category: {2026-09: PCH, 2026-10: PCH, 2026-11: FCH, 2026-12: FCH}
+      b:
+        age: {2026: 70}
+        social_security: {2026: 21_600}
+        ky_ssp_category: {2026-09: NONE, 2026-10: NONE, 2026-11: NONE, 2026-12: NONE}
+      c:
+        age: {2026: 70}
+        social_security: {2026: 7_200}
+        ky_ssp_category: {2026-09: PCH, 2026-10: PCH, 2026-11: CIS, 2026-12: CIS}
+      d:
+        age: {2026: 70}
+        social_security: {2026: 21_600}
+        ky_ssp_category: {2026-09: NONE, 2026-10: NONE, 2026-11: NONE, 2026-12: NONE}
+      e:
+        age: {2026: 70}
+        social_security: {2026: 18_000}
+        ky_ssp_category: {2026-09: PCH, 2026-10: PCH, 2026-11: CIS, 2026-12: CIS}
+      f:
+        age: {2026: 70}
+        social_security: {2026: 3_600}
+        ky_ssp_category: {2026-09: PCH, 2026-10: PCH, 2026-11: CIS, 2026-12: CIS}
+      g:
+        age: {2026: 70}
+        social_security: {2026: 7_200}
+        ky_ssp_category: {2026-09: CIS, 2026-10: CIS, 2026-11: PCH, 2026-12: PCH}
+      h:
+        age: {2026: 70}
+        social_security: {2026: 21_600}
+        ky_ssp_category: {2026-09: NONE, 2026-10: NONE, 2026-11: NONE, 2026-12: NONE}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    households:
+      first: {members: [a, b], state_code: {2026: KY}}
+      second: {members: [c, d], state_code: {2026: KY}}
+      third: {members: [e, f], state_code: {2026: KY}}
+      fourth: {members: [g, h], state_code: {2026: KY}}
+  output:
+    # A resident's SSI on their own $600: $994 - $580 = $414.
+    # First: the couple already lived apart, so D.2 applies in both homes:
+    # $1,610 - $600 - $414 and $1,166 - $600 - $414.
+    # Second: G.1 counts half of $2,400 in "the start month of CIS services",
+    # then G.2 counts $600: $1,514 - $1,200 and $1,514 - $600.
+    # Third: both received State Supplementation before, so C.3 applies.
+    # Fourth: the couple cease living together in November, so E and D.1 count
+    # half: $1,514 - $600, $1,610 - $1,200 and $1,610 - $600 - $414.
+    ky_ssp:
+      2026-10: [596, 0, 596, 0, 110, 1_310, 914, 0]
+      2026-11: [152, 0, 314, 0, 14, 1_214, 410, 0]
+      2026-12: [152, 0, 914, 0, 14, 1_214, 596, 0]
+
+- name: One spouse already lives in a home when the other enters one
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2026: 70}
+        social_security: {2026: 18_000}
+        ky_ssp_category: {2026-09: PCH, 2026-10: PCH, 2026-11: PCH, 2026-12: PCH}
+      b:
+        age: {2026: 70}
+        social_security: {2026: 12_600}
+        ky_ssp_category: {2026-09: NONE, 2026-10: NONE, 2026-11: FCH, 2026-12: FCH}
+      c:
+        age: {2026: 70}
+        social_security: {2026: 18_000}
+        ky_ssp_category: {2026-09: PCH, 2026-10: PCH, 2026-11: PCH, 2026-12: PCH}
+      d:
+        age: {2026: 70}
+        social_security: {2026: 3_600}
+        ky_ssp_category: {2026-09: NONE, 2026-10: NONE, 2026-11: PCH, 2026-12: PCH}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: {2026: KY}}
+      second: {members: [c, d], state_code: {2026: KY}}
+  output:
+    # First: they have lived apart since before October, so D.2 applies:
+    # $1,610 - $1,500 and $1,166 - $1,050.
+    # Second: November is the first month that both receive a payment. C.2 counts
+    # half of $1,800 for each. C.3 from December: $1,610 - $1,500 and $1,610 - $300.
+    ky_ssp:
+      2026-10: [110, 0, 110, 0]
+      2026-11: [110, 116, 710, 710]
+      2026-12: [110, 116, 110, 1_310]
