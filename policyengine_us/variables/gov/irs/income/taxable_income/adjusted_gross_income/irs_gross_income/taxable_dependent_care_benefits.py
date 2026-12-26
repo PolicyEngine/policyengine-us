@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    has_parent_ids,
+    co_resident_parent_indices,
     linked_child_count,
 )
 from policyengine_us.variables.household.income.person.dependent_care_employer_benefits import (
@@ -23,13 +23,20 @@ def may_have_own_qualifying_person(person, period, parameters):
       from parents who are divorced, separated or living apart (IRC 21(e)(5);
       Treas. Reg. 1.21-1(b)(5)).
     No input holds whose care the benefits pay for, or how much of a child's
-    support comes from the parents. A child with parent ids belongs to the
-    parents they name. Without ids, the child can be the person's own.
+    support comes from the parents. A child isn't the person's own here if the
+    ids name two other parents, or if a parent they name lives in the home: the
+    parents then don't live apart. One id that names somebody elsewhere leaves
+    the other parent open, so the child can still be the person's own.
     """
     p = parameters(period).gov.irs.credits.cdcc.eligibility
     child = person("age", period) < p.child_age
+    parent_1 = person("parent_1_id", period)
+    parent_2 = person("parent_2_id", period)
+    has_two_ids = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
+    first, second = co_resident_parent_indices(person, period)
+    has_parent_at_home = (first >= 0) | (second >= 0)
     possible = person("is_incapable_of_self_care", period) | (
-        child & ~has_parent_ids(person, period)
+        child & ~has_two_ids & ~has_parent_at_home
     )
     others = person.household.sum(possible) > possible.astype(int)
     return others | (linked_child_count(person, period, child) > 0)
