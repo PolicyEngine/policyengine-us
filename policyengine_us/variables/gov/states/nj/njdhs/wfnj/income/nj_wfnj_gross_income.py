@@ -2,6 +2,8 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
     after_support_paid,
     deemed_income,
+    gross_earned,
+    gross_unearned,
     yearly,
 )
 
@@ -27,11 +29,11 @@ class nj_wfnj_gross_income(Variable):
         settled = person.spm_unit("nj_wfnj_family_settled", period)
         exempt = person("nj_wfnj_exempt_student_earner", period) & settled
         # The initial test takes no earned income disregard (10:90-3.8(a)).
-        earned = yearly(person("tanf_gross_earned_income", period)) * ~exempt
-        unearned = yearly(person("nj_wfnj_unearned_income", period))
+        earned = gross_earned(person, period, parameters) * ~exempt
+        unearned = gross_unearned(person, period, parameters)
         income = (
             spm_unit.sum((earned + unearned) * in_unit)
             + yearly(spm_unit("nj_wfnj_child_support", period))
-            + deemed_income(spm_unit, period, earned)
+            + deemed_income(spm_unit, period, parameters, earned)
         )
         return after_support_paid(spm_unit, period, income) / MONTHS_IN_YEAR

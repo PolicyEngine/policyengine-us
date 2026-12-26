@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
+    yearly,
+)
 
 
 class nj_wfnj_gross_income_eligible(Variable):
@@ -17,7 +20,7 @@ class nj_wfnj_gross_income_eligible(Variable):
         gross_income = spm_unit("nj_wfnj_gross_income", period)
         payment_levels = spm_unit("nj_wfnj_payment_levels", period)
         max_allowable = np.round(payment_levels * p.income.limit)
-        return gross_income <= max_allowable
+        return yearly(gross_income) <= max_allowable * MONTHS_IN_YEAR
 
     def formula_2019_07_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.nj.njdhs.wfnj
@@ -31,4 +34,6 @@ class nj_wfnj_gross_income_eligible(Variable):
             limit.amount[max_(capped_size, 1)] + limit.additional_person * additional
         )
         gross_income = spm_unit("nj_wfnj_gross_income", period)
-        return (size > 0) & (gross_income <= max_allowable)
+        # Twelve months, because a twelfth of a year's income can have parts of a cent.
+        yearly_limit = max_allowable * MONTHS_IN_YEAR
+        return (size > 0) & (yearly(gross_income) <= yearly_limit)

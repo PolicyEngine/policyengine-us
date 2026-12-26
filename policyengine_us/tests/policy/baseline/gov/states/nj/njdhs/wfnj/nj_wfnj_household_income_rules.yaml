@@ -2094,3 +2094,229 @@
   output:
     # 50% of $2,048.84 is over $559; 214 - (200 - 100) = 114; 214 - 50 = 164.
     nj_wfnj: {2026-07: [0, 114, 164]}
+
+- name: Support entered on a student of 18 counts if a child in the home can be the student's
+  period: 2026
+  input:
+    people:
+      # A father, a mother of 18 on SSI, her older child and their baby. The other
+      # father pays $300 a month. It is entered on the mother, then on the child.
+      a: {age: 21, person_id: 1, own_children_in_household: 1}
+      a1: {age: 18, person_id: 2, parent_1_id: 99, own_children_in_household: 2, is_in_secondary_school: true, receives_ssi: true, child_support_received: 3_600}
+      a2: {age: 2, person_id: 3, parent_1_id: 2}
+      a3: {age: 0, person_id: 4, parent_1_id: 2, parent_2_id: 1}
+      b: {age: 21, person_id: 1, own_children_in_household: 1}
+      b1: {age: 18, person_id: 2, parent_1_id: 99, own_children_in_household: 2, is_in_secondary_school: true, receives_ssi: true}
+      b2: {age: 2, person_id: 3, parent_1_id: 2, child_support_received: 3_600}
+      b3: {age: 0, person_id: 4, parent_1_id: 2, parent_2_id: 1}
+      # A grandmother, her daughter of 18 on SSI and the daughter's baby.
+      c: {age: 40}
+      c1: {age: 18, is_in_secondary_school: true, receives_ssi: true, own_children_in_household: 1, child_support_received: 3_600}
+      c2: {age: 0}
+      d: {age: 40, person_id: 1}
+      d1: {age: 18, is_in_secondary_school: true, receives_ssi: true, person_id: 2, child_support_received: 3_600}
+      d2: {age: 0, person_id: 3, parent_1_id: 2}
+      # Nothing says whose baby it is.
+      e: {age: 40}
+      e1: {age: 18, is_in_secondary_school: true, receives_ssi: true, child_support_received: 3_600}
+      e2: {age: 0}
+      # The support is entered on the baby.
+      f: {age: 40}
+      f1: {age: 18, is_in_secondary_school: true, receives_ssi: true}
+      f2: {age: 0, child_support_received: 3_600}
+      # The baby is the grandmother's, by the ids or by her count of two. So the
+      # support is for the daughter, who isn't in the unit.
+      g: {age: 40, person_id: 1}
+      g1: {age: 18, is_in_secondary_school: true, receives_ssi: true, person_id: 2, parent_1_id: 1, child_support_received: 3_600}
+      g2: {age: 0, person_id: 3, parent_1_id: 1}
+      h: {age: 40, own_children_in_household: 2}
+      h1: {age: 18, is_in_secondary_school: true, receives_ssi: true, child_support_received: 3_600}
+      h2: {age: 0}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      a3: {members: [a3]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+      b3: {members: [b3]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      c2: {members: [c2]}
+      d: {members: [d]}
+      d1: {members: [d1]}
+      d2: {members: [d2]}
+      e: {members: [e]}
+      e1: {members: [e1]}
+      e2: {members: [e2]}
+      f: {members: [f]}
+      f1: {members: [f1]}
+      f2: {members: [f2]}
+      g: {members: [g]}
+      g1: {members: [g1]}
+      g2: {members: [g2]}
+      h: {members: [h]}
+      h1: {members: [h1]}
+      h2: {members: [h2]}
+    tax_units:
+      a: {members: [a]}
+      a1: {members: [a1, a2, a3]}
+      b: {members: [b]}
+      b1: {members: [b1, b2, b3]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d1, d2]}
+      e: {members: [e, e1, e2]}
+      f: {members: [f, f1, f2]}
+      g: {members: [g, g1, g2]}
+      h: {members: [h, h1, h2]}
+    spm_units:
+      a: {members: [a, a1, a2, a3]}
+      b: {members: [b, b1, b2, b3]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d1, d2]}
+      e: {members: [e, e1, e2]}
+      f: {members: [f, f1, f2]}
+      g: {members: [g, g1, g2]}
+      h: {members: [h, h1, h2]}
+    households:
+      a: {members: [a, a1, a2, a3], state_code: NJ}
+      b: {members: [b, b1, b2, b3], state_code: NJ}
+      c: {members: [c, c1, c2], state_code: NJ}
+      d: {members: [d, d1, d2], state_code: NJ}
+      e: {members: [e, e1, e2], state_code: NJ}
+      f: {members: [f, f1, f2], state_code: NJ}
+      g: {members: [g, g1, g2], state_code: NJ}
+      h: {members: [h, h1, h2], state_code: NJ}
+  output:
+    nj_wfnj:
+      # 559 - (300 - 200) = 459 twice; 425 - (300 - 100) = 225 four times; 425.
+      2026-07: [459, 459, 225, 225, 225, 225, 425, 425]
+      2026: [5_508, 5_508, 2_700, 2_700, 2_700, 2_700, 5_100, 5_100]
+
+- name: Yearly income meets the initial limit to the cent after a large deduction
+  period: 2026
+  input:
+    people:
+      # 51,000.24 - 43,344.23 = 7,656.01, a cent over twelve times $638.
+      a: {age: 39, own_children_in_household: 1, employment_income_before_lsr: 48_000.24, self_employment_income_before_lsr: 3_000, weekly_hours_worked_before_lsr: 40, alimony_expense: 43_344.23}
+      a1: {age: 8}
+      # A cent less. From February to July, wages at 40 hours beside self-employment
+      # leave the disregard open, so the alimony doesn't come off.
+      b: {age: 39, own_children_in_household: 1, employment_income_before_lsr: 48_000.23, self_employment_income_before_lsr: 3_000, weekly_hours_worked_before_lsr: 40, alimony_expense: 43_344.23}
+      b1: {age: 8}
+      # Part-time by the entry. Then the alimony comes off all year.
+      c: {age: 39, own_children_in_household: 1, employment_income_before_lsr: 48_000.24, self_employment_income_before_lsr: 3_000, weekly_hours_worked_before_lsr: 15, alimony_expense: 43_344.23}
+      c1: {age: 8}
+      d: {age: 39, own_children_in_household: 1, employment_income_before_lsr: 48_000.23, self_employment_income_before_lsr: 3_000, weekly_hours_worked_before_lsr: 15, alimony_expense: 43_344.23}
+      d1: {age: 8}
+      # Wages alone, a cent over and at the limit.
+      e: {age: 39, own_children_in_household: 1, employment_income_before_lsr: 65_536.16, weekly_hours_worked_before_lsr: 40, alimony_expense: 57_880.15}
+      e1: {age: 8}
+      f: {age: 39, own_children_in_household: 1, employment_income_before_lsr: 65_536.15, weekly_hours_worked_before_lsr: 40, alimony_expense: 57_880.15}
+      f1: {age: 8}
+      # A parent outside the unit. One child may have twelve times $321.
+      g: {age: 39, own_children_in_household: 1, employment_income_before_lsr: 48_000.24, self_employment_income_before_lsr: 3_000, weekly_hours_worked_before_lsr: 40, alimony_expense: 47_148.23, immigration_status: UNDOCUMENTED}
+      g1: {age: 8}
+      h: {age: 39, own_children_in_household: 1, employment_income_before_lsr: 48_000.23, self_employment_income_before_lsr: 3_000, weekly_hours_worked_before_lsr: 40, alimony_expense: 47_148.23, immigration_status: UNDOCUMENTED}
+      h1: {age: 8}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      d: {members: [d]}
+      d1: {members: [d1]}
+      e: {members: [e]}
+      e1: {members: [e1]}
+      f: {members: [f]}
+      f1: {members: [f1]}
+      g: {members: [g]}
+      g1: {members: [g1]}
+      h: {members: [h]}
+      h1: {members: [h1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1]}
+      d: {members: [d, d1]}
+      e: {members: [e, e1]}
+      f: {members: [f, f1]}
+      g: {members: [g, g1]}
+      h: {members: [h, h1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1]}
+      d: {members: [d, d1]}
+      e: {members: [e, e1]}
+      f: {members: [f, f1]}
+      g: {members: [g, g1]}
+      h: {members: [h, h1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+      c: {members: [c, c1], state_code: NJ}
+      d: {members: [d, d1], state_code: NJ}
+      e: {members: [e, e1], state_code: NJ}
+      f: {members: [f, f1], state_code: NJ}
+      g: {members: [g, g1], state_code: NJ}
+      h: {members: [h, h1], state_code: NJ}
+  output:
+    nj_wfnj_gross_income_eligible:
+      2026-01: [false, true, false, true, false, true, false, true]
+    # The alimony is more than half of the pay, so nothing counts after the disregard.
+    # 6 x 425 = 2,550; 12 x 425 = 5,100; 12 x 214 = 2,568.
+    nj_wfnj:
+      2026: [0, 2_550, 0, 5_100, 0, 5_100, 0, 2_568]
+
+- name: Income entered for the month counts for that month
+  period: 2026-01
+  input:
+    people:
+      # Twelve months of $639 would be over the limit, whatever the year's pay.
+      a: {age: 39, employment_income_before_lsr: 3_600, tanf_gross_earned_income: 639}
+      a1: {age: 8}
+      b: {age: 39, employment_income_before_lsr: 12_000, tanf_gross_earned_income: 638}
+      b1: {age: 8}
+      c: {age: 39, nj_wfnj_monthly_workers_compensation: 100}
+      c1: {age: 8}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+      c: {members: [c, c1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+      c: {members: [c, c1], state_code: NJ}
+  output:
+    nj_wfnj_gross_income: [639, 638, 100]
+    nj_wfnj: [0, 425, 325]
+
+- name: In 2014, before the program's amounts start, no family is settled
+  period: 2014-01
+  input:
+    people:
+      a: {age: 38}
+      a1: {age: 8}
+    spm_units:
+      a: {members: [a, a1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+  output:
+    nj_wfnj_family_settled: false
+    nj_wfnj_immigration_status_eligible: [true, true]
+    nj_wfnj_gross_income: 0

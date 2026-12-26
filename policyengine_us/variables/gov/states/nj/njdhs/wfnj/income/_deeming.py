@@ -1,6 +1,6 @@
 import numpy as np
 
-from policyengine_us.model_api import MONTHS_IN_YEAR, WEEKS_IN_YEAR, max_, min_
+from policyengine_us.model_api import MONTHS_IN_YEAR, WEEKS_IN_YEAR, add, max_, min_
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
@@ -18,11 +18,45 @@ def yearly(amount, parts_of_a_cent=1):
     """Monthly amounts as 64-bit yearly amounts, rounded to the nearest cent.
 
     Yearly entries have whole cents, so this takes out what storing a twelfth in
-    32 bits added, and sums of these amounts are exact. Earnings after a 75%
-    disregard have quarters of a cent: pass 4 for those.
+    32 bits added. A sum of several amounts, or one from $65,536 a year, can still
+    be a cent off. ``whole_cents`` isn't. Earnings after a 75% disregard have
+    quarters of a cent: pass 4 for those.
     """
     parts = 100 * parts_of_a_cent
     return np.round(amount.astype(np.float64) * MONTHS_IN_YEAR * parts) / parts
+
+
+def whole_cents(person, period, total, sources):
+    """The yearly amount of a monthly ``total``, to the cent.
+
+    It adds up the yearly amounts of the ``sources``, each rounded to the cent.
+    From $131,072 a year, 32 bits can't tell every cent apart. Where something is
+    entered for the month itself, the two differ by a cent a month or more, and
+    twelve times the month's amount counts.
+    """
+    by_month = yearly(person(total, period))
+    by_year = np.zeros(person.count)
+    for source in sources:
+        amount = add(person, period.this_year, [source])
+        by_year = by_year + np.round(amount.astype(np.float64), 2)
+    cent_a_month = 0.01 * MONTHS_IN_YEAR
+    same = np.isclose(by_year, by_month, rtol=1e-6, atol=cent_a_month)
+    return np.where(same, by_year, by_month)
+
+
+def gross_earned(person, period, parameters):
+    """Yearly earnings, in whole cents."""
+    sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
+    return whole_cents(person, period, "tanf_gross_earned_income", sources)
+
+
+def gross_unearned(person, period, parameters):
+    """Yearly unearned income without child support, in whole cents."""
+    sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
+    others = [source for source in sources if source != "child_support_received"]
+    return whole_cents(
+        person, period, "nj_wfnj_unearned_income", [*others, "workers_compensation"]
+    )
 
 
 def known_couple(person, year):
@@ -90,6 +124,26 @@ def parents_by_count(person, period):
         & (age - oldest_child >= MIN_YEARS_OLDER)
         & ~person("is_grandparent_raising_grandchild", year)
     )
+
+
+def may_be_parent(person, period):
+    """People who are parents, or who can be by the entries.
+
+    A child without parent ids can be the child of anybody in the unit who is at
+    least 12 years older. It isn't if an adult's own_children_in_household covers
+    both of them.
+    """
+    year = period.this_year
+    age = person("age", year)
+    unit = person.spm_unit
+    open_child = person("nj_wfnj_dependent_child", period) & ~has_parent_ids(
+        person, year
+    )
+    youngest = unit.min(np.where(open_child, age, np.inf))
+    counted = unit.max(np.where(parents_by_count(person, period), age, 0))
+    covered = counted - age >= MIN_YEARS_OLDER
+    can_be = (age - youngest >= MIN_YEARS_OLDER) & ~covered
+    return person("is_parent", year) | can_be
 
 
 def deeming_pairs(person, period):
@@ -181,8 +235,9 @@ def hours_from_profit(profit, period, parameters):
 
 def support_paid(person, period):
     """Child and spousal support that each person pays, as a yearly amount."""
-    return yearly(person("child_support_expense", period)) + yearly(
-        person("alimony_expense", period)
+    return sum(
+        whole_cents(person, period, expense, [expense])
+        for expense in ("child_support_expense", "alimony_expense")
     )
 
 
@@ -198,14 +253,14 @@ def after_support_paid(spm_unit, period, income):
     return income - min_(paid * settled, max_(income, 0))
 
 
-def deemed_income(spm_unit, period, earned):
+def deemed_income(spm_unit, period, parameters, earned):
     """Yearly income of parents and spouses left out, by assistance unit.
 
     ``earned`` holds each person's yearly earnings as the test counts them. Their
     unearned income is added and the support they pay is taken off.
     """
     person = spm_unit.members
-    unearned = yearly(person("nj_wfnj_unearned_income", period))
+    unearned = gross_unearned(person, period, parameters)
     net = earned + unearned - support_paid(person, period)
     return max_(sum_by_unit(spm_unit, deeming_pairs(person, period), net), 0)
 

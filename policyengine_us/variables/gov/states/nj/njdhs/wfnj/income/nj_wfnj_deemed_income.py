@@ -29,4 +29,5 @@ class nj_wfnj_deemed_income(Variable):
 
     def formula(spm_unit, period, parameters):
         earned = spm_unit.members("nj_wfnj_countable_earned_income_person", period)
-        return deemed_income(spm_unit, period, yearly(earned, 4)) / MONTHS_IN_YEAR
+        earned = yearly(earned, 4)
+        return deemed_income(spm_unit, period, parameters, earned) / MONTHS_IN_YEAR

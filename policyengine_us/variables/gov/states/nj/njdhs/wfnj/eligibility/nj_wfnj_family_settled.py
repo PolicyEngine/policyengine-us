@@ -43,7 +43,8 @@ class nj_wfnj_family_settled(Variable):
       is_in_k12_school shows a school leaver only if it is false for everybody in
       the unit: entered for one child, it is false for all people without an entry.
 
-    Where other facts show all this, enter true for the months.
+    Where other facts show all this, enter true for the months. Before 2015, when
+    the model's amounts for the program start, this is false.
     """
     # N.J.A.C. 10:90-2.7(a)1, 10:90-3.8(b) and 10:90-3.19(a)7
     reference = (
@@ -52,7 +53,7 @@ class nj_wfnj_family_settled(Variable):
         "https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=127",
     )
 
-    def formula(spm_unit, period, parameters):
+    def formula_2015_01_01(spm_unit, period, parameters):
         person = spm_unit.members
         year = period.this_year
         child = person("nj_wfnj_dependent_child", period)
