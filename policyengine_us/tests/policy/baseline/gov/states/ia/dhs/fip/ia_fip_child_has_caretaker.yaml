@@ -370,3 +370,48 @@
   output:
     ia_fip_eligible_group_size: [4, 2, 2]
     ia_fip: [495, 361, 361]
+
+- name: A role stays reported after the caretaker's own child is too old
+  # Rule 441-41.28(1)"a": the group needs a child of the caretaker.
+  # mother: her child of 19 is out of school, and her former partner's child of 6 isn't
+  # hers. A parent's role at the head can't belong to a child who is unrelated to her. $0.
+  # aunt: her nephew of 18 is out of school, and she cares for her second cousin of 8. The
+  # input calls him unrelated, and her role shows the relationship. One child: $183.
+  # A grandmother with a grandson of 18 and an unrelated foster child has the same entries
+  # as the aunt, but no grant by law. grandmother: her role is entered as NONE. $0.
+  period: 2026
+  input:
+    people:
+      mother: {age: 40, ia_fip_reported_caretaker_role: {2026-04: PARENT}}
+      own1: {age: 19}
+      other1: {age: 6, is_related_to_head_or_spouse: false}
+      aunt: {age: 60, ia_fip_reported_caretaker_role: {2026-04: EXCLUDED_RELATIVE}}
+      nephew2: {age: 18}
+      cousin2: {age: 8, is_related_to_head_or_spouse: false}
+      grandmother: {age: 60, ia_fip_reported_caretaker_role: {2026-04: NONE}}
+      grandson3: {age: 18}
+      foster3: {age: 8, is_related_to_head_or_spouse: false}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [own1]}
+      m3: {members: [other1]}
+      m4: {members: [aunt]}
+      m5: {members: [nephew2]}
+      m6: {members: [cousin2]}
+      m7: {members: [grandmother]}
+      m8: {members: [grandson3]}
+      m9: {members: [foster3]}
+    tax_units:
+      mother: {members: [mother, own1, other1]}
+      aunt: {members: [aunt, nephew2, cousin2]}
+      grandmother: {members: [grandmother, grandson3, foster3]}
+    spm_units:
+      mother: {members: [mother, own1, other1]}
+      aunt: {members: [aunt, nephew2, cousin2]}
+      grandmother: {members: [grandmother, grandson3, foster3]}
+    households:
+      mother: {members: [mother, own1, other1], state_code: IA}
+      aunt: {members: [aunt, nephew2, cousin2], state_code: IA}
+      grandmother: {members: [grandmother, grandson3, foster3], state_code: IA}
+  output:
+    ia_fip: {2026-04: [0, 183, 0]}

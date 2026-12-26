@@ -62,11 +62,18 @@ class ia_fip_is_child(Variable):
         )
         # The parents of a related child bring in that child's half-siblings.
         its_parent = sum_of_own_children(person, period, related_child) > 0
+        # The head isn't the parent of a child whom the input calls unrelated to
+        # them, so that role belongs to another child.
+        parent_of_other_child = (reported == r.PARENT) & person(
+            "is_tax_unit_head", period.this_year
+        )
+        others = person.spm_unit.sum(caretaker) - person.tax_unit.sum(
+            parent_of_other_child
+        )
         anyone = np.ones(person.count, dtype=bool)
         relative_at_home = where(
             person.spm_unit.any(related_child),
             names_parent(person, period, its_parent),
-            (person.spm_unit.sum(caretaker) > caretaker)
-            | names_parent(person, period, anyone),
+            (others > caretaker) | names_parent(person, period, anyone),
         )
         return qualifies & (related | relative_at_home)
