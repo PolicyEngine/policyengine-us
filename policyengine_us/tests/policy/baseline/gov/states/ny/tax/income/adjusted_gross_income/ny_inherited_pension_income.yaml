@@ -1,0 +1,78 @@
+- name: One inherited pension is matched to line 26 or line 29
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      private_pension: {taxable_private_pension_income: 9_000, pension_survivors: 9_000}
+      other_state: {taxable_public_pension_income: 58_000, taxable_other_state_public_pension_income: 18_000, pension_survivors: 18_000}
+      private_beside_new_york: {taxable_public_pension_income: 40_000, taxable_private_pension_income: 18_000, pension_survivors: 18_000}
+      new_york: {taxable_public_pension_income: 20_000, taxable_private_pension_income: 10_000, pension_survivors: 20_000}
+      new_york_beside_other_state: {taxable_public_pension_income: 58_000.55, taxable_other_state_public_pension_income: 18_000.22, pension_survivors: 40_000.33}
+    households:
+      household:
+        members: [private_pension, other_state, private_beside_new_york, new_york, new_york_beside_other_state]
+        state_code: NY
+  output:
+    # 1: 9,000 - 0 on line 26.
+    # 2 and 3: the 18,000 on line 29, beside 40,000 on line 26.
+    # 4 and 5: the survivor pension equals line 26, so none is on line 29.
+    ny_inherited_pension_income: [9_000, 18_000, 18_000, 0, 0]
+
+- name: Without an equal amount, only what line 26 cannot hold counts as inherited on line 29
+  period: 2025
+  input:
+    people:
+      new_york_and_private: {taxable_public_pension_income: 20_000, taxable_private_pension_income: 10_000, pension_survivors: 30_000}
+      new_york_and_other_state: {taxable_public_pension_income: 38_000, taxable_other_state_public_pension_income: 18_000, pension_survivors: 38_000}
+      federal_and_private_beside_other_state: {taxable_public_pension_income: 26_000, taxable_other_state_public_pension_income: 14_000, taxable_private_pension_income: 8_000, pension_survivors: 20_000}
+      either_line: {taxable_public_pension_income: 48_000, taxable_other_state_public_pension_income: 18_000, pension_survivors: 8_000}
+      negative: {taxable_private_pension_income: 10_000, pension_survivors: -500}
+    households:
+      household:
+        members: [new_york_and_private, new_york_and_other_state, federal_and_private_beside_other_state, either_line, negative]
+        state_code: NY
+  output:
+    # 1 and 2: all pensions are inherited. 3: 20,000 - 12,000.
+    # 4: the 30,000 on line 26 can hold the 8,000. 5: no survivor pension.
+    ny_inherited_pension_income: [10_000, 18_000, 8_000, 0, 0]
+
+- name: The tax-exempt part of an inherited pension is on neither line
+  period: 2025
+  input:
+    people:
+      all_exempt: {tax_exempt_public_pension_income: 10_000, taxable_private_pension_income: 18_000, pension_survivors: 10_000}
+      partly_exempt: {tax_exempt_private_pension_income: 5_000, taxable_private_pension_income: 15_000, pension_survivors: 20_000}
+      taxable_part_only: {tax_exempt_private_pension_income: 5_000, taxable_private_pension_income: 15_000, pension_survivors: 15_000}
+      partly_exempt_beside_new_york: {taxable_public_pension_income: 45_000, taxable_other_state_public_pension_income: 15_000, tax_exempt_public_pension_income: 5_000, pension_survivors: 20_000}
+      federal_partly_exempt: {taxable_public_pension_income: 9_500, tax_exempt_public_pension_income: 500, taxable_private_pension_income: 6_000, pension_survivors: 10_000}
+      exempt_part_not_entered: {taxable_private_pension_income: 15_000, pension_survivors: 20_000}
+      federal_exempt_part_not_entered: {taxable_public_pension_income: 23_000, taxable_private_pension_income: 6_000, pension_survivors: 24_000}
+      just_below_a_third: {taxable_public_pension_income: 16_000.01, taxable_private_pension_income: 9_000, pension_survivors: 24_000}
+      a_third: {taxable_public_pension_income: 16_000, taxable_private_pension_income: 9_000, pension_survivors: 24_000}
+    households:
+      household:
+        members: [all_exempt, partly_exempt, taxable_part_only, partly_exempt_beside_new_york, federal_partly_exempt, exempt_part_not_entered, federal_exempt_part_not_entered, just_below_a_third, a_third]
+        state_code: NY
+  output:
+    # 2 and 4: 20,000 - 5,000. 5: 10,000 = 9,500 on line 26 + 500 exempt.
+    # 6: 20,000 is more than all pensions entered, so an entry is missing.
+    # 7 and 8: less than a third above line 26 may be an exempt part that is
+    # not entered. 9: 24,000 - 16,000 is a third.
+    ny_inherited_pension_income: [0, 15_000, 15_000, 15_000, 0, 0, 0, 0, 8_000]
+
+- name: Amounts within one dollar count as equal
+  period: 2025
+  input:
+    people:
+      one_dollar: {taxable_public_pension_income: 58_001, taxable_other_state_public_pension_income: 18_000, pension_survivors: 40_000}
+      one_cent_more: {taxable_public_pension_income: 58_001.01, taxable_other_state_public_pension_income: 18_000, pension_survivors: 40_000}
+      private_one_dollar: {taxable_public_pension_income: 40_000, taxable_private_pension_income: 18_001, pension_survivors: 18_000}
+      private_two_dollars: {taxable_public_pension_income: 40_000, taxable_private_pension_income: 18_002, pension_survivors: 18_000}
+    households:
+      household:
+        members: [one_dollar, one_cent_more, private_one_dollar, private_two_dollars]
+        state_code: NY
+  output:
+    # 1: line 26 is 40,001. 2: line 26 is 40,001.01, which can hold 40,000.
+    # 3: the 18,001 on line 29. 4: line 26 can hold the 18,000.
+    ny_inherited_pension_income: [0, 0, 18_001, 0]
