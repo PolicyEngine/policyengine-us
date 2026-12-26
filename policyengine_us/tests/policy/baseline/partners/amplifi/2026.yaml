@@ -412,9 +412,9 @@
         # MPP 44-315.34 rounds net nonexempt income down to a whole dollar.
         # $8,840 / 12 = $736.67. ($736.67 - $600) x 50% = $68.33, so $68.
         # ($1,175 - $68) x 12 = $13,284.
-        ca_tanf: 13284.0
+        ca_tanf: 13347.0  # Region 1: $21 a month more from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
-        snap: 4134.0
+        snap: 4119.0
         is_snap_eligible: true
         lifeline: 228.0
         is_lifeline_eligible: true
