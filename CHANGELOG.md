@@ -1,3 +1,14 @@
+## [2.277.8] - 2026-12-26
+
+### Fixed
+
+- Use federal spousal deeming, cent rounding, and the minimum payment for Hawaii Optional State Supplementation. End income eligibility at the combined federal and state benefit ceiling.
+- Apply Vermont Reach Up's $2,000 asset limit before July 2017 and remove the asset test from July 2026.
+- Fixed Vermont child care assistance rates for children whose care is entered by days and daily hours when another child has weekly hours entered.
+- Use plan-specific copay schedules to calculate Colorado CHP+ medical expense savings.
+- Use each child's age in the month of care to change Pennsylvania Child Care Works reimbursement groups at 13, 25, and 37 months.
+
+
 ## [2.277.7] - 2026-12-26
 
 ### Fixed
