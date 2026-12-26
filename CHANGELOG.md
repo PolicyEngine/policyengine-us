@@ -1,3 +1,11 @@
+## [2.284.1] - 2026-12-26
+
+### Fixed
+
+- Exclude pay for work while incarcerated, including work release, from EITC earned income when reported.
+- Exclude reported nonpassive rental real estate income and losses from the EITC investment income test.
+
+
 ## [2.284.0] - 2026-12-26
 
 ### Added
