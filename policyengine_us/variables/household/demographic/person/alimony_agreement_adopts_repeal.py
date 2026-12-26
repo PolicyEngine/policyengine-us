@@ -10,12 +10,17 @@ class alimony_agreement_adopts_repeal(Variable):
     documentation = (
         "The pre-2019 divorce or separation agreement was modified after "
         "2018 to expressly apply the repeal of the alimony deduction and "
-        "income inclusion. Set this for years the modification applies."
+        "income inclusion. Set this for years the modification applies. "
+        "New York adds back alimony received or subtracts alimony paid "
+        "only if the modification also expressly adopts Tax Law § 612(w), "
+        "and the model makes neither adjustment for these agreements."
     )
     reference = (
         # Pub. L. 115-97, section 11051(c)(2).
         "https://www.law.cornell.edu/uscode/text/26/215",
         "https://www.irs.gov/taxtopics/tc452",
+        # New York IT-225 instructions, codes A-119 and S-136.
+        "https://www.tax.ny.gov/pdf/2024/inc/it225i_2024.pdf",
     )
 
 
