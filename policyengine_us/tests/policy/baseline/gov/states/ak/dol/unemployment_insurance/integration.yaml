@@ -49,3 +49,219 @@
     ak_ui_weekly_benefit_amount: [136, 136]
     ak_ui_max_weeks: [18, 18]
     ak_ui: [952, 952]
+# Repeat claims with no child, one, three and four children, and no earlier weekly
+# amount entered. $2,500 -> $56, and 2,500 / 800 = 3.125 -> 24 weeks. Claims of Sunday,
+# December 27, 2026 (day -4) keep 2026's allowance, $24 a child up to $72. Their waiting
+# week was that week, so by law they get 24 weeks in 2027: 24 x 56 = $1,344, 24 x 80 =
+# $1,920 and 24 x 128 = $3,072. The model takes off a second waiting week in 2027:
+# 23 x 56 = 1,288, 23 x 80 = 1,840 and 23 x 128 = 2,944. That older error is issue #12887.
+- name: 24 weeks in 2027 on repeat claims of December 27, 2026
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant0:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_benefit_year_start_day: -4
+      claimant1:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_benefit_year_start_day: -4
+      child1_1: {age: 5, is_tax_unit_dependent: true}
+      claimant3:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_benefit_year_start_day: -4
+      child3_1: {age: 5, is_tax_unit_dependent: true}
+      child3_2: {age: 8, is_tax_unit_dependent: true}
+      child3_3: {age: 11, is_tax_unit_dependent: true}
+      claimant4:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_benefit_year_start_day: -4
+      child4_1: {age: 5, is_tax_unit_dependent: true}
+      child4_2: {age: 8, is_tax_unit_dependent: true}
+      child4_3: {age: 11, is_tax_unit_dependent: true}
+      child4_4: {age: 14, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit0: {members: [claimant0]}
+      tax_unit1: {members: [claimant1, child1_1]}
+      tax_unit3: {members: [claimant3, child3_1, child3_2, child3_3]}
+      tax_unit4: {members: [claimant4, child4_1, child4_2, child4_3, child4_4]}
+    households:
+      household0: {members: [claimant0], state_code: AK}
+      household1: {members: [claimant1, child1_1], state_code: AK}
+      household3: {members: [claimant3, child3_1, child3_2, child3_3], state_code: AK}
+      household4: {members: [claimant4, child4_1, child4_2, child4_3, child4_4], state_code: AK}
+  output:
+    ak_ui_weekly_benefit_amount: [56, 56, 0, 56, 0, 0, 0, 56, 0, 0, 0, 0]
+    ak_ui_dependent_allowance: [0, 24, 0, 72, 0, 0, 0, 72, 0, 0, 0, 0]
+    ak_ui: [1_288, 1_840, 0, 2_944, 0, 0, 0, 2_944, 0, 0, 0, 0]
+# The same claims from January 3, 2027 (day 3) get the new allowance, $72 a child up to
+# $216. The waiting week falls in 2027: 23 x 56, 23 x 128 and 23 x 272.
+- name: 24 weeks in 2027 on repeat claims of January 3, 2027
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant0:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_benefit_year_start_day: 3
+      claimant1:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_benefit_year_start_day: 3
+      child1_1: {age: 5, is_tax_unit_dependent: true}
+      claimant3:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_benefit_year_start_day: 3
+      child3_1: {age: 5, is_tax_unit_dependent: true}
+      child3_2: {age: 8, is_tax_unit_dependent: true}
+      child3_3: {age: 11, is_tax_unit_dependent: true}
+      claimant4:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+        unemployment_insurance_benefit_year_start_day: 3
+      child4_1: {age: 5, is_tax_unit_dependent: true}
+      child4_2: {age: 8, is_tax_unit_dependent: true}
+      child4_3: {age: 11, is_tax_unit_dependent: true}
+      child4_4: {age: 14, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit0: {members: [claimant0]}
+      tax_unit1: {members: [claimant1, child1_1]}
+      tax_unit3: {members: [claimant3, child3_1, child3_2, child3_3]}
+      tax_unit4: {members: [claimant4, child4_1, child4_2, child4_3, child4_4]}
+    households:
+      household0: {members: [claimant0], state_code: AK}
+      household1: {members: [claimant1, child1_1], state_code: AK}
+      household3: {members: [claimant3, child3_1, child3_2, child3_3], state_code: AK}
+      household4: {members: [claimant4, child4_1, child4_2, child4_3, child4_4], state_code: AK}
+  output:
+    ak_ui_weekly_benefit_amount: [56, 56, 0, 56, 0, 0, 0, 56, 0, 0, 0, 0]
+    ak_ui_dependent_allowance: [0, 72, 0, 216, 0, 0, 0, 216, 0, 0, 0, 0]
+    ak_ui: [1_288, 2_944, 0, 6_256, 0, 0, 0, 6_256, 0, 0, 0, 0]
+# With no start day the model reads January 1, 2027.
+- name: 24 weeks in 2027 on repeat claims with no start day entered
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant0:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      claimant1:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      child1_1: {age: 5, is_tax_unit_dependent: true}
+      claimant3:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      child3_1: {age: 5, is_tax_unit_dependent: true}
+      child3_2: {age: 8, is_tax_unit_dependent: true}
+      child3_3: {age: 11, is_tax_unit_dependent: true}
+      claimant4:
+        age: 35
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 800
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 5_000
+      child4_1: {age: 5, is_tax_unit_dependent: true}
+      child4_2: {age: 8, is_tax_unit_dependent: true}
+      child4_3: {age: 11, is_tax_unit_dependent: true}
+      child4_4: {age: 14, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit0: {members: [claimant0]}
+      tax_unit1: {members: [claimant1, child1_1]}
+      tax_unit3: {members: [claimant3, child3_1, child3_2, child3_3]}
+      tax_unit4: {members: [claimant4, child4_1, child4_2, child4_3, child4_4]}
+    households:
+      household0: {members: [claimant0], state_code: AK}
+      household1: {members: [claimant1, child1_1], state_code: AK}
+      household3: {members: [claimant3, child3_1, child3_2, child3_3], state_code: AK}
+      household4: {members: [claimant4, child4_1, child4_2, child4_3, child4_4], state_code: AK}
+  output:
+    ak_ui_weekly_benefit_amount: [56, 56, 0, 56, 0, 0, 0, 56, 0, 0, 0, 0]
+    ak_ui_dependent_allowance: [0, 72, 0, 216, 0, 0, 0, 216, 0, 0, 0, 0]
+    ak_ui: [1_288, 2_944, 0, 6_256, 0, 0, 0, 6_256, 0, 0, 0, 0]
+# 6 weeks in 2027 on claims of Sunday, November 8, 2026 (day -53). The first is a first
+# claim. The second is a repeat claim with the earlier amount of $370 entered. The third
+# leaves it out. By law each gets 6 x $370 = $2,220. The model takes off a second waiting
+# week. The first two keep 2027's $406, so they get 5 x 406 = 2,030, which is closer than
+# 5 x 370 = 1,850. The third gets 1,850.
+- name: 6 weeks in 2027 on claims of November 8, 2026
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    state_code: [AK, AK, AK]
+    ak_ui_base_period_wages: [42_000, 42_000, 42_000]
+    ak_ui_high_quarter_wages: [12_000, 12_000, 12_000]
+    ak_ui_quarters_with_wages: [4, 4, 4]
+    weeks_unemployed: [6, 6, 6]
+    unemployment_insurance_received_in_prior_benefit_year: [false, true, true]
+    unemployment_insurance_prior_weekly_benefit_amount: [0, 370, 0]
+    unemployment_insurance_wages_since_prior_benefit_year: [0, 5_000, 5_000]
+    unemployment_insurance_benefit_year_start_day: [-53, -53, -53]
+  output:
+    ak_ui_weekly_benefit_amount: [406, 406, 370]
+    ak_ui_max_weeks: [26, 26, 26]
+    ak_ui: [2_030, 2_030, 1_850]

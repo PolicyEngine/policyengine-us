@@ -19,8 +19,9 @@ class unemployment_insurance_benefit_year_start_day(Variable):
         "model holds reads those earliest amounts. The input does not model a "
         "benefit year that began in an earlier period, which also needs the "
         "earlier amounts and the benefits already paid; negative days are "
-        "reserved for that and read the period's first day for now. A value "
-        "set for one year does not carry over to later years. It is the "
+        "reserved for that and read the period's first day for now, except "
+        "that Alaska reads 2026's amounts for some claims in 2027 (see ak_ui). "
+        "A value set for one year does not carry over to later years. It is the "
         "benefit year's start, not the day the claim was filed or determined; "
         "a rule the law keys to one of those days needs its own input."
     )

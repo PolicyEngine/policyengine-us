@@ -150,13 +150,24 @@ class ak_ui(Variable):
       claim or the most recent one paid nothing.
 
     Amounts for 2027. A claim filed before January 3, 2027 keeps the amounts
-    set when it was made, but the model uses the calendar year's, and entering
-    the inputs again does not change that. For such a claim's weeks in 2027,
-    the model pays too much in two cases. If adjusted base-period wages are
-    $21,250 or more, the weekly benefit amount is up to $100 too high. If there
-    are dependents, the allowance is $48 a week too high for each, up to three.
-    The maximum benefit is then too high as well. None of this affects the test
-    for a later benefit year.
+    set when it was made. The model gives a claim 2026's amounts in 2027 if two
+    things hold:
+    - unemployment_insurance_benefit_year_start_day is negative, which says
+      that the claim began in 2026. January 1, 2027 is day 1, so Sunday,
+      December 27, 2026 is day -4. Enter it again for a later year.
+    - The claim is a repeat claim, and no earlier weekly benefit amount is
+      entered.
+    Every other claim gets the calendar year's amounts: one with a blank, zero
+    or positive start day, a first claim, and a repeat claim with the earlier
+    amount entered. If such a claim was filed before January 3, 2027, its weekly
+    payments in 2027 are too high in two cases. If adjusted base-period wages
+    are $21,250 or more, the weekly benefit amount is up to $100 too high. If
+    there are dependents, the allowance is $48 a week too high for each, up to
+    three. The maximum benefit is then too high as well. First claims, and
+    repeat claims with the earlier amount entered, stay this way because the
+    model also takes off a second waiting week in 2027. The two errors partly
+    offset, so 2026's amounts alone would move many of these claims further
+    from the law. None of this affects the test for a later benefit year.
 
     The 2027 benefit table and dependent allowance take effect only if the U.S.
     Secretary of Labor approves them, or finds approval unnecessary, by July 1,
@@ -172,8 +183,8 @@ class ak_ui(Variable):
     severance, and workers' compensation offsets; Extended Benefits, training
     extensions, work sharing; infirm adult dependents; custody and support
     tests; mid-year dependent changes; the earlier benefit amounts that claims
-    filed before January 3, 2027 keep; and the yearly increase in the maximum
-    benefit after 2027 (HB 302, section 12).
+    filed before January 3, 2027 keep, except as "Amounts for 2027" says; and
+    the yearly increase in the maximum benefit after 2027 (HB 302, section 12).
 
     Dependent approximation: the head and the spouse each count every
     tax-unit dependent under 18. The law limits dependents to the claimant's
