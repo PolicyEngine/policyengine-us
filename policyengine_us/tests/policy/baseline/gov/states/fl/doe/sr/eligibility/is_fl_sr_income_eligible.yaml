@@ -654,6 +654,30 @@
     # 108_122 * 0.68 * 0.55 = 40_437.628.
     is_fl_sr_income_eligible: [true, true, false]
 
+- name: Four applicants qualify in August 2026 under the 2026-27 schedule
+  period: 2026-08
+  input:
+    people:
+      parent: {age: {"2026": 35}, employment_income: {"2026": 58_000}, weekly_hours_worked_before_lsr: {"2026": 40}}
+      child: {age: {"2026": 4}, immigration_status: {"2026": CITIZEN}}
+      sibling1: {age: {"2026": 8}}
+      sibling2: {age: {"2026": 9}}
+    tax_units:
+      family: {members: *four}
+    spm_units:
+      family: {members: *four}
+    households:
+      home: {members: *four, state_code: {"2026": FL}}
+  output:
+    # The limit is 103_063 * 0.55 = 56_684.65 through June and
+    # 108_122 * 0.55 = 59_467.10 from July 1, 2026.
+    is_fl_sr_income_eligible:
+      "2026-06": false
+      "2026-07": true
+      "2026-08": true
+    is_fl_sr_eligible:
+      "2026-08": true
+
 - name: Wages with monthly SSI on each side of the 55% SMI limit for three people
   period: 2026-01
   input:

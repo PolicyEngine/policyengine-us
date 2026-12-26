@@ -47,8 +47,10 @@ class fl_sr_countable_income(Variable):
             if not yearly:
                 amount = amount * MONTHS_IN_YEAR
             # Storing an amount in 32 bits moves it a fraction of a cent. Count
-            # whole cents, so the family total is exact. From $131,072 two
-            # cents can share a stored amount: count the lower one.
+            # whole cents, so these errors do not add up across the family. From
+            # $131,072 two cents can share a stored amount: count the lower one.
+            # A source that adds two parts in 32 bits, such as a pension, can
+            # already be a cent off when it totals more than $65,536.
             cents = np.round(amount, 2)
             lower = cents - 0.01
             amount = where(lower.astype(np.float32) == amount, lower, cents)

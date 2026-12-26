@@ -269,6 +269,25 @@
     # 74_837.34 / 12 * 0.06 = 374.1867.
     fl_sr_copay: 374.1867
 
+- name: Four enrolled people in the 55% SMI row of the 2026-27 schedule pay 4 percent in August 2026
+  period: 2026-08
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {"2026": 35}, employment_income: {"2026": 56_690}}
+      child: {age: {"2026": 4}, immigration_status: {"2026": CITIZEN}, childcare_hours_per_day: {"2026": 8}}
+      sibling1: {age: {"2026": 8}}
+      sibling2: {age: {"2026": 9}}
+    spm_units:
+      family: {members: &family_four [parent, child, sibling1, sibling2], fl_sr_enrolled: true}
+    households:
+      home: {members: *family_four, state_code: {"2026": FL}}
+  output:
+    # The schedule effective July 1, 2026 ends the 55% row for four people at
+    # 108_122 * 0.55 = 59_467, to the nearest dollar.
+    # 56_690 / 12 * 0.04 = 188.9667.
+    fl_sr_copay: 188.9667
+
 - name: Case 10, copay waived for a family at or below 150% FPG.
   period: 2026-01
   absolute_error_margin: 0.01

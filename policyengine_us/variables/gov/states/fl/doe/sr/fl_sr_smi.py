@@ -11,6 +11,7 @@ class fl_sr_smi(Variable):
     defined_for = StateCode.FL
     reference = (
         "https://www.elclc.org/wp-content/uploads/2025/10/2025-2026-Sliding-Fee-Schedule-for-10012025-4-and-6-Percent.pdf#page=2",
+        "https://www.elchc.org/wp-content/uploads/2026/06/ELCHC-2026-2027-Sliding-Fee-FY-2027.pdf#page=1",
         "https://flrules.elaws.us/fac/6m-4.200",
     )
 
@@ -20,13 +21,15 @@ class fl_sr_smi(Variable):
         self.dtype = np.dtype(np.float64)
 
     def formula(spm_unit, period, parameters):
-        # The October 2025 sliding fee schedule uses the federal fiscal year 2026
-        # state median income estimates. Pin the SMI to the federal fiscal year
-        # (which starts October 1) rather than the simulation period, mirroring the
-        # New Jersey CCAP pattern.
+        # Each sliding fee schedule uses the state median income estimates of one
+        # federal fiscal year. The schedule effective October 1, 2025 uses fiscal
+        # year 2026. The 2026-27 schedule, effective July 1, 2026, uses fiscal year
+        # 2027, three months before that year starts. Later years keep the July 1
+        # start, the first day of Florida's fiscal year.
         year = period.start.year
         month = period.start.month
-        if month >= 10:
+        first_month = 7 if year >= 2026 else 10
+        if month >= first_month:
             instant_str = f"{year}-10-01"
         else:
             instant_str = f"{year - 1}-10-01"
