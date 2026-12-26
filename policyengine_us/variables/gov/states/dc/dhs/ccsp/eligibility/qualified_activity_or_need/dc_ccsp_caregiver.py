@@ -13,24 +13,28 @@ class dc_ccsp_caregiver(Variable):
     defined_for = StateCode.DC
     documentation = (
         "Use eligible children's co-resident parents in the same SPM unit. "
-        "Use tax heads and spouses for children without parent IDs. Supply "
+        "Include a linked tax head's spouse or a linked spouse's tax head. "
+        "Use tax heads and spouses when no parent is found in the child's "
+        "household and SPM unit, even if a parent ID was entered. Supply "
         "caregiver status directly for other arrangements such as guardianship."
     )
-    # PDF pages 9-10, 14, 28
-    reference = "https://osse.dc.gov/sites/default/files/dc/sites/osse/publication/attachments/DC%20Child%20Care%20Subsidy%20Program%20Policy%20Manual.pdf#page=9"
+    # PDF pages 8-10, 14, 28
+    reference = "https://osse.dc.gov/sites/default/files/dc/sites/osse/publication/attachments/DC%20Child%20Care%20Subsidy%20Program%20Policy%20Manual.pdf#page=8"
 
     def formula(person, period, parameters):
         proxy = person("is_tax_unit_head_or_spouse", period)
-        known = has_parent_ids(person, period.this_year)
-        if not known.any():
+        if not has_parent_ids(person, period.this_year).any():
             return proxy
 
         child = person("dc_ccsp_eligible_child", period)
         unit = person.spm_unit.reference_entity.members_entity_id
         linked = np.zeros(person.count, dtype=bool)
+        found = np.zeros(person.count, dtype=bool)
         for parent in co_resident_parent_indices(person, period):
             matches = child & (parent >= 0) & (unit[parent] == unit)
+            found |= matches
             linked[parent[matches]] = True
 
-        use_proxy = ~person.spm_unit.any(child) | person.spm_unit.any(child & ~known)
-        return linked | (use_proxy & proxy)
+        use_proxy = ~person.spm_unit.any(child) | person.spm_unit.any(child & ~found)
+        linked_couple = proxy & person.tax_unit.any(linked & proxy)
+        return linked | linked_couple | (use_proxy & proxy)

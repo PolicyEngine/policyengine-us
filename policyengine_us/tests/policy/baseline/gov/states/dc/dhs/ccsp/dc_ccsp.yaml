@@ -473,3 +473,195 @@
     dc_ccsp_unemployment_job_search_eligible: [false, true, false]
     dc_ccsp_copay: 0
     dc_ccsp: 986.50
+
+- name: A nonworking parent stands in when the entered parent lives elsewhere
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        person_id: {2026: 1}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 99}
+        childcare_attending_days_per_month: {2026: 10}
+    households:
+      home: {members: [parent, toddler], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [parent, toddler]}
+    spm_units:
+      family:
+        members: [parent, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+  output:
+    dc_ccsp: 0
+
+- name: A nonworking grandmother stands in when the entered parent lives elsewhere
+  period: 2026-01
+  input:
+    people:
+      grandmother:
+        age: {2026: 55}
+        person_id: {2026: 1}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 99}
+        childcare_attending_days_per_month: {2026: 10}
+    households:
+      home: {members: [grandmother, toddler], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [grandmother, toddler]}
+    spm_units:
+      family:
+        members: [grandmother, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+  output:
+    dc_ccsp: 0
+
+- name: DC UI waives the copay when the entered parent lives elsewhere
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        person_id: {2026: 1}
+        interest_income: {2026: 40000}
+        dc_ccsp_receives_unemployment_insurance: true
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 99}
+        childcare_attending_days_per_month: {2026: 10}
+    households:
+      home: {members: [parent, toddler], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [parent, toddler]}
+    spm_units:
+      family:
+        members: [parent, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+  output:
+    dc_ccsp_copay: 0
+    dc_ccsp: 986.50
+
+- name: A nonworking stepfather fails the activity test
+  period: 2026-01
+  input:
+    people:
+      mother:
+        age: {2026: 30}
+        person_id: {2026: 1}
+        employment_income: {2026: 24000}
+      stepfather:
+        age: {2026: 32}
+        person_id: {2026: 2}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 99}
+        childcare_attending_days_per_month: {2026: 10}
+    households:
+      home: {members: [mother, stepfather, toddler], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [mother, stepfather, toddler]}
+    spm_units:
+      family:
+        members: [mother, stepfather, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+  output:
+    dc_ccsp: 0
+
+- name: A working stepfather meets the activity test
+  period: 2026-01
+  input:
+    people:
+      mother:
+        age: {2026: 30}
+        person_id: {2026: 1}
+        employment_income: {2026: 24000}
+      stepfather:
+        age: {2026: 32}
+        person_id: {2026: 2}
+        employment_income: {2026: 1000}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 99}
+        childcare_attending_days_per_month: {2026: 10}
+    households:
+      home: {members: [mother, stepfather, toddler], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [mother, stepfather, toddler]}
+    spm_units:
+      family:
+        members: [mother, stepfather, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+  output:
+    dc_ccsp: 986.50
+
+- name: A dependent teen mother qualifies for the parent waiver
+  period: 2026-01
+  input:
+    people:
+      grandmother:
+        age: {2026: 55}
+        person_id: {2026: 1}
+        employment_income: {2026: 24000}
+      mother:
+        age: {2026: 19}
+        person_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: false}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+    households:
+      home: {members: [grandmother, mother, toddler], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [grandmother, mother, toddler]}
+    spm_units:
+      family:
+        members: [grandmother, mother, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+  output:
+    dc_ccsp_income_test_waived: true
+    dc_ccsp: 986.50
+
+- name: A dependent mother with a disability qualifies for the parent waiver
+  period: 2026-01
+  input:
+    people:
+      grandmother:
+        age: {2026: 55}
+        person_id: {2026: 1}
+        employment_income: {2026: 24000}
+      mother:
+        age: {2026: 25}
+        person_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: false}
+        is_disabled: {2026: true}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+    households:
+      home: {members: [grandmother, mother, toddler], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [grandmother, mother, toddler]}
+    spm_units:
+      family:
+        members: [grandmother, mother, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+  output:
+    dc_ccsp_income_test_waived: true
+    dc_ccsp: 986.50

@@ -22,16 +22,17 @@ class dc_ccsp_qualified_need_eligible(Variable):
         # Policy manual 2.4.2.6, children of elder caregivers: an individual
         # with responsibility for the day-to-day care of the child who is "age
         # 62 or older or receive[s] Social Security disability benefits or
-        # Supplemental Security Income payments". The test is on the caregiver,
-        # so both prongs are restricted to the head or spouse rather than
-        # counting any household member's age or benefits.
+        # Supplemental Security Income payments". Include linked caregivers
+        # alongside tax heads and spouses.
         is_elderly = age >= p.elderly
         receives_ssdi_or_ssi = (
             add(person, period, ["social_security_disability", "ssi"]) > 0
         ) | person("receives_ssi", period)
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        caregiver = person("is_tax_unit_head_or_spouse", period) | person(
+            "dc_ccsp_caregiver", period
+        )
         has_elder_caregiver = spm_unit.any(
-            is_head_or_spouse & (is_elderly | receives_ssdi_or_ssi)
+            caregiver & (is_elderly | receives_ssdi_or_ssi)
         )
 
         return has_disabled_child | income_test_waived | has_elder_caregiver
