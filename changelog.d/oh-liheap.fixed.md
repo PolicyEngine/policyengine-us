@@ -1,1 +1,1 @@
-Use Ohio's published FY2026 HEAP benefit matrix for 2026 payments, carried to 2027, and its 2026-2027 income limits for households of eight or more.
+Use Ohio's FY2026 HEAP matrix for 2026 and as an estimate for 2027. Correct central targeted PIPP Plus payments for oil, kerosene, coal and wood from 2021. Apply Ohio's 2026-2027 income limits for households of eight or more and project limits from 2028 onward using same-year state median income. In 2028 an eight-person Franklin County gas household earning $98,000 without targeting or PIPP Plus receives $184 instead of $0.

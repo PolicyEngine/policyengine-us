@@ -824,3 +824,23 @@
     oh_pipp_plus_enrolled: [true, true, true, true, true, true, true]
   output:
     oh_liheap: [129, 75, 295, 325, 74, 129, 75]
+
+# Projecting the Guidelines' same-year SMI method to 2028 gives $99,924
+# for eight people. The capped gas payment is 275.5 x 0.6693565 = 184.41.
+- name: Case 34, the projected 2028 eight-person limit includes income at the ceiling.
+  period: 2028
+  input:
+    state_code: [OH, OH, OH, OH]
+    county: [FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH]
+    age: [40, 40, 40, 40]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN]
+    is_tax_unit_dependent: [false, false, false, false]
+    ssi: [0, 0, 0, 0]
+    oh_liheap_household_size: [8, 8, 8, 8]
+    employment_income: [98_000, 99_923.99, 99_924, 99_924.01]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heating_expense: [1_200, 1_200, 1_200, 1_200]
+  output:
+    oh_liheap_income_limit: [99_924, 99_924, 99_924, 99_924]
+    oh_liheap_eligible: [true, true, true, false]
+    oh_liheap: [184, 184, 184, 0]
