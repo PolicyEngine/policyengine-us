@@ -914,16 +914,128 @@
     nj_wfnj_eligible_unit_size: [2, 2, 1, 1, 1]
     nj_wfnj: [425, 425, 0, 214, 214]
 
-- name: Two earners and outside support meet the limit to the cent
+- name: Two parents of 17 without an adult don't get a grant through the pupils' exemption
   period: 2026-01
   input:
     people:
-      # $7,656 a year is twelve times the $638 limit for two people.
-      a: {age: 34, employment_income_before_lsr: 3_333.33, self_employment_income_before_lsr: 1_111.11, child_support_expense: 777.77}
-      a1: {age: 18, employment_income_before_lsr: 3_989.33}
-      b: {age: 34, employment_income_before_lsr: 3_333.33, self_employment_income_before_lsr: 1_111.11, child_support_expense: 777.77}
-      b1: {age: 18, employment_income_before_lsr: 3_989.34}
+      a: {age: 17, employment_income_before_lsr: 14_424}
+      a_partner: {age: 17, employment_income_before_lsr: 4_164}
+      a1: {age: 0}
     marital_units:
+      a: {members: [a]}
+      a_partner: {members: [a_partner]}
+      a1: {members: [a1]}
+    tax_units:
+      a: {members: [a, a1]}
+      a_partner: {members: [a_partner]}
+    spm_units:
+      a: {members: [a, a_partner, a1]}
+    households:
+      a: {members: [a, a_partner, a1], state_code: NJ}
+  output:
+    nj_wfnj: 0
+
+- name: A partner who isn't the parent, in an SPM unit of their own, leaves the grant alone
+  period: 2026
+  input:
+    people:
+      # In one SPM unit the model would count the partner and the support they pay.
+      a: {age: 32, employment_income_before_lsr: 26_889.24, weekly_hours_worked_before_lsr: 40}
+      a1: {age: 4}
+      a2: {age: 7}
+      a_partner: {age: 34, employment_income_before_lsr: 26_889.24, weekly_hours_worked_before_lsr: 40, child_support_expense: 12_655.08}
+      b: {age: 21, child_support_expense: 4_584, employment_income_before_lsr: 17_484, weekly_hours_worked_before_lsr: 15}
+      b1: {age: 1}
+      b2: {age: 2}
+      b3: {age: 3}
+      b_partner: {age: 24}
+    marital_units:
+      a: {members: [a]}
+      a_partner: {members: [a_partner]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      b: {members: [b]}
+      b_partner: {members: [b_partner]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+      b3: {members: [b3]}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      a_partner: {members: [a_partner]}
+      b: {members: [b, b1, b2, b3]}
+      b_partner: {members: [b_partner]}
+    spm_units:
+      a: {members: [a, a1, a2], is_tanf_enrolled: {2026-07: true}}
+      a_partner: {members: [a_partner]}
+      b: {members: [b, b1, b2, b3], is_tanf_enrolled: {2026-07: false}}
+      b_partner: {members: [b_partner]}
+    households:
+      a: {members: [a, a1, a2, a_partner], state_code: NJ}
+      b: {members: [b, b1, b2, b3, b_partner], state_code: NJ}
+  output:
+    nj_wfnj_eligible_unit_size:
+      2026-07: [3, 1, 4, 1]
+    nj_wfnj:
+      2026-07: [0, 0, 0, 0]
+
+- name: Entered hours settle the disregard of a couple who pays support
+  period: 2026
+  input:
+    people:
+      # Without the hours, both would keep the 75% disregard.
+      a: {age: 34, employment_income_before_lsr: 14_076, child_support_expense: 3_468, weekly_hours_worked_before_lsr: 13.9}
+      a_partner: {age: 35, employment_income_before_lsr: 19_368, weekly_hours_worked_before_lsr: 16.8}
+      a1: {age: 4}
+      a2: {age: 7}
+    marital_units:
+      a: {members: [a, a_partner]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+    tax_units:
+      a: {members: [a, a_partner, a1, a2]}
+    spm_units:
+      a: {members: [a, a_partner, a1, a2], is_tanf_enrolled: {2026-07: true}}
+    households:
+      a: {members: [a, a_partner, a1, a2], state_code: NJ}
+  output:
+    nj_wfnj:
+      2026-07: 0
+
+- name: The entry on school decides at 17
+  period: 2026
+  input:
+    people:
+      a: {age: 40}
+      a1: {age: 1}
+      # Without the entry, the pay would count as a pupil's.
+      a2: {age: 17, is_in_k12_school: false, employment_income_before_lsr: 4_296, weekly_hours_worked_before_lsr: 10}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+    spm_units:
+      a: {members: [a, a1, a2], is_tanf_enrolled: {2026-07: true}}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+  output:
+    nj_wfnj:
+      2026-07: 380
+
+- name: A grandparent's service doesn't exempt the grandchild
+  period: 2026-01
+  input:
+    people:
+      a: {age: 64, is_grandparent_raising_grandchild: true, is_veteran: true, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 12}
+      a1: {age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      # The same people as parent and child.
+      b: {age: 64, is_veteran: true, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 12}
+      b1: {age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+    tax_units:
       a: {members: [a]}
       a1: {members: [a1]}
       b: {members: [b]}
@@ -935,5 +1047,111 @@
       a: {members: [a, a1], state_code: NJ}
       b: {members: [b, b1], state_code: NJ}
   output:
-    # 3,333.33 + 1,111.11 + 3,989.33 - 777.77 = 7,656.00, then a cent more.
+    nj_wfnj: [214, 425]
+
+- name: Earnings in elementary school aren't exempt
+  period: 2026
+  input:
+    people:
+      a: {age: 37}
+      a1: {age: 9, employment_income_before_lsr: 3_600, weekly_hours_worked_before_lsr: 4}
+      b: {age: 37}
+      b1: {age: 12, employment_income_before_lsr: 3_600, weekly_hours_worked_before_lsr: 4}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+    spm_units:
+      a: {members: [a, a1], is_tanf_enrolled: {2026-02: true}}
+      b: {members: [b, b1], is_tanf_enrolled: {2026-02: true}}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+  output:
+    # $425 less half of $300. In middle school the $300 don't count.
+    nj_wfnj:
+      2026-02: [275, 425]
+
+- name: A child without a parent or relative doesn't get a grant through the pupils' exemption
+  period: 2026-01
+  input:
+    people:
+      a: {age: 17, employment_income_before_lsr: 22_063.32}
+      # The same pay at home with a parent is a pupil's, and doesn't count.
+      b: {age: 40}
+      b1: {age: 17, employment_income_before_lsr: 22_063.32}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b, b1]}
+    spm_units:
+      a: {members: [a]}
+      b: {members: [b, b1]}
+    households:
+      a: {members: [a], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+  output:
+    nj_wfnj: [0, 425]
+
+- name: Support paid doesn't help a pregnant woman without children
+  period: 2026-01
+  input:
+    people:
+      # $651 a month is over the $638 limit for two people.
+      a: {age: 30, is_pregnant: true, employment_income_before_lsr: 7_812}
+      a_partner: {age: 32, child_support_expense: 2_400}
+      # With a child in the unit, the support comes off: $885 - $200 is under $839.
+      b: {age: 30, employment_income_before_lsr: 10_620}
+      b_partner: {age: 32, child_support_expense: 2_400}
+      b1: {age: 3}
+    marital_units:
+      a: {members: [a]}
+      a_partner: {members: [a_partner]}
+      b: {members: [b]}
+      b_partner: {members: [b_partner]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a]}
+      a_partner: {members: [a_partner]}
+      b: {members: [b, b1]}
+      b_partner: {members: [b_partner]}
+    spm_units:
+      a: {members: [a, a_partner]}
+      b: {members: [b, b_partner, b1]}
+    households:
+      a: {members: [a, a_partner], state_code: NJ}
+      b: {members: [b, b_partner, b1], state_code: NJ}
+  output:
+    nj_wfnj: [0, 559]
+
+- name: Two earners and outside support meet the limit to the cent
+  period: 2026-01
+  input:
+    people:
+      # $10,068 a year is twelve times the $839 limit for three people.
+      a: {age: 34, employment_income_before_lsr: 3_333.33, self_employment_income_before_lsr: 1_111.11, child_support_expense: 777.77}
+      a1: {age: 18, employment_income_before_lsr: 6_401.33}
+      a2: {age: 3}
+      b: {age: 34, employment_income_before_lsr: 3_333.33, self_employment_income_before_lsr: 1_111.11, child_support_expense: 777.77}
+      b1: {age: 18, employment_income_before_lsr: 6_401.34}
+      b2: {age: 3}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+      b: {members: [b, b1, b2], state_code: NJ}
+  output:
+    # 3,333.33 + 1,111.11 + 6,401.33 - 777.77 = 10,068.00, then a cent more.
     nj_wfnj_gross_income_eligible: [true, false]

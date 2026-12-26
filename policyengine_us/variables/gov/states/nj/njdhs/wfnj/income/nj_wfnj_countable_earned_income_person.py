@@ -11,6 +11,11 @@ class nj_wfnj_countable_earned_income_person(Variable):
     unit = USD
     definition_period = MONTH
     defined_for = StateCode.NJ
+    documentation = """
+    Earnings after the disregard. Under 20 hours a week the disregard is lower.
+    Wages without entered hours keep the higher one, so enter the weekly hours
+    of every earner.
+    """
     reference = (
         "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-90-3-8",
         # N.J.A.C. 10:90-3.8(b) and 10:90-3.19(a)7

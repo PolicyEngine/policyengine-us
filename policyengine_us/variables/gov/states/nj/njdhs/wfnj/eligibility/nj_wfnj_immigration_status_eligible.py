@@ -21,7 +21,7 @@ class nj_wfnj_immigration_status_eligible(Variable):
     an honorable discharge, which is_military and is_veteran don't record. A
     child is theirs as their tax dependent or by parent ids. A child without
     ids whom nobody in the home claims counts as the child of the parents in
-    their SPM unit.
+    their SPM unit, but not of a grandparent entered as raising them.
     """
     reference = "https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=59"  # N.J.A.C. 10:90-2.10
 
@@ -49,7 +49,10 @@ class nj_wfnj_immigration_status_eligible(Variable):
         home = person.household.reference_entity.members_entity_id
         claimant_home = person.tax_unit.max(where(head_or_spouse, home, -1))
         unknown = ~has_parent_ids(person, year) & ~(claimed & (claimant_home == home))
-        presumed = presumed_parents(person, year) & served_or_spouse
+        grandparent = person.marital_unit.any(
+            person("is_grandparent_raising_grandchild", year)
+        )
+        presumed = presumed_parents(person, year) & served_or_spouse & ~grandparent
         their_child = their_child | (young & unknown & person.spm_unit.any(presumed))
         dependent_child = unmarried & their_child
         exempt = served_or_spouse | dependent_child

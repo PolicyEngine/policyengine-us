@@ -211,10 +211,15 @@ def support_paid(person, period):
 
 
 def after_support_paid(spm_unit, period, income):
-    """Yearly income less the support that unit members pay, down to zero."""
+    """Yearly income less the support that unit members pay, down to zero.
+
+    A pregnant woman without a child in the unit isn't eligible for TANF by the
+    state plan. The model pays her a grant, so the deduction doesn't add to it.
+    """
     person = spm_unit.members
     in_unit = person("nj_wfnj_unit_member", period)
-    paid = spm_unit.sum(support_paid(person, period) * in_unit)
+    has_child = spm_unit.any(person("nj_wfnj_dependent_child", period) & in_unit)
+    paid = spm_unit.sum(support_paid(person, period) * in_unit) * has_child
     return income - min_(paid, max_(income, 0))
 
 
