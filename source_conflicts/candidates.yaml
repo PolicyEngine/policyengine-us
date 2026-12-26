@@ -24173,7 +24173,7 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/va/dss/tanf/eligibility/va_tanf_child_immigration_eligible.py
     prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/11546
+    - https://github.com/PolicyEngine/policyengine-us/pull/13245
   state: unreviewed
 - id: us-va:eap-cooling-subsidized-heat-in-rent
   program: liheap

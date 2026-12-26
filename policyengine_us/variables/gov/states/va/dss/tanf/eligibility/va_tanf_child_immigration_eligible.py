@@ -9,6 +9,11 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+# Years by which someone has to be older than a child to be taken for a parent
+# whom no link names.
+_MIN_PARENT_AGE_GAP = 12
+
+
 class va_tanf_child_immigration_eligible(Variable):
     value_type = bool
     entity = Person
@@ -22,14 +27,17 @@ class va_tanf_child_immigration_eligible(Variable):
         "with, a parent elsewhere in the home whose child can't be anyone in "
         "the parent's own SPM unit, and a tax unit head or spouse for a related "
         "dependent who names no parent at home or who lives in another home. "
+        "Nobody stands in who names the same parent as the child or who is "
+        "less than 12 years older than the child. A link counts at any age. "
         "For the spouse of a named parent, enter the couple's marital unit, "
-        "under a name that no person has. Without it the model can't tell a "
-        "couple from a parent and an adult child, or from siblings. Zero "
+        "under a name that neither of them has. Without it the model can't "
+        "tell a couple from a parent and an adult child, or from siblings. Zero "
         "own_children_in_household counts as no information, whether entered "
         "or not. When a veteran or service member is another relative, enter "
         "both parent links, with a number nobody else in the simulation has "
-        "for an absent parent. A link to a parent in another home needs "
-        "person ids that the two homes don't share. Supply monthly eligibility "
+        "for an absent parent. A link to a parent in another home counts when "
+        "exactly one person in the simulation has that person id, so give "
+        "everyone in the simulation a different one. Supply monthly eligibility "
         "for midyear status changes or other known determinations. Supply "
         "overrides for every person in the simulation for the month, including "
         "other assistance units."
@@ -126,36 +134,27 @@ def _service_connection(person, year, served):
 
 def _parent_served(person, year, served):
     # Deployment can separate households. Prefer a co-resident match and
-    # accept a remote ID only when it is unique across the simulation. Two
-    # homes that use the same ID number their people separately, so an ID
-    # from one names nobody in the other.
+    # accept a remote ID only when it is unique across the simulation.
     linked = has_parent_ids(person, year)
     if not np.any(linked) or not np.any(served):
         return np.zeros(person.count, dtype=bool)
     ids = person("person_id", year)
     unique, rows, counts = np.unique(ids, return_index=True, return_counts=True)
     military_ids = unique[(counts == 1) & served[rows] & (unique != 0)]
-    home = person.household.reference_entity.members_entity_id.astype(np.int64)
-    ids_by_home = home * 2**32 + ids
     result = np.zeros(person.count, dtype=bool)
     for name, local in zip(
         ("parent_1_id", "parent_2_id"), co_resident_parent_indices(person, year)
     ):
         parent = person(name, year)
         remote = (parent != ids) & np.isin(parent, military_ids)
-        if np.any(remote):
-            position = np.minimum(np.searchsorted(unique, parent), unique.size - 1)
-            parent_home = home[rows[position]]
-            for member in household_member_indices(person):
-                shared = np.isin(parent_home * 2**32 + ids[member], ids_by_home)
-                remote &= (member < 0) | (ids[member] == 0) | ~shared
         result |= where(local >= 0, served[local], remote)
     return result
 
 
 def _open_link_parent_served(person, year, served):
     # A blank link means an unknown parent, so a serving adult whose children
-    # the links do not account for stands in.
+    # the links do not account for stands in, unless they are a sibling or
+    # less than 12 years older.
     first, second = person("parent_1_id", year), person("parent_2_id", year)
     open_link = (first == 0) | (second == 0) | (first == second)
     linked = linked_child_count(person, year)
@@ -163,7 +162,9 @@ def _open_link_parent_served(person, year, served):
     # An explicit mother/father input need not set is_parent.
     reported = person("is_mother", year) | person("is_father", year)
     parent = served & (unlinked | (reported & (linked == 0)))
-    in_unit = person.spm_unit.sum(parent) > parent
+    inferred = np.zeros(person.count, dtype=bool)
+    for member in group_member_indices(person.spm_unit):
+        inferred |= parent[member] & _can_be_parent(person, year, member)
     # When nobody in the parent's own SPM unit can be a child the parent
     # reports, the child must be elsewhere in the home. Anyone younger with a
     # blank link can be, except the parent's spouse.
@@ -176,7 +177,8 @@ def _open_link_parent_served(person, year, served):
     child_elsewhere = (
         parent & (person("own_children_in_household", year) > linked) & ~possible_child
     )
-    at_home = person.household.sum(child_elsewhere) > child_elsewhere
+    for member in household_member_indices(person):
+        inferred |= child_elsewhere[member] & _can_be_parent(person, year, member)
     # A head or spouse stands in for the parent of a related dependent, unless
     # the links account for every child that person reports. Beside a parent
     # the child names at home, only that parent's spouse does, and an entered
@@ -187,33 +189,51 @@ def _open_link_parent_served(person, year, served):
     stand_in = filer & ~(person("is_parent", year) & ~unlinked)
     named = np.maximum(*co_resident_parent_indices(person, year))
     couple = _entered_couple(person, year)
-    spouse_stands_in = couple & person.marital_unit.any(stand_in & couple)
-    named_spouse = (named >= 0) & spouse_stands_in[named]
+    own_index = np.arange(person.count)
+    for member in group_member_indices(person.marital_unit):
+        # The named parent's spouse, on the child's row.
+        partner = where(couple & (member != own_index), member, -1)
+        partner = where(named >= 0, partner[named], -1)
+        inferred |= (stand_in & couple)[partner] & _can_be_parent(person, year, partner)
     home = person.household.reference_entity.members_entity_id
     claimed = np.zeros(person.count, dtype=bool)
     for member in group_member_indices(person.tax_unit):
-        claimed |= (member >= 0) & where(
+        claimed |= _can_be_parent(person, year, member) & where(
             home[member] == home, stand_in[member] & (named < 0), filer[member]
         )
     dependent = person("is_tax_unit_dependent", year) & person(
         "is_related_to_head_or_spouse", year
     )
-    return open_link & (in_unit | at_home | named_spouse | (dependent & claimed))
+    return open_link & (inferred | (dependent & claimed))
+
+
+def _can_be_parent(person, year, candidate):
+    """Whether nothing rules out the person at each candidate row as a parent.
+
+    Two people who name the same parent are siblings. The model also doesn't
+    take someone less than 12 years older than the child for a parent. That
+    gap is an assumption, and a parent link counts at any age.
+    """
+    first, second = person("parent_1_id", year), person("parent_2_id", year)
+    siblings = np.zeros(person.count, dtype=bool)
+    for link in (first, second):
+        same = (link == first[candidate]) | (link == second[candidate])
+        siblings |= (link != 0) & same
+    age = person("age", year)
+    older = age[candidate] - age >= _MIN_PARENT_AGE_GAP
+    return (candidate >= 0) & older & ~siblings
 
 
 def _entered_couple(person, year):
     # When a household leaves out marital units, tools/marital_units.py pairs
     # the oldest adults on a return, who can be a parent and an adult child or
-    # siblings, and names every unit after a member. is_ssi_married counts
-    # that pair too, so the names have to tell it from an entered couple.
+    # siblings, and names the unit after one of them. is_ssi_married counts
+    # that pair too, so the name has to tell it from an entered couple.
     # Datasets number their units and always supply them.
-    unit = person.marital_unit.reference_entity
+    couple = person("is_ssi_married", year) & (person.marital_unit.nb_persons() == 2)
     names = np.asarray(person.ids)
-    built = names.dtype.kind == "U" and np.all(
-        person.marital_unit.any(np.asarray(unit.ids)[unit.members_entity_id] == names)
-    )
-    return (
-        person("is_ssi_married", year)
-        & (person.marital_unit.nb_persons() == 2)
-        & (not built)
-    )
+    if names.dtype.kind != "U":
+        return couple
+    unit = person.marital_unit.reference_entity
+    named_after = np.asarray(unit.ids)[unit.members_entity_id] == names
+    return couple & ~person.marital_unit.any(named_after)

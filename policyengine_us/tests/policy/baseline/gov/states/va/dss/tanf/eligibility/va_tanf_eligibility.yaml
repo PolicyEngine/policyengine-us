@@ -1110,16 +1110,17 @@
     # March 1 precedes March 9, 2024 ($0). April 1 follows it ($489).
     va_tanf: {2024-03: [0, 0], 2024-04: [489, 0]}
 
-# Two homes that use the same person numbers count their people separately.
-# A child names the absent parent 3. Number 3 in the other home is a stranger.
+# A link to a parent in another home counts when exactly one person in the
+# simulation has the number. Two strangers share the absent parent's number 3.
 
-- name: Serving father in another state exempts his child, a stranger with an absent parent's number does not
+- name: Serving father in another state exempts his child, a number that two strangers share exempts nobody
   period: 2026-01
   input:
     people:
       mother: {person_id: 1, age: 38}
       child: {person_id: 2, parent_1_id: 1, parent_2_id: 4, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
       serving_father: {person_id: 4, age: 40, is_military: true}
+      flatmate: {person_id: 3, age: 41}
       other_mother: {person_id: 1, age: 38}
       other_child: {person_id: 2, parent_1_id: 1, parent_2_id: 3, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
       unrelated_mother: {person_id: 1, age: 36}
@@ -1127,7 +1128,7 @@
       unrelated_serving_father: {person_id: 3, age: 37, is_military: true}
     tax_units: &homes_with_the_same_numbers
       home_1: {members: [mother, child]}
-      away_1: {members: [serving_father]}
+      away_1: {members: [serving_father, flatmate]}
       home_2: {members: [other_mother, other_child]}
       home_3: {members: [unrelated_mother, unrelated_child, unrelated_serving_father]}
     families: *homes_with_the_same_numbers
@@ -1140,9 +1141,10 @@
       person_5: {members: [other_child]}
       couple: {members: [unrelated_mother, unrelated_serving_father]}
       person_6: {members: [unrelated_child]}
+      person_7: {members: [flatmate]}
     households:
       home_1: {members: [mother, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
-      away_1: {members: [serving_father], state_code: MD}
+      away_1: {members: [serving_father, flatmate], state_code: MD}
       home_2: {members: [other_mother, other_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
       home_3: {members: [unrelated_mother, unrelated_child, unrelated_serving_father], state_code: MD}
   output:
@@ -1305,3 +1307,157 @@
     # Homes 1 and 2: 2 < 5 years pays $0. Home 3: service waives the
     # remaining 5 - 2 = 3 years. Group III pays three people $587 - $0 = $587.
     va_tanf: [0, 0, 587]
+
+- name: Marital unit named after a grandfather shows no couple, whatever another home's units are called
+  period: 2026-01
+  input:
+    people:
+      grandfather: {person_id: 11, age: 60, is_veteran: true}
+      daughter: {person_id: 12, age: 30}
+      grandchild: {person_id: 13, parent_1_id: 12, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      wife: {person_id: 21, age: 34}
+      husband: {person_id: 22, age: 36, is_veteran: true}
+      child: {person_id: 23, parent_1_id: 21, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units: &two_homes_on_one_return_each
+      home_1: {members: [grandfather, daughter, grandchild]}
+      home_2: {members: [wife, husband, child]}
+    families: *two_homes_on_one_return_each
+    spm_units: *two_homes_on_one_return_each
+    marital_units:
+      # The model gives home 1 these units when they are left out.
+      grandfather: {members: [grandfather, daughter]}
+      grandchild: {members: [grandchild]}
+      couple: {members: [wife, husband]}
+      person_1: {members: [child]}
+    households:
+      home_1: {members: [grandfather, daughter, grandchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [wife, husband, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Home 1: the mother did not serve, and 2 < 5 years pays $0. Home 2:
+    # $587 - $0 = $587.
+    va_tanf: [0, 587]
+
+# 8 USC § 1613(b)(2)(C) exempts the child of the person who served, not a
+# brother or sister. Two people who name the same parent are siblings. Someone
+# less than 12 years older than the child needs a link to count as the parent.
+
+- name: Veteran brother who names the same absent parent gives no exemption, a veteran parent does
+  period: 2026-01
+  input:
+    people:
+      brother: {person_id: 11, parent_1_id: 19, age: 30, is_veteran: true}
+      sister: {person_id: 12, parent_1_id: 19, age: 14, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      veteran_parent: {person_id: 21, age: 34, is_veteran: true}
+      child: {person_id: 22, parent_1_id: 29, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units: &a_brother_and_a_parent
+      home_1: {members: [brother, sister]}
+      home_2: {members: [veteran_parent, child]}
+    families: *a_brother_and_a_parent
+    spm_units: *a_brother_and_a_parent
+    marital_units:
+      person_1: {members: [brother]}
+      person_2: {members: [sister]}
+      person_3: {members: [veteran_parent]}
+      person_4: {members: [child]}
+    households:
+      home_1: {members: [brother, sister], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [veteran_parent, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Home 1: 2 < 5 years pays $0. Home 2: service waives the remaining
+    # 5 - 2 = 3 years, and Group III pays two people $489 - $0 = $489.
+    va_tanf: [0, 489]
+
+- name: Veteran less than 12 years older than the child counts as the parent only with a link
+  period: 2026-01
+  input:
+    people:
+      brother: {person_id: 11, age: 25, is_veteran: true}
+      sister: {person_id: 12, age: 14, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      mother: {person_id: 21, age: 31}
+      stepfather: {person_id: 22, age: 23, is_veteran: true}
+      stepchild: {person_id: 23, parent_1_id: 21, parent_2_id: 22, age: 12, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      veteran_parent: {person_id: 31, age: 26, is_veteran: true}
+      child: {person_id: 32, age: 14, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units: &three_age_gaps
+      home_1: {members: [brother, sister]}
+      home_2: {members: [mother, stepfather, stepchild]}
+      home_3: {members: [veteran_parent, child]}
+    families: *three_age_gaps
+    spm_units: *three_age_gaps
+    marital_units:
+      person_1: {members: [brother]}
+      person_2: {members: [sister]}
+      couple: {members: [mother, stepfather]}
+      person_3: {members: [stepchild]}
+      person_4: {members: [veteran_parent]}
+      person_5: {members: [child]}
+    households:
+      home_1: {members: [brother, sister], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [mother, stepfather, stepchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_3: {members: [veteran_parent, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Home 1: 25 - 14 = 11 years without a link, so 2 < 5 pays $0. Home 2:
+    # 23 - 12 = 11 years with a link, $587 - $0 = $587. Home 3: 26 - 14 = 12
+    # years, $489 - $0 = $489.
+    va_tanf: [0, 587, 489]
+
+- name: Veteran brother in his own unit or on his own return gives his sister no exemption
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 11, age: 46}
+      sister: {person_id: 12, parent_1_id: 11, age: 14, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      brother: {person_id: 13, parent_1_id: 11, age: 28, is_veteran: true, own_children_in_household: 1}
+      other_mother: {person_id: 21, age: 46}
+      other_sister: {person_id: 22, parent_1_id: 21, age: 14, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      other_brother: {person_id: 23, parent_1_id: 21, age: 28, is_veteran: true}
+    tax_units:
+      return_1: {members: [mother, sister]}
+      return_2: {members: [brother]}
+      return_3: {members: [other_mother]}
+      return_4: {members: [other_brother, other_sister]}
+    families: &brothers_apart
+      family_1: {members: [mother, sister]}
+      brother_1: {members: [brother]}
+      family_2: {members: [other_mother, other_sister]}
+      brother_2: {members: [other_brother]}
+    spm_units: *brothers_apart
+    marital_units:
+      person_1: {members: [mother]}
+      person_2: {members: [sister]}
+      person_3: {members: [brother]}
+      person_4: {members: [other_mother]}
+      person_5: {members: [other_sister]}
+      person_6: {members: [other_brother]}
+    households:
+      home_1: {members: [mother, sister, brother], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [other_mother, other_sister], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      away_2: {members: [other_brother], state_code: MD}
+  output:
+    # The brother and the sister name the same mother, who did not serve:
+    # 2 < 5 years pays $0.
+    va_tanf: [0, 0, 0, 0]
+
+- name: Serving father in another home exempts his child although someone there has the mother's number
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 141, age: 34}
+      child: {person_id: 142, parent_1_id: 141, parent_2_id: 143, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      serving_father: {person_id: 143, age: 39, is_military: true, employment_income: 48_000}
+      father_s_wife: {person_id: 141, age: 41}
+    tax_units: &two_homes_with_a_shared_number
+      home: {members: [mother, child]}
+      away: {members: [serving_father, father_s_wife]}
+    families: *two_homes_with_a_shared_number
+    spm_units: *two_homes_with_a_shared_number
+    marital_units:
+      person_1: {members: [mother]}
+      person_2: {members: [child]}
+      couple: {members: [serving_father, father_s_wife]}
+    households:
+      home: {members: [mother, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      away: {members: [serving_father, father_s_wife], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Only the father has the number 143: $489 - $0 = $489.
+    va_tanf: [489, 0]

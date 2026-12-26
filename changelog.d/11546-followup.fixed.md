@@ -1,1 +1,1 @@
-Restored Virginia TANF for permanent resident children whose military parent lives in another state or is not linked to them, and for former Compact of Free Association residents who became permanent residents.
+Restored Virginia TANF for noncitizen children in three cases: a linked parent serves in another state, a parent link is blank and the other entries fit a parent who served, or the child became a permanent resident after entering under a Compact of Free Association. Some parents who served still need a link.
