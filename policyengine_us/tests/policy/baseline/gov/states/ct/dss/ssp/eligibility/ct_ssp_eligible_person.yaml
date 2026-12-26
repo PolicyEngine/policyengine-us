@@ -577,3 +577,57 @@
     # SSP = $597.35 - ($12,167.944 / 12 - $562).
     ct_ssp_eligible_person: true
     ct_ssp_person: 145.35
+
+- name: A pension above the pensioner's state need leaves neither spouse eligible.
+  period: 2026-01
+  input:
+    people:
+      pensioner:
+        age: 70
+        immigration_status: CITIZEN
+        taxable_pension_income: 20_400
+      spouse:
+        age: 70
+        immigration_status: CITIZEN
+    tax_units:
+      couple: {members: [pensioner, spouse]}
+    spm_units:
+      couple: {members: [pensioner, spouse]}
+    marital_units:
+      couple: {members: [pensioner, spouse]}
+    households:
+      household: {members: [pensioner, spouse], state_code: CT}
+  output:
+    # $1,700 - $562 = $1,138 exceeds even two $398.55 shared needs.
+    ct_ssp_eligible_person: [false, false]
+    ct_ssp_person: [0, 0]
+
+- name: With shelter help the eligible pensioner's applied income qualifies the spouse.
+  period: 2026-01
+  input:
+    people:
+      pensioner:
+        age: 70
+        immigration_status: CITIZEN
+        rent: 12_000
+        taxable_pension_income: 12_000
+        ssi_receives_shelter_from_others_in_household: true
+      spouse:
+        age: 70
+        immigration_status: CITIZEN
+        rent: 12_000
+        ssi_receives_shelter_from_others_in_household: true
+    tax_units:
+      couple: {members: [pensioner, spouse]}
+    spm_units:
+      couple: {members: [pensioner, spouse]}
+    marital_units:
+      couple: {members: [pensioner, spouse]}
+    households:
+      household: {members: [pensioner, spouse], state_code: CT}
+  output:
+    # SSI = $745.50 - ($1,000 + $517 - $20) / 2 per spouse.
+    # Only the pensioner has income of their own, $1,000 - $562.
+    uncapped_ssi: [-3, -3]
+    ct_ssp_countable_income: [438, 0]
+    ct_ssp_eligible_person: [true, true]
