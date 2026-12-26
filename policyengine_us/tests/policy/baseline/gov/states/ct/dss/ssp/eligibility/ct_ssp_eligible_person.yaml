@@ -538,3 +538,42 @@
     # Half a cent monthly per spouse rounds up. One more annual cent of
     # earnings puts each spouse below half a cent.
     ct_ssp_eligible_person: [false, false, false, false, true, true]
+
+- name: Entered spousal deeming leaves no SSI payable on Social Security.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        immigration_status: CITIZEN
+        rent: 12_000
+        social_security_retirement: 7_200
+        takes_up_ssi_if_eligible: false
+        ssi_income_deemed_from_ineligible_spouse: 6_000
+    households:
+      household: {members: [applicant], state_code: CT}
+  output:
+    # SSI = $994 - ($600 - $20) - $500. SSP = $597.35 - ($600 - $562).
+    uncapped_ssi: -86
+    ct_ssp_eligible_person: true
+    ct_ssp_person: 559.35
+
+- name: Monthly SSI below half a cent leaves the applicant eligible for SSP.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        immigration_status: CITIZEN
+        rent: 12_000
+        social_security_retirement: 12_167.944
+        takes_up_ssi_if_eligible: true
+    households:
+      household: {members: [applicant], state_code: CT}
+  output:
+    # $994 + $20 - $12,167.944 / 12 is less than $0.005.
+    # SSP = $597.35 - ($12,167.944 / 12 - $562).
+    ct_ssp_eligible_person: true
+    ct_ssp_person: 145.35

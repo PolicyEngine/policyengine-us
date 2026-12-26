@@ -69,7 +69,11 @@ class ct_ssp_eligible_person(Variable):
         spouse = _ssi_spouse_index(person, period.this_year)
         index = np.maximum(spouse, 0)
         payable = ssi_payable(person, period, parameters, index, ~over_income_for_ssi)
-        over_income_for_ssi = where(in_facility, over_income_for_ssi, ~payable)
+        # Keep the federal result for entered deemed income and monthly SSI
+        # below half a cent. The annual check also catches split earnings.
+        over_income_for_ssi = where(
+            in_facility, over_income_for_ssi, over_income_for_ssi | ~payable
+        )
 
         # UPM 5020.70 C.2 and C.4 deem the applied income of an eligible
         # spouse living at home after that spouse’s disregards.
