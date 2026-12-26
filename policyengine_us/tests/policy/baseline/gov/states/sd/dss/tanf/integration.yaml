@@ -709,7 +709,10 @@
     households:
       home: {members: [adult, child], state_code: {2026: SD}}
   output:
-    sd_tanf_payment_standard: 601
+    # The grandparent qualifies for SSI. Under ARSD 67:10:01:05(6) and
+    # 67:10:05:01(5), one person remains at the shared rate (67:10:05:03).
+    # No dependent child or pregnancy qualifies the unit for a grant.
+    sd_tanf_payment_standard: 304
     sd_tanf: 0
 
 - name: Parent and stepparent filing jointly
