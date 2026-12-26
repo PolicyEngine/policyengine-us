@@ -29,8 +29,17 @@ class md_itemized_deductions(Variable):
         property_tax = capped_property_tax + tax_unit(
             "personal_property_tax_deduction", period
         )
-        income_tax = add(
-            tax_unit, period, ["state_withheld_income_tax", "local_income_tax"]
+        # Match state_and_local_sales_or_income_tax, including the employee
+        # FAMLI share whether withheld or paid by the employer (Rev. Rul. 2025-4).
+        income_tax = tax_unit_non_dep_add(
+            tax_unit,
+            period,
+            [
+                "state_withheld_income_tax",
+                "local_income_tax",
+                "md_employee_famli_contribution",
+                "md_famli_employer_pickup",
+            ],
         )
         sales_tax = tax_unit("state_and_local_sales_tax", period)
         salt_with_income_tax = min_(cap, property_tax + income_tax)

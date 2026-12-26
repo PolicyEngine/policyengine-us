@@ -609,3 +609,75 @@
     # MD reduction = 7.5% of 350,004 = 26,250.30.
     # Below: 40,000 + 21,998.79 - 26,250.30. At/above: 40,000 + 24,998.80 - 26,250.30.
     md_itemized_deductions: [35_748.49, 38_748.50, 38_748.50]
+
+- name: Maryland keeps sales tax before FAMLI contributions begin
+  period: 2026
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    age: 40
+    employment_income: 50_000
+    deductible_mortgage_interest: 20_000
+    real_estate_taxes: 4_000
+    state_withheld_income_tax: 3_000
+    state_and_local_sales_tax: 3_100
+  output:
+    md_itemized_deductions: 27_100
+
+- name: Maryland removes income tax when employee FAMLI contributions decide the election
+  period: 2027
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    age: 40
+    employment_income: 50_000
+    deductible_mortgage_interest: 20_000
+    real_estate_taxes: 4_000
+    state_withheld_income_tax: 3_000
+    state_and_local_sales_tax: 3_100
+  output:
+    # Income tax includes 0.45% of $50,000, bringing it to $3,225.
+    md_itemized_deductions: 24_000
+
+- name: Maryland counts the employee FAMLI share paid by the employer
+  period: 2027
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    age: 40
+    employment_income: 50_000
+    employer_state_payroll_premium_deduction_share: 0
+    deductible_mortgage_interest: 20_000
+    real_estate_taxes: 4_000
+    state_withheld_income_tax: 3_000
+    state_and_local_sales_tax: 3_100
+  output:
+    md_itemized_deductions: 24_000
+
+- name: Maryland removes income tax when sales tax falls one cent short including FAMLI
+  period: 2027
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    age: 40
+    employment_income: 50_000
+    deductible_mortgage_interest: 20_000
+    real_estate_taxes: 4_000
+    state_withheld_income_tax: 3_000
+    state_and_local_sales_tax: 3_224.99
+  output:
+    md_itemized_deductions: 24_000
+
+- name: Maryland keeps sales tax on an exact tie including FAMLI
+  period: 2027
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    age: 40
+    employment_income: 50_000
+    deductible_mortgage_interest: 20_000
+    real_estate_taxes: 4_000
+    state_withheld_income_tax: 3_000
+    state_and_local_sales_tax: 3_225
+  output:
+    md_itemized_deductions: 27_225
