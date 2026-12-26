@@ -1,0 +1,1 @@
+Restored Virginia TANF for permanent resident children whose military parent lives in another state or is not linked to them, and for former Compact of Free Association residents who became permanent residents.

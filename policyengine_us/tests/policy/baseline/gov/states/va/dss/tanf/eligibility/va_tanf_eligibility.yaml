@@ -779,3 +779,461 @@
       parent: {age: 30, is_mother: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_veteran: true, va_tanf_qualifying_military_service: false}
       child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, va_tanf_qualifying_military_service: false}
   output: {va_tanf: 0}
+
+# 8 USC § 1613(b)(2)(C) exempts the unmarried dependent child of a person
+# on active duty. It sets no residence test for the service member, and it
+# covers a child who lawfully resides "in any State". VDSS 201.7 A.2.d.3
+# has none either. Group III pays two people $489 - $0 = $489.
+
+- name: Active-duty father in another state exempts a permanent resident child, a civilian father does not
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 11, age: 38}
+      child: {person_id: 12, parent_1_id: 11, parent_2_id: 13, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      serving_father: {person_id: 13, age: 40, is_military: true, employment_income: 48_000}
+      other_mother: {person_id: 21, age: 38}
+      other_child: {person_id: 22, parent_1_id: 21, parent_2_id: 23, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      civilian_father: {person_id: 23, age: 40, employment_income: 48_000}
+    tax_units: &two_separated_families
+      home_1: {members: [mother, child]}
+      away_1: {members: [serving_father]}
+      home_2: {members: [other_mother, other_child]}
+      away_2: {members: [civilian_father]}
+    families: *two_separated_families
+    spm_units: *two_separated_families
+    marital_units:
+      person_1: {members: [mother]}
+      person_2: {members: [child]}
+      person_3: {members: [serving_father]}
+      person_4: {members: [other_mother]}
+      person_5: {members: [other_child]}
+      person_6: {members: [civilian_father]}
+    households:
+      home_1: {members: [mother, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      away_1: {members: [serving_father], state_code: MD}
+      home_2: {members: [other_mother, other_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      away_2: {members: [civilian_father], state_code: MD}
+  output:
+    # Service waives the remaining 5 - 2 = 3 years. Without it 2 < 5 pays $0.
+    va_tanf: [489, 0, 0, 0]
+
+# VDSS 201.7 A.2.d.3: the child of a qualified noncitizen on active duty "is
+# not required to be a qualified alien". A citizen parent does not extend
+# that to a child with temporary protected status.
+
+- name: Permanent resident father serving in another state exempts a child with temporary protected status
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 11, age: 38}
+      child: {person_id: 12, parent_1_id: 11, parent_2_id: 13, age: 9, immigration_status: TPS}
+      resident_father: {person_id: 13, age: 40, is_military: true, immigration_status: LEGAL_PERMANENT_RESIDENT}
+      other_mother: {person_id: 21, age: 38}
+      other_child: {person_id: 22, parent_1_id: 21, parent_2_id: 23, age: 9, immigration_status: TPS}
+      citizen_father: {person_id: 23, age: 40, is_military: true}
+    tax_units: &two_service_families
+      home_1: {members: [mother, child]}
+      away_1: {members: [resident_father]}
+      home_2: {members: [other_mother, other_child]}
+      away_2: {members: [citizen_father]}
+    families: *two_service_families
+    spm_units: *two_service_families
+    marital_units:
+      person_1: {members: [mother]}
+      person_2: {members: [child]}
+      person_3: {members: [resident_father]}
+      person_4: {members: [other_mother]}
+      person_5: {members: [other_child]}
+      person_6: {members: [citizen_father]}
+    households:
+      home_1: {members: [mother, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      away_1: {members: [resident_father], state_code: MD}
+      home_2: {members: [other_mother, other_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      away_2: {members: [citizen_father], state_code: MD}
+  output:
+    # One exempt child pays $489 - $0 = $489. No exempt child pays $0.
+    va_tanf: [489, 0, 0, 0]
+
+# A head or spouse of the tax unit about whose children nothing is entered
+# stands in as the parent of a related dependent. The military exemption for
+# SNAP does the same (is_snap_alien_military_connected).
+
+- name: Veteran filer without child information stands in as the parent of a related dependent only
+  period: 2026-01
+  input:
+    people:
+      veteran: {person_id: 11, age: 38, is_veteran: true}
+      child: {person_id: 12, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 3}
+      wife: {person_id: 21, age: 36}
+      veteran_husband: {person_id: 22, age: 38, is_veteran: true}
+      couple_child: {person_id: 23, parent_1_id: 21, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 3}
+      other_veteran: {person_id: 31, age: 38, is_veteran: true}
+      placed_child: {person_id: 32, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 3, is_related_to_head_or_spouse: false, va_tanf_authorized_placement: true}
+    tax_units: &three_filers
+      home_1: {members: [veteran, child]}
+      home_2: {members: [wife, veteran_husband, couple_child]}
+      home_3: {members: [other_veteran, placed_child]}
+    families: *three_filers
+    spm_units: *three_filers
+    marital_units:
+      person_1: {members: [veteran]}
+      person_2: {members: [child]}
+      couple: {members: [wife, veteran_husband]}
+      person_3: {members: [couple_child]}
+      person_4: {members: [other_veteran]}
+      person_5: {members: [placed_child]}
+    households:
+      home_1: {members: [veteran, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [wife, veteran_husband, couple_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_3: {members: [other_veteran, placed_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Service waives the remaining 5 - 3 = 2 years. Group III pays two
+    # people $489 - $0 = $489 and three $587 - $0 = $587. The placed child
+    # is not the veteran's. 3 < 5 pays $0.
+    va_tanf: [489, 587, 0]
+
+# 0 in a parent link means unknown. A veteran in the same SPM unit then
+# stands in, unless the links account for every child the veteran reports.
+
+- name: Veteran parent fills the open link beside an absent parent, an aunt whose reported child is linked does not
+  period: 2026-01
+  input:
+    people:
+      veteran: {person_id: 11, age: 36, is_veteran: true, own_children_in_household: 1}
+      child: {person_id: 12, parent_1_id: 19, age: 10, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 3}
+      aunt: {person_id: 21, age: 36, is_veteran: true, own_children_in_household: 1}
+      cousin: {person_id: 22, parent_1_id: 21, age: 6, immigration_status: UNDOCUMENTED}
+      niece: {person_id: 23, parent_1_id: 29, age: 10, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 3}
+    tax_units: &two_veteran_families
+      home_1: {members: [veteran, child]}
+      home_2: {members: [aunt, cousin, niece]}
+    families: *two_veteran_families
+    spm_units: *two_veteran_families
+    marital_units:
+      person_1: {members: [veteran]}
+      person_2: {members: [child]}
+      person_3: {members: [aunt]}
+      person_4: {members: [cousin]}
+      person_5: {members: [niece]}
+    households:
+      home_1: {members: [veteran, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [aunt, cousin, niece], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # One reported child, none linked: the veteran is the open parent, and
+    # $489 - $0 = $489. The aunt's one child is linked. 3 < 5 pays $0.
+    va_tanf: [489, 0]
+
+- name: Veteran father beside the named mother fills the open link, a grandfather linked to the named mother does not
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 11, age: 34}
+      veteran_father: {person_id: 12, age: 50, is_veteran: true, own_children_in_household: 1}
+      child: {person_id: 13, parent_1_id: 11, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      grandfather: {person_id: 21, age: 60, is_veteran: true, own_children_in_household: 1}
+      daughter: {person_id: 22, parent_1_id: 21, age: 30}
+      grandchild: {person_id: 23, parent_1_id: 22, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units:
+      return_1: {members: [mother, child]}
+      return_2: {members: [veteran_father]}
+      return_3: {members: [grandfather]}
+      return_4: {members: [daughter, grandchild]}
+    families: &two_larger_families
+      home_1: {members: [mother, veteran_father, child]}
+      home_2: {members: [grandfather, daughter, grandchild]}
+    spm_units: *two_larger_families
+    marital_units:
+      person_1: {members: [mother]}
+      person_2: {members: [veteran_father]}
+      person_3: {members: [child]}
+      person_4: {members: [grandfather]}
+      person_5: {members: [daughter]}
+      person_6: {members: [grandchild]}
+    households:
+      home_1: {members: [mother, veteran_father, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [grandfather, daughter, grandchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # VDSS section 304 Appendix 2, Group III, three people: $587 - $0 = $587.
+    # The grandfather's one child is his daughter. 2 < 5 pays $0.
+    va_tanf: [587, 0]
+
+- name: Veteran mother without a child count fills the open links of two children, not of a child with two named parents
+  period: 2026-01
+  input:
+    people:
+      veteran_mother: {person_id: 11, age: 36, is_mother: true, is_veteran: true}
+      child: {person_id: 12, parent_1_id: 19, age: 10, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 3}
+      younger_child: {person_id: 13, parent_1_id: 19, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 3}
+      veteran_aunt: {person_id: 21, age: 36, is_mother: true, is_veteran: true}
+      niece: {person_id: 22, parent_1_id: 28, parent_2_id: 29, age: 10, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 3}
+    tax_units: &two_mother_families
+      home_1: {members: [veteran_mother, child, younger_child]}
+      home_2: {members: [veteran_aunt, niece]}
+    families: *two_mother_families
+    spm_units: *two_mother_families
+    marital_units:
+      person_1: {members: [veteran_mother]}
+      person_2: {members: [child]}
+      person_3: {members: [younger_child]}
+      person_4: {members: [veteran_aunt]}
+      person_5: {members: [niece]}
+    households:
+      home_1: {members: [veteran_mother, child, younger_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [veteran_aunt, niece], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Three people: $587 - $0 = $587. Both of the niece's parents are named
+    # and live elsewhere. 3 < 5 pays $0.
+    va_tanf: [587, 0]
+
+- name: Veteran fills the open link of a second child, not the links of a child who names two other parents
+  period: 2026-01
+  input:
+    people:
+      veteran: {person_id: 11, age: 40, is_veteran: true, own_children_in_household: 2}
+      named_child: {person_id: 12, parent_1_id: 11, age: 12, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 3}
+      other_child: {person_id: 13, parent_1_id: 19, age: 10, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 3}
+      unrelated_child: {person_id: 14, parent_1_id: 28, parent_2_id: 29, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 3}
+    households:
+      home: {members: [veteran, named_child, other_child, unrelated_child], state_code: VA}
+  output:
+    # Two reported children less one linked leaves one, and one open link.
+    people:
+      named_child: {va_tanf_child_immigration_eligible: true}
+      other_child: {va_tanf_child_immigration_eligible: true}
+      unrelated_child: {va_tanf_child_immigration_eligible: false}
+
+# A parent in the same home can be entered in another SPM unit. If nobody in
+# the parent's own unit has an open link, the reported child is elsewhere at
+# home.
+
+- name: Veteran father in the same home but another SPM unit exempts his only child, a veteran housemate exempts no one else's
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 11, age: 38}
+      child: {person_id: 12, parent_1_id: 11, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      veteran_father: {person_id: 13, age: 40, is_veteran: true, own_children_in_household: 1}
+      second_mother: {person_id: 21, age: 38}
+      second_child: {person_id: 22, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      second_veteran_father: {person_id: 23, age: 40, is_veteran: true, own_children_in_household: 1}
+      third_mother: {person_id: 31, age: 38}
+      third_child: {person_id: 32, parent_1_id: 31, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      veteran_housemate: {person_id: 33, age: 40, is_veteran: true, own_children_in_household: 1}
+      housemate_child: {person_id: 34, age: 7}
+    tax_units: &units_within_homes
+      family_1: {members: [mother, child]}
+      father_1: {members: [veteran_father]}
+      family_2: {members: [second_mother, second_child]}
+      father_2: {members: [second_veteran_father]}
+      family_3: {members: [third_mother, third_child]}
+      housemates: {members: [veteran_housemate, housemate_child]}
+    families: *units_within_homes
+    spm_units: *units_within_homes
+    marital_units:
+      person_1: {members: [mother]}
+      person_2: {members: [child]}
+      person_3: {members: [veteran_father]}
+      person_4: {members: [second_mother]}
+      person_5: {members: [second_child]}
+      person_6: {members: [second_veteran_father]}
+      person_7: {members: [third_mother]}
+      person_8: {members: [third_child]}
+      person_9: {members: [veteran_housemate]}
+      person_10: {members: [housemate_child]}
+    households:
+      home_1: {members: [mother, child, veteran_father], state_code: VA}
+      home_2: {members: [second_mother, second_child, second_veteran_father], state_code: VA}
+      home_3: {members: [third_mother, third_child, veteran_housemate, housemate_child], state_code: VA}
+  output:
+    # Homes 1 and 2: the father reports one child and lives in a unit of one.
+    # Home 3: the housemate's child is in the housemate's unit, and the named
+    # mother did not serve. 2 < 5 years.
+    people:
+      child: {va_tanf_child_immigration_eligible: true}
+      second_child: {va_tanf_child_immigration_eligible: true}
+      third_child: {va_tanf_child_immigration_eligible: false}
+      housemate_child: {va_tanf_child_immigration_eligible: true}
+
+# VDSS 201.7 A.3: "When the status of alien changes to legal permanent
+# resident, eligibility for assistance must be evaluated under the original
+# status." 8 USC § 1613(b)(3) exempts residents under the Compacts of Free
+# Association from March 9, 2024 (ACF-OFA-PI-24-02).
+
+- name: Compact exemption survives adjustment to permanent residence, temporary protected status gives none
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 39}
+      child: {age: 10, immigration_status: {2025: COFA_RESIDENT, 2026: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: 2}
+      other_parent: {age: 39}
+      other_child: {age: 10, immigration_status: {2025: TPS, 2026: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: 2}
+    tax_units: &two_adjusted_families
+      home_1: {members: [parent, child]}
+      home_2: {members: [other_parent, other_child]}
+    families: *two_adjusted_families
+    spm_units: *two_adjusted_families
+    marital_units:
+      person_1: {members: [parent]}
+      person_2: {members: [child]}
+      person_3: {members: [other_parent]}
+      person_4: {members: [other_child]}
+    households:
+      home_1: {members: [parent, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [other_parent, other_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Original Compact status waives 5 - 2 = 3 years: $489 - $0 = $489.
+    va_tanf: [489, 0]
+
+- name: Adjusted Compact resident qualifies from the first month after the federal change
+  period: 2024
+  input:
+    people:
+      parent: {age: 39}
+      child: {age: 10, immigration_status: {2023: COFA_RESIDENT, 2024: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: 2}
+      other_parent: {age: 39}
+      other_child: {age: 10, immigration_status: {2023: TPS, 2024: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: 2}
+    tax_units: &two_earlier_families
+      home_1: {members: [parent, child]}
+      home_2: {members: [other_parent, other_child]}
+    families: *two_earlier_families
+    spm_units: *two_earlier_families
+    marital_units:
+      person_1: {members: [parent]}
+      person_2: {members: [child]}
+      person_3: {members: [other_parent]}
+      person_4: {members: [other_child]}
+    households:
+      home_1: {members: [parent, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [other_parent, other_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # March 1 precedes March 9, 2024 ($0). April 1 follows it ($489).
+    va_tanf: {2024-03: [0, 0], 2024-04: [489, 0]}
+
+# Two homes that use the same person numbers count their people separately.
+# A child names the absent parent 3. Number 3 in the other home is a stranger.
+
+- name: Serving father in another state exempts his child, a stranger with an absent parent's number does not
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, age: 38}
+      child: {person_id: 2, parent_1_id: 1, parent_2_id: 4, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      serving_father: {person_id: 4, age: 40, is_military: true}
+      other_mother: {person_id: 1, age: 38}
+      other_child: {person_id: 2, parent_1_id: 1, parent_2_id: 3, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      unrelated_mother: {person_id: 1, age: 36}
+      unrelated_child: {person_id: 2, parent_1_id: 1, parent_2_id: 3, age: 7}
+      unrelated_serving_father: {person_id: 3, age: 37, is_military: true}
+    tax_units: &homes_with_the_same_numbers
+      home_1: {members: [mother, child]}
+      away_1: {members: [serving_father]}
+      home_2: {members: [other_mother, other_child]}
+      home_3: {members: [unrelated_mother, unrelated_child, unrelated_serving_father]}
+    families: *homes_with_the_same_numbers
+    spm_units: *homes_with_the_same_numbers
+    marital_units:
+      person_1: {members: [mother]}
+      person_2: {members: [child]}
+      person_3: {members: [serving_father]}
+      person_4: {members: [other_mother]}
+      person_5: {members: [other_child]}
+      couple: {members: [unrelated_mother, unrelated_serving_father]}
+      person_6: {members: [unrelated_child]}
+    households:
+      home_1: {members: [mother, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      away_1: {members: [serving_father], state_code: MD}
+      home_2: {members: [other_mother, other_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_3: {members: [unrelated_mother, unrelated_child, unrelated_serving_father], state_code: MD}
+  output:
+    # The first father served: $489 - $0 = $489. The second child's father is
+    # absent and did not serve: 2 < 5 years pays $0.
+    va_tanf: [489, 0, 0, 0]
+
+# 8 USC § 1613(b)(2)(C) exempts the child of the person who served, not a
+# grandchild. A filer who lives with the child can be the named parent's own
+# parent. The named parent's spouse, or a filer in another home who claims the
+# child (26 USC § 152(e)), can be the other parent.
+
+- name: Named mother's veteran husband exempts the child, a veteran grandfather who heads the return does not
+  period: 2026-01
+  input:
+    people:
+      grandfather: {person_id: 11, age: 60, is_veteran: true}
+      daughter: {person_id: 12, age: 21, is_full_time_student: true}
+      grandchild: {person_id: 13, parent_1_id: 12, age: 3, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      wife: {person_id: 21, age: 36}
+      child: {person_id: 22, parent_1_id: 21, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      husband: {person_id: 23, age: 38, is_veteran: true}
+      mother: {person_id: 31, age: 38}
+      claimed_child: {person_id: 32, parent_1_id: 31, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      father: {person_id: 33, age: 40, is_veteran: true}
+    tax_units:
+      return_1: {members: [grandfather, daughter, grandchild]}
+      return_2: {members: [wife, child]}
+      return_3: {members: [husband]}
+      return_4: {members: [mother]}
+      return_5: {members: [father, claimed_child]}
+    families: &homes_with_a_named_mother
+      home_1: {members: [grandfather, daughter, grandchild]}
+      home_2: {members: [wife, child, husband]}
+      home_3: {members: [mother, claimed_child]}
+      away_3: {members: [father]}
+    spm_units: *homes_with_a_named_mother
+    marital_units:
+      person_1: {members: [grandfather]}
+      person_2: {members: [daughter]}
+      person_3: {members: [grandchild]}
+      couple: {members: [wife, husband]}
+      person_4: {members: [child]}
+      person_5: {members: [mother]}
+      person_6: {members: [claimed_child]}
+      person_7: {members: [father]}
+    households:
+      home_1: {members: [grandfather, daughter, grandchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [wife, child, husband], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_3: {members: [mother, claimed_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      away_3: {members: [father], state_code: MD}
+  output:
+    # The grandchild names her mother, who did not serve: 2 < 5 pays $0.
+    # Three people get $587 - $0 = $587, two people $489 - $0 = $489.
+    va_tanf: [0, 587, 489, 0]
+
+- name: Veteran father at home with a new wife exempts his child, a veteran housemate with a grown son does not
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 11, age: 38}
+      child: {person_id: 12, parent_1_id: 11, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      father: {person_id: 13, age: 40, is_veteran: true, own_children_in_household: 1}
+      new_wife: {person_id: 14, age: 39}
+      fathers_mother: {person_id: 15, age: 66}
+      other_mother: {person_id: 21, age: 38}
+      other_child: {person_id: 22, parent_1_id: 21, age: 9, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      veteran_housemate: {person_id: 23, age: 50, is_veteran: true, own_children_in_household: 1}
+      housemates_wife: {person_id: 24, age: 48}
+      housemates_son: {person_id: 25, age: 20}
+    tax_units: &couples_within_homes
+      family_1: {members: [mother, child]}
+      couple_1: {members: [father, new_wife, fathers_mother]}
+      family_2: {members: [other_mother, other_child]}
+      couple_2: {members: [veteran_housemate, housemates_wife, housemates_son]}
+    families: *couples_within_homes
+    spm_units: *couples_within_homes
+    marital_units:
+      person_1: {members: [mother]}
+      person_2: {members: [child]}
+      new_couple: {members: [father, new_wife]}
+      person_3: {members: [fathers_mother]}
+      person_4: {members: [other_mother]}
+      person_5: {members: [other_child]}
+      housemates: {members: [veteran_housemate, housemates_wife]}
+      person_6: {members: [housemates_son]}
+    households:
+      home_1: {members: [mother, child, father, new_wife, fathers_mother], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [other_mother, other_child, veteran_housemate, housemates_wife, housemates_son], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # The father's wife and mother can't be the child he reports, so that child
+    # is in the other unit: $489 - $0 = $489. The housemate's child can be his
+    # son: 2 < 5 pays $0.
+    va_tanf: [489, 0, 0, 0]
