@@ -12,7 +12,8 @@ class ok_ssp_included_in_tanf_benefit(Variable):
         "ok_ssp_included_in_tanf_benefit for each person in the grant. "
         "That person cannot receive Oklahoma SSP. An eligible spouse uses "
         "the individual standard without counting this person's income. "
-        "A child in the grant receives no child allocation."
+        "This entry also excludes a child from both the Oklahoma SSP "
+        "and federal SSI child allocations."
     )
     reference = (
         # OAC 340:15-1-5(c)(4)(B)(ii), (c)(5)(B)(i) and (d).

@@ -2107,7 +2107,8 @@ programs:
         notes: Models the 2026-2027 community supplement for individuals, couples and individuals
           with an ineligible spouse. Model-calculated TANF does not trigger this rule.
           Enter ok_ssp_included_in_tanf_benefit for each person in the grant.
-          That person cannot get the supplement or a child allocation.
+          That person cannot get the supplement. The same entry excludes a child
+          from both the Oklahoma SSP and federal SSI child allocations.
           For an ineligible spouse in the benefit, the model ignores the spouse's income
           and uses the individual standard. When only the children are in the benefit,
           spouse income used for their grant still counts.
