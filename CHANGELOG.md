@@ -1,3 +1,10 @@
+## [2.278.2] - 2026-12-26
+
+### Fixed
+
+- Exclude earnings of Minnesota MFIP parents under 20 enrolled in school at least half time from August 2016.
+
+
 ## [2.278.1] - 2026-12-26
 
 ### Fixed
