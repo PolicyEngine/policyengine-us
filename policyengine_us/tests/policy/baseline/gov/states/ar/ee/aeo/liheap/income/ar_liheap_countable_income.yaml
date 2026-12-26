@@ -1021,7 +1021,7 @@
 # MCI 2202.10 rounds to 2202; x12=26424. The Medicaid-eligible member keeps Case 8's 26964. The
 # third member's 540 comes out of Railroad Retirement: 15600-2434.80-540=12625.20; MCI 1052.10
 # rounds to 1052; x12=12624.
-- name: Case 35, other medical deductions from Social Security are not counted unless the member is eligible for Medicaid.
+- name: Case 35, other medical deductions from Social Security and Railroad Retirement are not counted unless the member is eligible for Medicaid.
   period: 2026
   absolute_error_margin: 0.01
   input:

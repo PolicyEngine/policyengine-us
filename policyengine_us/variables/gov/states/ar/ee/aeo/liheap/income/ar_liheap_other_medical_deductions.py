@@ -7,7 +7,7 @@ class ar_liheap_other_medical_deductions(Variable):
     definition_period = YEAR
     unit = USD
     defined_for = StateCode.AR
-    label = "Arkansas LIHEAP medical deductions from Social Security besides Part B"
+    label = "Arkansas LIHEAP medical deductions from Social Security or Railroad Retirement besides Part B"
     documentation = (
         "Annual medical deductions taken out of the person's Social Security "
         "or Railroad Retirement benefit, other than the Medicare Part B "
