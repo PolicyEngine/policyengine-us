@@ -5,6 +5,7 @@
     people:
       person1:
         age: 30
+        weekly_hours_worked_before_lsr: 40
       person2:
         age: 4
         childcare_attending_days_per_month: 20
@@ -25,6 +26,7 @@
     people:
       person1:
         age: 30
+        weekly_hours_worked_before_lsr: 40
         employment_income: 48_000
       person2:
         age: 4
@@ -74,6 +76,7 @@
     people:
       person1:
         age: 30
+        weekly_hours_worked_before_lsr: 40
       person2:
         age: 4
         childcare_attending_days_per_month: 20
@@ -98,6 +101,7 @@
     people:
       person1:
         age: 30
+        weekly_hours_worked_before_lsr: 40
         employment_income: 44_000
       person2:
         age: 4
@@ -115,3 +119,77 @@
   output:
     az_ccap_fee_level: 7
     az_ccap_copay: 50
+
+- name: A family with seven eligible children pays six copays.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 12_000
+      child1: &center_age_3
+        age: 3
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: CENTER
+      child2: *center_age_3
+      child3: *center_age_3
+      child4: &center_age_4
+        <<: *center_age_3
+        age: 4
+      child5: *center_age_4
+      child6: &center_age_5
+        <<: *center_age_3
+        age: 5
+      child7: *center_age_5
+    spm_units:
+      family:
+        members: &family_members
+          [parent, child1, child2, child3, child4, child5, child6, child7]
+    households:
+      home:
+        members: *family_members
+        state_code: AZ
+  output:
+    # 6 x 20 days x $0.50 = $60.
+    az_ccap_copay: 60
+
+- name: The FFY 2026 waiver starts after three chargeable children only on Transitional Child Care.
+  period: 2025-10
+  input:
+    people:
+      foster:
+        age: {2025: 3}
+        childcare_attending_days_per_month: {2025: 20}
+        az_ccap_assisted_child: {2025-10: true}
+        is_in_foster_care: true
+      a: &attending
+        age: {2025: 3}
+        childcare_attending_days_per_month: {2025: 20}
+        az_ccap_assisted_child: {2025-10: true}
+      b: *attending
+      c: {<<: *attending, childcare_attending_days_per_month: {2025: 10}}
+      d: *attending
+      e: *attending
+      f: *attending
+      g: *attending
+      h: *attending
+    spm_units:
+      transitional:
+        members: &tcc [foster, a, b, c, d]
+        az_ccap_transitional_child_care: {2025-10: true}
+        az_ccap_fee_level: {2025-10: 1}
+        az_ccap_copay_exempt: false
+      ordinary:
+        members: &ordinary [e, f, g, h]
+        az_ccap_transitional_child_care: false
+        az_ccap_fee_level: {2025-10: 1}
+        az_ccap_copay_exempt: false
+    households:
+      first: {members: *tcc, state_code: {2025: AZ}}
+      second: {members: *ordinary, state_code: {2025: AZ}}
+  output:
+    # Foster care is exempt. The first three remaining children pay
+    # (20 + 20 + 10) x $0.50 = $25. Ordinary care costs 4 x 20 x $0.50.
+    az_ccap_copay: [25, 40]

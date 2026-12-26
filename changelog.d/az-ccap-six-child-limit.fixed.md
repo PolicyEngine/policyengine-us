@@ -1,0 +1,1 @@
+Limit Arizona employment and special-circumstances child care assistance to six children. Preserve reported charges, divide unitemized family costs by attendance days, and count only covered care for reimbursement and copays. Transitional Child Care remains outside the six-child limit.
