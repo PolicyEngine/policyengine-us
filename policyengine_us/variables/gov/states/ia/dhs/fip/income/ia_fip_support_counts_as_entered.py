@@ -1,0 +1,46 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.dhs.fip.income._budget import (
+    gross_income,
+    income_left,
+    support_may_be_for_others,
+)
+
+
+class ia_fip_support_counts_as_entered(Variable):
+    value_type = bool
+    entity = SPMUnit
+    label = "Iowa FIP leaves child support with the person it is entered on"
+    definition_period = MONTH
+    defined_for = StateCode.IA
+    reference = (
+        "https://www.legis.iowa.gov/docs/iac/chapter/01-07-2026.441.41.pdf#page=22",
+        # PDF pages 7, 53
+        "https://hhs.iowa.gov/media/3970/download#page=53",
+    )
+    documentation = (
+        "Child support counts only for a child in the eligible group. When it is "
+        "entered on a parent or other caretaker, it may be for someone at home "
+        "outside the group, such as a child on SSI, a child whom immigration "
+        "status keeps out or a grown child. Then the model makes two counts of "
+        "income. One takes all of it as support for the children in the group. "
+        "The other leaves it with the person it is entered on. The first is used "
+        "only if it isn't higher in any income test, because the second then gives "
+        "too little whoever the support is for. Entering the support on the child "
+        "it is for settles it."
+    )
+
+    def formula_2010_07_01(spm_unit, period, parameters):
+        p = parameters(period).gov.states.ia.dhs.fip
+        disregard = p.income.work_incentive_disregard
+
+        def tests(as_entered):
+            """Income in the gross test, the applicant net test and the grant."""
+            count = [spm_unit, period, p]
+            return [
+                gross_income(*count, as_entered),
+                sum(income_left(*count, p.need_standard, 0, as_entered)),
+                sum(income_left(*count, p.payment_standard, disregard, as_entered)),
+            ]
+
+        higher = [usual > entered for usual, entered in zip(tests(False), tests(True))]
+        return support_may_be_for_others(spm_unit, period) & np.any(higher, axis=0)

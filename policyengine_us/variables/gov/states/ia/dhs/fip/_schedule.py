@@ -19,6 +19,34 @@ def storage_error(limit):
     return min_(steps.astype(np.float64), MAX_STORAGE_ERROR)
 
 
+def monthly_amount(person, source, period):
+    """One entered source a month, cut to cents before anything is added to it.
+
+    The yearly amount is read to the nearest cent, which takes out the storage
+    error, and a twelfth of it loses its third digit (441-41.27(9)"d").
+    """
+    yearly = person(source, period.this_year).astype(np.float64)
+    return np.trunc(np.rint(yearly * 100) / MONTHS_IN_YEAR) / 100
+
+
+def drop_third_digit(amount):
+    """Cut a monthly amount to cents, as rule 441-41.27(9)"d" says.
+
+    Yearly entries give monthly amounts in twelfths of a cent. The nearest
+    twelfth undoes the storage error before the rest of the cent is dropped.
+    """
+    twelfths = np.rint(amount.astype(np.float64) * 100 * MONTHS_IN_YEAR)
+    return np.trunc(twelfths / MONTHS_IN_YEAR) / 100
+
+
+def share_of(amount, rate):
+    """A percentage of an amount, with the third digit dropped.
+
+    Rounding to a hundredth of a cent first takes out the storage error.
+    """
+    return np.trunc(np.round(amount * rate * 100, 2)) / 100
+
+
 def is_below(income, limit):
     """Whether income is below a limit, without rounding either amount."""
     return limit - income.astype(np.float64) > storage_error(limit)

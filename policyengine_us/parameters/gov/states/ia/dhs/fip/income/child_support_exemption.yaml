@@ -1,0 +1,16 @@
+description: Iowa exempts this amount of current child support received each month by an eligible group under the Family Investment Program.
+
+values:
+  2010-07-01: 50
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Iowa FIP child support exemption
+  reference:
+    - title: Iowa Administrative Code 441-41.27(6)(u)
+      href: https://www.legis.iowa.gov/docs/iac/chapter/01-07-2026.441.41.pdf#page=23
+    - title: Iowa Administrative Code 441-41.27(6)(u), July 2010 edition
+      href: https://www.legis.iowa.gov/docs/iac/chapter/07-14-2010.441.41.pdf#page=25
+    - title: Iowa HHS Employees' Manual 4-E, page 38, $50 exemption
+      href: https://hhs.iowa.gov/media/3970/download#page=43

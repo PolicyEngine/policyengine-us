@@ -81,6 +81,19 @@ def heads_household_of_child(person, year, child):
     )
 
 
+def younger_at_home(person, period, caretaker):
+    """Who else at home could be a child, or a grown child, of these caretakers.
+
+    That is anyone born who is younger than the oldest of them, but not a spouse.
+    """
+    age = person("ia_fip_age_at_month_start", period)
+    return (
+        (age >= 0)
+        & (age < person.spm_unit.max(where(caretaker, age, -np.inf)))
+        & ~is_or_is_married_to(person, caretaker)
+    )
+
+
 def is_or_is_married_to(person, selected):
     """Whether a person, or the spouse they share an SPM unit with, is selected."""
     unit_id = person.spm_unit.reference_entity.members_entity_id
