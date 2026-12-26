@@ -76,6 +76,8 @@ def test_start_days_less_than_52_weeks_apart_are_one_claim(
     def person(variable, period):
         if variable == "unemployment_insurance_benefit_year_start_day":
             return np.array([days[period.start.year]], dtype=np.int32)
+        if variable == "weeks_unemployed":
+            return np.array([1])
         # The claim history and the wages are the same in both years.
         return np.array([False])
 
@@ -148,16 +150,22 @@ def test_a_blank_day_last_year_needs_inputs_that_fit_one_claim(
 def test_last_year_describes_a_claim_only_if_its_weeks_are_entered(
     years_with_weeks, weeks_are_entered
 ):
-    # A claim of June 14, 2026, with its day in both years.
+    # Three claims of June 14, 2026, with their day in both years. Zero weeks can be a
+    # blank beside the others' weeks. If nobody has weeks entered for 2026, these are
+    # from an earlier year.
     if not weeks_are_entered:
         years_with_weeks.clear()
     days = {2027: -201, 2026: 165}
 
     def person(variable, period):
+        if variable == "weeks_unemployed":
+            return np.array([0, 1, 13])
         assert variable == "unemployment_insurance_benefit_year_start_day"
-        return np.array([days[period.start.year]], dtype=np.int32)
+        return np.full(3, days[period.start.year], dtype=np.int32)
 
     person.simulation = None
     assert continues_last_years_claim(person, make_period(2027)).tolist() == [
-        weeks_are_entered
+        False,
+        weeks_are_entered,
+        weeks_are_entered,
     ]

@@ -310,7 +310,8 @@
         state_code: {2026: MT, 2027: MT}
   output:
     # The first met the test in December 2026 but was out of work only from January, so the
-    # waiting week is in 2027: 6 x 665 = 3,990. The second was out of work for a week in
+    # waiting week is in 2027: 6 x 665 = 3,990. The model reads its zero weeks of 2026 as left
+    # out, and a blank start day gives the same. The second was out of work for a week in
     # 2026 after meeting the test: 7 x 665 = 4,655. The third was a cent short in 2026. The
     # fourth earned 1,330 in the week of 2026, which is 2 x 665, so it isn't a week of
     # unemployment (MCA 39-51-2101(1)(b)(ii)). The fifth enters the claim history for 2027
@@ -369,8 +370,10 @@
         state_code: {2026: MT, 2027: MT}
   output:
     # The wages are 29,000 and 18,000, so the weekly amount is the maximum of June 14: 767. The
-    # first entered 2026 and had no week out of work then, so the waiting week is in 2027: 6 x
-    # 767 = 4,602. The second served it in 2026: 7 x 767 = 5,369. The third earned 1,534 in the
+    # first has zero weeks for 2026. That can be a blank, so it doesn't show whether the week was
+    # served, and the claim gets what a blank start day gives: 6 x 804 = 4,824. If it had no week
+    # out of work in 2026, the waiting week is in 2027, and the law gives 6 x 767 = 4,602.
+    # The second served it in 2026: 7 x 767 = 5,369. The third earned 1,534 in the
     # week of 2026, which is 2 x 767, so it isn't a week of unemployment (39-51-2101(1)(b)(ii)).
     # The fourth earned a cent less. The fifth enters no pay before January 1, which doesn't
     # show whether the week was served, so the claim gets what a blank start day gives: 6 x 804
@@ -381,7 +384,7 @@
     mt_ui_weekly_benefit_amount: [767, 767, 767, 767, 767]
     mt_ui:
       2026: [0, 0, 0, 0, 0]
-      2027: [4_602, 5_369, 4_602, 5_369, 4_824]
+      2027: [4_824, 5_369, 4_602, 5_369, 4_824]
 
 - name: Case 7, a claim that nothing describes gets no more than its own amounts pay.
   period: 2027
@@ -517,8 +520,9 @@
     # The first four were paid in an earlier benefit year and earned 1,434 since, enough for 6 x
     # 228 and for January's 6 x 239. With nothing entered, or with only zero as already paid,
     # the claim gets what a blank start day gives: 5 x 239 = 1,195. With a week paid in 2026 it
-    # gets 6 x 228 = 1,368. The fourth entered 2026 without a week out of work, so the waiting
-    # week is in 2027: 5 x 228 = 1,140.
+    # gets 6 x 228 = 1,368. The fourth enters 2026 with zero weeks out of work. That counts as
+    # left out, so it gets 1,195 too. If it had no week out of work in 2026, the waiting week is
+    # in 2027, and the law gives 5 x 228 = 1,140.
     # The last four have 4,137.47 in all, above the June floor and below January's (see Case 4
     # in mt_ui_benefit_year_start_day.yaml). A blank start day gives nothing. With zero
     # entered as already paid, the whole maximum is left, so the claim gets at least the 5
@@ -526,7 +530,7 @@
     # week paid in 2026 it gets 6 x 228 = 1,368. 3/13 x 2,758 = 636.47 is the test for a later
     # benefit year here.
     mt_ui_waiting_weeks: [1, 1, 0, 1, 1, 1, 1, 0]
-    mt_ui: [1_195, 1_195, 1_368, 1_140, 1_140, 1_140, 0, 1_368]
+    mt_ui: [1_195, 1_195, 1_368, 1_195, 1_140, 1_140, 0, 1_368]
 
 - name: Case 9, a weekly payment and a maximum entered in place of the wages.
   period: 2027
@@ -701,11 +705,12 @@
     # claim gets at least the 6 weeks after a waiting week: 4,602.
     # The fourth has 13 weeks in each year. If it had earned enough by the weeks of 2026, they
     # paid all of its 12 x 767 = 9,204. A blank start day gives nothing, and so does the law then.
-    # The fifth was not out of work in 2026. So nothing was paid, and the waiting week is in 2027:
+    # The fifth has zero weeks for 2026. That can be a blank, so it gets 4,824 too. If it had no
+    # week out of work in 2026, nothing was paid, the waiting week is in 2027, and the law gives
     # 4,602.
     mt_ui_benefits_already_paid: [0, 0, 0, 0, 0]
     mt_ui_waiting_weeks: [1, 1, 1, 1, 1]
-    mt_ui: [4_824, 4_824, 4_602, 0, 4_602]
+    mt_ui: [4_824, 4_824, 4_602, 0, 4_824]
 
 - name: Case 12, the claims of Case 11 with that pay entered, zero included.
   period: 2027
@@ -755,9 +760,8 @@
     # was paid 9,204 in 2026, and nothing is left.
     # Zero for the second reads the same as a blank, because others have that pay entered. So it
     # gets what a blank start day gives, as in Case 11: 6 x 804 = 4,824. The law gives 5,369 if
-    # the pay was left out, and 6 x 767 = 4,602 if the claimant had earned nothing by then. In
-    # that case the week in 2026 doesn't count, and zero weeks for 2026 give 4,602, as for the
-    # fifth claim of Case 11.
+    # the pay was left out, and 6 x 767 = 4,602 if the claimant had earned nothing by then,
+    # because the week in 2026 doesn't count in that case.
     mt_ui_benefits_already_paid: [0, 0, 0, 9_204]
     mt_ui_waiting_weeks: [0, 1, 0, 0]
     mt_ui: [5_369, 4_824, 5_369, 0]

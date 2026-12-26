@@ -193,15 +193,15 @@ class mt_ui(Variable):
       mt_ui_benefits_already_paid_reported or, if none is entered, its own
       Montana benefit for the year before, when that year is entered too and
       describes the same claim. Enter that year's start day as well, and its
-      weeks_unemployed, even if that is zero. If nobody in the simulation has
-      weeks entered for that year, it describes no claim.
+      weeks_unemployed. With zero weeks, that year describes no claim, because the
+      zero can be a blank.
       mt_ui_benefits_already_paid says how the model reads a blank day.
     - The waiting week counts as served by January 1 only if something shows it:
       a payment before then, or last year's inputs with a week out of work in
       which the claimant was eligible. If nothing does, the model takes the week
       this year. Count it in weeks_unemployed if mt_ui_waiting_weeks is 1, and
       enter last year's weeks_unemployed if it was served then.
-    - With neither the amount paid nor last year's inputs, the model can't tell
+    - With neither the amount paid nor last year's weeks, the model can't tell
       whether the week was served or what is left of the maximum. The claim then
       gets what a blank start day would give it, but no more than its own amounts
       pay for all its weeks. The same goes for an entered payment of zero, and
@@ -211,8 +211,9 @@ class mt_ui(Variable):
       benefit year and give a week out of work, but no pay since that year, the claim
       also gets what a blank start day gives. It gets no less than its own amounts pay
       after a waiting week if last year has only one week out of work. Zero pay counts
-      as none entered. So if the claimant hadn't earned enough by the end of last
-      year, enter zero weeks for it. With nothing entered, a claim that fails
+      as none entered. So if the claimant had no week out of work last year, or
+      hadn't earned enough by the end of it, enter zero as the amount already paid.
+      With nothing entered, or only zero weeks for last year, a claim that fails
       only the higher January test for a later benefit year gets nothing until the
       amount paid or last year is entered.
     - The claim history carries over: a later year without its own values keeps

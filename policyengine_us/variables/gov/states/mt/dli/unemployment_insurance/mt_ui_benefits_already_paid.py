@@ -19,9 +19,10 @@ class mt_ui_benefits_already_paid(Variable):
     describe the same claim. They do if the two start days are less than 52
     weeks apart, because "A subsequent benefit year may not be established in
     Montana until the expiration of the current benefit year" (39-51-201(3)).
-    Enter the day, the state and weeks_unemployed for both years, zero weeks
-    included. If nobody in the simulation has weeks entered for last year, that
-    year describes no claim. Last year's day reads as January 1 if it is blank.
+    Enter the day, the state and weeks_unemployed for both years. If last year has
+    zero weeks, it describes no claim. The zero can be a blank, because a blank
+    reads as zero once anybody in the simulation has weeks entered for that year.
+    Last year's day reads as January 1 if it is blank.
     Then that year's inputs describe the same claim only if the three wage inputs
     are the same in both years,
     unemployment_insurance_received_in_prior_benefit_year doesn't turn from

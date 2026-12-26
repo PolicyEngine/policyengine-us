@@ -80,6 +80,17 @@ def fits_one_claim(person, period):
     return fits & (person("weeks_unemployed", last_year) <= np.ceil(days_before / 7))
 
 
+def has_weeks_entered(person, year):
+    """Return whether each person's inputs give weeks out of work for the year.
+
+    Zero counts as left out. It can be a blank, because a blank reads as zero once
+    anybody in the simulation has weeks_unemployed entered for that year. If nobody
+    has, weeks from an earlier year carry over, and they don't count either.
+    """
+    is_entered = has_input_for_period(person.simulation, "weeks_unemployed", year)
+    return is_entered & (person("weeks_unemployed", year) > 0)
+
+
 def continues_last_years_claim(person, period):
     """Return whether each claim began earlier and last year's inputs describe it.
 
@@ -87,21 +98,19 @@ def continues_last_years_claim(person, period):
     until the expiration of the current benefit year". So start days less than 52
     weeks apart belong to one claim. A blank day last year reads as January 1, but
     doesn't show which claim that year describes, so the other inputs must fit one
-    claim too. If nobody in the simulation has weeks_unemployed entered for last
-    year, zero included, that year describes no claim. No claim carries over from
-    before the first year the model computes.
+    claim too. Without weeks out of work (see has_weeks_entered), last year describes
+    no claim. No claim carries over from before the first year the model computes.
     """
     days = person("unemployment_insurance_benefit_year_start_day", period)
     began_earlier = np.asarray(days) < 0
     last_year = period.last_year
     if last_year.start.year < FIRST_MODELED_YEAR or not np.any(began_earlier):
         return np.zeros_like(began_earlier)
-    if not has_input_for_period(person.simulation, "weeks_unemployed", last_year):
-        return np.zeros_like(began_earlier)
+    has_weeks = has_weeks_entered(person, last_year)
     last_days = person("unemployment_insurance_benefit_year_start_day", last_year)
     apart = claim_start_dates(days, period) - claim_start_dates(last_days, last_year)
     shortest = np.timedelta64(SHORTEST_BENEFIT_YEAR_DAYS, "D")
-    same_claim = began_earlier & (np.abs(apart) < shortest)
+    same_claim = began_earlier & has_weeks & (np.abs(apart) < shortest)
     is_blank = np.asarray(last_days) == 0
     if np.any(same_claim & is_blank):
         same_claim = same_claim & (~is_blank | fits_one_claim(person, period))
