@@ -189,6 +189,85 @@
     ar_tea_unit_member: [false, true, true]
     ar_tea: 162
 
+# Her two own children are the mother and the uncle, whose ids name other parents.
+# The unit has the child's parents, so she stays outside: $162 for two.
+- name: A grandmother of 58 lives with two grown children whose only ids name other parents
+  period: 2024-01
+  input:
+    people:
+      grandmother: {age: 58, person_id: 3, own_children_in_household: 2, tanf_gross_earned_income: 2_000}
+      mother: {age: 33, person_id: 1, parent_1_id: 99}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      uncle: {age: 29, person_id: 4, parent_1_id: 99}
+    tax_units:
+      t1: {members: [grandmother]}
+      t2: {members: [mother, child]}
+      t3: {members: [uncle]}
+    marital_units:
+      m1: {members: [grandmother]}
+      m2: {members: [mother]}
+      m3: {members: [child]}
+      m4: {members: [uncle]}
+    spm_units:
+      unit: {members: [grandmother, mother, child, uncle]}
+    households:
+      home: {members: [grandmother, mother, child, uncle], state_code: AR}
+  output:
+    ar_tea_unit_member: [false, true, true, false]
+    ar_tea: 162
+
+# Her own child is the cousin, whose id names his father elsewhere.
+- name: An aunt of 38 lives with her son of 18 whose only id names his father
+  period: 2024-01
+  input:
+    people:
+      aunt: {age: 38, person_id: 3, own_children_in_household: 1, tanf_gross_earned_income: 2_000}
+      mother: {age: 30, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      cousin: {age: 18, person_id: 4, parent_1_id: 98}
+    tax_units:
+      t1: {members: [aunt]}
+      t2: {members: [mother, child]}
+      t3: {members: [cousin]}
+    marital_units:
+      m1: {members: [aunt]}
+      m2: {members: [mother]}
+      m3: {members: [child]}
+      m4: {members: [cousin]}
+    spm_units:
+      unit: {members: [aunt, mother, child, cousin]}
+    households:
+      home: {members: [aunt, mother, child, cousin], state_code: AR}
+  output:
+    ar_tea_unit_member: [false, true, true, false]
+    ar_tea: 162
+
+# The mother's own parents both live elsewhere.
+- name: An aunt of 50 lives with her son of 22 and a mother whose parents live elsewhere
+  period: 2024-01
+  input:
+    people:
+      aunt: {age: 50, person_id: 3, own_children_in_household: 1, tanf_gross_earned_income: 2_000}
+      mother: {age: 33, person_id: 1, parent_1_id: 98, parent_2_id: 99}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      cousin: {age: 22, person_id: 4, parent_1_id: 97}
+    tax_units:
+      t1: {members: [aunt]}
+      t2: {members: [mother, child]}
+      t3: {members: [cousin]}
+    marital_units:
+      m1: {members: [aunt]}
+      m2: {members: [mother]}
+      m3: {members: [child]}
+      m4: {members: [cousin]}
+    spm_units:
+      unit: {members: [aunt, mother, child, cousin]}
+    households:
+      home: {members: [aunt, mother, child, cousin], state_code: AR}
+  output:
+    ar_tea_unit_member: [false, true, true, false]
+    ar_tea: 162
+
 # 49 - 34 = 15, so the mother can be her own child. She stays outside: $162 for two.
 - name: A grandmother of 49 lives with a mother of 34 who has no ids
   period: 2024-01

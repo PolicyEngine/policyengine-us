@@ -171,14 +171,15 @@ def has_child_with_one_parent_id(person, period, p):
     age = person("age_in_month", period)
     minor = under_age_limit(person, period, p.child_age_limit)
     # A minor with one id is a child to match, even if she is a parent herself.
-    adult_parent = (
-        has_one_parent_id(person, year)
-        & ~minor
-        & (linked_child_count(person, year, minor) > 0)
-    )
-    possible_child = ~has_parent_ids(person, year) | adult_parent
     # The first count has everybody whose id names the person.
     named_parent = np.maximum(*co_resident_parent_indices(person, period))
+    # An adult whose one id names nobody in the home can be anybody's own child.
+    adult_child = (
+        has_one_parent_id(person, year)
+        & ~minor
+        & ((linked_child_count(person, year, minor) > 0) | (named_parent < 0))
+    )
+    possible_child = ~has_parent_ids(person, year) | adult_child
     others = linked_child_count(person, year)
     for member in household_member_indices(person):
         others = others + (
