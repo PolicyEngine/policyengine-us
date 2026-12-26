@@ -1,3 +1,10 @@
+## [2.282.3] - 2026-12-26
+
+### Changed
+
+- Make the test of a refused reform on a borrowed parameter tree put its own view in the module system's cache, so it no longer depends on policyengine-core storing one after a read.
+
+
 ## [2.282.2] - 2026-12-26
 
 ### Fixed
