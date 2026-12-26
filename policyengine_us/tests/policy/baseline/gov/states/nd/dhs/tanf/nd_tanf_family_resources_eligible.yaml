@@ -40,6 +40,9 @@
     nd_tanf_family_resources_eligible:
       2026-03: [false, false]
       2026-04: [true, true]
+    nd_tanf:
+      2026-03: 0
+      2026-04: 1_175
 
 - name: Each sister reaches the March two-person limit and then exceeds it by a cent.
   period: 2026-03
@@ -82,6 +85,7 @@
           max: 12000.02
           count: 3
   output:
+    nd_tanf: [1_175, 1_175, 0]
     # $12000 / 2 = $6000. A two-cent change moves each share by one cent.
     nd_tanf_family_resources_eligible: [true, true, true, true, false, false]
     nd_tanf_resources_eligible: [true, true, false]
@@ -127,6 +131,7 @@
           max: 30000.02
           count: 3
   output:
+    nd_tanf: [1_175, 1_175, 0]
     # $30000 / 2 = $15000. A two-cent change moves each share by one cent.
     nd_tanf_family_resources_eligible: [true, true, true, true, false, false]
     nd_tanf_resources_eligible: [true, true, false]
@@ -172,6 +177,7 @@
     # 75% of $20,000 + $500.01 exceeds $15,000. The remaining $5,000 passes.
     nd_tanf_family_resources_eligible: [false, true]
     nd_tanf_resources_eligible: true
+    nd_tanf: 739
 
 - name: A share in one home leaves equal ownership in the next home unchanged.
   period: 2026-04
@@ -238,6 +244,7 @@
     # $18,000 > $15,000. The other shares are $0, $9,000 and $9,000.
     nd_tanf_family_resources_eligible: [false, true, true, true]
     nd_tanf_resources_eligible: [true, true]
+    nd_tanf: [739, 1_175]
 
 - name: Unmarried parents each claim one common child and exceed the four-person limit.
   period: 2026-04
