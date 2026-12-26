@@ -965,3 +965,48 @@
     # The seven months at $2,151: ($2,151 - $90 - $30) * 2/3 = $1,354, above $1,353.
     # October to December: $3,000 is above the gross income limit for two.
     de_tanf: {2027: 648, 2027-01: 324, 2027-02: 0, 2027-05: 324, 2027-09: 0, 2027-10: 0}
+
+- name: Case 27, the same year when the younger child is 4.
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 40
+        tanf_gross_earned_income:
+          2027-01: 90
+          2027-02: 2_151
+          2027-03: 2_151
+          2027-04: 2_151
+          2027-05: 90
+          2027-06: 2_151
+          2027-07: 2_151
+          2027-08: 2_151
+          2027-09: 2_151
+          2027-10: 3_000
+          2027-11: 3_000
+          2027-12: 3_000
+        de_tanf_earned_income_disregard_month: {2027-01: 4}
+      child: {age: 4}
+      left_school: {age: 18}
+    spm_units:
+      family:
+        members: [parent, child, left_school]
+        is_tanf_enrolled:
+          2027-01: true
+          2027-02: false
+          2027-03: false
+          2027-04: false
+          2027-05: true
+          2027-06: false
+          2027-07: false
+          2027-08: false
+          2027-09: false
+          2027-10: false
+          2027-11: false
+          2027-12: false
+    households:
+      home: {members: [parent, child, left_school], state_code: DE}
+  output:
+    # The two children are 14 years apart, so the one of 18 isn't taken for the
+    # small child's parent. The unit is two people, as in case 26.
+    de_tanf: {2027: 648}

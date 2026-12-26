@@ -1,25 +1,50 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
     group_member_indices,
 )
 
-# This gap in age stands in for a relationship that wasn't entered. It isn't a
-# rule of the manual.
+# These gaps in age stand in for a relationship that wasn't entered. They aren't
+# rules of the manual. The first is for a person who could be a grown child's
+# parent.
 PARENT_AGE_GAP = 12
+# The second is for a grown child who could be a small child's parent. In 2024,
+# 1,727 of the 3,628,934 births in the United States were to mothers under 15:
+# https://www.cdc.gov/nchs/data/nvsr/nvsr75/nvsr75-02.pdf#page=18
+OWN_CHILD_AGE_GAP = 15
 
 
-def may_have_child_in_family(person, period, age):
-    """Whether somebody in the family could be each person's own child.
+def family_ties(person, period, age):
+    """What the entries and the ages show about each person's place in the family.
 
-    True when somebody is at least 12 years younger, unless the entries show
-    that the two are siblings or name both parents of the younger one. Two
-    people are siblings when they share a parent id, or when somebody at least
-    12 years older than both has an own_children_in_household that covers
-    everybody at least 12 years younger than that person.
+    The first result is whether somebody in the family could be the person's
+    own child. True when somebody is at least 15 years younger, unless the
+    entries show that the two are siblings or name both parents of the younger
+    one. Two people are siblings when they share a parent id, or when somebody
+    at least 12 years older than both has an own_children_in_household that
+    covers everybody at least 12 years younger than that person.
+
+    The second is whether the entries show that the person is somebody's child:
+    a parent id names a member of the family, such an own_children_in_household
+    covers the person, or the person is on the tax return of a head or spouse in
+    the family who is at least 12 years older. Everybody on a return who is
+    neither its head nor married is a dependent. An entered unmarried partner
+    of the head doesn't count as a child here.
+
+    The third is whether the person shares a marital unit with their own parent.
+    Without entered marital units, the model can pair a parent with a child of
+    19 or older on the same return.
     """
     year = period.this_year
     parent_1 = person("parent_1_id", year)
     parent_2 = person("parent_2_id", year)
+    named_1, named_2 = co_resident_parent_indices(person, year)
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    marital_unit = person.marital_unit.reference_entity.members_entity_id
+    is_head = person("is_tax_unit_head", year)
+    files = is_head | person("is_tax_unit_spouse", year)
+    is_partner = person("is_unmarried_partner_of_household_head", year)
+    may_be_claimed = ~is_head & ~is_partner
     members = list(group_member_indices(person.spm_unit))
     younger = sum(
         (other >= 0) & (age - age[other] >= PARENT_AGE_GAP) for other in members
@@ -27,6 +52,8 @@ def may_have_child_in_family(person, period, age):
     counts_all = person("own_children_in_household", year) >= younger
     may_be_parent = np.zeros(person.count, dtype=bool)
     counted_as_child = np.zeros(person.count, dtype=bool)
+    shown_as_child = np.zeros(person.count, dtype=bool)
+    paired_with_parent = np.zeros(person.count, dtype=bool)
     for other in members:
         shares_parent = (
             (parent_1 != 0)
@@ -38,14 +65,22 @@ def may_have_child_in_family(person, period, age):
         parent_missing = (parent_1[other] == 0) | (parent_2[other] == 0)
         may_be_parent |= (
             (other >= 0)
-            & (age - age[other] >= PARENT_AGE_GAP)
+            & (age - age[other] >= OWN_CHILD_AGE_GAP)
             & parent_missing
             & ~shares_parent
         )
-        counted_as_child |= (
-            (other >= 0) & (age[other] - age >= PARENT_AGE_GAP) & counts_all[other]
+        is_older = (other >= 0) & (age[other] - age >= PARENT_AGE_GAP)
+        counts_person = is_older & counts_all[other]
+        counted_as_child |= counts_person
+        is_parent = counts_person | (
+            (other >= 0) & ((other == named_1) | (other == named_2))
         )
-    return may_be_parent & ~counted_as_child
+        claims_person = (
+            is_older & files[other] & (tax_unit[other] == tax_unit) & may_be_claimed
+        )
+        shown_as_child |= is_parent | claims_person
+        paired_with_parent |= is_parent & (marital_unit[other] == marital_unit)
+    return may_be_parent & ~counted_as_child, shown_as_child, paired_with_parent
 
 
 class de_tanf_is_assistance_unit_member(Variable):
@@ -53,15 +88,23 @@ class de_tanf_is_assistance_unit_member(Variable):
     entity = Person
     label = "Delaware TANF assistance unit member"
     documentation = (
-        "False for a person who gets SSI, and for a child of 18 who doesn't meet "
-        "the student rule. A person of 18 stays in as a parent, a spouse or a "
-        "woman whose baby is due, and also when nobody in the family is at least "
-        "12 years older. Somebody of 18 also stays in when a child at least 12 "
-        "years younger could be their own. For a brother or sister of that child, "
+        "False for a person who gets SSI, and for a grown child: a child of 18 "
+        "who doesn't meet the student rule, or a child of 19 or older. A person "
+        "of 19 or older counts as a grown child only when the entries show it: "
+        "they are a dependent on the tax return of a head or spouse in the "
+        "family who is at least 12 years older, a parent id names a member of "
+        "the family, or an own_children_in_household of the parent counts them. "
+        "A grown child stays in as a parent, a spouse or a woman whose baby is "
+        "due, and also when nobody in the family is at least 12 years older. "
+        "Somebody of 18 or older also stays in when a child at least 15 years "
+        "younger could be their own. For a brother or sister of that child, "
         "enter the same parent id for both of them, or an "
-        "own_children_in_household of the parent that counts both. Everybody "
-        "else in the family counts as a member, even a grown child of 19 or "
-        "older."
+        "own_children_in_household of the parent that counts both. A parent who "
+        "is less than 15 years older than the child needs an entry: the child's "
+        "parent id, or an own_children_in_household of the parent. Everybody "
+        "else in the family counts as a member, for example a partner, a "
+        "grandparent or an aunt. Enter is_unmarried_partner_of_household_head "
+        "for a partner on the same tax return."
     )
     definition_period = MONTH
     default_value = True
@@ -87,21 +130,29 @@ class de_tanf_is_assistance_unit_member(Variable):
             "de_tanf_meets_student_rule", period
         )
         is_18 = (age >= limit.non_student) & (age < limit.student)
+        # The rule is the same for older children. A person of 19 or older can
+        # also be a partner or another relative, so the entries must show that
+        # they are a child of the family.
+        may_be_parent, shown_as_child, paired_with_parent = family_ties(
+            person, period, age
+        )
+        is_older_child = (age >= limit.student) & shown_as_child
         # DSSM 3028.1 and 3028.2 include the child's parents, a parent's spouse
         # and a woman whose baby is due.
         parent_or_spouse = person("is_parent", period.this_year) | (
-            person.marital_unit.nb_persons() == 2
+            (person.marital_unit.nb_persons() == 2) & ~paired_with_parent
         )
         p = parameters(period).gov.states.de.dhss.tanf.eligibility
         due_soon = person("is_pregnant", period.this_year) & (
             person("current_pregnancy_month", period) >= p.pregnancy_month
         )
-        grown_child = is_18 & ~student & ~parent_or_spouse & ~due_soon
+        grown_child = (
+            ((is_18 & ~student) | is_older_child) & ~parent_or_spouse & ~due_soon
+        )
         # Without somebody old enough to be the parent, the 18-year-old can be
         # the other parent of a young couple, or the caretaker relative (DSSM
         # 3028.2).
         has_older_relative = person.spm_unit.max(age) - age >= PARENT_AGE_GAP
-        # The 18-year-old can also be the parent of a small child. DSSM 3028.1
+        # A grown child can also be the parent of a small child. DSSM 3028.1
         # then puts them in the unit and budgets their income.
-        may_be_parent = may_have_child_in_family(person, period, age)
         return ~receives_ssi & ~(grown_child & has_older_relative & ~may_be_parent)
