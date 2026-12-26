@@ -103,7 +103,20 @@
       family:
         members: [parent, child]
         spm_unit_pre_subsidy_childcare_expenses: 14_400
-        mn_ccap_enrolled: {2026-01: true, 2026-12: false}
+        # Consecutive enrollment protects the January copay through October.
+        mn_ccap_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: false
         mn_ccap_at_redetermination: {2026-11: true}
     households:
       home: {members: [parent, child], state_code: MN, county: BECKER_COUNTY_MN}
