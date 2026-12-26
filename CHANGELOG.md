@@ -1,3 +1,14 @@
+## [2.280.2] - 2026-12-26
+
+### Changed
+
+- Mark the SSI state supplement entries for Nevada, New York and Utah complete after checking them against state and federal sources.
+
+### Fixed
+
+- Cover New Jersey's alternative base years and Utah's alternate base period for unemployment insurance claimants who fall short on the regular one.
+
+
 ## [2.280.1] - 2026-12-26
 
 ### Fixed
